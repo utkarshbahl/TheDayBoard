@@ -1,21 +1,29 @@
 const tabs = [...document.querySelectorAll(".academic-view-tab")];
-const panels = {
-  curriculum: document.querySelector("#curriculumView"),
-  sgpa: document.querySelector("#sgpaView"),
-};
+const views = new Map(tabs.map((tab) => [
+  tab.id === "curriculumTab" ? "curriculum" : tab.id === "sgpaTab" ? "sgpa" : "grade-tracker",
+  { tab, panel: document.getElementById(tab.getAttribute("aria-controls")) },
+]));
 
 const setView = (view, focusTab = false) => {
-  const isCurriculum = view === "curriculum";
-  panels.curriculum.hidden = !isCurriculum;
-  panels.sgpa.hidden = isCurriculum;
+  if (!views.has(view)) view = "curriculum";
+  const activeView = views.get(view);
 
-  tabs.forEach((tab) => {
-    const selected = tab.id === `${view}Tab`;
+  views.forEach(({ tab, panel }, key) => {
+    const selected = key === view;
+    panel.hidden = !selected;
     tab.classList.toggle("is-active", selected);
     tab.setAttribute("aria-selected", String(selected));
     tab.tabIndex = selected ? 0 : -1;
     if (selected && focusTab) tab.focus();
   });
+
+  if (view === "grade-tracker") {
+    const frame = activeView.panel.querySelector("iframe[data-src]");
+    if (frame) {
+      frame.src = frame.dataset.src;
+      delete frame.dataset.src;
+    }
+  }
 
   try {
     localStorage.setItem("academic-help-view", view);
@@ -23,17 +31,21 @@ const setView = (view, focusTab = false) => {
 };
 
 tabs.forEach((tab) => {
-  tab.addEventListener("click", () => setView(tab.id === "sgpaTab" ? "sgpa" : "curriculum"));
+  const view = [...views].find(([, entry]) => entry.tab === tab)[0];
+  tab.addEventListener("click", () => setView(view));
   tab.addEventListener("keydown", (event) => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
-    const nextView = event.key === "ArrowLeft" || event.key === "Home" ? "curriculum" : "sgpa";
-    setView(nextView, true);
+    const currentIndex = [...views.keys()].indexOf(view);
+    const nextIndex = event.key === "Home" ? 0
+      : event.key === "End" ? views.size - 1
+        : (currentIndex + (event.key === "ArrowRight" ? 1 : -1) + views.size) % views.size;
+    setView([...views.keys()][nextIndex], true);
   });
 });
 
 try {
-  setView(localStorage.getItem("academic-help-view") === "sgpa" ? "sgpa" : "curriculum");
+  setView(localStorage.getItem("academic-help-view") || "curriculum");
 } catch (_) {
   setView("curriculum");
 }
