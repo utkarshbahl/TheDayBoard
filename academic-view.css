@@ -10,18 +10,11 @@
 .grade-tracker-panel{margin-top:26px;padding:24px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 .grade-tracker-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:20px}
 .grade-tracker-heading h2{margin:0;font-size:24px;letter-spacing:-.7px}
-.grade-tracker-heading>div>p:not(.section-kicker){margin:8px 0 0;color:var(--muted);font-size:13px}
-.grade-tracker-status{flex:0 0 auto;margin:5px 0 0;color:var(--muted);font:11px/1.5 "DM Mono",monospace;text-align:right}
-.grade-tracker-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
-.grade-tracker-table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}
-.grade-tracker-table th,.grade-tracker-table td{padding:13px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
-.grade-tracker-table thead{background:var(--surface-muted);color:var(--muted);font:700 10px "DM Mono",monospace;letter-spacing:.04em}
-.grade-tracker-table tbody th{color:var(--ink);font-weight:800;text-align:left}
-.grade-tracker-table tbody td{color:var(--ink);font:500 12px "DM Mono",monospace}
-.grade-tracker-table tbody tr:last-child th,.grade-tracker-table tbody tr:last-child td{border-bottom:0}
-.grade-tracker-table tbody tr:hover{background:var(--surface-muted)}
-.grade-tracker-note{margin:14px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
-@media(max-width:700px){.grade-tracker-panel{padding:16px}.grade-tracker-heading{flex-direction:column;gap:8px}.grade-tracker-status{text-align:left}.grade-tracker-table th,.grade-tracker-table td{padding:11px 9px}}
+.grade-tracker-heading p:not(.section-kicker){margin:8px 0 0;color:var(--muted);font-size:13px}
+.grade-tracker-heading a{flex:0 0 auto;color:var(--ink);font-size:12px;font-weight:800;text-decoration:none}
+.grade-tracker-heading a:hover,.grade-tracker-heading a:focus-visible{text-decoration:underline}
+.grade-tracker-frame{display:block;width:100%;min-height:680px;border:1px solid var(--line);border-radius:5px;background:#fff}
+@media(max-width:700px){.grade-tracker-panel{padding:16px}.grade-tracker-heading{flex-direction:column;gap:12px}.grade-tracker-frame{min-height:600px}}
 .calendar-links{display:flex;flex:0 0 auto;flex-direction:column;gap:8px}.calendar-link{text-align:center}.calendar-link-secondary{border:1px solid rgba(255,255,255,.45);background:transparent;color:var(--on-dark)}.calendar-link-secondary:hover,.calendar-link-secondary:focus-visible{border-color:var(--on-dark);background:var(--surface);color:var(--ink)}
 .upcoming-holidays{margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,255,255,.16)}.upcoming-holidays-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;cursor:pointer;list-style:none}.upcoming-holidays-heading::-webkit-details-marker{display:none}.upcoming-holidays-heading .section-kicker{margin-bottom:7px}.upcoming-holidays h3{margin:0;font-size:18px;letter-spacing:-.6px}.upcoming-holidays-heading>#upcomingHolidaysSummary{margin-left:auto;color:#b8c2bc;font:10px "DM Mono",monospace;white-space:nowrap}.upcoming-holidays-chevron{width:9px;height:9px;margin:0 3px 4px 0;border-right:1px solid var(--accent);border-bottom:1px solid var(--accent);transform:rotate(45deg);transition:transform .18s}.upcoming-holidays[open] .upcoming-holidays-chevron{transform:rotate(225deg);margin-bottom:0}.upcoming-holidays-heading:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:3px}.upcoming-holidays-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0;padding:0;list-style:none}.upcoming-holidays-list li{display:flex;align-items:center;gap:10px;min-height:54px;padding:9px 11px;border:1px solid rgba(255,255,255,.16);border-radius:6px}.upcoming-holidays-list time{display:block;min-width:66px;color:var(--accent);font:10px/1.45 "DM Mono",monospace}.upcoming-holidays-list strong,.upcoming-holidays-list small{display:block}.upcoming-holidays-list strong{font-size:12px;line-height:1.3}.upcoming-holidays-list small{margin-top:2px;color:#b8c2bc;font-size:10px;line-height:1.3}.upcoming-holidays-list .upcoming-holidays-empty{grid-column:1/-1;color:#b8c2bc;font-size:12px}
 @media(max-width:700px){.calendar-links{width:100%}.upcoming-holidays-heading{align-items:flex-start;flex-wrap:wrap;gap:6px}.upcoming-holidays-heading>#upcomingHolidaysSummary{margin-left:0}.upcoming-holidays-chevron{margin-left:auto}.upcoming-holidays-list{grid-template-columns:1fr}.upcoming-holidays-list time{min-width:75px}}
