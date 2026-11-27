@@ -4,14 +4,45 @@
 create table if not exists public.course_mark_schemes (
   id uuid primary key default gen_random_uuid(),
   semester smallint not null check (semester between 1 and 8),
-  branch text not null check (branch in ('CSE', 'CCE', 'ECE', 'ME')),
   course_code text not null check (length(trim(course_code)) > 0),
   course_name text not null check (length(trim(course_name)) > 0),
   assessments jsonb not null default '[]'::jsonb check (jsonb_typeof(assessments) = 'array'),
   grade_cutoffs jsonb not null default '{}'::jsonb check (jsonb_typeof(grade_cutoffs) = 'object'),
-  updated_at timestamptz not null default now(),
-  unique (semester, branch, course_code, course_name)
+  updated_at timestamptz not null default now()
 );
+
+-- Upgrade the earlier branch-specific schema. Identical setups are consolidated;
+-- conflicting setups stop the migration so they can be reconciled deliberately.
+do $$
+begin
+  if exists (
+    select 1
+    from public.course_mark_schemes a
+    join public.course_mark_schemes b
+      on a.semester = b.semester
+      and a.course_code = b.course_code
+      and a.course_name = b.course_name
+      and a.id < b.id
+    where a.assessments is distinct from b.assessments
+       or a.grade_cutoffs is distinct from b.grade_cutoffs
+  ) then
+    raise exception 'Conflicting branch-specific course mark schemes exist. Reconcile assessments and cutoffs for each duplicate course, then rerun this migration.';
+  end if;
+end;
+$$;
+
+delete from public.course_mark_schemes a
+using public.course_mark_schemes b
+where a.semester = b.semester
+  and a.course_code = b.course_code
+  and a.course_name = b.course_name
+  and (a.updated_at < b.updated_at or (a.updated_at = b.updated_at and a.id < b.id));
+
+alter table public.course_mark_schemes
+  drop column if exists branch;
+
+create unique index if not exists course_mark_schemes_course_identity_idx
+  on public.course_mark_schemes (semester, course_code, course_name);
 
 alter table public.course_mark_schemes enable row level security;
 

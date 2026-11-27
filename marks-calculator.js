@@ -68,8 +68,7 @@ async function loadPublicSchemes() {
   const branch = publicBranch;
   const { data, error } = await supabase.from("course_mark_schemes")
     .select("course_code,course_name,assessments,grade_cutoffs")
-    .eq("semester", publicSemester)
-    .eq("branch", branch);
+    .eq("semester", publicSemester);
   if (requestId !== publicSchemeRequest || publicSemester !== 1 || publicBranch !== branch) return;
   if (error) {
     console.error("Marks calculator setup could not be loaded.", error);
@@ -214,7 +213,6 @@ async function loadAdminCourseScheme() {
   message.textContent = "Loading course setup…";
   const { data, error } = await supabase.from("course_mark_schemes").select("assessments,grade_cutoffs")
     .eq("semester", selection.semester)
-    .eq("branch", selection.branch)
     .eq("course_code", selection.course_code)
     .eq("course_name", selection.course_name)
     .maybeSingle();
@@ -237,7 +235,7 @@ function createMarksAdminPanel() {
   panel.id = "marksAdminPanel";
   panel.className = "marks-admin-panel is-admin-section-hidden";
   panel.innerHTML = `<h2>Marks calculator setup</h2>
-    <p>Choose a semester, branch, and course. Add any number of assessments and set the total marks needed for each grade. Basic Electronics in Sem 1 starts with the 4 quizzes + mid-sem + end-sem template.</p>
+    <p>Choose a semester, branch, and course. Add any number of assessments and set the total marks needed for each grade. A setup is shared across branches when semester, course code, and course name match. Basic Electronics in Sem 1 starts with the 4 quizzes + mid-sem + end-sem template.</p>
     <form id="marksAdminForm">
       <div class="marks-admin-selects">
         <label>Semester<select id="marksAdminSemester">${Array.from({ length: 8 }, (_, index) => `<option value="${index + 1}">Semester ${index + 1}</option>`).join("")}</select></label>
@@ -283,10 +281,12 @@ async function saveAdminCourseScheme(event) {
   button.disabled = true;
   message.textContent = "Saving…";
   const { error } = await supabase.from("course_mark_schemes").upsert({
-    ...selection,
+    semester: selection.semester,
+    course_code: selection.course_code,
+    course_name: selection.course_name,
     assessments,
     grade_cutoffs: gradeCutoffs,
-  }, { onConflict: "semester,branch,course_code,course_name" });
+  }, { onConflict: "semester,course_code,course_name" });
   button.disabled = false;
   if (error) {
     message.textContent = `Course setup could not be saved: ${error.message}`;
