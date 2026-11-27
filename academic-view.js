@@ -2,8 +2,7 @@ const tabs = [...document.querySelectorAll(".academic-view-tab")];
 const views = new Map(tabs.map((tab) => [
   tab.id === "curriculumTab" ? "curriculum"
     : tab.id === "sgpaTab" ? "sgpa"
-      : tab.id === "marksCalculatorTab" ? "marks"
-        : "grade-tracker",
+      : "marks",
   { tab, panel: document.getElementById(tab.getAttribute("aria-controls")) },
 ]));
 
@@ -20,16 +19,8 @@ const setView = (view, focusTab = false) => {
     if (selected && focusTab) tab.focus();
   });
 
-  if (view === "grade-tracker") {
-    const frame = activeView.panel.querySelector("iframe[data-src]");
-    if (frame) {
-      frame.src = frame.dataset.src;
-      delete frame.dataset.src;
-    }
-
-    if (view === "marks") {
-      document.dispatchEvent(new CustomEvent("marks-calculator-open"));
-    }
+  if (view === "marks") {
+    document.dispatchEvent(new CustomEvent("marks-calculator-open"));
   }
 
   try {

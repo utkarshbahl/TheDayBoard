@@ -50,7 +50,6 @@
         <button id="curriculumTab" class="academic-view-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="curriculumView">Course curriculum</button>
         <button id="sgpaTab" class="academic-view-tab" type="button" role="tab" aria-selected="false" aria-controls="sgpaView">SGPA calculator</button>
         <button id="marksCalculatorTab" class="academic-view-tab" type="button" role="tab" aria-selected="false" aria-controls="marksCalculatorView">Marks calculator</button>
-        <button id="gradeTrackerTab" class="academic-view-tab" type="button" role="tab" aria-selected="false" aria-controls="gradeTrackerView">Grade tracker</button>
       </div>
       <section id="curriculumView" class="academic-view-panel" role="tabpanel" aria-labelledby="curriculumTab">
         <div class="curriculum-controls" aria-label="Curriculum filters"><div id="branchTabs" class="branch-tabs" role="tablist" aria-label="B.Tech branches"></div><div id="semesterTabs" class="semester-tabs" aria-label="Semesters"></div></div>
@@ -61,10 +60,6 @@
         <div class="marks-calculator-heading"><div><p class="section-kicker">COURSE-WISE MARKS</p><h2>Plan for a grade</h2><p>Enter marks you have earned to see how many you need in the remaining assessments.</p></div></div>
         <div id="marksSemesterTabs" class="marks-semester-tabs" role="tablist" aria-label="Semester marks calculators"></div>
         <div id="marksCalculatorContent" aria-live="polite"></div>
-      </section>
-      <section id="gradeTrackerView" class="academic-view-panel grade-tracker-panel" role="tabpanel" aria-labelledby="gradeTrackerTab" hidden>
-        <div class="grade-tracker-heading"><div><p class="section-kicker">LIVE GRADE CUTOFFS</p><h2>Grade tracker</h2><p>Cutoffs are provided by the Grade Tracker and update at the source.</p></div><a href="https://grade-tracker-xi.vercel.app/view" target="_blank" rel="noopener noreferrer">Open tracker ↗</a></div>
-        <iframe class="grade-tracker-frame" data-src="https://grade-tracker-xi.vercel.app/view" title="Live grade cutoffs from Grade Tracker" loading="lazy" referrerpolicy="no-referrer"></iframe>
       </section>
       <section class="academic-calendar" aria-labelledby="calendarTitle">
         <div class="calendar-copy">
