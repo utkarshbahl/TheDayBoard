@@ -132,3 +132,44 @@
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+
+.admin-page .marks-admin-panel {
+  margin-top: 38px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.admin-page .marks-admin-panel h2 { margin: 0 0 8px; font-size: 24px; letter-spacing: -.8px; }
+.admin-page .marks-admin-panel > p,
+.admin-page .marks-admin-editor-heading p,
+.admin-page .marks-admin-grade-grid > p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.admin-page .marks-admin-panel form { display: block; }
+.admin-page .marks-admin-selects { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.admin-page .marks-admin-selects label,
+.admin-page .marks-admin-assessment label,
+.admin-page .marks-admin-grade-grid label { display: grid; gap: 7px; min-width: 0; font-size: 12px; font-weight: 800; }
+.admin-page .marks-admin-panel input,
+.admin-page .marks-admin-panel select { width: 100%; min-height: 44px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font: 13px Manrope; }
+.admin-page .marks-admin-editor { margin-top: 25px; padding-top: 22px; border-top: 1px solid var(--line); }
+.admin-page .marks-admin-editor-heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 14px; }
+.admin-page .marks-admin-editor-heading h3,
+.admin-page .marks-admin-grade-grid h3 { margin: 0; font-size: 17px; }
+.admin-page .marks-admin-editor-heading p,
+.admin-page .marks-admin-grade-grid > p { margin: 5px 0 0; }
+.admin-page .marks-admin-editor-heading button,
+.admin-page .marks-admin-actions button,
+.admin-page .marks-remove-assessment { min-height: 40px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); font: 800 12px Manrope; cursor: pointer; }
+.admin-page .marks-admin-assessment { display: grid; grid-template-columns: minmax(0,2fr) minmax(110px,1fr) auto; gap: 12px; align-items: end; margin-top: 10px; }
+.admin-page .marks-admin-assessment input { box-sizing: border-box; }
+.admin-page .marks-admin-grade-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-top: 25px; padding-top: 22px; border-top: 1px solid var(--line); }
+.admin-page .marks-admin-grade-grid h3,
+.admin-page .marks-admin-grade-grid > p { grid-column: 1 / -1; }
+.admin-page .marks-admin-actions { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
+.admin-page .marks-admin-actions button { border: 0; background: var(--ink); color: var(--on-dark); }
+.admin-page .marks-admin-actions p { min-height: 18px; margin: 0; color: var(--muted); font-size: 12px; }
+@media(max-width:700px) {
+  .admin-page .marks-admin-selects { grid-template-columns: 1fr; }
+  .admin-page .marks-admin-grade-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .admin-page .marks-admin-assessment { grid-template-columns: minmax(0,1fr) minmax(80px,.7fr); }
+  .admin-page .marks-remove-assessment { grid-column: 1 / -1; justify-self: start; }
+  .admin-page .marks-admin-actions { align-items: flex-start; flex-direction: column; }
+}

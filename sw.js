@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-shell-v15";
+const CACHE_NAME = "thedayboard-shell-v16";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -22,8 +22,11 @@ const APP_SHELL = [
   "/nav.js?v=20261102",
   "/brand.js?v=20261021",
   "/curriculum.js",
-  "/academic-view.css?v=20261126",
-  "/academic-view.js?v=20261126",
+  "/academic-view.css?v=20261127",
+  "/academic-view.js?v=20261127",
+  "/curriculum-data.js",
+  "/marks-calculator.js?v=1",
+  "/marks-calculation.js",
   "/placements.js?v=1",
   "/placements.css?v=1",
   "/sgpa.js",

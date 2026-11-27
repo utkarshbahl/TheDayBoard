@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { initializeMarksAdmin, loadMarksAdmin } from "./marks-calculator.js";
 import "./brand.js?v=20261021";
 import "./ui-polish.js";
 
@@ -147,7 +148,7 @@ function createSectionNav() {
   nav.id = "adminSectionNav";
   nav.className = "admin-section-nav";
   nav.setAttribute("aria-label", "Admin sections");
-  nav.innerHTML = `<button type="button" data-section="traffic" class="is-active">Traffic</button><button type="button" data-section="users">Users</button><button type="button" data-section="surveys">Opinions</button><button type="button" data-section="visibility">Hide tabs</button><button type="button" data-section="order">Order</button><button type="button" data-section="chatbot">AI Chat</button><button type="button" data-section="settings">Settings</button><select class="admin-section-select" aria-label="Admin section"><option value="traffic">Traffic</option><option value="users">Users</option><option value="surveys">Opinions</option><option value="visibility">Hide tabs</option><option value="order">Order</option><option value="chatbot">AI Chat</option><option value="settings">Settings</option></select>`;
+  nav.innerHTML = `<button type="button" data-section="traffic" class="is-active">Traffic</button><button type="button" data-section="users">Users</button><button type="button" data-section="surveys">Opinions</button><button type="button" data-section="marks">Marks</button><button type="button" data-section="visibility">Hide tabs</button><button type="button" data-section="order">Order</button><button type="button" data-section="chatbot">AI Chat</button><button type="button" data-section="settings">Settings</button><select class="admin-section-select" aria-label="Admin section"><option value="traffic">Traffic</option><option value="users">Users</option><option value="surveys">Opinions</option><option value="marks">Marks calculator</option><option value="visibility">Hide tabs</option><option value="order">Order</option><option value="chatbot">AI Chat</option><option value="settings">Settings</option></select>`;
   byId("analyticsPanel").before(nav);
   byId("analyticsPanel").querySelector(".analytics-topline")?.insertAdjacentHTML("beforeend", '<div class="admin-data-actions"><button type="button" id="refreshTraffic">Refresh</button><button type="button" id="exportTraffic">Export CSV</button></div>');
   byId("refreshTraffic")?.addEventListener("click", () => loadAnalytics());
@@ -160,7 +161,7 @@ function createSectionNav() {
 }
 
 function setSection(section) {
-  const validSections = ["traffic", "users", "surveys", "visibility", "order", "chatbot", "settings"];
+  const validSections = ["traffic", "users", "surveys", "marks", "visibility", "order", "chatbot", "settings"];
   if (!validSections.includes(section)) section = "traffic";
   try {
     localStorage.setItem("dayboard-admin-section", section);
@@ -176,11 +177,13 @@ function setSection(section) {
   byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "settings");
   byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "order");
   byId("chatbotAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "chatbot");
+  byId("marksAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "marks");
   if (section === "surveys" && !surveyResultsLoaded) { surveyResultsLoaded = true; loadSurveyResults(); }
   if (section === "users") loadUsers(true);
   if (section === "settings") loadSettings();
   if (section === "order") loadOrder();
   if (section === "chatbot") loadChatbotSettings();
+  if (section === "marks") loadMarksAdmin();
   document.querySelectorAll("[data-section]").forEach((button) => button.classList.toggle("is-active", button.dataset.section === section));
   const select = document.querySelector(".admin-section-select");
   if (select) select.value = section;
@@ -682,6 +685,7 @@ async function initializeAdmin() {
   createSettingsPanel();
   createChatbotPanel();
   createOrderPanel();
+  initializeMarksAdmin();
   const visibilityPanel = byId("sectionVisibilityPanel") || createVisibilityPanel();
   createSurveyPanel();
   let savedSection = "traffic";

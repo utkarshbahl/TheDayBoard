@@ -1,6 +1,9 @@
 const tabs = [...document.querySelectorAll(".academic-view-tab")];
 const views = new Map(tabs.map((tab) => [
-  tab.id === "curriculumTab" ? "curriculum" : tab.id === "sgpaTab" ? "sgpa" : "grade-tracker",
+  tab.id === "curriculumTab" ? "curriculum"
+    : tab.id === "sgpaTab" ? "sgpa"
+      : tab.id === "marksCalculatorTab" ? "marks"
+        : "grade-tracker",
   { tab, panel: document.getElementById(tab.getAttribute("aria-controls")) },
 ]));
 
@@ -22,6 +25,10 @@ const setView = (view, focusTab = false) => {
     if (frame) {
       frame.src = frame.dataset.src;
       delete frame.dataset.src;
+    }
+
+    if (view === "marks") {
+      document.dispatchEvent(new CustomEvent("marks-calculator-open"));
     }
   }
 
