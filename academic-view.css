@@ -31,7 +31,7 @@
 .marks-entry>span{font-size:12px;font-weight:800}
 .marks-entry small{display:block;margin-top:4px;color:var(--muted);font-size:10px;font-weight:500}
 .marks-entry input{width:92px;min-height:38px;padding:8px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font:13px "DM Mono",monospace}
-.marks-target-row{display:flex;width:fit-content;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;padding:12px 14px;border:1px solid var(--accent);border-radius:9px;background:var(--surface-muted);color:var(--ink);box-shadow:0 3px 0 var(--accent)}
+.marks-target-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;padding:12px 14px;border:1px solid var(--accent);border-radius:9px;background:var(--surface-muted);color:var(--ink);box-shadow:0 3px 0 var(--accent)}
 .marks-target-row label{width:210px;box-sizing:border-box;gap:6px;color:var(--ink);font-size:12px}
 .marks-target-row select{width:100%;box-sizing:border-box;min-height:46px;padding:8px 11px;border:2px solid var(--accent);border-radius:7px;background:var(--paper);color:var(--ink);font-size:16px;font-weight:800}
 .marks-target-row>p{margin:0;color:var(--ink);font-size:13px;white-space:nowrap}
