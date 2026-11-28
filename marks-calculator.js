@@ -34,7 +34,11 @@ let publicSchemeRequest = 0;
 function renderPublicSemester() {
   const content = byId("marksCalculatorContent");
   if (!content) return;
-  const courses = getCourses(publicBranch, publicSemester);
+  if (publicSemester !== 1) {
+    content.innerHTML = `<div class="marks-coming-soon"><p class="section-kicker">SEMESTER ${publicSemester}</p><h3>Calculator template coming soon</h3><p>Semesters 2–8 are shown here and will be enabled as their assessment and grade cutoffs are added.</p></div>`;
+    return;
+  }
+  const courses = getCourses(publicBranch, 1);
   if (!courses.some((course) => course.code === publicCourse?.code && course.course === publicCourse?.course)) {
     publicCourse = courses[0] ?? null;
   }
@@ -59,13 +63,13 @@ function renderPublicSemester() {
 }
 
 async function loadPublicSchemes() {
+  if (publicSemester !== 1) return;
   const requestId = ++publicSchemeRequest;
   const branch = publicBranch;
-  const semester = publicSemester;
   const { data, error } = await supabase.from("course_mark_schemes")
     .select("course_code,course_name,assessments,grade_cutoffs")
-    .eq("semester", semester);
-  if (requestId !== publicSchemeRequest || publicSemester !== semester || publicBranch !== branch) return;
+    .eq("semester", publicSemester);
+  if (requestId !== publicSchemeRequest || publicSemester !== 1 || publicBranch !== branch) return;
   if (error) {
     console.error("Marks calculator setup could not be loaded.", error);
     const calculator = byId("marksCourseCalculator");
@@ -141,14 +145,13 @@ function initializePublicCalculator() {
   publicInitialized = true;
   createSemesterTabs(byId("marksSemesterTabs"), (semester) => {
     publicSemester = semester;
-    publicSchemes = null;
     byId("marksSemesterTabs").querySelectorAll("[data-semester]").forEach((button) => {
       const selected = Number(button.dataset.semester) === semester;
       button.classList.toggle("is-active", selected);
       button.setAttribute("aria-selected", String(selected));
     });
     renderPublicSemester();
-    loadPublicSchemes();
+    if (semester === 1) loadPublicSchemes();
   });
   renderPublicSemester();
   loadPublicSchemes();
