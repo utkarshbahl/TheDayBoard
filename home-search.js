@@ -2,6 +2,36 @@ const input = document.querySelector("#serviceSearch");
 const status = document.querySelector("#serviceSearchStatus");
 const cards = () => [...document.querySelectorAll(".service-grid .service-card")];
 const PINNED_KEY = "dayboard-pinned-services";
+
+const refreshHomeGreeting = () => {
+  const heading = document.querySelector(".home-heading h1");
+  if (!heading) return;
+  const hour = new Date().getHours();
+  const period = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+  const name = document.querySelector("[data-user-name]")?.textContent.trim() || "there";
+  const greetings = {
+    morning: [
+      "Good morning, {name}. What’s on today?",
+      "A fresh morning, {name}. Where to first?",
+      "Morning, {name}. Let’s make the day easy.",
+    ],
+    afternoon: [
+      "Good afternoon, {name}. What do you need?",
+      "Hope your day’s going well, {name}. What’s next?",
+      "Afternoon, {name}. Let’s keep things moving.",
+    ],
+    evening: [
+      "Good evening, {name}. How can we help?",
+      "Evening, {name}. Find what you need in a moment.",
+      "Wrapping up the day, {name}? We’re here.",
+    ],
+  };
+  const choices = greetings[period];
+  const greeting = choices[Math.floor(Math.random() * choices.length)].replace("{name}", name);
+  heading.textContent = greeting;
+};
+
+refreshHomeGreeting();
 const pinIcon = (pinned) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z" ${pinned ? 'fill="currentColor"' : 'fill="none" stroke="currentColor"'} stroke-width="1.7" stroke-linejoin="round"/></svg>`;
 const shareIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 19 5M10 5h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
