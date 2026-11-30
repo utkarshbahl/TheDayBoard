@@ -28,9 +28,8 @@ if (!document.getElementById("dayboard-ui-polish")) {
 }
 
 const revealPage = () => document.documentElement.classList.add("dayboard-ready");
-if (document.readyState === "complete") {
-  window.setTimeout(revealPage, 180);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", revealPage, { once: true });
 } else {
-  window.addEventListener("load", () => window.setTimeout(revealPage, 180), { once: true });
-  window.setTimeout(revealPage, 12_000);
+  revealPage();
 }

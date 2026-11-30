@@ -304,6 +304,10 @@ document.querySelectorAll(".nav-links, .campus-dropdown").forEach((nav) => {
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations()
+    .then((registrations) => {
+      if (!registrations.length) return [];
+      return navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then(() => registrations);
+    })
     .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
     .then(() => caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key)))))
     .catch((error) => console.error("Previous offline data could not be cleared.", error));
