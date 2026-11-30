@@ -123,6 +123,8 @@ const applyNavigationOrder = async () => {
   }
 };
 applyNavigationOrder();
+document.querySelectorAll('.chat-link, .floating-chat-link, .service-card[href="chatbot.html"]').forEach((element) => element.remove());
+/* Retired chatbot integration.
 supabase.from("site_settings").select("value").eq("key", "chatbot_enabled").maybeSingle().then(({ data, error }) => {
   if (error) {
     console.error("Chatbot visibility could not be loaded.", error);
@@ -140,15 +142,15 @@ supabase.from("site_settings").select("value").eq("key", "chatbot_enabled").mayb
     floatingChat.innerHTML = '<span aria-hidden="true">✦</span><b>AI Chat</b>';
     document.body.append(floatingChat);
   }
-}).catch((error) => console.error("Chatbot visibility could not be loaded.", error));
+}).catch((error) => console.error("Chatbot visibility could not be loaded.", error)); */
 document.querySelectorAll(".nav-actions").forEach((actions) => {
-  if (!actions.querySelector(".chat-link")) {
+  /* if (!actions.querySelector(".chat-link")) {
     const chatLink = document.createElement("a");
     chatLink.className = "chat-link";
     chatLink.href = "chatbot.html";
     chatLink.textContent = "AI Chat";
     actions.prepend(chatLink);
-  }
+  } */
   if (!actions.querySelector(".sign-in-link")) {
     const link = document.createElement("a");
     link.className = "sign-in-link";
@@ -291,7 +293,7 @@ document.querySelectorAll(".campus-dropdown").forEach((nav) => {
   nav.append(link);
 });
 
-const navOrder = ["laundry.html", "mess-menu.html", "bus-timings.html", "curriculum.html", "campus-map.html", "placements.html", "clubs.html", "surveys.html", "chatbot.html", "eateries.html"];
+const navOrder = ["laundry.html", "mess-menu.html", "bus-timings.html", "curriculum.html", "campus-map.html", "placements.html", "clubs.html", "surveys.html", "eateries.html"];
 document.querySelectorAll(".nav-links, .campus-dropdown").forEach((nav) => {
   const links = new Map([...nav.querySelectorAll("a[href]")].map((link) => [link.getAttribute("href"), link]));
   navOrder.forEach((path) => {
@@ -301,9 +303,10 @@ document.querySelectorAll(".nav-links, .campus-dropdown").forEach((nav) => {
 });
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" })
-    .then((registration) => registration.update())
-    .catch((error) => console.error("Offline support could not be enabled.", error));
+  navigator.serviceWorker.getRegistrations()
+    .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
+    .then(() => caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key)))))
+    .catch((error) => console.error("Previous offline data could not be cleared.", error));
 }
 
 document.querySelectorAll(".campus-menu").forEach((menu) => {
