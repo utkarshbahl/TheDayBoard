@@ -101,13 +101,13 @@ html::before,html::after{position:fixed;z-index:9999;content:"";pointer-events:n
 .chat-link,.floating-chat-link,.service-card[href="chatbot.html"]{display:none!important}
 
 /* Refined glass surface system — shared by light mode and Dusk mode. */
-:root{--paper:#e9e6df;--surface:#f5f2ec;--surface-muted:#ece9e2;--glass:rgba(248,245,239,.68);--glass-strong:rgba(248,245,239,.84);--glass-border:rgba(255,255,255,.62);--glass-shadow:0 18px 48px rgba(35,42,49,.12),0 2px 8px rgba(35,42,49,.05);--glass-highlight:inset 0 1px 0 rgba(255,255,255,.72)}
+:root{--ink:#29385f;--paper:#ebd9d2;--accent:#b97869;--muted:#746d78;--credit:#6a6370;--line:#d7bdb5;--red:#b85b5f;--surface:#f4e6df;--surface-muted:#eeddd6;--menu-hover:#e7cbc2;--active-ink:#29385f;--on-dark:#fff8f4;--glass:rgba(248,234,227,.7);--glass-strong:rgba(249,237,231,.86);--glass-border:rgba(255,250,247,.65);--glass-shadow:0 18px 48px rgba(53,43,58,.13),0 2px 8px rgba(53,43,58,.06);--glass-highlight:inset 0 1px 0 rgba(255,252,249,.76)}
 html[data-theme=dusk]{--glass:rgba(26,32,40,.66);--glass-strong:rgba(31,38,48,.86);--glass-border:rgba(255,255,255,.13);--glass-shadow:0 20px 52px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.16);--glass-highlight:inset 0 1px 0 rgba(255,255,255,.1)}
-body{min-height:100vh;background-image:radial-gradient(circle at 8% -12%,rgba(200,139,85,.19),transparent 31%),radial-gradient(circle at 93% 7%,rgba(119,159,184,.13),transparent 27%),linear-gradient(145deg,var(--paper),var(--surface-muted));background-attachment:fixed}
+body{min-height:100vh;background-image:url("assets/heritage-botanical-pattern.svg"),radial-gradient(circle at 8% -12%,rgba(185,120,105,.2),transparent 31%),radial-gradient(circle at 93% 7%,rgba(41,56,95,.11),transparent 27%),linear-gradient(145deg,var(--paper),var(--surface-muted));background-repeat:repeat,no-repeat,no-repeat,no-repeat;background-size:360px 360px,auto,auto,auto;background-attachment:fixed}
 .nav{position:sticky;top:0;height:82px;margin-top:12px;border:1px solid var(--glass-border);border-radius:20px;background:var(--glass);box-shadow:var(--glass-highlight),0 10px 30px rgba(35,42,49,.07);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%)}
 .brand-mark{box-shadow:0 3px 10px rgba(0,0,0,.13)}
 .campus-trigger,.campus-dropdown{background:var(--glass-strong);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--nav-shadow);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-.campus-nav-link:hover{background:rgba(200,139,85,.13)}
+.campus-nav-link:hover{background:rgba(185,120,105,.16)}
 .service-card,.dashboard-card,.panel,.course-panel,.map-frame,.menu-day-card,.route-group,.signin-card,.section-unavailable{border-color:var(--glass-border);background:var(--glass);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%)}
 .service-card{border-radius:18px;transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .28s ease}.service-card:hover{border-color:rgba(200,139,85,.65);box-shadow:var(--glass-highlight),0 24px 46px rgba(35,42,49,.16);transform:translateY(-5px)}
 .service-card-featured,.token-card,.next-meal-card,.staff-section{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 22px 50px rgba(15,20,28,.23)}
