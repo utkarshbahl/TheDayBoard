@@ -119,3 +119,23 @@ footer .site-credit{display:none}
 .footer-linkedin{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:9px;background:var(--glass);color:var(--ink);box-shadow:var(--glass-highlight);transition:transform .18s ease,background-color .18s ease,color .18s ease}.footer-linkedin svg{width:16px;height:16px;fill:currentColor}.footer-linkedin:hover,.footer-linkedin:focus-visible{background:#0a66c2;color:#fff;transform:translateY(-2px);outline:none}.footer-linkedin:focus-visible{box-shadow:0 0 0 3px rgba(10,102,194,.25)}
 @media(max-width:700px){.wrap{padding-left:18px;padding-right:18px}.nav{height:70px;margin-top:8px;border-radius:16px}.brand-mark{width:30px;height:30px;flex-basis:30px}.service-grid{gap:13px}.service-card{border-radius:15px}.home-heading h1{letter-spacing:-2.5px}}
 @media(prefers-reduced-motion:reduce){.service-card{transition:none}.service-card:hover{transform:none}}
+
+/* Mobile navigation: reserve space for account actions and keep the service list legible. */
+@media (max-width:700px){
+  .nav{gap:8px}
+  .nav-start{min-width:0;flex:1}
+  .campus-menu{min-width:0;max-width:calc(100vw - 118px)}
+  .campus-trigger{width:100%;min-width:0;overflow:hidden}
+  .campus-trigger .brand-copy{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .campus-trigger .brand-name{display:block;overflow:hidden;text-overflow:ellipsis}
+  .campus-chevron{flex:0 0 auto}
+  .nav-actions{flex:0 0 auto;min-width:0;margin-left:0;gap:6px}
+  .nav-actions .chat-link,.nav-actions .theme-toggle{display:none}
+  .campus-dropdown{width:min(300px,calc(100vw - 32px));max-height:calc(100dvh - 92px);overflow-y:auto;background:var(--surface);box-shadow:0 14px 32px rgba(20,30,35,.22);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .campus-nav-link{background:var(--surface)}
+}
+
+@media (max-width:360px){
+  .campus-menu{max-width:calc(100vw - 106px)}
+  .sign-in-link{min-height:30px;padding:6px 9px;font-size:9px}
+}
