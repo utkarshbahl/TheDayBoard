@@ -115,6 +115,7 @@ body{min-height:100vh;background-image:radial-gradient(circle at 8% -12%,rgba(20
 .map-directions,.panel button:not(#signOut),.signin-google{border-radius:12px;box-shadow:0 9px 20px rgba(20,30,35,.17)}
 .service-grid{gap:20px}.home-heading{padding-top:20px}.home-heading h1{letter-spacing:-3.4px}.service-search{border-color:var(--glass-border);background:var(--glass-strong);box-shadow:var(--glass-highlight),0 12px 28px rgba(35,42,49,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 footer{margin-top:28px;border-top:1px solid var(--glass-border)}
+footer .site-credit{display:none}
 .footer-linkedin{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:9px;background:var(--glass);color:var(--ink);box-shadow:var(--glass-highlight);transition:transform .18s ease,background-color .18s ease,color .18s ease}.footer-linkedin svg{width:16px;height:16px;fill:currentColor}.footer-linkedin:hover,.footer-linkedin:focus-visible{background:#0a66c2;color:#fff;transform:translateY(-2px);outline:none}.footer-linkedin:focus-visible{box-shadow:0 0 0 3px rgba(10,102,194,.25)}
 @media(max-width:700px){.wrap{padding-left:18px;padding-right:18px}.nav{height:70px;margin-top:8px;border-radius:16px}.brand-mark{width:30px;height:30px;flex-basis:30px}.service-grid{gap:13px}.service-card{border-radius:15px}.home-heading h1{letter-spacing:-2.5px}}
 @media(prefers-reduced-motion:reduce){.service-card{transition:none}.service-card:hover{transform:none}}
