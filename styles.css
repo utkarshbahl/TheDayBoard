@@ -30,6 +30,10 @@ html[data-theme=dusk] .token-card{box-shadow:0 0 0 1px rgba(230,184,102,.28),0 1
 html[data-theme=dusk] .academic-view-tab.is-active{background:var(--deep);color:var(--ink)}
 html[data-theme=dusk] .panel button:not(#signOut),html[data-theme=dusk] .survey-publish{background:var(--deep);color:var(--ink)}
 html[data-theme=dusk] .calendar-link:hover,html[data-theme=dusk] .calendar-link:focus-visible{background:var(--accent);color:var(--active-ink)}
+html[data-theme=dusk] .pin-service,html[data-theme=dusk] .share-service{background:transparent!important;border-color:transparent!important;color:var(--muted)!important;box-shadow:none!important}
+html[data-theme=dusk] .pin-service[aria-pressed=true]{color:var(--accent)!important}
+html[data-theme=dusk] .service-card-featured .pin-service,html[data-theme=dusk] .service-card-featured .share-service{color:#d7ddd9!important}
+html[data-theme=dusk] .service-card-featured .pin-service[aria-pressed=true]{color:var(--accent)!important}
 html[data-theme=dusk] .calendar-link-secondary:hover,html[data-theme=dusk] .calendar-link-secondary:focus-visible{border-color:var(--accent);background:var(--surface);color:var(--ink)}
 html[data-theme=dusk] .calendar-highlights>div,html[data-theme=dusk] .upcoming-holidays-list li{border-color:var(--line)}
 html[data-theme=dusk] .brand-mark,html[data-theme=dusk] .home-byline-mark{background:var(--deep)}
