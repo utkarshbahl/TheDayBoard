@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { isValidMessMenuData, renderMessMenuTable } from "./mess-menu-data.js";
-import "./service-tables.js";
+import "./service-tables.js?v=20261212a";
 
 const table = document.getElementById("messMenuSource");
 const status = document.getElementById("messMenuStatus");

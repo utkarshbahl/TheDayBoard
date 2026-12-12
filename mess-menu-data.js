@@ -49,7 +49,7 @@ export function createMessMenuDataFromTable(table) {
     meals.push({
       name: sharedRow.cells[0]?.textContent.trim() ?? "",
       shared: sharedRow.cells[1]?.textContent.trim() ?? "",
-      dailyItems: [...dailyRow.cells].slice(1).map((cell) => cell.textContent.trim()),
+      dailyItems: [...dailyRow.cells].map((cell) => cell.textContent.trim()),
     });
   }
   const data = { meals, timings: JSON.parse(JSON.stringify(DEFAULT_MESS_TIMINGS)) };
@@ -64,6 +64,7 @@ export function renderMessMenuTable(table, data) {
     const sharedRow = document.createElement("tr");
     const mealName = document.createElement("th");
     mealName.textContent = meal.name;
+    mealName.rowSpan = 2;
     const shared = document.createElement("td");
     shared.className = "shared";
     shared.colSpan = MESS_DAYS.length;
@@ -72,7 +73,6 @@ export function renderMessMenuTable(table, data) {
     rows.append(sharedRow);
 
     const dailyRow = document.createElement("tr");
-    dailyRow.append(document.createElement("th"));
     meal.dailyItems.forEach((item) => {
       const cell = document.createElement("td");
       cell.textContent = item;
