@@ -71,3 +71,6 @@ html[data-theme=dusk] .service-search input::placeholder{color:#aeb6c1;opacity:1
   .pin-service{right:9px}
   .share-service{right:31px}
 }
+.campus-dashboard.wrap{padding-left:32px;padding-right:32px}
+@media(max-width:700px){.campus-dashboard.wrap{padding-left:18px;padding-right:18px}}
+@media(max-width:480px){.campus-dashboard.wrap{padding-left:16px;padding-right:16px}}

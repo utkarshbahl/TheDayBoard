@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v3";
+const CACHE_NAME = "thedayboard-offline-v7";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   "/",
@@ -37,7 +37,6 @@ const PRECACHE_URLS = [
   "/mess-menu-runtime.js",
   "/service-tables.js",
   "/script.js",
-  "/laundry-alert-input.js",
   "/traffic.js",
   "/offline-prompt.js",
 ];
@@ -45,7 +44,9 @@ const PRECACHE_URLS = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then((cache) => cache.addAll(PRECACHE_URLS.map((path) =>
+        new Request(new URL(path, self.location.origin), { cache: "reload" }),
+      )))
       .then(() => self.skipWaiting()),
   );
 });

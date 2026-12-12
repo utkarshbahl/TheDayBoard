@@ -1,7 +1,14 @@
 const input = document.querySelector("#serviceSearch");
 const status = document.querySelector("#serviceSearchStatus");
 const cards = () => [...document.querySelectorAll(".service-grid .service-card")];
+const dashboardCards = () => [...document.querySelectorAll(".campus-dashboard .dashboard-card")];
+const shortcutCards = () => [...cards(), ...dashboardCards()];
 const PINNED_KEY = "dayboard-pinned-services";
+const dashboardLabels = new Map([
+  ["laundry.html", "Laundry Status"],
+  ["mess-menu.html", "Mess Menu"],
+  ["bus-timings.html", "Bus Timings"],
+]);
 
 const refreshHomeGreeting = () => {
   const heading = document.querySelector(".home-heading h1");
@@ -54,13 +61,17 @@ const renderQuickAccess = () => {
   const target = document.querySelector("#quickAccessGrid");
   if (!section || !target) return;
   const pinned = readPinned();
-  const pinnedCards = pinned.map((path) => cards().find((card) => new URL(card.href, location.href).pathname === path)).filter(Boolean);
+  const pinnedCards = pinned.map((path) => shortcutCards().find((card) => new URL(card.href, location.href).pathname === path)).filter(Boolean);
   section.hidden = !pinnedCards.length;
   target.replaceChildren(...pinnedCards.map((card) => {
     const link = document.createElement("a");
     link.className = "quick-access-link";
     link.href = card.href;
-    link.textContent = card.querySelector("strong")?.textContent.replace(/\s+/g, " ").trim() || "Campus service";
+    const path = new URL(card.href, location.href).pathname.split("/").pop();
+    link.textContent = card.querySelector(".service-card strong")?.textContent.replace(/\s+/g, " ").trim()
+      || dashboardLabels.get(path)
+      || card.querySelector(".dashboard-label")?.textContent.trim()
+      || "Campus service";
     return link;
   }));
 };
@@ -129,11 +140,30 @@ if (input && status) {
   const update = () => {
     const query = input.value.trim().toLowerCase();
     let visible = 0;
+    let visibleServices = 0;
+    let visibleDashboard = 0;
     cards().forEach((card) => {
       const matches = !query || card.textContent.toLowerCase().includes(query);
       card.hidden = !matches;
-      if (matches) visible += 1;
+      if (matches) {
+        visible += 1;
+        visibleServices += 1;
+      }
     });
+    dashboardCards().forEach((card) => {
+      const path = new URL(card.href, location.href).pathname.split("/").pop();
+      const searchableText = `${card.textContent} ${dashboardLabels.get(path) || ""}`.toLowerCase();
+      const matches = !query || searchableText.includes(query);
+      card.hidden = !matches;
+      if (matches) {
+        visible += 1;
+        visibleDashboard += 1;
+      }
+    });
+    const dashboard = document.querySelector("#campusDashboard");
+    const serviceGrid = document.querySelector(".service-grid");
+    if (dashboard) dashboard.hidden = Boolean(query) && visibleDashboard === 0;
+    if (serviceGrid) serviceGrid.hidden = Boolean(query) && visibleServices === 0;
     status.textContent = query && visible === 0
       ? "No matching service found."
       : query
