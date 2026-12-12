@@ -39,11 +39,43 @@ const getUserName = (session, profile = null) => {
 };
 
 const personalizeUserInterface = (session, profile = null) => {
-  if (!session) return;
+  const chip = document.getElementById("homeProfileChip");
+  const chipAvatar = document.getElementById("homeProfileChipAvatar");
+  const chipHandle = document.getElementById("homeProfileChipHandle");
+
+  if (!session) {
+    document.querySelectorAll("[data-user-name]").forEach((element) => {
+      element.textContent = "there";
+    });
+    if (chip) chip.hidden = true;
+    return;
+  }
+
   const name = getUserName(session, profile);
   document.querySelectorAll("[data-user-name]").forEach((element) => {
     element.textContent = name;
   });
+
+  if (chip && chipAvatar && chipHandle) {
+    const metadata = session.user?.user_metadata ?? {};
+    const displayName = profile?.display_name || metadata.full_name || metadata.name || "";
+    const username = profile?.username || "";
+    const avatarUrl =
+      profile?.avatar_url !== undefined && profile?.avatar_url !== null
+        ? profile.avatar_url
+        : metadata.avatar_url || metadata.picture || "";
+    chipAvatar.replaceChildren();
+    if (avatarUrl && isSafeAvatarUrl(avatarUrl)) {
+      const img = document.createElement("img");
+      img.src = avatarUrl;
+      img.alt = "";
+      chipAvatar.append(img);
+    } else {
+      chipAvatar.textContent = getInitials(displayName, username, session.user?.email);
+    }
+    chipHandle.textContent = username ? `@${username}` : (displayName || "Set up @username");
+    chip.hidden = false;
+  }
 };
 
 const updateSignInState = (session, profile = null) => {
@@ -286,6 +318,7 @@ async function syncUserProfile(supabase, session) {
   if (!session) {
     clearCachedProfile();
     updateSignInState(null, null);
+    personalizeUserInterface(null, null);
     return;
   }
 

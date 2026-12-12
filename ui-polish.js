@@ -17,7 +17,7 @@ if (!document.getElementById("dayboard-ui-polish")) {
     .admin-page .traffic-stat { box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 8px 20px rgba(20,40,31,.08); }
     .staff-page .desk-card { transition: transform .25s ease, box-shadow .25s ease; }
     .staff-page .desk-card:hover { transform: translateY(-3px); box-shadow: 13px 15px 0 var(--accent); }
-    html[data-theme="dusk"] body { background-image: linear-gradient(135deg, rgba(230,184,102,.05), transparent 35%), linear-gradient(315deg, rgba(108,124,170,.08), transparent 38%); }
+    html[data-theme="dusk"] body { background: radial-gradient(circle at 8% -10%, rgba(230,184,102,.14), transparent 34rem), radial-gradient(circle at 92% 10%, rgba(108,134,174,.14), transparent 30rem), linear-gradient(155deg, #0d1117, #141a22); background-attachment: fixed; }
     html[data-theme="dusk"] .site-footer-update { border-top-color: var(--line); }
     html[data-theme="dusk"] .table-wrap, html[data-theme="dusk"] .menu-wrap, html[data-theme="dusk"] .course-table-wrap { box-shadow: 0 12px 28px rgba(0,0,0,.2); }
     html[data-theme="dusk"] .admin-page .traffic-stat { box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 8px 20px rgba(0,0,0,.22); }

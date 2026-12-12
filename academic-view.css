@@ -1,13 +1,13 @@
-.academic-view-switch{display:inline-flex;gap:4px;margin-top:46px;padding:5px;border:1px solid var(--line);border-radius:999px;background:var(--surface-muted)}
-.academic-view-tab{min-height:42px;padding:10px 17px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:800 12px Manrope;cursor:pointer;transition:background-color .18s,color .18s,box-shadow .18s}
+.academic-view-switch{display:inline-flex;gap:4px;margin-top:34px;padding:5px;border:1px solid var(--glass-border);border-radius:999px;background:var(--glass);box-shadow:var(--glass-highlight);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.academic-view-tab{min-height:40px;padding:9px 17px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:800 12px Manrope;cursor:pointer;transition:background-color .18s,color .18s,box-shadow .18s}
 .academic-view-tab:hover{color:var(--ink)}
-.academic-view-tab.is-active{background:var(--ink);color:var(--surface);box-shadow:0 2px 5px rgba(20,40,31,.18)}
+.academic-view-tab.is-active{background:var(--ink);color:var(--on-dark);box-shadow:0 4px 12px rgba(20,40,31,.16)}
 .academic-view-tab:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .academic-view-panel[hidden]{display:none}
 .academic-view-panel .curriculum-controls{margin-top:26px}
 .academic-view-panel.academic-help{margin-top:26px}
 @media(max-width:700px){.academic-view-switch{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:34px;border-radius:14px}.academic-view-tab{padding-left:10px;padding-right:10px;font-size:11px}}
-.grade-tracker-panel{margin-top:26px;padding:24px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.grade-tracker-panel{margin-top:26px;padding:24px;border:1px solid var(--glass-border);border-radius:16px;background:var(--glass);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .grade-tracker-heading h2{margin:0;font-size:26px;letter-spacing:-.8px}
 .grade-tracker-heading>p:last-child{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
 .grade-tracker-status{min-height:18px;margin:18px 0 10px;color:var(--muted);font-size:12px}
@@ -23,14 +23,16 @@
 .calendar-links{display:flex;flex:0 0 auto;flex-direction:column;gap:8px}.calendar-link{text-align:center}.calendar-link-secondary{border:1px solid rgba(255,255,255,.45);background:transparent;color:var(--on-dark)}.calendar-link-secondary:hover,.calendar-link-secondary:focus-visible{border-color:var(--on-dark);background:var(--surface);color:var(--ink)}
 .upcoming-holidays{margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,255,255,.16)}.upcoming-holidays-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;cursor:pointer;list-style:none}.upcoming-holidays-heading::-webkit-details-marker{display:none}.upcoming-holidays-heading .section-kicker{margin-bottom:7px}.upcoming-holidays h3{margin:0;font-size:18px;letter-spacing:-.6px}.upcoming-holidays-heading>#upcomingHolidaysSummary{margin-left:auto;color:#b8c2bc;font:10px "DM Mono",monospace;white-space:nowrap}.upcoming-holidays-chevron{width:9px;height:9px;margin:0 3px 4px 0;border-right:1px solid var(--accent);border-bottom:1px solid var(--accent);transform:rotate(45deg);transition:transform .18s}.upcoming-holidays[open] .upcoming-holidays-chevron{transform:rotate(225deg);margin-bottom:0}.upcoming-holidays-heading:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:3px}.upcoming-holidays-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0;padding:0;list-style:none}.upcoming-holidays-list li{display:flex;align-items:center;gap:10px;min-height:54px;padding:9px 11px;border:1px solid rgba(255,255,255,.16);border-radius:6px}.upcoming-holidays-list time{display:block;min-width:66px;color:var(--accent);font:10px/1.45 "DM Mono",monospace}.upcoming-holidays-list strong,.upcoming-holidays-list small{display:block}.upcoming-holidays-list strong{font-size:12px;line-height:1.3}.upcoming-holidays-list small{margin-top:2px;color:#b8c2bc;font-size:10px;line-height:1.3}.upcoming-holidays-list .upcoming-holidays-empty{grid-column:1/-1;color:#b8c2bc;font-size:12px}
 @media(max-width:700px){.calendar-links{width:100%}.upcoming-holidays-heading{align-items:flex-start;flex-wrap:wrap;gap:6px}.upcoming-holidays-heading>#upcomingHolidaysSummary{margin-left:0}.upcoming-holidays-chevron{margin-left:auto}.upcoming-holidays-list{grid-template-columns:1fr}.upcoming-holidays-list time{min-width:75px}}
-.marks-calculator-panel{margin-top:26px;padding:24px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.marks-calculator-panel{margin-top:26px;padding:24px;border:1px solid var(--glass-border);border-radius:16px;background:var(--glass);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .marks-calculator-heading h2{margin:0;font-size:26px;letter-spacing:-.8px}
 .marks-calculator-heading p:not(.section-kicker){margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
 .marks-semester-tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;margin:22px 0}
-.marks-semester-tab{min-height:42px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--muted);font:800 12px Manrope;cursor:pointer}
+.marks-semester-tab{min-height:40px;border:1px solid var(--glass-border);border-radius:10px;background:var(--glass-strong);color:var(--muted);font:800 12px Manrope;cursor:pointer}
+.marks-semester-tab:hover{border-color:var(--accent);color:var(--ink)}
 .marks-semester-tab.is-active{border-color:var(--ink);background:var(--ink);color:var(--on-dark)}
+html[data-theme="dusk"] .marks-semester-tab.is-active{border-color:var(--accent);background:var(--accent);color:var(--active-ink)}
 .marks-semester-tab:focus-visible,.marks-filter-row select:focus-visible,.marks-entry input:focus-visible,.marks-target-row select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.marks-coming-soon,.marks-course-calculator{padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.marks-coming-soon,.marks-course-calculator{padding:20px;border:1px solid var(--glass-border);border-radius:14px;background:var(--glass-strong)}
 .marks-coming-soon h3,.marks-course-heading h3{margin:0;font-size:20px;letter-spacing:-.5px}
 .marks-coming-soon p:not(.section-kicker){margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
 .marks-filter-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
