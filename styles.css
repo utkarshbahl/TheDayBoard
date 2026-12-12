@@ -139,3 +139,8 @@ footer .site-credit{display:none}
   .campus-menu{max-width:calc(100vw - 106px)}
   .sign-in-link{min-height:30px;padding:6px 9px;font-size:9px}
 }
+
+.brand-mark{width:148px;height:36px;flex:0 0 148px;border-radius:0;background:transparent;object-fit:contain;object-position:center;box-shadow:none}
+.brand-copy{display:none}
+html::after{background-image:url("assets/ethers-club-logo.png");background-size:58px auto}
+@media(max-width:700px){.brand-mark{width:116px;height:28px;flex-basis:116px}}

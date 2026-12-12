@@ -12,6 +12,9 @@ const applyText = (selector, value, fallback) => {
 
 export const applySiteIdentity = ({ site_name } = {}) => {
   applyText("[data-site-name]", site_name, FALLBACK_NAME);
+  document.querySelectorAll(".brand-mark").forEach((image) => {
+    image.alt = site_name || FALLBACK_NAME;
+  });
 };
 
 const announcementStyle = document.createElement("style");
