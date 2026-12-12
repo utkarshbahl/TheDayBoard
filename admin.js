@@ -281,7 +281,7 @@ async function loadDefaultMessSettings() {
 }
 
 function renderMessSettings(data) {
-  byId("messMealEditors").innerHTML = data.meals.map((meal) => {
+  byId("messMealEditors").innerHTML = data.meals.map((meal, index) => {
     const timeFields = ["weekday", "weekend"].map((period) => {
       const timing = data.timings[period].find((item) => item.name === meal.name);
       const periodName = period === "weekday" ? "Weekday" : "Weekend";
@@ -290,7 +290,7 @@ function renderMessSettings(data) {
     const dailyItems = meal.dailyItems.map((item, index) =>
       `<label>${MESS_DAYS[index]} menu items (larger text)<textarea data-day-index="${index}" rows="3">${escapeHtml(item)}</textarea></label>`,
     ).join("");
-    return `<fieldset class="mess-meal-editor" data-meal-name="${escapeHtml(meal.name)}"><legend>${escapeHtml(meal.name)}</legend><h4>Meal times</h4><div class="mess-time-fields">${timeFields}</div><label>Shared / small items (light grey)<textarea data-field="shared" rows="3">${escapeHtml(meal.shared)}</textarea></label><h4>Daily menu</h4><div class="mess-daily-fields">${dailyItems}</div></fieldset>`;
+    return `<fieldset class="mess-meal-editor" aria-labelledby="messMealHeading${index}" data-meal-name="${escapeHtml(meal.name)}"><div class="mess-meal-heading"><h3 id="messMealHeading${index}">${escapeHtml(meal.name)}</h3></div><h4>Meal times</h4><div class="mess-time-fields">${timeFields}</div><label>Shared / small items (light grey)<textarea data-field="shared" rows="3">${escapeHtml(meal.shared)}</textarea></label><h4>Daily menu</h4><div class="mess-daily-fields">${dailyItems}</div></fieldset>`;
   }).join("");
 }
 

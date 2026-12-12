@@ -250,7 +250,8 @@
 .admin-page .mess-admin .admin-panel-heading h2 { margin: 0; font-size: 30px; letter-spacing: -1px; }
 .admin-page .mess-admin .admin-panel-heading p:last-child { margin: 8px 0 0; }
 .admin-page .mess-meal-editor { display: grid; gap: 14px; margin: 0 0 16px; padding: 20px; border: 1px solid var(--glass-border); border-radius: 12px; background: var(--glass-strong); box-shadow: var(--glass-highlight); }
-.admin-page .mess-meal-editor legend { padding: 0 8px; font-size: 18px; font-weight: 800; }
+.admin-page .mess-meal-heading { display: flex; align-items: center; min-height: 28px; margin: -20px -20px 0; padding: 13px 20px; border-bottom: 1px solid var(--line); border-radius: 11px 11px 0 0; background: var(--surface-muted); }
+.admin-page .mess-meal-heading h3 { margin: 0; color: var(--ink); font-size: 18px; line-height: 1.2; letter-spacing: -.3px; }
 .admin-page .mess-meal-editor h4 { margin: 4px 0 -4px; font-size: 13px; }
 .admin-page .mess-time-fields,
 .admin-page .mess-daily-fields { display: grid; grid-template-columns: 1fr; gap: 0 16px; }
@@ -266,5 +267,6 @@
 .admin-page .mess-menu-status { min-height: 18px; margin: -12px 0 18px; color: var(--muted); font-size: 12px; }
 @media (max-width: 700px) {
   .admin-page .mess-meal-editor { padding: 16px; }
+  .admin-page .mess-meal-heading { margin: -16px -16px 0; padding: 12px 16px; }
   .admin-page .mess-admin-actions { align-items: flex-start; flex-direction: column; }
 }
