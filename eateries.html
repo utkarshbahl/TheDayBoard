@@ -6,27 +6,59 @@
   <meta name="description" content="Campus eateries and menus at LNMIIT.">
   <link rel="icon" href="assets/ethers-club-icon.png?v=20261212" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+  <script data-theme-bootstrap>
+(() => {
+  const root = document.documentElement;
+  let theme = "light";
+  try {
+    theme = localStorage.getItem("lnmiit-theme") === "dusk" ? "dusk" : "light";
+    if (localStorage.getItem("dayboard-theme-enabled") === "false") {
+      theme = "light";
+      root.dataset.themeEnabled = "false";
+    }
+  } catch (error) {
+    console.error("Theme preference could not be read.", error);
+  }
+  root.dataset.theme = theme;
+  root.classList.add("enhanced-ui");
+  const syncToggle = () => {
+    const toggle = document.querySelector(".theme-toggle");
+    const label = toggle?.querySelector("[data-theme-toggle-label]");
+    if (!toggle || !label) return false;
+    const isDusk = theme === "dusk";
+    label.textContent = isDusk ? "Dark" : "Light";
+    toggle.setAttribute("aria-pressed", String(isDusk));
+    return true;
+  };
+  if (!syncToggle()) {
+    const observer = new MutationObserver(() => {
+      if (syncToggle()) observer.disconnect();
+    });
+    observer.observe(root, { childList: true, subtree: true });
+  }
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261212b"><link rel="stylesheet" href="nav-rail.css?v=1"><link rel="stylesheet" href="eateries.css?v=2">
 </head>
 <body><div class="dayboard-loader" role="status" aria-label="Loading TheDayBoard"><span class="dayboard-loader-word" aria-hidden="true"><span>T</span><span>h</span><span>e</span><span>D</span><span>a</span><span>y</span><span>B</span><span>o</span><span>a</span><span>r</span><span>d</span></span></div>
   <main>
     <nav class="nav wrap service-nav">
-      <div class="nav-start">
-        <a class="brand brand-desktop" href="index.html"><img class="brand-mark" src="assets/ethers-club-logo.png?v=20261212" alt="TheDayBoard"><span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span><span class="brand-byline" data-site-credit>by Ethers Club</span></span></a>
+      <div class="nav-start"><a class="mobile-home-link" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"></path></svg></a>
+        <a class="brand brand-desktop" href="index.html"><img class="brand-mark" src="assets/ethers-club-logo.png?v=20261212" alt="TheDayBoard"><span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span></span></a>
         <details class="campus-menu">
           <summary class="campus-trigger"><img class="brand-mark" src="assets/ethers-club-logo.png?v=20261212" alt="TheDayBoard"><span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span></span><span class="campus-chevron" aria-hidden="true"></span></summary>
-          <nav class="campus-dropdown" aria-label="Campus services"><span class="campus-dropdown-label">Campus services</span><a class="campus-nav-link" href="laundry.html">Laundry</a><a class="campus-nav-link" href="mess-menu.html">Mess</a><a class="campus-nav-link" href="bus-timings.html">Bus</a><a class="campus-nav-link" href="curriculum.html">Academics</a><a class="campus-nav-link" href="campus-map.html">Map</a><a class="campus-nav-link" href="placements.html">Placements</a><a class="campus-nav-link" href="clubs.html">Clubs</a><a class="campus-nav-link" href="surveys.html">Opinions</a><a class="campus-nav-link" href="eateries.html" aria-current="page">Eateries</a></nav>
+          <nav class="campus-dropdown" aria-label="Navigation"><span class="campus-dropdown-label">Menu</span> <a class="campus-nav-link" href="laundry.html"><span>Laundry</span><span class="campus-link-arrow" aria-hidden="true"></span></a> <a class="campus-nav-link" href="mess-menu.html"><span>Mess</span><span class="campus-link-arrow" aria-hidden="true"></span></a> <a class="campus-nav-link" href="bus-timings.html"><span>Bus</span><span class="campus-link-arrow" aria-hidden="true"></span></a> <a class="campus-nav-link" href="curriculum.html"><span>Academics</span><span class="campus-link-arrow" aria-hidden="true"></span></a> <a class="campus-nav-link" href="campus-map.html"><span>Map</span><span class="campus-link-arrow" aria-hidden="true"></span></a> <a class="campus-nav-link" href="placements.html"><span>Placements</span><span class="campus-link-arrow" aria-hidden="true"></span></a> <a class="campus-nav-link" href="clubs.html"><span>Clubs</span><span class="campus-link-arrow" aria-hidden="true"></span></a> <a class="campus-nav-link" href="surveys.html"><span>Opinions</span><span class="campus-link-arrow" aria-hidden="true"></span></a> <a class="campus-nav-link" href="eateries.html" aria-current="page"><span>Eateries</span><span class="campus-link-arrow" aria-hidden="true"></span></a></nav>
         </details>
-        <div class="nav-links" aria-label="Campus services">
-          <a class="nav-link" href="laundry.html">Laundry</a><a class="nav-link" href="mess-menu.html">Mess</a><a class="nav-link" href="bus-timings.html">Bus</a><a class="nav-link" href="curriculum.html">Academics</a><a class="nav-link" href="campus-map.html">Map</a><a class="nav-link" href="placements.html">Placements</a><a class="nav-link" href="clubs.html">Clubs</a><a class="nav-link" href="surveys.html">Opinions</a>
+        <div class="nav-links" aria-label="Navigation">
+          <a class="nav-link" href="laundry.html">Laundry</a> <a class="nav-link" href="mess-menu.html">Mess</a> <a class="nav-link" href="bus-timings.html">Bus</a> <a class="nav-link" href="curriculum.html">Academics</a> <a class="nav-link" href="campus-map.html">Map</a> <a class="nav-link" href="placements.html">Placements</a> <a class="nav-link" href="clubs.html">Clubs</a> <a class="nav-link" href="surveys.html">Opinions</a> <a class="nav-link" href="eateries.html" aria-current="page">Eateries</a>
         </div>
       </div>
-      <div class="nav-actions"><button class="theme-toggle" type="button" aria-label="Toggle Dusk dark mode" aria-pressed="false"><span class="theme-toggle-dot" aria-hidden="true"></span><span data-theme-toggle-label>Dusk</span></button></div>
+      <div class="nav-actions"><a class="sign-in-link" href="signin.html">Sign in</a><button class="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false"><span class="theme-toggle-dot" aria-hidden="true"></span><span data-theme-toggle-label>Light</span></button></div>
     </nav>
     <section class="eateries-page wrap">
       <header class="eateries-heading">
-        <p class="section-kicker">LNMIIT CAMPUS SERVICES</p>
+        <p class="section-kicker">Eateries</p>
         <h1><b>Eateries</b>.</h1>
         <p>Find campus food spots in one place. Menus will be added here as they are provided.</p>
       </header>
