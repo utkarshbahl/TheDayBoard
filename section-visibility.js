@@ -1,6 +1,6 @@
 const CACHE_KEY = "dayboard-section-visibility-v1";
 const sections = {
-  laundry: { path: "/", label: "Laundry status" },
+  laundry: { path: "/laundry", label: "Laundry status" },
   mess: { path: "/mess-menu", label: "Mess menu" },
   bus: { path: "/bus-timings", label: "Bus timings" },
   curriculum: { path: "/curriculum", label: "Academics" },

@@ -1,5 +1,5 @@
-import "./section-visibility.js?v=20261016";
-import "./brand.js?v=20261212";
+import "./section-visibility.js?v=20261214";
+import "./brand.js?v=20261214";
 import "./ui-polish.js";
 
 const THEME_KEY = "lnmiit-theme";
@@ -196,9 +196,7 @@ async function loadNavigationOrder() {
     console.error("Navigation order could not be loaded.", error);
     return;
   }
-  if (typeof data?.value !== "string") return;
-  const order = normalizeNavigationOrder(data.value);
-  if (!order) return;
+  const order = normalizeNavigationOrder(data?.value) ?? NAV_ORDER;
   applyNavigationOrder(order);
   writeLocalSetting(NAV_ORDER_CACHE_KEY, order.join(","));
 }
