@@ -1598,3 +1598,14 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
     display: none;
   }
 }
+
+@media (max-width: 480px) {
+  .admin-pulse-card,
+  .users-admin-total {
+    padding: 13px;
+  }
+  .admin-pulse-card strong,
+  .users-admin-total span {
+    font-size: 18px;
+  }
+}

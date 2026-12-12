@@ -763,6 +763,11 @@ html[data-theme="dusk"] .profile-save-message[data-tone="success"] {
     padding: 20px;
   }
   .avatar-dropzone {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .profile-id-hero,
+  .profile-account-footer {
     flex-wrap: wrap;
   }
   .avatar-presets-grid {
