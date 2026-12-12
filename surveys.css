@@ -94,12 +94,17 @@
   margin-top: 24px;
   min-height: 44px;
   padding: 12px 20px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--card-dark);
   border-radius: 12px;
-  background: var(--ink);
+  background: var(--card-dark);
   color: var(--on-dark);
   font: 800 13px Manrope, Arial, sans-serif;
   cursor: pointer;
+}
+html[data-theme="dusk"] .survey-submit {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--active-ink);
 }
 
 .survey-submit:disabled {

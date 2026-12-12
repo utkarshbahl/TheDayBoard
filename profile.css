@@ -130,7 +130,7 @@
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--card-dark);
   color: var(--on-dark);
   border: 2px solid var(--accent);
   flex: 0 0 auto;
@@ -330,7 +330,7 @@
 .avatar-upload-cta {
   padding: 8px 13px;
   border-radius: 999px;
-  background: var(--ink);
+  background: var(--card-dark);
   color: var(--on-dark);
   font: 800 11px Manrope, Arial, sans-serif;
   white-space: nowrap;
@@ -570,9 +570,9 @@
 .profile-save-btn {
   min-height: 44px;
   padding: 12px 24px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--card-dark);
   border-radius: 12px;
-  background: var(--ink);
+  background: var(--card-dark);
   color: var(--on-dark);
   font: 800 13px Manrope, Arial, sans-serif;
   cursor: pointer;
@@ -714,6 +714,12 @@ html[data-theme="dusk"] .suggestion-chip:hover {
 }
 
 html[data-theme="dusk"] .avatar-preset-btn[aria-pressed="true"] {
+  border-color: var(--accent) !important;
+}
+
+html[data-theme="dusk"] .profile-save-btn {
+  background: var(--accent) !important;
+  color: var(--active-ink) !important;
   border-color: var(--accent) !important;
 }
 

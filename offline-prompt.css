@@ -4,7 +4,7 @@
   z-index: 1100;
   margin: 0;
   padding: 10px 18px;
-  background: var(--ink);
+  background: var(--card-dark);
   color: var(--on-dark);
   font: 700 12px/1.5 Manrope, Arial, sans-serif;
   text-align: center;

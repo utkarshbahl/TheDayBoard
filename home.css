@@ -62,7 +62,7 @@
   height: 34px;
   border-radius: 50%;
   overflow: hidden;
-  background: var(--ink);
+  background: var(--card-dark);
   color: var(--on-dark);
   border: 1.5px solid var(--accent);
   font: 700 11px "DM Mono", monospace;

@@ -62,9 +62,13 @@
 }
 
 .eatery-tab.is-active {
-  background: var(--ink);
+  background: var(--card-dark);
   color: var(--on-dark);
   box-shadow: 0 4px 12px rgba(20, 40, 31, .16);
+}
+html[data-theme="dusk"] .eatery-tab.is-active {
+  background: var(--accent);
+  color: var(--active-ink);
 }
 
 .eatery-tab:focus-visible {
@@ -89,7 +93,7 @@
 }
 
 .eatery-card-featured {
-  background: var(--ink);
+  background: var(--card-dark);
   color: var(--on-dark);
   border-color: rgba(255, 255, 255, .14);
 }
@@ -147,7 +151,7 @@ html[data-theme="dusk"] .eatery-card-featured {
   margin-top: 22px;
   padding: 10px 15px;
   border-radius: 10px;
-  background: var(--ink);
+  background: var(--card-dark);
   color: var(--on-dark);
   font: 800 12px Manrope, Arial, sans-serif;
   text-decoration: none;

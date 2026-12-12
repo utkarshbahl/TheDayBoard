@@ -96,9 +96,14 @@
 }
 
 .club-filter.is-active {
-  border-color: var(--ink);
-  background: var(--ink);
+  border-color: var(--card-dark);
+  background: var(--card-dark);
   color: var(--on-dark);
+}
+html[data-theme="dusk"] .club-filter.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--active-ink);
 }
 
 .club-filter:focus-visible {
