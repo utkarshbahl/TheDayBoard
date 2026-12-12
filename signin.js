@@ -112,18 +112,26 @@ const updateSession = async (session) => {
   sessionText.textContent = `Signed in as ${session.user.email || "your Google account"}.`;
   renderProfileSummary(session, null);
 
-  const { data: profile, error } = await supabase
-    .from("user_profiles")
-    .select("id, display_name, username, avatar_url, updated_at")
-    .eq("id", session.user.id)
-    .maybeSingle();
+  const [{ data: profile, error }, { data: setupSetting }] = await Promise.all([
+    supabase
+      .from("user_profiles")
+      .select("id, display_name, username, avatar_url, updated_at")
+      .eq("id", session.user.id)
+      .maybeSingle(),
+    supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "profile_setup_required")
+      .maybeSingle(),
+  ]);
 
   if (!error && profile) {
     writeCachedProfile(session.user.id, profile);
     renderProfileSummary(session, profile);
   }
 
-  if (hadOAuthReturn && !error && !profile?.username) {
+  const setupRequired = setupSetting?.value !== "false";
+  if (hadOAuthReturn && setupRequired && !error && !profile?.username) {
     const setupUrl = new URL("profile.html", window.location.href);
     setupUrl.searchParams.set("setup", "1");
     if (returnPath && returnPath !== "/" && !/^\/profile(?:\.html)?$/i.test(returnPath)) {

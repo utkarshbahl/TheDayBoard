@@ -1,10 +1,49 @@
 import { supabase } from "./supabase.js";
 import { initializeMarksAdmin, loadMarksAdmin } from "./marks-calculator.js";
 import { MESS_DAYS, createMessMenuDataFromTable, isValidMessMenuData } from "./mess-menu-data.js";
-import "./brand.js?v=20261212";
+import {
+  getInitials,
+  isSafeAvatarUrl,
+  normalizeUsername,
+  validateDisplayName,
+  validateUsername,
+} from "./profile-utils.js";
+import "./brand.js?v=20261215";
 import "./ui-polish.js";
 
 const byId = (id) => document.getElementById(id);
+const escapeHtml = (value) =>
+  String(value ?? "").replace(/[&<>'"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[ch]);
+const csvCell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+
+function downloadCsv(filename, headers, rows) {
+  const csv = [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function withRequestTimeout(request, timeoutMs = 20000) {
+  let timeoutId;
+  const timeout = new Promise((_, reject) => {
+    timeoutId = window.setTimeout(() => reject(new Error("The request timed out. Check your connection and try again.")), timeoutMs);
+  });
+  return Promise.race([request, timeout]).finally(() => window.clearTimeout(timeoutId));
+}
+
+async function saveSiteSettingsPairs(pairs) {
+  const upsertResult = await supabase.from("site_settings").upsert(pairs, { onConflict: "key" });
+  if (!upsertResult.error) return null;
+  // Fallback for environments where site_settings INSERT policy hasn't been added yet
+  const updates = await Promise.all(
+    pairs.map((entry) => supabase.from("site_settings").update({ value: entry.value }).eq("key", entry.key)),
+  );
+  return updates.find((result) => result.error)?.error ?? null;
+}
+
 function bindToggleButtons(root = document) {
   root.querySelectorAll(".toggle-button[data-toggle-for]").forEach((button) => {
     if (button.dataset.bound === "true") return;
@@ -19,16 +58,16 @@ function bindToggleButtons(root = document) {
     button.addEventListener("click", () => {
       input.checked = !input.checked;
       sync();
+      input.dispatchEvent(new Event("change", { bubbles: true }));
     });
     sync();
   });
 }
+
 function syncToggleButtons(root = document) {
   root.querySelectorAll(".toggle-button[data-toggle-for]").forEach((button) => button._syncToggle?.());
 }
-let adminSurveys = [];
-let selectedAdminSurveyId = null;
-let surveyResultsLoaded = false;
+
 const pageNames = {
   "/": "Home",
   "/laundry": "Laundry status",
@@ -39,7 +78,10 @@ const pageNames = {
   "/placements": "Placements",
   "/clubs": "Campus clubs",
   "/surveys": "Campus opinions",
+  "/eateries": "Eateries",
+  "/profile": "User profiles",
 };
+
 const sections = [
   ["auth", "Sign-in requirement"],
   ["laundry", "Laundry status"],
@@ -53,80 +95,80 @@ const sections = [
   ["eateries", "Eateries"],
 ];
 
+const orderedSections = [
+  ["laundry.html", "Laundry"],
+  ["mess-menu.html", "Mess"],
+  ["bus-timings.html", "Bus"],
+  ["curriculum.html", "Academics"],
+  ["campus-map.html", "Map"],
+  ["placements.html", "Placements"],
+  ["clubs.html", "Clubs"],
+  ["surveys.html", "Opinions"],
+  ["eateries.html", "Eateries"],
+];
+
+let adminUsers = [];
+let userFilterMode = "all";
+let editingUserId = null;
+
+let adminSurveys = [];
+let selectedAdminSurveyId = null;
+let surveyResultsLoaded = false;
+let editingSurveyId = null;
+let currentSurveyDetails = { questions: [], responses: [], answers: [] };
+
 const themeToggle = byId("adminThemeToggle");
 const themeLabel = themeToggle?.querySelector("[data-theme-toggle-label]");
-const adminStyle = document.createElement("style");
-adminStyle.textContent = `
-  .theme-toggle[hidden] { display: none !important; }
-  .admin-section-nav { display: flex; gap: 8px; max-width: 760px; margin: 0 auto 18px; }
-  .admin-section-nav button, .admin-section-select { padding: 10px 13px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); color: var(--ink); font: 700 12px Manrope; cursor: pointer; }
-  .admin-section-nav button.is-active { background: var(--ink); color: var(--on-dark); border-color: var(--ink); }
-  .admin-section-select { display: none; width: 100%; }
-  .is-admin-section-hidden { display: none; }
-  .section-visibility-row { min-height: 66px; padding: 12px 0; }
-  .visibility-toggle { min-width: 125px; min-height: 42px; padding: 11px 16px; border-radius: 7px; font-size: 12px; }
-  .visibility-toggle[data-is-public=true] { background: #dcebdd; color: #23402e; }
-  .visibility-toggle[data-is-public=false] { background: #f0d7d2; color: #7d3027; }
-  .order-admin, .chatbot-admin-panel { margin-top: 38px; padding-top: 28px; border-top: 1px solid var(--line); }
-  .order-admin h2, .chatbot-admin-panel h2 { margin: 0 0 8px; font-size: 20px; }
-  .order-admin p, .chatbot-admin-panel > p { color: var(--muted); font-size: 13px; line-height: 1.6; }
-  .section-order-list { display: grid; gap: 9px; margin: 20px 0; }
-  .section-order-item { display: flex; align-items: center; gap: 13px; width: 100%; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); text-align: left; cursor: grab; font: 700 14px Manrope; }
-  .section-order-item:hover, .section-order-item:focus-visible { border-color: var(--accent); box-shadow: 0 4px 10px rgba(32,38,45,.08); }
-  .section-order-item span:last-child { margin-left: auto; color: var(--muted); font: 10px "DM Mono", monospace; text-transform: uppercase; }
-  .order-grip { color: var(--accent); font-size: 21px; }
-  .order-admin > button, .chatbot-admin-panel button[type=submit] { padding: 12px 16px; border: 0; border-radius: 6px; background: var(--ink); color: var(--on-dark); font: 800 12px Manrope; cursor: pointer; }
-  .admin-toggle-card { display: flex !important; align-items: center; gap: 13px; margin: 18px 0 !important; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; }
-  .admin-toggle-card input { width: 22px !important; height: 22px; accent-color: var(--ink); }
-  .admin-toggle-card small { display: block; margin-top: 4px; color: var(--muted); font-weight: 400; }
-  .survey-admin { margin-top: 38px; padding-top: 28px; border-top: 1px solid var(--line); }
-  .survey-admin h2 { margin: 0 0 8px; font-size: 18px; } .survey-admin p { color: var(--muted); font-size: 13px; line-height: 1.6; }
-  .survey-admin label { display: block; margin-top: 14px; font-size: 12px; font-weight: 800; } .survey-admin input[type=text], .survey-admin textarea, .survey-admin select { display: block; width: 100%; margin-top: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--ink); font: 13px Manrope; }
-  .survey-admin textarea { min-height: 80px; resize: vertical; } .survey-admin input[type=checkbox] { margin-right: 8px; accent-color: var(--ink); }
-  .users-admin { margin-top: 38px; padding-top: 28px; border-top: 1px solid var(--line); }
-  .users-admin h2 { margin: 0 0 8px; font-size: 18px; } .users-admin p { color: var(--muted); font-size: 13px; line-height: 1.6; }
-  .users-admin-total { display: block; margin: 18px 0; padding: 18px; border-radius: 8px; background: var(--ink); color: var(--on-dark); font: 700 30px "DM Mono", monospace; }
-  .users-admin-total small { display: block; margin-bottom: 8px; color: var(--accent); font: 10px "DM Mono", monospace; letter-spacing: 1px; }
-  .users-admin-list { border-top: 1px solid var(--line); } .users-admin-row { display: flex; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 13px; } .users-admin-row strong { display: block; } .users-admin-row small { display: block; margin-top: 4px; color: var(--muted); } .users-admin-date { color: var(--muted); white-space: nowrap; font: 11px "DM Mono", monospace; }
-  .chatbot-admin { margin-top: 34px; padding-top: 25px; border-top: 1px solid var(--line); } .chatbot-admin h3 { margin: 0 0 8px; font-size: 17px; } .chatbot-admin label { display: block; margin-top: 14px; font-size: 12px; font-weight: 800; } .chatbot-admin input, .chatbot-admin textarea, .chatbot-admin select { display: block; width: 100%; margin-top: 7px; padding: 11px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--ink); font: 13px Manrope; } .chatbot-admin textarea { min-height: 88px; resize: vertical; } .chatbot-admin input[type=checkbox] { display: inline-block; width: auto; margin: 0 8px 0 0; padding: 0; accent-color: var(--ink); } .chatbot-admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; } .chatbot-admin-stat { padding: 12px; border-radius: 6px; background: var(--ink); color: var(--on-dark); } .chatbot-admin-stat small { display: block; color: var(--accent); font: 10px "DM Mono", monospace; } .chatbot-admin-stat strong { display: block; margin-top: 7px; font: 700 22px "DM Mono", monospace; } .chatbot-admin-message { min-height: 18px; margin: 12px 0 0 !important; } .chatbot-admin button { padding: 10px 14px; border: 0; border-radius: 5px; background: var(--ink); color: var(--on-dark); font: 800 12px Manrope; cursor: pointer; } @media (max-width: 700px) { .chatbot-admin-stats { grid-template-columns: 1fr; } }
-  .settings-admin { margin-top: 38px; padding-top: 28px; border-top: 1px solid var(--line); } .settings-admin h2 { margin: 0 0 8px; font-size: 18px; } .settings-admin p { color: var(--muted); font-size: 13px; line-height: 1.6; } .settings-admin label { display: block; margin-top: 16px; font-size: 12px; font-weight: 800; } .settings-admin input { display: block; width: 100%; margin-top: 7px; padding: 11px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--ink); font: 13px Manrope; } .settings-admin input[type=checkbox] { display: inline-block; width: auto; margin: 0 8px 0 0; padding: 0; accent-color: var(--ink); } .settings-admin-actions { display: flex; align-items: center; gap: 14px; margin-top: 18px; } .settings-admin-actions button { padding: 10px 14px; border: 0; border-radius: 5px; background: var(--ink); color: var(--on-dark); font: 800 12px Manrope; cursor: pointer; } .settings-admin-message { min-height: 18px; margin: 0 !important; }
-  .analytics-panel { max-width: 960px; padding: 46px; border-radius: 18px; box-shadow: 11px 12px 0 var(--accent); } .admin-section-nav { max-width: 960px; gap: 10px; margin-bottom: 22px; overflow-x: auto; } .admin-section-nav button, .admin-section-select { min-height: 42px; padding: 11px 16px; border-radius: 999px; font-size: 12px; white-space: nowrap; } .section-visibility-row, .section-order-item, .admin-toggle-card { border-radius: 12px; } .section-visibility-row { padding: 16px 0; } .chatbot-admin-panel, .order-admin, .settings-admin, .survey-admin, .users-admin { padding-top: 34px; } .chatbot-admin-panel h2, .order-admin h2, .settings-admin h2, .survey-admin h2, .users-admin h2 { font-size: 24px; letter-spacing: -.8px; } .chatbot-admin form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; } .chatbot-admin form .admin-toggle-card, .chatbot-admin form .chatbot-admin-stats, .chatbot-admin form .settings-admin-actions { grid-column: 1 / -1; } .chatbot-admin form label { min-width: 0; } .chatbot-admin input, .chatbot-admin textarea, .chatbot-admin select, .survey-admin input[type=text], .survey-admin textarea, .survey-admin select, .settings-admin input { min-height: 44px; padding: 12px 13px; border-radius: 8px; font-size: 13px; outline: none; transition: border-color .18s, box-shadow .18s; } .chatbot-admin textarea, .survey-admin textarea { min-height: 108px; } .chatbot-admin input:focus, .chatbot-admin textarea:focus, .chatbot-admin select:focus, .survey-admin input:focus, .survey-admin textarea:focus, .survey-admin select:focus, .settings-admin input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,139,85,.18); } .admin-toggle-card { min-height: 80px; padding: 18px; box-shadow: 0 4px 0 var(--line); } .chatbot-admin-stats { gap: 12px; } .chatbot-admin-stat { min-height: 96px; padding: 17px; border-radius: 10px; } .chatbot-admin-stat strong { font-size: 28px; } .settings-admin-actions { align-items: center; } .settings-admin-actions button, .chatbot-admin button, .order-admin > button { min-height: 44px; padding: 12px 18px; border-radius: 8px; transition: transform .18s, filter .18s; } .settings-admin-actions button:hover, .chatbot-admin button:hover, .order-admin > button:hover { filter: brightness(1.12); transform: translateY(-1px); } @media (max-width: 700px) { .analytics-panel { padding: 28px 22px; } .chatbot-admin form { grid-template-columns: 1fr; } .chatbot-admin form .admin-toggle-card, .chatbot-admin form .chatbot-admin-stats, .chatbot-admin form .settings-admin-actions { grid-column: auto; } }
-  .chatbot-admin form label:not(.admin-toggle-card), .survey-admin form label, .settings-admin form label { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: 18px; line-height: 1.2; } .chatbot-admin form label:not(.admin-toggle-card) input, .chatbot-admin form label:not(.admin-toggle-card) select, .chatbot-admin form label:not(.admin-toggle-card) textarea, .survey-admin form label input, .survey-admin form label select, .survey-admin form label textarea, .settings-admin form label input { display: block; width: 100%; margin: 0; box-sizing: border-box; } .chatbot-admin form .admin-toggle-card { flex-direction: row; align-items: center; }
-  .admin-data-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; } .admin-data-actions button { padding: 9px 11px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); color: var(--ink); font: 800 12px Manrope; cursor: pointer; } .admin-data-actions button:hover, .admin-data-actions button:focus-visible { border-color: var(--ink); } .users-admin-filter { display: block; width: 100%; margin: 16px 0; padding: 11px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--ink); font: 13px Manrope; }
-  .survey-question-editor { margin-top: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 7px; } .survey-question-editor-header { display: flex; justify-content: space-between; gap: 12px; align-items: center; } .survey-question-editor-header strong { font-size: 13px; } .survey-question-editor button, .survey-admin-action { padding: 9px 11px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); color: var(--ink); font: 800 12px Manrope; cursor: pointer; } .survey-publish { margin-top: 18px; border: 0; background: var(--ink); color: var(--on-dark); }
-  .survey-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; } .survey-options input { margin-top: 0 !important; } .survey-admin-message { min-height: 18px; margin: 12px 0 0 !important; } .survey-admin-message.is-error { color: var(--red); } .survey-results { margin-top: 34px; } .survey-result-card { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); } .survey-result-card h3 { margin: 0; font-size: 14px; } .survey-bar-row { display: grid; grid-template-columns: minmax(90px, .8fr) minmax(0, 2fr) 38px; gap: 10px; align-items: center; margin-top: 10px; font-size: 12px; } .survey-bar { height: 9px; overflow: hidden; border-radius: 999px; background: var(--line); } .survey-bar i { display: block; height: 100%; background: var(--ink); } .survey-written-answer { margin: 10px 0 0; padding: 11px; border-radius: 5px; background: var(--surface-muted); color: var(--ink) !important; font-size: 12px !important; white-space: pre-wrap; } .survey-written-answer small { display: block; margin-bottom: 5px; color: var(--muted); font: 10px "DM Mono", monospace; }
-  @media (max-width: 700px) { .admin-section-nav { display: block; } .admin-section-nav button { display: none; } .admin-section-select { display: block; } }
-  .admin-page .toggle-input { position: absolute; width: 1px !important; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; } .admin-page .toggle-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 11px 18px; border: 0; border-radius: 8px; background: #e4eee5; color: #23402e; font: 800 12px Manrope; cursor: pointer; transition: background-color .18s, transform .18s, box-shadow .18s; } .admin-page .toggle-button::before { content: "✓"; display: grid; place-items: center; width: 20px; height: 20px; margin-right: 9px; border-radius: 5px; background: var(--ink); color: var(--on-dark); font-size: 13px; } .admin-page .toggle-button[data-checked=false] { background: #f0d7d2; color: #7d3027; } .admin-page .toggle-button[data-checked=false]::before { content: "×"; background: #7d3027; } .admin-page .toggle-button:hover, .admin-page .toggle-button:focus-visible { transform: translateY(-1px); box-shadow: 0 4px 0 var(--line); outline: none; } .admin-page .admin-toggle-card .toggle-button { justify-content: flex-start; min-width: 154px; } .admin-page .admin-toggle-card { flex-wrap: wrap; }
-`;
-document.head.append(adminStyle);
 
 function initializeTheme() {
   if (!themeToggle || !themeLabel) return;
   const root = document.documentElement;
   const applyTheme = (theme) => {
-    root.toggleAttribute("data-theme", theme === "dusk");
-    themeToggle.setAttribute("aria-pressed", String(theme === "dusk"));
-    themeLabel.textContent = theme === "dusk" ? "Dark" : "Light";
+    const isDusk = theme === "dusk";
+    root.dataset.theme = isDusk ? "dusk" : "light";
+    themeToggle.setAttribute("aria-pressed", String(isDusk));
+    themeLabel.textContent = isDusk ? "Dark" : "Light";
   };
+
   let theme = "light";
   try {
     const savedTheme = localStorage.getItem("lnmiit-theme");
     theme = savedTheme === "dusk" || savedTheme === "light" ? savedTheme : "light";
-  } catch (error) { console.error("Theme preference could not be read.", error); }
+  } catch (error) {
+    console.error("Theme preference could not be read.", error);
+  }
   applyTheme(theme);
+
   themeToggle.addEventListener("click", () => {
-    const next = root.hasAttribute("data-theme") ? "light" : "dusk";
-    try { localStorage.setItem("lnmiit-theme", next); } catch (error) { console.error("Theme preference could not be saved.", error); }
+    const next = root.dataset.theme === "dusk" ? "light" : "dusk";
+    try {
+      localStorage.setItem("lnmiit-theme", next);
+    } catch (error) {
+      console.error("Theme preference could not be saved.", error);
+    }
     applyTheme(next);
   });
-  supabase.from("site_settings").select("value").eq("key", "theme_enabled").maybeSingle().then(({ data, error }) => {
-    if (error) { console.error("Theme availability could not be loaded.", error); return; }
-    if (data?.value === "false") {
-      applyTheme("light");
-      themeToggle.hidden = true;
-      try { localStorage.setItem("lnmiit-theme", "light"); } catch (storageError) { console.error("Light theme preference could not be saved.", storageError); }
-    }
-  });
+
+  supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", "theme_enabled")
+    .maybeSingle()
+    .then(({ data, error }) => {
+      if (error) {
+        console.error("Theme availability could not be loaded.", error);
+        return;
+      }
+      if (data?.value === "false") {
+        applyTheme("light");
+        themeToggle.hidden = true;
+        try {
+          localStorage.setItem("lnmiit-theme", "light");
+        } catch (storageError) {
+          console.error("Light theme preference could not be saved.", storageError);
+        }
+      }
+    });
 }
 
 function showLogin(message = "") {
@@ -148,127 +190,572 @@ function createSectionNav() {
   nav.id = "adminSectionNav";
   nav.className = "admin-section-nav";
   nav.setAttribute("aria-label", "Admin sections");
-  nav.innerHTML = `<button type="button" data-section="traffic" class="is-active">Traffic</button><button type="button" data-section="mess">Mess</button><button type="button" data-section="users">Users</button><button type="button" data-section="surveys">Opinions</button><button type="button" data-section="marks">Marks</button><button type="button" data-section="visibility">Hide tabs</button><button type="button" data-section="order">Order</button><button type="button" data-section="settings">Settings</button><select class="admin-section-select" aria-label="Admin section"><option value="traffic">Traffic</option><option value="mess">Mess</option><option value="users">Users</option><option value="surveys">Opinions</option><option value="marks">Marks calculator</option><option value="visibility">Hide tabs</option><option value="order">Order</option><option value="settings">Settings</option></select>`;
+  const tabs = [
+    ["traffic", "Overview"],
+    ["users", "Users & Profiles"],
+    ["laundry", "Laundry"],
+    ["mess", "Mess"],
+    ["surveys", "Opinions"],
+    ["marks", "Marks"],
+    ["visibility", "Pages & Notices"],
+    ["order", "Nav Order"],
+    ["settings", "Settings & Health"],
+  ];
+  nav.innerHTML = `${tabs
+    .map(([id, label], index) => `<button type="button" data-section="${id}"${index === 0 ? ' class="is-active"' : ""}>${label}</button>`)
+    .join("")}<select class="admin-section-select" aria-label="Admin section">${tabs
+    .map(([id, label]) => `<option value="${id}">${label}</option>`)
+    .join("")}</select>`;
+
   byId("analyticsPanel").before(nav);
-  byId("analyticsPanel").querySelector(".analytics-topline")?.insertAdjacentHTML("beforeend", '<div class="admin-data-actions"><button type="button" id="refreshTraffic">Refresh</button><button type="button" id="exportTraffic">Export CSV</button></div>');
-  byId("refreshTraffic")?.addEventListener("click", () => loadAnalytics());
+  byId("refreshTraffic")?.addEventListener("click", () => void loadOverviewData());
   byId("exportTraffic")?.addEventListener("click", exportTraffic);
+
   nav.addEventListener("click", (event) => {
     const button = event.target.closest("[data-section]");
     if (button) setSection(button.dataset.section);
   });
   nav.querySelector("select").addEventListener("change", (event) => setSection(event.target.value));
+
+  byId("adminPulseGrid")?.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-jump-section]");
+    if (card) setSection(card.dataset.jumpSection);
+  });
 }
 
 function setSection(section) {
-  const validSections = ["traffic", "mess", "users", "surveys", "marks", "visibility", "order", "settings"];
+  const validSections = ["traffic", "users", "laundry", "mess", "surveys", "marks", "visibility", "order", "settings"];
   if (!validSections.includes(section)) section = "traffic";
   try {
     localStorage.setItem("dayboard-admin-section", section);
   } catch (error) {
     console.error("Admin section preference could not be saved.", error);
   }
-  [".analytics-topline", ".analytics-subtitle", ".traffic-stats", ".traffic-breakdown"].forEach((selector) => {
-    document.querySelector(selector)?.classList.toggle("is-admin-section-hidden", section !== "traffic");
-  });
-  byId("sectionVisibilityPanel")?.classList.toggle("is-admin-section-hidden", section !== "visibility");
-  byId("surveyAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "surveys");
+
+  byId("adminOverviewSection")?.classList.toggle("is-admin-section-hidden", section !== "traffic");
   byId("usersAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "users");
-  byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "settings");
+  byId("laundryAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "laundry");
   byId("messAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "mess");
-  byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "order");
+  byId("surveyAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "surveys");
   byId("marksAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "marks");
-  if (section === "surveys" && !surveyResultsLoaded) { surveyResultsLoaded = true; loadSurveyResults(); }
-  if (section === "users") loadUsers(true);
-  if (section === "settings") loadSettings();
-  if (section === "mess") loadMessSettings();
-  if (section === "order") loadOrder();
-  if (section === "marks") loadMarksAdmin();
-  document.querySelectorAll("[data-section]").forEach((button) => button.classList.toggle("is-active", button.dataset.section === section));
+  byId("sectionVisibilityPanel")?.classList.toggle("is-admin-section-hidden", section !== "visibility");
+  byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "order");
+  byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "settings");
+
+  if (section === "traffic") void loadOverviewData();
+  if (section === "users") void loadUsers(true);
+  if (section === "laundry") void loadLaundryAdmin();
+  if (section === "mess") void loadMessSettings();
+  if (section === "surveys" && !surveyResultsLoaded) {
+    surveyResultsLoaded = true;
+    void loadSurveyResults();
+  }
+  if (section === "marks") void loadMarksAdmin();
+  if (section === "visibility") void loadPageNotices();
+  if (section === "order") void loadOrder();
+  if (section === "settings") void loadSettings();
+
+  document.querySelectorAll("[data-section]").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.section === section);
+  });
   const select = document.querySelector(".admin-section-select");
   if (select) select.value = section;
 }
 
-function createSettingsPanel() {
+// --- Overview & Traffic ---
+
+async function loadOverviewData() {
+  await Promise.allSettled([loadAnalytics(), loadPulseSummary()]);
+}
+
+async function loadPulseSummary() {
+  const [laundryResult, usersResult, visibilityResult, settingsResult] = await Promise.allSettled([
+    supabase.from("laundry_status").select("ready_token, updated_at").eq("id", 1).maybeSingle(),
+    supabase.rpc("admin_list_users"),
+    supabase.from("site_section_visibility").select("section_key, is_public"),
+    supabase.from("site_settings").select("key, value").in("key", ["announcement_text", "announcement_visible", "theme_enabled"]),
+  ]);
+
+  if (laundryResult.status === "fulfilled" && laundryResult.value.data) {
+    const token = String(laundryResult.value.data.ready_token ?? 0).padStart(3, "0");
+    byId("pulseLaundryToken").textContent = `#${token}`;
+    byId("pulseLaundryMeta").textContent = `Updated ${new Date(laundryResult.value.data.updated_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+  }
+
+  if (usersResult.status === "fulfilled" && !usersResult.value.error) {
+    const users = usersResult.value.data ?? [];
+    const withUsername = users.filter((u) => Boolean(u.username)).length;
+    byId("pulseUsersCount").textContent = String(users.length);
+    byId("pulseUsersMeta").textContent = `${withUsername} with @username`;
+  }
+
+  if (visibilityResult.status === "fulfilled" && !visibilityResult.value.error) {
+    const rows = visibilityResult.value.data ?? [];
+    const authRow = rows.find((r) => r.section_key === "auth");
+    const hiddenCount = rows.filter((r) => r.section_key !== "auth" && r.is_public === false).length;
+    byId("pulseAuthGate").textContent = authRow?.is_public === false ? "Required" : "Optional";
+    byId("pulseSectionsMeta").textContent = hiddenCount ? `${hiddenCount} hidden section${hiddenCount === 1 ? "" : "s"}` : "All sections public";
+  }
+
+  if (settingsResult.status === "fulfilled" && !settingsResult.value.error) {
+    const map = Object.fromEntries((settingsResult.value.data ?? []).map((r) => [r.key, r.value]));
+    const activeBanner = map.announcement_visible === "true" && map.announcement_text?.trim();
+    byId("pulseAnnouncement").textContent = activeBanner ? "Live" : "Off";
+    byId("pulseThemeMeta").textContent = map.theme_enabled === "false" ? "Light mode locked" : "Light & Dusk enabled";
+  }
+}
+
+async function loadAnalytics() {
+  const { data, error } = await supabase.rpc("get_site_traffic_analytics");
+  if (error) throw error;
+  byId("todayViews").textContent = data.today ?? 0;
+  byId("weekViews").textContent = data.week ?? 0;
+  byId("allViews").textContent = data.all ?? 0;
+  const breakdown = data.breakdown ?? {};
+  const maxViews = Math.max(1, ...Object.keys(pageNames).map((path) => Number(breakdown[path] ?? 0)));
+  byId("trafficBreakdown").replaceChildren(
+    ...Object.entries(pageNames).map(([path, name]) => {
+      const views = Number(breakdown[path] ?? 0);
+      const pct = Math.round((views / maxViews) * 100);
+      const row = document.createElement("div");
+      row.className = "traffic-row";
+      row.innerHTML = `<span>${escapeHtml(name)}</span><div class="traffic-bar-track"><div class="traffic-bar-fill" style="width:${pct}%"></div></div><span>${views} views</span>`;
+      return row;
+    }),
+  );
+}
+
+async function exportTraffic() {
+  try {
+    const { data } = await supabase.rpc("get_site_traffic_analytics");
+    const breakdown = data?.breakdown || {};
+    downloadCsv(
+      "thedayboard-traffic.csv",
+      ["Page", "Views (last 7 days)"],
+      Object.entries(pageNames).map(([path, name]) => [name, breakdown[path] ?? 0]),
+    );
+  } catch (error) {
+    console.error("Traffic export failed.", error);
+  }
+}
+
+// --- Users & Profiles Management ---
+
+function createUsersPanel() {
   const panel = document.createElement("section");
-  panel.id = "settingsAdminPanel";
-  panel.className = "settings-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">SITE CONFIGURATION</p><h2>Settings</h2><p>Manage your site identity and visitor announcements.</p></div><form id="siteSettingsForm"><section class="settings-group"><div class="settings-group-heading"><h3>Site identity</h3><p>Update the name and credit shown across the site.</p></div><div class="settings-fields"><label for="siteNameSetting">Site name<input id="siteNameSetting" name="site_name" maxlength="80" required></label><label for="siteCreditSetting">Credit or subtitle<input id="siteCreditSetting" name="site_credit" maxlength="120"></label></div></section><section class="settings-group"><div class="settings-group-heading"><h3>Announcement</h3><p>Show a temporary message to visitors. Add a link or expiry if needed.</p></div><div class="settings-fields"><label for="announcementTextSetting">Message<input id="announcementTextSetting" name="announcement_text" maxlength="240" placeholder="Optional message for every visitor"></label><label for="announcementLinkSetting">Link<input id="announcementLinkSetting" name="announcement_link" maxlength="300" placeholder="/surveys.html or https://..."></label><label for="announcementExpiresSetting">Expires<input id="announcementExpiresSetting" name="announcement_expires" type="datetime-local"></label><label class="settings-toggle-card"><input id="announcementVisibleSetting" class="toggle-input" name="announcement_visible" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="announcementVisibleSetting">Show announcement</button><span><strong>Visible across the site</strong><small>Visitors can see this announcement.</small></span></label><label class="settings-toggle-card"><input id="announcementImportantSetting" class="toggle-input" name="announcement_important" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="announcementImportantSetting">Mark as important</button><span><strong>Important announcement</strong><small>Give this message extra emphasis.</small></span></label></div></section><div class="settings-admin-actions"><button type="submit">Save settings</button><p id="siteSettingsMessage" class="settings-admin-message" role="status"></p></div></form>`;
+  panel.id = "usersAdminPanel";
+  panel.className = "users-admin is-admin-section-hidden";
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">IDENTITY &amp; PROFILES</p>
+      <h2>Users &amp; profiles</h2>
+      <p>Inspect registered Google accounts, personalized photos, display names, unique <code>@usernames</code>, and manage account status.</p>
+    </div>
+    <div class="users-stats-grid">
+      <article class="users-admin-total"><small>TOTAL USERS</small><span id="usersAdminTotal">-</span></article>
+      <article class="users-admin-total"><small>WITH @USERNAME</small><span id="usersAdminHandles">-</span></article>
+      <article class="users-admin-total"><small>CUSTOM PHOTO</small><span id="usersAdminPhotos">-</span></article>
+      <article class="users-admin-total"><small>DISABLED</small><span id="usersAdminDisabled">-</span></article>
+    </div>
+    <div class="users-toolbar">
+      <div class="users-filter-tabs" role="tablist" aria-label="Filter users">
+        <button type="button" class="users-filter-tab is-active" data-user-filter="all">All</button>
+        <button type="button" class="users-filter-tab" data-user-filter="with-handle">With @username</button>
+        <button type="button" class="users-filter-tab" data-user-filter="missing-handle">No @username</button>
+        <button type="button" class="users-filter-tab" data-user-filter="disabled">Disabled</button>
+      </div>
+      <div class="admin-data-actions" style="margin:0">
+        <button type="button" id="refreshUsers">Refresh</button>
+        <button type="button" id="exportUsers">Export CSV</button>
+      </div>
+    </div>
+    <input id="usersAdminFilter" class="users-admin-filter" type="search" placeholder="Search by display name, @username, or email" aria-label="Search users">
+    <div id="usersAdminList" class="users-admin-list"><p>Loading users...</p></div>
+  `;
   byId("analyticsPanel").append(panel);
-  byId("siteSettingsForm").addEventListener("submit", saveSettings);
-  bindToggleButtons(panel);
+
+  byId("refreshUsers").addEventListener("click", () => void loadUsers(true));
+  byId("exportUsers").addEventListener("click", exportUsers);
+  byId("usersAdminFilter").addEventListener("input", renderUsers);
+  panel.querySelectorAll(".users-filter-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      userFilterMode = tab.dataset.userFilter;
+      panel.querySelectorAll(".users-filter-tab").forEach((btn) => btn.classList.toggle("is-active", btn === tab));
+      renderUsers();
+    });
+  });
+
+  panel.addEventListener("click", (event) => {
+    const editBtn = event.target.closest("[data-edit-user-id]");
+    if (editBtn) {
+      openUserModal(editBtn.dataset.editUserId);
+    }
+  });
+
+  wireUserModal();
   return panel;
 }
 
-async function loadSettings() {
-  const nameInput = byId("siteNameSetting");
-  const creditInput = byId("siteCreditSetting");
-  if (!nameInput || !creditInput || nameInput.dataset.loaded === "true") return;
-  const { data, error } = await supabase.from("site_settings").select("key,value").in("key", ["site_name", "site_credit", "announcement_text", "announcement_visible", "announcement_important", "announcement_link", "announcement_expires"]);
-  if (error) {
-    byId("siteSettingsMessage").textContent = `Settings could not be loaded: ${error.message}`;
-    console.error("Site settings could not be loaded.", error);
-    return;
+function renderAvatarElement(avatarUrl, initials) {
+  const wrapper = document.createElement("span");
+  wrapper.className = "admin-user-avatar";
+  if (avatarUrl && isSafeAvatarUrl(avatarUrl)) {
+    const img = document.createElement("img");
+    img.src = avatarUrl;
+    img.alt = "";
+    wrapper.append(img);
+  } else {
+    wrapper.textContent = initials;
   }
-  const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
-  nameInput.value = values.site_name || "TheDayBoard";
-  creditInput.value = values.site_credit || "";
-  byId("announcementTextSetting").value = values.announcement_text || "";
-  byId("announcementLinkSetting").value = values.announcement_link || "";
-  byId("announcementExpiresSetting").value = values.announcement_expires ? values.announcement_expires.slice(0, 16) : "";
-  byId("announcementVisibleSetting").checked = values.announcement_visible === "true";
-  byId("announcementImportantSetting").checked = values.announcement_important === "true";
-  syncToggleButtons(byId("settingsAdminPanel"));
-  nameInput.dataset.loaded = "true";
+  return wrapper;
 }
 
-async function loadChatbotAnalytics() {
-  const { data, error } = await supabase.rpc("get_chatbot_analytics");
-  if (error) {
-    byId("chatbotSettingsMessage").textContent = `Request totals unavailable: ${error.message}. Run supabase-migration-chatbot.sql.`;
-    console.error("Chatbot analytics could not be loaded.", error);
+function renderUsers() {
+  const list = byId("usersAdminList");
+  const filter = byId("usersAdminFilter")?.value.trim().toLowerCase() || "";
+  if (!list) return;
+
+  const filtered = adminUsers.filter((user) => {
+    const matchesSearch = `${user.display_name || ""} ${user.username ? `@${user.username}` : ""} ${user.email || ""}`
+      .toLowerCase()
+      .includes(filter);
+    if (!matchesSearch) return false;
+    if (userFilterMode === "with-handle") return Boolean(user.username);
+    if (userFilterMode === "missing-handle") return !user.username;
+    if (userFilterMode === "disabled") return user.is_active === false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = "<p>No matching users.</p>";
     return;
   }
-  byId("chatbotTodayRequests").textContent = data?.today ?? 0;
-  byId("chatbotWeekRequests").textContent = data?.week ?? 0;
-  byId("chatbotAllRequests").textContent = data?.all ?? 0;
+
+  list.replaceChildren(
+    ...filtered.map((user) => {
+      const row = document.createElement("div");
+      row.className = "users-admin-row";
+      const active = user.is_active !== false;
+      const initials = getInitials(user.display_name, user.username, user.email);
+
+      const identity = document.createElement("div");
+      identity.className = "admin-user-identity";
+      identity.append(renderAvatarElement(user.avatar_url, initials));
+
+      const copy = document.createElement("div");
+      copy.className = "admin-user-copy";
+      copy.innerHTML = `
+        <div class="admin-user-headline">
+          <strong>${escapeHtml(user.display_name || "Unnamed user")}</strong>
+          ${user.username ? `<span class="admin-username-pill">@${escapeHtml(user.username)}</span>` : ""}
+          <span class="admin-status-pill${active ? "" : " is-disabled"}">${active ? "Active" : "Disabled"}</span>
+        </div>
+        <small>${escapeHtml(user.email || "No email")}</small>
+      `;
+      identity.append(copy);
+
+      const actions = document.createElement("div");
+      actions.className = "admin-user-actions";
+      actions.innerHTML = `
+        <time class="users-admin-date">${new Date(user.created_at).toLocaleDateString()}</time>
+        <button type="button" class="admin-secondary-btn" data-edit-user-id="${escapeHtml(user.id)}">Manage</button>
+      `;
+
+      row.append(identity, actions);
+      return row;
+    }),
+  );
 }
 
-async function saveSettings(event) {
+async function loadUsers(refresh = false) {
+  const list = byId("usersAdminList");
+  const total = byId("usersAdminTotal");
+  if (!list || !total || (list.dataset.loaded === "true" && !refresh)) return;
+  list.innerHTML = "<p>Loading users...</p>";
+  const { data, error } = await supabase.rpc("admin_list_users");
+  if (error) {
+    list.innerHTML = `<p>Users could not be loaded: ${escapeHtml(error.message || "Unknown database error")}</p>`;
+    console.error("Admin users could not be loaded.", error);
+    return;
+  }
+  const users = data ?? [];
+  adminUsers = users;
+  total.textContent = String(users.length);
+  byId("usersAdminHandles").textContent = String(users.filter((u) => Boolean(u.username)).length);
+  byId("usersAdminPhotos").textContent = String(users.filter((u) => Boolean(u.avatar_url)).length);
+  byId("usersAdminDisabled").textContent = String(users.filter((u) => u.is_active === false).length);
+  list.dataset.loaded = "true";
+  renderUsers();
+}
+
+function exportUsers() {
+  if (!adminUsers.length) return;
+  downloadCsv(
+    "thedayboard-users.csv",
+    ["Display Name", "Username", "Email", "Has Photo", "Status", "Signed Up"],
+    adminUsers.map((user) => [
+      user.display_name || "Unnamed user",
+      user.username ? `@${user.username}` : "",
+      user.email || "",
+      user.avatar_url ? "Yes" : "No",
+      user.is_active === false ? "Disabled" : "Active",
+      new Date(user.created_at).toISOString(),
+    ]),
+  );
+}
+
+function openUserModal(userId) {
+  const user = adminUsers.find((item) => item.id === userId);
+  if (!user) return;
+  editingUserId = user.id;
+
+  const avatar = byId("modalUserAvatar");
+  avatar.replaceChildren();
+  const initials = getInitials(user.display_name, user.username, user.email);
+  if (user.avatar_url && isSafeAvatarUrl(user.avatar_url)) {
+    const img = document.createElement("img");
+    img.src = user.avatar_url;
+    img.alt = "";
+    avatar.append(img);
+  } else {
+    avatar.textContent = initials;
+  }
+
+  byId("modalUserEmail").textContent = user.email || "No email";
+  byId("modalUserJoined").textContent = `Joined ${new Date(user.created_at).toLocaleDateString()}`;
+  byId("modalUserDisplayName").value = user.display_name || "";
+  byId("modalUserUsername").value = user.username || "";
+  byId("modalUserClearAvatar").checked = false;
+  byId("modalUserActive").checked = user.is_active !== false;
+  byId("adminUserModalMessage").textContent = "";
+  byId("adminUserModal").hidden = false;
+}
+
+function closeUserModal() {
+  editingUserId = null;
+  byId("adminUserModal").hidden = true;
+}
+
+function wireUserModal() {
+  byId("adminUserModalClose")?.addEventListener("click", closeUserModal);
+  byId("adminUserModalCancel")?.addEventListener("click", closeUserModal);
+  byId("adminUserModalForm")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!editingUserId) return;
+    const msg = byId("adminUserModalMessage");
+    const saveBtn = byId("adminUserModalSave");
+
+    const rawName = byId("modalUserDisplayName").value;
+    const cleanName = rawName.trim() ? validateDisplayName(rawName) : { valid: true, normalized: "" };
+    if (!cleanName.valid) {
+      msg.textContent = cleanName.error;
+      return;
+    }
+
+    const rawUsername = normalizeUsername(byId("modalUserUsername").value);
+    if (rawUsername) {
+      const usernameCheck = validateUsername(rawUsername);
+      if (!usernameCheck.valid) {
+        msg.textContent = usernameCheck.error;
+        return;
+      }
+    }
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving...";
+    msg.textContent = "";
+
+    const { error } = await supabase.rpc("admin_update_user_profile", {
+      p_user_id: editingUserId,
+      p_display_name: cleanName.normalized || null,
+      p_username: rawUsername || null,
+      p_clear_avatar: byId("modalUserClearAvatar").checked,
+      p_is_active: byId("modalUserActive").checked,
+    });
+
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Save profile";
+
+    if (error) {
+      msg.textContent =
+        error.code === "PGRST202"
+          ? "Run supabase-migration-admin-controls.sql in Supabase SQL Editor first."
+          : error.message || "Could not update user profile.";
+      return;
+    }
+
+    closeUserModal();
+    await loadUsers(true);
+    void loadPulseSummary();
+  });
+}
+
+// --- Laundry Live Control ---
+
+function createLaundryPanel() {
+  const panel = document.createElement("section");
+  panel.id = "laundryAdminPanel";
+  panel.className = "laundry-admin is-admin-section-hidden";
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">LIVE SERVICE COUNTER</p>
+      <h2>Laundry control</h2>
+      <p>Inspect and update the live laundry ready token stored in Supabase, compare with the public Firestore board, and set an optional Laundry page notice.</p>
+    </div>
+    <div class="laundry-admin-grid">
+      <div class="laundry-admin-live-card">
+        <span class="pulse-kicker">SUPABASE READY TOKEN</span>
+        <strong id="adminLaundryToken">—</strong>
+        <small id="adminLaundryUpdated">Loading...</small>
+        <small id="adminLaundryFirebase" style="margin-top:8px">Public board: checking...</small>
+      </div>
+      <form id="laundryAdminForm" class="laundry-admin-controls-card">
+        <div>
+          <span class="pulse-kicker">QUICK ADJUST</span>
+          <div class="laundry-quick-steps" style="margin-top:8px">
+            <button type="button" class="laundry-step-btn" data-token-delta="-5">-5</button>
+            <button type="button" class="laundry-step-btn" data-token-delta="-1">-1</button>
+            <button type="button" class="laundry-step-btn" data-token-delta="1">+1</button>
+            <button type="button" class="laundry-step-btn" data-token-delta="5">+5</button>
+            <button type="button" class="laundry-step-btn" id="adminLaundryReset">Reset 0</button>
+          </div>
+        </div>
+        <label>Ready token number
+          <input id="adminLaundryInput" type="number" min="0" step="1" required>
+        </label>
+        <label>Optional Laundry page notice
+          <input id="adminLaundryNotice" type="text" maxlength="200" placeholder="e.g. Counter closed 2–3 PM for lunch">
+        </label>
+        <div class="settings-admin-actions" style="margin-top:4px">
+          <button type="submit" id="adminLaundrySave" class="admin-primary-btn">Update laundry board</button>
+          <p id="adminLaundryMessage" class="settings-admin-message" role="status"></p>
+        </div>
+      </form>
+    </div>
+  `;
+  byId("analyticsPanel").append(panel);
+
+  panel.querySelectorAll("[data-token-delta]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = byId("adminLaundryInput");
+      const next = Math.max(0, (Number(input.value) || 0) + Number(btn.dataset.tokenDelta));
+      input.value = String(next);
+    });
+  });
+
+  byId("adminLaundryReset").addEventListener("click", () => {
+    byId("adminLaundryInput").value = "0";
+  });
+
+  byId("laundryAdminForm").addEventListener("submit", saveLaundryAdmin);
+  return panel;
+}
+
+async function loadLaundryAdmin() {
+  const message = byId("adminLaundryMessage");
+  const [{ data, error }, noticeResult] = await Promise.all([
+    supabase.from("laundry_status").select("ready_token, updated_at").eq("id", 1).maybeSingle(),
+    supabase.from("site_settings").select("value").eq("key", "laundry_notice").maybeSingle(),
+  ]);
+
+  if (error) {
+    message.textContent = `Could not load laundry status: ${error.message}`;
+  } else if (data) {
+    byId("adminLaundryToken").textContent = String(data.ready_token).padStart(3, "0");
+    byId("adminLaundryInput").value = String(data.ready_token);
+    byId("adminLaundryUpdated").textContent = `Updated ${new Date(data.updated_at).toLocaleString()}`;
+  }
+
+  if (!noticeResult.error && noticeResult.data) {
+    byId("adminLaundryNotice").value = noticeResult.data.value || "";
+  }
+
+  try {
+    const res = await fetch(
+      "https://firestore.googleapis.com/v1/projects/laundry-lnm/databases/(default)/documents/laundry/status",
+    );
+    if (res.ok) {
+      const doc = await res.json();
+      const val = doc?.fields?.readyThrough?.integerValue ?? doc?.fields?.readyThrough?.doubleValue;
+      byId("adminLaundryFirebase").textContent =
+        val !== undefined ? `Live public board: #${String(val).padStart(3, "0")}` : "Live public board: active";
+    }
+  } catch {
+    byId("adminLaundryFirebase").textContent = "Live public board: unreachable";
+  }
+}
+
+async function saveLaundryAdmin(event) {
   event.preventDefault();
-  const message = byId("siteSettingsMessage");
-  const updates = [
-    { key: "site_name", value: byId("siteNameSetting").value.trim() },
-    { key: "site_credit", value: byId("siteCreditSetting").value.trim() },
-    { key: "announcement_text", value: byId("announcementTextSetting").value.trim() },
-    { key: "announcement_link", value: byId("announcementLinkSetting").value.trim() },
-    { key: "announcement_expires", value: byId("announcementExpiresSetting").value ? new Date(byId("announcementExpiresSetting").value).toISOString() : "" },
-    { key: "announcement_visible", value: String(byId("announcementVisibleSetting").checked) },
-    { key: "announcement_important", value: String(byId("announcementImportantSetting").checked) },
-  ];
-  if (!updates[0].value) {
-    message.textContent = "Site name is required.";
+  const btn = byId("adminLaundrySave");
+  const msg = byId("adminLaundryMessage");
+  const nextToken = Number(byId("adminLaundryInput").value);
+  const notice = byId("adminLaundryNotice").value.trim();
+
+  if (!Number.isInteger(nextToken) || nextToken < 0) {
+    msg.textContent = "Enter a valid non-negative integer token.";
     return;
   }
-  const results = await Promise.all(updates.map((setting) =>
-    supabase.from("site_settings").update({ value: setting.value }).eq("key", setting.key),
-  ));
-  const error = results.find((result) => result.error)?.error;
-  if (error) {
-    message.textContent = `Settings could not be saved: ${error.message}`;
-    console.error("Site settings could not be saved.", error);
+
+  btn.disabled = true;
+  msg.textContent = "Saving...";
+  const [{ error: tokenError }, noticeError] = await Promise.all([
+    supabase.from("laundry_status").update({ ready_token: nextToken }).eq("id", 1),
+    saveSiteSettingsPairs([{ key: "laundry_notice", value: notice }]),
+  ]);
+  btn.disabled = false;
+
+  if (tokenError) {
+    msg.textContent = `Could not update token: ${tokenError.message}. Run supabase-migration-admin-controls.sql if admin role lacks update permission.`;
     return;
   }
-  message.textContent = "Settings saved.";
+  if (noticeError) {
+    msg.textContent = `Token updated, but notice failed: ${noticeError.message}`;
+    return;
+  }
+
+  byId("adminLaundryToken").textContent = String(nextToken).padStart(3, "0");
+  byId("adminLaundryUpdated").textContent = `Updated ${new Date().toLocaleTimeString()}`;
+  msg.textContent = "Laundry token and notice saved.";
+  void loadPulseSummary();
 }
+
+// --- Mess Menu & Timings ---
+
+let activeMessMealFilter = "all";
 
 function createMessPanel() {
   const panel = document.createElement("section");
   panel.id = "messAdminPanel";
   panel.className = "mess-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">MESS MANAGEMENT</p><h2>Mess</h2><p>Update meal times and the weekly menu. Shared items stay small and muted; daily menu items keep their larger text on the public page.</p></div><form id="messSettingsForm"><div id="messMealEditors"><p>Choose Mess to load the current menu.</p></div><div class="mess-admin-actions"><button type="submit">Save mess menu and times</button><p id="messSettingsMessage" role="status"></p></div></form>`;
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">MESS MANAGEMENT</p>
+      <h2>Mess menu &amp; timings</h2>
+      <p>Update meal times, shared items, and the 7-day menu. Filter by meal below or reset to the built-in HTML table.</p>
+    </div>
+    <div id="messMealTabs" class="mess-meal-tabs" role="tablist" aria-label="Filter mess meals"></div>
+    <form id="messSettingsForm">
+      <div id="messMealEditors"><p>Choose Mess to load the current menu.</p></div>
+      <div class="mess-admin-actions">
+        <button type="submit" class="admin-primary-btn">Save mess menu and times</button>
+        <button type="button" id="resetMessDefault" class="admin-secondary-btn">Load built-in default menu</button>
+        <p id="messSettingsMessage" role="status"></p>
+      </div>
+    </form>
+  `;
   byId("analyticsPanel").append(panel);
   byId("messSettingsForm").addEventListener("submit", saveMessSettings);
+  byId("resetMessDefault").addEventListener("click", async () => {
+    const msg = byId("messSettingsMessage");
+    try {
+      const defaults = await loadDefaultMessSettings();
+      renderMessSettings(defaults);
+      msg.textContent = "Loaded built-in menu defaults. Click Save to publish.";
+    } catch (error) {
+      msg.textContent = error.message;
+    }
+  });
   return panel;
 }
 
@@ -280,18 +767,53 @@ async function loadDefaultMessSettings() {
   return createMessMenuDataFromTable(page.getElementById("messMenuSource"));
 }
 
+function applyMessMealFilter() {
+  const editors = document.querySelectorAll("#messMealEditors .mess-meal-editor");
+  editors.forEach((editor) => {
+    editor.hidden = activeMessMealFilter !== "all" && editor.dataset.mealName !== activeMessMealFilter;
+  });
+  document.querySelectorAll("#messMealTabs .mess-meal-tab").forEach((tab) => {
+    tab.classList.toggle("is-active", tab.dataset.mealFilter === activeMessMealFilter);
+  });
+}
+
 function renderMessSettings(data) {
-  byId("messMealEditors").innerHTML = data.meals.map((meal, index) => {
-    const timeFields = ["weekday", "weekend"].map((period) => {
-      const timing = data.timings[period].find((item) => item.name === meal.name);
-      const periodName = period === "weekday" ? "Weekday" : "Weekend";
-      return `<label>${periodName} start<input type="time" data-period="${period}" data-boundary="start" value="${escapeHtml(timing.start)}" required></label><label>${periodName} end<input type="time" data-period="${period}" data-boundary="end" value="${escapeHtml(timing.end)}" required></label>`;
-    }).join("");
-    const dailyItems = meal.dailyItems.map((item, index) =>
-      `<label>${MESS_DAYS[index]} menu items (larger text)<textarea data-day-index="${index}" rows="3">${escapeHtml(item)}</textarea></label>`,
-    ).join("");
-    return `<fieldset class="mess-meal-editor" aria-labelledby="messMealHeading${index}" data-meal-name="${escapeHtml(meal.name)}"><div class="mess-meal-heading"><h3 id="messMealHeading${index}">${escapeHtml(meal.name)}</h3></div><h4>Meal times</h4><div class="mess-time-fields">${timeFields}</div><label>Shared / small items (light grey)<textarea data-field="shared" rows="3">${escapeHtml(meal.shared)}</textarea></label><h4>Daily menu</h4><div class="mess-daily-fields">${dailyItems}</div></fieldset>`;
-  }).join("");
+  const tabsRoot = byId("messMealTabs");
+  if (tabsRoot) {
+    const filters = ["all", ...data.meals.map((meal) => meal.name)];
+    tabsRoot.innerHTML = filters
+      .map(
+        (name) =>
+          `<button type="button" class="mess-meal-tab${name === activeMessMealFilter ? " is-active" : ""}" data-meal-filter="${escapeHtml(name)}">${name === "all" ? "All meals" : escapeHtml(name)}</button>`,
+      )
+      .join("");
+    tabsRoot.querySelectorAll(".mess-meal-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        activeMessMealFilter = tab.dataset.mealFilter;
+        applyMessMealFilter();
+      });
+    });
+  }
+
+  byId("messMealEditors").innerHTML = data.meals
+    .map((meal, index) => {
+      const timeFields = ["weekday", "weekend"]
+        .map((period) => {
+          const timing = data.timings[period].find((item) => item.name === meal.name);
+          const periodName = period === "weekday" ? "Weekday" : "Weekend";
+          return `<label>${periodName} start<input type="time" data-period="${period}" data-boundary="start" value="${escapeHtml(timing.start)}" required></label><label>${periodName} end<input type="time" data-period="${period}" data-boundary="end" value="${escapeHtml(timing.end)}" required></label>`;
+        })
+        .join("");
+      const dailyItems = meal.dailyItems
+        .map(
+          (item, dayIndex) =>
+            `<label>${MESS_DAYS[dayIndex]} menu items<textarea data-day-index="${dayIndex}" rows="2">${escapeHtml(item)}</textarea></label>`,
+        )
+        .join("");
+      return `<fieldset class="mess-meal-editor" aria-labelledby="messMealHeading${index}" data-meal-name="${escapeHtml(meal.name)}"><div class="mess-meal-heading"><h3 id="messMealHeading${index}">${escapeHtml(meal.name)}</h3></div><h4>Meal times</h4><div class="mess-time-fields">${timeFields}</div><label>Shared / daily staple items<textarea data-field="shared" rows="2">${escapeHtml(meal.shared)}</textarea></label><h4>Daily menu</h4><div class="mess-daily-fields">${dailyItems}</div></fieldset>`;
+    })
+    .join("");
+  applyMessMealFilter();
 }
 
 async function loadMessSettings() {
@@ -309,7 +831,6 @@ async function loadMessSettings() {
   }
   if (result.error) {
     message.textContent = `Mess settings could not be loaded: ${result.error.message}`;
-    console.error("Mess settings could not be loaded.", result.error);
     return;
   }
   if (!result.data) {
@@ -324,7 +845,6 @@ async function loadMessSettings() {
     message.textContent = result.data.value ? "Saved menu loaded." : "Current menu loaded. Save your changes to publish them.";
   } catch (error) {
     message.textContent = `Mess settings could not be prepared: ${error.message}`;
-    console.error("Mess settings could not be prepared.", error);
   }
 }
 
@@ -340,14 +860,16 @@ async function saveMessSettings(event) {
       shared: editor.querySelector('[data-field="shared"]').value.trim(),
       dailyItems: [...editor.querySelectorAll("[data-day-index]")].map((input) => input.value.trim()),
     })),
-    timings: Object.fromEntries(["weekday", "weekend"].map((period) => [
-      period,
-      editors.map((editor) => ({
-        name: editor.dataset.mealName,
-        start: editor.querySelector(`[data-period="${period}"][data-boundary="start"]`).value,
-        end: editor.querySelector(`[data-period="${period}"][data-boundary="end"]`).value,
-      })),
-    ])),
+    timings: Object.fromEntries(
+      ["weekday", "weekend"].map((period) => [
+        period,
+        editors.map((editor) => ({
+          name: editor.dataset.mealName,
+          start: editor.querySelector(`[data-period="${period}"][data-boundary="start"]`).value,
+          end: editor.querySelector(`[data-period="${period}"][data-boundary="end"]`).value,
+        })),
+      ]),
+    ),
   };
   if (!isValidMessMenuData(data)) {
     message.textContent = "Enter valid start and end times for every meal. End times must be later than start times.";
@@ -355,378 +877,416 @@ async function saveMessSettings(event) {
   }
   button.disabled = true;
   message.textContent = "Saving mess menu...";
-  let result;
-  try {
-    result = await supabase.from("site_settings").update({ value: JSON.stringify(data) })
-      .eq("key", "mess_menu_data").select("key").maybeSingle();
-  } catch (error) {
-    button.disabled = false;
-    message.textContent = "Mess menu could not be saved. Check your connection and try again.";
-    console.error("Mess menu could not be saved.", error);
-    return;
-  }
+  const error = await saveSiteSettingsPairs([{ key: "mess_menu_data", value: JSON.stringify(data) }]);
   button.disabled = false;
-  if (result.error) {
-    message.textContent = `Mess menu could not be saved: ${result.error.message}`;
-    console.error("Mess menu could not be saved.", result.error);
-    return;
-  }
-  if (!result.data) {
-    message.textContent = "Mess settings are not initialized. Run supabase-migration-mess-menu.sql first.";
+  if (error) {
+    message.textContent = `Mess menu could not be saved: ${error.message}`;
     return;
   }
   byId("messAdminPanel").dataset.loaded = "true";
-  message.textContent = "Mess menu and times saved. Reload the Mess page to see the changes.";
+  message.textContent = "Mess menu and times saved.";
 }
 
-const orderedSections = [
-  ["laundry.html", "Laundry"], ["mess-menu.html", "Mess"], ["bus-timings.html", "Bus"],
-  ["curriculum.html", "Academics"], ["campus-map.html", "Map"], ["placements.html", "Placements"],
-  ["clubs.html", "Clubs"], ["surveys.html", "Opinions"], ["eateries.html", "Eateries"],
-];
-
-function createChatbotPanel() {
-  const panel = document.createElement("section");
-  panel.id = "chatbotAdminPanel";
-  panel.className = "chatbot-admin-panel is-admin-section-hidden";
-  panel.innerHTML = `<h2>AI Chat controls</h2><p>Manage the chatbot separately from general site settings.</p><form id="chatbotSettingsForm"><label class="admin-toggle-card"><input id="chatbotEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="chatbotEnabledSetting">AI Chat visible</button><span><strong>AI Chat visibility</strong><small>Show the chatbot card, navigation link, and floating button.</small></span></label><label for="chatbotNameSetting">Assistant name<input id="chatbotNameSetting" maxlength="80"></label><label for="chatbotWelcomeSetting">Welcome message<input id="chatbotWelcomeSetting" maxlength="240"></label><label for="chatbotModelSetting">Pollinations model<select id="chatbotModelSetting"><option value="openai">OpenAI-compatible default</option><option value="mistral">Mistral</option></select></label><label for="chatbotInstructionsSetting">Additional instructions<textarea id="chatbotInstructionsSetting" maxlength="1000"></textarea></label><div class="chatbot-admin-stats"><div class="chatbot-admin-stat"><small>TODAY</small><strong id="chatbotTodayRequests">-</strong></div><div class="chatbot-admin-stat"><small>LAST 7 DAYS</small><strong id="chatbotWeekRequests">-</strong></div><div class="chatbot-admin-stat"><small>ALL TIME</small><strong id="chatbotAllRequests">-</strong></div></div><div class="settings-admin-actions"><button type="submit">Save AI Chat</button><p id="chatbotSettingsMessage" class="chatbot-admin-message" role="status"></p></div></form>`;
-  byId("analyticsPanel").append(panel);
-  byId("chatbotSettingsForm").addEventListener("submit", saveChatbotSettings);
-  bindToggleButtons(panel);
-  return panel;
-}
-
-async function loadChatbotSettings() {
-  const { data, error } = await supabase.from("site_settings").select("key,value").in("key", ["chatbot_enabled", "chatbot_name", "chatbot_welcome", "chatbot_model", "chatbot_instructions"]);
-  if (error) {
-    byId("chatbotSettingsMessage").textContent = `AI Chat settings could not be loaded: ${error.message}`;
-    return;
-  }
-  const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
-  byId("chatbotEnabledSetting").checked = values.chatbot_enabled !== "false";
-  byId("chatbotNameSetting").value = values.chatbot_name || "TheDayBoard AI";
-  byId("chatbotWelcomeSetting").value = values.chatbot_welcome || "Hi! I’m your campus assistant. What would you like to know?";
-  byId("chatbotModelSetting").value = values.chatbot_model === "openai-fast" ? "openai" : values.chatbot_model || "openai";
-  byId("chatbotInstructionsSetting").value = values.chatbot_instructions || "";
-  syncToggleButtons(byId("chatbotAdminPanel"));
-  loadChatbotAnalytics();
-}
-
-async function saveChatbotSettings(event) {
-  event.preventDefault();
-  const enabled = byId("chatbotEnabledSetting").checked;
-  const updates = [
-    { key: "chatbot_enabled", value: String(enabled) },
-    { key: "chatbot_name", value: byId("chatbotNameSetting").value.trim() || "TheDayBoard AI" },
-    { key: "chatbot_welcome", value: byId("chatbotWelcomeSetting").value.trim() || "Hi! I’m your campus assistant. What would you like to know?" },
-    { key: "chatbot_model", value: byId("chatbotModelSetting").value },
-    { key: "chatbot_instructions", value: byId("chatbotInstructionsSetting").value.trim() },
-  ];
-  const results = await Promise.all(updates.map((setting) => supabase.from("site_settings").update({ value: setting.value }).eq("key", setting.key)));
-  const error = results.find((result) => result.error)?.error;
-  const message = byId("chatbotSettingsMessage");
-  if (error) {
-    message.textContent = `AI Chat settings could not be saved: ${error.message}`;
-    return;
-  }
-  const visibility = await supabase.from("site_section_visibility").update({ is_public: enabled }).eq("section_key", "ai-chat");
-  if (visibility.error) {
-    message.textContent = `AI Chat saved, but visibility could not be updated: ${visibility.error.message}`;
-    return;
-  }
-  message.textContent = enabled ? "AI Chat is visible." : "AI Chat is hidden everywhere.";
-}
-
-function createOrderPanel() {
-  const panel = document.createElement("section");
-  panel.id = "orderAdminPanel";
-  panel.className = "order-admin is-admin-section-hidden";
-  panel.innerHTML = `<h2>Section order</h2><p>Drag the handles to set the order used on desktop navigation, mobile navigation, and the home page.</p><div id="sectionOrderList" class="section-order-list"></div><button id="saveSectionOrder" type="button">Save section order</button><p id="sectionOrderMessage" class="settings-admin-message" role="status"></p>`;
-  byId("analyticsPanel").append(panel);
-  byId("saveSectionOrder").addEventListener("click", saveOrder);
-  return panel;
-}
-
-async function loadOrder() {
-  const { data } = await supabase.from("site_settings").select("value").eq("key", "nav_order").maybeSingle();
-  const saved = data?.value?.split(",").map((item) => item.trim()).filter(Boolean) || [];
-  const order = [...saved, ...orderedSections.map(([path]) => path).filter((path) => !saved.includes(path))];
-  const list = byId("sectionOrderList");
-  list.replaceChildren(...order.map((path) => {
-    const item = document.createElement("button");
-    item.type = "button";
-    item.className = "section-order-item";
-    item.draggable = true;
-    item.dataset.path = path;
-    item.innerHTML = `<span class="order-grip" aria-hidden="true">☷</span><strong>${orderedSections.find(([entry]) => entry === path)?.[1] || path}</strong><span>Drag</span>`;
-    item.addEventListener("dragstart", () => item.classList.add("is-dragging"));
-    item.addEventListener("dragend", () => item.classList.remove("is-dragging"));
-    item.addEventListener("dragover", (event) => {
-      event.preventDefault();
-      const dragging = list.querySelector(".is-dragging");
-      if (dragging && dragging !== item) list.insertBefore(dragging, item);
-    });
-    return item;
-  }));
-}
-
-async function saveOrder() {
-  const value = [...document.querySelectorAll(".section-order-item")].map((item) => item.dataset.path).join(",");
-  const { error } = await supabase.from("site_settings").update({ value }).eq("key", "nav_order");
-  byId("sectionOrderMessage").textContent = error ? `Order could not be saved: ${error.message}` : "Order saved. Refresh the site to apply it.";
-}
-
-function createUsersPanel() {
-  const panel = document.createElement("section");
-  panel.id = "usersAdminPanel";
-  panel.className = "users-admin is-admin-section-hidden";
-  panel.innerHTML = `<h2>Registered users</h2><p>Google accounts that have signed in to TheDayBoard.</p><strong class="users-admin-total"><small>TOTAL USERS</small><span id="usersAdminTotal">-</span></strong><div class="admin-data-actions"><button type="button" id="refreshUsers">Refresh users</button><button type="button" id="exportUsers">Export CSV</button></div><input id="usersAdminFilter" class="users-admin-filter" type="search" placeholder="Search by name or email" aria-label="Search users"><div id="usersAdminList" class="users-admin-list"><p>Loading users...</p></div>`;
-  byId("analyticsPanel").append(panel);
-  byId("refreshUsers").addEventListener("click", () => loadUsers(true));
-  byId("exportUsers").addEventListener("click", exportUsers);
-  byId("usersAdminFilter").addEventListener("input", renderUsers);
-  return panel;
-}
-
-let adminUsers = [];
-
-function renderUsers() {
-  const list = byId("usersAdminList");
-  const filter = byId("usersAdminFilter")?.value.trim().toLowerCase() || "";
-  if (!list) return;
-  const users = adminUsers.filter((user) => `${user.display_name || ""} ${user.username || ""} ${user.email || ""}`.toLowerCase().includes(filter));
-  list.innerHTML = users.length ? users.map((user) => `<div class="users-admin-row"><span><strong>${escapeHtml(user.display_name || "Unnamed user")}${user.username ? ` <small>@${escapeHtml(user.username)}</small>` : ""}</strong><small>${escapeHtml(user.email || "No email")}</small></span><time class="users-admin-date">${new Date(user.created_at).toLocaleDateString()}</time></div>`).join("") : "<p>No matching users.</p>";
-}
-
-async function loadUsers(refresh = false) {
-  const list = byId("usersAdminList");
-  const total = byId("usersAdminTotal");
-  if (!list || !total || (list.dataset.loaded === "true" && !refresh)) return;
-  list.innerHTML = "<p>Loading users...</p>";
-  const { data, error } = await supabase.rpc("admin_list_users");
-  if (error) {
-    list.innerHTML = `<p>Users could not be loaded: ${escapeHtml(error.message || "Unknown database error")}</p>`;
-    console.error("Admin users could not be loaded.", error);
-    return;
-  }
-  const users = data ?? [];
-  adminUsers = users;
-  total.textContent = String(users.length);
-  list.dataset.loaded = "true";
-  renderUsers();
-}
-
-const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
-
-const csvCell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
-
-function downloadCsv(filename, headers, rows) {
-  const csv = [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
-function exportUsers() {
-  if (!adminUsers.length) return;
-  downloadCsv("thedayboard-users.csv", ["Name", "Username", "Email", "Signed up"], adminUsers.map((user) => [user.display_name || "Unnamed user", user.username ? `@${user.username}` : "", user.email || "", new Date(user.created_at).toISOString()]));
-}
-
-async function exportTraffic() {
-  try {
-    const { data } = await supabase.rpc("get_site_traffic_analytics");
-    const breakdown = data?.breakdown || {};
-    downloadCsv("thedayboard-traffic.csv", ["Page", "Views (last 7 days)"], Object.entries(pageNames).map(([path, name]) => [name, breakdown[path] ?? 0]));
-  } catch (error) {
-    console.error("Traffic export failed.", error);
-  }
-}
-
-function withRequestTimeout(request, timeoutMs = 20000) {
-  let timeoutId;
-  const timeout = new Promise((_, reject) => {
-    timeoutId = window.setTimeout(() => reject(new Error("The request timed out. Check your connection and try again.")), timeoutMs);
-  });
-  return Promise.race([request, timeout]).finally(() => window.clearTimeout(timeoutId));
-}
+// --- Campus Opinions / Surveys ---
 
 function questionEditor(number) {
   const question = document.createElement("fieldset");
   question.className = "survey-question-editor";
-  question.innerHTML = `<div class="survey-question-editor-header"><strong>Question ${number}</strong><button type="button" class="remove-survey-question">Remove</button></div><label>Question<input class="survey-question-prompt" type="text" maxlength="500" required></label><label>Answer type<select class="survey-question-type"><option value="mcq">Multiple choice</option><option value="written">Written answer</option></select></label><div class="survey-options"><input type="text" maxlength="200" placeholder="Option 1" required><input type="text" maxlength="200" placeholder="Option 2" required><input type="text" maxlength="200" placeholder="Option 3"><input type="text" maxlength="200" placeholder="Option 4"></div>`;
+  question.innerHTML = `<div class="survey-question-editor-header"><strong>Question ${number}</strong><button type="button" class="remove-survey-question admin-secondary-btn">Remove</button></div><label>Question<input class="survey-question-prompt" type="text" maxlength="500" required></label><label>Answer type<select class="survey-question-type"><option value="mcq">Multiple choice</option><option value="written">Written answer</option></select></label><div class="survey-options"><input type="text" maxlength="200" placeholder="Option 1" required><input type="text" maxlength="200" placeholder="Option 2" required><input type="text" maxlength="200" placeholder="Option 3"><input type="text" maxlength="200" placeholder="Option 4"></div>`;
   question.querySelector(".survey-question-type").addEventListener("change", (event) => {
     const options = question.querySelector(".survey-options");
     const isMcq = event.target.value === "mcq";
     options.hidden = !isMcq;
-    options.querySelectorAll("input").forEach((input, index) => { input.required = isMcq && index < 2; });
+    options.querySelectorAll("input").forEach((input, index) => {
+      input.required = isMcq && index < 2;
+    });
   });
-  question.querySelector(".remove-survey-question").addEventListener("click", () => { question.remove(); renumberQuestions(); });
+  question.querySelector(".remove-survey-question").addEventListener("click", () => {
+    question.remove();
+    renumberQuestions();
+  });
   return question;
 }
 
-function renumberQuestions() { document.querySelectorAll(".survey-question-editor").forEach((question, index) => { question.querySelector("strong").textContent = `Question ${index + 1}`; }); }
+function renumberQuestions() {
+  document.querySelectorAll(".survey-question-editor").forEach((question, index) => {
+    question.querySelector("strong").textContent = `Question ${index + 1}`;
+  });
+}
 
 function createSurveyPanel() {
   if (byId("surveyAdminPanel")) return byId("surveyAdminPanel");
   const panel = document.createElement("section");
   panel.id = "surveyAdminPanel";
   panel.className = "survey-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">FEEDBACK MANAGEMENT</p><h2>Campus opinions</h2><p>Create opinions, then review responses from the same place.</p></div><div class="survey-admin-layout"><section class="survey-builder"><div class="survey-panel-heading"><div><h3>Create an opinion</h3><p>Build a questionnaire with multiple-choice or written questions.</p></div></div><form id="surveyEditor"><div class="survey-basic-fields"><label>Title<input id="surveyTitle" type="text" maxlength="140" required></label><label>Description<textarea id="surveyDescription" maxlength="1000"></textarea></label><label class="survey-toggle-card"><input id="surveyCollectName" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="surveyCollectName">Collect names</button><span><strong>Identify respondents</strong><small>Leave off to keep answers anonymous.</small></span></label></div><section class="survey-question-section"><div class="survey-panel-heading survey-question-heading"><div><h4>Questions</h4><p>Add at least one question. Multiple choice needs two or more options.</p></div><button class="survey-admin-action" id="addSurveyQuestion" type="button">+ Add question</button></div><div id="surveyQuestionEditors"></div></section><div class="survey-publish-actions"><button class="survey-admin-action survey-publish" type="submit">Publish opinion</button><p class="survey-admin-message" role="status"></p></div></form></section><section class="survey-results"><div class="survey-panel-heading"><div><h3>Responses</h3><p>Choose an opinion to view its results and manage its details.</p></div></div><div id="surveyResults"><p>Loading results...</p></div></section></div>`;
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">FEEDBACK MANAGEMENT</p>
+      <h2>Campus opinions</h2>
+      <p>Create questionnaires, toggle open/closed state, export responses, and review answers.</p>
+    </div>
+    <div class="survey-admin-layout">
+      <section class="survey-builder">
+        <div class="survey-panel-heading">
+          <div><h3>Create an opinion</h3><p>Build a questionnaire with multiple-choice or written questions.</p></div>
+        </div>
+        <form id="surveyEditor">
+          <div class="survey-basic-fields">
+            <label>Title<input id="surveyTitle" type="text" maxlength="140" required></label>
+            <label>Survey password (optional)<input id="surveyPassword" type="password" maxlength="200" autocomplete="new-password" placeholder="Leave blank for public access"></label>
+            <label style="grid-column:1 / -1">Description<textarea id="surveyDescription" maxlength="1000"></textarea></label>
+            <label class="survey-toggle-card">
+              <input id="surveyCollectName" class="toggle-input" type="checkbox">
+              <button class="toggle-button" type="button" data-toggle-for="surveyCollectName">Collect names</button>
+              <span><strong>Identify respondents</strong><small>Leave off to keep answers anonymous.</small></span>
+            </label>
+          </div>
+          <section class="survey-question-section">
+            <div class="survey-panel-heading">
+              <div><h4>Questions</h4><p>Add at least one question.</p></div>
+              <button class="survey-admin-action admin-secondary-btn" id="addSurveyQuestion" type="button">+ Add question</button>
+            </div>
+            <div id="surveyQuestionEditors"></div>
+          </section>
+          <div class="survey-publish-actions">
+            <button class="survey-publish admin-primary-btn" type="submit">Publish opinion</button>
+            <p class="survey-admin-message" role="status"></p>
+          </div>
+        </form>
+      </section>
+      <section class="survey-results">
+        <div class="survey-panel-heading">
+          <div><h3>Responses</h3><p>Choose an opinion to view results, edit details, or export CSV.</p></div>
+        </div>
+        <div id="surveyResults"><p>Loading results...</p></div>
+      </section>
+    </div>
+  `;
   byId("analyticsPanel").append(panel);
   bindToggleButtons(panel);
   const editors = panel.querySelector("#surveyQuestionEditors");
-  const password = document.createElement("label");
-  password.className = "survey-password-field";
-  password.innerHTML = `Survey password (optional)<input id="surveyPassword" type="password" maxlength="200" autocomplete="new-password" placeholder="Leave blank for public access">`;
-  panel.querySelector(".survey-basic-fields").append(password);
   editors.append(questionEditor(1));
   panel.querySelector("#addSurveyQuestion").addEventListener("click", () => editors.append(questionEditor(editors.children.length + 1)));
   panel.querySelector("#surveyEditor").addEventListener("submit", publishSurvey);
+  wireSurveyModal();
   return panel;
 }
 
 async function publishSurvey(event) {
   event.preventDefault();
-  const form = event.currentTarget, message = form.querySelector(".survey-admin-message"), button = event.submitter || form.querySelector(".survey-publish");
+  const form = event.currentTarget;
+  const message = form.querySelector(".survey-admin-message");
+  const button = event.submitter || form.querySelector(".survey-publish");
   if (button.disabled) return;
   const questionNodes = [...form.querySelectorAll(".survey-question-editor")];
   const questions = questionNodes.map((node, index) => {
     const type = node.querySelector(".survey-question-type").value;
-    const options = type === "mcq" ? [...node.querySelectorAll(".survey-options input")].map((input) => input.value.trim()).filter(Boolean) : [];
-    return { position: index + 1, prompt: node.querySelector(".survey-question-prompt").value.trim(), question_type: type, options };
+    const options =
+      type === "mcq"
+        ? [...node.querySelectorAll(".survey-options input")].map((input) => input.value.trim()).filter(Boolean)
+        : [];
+    return {
+      position: index + 1,
+      prompt: node.querySelector(".survey-question-prompt").value.trim(),
+      question_type: type,
+      options,
+    };
   });
-  if (!questions.length || questions.some((question) => !question.prompt || (question.question_type === "mcq" && question.options.length < 2))) { message.textContent = "Every question needs a prompt, and multiple-choice questions need at least two options."; return; }
-  button.disabled = true; message.textContent = "Publishing?"; message.classList.remove("is-error");
+  if (!questions.length || questions.some((q) => !q.prompt || (q.question_type === "mcq" && q.options.length < 2))) {
+    message.textContent = "Every question needs a prompt, and multiple-choice questions need at least two options.";
+    return;
+  }
+  button.disabled = true;
+  message.textContent = "Publishing...";
+  message.classList.remove("is-error");
   try {
-    const { data: surveyId, error } = await withRequestTimeout(supabase.rpc("publish_survey", {
-      p_title: byId("surveyTitle").value.trim(),
-      p_description: byId("surveyDescription").value.trim(),
-      p_collect_name: byId("surveyCollectName").checked,
-      p_password: byId("surveyPassword").value,
-      p_questions: questions,
-    }));
+    const { data: surveyId, error } = await withRequestTimeout(
+      supabase.rpc("publish_survey", {
+        p_title: byId("surveyTitle").value.trim(),
+        p_description: byId("surveyDescription").value.trim(),
+        p_collect_name: byId("surveyCollectName").checked,
+        p_password: byId("surveyPassword").value,
+        p_questions: questions,
+      }),
+    );
     if (error) throw error;
-    form.reset(); form.querySelector("#surveyQuestionEditors").replaceChildren(questionEditor(1)); message.textContent = "Opinion published."; selectedAdminSurveyId = surveyId; surveyResultsLoaded = true; loadSurveyResults(true);
+    form.reset();
+    syncToggleButtons(form);
+    form.querySelector("#surveyQuestionEditors").replaceChildren(questionEditor(1));
+    message.textContent = "Opinion published.";
+    selectedAdminSurveyId = surveyId;
+    surveyResultsLoaded = true;
+    void loadSurveyResults(true);
   } catch (error) {
     console.error("Survey publication failed.", error);
     message.classList.add("is-error");
-    message.textContent = error?.code === "PGRST202" ? "The Opinions database migration has not been run yet." : (error?.message || "The opinion could not be published. Please try again.");
+    message.textContent =
+      error?.code === "PGRST202"
+        ? "The Opinions database migration has not been run yet."
+        : error?.message || "The opinion could not be published.";
   } finally {
     button.disabled = false;
   }
 }
 
 async function loadSurveyResults(refresh = false) {
-  const target = byId("surveyResults"); if (!target) return;
-  let surveys = adminSurveys, error = null;
-  if (refresh || !surveys.length) ({ data: surveys, error } = await supabase.from("surveys").select("id,title,description,collect_name,is_published,created_at").order("created_at", { ascending: false }));
-  if (error || !surveys?.length) { target.innerHTML = "<p>No opinions have been published yet.</p>"; return; }
+  const target = byId("surveyResults");
+  if (!target) return;
+  let surveys = adminSurveys;
+  let error = null;
+  if (refresh || !surveys.length) {
+    ({ data: surveys, error } = await supabase
+      .from("surveys")
+      .select("id,title,description,collect_name,is_published,created_at")
+      .order("created_at", { ascending: false }));
+  }
+  if (error || !surveys?.length) {
+    target.innerHTML = "<p>No opinions have been published yet.</p>";
+    return;
+  }
   adminSurveys = surveys;
-  if (!selectedAdminSurveyId || !surveys.some((item) => item.id === selectedAdminSurveyId)) selectedAdminSurveyId = surveys[0].id;
+  if (!selectedAdminSurveyId || !surveys.some((item) => item.id === selectedAdminSurveyId)) {
+    selectedAdminSurveyId = surveys[0].id;
+  }
   const survey = surveys.find((item) => item.id === selectedAdminSurveyId);
-  const [{ data: questions }, { data: responses }] = await Promise.all([supabase.from("survey_questions").select("id,prompt,question_type,options,position").eq("survey_id", survey.id).order("position"), supabase.from("survey_responses").select("id,respondent_name,submitted_at").eq("survey_id", survey.id)]);
+  const [{ data: questions }, { data: responses }] = await Promise.all([
+    supabase.from("survey_questions").select("id,prompt,question_type,options,position").eq("survey_id", survey.id).order("position"),
+    supabase.from("survey_responses").select("id,respondent_name,submitted_at").eq("survey_id", survey.id),
+  ]);
   const responseIds = (responses ?? []).map((response) => response.id);
-  const { data: answers } = responseIds.length ? await supabase.from("survey_answers").select("response_id,question_id,answer_text").in("response_id", responseIds) : { data: [] };
+  const { data: answers } = responseIds.length
+    ? await supabase.from("survey_answers").select("response_id,question_id,answer_text").in("response_id", responseIds)
+    : { data: [] };
+
+  currentSurveyDetails = { survey, questions: questions ?? [], responses: responses ?? [], answers: answers ?? [] };
   const responseById = new Map((responses ?? []).map((response) => [response.id, response]));
-  target.innerHTML = `<p><strong>${escapeHtml(survey.title)}</strong> \u00b7 ${responses?.length ?? 0} response${responses?.length === 1 ? "" : "s"}${survey.is_published ? " \u00b7 currently open" : ""}</p>${(questions ?? []).map((question) => {
-    const questionAnswers = (answers ?? []).filter((answer) => answer.question_id === question.id);
-    if (question.question_type === "mcq") { const counts = new Map(question.options.map((option) => [option, 0])); questionAnswers.forEach((answer) => counts.set(answer.answer_text, (counts.get(answer.answer_text) ?? 0) + 1)); const max = Math.max(1, ...counts.values()); return `<article class="survey-result-card"><h3>${escapeHtml(question.prompt)}</h3>${[...counts].map(([option, count]) => `<div class="survey-bar-row"><span>${escapeHtml(option)}</span><div class="survey-bar"><i style="width:${Math.round(count / max * 100)}%"></i></div><strong>${count}</strong></div>`).join("")}</article>`; }
-    return `<article class="survey-result-card"><h3>${escapeHtml(question.prompt)}</h3>${questionAnswers.length ? questionAnswers.map((answer) => `<p class="survey-written-answer">${survey.collect_name ? `<small>${escapeHtml(responseById.get(answer.response_id)?.respondent_name || "Unnamed")}</small>` : ""}${escapeHtml(answer.answer_text)}</p>`).join("") : "<p>No written responses yet.</p>"}</article>`;
-  }).join("")}`;
-  target.insertAdjacentHTML("afterbegin", `<label class="survey-result-picker">View or manage opinion<select id="surveyResultPicker">${surveys.map((item) => `<option value="${item.id}"${item.id === survey.id ? " selected" : ""}>${escapeHtml(item.title)}${item.is_published ? " (open)" : ""}</option>`).join("")}</select></label><div class="survey-result-actions"><button type="button" id="editSurvey">Edit details</button><button type="button" id="deleteSurvey">Delete survey</button></div>`);
-  byId("surveyResultPicker").addEventListener("change", (event) => { selectedAdminSurveyId = event.target.value; loadSurveyResults(); });
-  byId("editSurvey").addEventListener("click", editSelectedSurvey);
+
+  target.innerHTML = `<p><strong>${escapeHtml(survey.title)}</strong> · ${responses?.length ?? 0} response${responses?.length === 1 ? "" : "s"} · ${survey.is_published ? "Open" : "Closed"}</p>${(questions ?? [])
+    .map((question) => {
+      const questionAnswers = (answers ?? []).filter((answer) => answer.question_id === question.id);
+      if (question.question_type === "mcq") {
+        const counts = new Map(question.options.map((option) => [option, 0]));
+        questionAnswers.forEach((answer) => counts.set(answer.answer_text, (counts.get(answer.answer_text) ?? 0) + 1));
+        const max = Math.max(1, ...counts.values());
+        return `<article class="survey-result-card"><h3>${escapeHtml(question.prompt)}</h3>${[...counts]
+          .map(
+            ([option, count]) =>
+              `<div class="survey-bar-row"><span>${escapeHtml(option)}</span><div class="survey-bar"><i style="width:${Math.round((count / max) * 100)}%"></i></div><strong>${count}</strong></div>`,
+          )
+          .join("")}</article>`;
+      }
+      return `<article class="survey-result-card"><h3>${escapeHtml(question.prompt)}</h3>${
+        questionAnswers.length
+          ? questionAnswers
+              .map(
+                (answer) =>
+                  `<p class="survey-written-answer">${survey.collect_name ? `<small>${escapeHtml(responseById.get(answer.response_id)?.respondent_name || "Unnamed")}</small>` : ""}${escapeHtml(answer.answer_text)}</p>`,
+              )
+              .join("")
+          : "<p>No written responses yet.</p>"
+      }</article>`;
+    })
+    .join("")}`;
+
+  target.insertAdjacentHTML(
+    "afterbegin",
+    `<label class="survey-result-picker">View or manage opinion<select id="surveyResultPicker">${surveys
+      .map((item) => `<option value="${item.id}"${item.id === survey.id ? " selected" : ""}>${escapeHtml(item.title)} (${item.is_published ? "open" : "closed"})</option>`)
+      .join("")}</select></label><div class="survey-result-actions"><button type="button" id="editSurvey" class="admin-secondary-btn">Edit details</button><button type="button" id="exportSurveyCsv" class="admin-secondary-btn">Export CSV</button><button type="button" id="deleteSurvey" class="admin-secondary-btn">Delete</button></div>`,
+  );
+  byId("surveyResultPicker").addEventListener("change", (event) => {
+    selectedAdminSurveyId = event.target.value;
+    void loadSurveyResults();
+  });
+  byId("editSurvey").addEventListener("click", openSurveyModal);
+  byId("exportSurveyCsv").addEventListener("click", exportSelectedSurveyCsv);
   byId("deleteSurvey").addEventListener("click", deleteSelectedSurvey);
 }
 
-async function editSelectedSurvey() {
-  const survey = adminSurveys.find((item) => item.id === selectedAdminSurveyId); if (!survey) return;
-  const title = prompt("Opinion title", survey.title); if (title === null || !title.trim()) return;
-  const description = prompt("Opinion description", survey.description || ""); if (description === null) return;
-  const collectName = confirm("Select OK to collect respondent names. Select Cancel to keep responses anonymous.");
-  const password = prompt("Enter a new password. Leave it blank to remove password protection."); if (password === null) return;
-  const { error } = await supabase.from("surveys").update({ title: title.trim(), description: description.trim(), collect_name: collectName }).eq("id", survey.id);
-  if (error) { alert("The opinion could not be updated."); return; }
-  const { error: passwordError } = await supabase.rpc("set_survey_password", { p_survey_id: survey.id, p_password: password });
-  if (passwordError) { alert("The survey details changed, but its password could not be saved."); }
-  loadSurveyResults(true);
+function exportSelectedSurveyCsv() {
+  const { survey, questions, responses, answers } = currentSurveyDetails;
+  if (!survey || !responses.length) return;
+  const answerMap = new Map(answers.map((a) => [`${a.response_id}:${a.question_id}`, a.answer_text]));
+  const headers = ["Submitted At", ...(survey.collect_name ? ["Respondent"] : []), ...questions.map((q) => q.prompt)];
+  const rows = responses.map((resp) => [
+    new Date(resp.submitted_at).toISOString(),
+    ...(survey.collect_name ? [resp.respondent_name || "Anonymous"] : []),
+    ...questions.map((q) => answerMap.get(`${resp.id}:${q.id}`) || ""),
+  ]);
+  downloadCsv(`opinion-${survey.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`, headers, rows);
+}
+
+function openSurveyModal() {
+  const survey = adminSurveys.find((item) => item.id === selectedAdminSurveyId);
+  if (!survey) return;
+  editingSurveyId = survey.id;
+  byId("modalSurveyTitle").value = survey.title || "";
+  byId("modalSurveyDescription").value = survey.description || "";
+  byId("modalSurveyPassword").value = "";
+  byId("modalSurveyPublished").checked = Boolean(survey.is_published);
+  byId("modalSurveyCollectName").checked = Boolean(survey.collect_name);
+  byId("adminSurveyModalMessage").textContent = "";
+  byId("adminSurveyModal").hidden = false;
+}
+
+function closeSurveyModal() {
+  editingSurveyId = null;
+  byId("adminSurveyModal").hidden = true;
+}
+
+function wireSurveyModal() {
+  byId("adminSurveyModalClose")?.addEventListener("click", closeSurveyModal);
+  byId("adminSurveyModalCancel")?.addEventListener("click", closeSurveyModal);
+  byId("adminSurveyModalForm")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!editingSurveyId) return;
+    const msg = byId("adminSurveyModalMessage");
+    const saveBtn = byId("adminSurveyModalSave");
+    const title = byId("modalSurveyTitle").value.trim();
+    if (!title) {
+      msg.textContent = "Opinion title is required.";
+      return;
+    }
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving...";
+    msg.textContent = "";
+
+    const { error } = await supabase
+      .from("surveys")
+      .update({
+        title,
+        description: byId("modalSurveyDescription").value.trim(),
+        is_published: byId("modalSurveyPublished").checked,
+        collect_name: byId("modalSurveyCollectName").checked,
+      })
+      .eq("id", editingSurveyId);
+
+    if (error) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Save changes";
+      msg.textContent = `Could not update opinion: ${error.message}`;
+      return;
+    }
+
+    const password = byId("modalSurveyPassword").value;
+    const { error: passwordError } = await supabase.rpc("set_survey_password", {
+      p_survey_id: editingSurveyId,
+      p_password: password,
+    });
+
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Save changes";
+    if (passwordError) {
+      msg.textContent = "Details saved, but password update failed.";
+      return;
+    }
+
+    closeSurveyModal();
+    void loadSurveyResults(true);
+  });
 }
 
 async function deleteSelectedSurvey() {
   const survey = adminSurveys.find((item) => item.id === selectedAdminSurveyId);
   if (!survey || !confirm(`Delete "${survey.title}" and all of its responses? This cannot be undone.`)) return;
   const { error } = await supabase.from("surveys").delete().eq("id", survey.id);
-  if (error) { alert("The opinion could not be deleted."); return; }
-  selectedAdminSurveyId = null; loadSurveyResults(true);
+  if (error) {
+    alert(`The opinion could not be deleted: ${error.message}`);
+    return;
+  }
+  selectedAdminSurveyId = null;
+  void loadSurveyResults(true);
 }
 
-async function loadAnalytics() {
-  const { data, error } = await supabase.rpc("get_site_traffic_analytics");
-  if (error) throw error;
-  byId("todayViews").textContent = data.today ?? 0;
-  byId("weekViews").textContent = data.week ?? 0;
-  byId("allViews").textContent = data.all ?? 0;
-  const breakdown = data.breakdown ?? {};
-  byId("trafficBreakdown").replaceChildren(...Object.entries(pageNames).map(([path, name]) => {
-    const row = document.createElement("div");
-    row.className = "traffic-row";
-    row.innerHTML = `<span>${name}</span><span>${breakdown[path] ?? 0} views</span>`;
-    return row;
-  }));
-}
+// --- Pages, Visibility & Service Notices ---
 
 function createVisibilityPanel() {
   const panel = document.createElement("section");
   panel.id = "sectionVisibilityPanel";
-  panel.className = "section-visibility";
-  panel.innerHTML = `<h2>Public section visibility</h2><p>Temporarily hide any campus section from visitors. Hidden sections are removed from navigation and direct visits show an unavailable message.</p><div class="section-visibility-list"></div><p class="section-visibility-message" role="status"></p>`;
+  panel.className = "section-visibility is-admin-section-hidden";
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">ACCESS &amp; PAGE CONTROLS</p>
+      <h2>Pages, visibility &amp; notices</h2>
+      <p>Toggle public access for any campus section, require sign-in across the board, control Light/Dark mode availability, and post per-page notices.</p>
+    </div>
+    <div class="admin-data-actions">
+      <button type="button" id="showAllSectionsBtn">Make all sections public</button>
+    </div>
+    <div class="section-visibility-list"></div>
+    <p class="section-visibility-message" role="status"></p>
+    <form id="pageNoticesForm" class="page-notices-card">
+      <div class="settings-group-heading">
+        <h3>Per-page service notices</h3>
+        <p>Show a short banner on individual pages without affecting the rest of the site. Leave blank to hide.</p>
+      </div>
+      <div class="page-notices-grid">
+        <label>Bus timings notice<input id="busNoticeInput" maxlength="200" placeholder="e.g. Sunday schedule active today"></label>
+        <label>Placements notice<input id="placementsNoticeInput" maxlength="200" placeholder="e.g. Batch 2027 tracker updated"></label>
+        <label>Eateries notice<input id="eateriesNoticeInput" maxlength="200" placeholder="e.g. Night canteen open till 2 AM"></label>
+        <label>Laundry notice<input id="laundryNoticeNoticeInput" maxlength="200" placeholder="e.g. Token pickup until 8 PM"></label>
+      </div>
+      <div class="settings-admin-actions">
+        <button type="submit" class="admin-primary-btn">Save page notices</button>
+        <p id="pageNoticesMessage" class="settings-admin-message" role="status"></p>
+      </div>
+    </form>
+  `;
   byId("analyticsPanel").append(panel);
+
   panel.addEventListener("click", (event) => {
     const button = event.target.closest(".visibility-toggle, .theme-visibility-toggle");
     if (!button) return;
-    if (button.classList.contains("theme-visibility-toggle")) updateThemeAvailability(panel, button);
-    else updateVisibility(panel, button);
+    if (button.classList.contains("theme-visibility-toggle")) void updateThemeAvailability(panel, button);
+    else void updateVisibility(panel, button);
   });
+
+  byId("showAllSectionsBtn").addEventListener("click", async () => {
+    const msg = panel.querySelector(".section-visibility-message");
+    const keys = sections.filter(([k]) => k !== "auth").map(([k]) => k);
+    const { error } = await supabase.from("site_section_visibility").update({ is_public: true }).in("section_key", keys);
+    if (error) {
+      msg.textContent = `Could not update sections: ${error.message}`;
+      return;
+    }
+    await loadVisibility(panel);
+    msg.textContent = "All campus sections are now public.";
+    void loadPulseSummary();
+  });
+
+  byId("pageNoticesForm").addEventListener("submit", savePageNotices);
   return panel;
+}
+
+function createThemeVisibilityRow() {
+  const row = document.createElement("div");
+  row.className = "section-visibility-row";
+  row.innerHTML = `<strong>Light/Dark mode</strong><button type="button" class="visibility-toggle theme-visibility-toggle" data-theme-enabled="true" disabled aria-label="Change Light/Dark mode availability">Loading</button>`;
+  return row;
 }
 
 function renderVisibility(panel, rows) {
   const visibility = new Map(rows.map((row) => [row.section_key, row.is_public]));
-  panel.querySelector(".section-visibility-list").replaceChildren(...sections.map(([key, label]) => {
-    const row = document.createElement("div");
-    row.className = "section-visibility-row";
-    const name = document.createElement("strong");
-    name.textContent = label;
-    const button = document.createElement("button");
-    const isPublic = visibility.get(key) !== false;
-    button.type = "button";
-    button.className = "visibility-toggle";
-    button.dataset.sectionKey = key;
-    button.dataset.isPublic = String(isPublic);
-    button.textContent = key === "auth" ? (isPublic ? "Optional" : "Required") : (isPublic ? "Public" : "Hidden");
-    button.setAttribute("aria-pressed", String(isPublic));
-    row.append(name, button);
-    return row;
-  }), createThemeVisibilityRow(panel));
-}
-
-function createThemeVisibilityRow(panel) {
-  const row = document.createElement("div");
-  row.className = "section-visibility-row";
-  const name = document.createElement("strong");
-  name.textContent = "Light/Dark mode";
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "visibility-toggle theme-visibility-toggle";
-  button.dataset.themeEnabled = "true";
-  button.textContent = "Loading";
-  button.disabled = true;
-  button.setAttribute("aria-label", "Change Light/Dark mode availability");
-  row.append(name, button);
-  return row;
+  panel.querySelector(".section-visibility-list").replaceChildren(
+    ...sections.map(([key, label]) => {
+      const row = document.createElement("div");
+      row.className = "section-visibility-row";
+      const name = document.createElement("strong");
+      name.textContent = label;
+      const button = document.createElement("button");
+      const isPublic = visibility.get(key) !== false;
+      button.type = "button";
+      button.className = "visibility-toggle";
+      button.dataset.sectionKey = key;
+      button.dataset.isPublic = String(isPublic);
+      button.textContent = key === "auth" ? (isPublic ? "Optional" : "Required") : isPublic ? "Public" : "Hidden";
+      button.setAttribute("aria-pressed", String(isPublic));
+      row.append(name, button);
+      return row;
+    }),
+    createThemeVisibilityRow(),
+  );
 }
 
 async function loadVisibility(panel) {
@@ -746,78 +1306,438 @@ async function loadVisibility(panel) {
 }
 
 async function updateThemeAvailability(panel, button) {
-  const previous = button.dataset.themeEnabled === "true";
-  const enabled = !previous;
+  const enabled = !(button.dataset.themeEnabled === "true");
   const message = panel.querySelector(".section-visibility-message");
   button.disabled = true;
-  const { data, error } = await supabase.from("site_settings").update({ value: String(enabled) }).eq("key", "theme_enabled").select("key,value").maybeSingle();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .update({ value: String(enabled) })
+    .eq("key", "theme_enabled")
+    .select("key,value")
+    .maybeSingle();
   button.disabled = false;
   if (error || !data) {
-    message.textContent = error ? `Could not save theme setting: ${error.message}` : "Theme setting is missing. Run the site identity migration in Supabase first.";
-    console.error("Theme availability could not be saved.", error || new Error("theme_enabled setting is missing"));
+    message.textContent = error
+      ? `Could not save theme setting: ${error.message}`
+      : "Theme setting is missing. Run site identity migration first.";
     return;
   }
   button.dataset.themeEnabled = String(enabled);
   button.dataset.isPublic = String(enabled);
   button.textContent = enabled ? "Enabled" : "Disabled";
   if (!enabled) {
-    document.documentElement.removeAttribute("data-theme");
+    document.documentElement.dataset.theme = "light";
     themeToggle.hidden = true;
-    try { localStorage.setItem("lnmiit-theme", "light"); } catch (storageError) { console.error("Light theme preference could not be saved.", storageError); }
+    try {
+      localStorage.setItem("lnmiit-theme", "light");
+    } catch {}
   } else {
     themeToggle.hidden = false;
   }
-  message.textContent = enabled ? "Light/Dark mode is enabled." : "Light/Dark mode is disabled. Everyone will use Light mode.";
+  message.textContent = enabled ? "Light/Dark mode is enabled." : "Light/Dark mode is disabled.";
+  void loadPulseSummary();
 }
 
 async function updateVisibility(panel, button) {
   const nextValue = button.dataset.isPublic !== "true";
   button.disabled = true;
-  const { data, error } = await supabase.from("site_section_visibility").update({ is_public: nextValue }).eq("section_key", button.dataset.sectionKey).select("section_key, is_public").maybeSingle();
+  const { data, error } = await supabase
+    .from("site_section_visibility")
+    .update({ is_public: nextValue })
+    .eq("section_key", button.dataset.sectionKey)
+    .select("section_key, is_public")
+    .maybeSingle();
   button.disabled = false;
   if (error || !data) {
     panel.querySelector(".section-visibility-message").textContent = "Could not save that visibility change.";
-    console.error("Section visibility could not be updated.", error ?? "No row was updated.");
     return;
   }
   button.dataset.isPublic = String(data.is_public);
-  button.textContent = button.dataset.sectionKey === "auth"
-    ? (data.is_public ? "Optional" : "Required")
-    : (data.is_public ? "Public" : "Hidden");
+  button.textContent =
+    button.dataset.sectionKey === "auth"
+      ? data.is_public
+        ? "Optional"
+        : "Required"
+      : data.is_public
+        ? "Public"
+        : "Hidden";
   button.setAttribute("aria-pressed", String(data.is_public));
+  void loadPulseSummary();
 }
+
+async function loadPageNotices() {
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("key,value")
+    .in("key", ["bus_notice", "placements_notice", "eateries_notice", "laundry_notice"]);
+  if (error) return;
+  const map = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
+  byId("busNoticeInput").value = map.bus_notice || "";
+  byId("placementsNoticeInput").value = map.placements_notice || "";
+  byId("eateriesNoticeInput").value = map.eateries_notice || "";
+  byId("laundryNoticeNoticeInput").value = map.laundry_notice || "";
+}
+
+async function savePageNotices(event) {
+  event.preventDefault();
+  const msg = byId("pageNoticesMessage");
+  msg.textContent = "Saving...";
+  const error = await saveSiteSettingsPairs([
+    { key: "bus_notice", value: byId("busNoticeInput").value.trim() },
+    { key: "placements_notice", value: byId("placementsNoticeInput").value.trim() },
+    { key: "eateries_notice", value: byId("eateriesNoticeInput").value.trim() },
+    { key: "laundry_notice", value: byId("laundryNoticeNoticeInput").value.trim() },
+  ]);
+  msg.textContent = error ? `Could not save notices: ${error.message}` : "Page notices saved.";
+}
+
+// --- Section Order ---
+
+function createOrderPanel() {
+  const panel = document.createElement("section");
+  panel.id = "orderAdminPanel";
+  panel.className = "order-admin is-admin-section-hidden";
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">NAVIGATION &amp; HOME GRID</p>
+      <h2>Section order</h2>
+      <p>Drag rows or use the arrow buttons to set the order across desktop navigation, mobile navigation, and the home page.</p>
+    </div>
+    <div id="sectionOrderList" class="section-order-list"></div>
+    <div class="settings-admin-actions">
+      <button id="saveSectionOrder" type="button" class="admin-primary-btn">Save section order</button>
+      <button id="resetSectionOrder" type="button" class="admin-secondary-btn">Reset default order</button>
+      <p id="sectionOrderMessage" class="settings-admin-message" role="status"></p>
+    </div>
+  `;
+  byId("analyticsPanel").append(panel);
+  byId("saveSectionOrder").addEventListener("click", saveOrder);
+  byId("resetSectionOrder").addEventListener("click", () => {
+    renderOrderItems(orderedSections.map(([path]) => path));
+    byId("sectionOrderMessage").textContent = "Default order loaded. Click Save section order to apply.";
+  });
+  return panel;
+}
+
+function renderOrderItems(order) {
+  const list = byId("sectionOrderList");
+  list.replaceChildren(
+    ...order.map((path) => {
+      const item = document.createElement("div");
+      item.className = "section-order-item";
+      item.draggable = true;
+      item.dataset.path = path;
+      const label = orderedSections.find(([entry]) => entry === path)?.[1] || path;
+      item.innerHTML = `<span class="order-grip" aria-hidden="true">☷</span><strong>${escapeHtml(label)}</strong><div class="order-item-controls"><button type="button" class="order-move-btn" data-move="-1" aria-label="Move ${escapeHtml(label)} up">↑</button><button type="button" class="order-move-btn" data-move="1" aria-label="Move ${escapeHtml(label)} down">↓</button></div>`;
+      item.addEventListener("dragstart", () => item.classList.add("is-dragging"));
+      item.addEventListener("dragend", () => item.classList.remove("is-dragging"));
+      item.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        const dragging = list.querySelector(".is-dragging");
+        if (dragging && dragging !== item) list.insertBefore(dragging, item);
+      });
+      item.querySelectorAll(".order-move-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const dir = Number(btn.dataset.move);
+          if (dir < 0 && item.previousElementSibling) list.insertBefore(item, item.previousElementSibling);
+          else if (dir > 0 && item.nextElementSibling) list.insertBefore(item.nextElementSibling, item);
+        });
+      });
+      return item;
+    }),
+  );
+}
+
+async function loadOrder() {
+  const { data } = await supabase.from("site_settings").select("value").eq("key", "nav_order").maybeSingle();
+  const saved = data?.value?.split(",").map((item) => item.trim()).filter(Boolean) || [];
+  const order = [...saved, ...orderedSections.map(([path]) => path).filter((path) => !saved.includes(path))];
+  renderOrderItems(order);
+}
+
+async function saveOrder() {
+  const value = [...document.querySelectorAll(".section-order-item")].map((item) => item.dataset.path).join(",");
+  const error = await saveSiteSettingsPairs([{ key: "nav_order", value }]);
+  byId("sectionOrderMessage").textContent = error
+    ? `Order could not be saved: ${error.message}`
+    : "Order saved. Reload public pages to apply.";
+}
+
+// --- Settings, Profiles Policy & System Health ---
+
+function createSettingsPanel() {
+  const panel = document.createElement("section");
+  panel.id = "settingsAdminPanel";
+  panel.className = "settings-admin is-admin-section-hidden";
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">SITE CONFIGURATION</p>
+      <h2>Settings &amp; system health</h2>
+      <p>Manage site identity, visitor announcements, profile policies, default theme, and database status.</p>
+    </div>
+    <form id="siteSettingsForm">
+      <section class="settings-group">
+        <div class="settings-group-heading"><h3>Site identity</h3><p>Update the name and subtitle shown across TheDayBoard.</p></div>
+        <div class="settings-fields">
+          <label for="siteNameSetting">Site name<input id="siteNameSetting" name="site_name" maxlength="80" required></label>
+          <label for="siteCreditSetting">Credit or subtitle<input id="siteCreditSetting" name="site_credit" maxlength="120"></label>
+          <label for="defaultThemeSetting">Default theme for new visitors
+            <select id="defaultThemeSetting" name="default_theme">
+              <option value="light">Light (Warm Paper)</option>
+              <option value="dusk">Dark (Dusk)</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="settings-group">
+        <div class="settings-group-heading"><h3>Profile personalization rules</h3><p>Control how students create and customize their DayBoard profile.</p></div>
+        <div class="settings-fields">
+          <label class="settings-toggle-card">
+            <input id="profileSetupRequiredSetting" class="toggle-input" type="checkbox">
+            <button class="toggle-button" type="button" data-toggle-for="profileSetupRequiredSetting">Prompt new users</button>
+            <span><strong>Guide new Google sign-ins to Profile Studio</strong><small>Automatically sends first-time users without a @username to complete their profile.</small></span>
+          </label>
+          <label class="settings-toggle-card">
+            <input id="avatarUploadsEnabledSetting" class="toggle-input" type="checkbox">
+            <button class="toggle-button" type="button" data-toggle-for="avatarUploadsEnabledSetting">Allow photo uploads</button>
+            <span><strong>Custom profile photo uploads</strong><small>When off, users can still choose DayBoard badges, their Google photo, or initials.</small></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="settings-group">
+        <div class="settings-group-heading"><h3>Site-wide announcement</h3><p>Show a dismissible message banner at the top of public pages.</p></div>
+        <div class="settings-fields">
+          <label for="announcementTextSetting" style="grid-column:1 / -1">Message<input id="announcementTextSetting" name="announcement_text" maxlength="240" placeholder="Optional message for every visitor"></label>
+          <label for="announcementLinkSetting">Link<input id="announcementLinkSetting" name="announcement_link" maxlength="300" placeholder="/surveys.html or https://..."></label>
+          <label for="announcementExpiresSetting">Expires<input id="announcementExpiresSetting" name="announcement_expires" type="datetime-local"></label>
+          <label class="settings-toggle-card">
+            <input id="announcementVisibleSetting" class="toggle-input" name="announcement_visible" type="checkbox">
+            <button class="toggle-button" type="button" data-toggle-for="announcementVisibleSetting">Show announcement</button>
+            <span><strong>Visible across the site</strong><small>Visitors see this banner at the top of every page.</small></span>
+          </label>
+          <label class="settings-toggle-card">
+            <input id="announcementImportantSetting" class="toggle-input" name="announcement_important" type="checkbox">
+            <button class="toggle-button" type="button" data-toggle-for="announcementImportantSetting">Mark as important</button>
+            <span><strong>Important emphasis</strong><small>Highlights the announcement banner in accent ochre/gold.</small></span>
+          </label>
+          <div id="announcementPreview" class="announcement-live-preview" hidden></div>
+        </div>
+      </section>
+
+      <div class="settings-admin-actions">
+        <button type="submit" class="admin-primary-btn">Save settings</button>
+        <button type="button" id="clearAnnouncementBtn" class="admin-secondary-btn">Clear announcement</button>
+        <p id="siteSettingsMessage" class="settings-admin-message" role="status"></p>
+      </div>
+    </form>
+
+    <section class="settings-group" style="margin-top:20px">
+      <div class="settings-group-heading">
+        <h3>Database &amp; cache diagnostics</h3>
+        <p>Verify Supabase tables, RPCs, and Storage buckets powering the site, or clear cached browser settings.</p>
+      </div>
+      <div class="admin-data-actions">
+        <button type="button" id="runHealthCheckBtn">Run health check</button>
+        <button type="button" id="clearBrowserCachesBtn">Clear local caches</button>
+      </div>
+      <div id="healthCheckGrid" class="health-check-grid"></div>
+    </section>
+  `;
+  byId("analyticsPanel").append(panel);
+  byId("siteSettingsForm").addEventListener("submit", saveSettings);
+  bindToggleButtons(panel);
+
+  ["announcementTextSetting", "announcementVisibleSetting", "announcementImportantSetting", "announcementLinkSetting"].forEach((id) => {
+    byId(id)?.addEventListener("input", updateAnnouncementPreview);
+    byId(id)?.addEventListener("change", updateAnnouncementPreview);
+  });
+
+  byId("clearAnnouncementBtn")?.addEventListener("click", () => {
+    byId("announcementTextSetting").value = "";
+    byId("announcementLinkSetting").value = "";
+    byId("announcementExpiresSetting").value = "";
+    byId("announcementVisibleSetting").checked = false;
+    byId("announcementImportantSetting").checked = false;
+    syncToggleButtons(panel);
+    updateAnnouncementPreview();
+  });
+
+  byId("runHealthCheckBtn")?.addEventListener("click", () => void runHealthCheck());
+  byId("clearBrowserCachesBtn")?.addEventListener("click", () => {
+    ["dayboard-site-settings-v1", "dayboard-section-visibility-v1", "dayboard-nav-order-v1", "dayboard-user-profile-v1", "thedayboard-mess-menu-v1", "thedayboard-laundry-ready-token-v1"]
+      .forEach((key) => {
+        try { localStorage.removeItem(key); } catch {}
+      });
+    byId("siteSettingsMessage").textContent = "Cleared local DayBoard browser caches.";
+  });
+
+  return panel;
+}
+
+function updateAnnouncementPreview() {
+  const preview = byId("announcementPreview");
+  if (!preview) return;
+  const text = byId("announcementTextSetting").value.trim();
+  const visible = byId("announcementVisibleSetting").checked;
+  const important = byId("announcementImportantSetting").checked;
+  const link = byId("announcementLinkSetting").value.trim();
+  if (!text || !visible) {
+    preview.hidden = true;
+    return;
+  }
+  preview.hidden = false;
+  preview.className = `announcement-live-preview${important ? " is-important" : ""}`;
+  preview.innerHTML = `<strong>${important ? "IMPORTANT UPDATE" : "CAMPUS UPDATE"}:</strong> ${escapeHtml(text)}${link ? ` <u>Open details</u>` : ""}`;
+}
+
+async function loadSettings() {
+  const nameInput = byId("siteNameSetting");
+  if (!nameInput || nameInput.dataset.loaded === "true") return;
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("key,value")
+    .in("key", [
+      "site_name",
+      "site_credit",
+      "default_theme",
+      "profile_setup_required",
+      "profile_avatar_uploads_enabled",
+      "announcement_text",
+      "announcement_visible",
+      "announcement_important",
+      "announcement_link",
+      "announcement_expires",
+    ]);
+
+  if (error) {
+    byId("siteSettingsMessage").textContent = `Settings could not be loaded: ${error.message}`;
+    return;
+  }
+  const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
+  nameInput.value = values.site_name || "TheDayBoard";
+  byId("siteCreditSetting").value = values.site_credit || "";
+  byId("defaultThemeSetting").value = values.default_theme === "dusk" ? "dusk" : "light";
+  byId("profileSetupRequiredSetting").checked = values.profile_setup_required !== "false";
+  byId("avatarUploadsEnabledSetting").checked = values.profile_avatar_uploads_enabled !== "false";
+  byId("announcementTextSetting").value = values.announcement_text || "";
+  byId("announcementLinkSetting").value = values.announcement_link || "";
+  byId("announcementExpiresSetting").value = values.announcement_expires ? values.announcement_expires.slice(0, 16) : "";
+  byId("announcementVisibleSetting").checked = values.announcement_visible === "true";
+  byId("announcementImportantSetting").checked = values.announcement_important === "true";
+  syncToggleButtons(byId("settingsAdminPanel"));
+  updateAnnouncementPreview();
+  nameInput.dataset.loaded = "true";
+  void runHealthCheck();
+}
+
+async function saveSettings(event) {
+  event.preventDefault();
+  const message = byId("siteSettingsMessage");
+  const updates = [
+    { key: "site_name", value: byId("siteNameSetting").value.trim() },
+    { key: "site_credit", value: byId("siteCreditSetting").value.trim() },
+    { key: "default_theme", value: byId("defaultThemeSetting").value },
+    { key: "profile_setup_required", value: String(byId("profileSetupRequiredSetting").checked) },
+    { key: "profile_avatar_uploads_enabled", value: String(byId("avatarUploadsEnabledSetting").checked) },
+    { key: "announcement_text", value: byId("announcementTextSetting").value.trim() },
+    { key: "announcement_link", value: byId("announcementLinkSetting").value.trim() },
+    {
+      key: "announcement_expires",
+      value: byId("announcementExpiresSetting").value ? new Date(byId("announcementExpiresSetting").value).toISOString() : "",
+    },
+    { key: "announcement_visible", value: String(byId("announcementVisibleSetting").checked) },
+    { key: "announcement_important", value: String(byId("announcementImportantSetting").checked) },
+  ];
+  if (!updates[0].value) {
+    message.textContent = "Site name is required.";
+    return;
+  }
+  const error = await saveSiteSettingsPairs(updates);
+  message.textContent = error ? `Settings could not be saved: ${error.message}` : "Settings saved.";
+  if (!error) void loadPulseSummary();
+}
+
+async function runHealthCheck() {
+  const grid = byId("healthCheckGrid");
+  if (!grid) return;
+  grid.innerHTML = "<p>Checking database...</p>";
+  const checks = [
+    ["Site settings", () => supabase.from("site_settings").select("key").limit(1)],
+    ["Section visibility", () => supabase.from("site_section_visibility").select("section_key").limit(1)],
+    ["User profiles", () => supabase.from("user_profiles").select("id,username").limit(1)],
+    ["Username RPC", () => supabase.rpc("check_username_available", { candidate: "test_check" })],
+    ["Avatars bucket", () => supabase.storage.from("avatars").list("", { limit: 1 })],
+    ["Laundry status", () => supabase.from("laundry_status").select("ready_token").limit(1)],
+    ["Surveys", () => supabase.from("surveys").select("id").limit(1)],
+    ["Mark schemes", () => supabase.from("course_mark_schemes").select("course_code").limit(1)],
+  ];
+  const results = await Promise.all(
+    checks.map(async ([label, run]) => {
+      try {
+        const res = await run();
+        return { label, ok: !res.error };
+      } catch {
+        return { label, ok: false };
+      }
+    }),
+  );
+  grid.innerHTML = results
+    .map(
+      (item) =>
+        `<div class="health-check-item"><span>${escapeHtml(item.label)}</span><span class="health-pill" data-ok="${item.ok}">${item.ok ? "OK" : "Missing"}</span></div>`,
+    )
+    .join("");
+}
+
+// --- Bootstrap ---
 
 async function initializeAdmin() {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) return showLogin();
-  const { data: profile, error } = await supabase.from("user_profiles").select("is_active").eq("id", session.user.id).maybeSingle();
+  const { data: profile, error } = await supabase.from("user_profiles").select("is_active, display_name, username").eq("id", session.user.id).maybeSingle();
   const isAdmin = session.user.app_metadata?.role === "admin";
   if (error || !isAdmin || (profile && profile.is_active !== true)) {
     await supabase.auth.signOut();
     return showLogin("This account is not authorized for the admin dashboard.");
   }
+
+  const identityEl = byId("adminSessionIdentity");
+  if (identityEl) {
+    const label = profile?.display_name || session.user.email || "Administrator";
+    identityEl.textContent = profile?.username ? `${label} (@${profile.username})` : label;
+  }
+
   showAdmin();
   createSectionNav();
   createUsersPanel();
+  createLaundryPanel();
   createMessPanel();
-  createSettingsPanel();
-  createOrderPanel();
+  createSurveyPanel();
   initializeMarksAdmin();
   const visibilityPanel = byId("sectionVisibilityPanel") || createVisibilityPanel();
-  createSurveyPanel();
+  createOrderPanel();
+  createSettingsPanel();
+
   let savedSection = "traffic";
   try {
     const storedSection = localStorage.getItem("dayboard-admin-section");
     if (storedSection) savedSection = storedSection;
-  } catch (error) {
-    console.error("Admin section preference could not be read.", error);
+  } catch (storageError) {
+    console.error("Admin section preference could not be read.", storageError);
   }
   setSection(savedSection);
-  try { await Promise.all([loadAnalytics(), loadVisibility(visibilityPanel)]); } catch (loadError) { console.error("Admin data could not be loaded.", loadError); }
+
+  try {
+    await Promise.all([loadOverviewData(), loadVisibility(visibilityPanel)]);
+  } catch (loadError) {
+    console.error("Admin data could not be loaded.", loadError);
+  }
 }
 
 supabase.auth.onAuthStateChange((event, session) => {
-  if (session && (event === "INITIAL_SESSION" || event === "SIGNED_IN")) initializeAdmin();
+  if (session && (event === "INITIAL_SESSION" || event === "SIGNED_IN")) void initializeAdmin();
   if (!session && event === "SIGNED_OUT") showLogin();
 });
 
@@ -825,20 +1745,25 @@ byId("adminLoginForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = event.submitter;
   button.disabled = true;
-  const { error } = await supabase.auth.signInWithPassword({ email: byId("adminEmail").value.trim(), password: byId("adminPassword").value });
+  const { error } = await supabase.auth.signInWithPassword({
+    email: byId("adminEmail").value.trim(),
+    password: byId("adminPassword").value,
+  });
   button.disabled = false;
   if (error) showLogin("Check the email and password, then try again.");
 });
+
 byId("adminGoogleLogin").addEventListener("click", async (event) => {
   event.currentTarget.disabled = true;
   const redirectTo = new URL("admin.html", window.location.href).href;
   const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
   if (error) {
     event.currentTarget.disabled = false;
-    byId("adminMessage").textContent = error.message || "Google sign-in could not be started. Check that Google OAuth is enabled in Supabase.";
+    byId("adminMessage").textContent = error.message || "Google sign-in could not be started.";
   }
 });
+
 byId("adminSignOut").addEventListener("click", () => supabase.auth.signOut());
 
 initializeTheme();
-initializeAdmin();
+void initializeAdmin();

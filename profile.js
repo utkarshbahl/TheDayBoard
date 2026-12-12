@@ -765,7 +765,15 @@ if (window.location.hash.includes("access_token") || window.location.search.incl
   history.replaceState(null, "", `${window.location.pathname}${safeReturnPath ? `?return=${encodeURIComponent(safeReturnPath)}` : ""}`);
 }
 
-const { data: { session } } = await supabase.auth.getSession();
+const [{ data: { session } }, { data: uploadSetting }] = await Promise.all([
+  supabase.auth.getSession(),
+  supabase.from("site_settings").select("value").eq("key", "profile_avatar_uploads_enabled").maybeSingle(),
+]);
+if (uploadSetting?.value === "false" && el.avatarDropzone) {
+  el.avatarDropzone.hidden = true;
+  const note = document.querySelector(".profile-section-note");
+  if (note) note.textContent = "Custom uploads disabled by admin · Pick a badge or Google photo";
+}
 await loadProfileForSession(session);
 
 supabase.auth.onAuthStateChange((event, nextSession) => {

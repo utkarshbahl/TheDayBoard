@@ -22,6 +22,30 @@ alter table public.user_profiles
   add column if not exists created_at timestamptz not null default now(),
   add column if not exists updated_at timestamptz not null default now();
 
+do $$
+begin
+  if exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'user_profiles'
+      and column_name = 'full_name'
+  ) then
+    execute 'alter table public.user_profiles alter column full_name drop not null';
+    execute 'update public.user_profiles set display_name = full_name where (display_name is null or trim(display_name) = '''') and full_name is not null and trim(full_name) <> ''''';
+  end if;
+  if exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'user_profiles'
+      and column_name = 'name'
+  ) then
+    execute 'alter table public.user_profiles alter column name drop not null';
+  end if;
+end
+$$;
+
 update public.user_profiles
 set username = null
 where username is not null and trim(username) = '';

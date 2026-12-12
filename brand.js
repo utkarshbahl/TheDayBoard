@@ -44,9 +44,52 @@ const showAnnouncement = ({ announcement_text, announcement_visible, announcemen
   document.querySelector("main")?.prepend(banner);
 };
 
+const pageNoticeMap = {
+  "/laundry": "laundry_notice",
+  "/bus-timings": "bus_notice",
+  "/placements": "placements_notice",
+  "/eateries": "eateries_notice",
+};
+
+const showPageNotice = (settings = {}) => {
+  document.querySelectorAll(".site-page-notice").forEach((node) => node.remove());
+  const normalizedPath = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
+  const settingKey = pageNoticeMap[normalizedPath];
+  if (!settingKey) return;
+  const text = String(settings[settingKey] || "").trim();
+  if (!text) return;
+  const notice = document.createElement("aside");
+  notice.className = "site-announcement site-page-notice";
+  notice.setAttribute("role", "status");
+  const safeText = text.replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
+  notice.innerHTML = `<p><strong>Service notice</strong>${safeText}</p>`;
+  document.querySelector("main")?.prepend(notice);
+};
+
+const applyDefaultTheme = (settings = {}) => {
+  if (settings.theme_enabled === "false") return;
+  if (settings.default_theme !== "dusk" && settings.default_theme !== "light") return;
+  try {
+    if (localStorage.getItem("lnmiit-theme")) return;
+  } catch {
+    return;
+  }
+  const dusk = settings.default_theme === "dusk";
+  document.documentElement.dataset.theme = dusk ? "dusk" : "light";
+  document.querySelectorAll(".theme-toggle").forEach((toggle) => {
+    toggle.setAttribute("aria-pressed", String(dusk));
+    const label = toggle.querySelector("[data-theme-toggle-label]");
+    if (label) label.textContent = dusk ? "Dark" : "Light";
+  });
+};
+
 const applySiteSettings = (settings) => {
   applySiteIdentity(settings);
-  showAnnouncement(settings);
+  if (!document.body.classList.contains("admin-page")) {
+    showAnnouncement(settings);
+    showPageNotice(settings);
+    applyDefaultTheme(settings);
+  }
 };
 
 const applyCachedSiteSettings = () => {
