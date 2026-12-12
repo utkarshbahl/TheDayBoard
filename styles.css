@@ -87,7 +87,7 @@ html[data-theme=dusk] .calendar-link-secondary{background:transparent;color:var(
 @media(max-width:700px){.home-byline{margin-top:18px;padding:5px 12px 5px 5px;font-size:9px;letter-spacing:1px}.home-byline-mark{width:22px;height:22px;flex:0 0 22px}}
 /* First-paint loader: this lives in the head stylesheet so cached content is
    covered before any page script has a chance to run. */
-html::before,html::after{position:fixed;z-index:9999;content:"";pointer-events:none;transition:opacity .36s ease,visibility .36s ease}html::before{inset:0;background:var(--paper)}html::after{top:50%;left:50%;width:64px;height:64px;border-radius:50%;background:#14281f url("assets/ethers-club-icon.png") center/64px 64px no-repeat;box-shadow:0 0 0 12px var(--paper),0 0 0 13px var(--line);transform:translate(-50%,-50%);animation:dayboard-first-load 1.25s ease-in-out infinite}html.dayboard-ready::before,html.dayboard-ready::after{visibility:hidden;opacity:0}@keyframes dayboard-first-load{50%{transform:translate(-50%,-50%) scale(.88) rotate(-8deg)}}@media(prefers-reduced-motion:reduce){html::before,html::after{transition-duration:.01ms;animation-duration:.01ms}}
+html::before,html::after{position:fixed;z-index:9999;content:"";pointer-events:none;transition:opacity .36s ease,visibility .36s ease}html::before{inset:0;background:var(--paper)}html::after{top:50%;left:50%;width:64px;height:64px;border-radius:50%;background:#14281f url("assets/ethers-club-icon.png?v=20261212") center/64px 64px no-repeat;box-shadow:0 0 0 12px var(--paper),0 0 0 13px var(--line);transform:translate(-50%,-50%);animation:dayboard-first-load 1.25s ease-in-out infinite}html.dayboard-ready::before,html.dayboard-ready::after{visibility:hidden;opacity:0}@keyframes dayboard-first-load{50%{transform:translate(-50%,-50%) scale(.88) rotate(-8deg)}}@media(prefers-reduced-motion:reduce){html::before,html::after{transition-duration:.01ms;animation-duration:.01ms}}
 /* Credits are intentionally removed before JavaScript is available. */
 [data-site-credit],.brand-byline{display:none!important}
 .home-byline{display:none!important}
@@ -142,5 +142,24 @@ footer .site-credit{display:none}
 
 .brand-mark{width:148px;height:36px;flex:0 0 148px;border-radius:0;background:transparent;object-fit:contain;object-position:center;box-shadow:none}
 .brand-copy{display:none}
-html::after{background-image:url("assets/ethers-club-logo.png");background-size:58px auto}
+html::after{background-image:url("assets/ethers-club-logo.png?v=20261212");background-size:58px auto}
 @media(max-width:700px){.brand-mark{width:116px;height:28px;flex-basis:116px}}
+
+html::before,html::after{display:none!important}
+.dayboard-loader{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:var(--paper);opacity:1;visibility:visible;transition:opacity .3s ease,visibility .3s ease}
+html.dayboard-ready .dayboard-loader{opacity:0;visibility:hidden;pointer-events:none}
+.dayboard-loader-word{display:flex;align-items:center;color:#080808;font:800 clamp(32px,9.5vw,78px)/1 Poppins,Manrope,sans-serif;letter-spacing:-.065em;white-space:nowrap}
+.dayboard-loader-word span{display:inline-block;transform-origin:center 80%;animation:dayboard-letter-ripple 1.45s ease-in-out infinite}
+.dayboard-loader-word span:nth-child(1){animation-delay:0ms}
+.dayboard-loader-word span:nth-child(2){animation-delay:88ms}
+.dayboard-loader-word span:nth-child(3){animation-delay:176ms}
+.dayboard-loader-word span:nth-child(4){animation-delay:264ms}
+.dayboard-loader-word span:nth-child(5){animation-delay:352ms}
+.dayboard-loader-word span:nth-child(6){animation-delay:440ms}
+.dayboard-loader-word span:nth-child(7){animation-delay:528ms}
+.dayboard-loader-word span:nth-child(8){animation-delay:616ms}
+.dayboard-loader-word span:nth-child(9){animation-delay:704ms}
+.dayboard-loader-word span:nth-child(10){animation-delay:792ms}
+.dayboard-loader-word span:nth-child(11){animation-delay:880ms}
+@keyframes dayboard-letter-ripple{0%,100%{transform:translateY(0) scale(1)}7%{transform:translateY(-.16em) scale(1.28)}16%{transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.dayboard-loader-word span{animation:none}}

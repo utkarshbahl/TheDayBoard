@@ -1,5 +1,5 @@
 import "./section-visibility.js?v=20261016";
-import "./brand.js?v=20261021";
+import "./brand.js?v=20261212";
 import "./ui-polish.js";
 import { supabase } from "./supabase.js";
 
@@ -57,8 +57,8 @@ navLayoutStyle.textContent = `
   .enhanced-ui body { background: radial-gradient(circle at 8% -10%, rgba(200,139,85,.26), transparent 26rem), radial-gradient(circle at 96% 18%, rgba(200,139,85,.12), transparent 22rem), var(--paper); }
   .enhanced-ui .nav { border-bottom: 1px solid transparent; transition: border-color .25s ease, background-color .25s ease; }
   .enhanced-ui .nav:hover { border-color: var(--line); }
-  .enhanced-ui .brand-mark { box-shadow: 0 5px 14px rgba(20,40,31,.18); transition: transform .25s ease, box-shadow .25s ease; }
-  .enhanced-ui .brand:hover .brand-mark { transform: rotate(-8deg) scale(1.05); box-shadow: 0 8px 18px rgba(20,40,31,.24); }
+  .enhanced-ui .brand-mark { box-shadow: none; transition: transform .25s ease; }
+  .enhanced-ui .brand:hover .brand-mark { transform: scale(1.02); }
   .enhanced-ui .nav-link { position: relative; padding: 7px 0; transition: color .2s ease, transform .2s ease; }
   .enhanced-ui .nav-link::after { position: absolute; right: 0; bottom: 1px; left: 0; height: 2px; border-radius: 999px; background: var(--accent); content: ""; transform: scaleX(0); transform-origin: right; transition: transform .22s ease; }
   .enhanced-ui .nav-link:hover { opacity: 1; transform: translateY(-1px); }

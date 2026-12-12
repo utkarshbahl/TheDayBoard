@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { initializeMarksAdmin, loadMarksAdmin } from "./marks-calculator.js";
-import "./brand.js?v=20261021";
+import "./brand.js?v=20261212";
 import "./ui-polish.js";
 
 const byId = (id) => document.getElementById(id);
