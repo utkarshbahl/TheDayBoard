@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v1";
+const CACHE_NAME = "thedayboard-offline-v2";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   "/",
@@ -16,6 +16,8 @@ const PRECACHE_URLS = [
   "/academic-view.css",
   "/assets/ethers-club-logo.png",
   "/assets/ethers-club-icon.png",
+  "/assets/thedayboard-app-192.png",
+  "/assets/thedayboard-app-512.png",
   "/nav.js",
   "/brand.js",
   "/ui-polish.js",

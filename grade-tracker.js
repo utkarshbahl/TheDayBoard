@@ -11,6 +11,8 @@ const CACHE_KEY = "thedayboard-grade-cutoffs-v1";
 const rows = document.getElementById("gradeTrackerRows");
 const status = document.getElementById("gradeTrackerStatus");
 const updated = document.getElementById("gradeTrackerUpdated");
+let hasSavedSummaries = false;
+let connectionStarted = false;
 
 function renderSummaries(summaries) {
   const fragment = document.createDocumentFragment();
@@ -49,8 +51,10 @@ function readCachedSummaries() {
 function saveSummaries(summaries, timestamp) {
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({ summaries, timestamp }));
+    return true;
   } catch (error) {
     console.warn("Grade summaries could not be saved for offline viewing.", error);
+    return false;
   }
 }
 
@@ -85,6 +89,7 @@ async function connectToLiveSummaries() {
   const database = firestore.getFirestore(app);
   firestore.onSnapshot(
     firestore.collection(database, "summaries"),
+    { includeMetadataChanges: true },
     (snapshot) => {
       const summaries = {};
       snapshot.forEach((document) => {
@@ -95,9 +100,20 @@ async function connectToLiveSummaries() {
           typeof data[grade] === "number" && Number.isFinite(data[grade]) ? [[grade, data[grade]]] : [],
         ));
       });
+      if (!Object.keys(summaries).length && (snapshot.metadata.fromCache || !navigator.onLine)) {
+        status.textContent = !navigator.onLine
+          ? hasSavedSummaries
+            ? "Offline. Showing the last saved grade summaries."
+            : "Offline. No saved grade summaries are available on this device."
+          : hasSavedSummaries
+            ? "Showing saved summaries while live updates connect."
+            : "Connecting to live grade reports.";
+        return;
+      }
       const timestamp = getLatestUpdate(snapshot);
       renderSummaries(summaries);
-      saveSummaries(summaries, timestamp);
+      const saved = saveSummaries(summaries, timestamp);
+      if (saved) hasSavedSummaries = Object.keys(summaries).length > 0;
       formatUpdated(timestamp);
       status.textContent = timestamp
         ? "Live updates connected. New aggregate reports will appear automatically."
@@ -112,14 +128,29 @@ async function connectToLiveSummaries() {
 
 const cached = readCachedSummaries();
 if (cached) {
+  hasSavedSummaries = Object.keys(cached.summaries).length > 0;
   renderSummaries(cached.summaries);
   formatUpdated(cached.timestamp);
   status.textContent = "Showing saved summaries while live updates connect.";
 }
 
 if (rows && status && updated) {
-  connectToLiveSummaries().catch((error) => {
-    console.error("Grade tracker could not connect to live updates.", error);
-    status.textContent = "Live updates are unavailable. Showing the last saved summaries, if available.";
-  });
+  const startLiveUpdates = () => {
+    if (!navigator.onLine) {
+      status.textContent = hasSavedSummaries
+        ? "Offline. Showing the last saved grade summaries."
+        : "Offline. No saved grade summaries are available on this device.";
+      return;
+    }
+    if (connectionStarted) return;
+    connectionStarted = true;
+    connectToLiveSummaries().catch((error) => {
+      connectionStarted = false;
+      console.error("Grade tracker could not connect to live updates.", error);
+      status.textContent = "Live updates are unavailable. Showing the last saved summaries, if available.";
+    });
+  };
+  window.addEventListener("online", startLiveUpdates);
+  window.addEventListener("offline", startLiveUpdates);
+  startLiveUpdates();
 }
