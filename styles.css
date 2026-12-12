@@ -140,13 +140,14 @@ footer .site-credit{display:none}
   .sign-in-link{min-height:30px;padding:6px 9px;font-size:9px}
 }
 
-.brand-mark{width:148px;height:36px;flex:0 0 148px;border-radius:0;background:transparent;object-fit:contain;object-position:center;box-shadow:none}
+.brand-mark{width:148px;height:36px;flex:0 0 148px;border-radius:8px;background:transparent;object-fit:contain;object-position:center;box-shadow:none}
+.about-logo{border-radius:10px}
 .brand-copy{display:none}
 html::after{background-image:url("assets/ethers-club-logo.png?v=20261212");background-size:58px auto}
 @media(max-width:700px){.brand-mark{width:116px;height:28px;flex-basis:116px}}
 
 html::before,html::after{display:none!important}
-.dayboard-loader{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:var(--paper);opacity:1;visibility:visible;transition:opacity .3s ease,visibility .3s ease}
+.dayboard-loader{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:var(--paper);opacity:1;visibility:visible}
 html.dayboard-ready .dayboard-loader{opacity:0;visibility:hidden;pointer-events:none}
 .dayboard-loader-word{display:flex;align-items:center;color:#080808;font:800 clamp(32px,9.5vw,78px)/1 Poppins,Manrope,sans-serif;letter-spacing:-.065em;white-space:nowrap}
 .dayboard-loader-word span{display:inline-block;transform-origin:center 80%;animation:dayboard-letter-ripple 1.45s ease-in-out infinite}
