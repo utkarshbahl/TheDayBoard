@@ -57,7 +57,7 @@ html[data-theme=dusk] .survey-back{background:transparent;color:var(--ink);borde
 html[data-theme=dusk] .route-group-header{background:var(--deep);color:var(--ink);border-bottom:1px solid var(--line)}
 html[data-theme=dusk] .route-group{background:var(--glass);border-color:var(--glass-border)}
 html[data-theme=dusk] .route-group-entry.weekend-divider{border-top-color:var(--accent)}
-html[data-theme=dusk] .campus-nav-link{background:var(--surface);color:var(--ink)}
+html[data-theme=dusk] .campus-nav-link{background:transparent;color:var(--ink)}
 html[data-theme=dusk] .campus-nav-link:hover{background:var(--menu-hover)}
 html[data-theme=dusk] .campus-nav-link[aria-current=page]{background:var(--accent);color:var(--active-ink)}
 html[data-theme=dusk] .campus-nav-link[aria-current=page] .campus-link-arrow{color:var(--active-ink)}

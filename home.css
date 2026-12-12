@@ -104,6 +104,9 @@
   backdrop-filter: blur(22px) saturate(140%);
   -webkit-backdrop-filter: blur(22px) saturate(140%);
 }
+.campus-dashboard.wrap {
+  width: min(calc(100% - 64px), 1160px);
+}
 
 .dashboard-heading {
   display: flex;
@@ -115,6 +118,12 @@
 
 .dashboard-heading .section-kicker {
   margin: 0 0 4px;
+}
+
+.dashboard-heading > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .dashboard-heading h2 {
@@ -406,6 +415,14 @@ html[data-theme="dusk"] .quick-access-heading button:hover {
     border-radius: 16px;
     margin-bottom: 20px;
   }
+  .campus-dashboard.wrap {
+    width: min(calc(100% - 36px), 1160px);
+  }
+  .dashboard-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
   .dashboard-grid {
     grid-template-columns: 1fr;
     gap: 9px;
@@ -435,7 +452,7 @@ html[data-theme="dusk"] .quick-access-heading button:hover {
     grid-row: 1 / span 2;
     align-self: center;
     margin: 0;
-    padding: 0 14px 0 0;
+    padding: 0 20px 0 0;
     text-align: right;
     -webkit-line-clamp: 2;
   }
@@ -478,5 +495,11 @@ html[data-theme="dusk"] .quick-access-heading button:hover {
   }
   .share-service {
     right: 33px;
+  }
+}
+
+@media (max-width: 360px) {
+  .service-grid {
+    grid-template-columns: 1fr;
   }
 }
