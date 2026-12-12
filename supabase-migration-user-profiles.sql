@@ -47,16 +47,28 @@ create unique index if not exists user_profiles_username_lower_idx
 create or replace function public.set_user_profiles_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
-  new.updated_at = now();
+  if current_user = 'authenticated'
+     and coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') <> 'admin' then
+    if tg_op = 'INSERT' then
+      new.is_active = true;
+    elsif tg_op = 'UPDATE' then
+      new.is_active = old.is_active;
+      new.created_at = old.created_at;
+    end if;
+  end if;
+  if tg_op = 'UPDATE' then
+    new.updated_at = now();
+  end if;
   return new;
 end;
 $$;
 
 drop trigger if exists user_profiles_updated_at on public.user_profiles;
 create trigger user_profiles_updated_at
-before update on public.user_profiles
+before insert or update on public.user_profiles
 for each row execute function public.set_user_profiles_updated_at();
 
 alter table public.user_profiles enable row level security;
@@ -69,7 +81,7 @@ using ((select auth.uid()) = id);
 drop policy if exists "Users can insert their own profile" on public.user_profiles;
 create policy "Users can insert their own profile"
 on public.user_profiles for insert to authenticated
-with check ((select auth.uid()) = id and is_active = true);
+with check ((select auth.uid()) = id);
 
 drop policy if exists "Users can update their own profile" on public.user_profiles;
 create policy "Users can update their own profile"
@@ -77,10 +89,7 @@ on public.user_profiles for update to authenticated
 using ((select auth.uid()) = id)
 with check ((select auth.uid()) = id);
 
-revoke insert, update on public.user_profiles from authenticated;
-grant select on public.user_profiles to authenticated;
-grant insert (id, email, display_name, username, avatar_url) on public.user_profiles to authenticated;
-grant update (email, display_name, username, avatar_url) on public.user_profiles to authenticated;
+grant select, insert, update on public.user_profiles to authenticated;
 
 create or replace function public.check_username_available(candidate text)
 returns jsonb
