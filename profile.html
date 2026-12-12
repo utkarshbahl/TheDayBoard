@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Profile | TheDayBoard</title>
+  <meta name="description" content="Personalize your profile photo, display name, and unique username on TheDayBoard.">
+  <link rel="icon" href="assets/ethers-club-icon.png?v=20261212" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ethers-club-icon.png?v=20261212">
+  <meta name="theme-color" content="#14281f">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script data-theme-bootstrap>
+(() => {
+  const root = document.documentElement;
+  let theme = "light";
+  try {
+    theme = localStorage.getItem("lnmiit-theme") === "dusk" ? "dusk" : "light";
+    if (localStorage.getItem("dayboard-theme-enabled") === "false") {
+      theme = "light";
+      root.dataset.themeEnabled = "false";
+    }
+    const cachedSections = localStorage.getItem("dayboard-section-visibility-v1");
+    if (cachedSections) {
+      const rows = JSON.parse(cachedSections);
+      if (Array.isArray(rows)) {
+        const hidden = rows
+          .filter((row) => row && row.is_public === false && typeof row.section_key === "string")
+          .map((row) => row.section_key);
+        if (hidden.length) root.dataset.hiddenSections = hidden.join(" ");
+      }
+    }
+  } catch (error) {
+    console.error("Theme preference could not be read.", error);
+  }
+  root.dataset.theme = theme;
+  root.classList.add("enhanced-ui");
+})();
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261214">
+  <link rel="stylesheet" href="nav-rail.css?v=1">
+  <link rel="stylesheet" href="profile.css?v=1">
+  <link rel="stylesheet" href="offline-prompt.css?v=1">
+  <script defer src="offline-prompt.js?v=1"></script>
+</head>
+<body>
+  <div class="dayboard-loader" role="status" aria-label="Loading TheDayBoard"><span class="dayboard-loader-word" aria-hidden="true"><span>T</span><span>h</span><span>e</span><span>D</span><span>a</span><span>y</span><span>B</span><span>o</span><span>a</span><span>r</span><span>d</span></span></div>
+  <main>
+    <nav class="nav wrap">
+      <div class="nav-start">
+        <a class="mobile-home-link" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"></path></svg></a>
+        <a class="brand brand-desktop" href="index.html"><img class="brand-mark" src="assets/ethers-club-logo.png?v=20261212" alt="TheDayBoard"><span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span></span></a>
+        <details class="campus-menu">
+          <summary class="campus-trigger"><img class="brand-mark" src="assets/ethers-club-logo.png?v=20261212" alt="TheDayBoard"><span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span></span><span class="campus-chevron" aria-hidden="true"></span></summary>
+          <nav class="campus-dropdown" aria-label="Navigation">
+            <span class="campus-dropdown-label">Menu</span>
+            <a class="campus-nav-link" href="laundry.html"><span>Laundry</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="mess-menu.html"><span>Mess</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="bus-timings.html"><span>Bus</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="curriculum.html"><span>Academics</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="campus-map.html"><span>Map</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="placements.html"><span>Placements</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="clubs.html"><span>Clubs</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="surveys.html"><span>Opinions</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="eateries.html"><span>Eateries</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+          </nav>
+        </details>
+        <div class="nav-links" aria-label="Navigation">
+          <a class="nav-link" href="laundry.html">Laundry</a>
+          <a class="nav-link" href="mess-menu.html">Mess</a>
+          <a class="nav-link" href="bus-timings.html">Bus</a>
+          <a class="nav-link" href="curriculum.html">Academics</a>
+          <a class="nav-link" href="campus-map.html">Map</a>
+          <a class="nav-link" href="placements.html">Placements</a>
+          <a class="nav-link" href="clubs.html">Clubs</a>
+          <a class="nav-link" href="surveys.html">Opinions</a>
+          <a class="nav-link" href="eateries.html">Eateries</a>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a class="sign-in-link" href="signin.html">Sign in</a>
+        <button class="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false"><span class="theme-toggle-dot" aria-hidden="true"></span><span data-theme-toggle-label>Light</span></button>
+      </div>
+    </nav>
+
+    <section class="profile-page wrap">
+      <div id="profileAuthGate" class="profile-gate">
+        <div class="signin-card">
+          <p class="section-kicker">YOUR DAYBOARD IDENTITY</p>
+          <h1>Create your profile</h1>
+          <p class="signin-help">Sign in with your Google account to personalize your profile photo, display name, and unique <code>@username</code>.</p>
+          <button id="profileGoogleSignIn" class="signin-google" type="button">Continue with Google</button>
+          <p id="profileGateMessage" class="signin-message" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div id="profileStudio" class="profile-studio" hidden>
+        <header class="profile-header">
+          <div>
+            <p class="section-kicker" id="profileKicker">PROFILE STUDIO</p>
+            <h1>Personalize your profile</h1>
+            <p class="profile-subtitle">Set your profile photo, display name, and a unique handle for TheDayBoard.</p>
+          </div>
+          <a id="profileBackLink" class="profile-back-link" href="index.html">← Back to home</a>
+        </header>
+
+        <div class="profile-layout">
+          <aside class="profile-preview-col" aria-label="Live profile preview">
+            <div class="profile-id-card">
+              <div class="profile-id-top">
+                <span class="profile-id-tag">DAYBOARD PROFILE</span>
+                <span id="profileSyncState" class="profile-sync-pill">Saved</span>
+              </div>
+
+              <div class="profile-id-hero">
+                <div class="profile-avatar-frame profile-avatar-lg" id="previewAvatarFrame">
+                  <img id="previewAvatarImg" alt="Profile photo preview" hidden>
+                  <span id="previewAvatarInitials" class="profile-avatar-initials">DB</span>
+                </div>
+                <div class="profile-id-text">
+                  <h2 id="previewDisplayName">Your Name</h2>
+                  <p id="previewUsername" class="profile-handle">@username</p>
+                </div>
+              </div>
+
+              <div class="profile-surface-previews">
+                <div class="profile-mini-preview">
+                  <span class="profile-mini-label">HOME GREETING</span>
+                  <p class="profile-mini-greeting">Hi, <strong id="previewGreetingName">there</strong>.</p>
+                </div>
+                <div class="profile-mini-preview">
+                  <span class="profile-mini-label">NAVBAR BADGE</span>
+                  <span class="profile-nav-pill-preview">
+                    <span class="profile-avatar-frame profile-avatar-xs">
+                      <img id="previewMiniAvatarImg" alt="" hidden>
+                      <span id="previewMiniAvatarInitials" class="profile-avatar-initials">DB</span>
+                    </span>
+                    <span id="previewNavName">Account</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="profile-account-footer">
+                <span id="profileEmail" class="profile-email">Signed in</span>
+                <button id="profileSignOut" type="button" class="profile-secondary-btn profile-signout-btn">Sign out</button>
+              </div>
+            </div>
+          </aside>
+
+          <form id="profileForm" class="profile-form-card" novalidate>
+            <section class="profile-section" aria-labelledby="photoSectionTitle">
+              <div class="profile-section-head">
+                <h2 id="photoSectionTitle">Profile photo</h2>
+                <span class="profile-section-note">Square crop · PNG, JPG, WEBP</span>
+              </div>
+
+              <div id="avatarDropzone" class="avatar-dropzone" tabindex="0" role="button" aria-label="Upload or drop a profile photo">
+                <div class="profile-avatar-frame profile-avatar-md">
+                  <img id="formAvatarImg" alt="Current profile photo" hidden>
+                  <span id="formAvatarInitials" class="profile-avatar-initials">DB</span>
+                </div>
+                <div class="avatar-dropzone-copy">
+                  <strong>Upload a photo</strong>
+                  <span>Drag &amp; drop an image here, or choose a file to crop and frame.</span>
+                </div>
+                <span class="avatar-upload-cta">Choose file</span>
+                <input id="avatarFileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+              </div>
+
+              <div class="avatar-actions">
+                <button id="useGooglePhotoBtn" type="button" class="profile-secondary-btn" hidden>Use Google photo</button>
+                <button id="removeAvatarBtn" type="button" class="profile-secondary-btn">Use initials only</button>
+              </div>
+
+              <div class="profile-presets-block">
+                <span class="profile-presets-label">OR PICK A DAYBOARD BADGE</span>
+                <div id="avatarPresetsGrid" class="avatar-presets-grid" role="group" aria-label="Preset profile badges"></div>
+              </div>
+            </section>
+
+            <section class="profile-section" aria-labelledby="identitySectionTitle">
+              <h2 id="identitySectionTitle">Name &amp; unique username</h2>
+
+              <div class="profile-field">
+                <div class="profile-field-head">
+                  <label for="displayNameInput">Display name</label>
+                  <span id="displayNameCount" class="profile-char-count">0 / 40</span>
+                </div>
+                <input id="displayNameInput" name="displayName" type="text" maxlength="40" autocomplete="name" placeholder="e.g. Arjun Sharma" required>
+                <p id="displayNameFeedback" class="field-feedback" aria-live="polite">Shown in your DayBoard greeting and header badge.</p>
+              </div>
+
+              <div class="profile-field">
+                <div class="profile-field-head">
+                  <label for="usernameInput">Unique username</label>
+                  <span id="usernameStatusBadge" class="username-status-badge" data-state="idle">Enter handle</span>
+                </div>
+                <div class="username-input-wrap">
+                  <span class="username-at" aria-hidden="true">@</span>
+                  <input id="usernameInput" name="username" type="text" maxlength="24" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="arjun.sharma" required>
+                </div>
+                <p id="usernameFeedback" class="field-feedback" aria-live="polite">3–24 characters: lowercase letters, numbers, and single <code>.</code>, <code>_</code>, or <code>-</code>.</p>
+                <div id="usernameSuggestions" class="username-suggestions" hidden>
+                  <span class="suggestions-label">Try available ideas:</span>
+                  <div id="usernameSuggestionsList" class="suggestions-list"></div>
+                </div>
+              </div>
+            </section>
+
+            <div class="profile-submit-bar">
+              <button id="saveProfileBtn" type="submit" class="profile-save-btn">Save profile</button>
+              <p id="profileSaveMessage" class="profile-save-message" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="avatarCropModal" class="crop-modal" role="dialog" aria-modal="true" aria-labelledby="cropModalTitle" hidden>
+    <div class="crop-modal-card">
+      <div class="crop-modal-head">
+        <div>
+          <p class="section-kicker">FRAME PHOTO</p>
+          <h2 id="cropModalTitle">Adjust your profile photo</h2>
+        </div>
+        <button id="cropCloseBtn" type="button" class="profile-secondary-btn crop-close-btn" aria-label="Close photo editor">Close</button>
+      </div>
+      <div class="crop-stage-wrap">
+        <canvas id="cropCanvas" width="240" height="240"></canvas>
+        <div class="crop-circle-guide" aria-hidden="true"></div>
+      </div>
+      <p class="crop-hint">Drag the image to reposition, then adjust zoom.</p>
+      <label class="crop-zoom-label" for="cropZoomInput">
+        <span>Zoom</span>
+        <input id="cropZoomInput" type="range" min="1" max="3" step="0.02" value="1">
+      </label>
+      <div class="crop-modal-actions">
+        <button id="cropCancelBtn" type="button" class="profile-secondary-btn">Cancel</button>
+        <button id="cropApplyBtn" type="button" class="profile-save-btn">Apply photo</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="wrap site-footer-update">
+    <span class="site-credit"><span data-site-name>TheDayBoard</span></span>
+    <span data-last-updated>Last updated: Loading...</span>
+    <a class="admin-access" href="admin.html">Admin</a>
+    <a class="footer-linkedin" href="https://www.linkedin.com/in/utkarsh-bahl-a5a3a1321" target="_blank" rel="noopener noreferrer" aria-label="Connect with Utkarsh Bahl on LinkedIn" title="Connect on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8.2H3.3V20h3.2V8.2ZM4.9 3A1.9 1.9 0 1 0 5 6.8 1.9 1.9 0 0 0 4.9 3ZM20.7 20v-6.4c0-3.4-1.8-5-4.3-5-2 0-2.9 1.1-3.4 1.9V8.2H9.8V20H13v-5.8c0-1.5.3-3 2.1-3 1.8 0 1.8 1.7 1.8 3.1V20h3.8Z"/></svg></a>
+  </footer>
+
+  <script type="module" src="nav.js?v=20261215"></script>
+  <script type="module" src="profile.js?v=1"></script>
+  <script type="module" src="traffic.js"></script>
+</body>
+</html>

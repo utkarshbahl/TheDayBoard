@@ -494,8 +494,8 @@ function renderUsers() {
   const list = byId("usersAdminList");
   const filter = byId("usersAdminFilter")?.value.trim().toLowerCase() || "";
   if (!list) return;
-  const users = adminUsers.filter((user) => `${user.display_name || ""} ${user.email || ""}`.toLowerCase().includes(filter));
-  list.innerHTML = users.length ? users.map((user) => `<div class="users-admin-row"><span><strong>${escapeHtml(user.display_name || "Unnamed user")}</strong><small>${escapeHtml(user.email || "No email")}</small></span><time class="users-admin-date">${new Date(user.created_at).toLocaleDateString()}</time></div>`).join("") : "<p>No matching users.</p>";
+  const users = adminUsers.filter((user) => `${user.display_name || ""} ${user.username || ""} ${user.email || ""}`.toLowerCase().includes(filter));
+  list.innerHTML = users.length ? users.map((user) => `<div class="users-admin-row"><span><strong>${escapeHtml(user.display_name || "Unnamed user")}${user.username ? ` <small>@${escapeHtml(user.username)}</small>` : ""}</strong><small>${escapeHtml(user.email || "No email")}</small></span><time class="users-admin-date">${new Date(user.created_at).toLocaleDateString()}</time></div>`).join("") : "<p>No matching users.</p>";
 }
 
 async function loadUsers(refresh = false) {
@@ -532,7 +532,7 @@ function downloadCsv(filename, headers, rows) {
 
 function exportUsers() {
   if (!adminUsers.length) return;
-  downloadCsv("thedayboard-users.csv", ["Name", "Email", "Signed up"], adminUsers.map((user) => [user.display_name || "Unnamed user", user.email || "", new Date(user.created_at).toISOString()]));
+  downloadCsv("thedayboard-users.csv", ["Name", "Username", "Email", "Signed up"], adminUsers.map((user) => [user.display_name || "Unnamed user", user.username ? `@${user.username}` : "", user.email || "", new Date(user.created_at).toISOString()]));
 }
 
 async function exportTraffic() {

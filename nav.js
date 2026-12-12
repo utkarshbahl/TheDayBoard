@@ -1,6 +1,13 @@
 import "./section-visibility.js?v=20261214";
 import "./brand.js?v=20261214";
 import "./ui-polish.js";
+import {
+  clearCachedProfile,
+  getInitials,
+  isSafeAvatarUrl,
+  readCachedProfile,
+  writeCachedProfile,
+} from "./profile-utils.js";
 
 const THEME_KEY = "lnmiit-theme";
 const THEME_ENABLED_CACHE_KEY = "dayboard-theme-enabled";
@@ -19,32 +26,71 @@ const NAV_ORDER = [
 const NAV_ORDER_SET = new Set(NAV_ORDER);
 const root = document.documentElement;
 
-const getUserName = (session) => {
+const getUserName = (session, profile = null) => {
   const metadata = session?.user?.user_metadata ?? {};
-  return metadata.full_name || metadata.name || session?.user?.email?.split("@")[0] || "there";
+  return (
+    profile?.display_name ||
+    (profile?.username ? `@${profile.username}` : "") ||
+    metadata.full_name ||
+    metadata.name ||
+    session?.user?.email?.split("@")[0] ||
+    "there"
+  );
 };
 
-const personalizeUserInterface = (session) => {
+const personalizeUserInterface = (session, profile = null) => {
   if (!session) return;
-  const name = getUserName(session);
+  const name = getUserName(session, profile);
   document.querySelectorAll("[data-user-name]").forEach((element) => {
     element.textContent = name;
   });
 };
 
-const updateSignInState = (session) => {
+const updateSignInState = (session, profile = null) => {
   document.querySelectorAll(".sign-in-link").forEach((link) => {
     if (!session) {
+      link.setAttribute("href", "signin.html");
       link.textContent = "Sign in";
       link.setAttribute("aria-label", "Sign in");
       link.classList.remove("is-signed-in");
       link.removeAttribute("title");
       return;
     }
+
     const email = session.user?.email || "your account";
-    link.textContent = "Signed in";
-    link.setAttribute("aria-label", `Signed in as ${email}`);
-    link.title = session.user?.email || "Signed in";
+    const metadata = session.user?.user_metadata ?? {};
+    const displayName = profile?.display_name || metadata.full_name || metadata.name || "";
+    const username = profile?.username || "";
+    const avatarUrl =
+      profile?.avatar_url !== undefined && profile?.avatar_url !== null
+        ? profile.avatar_url
+        : metadata.avatar_url || metadata.picture || "";
+    const labelText = displayName || (username ? `@${username}` : "Profile");
+    const initials = getInitials(displayName, username, email);
+
+    link.setAttribute("href", "profile.html");
+    link.replaceChildren();
+
+    const avatar = document.createElement("span");
+    avatar.className = "nav-profile-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    if (avatarUrl && isSafeAvatarUrl(avatarUrl)) {
+      const img = document.createElement("img");
+      img.src = avatarUrl;
+      img.alt = "";
+      avatar.append(img);
+    } else {
+      avatar.textContent = initials;
+    }
+
+    const label = document.createElement("span");
+    label.className = "nav-profile-label";
+    label.textContent = labelText;
+
+    link.append(avatar, label);
+    const titleLabel = username ? `${labelText} (@${username})` : email;
+    link.setAttribute("aria-label", `Profile for ${titleLabel}`);
+    link.title = `Edit profile (${titleLabel})`;
     link.classList.add("is-signed-in");
   });
 };
@@ -233,13 +279,44 @@ const authSessionNotice = (message) => {
   document.querySelector("main")?.prepend(notice);
 };
 
+let activeNavSession = null;
+
+async function syncUserProfile(supabase, session) {
+  activeNavSession = session;
+  if (!session) {
+    clearCachedProfile();
+    updateSignInState(null, null);
+    return;
+  }
+
+  const cached = readCachedProfile(session.user.id);
+  updateSignInState(session, cached);
+  personalizeUserInterface(session, cached);
+
+  const { data, error } = await supabase
+    .from("user_profiles")
+    .select("id, display_name, username, avatar_url, updated_at")
+    .eq("id", session.user.id)
+    .maybeSingle();
+
+  if (error || !data) return;
+  writeCachedProfile(session.user.id, data);
+  updateSignInState(session, data);
+  personalizeUserInterface(session, data);
+}
+
+window.addEventListener("dayboard:profile-updated", (event) => {
+  if (!activeNavSession || !event.detail) return;
+  updateSignInState(activeNavSession, event.detail);
+  personalizeUserInterface(activeNavSession, event.detail);
+});
+
 async function initializeAuthentication() {
   const supabase = await supabasePromise;
   if (!supabase) return;
 
   supabase.auth.onAuthStateChange((_event, session) => {
-    updateSignInState(session);
-    personalizeUserInterface(session);
+    void syncUserProfile(supabase, session);
   });
 
   const [authSettingResult, sessionResult] = await Promise.all([
@@ -267,8 +344,7 @@ async function initializeAuthentication() {
   }
 
   if (!sessionResult.error) {
-    updateSignInState(session);
-    personalizeUserInterface(session);
+    await syncUserProfile(supabase, session);
   }
   if (!session && (location.hash.includes("access_token") || location.search.includes("code="))) {
     authSessionNotice("Your Google sign-in returned, but this browser did not save the session. Please sign in again from this same site address.");

@@ -1,9 +1,17 @@
 import { supabase } from "./supabase.js";
+import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js";
 
 const button = document.querySelector("#googleSignIn");
 const message = document.querySelector("#signinMessage");
 const sessionText = document.querySelector("#signinSession");
 const signOut = document.querySelector("#signOut");
+const profilePreview = document.querySelector("#signinProfilePreview");
+const profileAvatar = document.querySelector("#signinProfileAvatar");
+const profileName = document.querySelector("#signinProfileName");
+const profileHandle = document.querySelector("#signinProfileHandle");
+const actionsStack = document.querySelector("#signinActionsStack");
+const editProfileLink = document.querySelector("#editProfileLink");
+const continueSiteLink = document.querySelector("#continueSiteLink");
 const themeToggle = document.querySelector(".theme-toggle");
 const themeLabel = themeToggle?.querySelector("[data-theme-toggle-label]");
 
@@ -49,33 +57,96 @@ if (themeAvailability.data?.value === "false") {
   try { localStorage.setItem(themeKey, "light"); } catch (error) { console.error("Light theme preference could not be saved.", error); }
 }
 
-const updateSession = (session) => {
+const hadOAuthReturn = window.location.hash.includes("access_token") || window.location.search.includes("code=");
+if (hadOAuthReturn) {
+  history.replaceState(null, "", `${window.location.pathname}${requestedReturn ? `?return=${encodeURIComponent(returnPath)}` : ""}`);
+}
+
+const renderProfileSummary = (session, profile) => {
+  const metadata = session.user.user_metadata ?? {};
+  const displayName = profile?.display_name || metadata.full_name || metadata.name || session.user.email?.split("@")[0] || "Your Name";
+  const username = profile?.username || "";
+  const avatarUrl = profile?.avatar_url !== undefined && profile?.avatar_url !== null
+    ? profile.avatar_url
+    : metadata.avatar_url || metadata.picture || "";
+
+  if (profileAvatar) {
+    profileAvatar.replaceChildren();
+    if (avatarUrl && isSafeAvatarUrl(avatarUrl)) {
+      const img = document.createElement("img");
+      img.src = avatarUrl;
+      img.alt = "";
+      profileAvatar.append(img);
+    } else {
+      profileAvatar.textContent = getInitials(displayName, username, session.user.email);
+    }
+  }
+  if (profileName) profileName.textContent = displayName;
+  if (profileHandle) profileHandle.textContent = username ? `@${username}` : "No @username set yet";
+  if (editProfileLink) {
+    editProfileLink.href = returnPath && returnPath !== "/"
+      ? `profile.html?return=${encodeURIComponent(returnPath)}`
+      : "profile.html";
+    editProfileLink.textContent = username ? "Personalize profile" : "Create your profile →";
+  }
+  if (continueSiteLink) {
+    continueSiteLink.href = returnPath === "/" ? "index.html" : returnPath;
+  }
+};
+
+const updateSession = async (session) => {
   if (!session) {
     button.hidden = false;
     signOut.hidden = true;
     sessionText.hidden = true;
+    if (profilePreview) profilePreview.hidden = true;
+    if (actionsStack) actionsStack.hidden = true;
     return;
   }
+
   button.hidden = true;
   sessionText.hidden = false;
   signOut.hidden = false;
+  if (profilePreview) profilePreview.hidden = false;
+  if (actionsStack) actionsStack.hidden = false;
   sessionText.textContent = `Signed in as ${session.user.email || "your Google account"}.`;
+  renderProfileSummary(session, null);
+
+  const { data: profile, error } = await supabase
+    .from("user_profiles")
+    .select("id, display_name, username, avatar_url, updated_at")
+    .eq("id", session.user.id)
+    .maybeSingle();
+
+  if (!error && profile) {
+    writeCachedProfile(session.user.id, profile);
+    renderProfileSummary(session, profile);
+  }
+
+  if (hadOAuthReturn && !error && !profile?.username) {
+    const setupUrl = new URL("profile.html", window.location.href);
+    setupUrl.searchParams.set("setup", "1");
+    if (returnPath && returnPath !== "/" && !/^\/profile(?:\.html)?$/i.test(returnPath)) {
+      setupUrl.searchParams.set("return", returnPath);
+    }
+    window.location.replace(setupUrl.href);
+  }
 };
 
 const { data: { session } } = await supabase.auth.getSession();
-updateSession(session);
-supabase.auth.onAuthStateChange((_event, nextSession) => updateSession(nextSession));
-
-if (window.location.hash.includes("access_token") || window.location.search.includes("code=")) {
-  history.replaceState(null, "", window.location.pathname);
-}
+await updateSession(session);
+supabase.auth.onAuthStateChange((_event, nextSession) => {
+  void updateSession(nextSession);
+});
 
 button?.addEventListener("click", async () => {
   button.disabled = true;
   message.textContent = "";
   const options = {};
   if (["http:", "https:"].includes(window.location.protocol)) {
-    options.redirectTo = `${AUTH_REDIRECT_ORIGIN}${returnPath}`;
+    const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+    const origin = isLocal ? window.location.origin : AUTH_REDIRECT_ORIGIN;
+    options.redirectTo = `${origin}/signin.html${requestedReturn ? `?return=${encodeURIComponent(returnPath)}` : ""}`;
   }
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
@@ -93,7 +164,6 @@ signOut?.addEventListener("click", async () => {
     message.textContent = error.message || "Sign out could not be completed.";
     return;
   }
-  button.hidden = false;
-  signOut.hidden = true;
-  sessionText.hidden = true;
+  clearCachedProfile();
+  await updateSession(null);
 });
