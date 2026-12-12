@@ -53,7 +53,8 @@ if (authError) {
 
 const navLayoutStyle = document.createElement("style");
 navLayoutStyle.textContent = `
-  @media (min-width: 901px) { .nav-start { flex: 1; min-width: 0; } .nav-links { flex: 1; justify-content: space-between; gap: 12px; } .nav-link { white-space: nowrap; } .nav-actions { margin-left: 32px; } }
+  @media (min-width: 901px) { .nav { width: fit-content; max-width: calc(100% - 32px); justify-content: flex-start; gap: 28px; } .nav-start { flex: 0 0 auto; min-width: 0; } .nav-links { flex: 0 1 auto; justify-content: flex-start; gap: clamp(18px, 2vw, 30px); } .nav-link { white-space: nowrap; } .nav-actions { flex: 0 0 auto; margin-left: 0; } }
+  .nav-link[hidden], .campus-nav-link[hidden], .service-card[hidden] { display: none !important; }
   .enhanced-ui body { background: radial-gradient(circle at 8% -10%, rgba(200,139,85,.26), transparent 26rem), radial-gradient(circle at 96% 18%, rgba(200,139,85,.12), transparent 22rem), var(--paper); }
   .enhanced-ui .nav { border-bottom: 1px solid transparent; transition: border-color .25s ease, background-color .25s ease; }
   .enhanced-ui .nav:hover { border-color: var(--line); }
