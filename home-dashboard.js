@@ -4,6 +4,8 @@ import {
   isValidMessMenuData,
 } from "./mess-menu-data.js";
 
+const MESS_CACHE_KEY = "thedayboard-mess-menu-v1";
+const LAUNDRY_CACHE_KEY = "thedayboard-laundry-ready-token-v1";
 const dashboard = document.querySelector("#campusDashboard");
 if (dashboard) {
   const byId = (id) => document.getElementById(id);
@@ -80,7 +82,13 @@ if (dashboard) {
 
   async function loadMeal() {
     const page = await getPageDocument("mess-menu.html");
-    const data = createMessMenuDataFromTable(page.getElementById("messMenuSource"));
+    let data = createMessMenuDataFromTable(page.getElementById("messMenuSource"));
+    try {
+      const cachedMenu = JSON.parse(localStorage.getItem(MESS_CACHE_KEY) || "null");
+      if (isValidMessMenuData(cachedMenu)) data = cachedMenu;
+    } catch (error) {
+      console.warn("Saved offline meal details could not be read.", error);
+    }
     updateMeal(data);
     import("./supabase.js")
       .then(({ supabase }) => supabase.from("site_settings").select("value").eq("key", "mess_menu_data").maybeSingle())
@@ -90,6 +98,11 @@ if (dashboard) {
         const savedMenu = JSON.parse(setting.value);
         if (!isValidMessMenuData(savedMenu)) throw new Error("Saved mess menu has an invalid format.");
         updateMeal(savedMenu);
+        try {
+          localStorage.setItem(MESS_CACHE_KEY, JSON.stringify(savedMenu));
+        } catch (error) {
+          console.warn("Live meal details could not be saved for offline viewing.", error);
+        }
       })
       .catch((error) => console.warn("Live mess settings could not be loaded; showing the built-in menu.", error));
   }
@@ -188,10 +201,16 @@ if (dashboard) {
     return token;
   }
 
-  function renderLaundry(token) {
+  function renderLaundry(token, saved = false) {
     const formattedToken = String(token).padStart(3, "0");
     tokenTarget.textContent = formattedToken;
-    laundryDetail.textContent = `Ready through token ${formattedToken}`;
+    laundryDetail.textContent = `${saved ? "Saved · " : ""}Ready through token ${formattedToken}`;
+    if (saved) return;
+    try {
+      localStorage.setItem(LAUNDRY_CACHE_KEY, String(token));
+    } catch (error) {
+      console.warn("Laundry status could not be saved for offline viewing.", error);
+    }
   }
 
   function renderLaundryUnavailable() {
@@ -200,6 +219,20 @@ if (dashboard) {
 
   function loadLaundry() {
     return new Promise((resolve) => {
+      const initialToken = Number(tokenTarget.textContent.trim());
+      let cachedToken = NaN;
+      try {
+        const savedToken = localStorage.getItem(LAUNDRY_CACHE_KEY);
+        cachedToken = savedToken === null ? NaN : Number(savedToken);
+      } catch (error) {
+        console.warn("Saved laundry status could not be read.", error);
+      }
+      if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
+      if (!navigator.onLine) {
+        if (!Number.isInteger(cachedToken) || cachedToken < 0) renderLaundryUnavailable();
+        resolve();
+        return;
+      }
       let settled = false;
       const finish = () => {
         if (settled) return;
@@ -207,7 +240,8 @@ if (dashboard) {
         resolve();
       };
       const timeout = window.setTimeout(() => {
-        renderLaundryUnavailable();
+        if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
+        else renderLaundryUnavailable();
         finish();
       }, 9000);
       const observer = new MutationObserver(() => {
@@ -220,18 +254,20 @@ if (dashboard) {
           return;
         }
         if (byId("rangeText")?.textContent.includes("temporarily unavailable")) {
-          renderLaundryUnavailable();
+          if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
+          else renderLaundryUnavailable();
           observer.disconnect();
           window.clearTimeout(timeout);
           finish();
         }
       });
       if (byId("readyNumber")) {
-        observer.observe(byId("dashboardToken"), { childList: true, characterData: true, subtree: true });
-        observer.observe(byId("rangeText"), { childList: true, characterData: true, subtree: true });
-        const token = Number(tokenTarget.textContent.trim());
-        if (Number.isInteger(token) && token >= 0) {
-          renderLaundry(token);
+        const dashboardToken = byId("dashboardToken");
+        const rangeText = byId("rangeText");
+        if (dashboardToken) observer.observe(dashboardToken, { childList: true, characterData: true, subtree: true });
+        if (rangeText) observer.observe(rangeText, { childList: true, characterData: true, subtree: true });
+        if (Number.isInteger(initialToken) && initialToken >= 0) {
+          renderLaundry(initialToken);
           observer.disconnect();
           window.clearTimeout(timeout);
           finish();
@@ -250,7 +286,8 @@ if (dashboard) {
           console.warn("Live laundry status could not be loaded.", error);
           observer.disconnect();
           window.clearTimeout(timeout);
-          renderLaundryUnavailable();
+          if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
+          else renderLaundryUnavailable();
           finish();
         });
     });

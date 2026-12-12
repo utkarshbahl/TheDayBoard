@@ -3,10 +3,31 @@ import "./service-tables.js?v=20261212a";
 
 const table = document.getElementById("messMenuSource");
 const status = document.getElementById("messMenuStatus");
+const CACHE_KEY = "thedayboard-mess-menu-v1";
+let hasSavedMenu = false;
+
+function applySavedMenu(menu) {
+  renderMessMenuTable(table, menu);
+  hasSavedMenu = true;
+  document.dispatchEvent(new Event("mess-menu-updated"));
+}
 
 function showLoadError(message, error) {
   console.error(message, error);
-  if (status) status.textContent = "Showing the built-in menu because saved mess settings could not be loaded.";
+  if (status) status.textContent = hasSavedMenu
+    ? "Showing the last saved menu; live updates could not be loaded."
+    : "Showing the built-in menu because saved mess settings could not be loaded.";
+}
+
+function restoreCachedMenu() {
+  if (!table) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+    if (!isValidMessMenuData(saved)) return;
+    applySavedMenu(saved);
+  } catch (error) {
+    console.warn("Saved offline mess menu could not be restored.", error);
+  }
 }
 
 async function loadSavedMessMenu() {
@@ -22,18 +43,25 @@ async function loadSavedMessMenu() {
     return;
   }
   if (!data) {
-    if (status) status.textContent = "Run the mess menu migration to enable saved menu updates.";
+    if (status) status.textContent = hasSavedMenu
+      ? "Showing the last saved menu; live updates are not initialized."
+      : "Run the mess menu migration to enable saved menu updates.";
     return;
   }
   if (!data.value) return;
   try {
     const menu = JSON.parse(data.value);
     if (!isValidMessMenuData(menu)) throw new Error("Saved mess menu has an invalid format.");
-    renderMessMenuTable(table, menu);
-    document.dispatchEvent(new Event("mess-menu-updated"));
+    applySavedMenu(menu);
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(menu));
+    } catch (error) {
+      console.warn("Live mess menu could not be saved for offline viewing.", error);
+    }
   } catch (error) {
     showLoadError("Saved mess menu could not be applied.", error);
   }
 }
 
+restoreCachedMenu();
 loadSavedMessMenu().catch((error) => showLoadError("Saved mess menu request failed.", error));

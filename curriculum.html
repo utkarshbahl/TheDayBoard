@@ -12,9 +12,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261212b"><link rel="stylesheet" href="nav-rail.css?v=1">
-  <link rel="stylesheet" href="academic-view.css?v=20261127">
-</head>
+  <link rel="stylesheet" href="styles.css?v=20261212b"><link rel="stylesheet" href="nav-rail.css?v=1"><link rel="stylesheet" href="offline-prompt.css?v=1">
+  <link rel="stylesheet" href="academic-view.css?v=20261212">
+<script defer src="offline-prompt.js?v=1"></script></head>
 <body><div class="dayboard-loader" role="status" aria-label="Loading TheDayBoard"><span class="dayboard-loader-word" aria-hidden="true"><span>T</span><span>h</span><span>e</span><span>D</span><span>a</span><span>y</span><span>B</span><span>o</span><span>a</span><span>r</span><span>d</span></span></div>
   <main>
     <nav class="nav wrap">
@@ -50,6 +50,7 @@
         <button id="curriculumTab" class="academic-view-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="curriculumView">Course curriculum</button>
         <button id="sgpaTab" class="academic-view-tab" type="button" role="tab" aria-selected="false" aria-controls="sgpaView">SGPA calculator</button>
         <button id="marksCalculatorTab" class="academic-view-tab" type="button" role="tab" aria-selected="false" aria-controls="marksCalculatorView">Marks calculator</button>
+        <button id="gradeTrackerTab" class="academic-view-tab" type="button" role="tab" aria-selected="false" aria-controls="gradeTrackerView">Grade tracker</button>
       </div>
       <section id="curriculumView" class="academic-view-panel" role="tabpanel" aria-labelledby="curriculumTab">
         <div class="curriculum-controls" aria-label="Curriculum filters"><div id="branchTabs" class="branch-tabs" role="tablist" aria-label="B.Tech branches"></div><div id="semesterTabs" class="semester-tabs" aria-label="Semesters"></div></div>
@@ -60,6 +61,26 @@
         <div class="marks-calculator-heading"><div><p class="section-kicker">COURSE-WISE MARKS</p><h2>Plan for a grade</h2><p>Enter marks you have earned to see how many you need in the remaining assessments.</p></div></div>
         <div id="marksSemesterTabs" class="marks-semester-tabs" role="tablist" aria-label="Semester marks calculators"></div>
         <div id="marksCalculatorContent" aria-live="polite"></div>
+      </section>
+      <section id="gradeTrackerView" class="academic-view-panel grade-tracker-panel" role="tabpanel" aria-labelledby="gradeTrackerTab" hidden>
+        <div class="grade-tracker-heading"><p class="section-kicker">COMMUNITY REPORTS</p><h2>Reported grade cutoffs</h2><p>Minimum reported marks for each grade, updated live as new reports are added.</p></div>
+        <p id="gradeTrackerStatus" class="grade-tracker-status" role="status" aria-live="polite">Connecting to live grade reports…</p>
+        <div class="grade-tracker-table-wrap">
+          <table class="grade-tracker-table">
+            <caption class="visually-hidden">Minimum reported marks by subject and grade</caption>
+            <thead><tr><th scope="col">Subject</th><th scope="col">A</th><th scope="col">AB</th><th scope="col">B</th><th scope="col">BC</th><th scope="col">C</th><th scope="col">CD</th><th scope="col">D</th><th scope="col">F</th><th scope="col">Passing</th></tr></thead>
+            <tbody id="gradeTrackerRows">
+              <tr><th scope="row">TCE</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">CODE</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">CLP</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">PPS</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">BE</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">BE-LAB</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="grade-tracker-note">Each value is the lowest mark reported for that grade, so it is only an estimate. Only anonymous aggregate summaries are read; individual reports are never shown. <a href="https://grade-tracker-xi.vercel.app/view" target="_blank" rel="noopener noreferrer">Source project</a>.</p>
+        <p class="grade-tracker-updated">Last updated: <time id="gradeTrackerUpdated">—</time></p>
       </section>
       <section class="academic-calendar" aria-labelledby="calendarTitle">
         <div class="calendar-copy">
@@ -81,9 +102,10 @@
     </section>
   </main>
   <footer class="wrap site-footer-update"><span class="site-credit"><span data-site-name>TheDayBoard</span> <b data-site-credit>by Ethers Club</b></span><span data-last-updated>Last updated: Loading...</span><a class="admin-access" href="admin.html">Admin</a></footer>
-  <script type="module" src="nav.js?v=20261212"></script>
-  <script type="module" src="academic-view.js?v=20261127"></script>
+  <script type="module" src="nav.js?v=20261213"></script>
+  <script type="module" src="academic-view.js?v=20261213"></script>
   <script type="module" src="marks-calculator.js?v=2"></script>
+  <script type="module" src="grade-tracker.js?v=1"></script>
   <script type="module" src="upcoming-holidays.js"></script>
   <script type="module" src="curriculum.js"></script>
   <script type="module" src="sgpa.js"></script>
