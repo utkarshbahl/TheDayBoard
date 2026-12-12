@@ -5,14 +5,54 @@
   <title>Sign in | TheDayBoard</title>
   <meta name="description" content="Sign in to TheDayBoard.">
   <link rel="icon" href="assets/ethers-club-icon.png?v=20261212" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=20261212b"><link rel="stylesheet" href="nav-rail.css?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script data-theme-bootstrap>
+(() => {
+  const root = document.documentElement;
+  let theme = "light";
+  try {
+    theme = localStorage.getItem("lnmiit-theme") === "dusk" ? "dusk" : "light";
+    if (localStorage.getItem("dayboard-theme-enabled") === "false") {
+      theme = "light";
+      root.dataset.themeEnabled = "false";
+    }
+  } catch (error) {
+    console.error("Theme preference could not be read.", error);
+  }
+  root.dataset.theme = theme;
+  root.classList.add("enhanced-ui");
+})();
+</script>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261214">
+  <link rel="stylesheet" href="nav-rail.css?v=1">
 </head>
-<body><div class="dayboard-loader" role="status" aria-label="Loading TheDayBoard"><span class="dayboard-loader-word" aria-hidden="true"><span>T</span><span>h</span><span>e</span><span>D</span><span>a</span><span>y</span><span>B</span><span>o</span><span>a</span><span>r</span><span>d</span></span></div>
+<body>
+  <div class="dayboard-loader" role="status" aria-label="Loading TheDayBoard"><span class="dayboard-loader-word" aria-hidden="true"><span>T</span><span>h</span><span>e</span><span>D</span><span>a</span><span>y</span><span>B</span><span>o</span><span>a</span><span>r</span><span>d</span></span></div>
   <main>
     <nav class="nav wrap">
-      <a class="brand" href="index.html"><img class="brand-mark" src="assets/ethers-club-logo.png?v=20261212" alt="TheDayBoard"><span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span><span class="brand-byline" data-site-credit>by Ethers Club</span></span></a>
+      <div class="nav-start">
+        <a class="mobile-home-link" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"></path></svg></a>
+        <a class="brand brand-desktop" href="index.html"><img class="brand-mark" src="assets/ethers-club-logo.png?v=20261212" alt="TheDayBoard"><span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span></span></a>
+        <details class="campus-menu">
+          <summary class="campus-trigger"><img class="brand-mark" src="assets/ethers-club-logo.png?v=20261212" alt="TheDayBoard"><span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span></span><span class="campus-chevron" aria-hidden="true"></span></summary>
+          <nav class="campus-dropdown" aria-label="Navigation">
+            <span class="campus-dropdown-label">Menu</span>
+            <a class="campus-nav-link" href="index.html"><span>Home</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="laundry.html"><span>Laundry</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="mess-menu.html"><span>Mess</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="bus-timings.html"><span>Bus</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="profile.html"><span>Profile</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+          </nav>
+        </details>
+        <div class="nav-links" aria-label="Navigation">
+          <a class="nav-link" href="index.html">Home</a>
+          <a class="nav-link" href="laundry.html">Laundry</a>
+          <a class="nav-link" href="mess-menu.html">Mess</a>
+          <a class="nav-link" href="bus-timings.html">Bus</a>
+          <a class="nav-link" href="profile.html">Profile</a>
+        </div>
+      </div>
       <div class="nav-actions">
         <button class="theme-toggle" type="button" aria-label="Toggle Dusk dark mode" aria-pressed="false">
           <span class="theme-toggle-dot" aria-hidden="true"></span>
@@ -20,12 +60,40 @@
         </button>
       </div>
     </nav>
+
     <section class="signin-page wrap">
       <div class="signin-card">
-        <p class="section-kicker">THE DAYBOARD</p>
+        <div class="signin-badge-row">
+          <span class="signin-badge">DAYBOARD ACCOUNT</span>
+        </div>
         <h1>Sign in</h1>
-        <p class="signin-help">Use your Google account to save your preferences and access personalized campus features.</p>
-        <button id="googleSignIn" class="signin-google" type="button">Continue with Google</button>
+        <p class="signin-help">Use your Google account to create your DayBoard identity, sync your shortcuts, and access personalized campus features.</p>
+
+        <div id="signinHighlights" class="signin-highlights">
+          <div class="signin-highlight">
+            <strong>Profile</strong>
+            <span>Custom photo &amp; unique <code>@username</code></span>
+          </div>
+          <div class="signin-highlight">
+            <strong>Shortcuts</strong>
+            <span>Pinned campus cards synced</span>
+          </div>
+          <div class="signin-highlight">
+            <strong>Opinions</strong>
+            <span>Campus polls &amp; feedback</span>
+          </div>
+        </div>
+
+        <button id="googleSignIn" class="signin-google" type="button">
+          <svg class="google-g-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.5 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12Z"/>
+            <path fill="#4285F4" d="M21.1 12.3c0-.7-.1-1.4-.2-2.1H12v3.9h5.5c-.3 1.4-1.1 2.5-2.2 3.3l3.4 2.6c2-1.8 2.4-4.6 2.4-7.7Z"/>
+            <path fill="#FBBC05" d="M6.2 14.3a5.8 5.8 0 0 1 0-4.6L2.8 7.1a9.5 9.5 0 0 0 0 9.8l3.4-2.6Z"/>
+            <path fill="#34A853" d="M12 21.5c2.6 0 4.8-.9 6.4-2.4l-3.4-2.6c-.9.6-2 .9-3 .9-2.3 0-4.3-1.6-5-3.7l-3.4 2.6c1.6 3.1 4.8 5.2 8.4 5.2Z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
         <div id="signinProfilePreview" class="signin-profile-preview" hidden>
           <span id="signinProfileAvatar" class="signin-profile-avatar" aria-hidden="true"></span>
           <div class="signin-profile-meta">
@@ -40,10 +108,18 @@
           <button id="signOut" class="signin-signout" type="button" hidden>Sign out</button>
         </div>
         <p id="signinMessage" class="signin-message" role="status" aria-live="polite"></p>
+        <p id="signinPrivacyNote" class="signin-privacy-note">Secured via Google OAuth · Only your basic email and profile are used.</p>
       </div>
     </section>
   </main>
+
+  <footer class="wrap site-footer-update">
+    <span class="site-credit"><span data-site-name>TheDayBoard</span></span>
+    <span>Account access</span>
+    <a class="admin-access" href="index.html">Back to Home</a>
+  </footer>
+
   <script>document.documentElement.classList.add("dayboard-ready");</script>
-  <script type="module" src="signin.js?v=20261215"></script>
+  <script type="module" src="signin.js?v=20261215b"></script>
 </body>
 </html>

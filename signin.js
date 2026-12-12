@@ -1,10 +1,14 @@
 import { supabase } from "./supabase.js";
 import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js";
+import "./brand.js?v=20261215";
+import "./ui-polish.js";
 
 const button = document.querySelector("#googleSignIn");
 const message = document.querySelector("#signinMessage");
 const sessionText = document.querySelector("#signinSession");
 const signOut = document.querySelector("#signOut");
+const highlights = document.querySelector("#signinHighlights");
+const privacyNote = document.querySelector("#signinPrivacyNote");
 const profilePreview = document.querySelector("#signinProfilePreview");
 const profileAvatar = document.querySelector("#signinProfileAvatar");
 const profileName = document.querySelector("#signinProfileName");
@@ -99,6 +103,8 @@ const updateSession = async (session) => {
     button.hidden = false;
     signOut.hidden = true;
     sessionText.hidden = true;
+    if (highlights) highlights.hidden = false;
+    if (privacyNote) privacyNote.hidden = false;
     if (profilePreview) profilePreview.hidden = true;
     if (actionsStack) actionsStack.hidden = true;
     return;
@@ -107,6 +113,8 @@ const updateSession = async (session) => {
   button.hidden = true;
   sessionText.hidden = false;
   signOut.hidden = false;
+  if (highlights) highlights.hidden = true;
+  if (privacyNote) privacyNote.hidden = true;
   if (profilePreview) profilePreview.hidden = false;
   if (actionsStack) actionsStack.hidden = false;
   sessionText.textContent = `Signed in as ${session.user.email || "your Google account"}.`;
