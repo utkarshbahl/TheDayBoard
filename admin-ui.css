@@ -178,3 +178,73 @@
   .admin-page .marks-remove-assessment { grid-column: 1 / -1; justify-self: start; }
   .admin-page .marks-admin-actions { align-items: flex-start; flex-direction: column; }
 }
+
+.admin-page .settings-admin .admin-panel-heading,
+.admin-page .survey-admin .admin-panel-heading { margin-bottom: 26px; }
+.admin-page .settings-admin .admin-panel-heading h2,
+.admin-page .survey-admin .admin-panel-heading h2 { margin: 0; font-size: 30px; letter-spacing: -1px; }
+.admin-page .settings-admin .admin-panel-heading p:last-child,
+.admin-page .survey-admin .admin-panel-heading p:last-child { margin: 8px 0 0; }
+.admin-page .settings-admin form { display: block; }
+.admin-page .settings-group,
+.admin-page .survey-builder,
+.admin-page .survey-results { min-width: 0; padding: 22px; border: 1px solid var(--glass-border); border-radius: 14px; background: var(--glass-strong); box-shadow: var(--glass-highlight); }
+.admin-page .settings-group + .settings-group { margin-top: 16px; }
+.admin-page .settings-group-heading { margin-bottom: 8px; }
+.admin-page .settings-group-heading h3,
+.admin-page .survey-panel-heading h3 { margin: 0; font-size: 17px; }
+.admin-page .settings-group-heading p,
+.admin-page .survey-panel-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.admin-page .settings-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+.admin-page .settings-admin form .settings-toggle-card,
+.admin-page .survey-admin form .survey-toggle-card { display: flex; flex-direction: row; align-items: center; gap: 12px; min-height: 80px; margin: 16px 0 0; padding: 14px; border: 1px solid var(--glass-border); border-radius: 10px; background: var(--surface); }
+.admin-page .settings-toggle-card span,
+.admin-page .survey-toggle-card span { min-width: 0; }
+.admin-page .settings-toggle-card strong,
+.admin-page .survey-toggle-card strong,
+.admin-page .settings-toggle-card small,
+.admin-page .survey-toggle-card small { display: block; }
+.admin-page .settings-toggle-card strong,
+.admin-page .survey-toggle-card strong { font-size: 12px; }
+.admin-page .settings-toggle-card small,
+.admin-page .survey-toggle-card small { margin-top: 4px; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.4; }
+.admin-page .settings-admin-actions { padding: 0 2px; }
+.admin-page .settings-admin-actions button,
+.admin-page .survey-publish { min-height: 44px; padding: 12px 18px; border-radius: 8px; }
+.admin-page .survey-admin form { display: block; }
+.admin-page .survey-admin-layout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 16px; align-items: start; }
+.admin-page .survey-builder { margin: 0; }
+.admin-page .survey-results { margin: 0; }
+.admin-page .survey-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.admin-page .survey-question-heading { margin: 0 0 14px; }
+.admin-page .survey-question-heading h4 { margin: 0; font-size: 15px; }
+.admin-page .survey-basic-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.admin-page .survey-basic-fields > label:nth-child(2),
+.admin-page .survey-basic-fields > .survey-password-field { grid-column: 1 / -1; }
+.admin-page .survey-admin form .survey-toggle-card { grid-column: 1 / -1; }
+.admin-page .survey-question-section { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+.admin-page .survey-question-editor { margin-top: 12px; padding: 16px; border-radius: 10px; }
+.admin-page .survey-question-editor-header { margin-bottom: 8px; }
+.admin-page .survey-question-editor label { margin-top: 14px; }
+.admin-page .survey-question-editor input,
+.admin-page .survey-question-editor select { box-sizing: border-box; }
+.admin-page .survey-publish-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+.admin-page .survey-admin-message { margin: 0 !important; }
+.admin-page .survey-results > div > p:first-child { margin: 0 0 14px; }
+.admin-page .survey-result-picker { margin: 0 0 12px; }
+.admin-page .survey-result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+.admin-page .survey-result-actions button { min-height: 40px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font: 800 12px Manrope; cursor: pointer; }
+.admin-page .survey-result-actions button:hover,
+.admin-page .survey-result-actions button:focus-visible { border-color: var(--accent); }
+.admin-page .survey-result-card { margin-top: 16px; padding-top: 16px; }
+@media (max-width: 700px) {
+  .admin-page .settings-fields,
+  .admin-page .survey-admin-layout,
+  .admin-page .survey-basic-fields { grid-template-columns: 1fr; }
+  .admin-page .survey-basic-fields > label:nth-child(2),
+  .admin-page .survey-basic-fields > .survey-password-field { grid-column: auto; }
+  .admin-page .settings-group,
+  .admin-page .survey-builder,
+  .admin-page .survey-results { padding: 17px; }
+  .admin-page .survey-panel-heading { align-items: flex-start; flex-direction: column; }
+}
