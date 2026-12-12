@@ -100,6 +100,16 @@ const addEateriesNavigation = () => {
   });
 };
 addEateriesNavigation();
+document.querySelectorAll(".nav-start").forEach((navStart) => {
+  if (navStart.querySelector(".mobile-home-link")) return;
+  const homeLink = document.createElement("a");
+  homeLink.className = "mobile-home-link";
+  homeLink.href = "index.html";
+  homeLink.setAttribute("aria-label", "Home");
+  homeLink.title = "Home";
+  homeLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"></path></svg>';
+  navStart.prepend(homeLink);
+});
 const applyNavigationOrder = async () => {
   const { data, error } = await supabase.from("site_settings").select("value").eq("key", "nav_order").maybeSingle();
   if (error || !data?.value) {

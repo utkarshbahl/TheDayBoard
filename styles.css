@@ -121,9 +121,13 @@ footer .site-credit{display:none}
 @media(prefers-reduced-motion:reduce){.service-card{transition:none}.service-card:hover{transform:none}}
 
 /* Mobile navigation: reserve space for account actions and keep the service list legible. */
+.mobile-home-link{display:none}
 @media (max-width:700px){
   .nav{width:calc(100% - 16px);margin:8px auto 0;gap:8px}
-  .nav-start{min-width:0;flex:1}
+  .nav-start{min-width:0;flex:1;gap:8px}
+  .mobile-home-link{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);text-decoration:none}
+  .mobile-home-link svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .mobile-home-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   .campus-menu{min-width:0;max-width:calc(100vw - 118px)}
   .campus-trigger{width:100%;min-width:0;overflow:hidden}
   .campus-trigger .brand-copy{min-width:0;overflow:hidden;text-overflow:ellipsis}
