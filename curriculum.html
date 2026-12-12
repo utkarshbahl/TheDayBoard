@@ -21,6 +21,16 @@
       theme = "light";
       root.dataset.themeEnabled = "false";
     }
+    const cachedSections = localStorage.getItem("dayboard-section-visibility-v1");
+    if (cachedSections) {
+      const rows = JSON.parse(cachedSections);
+      if (Array.isArray(rows)) {
+        const hidden = rows
+          .filter((row) => row && row.is_public === false && typeof row.section_key === "string")
+          .map((row) => row.section_key);
+        if (hidden.length) root.dataset.hiddenSections = hidden.join(" ");
+      }
+    }
   } catch (error) {
     console.error("Theme preference could not be read.", error);
   }
@@ -44,7 +54,7 @@
 })();
 </script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261212b"><link rel="stylesheet" href="nav-rail.css?v=1"><link rel="stylesheet" href="offline-prompt.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=20261214"><link rel="stylesheet" href="nav-rail.css?v=1"><link rel="stylesheet" href="offline-prompt.css?v=1">
   <link rel="stylesheet" href="academic-view.css?v=20261212">
 <script defer src="offline-prompt.js?v=1"></script></head>
 <body><div class="dayboard-loader" role="status" aria-label="Loading TheDayBoard"><span class="dayboard-loader-word" aria-hidden="true"><span>T</span><span>h</span><span>e</span><span>D</span><span>a</span><span>y</span><span>B</span><span>o</span><span>a</span><span>r</span><span>d</span></span></div>
@@ -140,7 +150,7 @@
     </section>
   </main>
   <footer class="wrap site-footer-update"><span class="site-credit"><span data-site-name>TheDayBoard</span> </span><span data-last-updated>Last updated: Loading...</span><a class="admin-access" href="admin.html">Admin</a><a class="footer-linkedin" href="https://www.linkedin.com/in/utkarsh-bahl-a5a3a1321" target="_blank" rel="noopener noreferrer" aria-label="Connect with Utkarsh Bahl on LinkedIn" title="Connect on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8.2H3.3V20h3.2V8.2ZM4.9 3A1.9 1.9 0 1 0 5 6.8 1.9 1.9 0 0 0 4.9 3ZM20.7 20v-6.4c0-3.4-1.8-5-4.3-5-2 0-2.9 1.1-3.4 1.9V8.2H9.8V20H13v-5.8c0-1.5.3-3 2.1-3 1.8 0 1.8 1.7 1.8 3.1V20h3.8Z"/></svg></a></footer>
-  <script type="module" src="nav.js?v=20261213"></script>
+  <script type="module" src="nav.js?v=20261214"></script>
   <script type="module" src="academic-view.js?v=20261213"></script>
   <script type="module" src="marks-calculator.js?v=2"></script>
   <script type="module" src="grade-tracker.js?v=1"></script>

@@ -169,3 +169,95 @@ html.dayboard-ready .dayboard-loader{opacity:0;visibility:hidden;pointer-events:
 .dayboard-loader-word span:nth-child(11){animation-delay:880ms}
 @keyframes dayboard-letter-ripple{0%,100%{transform:translateY(0) scale(1)}7%{transform:translateY(-.16em) scale(1.28)}16%{transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.dayboard-loader-word span{animation:none}}
+
+@media (min-width: 901px) {
+  .enhanced-ui .nav { width: fit-content; max-width: calc(100% - 32px); justify-content: flex-start; gap: 28px; }
+  .enhanced-ui .nav-start { flex: 0 0 auto; min-width: 0; }
+  .enhanced-ui .nav-links { flex: 0 1 auto; justify-content: flex-start; gap: clamp(18px, 2vw, 30px); }
+  .enhanced-ui .nav-link { white-space: nowrap; }
+  .enhanced-ui .nav-actions { flex: 0 0 auto; margin-left: 0; }
+}
+
+.enhanced-ui .nav-link[hidden],
+.enhanced-ui .campus-nav-link[hidden],
+.enhanced-ui .service-card[hidden],
+.enhanced-ui .theme-toggle[hidden],
+html.enhanced-ui[data-theme-enabled="false"] .theme-toggle {
+  display: none !important;
+}
+
+.enhanced-ui body {
+  background:
+    radial-gradient(circle at 8% -10%, rgba(200, 139, 85, .26), transparent 26rem),
+    radial-gradient(circle at 96% 18%, rgba(200, 139, 85, .12), transparent 22rem),
+    var(--paper);
+}
+.enhanced-ui .nav { border-bottom: 1px solid transparent; transition: border-color .25s ease, background-color .25s ease; }
+.enhanced-ui .nav:hover { border-color: var(--line); }
+.enhanced-ui .brand-mark { box-shadow: none; transition: transform .25s ease; }
+.enhanced-ui .brand:hover .brand-mark { transform: scale(1.02); }
+.enhanced-ui .nav-link { position: relative; padding: 7px 0; transition: color .2s ease, transform .2s ease; }
+.enhanced-ui .nav-link::after { position: absolute; right: 0; bottom: 1px; left: 0; height: 2px; border-radius: 999px; background: var(--accent); content: ""; transform: scaleX(0); transform-origin: right; transition: transform .22s ease; }
+.enhanced-ui .nav-link:hover { opacity: 1; transform: translateY(-1px); }
+.enhanced-ui .nav-link:hover::after,
+.enhanced-ui .nav-link[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
+.enhanced-ui .theme-toggle { box-shadow: 0 3px 0 rgba(20, 40, 31, .08); transition: transform .2s ease, box-shadow .2s ease !important; }
+.enhanced-ui .theme-toggle:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(20, 40, 31, .1); }
+.enhanced-ui .service-card,
+.enhanced-ui .placement-record,
+.enhanced-ui .survey-card,
+.enhanced-ui .club-card,
+.enhanced-ui .route-group,
+.enhanced-ui .course-panel,
+.enhanced-ui .map-frame { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.enhanced-ui .service-card:hover,
+.enhanced-ui .placement-record:hover,
+.enhanced-ui .club-card:hover,
+.enhanced-ui .route-group:hover { transform: translateY(-4px); border-color: rgba(20, 40, 31, .55); box-shadow: 0 12px 24px rgba(20, 40, 31, .09); }
+.enhanced-ui .placement-stat,
+.enhanced-ui .traffic-stat,
+.enhanced-ui .survey-choice { transition: transform .22s ease, box-shadow .22s ease; }
+.enhanced-ui .placement-stat:hover,
+.enhanced-ui .traffic-stat:hover,
+.enhanced-ui .survey-choice:hover { transform: translateY(-3px); box-shadow: 0 9px 20px rgba(20, 40, 31, .09); }
+.enhanced-ui [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity .55s ease, transform .55s cubic-bezier(.16, 1, .3, 1); }
+.enhanced-ui [data-reveal].is-revealed { opacity: 1; transform: none; }
+@media (max-width: 700px) {
+  .enhanced-ui body { background: var(--paper); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enhanced-ui *,
+  .enhanced-ui *::before,
+  .enhanced-ui *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  .enhanced-ui [data-reveal] { opacity: 1; transform: none; }
+}
+
+html[data-hidden-sections~="laundry"] .nav-links a[href="laundry.html"],
+html[data-hidden-sections~="laundry"] .campus-dropdown a[href="laundry.html"],
+html[data-hidden-sections~="laundry"] .service-grid a[href="laundry.html"],
+html[data-hidden-sections~="mess"] .nav-links a[href="mess-menu.html"],
+html[data-hidden-sections~="mess"] .campus-dropdown a[href="mess-menu.html"],
+html[data-hidden-sections~="mess"] .service-grid a[href="mess-menu.html"],
+html[data-hidden-sections~="bus"] .nav-links a[href="bus-timings.html"],
+html[data-hidden-sections~="bus"] .campus-dropdown a[href="bus-timings.html"],
+html[data-hidden-sections~="bus"] .service-grid a[href="bus-timings.html"],
+html[data-hidden-sections~="curriculum"] .nav-links a[href="curriculum.html"],
+html[data-hidden-sections~="curriculum"] .campus-dropdown a[href="curriculum.html"],
+html[data-hidden-sections~="curriculum"] .service-grid a[href="curriculum.html"],
+html[data-hidden-sections~="placements"] .nav-links a[href="placements.html"],
+html[data-hidden-sections~="placements"] .campus-dropdown a[href="placements.html"],
+html[data-hidden-sections~="placements"] .service-grid a[href="placements.html"],
+html[data-hidden-sections~="campus-map"] .nav-links a[href="campus-map.html"],
+html[data-hidden-sections~="campus-map"] .campus-dropdown a[href="campus-map.html"],
+html[data-hidden-sections~="campus-map"] .service-grid a[href="campus-map.html"],
+html[data-hidden-sections~="clubs"] .nav-links a[href="clubs.html"],
+html[data-hidden-sections~="clubs"] .campus-dropdown a[href="clubs.html"],
+html[data-hidden-sections~="clubs"] .service-grid a[href="clubs.html"],
+html[data-hidden-sections~="surveys"] .nav-links a[href="surveys.html"],
+html[data-hidden-sections~="surveys"] .campus-dropdown a[href="surveys.html"],
+html[data-hidden-sections~="surveys"] .service-grid a[href="surveys.html"],
+html[data-hidden-sections~="eateries"] .nav-links a[href="eateries.html"],
+html[data-hidden-sections~="eateries"] .campus-dropdown a[href="eateries.html"],
+html[data-hidden-sections~="eateries"] .service-grid a[href="eateries.html"] {
+  display: none !important;
+}

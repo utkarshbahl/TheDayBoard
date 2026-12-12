@@ -176,7 +176,7 @@ if (dashboard) {
     if (!next) throw new Error("No upcoming bus departure was found.");
     const minutes = Math.ceil((next.departure.getTime() - now.getTime()) / 60000);
     busTarget.textContent = minutes < 1 ? "Leaving now" : formatDuration(minutes);
-    busDetail.textContent = `LNMIIT → ${next.to} · ${formatTime(`${String(Math.floor(next.time / 60)).padStart(2, "0")}:${String(next.time % 60).padStart(2, "0")}`)}`;
+    busDetail.textContent = `To ${next.to} · ${formatTime(`${String(Math.floor(next.time / 60)).padStart(2, "0")}:${String(next.time % 60).padStart(2, "0")}`)}`;
   }
 
   async function readLaundryStatus() {

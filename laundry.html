@@ -25,6 +25,16 @@
       theme = "light";
       root.dataset.themeEnabled = "false";
     }
+    const cachedSections = localStorage.getItem("dayboard-section-visibility-v1");
+    if (cachedSections) {
+      const rows = JSON.parse(cachedSections);
+      if (Array.isArray(rows)) {
+        const hidden = rows
+          .filter((row) => row && row.is_public === false && typeof row.section_key === "string")
+          .map((row) => row.section_key);
+        if (hidden.length) root.dataset.hiddenSections = hidden.join(" ");
+      }
+    }
   } catch (error) {
     console.error("Theme preference could not be read.", error);
   }
