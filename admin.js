@@ -1,5 +1,6 @@
 import { supabase } from "./supabase.js";
 import { initializeMarksAdmin, loadMarksAdmin } from "./marks-calculator.js";
+import { MESS_DAYS, createMessMenuDataFromTable, isValidMessMenuData } from "./mess-menu-data.js";
 import "./brand.js?v=20261212";
 import "./ui-polish.js";
 
@@ -147,7 +148,7 @@ function createSectionNav() {
   nav.id = "adminSectionNav";
   nav.className = "admin-section-nav";
   nav.setAttribute("aria-label", "Admin sections");
-  nav.innerHTML = `<button type="button" data-section="traffic" class="is-active">Traffic</button><button type="button" data-section="users">Users</button><button type="button" data-section="surveys">Opinions</button><button type="button" data-section="marks">Marks</button><button type="button" data-section="visibility">Hide tabs</button><button type="button" data-section="order">Order</button><button type="button" data-section="settings">Settings</button><select class="admin-section-select" aria-label="Admin section"><option value="traffic">Traffic</option><option value="users">Users</option><option value="surveys">Opinions</option><option value="marks">Marks calculator</option><option value="visibility">Hide tabs</option><option value="order">Order</option><option value="settings">Settings</option></select>`;
+  nav.innerHTML = `<button type="button" data-section="traffic" class="is-active">Traffic</button><button type="button" data-section="mess">Mess</button><button type="button" data-section="users">Users</button><button type="button" data-section="surveys">Opinions</button><button type="button" data-section="marks">Marks</button><button type="button" data-section="visibility">Hide tabs</button><button type="button" data-section="order">Order</button><button type="button" data-section="settings">Settings</button><select class="admin-section-select" aria-label="Admin section"><option value="traffic">Traffic</option><option value="mess">Mess</option><option value="users">Users</option><option value="surveys">Opinions</option><option value="marks">Marks calculator</option><option value="visibility">Hide tabs</option><option value="order">Order</option><option value="settings">Settings</option></select>`;
   byId("analyticsPanel").before(nav);
   byId("analyticsPanel").querySelector(".analytics-topline")?.insertAdjacentHTML("beforeend", '<div class="admin-data-actions"><button type="button" id="refreshTraffic">Refresh</button><button type="button" id="exportTraffic">Export CSV</button></div>');
   byId("refreshTraffic")?.addEventListener("click", () => loadAnalytics());
@@ -160,7 +161,7 @@ function createSectionNav() {
 }
 
 function setSection(section) {
-  const validSections = ["traffic", "users", "surveys", "marks", "visibility", "order", "settings"];
+  const validSections = ["traffic", "mess", "users", "surveys", "marks", "visibility", "order", "settings"];
   if (!validSections.includes(section)) section = "traffic";
   try {
     localStorage.setItem("dayboard-admin-section", section);
@@ -174,11 +175,13 @@ function setSection(section) {
   byId("surveyAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "surveys");
   byId("usersAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "users");
   byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "settings");
+  byId("messAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "mess");
   byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "order");
   byId("marksAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "marks");
   if (section === "surveys" && !surveyResultsLoaded) { surveyResultsLoaded = true; loadSurveyResults(); }
   if (section === "users") loadUsers(true);
   if (section === "settings") loadSettings();
+  if (section === "mess") loadMessSettings();
   if (section === "order") loadOrder();
   if (section === "marks") loadMarksAdmin();
   document.querySelectorAll("[data-section]").forEach((button) => button.classList.toggle("is-active", button.dataset.section === section));
@@ -257,6 +260,123 @@ async function saveSettings(event) {
     return;
   }
   message.textContent = "Settings saved.";
+}
+
+function createMessPanel() {
+  const panel = document.createElement("section");
+  panel.id = "messAdminPanel";
+  panel.className = "mess-admin is-admin-section-hidden";
+  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">MESS MANAGEMENT</p><h2>Mess</h2><p>Update meal times and the weekly menu. Shared items stay small and muted; daily menu items keep their larger text on the public page.</p></div><form id="messSettingsForm"><div id="messMealEditors"><p>Choose Mess to load the current menu.</p></div><div class="mess-admin-actions"><button type="submit">Save mess menu and times</button><p id="messSettingsMessage" role="status"></p></div></form>`;
+  byId("analyticsPanel").append(panel);
+  byId("messSettingsForm").addEventListener("submit", saveMessSettings);
+  return panel;
+}
+
+async function loadDefaultMessSettings() {
+  const response = await fetch("mess-menu.html");
+  if (!response.ok) throw new Error(`The current mess menu could not be loaded (${response.status}).`);
+  const markup = await response.text();
+  const page = new DOMParser().parseFromString(markup, "text/html");
+  return createMessMenuDataFromTable(page.getElementById("messMenuSource"));
+}
+
+function renderMessSettings(data) {
+  byId("messMealEditors").innerHTML = data.meals.map((meal) => {
+    const timeFields = ["weekday", "weekend"].map((period) => {
+      const timing = data.timings[period].find((item) => item.name === meal.name);
+      const periodName = period === "weekday" ? "Weekday" : "Weekend";
+      return `<label>${periodName} start<input type="time" data-period="${period}" data-boundary="start" value="${escapeHtml(timing.start)}" required></label><label>${periodName} end<input type="time" data-period="${period}" data-boundary="end" value="${escapeHtml(timing.end)}" required></label>`;
+    }).join("");
+    const dailyItems = meal.dailyItems.map((item, index) =>
+      `<label>${MESS_DAYS[index]} menu items (larger text)<textarea data-day-index="${index}" rows="3">${escapeHtml(item)}</textarea></label>`,
+    ).join("");
+    return `<fieldset class="mess-meal-editor" data-meal-name="${escapeHtml(meal.name)}"><legend>${escapeHtml(meal.name)}</legend><h4>Meal times</h4><div class="mess-time-fields">${timeFields}</div><label>Shared / small items (light grey)<textarea data-field="shared" rows="3">${escapeHtml(meal.shared)}</textarea></label><h4>Daily menu</h4><div class="mess-daily-fields">${dailyItems}</div></fieldset>`;
+  }).join("");
+}
+
+async function loadMessSettings() {
+  const panel = byId("messAdminPanel");
+  const message = byId("messSettingsMessage");
+  if (!panel || panel.dataset.loaded === "true") return;
+  message.textContent = "Loading current mess menu...";
+  let result;
+  try {
+    result = await supabase.from("site_settings").select("value").eq("key", "mess_menu_data").maybeSingle();
+  } catch (error) {
+    message.textContent = "Mess settings could not be loaded. Check your connection and try again.";
+    console.error("Mess settings could not be loaded.", error);
+    return;
+  }
+  if (result.error) {
+    message.textContent = `Mess settings could not be loaded: ${result.error.message}`;
+    console.error("Mess settings could not be loaded.", result.error);
+    return;
+  }
+  if (!result.data) {
+    message.textContent = "Mess settings are not initialized. Run supabase-migration-mess-menu.sql first.";
+    return;
+  }
+  try {
+    const data = result.data.value ? JSON.parse(result.data.value) : await loadDefaultMessSettings();
+    if (!isValidMessMenuData(data)) throw new Error("The saved mess menu has an invalid format.");
+    renderMessSettings(data);
+    panel.dataset.loaded = "true";
+    message.textContent = result.data.value ? "Saved menu loaded." : "Current menu loaded. Save your changes to publish them.";
+  } catch (error) {
+    message.textContent = `Mess settings could not be prepared: ${error.message}`;
+    console.error("Mess settings could not be prepared.", error);
+  }
+}
+
+async function saveMessSettings(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  const message = byId("messSettingsMessage");
+  const editors = [...form.querySelectorAll(".mess-meal-editor")];
+  const data = {
+    meals: editors.map((editor) => ({
+      name: editor.dataset.mealName,
+      shared: editor.querySelector('[data-field="shared"]').value.trim(),
+      dailyItems: [...editor.querySelectorAll("[data-day-index]")].map((input) => input.value.trim()),
+    })),
+    timings: Object.fromEntries(["weekday", "weekend"].map((period) => [
+      period,
+      editors.map((editor) => ({
+        name: editor.dataset.mealName,
+        start: editor.querySelector(`[data-period="${period}"][data-boundary="start"]`).value,
+        end: editor.querySelector(`[data-period="${period}"][data-boundary="end"]`).value,
+      })),
+    ])),
+  };
+  if (!isValidMessMenuData(data)) {
+    message.textContent = "Enter valid start and end times for every meal. End times must be later than start times.";
+    return;
+  }
+  button.disabled = true;
+  message.textContent = "Saving mess menu...";
+  let result;
+  try {
+    result = await supabase.from("site_settings").update({ value: JSON.stringify(data) })
+      .eq("key", "mess_menu_data").select("key").maybeSingle();
+  } catch (error) {
+    button.disabled = false;
+    message.textContent = "Mess menu could not be saved. Check your connection and try again.";
+    console.error("Mess menu could not be saved.", error);
+    return;
+  }
+  button.disabled = false;
+  if (result.error) {
+    message.textContent = `Mess menu could not be saved: ${result.error.message}`;
+    console.error("Mess menu could not be saved.", result.error);
+    return;
+  }
+  if (!result.data) {
+    message.textContent = "Mess settings are not initialized. Run supabase-migration-mess-menu.sql first.";
+    return;
+  }
+  byId("messAdminPanel").dataset.loaded = "true";
+  message.textContent = "Mess menu and times saved. Reload the Mess page to see the changes.";
 }
 
 const orderedSections = [
@@ -679,6 +799,7 @@ async function initializeAdmin() {
   showAdmin();
   createSectionNav();
   createUsersPanel();
+  createMessPanel();
   createSettingsPanel();
   createOrderPanel();
   initializeMarksAdmin();
