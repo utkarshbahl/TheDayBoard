@@ -195,7 +195,7 @@
 .admin-page .survey-panel-heading h3 { margin: 0; font-size: 17px; }
 .admin-page .settings-group-heading p,
 .admin-page .survey-panel-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.admin-page .settings-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+.admin-page .settings-fields { display: grid; grid-template-columns: 1fr; }
 .admin-page .settings-admin form .settings-toggle-card,
 .admin-page .survey-admin form .survey-toggle-card { display: flex; flex-direction: row; align-items: center; gap: 12px; min-height: 80px; margin: 16px 0 0; padding: 14px; border: 1px solid var(--glass-border); border-radius: 10px; background: var(--surface); }
 .admin-page .settings-toggle-card span,
@@ -218,10 +218,9 @@
 .admin-page .survey-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
 .admin-page .survey-question-heading { margin: 0 0 14px; }
 .admin-page .survey-question-heading h4 { margin: 0; font-size: 15px; }
-.admin-page .survey-basic-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
-.admin-page .survey-basic-fields > label:nth-child(2),
-.admin-page .survey-basic-fields > .survey-password-field { grid-column: 1 / -1; }
+.admin-page .survey-basic-fields { display: grid; grid-template-columns: 1fr; }
 .admin-page .survey-admin form .survey-toggle-card { grid-column: 1 / -1; }
+.admin-page .survey-options { grid-template-columns: 1fr; }
 .admin-page .survey-question-section { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
 .admin-page .survey-question-editor { margin-top: 12px; padding: 16px; border-radius: 10px; }
 .admin-page .survey-question-editor-header { margin-bottom: 8px; }
@@ -241,8 +240,6 @@
   .admin-page .settings-fields,
   .admin-page .survey-admin-layout,
   .admin-page .survey-basic-fields { grid-template-columns: 1fr; }
-  .admin-page .survey-basic-fields > label:nth-child(2),
-  .admin-page .survey-basic-fields > .survey-password-field { grid-column: auto; }
   .admin-page .settings-group,
   .admin-page .survey-builder,
   .admin-page .survey-results { padding: 17px; }
