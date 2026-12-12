@@ -1,0 +1,42 @@
+.offline-copy-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+  margin: 0;
+  padding: 10px 18px;
+  background: var(--ink);
+  color: var(--on-dark);
+  font: 700 12px/1.5 Manrope, Arial, sans-serif;
+  text-align: center;
+}
+
+.offline-prompt {
+  width: min(440px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .28);
+}
+
+.offline-prompt::backdrop { background: rgba(15, 20, 25, .48); }
+.offline-prompt h2 { margin: 0; font-size: 21px; letter-spacing: -.5px; }
+.offline-prompt p { margin: 9px 0 20px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.offline-prompt-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.offline-prompt-actions button { min-height: 42px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font: 800 12px Manrope, Arial, sans-serif; cursor: pointer; }
+.offline-prompt-actions #openOfflineCopy { border-color: var(--ink); background: var(--ink); color: var(--on-dark); }
+.offline-prompt-actions button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.offline-page { max-width: 760px; padding-top: 56px; padding-bottom: 80px; }
+.offline-page h1 { margin: 10px 0; font-size: clamp(38px, 7vw, 58px); letter-spacing: -2px; }
+.offline-page > p:not(.section-kicker) { color: var(--muted); line-height: 1.6; }
+.offline-page-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.offline-page-links a { display: block; padding: 18px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); font-weight: 800; text-decoration: none; }
+.offline-page-links a:hover,.offline-page-links a:focus-visible { border-color: var(--ink); box-shadow: 4px 5px 0 var(--accent); }
+.offline-page-note { margin-top: 24px; padding: 14px; border-radius: 8px; background: var(--surface-muted); color: var(--muted); font-size: 12px; line-height: 1.6; }
+@media (max-width: 540px) {
+  .offline-prompt { padding: 20px; }
+  .offline-prompt-actions { flex-direction: column; }
+  .offline-page-links { grid-template-columns: 1fr; }
+}

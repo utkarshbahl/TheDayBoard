@@ -1,9 +1,93 @@
-// One-time retirement worker. It never responds from cache.
-self.addEventListener("install", () => self.skipWaiting());
+const CACHE_NAME = "thedayboard-offline-v1";
+const OFFLINE_URL = "/offline.html";
+const PRECACHE_URLS = [
+  "/",
+  "/index.html",
+  OFFLINE_URL,
+  "/laundry.html",
+  "/mess-menu.html",
+  "/bus-timings.html",
+  "/campus-map.html",
+  "/styles.css",
+  "/home.css",
+  "/nav-rail.css",
+  "/offline-prompt.css",
+  "/assets/ethers-club-logo.png",
+  "/assets/ethers-club-icon.png",
+  "/nav.js",
+  "/brand.js",
+  "/ui-polish.js",
+  "/section-visibility.js",
+  "/supabase.js",
+  "/home-search.js",
+  "/home-dashboard.js",
+  "/mess-menu-data.js",
+  "/mess-menu-runtime.js",
+  "/service-tables.js",
+  "/script.js",
+  "/laundry-alert-input.js",
+  "/traffic.js",
+  "/offline-prompt.js",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(() => self.skipWaiting()),
+  );
+});
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
-      .then(() => self.registration.unregister()),
+      .then((keys) => Promise.all(keys
+        .filter((key) => key.startsWith("thedayboard-") && key !== CACHE_NAME)
+        .map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
   );
+});
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  const cacheKey = new Request(`${url.origin}${url.pathname}`);
+  if (request.mode === "navigate") {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      if (url.searchParams.get("offline") === "1") {
+        return await cache.match(cacheKey) || await cache.match(OFFLINE_URL);
+      }
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(cacheKey, response.clone());
+        return response;
+      } catch (error) {
+        const cached = await cache.match(cacheKey);
+        if (cached) return cached;
+        const fallback = await cache.match(OFFLINE_URL);
+        if (fallback) return fallback;
+        throw error;
+      }
+    })());
+    return;
+  }
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
+    try {
+      const response = await fetch(request);
+      if (response.ok) await cache.put(cacheKey, response.clone());
+      return response;
+    } catch (error) {
+      const fallback = await cache.match(OFFLINE_URL);
+      if (fallback) return fallback;
+      throw error;
+    }
+  })());
 });

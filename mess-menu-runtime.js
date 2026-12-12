@@ -1,4 +1,3 @@
-import { supabase } from "./supabase.js";
 import { isValidMessMenuData, renderMessMenuTable } from "./mess-menu-data.js";
 import "./service-tables.js?v=20261212a";
 
@@ -12,6 +11,7 @@ function showLoadError(message, error) {
 
 async function loadSavedMessMenu() {
   if (!table) return;
+  const { supabase } = await import("./supabase.js");
   const { data, error } = await supabase
     .from("site_settings")
     .select("value")

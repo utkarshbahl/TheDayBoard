@@ -20,6 +20,9 @@
         rel=stylesheet>
     <link rel=stylesheet href=styles.css?v=20261212b>
     <link rel="stylesheet" href="nav-rail.css?v=1">
+    <link rel="stylesheet" href="home.css?v=4">
+    <link rel="stylesheet" href="offline-prompt.css?v=1">
+    <script defer src="offline-prompt.js?v=1"></script>
 </head>
 
 <body><div class="dayboard-loader" role="status" aria-label="Loading TheDayBoard"><span class="dayboard-loader-word" aria-hidden="true"><span>T</span><span>h</span><span>e</span><span>D</span><span>a</span><span>y</span><span>B</span><span>o</span><span>a</span><span>r</span><span>d</span></span></div>
@@ -66,7 +69,7 @@
                 collect your laundry.</p>
             <p class=updated>Last updated <span id=updatedTime>Loading...</span></p>
         </section>
-        <section class="campus-dashboard wrap" aria-labelledby=dashboardTitle>
+        <section class="campus-dashboard wrap" id=campusDashboard aria-labelledby=dashboardTitle aria-busy=true>
             <div class=dashboard-heading>
                 <div>
                     <p class=section-kicker>CAMPUS DASHBOARD</p>
@@ -75,7 +78,7 @@
                 <p>Live campus essentials in one place.</p>
             </div>
             <div class=dashboard-grid> <a class=dashboard-card href=#top><span class=dashboard-label>LAUNDRY
-                        STATUS</span><strong id=dashboardToken>Checking...</strong><span class=dashboard-detail>Ready
+                        STATUS</span><strong id=dashboardToken>Checking...</strong><span class=dashboard-detail id=dashboardLaundryDetail>Ready
                         through token</span><span class=dashboard-arrow aria-hidden=true>-> </span></a> <a
                     class=dashboard-card href=mess-menu.html><span class=dashboard-label
                         id=dashboardMealLabel>MESS</span><strong id=dashboardMeal>Checking...</strong><span
@@ -84,11 +87,13 @@
                     href=bus-timings.html><span class=dashboard-label>NEXT BUS FROM LNMIIT</span><strong
                         id=dashboardBus>Checking...</strong><span class=dashboard-detail id=dashboardBusDetail>Loading
                         departures</span><span class=dashboard-arrow aria-hidden=true>-> </span></a> </div>
+            <p class=dashboard-status id=dashboardStatus role=status aria-live=polite></p>
         </section>
     </main>
     <footer class="wrap site-footer-update"><span class="site-credit"><span data-site-name>TheDayBoard</span> <b data-site-credit>by Ethers Club</b></span><span data-last-updated>Last updated: Loading...</span><a class=admin-access
             href=admin.html>Admin</a></footer>
     <script src=laundry-alert-input.js></script>
+    <script type=module src=home-dashboard.js?v=1></script>
     <script type=module src=nav.js?v=20261212></script> <script type=module src=script.js></script>
     <script type=module src=traffic.js></script>
 </body>
