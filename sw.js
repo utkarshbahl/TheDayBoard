@@ -1,8 +1,9 @@
-const CACHE_NAME = "thedayboard-offline-v15";
+const CACHE_NAME = "thedayboard-offline-v16";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   "/",
   "/index.html",
+  "/admin.html",
   "/profile.html",
   "/signin.html",
   OFFLINE_URL,
@@ -14,6 +15,7 @@ const PRECACHE_URLS = [
   "/styles.css",
   "/home.css",
   "/nav-rail.css",
+  "/admin-console.css",
   "/profile.css",
   "/offline-prompt.css",
   "/academic-view.css",
@@ -26,6 +28,7 @@ const PRECACHE_URLS = [
   "/ui-polish.js",
   "/section-visibility.js",
   "/supabase.js",
+  "/admin-console.js",
   "/profile-utils.js",
   "/profile.js",
   "/signin.js",
@@ -95,15 +98,35 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  const isImmutableAsset = url.pathname.startsWith("/assets/");
+  if (isImmutableAsset) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(cacheKey, response.clone());
+        return response;
+      } catch (error) {
+        const fallback = await cache.match(OFFLINE_URL);
+        if (fallback) return fallback;
+        throw error;
+      }
+    })());
+    return;
+  }
+
+  // Network-first for JS/CSS/JSON so updates arrive immediately while keeping offline support.
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(cacheKey);
-    if (cached) return cached;
     try {
       const response = await fetch(request);
       if (response.ok) await cache.put(cacheKey, response.clone());
       return response;
     } catch (error) {
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
       const fallback = await cache.match(OFFLINE_URL);
       if (fallback) return fallback;
       throw error;

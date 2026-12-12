@@ -4,6 +4,11 @@
   min-height: 100vh;
 }
 
+html[data-theme-enabled="false"].enhanced-ui .admin-page .nav-actions,
+html[data-theme-enabled="false"] .admin-page .nav-actions {
+  display: none !important;
+}
+
 .admin-page .theme-toggle[hidden],
 .admin-modal[hidden],
 .hidden {

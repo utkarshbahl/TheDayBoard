@@ -354,3 +354,6 @@ async function initializeAuthentication() {
 void loadNavigationOrder().catch((error) => console.error("Navigation order could not be loaded.", error));
 void applyThemeAvailability().catch((error) => console.error("Theme availability could not be loaded.", error));
 void initializeAuthentication().catch((error) => console.error("Authentication state could not be loaded.", error));
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.update())).catch(() => {});
+}
