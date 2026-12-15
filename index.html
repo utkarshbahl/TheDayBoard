@@ -48,7 +48,7 @@
 })();
 </script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261221"><link rel="stylesheet" href="nav-rail.css?v=1"><link rel="stylesheet" href="onboarding.css?v=1"><link rel="stylesheet" href="home.css?v=5"><link rel="stylesheet" href="community-chat.css?v=2"><link rel="stylesheet" href="offline-prompt.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=20261221"><link rel="stylesheet" href="nav-rail.css?v=1"><link rel="stylesheet" href="onboarding.css?v=1"><link rel="stylesheet" href="home.css?v=5"><link rel="stylesheet" href="community-chat.css?v=4"><link rel="stylesheet" href="offline-prompt.css?v=1">
   <script defer src="offline-prompt.js?v=1"></script>
   <link rel="stylesheet" href="material.css?v=7">
 </head>
@@ -107,8 +107,7 @@
       <ol class="community-chat-messages" id="communityChatMessages" aria-live="polite" aria-label="Recent community messages"></ol>
       <p class="community-chat-status" id="communityChatStatus" role="status"></p>
       <form class="community-chat-form" id="communityChatForm" hidden>
-        <label class="visually-hidden" for="communityChatInput">Write a community message</label>
-        <input id="communityChatInput" name="message" maxlength="500" placeholder="Write something for campus…" autocomplete="off" required>
+        <input id="communityChatInput" name="message" maxlength="500" placeholder="Message…" aria-label="Message" autocomplete="off" required>
         <button type="submit" id="communityChatSend">Send</button>
       </form>
       <p class="community-chat-signin" id="communityChatSignin" hidden><a href="signin.html">Sign in</a> with your student account to join the chat.</p>

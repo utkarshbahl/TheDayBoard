@@ -1,6 +1,7 @@
 .community-chat{margin:0 auto 26px;padding:22px;border:1px solid var(--glass-border);border-radius:20px;background:var(--glass);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%)}
 .community-chat[hidden]{display:none!important}
 .community-chat-form[hidden],.community-chat-signin[hidden]{display:none!important}
+.community-chat-form .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .community-chat-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
 .community-chat-heading .section-kicker{margin:0 0 5px}
 .community-chat-heading h2{margin:0;font-size:clamp(22px,2.8vw,28px);letter-spacing:-1px}
