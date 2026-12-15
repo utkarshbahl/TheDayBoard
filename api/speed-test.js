@@ -14,6 +14,21 @@ module.exports = async function speedTest(req, res) {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
   res.setHeader("X-Content-Type-Options", "nosniff");
 
+  const fetchSite = req.headers["sec-fetch-site"];
+  const origin = req.headers.origin;
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") {
+    json(res, 403, { error: "Use the speed test from TheDayBoard." });
+    return;
+  }
+  if (origin) {
+    let originHost = "";
+    try { originHost = new URL(origin).host; } catch {}
+    if (!originHost || originHost !== req.headers.host) {
+      json(res, 403, { error: "Use the speed test from TheDayBoard." });
+      return;
+    }
+  }
+
   if (req.method === "GET" && req.query?.mode === "ping") {
     res.statusCode = 204;
     res.end();
