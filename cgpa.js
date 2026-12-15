@@ -21,7 +21,8 @@ if (branchSelect && semestersElement && valueElement && summaryElement && clearB
   branchSelect.innerHTML = branches.map((branch) =>
     `<option value="${branch}">${branch} · ${curriculum[branch].name}</option>`,
   ).join("");
-  const initialBranch = localStorage.getItem("curriculum-branch");
+  const storedBranch = localStorage.getItem("curriculum-branch");
+  const initialBranch = storedBranch === "ME" ? "MME" : storedBranch;
   branchSelect.value = curriculum[initialBranch] ? initialBranch : branches[0];
 
   const save = () => {
