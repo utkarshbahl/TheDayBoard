@@ -1,9 +1,14 @@
-import { curriculum, curriculumOrder } from "./curriculum-data.js";
+import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js";
+import { loadCurriculum } from "./curriculum-runtime.js";
 import { calculateMarksProgress } from "./marks-calculation.js";
 import { supabase } from "./supabase.js";
 
 const grades = ["A", "AB", "B", "BC", "C", "CD", "D", "F"];
+let curriculum = defaults;
 const branches = curriculumOrder;
+const curriculumReady = loadCurriculum().then((saved) => { curriculum = saved; }).catch((error) => {
+  console.warn("Saved curriculum could not be loaded; using built-in courses in the marks calculator.", error);
+});
 const byId = (id) => document.getElementById(id);
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;",
@@ -150,9 +155,10 @@ function renderPublicCourseCalculator() {
   }
 }
 
-function initializePublicCalculator() {
+async function initializePublicCalculator() {
   if (publicInitialized || !byId("marksSemesterTabs")) return;
   publicInitialized = true;
+  await curriculumReady;
   renderPublicSemesterTabs = createSemesterTabs(byId("marksSemesterTabs"), (semester) => {
     publicSchemes = null;
     renderPublicSemester();
@@ -309,8 +315,10 @@ async function saveAdminCourseScheme(event) {
   if (publicSemester === selection.semester && publicBranch === selection.branch) loadPublicSchemes();
 }
 
-export function initializeMarksAdmin() {
+export async function initializeMarksAdmin() {
   if (adminInitialized || !byId("analyticsPanel")) return;
+  await curriculumReady;
+  if (adminInitialized) return;
   adminInitialized = true;
   createMarksAdminPanel();
 }
@@ -320,6 +328,6 @@ export function loadMarksAdmin() {
 }
 
 if (byId("marksCalculatorView")) {
-  initializePublicCalculator();
-  document.addEventListener("marks-calculator-open", initializePublicCalculator);
+  void initializePublicCalculator();
+  document.addEventListener("marks-calculator-open", () => void initializePublicCalculator());
 }

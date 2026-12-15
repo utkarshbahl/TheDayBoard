@@ -1,4 +1,5 @@
-﻿import { curriculum, curriculumOrder } from "./curriculum-data.js";
+﻿import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js";
+import { loadCurriculum } from "./curriculum-runtime.js";
 
 const branchTabs = document.querySelector("#branchTabs");
 const semesterTabs = document.querySelector("#semesterTabs");
@@ -7,7 +8,11 @@ const courseBranch = document.querySelector("#courseBranch");
 const courseSemester = document.querySelector("#courseSemester");
 const courseCredits = document.querySelector("#courseCredits");
 const courseNote = document.querySelector("#courseNote");
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+})[character]);
 
+let curriculum = defaults;
 let branch = localStorage.getItem("curriculum-branch") || "CSE";
 let semesterIndex = Number(localStorage.getItem("curriculum-semester") || 0);
 if (branch === "ME") branch = "MME";
@@ -19,7 +24,7 @@ function renderCurriculum() {
   const semester = selected.semesters[semesterIndex];
 
   branchTabs.innerHTML = curriculumOrder.map((key) =>
-    `<button class="filter-tab ${key === branch ? "is-active" : ""}" role="tab" aria-selected="${key === branch}" data-branch="${key}">${key}</button>`,
+    `<button class="filter-tab ${key === branch ? "is-active" : ""}" role="tab" aria-selected="${key === branch}" data-branch="${escapeHtml(key)}">${escapeHtml(key)}</button>`,
   ).join("");
   semesterTabs.innerHTML = selected.semesters.map((item, index) =>
     `<button class="semester-tab ${index === semesterIndex ? "is-active" : ""}" aria-pressed="${index === semesterIndex}" data-semester="${index}">Sem ${index + 1}</button>`,
@@ -28,7 +33,7 @@ function renderCurriculum() {
   courseSemester.textContent = `Semester ${semesterIndex + 1}`;
   courseCredits.textContent = semester.total;
   courseRows.innerHTML = semester.courses.map(({ code, course, credits }) =>
-    `<tr><td>${code}</td><td>${course}</td><td>${credits}</td></tr>`,
+    `<tr><td>${escapeHtml(code)}</td><td>${escapeHtml(course)}</td><td>${escapeHtml(credits)}</td></tr>`,
   ).join("");
   courseNote.textContent = semester.note || "";
   localStorage.setItem("curriculum-branch", branch);
@@ -50,3 +55,8 @@ semesterTabs.addEventListener("click", (event) => {
 });
 
 renderCurriculum();
+loadCurriculum().then((savedCurriculum) => {
+  curriculum = savedCurriculum;
+  if (!curriculum[branch]) branch = "CSE";
+  renderCurriculum();
+}).catch((error) => console.warn("Saved curriculum could not be loaded; showing built-in courses.", error));

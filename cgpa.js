@@ -1,4 +1,5 @@
-import { curriculum, curriculumOrder } from "./curriculum-data.js";
+﻿import { curriculumOrder } from "./curriculum-data.js";
+import { loadCurriculum } from "./curriculum-runtime.js";
 
 const gradePoints = { A: 10, AB: 9, B: 8, BC: 7, C: 6, CD: 5, D: 4, F: 0 };
 const storageKey = "thedayboard-cgpa-grades-v1";
@@ -7,9 +8,13 @@ const semestersElement = document.getElementById("cgpaSemesters");
 const valueElement = document.getElementById("cgpaValue");
 const summaryElement = document.getElementById("cgpaSummary");
 const clearButton = document.getElementById("cgpaClear");
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+})[character]);
 
-if (branchSelect && semestersElement && valueElement && summaryElement && clearButton) {
-  const branches = curriculumOrder;
+async function initializeCgpa() {
+  if (!branchSelect || !semestersElement || !valueElement || !summaryElement || !clearButton) return;
+  const curriculum = await loadCurriculum();
   let savedGrades = {};
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
@@ -18,12 +23,12 @@ if (branchSelect && semestersElement && valueElement && summaryElement && clearB
     console.warn("Saved CGPA grades could not be read.", error);
   }
 
-  branchSelect.innerHTML = branches.map((branch) =>
-    `<option value="${branch}">${branch} · ${curriculum[branch].name}</option>`,
+  branchSelect.innerHTML = curriculumOrder.map((branch) =>
+    `<option value="${escapeHtml(branch)}">${escapeHtml(branch)} · ${escapeHtml(curriculum[branch].name)}</option>`,
   ).join("");
   const storedBranch = localStorage.getItem("curriculum-branch");
   const initialBranch = storedBranch === "ME" ? "MME" : storedBranch;
-  branchSelect.value = curriculum[initialBranch] ? initialBranch : branches[0];
+  branchSelect.value = curriculum[initialBranch] ? initialBranch : curriculumOrder[0];
 
   const save = () => {
     try {
@@ -60,15 +65,15 @@ if (branchSelect && semestersElement && valueElement && summaryElement && clearB
     const grades = savedGrades[branch] || {};
     semestersElement.innerHTML = curriculum[branch].semesters.map((semester, semesterIndex) => `
       <details class="cgpa-semester"${semesterIndex === 0 ? " open" : ""}>
-        <summary><strong>Semester ${semesterIndex + 1}</strong><span>${semester.total}</span></summary>
-        ${semester.note ? `<p class="cgpa-semester-note">${semester.note}</p>` : ""}
+        <summary><strong>Semester ${semesterIndex + 1}</strong><span>${escapeHtml(semester.total)}</span></summary>
+        ${semester.note ? `<p class="cgpa-semester-note">${escapeHtml(semester.note)}</p>` : ""}
         <div class="cgpa-course-list">${semester.courses.map((course, courseIndex) => {
           const key = `${semesterIndex}-${courseIndex}`;
           const optionGroup = semester.note?.includes("Choose one") ? ` data-option-group="semester-${semesterIndex}"` : "";
           const options = Object.entries(gradePoints).map(([grade, points]) =>
             `<option value="${grade}"${grades[key] === grade ? " selected" : ""}>${grade} · ${points}</option>`,
           ).join("");
-          return `<label class="cgpa-course"><span><strong>${course.course}</strong><small>${course.code} · ${course.credits} credits</small></span><select data-course-key="${key}"${optionGroup} aria-label="Grade for ${course.course}, semester ${semesterIndex + 1}"><option value="">Grade</option>${options}</select></label>`;
+          return `<label class="cgpa-course"><span><strong>${escapeHtml(course.course)}</strong><small>${escapeHtml(course.code)} · ${escapeHtml(course.credits)} credits</small></span><select data-course-key="${key}"${optionGroup} aria-label="Grade for ${escapeHtml(course.course)}, semester ${semesterIndex + 1}"><option value="">Grade</option>${options}</select></label>`;
         }).join("")}</div>
       </details>`).join("");
     semestersElement.querySelectorAll("select[data-course-key]").forEach((select) => {
@@ -98,3 +103,5 @@ if (branchSelect && semestersElement && valueElement && summaryElement && clearB
   });
   render();
 }
+
+initializeCgpa().catch((error) => console.warn("Saved curriculum could not be loaded for CGPA.", error));
