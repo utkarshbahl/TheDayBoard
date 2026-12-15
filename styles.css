@@ -172,14 +172,14 @@ footer .site-credit{display:none}
 @media (max-width:400px){
   .nav{padding:7px 8px;gap:5px}
   .mobile-home-link{width:30px;height:30px;flex-basis:30px}
-  .campus-trigger .brand-mark{width:84px;height:22px;flex-basis:84px}
+  .campus-trigger .brand-mark{width:70px;height:20px;flex-basis:70px}
 }
 
 .brand-mark{width:148px;height:36px;flex:0 0 148px;border-radius:8px;background:transparent;object-fit:contain;object-position:center;box-shadow:none}
 .about-logo{border-radius:10px}
 .brand-copy{display:none}
 html::after{background-image:url("assets/ethers-club-logo.png?v=20261212");background-size:58px auto}
-@media(max-width:700px){.brand-mark{width:96px;height:24px;flex-basis:96px}}
+@media(max-width:700px){.brand-mark{width:96px;height:24px;flex-basis:96px}.campus-trigger .brand-mark{width:78px;flex-basis:78px}}
 
 html::before,html::after{display:none!important}
 .dayboard-loader{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:var(--paper);opacity:1;visibility:visible}
@@ -440,3 +440,7 @@ html[data-theme="dusk"] .signin-signout {
 html[data-theme="dusk"] .signin-signout:hover {
   background: var(--menu-hover) !important;
 }
+
+@media (min-width: 901px) and (max-width: 1200px) { .enhanced-ui .nav-links { gap: clamp(10px, 1.2vw, 15px); } }
+
+@media (min-width: 361px) and (max-width: 400px) { .nav .campus-trigger .brand-mark { width: 70px; height: 20px; flex-basis: 70px; } }

@@ -135,7 +135,7 @@ const updateProfileNameVisibility = () => {
     const label = nav.querySelector(".sign-in-link.is-signed-in .nav-profile-label");
     if (!label) return;
     label.hidden = false;
-    if (nav.scrollWidth > nav.clientWidth + 1) label.hidden = true;
+    if (nav.scrollWidth > nav.clientWidth + 16) label.hidden = true;
   });
 };
 
