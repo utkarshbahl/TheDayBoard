@@ -10,6 +10,7 @@ const sections = {
   surveys: { path: "/surveys", label: "Campus opinions" },
   eateries: { path: "/eateries", label: "Eateries" },
   study: { path: "/study", label: "Study room & countdowns" },
+  "speed-test": { path: "/speed-test", label: "Other / Wi-Fi speed test" },
 };
 
 const normalizePath = (path) => {

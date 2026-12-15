@@ -1,7 +1,7 @@
-import "./section-visibility.js?v=20261215";
+import "./section-visibility.js?v=20261216";
 import "./brand.js?v=20261224";
 import "./ui-polish.js";
-import "./command-palette.js?v=2";
+import "./command-palette.js?v=3";
 import {
   clearCachedProfile,
   getInitials,
@@ -171,6 +171,7 @@ function installOtherNavigation() {
     if (nav.querySelector(":scope > .other-nav")) return;
     const menu = document.createElement("details");
     menu.className = "other-nav";
+    menu.dataset.feature = "speed-test";
     const trigger = document.createElement("summary");
     trigger.className = "nav-link other-nav-trigger";
     trigger.append("Other");
@@ -195,6 +196,7 @@ function installOtherNavigation() {
     if (nav.querySelector(":scope > .campus-other-group")) return;
     const group = document.createElement("div");
     group.className = "campus-other-group";
+    group.dataset.feature = "speed-test";
     const label = document.createElement("span");
     label.className = "campus-dropdown-label";
     label.textContent = "Other";
