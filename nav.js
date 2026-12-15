@@ -166,20 +166,27 @@ const normalizeNavigationOrder = (value) => {
 };
 
 function installOtherNavigation() {
+  const otherTools = [{ href: "speed-test.html", label: "Wi-Fi Speed Test" }];
   document.querySelectorAll(".nav-links").forEach((nav) => {
     if (nav.querySelector(":scope > .other-nav")) return;
     const menu = document.createElement("details");
     menu.className = "other-nav";
     const trigger = document.createElement("summary");
     trigger.className = "nav-link other-nav-trigger";
-    trigger.textContent = "Other";
+    trigger.append("Other");
+    const caret = document.createElement("span");
+    caret.className = "other-nav-caret";
+    caret.setAttribute("aria-hidden", "true");
+    trigger.append(caret);
     const dropdown = document.createElement("div");
     dropdown.className = "other-nav-dropdown";
-    const link = document.createElement("a");
-    link.className = "other-nav-link";
-    link.href = "speed-test.html";
-    link.textContent = "Wi-Fi Speed Test";
-    dropdown.append(link);
+    otherTools.forEach(({ href, label }) => {
+      const link = document.createElement("a");
+      link.className = "other-nav-link";
+      link.href = href;
+      link.textContent = label;
+      dropdown.append(link);
+    });
     menu.append(trigger, dropdown);
     nav.append(menu);
   });
@@ -191,16 +198,19 @@ function installOtherNavigation() {
     const label = document.createElement("span");
     label.className = "campus-dropdown-label";
     label.textContent = "Other";
-    const link = document.createElement("a");
-    link.className = "campus-nav-link";
-    link.href = "speed-test.html";
-    const title = document.createElement("span");
-    title.textContent = "Wi-Fi Speed Test";
-    const arrow = document.createElement("span");
-    arrow.className = "campus-link-arrow";
-    arrow.setAttribute("aria-hidden", "true");
-    group.append(label, link);
-    link.append(title, arrow);
+    group.append(label);
+    otherTools.forEach(({ href, label: titleText }) => {
+      const link = document.createElement("a");
+      link.className = "campus-nav-link";
+      link.href = href;
+      const title = document.createElement("span");
+      title.textContent = titleText;
+      const arrow = document.createElement("span");
+      arrow.className = "campus-link-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      link.append(title, arrow);
+      group.append(link);
+    });
     nav.append(group);
   });
 

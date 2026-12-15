@@ -144,6 +144,17 @@ html[data-theme="dusk"] .site-announcement.is-important {
 .campus-nav-link:hover { background: var(--surface-muted); }
 .campus-nav-link[aria-current="page"] { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 .campus-nav-link[aria-current="page"] .campus-link-arrow { color: var(--md-on-primary-container); }
+.other-nav { position: relative; display: flex; align-items: center; }
+.other-nav-trigger { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; list-style: none; }
+.other-nav-trigger::-webkit-details-marker { display: none; }
+.other-nav-caret { width: 6px; height: 6px; margin: -3px 0 0 1px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .16s ease; }
+.other-nav[open] .other-nav-caret { margin-top: 3px; transform: rotate(225deg); }
+.other-nav-dropdown { position: absolute; top: calc(100% + 14px); right: -10px; z-index: 60; width: 210px; padding: 7px; border: 1px solid var(--glass-border); border-radius: 16px; background: var(--glass-strong); box-shadow: var(--glass-highlight), var(--glass-shadow); backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%); }
+.other-nav-link { display: flex; align-items: center; min-height: 42px; padding: 10px 12px; border-radius: 10px; color: var(--ink); font-size: 12px; font-weight: 700; text-decoration: none; }
+.other-nav-link:hover, .other-nav-link:focus-visible { background: var(--surface-muted); outline: none; }
+.campus-other-group { margin-top: 8px; padding-top: 9px; border-top: 1px solid var(--line); }
+.campus-other-group .campus-dropdown-label { margin-top: 2px; }
+@media(max-width:900px) { .other-nav { display: none; } }
 .nav-link { border-radius: 999px; }
 .sign-in-link, .theme-toggle, .filter-tab, .semester-tab, .menu-toggle,
 .academic-view-tab, .users-filter-tab, .mess-meal-tab, .toggle-button {
