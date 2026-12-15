@@ -9,8 +9,9 @@ const applyText = (selector, value, fallback) => {
   });
 };
 
-export const applySiteIdentity = ({ site_name } = {}) => {
+export const applySiteIdentity = ({ site_name, site_credit } = {}) => {
   applyText("[data-site-name]", site_name, FALLBACK_NAME);
+  applyText("[data-site-credit]", site_credit, "by Utkarsh & Yuvraj");
   document.querySelectorAll(".brand-mark").forEach((image) => {
     image.alt = site_name || FALLBACK_NAME;
   });
