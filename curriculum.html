@@ -55,7 +55,7 @@
 </script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261214"><link rel="stylesheet" href="nav-rail.css?v=1"><link rel="stylesheet" href="offline-prompt.css?v=1">
-  <link rel="stylesheet" href="academic-view.css?v=20261212">
+  <link rel="stylesheet" href="academic-view.css?v=20261215">
 <script defer src="offline-prompt.js?v=1"></script></head>
 <body><div class="dayboard-loader" role="status" aria-label="Loading TheDayBoard"><span class="dayboard-loader-word" aria-hidden="true"><span>T</span><span>h</span><span>e</span><span>D</span><span>a</span><span>y</span><span>B</span><span>o</span><span>a</span><span>r</span><span>d</span></span></div>
   <main>
@@ -97,6 +97,7 @@
       <div class="academic-view-switch" role="tablist" aria-label="Academic help view">
         <button id="curriculumTab" class="academic-view-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="curriculumView">Course curriculum</button>
         <button id="sgpaTab" class="academic-view-tab" type="button" role="tab" aria-selected="false" aria-controls="sgpaView">SGPA calculator</button>
+        <button id="cgpaTab" class="academic-view-tab" type="button" role="tab" aria-selected="false" aria-controls="cgpaView">CGPA calculator</button>
         <button id="marksCalculatorTab" class="academic-view-tab" type="button" role="tab" aria-selected="false" aria-controls="marksCalculatorView">Marks calculator</button>
         <button id="gradeTrackerTab" class="academic-view-tab" type="button" role="tab" aria-selected="false" aria-controls="gradeTrackerView">Grade tracker</button>
       </div>
@@ -105,6 +106,7 @@
         <section class="course-panel" aria-live="polite"><div class="course-panel-heading"><div><p id="courseBranch" class="section-kicker"></p><h2 id="courseSemester"></h2></div><p id="courseCredits" class="credit-total"></p></div><div class="course-table-wrap"><table class="course-table"><thead><tr><th>Code</th><th>Course</th><th>Credits</th></tr></thead><tbody id="courseRows"></tbody></table></div><p id="courseNote" class="course-note"></p></section>
       </section>
       <section id="sgpaView" class="academic-view-panel academic-help" role="tabpanel" aria-labelledby="sgpaTab" hidden><div class="academic-help-heading"><div><p class="section-kicker">ACADEMIC HELP</p><h2 id="academicHelpTitle">Calculate your SGPA</h2></div><p>Pick a grade for each course. Credits are filled from the selected curriculum.</p></div><div class="grade-scale" aria-label="Grade point scale"><span>A <b>10</b></span><span>AB <b>9</b></span><span>B <b>8</b></span><span>BC <b>7</b></span><span>C <b>6</b></span><span>CD <b>5</b></span><span>D <b>4</b></span><span>F <b>0</b></span></div><div id="sgpaRows" class="sgpa-rows"></div><div class="sgpa-result"><div><span>SGPA</span><strong id="sgpaValue">0.00</strong></div><p id="sgpaSummary">Select grades to see your weighted average.</p></div></section>
+      <section id="cgpaView" class="academic-view-panel academic-help" role="tabpanel" aria-labelledby="cgpaTab" hidden><div class="academic-help-heading"><div><p class="section-kicker">CUMULATIVE GPA</p><h2>Calculate your CGPA</h2></div><label class="cgpa-branch-label">Branch<select id="cgpaBranch"></select></label></div><p class="cgpa-instructions">Select grades for courses you have completed. Your choices are saved on this device for each branch.</p><div class="grade-scale" aria-label="Grade point scale"><span>A <b>10</b></span><span>AB <b>9</b></span><span>B <b>8</b></span><span>BC <b>7</b></span><span>C <b>6</b></span><span>CD <b>5</b></span><span>D <b>4</b></span><span>F <b>0</b></span></div><div id="cgpaSemesters" class="cgpa-semesters"></div><div class="sgpa-result"><div><span>CGPA</span><strong id="cgpaValue">0.00</strong></div><p id="cgpaSummary">Select grades to calculate your cumulative GPA.</p></div><button id="cgpaClear" class="cgpa-clear" type="button">Clear saved grades for this branch</button></section>
       <section id="marksCalculatorView" class="academic-view-panel marks-calculator-panel" role="tabpanel" aria-labelledby="marksCalculatorTab" hidden>
         <div class="marks-calculator-heading"><div><p class="section-kicker">COURSE-WISE MARKS</p><h2>Plan for a grade</h2><p>Enter marks you have earned to see how many you need in the remaining assessments.</p></div></div>
         <div id="marksSemesterTabs" class="marks-semester-tabs" role="tablist" aria-label="Semester marks calculators"></div>
@@ -151,12 +153,13 @@
   </main>
   <footer class="wrap site-footer-update"><span class="site-credit"><span data-site-name>TheDayBoard</span> </span><span data-last-updated>Last updated: Loading...</span><a class="admin-access" href="admin.html">Admin</a><a class="footer-linkedin" href="https://www.linkedin.com/in/utkarsh-bahl-a5a3a1321" target="_blank" rel="noopener noreferrer" aria-label="Connect with Utkarsh Bahl on LinkedIn" title="Connect on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8.2H3.3V20h3.2V8.2ZM4.9 3A1.9 1.9 0 1 0 5 6.8 1.9 1.9 0 0 0 4.9 3ZM20.7 20v-6.4c0-3.4-1.8-5-4.3-5-2 0-2.9 1.1-3.4 1.9V8.2H9.8V20H13v-5.8c0-1.5.3-3 2.1-3 1.8 0 1.8 1.7 1.8 3.1V20h3.8Z"/></svg></a></footer>
   <script type="module" src="nav.js?v=20261214"></script>
-  <script type="module" src="academic-view.js?v=20261213"></script>
+  <script type="module" src="academic-view.js?v=20261215"></script>
   <script type="module" src="marks-calculator.js?v=2"></script>
   <script type="module" src="grade-tracker.js?v=1"></script>
   <script type="module" src="upcoming-holidays.js"></script>
   <script type="module" src="curriculum.js"></script>
   <script type="module" src="sgpa.js"></script>
+  <script type="module" src="cgpa.js?v=1"></script>
   <script type="module" src="traffic.js"></script>
 </body>
 </html>

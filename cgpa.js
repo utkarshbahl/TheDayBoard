@@ -1,0 +1,91 @@
+﻿import { curriculum } from "./curriculum-data.js";
+
+const gradePoints = { A: 10, AB: 9, B: 8, BC: 7, C: 6, CD: 5, D: 4, F: 0 };
+const storageKey = "thedayboard-cgpa-grades-v1";
+const branchSelect = document.getElementById("cgpaBranch");
+const semestersElement = document.getElementById("cgpaSemesters");
+const valueElement = document.getElementById("cgpaValue");
+const summaryElement = document.getElementById("cgpaSummary");
+const clearButton = document.getElementById("cgpaClear");
+
+if (branchSelect && semestersElement && valueElement && summaryElement && clearButton) {
+  const branches = Object.keys(curriculum);
+  let savedGrades = {};
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) savedGrades = saved;
+  } catch (error) {
+    console.warn("Saved CGPA grades could not be read.", error);
+  }
+
+  branchSelect.innerHTML = branches.map((branch) =>
+    `<option value="${branch}">${branch} · ${curriculum[branch].name}</option>`,
+  ).join("");
+  const initialBranch = localStorage.getItem("curriculum-branch");
+  branchSelect.value = curriculum[initialBranch] ? initialBranch : branches[0];
+
+  const save = () => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(savedGrades));
+    } catch (error) {
+      console.warn("CGPA grades could not be saved.", error);
+    }
+  };
+
+  const calculate = () => {
+    const branch = branchSelect.value;
+    const grades = savedGrades[branch] || {};
+    let weightedPoints = 0;
+    let credits = 0;
+    let gradedCourses = 0;
+    curriculum[branch].semesters.forEach((semester, semesterIndex) => {
+      semester.courses.forEach((course, courseIndex) => {
+        const key = `${semesterIndex}-${courseIndex}`;
+        const grade = grades[key];
+        if (!Object.hasOwn(gradePoints, grade)) return;
+        weightedPoints += gradePoints[grade] * Number(course.credits);
+        credits += Number(course.credits);
+        gradedCourses += 1;
+      });
+    });
+    valueElement.textContent = credits ? (weightedPoints / credits).toFixed(2) : "0.00";
+    summaryElement.textContent = credits
+      ? `${gradedCourses} course${gradedCourses === 1 ? "" : "s"} · ${credits} graded credits`
+      : "Select grades to calculate your cumulative GPA.";
+  };
+
+  const render = () => {
+    const branch = branchSelect.value;
+    const grades = savedGrades[branch] || {};
+    semestersElement.innerHTML = curriculum[branch].semesters.map((semester, semesterIndex) => `
+      <details class="cgpa-semester"${semesterIndex === 0 ? " open" : ""}>
+        <summary><strong>Semester ${semesterIndex + 1}</strong><span>${semester.total}</span></summary>
+        ${semester.note ? `<p class="cgpa-semester-note">${semester.note}</p>` : ""}
+        <div class="cgpa-course-list">${semester.courses.map((course, courseIndex) => {
+          const key = `${semesterIndex}-${courseIndex}`;
+          const options = Object.entries(gradePoints).map(([grade, points]) =>
+            `<option value="${grade}"${grades[key] === grade ? " selected" : ""}>${grade} · ${points}</option>`,
+          ).join("");
+          return `<label class="cgpa-course"><span><strong>${course.course}</strong><small>${course.code} · ${course.credits} credits</small></span><select data-course-key="${key}" aria-label="Grade for ${course.course}, semester ${semesterIndex + 1}"><option value="">Grade</option>${options}</select></label>`;
+        }).join("")}</div>
+      </details>`).join("");
+    semestersElement.querySelectorAll("select[data-course-key]").forEach((select) => {
+      select.addEventListener("change", () => {
+        savedGrades[branch] ||= {};
+        if (select.value) savedGrades[branch][select.dataset.courseKey] = select.value;
+        else delete savedGrades[branch][select.dataset.courseKey];
+        save();
+        calculate();
+      });
+    });
+    calculate();
+  };
+
+  branchSelect.addEventListener("change", render);
+  clearButton.addEventListener("click", () => {
+    delete savedGrades[branchSelect.value];
+    save();
+    render();
+  });
+  render();
+}

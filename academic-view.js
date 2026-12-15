@@ -2,8 +2,9 @@ const tabs = [...document.querySelectorAll(".academic-view-tab")];
 const views = new Map(tabs.map((tab) => [
   tab.id === "curriculumTab" ? "curriculum"
     : tab.id === "sgpaTab" ? "sgpa"
-      : tab.id === "marksCalculatorTab" ? "marks"
-        : "gradeTracker",
+      : tab.id === "cgpaTab" ? "cgpa"
+        : tab.id === "marksCalculatorTab" ? "marks"
+          : "gradeTracker",
   { tab, panel: document.getElementById(tab.getAttribute("aria-controls")) },
 ]));
 
