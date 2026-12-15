@@ -30,6 +30,10 @@
         {
             "source": "/laundry",
             "destination": "/laundry.html"
+        },
+        {
+            "source": "/other",
+            "destination": "/other.html"
         }
     ]
 }
