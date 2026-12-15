@@ -1684,17 +1684,6 @@ function createSettingsPanel() {
       </section>
 
       <section class="settings-group">
-        <div class="settings-group-heading"><h3>Home screen install prompt</h3><p>Invite mobile visitors to install TheDayBoard on their home screen about once a month.</p></div>
-        <div class="settings-fields">
-          <label class="settings-toggle-card">
-            <input id="installPromptEnabledSetting" class="toggle-input" type="checkbox">
-            <button class="toggle-button" type="button" data-toggle-for="installPromptEnabledSetting">Show install prompt</button>
-            <span><strong>Promote the installable app</strong><small>Android can open its native install confirmation. iPhone visitors see Safari instructions to add TheDayBoard to their home screen.</small></span>
-          </label>
-        </div>
-      </section>
-
-      <section class="settings-group">
         <div class="settings-group-heading"><h3>Site-wide announcement</h3><p>Show a dismissible message banner at the top of public pages.</p></div>
         <div class="settings-fields">
           <label for="announcementTextSetting" style="grid-column:1 / -1">Message<input id="announcementTextSetting" name="announcement_text" maxlength="240" placeholder="Optional message for every visitor"></label>
@@ -1792,7 +1781,6 @@ async function loadSettings() {
       "default_theme",
       "profile_setup_required",
       "profile_avatar_uploads_enabled",
-      "install_prompt_enabled",
       "announcement_text",
       "announcement_visible",
       "announcement_important",
@@ -1810,7 +1798,6 @@ async function loadSettings() {
   byId("defaultThemeSetting").value = values.default_theme === "dusk" ? "dusk" : "light";
   byId("profileSetupRequiredSetting").checked = values.profile_setup_required !== "false";
   byId("avatarUploadsEnabledSetting").checked = values.profile_avatar_uploads_enabled !== "false";
-  byId("installPromptEnabledSetting").checked = values.install_prompt_enabled !== "false";
   byId("announcementTextSetting").value = values.announcement_text || "";
   byId("announcementLinkSetting").value = values.announcement_link || "";
   byId("announcementExpiresSetting").value = values.announcement_expires ? values.announcement_expires.slice(0, 16) : "";
@@ -1831,7 +1818,6 @@ async function saveSettings(event) {
     { key: "default_theme", value: byId("defaultThemeSetting").value },
     { key: "profile_setup_required", value: String(byId("profileSetupRequiredSetting").checked) },
     { key: "profile_avatar_uploads_enabled", value: String(byId("avatarUploadsEnabledSetting").checked) },
-    { key: "install_prompt_enabled", value: String(byId("installPromptEnabledSetting").checked) },
     { key: "announcement_text", value: byId("announcementTextSetting").value.trim() },
     { key: "announcement_link", value: byId("announcementLinkSetting").value.trim() },
     {

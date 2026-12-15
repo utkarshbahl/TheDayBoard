@@ -86,7 +86,6 @@ const applyDefaultTheme = (settings = {}) => {
 
 const applySiteSettings = (settings) => {
   applySiteIdentity(settings);
-  window.dispatchEvent(new CustomEvent("dayboard:site-settings", { detail: settings }));
   if (!document.body.classList.contains("admin-page")) {
     showAnnouncement(settings);
     showPageNotice(settings);
