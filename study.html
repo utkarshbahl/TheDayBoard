@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Study &amp; Countdowns | TheDayBoard</title>
+  <meta name="description" content="Live campus study board, focus counter, synced countdowns, and member profiles on TheDayBoard.">
+  <link rel="icon" href="assets/ethers-club-icon.png?v=20261212" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/ethers-club-icon.png?v=20261212">
+  <meta name="theme-color" content="#14281f">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script data-theme-bootstrap>
+(() => {
+  const root = document.documentElement;
+  let theme = "light";
+  try {
+    theme = localStorage.getItem("lnmiit-theme") === "dusk" ? "dusk" : "light";
+    if (localStorage.getItem("dayboard-theme-enabled") === "false") {
+      theme = "light";
+      root.dataset.themeEnabled = "false";
+    }
+    const cachedSections = localStorage.getItem("dayboard-section-visibility-v1");
+    if (cachedSections) {
+      const rows = JSON.parse(cachedSections);
+      if (Array.isArray(rows)) {
+        const hidden = rows
+          .filter((row) => row && row.is_public === false && typeof row.section_key === "string")
+          .map((row) => row.section_key);
+        if (hidden.length) root.dataset.hiddenSections = hidden.join(" ");
+      }
+    }
+  } catch (error) {
+    console.error("Theme preference could not be read.", error);
+  }
+  root.dataset.theme = theme;
+  root.classList.add("enhanced-ui");
+})();
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261214">
+  <link rel="stylesheet" href="nav-rail.css?v=1">
+  <link rel="stylesheet" href="study.css?v=1">
+  <link rel="stylesheet" href="offline-prompt.css?v=1">
+  <script defer src="offline-prompt.js?v=1"></script>
+</head>
+<body>
+  <div class="dayboard-loader" role="status" aria-label="Loading TheDayBoard"><span class="dayboard-loader-word" aria-hidden="true"><span>T</span><span>h</span><span>e</span><span>D</span><span>a</span><span>y</span><span>B</span><span>o</span><span>a</span><span>r</span><span>d</span></span></div>
+  <main>
+    <nav class="nav wrap">
+      <div class="nav-start">
+        <a class="mobile-home-link" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"></path></svg></a>
+        <a class="brand brand-desktop" href="index.html"><img class="brand-mark" src="assets/ethers-club-logo.png?v=20261212" alt="TheDayBoard"><span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span></span></a>
+        <details class="campus-menu">
+          <summary class="campus-trigger"><img class="brand-mark" src="assets/ethers-club-logo.png?v=20261212" alt="TheDayBoard"><span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span></span><span class="campus-chevron" aria-hidden="true"></span></summary>
+          <nav class="campus-dropdown" aria-label="Navigation">
+            <span class="campus-dropdown-label">Menu</span>
+            <a class="campus-nav-link" href="laundry.html"><span>Laundry</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="mess-menu.html"><span>Mess</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="bus-timings.html"><span>Bus</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="curriculum.html"><span>Academics</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="campus-map.html"><span>Map</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="placements.html"><span>Placements</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="clubs.html"><span>Clubs</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="surveys.html"><span>Opinions</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="eateries.html"><span>Eateries</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+            <a class="campus-nav-link" href="study.html" aria-current="page"><span>Study Room</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
+          </nav>
+        </details>
+        <div class="nav-links" aria-label="Navigation">
+          <a class="nav-link" href="laundry.html">Laundry</a>
+          <a class="nav-link" href="mess-menu.html">Mess</a>
+          <a class="nav-link" href="bus-timings.html">Bus</a>
+          <a class="nav-link" href="curriculum.html">Academics</a>
+          <a class="nav-link" href="campus-map.html">Map</a>
+          <a class="nav-link" href="placements.html">Placements</a>
+          <a class="nav-link" href="clubs.html">Clubs</a>
+          <a class="nav-link" href="surveys.html">Opinions</a>
+          <a class="nav-link" href="eateries.html">Eateries</a>
+          <a class="nav-link" href="study.html" aria-current="page">Study</a>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a class="sign-in-link" href="signin.html">Sign in</a>
+        <button class="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false"><span class="theme-toggle-dot" aria-hidden="true"></span><span data-theme-toggle-label>Light</span></button>
+      </div>
+    </nav>
+
+    <section class="study-page wrap">
+      <header class="study-header">
+        <div>
+          <p class="section-kicker">GROUP FOCUS &amp; ACCOUNT SYNC</p>
+          <h1>Study room &amp; countdowns</h1>
+          <p class="study-subtitle">Run a synced study timer, appear on the live campus study board with your <code>@username</code>, and track days left to important dates.</p>
+        </div>
+        <div class="study-header-stats">
+          <div class="study-stat-pill">
+            <span>STUDYING NOW</span>
+            <strong id="campusStudyingCount">0</strong>
+          </div>
+          <div class="study-stat-pill">
+            <span>MY FOCUS TODAY</span>
+            <strong id="myTodayMinutes">0m</strong>
+          </div>
+        </div>
+      </header>
+
+      <div id="studyAuthBanner" class="study-auth-banner" hidden>
+        <p><strong>Sign in to sync across devices.</strong> Log in with Google to save your focus timer, appear on the Campus Study Board with your <code>@username</code>, and sync your countdowns.</p>
+        <a class="study-primary-link" href="signin.html?return=%2Fstudy.html">Sign in with Google →</a>
+      </div>
+
+      <div class="study-grid">
+        <section class="study-card" aria-labelledby="timerCardTitle">
+          <div class="study-card-head">
+            <div>
+              <p class="section-kicker">LIVE FOCUS TIMER</p>
+              <h2 id="timerCardTitle">Group study counter</h2>
+            </div>
+            <span id="studyLiveBadge" class="study-live-pill" data-active="false">Idle</span>
+          </div>
+
+          <div class="timer-display-box">
+            <strong id="timerClock" class="timer-clock">25:00</strong>
+            <span id="timerMeta" class="timer-meta">25-minute focus block · ready</span>
+          </div>
+
+          <div class="timer-presets" role="group" aria-label="Focus duration presets">
+            <button type="button" class="study-chip is-active" data-duration="25">25 min</button>
+            <button type="button" class="study-chip" data-duration="50">50 min</button>
+            <button type="button" class="study-chip" data-duration="15">15 min</button>
+            <button type="button" class="study-chip" data-duration="90">90 min</button>
+          </div>
+
+          <div class="study-form-row">
+            <label for="studySubjectInput">What are you studying?</label>
+            <input id="studySubjectInput" type="text" maxlength="60" placeholder="e.g. DSA Graphs, Mid-Sem Revision, Lab">
+          </div>
+
+          <label class="study-visibility-check">
+            <input id="studyPublicToggle" type="checkbox" checked>
+            <span>Show my profile &amp; live subject on the Campus Study Board</span>
+          </label>
+
+          <div class="timer-actions">
+            <button type="button" id="timerStartBtn" class="study-primary-btn">Start focus</button>
+            <button type="button" id="timerPauseBtn" class="study-secondary-btn" hidden>Pause</button>
+            <button type="button" id="timerCompleteBtn" class="study-secondary-btn">Log session now</button>
+          </div>
+          <p id="timerStatusMsg" class="study-status-msg" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="study-card" aria-labelledby="countdownCardTitle">
+          <div class="study-card-head">
+            <div>
+              <p class="section-kicker">DAYS TO A DATE</p>
+              <h2 id="countdownCardTitle">Synced countdowns</h2>
+            </div>
+            <span class="study-count-tag" id="myCountdownsCount">0 saved</span>
+          </div>
+
+          <form id="countdownForm" class="countdown-form">
+            <input id="countdownTitle" type="text" maxlength="80" placeholder="Event or exam name (e.g. End-Sem Exams)" required>
+            <div class="countdown-form-row">
+              <input id="countdownDate" type="date" required aria-label="Target date">
+              <select id="countdownCategory" aria-label="Category">
+                <option value="exam">Exam</option>
+                <option value="deadline">Deadline</option>
+                <option value="break">Break</option>
+                <option value="event">Event</option>
+              </select>
+            </div>
+            <div class="countdown-form-footer">
+              <label class="study-visibility-check" style="margin:0">
+                <input id="countdownShared" type="checkbox">
+                <span>Share with campus</span>
+              </label>
+              <button type="submit" id="addCountdownBtn" class="study-primary-btn">Add countdown</button>
+            </div>
+          </form>
+
+          <p id="countdownMsg" class="study-status-msg" role="status" aria-live="polite"></p>
+          <div id="myCountdownsList" class="countdown-list">
+            <p class="study-empty-note">Sign in and add a date to track days remaining across devices.</p>
+          </div>
+
+          <div class="shared-countdowns-block">
+            <p class="section-kicker">CAMPUS SHARED DATES</p>
+            <div id="sharedCountdownsList" class="countdown-list">
+              <p class="study-empty-note">Loading shared campus dates...</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="study-board-section" aria-labelledby="boardTitle">
+        <div class="study-board-head">
+          <div>
+            <p class="section-kicker">CAMPUS COMMUNITY</p>
+            <h2 id="boardTitle">Study board &amp; member profiles</h2>
+            <p class="study-subtitle">See peers studying right now, compare daily focus totals, or look up anyone by <code>@username</code>.</p>
+          </div>
+          <div class="board-tabs" role="tablist" aria-label="Community view">
+            <button type="button" class="study-chip is-active" data-board-tab="board">Live study board</button>
+            <button type="button" class="study-chip" data-board-tab="directory">Member directory</button>
+          </div>
+        </div>
+
+        <div class="board-toolbar">
+          <input id="boardSearchInput" type="search" placeholder="Search by @username, name, or subject..." aria-label="Search study board or members">
+          <button type="button" id="refreshBoardBtn" class="study-secondary-btn">Refresh</button>
+        </div>
+
+        <div id="studyBoardGrid" class="study-board-grid">
+          <p class="study-empty-note">Loading campus study board...</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="publicProfileModal" class="study-modal" role="dialog" aria-modal="true" aria-labelledby="pubProfileName" hidden>
+    <div class="study-modal-card">
+      <div class="study-modal-head">
+        <p class="section-kicker">MEMBER PROFILE</p>
+        <button type="button" id="pubProfileClose" class="study-secondary-btn">Close</button>
+      </div>
+      <div class="pub-profile-hero">
+        <span id="pubProfileAvatar" class="study-avatar study-avatar-lg"></span>
+        <div>
+          <h2 id="pubProfileName">Member</h2>
+          <p id="pubProfileHandle" class="pub-profile-handle">@username</p>
+          <span id="pubProfileStatus" class="study-live-pill" data-active="false">Offline</span>
+        </div>
+      </div>
+      <div class="pub-profile-stats">
+        <div><span>TODAY</span><strong id="pubProfileToday">0m</strong></div>
+        <div><span>ALL TIME</span><strong id="pubProfileAll">0m</strong></div>
+      </div>
+      <div class="pub-profile-shared">
+        <p class="section-kicker">SHARED COUNTDOWNS</p>
+        <div id="pubProfileCountdowns" class="countdown-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="wrap site-footer-update">
+    <span class="site-credit"><span data-site-name>TheDayBoard</span></span>
+    <span data-last-updated>Last updated: Loading...</span>
+    <a class="admin-access" href="admin.html">Admin</a>
+    <a class="footer-linkedin" href="https://www.linkedin.com/in/utkarsh-bahl-a5a3a1321" target="_blank" rel="noopener noreferrer" aria-label="Connect with Utkarsh Bahl on LinkedIn" title="Connect on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8.2H3.3V20h3.2V8.2ZM4.9 3A1.9 1.9 0 1 0 5 6.8 1.9 1.9 0 0 0 4.9 3ZM20.7 20v-6.4c0-3.4-1.8-5-4.3-5-2 0-2.9 1.1-3.4 1.9V8.2H9.8V20H13v-5.8c0-1.5.3-3 2.1-3 1.8 0 1.8 1.7 1.8 3.1V20h3.8Z"/></svg></a>
+  </footer>
+
+  <script type="module" src="nav.js?v=20261215"></script>
+  <script type="module" src="study.js?v=1"></script>
+  <script type="module" src="traffic.js"></script>
+</body>
+</html>

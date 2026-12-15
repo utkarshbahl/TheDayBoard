@@ -204,7 +204,18 @@ if (dashboard) {
   function renderLaundry(token, saved = false) {
     const formattedToken = String(token).padStart(3, "0");
     tokenTarget.textContent = formattedToken;
-    laundryDetail.textContent = `${saved ? "Saved · " : ""}Ready through token ${formattedToken}`;
+    let detail = `${saved ? "Saved · " : ""}Ready through token ${formattedToken}`;
+    try {
+      const myRaw = localStorage.getItem("dayboard-my-laundry-token-v1");
+      const myToken = myRaw !== null && myRaw !== "" ? Number(myRaw) : NaN;
+      if (Number.isInteger(myToken) && myToken >= 0) {
+        const myFmt = String(myToken).padStart(3, "0");
+        detail = token >= myToken
+          ? `Your #${myFmt} is READY!`
+          : `Your #${myFmt} · ${myToken - token} away`;
+      }
+    } catch {}
+    laundryDetail.textContent = detail;
     if (saved) return;
     try {
       localStorage.setItem(LAUNDRY_CACHE_KEY, String(token));

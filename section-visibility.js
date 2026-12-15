@@ -9,6 +9,7 @@ const sections = {
   clubs: { path: "/clubs", label: "Campus clubs" },
   surveys: { path: "/surveys", label: "Campus opinions" },
   eateries: { path: "/eateries", label: "Eateries" },
+  study: { path: "/study", label: "Study room & countdowns" },
 };
 
 const normalizePath = (path) => {

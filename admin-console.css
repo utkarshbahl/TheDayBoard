@@ -1406,6 +1406,8 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
 
 .admin-modal-form input[type="text"],
 .admin-modal-form input[type="password"],
+.admin-modal-form input[type="email"],
+.admin-modal-form select,
 .admin-modal-form textarea {
   width: 100%;
   min-height: 42px;
@@ -1415,6 +1417,90 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   background: var(--surface-muted);
   color: var(--ink);
   font: 13px Manrope, Arial, sans-serif;
+}
+
+.admin-promote-card {
+  margin-bottom: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: var(--glass-strong);
+  box-shadow: var(--glass-highlight);
+  display: grid;
+  gap: 10px;
+}
+
+.admin-promote-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.admin-promote-form input,
+.admin-promote-form select {
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 13px Manrope, Arial, sans-serif;
+}
+
+.admin-role-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font: 800 10px "DM Mono", monospace;
+  letter-spacing: .5px;
+  background: var(--accent);
+  color: var(--active-ink);
+}
+
+.admin-role-pill[data-role="laundry_staff"] {
+  background: var(--card-dark);
+  color: var(--on-dark);
+}
+
+.access-log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 15px;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: var(--glass-strong);
+  box-shadow: var(--glass-highlight);
+}
+
+.access-log-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.access-log-path {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font: 600 11px "DM Mono", monospace;
+}
+
+@media (max-width: 700px) {
+  .admin-promote-form {
+    grid-template-columns: 1fr;
+  }
+  .access-log-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .access-log-meta {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 
 .admin-user-modal-preview {

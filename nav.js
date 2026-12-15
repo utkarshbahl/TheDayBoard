@@ -1,6 +1,7 @@
-import "./section-visibility.js?v=20261214";
-import "./brand.js?v=20261214";
+import "./section-visibility.js?v=20261215";
+import "./brand.js?v=20261215";
 import "./ui-polish.js";
+import "./command-palette.js?v=1";
 import {
   clearCachedProfile,
   getInitials,
@@ -22,6 +23,7 @@ const NAV_ORDER = [
   "clubs.html",
   "surveys.html",
   "eateries.html",
+  "study.html",
 ];
 const NAV_ORDER_SET = new Set(NAV_ORDER);
 const root = document.documentElement;
@@ -313,6 +315,29 @@ const authSessionNotice = (message) => {
 
 let activeNavSession = null;
 
+function logAuthenticatedPageFetch(supabase, session) {
+  if (!session?.user?.id) return;
+  const path = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
+  const throttleKey = "dayboard-last-access-log-v1";
+  const now = Date.now();
+  try {
+    const prev = JSON.parse(sessionStorage.getItem(throttleKey) || "null");
+    if (prev && prev.userId === session.user.id && prev.path === path && now - Number(prev.ts) < 15000) {
+      return;
+    }
+    sessionStorage.setItem(throttleKey, JSON.stringify({ userId: session.user.id, path, ts: now }));
+  } catch {}
+  let sessionId = null;
+  try {
+    sessionId = sessionStorage.getItem("lnmiit-campus-session-id");
+  } catch {}
+  void supabase.rpc("log_user_access", { p_page_path: path, p_session_id: sessionId }).then(({ error }) => {
+    if (error && error.code !== "PGRST202") {
+      console.warn("Access log could not be recorded.", error.message);
+    }
+  });
+}
+
 async function syncUserProfile(supabase, session) {
   activeNavSession = session;
   if (!session) {
@@ -321,6 +346,8 @@ async function syncUserProfile(supabase, session) {
     personalizeUserInterface(null, null);
     return;
   }
+
+  logAuthenticatedPageFetch(supabase, session);
 
   const cached = readCachedProfile(session.user.id);
   updateSignInState(session, cached);

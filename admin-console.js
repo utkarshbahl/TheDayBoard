@@ -80,6 +80,7 @@ const pageNames = {
   "/surveys": "Campus opinions",
   "/eateries": "Eateries",
   "/profile": "User profiles",
+  "/study": "Study & countdowns",
 };
 
 const sections = [
@@ -93,6 +94,7 @@ const sections = [
   ["clubs", "Campus clubs"],
   ["surveys", "Campus opinions"],
   ["eateries", "Eateries"],
+  ["study", "Study & countdowns"],
 ];
 
 const orderedSections = [
@@ -105,9 +107,11 @@ const orderedSections = [
   ["clubs.html", "Clubs"],
   ["surveys.html", "Opinions"],
   ["eateries.html", "Eateries"],
+  ["study.html", "Study"],
 ];
 
 let adminUsers = [];
+let adminAccessLogs = [];
 let userFilterMode = "all";
 let editingUserId = null;
 
@@ -193,6 +197,7 @@ function createSectionNav() {
   const tabs = [
     ["traffic", "Overview"],
     ["users", "Users & Profiles"],
+    ["logs", "Access Logs"],
     ["laundry", "Laundry"],
     ["mess", "Mess"],
     ["surveys", "Opinions"],
@@ -224,7 +229,7 @@ function createSectionNav() {
 }
 
 function setSection(section) {
-  const validSections = ["traffic", "users", "laundry", "mess", "surveys", "marks", "visibility", "order", "settings"];
+  const validSections = ["traffic", "users", "logs", "laundry", "mess", "surveys", "marks", "visibility", "order", "settings"];
   if (!validSections.includes(section)) section = "traffic";
   try {
     localStorage.setItem("dayboard-admin-section", section);
@@ -234,6 +239,7 @@ function setSection(section) {
 
   byId("adminOverviewSection")?.classList.toggle("is-admin-section-hidden", section !== "traffic");
   byId("usersAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "users");
+  byId("accessLogsPanel")?.classList.toggle("is-admin-section-hidden", section !== "logs");
   byId("laundryAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "laundry");
   byId("messAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "mess");
   byId("surveyAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "surveys");
@@ -244,6 +250,7 @@ function setSection(section) {
 
   if (section === "traffic") void loadOverviewData();
   if (section === "users") void loadUsers(true);
+  if (section === "logs") void loadAccessLogs(true);
   if (section === "laundry") void loadLaundryAdmin();
   if (section === "mess") void loadMessSettings();
   if (section === "surveys" && !surveyResultsLoaded) {
@@ -357,6 +364,22 @@ function createUsersPanel() {
       <article class="users-admin-total"><small>CUSTOM PHOTO</small><span id="usersAdminPhotos">-</span></article>
       <article class="users-admin-total"><small>DISABLED</small><span id="usersAdminDisabled">-</span></article>
     </div>
+    <section class="admin-promote-card" aria-label="Promote user by Gmail">
+      <div class="settings-group-heading">
+        <h3>Promote or assign role by Gmail</h3>
+        <p>Promote any registered Google account to Admin or Laundry Staff (takes effect on their next token refresh or sign-in).</p>
+      </div>
+      <form id="promoteUserForm" class="admin-promote-form">
+        <input id="promoteUserEmail" type="email" placeholder="student@gmail.com" required aria-label="User email address">
+        <select id="promoteUserRole" aria-label="Role to assign">
+          <option value="admin">Admin</option>
+          <option value="laundry_staff">Laundry Staff</option>
+          <option value="user">Standard User</option>
+        </select>
+        <button type="submit" id="promoteUserBtn" class="admin-primary-btn">Apply role</button>
+      </form>
+      <p id="promoteUserMessage" class="settings-admin-message" role="status"></p>
+    </section>
     <div class="users-toolbar">
       <div class="users-filter-tabs" role="tablist" aria-label="Filter users">
         <button type="button" class="users-filter-tab is-active" data-user-filter="all">All</button>
@@ -390,6 +413,27 @@ function createUsersPanel() {
     if (editBtn) {
       openUserModal(editBtn.dataset.editUserId);
     }
+  });
+
+  byId("promoteUserForm")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const msg = byId("promoteUserMessage");
+    const btn = byId("promoteUserBtn");
+    const email = byId("promoteUserEmail").value.trim();
+    const role = byId("promoteUserRole").value;
+    btn.disabled = true;
+    msg.textContent = "Updating role...";
+    const { error } = await supabase.rpc("admin_set_user_role", { p_email: email, p_role: role });
+    btn.disabled = false;
+    if (error) {
+      msg.textContent = error.code === "PGRST202"
+        ? "Run supabase-migration-social-admin.sql in Supabase SQL Editor first."
+        : error.message || "Could not update role.";
+      return;
+    }
+    byId("promoteUserEmail").value = "";
+    msg.textContent = `Updated ${email} to ${role}. They will have this role on their next refresh/sign-in.`;
+    await loadUsers(true);
   });
 
   wireUserModal();
@@ -444,10 +488,12 @@ function renderUsers() {
 
       const copy = document.createElement("div");
       copy.className = "admin-user-copy";
+      const role = user.app_role && user.app_role !== "user" ? user.app_role : "";
       copy.innerHTML = `
         <div class="admin-user-headline">
           <strong>${escapeHtml(user.display_name || "Unnamed user")}</strong>
           ${user.username ? `<span class="admin-username-pill">@${escapeHtml(user.username)}</span>` : ""}
+          ${role ? `<span class="admin-role-pill" data-role="${escapeHtml(role)}">${escapeHtml(role === "admin" ? "ADMIN" : "STAFF")}</span>` : ""}
           <span class="admin-status-pill${active ? "" : " is-disabled"}">${active ? "Active" : "Disabled"}</span>
         </div>
         <small>${escapeHtml(user.email || "No email")}</small>
@@ -525,6 +571,7 @@ function openUserModal(userId) {
   byId("modalUserJoined").textContent = `Joined ${new Date(user.created_at).toLocaleDateString()}`;
   byId("modalUserDisplayName").value = user.display_name || "";
   byId("modalUserUsername").value = user.username || "";
+  if (byId("modalUserRole")) byId("modalUserRole").value = user.app_role || "user";
   byId("modalUserClearAvatar").checked = false;
   byId("modalUserActive").checked = user.is_active !== false;
   byId("adminUserModalMessage").textContent = "";
@@ -573,14 +620,25 @@ function wireUserModal() {
       p_is_active: byId("modalUserActive").checked,
     });
 
+    const user = adminUsers.find((u) => u.id === editingUserId);
+    const nextRole = byId("modalUserRole")?.value;
+    let roleError = null;
+    if (!error && user && nextRole && nextRole !== (user.app_role || "user") && user.email) {
+      ({ error: roleError } = await supabase.rpc("admin_set_user_role", {
+        p_email: user.email,
+        p_role: nextRole,
+      }));
+    }
+
     saveBtn.disabled = false;
     saveBtn.textContent = "Save profile";
 
-    if (error) {
+    if (error || roleError) {
+      const err = error || roleError;
       msg.textContent =
-        error.code === "PGRST202"
-          ? "Run supabase-migration-admin-controls.sql in Supabase SQL Editor first."
-          : error.message || "Could not update user profile.";
+        err.code === "PGRST202"
+          ? "Run the latest SQL migrations in Supabase SQL Editor first."
+          : err.message || "Could not update user profile.";
       return;
     }
 
@@ -588,6 +646,119 @@ function wireUserModal() {
     await loadUsers(true);
     void loadPulseSummary();
   });
+}
+
+// --- Access Logs (Website Fetches & Auto-Sign-In) ---
+
+function createAccessLogsPanel() {
+  const panel = document.createElement("section");
+  panel.id = "accessLogsPanel";
+  panel.className = "users-admin is-admin-section-hidden";
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">ACCOUNT ACTIVITY &amp; AUTO-SIGN-IN</p>
+      <h2>Access logs</h2>
+      <p>Every time a signed-in user opens or fetches the website (including auto-signin sessions), the account, page, and timestamp are recorded here.</p>
+    </div>
+    <div class="admin-data-actions">
+      <button type="button" id="refreshAccessLogs">Refresh logs</button>
+      <button type="button" id="exportAccessLogs">Export CSV</button>
+    </div>
+    <input id="accessLogsFilter" class="users-admin-filter" type="search" placeholder="Filter by name, @username, Gmail, or page path (e.g. /laundry)" aria-label="Filter access logs">
+    <div id="accessLogsList" class="users-admin-list"><p>Loading access logs...</p></div>
+  `;
+  byId("analyticsPanel").append(panel);
+
+  byId("refreshAccessLogs").addEventListener("click", () => void loadAccessLogs(true));
+  byId("exportAccessLogs").addEventListener("click", exportAccessLogs);
+  byId("accessLogsFilter").addEventListener("input", renderAccessLogs);
+  return panel;
+}
+
+function renderAccessLogs() {
+  const list = byId("accessLogsList");
+  const q = byId("accessLogsFilter")?.value.trim().toLowerCase() || "";
+  if (!list) return;
+
+  const filtered = adminAccessLogs.filter((entry) =>
+    `${entry.display_name || ""} ${entry.username ? `@${entry.username}` : ""} ${entry.email || ""} ${entry.page_path || ""}`
+      .toLowerCase()
+      .includes(q),
+  );
+
+  if (!filtered.length) {
+    list.innerHTML = "<p>No matching access logs yet.</p>";
+    return;
+  }
+
+  list.replaceChildren(
+    ...filtered.map((entry) => {
+      const row = document.createElement("div");
+      row.className = "access-log-row";
+      const initials = getInitials(entry.display_name, entry.username, entry.email);
+
+      const identity = document.createElement("div");
+      identity.className = "admin-user-identity";
+      identity.append(renderAvatarElement(entry.avatar_url, initials));
+
+      const copy = document.createElement("div");
+      copy.className = "admin-user-copy";
+      copy.innerHTML = `
+        <div class="admin-user-headline">
+          <strong>${escapeHtml(entry.display_name || "Unnamed user")}</strong>
+          ${entry.username ? `<span class="admin-username-pill">@${escapeHtml(entry.username)}</span>` : ""}
+        </div>
+        <small>${escapeHtml(entry.email || "No email")}</small>
+      `;
+      identity.append(copy);
+
+      const meta = document.createElement("div");
+      meta.className = "access-log-meta";
+      const timeStr = new Date(entry.created_at).toLocaleString("en-IN", {
+        day: "numeric",
+        month: "short",
+        hour: "numeric",
+        minute: "2-digit",
+      });
+      meta.innerHTML = `<span class="access-log-path">${escapeHtml(entry.page_path || "/")}</span><time class="users-admin-date">${escapeHtml(timeStr)}</time>`;
+
+      row.append(identity, meta);
+      return row;
+    }),
+  );
+}
+
+async function loadAccessLogs(refresh = false) {
+  const list = byId("accessLogsList");
+  if (!list || (list.dataset.loaded === "true" && !refresh)) return;
+  list.innerHTML = "<p>Loading access logs...</p>";
+  const { data, error } = await supabase.rpc("admin_list_access_logs", { p_limit: 200 });
+  if (error) {
+    list.innerHTML =
+      error.code === "PGRST202"
+        ? `<p>Access logs are not initialized yet. Run <code>supabase-migration-social-admin.sql</code> in Supabase SQL Editor.</p>`
+        : `<p>Access logs could not be loaded: ${escapeHtml(error.message)}</p>`;
+    return;
+  }
+  adminAccessLogs = data ?? [];
+  list.dataset.loaded = "true";
+  renderAccessLogs();
+}
+
+function exportAccessLogs() {
+  if (!adminAccessLogs.length) return;
+  downloadCsv(
+    "thedayboard-access-logs.csv",
+    ["Timestamp", "Display Name", "Username", "Email", "Page Path", "Session ID"],
+    adminAccessLogs.map((entry) => [
+      new Date(entry.created_at).toISOString(),
+      entry.display_name || "",
+      entry.username ? `@${entry.username}` : "",
+      entry.email || "",
+      entry.page_path || "/",
+      entry.session_id || "",
+    ]),
+  );
 }
 
 // --- Laundry Live Control ---
@@ -1672,6 +1843,9 @@ async function runHealthCheck() {
     ["Laundry status", () => supabase.from("laundry_status").select("ready_token").limit(1)],
     ["Surveys", () => supabase.from("surveys").select("id").limit(1)],
     ["Mark schemes", () => supabase.from("course_mark_schemes").select("course_code").limit(1)],
+    ["Study sessions", () => supabase.from("study_sessions").select("user_id").limit(1)],
+    ["Countdowns", () => supabase.from("user_countdowns").select("id").limit(1)],
+    ["Access logs", () => supabase.rpc("admin_list_access_logs", { p_limit: 1 })],
   ];
   const results = await Promise.all(
     checks.map(async ([label, run]) => {
@@ -1712,6 +1886,7 @@ async function initializeAdmin() {
   showAdmin();
   createSectionNav();
   createUsersPanel();
+  createAccessLogsPanel();
   createLaundryPanel();
   createMessPanel();
   createSurveyPanel();
