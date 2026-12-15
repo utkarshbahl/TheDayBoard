@@ -14,14 +14,25 @@ function getCourses(branch, semester) {
 }
 
 function createSemesterTabs(root, onSelect) {
-  root.innerHTML = Array.from({ length: 8 }, (_, index) => {
-    const semester = index + 1;
-    return `<button type="button" class="marks-semester-tab${semester === 1 ? " is-active" : ""}" role="tab" aria-selected="${semester === 1}" data-semester="${semester}">Sem ${semester}</button>`;
-  }).join("");
+  const render = (branch) => {
+    const count = curriculum[branch]?.semesters.length ?? 8;
+    if (publicSemester > count) publicSemester = 1;
+    root.innerHTML = Array.from({ length: count }, (_, index) => {
+      const semester = index + 1;
+      const active = semester === publicSemester;
+      return `<button type="button" class="marks-semester-tab${active ? " is-active" : ""}" role="tab" aria-selected="${active}" data-semester="${semester}">Sem ${semester}</button>`;
+    }).join("");
+  };
   root.addEventListener("click", (event) => {
     const button = event.target.closest("[data-semester]");
-    if (button) onSelect(Number(button.dataset.semester));
+    if (button) {
+      publicSemester = Number(button.dataset.semester);
+      render(publicBranch);
+      onSelect(publicSemester);
+    }
   });
+  render(publicBranch);
+  return render;
 }
 
 let publicSemester = 1;
@@ -30,6 +41,7 @@ let publicCourse = null;
 let publicSchemes = null;
 let publicInitialized = false;
 let publicSchemeRequest = 0;
+let renderPublicSemesterTabs = () => {};
 
 function renderPublicSemester() {
   const content = byId("marksCalculatorContent");
@@ -46,6 +58,8 @@ function renderPublicSemester() {
     <div id="marksCourseCalculator" class="marks-course-calculator"><p>Loading assessment setup…</p></div>`;
   byId("marksBranchSelect").addEventListener("change", (event) => {
     publicBranch = event.target.value;
+    publicSemester = Math.min(publicSemester, curriculum[publicBranch].semesters.length);
+    renderPublicSemesterTabs(publicBranch);
     publicCourse = null;
     publicSchemes = null;
     renderPublicSemester();
@@ -139,14 +153,8 @@ function renderPublicCourseCalculator() {
 function initializePublicCalculator() {
   if (publicInitialized || !byId("marksSemesterTabs")) return;
   publicInitialized = true;
-  createSemesterTabs(byId("marksSemesterTabs"), (semester) => {
-    publicSemester = semester;
+  renderPublicSemesterTabs = createSemesterTabs(byId("marksSemesterTabs"), (semester) => {
     publicSchemes = null;
-    byId("marksSemesterTabs").querySelectorAll("[data-semester]").forEach((button) => {
-      const selected = Number(button.dataset.semester) === semester;
-      button.classList.toggle("is-active", selected);
-      button.setAttribute("aria-selected", String(selected));
-    });
     renderPublicSemester();
     loadPublicSchemes();
   });
@@ -195,8 +203,15 @@ function getAdminSelection() {
 }
 
 function updateAdminCourses() {
-  const semester = Number(byId("marksAdminSemester").value);
   const branch = byId("marksAdminBranch").value;
+  const semesterSelect = byId("marksAdminSemester");
+  const requestedSemester = Number(semesterSelect.value) || 1;
+  const semesterCount = curriculum[branch].semesters.length;
+  semesterSelect.innerHTML = Array.from({ length: semesterCount }, (_, index) =>
+    `<option value="${index + 1}">Semester ${index + 1}</option>`,
+  ).join("");
+  semesterSelect.value = String(Math.min(requestedSemester, semesterCount));
+  const semester = Number(semesterSelect.value);
   const courses = getCourses(branch, semester);
   byId("marksAdminCourse").innerHTML = courses.map((course, index) => `<option value="${index}" data-code="${escapeHtml(course.code)}" data-name="${escapeHtml(course.course)}">${escapeHtml(course.code)} — ${escapeHtml(course.course)}</option>`).join("");
   loadAdminCourseScheme();
@@ -235,7 +250,7 @@ function createMarksAdminPanel() {
     <p>Choose a semester, branch, and course. Add any number of assessments and set the total marks needed for each grade. A setup is shared across branches when semester, course code, and course name match. Basic Electronics in Sem 1 starts with the 4 quizzes + mid-sem + end-sem template.</p>
     <form id="marksAdminForm">
       <div class="marks-admin-selects">
-        <label>Semester<select id="marksAdminSemester">${Array.from({ length: 8 }, (_, index) => `<option value="${index + 1}">Semester ${index + 1}</option>`).join("")}</select></label>
+        <label>Semester<select id="marksAdminSemester">${Array.from({ length: curriculum[branches[0]].semesters.length }, (_, index) => `<option value="${index + 1}">Semester ${index + 1}</option>`).join("")}</select></label>
         <label>Branch<select id="marksAdminBranch">${branches.map((branch) => `<option value="${escapeHtml(branch)}">${escapeHtml(branch)}</option>`).join("")}</select></label>
         <label>Course<select id="marksAdminCourse"></select></label>
       </div>

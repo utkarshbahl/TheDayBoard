@@ -63,15 +63,23 @@ if (branchSelect && semestersElement && valueElement && summaryElement && clearB
         ${semester.note ? `<p class="cgpa-semester-note">${semester.note}</p>` : ""}
         <div class="cgpa-course-list">${semester.courses.map((course, courseIndex) => {
           const key = `${semesterIndex}-${courseIndex}`;
+          const optionGroup = semester.note?.includes("Choose one") ? ` data-option-group="semester-${semesterIndex}"` : "";
           const options = Object.entries(gradePoints).map(([grade, points]) =>
             `<option value="${grade}"${grades[key] === grade ? " selected" : ""}>${grade} · ${points}</option>`,
           ).join("");
-          return `<label class="cgpa-course"><span><strong>${course.course}</strong><small>${course.code} · ${course.credits} credits</small></span><select data-course-key="${key}" aria-label="Grade for ${course.course}, semester ${semesterIndex + 1}"><option value="">Grade</option>${options}</select></label>`;
+          return `<label class="cgpa-course"><span><strong>${course.course}</strong><small>${course.code} · ${course.credits} credits</small></span><select data-course-key="${key}"${optionGroup} aria-label="Grade for ${course.course}, semester ${semesterIndex + 1}"><option value="">Grade</option>${options}</select></label>`;
         }).join("")}</div>
       </details>`).join("");
     semestersElement.querySelectorAll("select[data-course-key]").forEach((select) => {
       select.addEventListener("change", () => {
         savedGrades[branch] ||= {};
+        if (select.dataset.optionGroup && select.value) {
+          semestersElement.querySelectorAll(`[data-option-group="${select.dataset.optionGroup}"]`).forEach((option) => {
+            if (option === select) return;
+            option.value = "";
+            delete savedGrades[branch][option.dataset.courseKey];
+          });
+        }
         if (select.value) savedGrades[branch][select.dataset.courseKey] = select.value;
         else delete savedGrades[branch][select.dataset.courseKey];
         save();
