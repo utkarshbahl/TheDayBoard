@@ -1,5 +1,6 @@
 import { supabase } from "./supabase.js";
 import { initializeMarksAdmin, loadMarksAdmin } from "./marks-calculator.js";
+import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { MESS_DAYS, createMessMenuDataFromTable, isValidMessMenuData } from "./mess-menu-data.js";
 import {
   getInitials,
@@ -204,6 +205,7 @@ function createSectionNav() {
     ["mess", "Mess"],
     ["surveys", "Opinions"],
     ["marks", "Marks"],
+    ["curriculum", "Curriculum"],
     ["visibility", "Pages & Notices"],
     ["order", "Nav Order"],
     ["settings", "Settings & Health"],
@@ -231,7 +233,7 @@ function createSectionNav() {
 }
 
 function setSection(section) {
-  const validSections = ["traffic", "users", "logs", "laundry", "mess", "surveys", "marks", "visibility", "order", "settings"];
+  const validSections = ["traffic", "users", "logs", "laundry", "mess", "surveys", "marks", "curriculum", "visibility", "order", "settings"];
   if (!validSections.includes(section)) section = "traffic";
   try {
     localStorage.setItem("dayboard-admin-section", section);
@@ -246,6 +248,7 @@ function setSection(section) {
   byId("messAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "mess");
   byId("surveyAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "surveys");
   byId("marksAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "marks");
+  byId("curriculumAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "curriculum");
   byId("sectionVisibilityPanel")?.classList.toggle("is-admin-section-hidden", section !== "visibility");
   byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "order");
   byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "settings");
@@ -260,6 +263,7 @@ function setSection(section) {
     void loadSurveyResults();
   }
   if (section === "marks") void loadMarksAdmin();
+  if (section === "curriculum") loadCurriculumAdmin();
   if (section === "visibility") void loadPageNotices();
   if (section === "order") void loadOrder();
   if (section === "settings") void loadSettings();
@@ -1893,6 +1897,7 @@ async function initializeAdmin() {
   createMessPanel();
   createSurveyPanel();
   initializeMarksAdmin();
+  initializeCurriculumAdmin();
   const visibilityPanel = byId("sectionVisibilityPanel") || createVisibilityPanel();
   createOrderPanel();
   createSettingsPanel();

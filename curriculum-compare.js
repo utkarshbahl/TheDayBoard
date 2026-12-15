@@ -1,4 +1,5 @@
-﻿import { curriculum, curriculumOrder } from "./curriculum-data.js";
+import { curriculumOrder } from "./curriculum-data.js";
+import { loadCurriculum } from "./curriculum-runtime.js";
 
 const button = document.getElementById("compareCurriculumButton");
 const panel = document.getElementById("curriculumComparePanel");
@@ -11,7 +12,9 @@ const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[character]);
 
-if (button && panel && branchA && semesterA && branchB && semesterB && results) {
+async function initializeComparison() {
+  const curriculum = await loadCurriculum();
+  if (!(button && panel && branchA && semesterA && branchB && semesterB && results)) return;
   const savedBranch = localStorage.getItem("curriculum-branch");
   const initialBranch = savedBranch === "ME" ? "MME" : curriculum[savedBranch] ? savedBranch : "CSE";
   const otherBranch = curriculumOrder[(curriculumOrder.indexOf(initialBranch) + 1) % curriculumOrder.length];
@@ -87,7 +90,9 @@ if (button && panel && branchA && semesterA && branchB && semesterB && results) 
   button.addEventListener("click", () => {
     panel.hidden = !panel.hidden;
     button.setAttribute("aria-expanded", String(!panel.hidden));
-    button.textContent = panel.hidden ? "Compare branches" : "Close comparison";
+    button.textContent = panel.hidden ? "Compare branches and semesters" : "Close comparison";
     if (!panel.hidden) renderComparison();
   });
 }
+
+initializeComparison().catch((error) => console.warn("Curriculum comparison could not be initialized.", error));

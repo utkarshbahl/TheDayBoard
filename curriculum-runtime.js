@@ -48,7 +48,9 @@ export async function loadCurriculum() {
       return currentCurriculum;
     })().catch((error) => {
       curriculumLoadError = error;
-      throw error;
+      currentCurriculum = defaults;
+      console.warn("Saved curriculum could not be loaded; using built-in courses.", error);
+      return currentCurriculum;
     });
   }
   return curriculumPromise;
