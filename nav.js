@@ -165,6 +165,59 @@ const normalizeNavigationOrder = (value) => {
   return order.length ? order : null;
 };
 
+function installOtherNavigation() {
+  document.querySelectorAll(".nav-links").forEach((nav) => {
+    if (nav.querySelector(":scope > .other-nav")) return;
+    const menu = document.createElement("details");
+    menu.className = "other-nav";
+    const trigger = document.createElement("summary");
+    trigger.className = "nav-link other-nav-trigger";
+    trigger.textContent = "Other";
+    const dropdown = document.createElement("div");
+    dropdown.className = "other-nav-dropdown";
+    const link = document.createElement("a");
+    link.className = "other-nav-link";
+    link.href = "speed-test.html";
+    link.textContent = "Wi-Fi Speed Test";
+    dropdown.append(link);
+    menu.append(trigger, dropdown);
+    nav.append(menu);
+  });
+
+  document.querySelectorAll(".campus-dropdown").forEach((nav) => {
+    if (nav.querySelector(":scope > .campus-other-group")) return;
+    const group = document.createElement("div");
+    group.className = "campus-other-group";
+    const label = document.createElement("span");
+    label.className = "campus-dropdown-label";
+    label.textContent = "Other";
+    const link = document.createElement("a");
+    link.className = "campus-nav-link";
+    link.href = "speed-test.html";
+    const title = document.createElement("span");
+    title.textContent = "Wi-Fi Speed Test";
+    const arrow = document.createElement("span");
+    arrow.className = "campus-link-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    group.append(label, link);
+    link.append(title, arrow);
+    nav.append(group);
+  });
+
+  document.querySelectorAll(".other-nav").forEach((menu) => {
+    const trigger = menu.querySelector("summary");
+    const close = () => menu.removeAttribute("open");
+    document.addEventListener("click", (event) => { if (!menu.contains(event.target)) close(); });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.open) {
+        close();
+        trigger.focus();
+      }
+    });
+    menu.querySelector("a")?.addEventListener("click", close);
+  });
+}
+
 const applyNavigationOrder = (value) => {
   const order = normalizeNavigationOrder(value);
   if (!order) return;
@@ -175,6 +228,7 @@ const applyNavigationOrder = (value) => {
       const link = links.get(path);
       if (link) nav.append(link);
     });
+    nav.querySelectorAll(":scope > .other-nav, :scope > .campus-other-group").forEach((other) => nav.append(other));
   });
 
   const grid = document.querySelector(".service-grid");
@@ -188,6 +242,8 @@ const applyNavigationOrder = (value) => {
     if (card) grid.append(card);
   });
 };
+
+installOtherNavigation();
 
 const readLocalSetting = (key) => {
   try {
