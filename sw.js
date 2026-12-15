@@ -15,7 +15,6 @@ const PRECACHE_URLS = [
   "/curriculum.html",
   "/styles.css",
   "/material.css",
-  "/cursor-background.js",
   "/home.css",
   "/nav-rail.css",
   "/admin-console.css",
