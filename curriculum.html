@@ -104,6 +104,17 @@
       <section id="curriculumView" class="academic-view-panel" role="tabpanel" aria-labelledby="curriculumTab">
         <div class="curriculum-controls" aria-label="Curriculum filters"><div id="branchTabs" class="branch-tabs" role="tablist" aria-label="B.Tech branches"></div><div id="semesterTabs" class="semester-tabs" aria-label="Semesters"></div></div>
         <section class="course-panel" aria-live="polite"><div class="course-panel-heading"><div><p id="courseBranch" class="section-kicker"></p><h2 id="courseSemester"></h2></div><p id="courseCredits" class="credit-total"></p></div><div class="course-table-wrap"><table class="course-table"><thead><tr><th>Code</th><th>Course</th><th>Credits</th></tr></thead><tbody id="courseRows"></tbody></table></div><p id="courseNote" class="course-note"></p></section>
+        <div class="curriculum-compare">
+          <button id="compareCurriculumButton" class="curriculum-compare-toggle" type="button" aria-expanded="false" aria-controls="curriculumComparePanel">Compare branches</button>
+          <section id="curriculumComparePanel" class="curriculum-compare-panel" aria-labelledby="curriculumCompareTitle" hidden>
+            <div class="curriculum-compare-heading"><div><p class="section-kicker">SIDE-BY-SIDE</p><h2 id="curriculumCompareTitle">Compare curricula</h2></div><p>Choose a branch and semester for each side.</p></div>
+            <div class="curriculum-compare-controls">
+              <label>First branch<select id="compareBranchA"></select></label><label>Semester<select id="compareSemesterA"></select></label>
+              <label>Second branch<select id="compareBranchB"></select></label><label>Semester<select id="compareSemesterB"></select></label>
+            </div>
+            <div id="curriculumCompareResults" class="curriculum-compare-results" aria-live="polite"></div>
+          </section>
+        </div>
       </section>
       <section id="sgpaView" class="academic-view-panel academic-help" role="tabpanel" aria-labelledby="sgpaTab" hidden><div class="academic-help-heading"><div><p class="section-kicker">ACADEMIC HELP</p><h2 id="academicHelpTitle">Calculate your SGPA</h2></div><p>Pick a grade for each course. Credits are filled from the selected curriculum.</p></div><div class="grade-scale" aria-label="Grade point scale"><span>A <b>10</b></span><span>AB <b>9</b></span><span>B <b>8</b></span><span>BC <b>7</b></span><span>C <b>6</b></span><span>CD <b>5</b></span><span>D <b>4</b></span><span>F <b>0</b></span></div><div id="sgpaRows" class="sgpa-rows"></div><div class="sgpa-result"><div><span>SGPA</span><strong id="sgpaValue">0.00</strong></div><p id="sgpaSummary">Select grades to see your weighted average.</p></div></section>
       <section id="cgpaView" class="academic-view-panel academic-help" role="tabpanel" aria-labelledby="cgpaTab" hidden><div class="academic-help-heading"><div><p class="section-kicker">CUMULATIVE GPA</p><h2>Calculate your CGPA</h2></div><label class="cgpa-branch-label">Branch<select id="cgpaBranch"></select></label></div><p class="cgpa-instructions">Select grades for courses you have completed. Your choices are saved on this device for each branch.</p><div class="grade-scale" aria-label="Grade point scale"><span>A <b>10</b></span><span>AB <b>9</b></span><span>B <b>8</b></span><span>BC <b>7</b></span><span>C <b>6</b></span><span>CD <b>5</b></span><span>D <b>4</b></span><span>F <b>0</b></span></div><div id="cgpaSemesters" class="cgpa-semesters"></div><div class="sgpa-result"><div><span>CGPA</span><strong id="cgpaValue">0.00</strong></div><p id="cgpaSummary">Select grades to calculate your cumulative GPA.</p></div><button id="cgpaClear" class="cgpa-clear" type="button">Clear saved grades for this branch</button></section>
@@ -158,6 +169,7 @@
   <script type="module" src="grade-tracker.js?v=1"></script>
   <script type="module" src="upcoming-holidays.js"></script>
   <script type="module" src="curriculum.js"></script>
+  <script type="module" src="curriculum-compare.js?v=1"></script>
   <script type="module" src="sgpa.js"></script>
   <script type="module" src="cgpa.js?v=1"></script>
   <script type="module" src="traffic.js"></script>

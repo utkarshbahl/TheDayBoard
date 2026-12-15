@@ -1,9 +1,9 @@
-import { curriculum } from "./curriculum-data.js";
+import { curriculum, curriculumOrder } from "./curriculum-data.js";
 import { calculateMarksProgress } from "./marks-calculation.js";
 import { supabase } from "./supabase.js";
 
 const grades = ["A", "AB", "B", "BC", "C", "CD", "D", "F"];
-const branches = Object.keys(curriculum);
+const branches = curriculumOrder;
 const byId = (id) => document.getElementById(id);
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;",

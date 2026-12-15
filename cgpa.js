@@ -1,4 +1,4 @@
-﻿import { curriculum } from "./curriculum-data.js";
+import { curriculum, curriculumOrder } from "./curriculum-data.js";
 
 const gradePoints = { A: 10, AB: 9, B: 8, BC: 7, C: 6, CD: 5, D: 4, F: 0 };
 const storageKey = "thedayboard-cgpa-grades-v1";
@@ -9,7 +9,7 @@ const summaryElement = document.getElementById("cgpaSummary");
 const clearButton = document.getElementById("cgpaClear");
 
 if (branchSelect && semestersElement && valueElement && summaryElement && clearButton) {
-  const branches = Object.keys(curriculum);
+  const branches = curriculumOrder;
   let savedGrades = {};
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");

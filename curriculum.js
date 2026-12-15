@@ -1,2 +1,52 @@
-import { curriculum as o } from "./curriculum-data.js";
-let i=localStorage.getItem("curriculum-branch")||"CSE",s=Number(localStorage.getItem("curriculum-semester")||0);const r=document.querySelector("#branchTabs"),a=document.querySelector("#semesterTabs"),c=document.querySelector("#courseRows"),l=document.querySelector("#courseBranch"),m=document.querySelector("#courseSemester"),d=document.querySelector("#courseCredits"),u=document.querySelector("#courseNote");function g(){const e=o[i]||o.CSE;s=Math.min(Math.max(s,0),e.semesters.length-1);const t=e.semesters[s];r.innerHTML=Object.keys(o).map(e=>`<button class="filter-tab ${e===i?"is-active":""}" role="tab" aria-selected="${e===i}" data-branch="${e}">${e}</button>`).join(""),a.innerHTML=e.semesters.map((e,t)=>`<button class="semester-tab ${t===s?"is-active":""}" aria-pressed="${t===s}" data-semester="${t}">Sem ${t+1}</button>`).join(""),l.textContent=`${i} \u00b7 B.TECH`,m.textContent=`Semester ${s+1}`,d.textContent=t.total,c.innerHTML=t.courses.map(({code:e,course:t,credits:n})=>`<tr><td>${e}</td><td>${t}</td><td>${n}</td></tr>`).join(""),u.textContent=t.note||"";localStorage.setItem("curriculum-branch",i),localStorage.setItem("curriculum-semester",String(s))}r.addEventListener("click",e=>{const t=e.target.dataset.branch;t&&(i=t,g())}),a.addEventListener("click",e=>{const t=e.target.dataset.semester;void 0!==t&&(s=Number(t),g())}),g();
+﻿import { curriculum, curriculumOrder } from "./curriculum-data.js";
+
+const branchTabs = document.querySelector("#branchTabs");
+const semesterTabs = document.querySelector("#semesterTabs");
+const courseRows = document.querySelector("#courseRows");
+const courseBranch = document.querySelector("#courseBranch");
+const courseSemester = document.querySelector("#courseSemester");
+const courseCredits = document.querySelector("#courseCredits");
+const courseNote = document.querySelector("#courseNote");
+
+let branch = localStorage.getItem("curriculum-branch") || "CSE";
+let semesterIndex = Number(localStorage.getItem("curriculum-semester") || 0);
+if (branch === "ME") branch = "MME";
+if (!curriculum[branch]) branch = "CSE";
+
+function renderCurriculum() {
+  const selected = curriculum[branch];
+  semesterIndex = Math.min(Math.max(semesterIndex, 0), selected.semesters.length - 1);
+  const semester = selected.semesters[semesterIndex];
+
+  branchTabs.innerHTML = curriculumOrder.map((key) =>
+    `<button class="filter-tab ${key === branch ? "is-active" : ""}" role="tab" aria-selected="${key === branch}" data-branch="${key}">${key}</button>`,
+  ).join("");
+  semesterTabs.innerHTML = selected.semesters.map((item, index) =>
+    `<button class="semester-tab ${index === semesterIndex ? "is-active" : ""}" aria-pressed="${index === semesterIndex}" data-semester="${index}">Sem ${index + 1}</button>`,
+  ).join("");
+  courseBranch.textContent = `${branch} · ${branch.startsWith("DUAL") ? "B.TECH.-M.TECH." : "B.TECH"}`;
+  courseSemester.textContent = `Semester ${semesterIndex + 1}`;
+  courseCredits.textContent = semester.total;
+  courseRows.innerHTML = semester.courses.map(({ code, course, credits }) =>
+    `<tr><td>${code}</td><td>${course}</td><td>${credits}</td></tr>`,
+  ).join("");
+  courseNote.textContent = semester.note || "";
+  localStorage.setItem("curriculum-branch", branch);
+  localStorage.setItem("curriculum-semester", String(semesterIndex));
+}
+
+branchTabs.addEventListener("click", (event) => {
+  const selectedBranch = event.target.closest("[data-branch]")?.dataset.branch;
+  if (!selectedBranch) return;
+  branch = selectedBranch;
+  semesterIndex = Math.min(semesterIndex, curriculum[branch].semesters.length - 1);
+  renderCurriculum();
+});
+semesterTabs.addEventListener("click", (event) => {
+  const selectedSemester = event.target.closest("[data-semester]")?.dataset.semester;
+  if (selectedSemester === undefined) return;
+  semesterIndex = Number(selectedSemester);
+  renderCurriculum();
+});
+
+renderCurriculum();
