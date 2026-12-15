@@ -113,6 +113,13 @@ body, .staff-page {
 .dashboard-label { color: var(--muted); }
 .token-card { border-radius: 28px; background: var(--card-dark); color: var(--on-dark); box-shadow: none; }
 .token-card .token-label { color: var(--on-dark); opacity: .82; }
+html[data-theme="dusk"] .token-card {
+  border: 1px solid rgba(137, 161, 203, .3);
+  box-shadow: 0 0 0 1px rgba(137, 161, 203, .12), 0 18px 34px rgba(0, 0, 0, .38);
+}
+html[data-theme="dusk"] .token-card .token-label { color: #a8b9d8; }
+html[data-theme="dusk"] .token-card .shine { background: rgba(109, 142, 202, .12); }
+html[data-theme="dusk"] .check { background: #718bb6; color: #0b0f15; }
 .next-meal-card, .staff-section { border-radius: 24px; box-shadow: var(--glass-shadow); }
 .next-meal-card { background: var(--card-dark); color: var(--on-dark); }
 .next-meal-copy { border-color: var(--line); }
