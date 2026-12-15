@@ -1,4 +1,4 @@
-﻿const DISMISS_KEY = "dayboard-install-prompt-last-seen";
+const DISMISS_KEY = "dayboard-install-prompt-last-seen";
 const INSTALLED_KEY = "dayboard-install-prompt-installed";
 const PROMPT_INTERVAL = 30 * 24 * 60 * 60 * 1000;
 const SETTINGS_CACHE_KEY = "dayboard-site-settings-v1";
@@ -116,7 +116,7 @@ const openDialog = () => {
     <div class="dayboard-install-content">
       <div class="dayboard-install-top"><div><p class="dayboard-install-kicker">TheDayBoard app</p><h2 id="dayboardInstallTitle">Keep campus tools one tap away</h2></div><button class="dayboard-install-close" type="button" aria-label="Close">&times;</button></div>
       <p class="dayboard-install-copy">Add TheDayBoard to your home screen for quick access to academics, campus services, and more.</p>
-      <div class="dayboard-install-actions"><button class="dayboard-install-primary" type="button" data-install-now>${deferredInstallPrompt ? "Add to home screen" : "Show me how"}</button><button class="dayboard-install-secondary" type="button" data-install-later>Maybe later</button></div>
+      <div class="dayboard-install-actions"><button class="dayboard-install-primary" type="button" data-install-now>${deferredInstallPrompt && !isIOS() ? "Install app" : isIOS() ? "Add to Home Screen" : "Install app"}</button><button class="dayboard-install-secondary" type="button" data-install-later>Maybe later</button></div>
     </div>`;
   document.body.append(installDialog);
   installDialog.querySelector(".dayboard-install-close").addEventListener("click", closeDialog);
@@ -151,12 +151,15 @@ const openDialog = () => {
 const schedulePrompt = () => {
   window.clearTimeout(promptTimer);
   if (enabled !== true || !isMobile() || !canPromptAgain() || isStandalone()) return;
+  if (isIOS() || !deferredInstallPrompt) return;
   promptTimer = window.setTimeout(openDialog, 4500);
 };
 
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   deferredInstallPrompt = event;
+  const installButton = installDialog?.querySelector("[data-install-now]");
+  if (installButton && !isIOS()) installButton.textContent = "Install app";
   schedulePrompt();
 });
 window.addEventListener("appinstalled", markInstalled);
