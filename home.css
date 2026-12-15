@@ -3,13 +3,6 @@
   padding-bottom: 84px;
 }
 
-.home-other-section{margin-top:42px}
-.home-other-section>header{margin-bottom:14px}
-.home-other-section>header .section-kicker{margin-bottom:5px}
-.home-other-section>header h2{margin:0;font-size:clamp(22px,2.8vw,28px);letter-spacing:-1px}
-.home-other-section .service-grid{margin-top:0}
-@media(max-width:700px){.home-other-section{margin-top:32px}}
-
 .home-heading {
   display: flex;
   align-items: flex-end;
