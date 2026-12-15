@@ -1,18 +1,18 @@
 import { supabase } from "./supabase.js";
-import { getInitials, isSafeAvatarUrl } from "./profile-utils.js";
+import { getInitials, isSafeAvatarUrl, validateUsername } from "./profile-utils.js";
 
 const PAGES = [
   { title: "Home", subtitle: "Today pulse, study strip & shortcuts", href: "index.html", kind: "Page" },
-  { title: "Laundry Status", subtitle: "Live collection token & My Token Watcher", href: "laundry.html", kind: "Service" },
-  { title: "Mess Menu", subtitle: "Today's meal & weekly dining timetable", href: "mess-menu.html", kind: "Service" },
-  { title: "Bus Timings", subtitle: "LNMIIT, Raja Park & Ajmeri Gate departures", href: "bus-timings.html", kind: "Service" },
-  { title: "Academics & Marks", subtitle: "Curriculum, grade tracker & SGPA / marks calculator", href: "curriculum.html", kind: "Academics" },
-  { title: "Campus Map", subtitle: "Campus buildings & landmarks", href: "campus-map.html", kind: "Service" },
-  { title: "Placements", subtitle: "Batch 2027 placement stats & company tracker", href: "placements.html", kind: "Service" },
-  { title: "Campus Clubs", subtitle: "29 technical, cultural & sports clubs", href: "clubs.html", kind: "Community" },
-  { title: "Campus Opinions", subtitle: "Polls & anonymous campus surveys", href: "surveys.html", kind: "Community" },
-  { title: "Eateries", subtitle: "Campus canteens & food spots", href: "eateries.html", kind: "Service" },
-  { title: "Study Room & Countdowns", subtitle: "Group focus timer, study board & synced dates", href: "study.html", kind: "Social" },
+  { title: "Laundry Status", subtitle: "Live collection token & My Token Watcher", href: "laundry.html", kind: "Service", key: "laundry" },
+  { title: "Mess Menu", subtitle: "Today's meal & weekly dining timetable", href: "mess-menu.html", kind: "Service", key: "mess" },
+  { title: "Bus Timings", subtitle: "LNMIIT, Raja Park & Ajmeri Gate departures", href: "bus-timings.html", kind: "Service", key: "bus" },
+  { title: "Academics & Marks", subtitle: "Curriculum, grade tracker & SGPA / marks calculator", href: "curriculum.html", kind: "Academics", key: "curriculum" },
+  { title: "Campus Map", subtitle: "Campus buildings & landmarks", href: "campus-map.html", kind: "Service", key: "campus-map" },
+  { title: "Placements", subtitle: "Batch 2027 placement stats & company tracker", href: "placements.html", kind: "Service", key: "placements" },
+  { title: "Campus Clubs", subtitle: "29 technical, cultural & sports clubs", href: "clubs.html", kind: "Community", key: "clubs" },
+  { title: "Campus Opinions", subtitle: "Polls & anonymous campus surveys", href: "surveys.html", kind: "Community", key: "surveys" },
+  { title: "Eateries", subtitle: "Campus canteens & food spots", href: "eateries.html", kind: "Service", key: "eateries" },
+  { title: "Study Room & Countdowns", subtitle: "Group focus timer, study board & synced dates", href: "study.html", kind: "Social", key: "study" },
   { title: "My Profile", subtitle: "Personalize photo, display name & @username", href: "profile.html", kind: "Account" },
 ];
 
@@ -164,7 +164,7 @@ let inputEl = null;
 let resultsEl = null;
 let activeIndex = 0;
 let currentResults = [];
-let cachedMembers = null;
+let lookupSeq = 0;
 
 function ensureModal() {
   if (modal) return;
@@ -212,40 +212,46 @@ function highlightSelected() {
   });
 }
 
-async function fetchMembersIfNeeded(query) {
-  if (cachedMembers !== null || (!query.startsWith("@") && query.length < 2)) return cachedMembers ?? [];
+async function lookupExactMember(query) {
+  if (!query.startsWith("@")) return [];
+  const check = validateUsername(query);
+  if (!check.valid) return [];
   try {
-    const { data, error } = await supabase.rpc("get_public_profiles", { p_search: null });
-    cachedMembers = error ? [] : (data ?? []);
+    const { data, error } = await supabase.rpc("lookup_profile_by_username", {
+      p_username: check.normalized,
+    });
+    if (error || !data?.length) return [];
+    return data;
   } catch {
-    cachedMembers = [];
+    return [];
   }
-  return cachedMembers;
 }
 
 async function updateResults() {
+  const seq = ++lookupSeq;
   const raw = inputEl.value.trim();
   const q = raw.toLowerCase();
-  const cleanHandle = q.replace(/^@+/, "");
 
-  const members = await fetchMembersIfNeeded(q);
-  const memberMatches = members
-    .filter((m) => !cleanHandle || `${m.display_name || ""} ${m.username || ""}`.toLowerCase().includes(cleanHandle))
-    .slice(0, 5)
-    .map((m) => ({
-      title: m.display_name || `@${m.username}`,
-      subtitle: `@${m.username} · Study Room & Profile`,
-      href: "study.html",
-      kind: m.is_studying ? "Studying" : "Member",
-      avatarUrl: m.avatar_url,
-      initials: getInitials(m.display_name, m.username, ""),
-    }));
+  const hiddenSet = new Set((document.documentElement.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
+  const staticMatches = STATIC_ITEMS.filter((item) => {
+    if (item.key && hiddenSet.has(item.key)) return false;
+    if (item.kind === "Club" && hiddenSet.has("clubs")) return false;
+    return !q || `${item.title} ${item.subtitle} ${item.kind}`.toLowerCase().includes(q);
+  }).slice(0, 8);
 
-  const staticMatches = STATIC_ITEMS.filter((item) =>
-    !q || `${item.title} ${item.subtitle} ${item.kind}`.toLowerCase().includes(q),
-  ).slice(0, 8);
+  const exactMembers = await lookupExactMember(q);
+  if (seq !== lookupSeq) return;
 
-  currentResults = q.startsWith("@") ? [...memberMatches, ...staticMatches.slice(0, 3)] : [...staticMatches, ...memberMatches];
+  const memberMatches = exactMembers.map((m) => ({
+    title: m.display_name || `@${m.username}`,
+    subtitle: `@${m.username} · Exact profile match`,
+    href: "study.html",
+    kind: m.is_studying ? "Focusing" : "Profile",
+    avatarUrl: m.avatar_url,
+    initials: getInitials(m.display_name, m.username, ""),
+  }));
+
+  currentResults = q.startsWith("@") ? [...memberMatches, ...staticMatches.slice(0, 3)] : staticMatches;
   activeIndex = 0;
 
   if (!currentResults.length) {

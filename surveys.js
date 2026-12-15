@@ -17,7 +17,7 @@ function renderSurvey(survey, questions, surveys, password = "") {
     const message = form.querySelector(".survey-message");
     const data = new FormData(form);
     const answers = Object.fromEntries(questions.map((question) => [question.id, String(data.get(question.id) || "")]));
-    button.disabled = true; message.classList.remove("is-error"); message.textContent = "Submitting?";
+    button.disabled = true; message.classList.remove("is-error"); message.textContent = "Submitting...";
     const { error } = await supabase.rpc("submit_survey_response", { p_survey_id: survey.id, p_name: String(data.get("respondentName") || ""), p_answers: answers, p_password: password });
     button.disabled = false;
     if (error) { message.classList.add("is-error"); message.textContent = error.message || "Your opinion could not be submitted."; return; }
@@ -32,12 +32,12 @@ function renderSurveyChoices(surveys) {
 
 async function renderSelectedSurvey(survey, surveys) {
   if (!survey) return;
-  mount.innerHTML = "<p class=survey-loading>Loading opinion?</p>";
+  mount.innerHTML = "<p class=survey-loading>Loading opinion...</p>";
   let password = "";
   if (survey.password_protected) {
     mount.innerHTML = `<button class="survey-back" type="button">\u2190 All opinions</button><div class="survey-lock"><p class="section-kicker">PASSWORD PROTECTED</p><h2>${escapeHtml(survey.title)}</h2><p>Enter the password shared by the survey organiser to continue.</p><form id="surveyUnlock"><input type="password" required autocomplete="current-password" placeholder="Survey password"><button class="survey-submit" type="submit">Continue</button><p class="survey-message" role="status"></p></form></div>`;
     mount.querySelector(".survey-back").addEventListener("click", () => renderSurveyChoices(surveys));
-    mount.querySelector("#surveyUnlock").addEventListener("submit", async (event) => { event.preventDefault(); const form = event.currentTarget; const message = form.querySelector(".survey-message"); const button = form.querySelector("button"); password = form.querySelector("input").value; button.disabled = true; message.classList.remove("is-error"); message.textContent = "Checking password?"; try { const { data, error } = await supabase.rpc("get_survey_questions", { p_survey_id: survey.id, p_password: password }); if (error || !data?.length) { message.classList.add("is-error"); message.textContent = "That password is incorrect. Please try again."; form.querySelector("input").focus(); return; } renderSurvey(survey, data, surveys, password); } catch (error) { console.error("Survey password could not be checked.", error); message.classList.add("is-error"); message.textContent = "The password could not be checked. Please try again."; } finally { button.disabled = false; } });
+    mount.querySelector("#surveyUnlock").addEventListener("submit", async (event) => { event.preventDefault(); const form = event.currentTarget; const message = form.querySelector(".survey-message"); const button = form.querySelector("button"); password = form.querySelector("input").value; button.disabled = true; message.classList.remove("is-error"); message.textContent = "Checking password..."; try { const { data, error } = await supabase.rpc("get_survey_questions", { p_survey_id: survey.id, p_password: password }); if (error || !data?.length) { message.classList.add("is-error"); message.textContent = "That password is incorrect. Please try again."; form.querySelector("input").focus(); return; } renderSurvey(survey, data, surveys, password); } catch (error) { console.error("Survey password could not be checked.", error); message.classList.add("is-error"); message.textContent = "The password could not be checked. Please try again."; } finally { button.disabled = false; } });
     return;
   }
   const { data: questions, error } = await supabase.rpc("get_survey_questions", { p_survey_id: survey.id, p_password: password });

@@ -94,7 +94,9 @@ const sections = [
   ["clubs", "Campus clubs"],
   ["surveys", "Campus opinions"],
   ["eateries", "Eateries"],
-  ["study", "Study & countdowns"],
+  ["study", "Study & countdowns (page)"],
+  ["study-board", "Group study timer & board"],
+  ["countdowns", "Synced countdowns"],
 ];
 
 const orderedSections = [

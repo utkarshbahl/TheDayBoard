@@ -37,7 +37,7 @@ const renderQuickAccess = () => {
     link.className = "quick-access-link";
     link.href = card.href;
     const path = new URL(card.href, location.href).pathname.split("/").pop();
-    link.textContent = card.querySelector(".service-card strong")?.textContent.replace(/\s+/g, " ").trim()
+    link.textContent = (card.matches(".service-card") ? card.querySelector("strong") : null)?.textContent.replace(/\s+/g, " ").trim()
       || dashboardLabels.get(path)
       || card.querySelector(".dashboard-label")?.textContent.trim()
       || "Campus link";

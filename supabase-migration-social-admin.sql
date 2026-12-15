@@ -1,17 +1,73 @@
 -- Run this in Supabase SQL Editor after supabase-migration-admin-controls.sql.
--- Adds:
--- 1. Public profile lookup (no email exposure)
--- 2. Synced Group Study Counter & Focus Board (study_sessions)
--- 3. Synced "Days to a Date" Countdowns (user_countdowns)
--- 4. Signed-in website fetch / auto-signin Access Logs (user_access_logs)
--- 5. Admin promotion/demotion by Gmail (admin_set_user_role) + role visibility in admin_list_users
+-- Privacy-safe social & admin upgrade:
+-- 1. Granular Hide-Tabs support (study, study-board, countdowns, eateries)
+-- 2. Private account-synced Study Timer + anonymous aggregate Campus Study Pulse (no user broadcasts or lists)
+-- 3. Private account-synced "Days to a Date" Countdowns (no global user broadcasts)
+-- 4. Exact @username-only lookup (lookup_profile_by_username) gated by user_profiles.is_discoverable
+-- 5. Signed-in website fetch / auto-signin Access Logs (user_access_logs)
+-- 6. Admin promotion/demotion by Gmail (admin_set_user_role)
 
--- 1. Section visibility for Study & Countdowns
+-- Drop older open-ended list/broadcast RPCs if they were previously created
+drop function if exists public.get_study_board();
+drop function if exists public.get_shared_countdowns();
+drop function if exists public.get_public_profiles(text);
+
+-- 1. Section visibility & traffic path check constraints
+alter table public.site_section_visibility
+  drop constraint if exists site_section_visibility_section_key_check;
+
+alter table public.site_section_visibility
+  add constraint site_section_visibility_section_key_check
+  check (section_key in (
+    'laundry',
+    'mess',
+    'bus',
+    'curriculum',
+    'placements',
+    'campus-map',
+    'clubs',
+    'surveys',
+    'eateries',
+    'study',
+    'study-board',
+    'countdowns',
+    'ai-chat',
+    'auth'
+  ));
+
 insert into public.site_section_visibility (section_key, is_public)
-values ('study', true)
+values
+  ('eateries', true),
+  ('study', true),
+  ('study-board', true),
+  ('countdowns', true)
 on conflict (section_key) do nothing;
 
--- 2. Synced Study Sessions (Group Study Counter + Focus Timer)
+alter table public.site_page_views
+  drop constraint if exists site_page_views_page_path_check;
+
+alter table public.site_page_views
+  add constraint site_page_views_page_path_check
+  check (page_path in (
+    '/',
+    '/laundry',
+    '/mess-menu',
+    '/bus-timings',
+    '/campus-map',
+    '/curriculum',
+    '/placements',
+    '/clubs',
+    '/surveys',
+    '/eateries',
+    '/profile',
+    '/study'
+  ));
+
+-- 2. Allow users to opt out of exact @username lookup
+alter table public.user_profiles
+  add column if not exists is_discoverable boolean not null default true;
+
+-- 3. Private Account-Synced Study Sessions + Anonymous Aggregate Pulse
 create table if not exists public.study_sessions (
   user_id uuid primary key references auth.users(id) on delete cascade,
   subject text not null default 'Focused study',
@@ -97,57 +153,42 @@ $$;
 revoke all on function public.log_study_minutes(integer, text) from public;
 grant execute on function public.log_study_minutes(integer, text) to authenticated;
 
-create or replace function public.get_study_board()
-returns table (
-  user_id uuid,
-  display_name text,
-  username text,
-  avatar_url text,
-  subject text,
-  is_studying boolean,
-  session_minutes integer,
-  started_at timestamptz,
-  total_minutes_today integer,
-  total_minutes_all integer,
-  updated_at timestamptz
-)
+-- Anonymous aggregate count only (no usernames, no photos, no user-typed text)
+create or replace function public.get_study_pulse()
+returns jsonb
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  studying_now integer := 0;
+  minutes_today integer := 0;
 begin
-  return query
   select
-    s.user_id,
-    coalesce(nullif(trim(p.display_name), ''), p.username)::text as display_name,
-    p.username::text,
-    p.avatar_url::text,
-    s.subject::text,
-    (s.is_studying and s.started_at is not null and s.started_at > now() - interval '4 hours')::boolean as is_studying,
-    s.session_minutes,
-    s.started_at,
-    (case when s.last_session_date = current_date then s.total_minutes_today else 0 end)::integer as total_minutes_today,
-    s.total_minutes_all,
-    s.updated_at
+    count(*) filter (
+      where s.is_public = true
+        and s.is_studying = true
+        and s.started_at is not null
+        and s.started_at > now() - interval '4 hours'
+    )::integer,
+    coalesce(sum(case when s.is_public = true and s.last_session_date = current_date then s.total_minutes_today else 0 end), 0)::integer
+  into studying_now, minutes_today
   from public.study_sessions as s
   join public.user_profiles as p
     on p.id = s.user_id
-  where s.is_public = true
-    and p.is_active = true
-    and p.username is not null
-  order by
-    (s.is_studying and s.started_at is not null and s.started_at > now() - interval '4 hours') desc,
-    (case when s.last_session_date = current_date then s.total_minutes_today else 0 end) desc,
-    s.total_minutes_all desc,
-    s.updated_at desc
-  limit 50;
+  where p.is_active = true;
+
+  return jsonb_build_object(
+    'studying_now', coalesce(studying_now, 0),
+    'total_minutes_today', coalesce(minutes_today, 0)
+  );
 end;
 $$;
 
-revoke all on function public.get_study_board() from public;
-grant execute on function public.get_study_board() to authenticated, anon;
+revoke all on function public.get_study_pulse() from public;
+grant execute on function public.get_study_pulse() to authenticated, anon;
 
--- 3. Synced "Days to a Date" Countdowns
+-- 4. Private Account-Synced "Days to a Date" Countdowns
 create table if not exists public.user_countdowns (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -171,49 +212,8 @@ with check ((select auth.uid()) = user_id);
 
 grant select, insert, update, delete on public.user_countdowns to authenticated;
 
-create or replace function public.get_shared_countdowns()
-returns table (
-  id uuid,
-  user_id uuid,
-  title text,
-  target_date date,
-  category text,
-  display_name text,
-  username text,
-  avatar_url text
-)
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  return query
-  select
-    c.id,
-    c.user_id,
-    c.title::text,
-    c.target_date,
-    c.category::text,
-    coalesce(nullif(trim(p.display_name), ''), p.username)::text as display_name,
-    p.username::text,
-    p.avatar_url::text
-  from public.user_countdowns as c
-  join public.user_profiles as p
-    on p.id = c.user_id
-  where c.is_shared = true
-    and p.is_active = true
-    and p.username is not null
-    and c.target_date >= current_date - 7
-  order by c.target_date asc, c.created_at desc
-  limit 40;
-end;
-$$;
-
-revoke all on function public.get_shared_countdowns() from public;
-grant execute on function public.get_shared_countdowns() to authenticated, anon;
-
--- 4. Public Profile Directory Lookup (never returns email)
-create or replace function public.get_public_profiles(p_search text default null)
+-- 5. Exact @username-only Profile Lookup (authenticated only, exact match only, no listing/enumeration)
+create or replace function public.lookup_profile_by_username(p_username text)
 returns table (
   id uuid,
   display_name text,
@@ -228,36 +228,54 @@ security definer
 set search_path = ''
 as $$
 declare
-  q text := lower(regexp_replace(trim(coalesce(p_search, '')), '^@+', ''));
+  normalized text := lower(regexp_replace(trim(coalesce(p_username, '')), '^@+', ''));
 begin
+  if (select auth.uid()) is null then
+    raise exception 'Sign in required to look up a username.';
+  end if;
+
+  if char_length(normalized) < 3 or char_length(normalized) > 24 then
+    return;
+  end if;
+
   return query
   select
     p.id,
     coalesce(nullif(trim(p.display_name), ''), p.username)::text as display_name,
     p.username::text,
     p.avatar_url::text,
-    coalesce(case when s.last_session_date = current_date then s.total_minutes_today else 0 end, 0)::integer as total_minutes_today,
-    coalesce(s.total_minutes_all, 0)::integer as total_minutes_all,
-    coalesce(s.is_studying and s.started_at is not null and s.started_at > now() - interval '4 hours', false)::boolean as is_studying
+    case
+      when coalesce(s.is_public, false) = true and s.last_session_date = current_date
+        then s.total_minutes_today
+      else null
+    end::integer as total_minutes_today,
+    case
+      when coalesce(s.is_public, false) = true
+        then s.total_minutes_all
+      else null
+    end::integer as total_minutes_all,
+    case
+      when coalesce(s.is_public, false) = true
+        and s.is_studying = true
+        and s.started_at is not null
+        and s.started_at > now() - interval '4 hours'
+        then true
+      else false
+    end::boolean as is_studying
   from public.user_profiles as p
   left join public.study_sessions as s
-    on s.user_id = p.id and s.is_public = true
-  where p.is_active = true
-    and p.username is not null
-    and (
-      q = ''
-      or lower(p.username) like '%' || q || '%'
-      or lower(coalesce(p.display_name, '')) like '%' || q || '%'
-    )
-  order by coalesce(s.total_minutes_all, 0) desc, p.updated_at desc
-  limit 40;
+    on s.user_id = p.id
+  where lower(p.username) = normalized
+    and p.is_active = true
+    and p.is_discoverable = true
+  limit 1;
 end;
 $$;
 
-revoke all on function public.get_public_profiles(text) from public;
-grant execute on function public.get_public_profiles(text) to authenticated, anon;
+revoke all on function public.lookup_profile_by_username(text) from public;
+grant execute on function public.lookup_profile_by_username(text) to authenticated;
 
--- 5. Website Fetch / Auto-Sign-In Access Logs
+-- 6. Website Fetch / Auto-Sign-In Access Logs
 create table if not exists public.user_access_logs (
   id bigserial primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -352,7 +370,7 @@ $$;
 revoke all on function public.admin_list_access_logs(integer) from public;
 grant execute on function public.admin_list_access_logs(integer) to authenticated;
 
--- 6. Admin User List (including app_role) & Promote/Demote by Gmail
+-- 7. Admin User List (including app_role) & Promote/Demote by Gmail
 drop function if exists public.admin_list_users();
 create function public.admin_list_users()
 returns table (

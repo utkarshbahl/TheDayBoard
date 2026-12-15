@@ -52,7 +52,7 @@ const addUnavailableMessage = (label) => {
 
 function applyVisibility(rows) {
   const visibility = new Map(rows.map((row) => [row.section_key, row.is_public]));
-  const hiddenSections = Object.keys(sections).filter((key) => visibility.get(key) === false);
+  const hiddenSections = rows.filter((row) => row.is_public === false).map((row) => row.section_key);
   if (hiddenSections.length) {
     document.documentElement.dataset.hiddenSections = hiddenSections.join(" ");
   } else {
@@ -64,8 +64,15 @@ function applyVisibility(rows) {
     link.hidden = Boolean(key && visibility.get(key) === false);
   });
 
+  document.querySelectorAll("[data-feature]").forEach((element) => {
+    element.hidden = visibility.get(element.dataset.feature) === false;
+  });
+
+  const studyLink = visibility.get("study-board") === false && visibility.get("countdowns") === false;
   const currentSection = getSectionKey(currentPath);
-  const isPublic = !currentSection || visibility.get(currentSection) !== false;
+  const isPublic =
+    (!currentSection || visibility.get(currentSection) !== false) &&
+    !(currentSection === "study" && studyLink);
   const main = document.querySelector("main");
   if (isPublic) {
     main?.querySelectorAll('[data-section-visibility-hidden="true"]').forEach((element) => {

@@ -93,8 +93,7 @@ html::before,html::after{position:fixed;z-index:9999;content:"";pointer-events:n
 /* Credits are intentionally removed before JavaScript is available. */
 [data-site-credit],.brand-byline{display:none!important}
 .home-byline{display:none!important}
- .chat-link,.sign-in-link{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:7px 12px;border:1px solid var(--accent);border-radius:999px;color:var(--active-ink);font:800 10px Manrope;letter-spacing:.2px;text-decoration:none;white-space:nowrap}.chat-link{background:var(--ink);color:var(--on-dark);border-color:var(--ink)}.chat-link:hover,.chat-link:focus-visible,.sign-in-link:hover,.sign-in-link:focus-visible{filter:brightness(1.1);outline:2px solid var(--accent);outline-offset:3px}.sign-in-link{background:var(--accent)}.sign-in-link.is-signed-in{background:var(--surface);color:var(--ink);border-color:var(--line)}
-.floating-chat-link{position:fixed;right:24px;bottom:24px;z-index:50;display:inline-flex;align-items:center;gap:8px;padding:13px 17px;border:2px solid var(--accent);border-radius:999px;background:var(--ink);color:var(--on-dark);box-shadow:0 7px 0 rgba(20,40,31,.18);font:800 12px Manrope;letter-spacing:.2px;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease}.floating-chat-link span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--ink);font-size:14px}.floating-chat-link:hover,.floating-chat-link:focus-visible{background:#30483b;transform:translateY(-3px);box-shadow:0 10px 0 rgba(20,40,31,.16);outline:2px solid var(--accent);outline-offset:3px}.floating-chat-link:active{transform:translateY(1px);box-shadow:0 3px 0 rgba(20,40,31,.18)}@media(max-width:700px){.floating-chat-link{right:16px;bottom:16px;padding:12px 14px}.floating-chat-link b{font-size:11px}}
+.sign-in-link{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:7px 12px;border:1px solid var(--accent);border-radius:999px;color:var(--active-ink);font:800 10px Manrope;letter-spacing:.2px;text-decoration:none;white-space:nowrap}.sign-in-link:hover,.sign-in-link:focus-visible{filter:brightness(1.1);outline:2px solid var(--accent);outline-offset:3px}.sign-in-link{background:var(--accent)}.sign-in-link.is-signed-in{background:var(--surface);color:var(--ink);border-color:var(--line)}
 .auth-status-notice{margin:18px auto 0;padding:13px 16px;max-width:var(--measure);border:1px solid var(--red);border-radius:8px;background:var(--surface);color:var(--red);font-size:13px;line-height:1.5}
 .signin-page{min-height:calc(100vh - 180px);display:grid;place-items:center;padding-top:34px;padding-bottom:64px}
 .signin-card{width:min(100%,540px);padding:34px;border:1px solid var(--glass-border);border-radius:22px;background:var(--glass);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%)}
@@ -299,7 +298,16 @@ html[data-hidden-sections~="surveys"] .campus-dropdown a[href="surveys.html"],
 html[data-hidden-sections~="surveys"] .service-grid a[href="surveys.html"],
 html[data-hidden-sections~="eateries"] .nav-links a[href="eateries.html"],
 html[data-hidden-sections~="eateries"] .campus-dropdown a[href="eateries.html"],
-html[data-hidden-sections~="eateries"] .service-grid a[href="eateries.html"] {
+html[data-hidden-sections~="eateries"] .service-grid a[href="eateries.html"],
+html[data-hidden-sections~="study"] .nav-links a[href="study.html"],
+html[data-hidden-sections~="study"] .campus-dropdown a[href="study.html"],
+html[data-hidden-sections~="study"] .service-grid a[href="study.html"],
+html[data-hidden-sections~="study"] .home-study-strip,
+html[data-hidden-sections~="study-board"] .home-study-tile[href="study.html"],
+html[data-hidden-sections~="study-board"] [data-feature="study-board"],
+html[data-hidden-sections~="countdowns"] .home-study-tile[href="study.html#countdownCardTitle"],
+html[data-hidden-sections~="countdowns"] [data-feature="countdowns"],
+html[data-hidden-sections~="study-board"][data-hidden-sections~="countdowns"] .home-study-strip {
   display: none !important;
 }
 

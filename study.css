@@ -106,6 +106,10 @@ html[data-theme="dusk"] .study-primary-link {
   align-items: start;
 }
 
+.study-grid:has(> [hidden]) {
+  grid-template-columns: 1fr;
+}
+
 .study-card,
 .study-board-section,
 .study-modal-card {

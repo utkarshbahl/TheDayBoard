@@ -51,6 +51,7 @@ const el = {
   usernameFeedback: document.querySelector("#usernameFeedback"),
   usernameSuggestions: document.querySelector("#usernameSuggestions"),
   usernameSuggestionsList: document.querySelector("#usernameSuggestionsList"),
+  discoverableToggle: document.querySelector("#discoverableToggle"),
   saveBtn: document.querySelector("#saveProfileBtn"),
   saveMessage: document.querySelector("#profileSaveMessage"),
   cropModal: document.querySelector("#avatarCropModal"),
@@ -521,11 +522,19 @@ async function loadProfileForSession(session) {
   }
 
   const cached = readCachedProfile(session.user.id);
-  const { data: dbProfile, error } = await supabase
+  let { data: dbProfile, error } = await supabase
     .from("user_profiles")
-    .select("id, email, display_name, username, avatar_url, updated_at")
+    .select("id, email, display_name, username, avatar_url, is_discoverable, updated_at")
     .eq("id", session.user.id)
     .maybeSingle();
+
+  if (error && error.code === "42703") {
+    ({ data: dbProfile, error } = await supabase
+      .from("user_profiles")
+      .select("id, email, display_name, username, avatar_url, updated_at")
+      .eq("id", session.user.id)
+      .maybeSingle());
+  }
 
   if (error) {
     console.warn("Could not load profile from database.", error);
@@ -549,6 +558,10 @@ async function loadProfileForSession(session) {
     username: dbProfile?.username ? normalizeUsername(dbProfile.username) : "",
     avatarUrl: dbProfile?.avatar_url || "",
   };
+
+  if (el.discoverableToggle) {
+    el.discoverableToggle.checked = dbProfile?.is_discoverable !== false;
+  }
 
   draftState = {
     displayName: defaultName,
@@ -617,13 +630,23 @@ async function handleSave(event) {
       display_name: nameCheck.normalized,
       username: handleCheck.normalized,
       avatar_url: finalAvatarUrl || null,
+      is_discoverable: el.discoverableToggle ? el.discoverableToggle.checked : true,
     };
 
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from("user_profiles")
       .upsert(payload, { onConflict: "id" })
       .select("id, email, display_name, username, avatar_url, updated_at")
       .single();
+
+    if (error && error.code === "42703") {
+      delete payload.is_discoverable;
+      ({ data, error } = await supabase
+        .from("user_profiles")
+        .upsert(payload, { onConflict: "id" })
+        .select("id, email, display_name, username, avatar_url, updated_at")
+        .single());
+    }
 
     if (error) {
       if (error.code === "23505") {

@@ -567,6 +567,26 @@
   padding-top: 4px;
 }
 
+.profile-privacy-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.profile-privacy-check input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+
 .profile-save-btn {
   min-height: 44px;
   padding: 12px 24px;

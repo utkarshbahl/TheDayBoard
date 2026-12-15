@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { getInitials, isSafeAvatarUrl } from "./profile-utils.js";
+import { getInitials, isSafeAvatarUrl, normalizeUsername, validateUsername } from "./profile-utils.js";
 
 const byId = (id) => document.getElementById(id);
 const escapeHtml = (value) =>
@@ -12,10 +12,6 @@ let selectedMinutes = 25;
 let remainingSeconds = 25 * 60;
 let timerRunning = false;
 let timerInterval = null;
-let activeBoardTab = "board";
-let boardMembers = [];
-let directoryMembers = [];
-let sharedCountdowns = [];
 
 function formatClock(totalSeconds) {
   const mins = Math.floor(totalSeconds / 60);
@@ -43,9 +39,9 @@ function formatDaysLeft(dateStr) {
   return `${Math.abs(diffDays)}d ago`;
 }
 
-function renderAvatar(url, initials, large = false) {
+function renderAvatar(url, initials) {
   const span = document.createElement("span");
-  span.className = `study-avatar${large ? " study-avatar-lg" : ""}`;
+  span.className = "study-avatar";
   if (url && isSafeAvatarUrl(url)) {
     const img = document.createElement("img");
     img.src = url;
@@ -107,17 +103,19 @@ async function syncStudyStatus(isStudying) {
   if (!currentSession) return;
   const subject = byId("studySubjectInput").value.trim() || "Focused study";
   const isPublic = byId("studyPublicToggle").checked;
-  const payload = {
-    user_id: currentSession.user.id,
-    subject,
-    is_studying: isStudying,
-    is_public: isPublic,
-    session_minutes: selectedMinutes,
-    started_at: isStudying ? new Date().toISOString() : null,
-    updated_at: new Date().toISOString(),
-  };
-  await supabase.from("study_sessions").upsert(payload, { onConflict: "user_id" });
-  void loadStudyBoard();
+  await supabase.from("study_sessions").upsert(
+    {
+      user_id: currentSession.user.id,
+      subject,
+      is_studying: isStudying,
+      is_public: isPublic,
+      session_minutes: selectedMinutes,
+      started_at: isStudying ? new Date().toISOString() : null,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "user_id" },
+  );
+  void loadStudyPulse();
 }
 
 async function completeStudySession(minutesToLog) {
@@ -141,15 +139,16 @@ async function completeStudySession(minutesToLog) {
   });
 
   if (error) {
-    msg.textContent = error.code === "PGRST202"
-      ? "Run supabase-migration-social-admin.sql in Supabase SQL Editor to enable synced study logs."
-      : error.message || "Could not log study minutes.";
+    msg.textContent =
+      error.code === "PGRST202"
+        ? "Run supabase-migration-social-admin.sql in Supabase SQL Editor first."
+        : error.message || "Could not log study minutes.";
     return;
   }
 
   byId("myTodayMinutes").textContent = formatMinutes(data?.total_minutes_today ?? minutesToLog);
-  msg.textContent = `Logged +${minutesToLog}m of ${subject}!`;
-  void loadStudyBoard();
+  msg.textContent = `Logged +${minutesToLog}m to your account.`;
+  void loadStudyPulse();
 }
 
 function startTimer() {
@@ -158,8 +157,8 @@ function startTimer() {
   updateTimerUI();
   void syncStudyStatus(true);
   byId("timerStatusMsg").textContent = currentSession
-    ? "Live on the Campus Study Board!"
-    : "Running locally — sign in to appear on the Campus Study Board.";
+    ? "Timer synced to your account."
+    : "Running locally — sign in to sync with your account.";
 
   timerInterval = window.setInterval(() => {
     remainingSeconds -= 1;
@@ -181,7 +180,7 @@ function pauseTimer() {
   void syncStudyStatus(false);
 }
 
-// --- Countdowns ---
+// --- Private Countdowns ---
 
 async function loadMyCountdowns() {
   const list = byId("myCountdownsList");
@@ -194,7 +193,7 @@ async function loadMyCountdowns() {
 
   const { data, error } = await supabase
     .from("user_countdowns")
-    .select("id, title, target_date, category, is_shared")
+    .select("id, title, target_date, category")
     .eq("user_id", currentSession.user.id)
     .order("target_date", { ascending: true });
 
@@ -206,7 +205,7 @@ async function loadMyCountdowns() {
   const items = data ?? [];
   countBadge.textContent = `${items.length} saved`;
   if (!items.length) {
-    list.innerHTML = `<p class="study-empty-note">No countdowns yet. Add an exam, assignment deadline, or break above.</p>`;
+    list.innerHTML = `<p class="study-empty-note">No countdowns yet. Add an exam, deadline, or break above.</p>`;
     return;
   }
 
@@ -223,7 +222,6 @@ async function loadMyCountdowns() {
           </div>
         </div>
         <div class="countdown-item-actions">
-          <button type="button" class="countdown-icon-btn" data-toggle-share="${escapeHtml(item.id)}" data-shared="${item.is_shared}">${item.is_shared ? "Shared" : "Private"}</button>
           <button type="button" class="countdown-icon-btn" data-delete-countdown="${escapeHtml(item.id)}" aria-label="Delete ${escapeHtml(item.title)}">×</button>
         </div>
       `;
@@ -232,154 +230,74 @@ async function loadMyCountdowns() {
   );
 }
 
-async function loadSharedCountdowns() {
-  const list = byId("sharedCountdownsList");
-  const { data, error } = await supabase.rpc("get_shared_countdowns");
+// --- Anonymous Campus Pulse & Exact @Username Lookup ---
+
+async function loadStudyPulse() {
+  const { data, error } = await supabase.rpc("get_study_pulse");
+  if (error || !data) return;
+  byId("campusStudyingCount").textContent = String(data.studying_now ?? 0);
+  byId("campusTodayMinutesTag").textContent = `Campus today: ${formatMinutes(data.total_minutes_today ?? 0)}`;
+}
+
+async function handleExactLookup(event) {
+  event.preventDefault();
+  const resultBox = byId("exactLookupResult");
+  const raw = byId("exactUsernameInput").value;
+  const check = validateUsername(raw);
+
+  if (!currentSession) {
+    resultBox.innerHTML = `<p class="study-empty-note">Sign in with Google to look up an exact <code>@username</code>.</p>`;
+    return;
+  }
+  if (!check.valid) {
+    resultBox.innerHTML = `<p class="study-empty-note">Enter a valid exact <code>@username</code> (3–24 characters, no spaces).</p>`;
+    return;
+  }
+
+  resultBox.innerHTML = `<p class="study-empty-note">Looking up @${escapeHtml(check.normalized)}...</p>`;
+  const { data, error } = await supabase.rpc("lookup_profile_by_username", { p_username: check.normalized });
   if (error) {
-    list.innerHTML = `<p class="study-empty-note">Shared countdowns will appear after running supabase-migration-social-admin.sql.</p>`;
-    return;
-  }
-  sharedCountdowns = data ?? [];
-  if (!sharedCountdowns.length) {
-    list.innerHTML = `<p class="study-empty-note">No shared campus countdowns yet — share one from your list above!</p>`;
+    resultBox.innerHTML = `<p class="study-empty-note">${escapeHtml(error.message || "Lookup failed.")}</p>`;
     return;
   }
 
-  list.replaceChildren(
-    ...sharedCountdowns.slice(0, 8).map((item) => {
-      const row = document.createElement("div");
-      row.className = "countdown-item";
-      row.innerHTML = `
-        <div class="countdown-item-left">
-          <span class="countdown-days-badge">${escapeHtml(formatDaysLeft(item.target_date))}</span>
-          <div class="countdown-item-copy">
-            <strong>${escapeHtml(item.title)}</strong>
-            <small>@${escapeHtml(item.username)} · ${escapeHtml(item.target_date)}</small>
-          </div>
-        </div>
-      `;
-      return row;
-    }),
-  );
-}
-
-// --- Study Board & Member Directory ---
-
-async function loadStudyBoard() {
-  const [boardRes, dirRes] = await Promise.all([
-    supabase.rpc("get_study_board"),
-    supabase.rpc("get_public_profiles", { p_search: byId("boardSearchInput").value.trim() || null }),
-  ]);
-
-  if (!boardRes.error) {
-    boardMembers = boardRes.data ?? [];
-    const liveCount = boardMembers.filter((m) => m.is_studying).length;
-    byId("campusStudyingCount").textContent = String(liveCount);
-
-    if (currentSession) {
-      const mine = boardMembers.find((m) => m.user_id === currentSession.user.id);
-      if (mine) byId("myTodayMinutes").textContent = formatMinutes(mine.total_minutes_today);
-    }
-  }
-
-  if (!dirRes.error) {
-    directoryMembers = dirRes.data ?? [];
-  }
-
-  renderCommunityGrid();
-}
-
-function renderCommunityGrid() {
-  const grid = byId("studyBoardGrid");
-  const q = byId("boardSearchInput").value.trim().toLowerCase().replace(/^@/, "");
-  const source = activeBoardTab === "board" ? boardMembers : directoryMembers;
-
-  const filtered = source.filter((item) => {
-    if (!q) return true;
-    return `${item.display_name || ""} ${item.username || ""} ${item.subject || ""}`.toLowerCase().includes(q);
-  });
-
-  if (!filtered.length) {
-    grid.innerHTML =
-      activeBoardTab === "board"
-        ? `<p class="study-empty-note">No active or logged study sessions match yet. Start your timer above to appear first!</p>`
-        : `<p class="study-empty-note">No members found. Set a <code>@username</code> in <a href="profile.html">Profile</a> to appear in the directory.</p>`;
+  const member = data?.[0];
+  if (!member) {
+    resultBox.innerHTML = `<p class="study-empty-note">No discoverable account found with exact handle <code>@${escapeHtml(check.normalized)}</code>.</p>`;
     return;
   }
 
-  grid.replaceChildren(
-    ...filtered.map((member) => {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "member-card";
-      const initials = getInitials(member.display_name, member.username, "");
-      const top = document.createElement("div");
-      top.className = "member-card-top";
-      top.append(renderAvatar(member.avatar_url, initials));
-
-      const idBox = document.createElement("div");
-      idBox.className = "member-card-id";
-      idBox.innerHTML = `<strong>${escapeHtml(member.display_name || member.username)}</strong><span>@${escapeHtml(member.username)}</span>`;
-      top.append(idBox);
-
-      const status = document.createElement("span");
-      status.className = "study-live-pill";
-      status.dataset.active = String(Boolean(member.is_studying));
-      status.textContent = member.is_studying ? "Live" : "Member";
-      status.style.marginLeft = "auto";
-      top.append(status);
-
-      const subject = document.createElement("p");
-      subject.className = "member-card-subject";
-      subject.textContent = member.is_studying
-        ? `Studying: ${member.subject || "Focused study"}`
-        : member.subject
-          ? `Last focus: ${member.subject}`
-          : "Campus member";
-
-      const foot = document.createElement("div");
-      foot.className = "member-card-foot";
-      foot.innerHTML = `<span>Today: ${formatMinutes(member.total_minutes_today)}</span><span>Total: ${formatMinutes(member.total_minutes_all)}</span>`;
-
-      card.append(top, subject, foot);
-      card.addEventListener("click", () => openPublicProfile(member));
-      return card;
-    }),
-  );
-}
-
-function openPublicProfile(member) {
-  const modal = byId("publicProfileModal");
-  const avatar = byId("pubProfileAvatar");
+  const card = document.createElement("div");
+  card.className = "member-card";
+  card.style.cursor = "default";
   const initials = getInitials(member.display_name, member.username, "");
-  avatar.replaceWith(renderAvatar(member.avatar_url, initials, true));
-  document.querySelector("#publicProfileModal .study-avatar-lg").id = "pubProfileAvatar";
 
-  byId("pubProfileName").textContent = member.display_name || member.username;
-  byId("pubProfileHandle").textContent = `@${member.username}`;
-  const status = byId("pubProfileStatus");
+  const top = document.createElement("div");
+  top.className = "member-card-top";
+  top.append(renderAvatar(member.avatar_url, initials));
+
+  const idBox = document.createElement("div");
+  idBox.className = "member-card-id";
+  idBox.innerHTML = `<strong>${escapeHtml(member.display_name || member.username)}</strong><span>@${escapeHtml(member.username)}</span>`;
+  top.append(idBox);
+
+  const status = document.createElement("span");
+  status.className = "study-live-pill";
   status.dataset.active = String(Boolean(member.is_studying));
-  status.textContent = member.is_studying ? `Studying ${member.subject || "now"}` : "Not currently in a live session";
+  status.textContent = member.is_studying ? "Focusing" : "Member";
+  status.style.marginLeft = "auto";
+  top.append(status);
 
-  byId("pubProfileToday").textContent = formatMinutes(member.total_minutes_today);
-  byId("pubProfileAll").textContent = formatMinutes(member.total_minutes_all);
-
-  const memberId = member.user_id || member.id;
-  const mine = sharedCountdowns.filter((c) => c.user_id === memberId);
-  const target = byId("pubProfileCountdowns");
-  if (!mine.length) {
-    target.innerHTML = `<p class="study-empty-note">No shared countdowns.</p>`;
+  const foot = document.createElement("div");
+  foot.className = "member-card-foot";
+  if (member.total_minutes_today !== null && member.total_minutes_all !== null) {
+    foot.innerHTML = `<span>Today: ${formatMinutes(member.total_minutes_today)}</span><span>Total: ${formatMinutes(member.total_minutes_all)}</span>`;
   } else {
-    target.replaceChildren(
-      ...mine.map((c) => {
-        const item = document.createElement("div");
-        item.className = "countdown-item";
-        item.innerHTML = `<div class="countdown-item-left"><span class="countdown-days-badge">${escapeHtml(formatDaysLeft(c.target_date))}</span><div class="countdown-item-copy"><strong>${escapeHtml(c.title)}</strong><small>${escapeHtml(c.target_date)}</small></div></div>`;
-        return item;
-      }),
-    );
+    foot.innerHTML = `<span>Study stats private</span><span>@${escapeHtml(member.username)}</span>`;
   }
-  modal.hidden = false;
+
+  card.append(top, foot);
+  resultBox.replaceChildren(card);
 }
 
 // --- Event Wiring ---
@@ -432,7 +350,7 @@ byId("countdownForm").addEventListener("submit", async (event) => {
     title: byId("countdownTitle").value.trim(),
     target_date: byId("countdownDate").value,
     category: byId("countdownCategory").value,
-    is_shared: byId("countdownShared").checked,
+    is_shared: false,
   });
 
   btn.disabled = false;
@@ -441,44 +359,18 @@ byId("countdownForm").addEventListener("submit", async (event) => {
     return;
   }
   byId("countdownTitle").value = "";
-  msg.textContent = "Countdown saved & synced.";
-  await Promise.all([loadMyCountdowns(), loadSharedCountdowns()]);
+  msg.textContent = "Countdown saved privately to your account.";
+  await loadMyCountdowns();
 });
 
 byId("myCountdownsList").addEventListener("click", async (event) => {
   const delBtn = event.target.closest("[data-delete-countdown]");
-  if (delBtn) {
-    await supabase.from("user_countdowns").delete().eq("id", delBtn.dataset.deleteCountdown);
-    await Promise.all([loadMyCountdowns(), loadSharedCountdowns()]);
-    return;
-  }
-  const shareBtn = event.target.closest("[data-toggle-share]");
-  if (shareBtn) {
-    const nextShared = shareBtn.dataset.shared !== "true";
-    await supabase.from("user_countdowns").update({ is_shared: nextShared }).eq("id", shareBtn.dataset.toggleShare);
-    await Promise.all([loadMyCountdowns(), loadSharedCountdowns()]);
-  }
+  if (!delBtn) return;
+  await supabase.from("user_countdowns").delete().eq("id", delBtn.dataset.deleteCountdown);
+  await loadMyCountdowns();
 });
 
-document.querySelectorAll("[data-board-tab]").forEach((tab) => {
-  tab.addEventListener("click", () => {
-    activeBoardTab = tab.dataset.boardTab;
-    document.querySelectorAll("[data-board-tab]").forEach((b) => b.classList.toggle("is-active", b === tab));
-    renderCommunityGrid();
-  });
-});
-
-byId("boardSearchInput").addEventListener("input", () => {
-  if (activeBoardTab === "directory") void loadStudyBoard();
-  else renderCommunityGrid();
-});
-byId("refreshBoardBtn").addEventListener("click", () => void loadStudyBoard());
-byId("pubProfileClose").addEventListener("click", () => {
-  byId("publicProfileModal").hidden = true;
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") byId("publicProfileModal").hidden = true;
-});
+byId("exactLookupForm").addEventListener("submit", handleExactLookup);
 
 async function initStudyPage() {
   const { data: { session } } = await supabase.auth.getSession();
@@ -499,10 +391,13 @@ async function initStudyPage() {
       if (myStudy.subject && !byId("studySubjectInput").value) {
         byId("studySubjectInput").value = myStudy.subject;
       }
+      if (typeof myStudy.is_public === "boolean") {
+        byId("studyPublicToggle").checked = myStudy.is_public;
+      }
     }
   }
 
-  await Promise.allSettled([loadMyCountdowns(), loadSharedCountdowns(), loadStudyBoard()]);
+  await Promise.allSettled([loadMyCountdowns(), loadStudyPulse()]);
 }
 
 supabase.auth.onAuthStateChange((_event, session) => {
@@ -510,7 +405,6 @@ supabase.auth.onAuthStateChange((_event, session) => {
     currentSession = session;
     byId("studyAuthBanner").hidden = Boolean(session);
     void loadMyCountdowns();
-    void loadStudyBoard();
   }
 });
 

@@ -1,10 +1,9 @@
 import { supabase } from "./supabase.js";
-import { getInitials, isSafeAvatarUrl } from "./profile-utils.js";
 
 const strip = document.getElementById("homeStudyStrip");
 if (strip) {
-  const peersEl = document.getElementById("homeStudyPeers");
   const countEl = document.getElementById("homeStudyCount");
+  const pulseDetailEl = document.getElementById("homeStudyPulseDetail");
   const countdownEl = document.getElementById("homeNextCountdown");
   const countdownSubEl = document.getElementById("homeNextCountdownMeta");
 
@@ -20,38 +19,22 @@ if (strip) {
   };
 
   async function loadHomeStudyStrip() {
-    const [{ data: board }, { data: { session } }] = await Promise.all([
-      supabase.rpc("get_study_board"),
+    const [{ data: pulse }, { data: { session } }] = await Promise.all([
+      supabase.rpc("get_study_pulse"),
       supabase.auth.getSession(),
     ]);
 
-    if (Array.isArray(board)) {
-      const active = board.filter((m) => m.is_studying);
-      countEl.textContent = active.length
-        ? `${active.length} studying live`
-        : `${board.length} on study board`;
-
-      const sample = (active.length ? active : board).slice(0, 4);
-      peersEl.replaceChildren(
-        ...sample.map((m) => {
-          const dot = document.createElement("span");
-          dot.className = "home-peer-avatar";
-          dot.title = `${m.display_name || m.username} (@${m.username})`;
-          if (m.avatar_url && isSafeAvatarUrl(m.avatar_url)) {
-            const img = document.createElement("img");
-            img.src = m.avatar_url;
-            img.alt = "";
-            dot.append(img);
-          } else {
-            dot.textContent = getInitials(m.display_name, m.username, "");
-          }
-          return dot;
-        }),
-      );
+    if (pulse && typeof pulse.studying_now === "number") {
+      countEl.textContent = pulse.studying_now
+        ? `${pulse.studying_now} focusing now`
+        : "Open Study Room";
+      if (pulseDetailEl) {
+        pulseDetailEl.textContent = `${pulse.total_minutes_today ?? 0}m focused on campus today · sync timer →`;
+      }
     }
 
-    const todayIso = new Date().toISOString().slice(0, 10);
     if (session) {
+      const todayIso = new Date().toISOString().slice(0, 10);
       const { data: mine } = await supabase
         .from("user_countdowns")
         .select("title, target_date")
@@ -62,20 +45,13 @@ if (strip) {
 
       if (mine && mine.length) {
         countdownEl.textContent = mine[0].title;
-        countdownSubEl.textContent = `${daysLabel(mine[0].target_date)} · synced`;
+        countdownSubEl.textContent = `${daysLabel(mine[0].target_date)} · synced to your account`;
         return;
       }
     }
 
-    const { data: shared } = await supabase.rpc("get_shared_countdowns");
-    const nextShared = (shared ?? []).find((item) => item.target_date >= todayIso);
-    if (nextShared) {
-      countdownEl.textContent = nextShared.title;
-      countdownSubEl.textContent = `${daysLabel(nextShared.target_date)} · @${nextShared.username}`;
-    } else {
-      countdownEl.textContent = "Add a date";
-      countdownSubEl.textContent = "Sync exam or break countdowns";
-    }
+    countdownEl.textContent = "Add a date";
+    countdownSubEl.textContent = "Private synced countdowns for your account →";
   }
 
   void loadHomeStudyStrip().catch(() => {});

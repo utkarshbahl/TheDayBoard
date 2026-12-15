@@ -1,10 +1,11 @@
-const CACHE_NAME = "thedayboard-offline-v21";
+const CACHE_NAME = "thedayboard-offline-v23";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   "/",
   "/index.html",
   "/admin.html",
   "/profile.html",
+  "/study.html",
   "/signin.html",
   OFFLINE_URL,
   "/laundry.html",
@@ -17,6 +18,7 @@ const PRECACHE_URLS = [
   "/nav-rail.css",
   "/admin-console.css",
   "/profile.css",
+  "/study.css",
   "/offline-prompt.css",
   "/academic-view.css",
   "/assets/ethers-club-logo.png",
@@ -31,6 +33,10 @@ const PRECACHE_URLS = [
   "/admin-console.js",
   "/profile-utils.js",
   "/profile.js",
+  "/study.js",
+  "/home-study.js",
+  "/command-palette.js",
+  "/laundry-watcher.js",
   "/signin.js",
   "/home-search.js",
   "/home-dashboard.js",
