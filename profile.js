@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { maybeStartOnboardingTutorial } from "./onboarding-tour.js";
+import { getOnboardingTutorialEnabled, maybeStartOnboardingTutorial } from "./onboarding-tour.js?v=3";
 import {
   AVATAR_PRESETS,
   clearCachedProfile,
@@ -25,6 +25,7 @@ const el = {
   studio: document.querySelector("#profileStudio"),
   kicker: document.querySelector("#profileKicker"),
   backLink: document.querySelector("#profileBackLink"),
+  replayTutorialBtn: document.querySelector("#replayOnboardingTutorial"),
   syncState: document.querySelector("#profileSyncState"),
   previewAvatarImg: document.querySelector("#previewAvatarImg"),
   previewAvatarInitials: document.querySelector("#previewAvatarInitials"),
@@ -509,6 +510,7 @@ async function loadProfileForSession(session) {
   if (!session) {
     el.authGate.hidden = false;
     el.studio.hidden = true;
+    if (el.replayTutorialBtn) el.replayTutorialBtn.hidden = true;
     return;
   }
 
@@ -582,8 +584,14 @@ async function loadProfileForSession(session) {
     writeCachedProfile(session.user.id, dbProfile);
   }
 
-  if (!error && !dbProfile?.username) {
-    void maybeStartOnboardingTutorial(session);
+  const tutorialEnabled = await getOnboardingTutorialEnabled();
+  if (el.replayTutorialBtn) el.replayTutorialBtn.hidden = !tutorialEnabled;
+  if (!error && !dbProfile?.username && tutorialEnabled) {
+    const isProfileContinuation = params.get("onboarding") === "profile";
+    void maybeStartOnboardingTutorial(session, {
+      mode: isProfileContinuation ? "profile" : "full",
+      force: isProfileContinuation,
+    });
   }
 }
 
@@ -788,6 +796,14 @@ el.usernameInput?.addEventListener("input", () => {
 });
 
 el.form?.addEventListener("submit", handleSave);
+el.replayTutorialBtn?.addEventListener("click", async () => {
+  if (!currentSession) return;
+  if (!(await getOnboardingTutorialEnabled())) {
+    el.replayTutorialBtn.hidden = true;
+    return;
+  }
+  await maybeStartOnboardingTutorial(currentSession, { force: true });
+});
 
 if (window.location.hash.includes("access_token") || window.location.search.includes("code=")) {
   history.replaceState(null, "", `${window.location.pathname}${safeReturnPath ? `?return=${encodeURIComponent(safeReturnPath)}` : ""}`);

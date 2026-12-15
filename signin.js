@@ -120,7 +120,7 @@ const updateSession = async (session) => {
   sessionText.textContent = `Signed in as ${session.user.email || "your Google account"}.`;
   renderProfileSummary(session, null);
 
-  const [{ data: profile, error }, { data: setupSetting }] = await Promise.all([
+  const [{ data: profile, error }, { data: setupSetting }, { data: tutorialSetting, error: tutorialError }] = await Promise.all([
     supabase
       .from("user_profiles")
       .select("id, display_name, username, avatar_url, updated_at")
@@ -131,6 +131,11 @@ const updateSession = async (session) => {
       .select("value")
       .eq("key", "profile_setup_required")
       .maybeSingle(),
+    supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "onboarding_tutorial_enabled")
+      .maybeSingle(),
   ]);
 
   if (!error && profile) {
@@ -139,13 +144,24 @@ const updateSession = async (session) => {
   }
 
   const setupRequired = setupSetting?.value !== "false";
-  if (hadOAuthReturn && setupRequired && !error && !profile?.username) {
-    const setupUrl = new URL("profile.html", window.location.href);
-    setupUrl.searchParams.set("setup", "1");
-    if (returnPath && returnPath !== "/" && !/^\/profile(?:\.html)?$/i.test(returnPath)) {
-      setupUrl.searchParams.set("return", returnPath);
+  if (tutorialError) {
+    console.error("The onboarding tutorial setting could not be loaded.", tutorialError);
+  }
+  if (hadOAuthReturn && !error && !profile?.username) {
+    if (!tutorialError && tutorialSetting?.value !== "false") {
+      const welcomeUrl = new URL("index.html", window.location.href);
+      if (returnPath && returnPath !== "/" && !/^\/profile(?:\.html)?$/i.test(returnPath)) {
+        welcomeUrl.searchParams.set("return", returnPath);
+      }
+      window.location.replace(welcomeUrl.href);
+    } else if (setupRequired) {
+      const setupUrl = new URL("profile.html", window.location.href);
+      setupUrl.searchParams.set("setup", "1");
+      if (returnPath && returnPath !== "/" && !/^\/profile(?:\.html)?$/i.test(returnPath)) {
+        setupUrl.searchParams.set("return", returnPath);
+      }
+      window.location.replace(setupUrl.href);
     }
-    window.location.replace(setupUrl.href);
   }
 };
 

@@ -1684,7 +1684,7 @@ function createSettingsPanel() {
           <label class="settings-toggle-card">
             <input id="onboardingTutorialEnabledSetting" class="toggle-input" type="checkbox">
             <button class="toggle-button" type="button" data-toggle-for="onboardingTutorialEnabledSetting">First-time tutorial</button>
-            <span><strong>Interactive website and profile tour</strong><small>Show new users an introduction to campus tools and a guided profile setup.</small></span>
+            <span><strong>Interactive website and profile tour</strong><small>Introduce new users to campus tools and remind them weekly until their profile is complete.</small></span>
           </label>
         </div>
       </section>
