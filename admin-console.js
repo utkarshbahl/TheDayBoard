@@ -1681,6 +1681,11 @@ function createSettingsPanel() {
             <button class="toggle-button" type="button" data-toggle-for="avatarUploadsEnabledSetting">Allow photo uploads</button>
             <span><strong>Custom profile photo uploads</strong><small>When off, users can still choose DayBoard badges, their Google photo, or initials.</small></span>
           </label>
+          <label class="settings-toggle-card">
+            <input id="onboardingTutorialEnabledSetting" class="toggle-input" type="checkbox">
+            <button class="toggle-button" type="button" data-toggle-for="onboardingTutorialEnabledSetting">First-time tutorial</button>
+            <span><strong>Interactive website and profile tour</strong><small>Show new users an introduction to campus tools and a guided profile setup.</small></span>
+          </label>
         </div>
       </section>
 
@@ -1782,6 +1787,7 @@ async function loadSettings() {
       "default_theme",
       "profile_setup_required",
       "profile_avatar_uploads_enabled",
+      "onboarding_tutorial_enabled",
       "announcement_text",
       "announcement_visible",
       "announcement_important",
@@ -1799,6 +1805,7 @@ async function loadSettings() {
   byId("defaultThemeSetting").value = values.default_theme === "dusk" ? "dusk" : "light";
   byId("profileSetupRequiredSetting").checked = values.profile_setup_required !== "false";
   byId("avatarUploadsEnabledSetting").checked = values.profile_avatar_uploads_enabled !== "false";
+  byId("onboardingTutorialEnabledSetting").checked = values.onboarding_tutorial_enabled !== "false";
   byId("announcementTextSetting").value = values.announcement_text || "";
   byId("announcementLinkSetting").value = values.announcement_link || "";
   byId("announcementExpiresSetting").value = values.announcement_expires ? values.announcement_expires.slice(0, 16) : "";
@@ -1819,6 +1826,7 @@ async function saveSettings(event) {
     { key: "default_theme", value: byId("defaultThemeSetting").value },
     { key: "profile_setup_required", value: String(byId("profileSetupRequiredSetting").checked) },
     { key: "profile_avatar_uploads_enabled", value: String(byId("avatarUploadsEnabledSetting").checked) },
+    { key: "onboarding_tutorial_enabled", value: String(byId("onboardingTutorialEnabledSetting").checked) },
     { key: "announcement_text", value: byId("announcementTextSetting").value.trim() },
     { key: "announcement_link", value: byId("announcementLinkSetting").value.trim() },
     {

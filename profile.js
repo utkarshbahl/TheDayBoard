@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { maybeStartOnboardingTutorial } from "./onboarding-tour.js";
 import {
   AVATAR_PRESETS,
   clearCachedProfile,
@@ -579,6 +580,10 @@ async function loadProfileForSession(session) {
 
   if (dbProfile) {
     writeCachedProfile(session.user.id, dbProfile);
+  }
+
+  if (!error && !dbProfile?.username) {
+    void maybeStartOnboardingTutorial(session);
   }
 }
 
