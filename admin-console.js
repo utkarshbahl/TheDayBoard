@@ -1810,7 +1810,7 @@ function createSettingsPanel() {
         <div class="settings-fields">
           <label for="announcementTextSetting" style="grid-column:1 / -1">Message<input id="announcementTextSetting" name="announcement_text" maxlength="240" placeholder="Optional message for every visitor"></label>
           <label for="announcementLinkSetting">Link<input id="announcementLinkSetting" name="announcement_link" maxlength="300" placeholder="/surveys.html or https://..."></label>
-          <label for="announcementExpiresSetting">Expires<input id="announcementExpiresSetting" name="announcement_expires" type="datetime-local"></label>
+          <label for="announcementExpiresSetting">Expires<input id="announcementExpiresSetting" name="announcement_expires" type="datetime-local"><small id="announcementExpiryStatus" class="announcement-expiry-status">Leave blank to keep it live until you turn it off.</small></label>
           <label class="settings-toggle-card">
             <input id="announcementVisibleSetting" class="toggle-input" name="announcement_visible" type="checkbox">
             <button class="toggle-button" type="button" data-toggle-for="announcementVisibleSetting">Show announcement</button>
@@ -1848,7 +1848,7 @@ function createSettingsPanel() {
   byId("siteSettingsForm").addEventListener("submit", saveSettings);
   bindToggleButtons(panel);
 
-  ["announcementTextSetting", "announcementVisibleSetting", "announcementImportantSetting", "announcementLinkSetting"].forEach((id) => {
+  ["announcementTextSetting", "announcementVisibleSetting", "announcementImportantSetting", "announcementLinkSetting", "announcementExpiresSetting"].forEach((id) => {
     byId(id)?.addEventListener("input", updateAnnouncementPreview);
     byId(id)?.addEventListener("change", updateAnnouncementPreview);
   });
@@ -1882,7 +1882,16 @@ function updateAnnouncementPreview() {
   const visible = byId("announcementVisibleSetting").checked;
   const important = byId("announcementImportantSetting").checked;
   const link = byId("announcementLinkSetting").value.trim();
-  if (!text || !visible) {
+  const expiryInput = byId("announcementExpiresSetting").value;
+  const expiryTime = expiryInput ? new Date(expiryInput).getTime() : null;
+  const expiryStatus = byId("announcementExpiryStatus");
+  if (expiryStatus) {
+    if (!expiryInput) expiryStatus.textContent = "No expiry set. It stays live until you turn it off or replace it.";
+    else if (!Number.isFinite(expiryTime)) expiryStatus.textContent = "Enter a valid expiry date.";
+    else if (expiryTime <= Date.now()) expiryStatus.textContent = "This date has passed, so the announcement will not appear. Set a future date or clear it.";
+    else expiryStatus.textContent = `Will be hidden ${new Date(expiryTime).toLocaleString()}.`;
+  }
+  if (!text || !visible || (expiryTime !== null && (!Number.isFinite(expiryTime) || expiryTime <= Date.now()))) {
     preview.hidden = true;
     return;
   }
@@ -1924,7 +1933,14 @@ async function loadSettings() {
   byId("onboardingTutorialEnabledSetting").checked = values.onboarding_tutorial_enabled !== "false";
   byId("announcementTextSetting").value = values.announcement_text || "";
   byId("announcementLinkSetting").value = values.announcement_link || "";
-  byId("announcementExpiresSetting").value = values.announcement_expires ? values.announcement_expires.slice(0, 16) : "";
+  if (values.announcement_expires) {
+    const expiry = new Date(values.announcement_expires);
+    byId("announcementExpiresSetting").value = Number.isNaN(expiry.getTime())
+      ? ""
+      : new Date(expiry.getTime() - expiry.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  } else {
+    byId("announcementExpiresSetting").value = "";
+  }
   byId("announcementVisibleSetting").checked = values.announcement_visible === "true";
   byId("announcementImportantSetting").checked = values.announcement_important === "true";
   syncToggleButtons(byId("settingsAdminPanel"));
@@ -1936,6 +1952,12 @@ async function loadSettings() {
 async function saveSettings(event) {
   event.preventDefault();
   const message = byId("siteSettingsMessage");
+  const expiryInput = byId("announcementExpiresSetting").value;
+  const expiryDate = expiryInput ? new Date(expiryInput) : null;
+  if (expiryDate && Number.isNaN(expiryDate.getTime())) {
+    message.textContent = "Enter a valid announcement expiry date.";
+    return;
+  }
   const updates = [
     { key: "site_name", value: byId("siteNameSetting").value.trim() },
     { key: "site_credit", value: byId("siteCreditSetting").value.trim() },
@@ -1947,7 +1969,7 @@ async function saveSettings(event) {
     { key: "announcement_link", value: byId("announcementLinkSetting").value.trim() },
     {
       key: "announcement_expires",
-      value: byId("announcementExpiresSetting").value ? new Date(byId("announcementExpiresSetting").value).toISOString() : "",
+      value: expiryDate ? expiryDate.toISOString() : "",
     },
     { key: "announcement_visible", value: String(byId("announcementVisibleSetting").checked) },
     { key: "announcement_important", value: String(byId("announcementImportantSetting").checked) },
@@ -1957,11 +1979,15 @@ async function saveSettings(event) {
     return;
   }
   const error = await saveSiteSettingsPairs(updates);
+  const expiresValue = byId("announcementExpiresSetting").value;
+  const expiresAt = expiresValue ? new Date(expiresValue).getTime() : null;
   message.textContent = error
     ? `Settings could not be saved: ${error.message}`
-    : byId("announcementVisibleSetting").checked && byId("announcementTextSetting").value.trim()
-      ? "Settings saved. Reload a public page to see the announcement."
-      : "Settings saved.";
+    : byId("announcementVisibleSetting").checked && byId("announcementTextSetting").value.trim() && expiresAt !== null && expiresAt <= Date.now()
+      ? "Settings saved, but the expiry date has passed. Clear it or choose a future date to show the announcement."
+      : byId("announcementVisibleSetting").checked && byId("announcementTextSetting").value.trim()
+        ? "Settings saved. Reload a public page to see the announcement."
+        : "Settings saved.";
   if (!error) void loadPulseSummary();
 }
 

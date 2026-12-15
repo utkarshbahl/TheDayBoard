@@ -1724,3 +1724,4 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
 .community-chat-admin-controls button:disabled{opacity:.55;cursor:wait}.community-chat-admin-controls #communityChatClear{border-color:color-mix(in srgb,var(--red) 45%,var(--line));color:var(--red)}
 .community-chat-admin-list{display:grid;gap:8px;margin-top:14px}.community-chat-admin-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 15px;border:1px solid var(--glass-border);border-radius:12px;background:var(--glass)}
 .community-chat-admin-row>div{min-width:0}.community-chat-admin-row small{color:var(--muted);font:10px "DM Mono",monospace}.community-chat-admin-row p{margin:5px 0 0;font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap}.community-chat-admin-row button{flex:0 0 auto}
+.announcement-expiry-status{display:block;margin-top:7px;color:var(--muted);font-size:10px;line-height:1.45;font-weight:500}
