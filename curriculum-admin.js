@@ -166,5 +166,6 @@ async function saveCurriculum() {
 }
 
 export function loadCurriculumAdmin() {
+  if (loadedSuccessfully) return;
   void loadCurriculumEditorData();
 }

@@ -64,6 +64,9 @@ export function setCurriculumData(value) {
   currentCurriculum = normalizeCurriculum(value);
   curriculumLoadError = null;
   curriculumPromise = Promise.resolve(currentCurriculum);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("dayboard:curriculum-updated", { detail: currentCurriculum }));
+  }
   return currentCurriculum;
 }
 

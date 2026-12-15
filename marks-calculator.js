@@ -327,6 +327,26 @@ export function loadMarksAdmin() {
   if (byId("marksAdminPanel")) loadAdminCourseScheme();
 }
 
+window.addEventListener("dayboard:curriculum-updated", (event) => {
+  curriculum = event.detail;
+  if (publicInitialized) {
+    publicSemester = Math.min(publicSemester, curriculum[publicBranch].semesters.length);
+    publicSchemes = null;
+    renderPublicSemesterTabs(publicBranch);
+    renderPublicSemester();
+    void loadPublicSchemes();
+  }
+  const branchSelect = byId("marksAdminBranch");
+  if (branchSelect) {
+    const selectedBranch = curriculum[branchSelect.value] ? branchSelect.value : branches[0];
+    branchSelect.innerHTML = branches.map((branch) =>
+      `<option value="${escapeHtml(branch)}">${escapeHtml(branch)}</option>`,
+    ).join("");
+    branchSelect.value = selectedBranch;
+    updateAdminCourses();
+  }
+});
+
 if (byId("marksCalculatorView")) {
   void initializePublicCalculator();
   document.addEventListener("marks-calculator-open", () => void initializePublicCalculator());
