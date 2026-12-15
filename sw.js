@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v42";
+const CACHE_NAME = "thedayboard-offline-v43";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   "/",
@@ -6,6 +6,7 @@ const PRECACHE_URLS = [
   "/admin.html",
   "/profile.html",
   "/study.html",
+  "/speed-test.html",
   "/signin.html",
   OFFLINE_URL,
   "/laundry.html",
@@ -16,6 +17,7 @@ const PRECACHE_URLS = [
   "/styles.css",
   "/material.css",
   "/home.css",
+  "/speed-test.css",
   "/community-chat.css",
   "/nav-rail.css",
   "/admin-console.css",
@@ -45,6 +47,7 @@ const PRECACHE_URLS = [
   "/signin.js",
   "/home-search.js",
   "/home-dashboard.js",
+  "/speed-test.js",
   "/community-chat.js",
   "/academic-view.js",
   "/curriculum.js",
@@ -90,6 +93,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname === "/api/speed-test") return;
 
   const cacheKey = new Request(`${url.origin}${url.pathname}`);
   if (request.mode === "navigate") {
