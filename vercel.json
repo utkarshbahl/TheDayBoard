@@ -1,6 +1,11 @@
 {
     "$schema": "https://openapi.vercel.sh/vercel.json",
     "cleanUrls": true,
+    "functions": {
+        "api/speed-test.js": {
+            "regions": ["bom1"]
+        }
+    },
     "headers": [
         {
             "source": "/sw.js",
