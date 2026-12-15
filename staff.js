@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import "./brand.js?v=20261021";
+import "./brand.js?v=20261224";
 import "./ui-polish.js";
 
 const byId = (id) => document.getElementById(id);

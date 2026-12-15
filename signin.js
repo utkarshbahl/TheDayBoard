@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js";
-import "./brand.js?v=20261215";
+import "./brand.js?v=20261224";
 import "./ui-polish.js";
 
 const button = document.querySelector("#googleSignIn");

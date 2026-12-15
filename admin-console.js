@@ -9,7 +9,7 @@ import {
   validateDisplayName,
   validateUsername,
 } from "./profile-utils.js";
-import "./brand.js?v=20261215";
+import "./brand.js?v=20261224";
 import "./ui-polish.js";
 
 const byId = (id) => document.getElementById(id);
@@ -1819,7 +1819,7 @@ function createSettingsPanel() {
           <label class="settings-toggle-card">
             <input id="announcementImportantSetting" class="toggle-input" name="announcement_important" type="checkbox">
             <button class="toggle-button" type="button" data-toggle-for="announcementImportantSetting">Mark as important</button>
-            <span><strong>Important emphasis</strong><small>Highlights the announcement banner in accent ochre/gold.</small></span>
+            <span><strong>Important emphasis</strong><small>Highlights the banner with the current blue-gray theme.</small></span>
           </label>
           <div id="announcementPreview" class="announcement-live-preview" hidden></div>
         </div>
@@ -1957,7 +1957,11 @@ async function saveSettings(event) {
     return;
   }
   const error = await saveSiteSettingsPairs(updates);
-  message.textContent = error ? `Settings could not be saved: ${error.message}` : "Settings saved.";
+  message.textContent = error
+    ? `Settings could not be saved: ${error.message}`
+    : byId("announcementVisibleSetting").checked && byId("announcementTextSetting").value.trim()
+      ? "Settings saved. Reload a public page to see the announcement."
+      : "Settings saved.";
   if (!error) void loadPulseSummary();
 }
 

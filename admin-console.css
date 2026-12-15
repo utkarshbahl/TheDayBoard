@@ -941,16 +941,20 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
 
 .announcement-live-preview {
   grid-column: 1 / -1;
-  padding: 12px 14px;
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  background: var(--surface);
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
   font-size: 13px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(16px) saturate(125%);
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
 }
 
 .announcement-live-preview.is-important {
-  background: var(--accent);
-  color: var(--active-ink);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
 }
 
 .settings-admin-actions {
