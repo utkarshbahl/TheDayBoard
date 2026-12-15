@@ -50,6 +50,7 @@ function bindToggleButtons(root = document) {
     if (button.dataset.bound === "true") return;
     const input = byId(button.dataset.toggleFor);
     if (!input) return;
+    if (!button.hasAttribute("aria-label")) button.setAttribute("aria-label", button.textContent.trim());
     const sync = () => {
       button.dataset.checked = String(input.checked);
       button.setAttribute("aria-pressed", String(input.checked));

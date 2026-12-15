@@ -1,4 +1,4 @@
-﻿/* Material-inspired visual system for TheDayBoard */
+/* Material-inspired visual system for TheDayBoard */
 :root {
   color-scheme: light;
   --ink: #1b1b1f;
@@ -183,4 +183,192 @@ footer { border-color: var(--line); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* Laundry staff view uses custom page styles, so bring its controls into the same system. */
+.staff-page .nav { background: var(--surface); border-color: var(--line); box-shadow: var(--glass-shadow); }
+.staff-page .desk-card { border: 1px solid var(--line); border-radius: 28px; background: var(--surface); color: var(--ink); box-shadow: var(--glass-shadow); }
+.staff-page .desk-card input:not(.number-input), .staff-page .number-input { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-muted); color: var(--ink); }
+.staff-page .desk-card button:not(#signOut), .staff-page .update-button { border: 0; border-radius: 999px; background: var(--card-dark) !important; color: var(--on-dark) !important; box-shadow: none; }
+.staff-page .desk-card .section-kicker { color: var(--accent); }
+/* Admin controls: use compact Material switches and predictable action rows. */
+.admin-page .settings-toggle-card,
+.admin-page .survey-toggle-card {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 16px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.admin-page .settings-toggle-card > .toggle-button,
+.admin-page .survey-toggle-card > .toggle-button {
+  position: relative;
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  width: 52px;
+  min-width: 52px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  box-shadow: none;
+}
+.admin-page .settings-toggle-card > .toggle-button::before,
+.admin-page .survey-toggle-card > .toggle-button::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--muted);
+  color: transparent;
+  transform: translateY(-50%);
+  transition: left .18s ease, width .18s ease, height .18s ease, background .18s ease;
+}
+.admin-page .settings-toggle-card > .toggle-button[data-checked="true"],
+.admin-page .survey-toggle-card > .toggle-button[data-checked="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: transparent;
+}
+.admin-page .settings-toggle-card > .toggle-button[data-checked="true"]::before,
+.admin-page .survey-toggle-card > .toggle-button[data-checked="true"]::before {
+  left: 25px;
+  width: 24px;
+  height: 24px;
+  background: var(--surface);
+}
+.admin-page .settings-toggle-card > span,
+.admin-page .survey-toggle-card > span {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+.admin-page .settings-toggle-card strong,
+.admin-page .survey-toggle-card strong { color: var(--ink); font-size: 13px; line-height: 1.35; }
+.admin-page .settings-toggle-card small,
+.admin-page .survey-toggle-card small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+html[data-theme="dusk"] .admin-page .settings-toggle-card > .toggle-button[data-checked="true"],
+html[data-theme="dusk"] .admin-page .survey-toggle-card > .toggle-button[data-checked="true"] { background: var(--accent) !important; border-color: var(--accent) !important; }
+html[data-theme="dusk"] .admin-page .settings-toggle-card > .toggle-button[data-checked="false"],
+html[data-theme="dusk"] .admin-page .survey-toggle-card > .toggle-button[data-checked="false"] { background: var(--surface-muted) !important; border-color: var(--muted) !important; }
+.admin-page .settings-admin-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.admin-page .settings-admin-message { flex: 1 1 100%; }
+.admin-page .admin-data-actions,
+.admin-page .survey-result-actions,
+.admin-page .admin-modal-actions,
+.admin-page .mess-admin-actions,
+.admin-page .curriculum-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+}
+.admin-page .admin-primary-btn,
+.admin-page .admin-secondary-btn,
+.admin-page .admin-ghost-link,
+.admin-page .admin-data-actions button,
+.admin-page .survey-result-actions button,
+.admin-page .survey-admin-action,
+.admin-page .admin-modal-actions button,
+.admin-page .admin-section-nav button,
+.admin-page .admin-section-select,
+.admin-page .marks-admin-actions button,
+.admin-page .mess-admin-actions button,
+.admin-page .curriculum-admin-actions button {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--ink);
+  box-shadow: none;
+  font: 700 13px/1.2 Manrope, Arial, sans-serif;
+  white-space: normal;
+}
+.admin-page .admin-primary-btn,
+.admin-page .admin-section-nav button.is-active,
+.admin-page .admin-modal-actions .admin-primary-btn,
+.admin-page .curriculum-admin-actions #curriculumAdminSave {
+  border-color: var(--card-dark);
+  background: var(--card-dark);
+  color: var(--on-dark);
+}
+.admin-page .admin-primary-btn:hover,
+.admin-page .admin-secondary-btn:hover,
+.admin-page .admin-data-actions button:hover,
+.admin-page .survey-result-actions button:hover,
+.admin-page .survey-admin-action:hover,
+.admin-page .admin-modal-actions button:hover,
+.admin-page .marks-admin-actions button:hover,
+.admin-page .mess-admin-actions button:hover,
+.admin-page .curriculum-admin-actions button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(25, 28, 36, .12);
+}
+@media (max-width: 700px) {
+  .admin-page .settings-toggle-card,
+  .admin-page .survey-toggle-card { grid-template-columns: 48px minmax(0, 1fr); padding: 14px; gap: 8px 12px; }
+  .admin-page .settings-toggle-card > .toggle-button,
+  .admin-page .survey-toggle-card > .toggle-button { width: 48px; min-width: 48px; }
+  .admin-page .settings-toggle-card > .toggle-button[data-checked="true"]::before,
+  .admin-page .survey-toggle-card > .toggle-button[data-checked="true"]::before { left: 21px; }
+  .admin-page .settings-admin-actions { justify-content: flex-start; }
+  .admin-page .admin-modal-actions { justify-content: flex-end; }
+}
+.cursor-motion-active { --cursor-glow-opacity: 1; }
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 82vmax;
+  height: 82vmax;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: .34;
+  background:
+    radial-gradient(ellipse at 39% 42%, rgba(109, 142, 202, .25) 0%, rgba(109, 142, 202, .13) 32%, transparent 68%),
+    radial-gradient(ellipse at 67% 62%, rgba(91, 168, 158, .18) 0%, transparent 58%);
+  filter: blur(22px);
+  transform: translate3d(var(--cursor-x, 52vw), var(--cursor-y, 20vh), 0) translate(-50%, -50%);
+  transition: transform .48s cubic-bezier(.16, 1, .3, 1), opacity .4s ease;
+  will-change: transform;
+}
+body.cursor-motion-active::before { opacity: .88; }
+html[data-theme="dusk"] body::before {
+  background:
+    radial-gradient(ellipse at 39% 42%, rgba(136, 164, 218, .30) 0%, rgba(99, 130, 191, .18) 35%, transparent 70%),
+    radial-gradient(ellipse at 67% 62%, rgba(89, 166, 158, .22) 0%, transparent 58%);
+}
+@media (hover: none), (pointer: coarse) {
+  body::before { width: 110vmax; height: 75vmax; left: 50%; top: 0; opacity: .45; transform: translate(-50%, -14%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before { display: none; transition: none; will-change: auto; }
 }
