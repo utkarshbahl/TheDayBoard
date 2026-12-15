@@ -1,0 +1,186 @@
+﻿/* Material-inspired visual system for TheDayBoard */
+:root {
+  color-scheme: light;
+  --ink: #1b1b1f;
+  --paper: #f7f7fb;
+  --surface: #ffffff;
+  --surface-muted: #f0f1f6;
+  --line: #e1e2e9;
+  --muted: #62636b;
+  --credit: #62636b;
+  --accent: #536482;
+  --active-ink: #ffffff;
+  --on-dark: #f7f7fb;
+  --card-dark: #465a7a;
+  --menu-hover: #e9edf5;
+  --red: #ba1a1a;
+  --glass: #ffffff;
+  --glass-strong: #ffffff;
+  --glass-border: #e1e2e9;
+  --glass-highlight: none;
+  --glass-shadow: 0 1px 2px rgba(25, 28, 36, .08), 0 4px 12px rgba(25, 28, 36, .06);
+  --nav-shadow: 0 8px 24px rgba(25, 28, 36, .12);
+  --md-primary-container: #dbe3f3;
+  --md-on-primary-container: #182b48;
+  --md-radius-small: 12px;
+  --md-radius-medium: 18px;
+  --md-radius-large: 24px;
+}
+html[data-theme="dusk"] {
+  color-scheme: dark;
+  --ink: #e4e2e9;
+  --paper: #111318;
+  --surface: #1b1d23;
+  --surface-muted: #24262e;
+  --line: #3a3d46;
+  --muted: #c2c5cf;
+  --credit: #c2c5cf;
+  --accent: #bdc9e0;
+  --active-ink: #1c2432;
+  --on-dark: #f5f3fa;
+  --card-dark: #343b49;
+  --menu-hover: #30343e;
+  --red: #ffb4ab;
+  --glass: #1b1d23;
+  --glass-strong: #202229;
+  --glass-border: #3a3d46;
+  --glass-highlight: none;
+  --glass-shadow: 0 2px 5px rgba(0, 0, 0, .25), 0 8px 22px rgba(0, 0, 0, .18);
+  --nav-shadow: 0 8px 24px rgba(0, 0, 0, .34);
+  --md-primary-container: #37445a;
+  --md-on-primary-container: #e0e8f8;
+}
+html { scroll-behavior: smooth; }
+body, .staff-page {
+  background: var(--paper) !important;
+  background-image: none !important;
+  color: var(--ink);
+  font-family: Manrope, Roboto, Arial, sans-serif;
+}
+::selection { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 68%, transparent); outline-offset: 2px; }
+
+/* Navigation */
+.nav {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgba(25, 28, 36, .06);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.campus-trigger, .campus-dropdown {
+  border-color: var(--line);
+  border-radius: var(--md-radius-medium);
+  background: var(--surface);
+  box-shadow: var(--md-shadow, var(--glass-shadow));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.campus-trigger:hover, .campus-menu[open] .campus-trigger { background: var(--surface-muted); border-color: var(--line); }
+.campus-chevron { background: var(--surface-muted); border-color: var(--line); }
+.campus-menu[open] .campus-chevron { background: var(--md-primary-container); color: var(--md-on-primary-container); border-color: transparent; }
+.campus-dropdown-label { color: var(--muted); }
+.campus-nav-link { border-radius: 12px; }
+.campus-nav-link:hover { background: var(--surface-muted); }
+.campus-nav-link[aria-current="page"] { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.campus-nav-link[aria-current="page"] .campus-link-arrow { color: var(--md-on-primary-container); }
+.nav-link { border-radius: 999px; }
+.sign-in-link, .theme-toggle, .filter-tab, .semester-tab, .menu-toggle,
+.academic-view-tab, .users-filter-tab, .mess-meal-tab, .toggle-button {
+  border-radius: 999px;
+}
+
+/* Surfaces and cards */
+.service-card, .dashboard-card, .dashboard-card:hover, .next-bus, .course-panel,
+.map-frame, .menu-day-card, .route-group, .signin-card, .section-unavailable,
+.club-card, .survey-card, .home-study-tile, .profile-id-card, .profile-form-card,
+.crop-modal-card, .settings-group, .admin-pulse-card, .laundry-admin-live-card,
+.laundry-admin-controls-card, .page-notices-card, .survey-result-card,
+.marks-admin-panel, .admin-modal-card, .admin-promote-card, .analytics-panel,
+.profile-section, .panel {
+  border: 1px solid var(--line);
+  border-radius: var(--md-radius-large);
+  background: var(--surface);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.service-card { transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease; }
+.service-card:hover, .dashboard-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(25, 28, 36, .08), 0 12px 28px rgba(25, 28, 36, .08); }
+.dashboard-card { background: var(--surface); }
+.dashboard-card:focus-visible, .service-card:focus-visible { outline-offset: 3px; }
+.dashboard-label { color: var(--muted); }
+.token-card { border-radius: 28px; background: var(--card-dark); color: var(--on-dark); box-shadow: none; }
+.token-card .token-label { color: var(--on-dark); opacity: .82; }
+.next-meal-card, .staff-section { border-radius: 24px; box-shadow: var(--glass-shadow); }
+.next-meal-card { background: var(--card-dark); color: var(--on-dark); }
+.next-meal-copy { border-color: var(--line); }
+.next-meal-kicker, .next-meal-menu-label { color: var(--on-dark); opacity: .8; }
+
+/* Controls */
+button, input, select, textarea { font-family: Manrope, Roboto, Arial, sans-serif; }
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  outline: 2px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  outline-offset: 0;
+}
+.panel button:not(#signOut), .signin-google, .profile-save-btn, .admin-primary-btn,
+.map-directions, .survey-publish, .survey-submit, .calendar-link,
+.admin-modal-actions .admin-primary-btn {
+  border-radius: 999px;
+  background: var(--card-dark);
+  color: var(--on-dark);
+  box-shadow: none;
+  transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+.panel button:not(#signOut):hover, .signin-google:hover, .profile-save-btn:hover,
+.admin-primary-btn:hover, .map-directions:hover, .survey-publish:hover,
+.survey-submit:hover, .calendar-link:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(25, 28, 36, .18);
+}
+.admin-secondary-btn, .profile-secondary-btn, .filter-tab, .semester-tab,
+.menu-toggle, .users-filter-tab, .mess-meal-tab, .toggle-button {
+  border-color: var(--line);
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+.filter-tab.active, .semester-tab.active, .academic-view-tab.is-active,
+.users-filter-tab.is-active, .mess-meal-tab.is-active {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  border-color: transparent;
+  box-shadow: none;
+}
+.toggle-button[aria-pressed="true"] { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+
+/* Tables, dialogs, and footer */
+.table-wrap, .menu-wrap, .curriculum-compare-side {
+  border: 1px solid var(--line);
+  border-radius: var(--md-radius-medium);
+  background: var(--surface);
+  box-shadow: var(--glass-shadow);
+}
+table th { background: var(--surface-muted); color: var(--ink); }
+table td, table th { border-color: var(--line); }
+footer { border-color: var(--line); }
+.admin-access:hover { color: var(--accent); }
+.dayboard-loader { background: var(--paper); }
+.dayboard-loader-word { color: var(--ink); }
+
+@media (max-width: 700px) {
+  .nav { border-radius: 20px; box-shadow: 0 2px 8px rgba(25, 28, 36, .06); }
+  .campus-dropdown { border-radius: 20px; }
+  .service-card, .dashboard-card, .course-panel, .profile-section, .settings-group { border-radius: 20px; }
+  .panel { border-radius: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
