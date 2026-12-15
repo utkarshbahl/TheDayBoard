@@ -33,9 +33,17 @@ if (button && panel && branchA && semesterA && branchB && semesterB && results) 
   fillSemesters(semesterB, branchB.value, Number(semesterA.value));
 
   const courseIdentity = (course) => {
-    const name = course.course.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const name = course.course.toLocaleLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
     if (/^(program|open) elective\b|^four elective courses$|^project \+ two elective courses$|^internship \+ two elective courses$/.test(name)) return null;
-    return name;
+    return name
+      .replace(/\blaboratory\b/g, "lab")
+      .split(/\s+/)
+      .map((word) => word.endsWith("ies") && word.length > 4
+        ? `${word.slice(0, -3)}y`
+        : word.endsWith("s") && word.length > 3 && !/(ss|us|is|ics)$/.test(word)
+          ? word.slice(0, -1)
+          : word)
+      .join(" ");
   };
 
   function renderCourseList(courses, commonNames) {
@@ -58,7 +66,7 @@ if (button && panel && branchA && semesterA && branchB && semesterB && results) 
     const titleOne = `${branchOne} · Semester ${semOneIndex + 1}`;
     const titleTwo = `${branchTwo} · Semester ${semTwoIndex + 1}`;
     results.innerHTML = `
-      <p class="curriculum-compare-summary">${commonNames.size} shared course${commonNames.size === 1 ? "" : "s"} by course name. Generic electives are listed separately.</p>
+      <p class="curriculum-compare-summary">${commonNames.size} shared course${commonNames.size === 1 ? "" : "s"} by equivalent title. Generic elective placeholders are listed separately.</p>
       <div class="curriculum-compare-columns">
         <article class="curriculum-compare-side"><header><h3>${escapeHtml(titleOne)}</h3><span>${escapeHtml(semOne.total)}</span></header>${renderCourseList(semOne.courses, commonNames)}</article>
         <article class="curriculum-compare-side"><header><h3>${escapeHtml(titleTwo)}</h3><span>${escapeHtml(semTwo.total)}</span></header>${renderCourseList(semTwo.courses, commonNames)}</article>
