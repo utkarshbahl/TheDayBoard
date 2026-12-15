@@ -13,6 +13,7 @@ const PAGES = [
   { title: "Campus Opinions", subtitle: "Polls & anonymous campus surveys", href: "surveys.html", kind: "Community", key: "surveys" },
   { title: "Eateries", subtitle: "Campus canteens & food spots", href: "eateries.html", kind: "Service", key: "eateries" },
   { title: "Study Room & Countdowns", subtitle: "Group focus timer, study board & synced dates", href: "study.html", kind: "Social", key: "study" },
+  { title: "Wi-Fi Speed Test", subtitle: "Check this device's connection to TheDayBoard", href: "speed-test.html", kind: "Other" },
   { title: "My Profile", subtitle: "Personalize photo, display name & @username", href: "profile.html", kind: "Account" },
 ];
 

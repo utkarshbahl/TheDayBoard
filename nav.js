@@ -1,7 +1,7 @@
 import "./section-visibility.js?v=20261215";
 import "./brand.js?v=20261224";
 import "./ui-polish.js";
-import "./command-palette.js?v=1";
+import "./command-palette.js?v=2";
 import {
   clearCachedProfile,
   getInitials,
