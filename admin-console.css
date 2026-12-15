@@ -1713,3 +1713,10 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
 .curriculum-admin-course-actions button:disabled{opacity:.42;cursor:not-allowed}
 .curriculum-admin-actions{align-items:center;margin-top:18px}
 @media(max-width:700px){.curriculum-admin{padding:17px}.curriculum-admin-selects,.curriculum-admin-semester-fields{grid-template-columns:1fr}.curriculum-admin-course{grid-template-columns:1fr 1fr;align-items:end}.curriculum-admin-course label:nth-child(2){grid-column:1/-1;grid-row:2}.curriculum-admin-course-actions{grid-column:1/-1;grid-row:3}.curriculum-admin-course-actions button{flex:1}.curriculum-admin-course-heading{align-items:flex-start;flex-direction:column}}
+
+.community-chat-admin-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 8px;padding:16px;border:1px solid var(--glass-border);border-radius:14px;background:var(--glass)}
+.community-chat-admin-controls>div{display:grid;gap:4px;flex:1 1 240px}.community-chat-admin-controls strong{font-size:13px}.community-chat-admin-controls small{color:var(--muted);font-size:10px}
+.community-chat-admin-controls button{min-height:38px;padding:8px 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:800 10px Manrope,Arial,sans-serif;cursor:pointer}
+.community-chat-admin-controls button:disabled{opacity:.55;cursor:wait}.community-chat-admin-controls #communityChatClear{border-color:color-mix(in srgb,var(--red) 45%,var(--line));color:var(--red)}
+.community-chat-admin-list{display:grid;gap:8px;margin-top:14px}.community-chat-admin-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 15px;border:1px solid var(--glass-border);border-radius:12px;background:var(--glass)}
+.community-chat-admin-row>div{min-width:0}.community-chat-admin-row small{color:var(--muted);font:10px "DM Mono",monospace}.community-chat-admin-row p{margin:5px 0 0;font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap}.community-chat-admin-row button{flex:0 0 auto}

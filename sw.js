@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v41";
+const CACHE_NAME = "thedayboard-offline-v42";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   "/",
@@ -16,6 +16,7 @@ const PRECACHE_URLS = [
   "/styles.css",
   "/material.css",
   "/home.css",
+  "/community-chat.css",
   "/nav-rail.css",
   "/admin-console.css",
   "/profile.css",
@@ -44,6 +45,7 @@ const PRECACHE_URLS = [
   "/signin.js",
   "/home-search.js",
   "/home-dashboard.js",
+  "/community-chat.js",
   "/academic-view.js",
   "/curriculum.js",
   "/curriculum-compare.js",

@@ -96,6 +96,7 @@ const sections = [
   ["clubs", "Campus clubs"],
   ["surveys", "Campus opinions"],
   ["eateries", "Eateries"],
+  ["community-chat", "Community chat"],
   ["study", "Study & countdowns (page)"],
   ["study-board", "Group study timer & board"],
   ["countdowns", "Synced countdowns"],
@@ -205,6 +206,7 @@ function createSectionNav() {
     ["laundry", "Laundry"],
     ["mess", "Mess"],
     ["surveys", "Opinions"],
+    ["chat", "Community Chat"],
     ["marks", "Marks"],
     ["curriculum", "Curriculum"],
     ["visibility", "Pages & Notices"],
@@ -234,7 +236,7 @@ function createSectionNav() {
 }
 
 function setSection(section) {
-  const validSections = ["traffic", "users", "logs", "laundry", "mess", "surveys", "marks", "curriculum", "visibility", "order", "settings"];
+  const validSections = ["traffic", "users", "logs", "laundry", "mess", "surveys", "chat", "marks", "curriculum", "visibility", "order", "settings"];
   if (!validSections.includes(section)) section = "traffic";
   try {
     localStorage.setItem("dayboard-admin-section", section);
@@ -248,6 +250,7 @@ function setSection(section) {
   byId("laundryAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "laundry");
   byId("messAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "mess");
   byId("surveyAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "surveys");
+  byId("communityChatAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "chat");
   byId("marksAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "marks");
   byId("curriculumAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "curriculum");
   byId("sectionVisibilityPanel")?.classList.toggle("is-admin-section-hidden", section !== "visibility");
@@ -263,6 +266,7 @@ function setSection(section) {
     surveyResultsLoaded = true;
     void loadSurveyResults();
   }
+  if (section === "chat") void loadCommunityChatAdmin();
   if (section === "marks") void loadMarksAdmin();
   if (section === "curriculum") loadCurriculumAdmin();
   if (section === "visibility") void loadPageNotices();
@@ -1379,6 +1383,118 @@ async function deleteSelectedSurvey() {
 
 // --- Pages, Visibility & Service Notices ---
 
+function createCommunityChatAdminPanel() {
+  if (byId("communityChatAdminPanel")) return byId("communityChatAdminPanel");
+  const panel = document.createElement("section");
+  panel.id = "communityChatAdminPanel";
+  panel.className = "community-chat-admin is-admin-section-hidden";
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">COMMUNITY MODERATION</p>
+      <h2>Community chat</h2>
+      <p>Pause posting or remove messages. Messages automatically disappear from the live chat four hours after posting. Use Pages &amp; Notices to hide or show the chat section.</p>
+    </div>
+    <div class="community-chat-admin-controls">
+      <div><strong id="communityChatAdminState">Loading chat status…</strong><small>Posting controls are separate from section visibility.</small></div>
+      <button type="button" class="admin-secondary-btn" id="communityChatPause">Loading…</button>
+      <button type="button" class="admin-danger-btn" id="communityChatClear">Clear all messages</button>
+      <button type="button" class="admin-secondary-btn" id="communityChatRefresh">Refresh</button>
+    </div>
+    <p id="communityChatAdminMessage" class="settings-admin-message" role="status"></p>
+    <div class="community-chat-admin-list" id="communityChatAdminList"></div>
+  `;
+  byId("analyticsPanel").append(panel);
+  byId("communityChatPause").addEventListener("click", toggleCommunityChatPosting);
+  byId("communityChatClear").addEventListener("click", clearCommunityChat);
+  byId("communityChatRefresh").addEventListener("click", () => void loadCommunityChatAdmin());
+  return panel;
+}
+
+async function loadCommunityChatAdmin() {
+  const panel = byId("communityChatAdminPanel");
+  if (!panel) return;
+  const state = byId("communityChatAdminState");
+  const pause = byId("communityChatPause");
+  const message = byId("communityChatAdminMessage");
+  const [settingResult, messagesResult] = await Promise.all([
+    supabase.from("site_settings").select("value").eq("key", "community_chat_enabled").maybeSingle(),
+    supabase.from("community_chat_messages").select("id,author_name,message,created_at,expires_at").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(150),
+  ]);
+  if (settingResult.error || !settingResult.data) {
+    state.textContent = "Chat settings are not initialized.";
+    pause.textContent = "Unavailable";
+    pause.disabled = true;
+    message.textContent = "Run supabase-migration-community-chat.sql in the Supabase SQL Editor.";
+    return;
+  }
+  const enabled = settingResult.data.value !== "false";
+  state.textContent = enabled ? "Posting is open" : "Posting is paused";
+  pause.textContent = enabled ? "Pause posting" : "Resume posting";
+  pause.dataset.enabled = String(enabled);
+  pause.disabled = false;
+  if (messagesResult.error) {
+    message.textContent = `Messages could not be loaded: ${messagesResult.error.message}`;
+    return;
+  }
+  message.textContent = `${messagesResult.data?.length ?? 0} live messages. Expired messages are hidden from this list.`;
+  const list = byId("communityChatAdminList");
+  list.replaceChildren(...(messagesResult.data ?? []).map((item) => {
+    const row = document.createElement("article");
+    row.className = "community-chat-admin-row";
+    const copy = document.createElement("div");
+    const meta = document.createElement("small");
+    meta.textContent = `${item.author_name} · ${new Date(item.created_at).toLocaleString()} · expires ${new Date(item.expires_at).toLocaleTimeString()}`;
+    const body = document.createElement("p");
+    body.textContent = item.message;
+    copy.append(meta, body);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "admin-secondary-btn";
+    remove.textContent = "Delete";
+    remove.setAttribute("aria-label", `Delete message from ${item.author_name}`);
+    remove.addEventListener("click", async () => {
+      remove.disabled = true;
+      const { error } = await supabase.from("community_chat_messages").delete().eq("id", item.id);
+      if (error) {
+        remove.disabled = false;
+        message.textContent = `Message could not be deleted: ${error.message}`;
+        return;
+      }
+      void loadCommunityChatAdmin();
+    });
+    row.append(copy, remove);
+    return row;
+  }));
+}
+
+async function toggleCommunityChatPosting() {
+  const button = byId("communityChatPause");
+  const enabled = button.dataset.enabled !== "true";
+  button.disabled = true;
+  const { error } = await supabase.from("site_settings").update({ value: String(enabled) }).eq("key", "community_chat_enabled");
+  button.disabled = false;
+  if (error) {
+    byId("communityChatAdminMessage").textContent = `Chat status could not be changed: ${error.message}`;
+    return;
+  }
+  byId("communityChatAdminMessage").textContent = enabled ? "Chat posting resumed." : "Chat posting paused.";
+  void loadCommunityChatAdmin();
+}
+
+async function clearCommunityChat() {
+  if (!window.confirm("Delete every community chat message, including messages that have not expired yet?")) return;
+  const button = byId("communityChatClear");
+  button.disabled = true;
+  const { error } = await supabase.from("community_chat_messages").delete().not("id", "is", null);
+  button.disabled = false;
+  if (error) {
+    byId("communityChatAdminMessage").textContent = `Messages could not be cleared: ${error.message}`;
+    return;
+  }
+  byId("communityChatAdminMessage").textContent = "All community chat messages were deleted.";
+  void loadCommunityChatAdmin();
+}
+
 function createVisibilityPanel() {
   const panel = document.createElement("section");
   panel.id = "sectionVisibilityPanel";
@@ -1905,6 +2021,7 @@ async function initializeAdmin() {
   createLaundryPanel();
   createMessPanel();
   createSurveyPanel();
+  createCommunityChatAdminPanel();
   initializeMarksAdmin();
   initializeCurriculumAdmin();
   const visibilityPanel = byId("sectionVisibilityPanel") || createVisibilityPanel();
