@@ -126,8 +126,21 @@ const updateSignInState = (session, profile = null) => {
     link.setAttribute("aria-label", `Profile for ${titleLabel}`);
     link.title = `Edit profile (${titleLabel})`;
     link.classList.add("is-signed-in");
+    requestAnimationFrame(updateProfileNameVisibility);
   });
 };
+
+const updateProfileNameVisibility = () => {
+  document.querySelectorAll(".nav").forEach((nav) => {
+    const label = nav.querySelector(".sign-in-link.is-signed-in .nav-profile-label");
+    if (!label) return;
+    label.hidden = false;
+    if (nav.scrollWidth > nav.clientWidth + 1) label.hidden = true;
+  });
+};
+
+window.addEventListener("resize", updateProfileNameVisibility, { passive: true });
+document.fonts?.ready.then(updateProfileNameVisibility);
 
 const authErrorParams = new URLSearchParams(`${location.search}${location.hash.replace(/^#/, "&")}`);
 const authError = authErrorParams.get("error_description") || authErrorParams.get("error");

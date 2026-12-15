@@ -161,7 +161,6 @@ footer .site-credit{display:none}
   .nav-actions .chat-link{display:none}
   .sign-in-link{min-height:32px;padding:6px 10px;font-size:10px}
   .sign-in-link.is-signed-in{padding:4px 9px 4px 4px;gap:5px}
-  .nav-profile-label{max-width:74px}
   .theme-toggle{min-height:32px;padding:5px 10px 5px 7px;gap:6px;font-size:9px}
   .theme-toggle-dot{width:11px;height:11px;flex-basis:11px}
   .campus-dropdown{left:0;width:min(300px,calc(100vw - 70px));max-height:calc(100dvh - 96px);padding:12px}
@@ -174,7 +173,6 @@ footer .site-credit{display:none}
   .nav{padding:7px 8px;gap:5px}
   .mobile-home-link{width:30px;height:30px;flex-basis:30px}
   .campus-trigger .brand-mark{width:84px;height:22px;flex-basis:84px}
-  .nav-profile-label{max-width:56px}
 }
 
 .brand-mark{width:148px;height:36px;flex:0 0 148px;border-radius:8px;background:transparent;object-fit:contain;object-position:center;box-shadow:none}
@@ -338,15 +336,8 @@ html[data-hidden-sections~="study-board"][data-hidden-sections~="countdowns"] .h
   display: block;
 }
 .nav-profile-label {
-  max-width: 130px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex: 0 0 auto;
   white-space: nowrap;
-}
-@media (max-width: 700px) {
-  .nav-profile-label {
-    max-width: 86px;
-  }
 }
 .signin-profile-preview {
   display: flex;
