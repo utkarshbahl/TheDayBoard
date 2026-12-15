@@ -166,67 +166,35 @@ const normalizeNavigationOrder = (value) => {
 };
 
 function installOtherNavigation() {
-  const otherTools = [{ href: "speed-test.html", label: "Wi-Fi Speed Test" }];
   document.querySelectorAll(".nav-links").forEach((nav) => {
-    if (nav.querySelector(":scope > .other-nav")) return;
-    const menu = document.createElement("details");
-    menu.className = "other-nav";
-    menu.dataset.feature = "speed-test";
-    const trigger = document.createElement("summary");
-    trigger.className = "nav-link other-nav-trigger";
-    trigger.append("Other");
-    const caret = document.createElement("span");
-    caret.className = "other-nav-caret";
-    caret.setAttribute("aria-hidden", "true");
-    trigger.append(caret);
-    const dropdown = document.createElement("div");
-    dropdown.className = "other-nav-dropdown";
-    otherTools.forEach(({ href, label }) => {
-      const link = document.createElement("a");
-      link.className = "other-nav-link";
-      link.href = href;
-      link.textContent = label;
-      dropdown.append(link);
-    });
-    menu.append(trigger, dropdown);
-    nav.append(menu);
+    if (nav.querySelector(':scope > a[href="other.html"]')) return;
+    const link = document.createElement("a");
+    link.className = "nav-link";
+    link.href = "other.html";
+    link.textContent = "Other";
+    link.dataset.feature = "other";
+    if (location.pathname.endsWith("/other.html") || location.pathname.endsWith("/other")) {
+      link.setAttribute("aria-current", "page");
+    }
+    nav.append(link);
   });
 
   document.querySelectorAll(".campus-dropdown").forEach((nav) => {
-    if (nav.querySelector(":scope > .campus-other-group")) return;
-    const group = document.createElement("div");
-    group.className = "campus-other-group";
-    group.dataset.feature = "speed-test";
-    const label = document.createElement("span");
-    label.className = "campus-dropdown-label";
-    label.textContent = "Other";
-    group.append(label);
-    otherTools.forEach(({ href, label: titleText }) => {
-      const link = document.createElement("a");
-      link.className = "campus-nav-link";
-      link.href = href;
-      const title = document.createElement("span");
-      title.textContent = titleText;
-      const arrow = document.createElement("span");
-      arrow.className = "campus-link-arrow";
-      arrow.setAttribute("aria-hidden", "true");
-      link.append(title, arrow);
-      group.append(link);
-    });
-    nav.append(group);
-  });
-
-  document.querySelectorAll(".other-nav").forEach((menu) => {
-    const trigger = menu.querySelector("summary");
-    const close = () => menu.removeAttribute("open");
-    document.addEventListener("click", (event) => { if (!menu.contains(event.target)) close(); });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && menu.open) {
-        close();
-        trigger.focus();
-      }
-    });
-    menu.querySelector("a")?.addEventListener("click", close);
+    if (nav.querySelector(':scope > a[href="other.html"]')) return;
+    const link = document.createElement("a");
+    link.className = "campus-nav-link";
+    link.href = "other.html";
+    const title = document.createElement("span");
+    title.textContent = "Other";
+    const arrow = document.createElement("span");
+    arrow.className = "campus-link-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    link.append(title, arrow);
+    link.dataset.feature = "other";
+    if (location.pathname.endsWith("/other.html") || location.pathname.endsWith("/other")) {
+      link.setAttribute("aria-current", "page");
+    }
+    nav.append(link);
   });
 }
 
@@ -240,7 +208,8 @@ const applyNavigationOrder = (value) => {
       const link = links.get(path);
       if (link) nav.append(link);
     });
-    nav.querySelectorAll(":scope > .other-nav, :scope > .campus-other-group").forEach((other) => nav.append(other));
+    const otherLink = nav.querySelector(':scope > a[href="other.html"]');
+    if (otherLink) nav.append(otherLink);
   });
 
   const grid = document.querySelector(".service-grid");

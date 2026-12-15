@@ -10,7 +10,7 @@ const sections = {
   surveys: { path: "/surveys", label: "Campus opinions" },
   eateries: { path: "/eateries", label: "Eateries" },
   study: { path: "/study", label: "Study room & countdowns" },
-  "speed-test": { path: "/speed-test", label: "Other / Wi-Fi speed test" },
+  other: { paths: ["/other", "/speed-test"], label: "Other" },
 };
 
 const normalizePath = (path) => {
@@ -19,7 +19,7 @@ const normalizePath = (path) => {
 };
 const currentPath = normalizePath(location.pathname);
 const getSectionKey = (path) =>
-  Object.entries(sections).find(([, section]) => section.path === path)?.[0];
+  Object.entries(sections).find(([, section]) => section.paths?.includes(path) || section.path === path)?.[0];
 
 const readCachedRows = () => {
   try {

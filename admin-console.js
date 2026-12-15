@@ -96,7 +96,7 @@ const sections = [
   ["clubs", "Campus clubs"],
   ["surveys", "Campus opinions"],
   ["eateries", "Eateries"],
-  ["speed-test", "Other / Wi-Fi speed test"],
+  ["other", "Other"],
   ["community-chat", "Community chat"],
   ["study", "Study & countdowns (page)"],
   ["study-board", "Group study timer & board"],

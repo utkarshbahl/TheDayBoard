@@ -1,4 +1,4 @@
--- Add an Admin Control Centre visibility switch for Other / Wi-Fi Speed Test.
+-- Add an Admin Control Centre visibility switch for the Other section.
 -- Run this after the community chat visibility migration.
 
 alter table public.site_section_visibility
@@ -9,11 +9,11 @@ alter table public.site_section_visibility
   check (section_key in (
     'laundry', 'mess', 'bus', 'curriculum', 'placements', 'campus-map',
     'clubs', 'surveys', 'eateries', 'study', 'study-board', 'countdowns',
-    'ai-chat', 'community-chat', 'auth', 'speed-test'
+    'ai-chat', 'community-chat', 'auth', 'speed-test', 'other'
   ));
 
 insert into public.site_section_visibility (section_key, is_public)
-values ('speed-test', true)
+values ('other', true)
 on conflict (section_key) do nothing;
 
 notify pgrst, 'reload schema';
