@@ -3,6 +3,8 @@ import { supabase } from "./supabase.js";
 const form = document.querySelector("#lostFoundForm");
 const status = document.querySelector("#lfFormStatus");
 const listings = document.querySelector("#lostFoundListings");
+const reportToggle = document.querySelector("#toggleReportForm");
+const reportPanel = document.querySelector("#lfReportPanel");
 let activeFilter = "all";
 let approvedItems = [];
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>\'"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[ch]);
@@ -13,11 +15,11 @@ function renderListings() {
     listings.innerHTML = `<p class="lf-empty">${approvedItems.length ? "No listings in this category." : "No approved listings yet. Be the first to post."}</p>`;
     return;
   }
-  listings.innerHTML = items.map((item) => `<article class="lf-item-card"><div class="lf-item-photo">${item.photo_url ? `<img src="${escapeHtml(item.photo_url)}" alt="Photo of ${escapeHtml(item.title)}" loading="lazy">` : `<span aria-hidden="true">${item.item_type === "lost" ? "?" : "✓"}</span>`}</div><div class="lf-item-content"><span class="lf-item-badge" data-type="${item.item_type}">${item.item_type === "lost" ? "LOST" : "FOUND"}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><div class="lf-contact"><small>CONTACT</small>${/^\S+@\S+\.\S+$/.test(item.contact) ? `<a href="mailto:${escapeHtml(item.contact)}">${escapeHtml(item.contact)}</a>` : `<span>${escapeHtml(item.contact)}</span>`}</div><time datetime="${escapeHtml(item.created_at)}">Posted ${new Date(item.created_at).toLocaleDateString()}</time></div></article>`).join("");
+  listings.innerHTML = items.map((item) => `<article class="lf-item-card"><div class="lf-item-photo">${item.photo_url ? `<img src="${escapeHtml(item.photo_url)}" alt="Photo of ${escapeHtml(item.title)}" loading="lazy">` : `<span aria-hidden="true">${item.item_type === "lost" ? "?" : "&#10003;"}</span>`}</div><div class="lf-item-content"><span class="lf-item-badge" data-type="${item.item_type}">${item.item_type === "lost" ? "LOST" : "FOUND"}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><div class="lf-contact"><small>CONTACT</small>${/^\S+@\S+\.\S+$/.test(item.contact) ? `<a href="mailto:${escapeHtml(item.contact)}">${escapeHtml(item.contact)}</a>` : `<span>${escapeHtml(item.contact)}</span>`}</div><time datetime="${escapeHtml(item.created_at)}">Posted ${new Date(item.created_at).toLocaleDateString()}</time></div></article>`).join("");
 }
 
 async function loadListings() {
-  listings.innerHTML = "<p>Loading listings…</p>";
+  listings.innerHTML = "<p>Loading listings...</p>";
   const { data, error } = await supabase.from("lost_found_items").select("id,item_type,title,description,contact,photo_url,created_at").eq("status", "approved").order("created_at", { ascending: false });
   if (error) {
     listings.innerHTML = "<p class=\"lf-empty\">Listings are temporarily unavailable. Please try again later.</p>";
@@ -27,6 +29,14 @@ async function loadListings() {
   approvedItems = data ?? [];
   renderListings();
 }
+
+reportToggle.addEventListener("click", () => {
+  const isOpen = reportToggle.getAttribute("aria-expanded") === "true";
+  reportToggle.setAttribute("aria-expanded", String(!isOpen));
+  reportToggle.textContent = isOpen ? "Report an item" : "Close form";
+  reportPanel.hidden = isOpen;
+  if (!isOpen) reportPanel.querySelector("input[name=title]").focus();
+});
 
 document.querySelectorAll("[data-filter]").forEach((button) => button.addEventListener("click", () => {
   activeFilter = button.dataset.filter;
@@ -39,7 +49,7 @@ form.addEventListener("submit", async (event) => {
   const submit = form.querySelector("button[type=submit]");
   const values = new FormData(form);
   const photo = values.get("photo");
-  status.textContent = "Submitting…";
+  status.textContent = "Submitting...";
   submit.disabled = true;
   let photoUrl = null;
   try {
