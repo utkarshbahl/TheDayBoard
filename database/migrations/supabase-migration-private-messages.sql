@@ -37,29 +37,53 @@ grant select, insert on public.direct_conversations to authenticated;
 grant select, insert, delete on public.direct_messages to authenticated;
 grant usage, select on sequence public.direct_messages_id_seq to authenticated;
 
+-- These checks need to inspect the other participant's profile despite the
+-- profile table's own-profile-only RLS policy. Keep the helpers narrow and
+-- callable only by signed-in users.
+create or replace function public.can_start_direct_conversation(p_peer_id uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select coalesce(
+    auth.uid() is not null
+    and auth.uid() <> p_peer_id
+    and exists (select 1 from public.user_profiles me where me.id = auth.uid() and me.is_active = true)
+    and exists (select 1 from public.user_profiles peer where peer.id = p_peer_id and peer.is_active = true and peer.is_discoverable = true)
+    and exists (select 1 from public.site_settings s where s.key = 'private_messages_enabled' and s.value = 'true'),
+    false
+  )
+$$;
+revoke all on function public.can_start_direct_conversation(uuid) from public;
+grant execute on function public.can_start_direct_conversation(uuid) to authenticated;
+
+create or replace function public.can_access_direct_conversation(p_user_one uuid, p_user_two uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select coalesce(
+    auth.uid() in (p_user_one, p_user_two)
+    and exists (select 1 from public.user_profiles a where a.id = p_user_one and a.is_active = true)
+    and exists (select 1 from public.user_profiles b where b.id = p_user_two and b.is_active = true),
+    false
+  )
+$$;
+revoke all on function public.can_access_direct_conversation(uuid, uuid) from public;
+grant execute on function public.can_access_direct_conversation(uuid, uuid) to authenticated;
+
 drop policy if exists "Participants can view direct conversations" on public.direct_conversations;
 create policy "Participants can view direct conversations" on public.direct_conversations
 for select to authenticated using (
-  auth.uid() in (user_one, user_two)
-  and exists (select 1 from public.user_profiles p where p.id = case when user_one = auth.uid() then user_two else user_one end and p.is_active = true)
+  public.can_access_direct_conversation(user_one, user_two)
 );
 
 drop policy if exists "Users can start a conversation with discoverable people" on public.direct_conversations;
 create policy "Users can start a conversation with discoverable people" on public.direct_conversations
 for insert to authenticated with check (
   auth.uid() in (user_one, user_two)
-  and exists (select 1 from public.user_profiles p where p.id = auth.uid() and p.is_active = true)
-  and exists (select 1 from public.user_profiles p where p.id = case when user_one = auth.uid() then user_two else user_one end and p.is_active = true and p.is_discoverable = true)
-  and exists (select 1 from public.site_settings s where s.key = 'private_messages_enabled' and s.value = 'true')
+  and public.can_start_direct_conversation(case when user_one = auth.uid() then user_two else user_one end)
 );
 
 drop policy if exists "Conversation participants can read messages" on public.direct_messages;
 create policy "Conversation participants can read messages" on public.direct_messages
 for select to authenticated using (exists (
   select 1 from public.direct_conversations c
-  join public.user_profiles a on a.id = c.user_one
-  join public.user_profiles b on b.id = c.user_two
-  where c.id = conversation_id and auth.uid() in (c.user_one, c.user_two) and a.is_active = true and b.is_active = true
+  where c.id = conversation_id and public.can_access_direct_conversation(c.user_one, c.user_two)
 ));
 
 drop policy if exists "Participants can send direct messages" on public.direct_messages;
@@ -68,7 +92,7 @@ for insert to authenticated with check (
   sender_id = auth.uid()
   and char_length(trim(body)) between 1 and 2000
   and exists (select 1 from public.site_settings s where s.key = 'private_messages_enabled' and s.value = 'true')
-  and exists (select 1 from public.direct_conversations c join public.user_profiles a on a.id = c.user_one join public.user_profiles b on b.id = c.user_two where c.id = conversation_id and auth.uid() in (c.user_one, c.user_two) and a.is_active = true and b.is_active = true)
+  and exists (select 1 from public.direct_conversations c where c.id = conversation_id and public.can_access_direct_conversation(c.user_one, c.user_two))
 );
 
 drop policy if exists "Admins can delete direct messages" on public.direct_messages;

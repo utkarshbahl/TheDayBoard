@@ -18,6 +18,20 @@
 .people-inbox-heading h2 { margin: 0; font-size: clamp(23px,3vw,32px); letter-spacing: -1px; }
 .find-person-link { color: var(--accent); font-size: 12px; font-weight: 800; text-decoration: none; }
 .find-person-link:hover { text-decoration: underline; }
+.people-inbox { margin-top: 0; }
+.people-sidebar-title,.conversation-list-title { margin: 0 8px 12px; font-size: 13px; letter-spacing: -.2px; }
+.people-sidebar .people-search { max-width: none; gap: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.people-sidebar .people-search > div { gap: 6px; }
+.people-sidebar .people-search > div > span { font-size: 12px; }
+.people-sidebar .people-search input { height: 38px; padding: 0 9px; border-radius: 9px; font-size: 11px; }
+.people-sidebar .people-search button { min-height: 38px; padding: 0 11px; border-radius: 9px; font-size: 10px; }
+.people-sidebar .people-status { min-height: 15px; margin: 7px 2px 10px; font-size: 10px; }
+.people-sidebar .people-result { min-height: 0; gap: 9px; margin: 0 0 15px; padding: 9px; border-radius: 12px; box-shadow: none; }
+.people-sidebar .person-avatar { width: 36px; height: 36px; flex-basis: 36px; font-size: 11px; }
+.people-sidebar .person-copy h2 { font-size: 11px; }
+.people-sidebar .person-copy p { font-size: 9px; }
+.people-sidebar .people-result button { min-height: 32px; padding: 0 9px; border-radius: 8px; font-size: 10px; }
+.conversation-list-title { margin-top: 16px; margin-bottom: 8px; }
 .people-status { min-height: 19px; margin: 13px 2px; color: var(--muted); font-size: 12px; }
 .people-result { display: flex; max-width: 720px; min-height: 90px; align-items: center; gap: 15px; margin-top: 18px; padding: 17px; border: 1px solid var(--glass-border); border-radius: 17px; background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
 .person-avatar { display: grid; width: 56px; height: 56px; flex: 0 0 56px; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-muted); color: var(--ink); font: 800 15px "DM Mono",monospace; }
@@ -51,11 +65,12 @@
   .people-search button { padding: 0 14px; }
   .people-result { flex-wrap: wrap; }
   .people-result button { width: 100%; }
-  .people-inbox { margin-top: 34px; }
-  .people-inbox-heading { align-items: center; }
+  .people-sidebar .people-result button { width: auto; }
+  .people-inbox { margin-top: 0; }
   .messages-layout { min-height: calc(100dvh - 300px); grid-template-columns: 1fr; border-radius: 16px; }
   .messages-layout aside { padding: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
-  .messages-layout aside h2 { display: none; }
+  .people-sidebar-title { display: block !important; margin-bottom: 9px !important; }
+  .conversation-list-title { display: none; }
   .conversation-list { display: flex; overflow-x: auto; }
   .conversation-item { width: 160px; min-width: 160px; }
   .message-thread { min-height: 360px; padding: 13px; }

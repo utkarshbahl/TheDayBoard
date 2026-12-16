@@ -9,11 +9,11 @@ if (form) {
   const auth = await supabase.auth.getSession();
   session = auth.data?.session ?? null;
   if (!session) {
-    status.textContent = "Sign in to search for people.";
+    status.textContent = "Sign in to search.";
     form.querySelector("button").disabled = true;
     const link = document.createElement("a"); link.href = "signin.html?return=people.html"; link.textContent = "Sign in"; status.append(" ", link);
   } else {
-    status.textContent = "Search by an exact @username.";
+    status.textContent = "Search by exact username.";
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const username = input.value.trim().replace(/^@+/, "").toLowerCase();
