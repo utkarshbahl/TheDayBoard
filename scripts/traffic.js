@@ -18,5 +18,9 @@ function getVisitorId() {
 
 const visitorId = getVisitorId();
 if (TRAFFIC_PAGE_PATHS.has(pagePath) && visitorId) {
-  void supabase.from("site_page_views").insert({ page_path: pagePath, visitor_id: visitorId });
+  void supabase.from("site_page_views").insert({ page_path: pagePath, visitor_id: visitorId }).then(({ error }) => {
+    if (error) console.warn("Page view could not be recorded.", { pagePath, error });
+  }).catch((error) => {
+    console.warn("Page view could not be recorded.", { pagePath, error });
+  });
 }

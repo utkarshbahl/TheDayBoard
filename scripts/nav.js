@@ -1,7 +1,7 @@
 import "./section-visibility.js?v=20261216-registry-v2";
 import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
-import "./traffic.js?v=20261216-registry";
+import "./traffic.js?v=20261217-traffic-refresh";
 import "./command-palette.js?v=3";
 import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js";
 import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261217-registry-nav-v1";

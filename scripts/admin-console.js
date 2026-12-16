@@ -17,11 +17,17 @@ import {
 } from "./profile-utils.js";
 import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
-import "./traffic.js?v=20261216-registry";
+import "./traffic.js?v=20261217-traffic-refresh";
 
 installSiteNavigation();
 
 const byId = (id) => document.getElementById(id);
+let overviewRefreshTimer = null;
+let overviewRefreshPending = false;
+let activeAdminSection = "traffic";
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && activeAdminSection === "traffic") void loadOverviewData();
+});
 const escapeHtml = (value) =>
   String(value ?? "").replace(/[&<>'"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[ch]);
 const csvCell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
@@ -206,6 +212,7 @@ function createSectionNav() {
 function setSection(section) {
   const validSections = ["traffic", "monitor", "users", "logs", "laundry", "mess", "surveys", "lost-found", "messages", "marks", "curriculum", "visibility", "order", "settings"];
   if (!validSections.includes(section)) section = "traffic";
+  activeAdminSection = section;
   try {
     localStorage.setItem("dayboard-admin-section", section);
   } catch (error) {
@@ -227,7 +234,17 @@ function setSection(section) {
   byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "order");
   byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "settings");
 
-  if (section === "traffic") void loadOverviewData();
+  if (section === "traffic") {
+    void loadOverviewData();
+    if (overviewRefreshTimer === null) {
+      overviewRefreshTimer = window.setInterval(() => {
+        if (document.visibilityState === "visible") void loadAnalytics();
+      }, 30000);
+    }
+  } else if (overviewRefreshTimer !== null) {
+    window.clearInterval(overviewRefreshTimer);
+    overviewRefreshTimer = null;
+  }
   if (section === "monitor") void loadDataMonitor();
   if (section === "users") void loadUsers(true);
   if (section === "logs") void loadAccessLogs(true);
@@ -445,7 +462,13 @@ async function loadLostFoundAdmin() {
 // --- Overview & Traffic ---
 
 async function loadOverviewData() {
-  await Promise.allSettled([loadAnalytics(), loadPulseSummary()]);
+  if (overviewRefreshPending) return;
+  overviewRefreshPending = true;
+  try {
+    await Promise.allSettled([loadAnalytics(), loadPulseSummary()]);
+  } finally {
+    overviewRefreshPending = false;
+  }
 }
 
 async function loadPulseSummary() {
@@ -486,8 +509,22 @@ async function loadPulseSummary() {
 }
 
 async function loadAnalytics() {
-  const { data, error } = await supabase.rpc("get_site_traffic_analytics");
-  if (error) throw error;
+  const status = byId("trafficStatus");
+  if (status) status.textContent = "Updating visit analytics…";
+  let result;
+  try {
+    result = await supabase.rpc("get_site_traffic_analytics");
+  } catch (error) {
+    console.error("Traffic analytics could not be refreshed.", error);
+    if (status) status.textContent = `Traffic analytics could not be refreshed: ${error.message || "Check your connection and try again."}`;
+    return;
+  }
+  const { data, error } = result;
+  if (error) {
+    console.error("Traffic analytics could not be refreshed.", error);
+    if (status) status.textContent = `Traffic analytics could not be refreshed: ${error.message}`;
+    return;
+  }
   byId("todayViews").textContent = data.today ?? 0;
   byId("weekViews").textContent = data.week ?? 0;
   byId("allViews").textContent = data.all ?? 0;
@@ -503,6 +540,7 @@ async function loadAnalytics() {
       return row;
     }),
   );
+  if (status) status.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}. Totals are unique visits; the page list shows views.`;
 }
 
 async function exportTraffic() {
