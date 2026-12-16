@@ -3,7 +3,8 @@ import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261216-registry";
 import "./command-palette.js?v=3";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js?v=20261217-quick-navigation-order";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261217-registry-nav-v1";
 import {
   clearCachedProfile,
   getInitials,
@@ -19,27 +20,7 @@ const NAV_ORDER = NAVIGATION_ORDER.map(([path]) => path);
 const NAV_ORDER_SET = new Set(NAV_ORDER);
 const root = document.documentElement;
 
-function installQuickNavigation() {
-  if (document.querySelector(".dayboard-quick-nav")) return;
-  const nav = document.createElement("nav");
-  nav.className = "dayboard-quick-nav";
-  nav.setAttribute("aria-label", "Quick navigation");
-  const current = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/i, "");
-  QUICK_NAVIGATION.forEach(({ path: href, label, iconPath }) => {
-    const link = document.createElement("a");
-    link.className = "nav-link";
-    link.href = href;
-    if (href === "people.html") link.dataset.feature = "people-messages";
-    link.setAttribute("aria-label", label);
-    link.title = label;
-    link.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${iconPath}"/></svg><span class="dayboard-nav-label">${label}</span>`;
-    if (current === href.replace(/\.html$/i, "") || (href === "people.html" && current === "messages")) link.setAttribute("aria-current", "page");
-    nav.append(link);
-  });
-  document.body.append(nav);
-}
-
-installQuickNavigation();
+installSiteNavigation();
 
 const getUserName = (session, profile = null) => {
   const metadata = session?.user?.user_metadata ?? {};
@@ -178,45 +159,6 @@ const normalizeNavigationOrder = (value) => {
   return order.length ? order : null;
 };
 
-function installNavigationLinks() {
-  const managedNavigation = [
-    [".nav-links", "nav-link"],
-    [".campus-dropdown", "campus-nav-link"],
-  ];
-  const currentPage = location.pathname.split("/").pop() || "index.html";
-  const hiddenSections = new Set((root.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
-
-  managedNavigation.forEach(([selector, className]) => {
-    document.querySelectorAll(selector).forEach((nav) => {
-      const existingLinks = new Map([...nav.querySelectorAll(":scope > a[href]")].map((link) => [link.getAttribute("href"), link]));
-      const startLinks = [existingLinks.get("index.html")].filter(Boolean);
-      const endLinks = [existingLinks.get("profile.html")].filter(Boolean);
-      const sectionLinks = NAVIGATION_ORDER.map(([path, label, sectionKey]) => {
-        const link = existingLinks.get(path) ?? document.createElement("a");
-        link.className = className;
-        link.href = path;
-        link.dataset.feature = sectionKey;
-        link.hidden = hiddenSections.has(sectionKey);
-        if (path === currentPage) link.setAttribute("aria-current", "page");
-        else link.removeAttribute("aria-current");
-        if (className === "campus-nav-link") {
-          const title = document.createElement("span");
-          title.textContent = label;
-          const arrow = document.createElement("span");
-          arrow.className = "campus-link-arrow";
-          arrow.setAttribute("aria-hidden", "true");
-          link.replaceChildren(title, arrow);
-        } else {
-          link.textContent = label;
-        }
-        return link;
-      });
-      const labels = [...nav.children].filter((child) => child.classList.contains("campus-dropdown-label"));
-      nav.replaceChildren(...labels, ...startLinks, ...sectionLinks, ...endLinks);
-    });
-  });
-}
-
 function installHomeCards() {
   const grid = document.querySelector('.service-grid[aria-label="Pages"]');
   if (!grid || grid.dataset.registryReady === "true") return;
@@ -248,17 +190,7 @@ const applyNavigationOrder = (value) => {
   const order = normalizeNavigationOrder(value);
   if (!order) return;
 
-  document.querySelectorAll(".nav-links, .campus-dropdown").forEach((nav) => {
-    const links = new Map([...nav.querySelectorAll("a[href]")].map((link) => [link.getAttribute("href"), link]));
-    const homeLink = links.get("index.html");
-    const profileLink = links.get("profile.html");
-    if (homeLink) nav.append(homeLink);
-    order.forEach((path) => {
-      const link = links.get(path);
-      if (link) nav.append(link);
-    });
-    if (profileLink) nav.append(profileLink);
-  });
+  updateSiteNavigationOrder(order);
 
   const grid = document.querySelector('.service-grid[aria-label="Pages"]');
   if (grid) {
@@ -289,7 +221,6 @@ const applyNavigationOrder = (value) => {
   }
 };
 
-installNavigationLinks();
 installHomeCards();
 
 const readLocalSetting = (key) => {

@@ -46,22 +46,9 @@
           <span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span></span>
           <span class="campus-chevron" aria-hidden="true"></span>
         </summary>
-        <nav class="campus-dropdown" aria-label="Admin navigation">
-          <span class="campus-dropdown-label">Shortcuts</span>
-          <a class="campus-nav-link" href="index.html"><span>Public Home</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
-          <a class="campus-nav-link" href="laundry.html"><span>Laundry</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
-          <a class="campus-nav-link" href="mess-menu.html"><span>Mess Menu</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
-          <a class="campus-nav-link" href="profile.html"><span>My Profile</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
-          <a class="campus-nav-link" href="staff.html"><span>Staff Desk</span><span class="campus-link-arrow" aria-hidden="true"></span></a>
-        </nav>
+        <nav class="campus-dropdown" aria-label="Admin navigation"><span class="campus-dropdown-label">Shortcuts</span></nav>
       </details>
-      <div class="nav-links" aria-label="Quick links">
-        <a class="nav-link" href="index.html">Home</a>
-        <a class="nav-link" href="laundry.html">Laundry</a>
-        <a class="nav-link" href="mess-menu.html">Mess</a>
-        <a class="nav-link" href="profile.html">Profile</a>
-        <a class="nav-link" href="staff.html">Staff Desk</a>
-      </div>
+      <div class="nav-links" aria-label="Quick links"></div>
     </div>
     <div class="nav-actions">
       <button class="theme-toggle" id="adminThemeToggle" type="button" aria-label="Toggle Dusk dark mode" aria-pressed="false">
@@ -71,11 +58,7 @@
     </div>
   </nav>
 
-  <nav class="dayboard-quick-nav" aria-label="Quick navigation">
-    <a class="nav-link" href="index.html" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6"/></svg><span class="dayboard-nav-label">Home</span></a>
-    <a class="nav-link" href="people.html" data-feature="people-messages" aria-label="People"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg><span class="dayboard-nav-label">People</span></a>
-    <a class="nav-link" href="profile.html" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg><span class="dayboard-nav-label">Profile</span></a>
-  </nav>
+
 
   <main class="admin-main wrap">
     <section class="admin-login" id="adminLogin">
@@ -241,7 +224,7 @@
     <a class="admin-access" href="index.html">Public Home</a>
   </footer>
 
-  <script type="module" src="scripts/admin-console.js?v=13"></script>
+  <script type="module" src="scripts/admin-console.js?v=15"></script>
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.update())).catch(() => {});

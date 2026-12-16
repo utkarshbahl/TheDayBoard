@@ -4,11 +4,12 @@ export const SITE_SECTIONS = [
   {
     id: "home", path: "/", title: "Home", trackTraffic: true,
     quickNavigation: { path: "index.html", label: "Home", iconPath: "M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6" },
+    adminShortcut: { path: "index.html", label: "Public Home" },
   },
   { id: "about", path: "/about", title: "About", trackTraffic: true },
-  { id: "signin", path: "/signin", title: "Sign in", trackTraffic: true },
+  { id: "signin", path: "/signin", title: "Sign in", trackTraffic: true, headerAction: { path: "signin.html", label: "Sign in", className: "sign-in-link" } },
   { id: "admin", path: "/admin", title: "Admin console", trackTraffic: true },
-  { id: "staff", path: "/staff", title: "Laundry staff", trackTraffic: true },
+  { id: "staff", path: "/staff", title: "Laundry staff", trackTraffic: true, adminShortcut: { path: "staff.html", label: "Staff Desk" }, adminAction: { path: "staff.html", label: "Staff Desk" } },
   {
     id: "laundry", path: "/laundry", title: "Laundry status", trackTraffic: true,
     visibilityKey: "laundry", visibilityControl: true,
@@ -74,11 +75,12 @@ export const SITE_SECTIONS = [
   {
     id: "people", path: "/people", title: "People & Messages", trackTraffic: true,
     visibilityKey: "people-messages", visibilityControl: true,
-    quickNavigation: { path: "people.html", label: "Messages", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
+    quickNavigation: { path: "people.html", label: "Messages", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", featureKey: "people-messages", activePaths: ["people.html", "messages.html"] },
   },
   {
     id: "profile", path: "/profile", title: "User profiles", trackTraffic: true,
     quickNavigation: { path: "profile.html", label: "Profile", iconPath: "M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
+    adminShortcut: { path: "profile.html", label: "My Profile" },
   },
   { id: "messages", path: "/messages", title: "Private messages", trackTraffic: true, visibilityKey: "people-messages" },
   { id: "retired-study", path: "/study", title: "Retired page (historical visits)", trackTraffic: false },
@@ -94,6 +96,18 @@ export const NAVIGATION_ORDER = SITE_SECTIONS
 export const QUICK_NAVIGATION = SITE_SECTIONS
   .filter((section) => section.quickNavigation)
   .map(({ quickNavigation }) => quickNavigation);
+
+export const ADMIN_SHORTCUTS = SITE_SECTIONS
+  .filter((section) => section.adminShortcut)
+  .map(({ adminShortcut }) => adminShortcut);
+
+export const ADMIN_ACTIONS = SITE_SECTIONS
+  .filter((section) => section.adminAction)
+  .map(({ adminAction }) => adminAction);
+
+export const HEADER_ACTIONS = SITE_SECTIONS
+  .filter((section) => section.headerAction)
+  .map(({ headerAction }) => headerAction);
 
 export const VISIBILITY_SECTIONS = SITE_SECTIONS
   .filter((section) => section.visibilityControl)

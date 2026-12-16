@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261217-registry-nav-v1";
 import { initializeMarksAdmin, loadMarksAdmin } from "./marks-calculator.js";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { MESS_DAYS, createMessMenuDataFromTable, isValidMessMenuData } from "./mess-menu-data.js";
@@ -17,6 +18,8 @@ import {
 import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261216-registry";
+
+installSiteNavigation();
 
 const byId = (id) => document.getElementById(id);
 const escapeHtml = (value) =>
@@ -1870,12 +1873,14 @@ async function loadOrder() {
   const allowedPaths = new Set(orderedSections.map(([path]) => path));
   const saved = [...new Set((data?.value?.split(",") ?? []).map((item) => item.trim()).filter((path) => allowedPaths.has(path)))];
   const order = [...saved, ...orderedSections.map(([path]) => path).filter((path) => !saved.includes(path))];
+  updateSiteNavigationOrder(order);
   renderOrderItems(order);
 }
 
 async function saveOrder() {
   const value = [...document.querySelectorAll(".section-order-item")].map((item) => item.dataset.path).join(",");
   const error = await saveSiteSettingsPairs([{ key: "nav_order", value }]);
+  if (!error) updateSiteNavigationOrder(value.split(","));
   byId("sectionOrderMessage").textContent = error
     ? `Order could not be saved: ${error.message}`
     : "Order saved. Reload public pages to apply.";
