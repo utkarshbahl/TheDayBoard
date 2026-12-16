@@ -124,7 +124,9 @@ if (list && form) {
             });
             restrict.disabled = false;
             if (error) {
-              status.textContent = `Posting restriction could not be applied: ${error.message}`;
+              status.textContent = error.code === "PGRST202" && error.message.includes("admin_restrict_community_chat_user")
+                ? "Posting restrictions are not set up yet. Run supabase-migration-community-chat-moderation.sql in the Supabase SQL Editor."
+                : `Posting restriction could not be applied: ${error.message}`;
               console.error("Community chat posting restriction could not be applied.", error);
               return;
             }
