@@ -34,6 +34,7 @@
 .conversation-list-title { margin-top: 16px; margin-bottom: 8px; }
 .people-status { min-height: 19px; margin: 13px 2px; color: var(--muted); font-size: 12px; }
 .people-result { display: flex; max-width: 720px; min-height: 90px; align-items: center; gap: 15px; margin-top: 18px; padding: 17px; border: 1px solid var(--glass-border); border-radius: 17px; background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
+.people-result[hidden] { display: none !important; }
 .person-avatar { display: grid; width: 56px; height: 56px; flex: 0 0 56px; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-muted); color: var(--ink); font: 800 15px "DM Mono",monospace; }
 .person-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .person-copy { min-width: 0; flex: 1; }
@@ -56,7 +57,7 @@
 .message-bubble p { margin: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.55; white-space: pre-wrap; }
 .message-bubble time { display: block; margin-top: 5px; opacity: .7; font: 9px "DM Mono",monospace; }
 .send-message-form { display: flex; align-items: flex-end; gap: 9px; }
-.send-message-form textarea { min-height: 44px; max-height: 140px; flex: 1; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; outline-color: var(--accent); background: var(--surface); color: var(--ink); font: 12px Manrope,Arial,sans-serif; resize: vertical; }
+.send-message-form textarea { min-height: 44px; max-height: 160px; flex: 1; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; outline-color: var(--accent); background: var(--surface); color: var(--ink); font: 12px Manrope,Arial,sans-serif; resize: none; overflow-y: hidden; }
 .thread-heading { display: flex; align-items: center; gap: 8px; }
 .thread-back { display: none; }
 #messagesStatus { display: none !important; }

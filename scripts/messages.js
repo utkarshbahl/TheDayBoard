@@ -9,6 +9,12 @@ if (list) {
   const status = document.querySelector("#messagesStatus");
   const layout = document.querySelector(".messages-layout");
   const back = document.querySelector("#threadBack");
+  const resizeComposer = () => {
+    body.style.height = "auto";
+    const maxHeight = 160;
+    body.style.height = `${Math.min(body.scrollHeight, maxHeight)}px`;
+    body.style.overflowY = body.scrollHeight > maxHeight ? "auto" : "hidden";
+  };
   let session = (await supabase.auth.getSession()).data?.session ?? null;
   let currentId = new URLSearchParams(location.search).get("c");
   let conversations = [];
@@ -22,6 +28,8 @@ if (list) {
     syncMobileView();
     void renderThread();
   });
+  body.addEventListener("input", resizeComposer);
+  resizeComposer();
   const loadConversations = async () => {
     const { data, error } = await supabase.rpc("list_direct_conversations");
     if (error) { status.textContent = `Messages are unavailable: ${error.message}`; return; }
@@ -47,9 +55,10 @@ if (list) {
     heading.textContent = conversation ? `${conversation.display_name} · @${conversation.username}` : "Choose a conversation";
     body.disabled = !conversation; form.querySelector("button").disabled = !conversation;
     if (!conversation) { thread.replaceChildren(); return; }
-    const { data, error } = await supabase.from("direct_messages").select("id,sender_id,body,created_at").eq("conversation_id", currentId).order("created_at", { ascending: true }).limit(300);
+    const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const { data, error } = await supabase.from("direct_messages").select("id,sender_id,body,created_at").eq("conversation_id", currentId).gte("created_at", cutoff).order("created_at", { ascending: false }).limit(300);
     if (error) { status.textContent = `Could not load messages: ${error.message}`; return; }
-    thread.replaceChildren(...(data ?? []).map((message) => {
+    thread.replaceChildren(...(data ?? []).reverse().map((message) => {
       const article = document.createElement("article"); article.className = `message-bubble${message.sender_id === session.user.id ? " is-mine" : ""}`;
       const text = document.createElement("p"); text.textContent = message.body;
       const time = document.createElement("time"); time.dateTime = message.created_at; time.textContent = new Date(message.created_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
@@ -70,7 +79,7 @@ if (list) {
       const { error } = await supabase.from("direct_messages").insert({ conversation_id: currentId, sender_id: session.user.id, body: value });
       button.disabled = false;
       if (error) { status.textContent = `Message could not be sent: ${error.message}`; return; }
-      body.value = ""; status.textContent = "Message sent."; await loadConversations();
+      body.value = ""; resizeComposer(); status.textContent = "Message sent."; await loadConversations();
     });
     body.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;

@@ -142,6 +142,7 @@ async function pollIncomingMessages() {
   const { data, error } = await supabase
     .from("direct_messages")
     .select("id,sender_id,body,conversation_id,created_at")
+    .gte("created_at", new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString())
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) return;
