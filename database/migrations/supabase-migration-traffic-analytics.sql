@@ -4,7 +4,7 @@
 
 create table if not exists public.site_page_views (
   id bigint generated always as identity primary key,
-  page_path text not null check (page_path in ('/', '/laundry', '/mess-menu', '/bus-timings', '/campus-map', '/curriculum', '/placements', '/clubs', '/surveys')),
+  page_path text not null,
   visitor_id uuid not null,
   created_at timestamptz not null default now()
 );
@@ -12,8 +12,6 @@ create table if not exists public.site_page_views (
 -- Safe to run if the earlier page-view-only migration was already applied.
 alter table public.site_page_views add column if not exists visitor_id uuid;
 alter table public.site_page_views drop constraint if exists site_page_views_page_path_check;
-alter table public.site_page_views add constraint site_page_views_page_path_check
-  check (page_path in ('/', '/laundry', '/mess-menu', '/bus-timings', '/campus-map', '/curriculum', '/placements', '/clubs', '/surveys'));
 
 create index if not exists site_page_views_created_at_idx on public.site_page_views (created_at desc);
 

@@ -16,25 +16,6 @@ drop function if exists public.get_public_profiles(text);
 alter table public.site_section_visibility
   drop constraint if exists site_section_visibility_section_key_check;
 
-alter table public.site_section_visibility
-  add constraint site_section_visibility_section_key_check
-  check (section_key in (
-    'laundry',
-    'mess',
-    'bus',
-    'curriculum',
-    'placements',
-    'campus-map',
-    'clubs',
-    'surveys',
-    'eateries',
-    'study',
-    'study-board',
-    'countdowns',
-    'ai-chat',
-    'auth'
-  ));
-
 insert into public.site_section_visibility (section_key, is_public)
 values
   ('eateries', true),
@@ -45,23 +26,6 @@ on conflict (section_key) do nothing;
 
 alter table public.site_page_views
   drop constraint if exists site_page_views_page_path_check;
-
-alter table public.site_page_views
-  add constraint site_page_views_page_path_check
-  check (page_path in (
-    '/',
-    '/laundry',
-    '/mess-menu',
-    '/bus-timings',
-    '/campus-map',
-    '/curriculum',
-    '/placements',
-    '/clubs',
-    '/surveys',
-    '/eateries',
-    '/profile',
-    '/study'
-  ));
 
 -- 2. Allow users to opt out of exact @username lookup
 alter table public.user_profiles

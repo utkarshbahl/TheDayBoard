@@ -2,28 +2,13 @@
   -- Stores the public visibility of each campus service independently.
 
   create table if not exists public.site_section_visibility (
-    section_key text primary key check (section_key in (
-      'laundry',
-      'mess',
-      'bus',
-      'curriculum',
-      'placements',
-      'campus-map',
-      'clubs',
-      'surveys',
-      'eateries',
-      'ai-chat',
-      'auth'
-    )),
+    section_key text primary key,
     is_public boolean not null default true,
     updated_at timestamptz not null default now()
   );
 
   alter table public.site_section_visibility
     drop constraint if exists site_section_visibility_section_key_check;
-  alter table public.site_section_visibility
-    add constraint site_section_visibility_section_key_check
-    check (section_key in ('laundry', 'mess', 'bus', 'curriculum', 'placements', 'campus-map', 'clubs', 'surveys', 'eateries', 'ai-chat', 'auth'));
 
   -- Upgrade an existing installation with the login visibility row.
   insert into public.site_section_visibility (section_key, is_public)

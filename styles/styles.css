@@ -270,36 +270,9 @@ html[data-theme="dusk"].enhanced-ui body {
   .enhanced-ui [data-reveal] { opacity: 1; transform: none; }
 }
 
-html[data-hidden-sections~="laundry"] .nav-links a[href="laundry.html"],
-html[data-hidden-sections~="laundry"] .campus-dropdown a[href="laundry.html"],
-html[data-hidden-sections~="laundry"] .service-grid a[href="laundry.html"],
-html[data-hidden-sections~="mess"] .nav-links a[href="mess-menu.html"],
-html[data-hidden-sections~="mess"] .campus-dropdown a[href="mess-menu.html"],
-html[data-hidden-sections~="mess"] .service-grid a[href="mess-menu.html"],
-html[data-hidden-sections~="bus"] .nav-links a[href="bus-timings.html"],
-html[data-hidden-sections~="bus"] .campus-dropdown a[href="bus-timings.html"],
-html[data-hidden-sections~="bus"] .service-grid a[href="bus-timings.html"],
-html[data-hidden-sections~="curriculum"] .nav-links a[href="curriculum.html"],
-html[data-hidden-sections~="curriculum"] .campus-dropdown a[href="curriculum.html"],
-html[data-hidden-sections~="curriculum"] .service-grid a[href="curriculum.html"],
-html[data-hidden-sections~="placements"] .nav-links a[href="placements.html"],
-html[data-hidden-sections~="placements"] .campus-dropdown a[href="placements.html"],
-html[data-hidden-sections~="placements"] .service-grid a[href="placements.html"],
-html[data-hidden-sections~="campus-map"] .nav-links a[href="campus-map.html"],
-html[data-hidden-sections~="campus-map"] .campus-dropdown a[href="campus-map.html"],
-html[data-hidden-sections~="campus-map"] .service-grid a[href="campus-map.html"],
-html[data-hidden-sections~="clubs"] .nav-links a[href="clubs.html"],
-html[data-hidden-sections~="clubs"] .campus-dropdown a[href="clubs.html"],
-html[data-hidden-sections~="clubs"] .service-grid a[href="clubs.html"],
-html[data-hidden-sections~="surveys"] .nav-links a[href="surveys.html"],
-html[data-hidden-sections~="surveys"] .campus-dropdown a[href="surveys.html"],
-html[data-hidden-sections~="surveys"] .service-grid a[href="surveys.html"],
-html[data-hidden-sections~="eateries"] .nav-links a[href="eateries.html"],
-html[data-hidden-sections~="eateries"] .campus-dropdown a[href="eateries.html"],
-html[data-hidden-sections~="eateries"] .service-grid a[href="eateries.html"],
-html[data-hidden-sections~="lost-found"] .service-grid a[href="lost-found.html"]
-  display: none !important;
-}
+.enhanced-ui .nav-links a[hidden],
+.enhanced-ui .campus-dropdown a[hidden],
+.enhanced-ui .service-grid a[hidden] { display: none !important; }
 
 .sign-in-link.is-signed-in {
   gap: 7px;

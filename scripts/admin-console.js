@@ -2,7 +2,11 @@ import { supabase } from "./supabase.js";
 import { initializeMarksAdmin, loadMarksAdmin } from "./marks-calculator.js";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { MESS_DAYS, createMessMenuDataFromTable, isValidMessMenuData } from "./mess-menu-data.js";
-import { NAVIGATION_ORDER as orderedSections, VISIBILITY_SECTIONS as sections } from "./site-sections.js";
+import {
+  NAVIGATION_ORDER as orderedSections,
+  PAGE_TITLE_BY_PATH as pageNames,
+  VISIBILITY_SECTIONS as sections,
+} from "./site-sections.js";
 import {
   getInitials,
   isSafeAvatarUrl,
@@ -12,6 +16,7 @@ import {
 } from "./profile-utils.js";
 import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
+import "./traffic.js?v=20261216-registry";
 
 const byId = (id) => document.getElementById(id);
 const escapeHtml = (value) =>
@@ -70,25 +75,6 @@ function bindToggleButtons(root = document) {
 function syncToggleButtons(root = document) {
   root.querySelectorAll(".toggle-button[data-toggle-for]").forEach((button) => button._syncToggle?.());
 }
-
-const pageNames = {
-  "/": "Home",
-  "/about": "About",
-  "/laundry": "Laundry status",
-  "/mess-menu": "Mess menu",
-  "/bus-timings": "Bus timings",
-  "/campus-map": "Campus map",
-  "/curriculum": "Academics",
-  "/placements": "Placements",
-  "/clubs": "Campus clubs",
-  "/surveys": "Campus opinions",
-  "/eateries": "Eateries",
-  "/other": "Other",
-  "/lost-found": "Lost & Found",
-  "/speed-test": "Wi-Fi Speed Test",
-  "/study": "Retired page (historical visits)",
-  "/profile": "User profiles",
-};
 
 let adminUsers = [];
 let adminAccessLogs = [];
@@ -1774,6 +1760,11 @@ function renderVisibility(panel, rows) {
 }
 
 async function loadVisibility(panel) {
+  const defaults = sections.map(([section_key]) => ({ section_key, is_public: true }));
+  const { error: seedError } = await supabase
+    .from("site_section_visibility")
+    .upsert(defaults, { onConflict: "section_key", ignoreDuplicates: true });
+  if (seedError) throw seedError;
   const { data, error } = await supabase.from("site_section_visibility").select("section_key, is_public").order("section_key");
   if (error) throw error;
   renderVisibility(panel, data ?? []);

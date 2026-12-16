@@ -1,6 +1,7 @@
 import { supabase } from "./supabase.js";
 import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
+import "./traffic.js?v=20261216-registry";
 
 const byId = (id) => document.getElementById(id);
 

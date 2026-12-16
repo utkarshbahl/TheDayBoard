@@ -1,8 +1,9 @@
-import "./section-visibility.js?v=20261216-complete-navigation";
+import "./section-visibility.js?v=20261216-registry-v2";
 import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
+import "./traffic.js?v=20261216-registry";
 import "./command-palette.js?v=3";
-import { NAVIGATION_ORDER } from "./site-sections.js";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js";
 import {
   clearCachedProfile,
   getInitials,
@@ -165,31 +166,60 @@ function installNavigationLinks() {
 
   managedNavigation.forEach(([selector, className]) => {
     document.querySelectorAll(selector).forEach((nav) => {
-      NAVIGATION_ORDER.forEach(([path, label, sectionKey]) => {
-        let link = nav.querySelector(`:scope > a[href="${path}"]`);
-        if (!link) {
-          link = document.createElement("a");
-          link.className = className;
-          link.href = path;
-          link.dataset.feature = sectionKey;
-          if (className === "campus-nav-link") {
-            const title = document.createElement("span");
-            title.textContent = label;
-            const arrow = document.createElement("span");
-            arrow.className = "campus-link-arrow";
-            arrow.setAttribute("aria-hidden", "true");
-            link.append(title, arrow);
-          } else {
-            link.textContent = label;
-          }
-          nav.append(link);
-        }
+      const existingLinks = new Map([...nav.querySelectorAll(":scope > a[href]")].map((link) => [link.getAttribute("href"), link]));
+      const startLinks = [existingLinks.get("index.html")].filter(Boolean);
+      const endLinks = [existingLinks.get("profile.html")].filter(Boolean);
+      const sectionLinks = NAVIGATION_ORDER.map(([path, label, sectionKey]) => {
+        const link = existingLinks.get(path) ?? document.createElement("a");
+        link.className = className;
+        link.href = path;
         link.dataset.feature = sectionKey;
         link.hidden = hiddenSections.has(sectionKey);
         if (path === currentPage) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+        if (className === "campus-nav-link") {
+          const title = document.createElement("span");
+          title.textContent = label;
+          const arrow = document.createElement("span");
+          arrow.className = "campus-link-arrow";
+          arrow.setAttribute("aria-hidden", "true");
+          link.replaceChildren(title, arrow);
+        } else {
+          link.textContent = label;
+        }
+        return link;
       });
+      const labels = [...nav.children].filter((child) => child.classList.contains("campus-dropdown-label"));
+      nav.replaceChildren(...labels, ...startLinks, ...sectionLinks, ...endLinks);
     });
   });
+}
+
+function installHomeCards() {
+  const grid = document.querySelector('.service-grid[aria-label="Pages"]');
+  if (!grid || grid.dataset.registryReady === "true") return;
+  grid.dataset.registryReady = "true";
+  const hiddenSections = new Set((root.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
+  grid.replaceChildren(...HOME_PAGE_CARDS.map((entry, index) => {
+    const card = document.createElement("a");
+    card.className = "service-card";
+    card.href = entry.path.replace(/^\//, "") + ".html";
+    card.dataset.feature = entry.visibilityKey;
+    card.hidden = hiddenSections.has(entry.visibilityKey);
+
+    const number = document.createElement("span");
+    number.className = "service-number";
+    number.textContent = String(index + 4).padStart(2, "0");
+    const title = document.createElement("strong");
+    title.textContent = entry.title;
+    const description = document.createElement("small");
+    description.textContent = entry.description;
+    const arrow = document.createElement("i");
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "→";
+    card.append(number, title, description, arrow);
+    return card;
+  }));
 }
 
 const applyNavigationOrder = (value) => {
@@ -208,23 +238,37 @@ const applyNavigationOrder = (value) => {
     if (profileLink) nav.append(profileLink);
   });
 
-  const grid = document.querySelector(".service-grid");
-  if (!grid) return;
-  const cards = new Map([...grid.querySelectorAll(".service-card")].map((card) => [
-    new URL(card.href, location.href).pathname.split("/").pop() || "index.html",
-    card,
-  ]));
-  order.forEach((path) => {
-    const card = cards.get(path);
-    if (card) grid.append(card);
-  });
-  [...grid.querySelectorAll(":scope > .service-card")].forEach((card, index) => {
-    const number = card.querySelector(".service-number");
-    if (number) number.textContent = String(index + 4).padStart(2, "0");
-  });
+  const grid = document.querySelector('.service-grid[aria-label="Pages"]');
+  if (grid) {
+    const cards = new Map([...grid.querySelectorAll(":scope > .service-card")].map((card) => [
+      new URL(card.href, location.href).pathname.split("/").pop() || "index.html",
+      card,
+    ]));
+    order.forEach((path) => {
+      const card = cards.get(path);
+      if (card) grid.append(card);
+    });
+    [...grid.querySelectorAll(":scope > .service-card")].forEach((card, index) => {
+      const number = card.querySelector(".service-number");
+      if (number) number.textContent = String(index + 4).padStart(2, "0");
+    });
+  }
+
+  const dashboard = document.querySelector(".campus-dashboard .dashboard-grid");
+  if (dashboard) {
+    const cards = new Map([...dashboard.querySelectorAll(":scope > .dashboard-card")].map((card) => [
+      new URL(card.href, location.href).pathname.split("/").pop() || "index.html",
+      card,
+    ]));
+    order.forEach((path) => {
+      const card = cards.get(path);
+      if (card) dashboard.append(card);
+    });
+  }
 };
 
 installNavigationLinks();
+installHomeCards();
 
 const readLocalSetting = (key) => {
   try {

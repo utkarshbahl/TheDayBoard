@@ -1,1 +1,22 @@
-import{supabase as s}from"./supabase.js";const t=new Set(["/","/laundry","/mess-menu","/bus-timings","/campus-map","/curriculum","/placements","/clubs","/surveys","/eateries","/other","/lost-found","/speed-test","/about","/profile"]),e=location.pathname.replace(/\.html$/,"").replace(/\/index$/,"/")||"/";const n=function(){try{const s=sessionStorage.getItem("lnmiit-campus-session-id");if(s)return s;if(!crypto.randomUUID)return null;const t=crypto.randomUUID();return sessionStorage.setItem("lnmiit-campus-session-id",t),t}catch{return null}}();t.has(e)&&n&&s.from("site_page_views").insert({page_path:e,visitor_id:n}).then(()=>{});
+import { supabase } from "./supabase.js";
+import { TRAFFIC_PAGE_PATHS } from "./site-sections.js";
+
+const pagePath = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
+
+function getVisitorId() {
+  try {
+    const cachedId = sessionStorage.getItem("lnmiit-campus-session-id");
+    if (cachedId) return cachedId;
+    if (!crypto.randomUUID) return null;
+    const visitorId = crypto.randomUUID();
+    sessionStorage.setItem("lnmiit-campus-session-id", visitorId);
+    return visitorId;
+  } catch {
+    return null;
+  }
+}
+
+const visitorId = getVisitorId();
+if (TRAFFIC_PAGE_PATHS.has(pagePath) && visitorId) {
+  void supabase.from("site_page_views").insert({ page_path: pagePath, visitor_id: visitorId });
+}

@@ -317,7 +317,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
 .traffic-stat span,
 .users-admin-total small {
   display: block;
-  color: var(--accent);
+  color: #d5deef;
   font: 800 10px "DM Mono", monospace;
   letter-spacing: 1px;
 }

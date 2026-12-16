@@ -3,22 +3,14 @@
 -- and Lost & Found migrations.
 
 alter table public.site_page_views drop constraint if exists site_page_views_page_path_check;
-alter table public.site_page_views add constraint site_page_views_page_path_check
-  check (page_path in (
-    '/', '/about', '/laundry', '/mess-menu', '/bus-timings', '/campus-map',
-    '/curriculum', '/placements', '/clubs', '/surveys', '/eateries',
-    '/other', '/lost-found', '/speed-test', '/profile', '/study'
-  )) not valid;
-
 alter table public.site_section_visibility
   drop constraint if exists site_section_visibility_section_key_check;
-alter table public.site_section_visibility
-  add constraint site_section_visibility_section_key_check
-  check (section_key in (
-    'auth', 'laundry', 'mess', 'bus', 'curriculum', 'placements',
-    'campus-map', 'clubs', 'surveys', 'eateries', 'lost-found', 'other',
-    'community-chat', 'speed-test', 'study', 'study-board', 'countdowns', 'ai-chat'
-  )) not valid;
+
+grant insert on public.site_section_visibility to authenticated;
+drop policy if exists "Admins can insert section visibility" on public.site_section_visibility;
+create policy "Admins can insert section visibility"
+  on public.site_section_visibility for insert to authenticated
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 insert into public.site_section_visibility (section_key, is_public)
 values ('lost-found', true)

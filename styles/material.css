@@ -1,6 +1,5 @@
 /* Material-inspired visual system for TheDayBoard */
 :root {
-  color-scheme: light;
   --ink: #1b1b1f;
   --paper: #f7f7fb;
   --surface: #ffffff;
@@ -410,4 +409,28 @@ html[data-theme="dusk"] .admin-page .survey-toggle-card > .toggle-button[data-ch
   .admin-page .survey-toggle-card > .toggle-button[data-checked="true"]::before { left: 21px; }
   .admin-page .settings-admin-actions { justify-content: flex-start; }
   .admin-page .admin-modal-actions { justify-content: flex-end; }
+}
+
+
+/* Keep form text readable in both themes, including browser-suggested values. */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  background-color: var(--surface-muted);
+  color: var(--ink);
+}
+input::placeholder,
+textarea::placeholder {
+  color: color-mix(in srgb, var(--ink) 72%, var(--surface-muted));
+  opacity: 1;
+}
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  -webkit-box-shadow: 0 0 0 1000px var(--surface-muted) inset;
+  transition: background-color 999999s ease-out 0s;
 }
