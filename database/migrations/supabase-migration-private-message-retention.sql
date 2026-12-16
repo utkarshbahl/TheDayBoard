@@ -22,22 +22,8 @@ $$;
 
 revoke all on function public.cleanup_expired_direct_messages() from public, anon, authenticated;
 
-create or replace function public.cleanup_direct_messages_after_insert()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  perform public.cleanup_expired_direct_messages();
-  return null;
-end;
-$$;
-
 drop trigger if exists direct_messages_cleanup_expired on public.direct_messages;
-create trigger direct_messages_cleanup_expired
-  after insert on public.direct_messages
-  for each statement execute function public.cleanup_direct_messages_after_insert();
+drop function if exists public.cleanup_direct_messages_after_insert();
 
 do $$
 declare
