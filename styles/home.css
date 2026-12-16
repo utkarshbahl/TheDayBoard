@@ -580,3 +580,5 @@ html[data-theme="dusk"] .quick-access-heading button:hover {
     grid-template-columns: 1fr;
   }
 }
+
+.home-countdown-strip{grid-template-columns:minmax(0,1fr)}

@@ -19,7 +19,7 @@ const steps = [
   },
   {
     title: "More campus tools",
-    text: "The home page also links to curriculum resources, campus locations, clubs, student opinions, placement updates, eateries, a study room, and personal countdowns.",
+    text: "The home page also links to curriculum resources, campus locations, clubs, student opinions, placement updates, eateries, and personal countdowns.",
     target: { website: ".service-grid", profile: ".campus-menu" },
   },
   {

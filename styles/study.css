@@ -665,3 +665,5 @@ html[data-theme="dusk"] .member-card {
     grid-template-columns: 1fr;
   }
 }
+
+.countdown-grid{grid-template-columns:minmax(0,760px)}

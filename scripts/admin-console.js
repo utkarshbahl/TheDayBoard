@@ -82,7 +82,7 @@ const pageNames = {
   "/surveys": "Campus opinions",
   "/eateries": "Eateries",
   "/profile": "User profiles",
-  "/study": "Study & countdowns",
+  "/study": "Countdowns",
 };
 
 const sections = [
@@ -98,8 +98,7 @@ const sections = [
   ["eateries", "Eateries"],
   ["other", "Other"],
   ["community-chat", "Community chat"],
-  ["study", "Study & countdowns (page)"],
-  ["study-board", "Group study timer & board"],
+  ["study", "Countdowns (page)"],
   ["countdowns", "Synced countdowns"],
 ];
 
@@ -113,7 +112,7 @@ const orderedSections = [
   ["clubs.html", "Clubs"],
   ["surveys.html", "Opinions"],
   ["eateries.html", "Eateries"],
-  ["study.html", "Study"],
+  ["study.html", "Countdowns"],
 ];
 
 let adminUsers = [];
@@ -290,7 +289,7 @@ function createLostFoundAdminPanel() {
   panel.id = "lostFoundAdminPanel";
   panel.className = "lost-found-admin is-admin-section-hidden";
   panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">CAMPUS COMMUNITY</p><h2>Lost &amp; Found review</h2><p>Approve posts to publish them, or reject posts that should not appear.</p></div><button type="button" class="admin-secondary-btn" id="refreshLostFound">Refresh</button></div><p id="lostFoundAdminMessage" class="settings-admin-message" role="status"></p><div id="lostFoundAdminList" class="lost-found-admin-list"><p>Loading posts…</p></div>`;
-  byId("analyticsPanel").before(panel);
+  byId("analyticsPanel").append(panel);
   byId("refreshLostFound").addEventListener("click", () => void loadLostFoundAdmin());
   panel.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-lf-action]");
@@ -2044,7 +2043,6 @@ async function runHealthCheck() {
     ["Laundry status", () => supabase.from("laundry_status").select("ready_token").limit(1)],
     ["Surveys", () => supabase.from("surveys").select("id").limit(1)],
     ["Mark schemes", () => supabase.from("course_mark_schemes").select("course_code").limit(1)],
-    ["Study sessions", () => supabase.from("study_sessions").select("user_id").limit(1)],
     ["Countdowns", () => supabase.from("user_countdowns").select("id").limit(1)],
     ["Access logs", () => supabase.rpc("admin_list_access_logs", { p_limit: 1 })],
   ];

@@ -301,11 +301,9 @@ html[data-hidden-sections~="study"] .nav-links a[href="study.html"],
 html[data-hidden-sections~="study"] .campus-dropdown a[href="study.html"],
 html[data-hidden-sections~="study"] .service-grid a[href="study.html"],
 html[data-hidden-sections~="study"] .home-study-strip,
-html[data-hidden-sections~="study-board"] .home-study-tile[href="study.html"],
-html[data-hidden-sections~="study-board"] [data-feature="study-board"],
 html[data-hidden-sections~="countdowns"] .home-study-tile[href="study.html#countdownCardTitle"],
 html[data-hidden-sections~="countdowns"] [data-feature="countdowns"],
-html[data-hidden-sections~="study-board"][data-hidden-sections~="countdowns"] .home-study-strip {
+html[data-hidden-sections~="countdowns"] .home-study-strip {
   display: none !important;
 }
 

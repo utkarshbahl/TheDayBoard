@@ -2,11 +2,8 @@ import { supabase } from "./supabase.js";
 
 const strip = document.getElementById("homeStudyStrip");
 if (strip) {
-  const countEl = document.getElementById("homeStudyCount");
-  const pulseDetailEl = document.getElementById("homeStudyPulseDetail");
   const countdownEl = document.getElementById("homeNextCountdown");
   const countdownSubEl = document.getElementById("homeNextCountdownMeta");
-
   const daysLabel = (dateStr) => {
     const target = new Date(`${dateStr}T00:00:00`);
     const now = new Date();
@@ -18,41 +15,29 @@ if (strip) {
     return `${Math.abs(diff)}d ago`;
   };
 
-  async function loadHomeStudyStrip() {
-    const [{ data: pulse }, { data: { session } }] = await Promise.all([
-      supabase.rpc("get_study_pulse"),
-      supabase.auth.getSession(),
-    ]);
-
-    if (pulse && typeof pulse.studying_now === "number") {
-      countEl.textContent = pulse.studying_now
-        ? `${pulse.studying_now} focusing now`
-        : "Open Study Room";
-      if (pulseDetailEl) {
-        pulseDetailEl.textContent = `${pulse.total_minutes_today ?? 0}m focused on campus today · sync timer →`;
-      }
+  async function loadCountdown() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      countdownEl.textContent = "Track key dates";
+      countdownSubEl.textContent = "Sign in to save private countdowns";
+      return;
     }
-
-    if (session) {
-      const todayIso = new Date().toISOString().slice(0, 10);
-      const { data: mine } = await supabase
-        .from("user_countdowns")
-        .select("title, target_date")
-        .eq("user_id", session.user.id)
-        .gte("target_date", todayIso)
-        .order("target_date", { ascending: true })
-        .limit(1);
-
-      if (mine && mine.length) {
-        countdownEl.textContent = mine[0].title;
-        countdownSubEl.textContent = `${daysLabel(mine[0].target_date)} · synced to your account`;
-        return;
-      }
+    const today = new Date().toISOString().slice(0, 10);
+    const { data, error } = await supabase.from("user_countdowns")
+      .select("title,target_date")
+      .eq("user_id", session.user.id)
+      .gte("target_date", today)
+      .order("target_date", { ascending: true })
+      .limit(1);
+    if (error) return;
+    if (data?.length) {
+      countdownEl.textContent = data[0].title;
+      countdownSubEl.textContent = `${daysLabel(data[0].target_date)} - synced to your account`;
+    } else {
+      countdownEl.textContent = "Add a date";
+      countdownSubEl.textContent = "Private countdowns for your account";
     }
-
-    countdownEl.textContent = "Add a date";
-    countdownSubEl.textContent = "Private synced countdowns for your account →";
   }
 
-  void loadHomeStudyStrip().catch(() => {});
+  void loadCountdown().catch(() => {});
 }

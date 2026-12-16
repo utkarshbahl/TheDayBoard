@@ -12,7 +12,7 @@ const PAGES = [
   { title: "Campus Clubs", subtitle: "29 technical, cultural & sports clubs", href: "clubs.html", kind: "Community", key: "clubs" },
   { title: "Campus Opinions", subtitle: "Polls & anonymous campus surveys", href: "surveys.html", kind: "Community", key: "surveys" },
   { title: "Eateries", subtitle: "Campus canteens & food spots", href: "eateries.html", kind: "Service", key: "eateries" },
-  { title: "Study Room & Countdowns", subtitle: "Group focus timer, study board & synced dates", href: "study.html", kind: "Social", key: "study" },
+  { title: "Countdowns", subtitle: "Keep track of exams, deadlines, and important dates", href: "study.html", kind: "Personal", key: "study" },
   { title: "Wi-Fi Speed Test", subtitle: "Check this device's connection to TheDayBoard", href: "speed-test.html", kind: "Other", key: "other" },
   { title: "My Profile", subtitle: "Personalize photo, display name & @username", href: "profile.html", kind: "Account" },
 ];
@@ -176,7 +176,7 @@ function ensureModal() {
     <div class="cmdk-dialog" role="dialog" aria-modal="true" aria-label="Quick campus search">
       <div class="cmdk-input-row">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-        <input class="cmdk-input" type="search" placeholder="Search pages, clubs, study room, or @username..." aria-label="Search campus">
+        <input class="cmdk-input" type="search" placeholder="Search pages, clubs, or campus tools..." aria-label="Search campus">
         <button type="button" class="cmdk-close">ESC</button>
       </div>
       <div class="cmdk-results"></div>
