@@ -7,9 +7,21 @@ if (list) {
   const form = document.querySelector("#sendMessageForm");
   const body = document.querySelector("#messageBody");
   const status = document.querySelector("#messagesStatus");
+  const layout = document.querySelector(".messages-layout");
+  const back = document.querySelector("#threadBack");
   let session = (await supabase.auth.getSession()).data?.session ?? null;
   let currentId = new URLSearchParams(location.search).get("c");
   let conversations = [];
+  const syncMobileView = () => {
+    if (!layout) return;
+    layout.classList.toggle("is-mobile-thread", Boolean(currentId));
+  };
+  back?.addEventListener("click", () => {
+    currentId = "";
+    history.replaceState(null, "", "people.html");
+    syncMobileView();
+    void renderThread();
+  });
   const loadConversations = async () => {
     const { data, error } = await supabase.rpc("list_direct_conversations");
     if (error) { status.textContent = `Messages are unavailable: ${error.message}`; return; }
@@ -21,12 +33,13 @@ if (list) {
       const name = document.createElement("strong"); name.textContent = conversation.display_name || `@${conversation.username}`;
       const preview = document.createElement("small"); preview.textContent = conversation.last_message || "Start a conversation";
       button.append(name, preview);
-      button.addEventListener("click", () => { currentId = conversation.conversation_id; history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`); void renderThread(); void loadConversations(); });
+      button.addEventListener("click", () => { currentId = conversation.conversation_id; history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`); syncMobileView(); void renderThread(); void loadConversations(); });
       list.append(button);
     });
     if (!conversations.length) { const p = document.createElement("p"); p.className = "empty-conversations"; p.textContent = "No conversations yet. Find someone by username to start one."; list.append(p); }
     if (currentId && !conversations.some((c) => c.conversation_id === currentId)) currentId = "";
-    if (!currentId && conversations.length) currentId = conversations[0].conversation_id;
+    if (!currentId && conversations.length && !window.matchMedia("(max-width:700px)").matches) currentId = conversations[0].conversation_id;
+    syncMobileView();
     void renderThread();
   };
   const renderThread = async () => {
