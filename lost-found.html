@@ -7,7 +7,7 @@
   <link rel="icon" href="assets/ethers-club-icon.png?v=20261212" type="image/png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#536482">
   <script data-theme-bootstrap>(()=>{const r=document.documentElement;try{r.dataset.theme=localStorage.getItem("lnmiit-theme")==="dusk"?"dusk":"light";if(localStorage.getItem("dayboard-theme-enabled")==="false")r.dataset.themeEnabled="false";const a=JSON.parse(localStorage.getItem("dayboard-section-visibility-v1")||"null");if(Array.isArray(a)){const h=a.filter(x=>x?.is_public===false&&typeof x.section_key==="string").map(x=>x.section_key);if(h.length)r.dataset.hiddenSections=h.join(" ")}}catch(e){}r.classList.add("enhanced-ui")})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261223"><link rel="stylesheet" href="nav-rail.css?v=1"><link rel="stylesheet" href="home.css?v=5"><link rel="stylesheet" href="material.css?v=10"><link rel="stylesheet" href="lost-found.css?v=1">
+  <link rel="stylesheet" href="styles/styles.css?v=20261223"><link rel="stylesheet" href="styles/nav-rail.css?v=1"><link rel="stylesheet" href="styles/home.css?v=5"><link rel="stylesheet" href="styles/material.css?v=10"><link rel="stylesheet" href="styles/lost-found.css?v=1">
 </head>
 <body>
   <div class="dayboard-loader" role="status" aria-label="Loading TheDayBoard"><span class="dayboard-loader-word" aria-hidden="true"><span>T</span><span>h</span><span>e</span><span>D</span><span>a</span><span>y</span><span>B</span><span>o</span><span>a</span><span>r</span><span>d</span></span></div>
@@ -18,5 +18,5 @@
       <section class="lf-listing-section"><div class="lf-listing-heading"><div><p class="section-kicker">APPROVED POSTS</p><h2>Campus listings</h2></div><div class="lf-filters"><button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="lost" aria-pressed="false">Lost</button><button type="button" data-filter="found" aria-pressed="false">Found</button></div></div><div id="lostFoundListings" class="lf-listings" aria-live="polite"><p>Loading listings…</p></div></section>
     </section>
   </main><footer class="wrap site-footer-update"><span class="site-credit"><span data-site-name>TheDayBoard</span></span><span class="creator-credit" data-site-credit>by Utkarsh &amp; Yuvraj</span><span data-last-updated>Lost &amp; Found</span><a class="admin-access" href="admin.html">Admin</a></footer>
-  <script type="module" src="nav.js?v=20261227"></script><script type="module" src="lost-found.js?v=1"></script><script type="module" src="traffic.js"></script>
+  <script type="module" src="scripts/nav.js?v=20261227"></script><script type="module" src="scripts/lost-found.js?v=1"></script><script type="module" src="scripts/traffic.js"></script>
 </body></html>

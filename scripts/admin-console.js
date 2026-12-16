@@ -313,7 +313,7 @@ async function loadLostFoundAdmin() {
   list.innerHTML = "<p>Loading posts…</p>";
   const { data, error } = await supabase.from("lost_found_items").select("id,item_type,title,description,contact,photo_url,status,created_at").order("created_at", { ascending: false });
   if (error) {
-    list.innerHTML = `<p>Could not load submissions. Run supabase-migration-lost-found.sql in the Supabase SQL Editor. (${escapeHtml(error.message)})</p>`;
+    list.innerHTML = `<p>Could not load submissions. Run database/migrations/supabase-migration-lost-found.sql in the Supabase SQL Editor. (${escapeHtml(error.message)})</p>`;
     return;
   }
   if (!data?.length) { list.innerHTML = "<p>No submissions yet.</p>"; return; }
