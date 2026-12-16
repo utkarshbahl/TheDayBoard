@@ -2,7 +2,7 @@
   width: fit-content;
   max-width: calc(100% - 32px);
   min-height: 64px;
-  margin: 10px auto 16px;
+  margin: 10px 0 16px clamp(130px,8vw,170px);
   padding: 8px 16px;
   gap: clamp(20px,4vw,48px);
   justify-content: flex-start;
@@ -51,7 +51,7 @@
 .find-person-link { color: var(--accent); font-size: 12px; font-weight: 800; text-decoration: none; }
 .find-person-link:hover { text-decoration: underline; }
 .people-inbox { margin-top: 0; }
-.people-page.wrap { width: min(calc(100% - 160px),1480px); max-width: 1480px; padding-right: 0; padding-left: 0; }
+.people-page.wrap { width: min(calc(100% - 240px),1600px); max-width: 1600px; margin-right: auto; margin-left: clamp(130px,8vw,170px); padding-right: 0; padding-left: 0; }
 .people-sidebar-title,.conversation-list-title { margin: 0 8px 12px; font-size: 13px; letter-spacing: -.2px; }
 .people-sidebar .people-search { max-width: none; gap: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .people-sidebar .people-search > div { gap: 6px; }
@@ -109,7 +109,7 @@
 .message-unread-separator { color: var(--accent); }
 .message-unread-separator::before,.message-unread-separator::after { background: color-mix(in srgb,var(--accent) 45%,var(--line)); }
 .message-unread-separator span { font-weight: 800; }
-.message-bubble { width: fit-content; min-width: min(190px,65%); max-width: min(88%,720px); align-self: flex-start; padding: 13px 16px; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; background: var(--surface); }
+.message-bubble { display: flex; min-height: 92px; flex-direction: column; justify-content: center; width: fit-content; min-width: min(190px,65%); max-width: min(88%,720px); align-self: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; background: var(--surface); }
 .message-bubble.is-mine { align-self: flex-end; border-color: transparent; border-radius: 14px 14px 4px 14px; background: var(--card-dark); color: var(--on-dark); }
 .message-bubble p { margin: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55; white-space: pre-wrap; }
 .message-meta { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
@@ -135,8 +135,8 @@
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
 @media (max-width:900px) { .people-page,.messages-page { padding-top: 12px; padding-bottom: 22px; } }
 @media (max-width:700px) {
-  .people-page.wrap { width: calc(100% - 24px); max-width: none; padding-right: 0; padding-left: 0; }
-  .people-messages-page .nav { width: fit-content; max-width: calc(100% - 16px); min-height: 58px; margin: 8px auto 0; padding: 8px 10px; gap: 12px; }
+  .people-page.wrap { width: calc(100% - 24px); max-width: none; margin-right: auto; margin-left: auto; padding-right: 0; padding-left: 0; }
+  .people-messages-page .nav { width: fit-content; max-width: calc(100% - 16px); min-height: 58px; margin: 8px 0 0 12px; padding: 8px 10px; gap: 12px; }
   .people-messages-page .nav-actions { min-width: 0; gap: 6px; }
   .people-heading h1 { letter-spacing: -2px; }
   .people-search { padding: 16px; }
@@ -164,7 +164,7 @@
   .conversation-open { min-height: 52px; align-content: center; gap: 4px; }
   .conversation-open strong { font-size: 13px; }
   .conversation-open small { max-width: 100%; font-size: 11px; }
-  .message-bubble { min-width: min(170px,72%); max-width: 92%; padding: 12px 14px; }
+  .message-bubble { min-height: 84px; min-width: min(170px,72%); max-width: 92%; padding: 12px 14px; }
   .send-message-form textarea { min-height: 42px; padding: 9px 12px; font-size: 16px; }
   .send-message-form button { min-height: 48px; }
 }
