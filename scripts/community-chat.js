@@ -9,7 +9,21 @@ if (list && form) {
   const signin = document.getElementById("communityChatSignin");
   const root = document.querySelector(".community-chat");
   let currentUser = null;
+  let isAdmin = false;
   let expiryTimer;
+
+  function updateComposerAccess() {
+    const restricted = Boolean(currentUser) && !isAdmin && form.dataset.restricted === "true";
+    form.hidden = !currentUser || restricted;
+    signin.hidden = Boolean(currentUser);
+    if (restricted) {
+      input.disabled = true;
+      send.disabled = true;
+    } else {
+      input.disabled = false;
+      send.disabled = false;
+    }
+  }
 
   function timeLabel(value) {
     const elapsed = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000));
@@ -19,7 +33,7 @@ if (list && form) {
   async function loadMessages() {
     const { data, error } = await supabase
       .from("community_chat_messages")
-      .select("id,author_id,author_name,message,created_at,expires_at")
+      .select("id,author_id,author_name,author_is_admin,message,created_at,expires_at")
       .gt("expires_at", new Date().toISOString())
       .order("created_at", { ascending: false })
       .limit(100);
@@ -42,9 +56,73 @@ if (list && form) {
       const author = document.createElement("strong");
       author.textContent = item.author_name;
       heading.append(author, time);
+      if (item.author_is_admin) {
+        const badge = document.createElement("span");
+        badge.className = "community-chat-admin-badge";
+        badge.setAttribute("role", "img");
+        badge.setAttribute("aria-label", "Administrator");
+        badge.textContent = "✦ ADMIN";
+        heading.append(badge);
+      }
       const body = document.createElement("p");
       body.textContent = item.message;
       row.append(heading, body);
+      if (isAdmin) {
+        const actions = document.createElement("div");
+        actions.className = "community-chat-message-actions";
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Delete";
+        remove.setAttribute("aria-label", `Delete message from ${item.author_name}`);
+        remove.addEventListener("click", async () => {
+          remove.disabled = true;
+          const { error } = await supabase.from("community_chat_messages").delete().eq("id", item.id);
+          if (error) {
+            remove.disabled = false;
+            status.textContent = `Message could not be deleted: ${error.message}`;
+            console.error("Community chat message could not be deleted.", error);
+            return;
+          }
+          status.textContent = "Message deleted.";
+          await loadMessages();
+        });
+        actions.append(remove);
+        if (!item.author_is_admin) {
+          const duration = document.createElement("select");
+          duration.setAttribute("aria-label", `Restriction length for ${item.author_name}`);
+          [
+            ["15", "15 minutes"],
+            ["60", "1 hour"],
+            ["1440", "24 hours"],
+            ["10080", "7 days"],
+          ].forEach(([value, label]) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = label;
+            duration.append(option);
+          });
+          const restrict = document.createElement("button");
+          restrict.type = "button";
+          restrict.textContent = "Restrict";
+          restrict.setAttribute("aria-label", `Restrict ${item.author_name} from posting`);
+          restrict.addEventListener("click", async () => {
+            restrict.disabled = true;
+            const { error } = await supabase.rpc("admin_restrict_community_chat_user", {
+              p_user_id: item.author_id,
+              p_duration_minutes: Number(duration.value),
+            });
+            restrict.disabled = false;
+            if (error) {
+              status.textContent = `Posting restriction could not be applied: ${error.message}`;
+              console.error("Community chat posting restriction could not be applied.", error);
+              return;
+            }
+            status.textContent = `${item.author_name} is restricted from posting for ${duration.selectedOptions[0].textContent}.`;
+          });
+          actions.append(duration, restrict);
+        }
+        row.append(actions);
+      }
       return row;
     }));
     if (!data?.length) {
@@ -65,7 +143,9 @@ if (list && form) {
       supabase.from("site_settings").select("value").eq("key", "community_chat_enabled").maybeSingle(),
     ]);
     currentUser = session?.user ?? null;
-    form.hidden = !currentUser;
+    isAdmin = currentUser?.app_metadata?.role === "admin";
+    form.dataset.restricted = "false";
+    updateComposerAccess();
     if (setting.error) {
       status.textContent = "Chat is not configured yet.";
       form.hidden = true;
@@ -77,8 +157,7 @@ if (list && form) {
       return;
     }
     if (!currentUser) {
-      form.hidden = true;
-      signin.hidden = false;
+      updateComposerAccess();
       status.textContent = "Messages are visible to everyone on campus.";
     }
     await loadMessages();
@@ -98,6 +177,13 @@ if (list && form) {
     const { error } = await supabase.from("community_chat_messages").insert({ author_id: currentUser.id, message });
     send.disabled = false;
     if (error) {
+      const restriction = error.message.match(/Your chat posting restriction is active until (\d+)/);
+      if (restriction) {
+        form.dataset.restricted = "true";
+        updateComposerAccess();
+        status.textContent = `Posting is restricted until ${new Date(Number(restriction[1]) * 1000).toLocaleString()}.`;
+        return;
+      }
       status.textContent = error.message.includes("community_chat_enabled")
         ? "The chat is paused right now."
         : "Your message could not be sent. Please try again.";
@@ -111,8 +197,9 @@ if (list && form) {
 
   supabase.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user ?? null;
-    form.hidden = !currentUser;
-    signin.hidden = Boolean(currentUser);
+    isAdmin = currentUser?.app_metadata?.role === "admin";
+    form.dataset.restricted = "false";
+    updateComposerAccess();
     void loadMessages();
   });
 
