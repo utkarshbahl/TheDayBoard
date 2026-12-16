@@ -407,18 +407,138 @@ const setPeopleUnreadBadge = (count) => {
   link.title = `${unreadCount} unread message${unreadCount === 1 ? "" : "s"}`;
 };
 
-const refreshPeopleUnreadBadge = async (supabase, session) => {
+let lastUnreadMessageCount = null;
+let unreadCountRefreshVersion = 0;
+const refreshPeopleUnreadBadge = async (supabase, session, conversationId = null) => {
+  const refreshVersion = ++unreadCountRefreshVersion;
   if (!session) {
+    lastUnreadMessageCount = null;
     setPeopleUnreadBadge(0);
     return;
   }
   const { data, error } = await supabase.rpc("get_unread_direct_message_count");
+  if (refreshVersion !== unreadCountRefreshVersion) return;
   if (error) {
     console.error("Unread direct-message count could not be loaded.", error);
     return;
   }
-  setPeopleUnreadBadge(Number(data) || 0);
+  const unreadCount = Number(data) || 0;
+  if (lastUnreadMessageCount !== null && unreadCount > lastUnreadMessageCount) {
+    notifyIncomingMessage(conversationId, unreadCount - lastUnreadMessageCount);
+  }
+  lastUnreadMessageCount = unreadCount;
+  setPeopleUnreadBadge(unreadCount);
 };
+
+let messageToastHost = null;
+let pendingMessageNotifications = 0;
+const isViewingMessages = () => (
+  Boolean(document.querySelector("#conversationList"))
+  && document.visibilityState === "visible"
+  && document.hasFocus()
+);
+
+const getConversationUrl = (conversationId) => (
+  conversationId ? `people.html?c=${encodeURIComponent(conversationId)}` : "people.html"
+);
+
+const showMessageToast = (conversationId = null, count = 1) => {
+  if (!messageToastHost) {
+    messageToastHost = document.createElement("div");
+    messageToastHost.className = "dayboard-message-toast-host";
+    messageToastHost.setAttribute("role", "status");
+    messageToastHost.setAttribute("aria-live", "polite");
+    messageToastHost.setAttribute("aria-relevant", "additions");
+    document.body.append(messageToastHost);
+  }
+  const toast = document.createElement("article");
+  toast.className = "dayboard-message-toast";
+  const copy = document.createElement("div");
+  copy.className = "dayboard-message-toast-copy";
+  const title = document.createElement("strong");
+  title.textContent = count > 1 ? `${count} new messages` : "New message";
+  const description = document.createElement("span");
+  description.textContent = "Open your inbox to read it.";
+  copy.append(title, description);
+  const actions = document.createElement("div");
+  actions.className = "dayboard-message-toast-actions";
+  const open = document.createElement("a");
+  open.href = conversationId ? getConversationUrl(conversationId) : "people.html";
+  open.textContent = "Open";
+  actions.append(open);
+  if ("Notification" in window && window.Notification.permission === "default") {
+    const enable = document.createElement("button");
+    enable.type = "button";
+    enable.textContent = "Enable alerts";
+    enable.addEventListener("click", async () => {
+      try {
+        const permission = await window.Notification.requestPermission();
+        enable.textContent = permission === "granted" ? "Alerts enabled" : "Alerts blocked";
+        enable.disabled = true;
+      } catch (error) {
+        console.error("Browser notification permission could not be requested.", error);
+        enable.textContent = "Could not enable";
+        enable.disabled = true;
+      }
+    }, { once: true });
+    actions.append(enable);
+  }
+  const dismiss = document.createElement("button");
+  dismiss.type = "button";
+  dismiss.className = "dayboard-message-toast-dismiss";
+  dismiss.setAttribute("aria-label", "Dismiss message notification");
+  dismiss.textContent = "×";
+  dismiss.addEventListener("click", () => toast.remove());
+  toast.append(copy, actions, dismiss);
+  messageToastHost.append(toast);
+  while (messageToastHost.children.length > 3) messageToastHost.firstElementChild?.remove();
+  window.setTimeout(() => toast.remove(), 8000);
+};
+
+const showBrowserMessageNotification = (conversationId, count = 1) => {
+  if (!("Notification" in window) || window.Notification.permission !== "granted") return false;
+  try {
+    const notification = new window.Notification("TheDayBoard", {
+      body: count > 1 ? `You received ${count} new messages.` : "You received a new message.",
+      icon: "assets/ethers-club-icon.png",
+      tag: "thedayboard-direct-message",
+      silent: true,
+    });
+    notification.addEventListener("click", () => {
+      window.focus();
+      window.location.assign(getConversationUrl(conversationId));
+      notification.close();
+    }, { once: true });
+    return true;
+  } catch (error) {
+    console.error("Browser message notification could not be shown.", error);
+    return false;
+  }
+};
+
+const notifyIncomingMessage = (conversationId, count = 1) => {
+  if (isViewingMessages()) return;
+  if (document.visibilityState !== "visible" || !document.hasFocus()) {
+    if (showBrowserMessageNotification(conversationId, count)) return;
+    pendingMessageNotifications += count;
+    return;
+  }
+  showMessageToast(conversationId, count);
+};
+
+const showPendingMessageNotifications = () => {
+  if (!pendingMessageNotifications || document.visibilityState !== "visible") return;
+  if (isViewingMessages()) {
+    pendingMessageNotifications = 0;
+    return;
+  }
+  const count = pendingMessageNotifications;
+  pendingMessageNotifications = 0;
+  showMessageToast(null, count);
+};
+
+document.addEventListener("visibilitychange", showPendingMessageNotifications);
+window.addEventListener("focus", showPendingMessageNotifications);
 
 let unreadMessageChannel = null;
 let unreadMessagePoll = null;
@@ -436,6 +556,8 @@ const watchPeopleUnreadBadge = (supabase, session) => {
   if (unreadMessageChannel && unreadMessageUserId !== session.user.id) {
     void supabase.removeChannel(unreadMessageChannel);
     unreadMessageChannel = null;
+    unreadMessageUserId = null;
+    lastUnreadMessageCount = null;
   }
   void refreshPeopleUnreadBadge(supabase, session);
   if (!unreadMessageChannel) {
@@ -443,7 +565,9 @@ const watchPeopleUnreadBadge = (supabase, session) => {
     unreadMessageChannel = supabase
       .channel("people-unread-message-count")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_messages" }, ({ new: message }) => {
-        if (message.sender_id !== session.user.id) void refreshPeopleUnreadBadge(supabase, session);
+        if (message.sender_id !== session.user.id) {
+          void refreshPeopleUnreadBadge(supabase, session, message.conversation_id);
+        }
       })
       .subscribe((channelStatus) => {
         if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {

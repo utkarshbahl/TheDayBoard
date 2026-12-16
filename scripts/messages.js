@@ -139,7 +139,31 @@ if (list) {
     syncMobileView();
     if (refreshThread) void renderThread();
   };
-  const createMessageBubble = (message, pending = false) => {
+  const setMessageReceipt = (bubble, isRead) => {
+    if (!bubble.classList.contains("is-mine") || bubble.dataset.pending === "true") return;
+    let receipt = bubble.querySelector(".message-receipt");
+    if (!receipt) {
+      receipt = document.createElement("span");
+      receipt.className = "message-receipt";
+      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      icon.setAttribute("viewBox", "0 0 24 24");
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = '<path d="M4.5 12.2c0-4.1 3.3-7.2 7.5-7.2s7.5 3.1 7.5 7.2v3.4c0 .8-.9 1.2-1.5.7l-1.7-1.4a7 7 0 0 1-8.6 0L6 16.3c-.6.5-1.5.1-1.5-.7v-3.4Z"/><circle cx="9" cy="11.5" r="1"/><circle cx="15" cy="11.5" r="1"/><path d="M9 14.8c1.8 1.4 4.2 1.4 6 0M12 5V2.8m-1.2 0h2.4m6.6 3.1.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4.4-1.1Z"/>';
+      const label = document.createElement("small");
+      receipt.append(icon, label);
+      bubble.querySelector(".message-meta")?.append(receipt);
+    }
+    receipt.classList.toggle("is-read", isRead);
+    receipt.classList.toggle("is-sent", !isRead);
+    const label = receipt.querySelector("small");
+    label.textContent = isRead ? "goblin-sighted" : "in orbit";
+    const description = isRead
+      ? "Read — the space goblin has witnessed it."
+      : "Sent — still orbiting unseen.";
+    receipt.title = description;
+    receipt.setAttribute("aria-label", description);
+  };
+  const createMessageBubble = (message, pending = false, peerLastReadAt = Number.NaN) => {
     const article = document.createElement("article");
     article.className = `message-bubble${message.sender_id === session.user.id ? " is-mine" : ""}`;
     if (message.id !== undefined) article.dataset.messageId = String(message.id);
@@ -151,7 +175,13 @@ if (list) {
     time.textContent = pending
       ? "Sending…"
       : new Date(message.created_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
-    article.append(text, time);
+    const meta = document.createElement("div");
+    meta.className = "message-meta";
+    meta.append(time);
+    article.append(text, meta);
+    if (message.sender_id === session.user.id && !pending) {
+      setMessageReceipt(article, Date.parse(message.created_at) <= peerLastReadAt);
+    }
     return article;
   };
   const getMessageDateKey = (timestamp) => {
@@ -205,10 +235,22 @@ if (list) {
     const isSameConversation = renderedConversationId === conversationId;
     const wasAtBottom = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 48;
     const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-    const { data, error } = await supabase.from("direct_messages").select("id,sender_id,body,created_at").eq("conversation_id", conversationId).gte("created_at", cutoff).order("created_at", { ascending: false }).limit(300);
-    if (error) { status.textContent = `Could not load messages: ${error.message}`; return; }
+    const [messagesResult, conversationResult] = await Promise.all([
+      supabase.from("direct_messages").select("id,sender_id,body,created_at").eq("conversation_id", conversationId).gte("created_at", cutoff).order("created_at", { ascending: false }).limit(300),
+      supabase.from("direct_conversations").select("user_one,user_two,last_read_one_at,last_read_two_at").eq("id", conversationId).maybeSingle(),
+    ]);
+    if (messagesResult.error) { status.textContent = `Could not load messages: ${messagesResult.error.message}`; return; }
+    if (conversationResult.error) {
+      console.error("Could not load the conversation read receipt.", conversationResult.error);
+    }
     if (currentId !== conversationId) return;
-    const messages = (data ?? []).reverse();
+    const messages = (messagesResult.data ?? []).reverse();
+    const conversationState = conversationResult.data;
+    const peerLastReadAt = conversationState
+      ? Date.parse(conversationState.user_one === session.user.id
+        ? conversationState.last_read_two_at
+        : conversationState.last_read_one_at)
+      : Number.NaN;
     if (!isSameConversation) {
       const unreadMessages = unreadCount > 0
         ? messages.filter((message) => message.sender_id !== session.user.id).slice(-unreadCount)
@@ -225,7 +267,7 @@ if (list) {
         if (String(message.id) === unreadBoundaryId) {
           nodes.push(createMessageSeparator("message-unread-separator", "Unread messages"));
         }
-        nodes.push(createMessageBubble(message));
+        nodes.push(createMessageBubble(message, false, peerLastReadAt));
       });
       thread.replaceChildren(...nodes);
       renderedConversationId = conversationId;
@@ -261,6 +303,11 @@ if (list) {
       appendMessageWithDate(thread, message, bubble);
       existingMessages.set(id, bubble);
       addedMessage = true;
+    });
+    messages.forEach((message) => {
+      if (message.sender_id !== session.user.id) return;
+      const bubble = existingMessages.get(String(message.id));
+      if (bubble) setMessageReceipt(bubble, Date.parse(message.created_at) <= peerLastReadAt);
     });
     if (addedMessage && wasAtBottom) thread.scrollTop = thread.scrollHeight;
   };
@@ -306,6 +353,7 @@ if (list) {
       const time = pendingBubble.querySelector("time");
       time.dateTime = sentMessage.created_at;
       time.textContent = new Date(time.dateTime).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
+      setMessageReceipt(pendingBubble, false);
       status.textContent = "Message sent.";
       void loadConversations(false);
     });
@@ -321,7 +369,7 @@ if (list) {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_messages" }, ({ new: message }) => {
         if (message.conversation_id === currentId && document.visibilityState === "visible") {
           void renderThread();
-          void markConversationRead(currentId);
+          if (message.sender_id !== session.user.id) void markConversationRead(currentId);
         } else {
           void loadConversations(false);
         }
@@ -331,7 +379,20 @@ if (list) {
           console.error(`Direct message live updates are unavailable (${channelStatus}); periodic refresh remains enabled.`);
         }
       });
-    window.addEventListener("pagehide", () => { void supabase.removeChannel(messageChannel); }, { once: true });
+    const readReceiptChannel = supabase
+      .channel("direct-message-read-receipts")
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "direct_conversations" }, ({ new: conversation }) => {
+        if (conversation.id === currentId) void renderThread();
+      })
+      .subscribe((channelStatus) => {
+        if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {
+          console.error(`Read receipt live updates are unavailable (${channelStatus}); periodic refresh remains enabled.`);
+        }
+      });
+    window.addEventListener("pagehide", () => {
+      void supabase.removeChannel(messageChannel);
+      void supabase.removeChannel(readReceiptChannel);
+    }, { once: true });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible") return;
       if (currentId) {

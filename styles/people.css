@@ -98,7 +98,13 @@
 .message-bubble { max-width: min(78%,520px); align-self: flex-start; padding: 10px 13px; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; background: var(--surface); }
 .message-bubble.is-mine { align-self: flex-end; border-color: transparent; border-radius: 14px 14px 4px 14px; background: var(--card-dark); color: var(--on-dark); }
 .message-bubble p { margin: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.55; white-space: pre-wrap; }
-.message-bubble time { display: block; margin-top: 5px; opacity: .7; font: 9px "DM Mono",monospace; }
+.message-meta { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.message-bubble time { display: block; min-width: 0; opacity: .7; font: 9px "DM Mono",monospace; }
+.message-receipt { display: inline-flex; min-width: 0; align-items: center; gap: 4px; color: var(--muted); font: 700 8px/1 "DM Mono",monospace; white-space: nowrap; }
+.message-receipt svg { width: 14px; height: 14px; flex: 0 0 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.message-receipt.is-read { color: #77d2ff; filter: drop-shadow(0 0 4px rgba(74,190,255,.55)); }
+.message-receipt.is-sent { color: color-mix(in srgb,var(--on-dark) 65%,transparent); }
+.message-receipt small { font: inherit; }
 .send-message-form { display: flex; align-items: flex-end; gap: 9px; }
 .send-message-form textarea { min-height: 40px; max-height: 160px; flex: 1; padding: 8px 13px; border: 1px solid var(--line); border-radius: 12px; outline-color: var(--accent); background: var(--surface); color: var(--ink); font: 12px/1.4 Manrope,Arial,sans-serif; resize: none; overflow-y: hidden; }
 .thread-heading { display: flex; align-items: center; gap: 8px; }
