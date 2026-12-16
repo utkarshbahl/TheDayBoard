@@ -10,6 +10,7 @@ if (list && form) {
   const root = document.querySelector(".community-chat");
   let currentUser = null;
   let isAdmin = false;
+  let supportsAdminBadges = true;
   let expiryTimer;
 
   function updateComposerAccess() {
@@ -31,16 +32,26 @@ if (list && form) {
   }
 
   async function loadMessages() {
-    const { data, error } = await supabase
+    const fields = "id,author_id,author_name,message,created_at,expires_at";
+    const createQuery = () => supabase
       .from("community_chat_messages")
-      .select("id,author_id,author_name,author_is_admin,message,created_at,expires_at")
+      .select(supportsAdminBadges ? `${fields},author_is_admin` : fields)
       .gt("expires_at", new Date().toISOString())
       .order("created_at", { ascending: false })
       .limit(100);
+    let { data, error } = await createQuery();
+    if (supportsAdminBadges && error?.code === "42703" && error.message?.includes("author_is_admin")) {
+      supportsAdminBadges = false;
+      console.warn("Community chat moderation migration is missing; loading messages without admin badges.", error);
+      ({ data, error } = await createQuery());
+    }
     if (error) {
       status.textContent = "Chat is not ready yet. Please try again later.";
       console.error("Community chat could not be loaded.", error);
       return;
+    }
+    if (status.textContent === "Chat is not ready yet. Please try again later.") {
+      status.textContent = "";
     }
     clearTimeout(expiryTimer);
     const messages = (data ?? []).reverse();
