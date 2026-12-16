@@ -1,17 +1,6 @@
+import { PAGE_SECTION_ROUTES as sections } from "./site-sections.js";
+
 const CACHE_KEY = "dayboard-section-visibility-v1";
-const sections = {
-  laundry: { path: "/laundry", label: "Laundry status" },
-  mess: { path: "/mess-menu", label: "Mess menu" },
-  bus: { path: "/bus-timings", label: "Bus timings" },
-  curriculum: { path: "/curriculum", label: "Academics" },
-  placements: { path: "/placements", label: "Placements" },
-  "campus-map": { path: "/campus-map", label: "Campus map" },
-  clubs: { path: "/clubs", label: "Campus clubs" },
-  surveys: { path: "/surveys", label: "Campus opinions" },
-  eateries: { path: "/eateries", label: "Eateries" },
-  "lost-found": { path: "/lost-found", label: "Lost & Found" },
-  other: { paths: ["/other", "/speed-test"], label: "Other" },
-};
 
 const normalizePath = (path) => {
   const normalized = path.replace(/\.html$/, "").replace(/\/index$/, "/");

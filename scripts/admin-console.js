@@ -2,6 +2,7 @@ import { supabase } from "./supabase.js";
 import { initializeMarksAdmin, loadMarksAdmin } from "./marks-calculator.js";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { MESS_DAYS, createMessMenuDataFromTable, isValidMessMenuData } from "./mess-menu-data.js";
+import { NAVIGATION_ORDER as orderedSections, VISIBILITY_SECTIONS as sections } from "./site-sections.js";
 import {
   getInitials,
   isSafeAvatarUrl,
@@ -88,34 +89,6 @@ const pageNames = {
   "/study": "Retired page (historical visits)",
   "/profile": "User profiles",
 };
-
-const sections = [
-  ["auth", "Sign-in requirement"],
-  ["laundry", "Laundry status"],
-  ["mess", "Mess menu"],
-  ["bus", "Bus timings"],
-  ["curriculum", "Academics"],
-  ["placements", "Placements"],
-  ["campus-map", "Campus map"],
-  ["clubs", "Campus clubs"],
-  ["surveys", "Campus opinions"],
-  ["eateries", "Eateries"],
-  ["lost-found", "Lost & Found"],
-  ["other", "Other"],
-  ["community-chat", "Community chat"],
-];
-
-const orderedSections = [
-  ["laundry.html", "Laundry"],
-  ["mess-menu.html", "Mess"],
-  ["bus-timings.html", "Bus"],
-  ["curriculum.html", "Academics"],
-  ["campus-map.html", "Map"],
-  ["placements.html", "Placements"],
-  ["clubs.html", "Clubs"],
-  ["surveys.html", "Opinions"],
-  ["eateries.html", "Eateries"],
-];
 
 let adminUsers = [];
 let adminAccessLogs = [];
@@ -1961,7 +1934,8 @@ function renderOrderItems(order) {
 
 async function loadOrder() {
   const { data } = await supabase.from("site_settings").select("value").eq("key", "nav_order").maybeSingle();
-  const saved = data?.value?.split(",").map((item) => item.trim()).filter(Boolean) || [];
+  const allowedPaths = new Set(orderedSections.map(([path]) => path));
+  const saved = [...new Set((data?.value?.split(",") ?? []).map((item) => item.trim()).filter((path) => allowedPaths.has(path)))];
   const order = [...saved, ...orderedSections.map(([path]) => path).filter((path) => !saved.includes(path))];
   renderOrderItems(order);
 }

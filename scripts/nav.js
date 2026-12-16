@@ -1,7 +1,8 @@
-import "./section-visibility.js?v=20261216";
+import "./section-visibility.js?v=20261216-unified";
 import "./brand.js?v=20261224";
 import "./ui-polish.js";
 import "./command-palette.js?v=3";
+import { NAVIGATION_ORDER } from "./site-sections.js";
 import {
   clearCachedProfile,
   getInitials,
@@ -13,17 +14,7 @@ import {
 const THEME_KEY = "lnmiit-theme";
 const THEME_ENABLED_CACHE_KEY = "dayboard-theme-enabled";
 const NAV_ORDER_CACHE_KEY = "dayboard-nav-order-v1";
-const NAV_ORDER = [
-  "laundry.html",
-  "mess-menu.html",
-  "bus-timings.html",
-  "curriculum.html",
-  "campus-map.html",
-  "placements.html",
-  "clubs.html",
-  "surveys.html",
-  "eateries.html",
-];
+const NAV_ORDER = NAVIGATION_ORDER.map(([path]) => path);
 const NAV_ORDER_SET = new Set(NAV_ORDER);
 const root = document.documentElement;
 
@@ -207,8 +198,6 @@ const applyNavigationOrder = (value) => {
       const link = links.get(path);
       if (link) nav.append(link);
     });
-    const otherLink = nav.querySelector(':scope > a[href="other.html"]');
-    if (otherLink) nav.append(otherLink);
   });
 
   const grid = document.querySelector(".service-grid");
@@ -220,6 +209,10 @@ const applyNavigationOrder = (value) => {
   order.forEach((path) => {
     const card = cards.get(path);
     if (card) grid.append(card);
+  });
+  [...grid.querySelectorAll(":scope > .service-card")].forEach((card, index) => {
+    const number = card.querySelector(".service-number");
+    if (number) number.textContent = String(index + 4).padStart(2, "0");
   });
 };
 
