@@ -11,7 +11,7 @@ import {
   validateUsername,
 } from "./profile-utils.js";
 import "./brand.js?v=20261224";
-import "./ui-polish.js";
+import "./ui-polish.js?v=20261216-cool-theme";
 
 const byId = (id) => document.getElementById(id);
 const escapeHtml = (value) =>

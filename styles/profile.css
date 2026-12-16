@@ -125,7 +125,7 @@
 .profile-sync-pill[data-dirty="true"] {
   border-color: var(--accent);
   color: var(--ink);
-  background: rgba(200, 139, 85, .14);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .profile-id-hero {
@@ -422,7 +422,7 @@
 
 .avatar-preset-btn[aria-pressed="true"] {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(200, 139, 85, .25);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .profile-field {
@@ -470,7 +470,7 @@
 
 .username-input-wrap:focus-within {
   border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(200, 139, 85, .45);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .username-at {

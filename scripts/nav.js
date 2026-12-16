@@ -1,6 +1,6 @@
 import "./section-visibility.js?v=20261216-complete-navigation";
 import "./brand.js?v=20261224";
-import "./ui-polish.js";
+import "./ui-polish.js?v=20261216-cool-theme";
 import "./command-palette.js?v=3";
 import { NAVIGATION_ORDER } from "./site-sections.js";
 import {

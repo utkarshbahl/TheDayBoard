@@ -101,7 +101,7 @@ html[data-theme="dusk"] .eatery-tab.is-active {
 html[data-theme="dusk"] .eatery-card-featured {
   background: var(--deep);
   color: var(--ink);
-  border-color: rgba(230, 184, 102, .28);
+  border-color: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .eatery-number {
