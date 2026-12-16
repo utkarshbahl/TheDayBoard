@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { getInitials, isSafeAvatarUrl } from "./profile-utils.js";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -40,6 +41,20 @@ if (list) {
     conversations.forEach((conversation) => {
       const row = document.createElement("div"); row.className = "conversation-item";
       row.setAttribute("aria-current", String(conversation.conversation_id === currentId));
+      const displayName = conversation.display_name || `@${conversation.username}`;
+      const avatar = document.createElement("span");
+      avatar.className = "conversation-avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      const initials = getInitials(conversation.display_name, conversation.username);
+      if (isSafeAvatarUrl(conversation.avatar_url)) {
+        const image = document.createElement("img");
+        image.src = conversation.avatar_url;
+        image.alt = "";
+        image.addEventListener("error", () => { avatar.textContent = initials; });
+        avatar.append(image);
+      } else {
+        avatar.textContent = initials;
+      }
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "conversation-delete";
@@ -66,7 +81,7 @@ if (list) {
         }
         await loadConversations();
       });
-      const name = document.createElement("strong"); name.textContent = conversation.display_name || `@${conversation.username}`;
+      const name = document.createElement("strong"); name.textContent = displayName;
       const preview = document.createElement("small"); preview.textContent = conversation.last_message || "Start a conversation";
       const open = document.createElement("button");
       open.type = "button";
@@ -74,7 +89,7 @@ if (list) {
       open.setAttribute("aria-current", String(conversation.conversation_id === currentId));
       open.append(name, preview);
       open.addEventListener("click", () => { currentId = conversation.conversation_id; history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`); syncMobileView(); void renderThread(); void loadConversations(false); });
-      row.append(remove, open);
+      row.append(avatar, open, remove);
       list.append(row);
     });
     if (!conversations.length) { const p = document.createElement("p"); p.className = "empty-conversations"; p.textContent = "No conversations yet. Find someone by username to start one."; list.append(p); }
@@ -202,9 +217,21 @@ if (list) {
       if (!form.querySelector("button").disabled) form.requestSubmit();
     });
     await loadConversations();
+    const messageChannel = supabase
+      .channel("direct-messages-live")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_messages" }, ({ new: message }) => {
+        if (message.conversation_id === currentId) void renderThread();
+        void loadConversations(false);
+      })
+      .subscribe((channelStatus) => {
+        if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {
+          console.error(`Direct message live updates are unavailable (${channelStatus}); periodic refresh remains enabled.`);
+        }
+      });
+    window.addEventListener("pagehide", () => { void supabase.removeChannel(messageChannel); }, { once: true });
     if (new URLSearchParams(location.search).has("c")) {
       requestAnimationFrame(() => document.querySelector(".people-inbox")?.scrollIntoView({ block: "start", behavior: "smooth" }));
     }
-    window.setInterval(() => { if (document.visibilityState === "visible") void loadConversations(); }, 5000);
+    window.setInterval(() => { if (document.visibilityState === "visible") void loadConversations(); }, 30000);
   }
 }

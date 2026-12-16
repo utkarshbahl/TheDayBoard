@@ -30,6 +30,8 @@ create table if not exists public.direct_messages (
 );
 create index if not exists direct_messages_conversation_created_idx
   on public.direct_messages (conversation_id, created_at desc);
+create index if not exists direct_messages_sender_created_idx
+  on public.direct_messages (sender_id, created_at desc);
 
 alter table public.direct_conversations enable row level security;
 alter table public.direct_messages enable row level security;
