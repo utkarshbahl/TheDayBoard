@@ -1,4 +1,4 @@
-.people-page,.messages-page { padding-top: 26px; padding-bottom: 84px; }
+.people-page,.messages-page { padding-top: 16px; padding-bottom: 30px; }
 .people-heading { max-width: 760px; margin: 0 0 30px; }
 .people-heading .section-kicker { margin-bottom: 13px; }
 .people-heading h1 { margin: 0; font-size: clamp(38px, 5.5vw, 60px); letter-spacing: -2.8px; line-height: 1.02; }
@@ -39,7 +39,7 @@
 .person-copy { min-width: 0; flex: 1; }
 .person-copy h2 { overflow: hidden; margin: 0; font-size: 16px; letter-spacing: -.3px; text-overflow: ellipsis; white-space: nowrap; }
 .person-copy p { margin: 4px 0 0; color: var(--muted); font: 11px "DM Mono",monospace; }
-.messages-layout { display: grid; min-height: min(650px,calc(100dvh - 290px)); grid-template-columns: minmax(230px,300px) minmax(0,1fr); overflow: hidden; border: 1px solid var(--glass-border); border-radius: 20px; background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
+.messages-layout { display: grid; min-height: max(560px,calc(100dvh - 200px)); grid-template-columns: minmax(230px,300px) minmax(0,1fr); overflow: hidden; border: 1px solid var(--glass-border); border-radius: 20px; background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
 .messages-layout aside { min-width: 0; padding: 19px 13px; border-right: 1px solid var(--line); background: color-mix(in srgb,var(--surface) 42%,transparent); }
 .messages-layout aside h2 { margin: 0 8px 13px; font-size: 14px; letter-spacing: -.2px; }
 .conversation-list { display: grid; gap: 4px; }
@@ -58,7 +58,7 @@
 .send-message-form { display: flex; align-items: flex-end; gap: 9px; }
 .send-message-form textarea { min-height: 44px; max-height: 140px; flex: 1; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; outline-color: var(--accent); background: var(--surface); color: var(--ink); font: 12px Manrope,Arial,sans-serif; resize: vertical; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
-@media (max-width:900px) { .people-page,.messages-page { padding-top: 22px; padding-bottom: 28px; } }
+@media (max-width:900px) { .people-page,.messages-page { padding-top: 12px; padding-bottom: 22px; } }
 @media (max-width:700px) {
   .people-heading h1 { letter-spacing: -2px; }
   .people-search { padding: 16px; }
@@ -67,7 +67,7 @@
   .people-result button { width: 100%; }
   .people-sidebar .people-result button { width: auto; }
   .people-inbox { margin-top: 0; }
-  .messages-layout { min-height: calc(100dvh - 300px); grid-template-columns: 1fr; border-radius: 16px; }
+  .messages-layout { min-height: max(500px,calc(100dvh - 260px)); grid-template-columns: 1fr; border-radius: 16px; }
   .messages-layout aside { padding: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
   .people-sidebar-title { display: block !important; margin-bottom: 9px !important; }
   .conversation-list-title { display: none; }

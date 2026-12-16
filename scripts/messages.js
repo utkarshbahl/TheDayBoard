@@ -59,6 +59,11 @@ if (list) {
       if (error) { status.textContent = `Message could not be sent: ${error.message}`; return; }
       body.value = ""; status.textContent = "Message sent."; await loadConversations();
     });
+    body.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+      event.preventDefault();
+      if (!form.querySelector("button").disabled) form.requestSubmit();
+    });
     await loadConversations();
     if (new URLSearchParams(location.search).has("c")) {
       requestAnimationFrame(() => document.querySelector(".people-inbox")?.scrollIntoView({ block: "start", behavior: "smooth" }));
