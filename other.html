@@ -11,6 +11,7 @@
   <script data-theme-bootstrap>
     (() => {
       const root = document.documentElement;
+  root.classList.add("auth-check-pending");
       try {
         root.dataset.theme = localStorage.getItem("lnmiit-theme") === "dusk" ? "dusk" : "light";
         if (localStorage.getItem("dayboard-theme-enabled") === "false") root.dataset.themeEnabled = "false";
@@ -53,7 +54,7 @@
     </section>
   </main>
   <footer class="wrap site-footer-update"><span class="site-credit"><span data-site-name>TheDayBoard</span></span><span class="creator-credit" data-site-credit>by Utkarsh &amp; Yuvraj</span><span data-last-updated>Campus utilities</span><a class="admin-access" href="admin.html">Admin</a></footer>
-  <script type="module" src="scripts/nav.js?v=20261227"></script>
+  <script type="module" src="scripts/nav.js?v=20261216-auth-gate"></script>
   <script type="module" src="scripts/traffic.js"></script>
 </body>
 </html>

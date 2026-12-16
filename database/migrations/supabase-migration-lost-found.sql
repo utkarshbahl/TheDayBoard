@@ -14,6 +14,10 @@ create table if not exists public.lost_found_items (
 alter table public.lost_found_items enable row level security;
 grant select, insert, update on public.lost_found_items to anon, authenticated;
 
+insert into public.site_section_visibility (section_key, is_public)
+values ('lost-found', true)
+on conflict (section_key) do nothing;
+
 drop policy if exists "Anyone can view approved lost found posts" on public.lost_found_items;
 create policy "Anyone can view approved lost found posts" on public.lost_found_items
   for select to anon, authenticated using (status = 'approved');

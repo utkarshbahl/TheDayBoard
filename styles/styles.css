@@ -296,7 +296,8 @@ html[data-hidden-sections~="surveys"] .campus-dropdown a[href="surveys.html"],
 html[data-hidden-sections~="surveys"] .service-grid a[href="surveys.html"],
 html[data-hidden-sections~="eateries"] .nav-links a[href="eateries.html"],
 html[data-hidden-sections~="eateries"] .campus-dropdown a[href="eateries.html"],
-html[data-hidden-sections~="eateries"] .service-grid a[href="eateries.html"]
+html[data-hidden-sections~="eateries"] .service-grid a[href="eateries.html"],
+html[data-hidden-sections~="lost-found"] .service-grid a[href="lost-found.html"]
   display: none !important;
 }
 

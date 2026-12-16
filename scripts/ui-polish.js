@@ -27,7 +27,11 @@ if (!document.getElementById("dayboard-ui-polish")) {
   document.head.append(style);
 }
 
-const revealPage = () => document.documentElement.classList.add("dayboard-ready");
+const revealPage = () => {
+  if (!document.documentElement.classList.contains("auth-check-pending")) {
+    document.documentElement.classList.add("dayboard-ready");
+  }
+};
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", revealPage, { once: true });
 } else {

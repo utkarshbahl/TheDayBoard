@@ -72,6 +72,7 @@ function syncToggleButtons(root = document) {
 
 const pageNames = {
   "/": "Home",
+  "/about": "About",
   "/laundry": "Laundry status",
   "/mess-menu": "Mess menu",
   "/bus-timings": "Bus timings",
@@ -81,6 +82,10 @@ const pageNames = {
   "/clubs": "Campus clubs",
   "/surveys": "Campus opinions",
   "/eateries": "Eateries",
+  "/other": "Other",
+  "/lost-found": "Lost & Found",
+  "/speed-test": "Wi-Fi Speed Test",
+  "/study": "Retired page (historical visits)",
   "/profile": "User profiles",
 };
 
@@ -95,6 +100,7 @@ const sections = [
   ["clubs", "Campus clubs"],
   ["surveys", "Campus opinions"],
   ["eateries", "Eateries"],
+  ["lost-found", "Lost & Found"],
   ["other", "Other"],
   ["community-chat", "Community chat"],
 ];
@@ -114,6 +120,7 @@ const orderedSections = [
 let adminUsers = [];
 let adminAccessLogs = [];
 let dataMonitorSnapshot = [];
+let dataMonitorExtraRows = [];
 let userFilterMode = "all";
 let editingUserId = null;
 
@@ -288,10 +295,10 @@ function createDataMonitorPanel() {
   const panel = document.createElement("section");
   panel.id = "dataMonitorPanel";
   panel.className = "data-monitor-panel is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">LIVE DATA INVENTORY</p><h2>Data monitor</h2><p>Current record counts across the website's managed data. Use the management tabs to inspect or change records.</p></div><div class="data-monitor-actions"><button type="button" class="admin-secondary-btn" id="exportDataMonitor">Export snapshot</button><button type="button" class="admin-secondary-btn" id="refreshDataMonitor">Refresh data</button></div></div><p id="dataMonitorUpdated" class="data-monitor-updated" aria-live="polite">Not refreshed yet</p><div id="dataMonitorGrid" class="data-monitor-grid"><p>Loading data sources...</p></div><div class="data-monitor-shortcuts"><button type="button" data-jump-section="users">Users &amp; profiles</button><button type="button" data-jump-section="surveys">Opinions &amp; responses</button><button type="button" data-jump-section="lost-found">Lost &amp; Found</button><button type="button" data-jump-section="visibility">Pages &amp; notices</button><button type="button" data-jump-section="settings">Global settings</button></div>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">LIVE DATA INVENTORY</p><h2>Data monitor</h2><p>Traffic, storage, database footprint, and live records across the site.</p></div><div class="data-monitor-actions"><button type="button" class="admin-secondary-btn" id="exportDataMonitor">Export snapshot</button><button type="button" class="admin-secondary-btn" id="refreshDataMonitor">Refresh data</button></div></div><p id="dataMonitorUpdated" class="data-monitor-updated" aria-live="polite">Not refreshed yet</p><div id="dataMonitorGrid" class="data-monitor-grid"><p>Loading data sources...</p></div><section class="data-monitor-detail"><h3>Traffic by page</h3><p>Anonymous page views and visitors. Visitor counts use temporary session IDs, not student accounts.</p><div id="dataMonitorTrafficSummary" class="data-monitor-traffic-summary"></div><div id="dataMonitorTrend" class="data-monitor-trend"></div><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Page</th><th>30-day views</th><th>30-day visitors</th><th>7-day views</th><th>Last visit</th></tr></thead><tbody id="dataMonitorPageRows"><tr><td colspan="5">Loading traffic insights...</td></tr></tbody></table></div></section><section class="data-monitor-detail"><h3>Database footprint</h3><p>Approximate live row counts and on-disk table sizes from PostgreSQL statistics.</p><div id="dataMonitorDbSummary" class="data-monitor-traffic-summary"></div><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Table</th><th>Estimated rows</th><th>Table size</th></tr></thead><tbody id="dataMonitorDatabaseRows"><tr><td colspan="3">Loading database footprint...</td></tr></tbody></table></div></section><section class="data-monitor-detail"><h3>File storage</h3><p>Object counts and sizes by Supabase Storage bucket.</p><div id="dataMonitorStorageSummary" class="data-monitor-traffic-summary"></div><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Bucket</th><th>Files</th><th>Storage used</th></tr></thead><tbody id="dataMonitorStorageRows"><tr><td colspan="3">Loading storage usage...</td></tr></tbody></table></div></section><div class="data-monitor-shortcuts"><button type="button" data-jump-section="users">Users &amp; profiles</button><button type="button" data-jump-section="surveys">Opinions &amp; responses</button><button type="button" data-jump-section="lost-found">Lost &amp; Found</button><button type="button" data-jump-section="visibility">Pages &amp; notices</button><button type="button" data-jump-section="settings">Global settings</button></div>`;
   byId("analyticsPanel").append(panel);
   byId("refreshDataMonitor").addEventListener("click", () => void loadDataMonitor());
-  byId("exportDataMonitor").addEventListener("click", () => downloadCsv("dayboard-data-monitor.csv", ["Data source", "Count", "Details", "Available"], dataMonitorSnapshot.map((row) => [row.label, row.value, row.detail, row.ok ? "Yes" : "No"])));
+  byId("exportDataMonitor").addEventListener("click", () => downloadCsv("dayboard-data-monitor.csv", ["Data source", "Count", "Details", "Available"], [...dataMonitorSnapshot, ...dataMonitorExtraRows].map((row) => [row.label, row.value, row.detail, row.ok ? "Yes" : "No"])));
   panel.addEventListener("click", (event) => {
     const button = event.target.closest("[data-jump-section]");
     if (button) setSection(button.dataset.jumpSection);
@@ -331,10 +338,16 @@ async function loadDataMonitor() {
       return { value: rows.filter((row) => row.is_public).length, detail: `${rows.filter((row) => !row.is_public).length} hidden / ${rows.length} managed sections public` };
     }],
     ["Site settings", async () => ({ value: await count(supabase.from("site_settings").select("key", { count: "exact", head: true })), detail: "Global configuration values" })],
-    ["All-time page views", async () => {
-      const { data, error } = await supabase.rpc("get_site_traffic_analytics");
-      if (error) throw error;
-      return { value: data?.all ?? 0, detail: `${data?.today ?? 0} today / ${data?.week ?? 0} this week` };
+    ["Placement tracker", async () => {
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch("https://placement27.vercel.app/api/statistics", { signal: controller.signal, cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const payload = await response.json();
+        if (!payload.success) throw new Error("The tracker returned an invalid response.");
+        return { value: payload.data?.totalUniqueCompanies ?? 0, detail: "Companies in live placement tracker" };
+      } finally { window.clearTimeout(timeout); }
     }],
   ];
   const results = await Promise.all(sources.map(async ([label, run]) => {
@@ -343,7 +356,94 @@ async function loadDataMonitor() {
   }));
   dataMonitorSnapshot = results;
   grid.innerHTML = results.map((item) => `<article class="data-monitor-card" data-ok="${item.ok}"><span>${escapeHtml(item.label)}</span><strong>${escapeHtml(item.value)}</strong><small>${escapeHtml(item.detail)}</small></article>`).join("");
+  await loadExtendedInsights();
   byId("dataMonitorUpdated").textContent = `Last checked ${new Date().toLocaleString()}`;
+}
+
+function formatDataSize(bytes) {
+  const size = Number(bytes) || 0;
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 ** 2) return `${(size / 1024).toFixed(1)} KB`;
+  if (size < 1024 ** 3) return `${(size / 1024 ** 2).toFixed(1)} MB`;
+  return `${(size / 1024 ** 3).toFixed(2)} GB`;
+}
+
+async function loadExtendedInsights() {
+  const { data, error } = await supabase.rpc("admin_get_site_insights", { p_days: 30 });
+  if (error || !data) {
+    const unavailable = `<tr><td colspan="5">Extended insights unavailable. Run database/migrations/supabase-migration-admin-insights.sql in Supabase SQL Editor. ${escapeHtml(error?.message || "")}</td></tr>`;
+    byId("dataMonitorPageRows").innerHTML = unavailable;
+    byId("dataMonitorTrend").innerHTML = "";
+    byId("dataMonitorTrafficSummary").innerHTML = "";
+    byId("dataMonitorDatabaseRows").innerHTML = `<tr><td colspan="3">${escapeHtml(error?.message || "Run the admin insights migration.")}</td></tr>`;
+    byId("dataMonitorStorageRows").innerHTML = `<tr><td colspan="3">${escapeHtml(error?.message || "Run the admin insights migration.")}</td></tr>`;
+    return;
+  }
+  const traffic = data.traffic ?? {};
+  const metrics = data.metrics ?? {};
+  const detailCards = [
+    metrics.surveys && { label: "Survey publication", value: `${Number(metrics.surveys.published ?? 0)} live`, detail: `${Number(metrics.surveys.drafts ?? 0)} drafts / ${Number(metrics.surveys.new_30d ?? 0)} created in 30 days` },
+    metrics.survey_responses && { label: "Survey response activity", value: Number(metrics.survey_responses.total ?? 0).toLocaleString(), detail: `${Number(metrics.survey_responses.new_30d ?? 0)} submitted in 30 days / latest ${metrics.survey_responses.latest ? new Date(metrics.survey_responses.latest).toLocaleDateString() : "none"}` },
+    metrics.lost_found && { label: "Lost & Found moderation", value: `${Number(metrics.lost_found.pending ?? 0)} pending`, detail: `${Number(metrics.lost_found.approved ?? 0)} approved / ${Number(metrics.lost_found.rejected ?? 0)} rejected / ${Number(metrics.lost_found.new_30d ?? 0)} new in 30 days` },
+    metrics.community_chat && { label: "Community chat activity", value: `${Number(metrics.community_chat.active ?? 0)} live`, detail: `${Number(metrics.community_chat.new_24h ?? 0)} new in 24 hours / ${Number(metrics.community_chat.new_30d ?? 0)} in 30 days` },
+    metrics.mark_schemes && { label: "Mark scheme updates", value: Number(metrics.mark_schemes.total ?? 0).toLocaleString(), detail: `${Number(metrics.mark_schemes.updated_30d ?? 0)} updated in 30 days` },
+    metrics.page_controls && { label: "Public page controls", value: `${Number(metrics.page_controls.public ?? 0)} public`, detail: `${Number(metrics.page_controls.hidden ?? 0)} hidden / ${Number(metrics.page_controls.total ?? 0)} managed` },
+    metrics.site_settings && { label: "Site configuration", value: `${Number(metrics.site_settings.total ?? 0)} settings`, detail: `Curriculum data ${metrics.site_settings.curriculum_data ? "present" : "missing"} / mess menu data ${metrics.site_settings.mess_menu_data ? "present" : "missing"}` },
+    metrics.laundry && { label: "Laundry status", value: metrics.laundry.ready_token ?? "Unavailable", detail: `Ready token / last updated ${metrics.laundry.updated_at ? new Date(metrics.laundry.updated_at).toLocaleString() : "unknown"}` },
+  ].filter(Boolean);
+  const grid = byId("dataMonitorGrid");
+  for (const card of grid.querySelectorAll('[data-insight-card="true"]')) card.remove();
+  grid.insertAdjacentHTML("beforeend", detailCards.map((card) => `<article class="data-monitor-card" data-insight-card="true" data-ok="true"><span>${escapeHtml(card.label)}</span><strong>${escapeHtml(card.value)}</strong><small>${escapeHtml(card.detail)}</small></article>`).join(""));
+  const profiles = metrics.profiles;
+  const profileCard = dataMonitorSnapshot.find((row) => row.label === "Student profiles");
+  if (profiles && profileCard) {
+    profileCard.value = Number(profiles.total ?? 0).toLocaleString();
+    profileCard.detail = `${Number(profiles.active ?? 0).toLocaleString()} active / ${Number(profiles.suspended ?? 0).toLocaleString()} suspended / ${Number(profiles.new_30d ?? 0).toLocaleString()} new in 30 days`;
+    const card = [...byId("dataMonitorGrid").querySelectorAll(".data-monitor-card")].find((element) => element.querySelector("span")?.textContent === "Student profiles");
+    if (card) {
+      card.querySelector("strong").textContent = profileCard.value;
+      card.querySelector("small").textContent = profileCard.detail;
+    }
+  }
+  byId("dataMonitorTrafficSummary").innerHTML = [
+    ["30-DAY VISITORS", traffic.visitors_window], ["30-DAY PAGE VIEWS", traffic.page_views_window],
+    ["7-DAY VISITORS", traffic.visitors_7d], ["ALL-TIME VISITORS", traffic.visitors_all],
+  ].map(([label, value]) => `<article><small>${label}</small><strong>${Number(value ?? 0).toLocaleString()}</strong></article>`).join("");
+  const days = traffic.daily ?? [];
+  const maxVisitors = Math.max(1, ...days.map((day) => Number(day.visitors) || 0));
+  byId("dataMonitorTrend").innerHTML = days.map((day) => `<div class="data-monitor-day" title="${escapeHtml(day.date)}: ${Number(day.visitors).toLocaleString()} visitors, ${Number(day.page_views).toLocaleString()} views"><span style="--bar-height:${Math.max(3, (Number(day.visitors) / maxVisitors) * 100)}%"></span><small>${escapeHtml(String(day.date).slice(5))}</small></div>`).join("");
+  const measuredPages = new Map((traffic.pages ?? []).map((page) => [page.page_path, page]));
+  const pages = Object.entries(pageNames).map(([page_path, title]) => ({
+    page_path,
+    ...(measuredPages.get(page_path) ?? {}),
+    page_title: title,
+  }));
+  for (const page of traffic.pages ?? []) {
+    if (!pageNames[page.page_path]) pages.push(page);
+  }
+  byId("dataMonitorPageRows").innerHTML = pages.map((page) => `<tr><td>${escapeHtml(page.page_title || pageNames[page.page_path] || page.page_path)}</td><td>${Number(page.views_window ?? 0).toLocaleString()}</td><td>${Number(page.visitors_window ?? 0).toLocaleString()}</td><td>${Number(page.views_7d ?? 0).toLocaleString()}</td><td>${page.last_seen ? escapeHtml(new Date(page.last_seen).toLocaleString()) : "-"}</td></tr>`).join("");
+  const tables = data.database_tables ?? [];
+  const estimatedRows = tables.reduce((sum, table) => sum + Number(table.estimated_rows ?? 0), 0);
+  const databaseBytes = tables.reduce((sum, table) => sum + Number(table.total_bytes ?? 0), 0);
+  byId("dataMonitorDbSummary").innerHTML = [["ESTIMATED PUBLIC ROWS", estimatedRows], ["PUBLIC TABLE STORAGE", formatDataSize(databaseBytes)]].map(([label, value]) => `<article><small>${label}</small><strong>${typeof value === "number" ? value.toLocaleString() : escapeHtml(value)}</strong></article>`).join("");
+  byId("dataMonitorDatabaseRows").innerHTML = tables.length ? tables.map((table) => `<tr><td>${escapeHtml(table.table)}</td><td>${Number(table.estimated_rows ?? 0).toLocaleString()}</td><td>${formatDataSize(table.total_bytes)}</td></tr>`).join("") : '<tr><td colspan="3">No public tables found.</td></tr>';
+  const buckets = data.storage_buckets ?? [];
+  const objectCount = buckets.reduce((sum, bucket) => sum + Number(bucket.objects ?? 0), 0);
+  const storageBytes = buckets.reduce((sum, bucket) => sum + Number(bucket.bytes ?? 0), 0);
+  byId("dataMonitorStorageSummary").innerHTML = [["TOTAL FILES", objectCount], ["STORAGE USED", formatDataSize(storageBytes)]].map(([label, value]) => `<article><small>${label}</small><strong>${typeof value === "number" ? value.toLocaleString() : escapeHtml(value)}</strong></article>`).join("");
+  byId("dataMonitorStorageRows").innerHTML = buckets.length ? buckets.map((bucket) => `<tr><td>${escapeHtml(bucket.bucket)}</td><td>${Number(bucket.objects ?? 0).toLocaleString()}</td><td>${formatDataSize(bucket.bytes)}</td></tr>`).join("") : '<tr><td colspan="3">No storage objects found.</td></tr>';
+  const metricRows = Object.entries(metrics).flatMap(([key, value]) => Object.entries(value ?? {}).map(([name, metricValue]) => ({
+    label: `Metric: ${key} / ${name}`,
+    value: metricValue ?? "",
+    detail: "Database insight",
+    ok: true,
+  })));
+  dataMonitorExtraRows = [
+    ...metricRows,
+    ...pages.map((page) => ({ label: `Page: ${pageNames[page.page_path] || page.page_path}`, value: page.views_window ?? 0, detail: `${page.visitors_window ?? 0} visitors / ${page.views_7d ?? 0} views in the last 7 days`, ok: true })),
+    ...tables.map((table) => ({ label: `Database: ${table.table}`, value: table.estimated_rows ?? 0, detail: `${formatDataSize(table.total_bytes)} on disk (estimated rows)`, ok: true })),
+    ...buckets.map((bucket) => ({ label: `Storage: ${bucket.bucket}`, value: bucket.objects ?? 0, detail: `${formatDataSize(bucket.bytes)} used`, ok: true })),
+  ];
 }
 
 function createLostFoundAdminPanel() {
@@ -2121,6 +2221,9 @@ async function runHealthCheck() {
     ["Laundry status", () => supabase.from("laundry_status").select("ready_token").limit(1)],
     ["Surveys", () => supabase.from("surveys").select("id").limit(1)],
     ["Mark schemes", () => supabase.from("course_mark_schemes").select("course_code").limit(1)],
+    ["Lost & Found", () => supabase.from("lost_found_items").select("id").limit(1)],
+    ["Community chat", () => supabase.from("community_chat_messages").select("id").limit(1)],
+    ["Extended site insights", () => supabase.rpc("admin_get_site_insights", { p_days: 7 })],
     ["Access logs", () => supabase.rpc("admin_list_access_logs", { p_limit: 1 })],
   ];
   const results = await Promise.all(

@@ -9,6 +9,7 @@
   <script data-theme-bootstrap>
 (() => {
   const root = document.documentElement;
+  root.classList.add("auth-check-pending");
   let theme = "light";
   try {
     theme = localStorage.getItem("lnmiit-theme") === "dusk" ? "dusk" : "light";
@@ -90,7 +91,7 @@
     </section>
   </main>
   <script>document.documentElement.classList.add("dayboard-ready");</script>
-  <script type="module" src="scripts/nav.js?v=20261227"></script>
+  <script type="module" src="scripts/nav.js?v=20261216-auth-gate"></script>
   <script>
     document.querySelectorAll(".eatery-tab").forEach((tab) => tab.addEventListener("click", () => {
       document.querySelectorAll(".eatery-tab").forEach((item) => {

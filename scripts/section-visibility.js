@@ -9,6 +9,7 @@ const sections = {
   clubs: { path: "/clubs", label: "Campus clubs" },
   surveys: { path: "/surveys", label: "Campus opinions" },
   eateries: { path: "/eateries", label: "Eateries" },
+  "lost-found": { path: "/lost-found", label: "Lost & Found" },
   other: { paths: ["/other", "/speed-test"], label: "Other" },
 };
 

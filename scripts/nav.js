@@ -452,6 +452,9 @@ async function initializeAuthentication() {
     return;
   }
 
+  document.documentElement.classList.remove("auth-check-pending");
+  document.documentElement.classList.add("dayboard-ready");
+
   if (!sessionResult.error) {
     await syncUserProfile(supabase, session);
   }
@@ -462,7 +465,11 @@ async function initializeAuthentication() {
 
 void loadNavigationOrder().catch((error) => console.error("Navigation order could not be loaded.", error));
 void applyThemeAvailability().catch((error) => console.error("Theme availability could not be loaded.", error));
-void initializeAuthentication().catch((error) => console.error("Authentication state could not be loaded.", error));
+void initializeAuthentication().catch((error) => {
+  console.error("Authentication state could not be loaded.", error);
+  document.documentElement.classList.remove("auth-check-pending");
+  document.documentElement.classList.add("dayboard-ready");
+});
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.update())).catch(() => {});
 }
