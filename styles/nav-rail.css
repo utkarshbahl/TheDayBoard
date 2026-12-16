@@ -162,8 +162,8 @@
     bottom: calc(10px + env(safe-area-inset-bottom));
     left: 50%;
     display: grid;
-    width: min(380px,calc(100% - 36px));
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(260px,calc(100% - 36px));
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
     gap: 3px;
     padding: 6px;
     transform: translateX(-50%);

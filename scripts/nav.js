@@ -3,7 +3,7 @@ import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261216-registry";
 import "./command-palette.js?v=3";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js?v=20261217-quick-navigation";
 import {
   clearCachedProfile,
   getInitials,
@@ -25,12 +25,7 @@ function installQuickNavigation() {
   nav.className = "dayboard-quick-nav";
   nav.setAttribute("aria-label", "Quick navigation");
   const current = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/i, "");
-  const links = [
-    ["index.html", "Home", "M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6"],
-    ["people.html", "People", "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"],
-    ["profile.html", "Profile", "M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"],
-  ];
-  links.forEach(([href, label, iconPath]) => {
+  QUICK_NAVIGATION.forEach(({ path: href, label, iconPath }) => {
     const link = document.createElement("a");
     link.className = "nav-link";
     link.href = href;

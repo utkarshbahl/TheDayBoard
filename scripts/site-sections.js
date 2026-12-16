@@ -1,7 +1,10 @@
 // Add each page or managed feature here. Navigation, visibility, traffic, and
 // home page links are derived below so the same section cannot drift by area.
 export const SITE_SECTIONS = [
-  { id: "home", path: "/", title: "Home", trackTraffic: true },
+  {
+    id: "home", path: "/", title: "Home", trackTraffic: true,
+    quickNavigation: { path: "index.html", label: "Home", iconPath: "M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6" },
+  },
   { id: "about", path: "/about", title: "About", trackTraffic: true },
   { id: "signin", path: "/signin", title: "Sign in", trackTraffic: true },
   { id: "admin", path: "/admin", title: "Admin console", trackTraffic: true },
@@ -69,7 +72,11 @@ export const SITE_SECTIONS = [
     visibilityKey: "lost-found", visibilityControl: true,
   },
   { id: "profile", path: "/profile", title: "User profiles", trackTraffic: true },
-  { id: "people", path: "/people", title: "People & Messages", trackTraffic: true, visibilityKey: "people-messages", visibilityControl: true },
+  {
+    id: "people", path: "/people", title: "People & Messages", trackTraffic: true,
+    visibilityKey: "people-messages", visibilityControl: true,
+    quickNavigation: { path: "people.html", label: "Messages", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
+  },
   { id: "messages", path: "/messages", title: "Private messages", trackTraffic: true, visibilityKey: "people-messages" },
   { id: "retired-study", path: "/study", title: "Retired page (historical visits)", trackTraffic: false },
   { id: "auth", title: "Sign-in requirement", visibilityKey: "auth", visibilityControl: true },
@@ -80,6 +87,10 @@ const visibilityKeyOf = (section) => section.visibilityKey ?? (section.visibilit
 export const NAVIGATION_ORDER = SITE_SECTIONS
   .filter((section) => section.navigation?.orderable)
   .map((section) => [section.navigation.path, section.navigation.label, visibilityKeyOf(section)]);
+
+export const QUICK_NAVIGATION = SITE_SECTIONS
+  .filter((section) => section.quickNavigation)
+  .map(({ quickNavigation }) => quickNavigation);
 
 export const VISIBILITY_SECTIONS = SITE_SECTIONS
   .filter((section) => section.visibilityControl)
