@@ -51,7 +51,7 @@
   padding: 0 4px;
   border: 2px solid var(--surface);
   border-radius: 999px;
-  background: var(--red);
+  background: #2878f0;
   color: #fff;
   font: 800 9px/1 "DM Mono",monospace;
   font-variant-numeric: tabular-nums;

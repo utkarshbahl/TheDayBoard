@@ -96,6 +96,7 @@ $$;
 revoke all on function public.mark_direct_conversation_read(uuid) from public, anon;
 grant execute on function public.mark_direct_conversation_read(uuid) to authenticated;
 
+-- The navigation badge counts distinct people with unread conversations, not messages.
 create or replace function public.get_unread_direct_message_count()
 returns bigint
 language sql
@@ -103,7 +104,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select count(*)
+  select count(distinct c.id)
   from public.direct_messages m
   join public.direct_conversations c on c.id = m.conversation_id
   join public.user_profiles me on me.id = auth.uid() and me.is_active = true

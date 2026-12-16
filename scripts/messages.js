@@ -148,7 +148,7 @@ if (list) {
       const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       icon.setAttribute("viewBox", "0 0 24 24");
       icon.setAttribute("aria-hidden", "true");
-      icon.innerHTML = '<path d="M4.5 12.2c0-4.1 3.3-7.2 7.5-7.2s7.5 3.1 7.5 7.2v3.4c0 .8-.9 1.2-1.5.7l-1.7-1.4a7 7 0 0 1-8.6 0L6 16.3c-.6.5-1.5.1-1.5-.7v-3.4Z"/><circle cx="9" cy="11.5" r="1"/><circle cx="15" cy="11.5" r="1"/><path d="M9 14.8c1.8 1.4 4.2 1.4 6 0M12 5V2.8m-1.2 0h2.4m6.6 3.1.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4.4-1.1Z"/>';
+      icon.innerHTML = '<path d="M5.2 5.4h13.6A2.2 2.2 0 0 1 21 7.6v7.1a2.2 2.2 0 0 1-2.2 2.2h-6.1l-4.6 3v-3H5.2A2.2 2.2 0 0 1 3 14.7V7.6a2.2 2.2 0 0 1 2.2-2.2Z"/><circle cx="9" cy="10.7" r=".7"/><circle cx="15" cy="10.7" r=".7"/><path d="M9 13c1.7 1.5 4.3 1.5 6 0m3.3-9.5.3.8.8.3-.8.3-.3.8-.3-.8-.8-.3.8-.3.3-.8Z"/>';
       const label = document.createElement("small");
       receipt.append(icon, label);
       bubble.querySelector(".message-meta")?.append(receipt);
@@ -156,10 +156,10 @@ if (list) {
     receipt.classList.toggle("is-read", isRead);
     receipt.classList.toggle("is-sent", !isRead);
     const label = receipt.querySelector("small");
-    label.textContent = isRead ? "goblin-sighted" : "in orbit";
+    label.textContent = isRead ? "vibe-checked" : "awaiting vibes";
     const description = isRead
-      ? "Read — the space goblin has witnessed it."
-      : "Sent — still orbiting unseen.";
+      ? "Read — approved by the vibe committee."
+      : "Sent — waiting for the vibe committee.";
     receipt.title = description;
     receipt.setAttribute("aria-label", description);
   };

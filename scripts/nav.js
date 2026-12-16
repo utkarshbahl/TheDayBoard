@@ -389,11 +389,13 @@ const setPeopleUnreadBadge = (count) => {
   const link = document.querySelector('.dayboard-quick-nav [data-feature="people-messages"]');
   if (!link) return;
   const unreadCount = Number.isFinite(count) ? Math.max(0, count) : 0;
+  const label = link.querySelector(".dayboard-nav-label");
   let badge = link.querySelector(".dayboard-unread-badge");
   if (!unreadCount) {
     badge?.remove();
     link.setAttribute("aria-label", "People");
     link.title = "People";
+    if (label) label.textContent = "People";
     return;
   }
   if (!badge) {
@@ -403,16 +405,16 @@ const setPeopleUnreadBadge = (count) => {
     link.append(badge);
   }
   badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
-  link.setAttribute("aria-label", `People, ${unreadCount} unread message${unreadCount === 1 ? "" : "s"}`);
-  link.title = `${unreadCount} unread message${unreadCount === 1 ? "" : "s"}`;
+  const personLabel = `${unreadCount} ${unreadCount === 1 ? "person" : "people"} sent you unread messages`;
+  link.setAttribute("aria-label", personLabel);
+  link.title = personLabel;
+  if (label) label.textContent = `People (${unreadCount > 99 ? "99+" : unreadCount})`;
 };
 
-let lastUnreadMessageCount = null;
 let unreadCountRefreshVersion = 0;
-const refreshPeopleUnreadBadge = async (supabase, session, conversationId = null) => {
+const refreshPeopleUnreadBadge = async (supabase, session) => {
   const refreshVersion = ++unreadCountRefreshVersion;
   if (!session) {
-    lastUnreadMessageCount = null;
     setPeopleUnreadBadge(0);
     return;
   }
@@ -422,12 +424,7 @@ const refreshPeopleUnreadBadge = async (supabase, session, conversationId = null
     console.error("Unread direct-message count could not be loaded.", error);
     return;
   }
-  const unreadCount = Number(data) || 0;
-  if (lastUnreadMessageCount !== null && unreadCount > lastUnreadMessageCount) {
-    notifyIncomingMessage(conversationId, unreadCount - lastUnreadMessageCount);
-  }
-  lastUnreadMessageCount = unreadCount;
-  setPeopleUnreadBadge(unreadCount);
+  setPeopleUnreadBadge(Number(data) || 0);
 };
 
 let messageToastHost = null;
@@ -557,7 +554,6 @@ const watchPeopleUnreadBadge = (supabase, session) => {
     void supabase.removeChannel(unreadMessageChannel);
     unreadMessageChannel = null;
     unreadMessageUserId = null;
-    lastUnreadMessageCount = null;
   }
   void refreshPeopleUnreadBadge(supabase, session);
   if (!unreadMessageChannel) {
@@ -566,7 +562,8 @@ const watchPeopleUnreadBadge = (supabase, session) => {
       .channel("people-unread-message-count")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_messages" }, ({ new: message }) => {
         if (message.sender_id !== session.user.id) {
-          void refreshPeopleUnreadBadge(supabase, session, message.conversation_id);
+          void refreshPeopleUnreadBadge(supabase, session);
+          notifyIncomingMessage(message.conversation_id);
         }
       })
       .subscribe((channelStatus) => {
@@ -581,6 +578,7 @@ const watchPeopleUnreadBadge = (supabase, session) => {
   if (unreadMessagePoll === null) {
     unreadMessagePoll = window.setInterval(() => {
       if (document.visibilityState === "visible") void refreshPeopleUnreadBadge(supabase, session);
+      notifyIncomingMessage(message.conversation_id);
     }, 30000);
   }
 };
