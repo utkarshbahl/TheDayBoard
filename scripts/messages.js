@@ -38,13 +38,44 @@ if (list) {
     conversations = data ?? [];
     list.replaceChildren();
     conversations.forEach((conversation) => {
-      const button = document.createElement("button"); button.type = "button"; button.className = "conversation-item";
-      button.setAttribute("aria-current", String(conversation.conversation_id === currentId));
+      const row = document.createElement("div"); row.className = "conversation-item";
+      row.setAttribute("aria-current", String(conversation.conversation_id === currentId));
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "conversation-delete";
+      remove.setAttribute("aria-label", `Delete conversation with ${conversation.display_name || conversation.username}`);
+      remove.title = "Delete conversation";
+      remove.textContent = "×";
+      remove.addEventListener("click", async () => {
+        const name = conversation.display_name || `@${conversation.username}`;
+        if (!window.confirm(`Do you want to delete messages with ${name}?`)) return;
+        if (!window.confirm(`This permanently deletes the entire conversation and all its messages for both people. Delete the conversation with ${name}?`)) return;
+        remove.disabled = true;
+        const { error } = await supabase.rpc("delete_direct_conversation", {
+          p_conversation_id: conversation.conversation_id,
+        });
+        if (error) {
+          remove.disabled = false;
+          window.alert(`The conversation could not be deleted: ${error.message}`);
+          return;
+        }
+        if (currentId === conversation.conversation_id) {
+          currentId = "";
+          history.replaceState(null, "", "people.html");
+          syncMobileView();
+        }
+        await loadConversations();
+      });
       const name = document.createElement("strong"); name.textContent = conversation.display_name || `@${conversation.username}`;
       const preview = document.createElement("small"); preview.textContent = conversation.last_message || "Start a conversation";
-      button.append(name, preview);
-      button.addEventListener("click", () => { currentId = conversation.conversation_id; history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`); syncMobileView(); void renderThread(); void loadConversations(false); });
-      list.append(button);
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "conversation-open";
+      open.setAttribute("aria-current", String(conversation.conversation_id === currentId));
+      open.append(name, preview);
+      open.addEventListener("click", () => { currentId = conversation.conversation_id; history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`); syncMobileView(); void renderThread(); void loadConversations(false); });
+      row.append(remove, open);
+      list.append(row);
     });
     if (!conversations.length) { const p = document.createElement("p"); p.className = "empty-conversations"; p.textContent = "No conversations yet. Find someone by username to start one."; list.append(p); }
     if (currentId && !conversations.some((c) => c.conversation_id === currentId)) currentId = "";
