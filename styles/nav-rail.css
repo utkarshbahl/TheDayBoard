@@ -38,6 +38,7 @@
 .dayboard-quick-nav a:hover,.dayboard-quick-nav a:focus-visible { background: color-mix(in srgb,var(--surface-muted) 80%,transparent); color: var(--ink); outline: none; }
 .dayboard-quick-nav a[aria-current="page"] { background: color-mix(in srgb, var(--accent) 17%, transparent); color: var(--ink); }
 .dayboard-quick-nav a[aria-current="page"] svg { color: var(--accent); }
+.dayboard-quick-nav .nav-link::after { display: none; }
 .dayboard-quick-nav .dayboard-unread-badge {
   position: absolute;
   top: 1px;

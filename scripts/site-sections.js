@@ -72,13 +72,13 @@ export const SITE_SECTIONS = [
     visibilityKey: "lost-found", visibilityControl: true,
   },
   {
-    id: "profile", path: "/profile", title: "User profiles", trackTraffic: true,
-    quickNavigation: { path: "profile.html", label: "Profile", iconPath: "M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
-  },
-  {
     id: "people", path: "/people", title: "People & Messages", trackTraffic: true,
     visibilityKey: "people-messages", visibilityControl: true,
     quickNavigation: { path: "people.html", label: "Messages", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
+  },
+  {
+    id: "profile", path: "/profile", title: "User profiles", trackTraffic: true,
+    quickNavigation: { path: "profile.html", label: "Profile", iconPath: "M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
   },
   { id: "messages", path: "/messages", title: "Private messages", trackTraffic: true, visibilityKey: "people-messages" },
   { id: "retired-study", path: "/study", title: "Retired page (historical visits)", trackTraffic: false },
