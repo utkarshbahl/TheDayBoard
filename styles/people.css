@@ -100,11 +100,19 @@
 .message-bubble p { margin: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.55; white-space: pre-wrap; }
 .message-meta { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
 .message-bubble time { display: block; min-width: 0; opacity: .7; font: 9px "DM Mono",monospace; }
-.message-receipt { display: inline-flex; min-width: 0; align-items: center; gap: 4px; color: var(--muted); font: 700 8px/1 "DM Mono",monospace; white-space: nowrap; }
+.message-receipt { display: inline-flex; min-width: 14px; align-items: center; justify-content: center; color: var(--muted); }
 .message-receipt svg { width: 14px; height: 14px; flex: 0 0 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .message-receipt.is-read { color: #77d2ff; filter: drop-shadow(0 0 4px rgba(74,190,255,.55)); }
-.message-receipt.is-sent { color: color-mix(in srgb,var(--on-dark) 65%,transparent); }
-.message-receipt small { font: inherit; }
+.message-receipt.is-sent { color: #a6d8ff; }
+.message-receipt .receipt-pupil { fill: currentColor; stroke: currentColor; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.message-receipt .receipt-spark { transition: opacity .2s ease; }
+.message-receipt.is-sent .receipt-pupil { animation: receipt-search .8s ease-in-out infinite alternate; }
+.message-receipt.is-sent .receipt-spark { opacity: 0; }
+.message-receipt.is-read .receipt-spark { opacity: 1; }
+@keyframes receipt-search {
+  from { transform: translate(-1.4px,-.8px); }
+  to { transform: translate(1.4px,.8px); }
+}
 .send-message-form { display: flex; align-items: flex-end; gap: 9px; }
 .send-message-form textarea { min-height: 40px; max-height: 160px; flex: 1; padding: 8px 13px; border: 1px solid var(--line); border-radius: 12px; outline-color: var(--accent); background: var(--surface); color: var(--ink); font: 12px/1.4 Manrope,Arial,sans-serif; resize: none; overflow-y: hidden; }
 .thread-heading { display: flex; align-items: center; gap: 8px; }
@@ -144,4 +152,8 @@
   .message-bubble { max-width: 88%; }
   .send-message-form textarea { min-height: 42px; padding: 9px 12px; font-size: 16px; }
   .send-message-form button { min-height: 48px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .message-receipt.is-sent .receipt-pupil { animation: none; }
+  .message-receipt .receipt-pupil,.message-receipt .receipt-spark { transition: none; }
 }

@@ -148,18 +148,15 @@ if (list) {
       const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       icon.setAttribute("viewBox", "0 0 24 24");
       icon.setAttribute("aria-hidden", "true");
-      icon.innerHTML = '<path d="M5.2 5.4h13.6A2.2 2.2 0 0 1 21 7.6v7.1a2.2 2.2 0 0 1-2.2 2.2h-6.1l-4.6 3v-3H5.2A2.2 2.2 0 0 1 3 14.7V7.6a2.2 2.2 0 0 1 2.2-2.2Z"/><circle cx="9" cy="10.7" r=".7"/><circle cx="15" cy="10.7" r=".7"/><path d="M9 13c1.7 1.5 4.3 1.5 6 0m3.3-9.5.3.8.8.3-.8.3-.3.8-.3-.8-.8-.3.8-.3.3-.8Z"/>';
-      const label = document.createElement("small");
-      receipt.append(icon, label);
+      icon.innerHTML = '<circle cx="9.5" cy="9.5" r="6.2"/><path d="m14 14 5.3 5.3"/><circle class="receipt-pupil" cx="9.5" cy="9.5" r="1.25"/><path class="receipt-spark" d="m17.5 3 .35 1 .95.35-.95.35-.35 1-.35-1-.95-.35.95-.35.35-1Z"/>';
+      receipt.append(icon);
       bubble.querySelector(".message-meta")?.append(receipt);
     }
     receipt.classList.toggle("is-read", isRead);
     receipt.classList.toggle("is-sent", !isRead);
-    const label = receipt.querySelector("small");
-    label.textContent = isRead ? "vibe-checked" : "awaiting vibes";
     const description = isRead
-      ? "Read — approved by the vibe committee."
-      : "Sent — waiting for the vibe committee.";
+      ? "Read — search complete. The vibe committee approves."
+      : "Delivered — searching for a reaction.";
     receipt.title = description;
     receipt.setAttribute("aria-label", description);
   };
