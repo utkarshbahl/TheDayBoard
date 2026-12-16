@@ -139,17 +139,6 @@ begin
     metrics := metrics || jsonb_build_object('lost_found', metric);
   end if;
 
-  if to_regclass('public.community_chat_messages') is not null then
-    execute $query$
-      select jsonb_build_object(
-        'active', count(*) filter (where expires_at > now()),
-        'new_24h', count(*) filter (where created_at >= now() - interval '24 hours'),
-        'new_30d', count(*) filter (where created_at >= now() - interval '30 days')
-      ) from public.community_chat_messages
-    $query$ into metric;
-    metrics := metrics || jsonb_build_object('community_chat', metric);
-  end if;
-
   if to_regclass('public.course_mark_schemes') is not null then
     execute 'select jsonb_build_object(''total'', count(*), ''updated_30d'', count(*) filter (where updated_at >= now() - interval ''30 days'')) from public.course_mark_schemes' into metric;
     metrics := metrics || jsonb_build_object('mark_schemes', metric);

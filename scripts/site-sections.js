@@ -73,7 +73,6 @@ export const SITE_SECTIONS = [
   { id: "messages", path: "/messages", title: "Private messages", trackTraffic: true, visibilityKey: "people-messages" },
   { id: "retired-study", path: "/study", title: "Retired page (historical visits)", trackTraffic: false },
   { id: "auth", title: "Sign-in requirement", visibilityKey: "auth", visibilityControl: true },
-  { id: "community-chat", title: "Community chat", visibilityKey: "community-chat", visibilityControl: true },
 ];
 
 const visibilityKeyOf = (section) => section.visibilityKey ?? (section.visibilityControl ? section.id : null);

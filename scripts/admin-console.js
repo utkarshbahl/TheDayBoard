@@ -171,7 +171,6 @@ function createSectionNav() {
     ["mess", "Mess"],
     ["surveys", "Opinions"],
     ["lost-found", "Lost & Found"],
-    ["chat", "Community Chat"],
     ["messages", "Private Messages"],
     ["marks", "Marks"],
     ["curriculum", "Curriculum"],
@@ -202,7 +201,7 @@ function createSectionNav() {
 }
 
 function setSection(section) {
-  const validSections = ["traffic", "monitor", "users", "logs", "laundry", "mess", "surveys", "lost-found", "chat", "messages", "marks", "curriculum", "visibility", "order", "settings"];
+  const validSections = ["traffic", "monitor", "users", "logs", "laundry", "mess", "surveys", "lost-found", "messages", "marks", "curriculum", "visibility", "order", "settings"];
   if (!validSections.includes(section)) section = "traffic";
   try {
     localStorage.setItem("dayboard-admin-section", section);
@@ -218,7 +217,6 @@ function setSection(section) {
   byId("messAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "mess");
   byId("surveyAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "surveys");
   byId("lostFoundAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "lost-found");
-  byId("communityChatAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "chat");
   byId("privateMessagesAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "messages");
   byId("marksAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "marks");
   byId("curriculumAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "curriculum");
@@ -237,7 +235,6 @@ function setSection(section) {
     void loadSurveyResults();
   }
   if (section === "lost-found") void loadLostFoundAdmin();
-  if (section === "chat") void loadCommunityChatAdmin();
   if (section === "messages") void loadPrivateMessagesAdmin();
   if (section === "marks") void loadMarksAdmin();
   if (section === "curriculum") loadCurriculumAdmin();
@@ -291,7 +288,6 @@ async function loadDataMonitor() {
       ]);
       return { value: pending, detail: `${approved} approved posts / pending review` };
     }],
-    ["Community chat", async () => ({ value: await count(supabase.from("community_chat_messages").select("id", { count: "exact", head: true }).gt("expires_at", new Date().toISOString())), detail: "Unexpired messages" })],
     ["Mark schemes", async () => ({ value: await count(supabase.from("course_mark_schemes").select("course_code", { count: "exact", head: true })), detail: "Editable course schemes" })],
     ["Page controls", async () => {
       const { data, error } = await supabase.from("site_section_visibility").select("section_key,is_public");
@@ -347,7 +343,6 @@ async function loadExtendedInsights() {
     metrics.surveys && { label: "Survey publication", value: `${Number(metrics.surveys.published ?? 0)} live`, detail: `${Number(metrics.surveys.drafts ?? 0)} drafts / ${Number(metrics.surveys.new_30d ?? 0)} created in 30 days` },
     metrics.survey_responses && { label: "Survey response activity", value: Number(metrics.survey_responses.total ?? 0).toLocaleString(), detail: `${Number(metrics.survey_responses.new_30d ?? 0)} submitted in 30 days / latest ${metrics.survey_responses.latest ? new Date(metrics.survey_responses.latest).toLocaleDateString() : "none"}` },
     metrics.lost_found && { label: "Lost & Found moderation", value: `${Number(metrics.lost_found.pending ?? 0)} pending`, detail: `${Number(metrics.lost_found.approved ?? 0)} approved / ${Number(metrics.lost_found.rejected ?? 0)} rejected / ${Number(metrics.lost_found.new_30d ?? 0)} new in 30 days` },
-    metrics.community_chat && { label: "Community chat activity", value: `${Number(metrics.community_chat.active ?? 0)} live`, detail: `${Number(metrics.community_chat.new_24h ?? 0)} new in 24 hours / ${Number(metrics.community_chat.new_30d ?? 0)} in 30 days` },
     metrics.mark_schemes && { label: "Mark scheme updates", value: Number(metrics.mark_schemes.total ?? 0).toLocaleString(), detail: `${Number(metrics.mark_schemes.updated_30d ?? 0)} updated in 30 days` },
     metrics.page_controls && { label: "Public page controls", value: `${Number(metrics.page_controls.public ?? 0)} public`, detail: `${Number(metrics.page_controls.hidden ?? 0)} hidden / ${Number(metrics.page_controls.total ?? 0)} managed` },
     metrics.site_settings && { label: "Site configuration", value: `${Number(metrics.site_settings.total ?? 0)} settings`, detail: `Curriculum data ${metrics.site_settings.curriculum_data ? "present" : "missing"} / mess menu data ${metrics.site_settings.mess_menu_data ? "present" : "missing"}` },
@@ -1547,39 +1542,12 @@ async function deleteSelectedSurvey() {
 
 // --- Pages, Visibility & Service Notices ---
 
-function createCommunityChatAdminPanel() {
-  if (byId("communityChatAdminPanel")) return byId("communityChatAdminPanel");
-  const panel = document.createElement("section");
-  panel.id = "communityChatAdminPanel";
-  panel.className = "community-chat-admin is-admin-section-hidden";
-  panel.innerHTML = `
-    <div class="admin-panel-heading">
-      <p class="section-kicker">COMMUNITY MODERATION</p>
-      <h2>Community chat</h2>
-      <p>Pause posting or remove messages. Messages automatically disappear from the live chat four hours after posting. Use Pages &amp; Notices to hide or show the chat section.</p>
-    </div>
-    <div class="community-chat-admin-controls">
-      <div><strong id="communityChatAdminState">Loading chat status…</strong><small>Posting controls are separate from section visibility.</small></div>
-      <button type="button" class="admin-secondary-btn" id="communityChatPause">Loading…</button>
-      <button type="button" class="admin-danger-btn" id="communityChatClear">Clear all messages</button>
-      <button type="button" class="admin-secondary-btn" id="communityChatRefresh">Refresh</button>
-    </div>
-    <p id="communityChatAdminMessage" class="settings-admin-message" role="status"></p>
-    <div class="community-chat-admin-list" id="communityChatAdminList"></div>
-  `;
-  byId("analyticsPanel").append(panel);
-  byId("communityChatPause").addEventListener("click", toggleCommunityChatPosting);
-  byId("communityChatClear").addEventListener("click", clearCommunityChat);
-  byId("communityChatRefresh").addEventListener("click", () => void loadCommunityChatAdmin());
-  return panel;
-}
-
 function createPrivateMessagesAdminPanel() {
   if (byId("privateMessagesAdminPanel")) return;
   const panel = document.createElement("section");
   panel.id = "privateMessagesAdminPanel";
-  panel.className = "community-chat-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="community-chat-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><div class="community-chat-admin-list" id="privateMessagesAdminList"></div>`;
+  panel.className = "private-messages-admin is-admin-section-hidden";
+  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><div class="private-messages-admin-list" id="privateMessagesAdminList"></div>`;
   byId("analyticsPanel").append(panel);
   byId("privateMessagesToggle").addEventListener("click", togglePrivateMessages);
   byId("privateMessagesClear").addEventListener("click", clearPrivateMessages);
@@ -1603,7 +1571,7 @@ async function loadPrivateMessagesAdmin() {
   const rows = result.data ?? [];
   message.textContent = `${rows.length} recent messages shown (up to 200).`;
   byId("privateMessagesAdminList").replaceChildren(...rows.map((item) => {
-    const row = document.createElement("article"); row.className = "community-chat-admin-row";
+    const row = document.createElement("article"); row.className = "private-messages-admin-row";
     const copy = document.createElement("div"); const meta = document.createElement("small"); meta.textContent = `${item.sender_name} · ${new Date(item.created_at).toLocaleString()}`;
     const body = document.createElement("p"); body.textContent = item.body; copy.append(meta, body);
     const remove = document.createElement("button"); remove.type = "button"; remove.className = "admin-secondary-btn"; remove.textContent = "Delete";
@@ -1628,91 +1596,6 @@ async function clearPrivateMessages() {
   button.disabled = false;
   byId("privateMessagesAdminMessage").textContent = error ? `Messages could not be cleared: ${error.message}` : `Deleted ${data} messages.`;
   if (!error) void loadPrivateMessagesAdmin();
-}
-
-async function loadCommunityChatAdmin() {
-  const panel = byId("communityChatAdminPanel");
-  if (!panel) return;
-  const state = byId("communityChatAdminState");
-  const pause = byId("communityChatPause");
-  const message = byId("communityChatAdminMessage");
-  const [settingResult, messagesResult] = await Promise.all([
-    supabase.from("site_settings").select("value").eq("key", "community_chat_enabled").maybeSingle(),
-    supabase.from("community_chat_messages").select("id,author_name,message,created_at,expires_at").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(150),
-  ]);
-  if (settingResult.error || !settingResult.data) {
-    state.textContent = "Chat settings are not initialized.";
-    pause.textContent = "Unavailable";
-    pause.disabled = true;
-    message.textContent = "Run supabase-migration-community-chat.sql in the Supabase SQL Editor.";
-    return;
-  }
-  const enabled = settingResult.data.value !== "false";
-  state.textContent = enabled ? "Posting is open" : "Posting is paused";
-  pause.textContent = enabled ? "Pause posting" : "Resume posting";
-  pause.dataset.enabled = String(enabled);
-  pause.disabled = false;
-  if (messagesResult.error) {
-    message.textContent = `Messages could not be loaded: ${messagesResult.error.message}`;
-    return;
-  }
-  message.textContent = `${messagesResult.data?.length ?? 0} live messages. Expired messages are hidden from this list.`;
-  const list = byId("communityChatAdminList");
-  list.replaceChildren(...(messagesResult.data ?? []).map((item) => {
-    const row = document.createElement("article");
-    row.className = "community-chat-admin-row";
-    const copy = document.createElement("div");
-    const meta = document.createElement("small");
-    meta.textContent = `${item.author_name} · ${new Date(item.created_at).toLocaleString()} · expires ${new Date(item.expires_at).toLocaleTimeString()}`;
-    const body = document.createElement("p");
-    body.textContent = item.message;
-    copy.append(meta, body);
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "admin-secondary-btn";
-    remove.textContent = "Delete";
-    remove.setAttribute("aria-label", `Delete message from ${item.author_name}`);
-    remove.addEventListener("click", async () => {
-      remove.disabled = true;
-      const { error } = await supabase.from("community_chat_messages").delete().eq("id", item.id);
-      if (error) {
-        remove.disabled = false;
-        message.textContent = `Message could not be deleted: ${error.message}`;
-        return;
-      }
-      void loadCommunityChatAdmin();
-    });
-    row.append(copy, remove);
-    return row;
-  }));
-}
-
-async function toggleCommunityChatPosting() {
-  const button = byId("communityChatPause");
-  const enabled = button.dataset.enabled !== "true";
-  button.disabled = true;
-  const { error } = await supabase.from("site_settings").update({ value: String(enabled) }).eq("key", "community_chat_enabled");
-  button.disabled = false;
-  if (error) {
-    byId("communityChatAdminMessage").textContent = `Chat status could not be changed: ${error.message}`;
-    return;
-  }
-  byId("communityChatAdminMessage").textContent = enabled ? "Chat posting resumed." : "Chat posting paused.";
-  void loadCommunityChatAdmin();
-}
-
-async function clearCommunityChat() {
-  if (!window.confirm("Delete every community chat message, including messages that have not expired yet?")) return;
-  const button = byId("communityChatClear");
-  button.disabled = true;
-  const { error } = await supabase.from("community_chat_messages").delete().not("id", "is", null);
-  button.disabled = false;
-  if (error) {
-    byId("communityChatAdminMessage").textContent = `Messages could not be cleared: ${error.message}`;
-    return;
-  }
-  byId("communityChatAdminMessage").textContent = "All community chat messages were deleted.";
-  void loadCommunityChatAdmin();
 }
 
 function createVisibilityPanel() {
@@ -2246,7 +2129,6 @@ async function runHealthCheck() {
     ["Surveys", () => supabase.from("surveys").select("id").limit(1)],
     ["Mark schemes", () => supabase.from("course_mark_schemes").select("course_code").limit(1)],
     ["Lost & Found", () => supabase.from("lost_found_items").select("id").limit(1)],
-    ["Community chat", () => supabase.from("community_chat_messages").select("id").limit(1)],
     ["Extended site insights", () => supabase.rpc("admin_get_site_insights", { p_days: 7 })],
     ["Access logs", () => supabase.rpc("admin_list_access_logs", { p_limit: 1 })],
   ];
@@ -2295,7 +2177,6 @@ async function initializeAdmin() {
   createMessPanel();
   createSurveyPanel();
   createLostFoundAdminPanel();
-  createCommunityChatAdminPanel();
   createPrivateMessagesAdminPanel();
   initializeMarksAdmin();
   initializeCurriculumAdmin();
