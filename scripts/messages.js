@@ -9,6 +9,8 @@ if (list) {
   const status = document.querySelector("#messagesStatus");
   const layout = document.querySelector(".messages-layout");
   const back = document.querySelector("#threadBack");
+  let renderedConversationId = null;
+  let sendInProgress = false;
   const resizeComposer = () => {
     body.style.height = "auto";
     const maxHeight = 160;
@@ -41,7 +43,7 @@ if (list) {
       const name = document.createElement("strong"); name.textContent = conversation.display_name || `@${conversation.username}`;
       const preview = document.createElement("small"); preview.textContent = conversation.last_message || "Start a conversation";
       button.append(name, preview);
-      button.addEventListener("click", () => { currentId = conversation.conversation_id; history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`); syncMobileView(); void renderThread(); void loadConversations(); });
+      button.addEventListener("click", () => { currentId = conversation.conversation_id; history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`); syncMobileView(); void renderThread(); void loadConversations(false); });
       list.append(button);
     });
     if (!conversations.length) { const p = document.createElement("p"); p.className = "empty-conversations"; p.textContent = "No conversations yet. Find someone by username to start one."; list.append(p); }
@@ -53,6 +55,7 @@ if (list) {
   const createMessageBubble = (message, pending = false) => {
     const article = document.createElement("article");
     article.className = `message-bubble${message.sender_id === session.user.id ? " is-mine" : ""}`;
+    if (message.id !== undefined) article.dataset.messageId = String(message.id);
     if (pending) article.dataset.pending = "true";
     const text = document.createElement("p");
     text.textContent = message.body;
@@ -67,13 +70,57 @@ if (list) {
   const renderThread = async () => {
     const conversation = conversations.find((item) => item.conversation_id === currentId);
     heading.textContent = conversation ? `${conversation.display_name} · @${conversation.username}` : "Choose a conversation";
-    body.disabled = !conversation; form.querySelector("button").disabled = !conversation;
-    if (!conversation) { thread.replaceChildren(); return; }
+    body.disabled = !conversation; form.querySelector("button").disabled = !conversation || sendInProgress;
+    if (!conversation) {
+      thread.replaceChildren();
+      renderedConversationId = null;
+      return;
+    }
+    const conversationId = currentId;
+    const isSameConversation = renderedConversationId === conversationId;
+    const wasAtBottom = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 48;
     const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-    const { data, error } = await supabase.from("direct_messages").select("id,sender_id,body,created_at").eq("conversation_id", currentId).gte("created_at", cutoff).order("created_at", { ascending: false }).limit(300);
+    const { data, error } = await supabase.from("direct_messages").select("id,sender_id,body,created_at").eq("conversation_id", conversationId).gte("created_at", cutoff).order("created_at", { ascending: false }).limit(300);
     if (error) { status.textContent = `Could not load messages: ${error.message}`; return; }
-    thread.replaceChildren(...(data ?? []).reverse().map((message) => createMessageBubble(message)));
-    thread.scrollTop = thread.scrollHeight;
+    if (currentId !== conversationId) return;
+    const messages = (data ?? []).reverse();
+    if (!isSameConversation) {
+      thread.replaceChildren(...messages.map((message) => createMessageBubble(message)));
+      renderedConversationId = conversationId;
+      thread.scrollTop = thread.scrollHeight;
+      return;
+    }
+
+    const messageIds = new Set(messages.map((message) => String(message.id)));
+    const existingMessages = new Map([...thread.querySelectorAll(".message-bubble[data-message-id]")]
+      .map((bubble) => [bubble.dataset.messageId, bubble]));
+    existingMessages.forEach((bubble, id) => {
+      if (!messageIds.has(id)) {
+        bubble.remove();
+        existingMessages.delete(id);
+      }
+    });
+    let addedMessage = false;
+    messages.forEach((message) => {
+      const id = String(message.id);
+      if (existingMessages.has(id)) return;
+      const pendingBubble = thread.querySelector(".message-bubble[data-pending='true']");
+      if (pendingBubble?.classList.contains("is-mine") && pendingBubble.querySelector("p").textContent === message.body) {
+        pendingBubble.removeAttribute("data-pending");
+        pendingBubble.dataset.messageId = id;
+        const time = pendingBubble.querySelector("time");
+        time.dateTime = message.created_at;
+        time.textContent = new Date(message.created_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
+        existingMessages.set(id, pendingBubble);
+        addedMessage = true;
+        return;
+      }
+      const bubble = createMessageBubble(message);
+      thread.append(bubble);
+      existingMessages.set(id, bubble);
+      addedMessage = true;
+    });
+    if (addedMessage && wasAtBottom) thread.scrollTop = thread.scrollHeight;
   };
   if (!session) {
     status.textContent = "Sign in to use messages.";
@@ -85,6 +132,7 @@ if (list) {
     form.addEventListener("submit", async (event) => {
       event.preventDefault(); const value = body.value.trim(); if (!value || !currentId) return;
       const button = form.querySelector("button"); button.disabled = true;
+      sendInProgress = true;
       const conversationId = currentId;
       const pendingBubble = createMessageBubble({
         sender_id: session.user.id,
@@ -95,8 +143,13 @@ if (list) {
       thread.scrollTop = thread.scrollHeight;
       body.value = "";
       resizeComposer();
-      const { error } = await supabase.from("direct_messages").insert({ conversation_id: conversationId, sender_id: session.user.id, body: value });
-      button.disabled = false;
+      const { data: sentMessage, error } = await supabase
+        .from("direct_messages")
+        .insert({ conversation_id: conversationId, sender_id: session.user.id, body: value })
+        .select("id,created_at")
+        .single();
+      sendInProgress = false;
+      button.disabled = !currentId;
       if (error) {
         pendingBubble.remove();
         if (!body.value) { body.value = value; resizeComposer(); }
@@ -105,8 +158,9 @@ if (list) {
         return;
       }
       pendingBubble.removeAttribute("data-pending");
+      pendingBubble.dataset.messageId = String(sentMessage.id);
       const time = pendingBubble.querySelector("time");
-      time.dateTime = new Date().toISOString();
+      time.dateTime = sentMessage.created_at;
       time.textContent = new Date(time.dateTime).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
       status.textContent = "Message sent.";
       void loadConversations(false);
