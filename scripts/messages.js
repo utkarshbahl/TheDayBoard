@@ -45,6 +45,8 @@ if (list) {
     });
     if (error) {
       console.error("Could not mark the direct conversation as read.", error);
+    } else {
+      window.dispatchEvent(new Event("dayboard:unread-messages-changed"));
     }
     void loadConversations(false);
   };
@@ -90,6 +92,7 @@ if (list) {
           window.alert(`The conversation could not be deleted: ${error.message}`);
           return;
         }
+        window.dispatchEvent(new Event("dayboard:unread-messages-changed"));
         if (currentId === conversation.conversation_id) {
           currentId = "";
           history.replaceState(null, "", "people.html");
@@ -115,11 +118,12 @@ if (list) {
       open.setAttribute("aria-current", String(conversation.conversation_id === currentId));
       open.append(nameLine, preview);
       open.addEventListener("click", () => {
+        const unreadCountAtOpen = Number(conversation.unread_count) || 0;
         currentId = conversation.conversation_id;
         history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`);
         syncMobileView();
         void markConversationRead(currentId);
-        void renderThread();
+        void renderThread(unreadCountAtOpen);
         [...list.children].forEach((item) => {
           const isCurrent = item.dataset.conversationId === currentId;
           item.setAttribute("aria-current", String(isCurrent));
@@ -150,8 +154,46 @@ if (list) {
     article.append(text, time);
     return article;
   };
-  const renderThread = async () => {
+  const getMessageDateKey = (timestamp) => {
+    const date = new Date(timestamp);
+    return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+  };
+  const createMessageSeparator = (className, label) => {
+    const separator = document.createElement("div");
+    separator.className = `message-separator ${className}`;
+    separator.setAttribute("role", "separator");
+    separator.setAttribute("aria-label", label);
+    const text = document.createElement("span");
+    text.textContent = label;
+    separator.append(text);
+    return separator;
+  };
+  const createDateSeparator = (timestamp) => {
+    const date = new Date(timestamp);
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+    let label = date.toLocaleDateString(undefined, {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: date.getFullYear() === today.getFullYear() ? undefined : "numeric",
+    });
+    if (getMessageDateKey(timestamp) === getMessageDateKey(today)) label = "Today";
+    else if (getMessageDateKey(timestamp) === getMessageDateKey(yesterday)) label = "Yesterday";
+    return createMessageSeparator("message-date-separator", label);
+  };
+  const appendMessageWithDate = (container, message, bubble) => {
+    const lastMessage = [...container.querySelectorAll(".message-bubble")].pop();
+    const lastTimestamp = lastMessage?.querySelector("time")?.dateTime;
+    if (!lastTimestamp || getMessageDateKey(lastTimestamp) !== getMessageDateKey(message.created_at)) {
+      container.append(createDateSeparator(message.created_at));
+    }
+    container.append(bubble);
+  };
+  const renderThread = async (unreadCountAtOpen = null) => {
     const conversation = conversations.find((item) => item.conversation_id === currentId);
+    const unreadCount = unreadCountAtOpen ?? (Number(conversation?.unread_count) || 0);
     heading.textContent = conversation ? `${conversation.display_name} · @${conversation.username}` : "Choose a conversation";
     body.disabled = !conversation; form.querySelector("button").disabled = !conversation || sendInProgress;
     if (!conversation) {
@@ -168,7 +210,24 @@ if (list) {
     if (currentId !== conversationId) return;
     const messages = (data ?? []).reverse();
     if (!isSameConversation) {
-      thread.replaceChildren(...messages.map((message) => createMessageBubble(message)));
+      const unreadMessages = unreadCount > 0
+        ? messages.filter((message) => message.sender_id !== session.user.id).slice(-unreadCount)
+        : [];
+      const unreadBoundaryId = unreadMessages.length ? String(unreadMessages[0].id) : null;
+      const nodes = [];
+      let previousDateKey = null;
+      messages.forEach((message) => {
+        const dateKey = getMessageDateKey(message.created_at);
+        if (dateKey !== previousDateKey) {
+          nodes.push(createDateSeparator(message.created_at));
+          previousDateKey = dateKey;
+        }
+        if (String(message.id) === unreadBoundaryId) {
+          nodes.push(createMessageSeparator("message-unread-separator", "Unread messages"));
+        }
+        nodes.push(createMessageBubble(message));
+      });
+      thread.replaceChildren(...nodes);
       renderedConversationId = conversationId;
       thread.scrollTop = thread.scrollHeight;
       return;
@@ -199,7 +258,7 @@ if (list) {
         return;
       }
       const bubble = createMessageBubble(message);
-      thread.append(bubble);
+      appendMessageWithDate(thread, message, bubble);
       existingMessages.set(id, bubble);
       addedMessage = true;
     });
@@ -222,7 +281,9 @@ if (list) {
         body: value,
         created_at: new Date().toISOString(),
       }, true);
-      thread.append(pendingBubble);
+      appendMessageWithDate(thread, {
+        created_at: pendingBubble.querySelector("time").dateTime,
+      }, pendingBubble);
       thread.scrollTop = thread.scrollHeight;
       body.value = "";
       resizeComposer();
@@ -274,8 +335,9 @@ if (list) {
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible") return;
       if (currentId) {
+        const unreadCount = Number(conversations.find((item) => item.conversation_id === currentId)?.unread_count) || 0;
+        void renderThread(unreadCount);
         void markConversationRead(currentId);
-        void renderThread();
       } else {
         void loadConversations(false);
       }

@@ -385,6 +385,95 @@ const supabasePromise = import("./supabase.js")
     return null;
   });
 
+const setPeopleUnreadBadge = (count) => {
+  const link = document.querySelector('.dayboard-quick-nav [data-feature="people-messages"]');
+  if (!link) return;
+  const unreadCount = Number.isFinite(count) ? Math.max(0, count) : 0;
+  let badge = link.querySelector(".dayboard-unread-badge");
+  if (!unreadCount) {
+    badge?.remove();
+    link.setAttribute("aria-label", "People");
+    link.title = "People";
+    return;
+  }
+  if (!badge) {
+    badge = document.createElement("span");
+    badge.className = "dayboard-unread-badge";
+    badge.setAttribute("aria-hidden", "true");
+    link.append(badge);
+  }
+  badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+  link.setAttribute("aria-label", `People, ${unreadCount} unread message${unreadCount === 1 ? "" : "s"}`);
+  link.title = `${unreadCount} unread message${unreadCount === 1 ? "" : "s"}`;
+};
+
+const refreshPeopleUnreadBadge = async (supabase, session) => {
+  if (!session) {
+    setPeopleUnreadBadge(0);
+    return;
+  }
+  const { data, error } = await supabase.rpc("get_unread_direct_message_count");
+  if (error) {
+    console.error("Unread direct-message count could not be loaded.", error);
+    return;
+  }
+  setPeopleUnreadBadge(Number(data) || 0);
+};
+
+let unreadMessageChannel = null;
+let unreadMessagePoll = null;
+let unreadMessageUserId = null;
+const watchPeopleUnreadBadge = (supabase, session) => {
+  if (!session) {
+    setPeopleUnreadBadge(0);
+    if (unreadMessageChannel) void supabase.removeChannel(unreadMessageChannel);
+    unreadMessageChannel = null;
+    unreadMessageUserId = null;
+    if (unreadMessagePoll !== null) window.clearInterval(unreadMessagePoll);
+    unreadMessagePoll = null;
+    return;
+  }
+  if (unreadMessageChannel && unreadMessageUserId !== session.user.id) {
+    void supabase.removeChannel(unreadMessageChannel);
+    unreadMessageChannel = null;
+  }
+  void refreshPeopleUnreadBadge(supabase, session);
+  if (!unreadMessageChannel) {
+    unreadMessageUserId = session.user.id;
+    unreadMessageChannel = supabase
+      .channel("people-unread-message-count")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_messages" }, ({ new: message }) => {
+        if (message.sender_id !== session.user.id) void refreshPeopleUnreadBadge(supabase, session);
+      })
+      .subscribe((channelStatus) => {
+        if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {
+          console.error(`Unread message count live updates are unavailable (${channelStatus}); periodic refresh remains enabled.`);
+        }
+      });
+    window.addEventListener("pagehide", () => {
+      if (unreadMessageChannel) void supabase.removeChannel(unreadMessageChannel);
+    }, { once: true });
+  }
+  if (unreadMessagePoll === null) {
+    unreadMessagePoll = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshPeopleUnreadBadge(supabase, session);
+    }, 30000);
+  }
+};
+
+window.addEventListener("dayboard:unread-messages-changed", () => {
+  void supabasePromise.then((supabase) => {
+    if (!supabase) return;
+    return supabase.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        console.error("Unread message count could not be refreshed.", error);
+        return;
+      }
+      return refreshPeopleUnreadBadge(supabase, data.session ?? null);
+    });
+  });
+});
+
 async function loadNavigationOrder() {
   const supabase = await supabasePromise;
   if (!supabase) return;
@@ -496,8 +585,11 @@ async function initializeAuthentication() {
   const supabase = await supabasePromise;
   if (!supabase) return;
 
-  supabase.auth.onAuthStateChange((_event, session) => {
+  supabase.auth.onAuthStateChange((event, session) => {
     void syncUserProfile(supabase, session);
+    if (event !== "INITIAL_SESSION") {
+      window.setTimeout(() => watchPeopleUnreadBadge(supabase, session), 0);
+    }
   });
 
   const [authSettingResult, sessionResult] = await Promise.all([
@@ -516,6 +608,7 @@ async function initializeAuthentication() {
   }
 
   const session = sessionResult.data?.session ?? null;
+  watchPeopleUnreadBadge(supabase, session);
   const isSignInPage = /^\/signin(?:\.html)?\/?$/i.test(location.pathname);
   if (!isSignInPage && authSettingResult.data?.is_public === false && !session) {
     const returnPath = `${location.pathname}${location.search}`;

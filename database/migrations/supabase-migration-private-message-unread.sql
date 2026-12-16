@@ -1,4 +1,4 @@
--- Run in the Supabase SQL Editor after the private-messages and retention migrations.
+-- Run or re-run in Supabase after the private-messages and retention migrations.
 -- Tracks unread messages independently for each conversation participant.
 
 alter table public.direct_conversations
@@ -95,5 +95,30 @@ end;
 $$;
 revoke all on function public.mark_direct_conversation_read(uuid) from public, anon;
 grant execute on function public.mark_direct_conversation_read(uuid) to authenticated;
+
+create or replace function public.get_unread_direct_message_count()
+returns bigint
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select count(*)
+  from public.direct_messages m
+  join public.direct_conversations c on c.id = m.conversation_id
+  join public.user_profiles me on me.id = auth.uid() and me.is_active = true
+  join public.user_profiles peer
+    on peer.id = case when c.user_one = auth.uid() then c.user_two else c.user_one end
+    and peer.is_active = true
+  where auth.uid() in (c.user_one, c.user_two)
+    and m.sender_id <> auth.uid()
+    and m.created_at > case
+      when c.user_one = auth.uid() then c.last_read_one_at
+      else c.last_read_two_at
+    end
+    and m.created_at >= now() - interval '7 days'
+$$;
+revoke all on function public.get_unread_direct_message_count() from public, anon;
+grant execute on function public.get_unread_direct_message_count() to authenticated;
 
 notify pgrst, 'reload schema';
