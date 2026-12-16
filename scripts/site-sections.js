@@ -16,16 +16,16 @@ export const VISIBILITY_SECTIONS = [
 ];
 
 export const NAVIGATION_ORDER = [
-  ["laundry.html", "Laundry"],
-  ["mess-menu.html", "Mess"],
-  ["bus-timings.html", "Bus"],
-  ["curriculum.html", "Academics"],
-  ["campus-map.html", "Map"],
-  ["placements.html", "Placements"],
-  ["clubs.html", "Clubs"],
-  ["surveys.html", "Opinions"],
-  ["eateries.html", "Eateries"],
-  ["other.html", "Other"],
+  ["laundry.html", "Laundry", "laundry"],
+  ["mess-menu.html", "Mess", "mess"],
+  ["bus-timings.html", "Bus", "bus"],
+  ["curriculum.html", "Academics", "curriculum"],
+  ["campus-map.html", "Map", "campus-map"],
+  ["placements.html", "Placements", "placements"],
+  ["clubs.html", "Clubs", "clubs"],
+  ["surveys.html", "Opinions", "surveys"],
+  ["eateries.html", "Eateries", "eateries"],
+  ["other.html", "Other", "other"],
 ];
 
 export const PAGE_SECTION_ROUTES = {

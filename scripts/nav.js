@@ -1,4 +1,4 @@
-import "./section-visibility.js?v=20261216-unified";
+import "./section-visibility.js?v=20261216-complete-navigation";
 import "./brand.js?v=20261224";
 import "./ui-polish.js";
 import "./command-palette.js?v=3";
@@ -155,36 +155,40 @@ const normalizeNavigationOrder = (value) => {
   return order.length ? order : null;
 };
 
-function installOtherNavigation() {
-  document.querySelectorAll(".nav-links").forEach((nav) => {
-    if (nav.querySelector(':scope > a[href="other.html"]')) return;
-    const link = document.createElement("a");
-    link.className = "nav-link";
-    link.href = "other.html";
-    link.textContent = "Other";
-    link.dataset.feature = "other";
-    if (location.pathname.endsWith("/other.html") || location.pathname.endsWith("/other")) {
-      link.setAttribute("aria-current", "page");
-    }
-    nav.append(link);
-  });
+function installNavigationLinks() {
+  const managedNavigation = [
+    [".nav-links", "nav-link"],
+    [".campus-dropdown", "campus-nav-link"],
+  ];
+  const currentPage = location.pathname.split("/").pop() || "index.html";
+  const hiddenSections = new Set((root.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
 
-  document.querySelectorAll(".campus-dropdown").forEach((nav) => {
-    if (nav.querySelector(':scope > a[href="other.html"]')) return;
-    const link = document.createElement("a");
-    link.className = "campus-nav-link";
-    link.href = "other.html";
-    const title = document.createElement("span");
-    title.textContent = "Other";
-    const arrow = document.createElement("span");
-    arrow.className = "campus-link-arrow";
-    arrow.setAttribute("aria-hidden", "true");
-    link.append(title, arrow);
-    link.dataset.feature = "other";
-    if (location.pathname.endsWith("/other.html") || location.pathname.endsWith("/other")) {
-      link.setAttribute("aria-current", "page");
-    }
-    nav.append(link);
+  managedNavigation.forEach(([selector, className]) => {
+    document.querySelectorAll(selector).forEach((nav) => {
+      NAVIGATION_ORDER.forEach(([path, label, sectionKey]) => {
+        let link = nav.querySelector(`:scope > a[href="${path}"]`);
+        if (!link) {
+          link = document.createElement("a");
+          link.className = className;
+          link.href = path;
+          link.dataset.feature = sectionKey;
+          if (className === "campus-nav-link") {
+            const title = document.createElement("span");
+            title.textContent = label;
+            const arrow = document.createElement("span");
+            arrow.className = "campus-link-arrow";
+            arrow.setAttribute("aria-hidden", "true");
+            link.append(title, arrow);
+          } else {
+            link.textContent = label;
+          }
+          nav.append(link);
+        }
+        link.dataset.feature = sectionKey;
+        link.hidden = hiddenSections.has(sectionKey);
+        if (path === currentPage) link.setAttribute("aria-current", "page");
+      });
+    });
   });
 }
 
@@ -194,10 +198,14 @@ const applyNavigationOrder = (value) => {
 
   document.querySelectorAll(".nav-links, .campus-dropdown").forEach((nav) => {
     const links = new Map([...nav.querySelectorAll("a[href]")].map((link) => [link.getAttribute("href"), link]));
+    const homeLink = links.get("index.html");
+    const profileLink = links.get("profile.html");
+    if (homeLink) nav.append(homeLink);
     order.forEach((path) => {
       const link = links.get(path);
       if (link) nav.append(link);
     });
+    if (profileLink) nav.append(profileLink);
   });
 
   const grid = document.querySelector(".service-grid");
@@ -216,7 +224,7 @@ const applyNavigationOrder = (value) => {
   });
 };
 
-installOtherNavigation();
+installNavigationLinks();
 
 const readLocalSetting = (key) => {
   try {
@@ -437,7 +445,7 @@ async function initializeAuthentication() {
   }
 
   const session = sessionResult.data?.session ?? null;
-  if (authSettingResult.data?.is_public === false && !session) {
+  if (!location.pathname.endsWith("/signin.html") && authSettingResult.data?.is_public === false && !session) {
     const returnPath = `${location.pathname}${location.search}`;
     const signInUrl = new URL("signin.html", location.href);
     signInUrl.searchParams.set("return", returnPath);
