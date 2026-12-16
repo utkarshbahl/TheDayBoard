@@ -26,7 +26,7 @@
 </script>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/styles.css?v=20261216-registry-source">
-  <link rel="stylesheet" href="styles/nav-rail.css?v=1">
+  <link rel="stylesheet" href="styles/nav-rail.css?v=2">
   <link rel="stylesheet" href="styles/admin-console.css?v=6">
   <link rel="stylesheet" href="styles/material.css?v=11">
 </head>
@@ -69,6 +69,13 @@
         <span data-theme-toggle-label>Light</span>
       </button>
     </div>
+  </nav>
+
+  <nav class="dayboard-quick-nav" aria-label="Quick navigation">
+    <a class="nav-link" href="index.html" aria-label="Home" title="Home"><b aria-hidden="true">⌂</b><span>Home</span></a>
+    <a class="nav-link" href="people.html" data-feature="people-messages" aria-label="People" title="People"><b aria-hidden="true">◎</b><span>People</span></a>
+    <a class="nav-link" href="messages.html" data-feature="people-messages" aria-label="Messages" title="Messages"><b aria-hidden="true">✉</b><span>Messages</span></a>
+    <a class="nav-link" href="profile.html" aria-label="Profile" title="Profile"><b aria-hidden="true">◉</b><span>Profile</span></a>
   </nav>
 
   <main class="admin-main wrap">
@@ -235,7 +242,7 @@
     <a class="admin-access" href="index.html">Public Home</a>
   </footer>
 
-  <script type="module" src="scripts/admin-console.js?v=12"></script>
+  <script type="module" src="scripts/admin-console.js?v=13"></script>
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.update())).catch(() => {});

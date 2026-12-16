@@ -5,19 +5,19 @@ insert into public.site_settings (key, value)
 values ('private_messages_enabled', 'true')
 on conflict (key) do nothing;
 
+alter table public.site_section_visibility
+  drop constraint if exists site_section_visibility_section_key_check;
+
 insert into public.site_section_visibility (section_key, is_public)
 values ('people-messages', true)
 on conflict (section_key) do nothing;
-
-alter table public.site_section_visibility
-  drop constraint if exists site_section_visibility_section_key_check;
 
 create table if not exists public.direct_conversations (
   id uuid primary key default gen_random_uuid(),
   user_one uuid not null references auth.users(id) on delete cascade,
   user_two uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz not null default now(),
-  check (user_one < user_two),
+  check (user_one < user_two and user_one <> user_two),
   unique (user_one, user_two)
 );
 
@@ -39,7 +39,10 @@ grant usage, select on sequence public.direct_messages_id_seq to authenticated;
 
 drop policy if exists "Participants can view direct conversations" on public.direct_conversations;
 create policy "Participants can view direct conversations" on public.direct_conversations
-for select to authenticated using (auth.uid() in (user_one, user_two));
+for select to authenticated using (
+  auth.uid() in (user_one, user_two)
+  and exists (select 1 from public.user_profiles p where p.id = case when user_one = auth.uid() then user_two else user_one end and p.is_active = true)
+);
 
 drop policy if exists "Users can start a conversation with discoverable people" on public.direct_conversations;
 create policy "Users can start a conversation with discoverable people" on public.direct_conversations
@@ -53,7 +56,10 @@ for insert to authenticated with check (
 drop policy if exists "Conversation participants can read messages" on public.direct_messages;
 create policy "Conversation participants can read messages" on public.direct_messages
 for select to authenticated using (exists (
-  select 1 from public.direct_conversations c where c.id = conversation_id and auth.uid() in (c.user_one, c.user_two)
+  select 1 from public.direct_conversations c
+  join public.user_profiles a on a.id = c.user_one
+  join public.user_profiles b on b.id = c.user_two
+  where c.id = conversation_id and auth.uid() in (c.user_one, c.user_two) and a.is_active = true and b.is_active = true
 ));
 
 drop policy if exists "Participants can send direct messages" on public.direct_messages;
@@ -62,7 +68,7 @@ for insert to authenticated with check (
   sender_id = auth.uid()
   and char_length(trim(body)) between 1 and 2000
   and exists (select 1 from public.site_settings s where s.key = 'private_messages_enabled' and s.value = 'true')
-  and exists (select 1 from public.direct_conversations c where c.id = conversation_id and auth.uid() in (c.user_one, c.user_two))
+  and exists (select 1 from public.direct_conversations c join public.user_profiles a on a.id = c.user_one join public.user_profiles b on b.id = c.user_two where c.id = conversation_id and auth.uid() in (c.user_one, c.user_two) and a.is_active = true and b.is_active = true)
 );
 
 drop policy if exists "Admins can delete direct messages" on public.direct_messages;
@@ -73,6 +79,8 @@ create or replace function public.prepare_direct_message()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if new.sender_id <> auth.uid() then raise exception 'You can only send messages as yourself.'; end if;
+  if not exists (select 1 from public.user_profiles p where p.id = auth.uid() and p.is_active = true) then raise exception 'An active profile is required to send messages.'; end if;
+  if (select count(*) from public.direct_messages m where m.sender_id = auth.uid() and m.created_at > now() - interval '1 minute') >= 30 then raise exception 'Please wait before sending more messages.'; end if;
   new.body := left(trim(new.body), 2000);
   new.created_at := now();
   return new;

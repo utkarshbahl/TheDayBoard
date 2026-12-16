@@ -8,10 +8,10 @@
   <link rel="stylesheet" href="styles/styles.css?v=20261216-registry-source">
   <link rel="stylesheet" href="styles/nav-rail.css?v=2">
   <link rel="stylesheet" href="styles/people.css?v=1">
-  <script type="module" src="scripts/nav.js?v=20261216-login-loop-fix"></script>
+  <script type="module" src="scripts/nav.js?v=20261216-people-messages"></script>
   <script type="module" src="scripts/messages.js?v=1"></script>
 </head>
 <body><main class="messages-page wrap">
-  <header class="people-heading"><p class="section-kicker">INBOX</p><h1>Messages.</h1><p>Private, text-only conversations.</p></header>
+  <header class="people-heading"><p class="section-kicker">INBOX</p><h1>Messages.</h1><p>Text-only conversations between you and another person.</p><p class="messages-privacy-note">Administrators can review recent messages and remove content to help moderate the feature.</p></header>
   <div class="messages-layout"><aside><h2>Conversations</h2><div id="conversationList" class="conversation-list"></div></aside><section class="message-thread"><div id="threadHeading" class="thread-heading">Choose a conversation</div><div id="messageList" class="message-list" aria-live="polite"></div><form id="sendMessageForm" class="send-message-form"><label class="sr-only" for="messageBody">Message</label><textarea id="messageBody" maxlength="2000" placeholder="Write a message…" required disabled></textarea><button type="submit" disabled>Send</button></form><p id="messagesStatus" class="people-status" role="status">Sign in to use messages.</p></section></div>
 </main></body></html>

@@ -33,7 +33,9 @@ function installQuickNavigation() {
   ];
   links.forEach(([href, icon, label]) => {
     const link = document.createElement("a");
+    link.className = "nav-link";
     link.href = href;
+    if (href === "people.html" || href === "messages.html") link.dataset.feature = "people-messages";
     link.setAttribute("aria-label", label);
     link.title = label;
     link.innerHTML = `<b aria-hidden="true">${icon}</b><span>${label}</span>`;
