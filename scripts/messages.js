@@ -1,0 +1,65 @@
+import { supabase } from "./supabase.js";
+
+const list = document.querySelector("#conversationList");
+if (list) {
+  const thread = document.querySelector("#messageList");
+  const heading = document.querySelector("#threadHeading");
+  const form = document.querySelector("#sendMessageForm");
+  const body = document.querySelector("#messageBody");
+  const status = document.querySelector("#messagesStatus");
+  let session = (await supabase.auth.getSession()).data?.session ?? null;
+  let currentId = new URLSearchParams(location.search).get("c");
+  let conversations = [];
+  const loadConversations = async () => {
+    const { data, error } = await supabase.rpc("list_direct_conversations");
+    if (error) { status.textContent = `Messages are unavailable: ${error.message}`; return; }
+    conversations = data ?? [];
+    list.replaceChildren();
+    conversations.forEach((conversation) => {
+      const button = document.createElement("button"); button.type = "button"; button.className = "conversation-item";
+      button.setAttribute("aria-current", String(conversation.conversation_id === currentId));
+      const name = document.createElement("strong"); name.textContent = conversation.display_name || `@${conversation.username}`;
+      const preview = document.createElement("small"); preview.textContent = conversation.last_message || "Start a conversation";
+      button.append(name, preview);
+      button.addEventListener("click", () => { currentId = conversation.conversation_id; history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`); void renderThread(); void loadConversations(); });
+      list.append(button);
+    });
+    if (!conversations.length) { const p = document.createElement("p"); p.className = "empty-conversations"; p.textContent = "No conversations yet. Find someone by username to start one."; list.append(p); }
+    if (currentId && !conversations.some((c) => c.conversation_id === currentId)) currentId = "";
+    if (!currentId && conversations.length) currentId = conversations[0].conversation_id;
+    void renderThread();
+  };
+  const renderThread = async () => {
+    const conversation = conversations.find((item) => item.conversation_id === currentId);
+    heading.textContent = conversation ? `${conversation.display_name} · @${conversation.username}` : "Choose a conversation";
+    body.disabled = !conversation; form.querySelector("button").disabled = !conversation;
+    if (!conversation) { thread.replaceChildren(); return; }
+    const { data, error } = await supabase.from("direct_messages").select("id,sender_id,body,created_at").eq("conversation_id", currentId).order("created_at", { ascending: true }).limit(300);
+    if (error) { status.textContent = `Could not load messages: ${error.message}`; return; }
+    thread.replaceChildren(...(data ?? []).map((message) => {
+      const article = document.createElement("article"); article.className = `message-bubble${message.sender_id === session.user.id ? " is-mine" : ""}`;
+      const text = document.createElement("p"); text.textContent = message.body;
+      const time = document.createElement("time"); time.dateTime = message.created_at; time.textContent = new Date(message.created_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
+      article.append(text, time); return article;
+    }));
+    thread.scrollTop = thread.scrollHeight;
+  };
+  if (!session) {
+    status.textContent = "Sign in to use messages.";
+    const link = document.createElement("a"); link.href = "signin.html?return=messages.html"; link.textContent = "Sign in"; status.append(" ", link);
+  } else {
+    const enabledResult = await supabase.from("site_settings").select("value").eq("key", "private_messages_enabled").maybeSingle();
+    if (enabledResult.data?.value === "false") { status.textContent = "Private messages are currently unavailable."; form.hidden = true; }
+    else status.textContent = "Messages are private to the two participants.";
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault(); const value = body.value.trim(); if (!value || !currentId) return;
+      const button = form.querySelector("button"); button.disabled = true;
+      const { error } = await supabase.from("direct_messages").insert({ conversation_id: currentId, sender_id: session.user.id, body: value });
+      button.disabled = false;
+      if (error) { status.textContent = `Message could not be sent: ${error.message}`; return; }
+      body.value = ""; status.textContent = "Message sent."; await loadConversations();
+    });
+    await loadConversations();
+    window.setInterval(() => { if (document.visibilityState === "visible") void loadConversations(); }, 5000);
+  }
+}

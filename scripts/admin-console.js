@@ -172,6 +172,7 @@ function createSectionNav() {
     ["surveys", "Opinions"],
     ["lost-found", "Lost & Found"],
     ["chat", "Community Chat"],
+    ["messages", "Private Messages"],
     ["marks", "Marks"],
     ["curriculum", "Curriculum"],
     ["visibility", "Pages & Notices"],
@@ -201,7 +202,7 @@ function createSectionNav() {
 }
 
 function setSection(section) {
-  const validSections = ["traffic", "monitor", "users", "logs", "laundry", "mess", "surveys", "lost-found", "chat", "marks", "curriculum", "visibility", "order", "settings"];
+  const validSections = ["traffic", "monitor", "users", "logs", "laundry", "mess", "surveys", "lost-found", "chat", "messages", "marks", "curriculum", "visibility", "order", "settings"];
   if (!validSections.includes(section)) section = "traffic";
   try {
     localStorage.setItem("dayboard-admin-section", section);
@@ -218,6 +219,7 @@ function setSection(section) {
   byId("surveyAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "surveys");
   byId("lostFoundAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "lost-found");
   byId("communityChatAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "chat");
+  byId("privateMessagesAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "messages");
   byId("marksAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "marks");
   byId("curriculumAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "curriculum");
   byId("sectionVisibilityPanel")?.classList.toggle("is-admin-section-hidden", section !== "visibility");
@@ -236,6 +238,7 @@ function setSection(section) {
   }
   if (section === "lost-found") void loadLostFoundAdmin();
   if (section === "chat") void loadCommunityChatAdmin();
+  if (section === "messages") void loadPrivateMessagesAdmin();
   if (section === "marks") void loadMarksAdmin();
   if (section === "curriculum") loadCurriculumAdmin();
   if (section === "visibility") void loadPageNotices();
@@ -1571,6 +1574,62 @@ function createCommunityChatAdminPanel() {
   return panel;
 }
 
+function createPrivateMessagesAdminPanel() {
+  if (byId("privateMessagesAdminPanel")) return;
+  const panel = document.createElement("section");
+  panel.id = "privateMessagesAdminPanel";
+  panel.className = "community-chat-admin is-admin-section-hidden";
+  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="community-chat-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><div class="community-chat-admin-list" id="privateMessagesAdminList"></div>`;
+  byId("analyticsPanel").append(panel);
+  byId("privateMessagesToggle").addEventListener("click", togglePrivateMessages);
+  byId("privateMessagesClear").addEventListener("click", clearPrivateMessages);
+  byId("privateMessagesRefresh").addEventListener("click", () => void loadPrivateMessagesAdmin());
+}
+
+async function loadPrivateMessagesAdmin() {
+  const state = byId("privateMessagesState");
+  const toggle = byId("privateMessagesToggle");
+  const message = byId("privateMessagesAdminMessage");
+  const [setting, result] = await Promise.all([
+    supabase.from("site_settings").select("value").eq("key", "private_messages_enabled").maybeSingle(),
+    supabase.rpc("admin_list_direct_messages"),
+  ]);
+  if (setting.error || !setting.data) { state.textContent = "Controls unavailable"; message.textContent = "Run supabase-migration-private-messages.sql in Supabase first."; toggle.disabled = true; return; }
+  const enabled = setting.data.value === "true";
+  state.textContent = enabled ? "Private messages are enabled" : "Private messages are disabled";
+  toggle.textContent = enabled ? "Disable messaging" : "Enable messaging";
+  toggle.dataset.enabled = String(enabled); toggle.disabled = false;
+  if (result.error) { message.textContent = `Recent messages could not be loaded: ${result.error.message}`; return; }
+  const rows = result.data ?? [];
+  message.textContent = `${rows.length} recent messages shown (up to 200).`;
+  byId("privateMessagesAdminList").replaceChildren(...rows.map((item) => {
+    const row = document.createElement("article"); row.className = "community-chat-admin-row";
+    const copy = document.createElement("div"); const meta = document.createElement("small"); meta.textContent = `${item.sender_name} · ${new Date(item.created_at).toLocaleString()}`;
+    const body = document.createElement("p"); body.textContent = item.body; copy.append(meta, body);
+    const remove = document.createElement("button"); remove.type = "button"; remove.className = "admin-secondary-btn"; remove.textContent = "Delete";
+    remove.addEventListener("click", async () => { remove.disabled = true; const { error } = await supabase.from("direct_messages").delete().eq("id", item.id); if (error) { message.textContent = `Could not delete message: ${error.message}`; remove.disabled = false; return; } void loadPrivateMessagesAdmin(); });
+    row.append(copy, remove); return row;
+  }));
+}
+
+async function togglePrivateMessages() {
+  const button = byId("privateMessagesToggle"); const enabled = button.dataset.enabled !== "true";
+  button.disabled = true;
+  const { error } = await supabase.from("site_settings").update({ value: String(enabled) }).eq("key", "private_messages_enabled");
+  button.disabled = false;
+  byId("privateMessagesAdminMessage").textContent = error ? `Setting could not be saved: ${error.message}` : `Private messages ${enabled ? "enabled" : "disabled"}.`;
+  if (!error) void loadPrivateMessagesAdmin();
+}
+
+async function clearPrivateMessages() {
+  if (!confirm("Delete every direct message? This cannot be undone.")) return;
+  const button = byId("privateMessagesClear"); button.disabled = true;
+  const { data, error } = await supabase.rpc("admin_clear_direct_messages");
+  button.disabled = false;
+  byId("privateMessagesAdminMessage").textContent = error ? `Messages could not be cleared: ${error.message}` : `Deleted ${data} messages.`;
+  if (!error) void loadPrivateMessagesAdmin();
+}
+
 async function loadCommunityChatAdmin() {
   const panel = byId("communityChatAdminPanel");
   if (!panel) return;
@@ -2237,6 +2296,7 @@ async function initializeAdmin() {
   createSurveyPanel();
   createLostFoundAdminPanel();
   createCommunityChatAdminPanel();
+  createPrivateMessagesAdminPanel();
   initializeMarksAdmin();
   initializeCurriculumAdmin();
   const visibilityPanel = byId("sectionVisibilityPanel") || createVisibilityPanel();

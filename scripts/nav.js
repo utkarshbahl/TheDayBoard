@@ -19,6 +19,32 @@ const NAV_ORDER = NAVIGATION_ORDER.map(([path]) => path);
 const NAV_ORDER_SET = new Set(NAV_ORDER);
 const root = document.documentElement;
 
+function installQuickNavigation() {
+  if (document.querySelector(".dayboard-quick-nav")) return;
+  const nav = document.createElement("nav");
+  nav.className = "dayboard-quick-nav";
+  nav.setAttribute("aria-label", "Quick navigation");
+  const current = location.pathname.split("/").pop() || "index.html";
+  const links = [
+    ["index.html", "⌂", "Home"],
+    ["people.html", "◎", "People"],
+    ["messages.html", "✉", "Messages"],
+    ["profile.html", "◉", "Profile"],
+  ];
+  links.forEach(([href, icon, label]) => {
+    const link = document.createElement("a");
+    link.href = href;
+    link.setAttribute("aria-label", label);
+    link.title = label;
+    link.innerHTML = `<b aria-hidden="true">${icon}</b><span>${label}</span>`;
+    if (current === href || (href === "messages.html" && current === "people.html")) link.setAttribute("aria-current", "page");
+    nav.append(link);
+  });
+  document.body.append(nav);
+}
+
+installQuickNavigation();
+
 const getUserName = (session, profile = null) => {
   const metadata = session?.user?.user_metadata ?? {};
   return (

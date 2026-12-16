@@ -69,6 +69,8 @@ export const SITE_SECTIONS = [
     visibilityKey: "lost-found", visibilityControl: true,
   },
   { id: "profile", path: "/profile", title: "User profiles", trackTraffic: true },
+  { id: "people", path: "/people", title: "People & Messages", trackTraffic: true, visibilityKey: "people-messages", visibilityControl: true },
+  { id: "messages", path: "/messages", title: "Private messages", trackTraffic: true, visibilityKey: "people-messages" },
   { id: "retired-study", path: "/study", title: "Retired page (historical visits)", trackTraffic: false },
   { id: "auth", title: "Sign-in requirement", visibilityKey: "auth", visibilityControl: true },
   { id: "community-chat", title: "Community chat", visibilityKey: "community-chat", visibilityControl: true },
