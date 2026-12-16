@@ -1,4 +1,4 @@
-.people-page,.messages-page { padding-top: 50px; padding-bottom: 84px; }
+.people-page,.messages-page { padding-top: 26px; padding-bottom: 84px; }
 .people-heading { max-width: 760px; margin: 0 0 30px; }
 .people-heading .section-kicker { margin-bottom: 13px; }
 .people-heading h1 { margin: 0; font-size: clamp(38px, 5.5vw, 60px); letter-spacing: -2.8px; line-height: 1.02; }
@@ -58,7 +58,7 @@
 .send-message-form { display: flex; align-items: flex-end; gap: 9px; }
 .send-message-form textarea { min-height: 44px; max-height: 140px; flex: 1; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; outline-color: var(--accent); background: var(--surface); color: var(--ink); font: 12px Manrope,Arial,sans-serif; resize: vertical; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
-@media (max-width:900px) { .people-page,.messages-page { padding-top: 36px; padding-bottom: 28px; } }
+@media (max-width:900px) { .people-page,.messages-page { padding-top: 22px; padding-bottom: 28px; } }
 @media (max-width:700px) {
   .people-heading h1 { letter-spacing: -2px; }
   .people-search { padding: 16px; }
