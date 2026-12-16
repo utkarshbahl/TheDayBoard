@@ -45,7 +45,7 @@ if (form) {
           conversation = existing.data; createError = existing.error;
         }
         if (createError || !conversation) { status.textContent = `Could not open conversation: ${createError?.message || "Please try again."}`; button.disabled = false; return; }
-        location.href = `messages.html?c=${encodeURIComponent(conversation.id)}`;
+        location.href = `people.html?c=${encodeURIComponent(conversation.id)}`;
       });
       result.append(avatar, copy, button); result.hidden = false;
       status.textContent = "Profile found.";

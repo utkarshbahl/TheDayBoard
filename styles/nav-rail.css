@@ -68,7 +68,7 @@
     left: 50%;
     display: grid;
     width: min(420px,calc(100% - 28px));
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 5px;
     padding: 7px;
     transform: translateX(-50%);

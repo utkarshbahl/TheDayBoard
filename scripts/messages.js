@@ -46,11 +46,11 @@ if (list) {
   };
   if (!session) {
     status.textContent = "Sign in to use messages.";
-    const link = document.createElement("a"); link.href = "signin.html?return=messages.html"; link.textContent = "Sign in"; status.append(" ", link);
+    const link = document.createElement("a"); link.href = "signin.html?return=people.html"; link.textContent = "Sign in"; status.append(" ", link);
   } else {
     const enabledResult = await supabase.from("site_settings").select("value").eq("key", "private_messages_enabled").maybeSingle();
     if (enabledResult.data?.value === "false") { status.textContent = "Private messages are currently unavailable."; form.hidden = true; }
-    else status.textContent = "Messages are private to the two participants.";
+    else status.textContent = "Only conversation participants can view messages. Admins may review them for moderation.";
     form.addEventListener("submit", async (event) => {
       event.preventDefault(); const value = body.value.trim(); if (!value || !currentId) return;
       const button = form.querySelector("button"); button.disabled = true;
@@ -60,6 +60,9 @@ if (list) {
       body.value = ""; status.textContent = "Message sent."; await loadConversations();
     });
     await loadConversations();
+    if (new URLSearchParams(location.search).has("c")) {
+      requestAnimationFrame(() => document.querySelector(".people-inbox")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+    }
     window.setInterval(() => { if (document.visibilityState === "visible") void loadConversations(); }, 5000);
   }
 }

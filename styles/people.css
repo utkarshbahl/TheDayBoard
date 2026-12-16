@@ -12,6 +12,12 @@
 .people-search button,.people-result button,.send-message-form button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 0 18px; border: 0; border-radius: 11px; background: var(--card-dark); color: var(--on-dark); font: 800 12px Manrope,Arial,sans-serif; cursor: pointer; transition: transform .16s ease,opacity .16s ease; }
 .people-search button:hover,.people-result button:hover,.send-message-form button:hover { transform: translateY(-1px); }
 .people-result button:disabled,.people-search button:disabled,.send-message-form button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.people-inbox { margin-top: 44px; }
+.people-inbox-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-bottom: 14px; }
+.people-inbox-heading .section-kicker { margin: 0 0 7px; }
+.people-inbox-heading h2 { margin: 0; font-size: clamp(23px,3vw,32px); letter-spacing: -1px; }
+.find-person-link { color: var(--accent); font-size: 12px; font-weight: 800; text-decoration: none; }
+.find-person-link:hover { text-decoration: underline; }
 .people-status { min-height: 19px; margin: 13px 2px; color: var(--muted); font-size: 12px; }
 .people-result { display: flex; max-width: 720px; min-height: 90px; align-items: center; gap: 15px; margin-top: 18px; padding: 17px; border: 1px solid var(--glass-border); border-radius: 17px; background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
 .person-avatar { display: grid; width: 56px; height: 56px; flex: 0 0 56px; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-muted); color: var(--ink); font: 800 15px "DM Mono",monospace; }
@@ -45,6 +51,8 @@
   .people-search button { padding: 0 14px; }
   .people-result { flex-wrap: wrap; }
   .people-result button { width: 100%; }
+  .people-inbox { margin-top: 34px; }
+  .people-inbox-heading { align-items: center; }
   .messages-layout { min-height: calc(100dvh - 300px); grid-template-columns: 1fr; border-radius: 16px; }
   .messages-layout aside { padding: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
   .messages-layout aside h2 { display: none; }
