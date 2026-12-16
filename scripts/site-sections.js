@@ -71,7 +71,10 @@ export const SITE_SECTIONS = [
     id: "lost-found", path: "/lost-found", title: "Lost & Found", trackTraffic: true,
     visibilityKey: "lost-found", visibilityControl: true,
   },
-  { id: "profile", path: "/profile", title: "User profiles", trackTraffic: true },
+  {
+    id: "profile", path: "/profile", title: "User profiles", trackTraffic: true,
+    quickNavigation: { path: "profile.html", label: "Profile", iconPath: "M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
+  },
   {
     id: "people", path: "/people", title: "People & Messages", trackTraffic: true,
     visibilityKey: "people-messages", visibilityControl: true,

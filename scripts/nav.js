@@ -3,7 +3,7 @@ import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261216-registry";
 import "./command-palette.js?v=3";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js?v=20261217-quick-navigation";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js?v=20261217-quick-navigation-profile";
 import {
   clearCachedProfile,
   getInitials,
