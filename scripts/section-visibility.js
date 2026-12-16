@@ -9,7 +9,6 @@ const sections = {
   clubs: { path: "/clubs", label: "Campus clubs" },
   surveys: { path: "/surveys", label: "Campus opinions" },
   eateries: { path: "/eateries", label: "Eateries" },
-  study: { path: "/study", label: "Countdowns" },
   other: { paths: ["/other", "/speed-test"], label: "Other" },
 };
 
@@ -68,12 +67,8 @@ function applyVisibility(rows) {
   document.querySelectorAll("[data-feature]").forEach((element) => {
     element.hidden = visibility.get(element.dataset.feature) === false;
   });
-
-  const countdownsHidden = visibility.get("countdowns") === false;
   const currentSection = getSectionKey(currentPath);
-  const isPublic =
-    (!currentSection || visibility.get(currentSection) !== false) &&
-    !(currentSection === "study" && countdownsHidden);
+  const isPublic = !currentSection || visibility.get(currentSection) !== false;
   const main = document.querySelector("main");
   if (isPublic) {
     main?.querySelectorAll('[data-section-visibility-hidden="true"]').forEach((element) => {

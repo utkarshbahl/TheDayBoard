@@ -23,7 +23,6 @@ const NAV_ORDER = [
   "clubs.html",
   "surveys.html",
   "eateries.html",
-  "study.html",
 ];
 const NAV_ORDER_SET = new Set(NAV_ORDER);
 const root = document.documentElement;

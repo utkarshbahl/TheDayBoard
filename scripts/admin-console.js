@@ -82,7 +82,6 @@ const pageNames = {
   "/surveys": "Campus opinions",
   "/eateries": "Eateries",
   "/profile": "User profiles",
-  "/study": "Countdowns",
 };
 
 const sections = [
@@ -98,8 +97,6 @@ const sections = [
   ["eateries", "Eateries"],
   ["other", "Other"],
   ["community-chat", "Community chat"],
-  ["study", "Countdowns (page)"],
-  ["countdowns", "Synced countdowns"],
 ];
 
 const orderedSections = [
@@ -112,11 +109,11 @@ const orderedSections = [
   ["clubs.html", "Clubs"],
   ["surveys.html", "Opinions"],
   ["eateries.html", "Eateries"],
-  ["study.html", "Countdowns"],
 ];
 
 let adminUsers = [];
 let adminAccessLogs = [];
+let dataMonitorSnapshot = [];
 let userFilterMode = "all";
 let editingUserId = null;
 
@@ -201,6 +198,7 @@ function createSectionNav() {
   nav.setAttribute("aria-label", "Admin sections");
   const tabs = [
     ["traffic", "Overview"],
+    ["monitor", "Data Monitor"],
     ["users", "Users & Profiles"],
     ["logs", "Access Logs"],
     ["laundry", "Laundry"],
@@ -237,7 +235,7 @@ function createSectionNav() {
 }
 
 function setSection(section) {
-  const validSections = ["traffic", "users", "logs", "laundry", "mess", "surveys", "lost-found", "chat", "marks", "curriculum", "visibility", "order", "settings"];
+  const validSections = ["traffic", "monitor", "users", "logs", "laundry", "mess", "surveys", "lost-found", "chat", "marks", "curriculum", "visibility", "order", "settings"];
   if (!validSections.includes(section)) section = "traffic";
   try {
     localStorage.setItem("dayboard-admin-section", section);
@@ -246,6 +244,7 @@ function setSection(section) {
   }
 
   byId("adminOverviewSection")?.classList.toggle("is-admin-section-hidden", section !== "traffic");
+  byId("dataMonitorPanel")?.classList.toggle("is-admin-section-hidden", section !== "monitor");
   byId("usersAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "users");
   byId("accessLogsPanel")?.classList.toggle("is-admin-section-hidden", section !== "logs");
   byId("laundryAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "laundry");
@@ -260,6 +259,7 @@ function setSection(section) {
   byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "settings");
 
   if (section === "traffic") void loadOverviewData();
+  if (section === "monitor") void loadDataMonitor();
   if (section === "users") void loadUsers(true);
   if (section === "logs") void loadAccessLogs(true);
   if (section === "laundry") void loadLaundryAdmin();
@@ -281,6 +281,69 @@ function setSection(section) {
   });
   const select = document.querySelector(".admin-section-select");
   if (select) select.value = section;
+}
+
+function createDataMonitorPanel() {
+  if (byId("dataMonitorPanel")) return;
+  const panel = document.createElement("section");
+  panel.id = "dataMonitorPanel";
+  panel.className = "data-monitor-panel is-admin-section-hidden";
+  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">LIVE DATA INVENTORY</p><h2>Data monitor</h2><p>Current record counts across the website's managed data. Use the management tabs to inspect or change records.</p></div><div class="data-monitor-actions"><button type="button" class="admin-secondary-btn" id="exportDataMonitor">Export snapshot</button><button type="button" class="admin-secondary-btn" id="refreshDataMonitor">Refresh data</button></div></div><p id="dataMonitorUpdated" class="data-monitor-updated" aria-live="polite">Not refreshed yet</p><div id="dataMonitorGrid" class="data-monitor-grid"><p>Loading data sources...</p></div><div class="data-monitor-shortcuts"><button type="button" data-jump-section="users">Users &amp; profiles</button><button type="button" data-jump-section="surveys">Opinions &amp; responses</button><button type="button" data-jump-section="lost-found">Lost &amp; Found</button><button type="button" data-jump-section="visibility">Pages &amp; notices</button><button type="button" data-jump-section="settings">Global settings</button></div>`;
+  byId("analyticsPanel").append(panel);
+  byId("refreshDataMonitor").addEventListener("click", () => void loadDataMonitor());
+  byId("exportDataMonitor").addEventListener("click", () => downloadCsv("dayboard-data-monitor.csv", ["Data source", "Count", "Details", "Available"], dataMonitorSnapshot.map((row) => [row.label, row.value, row.detail, row.ok ? "Yes" : "No"])));
+  panel.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-jump-section]");
+    if (button) setSection(button.dataset.jumpSection);
+  });
+}
+
+async function loadDataMonitor() {
+  const grid = byId("dataMonitorGrid");
+  if (!grid) return;
+  grid.innerHTML = "<p>Checking managed data...</p>";
+  const count = async (query) => {
+    const result = await query;
+    if (result.error) throw result.error;
+    return result.count ?? 0;
+  };
+  const sources = [
+    ["Student profiles", async () => {
+      const { data, error } = await supabase.rpc("admin_list_users");
+      if (error) throw error;
+      return { value: (data ?? []).length, detail: "Accounts available to admin" };
+    }],
+    ["Surveys", async () => ({ value: await count(supabase.from("surveys").select("id", { count: "exact", head: true })), detail: "Questionnaires in the system" })],
+    ["Survey responses", async () => ({ value: await count(supabase.from("survey_responses").select("id", { count: "exact", head: true })), detail: "Submitted responses" })],
+    ["Lost & Found", async () => {
+      const [pending, approved] = await Promise.all([
+        count(supabase.from("lost_found_items").select("id", { count: "exact", head: true }).eq("status", "pending")),
+        count(supabase.from("lost_found_items").select("id", { count: "exact", head: true }).eq("status", "approved")),
+      ]);
+      return { value: pending, detail: `${approved} approved posts / pending review` };
+    }],
+    ["Community chat", async () => ({ value: await count(supabase.from("community_chat_messages").select("id", { count: "exact", head: true }).gt("expires_at", new Date().toISOString())), detail: "Unexpired messages" })],
+    ["Mark schemes", async () => ({ value: await count(supabase.from("course_mark_schemes").select("course_code", { count: "exact", head: true })), detail: "Editable course schemes" })],
+    ["Page controls", async () => {
+      const { data, error } = await supabase.from("site_section_visibility").select("section_key,is_public");
+      if (error) throw error;
+      const rows = data ?? [];
+      return { value: rows.filter((row) => row.is_public).length, detail: `${rows.filter((row) => !row.is_public).length} hidden / ${rows.length} managed sections public` };
+    }],
+    ["Site settings", async () => ({ value: await count(supabase.from("site_settings").select("key", { count: "exact", head: true })), detail: "Global configuration values" })],
+    ["All-time page views", async () => {
+      const { data, error } = await supabase.rpc("get_site_traffic_analytics");
+      if (error) throw error;
+      return { value: data?.all ?? 0, detail: `${data?.today ?? 0} today / ${data?.week ?? 0} this week` };
+    }],
+  ];
+  const results = await Promise.all(sources.map(async ([label, run]) => {
+    try { return { label, ...(await withRequestTimeout(run(), 20000)), ok: true }; }
+    catch (error) { return { label, value: "Unavailable", detail: error.message || "Check the table setup and admin permissions.", ok: false }; }
+  }));
+  dataMonitorSnapshot = results;
+  grid.innerHTML = results.map((item) => `<article class="data-monitor-card" data-ok="${item.ok}"><span>${escapeHtml(item.label)}</span><strong>${escapeHtml(item.value)}</strong><small>${escapeHtml(item.detail)}</small></article>`).join("");
+  byId("dataMonitorUpdated").textContent = `Last checked ${new Date().toLocaleString()}`;
 }
 
 function createLostFoundAdminPanel() {
@@ -1545,6 +1608,7 @@ function createVisibilityPanel() {
       <p>Toggle public access for any campus section, require sign-in across the board, control Light/Dark mode availability, and post per-page notices.</p>
     </div>
     <div class="admin-data-actions">
+      <button type="button" id="pauseAllSectionsBtn" class="admin-danger-btn">Pause all public sections</button>
       <button type="button" id="showAllSectionsBtn">Make all sections public</button>
     </div>
     <div class="section-visibility-list"></div>
@@ -1585,6 +1649,20 @@ function createVisibilityPanel() {
     }
     await loadVisibility(panel);
     msg.textContent = "All campus sections are now public.";
+    void loadPulseSummary();
+  });
+
+  byId("pauseAllSectionsBtn").addEventListener("click", async () => {
+    if (!window.confirm("Hide every public section from visitors? You can restore them here with Make all sections public.")) return;
+    const msg = panel.querySelector(".section-visibility-message");
+    const keys = sections.filter(([key]) => key !== "auth").map(([key]) => key);
+    const { error } = await supabase.from("site_section_visibility").update({ is_public: false }).in("section_key", keys);
+    if (error) {
+      msg.textContent = `Could not pause public sections: ${error.message}`;
+      return;
+    }
+    await loadVisibility(panel);
+    msg.textContent = "All public sections are paused. Admin access remains available.";
     void loadPulseSummary();
   });
 
@@ -2043,7 +2121,6 @@ async function runHealthCheck() {
     ["Laundry status", () => supabase.from("laundry_status").select("ready_token").limit(1)],
     ["Surveys", () => supabase.from("surveys").select("id").limit(1)],
     ["Mark schemes", () => supabase.from("course_mark_schemes").select("course_code").limit(1)],
-    ["Countdowns", () => supabase.from("user_countdowns").select("id").limit(1)],
     ["Access logs", () => supabase.rpc("admin_list_access_logs", { p_limit: 1 })],
   ];
   const results = await Promise.all(
@@ -2084,6 +2161,7 @@ async function initializeAdmin() {
 
   showAdmin();
   createSectionNav();
+  createDataMonitorPanel();
   createUsersPanel();
   createAccessLogsPanel();
   createLaundryPanel();

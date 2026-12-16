@@ -25,7 +25,6 @@ const PRECACHE_URLS = [
   "/scripts/command-palette.js",
   "/scripts/onboarding-tour.js",
   "/scripts/home-dashboard.js",
-  "/scripts/home-study.js",
   "/scripts/home-search.js",
   "/scripts/community-chat.js",
   "/scripts/traffic.js",

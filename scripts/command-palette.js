@@ -1,8 +1,5 @@
-import { supabase } from "./supabase.js";
-import { getInitials, isSafeAvatarUrl, validateUsername } from "./profile-utils.js";
-
 const PAGES = [
-  { title: "Home", subtitle: "Today pulse, study strip & shortcuts", href: "index.html", kind: "Page" },
+  { title: "Home", subtitle: "Campus services and shortcuts", href: "index.html", kind: "Page" },
   { title: "Laundry Status", subtitle: "Live collection token & My Token Watcher", href: "laundry.html", kind: "Service", key: "laundry" },
   { title: "Mess Menu", subtitle: "Today's meal & weekly dining timetable", href: "mess-menu.html", kind: "Service", key: "mess" },
   { title: "Bus Timings", subtitle: "LNMIIT, Raja Park & Ajmeri Gate departures", href: "bus-timings.html", kind: "Service", key: "bus" },
@@ -12,7 +9,6 @@ const PAGES = [
   { title: "Campus Clubs", subtitle: "29 technical, cultural & sports clubs", href: "clubs.html", kind: "Community", key: "clubs" },
   { title: "Campus Opinions", subtitle: "Polls & anonymous campus surveys", href: "surveys.html", kind: "Community", key: "surveys" },
   { title: "Eateries", subtitle: "Campus canteens & food spots", href: "eateries.html", kind: "Service", key: "eateries" },
-  { title: "Countdowns", subtitle: "Keep track of exams, deadlines, and important dates", href: "study.html", kind: "Personal", key: "study" },
   { title: "Wi-Fi Speed Test", subtitle: "Check this device's connection to TheDayBoard", href: "speed-test.html", kind: "Other", key: "other" },
   { title: "My Profile", subtitle: "Personalize photo, display name & @username", href: "profile.html", kind: "Account" },
 ];
@@ -130,20 +126,6 @@ style.textContent = `
     gap: 10px;
     min-width: 0;
   }
-  .cmdk-item-avatar {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    flex: 0 0 28px;
-    border-radius: 50%;
-    overflow: hidden;
-    background: var(--card-dark);
-    color: var(--on-dark);
-    border: 1px solid var(--accent);
-    font: 700 10px "DM Mono", monospace;
-  }
-  .cmdk-item-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .cmdk-item-copy { min-width: 0; display: grid; gap: 2px; }
   .cmdk-item-copy strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cmdk-item-copy small { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -165,7 +147,6 @@ let inputEl = null;
 let resultsEl = null;
 let activeIndex = 0;
 let currentResults = [];
-let lookupSeq = 0;
 
 function ensureModal() {
   if (modal) return;
@@ -213,23 +194,7 @@ function highlightSelected() {
   });
 }
 
-async function lookupExactMember(query) {
-  if (!query.startsWith("@")) return [];
-  const check = validateUsername(query);
-  if (!check.valid) return [];
-  try {
-    const { data, error } = await supabase.rpc("lookup_profile_by_username", {
-      p_username: check.normalized,
-    });
-    if (error || !data?.length) return [];
-    return data;
-  } catch {
-    return [];
-  }
-}
-
-async function updateResults() {
-  const seq = ++lookupSeq;
+function updateResults() {
   const raw = inputEl.value.trim();
   const q = raw.toLowerCase();
 
@@ -240,19 +205,7 @@ async function updateResults() {
     return !q || `${item.title} ${item.subtitle} ${item.kind}`.toLowerCase().includes(q);
   }).slice(0, 8);
 
-  const exactMembers = await lookupExactMember(q);
-  if (seq !== lookupSeq) return;
-
-  const memberMatches = exactMembers.map((m) => ({
-    title: m.display_name || `@${m.username}`,
-    subtitle: `@${m.username} · Exact profile match`,
-    href: "study.html",
-    kind: m.is_studying ? "Focusing" : "Profile",
-    avatarUrl: m.avatar_url,
-    initials: getInitials(m.display_name, m.username, ""),
-  }));
-
-  currentResults = q.startsWith("@") ? [...memberMatches, ...staticMatches.slice(0, 3)] : staticMatches;
+  currentResults = staticMatches;
   activeIndex = 0;
 
   if (!currentResults.length) {
@@ -268,20 +221,6 @@ async function updateResults() {
 
       const left = document.createElement("div");
       left.className = "cmdk-item-left";
-
-      if (item.initials) {
-        const av = document.createElement("span");
-        av.className = "cmdk-item-avatar";
-        if (item.avatarUrl && isSafeAvatarUrl(item.avatarUrl)) {
-          const img = document.createElement("img");
-          img.src = item.avatarUrl;
-          img.alt = "";
-          av.append(img);
-        } else {
-          av.textContent = item.initials;
-        }
-        left.append(av);
-      }
 
       const copy = document.createElement("div");
       copy.className = "cmdk-item-copy";
