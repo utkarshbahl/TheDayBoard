@@ -26,19 +26,19 @@ function installQuickNavigation() {
   nav.setAttribute("aria-label", "Quick navigation");
   const current = location.pathname.split("/").pop() || "index.html";
   const links = [
-    ["index.html", "⌂", "Home"],
-    ["people.html", "◎", "People"],
-    ["messages.html", "✉", "Messages"],
-    ["profile.html", "◉", "Profile"],
+    ["index.html", "Home", "M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6"],
+    ["people.html", "People", "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"],
+    ["messages.html", "Messages", "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm-1 1 9 7 9-7"],
+    ["profile.html", "Profile", "M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"],
   ];
-  links.forEach(([href, icon, label]) => {
+  links.forEach(([href, label, iconPath]) => {
     const link = document.createElement("a");
     link.className = "nav-link";
     link.href = href;
     if (href === "people.html" || href === "messages.html") link.dataset.feature = "people-messages";
     link.setAttribute("aria-label", label);
     link.title = label;
-    link.innerHTML = `<b aria-hidden="true">${icon}</b><span>${label}</span>`;
+    link.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${iconPath}"/></svg><span class="dayboard-nav-label">${label}</span>`;
     if (current === href || (href === "messages.html" && current === "people.html")) link.setAttribute("aria-current", "page");
     nav.append(link);
   });
