@@ -1,0 +1,65 @@
+import { supabase } from "./supabase.js";
+
+const form = document.querySelector("#lostFoundForm");
+const status = document.querySelector("#lfFormStatus");
+const listings = document.querySelector("#lostFoundListings");
+let activeFilter = "all";
+let approvedItems = [];
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>\'"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[ch]);
+
+function renderListings() {
+  const items = activeFilter === "all" ? approvedItems : approvedItems.filter((item) => item.item_type === activeFilter);
+  if (!items.length) {
+    listings.innerHTML = `<p class="lf-empty">${approvedItems.length ? "No listings in this category." : "No approved listings yet. Be the first to post."}</p>`;
+    return;
+  }
+  listings.innerHTML = items.map((item) => `<article class="lf-item-card"><div class="lf-item-photo">${item.photo_url ? `<img src="${escapeHtml(item.photo_url)}" alt="Photo of ${escapeHtml(item.title)}" loading="lazy">` : `<span aria-hidden="true">${item.item_type === "lost" ? "?" : "✓"}</span>`}</div><div class="lf-item-content"><span class="lf-item-badge" data-type="${item.item_type}">${item.item_type === "lost" ? "LOST" : "FOUND"}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><div class="lf-contact"><small>CONTACT</small>${/^\S+@\S+\.\S+$/.test(item.contact) ? `<a href="mailto:${escapeHtml(item.contact)}">${escapeHtml(item.contact)}</a>` : `<span>${escapeHtml(item.contact)}</span>`}</div><time datetime="${escapeHtml(item.created_at)}">Posted ${new Date(item.created_at).toLocaleDateString()}</time></div></article>`).join("");
+}
+
+async function loadListings() {
+  listings.innerHTML = "<p>Loading listings…</p>";
+  const { data, error } = await supabase.from("lost_found_items").select("id,item_type,title,description,contact,photo_url,created_at").eq("status", "approved").order("created_at", { ascending: false });
+  if (error) {
+    listings.innerHTML = "<p class=\"lf-empty\">Listings are temporarily unavailable. Please try again later.</p>";
+    console.error("Lost and found listings could not be loaded:", error.message);
+    return;
+  }
+  approvedItems = data ?? [];
+  renderListings();
+}
+
+document.querySelectorAll("[data-filter]").forEach((button) => button.addEventListener("click", () => {
+  activeFilter = button.dataset.filter;
+  document.querySelectorAll("[data-filter]").forEach((filter) => filter.setAttribute("aria-pressed", String(filter === button)));
+  renderListings();
+}));
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const submit = form.querySelector("button[type=submit]");
+  const values = new FormData(form);
+  const photo = values.get("photo");
+  status.textContent = "Submitting…";
+  submit.disabled = true;
+  let photoUrl = null;
+  try {
+    if (photo?.size) {
+      if (!/^image\/(jpeg|png|webp)$/.test(photo.type) || photo.size > 2 * 1024 * 1024) throw new Error("Choose a JPEG, PNG, or WebP photo up to 2 MB.");
+      const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" })[photo.type];
+      const path = `${crypto.randomUUID()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from("lost-found-photos").upload(path, photo, { contentType: photo.type, upsert: false });
+      if (uploadError) throw uploadError;
+      photoUrl = supabase.storage.from("lost-found-photos").getPublicUrl(path).data.publicUrl;
+    }
+    const { error } = await supabase.from("lost_found_items").insert({ item_type: values.get("item_type"), title: String(values.get("title")).trim(), description: String(values.get("description")).trim(), contact: String(values.get("contact")).trim(), photo_url: photoUrl });
+    if (error) throw error;
+    form.reset();
+    status.textContent = "Thanks! Your post is awaiting admin approval and will appear here once approved.";
+  } catch (error) {
+    status.textContent = error.message?.includes("lost_found_items") || error.message?.includes("lost-found-photos") ? "Lost & Found setup is not complete yet. Please contact the site admin." : (error.message || "Your post could not be submitted. Please try again.");
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+void loadListings();

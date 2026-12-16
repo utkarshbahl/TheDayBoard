@@ -207,6 +207,7 @@ function createSectionNav() {
     ["laundry", "Laundry"],
     ["mess", "Mess"],
     ["surveys", "Opinions"],
+    ["lost-found", "Lost & Found"],
     ["chat", "Community Chat"],
     ["marks", "Marks"],
     ["curriculum", "Curriculum"],
@@ -237,7 +238,7 @@ function createSectionNav() {
 }
 
 function setSection(section) {
-  const validSections = ["traffic", "users", "logs", "laundry", "mess", "surveys", "chat", "marks", "curriculum", "visibility", "order", "settings"];
+  const validSections = ["traffic", "users", "logs", "laundry", "mess", "surveys", "lost-found", "chat", "marks", "curriculum", "visibility", "order", "settings"];
   if (!validSections.includes(section)) section = "traffic";
   try {
     localStorage.setItem("dayboard-admin-section", section);
@@ -251,6 +252,7 @@ function setSection(section) {
   byId("laundryAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "laundry");
   byId("messAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "mess");
   byId("surveyAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "surveys");
+  byId("lostFoundAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "lost-found");
   byId("communityChatAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "chat");
   byId("marksAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "marks");
   byId("curriculumAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "curriculum");
@@ -267,6 +269,7 @@ function setSection(section) {
     surveyResultsLoaded = true;
     void loadSurveyResults();
   }
+  if (section === "lost-found") void loadLostFoundAdmin();
   if (section === "chat") void loadCommunityChatAdmin();
   if (section === "marks") void loadMarksAdmin();
   if (section === "curriculum") loadCurriculumAdmin();
@@ -279,6 +282,42 @@ function setSection(section) {
   });
   const select = document.querySelector(".admin-section-select");
   if (select) select.value = section;
+}
+
+function createLostFoundAdminPanel() {
+  if (byId("lostFoundAdminPanel")) return;
+  const panel = document.createElement("section");
+  panel.id = "lostFoundAdminPanel";
+  panel.className = "lost-found-admin is-admin-section-hidden";
+  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">CAMPUS COMMUNITY</p><h2>Lost &amp; Found review</h2><p>Approve posts to publish them, or reject posts that should not appear.</p></div><button type="button" class="admin-secondary-btn" id="refreshLostFound">Refresh</button></div><p id="lostFoundAdminMessage" class="settings-admin-message" role="status"></p><div id="lostFoundAdminList" class="lost-found-admin-list"><p>Loading posts…</p></div>`;
+  byId("analyticsPanel").before(panel);
+  byId("refreshLostFound").addEventListener("click", () => void loadLostFoundAdmin());
+  panel.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-lf-action]");
+    if (!button) return;
+    button.disabled = true;
+    const { error } = await supabase.from("lost_found_items").update({ status: button.dataset.lfAction, reviewed_at: new Date().toISOString() }).eq("id", button.dataset.id);
+    if (error) {
+      byId("lostFoundAdminMessage").textContent = error.message;
+      button.disabled = false;
+      return;
+    }
+    byId("lostFoundAdminMessage").textContent = `Post ${button.dataset.lfAction}.`;
+    void loadLostFoundAdmin();
+  });
+}
+
+async function loadLostFoundAdmin() {
+  const list = byId("lostFoundAdminList");
+  if (!list) return;
+  list.innerHTML = "<p>Loading posts…</p>";
+  const { data, error } = await supabase.from("lost_found_items").select("id,item_type,title,description,contact,photo_url,status,created_at").order("created_at", { ascending: false });
+  if (error) {
+    list.innerHTML = `<p>Could not load submissions. Run supabase-migration-lost-found.sql in the Supabase SQL Editor. (${escapeHtml(error.message)})</p>`;
+    return;
+  }
+  if (!data?.length) { list.innerHTML = "<p>No submissions yet.</p>"; return; }
+  list.innerHTML = data.map((item) => `<article class="lost-found-admin-row"><div class="lost-found-admin-body">${item.photo_url ? `<img src="${escapeHtml(item.photo_url)}" alt="">` : ""}<div><div class="lost-found-admin-meta"><span>${escapeHtml(item.item_type.toUpperCase())}</span><span data-status="${escapeHtml(item.status)}">${escapeHtml(item.status.toUpperCase())}</span><time>${new Date(item.created_at).toLocaleString()}</time></div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><p><strong>Contact:</strong> ${escapeHtml(item.contact)}</p></div></div>${item.status === "pending" ? `<div class="lost-found-admin-actions"><button class="admin-primary-btn" type="button" data-lf-action="approved" data-id="${escapeHtml(item.id)}">Approve</button><button class="admin-danger-btn" type="button" data-lf-action="rejected" data-id="${escapeHtml(item.id)}">Reject</button></div>` : ""}</article>`).join("");
 }
 
 // --- Overview & Traffic ---
@@ -2052,6 +2091,7 @@ async function initializeAdmin() {
   createLaundryPanel();
   createMessPanel();
   createSurveyPanel();
+  createLostFoundAdminPanel();
   createCommunityChatAdminPanel();
   initializeMarksAdmin();
   initializeCurriculumAdmin();
