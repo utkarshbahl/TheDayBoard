@@ -428,7 +428,7 @@ const refreshPeopleUnreadBadge = async (supabase, session) => {
 };
 
 let messageToastHost = null;
-let pendingMessageNotifications = 0;
+let pendingMessageNotifications = [];
 const isViewingMessages = () => (
   Boolean(document.querySelector("#conversationList"))
   && document.visibilityState === "visible"
@@ -439,7 +439,12 @@ const getConversationUrl = (conversationId) => (
   conversationId ? `people.html?c=${encodeURIComponent(conversationId)}` : "people.html"
 );
 
-const showMessageToast = (conversationId = null, count = 1) => {
+const getMessagePreview = (messageBody) => {
+  const preview = String(messageBody ?? "").replace(/\s+/g, " ").trim();
+  return preview.length > 240 ? `${preview.slice(0, 237)}...` : preview;
+};
+
+const showMessageToast = (conversationId = null, messageBody = "") => {
   if (!messageToastHost) {
     messageToastHost = document.createElement("div");
     messageToastHost.className = "dayboard-message-toast-host";
@@ -453,9 +458,9 @@ const showMessageToast = (conversationId = null, count = 1) => {
   const copy = document.createElement("div");
   copy.className = "dayboard-message-toast-copy";
   const title = document.createElement("strong");
-  title.textContent = count > 1 ? `${count} new messages` : "New message";
+  title.textContent = "New message";
   const description = document.createElement("span");
-  description.textContent = "Open your inbox to read it.";
+  description.textContent = getMessagePreview(messageBody) || "Someone sent you a message.";
   copy.append(title, description);
   const actions = document.createElement("div");
   actions.className = "dayboard-message-toast-actions";
@@ -492,11 +497,11 @@ const showMessageToast = (conversationId = null, count = 1) => {
   window.setTimeout(() => toast.remove(), 8000);
 };
 
-const showBrowserMessageNotification = (conversationId, count = 1) => {
+const showBrowserMessageNotification = (conversationId, messageBody) => {
   if (!("Notification" in window) || window.Notification.permission !== "granted") return false;
   try {
     const notification = new window.Notification("TheDayBoard", {
-      body: count > 1 ? `You received ${count} new messages.` : "You received a new message.",
+      body: getMessagePreview(messageBody) || "Someone sent you a message.",
       icon: "assets/ethers-club-icon.png",
       tag: "thedayboard-direct-message",
       silent: true,
@@ -513,25 +518,31 @@ const showBrowserMessageNotification = (conversationId, count = 1) => {
   }
 };
 
-const notifyIncomingMessage = (conversationId, count = 1) => {
+const notifyIncomingMessage = (conversationId, messageBody) => {
   if (isViewingMessages()) return;
   if (document.visibilityState !== "visible" || !document.hasFocus()) {
-    if (showBrowserMessageNotification(conversationId, count)) return;
-    pendingMessageNotifications += count;
+    if (showBrowserMessageNotification(conversationId, messageBody)) return;
+    pendingMessageNotifications.push({
+      conversationId,
+      messageBody: getMessagePreview(messageBody),
+    });
+    if (pendingMessageNotifications.length > 3) pendingMessageNotifications.shift();
     return;
   }
-  showMessageToast(conversationId, count);
+  showMessageToast(conversationId, messageBody);
 };
 
 const showPendingMessageNotifications = () => {
-  if (!pendingMessageNotifications || document.visibilityState !== "visible") return;
+  if (!pendingMessageNotifications.length || document.visibilityState !== "visible") return;
   if (isViewingMessages()) {
-    pendingMessageNotifications = 0;
+    pendingMessageNotifications = [];
     return;
   }
-  const count = pendingMessageNotifications;
-  pendingMessageNotifications = 0;
-  showMessageToast(null, count);
+  const queuedMessages = pendingMessageNotifications;
+  pendingMessageNotifications = [];
+  queuedMessages.forEach(({ conversationId, messageBody }) => {
+    showMessageToast(conversationId, messageBody);
+  });
 };
 
 document.addEventListener("visibilitychange", showPendingMessageNotifications);
@@ -563,7 +574,7 @@ const watchPeopleUnreadBadge = (supabase, session) => {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_messages" }, ({ new: message }) => {
         if (message.sender_id !== session.user.id) {
           void refreshPeopleUnreadBadge(supabase, session);
-          notifyIncomingMessage(message.conversation_id);
+          notifyIncomingMessage(message.conversation_id, message.body);
         }
       })
       .subscribe((channelStatus) => {
@@ -578,7 +589,6 @@ const watchPeopleUnreadBadge = (supabase, session) => {
   if (unreadMessagePoll === null) {
     unreadMessagePoll = window.setInterval(() => {
       if (document.visibilityState === "visible") void refreshPeopleUnreadBadge(supabase, session);
-      notifyIncomingMessage(message.conversation_id);
     }, 30000);
   }
 };

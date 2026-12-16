@@ -85,7 +85,17 @@
 }
 .dayboard-message-toast-copy { display: grid; min-width: 0; flex: 1 1 auto; gap: 4px; }
 .dayboard-message-toast-copy strong { font-size: 13px; }
-.dayboard-message-toast-copy span { color: var(--muted); font-size: 11px; }
+.dayboard-message-toast-copy span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
 .dayboard-message-toast-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
 .dayboard-message-toast-actions a,
 .dayboard-message-toast-actions button {
