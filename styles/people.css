@@ -89,6 +89,17 @@
 .message-thread { display: grid; min-width: 0; min-height: 0; grid-template-rows: auto minmax(0,1fr) auto auto; overflow: hidden; padding: 18px; }
 .thread-heading { overflow: hidden; padding: 1px 0 14px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .message-list { display: flex; min-height: 0; flex-direction: column; gap: 9px; overflow-y: auto; overscroll-behavior: contain; padding: 17px 2px; }
+.typing-indicator { display: flex; min-height: 30px; align-items: center; gap: 8px; padding: 0 4px 8px; color: var(--muted); font-size: 10px; font-weight: 700; }
+.typing-indicator[hidden] { display: none; }
+.typing-dots { display: inline-flex; align-items: center; gap: 3px; }
+.typing-dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); animation: typing-bounce .85s ease-in-out infinite; }
+.typing-dots i:nth-child(2) { animation-delay: .12s; }
+.typing-dots i:nth-child(3) { animation-delay: .24s; }
+.typing-indicator.is-overthinking .typing-dots i { background: #e2a04b; }
+@keyframes typing-bounce {
+  0%,60%,100% { opacity: .45; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
 .message-separator { display: flex; width: 100%; align-items: center; gap: 10px; align-self: stretch; margin: 3px 0; color: var(--muted); }
 .message-separator::before,.message-separator::after { height: 1px; flex: 1 1 auto; background: var(--line); content: ""; }
 .message-separator span { padding: 0 5px; background: var(--glass); font: 700 9px/1.5 "DM Mono",monospace; white-space: nowrap; }
@@ -156,4 +167,5 @@
 @media (prefers-reduced-motion:reduce) {
   .message-receipt.is-sent .receipt-pupil { animation: none; }
   .message-receipt .receipt-pupil,.message-receipt .receipt-spark { transition: none; }
+  .typing-dots i { animation: none; }
 }

@@ -444,7 +444,7 @@ const getMessagePreview = (messageBody) => {
   return preview.length > 240 ? `${preview.slice(0, 237)}...` : preview;
 };
 
-const showMessageToast = (conversationId = null, messageBody = "") => {
+const showMessageToast = (conversationId = null, messageBody = "", senderName = "Someone") => {
   if (!messageToastHost) {
     messageToastHost = document.createElement("div");
     messageToastHost.className = "dayboard-message-toast-host";
@@ -458,7 +458,7 @@ const showMessageToast = (conversationId = null, messageBody = "") => {
   const copy = document.createElement("div");
   copy.className = "dayboard-message-toast-copy";
   const title = document.createElement("strong");
-  title.textContent = "New message";
+  title.textContent = `${senderName} sent you a message`;
   const description = document.createElement("span");
   description.textContent = getMessagePreview(messageBody) || "Someone sent you a message.";
   copy.append(title, description);
@@ -497,10 +497,10 @@ const showMessageToast = (conversationId = null, messageBody = "") => {
   window.setTimeout(() => toast.remove(), 8000);
 };
 
-const showBrowserMessageNotification = (conversationId, messageBody) => {
+const showBrowserMessageNotification = (conversationId, messageBody, senderName) => {
   if (!("Notification" in window) || window.Notification.permission !== "granted") return false;
   try {
-    const notification = new window.Notification("TheDayBoard", {
+    const notification = new window.Notification(`New message from ${senderName}`, {
       body: getMessagePreview(messageBody) || "Someone sent you a message.",
       icon: "assets/ethers-club-icon.png",
       tag: "thedayboard-direct-message",
@@ -518,18 +518,35 @@ const showBrowserMessageNotification = (conversationId, messageBody) => {
   }
 };
 
-const notifyIncomingMessage = (conversationId, messageBody) => {
+const getMessageSenderName = async (supabase, conversationId) => {
+  const { data, error } = await supabase.rpc("list_direct_conversations");
+  if (error) {
+    console.error("Message sender name could not be loaded.", error);
+    return "Someone";
+  }
+  const conversation = data?.find((item) => item.conversation_id === conversationId);
+  if (!conversation) {
+    console.warn("Message sender was not present in the conversation list.", conversationId);
+    return "Someone";
+  }
+  return conversation.display_name || (conversation.username ? `@${conversation.username}` : "Someone");
+};
+
+const notifyIncomingMessage = async (supabase, conversationId, messageBody) => {
+  if (isViewingMessages()) return;
+  const senderName = await getMessageSenderName(supabase, conversationId);
   if (isViewingMessages()) return;
   if (document.visibilityState !== "visible" || !document.hasFocus()) {
-    if (showBrowserMessageNotification(conversationId, messageBody)) return;
+    if (showBrowserMessageNotification(conversationId, messageBody, senderName)) return;
     pendingMessageNotifications.push({
       conversationId,
       messageBody: getMessagePreview(messageBody),
+      senderName,
     });
     if (pendingMessageNotifications.length > 3) pendingMessageNotifications.shift();
     return;
   }
-  showMessageToast(conversationId, messageBody);
+  showMessageToast(conversationId, messageBody, senderName);
 };
 
 const showPendingMessageNotifications = () => {
@@ -540,8 +557,8 @@ const showPendingMessageNotifications = () => {
   }
   const queuedMessages = pendingMessageNotifications;
   pendingMessageNotifications = [];
-  queuedMessages.forEach(({ conversationId, messageBody }) => {
-    showMessageToast(conversationId, messageBody);
+  queuedMessages.forEach(({ conversationId, messageBody, senderName }) => {
+    showMessageToast(conversationId, messageBody, senderName);
   });
 };
 
@@ -574,7 +591,7 @@ const watchPeopleUnreadBadge = (supabase, session) => {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_messages" }, ({ new: message }) => {
         if (message.sender_id !== session.user.id) {
           void refreshPeopleUnreadBadge(supabase, session);
-          notifyIncomingMessage(message.conversation_id, message.body);
+          void notifyIncomingMessage(supabase, message.conversation_id, message.body);
         }
       })
       .subscribe((channelStatus) => {

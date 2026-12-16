@@ -10,6 +10,8 @@ if (list) {
   const status = document.querySelector("#messagesStatus");
   const layout = document.querySelector(".messages-layout");
   const back = document.querySelector("#threadBack");
+  const typingIndicator = document.querySelector("#typingIndicator");
+  const typingIndicatorText = document.querySelector("#typingIndicatorText");
   let renderedConversationId = null;
   let sendInProgress = false;
   const resizeComposer = () => {
@@ -21,17 +23,133 @@ if (list) {
   let session = (await supabase.auth.getSession()).data?.session ?? null;
   let currentId = new URLSearchParams(location.search).get("c");
   let conversations = [];
+  let typingChannel = null;
+  let typingConversationId = null;
+  let typingChannelReady = false;
+  let typingMode = null;
+  let typingStartedAt = 0;
+  let rewriteCount = 0;
+  let typingIdleTimer = null;
+  let overthinkingTimer = null;
+  const updateTypingIndicator = () => {
+    if (!typingIndicator || !typingChannel || !typingChannelReady) {
+      if (typingIndicator) typingIndicator.hidden = true;
+      return;
+    }
+    const presence = typingChannel.presenceState();
+    const remoteStates = Object.entries(presence)
+      .filter(([userId]) => userId !== session.user.id)
+      .flatMap(([, states]) => states)
+      .filter((state) => state.active && state.mode);
+    const mode = remoteStates.some((state) => state.mode === "overthinking")
+      ? "overthinking"
+      : remoteStates.length
+        ? "typing"
+        : null;
+    if (!mode) {
+      typingIndicator.hidden = true;
+      return;
+    }
+    const conversation = conversations.find((item) => item.conversation_id === typingConversationId);
+    const senderName = conversation?.display_name || (conversation?.username ? `@${conversation.username}` : "Someone");
+    typingIndicatorText.textContent = `${senderName} is ${mode === "overthinking" ? "overthinking" : "typing"}…`;
+    typingIndicator.classList.toggle("is-overthinking", mode === "overthinking");
+    typingIndicator.hidden = false;
+  };
+  const publishTypingMode = (mode, force = false) => {
+    if (!force && typingMode === mode) return;
+    typingMode = mode;
+    if (!typingChannel || !typingChannelReady || !session) return;
+    void typingChannel.track({ active: Boolean(mode), mode })
+      .then((result) => {
+        if (result !== "ok") console.error(`Typing presence update failed (${result}).`);
+      })
+      .catch((error) => console.error("Typing presence update failed.", error));
+  };
+  const clearTypingDraft = () => {
+    if (typingIdleTimer !== null) window.clearTimeout(typingIdleTimer);
+    if (overthinkingTimer !== null) window.clearTimeout(overthinkingTimer);
+    typingIdleTimer = null;
+    overthinkingTimer = null;
+    typingStartedAt = 0;
+    rewriteCount = 0;
+    publishTypingMode(null, true);
+  };
+  const getCurrentTypingMode = () => (
+    rewriteCount >= 3 || Date.now() - typingStartedAt >= 7000 ? "overthinking" : "typing"
+  );
+  const recordTypingActivity = () => {
+    if (!currentId || !session || !body.value.trim()) {
+      clearTypingDraft();
+      return;
+    }
+    if (!typingStartedAt) {
+      typingStartedAt = Date.now();
+      rewriteCount = 0;
+      overthinkingTimer = window.setTimeout(() => {
+        if (body.value.trim() && document.visibilityState === "visible") {
+          publishTypingMode(getCurrentTypingMode());
+        }
+      }, 7000);
+    }
+    publishTypingMode(getCurrentTypingMode());
+    if (typingIdleTimer !== null) window.clearTimeout(typingIdleTimer);
+    typingIdleTimer = window.setTimeout(() => {
+      publishTypingMode(null);
+      typingStartedAt = 0;
+      rewriteCount = 0;
+      overthinkingTimer = null;
+    }, 10000);
+  };
+  const setTypingConversation = (conversationId) => {
+    const nextConversationId = conversationId || null;
+    if (typingConversationId === nextConversationId) return;
+    clearTypingDraft();
+    if (typingChannel) {
+      const previousChannel = typingChannel;
+      typingChannel = null;
+      typingChannelReady = false;
+      void supabase.removeChannel(previousChannel);
+    }
+    typingConversationId = nextConversationId;
+    typingIndicator.hidden = true;
+    if (!nextConversationId || !session) return;
+    const channel = supabase.channel(`direct-typing:${nextConversationId}`, {
+      config: { private: true, presence: { key: session.user.id } },
+    });
+    typingChannel = channel;
+    channel
+      .on("presence", { event: "sync" }, updateTypingIndicator)
+      .on("presence", { event: "join" }, updateTypingIndicator)
+      .on("presence", { event: "leave" }, updateTypingIndicator)
+      .subscribe((channelStatus) => {
+        if (typingChannel !== channel) return;
+        if (channelStatus === "SUBSCRIBED") {
+          typingChannelReady = true;
+          updateTypingIndicator();
+        } else if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {
+          console.error(`Typing presence is unavailable (${channelStatus}).`);
+        }
+      });
+  };
   const syncMobileView = () => {
     if (!layout) return;
     layout.classList.toggle("is-mobile-thread", Boolean(currentId));
   };
   back?.addEventListener("click", () => {
     currentId = "";
+    setTypingConversation("");
     history.replaceState(null, "", "people.html");
     syncMobileView();
     void renderThread();
   });
-  body.addEventListener("input", resizeComposer);
+  body.addEventListener("beforeinput", (event) => {
+    if (event.inputType?.startsWith("delete") && body.value.trim()) rewriteCount += 1;
+  });
+  body.addEventListener("input", () => {
+    resizeComposer();
+    recordTypingActivity();
+  });
   resizeComposer();
   const markConversationRead = async (conversationId) => {
     const conversation = conversations.find((item) => item.conversation_id === conversationId);
@@ -95,6 +213,7 @@ if (list) {
         window.dispatchEvent(new Event("dayboard:unread-messages-changed"));
         if (currentId === conversation.conversation_id) {
           currentId = "";
+          setTypingConversation("");
           history.replaceState(null, "", "people.html");
           syncMobileView();
         }
@@ -120,6 +239,7 @@ if (list) {
       open.addEventListener("click", () => {
         const unreadCountAtOpen = Number(conversation.unread_count) || 0;
         currentId = conversation.conversation_id;
+        setTypingConversation(currentId);
         history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`);
         syncMobileView();
         void markConversationRead(currentId);
@@ -136,6 +256,7 @@ if (list) {
     if (!conversations.length) { const p = document.createElement("p"); p.className = "empty-conversations"; p.textContent = "No conversations yet. Find someone by username to start one."; list.append(p); }
     if (currentId && !conversations.some((c) => c.conversation_id === currentId)) currentId = "";
     if (!currentId && conversations.length && !window.matchMedia("(max-width:700px)").matches) currentId = conversations[0].conversation_id;
+    setTypingConversation(currentId);
     syncMobileView();
     if (refreshThread) void renderThread();
   };
@@ -331,6 +452,7 @@ if (list) {
       thread.scrollTop = thread.scrollHeight;
       body.value = "";
       resizeComposer();
+      clearTypingDraft();
       const { data: sentMessage, error } = await supabase
         .from("direct_messages")
         .insert({ conversation_id: conversationId, sender_id: session.user.id, body: value })
@@ -340,7 +462,11 @@ if (list) {
       button.disabled = !currentId;
       if (error) {
         pendingBubble.remove();
-        if (!body.value) { body.value = value; resizeComposer(); }
+        if (!body.value) {
+          body.value = value;
+          resizeComposer();
+          recordTypingActivity();
+        }
         status.textContent = `Message could not be sent: ${error.message}`;
         console.error("Direct message could not be sent.", error);
         return;
@@ -387,11 +513,17 @@ if (list) {
         }
       });
     window.addEventListener("pagehide", () => {
+      clearTypingDraft();
+      if (typingChannel) void supabase.removeChannel(typingChannel);
       void supabase.removeChannel(messageChannel);
       void supabase.removeChannel(readReceiptChannel);
     }, { once: true });
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState !== "visible") return;
+      if (document.visibilityState !== "visible") {
+        publishTypingMode(null);
+        return;
+      }
+      if (body.value.trim() && typingStartedAt) publishTypingMode(getCurrentTypingMode(), true);
       if (currentId) {
         const unreadCount = Number(conversations.find((item) => item.conversation_id === currentId)?.unread_count) || 0;
         void renderThread(unreadCount);

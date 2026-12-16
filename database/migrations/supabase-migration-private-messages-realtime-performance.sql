@@ -1,5 +1,5 @@
 -- Run in the Supabase SQL Editor after the private-messages and unread migrations.
--- Enables instant message/read-receipt updates and indexes the per-sender rate-limit check.
+-- Enables live message/read updates, participant-only typing presence, and rate-limit indexing.
 
 do $$
 begin
@@ -37,3 +37,25 @@ $$;
 
 create index if not exists direct_messages_sender_created_idx
   on public.direct_messages (sender_id, created_at desc);
+
+drop policy if exists "Conversation participants can join typing presence" on realtime.messages;
+create policy "Conversation participants can join typing presence" on realtime.messages
+for all to authenticated
+using (
+  extension = 'presence'
+  and exists (
+    select 1
+    from public.direct_conversations c
+    where topic = 'direct-typing:' || c.id::text
+      and public.can_access_direct_conversation(c.user_one, c.user_two)
+  )
+)
+with check (
+  extension = 'presence'
+  and exists (
+    select 1
+    from public.direct_conversations c
+    where topic = 'direct-typing:' || c.id::text
+      and public.can_access_direct_conversation(c.user_one, c.user_two)
+  )
+);
