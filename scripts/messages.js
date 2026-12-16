@@ -33,6 +33,21 @@ if (list) {
   });
   body.addEventListener("input", resizeComposer);
   resizeComposer();
+  const markConversationRead = async (conversationId) => {
+    const conversation = conversations.find((item) => item.conversation_id === conversationId);
+    if (conversation) {
+      conversation.unread_count = 0;
+      const row = [...list.children].find((item) => item.dataset.conversationId === conversationId);
+      row?.querySelector(".unread-count")?.remove();
+    }
+    const { error } = await supabase.rpc("mark_direct_conversation_read", {
+      p_conversation_id: conversationId,
+    });
+    if (error) {
+      console.error("Could not mark the direct conversation as read.", error);
+    }
+    void loadConversations(false);
+  };
   const loadConversations = async (refreshThread = true) => {
     const { data, error } = await supabase.rpc("list_direct_conversations");
     if (error) { status.textContent = `Messages are unavailable: ${error.message}`; return; }
@@ -40,6 +55,7 @@ if (list) {
     list.replaceChildren();
     conversations.forEach((conversation) => {
       const row = document.createElement("div"); row.className = "conversation-item";
+      row.dataset.conversationId = conversation.conversation_id;
       row.setAttribute("aria-current", String(conversation.conversation_id === currentId));
       const displayName = conversation.display_name || `@${conversation.username}`;
       const avatar = document.createElement("span");
@@ -82,13 +98,34 @@ if (list) {
         await loadConversations();
       });
       const name = document.createElement("strong"); name.textContent = displayName;
+      const nameLine = document.createElement("span"); nameLine.className = "conversation-name-line";
+      nameLine.append(name);
+      const unreadCount = Number(conversation.unread_count) || 0;
+      if (unreadCount > 0) {
+        const badge = document.createElement("span");
+        badge.className = "unread-count";
+        badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+        badge.setAttribute("aria-label", `${unreadCount} unread message${unreadCount === 1 ? "" : "s"}`);
+        nameLine.append(badge);
+      }
       const preview = document.createElement("small"); preview.textContent = conversation.last_message || "Start a conversation";
       const open = document.createElement("button");
       open.type = "button";
       open.className = "conversation-open";
       open.setAttribute("aria-current", String(conversation.conversation_id === currentId));
-      open.append(name, preview);
-      open.addEventListener("click", () => { currentId = conversation.conversation_id; history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`); syncMobileView(); void renderThread(); void loadConversations(false); });
+      open.append(nameLine, preview);
+      open.addEventListener("click", () => {
+        currentId = conversation.conversation_id;
+        history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`);
+        syncMobileView();
+        void markConversationRead(currentId);
+        void renderThread();
+        [...list.children].forEach((item) => {
+          const isCurrent = item.dataset.conversationId === currentId;
+          item.setAttribute("aria-current", String(isCurrent));
+          item.querySelector(".conversation-open")?.setAttribute("aria-current", String(isCurrent));
+        });
+      });
       row.append(avatar, open, remove);
       list.append(row);
     });
@@ -217,11 +254,16 @@ if (list) {
       if (!form.querySelector("button").disabled) form.requestSubmit();
     });
     await loadConversations();
+    if (currentId && document.visibilityState === "visible") void markConversationRead(currentId);
     const messageChannel = supabase
       .channel("direct-messages-live")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_messages" }, ({ new: message }) => {
-        if (message.conversation_id === currentId) void renderThread();
-        void loadConversations(false);
+        if (message.conversation_id === currentId && document.visibilityState === "visible") {
+          void renderThread();
+          void markConversationRead(currentId);
+        } else {
+          void loadConversations(false);
+        }
       })
       .subscribe((channelStatus) => {
         if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {
@@ -229,6 +271,15 @@ if (list) {
         }
       });
     window.addEventListener("pagehide", () => { void supabase.removeChannel(messageChannel); }, { once: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      if (currentId) {
+        void markConversationRead(currentId);
+        void renderThread();
+      } else {
+        void loadConversations(false);
+      }
+    });
     if (new URLSearchParams(location.search).has("c")) {
       requestAnimationFrame(() => document.querySelector(".people-inbox")?.scrollIntoView({ block: "start", behavior: "smooth" }));
     }
