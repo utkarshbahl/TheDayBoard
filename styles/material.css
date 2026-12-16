@@ -156,7 +156,7 @@ html[data-theme="dusk"] .site-announcement.is-important {
 .crop-modal-card, .settings-group, .admin-pulse-card, .laundry-admin-live-card,
 .laundry-admin-controls-card, .page-notices-card, .survey-result-card,
 .marks-admin-panel, .admin-modal-card, .admin-promote-card, .analytics-panel,
-.profile-section, .panel {
+.panel {
   border: 1px solid var(--line);
   border-radius: var(--md-radius-large);
   background: var(--surface);
