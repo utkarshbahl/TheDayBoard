@@ -1,3 +1,55 @@
-.people-page,.messages-page{padding-top:52px;padding-bottom:88px}.people-heading{max-width:700px;margin-bottom:34px}.people-heading h1{margin:0;font-size:clamp(40px,7vw,68px);letter-spacing:-3px;line-height:1}.people-heading>p:last-child{color:var(--muted);line-height:1.6}.people-search{max-width:680px;padding:22px;border:1px solid var(--glass-border);border-radius:18px;background:var(--glass);box-shadow:var(--glass-shadow)}.people-search label{display:block;margin-bottom:9px;font-size:12px;font-weight:800}.people-search>div{display:flex;align-items:center;gap:10px}.people-search>div>span{font-weight:800;color:var(--muted)}.people-search input{min-width:0;flex:1;height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:600 14px Manrope,Arial,sans-serif}.people-search button,.people-result button,.send-message-form button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--card-dark);color:var(--on-dark);font:800 13px Manrope,Arial,sans-serif;cursor:pointer}.people-search button:disabled{opacity:.5}.people-status{color:var(--muted);font-size:13px}.people-result{display:flex;align-items:center;gap:15px;max-width:680px;margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}.person-avatar{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;overflow:hidden;border-radius:50%;background:var(--surface-muted);font-weight:800}.person-avatar img{width:100%;height:100%;object-fit:cover}.person-copy{min-width:0;flex:1}.person-copy h2{margin:0;font-size:17px}.person-copy p{margin:3px 0 0;color:var(--muted);font:12px "DM Mono",monospace}.messages-layout{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);min-height:520px;border:1px solid var(--glass-border);border-radius:18px;overflow:hidden;background:var(--glass);box-shadow:var(--glass-shadow)}.messages-layout aside{padding:17px;border-right:1px solid var(--line)}.messages-layout aside h2{margin:0 0 13px;font-size:15px}.conversation-list{display:grid;gap:5px}.conversation-item{display:grid;gap:5px;width:100%;padding:12px;border:0;border-radius:11px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}.conversation-item[aria-current=true],.conversation-item:hover{background:var(--surface-muted)}.conversation-item strong{font-size:13px}.conversation-item small{overflow:hidden;color:var(--muted);font-size:11px;text-overflow:ellipsis;white-space:nowrap}.empty-conversations{color:var(--muted);font-size:12px;line-height:1.6}.message-thread{display:grid;grid-template-rows:auto minmax(200px,1fr) auto auto;min-width:0;padding:17px}.thread-heading{padding:0 0 13px;border-bottom:1px solid var(--line);font-weight:800;font-size:14px}.message-list{display:flex;flex-direction:column;gap:9px;overflow:auto;padding:16px 2px}.message-bubble{align-self:flex-start;max-width:min(80%,520px);padding:10px 13px;border:1px solid var(--line);border-radius:14px 14px 14px 4px;background:var(--surface)}.message-bubble.is-mine{align-self:flex-end;border-color:transparent;border-radius:14px 14px 4px 14px;background:var(--card-dark);color:var(--on-dark)}.message-bubble p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5}.message-bubble time{display:block;margin-top:5px;opacity:.7;font-size:9px}.send-message-form{display:flex;gap:9px;align-items:flex-end}.send-message-form textarea{min-height:44px;max-height:140px;flex:1;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font:13px Manrope,Arial,sans-serif;resize:vertical}.send-message-form button:disabled{opacity:.5}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:700px){.people-page,.messages-page{padding-top:35px;padding-bottom:25px}.people-heading h1{letter-spacing:-2px}.people-search{padding:17px}.people-result{flex-wrap:wrap}.people-result button{width:100%}.messages-layout{grid-template-columns:1fr;min-height:calc(100dvh - 245px)}.messages-layout aside{border-right:0;border-bottom:1px solid var(--line);padding:12px}.messages-layout aside h2{display:none}.conversation-list{display:flex;overflow:auto}.conversation-item{width:170px;flex:0 0 170px}.message-thread{min-height:380px;padding:12px}}
-.messages-privacy-note{font-size:11px;color:var(--muted)}
+.people-page,.messages-page { padding-top: 50px; padding-bottom: 84px; }
+.people-heading { max-width: 760px; margin: 0 0 30px; }
+.people-heading .section-kicker { margin-bottom: 13px; }
+.people-heading h1 { margin: 0; font-size: clamp(38px, 5.5vw, 60px); letter-spacing: -2.8px; line-height: 1.02; }
+.people-heading > p:not(.section-kicker) { max-width: 58ch; margin: 11px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.messages-privacy-note { font-size: 11px !important; }
+.people-search { display: grid; gap: 10px; max-width: 720px; padding: 22px; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
+.people-search label { color: var(--ink); font-size: 12px; font-weight: 800; }
+.people-search > div { display: flex; min-width: 0; align-items: center; gap: 10px; }
+.people-search > div > span { color: var(--muted); font: 700 15px "DM Mono",monospace; }
+.people-search input { min-width: 0; height: 46px; flex: 1; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px; outline-color: var(--accent); background: var(--surface); color: var(--ink); font: 600 14px Manrope,Arial,sans-serif; }
+.people-search button,.people-result button,.send-message-form button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 0 18px; border: 0; border-radius: 11px; background: var(--card-dark); color: var(--on-dark); font: 800 12px Manrope,Arial,sans-serif; cursor: pointer; transition: transform .16s ease,opacity .16s ease; }
+.people-search button:hover,.people-result button:hover,.send-message-form button:hover { transform: translateY(-1px); }
+.people-result button:disabled,.people-search button:disabled,.send-message-form button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.people-status { min-height: 19px; margin: 13px 2px; color: var(--muted); font-size: 12px; }
+.people-result { display: flex; max-width: 720px; min-height: 90px; align-items: center; gap: 15px; margin-top: 18px; padding: 17px; border: 1px solid var(--glass-border); border-radius: 17px; background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
+.person-avatar { display: grid; width: 56px; height: 56px; flex: 0 0 56px; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-muted); color: var(--ink); font: 800 15px "DM Mono",monospace; }
+.person-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.person-copy { min-width: 0; flex: 1; }
+.person-copy h2 { overflow: hidden; margin: 0; font-size: 16px; letter-spacing: -.3px; text-overflow: ellipsis; white-space: nowrap; }
+.person-copy p { margin: 4px 0 0; color: var(--muted); font: 11px "DM Mono",monospace; }
+.messages-layout { display: grid; min-height: min(650px,calc(100dvh - 290px)); grid-template-columns: minmax(230px,300px) minmax(0,1fr); overflow: hidden; border: 1px solid var(--glass-border); border-radius: 20px; background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
+.messages-layout aside { min-width: 0; padding: 19px 13px; border-right: 1px solid var(--line); background: color-mix(in srgb,var(--surface) 42%,transparent); }
+.messages-layout aside h2 { margin: 0 8px 13px; font-size: 14px; letter-spacing: -.2px; }
+.conversation-list { display: grid; gap: 4px; }
+.conversation-item { display: grid; width: 100%; gap: 5px; padding: 11px 10px; border: 0; border-radius: 11px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; transition: background-color .15s ease; }
+.conversation-item[aria-current="true"],.conversation-item:hover { background: var(--surface-muted); }
+.conversation-item strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.conversation-item small { overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.empty-conversations { margin: 8px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.message-thread { display: grid; min-width: 0; grid-template-rows: auto minmax(180px,1fr) auto auto; padding: 18px; }
+.thread-heading { overflow: hidden; padding: 1px 0 14px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.message-list { display: flex; min-height: 180px; flex-direction: column; gap: 9px; overflow: auto; padding: 17px 2px; }
+.message-bubble { max-width: min(78%,520px); align-self: flex-start; padding: 10px 13px; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; background: var(--surface); }
+.message-bubble.is-mine { align-self: flex-end; border-color: transparent; border-radius: 14px 14px 4px 14px; background: var(--card-dark); color: var(--on-dark); }
+.message-bubble p { margin: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.55; white-space: pre-wrap; }
+.message-bubble time { display: block; margin-top: 5px; opacity: .7; font: 9px "DM Mono",monospace; }
+.send-message-form { display: flex; align-items: flex-end; gap: 9px; }
+.send-message-form textarea { min-height: 44px; max-height: 140px; flex: 1; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; outline-color: var(--accent); background: var(--surface); color: var(--ink); font: 12px Manrope,Arial,sans-serif; resize: vertical; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+@media (max-width:900px) { .people-page,.messages-page { padding-top: 36px; padding-bottom: 28px; } }
+@media (max-width:700px) {
+  .people-heading h1 { letter-spacing: -2px; }
+  .people-search { padding: 16px; }
+  .people-search button { padding: 0 14px; }
+  .people-result { flex-wrap: wrap; }
+  .people-result button { width: 100%; }
+  .messages-layout { min-height: calc(100dvh - 300px); grid-template-columns: 1fr; border-radius: 16px; }
+  .messages-layout aside { padding: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .messages-layout aside h2 { display: none; }
+  .conversation-list { display: flex; overflow-x: auto; }
+  .conversation-item { width: 160px; min-width: 160px; }
+  .message-thread { min-height: 360px; padding: 13px; }
+  .message-bubble { max-width: 88%; }
+}

@@ -6,13 +6,13 @@
   <meta name="description" content="Find people by their exact username on TheDayBoard.">
   <link rel="icon" href="assets/ethers-club-icon.png?v=20261212" type="image/png">
   <link rel="stylesheet" href="styles/styles.css?v=20261216-registry-source">
-  <link rel="stylesheet" href="styles/nav-rail.css?v=2">
-  <link rel="stylesheet" href="styles/people.css?v=1">
-  <script type="module" src="scripts/nav.js?v=20261216-people-messages"></script>
+  <link rel="stylesheet" href="styles/nav-rail.css?v=4">
+  <link rel="stylesheet" href="styles/people.css?v=2">
+  <script type="module" src="scripts/nav.js?v=20261216-people-messages-v3"></script>
   <script type="module" src="scripts/people.js?v=1"></script>
 </head>
 <body><main class="people-page wrap">
-  <header class="people-heading"><p class="section-kicker">PEOPLE</p><h1>Find someone.</h1><p>Look up an exact username. Only people who allow discovery can be found.</p></header>
+  <header class="people-heading"><p class="section-kicker">PEOPLE</p><h1>Find someone.</h1><p>Look up a username to find a profile and start a conversation. People only appear if they allow username discovery.</p></header>
   <form id="peopleSearchForm" class="people-search"><label for="peopleUsername">Username</label><div><span aria-hidden="true">@</span><input id="peopleUsername" maxlength="25" placeholder="username" autocomplete="off" required><button type="submit">Search</button></div></form>
   <p id="peopleStatus" class="people-status" role="status">Sign in to search for people.</p>
   <section id="peopleResult" class="people-result" hidden aria-live="polite"></section>
