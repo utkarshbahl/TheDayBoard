@@ -489,7 +489,8 @@ async function initializeAuthentication() {
   }
 
   const session = sessionResult.data?.session ?? null;
-  if (!location.pathname.endsWith("/signin.html") && authSettingResult.data?.is_public === false && !session) {
+  const isSignInPage = /^\/signin(?:\.html)?\/?$/i.test(location.pathname);
+  if (!isSignInPage && authSettingResult.data?.is_public === false && !session) {
     const returnPath = `${location.pathname}${location.search}`;
     const signInUrl = new URL("signin.html", location.href);
     signInUrl.searchParams.set("return", returnPath);

@@ -25,7 +25,14 @@ const themeStyle = document.createElement("style");
 themeStyle.textContent = ".theme-toggle[hidden]{display:none!important}";
 document.head.append(themeStyle);
 const requestedReturn = new URLSearchParams(window.location.search).get("return");
-const returnPath = requestedReturn && requestedReturn.startsWith("/") && !requestedReturn.startsWith("//") ? requestedReturn : "/";
+const returnUrl = requestedReturn?.startsWith("/") && !requestedReturn.startsWith("//")
+  ? new URL(requestedReturn, window.location.origin)
+  : null;
+const returnPath = returnUrl
+  && returnUrl.origin === window.location.origin
+  && !/^\/signin(?:\.html)?\/?$/i.test(returnUrl.pathname)
+  ? `${returnUrl.pathname}${returnUrl.search}${returnUrl.hash}`
+  : "/";
 const AUTH_REDIRECT_ORIGIN = "https://thedayboard.vercel.app";
 let currentTheme = "light";
 try {
