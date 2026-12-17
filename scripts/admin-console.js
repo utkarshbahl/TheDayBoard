@@ -2022,12 +2022,12 @@ function createSettingsPanel() {
           <label for="pushBroadcastMessage" style="grid-column:1 / -1">Notification message<input id="pushBroadcastMessage" maxlength="200" placeholder="Write a short update"></label>
           <div class="settings-admin-actions" style="grid-column:1 / -1;margin-top:0"><button type="button" id="sendPushBroadcast" class="admin-secondary-btn">Send push update</button><p id="pushBroadcastStatus" class="settings-admin-message" role="status"></p></div>
         </div>
-        <div class="settings-admin-actions" style="margin-top:18px">
+        <div class="push-subscriber-toolbar">
           <button type="button" id="refreshPushSubscribers" class="admin-secondary-btn">Refresh opted-in people</button>
           <button type="button" id="resetPushSubscribers" class="admin-danger-btn">Reset all push subscriptions</button>
-          <p id="pushSubscribersStatus" class="settings-admin-message" role="status"></p>
         </div>
-        <div id="pushSubscribersList" class="private-messages-admin-list" aria-live="polite"><p>Load the list to see opted-in people.</p></div>
+        <div class="push-subscribers-heading"><div><h4>Opted-in devices</h4><p id="pushSubscribersStatus" role="status">Load the list to see opted-in people.</p></div><span id="pushSubscribersCount" class="push-subscriber-count">—</span></div>
+        <div id="pushSubscribersList" class="push-subscribers-list" aria-live="polite"><p class="push-subscribers-empty">Select refresh to load the list.</p></div>
       </section>
 
       <div class="settings-admin-actions">
@@ -2075,19 +2075,26 @@ function createSettingsPanel() {
   const refreshPushSubscribers = async () => {
     const list = byId("pushSubscribersList");
     const status = byId("pushSubscribersStatus");
-    list.innerHTML = "<p>Loading opted-in people…</p>";
+    const count = byId("pushSubscribersCount");
+    list.innerHTML = "<p class=\"push-subscribers-empty\">Loading opted-in people…</p>";
     const result = await sendPushEvent(supabase, { action: "list-subscriptions" });
     if (!result || result.error) {
       status.textContent = result?.error || "Could not load push subscriptions.";
-      list.innerHTML = "";
+      count.textContent = "—";
+      list.innerHTML = "<p class=\"push-subscribers-empty\">The subscriber list could not be loaded.</p>";
       return;
     }
     status.textContent = `${result.people.length} people on ${result.totalDevices} device${result.totalDevices === 1 ? "" : "s"}.`;
-    list.innerHTML = result.people.length ? result.people.map((person) => `
-      <article class="private-message-admin-row">
-        <div><strong>${escapeHtml(person.name)}</strong>${person.username ? `<small>@${escapeHtml(person.username)}</small>` : ""}${person.email ? `<small>${escapeHtml(person.email)}</small>` : ""}</div>
-        <span>${person.devices} device${person.devices === 1 ? "" : "s"}</span>
-      </article>`).join("") : "<p>No active push subscriptions.</p>";
+    count.textContent = String(result.people.length);
+    list.innerHTML = result.people.length ? result.people.map((person) => {
+      const name = escapeHtml(person.name);
+      const initials = escapeHtml((person.name || "?").split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase());
+      return `<article class="push-subscriber-row${person.userId ? "" : " is-unlinked"}">
+        <span class="push-subscriber-avatar" aria-hidden="true">${initials}</span>
+        <div class="push-subscriber-identity"><strong>${name}</strong>${person.username ? `<small>@${escapeHtml(person.username)}</small>` : ""}${person.email ? `<small>${escapeHtml(person.email)}</small>` : ""}</div>
+        <span class="push-subscriber-devices"><strong>${person.devices}</strong><small>${person.devices === 1 ? "device" : "devices"}</small></span>
+      </article>`;
+    }).join("") : "<p class=\"push-subscribers-empty\">No active push subscriptions.</p>";
   };
   byId("refreshPushSubscribers")?.addEventListener("click", () => void refreshPushSubscribers());
   byId("resetPushSubscribers")?.addEventListener("click", async (event) => {

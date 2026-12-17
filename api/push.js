@@ -194,7 +194,7 @@ module.exports = async function push(req, res) {
       const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
       const people = new Map();
       for (const subscription of subscriptions) {
-        const key = subscription.user_id || `anonymous-${subscription.id}`;
+        const key = subscription.user_id || "anonymous-devices";
         const person = people.get(key) || {
           userId: subscription.user_id,
           name: "Unlinked device",
