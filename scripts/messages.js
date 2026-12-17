@@ -523,10 +523,19 @@ if (list) {
     const { data, error } = await supabase.from("direct_message_attachments")
       .select("message_id,attachment_path,attachment_name,attachment_type,attachment_size")
       .in("message_id", messages.map((message) => message.id));
-    if (error) { console.error("Message attachments could not be loaded.", error); return; }
+    if (error) console.error("Additional message attachments could not be loaded.", error);
     const grouped = new Map();
     (data || []).forEach((file) => grouped.set(String(file.message_id), [...(grouped.get(String(file.message_id)) || []), file]));
-    messages.forEach((message) => { message.attachments = (grouped.get(String(message.id)) || []).sort((a, b) => a.attachment_path.localeCompare(b.attachment_path)); });
+    messages.forEach((message) => {
+      const linked = grouped.get(String(message.id)) || [];
+      const legacyAttachment = message.attachment_path ? [{
+        attachment_path: message.attachment_path,
+        attachment_name: message.attachment_name,
+        attachment_type: message.attachment_type,
+        attachment_size: message.attachment_size,
+      }] : [];
+      message.attachments = [...legacyAttachment, ...linked.filter((file) => file.attachment_path !== message.attachment_path)];
+    });
   };
   const loadReplyContexts = async (messages) => {
     const ids = [...new Set(messages.map((message) => message.reply_to_id).filter(Boolean))];
@@ -772,7 +781,14 @@ if (list) {
     if (enabledResult.data?.value === "false") { status.textContent = "Private messages are currently unavailable."; form.hidden = true; }
     else status.textContent = "Only conversation participants can view messages. Admins may review them for moderation.";
     form.addEventListener("submit", async (event) => {
-      event.preventDefault(); const value = body.value.trim(); if ((!value && !selectedAttachments.length) || !currentId) return;
+      event.preventDefault();
+      let uploadedAttachments = [];
+      let pendingBubble = null;
+      let textToSend = "";
+      try {
+      const value = body.value.trim();
+      textToSend = value;
+      if ((!value && !selectedAttachments.length) || !currentId) return;
       if (!canSendMessages) { profilePrompt.hidden = false; return; }
       sendInProgress = true;
       updateComposerState();
@@ -787,8 +803,10 @@ if (list) {
       if (filesToSend.some((file) => !allowedAttachmentTypes.has(file.type) || !maxAttachmentBytes || file.size > maxAttachmentBytes)) {
         status.textContent = "One or more files have a type or size that is not allowed."; sendInProgress = false; updateComposerState(); return;
       }
-      const uploadedAttachments = [];
-      for (const file of filesToSend) {
+      for (const [index, file] of filesToSend.entries()) {
+        status.textContent = filesToSend.length
+          ? `Uploading attachment ${index + 1} of ${filesToSend.length}…`
+          : "Sending message…";
         const attachmentPath = `${conversationId}/${session.user.id}/${crypto.randomUUID()}`;
         const { error: uploadError } = await supabase.storage.from("direct-message-attachments").upload(attachmentPath, file, { contentType: file.type, upsert: false });
         if (uploadError) {
@@ -798,7 +816,8 @@ if (list) {
         uploadedAttachments.push({ attachment_path: attachmentPath, attachment_name: file.name, attachment_type: file.type, attachment_size: file.size });
       }
       const messageBody = value || (uploadedAttachments.length === 1 ? uploadedAttachments[0].attachment_name : `${uploadedAttachments.length} attachments`);
-      const pendingBubble = createMessageBubble({
+      status.textContent = "Sending message…";
+      pendingBubble = createMessageBubble({
         sender_id: session.user.id,
         body: messageBody,
         created_at: new Date().toISOString(),
@@ -813,17 +832,31 @@ if (list) {
       clearTypingDraft();
       const { data: sentMessage, error } = await supabase
         .from("direct_messages")
-        .insert({ conversation_id: conversationId, sender_id: session.user.id, body: messageBody, reply_to_id: replyToId })
+        .insert({
+          conversation_id: conversationId,
+          sender_id: session.user.id,
+          body: messageBody,
+          reply_to_id: replyToId,
+          ...(uploadedAttachments[0] ? {
+            attachment_path: uploadedAttachments[0].attachment_path,
+            attachment_name: uploadedAttachments[0].attachment_name,
+            attachment_type: uploadedAttachments[0].attachment_type,
+            attachment_size: uploadedAttachments[0].attachment_size,
+          } : {}),
+        })
         .select("id,created_at")
         .single();
       if (!error && uploadedAttachments.length) {
-        const attachmentRows = uploadedAttachments.map((item) => ({ ...item, message_id: sentMessage.id, uploaded_by: session.user.id }));
-        const { error: attachmentError } = await supabase.from("direct_message_attachments").insert(attachmentRows);
-        if (attachmentError) {
-          await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
-          await supabase.from("direct_messages").update({ body: "Message deleted", deleted_at: new Date().toISOString() }).eq("id", sentMessage.id);
-          status.textContent = `Attachments could not be linked to the message: ${attachmentError.message}`;
-          sendInProgress = false; updateComposerState(); void renderThread(); return;
+        status.textContent = "Finishing attachment…";
+        const attachmentRows = uploadedAttachments.slice(1).map((item) => ({ ...item, message_id: sentMessage.id, uploaded_by: session.user.id }));
+        if (attachmentRows.length) {
+          const { error: attachmentError } = await supabase.from("direct_message_attachments").insert(attachmentRows);
+          if (attachmentError) {
+            await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
+            await supabase.from("direct_messages").update({ body: "Message deleted", deleted_at: new Date().toISOString() }).eq("id", sentMessage.id);
+            status.textContent = `Attachments could not be linked to the message: ${attachmentError.message}`;
+            sendInProgress = false; updateComposerState(); void renderThread(); return;
+          }
         }
       }
       sendInProgress = false;
@@ -854,6 +887,20 @@ if (list) {
       replyToId = null; form.querySelector(".reply-draft")?.remove();
       status.textContent = "Message sent.";
       void loadConversations(false);
+      } catch (error) {
+        pendingBubble?.remove();
+        try {
+          if (uploadedAttachments.length) {
+            const cleanup = await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
+            if (cleanup.error) console.error("Unsent chat attachments could not be cleaned up.", cleanup.error);
+          }
+        } catch (cleanupError) { console.error("Unsent chat attachments could not be cleaned up.", cleanupError); }
+        if (textToSend && !body.value) { body.value = textToSend; resizeComposer(); }
+        sendInProgress = false;
+        updateComposerState();
+        status.textContent = `Message could not be sent: ${error?.message || "Unexpected error. Please try again."}`;
+        console.error("Unexpected error while sending a direct message.", error);
+      }
     });
     body.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
