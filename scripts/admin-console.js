@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261217-registry-nav-v1";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261217-registry-nav-v2";
 import { initializeMarksAdmin, loadMarksAdmin } from "./marks-calculator.js";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { MESS_DAYS, createMessMenuDataFromTable, isValidMessMenuData } from "./mess-menu-data.js";
@@ -1859,7 +1859,7 @@ function createOrderPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">NAVIGATION &amp; HOME GRID</p>
       <h2>Section order</h2>
-      <p>Drag rows or use the arrow buttons to set the order across desktop navigation, mobile navigation, and the home page.</p>
+      <p>Drag rows or use the arrow buttons to set the order across desktop navigation, the vertical navigation, mobile navigation, and the home page.</p>
     </div>
     <div id="sectionOrderList" class="section-order-list"></div>
     <div class="settings-admin-actions">

@@ -4,7 +4,7 @@ import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
 import "./command-palette.js?v=3";
 import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261217-registry-nav-v1";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261217-registry-nav-v2";
 import {
   clearCachedProfile,
   getInitials,
@@ -153,9 +153,10 @@ const normalizeNavigationOrder = (value) => {
     : typeof value === "string"
       ? value.split(",")
       : [];
-  const order = values
+  const savedOrder = values
     .map((path) => String(path).trim())
     .filter((path, index, paths) => NAV_ORDER_SET.has(path) && paths.indexOf(path) === index);
+  const order = [...savedOrder, ...NAV_ORDER.filter((path) => !savedOrder.includes(path))];
   return order.length ? order : null;
 };
 

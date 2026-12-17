@@ -54,7 +54,9 @@ function installNavigationLinks() {
       }
       label.textContent = "Menu";
     }
-    const entries = NAVIGATION_ORDER.map((entry) => createSectionLink(entry, nav.classList.contains("campus-dropdown") ? "campus-nav-link" : "nav-link"));
+    const entries = NAVIGATION_ORDER
+      .filter((entry) => entry[3] !== "vertical")
+      .map((entry) => createSectionLink(entry, nav.classList.contains("campus-dropdown") ? "campus-nav-link" : "nav-link"));
     entries.forEach((link) => {
       link.hidden = hiddenSections.has(link.dataset.feature);
     });
@@ -111,7 +113,7 @@ function installHeaderActions() {
 }
 
 export function updateSiteNavigationOrder(order) {
-  document.querySelectorAll(".nav-links, .campus-dropdown").forEach((nav) => {
+  document.querySelectorAll(".nav-links, .campus-dropdown, .dayboard-quick-nav").forEach((nav) => {
     const links = new Map([...nav.querySelectorAll(":scope > a[href]")].map((link) => [link.getAttribute("href"), link]));
     order.forEach((path) => {
       const link = links.get(path);

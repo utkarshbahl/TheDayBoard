@@ -64,7 +64,8 @@ export const SITE_SECTIONS = [
   {
     id: "other", path: "/other", title: "Other", trackTraffic: true,
     visibilityKey: "other", visibilityControl: true,
-    navigation: { path: "other.html", label: "Other", orderable: true },
+    navigation: { path: "other.html", label: "Other", orderable: true, placement: "vertical" },
+    verticalNavigation: { path: "other.html", label: "Other", iconPath: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", featureKey: "other", activePaths: ["other.html"] },
     homeCard: { title: "Other", description: "Explore Wi-Fi tools and campus services." },
   },
   { id: "speed-test", path: "/speed-test", title: "Wi-Fi Speed Test", trackTraffic: true, visibilityKey: "other" },
@@ -91,11 +92,11 @@ const visibilityKeyOf = (section) => section.visibilityKey ?? (section.visibilit
 
 export const NAVIGATION_ORDER = SITE_SECTIONS
   .filter((section) => section.navigation?.orderable)
-  .map((section) => [section.navigation.path, section.navigation.label, visibilityKeyOf(section)]);
+  .map((section) => [section.navigation.path, section.navigation.label, visibilityKeyOf(section), section.navigation.placement ?? "horizontal"]);
 
 export const QUICK_NAVIGATION = SITE_SECTIONS
-  .filter((section) => section.quickNavigation)
-  .map(({ quickNavigation }) => quickNavigation);
+  .filter((section) => section.quickNavigation || section.verticalNavigation)
+  .map((section) => section.verticalNavigation ?? section.quickNavigation);
 
 export const ADMIN_SHORTCUTS = SITE_SECTIONS
   .filter((section) => section.adminShortcut)
