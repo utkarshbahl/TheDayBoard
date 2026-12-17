@@ -1,3 +1,6 @@
+import { supabase } from "./supabase.js";
+import { sendPushEvent } from "./push-notifications.js?v=1";
+
 const MY_TOKEN_KEY = "dayboard-my-laundry-token-v1";
 
 const style = document.createElement("style");
@@ -152,7 +155,6 @@ if (hero && readyNumberEl) {
   const track = card.querySelector("#myTokenProgress");
   const fill = card.querySelector("#myTokenProgressFill");
   const statusEl = card.querySelector("#myTokenStatus");
-  let notifiedForToken = null;
 
   function getSavedToken() {
     try {
@@ -199,14 +201,6 @@ if (hero && readyNumberEl) {
     if (isReady) {
       badge.textContent = `#${String(saved).padStart(3, "0")} READY`;
       statusEl.textContent = `Token #${String(saved).padStart(3, "0")} is ready for pickup! (Board at #${String(current).padStart(3, "0")})`;
-      if (notifiedForToken !== saved && "Notification" in window && Notification.permission === "granted") {
-        notifiedForToken = saved;
-        try {
-          new Notification("Laundry Ready on TheDayBoard", {
-            body: `Token #${String(saved).padStart(3, "0")} is ready for collection!`,
-          });
-        } catch {}
-      }
     } else {
       const diff = saved - current;
       badge.textContent = `${diff} away`;
@@ -226,12 +220,9 @@ if (hero && readyNumberEl) {
     try {
       localStorage.setItem(MY_TOKEN_KEY, String(val));
     } catch {}
-    notifiedForToken = null;
-    if ("Notification" in window && Notification.permission === "default") {
-      void Notification.requestPermission().catch(() => {});
-    }
     refreshWatcher();
     form.hidden = true;
+    void sendPushEvent(supabase, { action: "update-laundry-token", laundryToken: val });
   });
 
   clearBtn.addEventListener("click", () => {
@@ -241,6 +232,7 @@ if (hero && readyNumberEl) {
     input.value = "";
     refreshWatcher();
     form.hidden = true;
+    void sendPushEvent(supabase, { action: "update-laundry-token", laundryToken: null });
   });
 
   new MutationObserver(refreshWatcher).observe(readyNumberEl, {

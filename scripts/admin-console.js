@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { sendPushEvent } from "./push-notifications.js?v=1";
 import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261217-registry-nav-v2";
 import { initializeMarksAdmin, loadMarksAdmin } from "./marks-calculator.js";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
@@ -25,6 +26,14 @@ const byId = (id) => document.getElementById(id);
 let overviewRefreshTimer = null;
 let overviewRefreshPending = false;
 let activeAdminSection = "traffic";
+const ADMIN_SECTION_GROUPS = [
+  { label: "Dashboard", sections: [{ id: "traffic", label: "Overview" }] },
+  { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }] },
+  { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "surveys", label: "Opinions" }, { id: "lost-found", label: "Lost & Found" }] },
+  { label: "Academics", sections: [{ id: "marks", label: "Marks" }, { id: "curriculum", label: "Curriculum" }] },
+  { label: "Website", sections: [{ id: "website", label: "Website Settings" }] },
+];
+const ADMIN_SECTIONS = ADMIN_SECTION_GROUPS.flatMap((group) => group.sections);
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && activeAdminSection === "traffic") void loadOverviewData();
 });
@@ -171,27 +180,7 @@ function createSectionNav() {
   nav.id = "adminSectionNav";
   nav.className = "admin-section-nav";
   nav.setAttribute("aria-label", "Admin sections");
-  const tabs = [
-    ["traffic", "Overview"],
-    ["monitor", "Data Monitor"],
-    ["users", "Users & Profiles"],
-    ["logs", "Access Logs"],
-    ["laundry", "Laundry"],
-    ["mess", "Mess"],
-    ["surveys", "Opinions"],
-    ["lost-found", "Lost & Found"],
-    ["messages", "Private Messages"],
-    ["marks", "Marks"],
-    ["curriculum", "Curriculum"],
-    ["visibility", "Pages & Notices"],
-    ["order", "Nav Order"],
-    ["settings", "Settings & Health"],
-  ];
-  nav.innerHTML = `${tabs
-    .map(([id, label], index) => `<button type="button" data-section="${id}"${index === 0 ? ' class="is-active"' : ""}>${label}</button>`)
-    .join("")}<select class="admin-section-select" aria-label="Admin section">${tabs
-    .map(([id, label]) => `<option value="${id}">${label}</option>`)
-    .join("")}</select>`;
+  nav.innerHTML = `<div class="admin-section-groups">${ADMIN_SECTION_GROUPS.map((group) => `<details class="admin-section-group" data-section-group><summary>${group.label}</summary><div>${group.sections.map(({ id, label }) => `<button type="button" data-section="${id}">${label}</button>`).join("")}</div></details>`).join("")}</div><select class="admin-section-select" aria-label="Admin section">${ADMIN_SECTION_GROUPS.map((group) => `<optgroup label="${group.label}">${group.sections.map(({ id, label }) => `<option value="${id}">${label}</option>`).join("")}</optgroup>`).join("")}</select>`;
 
   byId("analyticsPanel").before(nav);
   byId("refreshTraffic")?.addEventListener("click", () => void loadOverviewData());
@@ -210,8 +199,9 @@ function createSectionNav() {
 }
 
 function setSection(section) {
-  const validSections = ["traffic", "monitor", "users", "logs", "laundry", "mess", "surveys", "lost-found", "messages", "marks", "curriculum", "visibility", "order", "settings"];
-  if (!validSections.includes(section)) section = "traffic";
+  if (section === "monitor") section = "traffic";
+  if (["visibility", "order", "settings"].includes(section)) section = "website";
+  if (!ADMIN_SECTIONS.some((item) => item.id === section)) section = "traffic";
   activeAdminSection = section;
   try {
     localStorage.setItem("dayboard-admin-section", section);
@@ -220,7 +210,6 @@ function setSection(section) {
   }
 
   byId("adminOverviewSection")?.classList.toggle("is-admin-section-hidden", section !== "traffic");
-  byId("dataMonitorPanel")?.classList.toggle("is-admin-section-hidden", section !== "monitor");
   byId("usersAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "users");
   byId("accessLogsPanel")?.classList.toggle("is-admin-section-hidden", section !== "logs");
   byId("laundryAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "laundry");
@@ -230,9 +219,9 @@ function setSection(section) {
   byId("privateMessagesAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "messages");
   byId("marksAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "marks");
   byId("curriculumAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "curriculum");
-  byId("sectionVisibilityPanel")?.classList.toggle("is-admin-section-hidden", section !== "visibility");
-  byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "order");
-  byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "settings");
+  byId("sectionVisibilityPanel")?.classList.toggle("is-admin-section-hidden", section !== "website");
+  byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "website");
+  byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "website");
 
   if (section === "traffic") {
     void loadOverviewData();
@@ -245,7 +234,6 @@ function setSection(section) {
     window.clearInterval(overviewRefreshTimer);
     overviewRefreshTimer = null;
   }
-  if (section === "monitor") void loadDataMonitor();
   if (section === "users") void loadUsers(true);
   if (section === "logs") void loadAccessLogs(true);
   if (section === "laundry") void loadLaundryAdmin();
@@ -258,12 +246,19 @@ function setSection(section) {
   if (section === "messages") void loadPrivateMessagesAdmin();
   if (section === "marks") void loadMarksAdmin();
   if (section === "curriculum") loadCurriculumAdmin();
-  if (section === "visibility") void loadPageNotices();
-  if (section === "order") void loadOrder();
-  if (section === "settings") void loadSettings();
+  if (section === "website") {
+    void loadPageNotices();
+    void loadOrder();
+    void loadSettings();
+  }
 
   document.querySelectorAll("[data-section]").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.section === section);
+  });
+  document.querySelectorAll("[data-section-group]").forEach((group) => {
+    const containsSection = Boolean(group.querySelector(`[data-section="${section}"]`));
+    group.open = containsSection;
+    group.classList.toggle("is-active", containsSection);
   });
   const select = document.querySelector(".admin-section-select");
   if (select) select.value = section;
@@ -273,9 +268,9 @@ function createDataMonitorPanel() {
   if (byId("dataMonitorPanel")) return;
   const panel = document.createElement("section");
   panel.id = "dataMonitorPanel";
-  panel.className = "data-monitor-panel is-admin-section-hidden";
+  panel.className = "data-monitor-panel";
   panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">LIVE DATA INVENTORY</p><h2>Data monitor</h2><p>Traffic, storage, database footprint, and live records across the site.</p></div><div class="data-monitor-actions"><button type="button" class="admin-secondary-btn" id="exportDataMonitor">Export snapshot</button><button type="button" class="admin-secondary-btn" id="refreshDataMonitor">Refresh data</button></div></div><p id="dataMonitorUpdated" class="data-monitor-updated" aria-live="polite">Not refreshed yet</p><div id="dataMonitorGrid" class="data-monitor-grid"><p>Loading data sources...</p></div><section class="data-monitor-detail"><h3>Traffic by page</h3><p>Anonymous page views and visitors. Visitor counts use temporary session IDs, not student accounts.</p><div id="dataMonitorTrafficSummary" class="data-monitor-traffic-summary"></div><div id="dataMonitorTrend" class="data-monitor-trend"></div><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Page</th><th>30-day views</th><th>30-day visitors</th><th>7-day views</th><th>Last visit</th></tr></thead><tbody id="dataMonitorPageRows"><tr><td colspan="5">Loading traffic insights...</td></tr></tbody></table></div></section><section class="data-monitor-detail"><h3>Database footprint</h3><p>Approximate live row counts and on-disk table sizes from PostgreSQL statistics.</p><div id="dataMonitorDbSummary" class="data-monitor-traffic-summary"></div><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Table</th><th>Estimated rows</th><th>Table size</th></tr></thead><tbody id="dataMonitorDatabaseRows"><tr><td colspan="3">Loading database footprint...</td></tr></tbody></table></div></section><section class="data-monitor-detail"><h3>File storage</h3><p>Object counts and sizes by Supabase Storage bucket.</p><div id="dataMonitorStorageSummary" class="data-monitor-traffic-summary"></div><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Bucket</th><th>Files</th><th>Storage used</th></tr></thead><tbody id="dataMonitorStorageRows"><tr><td colspan="3">Loading storage usage...</td></tr></tbody></table></div></section><div class="data-monitor-shortcuts"><button type="button" data-jump-section="users">Users &amp; profiles</button><button type="button" data-jump-section="surveys">Opinions &amp; responses</button><button type="button" data-jump-section="lost-found">Lost &amp; Found</button><button type="button" data-jump-section="visibility">Pages &amp; notices</button><button type="button" data-jump-section="settings">Global settings</button></div>`;
-  byId("analyticsPanel").append(panel);
+  byId("adminOverviewSection").append(panel);
   byId("refreshDataMonitor").addEventListener("click", () => void loadDataMonitor());
   byId("exportDataMonitor").addEventListener("click", () => downloadCsv("dayboard-data-monitor.csv", ["Data source", "Count", "Details", "Available"], [...dataMonitorSnapshot, ...dataMonitorExtraRows].map((row) => [row.label, row.value, row.detail, row.ok ? "Yes" : "No"])));
   panel.addEventListener("click", (event) => {
@@ -465,7 +460,7 @@ async function loadOverviewData() {
   if (overviewRefreshPending) return;
   overviewRefreshPending = true;
   try {
-    await Promise.allSettled([loadAnalytics(), loadPulseSummary()]);
+    await Promise.allSettled([loadAnalytics(), loadPulseSummary(), loadDataMonitor()]);
   } finally {
     overviewRefreshPending = false;
   }
@@ -1086,6 +1081,7 @@ async function saveLaundryAdmin(event) {
     saveSiteSettingsPairs([{ key: "laundry_notice", value: notice }]),
   ]);
   btn.disabled = false;
+  if (!tokenError) void sendPushEvent(supabase, { action: "laundry" });
 
   if (tokenError) {
     msg.textContent = `Could not update token: ${tokenError.message}. Run supabase-migration-admin-controls.sql if admin role lacks update permission.`;
@@ -2014,6 +2010,23 @@ function createSettingsPanel() {
         </div>
       </section>
 
+      <section class="settings-group">
+        <div class="settings-group-heading"><h3>Push notifications</h3><p>Control web push for laundry readiness, direct messages, and future notification features. Each person must opt in on their device.</p></div>
+        <div class="settings-fields">
+          <label class="settings-toggle-card">
+            <input id="pushNotificationsEnabledSetting" class="toggle-input" type="checkbox">
+            <button class="toggle-button" type="button" data-toggle-for="pushNotificationsEnabledSetting">Allow push notifications</button>
+            <span><strong>Enable push notifications for everyone</strong><small>Turning this off stops new notifications across all devices. Existing subscriptions remain saved.</small></span>
+          </label>
+        </div>
+        <div class="settings-fields" style="margin-top:14px">
+          <label for="pushBroadcastTitle">Send an update to subscribed devices<input id="pushBroadcastTitle" maxlength="80" placeholder="Update from TheDayBoard"></label>
+          <label for="pushBroadcastUrl">Open this page<input id="pushBroadcastUrl" maxlength="300" value="/"></label>
+          <label for="pushBroadcastMessage" style="grid-column:1 / -1">Notification message<input id="pushBroadcastMessage" maxlength="200" placeholder="Write a short update"></label>
+          <div class="settings-admin-actions" style="grid-column:1 / -1;margin-top:0"><button type="button" id="sendPushBroadcast" class="admin-secondary-btn">Send push update</button><p id="pushBroadcastStatus" class="settings-admin-message" role="status"></p></div>
+        </div>
+      </section>
+
       <div class="settings-admin-actions">
         <button type="submit" class="admin-primary-btn">Save settings</button>
         <button type="button" id="clearAnnouncementBtn" class="admin-secondary-btn">Clear announcement</button>
@@ -2036,6 +2049,25 @@ function createSettingsPanel() {
   byId("analyticsPanel").append(panel);
   byId("siteSettingsForm").addEventListener("submit", saveSettings);
   bindToggleButtons(panel);
+  byId("sendPushBroadcast")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const status = byId("pushBroadcastStatus");
+    const title = byId("pushBroadcastTitle").value.trim();
+    const message = byId("pushBroadcastMessage").value.trim();
+    button.disabled = true;
+    status.textContent = "Sending...";
+    const result = await sendPushEvent(supabase, {
+      action: "broadcast",
+      title,
+      message,
+      url: byId("pushBroadcastUrl").value.trim() || "/",
+    });
+    button.disabled = false;
+    if (!result) status.textContent = "Could not send the update. Check the server configuration.";
+    else if (result.disabled) status.textContent = "Push notifications are turned off globally.";
+    else if (result.error) status.textContent = result.error;
+    else status.textContent = `Sent to ${result.sent} subscribed device${result.sent === 1 ? "" : "s"}.`;
+  });
 
   ["announcementTextSetting", "announcementVisibleSetting", "announcementImportantSetting", "announcementLinkSetting", "announcementExpiresSetting"].forEach((id) => {
     byId(id)?.addEventListener("input", updateAnnouncementPreview);
@@ -2118,6 +2150,7 @@ async function loadSettings() {
       "private_message_mute_enabled",
       "private_message_conversation_deletion_enabled",
       "private_message_inbox_search_enabled",
+      "push_notifications_enabled",
       "announcement_text",
       "announcement_visible",
       "announcement_important",
@@ -2152,6 +2185,7 @@ async function loadSettings() {
   byId("messageMuteEnabledSetting").checked = values.private_message_mute_enabled !== "false";
   byId("messageConversationDeletionEnabledSetting").checked = values.private_message_conversation_deletion_enabled !== "false";
   byId("messageInboxSearchEnabledSetting").checked = values.private_message_inbox_search_enabled !== "false";
+  byId("pushNotificationsEnabledSetting").checked = values.push_notifications_enabled !== "false";
   byId("announcementTextSetting").value = values.announcement_text || "";
   byId("announcementLinkSetting").value = values.announcement_link || "";
   if (values.announcement_expires) {
@@ -2221,6 +2255,7 @@ async function saveSettings(event) {
     { key: "private_message_mute_enabled", value: String(byId("messageMuteEnabledSetting").checked) },
     { key: "private_message_conversation_deletion_enabled", value: String(byId("messageConversationDeletionEnabledSetting").checked) },
     { key: "private_message_inbox_search_enabled", value: String(byId("messageInboxSearchEnabledSetting").checked) },
+    { key: "push_notifications_enabled", value: String(byId("pushNotificationsEnabledSetting").checked) },
     { key: "announcement_text", value: byId("announcementTextSetting").value.trim() },
     { key: "announcement_link", value: byId("announcementLinkSetting").value.trim() },
     {

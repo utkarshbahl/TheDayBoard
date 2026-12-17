@@ -5,6 +5,7 @@ import "./traffic.js?v=20261217-traffic-refresh";
 import "./command-palette.js?v=3";
 import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js";
 import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261217-registry-nav-v2";
+import { mountPushNotifications } from "./push-notifications.js?v=1";
 import {
   clearCachedProfile,
   getInitials,
@@ -395,23 +396,6 @@ const showMessageToast = (conversationId = null, messageBody = "", senderName = 
   open.href = conversationId ? getConversationUrl(conversationId) : "people.html";
   open.textContent = "Open";
   actions.append(open);
-  if ("Notification" in window && window.Notification.permission === "default") {
-    const enable = document.createElement("button");
-    enable.type = "button";
-    enable.textContent = "Enable alerts";
-    enable.addEventListener("click", async () => {
-      try {
-        const permission = await window.Notification.requestPermission();
-        enable.textContent = permission === "granted" ? "Alerts enabled" : "Alerts blocked";
-        enable.disabled = true;
-      } catch (error) {
-        console.error("Browser notification permission could not be requested.", error);
-        enable.textContent = "Could not enable";
-        enable.disabled = true;
-      }
-    }, { once: true });
-    actions.append(enable);
-  }
   const dismiss = document.createElement("button");
   dismiss.type = "button";
   dismiss.className = "dayboard-message-toast-dismiss";
@@ -422,27 +406,6 @@ const showMessageToast = (conversationId = null, messageBody = "", senderName = 
   messageToastHost.append(toast);
   while (messageToastHost.children.length > 3) messageToastHost.firstElementChild?.remove();
   window.setTimeout(() => toast.remove(), 8000);
-};
-
-const showBrowserMessageNotification = (conversationId, messageBody, senderName) => {
-  if (!("Notification" in window) || window.Notification.permission !== "granted") return false;
-  try {
-    const notification = new window.Notification(`New message from ${senderName}`, {
-      body: getMessagePreview(messageBody) || "Someone sent you a message.",
-      icon: "assets/ethers-club-icon.png",
-      tag: "thedayboard-direct-message",
-      silent: true,
-    });
-    notification.addEventListener("click", () => {
-      window.focus();
-      window.location.assign(getConversationUrl(conversationId));
-      notification.close();
-    }, { once: true });
-    return true;
-  } catch (error) {
-    console.error("Browser message notification could not be shown.", error);
-    return false;
-  }
 };
 
 const getMessageSenderName = async (supabase, conversationId) => {
@@ -464,7 +427,6 @@ const notifyIncomingMessage = async (supabase, conversationId, messageBody) => {
   const senderName = await getMessageSenderName(supabase, conversationId);
   if (isViewingMessages()) return;
   if (document.visibilityState !== "visible" || !document.hasFocus()) {
-    if (showBrowserMessageNotification(conversationId, messageBody, senderName)) return;
     pendingMessageNotifications.push({
       conversationId,
       messageBody: getMessagePreview(messageBody),
@@ -626,6 +588,7 @@ function logAuthenticatedPageFetch(supabase, session) {
 
 async function syncUserProfile(supabase, session) {
   activeNavSession = session;
+  mountPushNotifications(session);
   if (!session) {
     clearCachedProfile();
     updateSignInState(null, null);

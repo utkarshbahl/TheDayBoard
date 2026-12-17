@@ -138,6 +138,67 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   margin: 0 auto 18px;
 }
 
+.admin-section-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.admin-section-group {
+  position: relative;
+}
+
+.admin-section-group > summary {
+  min-height: 38px;
+  padding: 10px 15px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass);
+  color: var(--ink);
+  font: 800 11px Manrope, Arial, sans-serif;
+  cursor: pointer;
+  list-style: none;
+  box-shadow: var(--glass-highlight);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.admin-section-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-section-group > summary::after {
+  margin-left: 8px;
+  content: "+";
+}
+
+.admin-section-group[open] > summary::after {
+  content: "−";
+}
+
+.admin-section-group.is-active > summary {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.admin-section-group > div {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  z-index: 20;
+  display: grid;
+  min-width: 190px;
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: var(--glass-strong);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
 .admin-section-nav button,
 .admin-section-select {
   min-height: 38px;
@@ -162,6 +223,11 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   background: var(--card-dark);
   color: var(--on-dark);
   border-color: var(--card-dark);
+}
+
+.admin-section-group > div button {
+  width: 100%;
+  text-align: left;
 }
 
 .admin-section-select {
@@ -1648,6 +1714,9 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
   }
   .admin-section-nav {
     display: block;
+  }
+  .admin-section-groups {
+    display: none;
   }
   .admin-section-nav button {
     display: none;

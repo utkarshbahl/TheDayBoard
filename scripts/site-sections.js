@@ -96,6 +96,7 @@ export const NAVIGATION_ORDER = SITE_SECTIONS
 
 export const QUICK_NAVIGATION = SITE_SECTIONS
   .filter((section) => section.quickNavigation || section.verticalNavigation)
+  .sort((left, right) => Number(Boolean(left.verticalNavigation)) - Number(Boolean(right.verticalNavigation)))
   .map((section) => section.verticalNavigation ?? section.quickNavigation);
 
 export const ADMIN_SHORTCUTS = SITE_SECTIONS

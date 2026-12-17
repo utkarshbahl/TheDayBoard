@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v63";
+const CACHE_NAME = "thedayboard-offline-v64";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   "/",
@@ -19,6 +19,7 @@ const PRECACHE_URLS = [
   "/assets/thedayboard-app-512.png",
   "/scripts/offline-prompt.js",
   "/scripts/nav.js",
+  "/scripts/push-notifications.js",
   "/scripts/brand.js",
   "/scripts/ui-polish.js",
   "/scripts/section-visibility.js",
@@ -117,4 +118,31 @@ self.addEventListener("fetch", (event) => {
       throw error;
     }
   })());
+});
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try { payload = event.data?.json() || {}; } catch {}
+  const title = String(payload.title || "TheDayBoard").slice(0, 80);
+  const body = String(payload.body || "You have a new update.").slice(0, 200);
+  const target = new URL(String(payload.url || "/"), self.registration.scope);
+  if (target.origin !== self.location.origin) target.href = self.registration.scope;
+  event.waitUntil(self.registration.showNotification(title, {
+    body,
+    icon: new URL("/assets/thedayboard-app-192.png", self.location.origin).href,
+    badge: new URL("/assets/ethers-club-icon.png", self.location.origin).href,
+    tag: String(payload.tag || `dayboard-${payload.type || "update"}`).slice(0, 100),
+    data: { url: `${target.pathname}${target.search}${target.hash}` },
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(String(event.notification.data?.url || "/"), self.registration.scope);
+  if (target.origin !== self.location.origin) target.href = self.registration.scope;
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+    const existing = clients.find((client) => new URL(client.url).origin === self.location.origin);
+    if (existing) return existing.navigate(target.href).then(() => existing.focus());
+    return self.clients.openWindow(target.href);
+  }));
 });

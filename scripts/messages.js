@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { sendPushEvent } from "./push-notifications.js?v=1";
 import { getInitials, isSafeAvatarUrl } from "./profile-utils.js";
 
 const list = document.querySelector("#conversationList");
@@ -877,6 +878,7 @@ if (list) {
       updateComposerState();
       replyToId = null; form.querySelector(".reply-draft")?.remove();
       status.textContent = "Message sent.";
+      void sendPushEvent(supabase, { action: "message", messageId: sentMessage.id });
       void loadConversations(false);
       } catch (error) {
         pendingBubble?.remove();
