@@ -93,7 +93,7 @@ with offerings(course_id, semester, program_keys) as (
 insert into public.course_information_offerings(course_id, program_key, semester)
 select offering.course_id, program_key, offering.semester
 from offerings offering
-cross join lateral unnest(offering.program_keys) as program_key
+cross join lateral unnest(offering.program_keys) as program(program_key)
 on conflict do nothing;
 
 -- Correct previously published curriculum codes to the supplied CIF versions.
