@@ -233,7 +233,7 @@ module.exports = async function push(req, res) {
       const recipient = conversation.user_one === user.id ? conversation.user_two : conversation.user_one;
       const rows = await subscriptionsForUsers([recipient]);
       const sent = await sendToRows(rows, {
-        title: `New message from ${senderName}`,
+        title: senderName,
         body: messages[0].deleted_at ? "You have a new message." : String(messages[0].body || "You have a new message.").slice(0, 200),
         url: `people.html?c=${encodeURIComponent(conversation.id)}`,
         tag: `message-${messages[0].id}`,
