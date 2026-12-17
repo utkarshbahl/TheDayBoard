@@ -182,7 +182,7 @@ module.exports = async function push(req, res) {
       if (!user?.id) return respond(res, 401, { error: "Sign in to receive message notifications." });
       const messageId = Number(body.messageId);
       if (!Number.isSafeInteger(messageId) || messageId < 1) return respond(res, 400, { error: "A valid message is required." });
-      const messages = await db(`direct_messages?id=eq.${messageId}&sender_id=eq.${user.id}&select=id,conversation_id,sender_id`);
+      const messages = await db(`direct_messages?id=eq.${messageId}&sender_id=eq.${user.id}&select=id,conversation_id,sender_id,body,deleted_at`);
       if (!messages?.length) return respond(res, 404, { error: "Message not found." });
       const conversations = await db(`direct_conversations?id=eq.${messages[0].conversation_id}&select=user_one,user_two`);
       const conversation = conversations?.[0];
@@ -190,8 +190,8 @@ module.exports = async function push(req, res) {
       const recipient = conversation.user_one === user.id ? conversation.user_two : conversation.user_one;
       const rows = await subscriptionsForUsers([recipient]);
       const sent = await sendToRows(rows, {
-        title: "New DayBoard message",
-        body: "Open TheDayBoard to read your message.",
+        title: "New message from TheDayBoard",
+        body: messages[0].deleted_at ? "You have a new message." : String(messages[0].body || "You have a new message.").slice(0, 200),
         url: `people.html?c=${encodeURIComponent(conversation.id)}`,
         tag: `message-${messages[0].id}`,
         type: "message",
