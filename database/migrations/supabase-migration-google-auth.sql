@@ -44,7 +44,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if (select auth.jwt() -> 'app_metadata' ->> 'role') <> 'admin' then
+  if (select auth.jwt() -> 'app_metadata' ->> 'role') is distinct from 'admin' then
     raise exception 'Administrator access required';
   end if;
 

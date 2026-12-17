@@ -17,7 +17,7 @@ grant select on public.open_survey_index to anon, authenticated;
 create or replace function public.set_survey_password(p_survey_id uuid, p_password text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  if (auth.jwt() -> 'app_metadata' ->> 'role') <> 'admin' then raise exception 'Not authorized'; end if;
+  if (auth.jwt() -> 'app_metadata' ->> 'role') is distinct from 'admin' then raise exception 'Not authorized'; end if;
   update surveys set password_protected = coalesce(length(trim(p_password)), 0) > 0,
     password_hash = case when coalesce(length(trim(p_password)), 0) > 0 then extensions.crypt(p_password, extensions.gen_salt('bf')) else null end
   where id = p_survey_id;
@@ -29,7 +29,7 @@ create or replace function public.clean_abandoned_survey_drafts()
 returns integer language plpgsql security definer set search_path = public as $$
 declare removed_count integer;
 begin
-  if (auth.jwt() -> 'app_metadata' ->> 'role') <> 'admin' then raise exception 'Not authorized'; end if;
+  if (auth.jwt() -> 'app_metadata' ->> 'role') is distinct from 'admin' then raise exception 'Not authorized'; end if;
   delete from surveys where is_published = false and created_at < now() - interval '24 hours';
   get diagnostics removed_count = row_count;
   return removed_count;

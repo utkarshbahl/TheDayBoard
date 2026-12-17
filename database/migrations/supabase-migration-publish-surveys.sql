@@ -27,7 +27,7 @@ declare
   question_type text;
   question_options jsonb;
 begin
-  if (auth.jwt() -> 'app_metadata' ->> 'role') <> 'admin' then
+  if (auth.jwt() -> 'app_metadata' ->> 'role') is distinct from 'admin' then
     raise exception 'Not authorized to publish opinions.';
   end if;
 
