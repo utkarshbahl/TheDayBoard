@@ -13,7 +13,9 @@ if (form) {
     form.querySelector("button").disabled = true;
     const link = document.createElement("a"); link.href = "signin.html?return=people.html"; link.textContent = "Sign in"; status.append(" ", link);
   } else {
-    status.textContent = "Search by exact username.";
+    const ownProfileResult = await supabase.from("user_profiles").select("username").eq("id", session.user.id).maybeSingle();
+    const hasUsername = Boolean(ownProfileResult.data?.username?.trim());
+    status.textContent = hasUsername ? "Search by exact username." : "Create a profile with an @username before messaging.";
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const username = input.value.trim().replace(/^@+/, "").toLowerCase();
@@ -32,11 +34,12 @@ if (form) {
       const copy = document.createElement("div"); copy.className = "person-copy";
       const name = document.createElement("h2"); name.textContent = person.display_name || `@${person.username}`;
       const handle = document.createElement("p"); handle.textContent = `@${person.username}`; copy.append(name, handle);
-      const button = document.createElement("button"); button.type = "button"; button.textContent = "Message";
+      const button = document.createElement("button"); button.type = "button"; button.textContent = hasUsername ? "Message" : "Create profile first";
       button.disabled = setting.data?.value === "false" || person.id === session.user.id;
       if (person.id === session.user.id) button.textContent = "Your profile";
       if (setting.data?.value === "false") button.title = "Messaging is currently disabled.";
       button.addEventListener("click", async () => {
+        if (!hasUsername) { location.href = "profile.html?return=people.html"; return; }
         button.disabled = true;
         const ids = [session.user.id, person.id].sort();
         let { data: conversation, error: createError } = await supabase.from("direct_conversations").insert({ user_one: ids[0], user_two: ids[1] }).select("id").maybeSingle();

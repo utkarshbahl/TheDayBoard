@@ -46,6 +46,12 @@ alter table public.direct_messages
 create or replace function public.validate_direct_message_enhancements()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
+  if not exists (
+    select 1 from public.user_profiles p
+    where p.id=auth.uid() and p.is_active=true and nullif(trim(p.username), '') is not null
+  ) then
+    raise exception 'Create your profile and choose an @username before sending messages.';
+  end if;
   if new.reply_to_id is not null and not exists (
     select 1 from public.direct_messages parent where parent.id=new.reply_to_id and parent.conversation_id=new.conversation_id
   ) then raise exception 'Reply target must belong to this conversation.'; end if;
@@ -63,6 +69,15 @@ $$;
 drop trigger if exists direct_message_validate_enhancements on public.direct_messages;
 create trigger direct_message_validate_enhancements before insert on public.direct_messages
 for each row execute function public.validate_direct_message_enhancements();
+drop policy if exists "Participants can send direct messages" on public.direct_messages;
+create policy "Participants can send direct messages" on public.direct_messages
+for insert to authenticated with check (
+  sender_id=auth.uid()
+  and char_length(trim(body)) between 1 and 2000
+  and exists (select 1 from public.user_profiles p where p.id=auth.uid() and p.is_active=true and nullif(trim(p.username),'') is not null)
+  and exists (select 1 from public.site_settings s where s.key='private_messages_enabled' and s.value='true')
+  and exists (select 1 from public.direct_conversations c where c.id=conversation_id and public.can_access_direct_conversation(c.user_one,c.user_two))
+);
 do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'direct_messages_reply_to_id_fkey') then
     alter table public.direct_messages add constraint direct_messages_reply_to_id_fkey
@@ -128,13 +143,20 @@ using (bucket_id='direct-message-attachments' and (storage.foldername(name))[2]=
 -- Allow sender edits/deletes while preserving the existing participant RLS.
 drop policy if exists "Senders edit own recent direct messages" on public.direct_messages;
 create policy "Senders edit own recent direct messages" on public.direct_messages for update to authenticated
-using (sender_id=auth.uid() and deleted_at is null and created_at > now() - make_interval(mins => coalesce((select case when value ~ '^[0-9]{1,4}$' then least(value::integer,1440) end from public.site_settings where key='private_message_edit_window_minutes'),15)))
-with check (sender_id=auth.uid());
+using (
+  sender_id=auth.uid() and deleted_at is null
+  and created_at > now() - make_interval(mins => coalesce((select case when value ~ '^[0-9]{1,4}$' then least(value::integer,1440) end from public.site_settings where key='private_message_edit_window_minutes'),15))
+  and exists (select 1 from public.user_profiles p where p.id=auth.uid() and p.is_active=true and nullif(trim(p.username),'') is not null)
+)
+with check (sender_id=auth.uid() and exists (select 1 from public.user_profiles p where p.id=auth.uid() and p.is_active=true and nullif(trim(p.username),'') is not null));
 
 create or replace function public.protect_direct_message_update()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null or old.sender_id <> auth.uid() then raise exception 'You can only edit your own message.'; end if;
+  if not exists (select 1 from public.user_profiles p where p.id=auth.uid() and p.is_active=true and nullif(trim(p.username),'') is not null) then
+    raise exception 'Create your profile and choose an @username before editing messages.';
+  end if;
   if new.id <> old.id or new.conversation_id <> old.conversation_id or new.sender_id <> old.sender_id or new.created_at <> old.created_at
      or new.reply_to_id is distinct from old.reply_to_id or new.attachment_path is distinct from old.attachment_path
      or new.attachment_name is distinct from old.attachment_name or new.attachment_type is distinct from old.attachment_type

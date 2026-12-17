@@ -8,6 +8,7 @@ if (list) {
   const form = document.querySelector("#sendMessageForm");
   const body = document.querySelector("#messageBody");
   const status = document.querySelector("#messagesStatus");
+  const profilePrompt = document.querySelector("#messageProfilePrompt");
   const layout = document.querySelector(".messages-layout");
   const back = document.querySelector("#threadBack");
   const typingIndicator = document.querySelector("#typingIndicator");
@@ -23,6 +24,7 @@ if (list) {
   const clearAttachment = document.querySelector("#clearAttachment");
   let renderedConversationId = null;
   let sendInProgress = false;
+  let canSendMessages = false;
   const resizeComposer = () => {
     body.style.height = "auto";
     const maxHeight = 160;
@@ -246,7 +248,7 @@ if (list) {
       const row = document.createElement("div"); row.className = "conversation-item";
       row.dataset.conversationId = conversation.conversation_id;
       row.setAttribute("aria-current", String(conversation.conversation_id === currentId));
-      const displayName = conversation.display_name || `@${conversation.username}`;
+      const displayName = conversation.display_name || (conversation.username ? `@${conversation.username}` : "Student");
       const avatar = document.createElement("span");
       avatar.className = "conversation-avatar";
       avatar.setAttribute("aria-hidden", "true");
@@ -263,11 +265,11 @@ if (list) {
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "conversation-delete";
-      remove.setAttribute("aria-label", `Delete conversation with ${conversation.display_name || conversation.username}`);
+      remove.setAttribute("aria-label", `Delete conversation with ${conversation.display_name || conversation.username || "Student"}`);
       remove.title = "Delete conversation";
       remove.textContent = "×";
       remove.addEventListener("click", async () => {
-        const name = conversation.display_name || `@${conversation.username}`;
+        const name = conversation.display_name || (conversation.username ? `@${conversation.username}` : "Student");
         if (!window.confirm(`Do you want to delete messages with ${name}?`)) return;
         if (!window.confirm(`This permanently deletes the entire conversation and all its messages for both people. Delete the conversation with ${name}?`)) return;
         remove.disabled = true;
@@ -390,8 +392,11 @@ if (list) {
       article.append(attachment);
     }
     if (message.id !== undefined && !message.deleted_at && !pending) {
-      const actions = document.createElement("div"); actions.className = "message-actions"; actions.setAttribute("aria-label", "Message actions");
-      const actionButton = (label, callback) => { const button = document.createElement("button"); button.type = "button"; button.textContent = label; button.addEventListener("click", callback); actions.append(button); return button; };
+      const actions = document.createElement("details"); actions.className = "message-actions";
+      const actionsToggle = document.createElement("summary"); actionsToggle.textContent = "More"; actionsToggle.setAttribute("aria-label", "Show message actions");
+      const actionOptions = document.createElement("div"); actionOptions.className = "message-action-options";
+      actions.append(actionsToggle, actionOptions);
+      const actionButton = (label, callback) => { const button = document.createElement("button"); button.type = "button"; button.textContent = label; button.addEventListener("click", callback); actionOptions.append(button); return button; };
       actionButton("Reply", () => {
         replyToId = message.id;
         let preview = form.querySelector(".reply-draft");
@@ -517,9 +522,11 @@ if (list) {
   const renderThread = async (unreadCountAtOpen = null) => {
     const conversation = conversations.find((item) => item.conversation_id === currentId);
     const unreadCount = unreadCountAtOpen ?? (Number(conversation?.unread_count) || 0);
-    heading.textContent = conversation ? `${conversation.display_name} · @${conversation.username}` : "Choose a conversation";
-    body.disabled = !conversation; form.querySelector("button").disabled = !conversation || sendInProgress;
-    if (attachmentInput) attachmentInput.disabled = !conversation || sendInProgress;
+    heading.textContent = conversation
+      ? `${conversation.display_name || (conversation.username ? `@${conversation.username}` : "Student")}${conversation.username ? ` · @${conversation.username}` : ""}`
+      : "Choose a conversation";
+    body.disabled = !conversation || !canSendMessages; form.querySelector("button[type='submit']").disabled = !conversation || !canSendMessages || sendInProgress;
+    if (attachmentInput) attachmentInput.disabled = !conversation || !canSendMessages || sendInProgress;
     if (!conversation) {
       thread.replaceChildren();
       renderedConversationId = null;
@@ -638,11 +645,15 @@ if (list) {
     const maxAttachmentBytes = Number(messageSettings.private_message_attachment_max_bytes) || 0;
     const allowedAttachmentTypes = new Set((messageSettings.private_message_attachment_mime_types || "").split(",").map((item) => item.trim()).filter(Boolean));
     if (attachmentInput && allowedAttachmentTypes.size) attachmentInput.accept = [...allowedAttachmentTypes].join(",");
+    const profileResult = await supabase.from("user_profiles").select("username").eq("id", session.user.id).maybeSingle();
+    canSendMessages = Boolean(!profileResult.error && profileResult.data?.username?.trim());
+    profilePrompt.hidden = canSendMessages;
     if (enabledResult.data?.value === "false") { status.textContent = "Private messages are currently unavailable."; form.hidden = true; }
     else status.textContent = "Only conversation participants can view messages. Admins may review them for moderation.";
     form.addEventListener("submit", async (event) => {
       event.preventDefault(); const value = body.value.trim(); if ((!value && !selectedAttachment) || !currentId) return;
-      const button = form.querySelector("button"); button.disabled = true;
+      if (!canSendMessages) { profilePrompt.hidden = false; return; }
+      const button = form.querySelector("button[type='submit']"); button.disabled = true;
       sendInProgress = true;
       const conversationId = currentId;
       let attachmentPath = null;
@@ -697,7 +708,7 @@ if (list) {
     body.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
       event.preventDefault();
-      if (!form.querySelector("button").disabled) form.requestSubmit();
+      if (!form.querySelector("button[type='submit']").disabled) form.requestSubmit();
     });
     await loadConversations();
     if (currentId && document.visibilityState === "visible") void markConversationRead(currentId);
