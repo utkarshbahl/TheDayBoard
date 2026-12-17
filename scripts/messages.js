@@ -432,7 +432,6 @@ if (list) {
         preview.replaceChildren(document.createTextNode(`Replying to: ${message.body.slice(0, 90)}`));
         const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.addEventListener("click", () => { replyToId = null; preview.remove(); }); preview.append(" ", cancel); body.focus();
       });
-      actionButton("Copy", async () => { try { await navigator.clipboard.writeText(message.body); status.textContent = "Message copied."; } catch { status.textContent = "Clipboard access is unavailable."; } });
       const reactionControl = actionButton("♥", async () => {
         const { data: existing } = await supabase.from("direct_message_reactions").select("message_id").eq("message_id", message.id).eq("user_id", session.user.id).eq("reaction", "♥").maybeSingle();
         const result = existing

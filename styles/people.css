@@ -87,7 +87,7 @@
 .history-controls { display: flex; min-height: 0; justify-content: center; }
 .jump-latest { position: absolute; z-index: 2; right: 28px; bottom: 112px; box-shadow: var(--glass-shadow); }
 .message-thread { position: relative; }
-.message-list { display: flex; min-height: 0; flex-direction: column; gap: 9px; overflow-y: auto; overscroll-behavior: contain; padding: 17px 2px; }
+.message-list { display: flex; min-height: 0; flex-direction: column; gap: 6px; overflow-y: auto; overscroll-behavior: contain; padding: 12px 2px; }
 .empty-thread-state { display: grid; min-height: 100%; align-content: center; justify-items: center; gap: 10px; padding: 28px; color: var(--muted); text-align: center; }
 .empty-thread-state strong { color: var(--ink); font-size: clamp(16px,2vw,21px); letter-spacing: -.4px; }
 .empty-thread-state p { max-width: 38ch; margin: 0; font-size: 12px; line-height: 1.6; }
@@ -109,17 +109,17 @@
 .message-unread-separator { color: var(--accent); }
 .message-unread-separator::before,.message-unread-separator::after { background: color-mix(in srgb,var(--accent) 45%,var(--line)); }
 .message-unread-separator span { font-weight: 800; }
-.message-bubble { position: relative; width: fit-content; min-width: min(190px,50%); max-width: min(calc(88% - 40px),680px); align-self: flex-start; padding: 13px 16px; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; background: var(--surface); }
+.message-bubble { position: relative; width: fit-content; min-width: min(190px,50%); max-width: min(calc(88% - 40px),680px); align-self: flex-start; padding: 8px 13px; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; background: var(--surface); }
 .message-bubble.is-mine { align-self: flex-end; border-color: transparent; border-radius: 14px 14px 4px 14px; background: var(--card-dark); color: var(--on-dark); }
-.message-bubble p { margin: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55; white-space: pre-wrap; }
-.message-meta { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.message-bubble p { margin: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.4; white-space: pre-wrap; }
+.message-meta { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; margin-top: 3px; }
 .message-actions { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%); opacity: .78; }
 .message-bubble:not(.is-mine) .message-actions { left: calc(100% + 6px); }
 .message-bubble.is-mine .message-actions { right: calc(100% + 6px); }
 .message-actions summary,.message-actions button,.message-reactions button { display: inline-flex; min-height: 22px; align-items: center; justify-content: center; padding: 1px 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 700 8px/1 Manrope,Arial,sans-serif; cursor: pointer; }
 .message-actions summary { width: fit-content; list-style: none; white-space: nowrap; }
 .message-actions summary::-webkit-details-marker { display: none; }
-.message-action-options { position: absolute; top: calc(100% + 4px); left: 0; display: grid; gap: 3px; min-width: max-content; padding: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--glass-strong); box-shadow: var(--glass-shadow); }
+.message-action-options { position: absolute; top: calc(100% + 4px); left: 0; display: flex; width: max-content; max-width: min(260px,calc(100vw - 80px)); flex-wrap: wrap; align-items: center; gap: 3px; padding: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--glass-strong); box-shadow: var(--glass-shadow); }
 .message-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .message-reactions button[aria-pressed="true"] { border-color: var(--accent); }
 .message-attachment { display: block; margin-top: 8px; overflow-wrap: anywhere; color: var(--accent); }
@@ -189,7 +189,7 @@
   .conversation-open { min-height: 52px; align-content: center; gap: 4px; }
   .conversation-open strong { font-size: 13px; }
   .conversation-open small { max-width: 100%; font-size: 11px; }
-  .message-bubble { min-width: min(150px,50%); max-width: calc(92% - 40px); padding: 12px 14px; }
+  .message-bubble { min-width: min(150px,50%); max-width: calc(92% - 40px); padding: 7px 11px; }
   .send-message-form textarea { min-height: 42px; padding: 9px 12px; font-size: 16px; }
   .send-message-form button { min-height: 48px; }
 }
