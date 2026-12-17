@@ -86,6 +86,60 @@ def sql_literal(value):
     return "'" + value.replace("'", "''") + "'"
 
 
+def extract_assessments(text):
+    heading = first_match(text, [r"Evaluation Methods?\s*:??", r"Assessment\s*-?\s*1"])
+    if not heading:
+        return []
+    body = text[heading.start():] if re.match(r"Assessment", heading.group(), re.I) else text[heading.end():]
+    lower_body = body.lower()
+    ending_positions = [lower_body.find(marker) for marker in (
+        "please note", "co and po correlation", "justification for co", "prepared by", "updated by",
+    )]
+    matrix_heading = re.search(r"\bCO\s+P\s*O\s*(?:\d|\n)", body, re.I)
+    if matrix_heading:
+        ending_positions.append(matrix_heading.start())
+    column_heading = re.search(r"^\s*CO\s+PO\b", body, re.I | re.M)
+    if column_heading:
+        ending_positions.append(column_heading.start())
+    ending_positions = [position for position in ending_positions if position >= 0]
+    if ending_positions:
+        body = body[:min(ending_positions)]
+    rows = []
+    for line in body.splitlines():
+        line = line.rstrip()
+        if not line.strip():
+            continue
+        if re.search(r"Term/Final/Comprehensive|\bPage\s*\|", line, re.I):
+            continue
+        columns = [part.strip() for part in re.split(r"\s{2,}", line.strip()) if part.strip()]
+        if not columns or re.match(r"^(?:Item|Components|Weightage|Associated COs?|CO Mapping)$", columns[0], re.I):
+            continue
+        columns = [re.split(r"LNMIIT|Department of|Page\s*\|", column, maxsplit=1, flags=re.I)[0].strip() for column in columns]
+        columns = [column for column in columns if column]
+        if not columns or re.search(r"attendance|students who fail", " ".join(columns), re.I):
+            continue
+        if re.match(r"^CO\s*\d", columns[0], re.I):
+            break
+        if len(columns) == 1:
+            if re.search(r"Term/Final/Comprehensive|\bPage\s*\|", columns[0], re.I):
+                continue
+            if rows:
+                rows[-1]["item"] += " " + columns[0]
+            continue
+        weight_index = next((index for index, part in enumerate(columns[1:], 1)
+                             if re.match(r"^\d+(?:\s*%|\s*\+|\s*\(|$)", part)), None)
+        if weight_index is None:
+            continue
+        item = " ".join(columns[:weight_index])
+        weight = columns[weight_index]
+        outcomes = " ".join(columns[weight_index + 1:])
+        item = re.sub(r"\s*\d+\s*\|\s*P\s*a\s*g\s*e.*$", "", item, flags=re.I).strip(" *")
+        outcomes = re.sub(r"\s*\d+\s*\|\s*P\s*a\s*g\s*e.*$", "", outcomes, flags=re.I).strip()
+        item = item.rstrip(" *")
+        rows.append({"item": item, "weightage": weight, "course_outcomes": outcomes})
+    return rows
+
+
 def main():
     from pypdf import PdfReader
 
@@ -94,7 +148,26 @@ def main():
         pdf_path = PDF_DIR / filename
         if not pdf_path.exists():
             raise SystemExit(f"Missing CIF PDF: {pdf_path}")
-        raw = " ".join(page.extract_text() or "" for page in PdfReader(str(pdf_path)).pages)
+        reader = PdfReader(str(pdf_path))
+        raw = " ".join(page.extract_text() or "" for page in reader.pages)
+        complete_content = "\n\n".join(
+            f"PAGE {index + 1}\n{page.extract_text(extraction_mode='layout') or ''}"
+            for index, page in enumerate(reader.pages)
+        ).strip()
+        assessments = extract_assessments(complete_content)
+        matrix_heading = first_match(complete_content, [r"CO and PO Correl\s*ation Matrix"])
+        matrix_start = matrix_heading.start() if matrix_heading else None
+        if matrix_start is None:
+            evaluation_heading = first_match(complete_content, [r"Evaluation Methods?\s*:??"])
+            search_from = evaluation_heading.end() if evaluation_heading else 0
+            relative_matrix = re.search(r"^\s*CO\s+PO\b", complete_content[search_from:], re.I | re.M)
+            if relative_matrix:
+                matrix_start = search_from + relative_matrix.start()
+        matrices = complete_content[matrix_start:].strip() if matrix_start is not None else ""
+        if matrices:
+            justification = first_match(matrices, [r"Justification for CO", r"Prepared by", r"Updated by"])
+            if justification:
+                matrices = matrices[:justification.start()].strip()
         raw = clean(raw)
         objective_heading = re.search(r"Learning Objectives?\s*:", raw, re.I)
         objective_end = first_match(raw[objective_heading.end():], [r"Course outcomes?\s*\(COs?\)\s*:", r"CO\s+Course outcome description"]) if objective_heading else None
@@ -123,19 +196,25 @@ def main():
             [r"Evaluation Methods", r"Additional Resources", r"CO and PO Correlation", r"\*Please note", r"Topics\s+Lecture\s+Hours", r"Course Topics?"],
             longest=False,
         )
-        values = [sql_literal(objective), sql_literal(json.dumps(outcomes, ensure_ascii=False)), sql_literal(topics), sql_literal(references), sql_literal(course_id)]
+        values = [
+            sql_literal(objective), sql_literal(json.dumps(outcomes, ensure_ascii=False)),
+            sql_literal(topics), sql_literal(references),
+            sql_literal(json.dumps(assessments, ensure_ascii=False)), sql_literal(matrices),
+            sql_literal(complete_content), sql_literal(course_id),
+        ]
         updates.append(
             "update public.course_information set "
             f"learning_objective = {values[0]}, course_outcomes = {values[1]}::jsonb, "
-            f"course_topics = {values[2]}, references_text = {values[3]}, updated_at = now() "
-            f"where id = {values[4]};"
+            f"course_topics = {values[2]}, references_text = {values[3]}, "
+            f"assessment_items = {values[4]}::jsonb, co_po_matrices = {values[5]}, "
+            f"complete_content = {values[6]}, updated_at = now() where id = {values[7]};"
         )
 
     migration = ROOT / "database" / "migrations" / "supabase-migration-course-information.sql"
     sql = migration.read_text(encoding="utf-8")
     sql = sql.replace(
         "  term_label text not null default '',\n  cif_path text not null,",
-        "  term_label text not null default '',\n  learning_objective text not null default '',\n  course_outcomes jsonb not null default '[]'::jsonb,\n  course_topics text not null default '',\n  references_text text not null default '',\n  cif_path text not null,",
+        "  term_label text not null default '',\n  learning_objective text not null default '',\n  course_outcomes jsonb not null default '[]'::jsonb,\n  course_topics text not null default '',\n  references_text text not null default '',\n  assessment_items jsonb not null default '[]'::jsonb,\n  co_po_matrices text not null default '',\n  complete_content text not null default '',\n  cif_path text not null,",
     )
     if "add column if not exists learning_objective" not in sql:
         sql = sql.replace(
@@ -145,6 +224,24 @@ def main():
             "  add column if not exists course_outcomes jsonb not null default '[]'::jsonb,\n"
             "  add column if not exists course_topics text not null default '',\n"
             "  add column if not exists references_text text not null default '';\n\n"
+            "create index if not exists course_information_offerings_program_semester_idx",
+        )
+    if "add column if not exists assessment_items" not in sql:
+        sql = sql.replace(
+            "create index if not exists course_information_offerings_program_semester_idx",
+            "alter table public.course_information\n"
+            "  add column if not exists assessment_items jsonb not null default '[]'::jsonb,\n"
+            "  add column if not exists co_po_matrices text not null default '',\n"
+            "  add column if not exists complete_content text not null default '';\n\n"
+            "create index if not exists course_information_offerings_program_semester_idx",
+        )
+    if "add column if not exists assessment_items" not in sql:
+        sql = sql.replace(
+            "create index if not exists course_information_offerings_program_semester_idx",
+            "alter table public.course_information\n"
+            "  add column if not exists assessment_items jsonb not null default '[]'::jsonb,\n"
+            "  add column if not exists co_po_matrices text not null default '',\n"
+            "  add column if not exists complete_content text not null default '';\n\n"
             "create index if not exists course_information_offerings_program_semester_idx",
         )
     begin_marker = "-- BEGIN GENERATED CIF DETAILS --"
