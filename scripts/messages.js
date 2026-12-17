@@ -484,15 +484,6 @@ if (list) {
         preview.replaceChildren(document.createTextNode(`Replying to: ${message.body.slice(0, 90)}`));
         const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.addEventListener("click", () => { replyToId = null; preview.remove(); }); preview.append(" ", cancel); body.focus();
       });
-      const reactionControl = messageFeatures.reactions !== false ? actionButton("♥", async () => {
-        const { data: existing } = await supabase.from("direct_message_reactions").select("message_id").eq("message_id", message.id).eq("user_id", session.user.id).eq("reaction", "♥").maybeSingle();
-        const result = existing
-          ? await supabase.from("direct_message_reactions").delete().eq("message_id", message.id).eq("user_id", session.user.id).eq("reaction", "♥")
-          : await supabase.from("direct_message_reactions").insert({ message_id: message.id, user_id: session.user.id, reaction: "♥" });
-        if (result.error) status.textContent = `Reaction could not be saved: ${result.error.message}`;
-        else { status.textContent = existing ? "Reaction removed." : "Reaction added."; void syncMessageReactions([message.id]); }
-      }) : null;
-      if (reactionControl) { reactionControl.dataset.reactionMessageId = String(message.id); reactionControl.setAttribute("aria-pressed", "false"); }
       if (message.sender_id === session.user.id && messageFeatures.editing !== false && Date.now() - Date.parse(message.created_at) <= messageEditWindowMinutes * 60000) {
         actionButton("Edit", async () => {
           const next = window.prompt("Edit message", message.body);
@@ -520,18 +511,6 @@ if (list) {
       setMessageReceipt(article, Date.parse(message.created_at) <= peerLastReadAt);
     }
     return article;
-  };
-  const syncMessageReactions = async (messageIds) => {
-    if (!messageIds?.length) return;
-    const { data, error } = await supabase.from("direct_message_reactions").select("message_id,user_id,reaction").in("message_id", messageIds);
-    if (error) return;
-    const grouped = new Map();
-    (data || []).forEach((reaction) => grouped.set(String(reaction.message_id), [...(grouped.get(String(reaction.message_id)) || []), reaction]));
-    messageIds.forEach((id) => {
-      const rows = grouped.get(String(id)) || [];
-      const button = thread.querySelector(`[data-reaction-message-id="${id}"]`);
-      if (button) { button.textContent = `♥ ${rows.length}`; button.setAttribute("aria-pressed", String(rows.some((row) => row.user_id === session.user.id))); }
-    });
   };
   const loadMessageAttachments = async (messages) => {
     if (!messages.length) return;
@@ -628,7 +607,6 @@ if (list) {
     thread.prepend(...nodes);
     oldestLoadedAt = older[0].created_at;
     oldestLoadedId = older[0].id;
-    void syncMessageReactions(older.map((message) => message.id));
     thread.scrollTop += thread.scrollHeight - oldHeight;
   };
   const renderThread = async (unreadCountAtOpen = null) => {
@@ -711,7 +689,6 @@ if (list) {
       });
       thread.replaceChildren(...nodes);
       renderedConversationId = conversationId;
-      void syncMessageReactions(messages.map((message) => message.id));
       thread.scrollTop = thread.scrollHeight;
       if (jumpButton) jumpButton.hidden = true;
       return;
@@ -753,7 +730,6 @@ if (list) {
       existingMessages.set(id, bubble);
       addedMessage = true;
     });
-    void syncMessageReactions(messages.map((message) => message.id));
     messages.forEach((message) => {
       if (message.sender_id !== session.user.id) return;
       const bubble = existingMessages.get(String(message.id));
@@ -957,10 +933,6 @@ if (list) {
       .channel("direct-message-read-receipts")
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "direct_conversations" }, ({ new: conversation }) => {
         if (conversation.id === currentId) void renderThread();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "direct_message_reactions" }, ({ new: reaction, old: previous }) => {
-        const messageId = reaction?.message_id || previous?.message_id;
-        if (messageId) void syncMessageReactions([messageId]);
       })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_message_attachments" }, async ({ new: attachment }) => {
         const { data } = await supabase.from("direct_messages").select("conversation_id").eq("id", attachment.message_id).maybeSingle();
