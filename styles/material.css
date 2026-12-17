@@ -155,7 +155,7 @@ html[data-theme="dusk"] .site-announcement.is-important {
 .club-card, .survey-card, .profile-id-card, .profile-form-card,
 .crop-modal-card, .settings-group, .admin-pulse-card, .laundry-admin-live-card,
 .laundry-admin-controls-card, .page-notices-card, .survey-result-card,
-.marks-admin-panel, .admin-modal-card, .admin-promote-card, .analytics-panel,
+.admin-modal-card, .admin-promote-card, .analytics-panel,
 .panel {
   border: 1px solid var(--line);
   border-radius: var(--md-radius-large);
@@ -367,7 +367,6 @@ html[data-theme="dusk"] .admin-page .survey-toggle-card > .toggle-button[data-ch
 .admin-page .admin-modal-actions button,
 .admin-page .admin-section-nav button,
 .admin-page .admin-section-select,
-.admin-page .marks-admin-actions button,
 .admin-page .mess-admin-actions button,
 .admin-page .curriculum-admin-actions button {
   min-height: 40px;
@@ -394,7 +393,6 @@ html[data-theme="dusk"] .admin-page .survey-toggle-card > .toggle-button[data-ch
 .admin-page .survey-result-actions button:hover,
 .admin-page .survey-admin-action:hover,
 .admin-page .admin-modal-actions button:hover,
-.admin-page .marks-admin-actions button:hover,
 .admin-page .mess-admin-actions button:hover,
 .admin-page .curriculum-admin-actions button:hover {
   transform: translateY(-1px);

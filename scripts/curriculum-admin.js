@@ -162,7 +162,7 @@ async function saveCurriculum() {
   }
   curriculum = setCurriculumData(normalized);
   renderSemesterEditor();
-  message.textContent = "Curriculum saved. The updated courses now feed the public curriculum, grade calculators, and marks setup.";
+  message.textContent = "Curriculum saved. The updated courses now feed the public curriculum and grade calculators.";
 }
 
 export function loadCurriculumAdmin() {

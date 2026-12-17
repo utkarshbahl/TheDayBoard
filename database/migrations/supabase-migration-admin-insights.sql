@@ -139,11 +139,6 @@ begin
     metrics := metrics || jsonb_build_object('lost_found', metric);
   end if;
 
-  if to_regclass('public.course_mark_schemes') is not null then
-    execute 'select jsonb_build_object(''total'', count(*), ''updated_30d'', count(*) filter (where updated_at >= now() - interval ''30 days'')) from public.course_mark_schemes' into metric;
-    metrics := metrics || jsonb_build_object('mark_schemes', metric);
-  end if;
-
   if to_regclass('public.site_section_visibility') is not null then
     execute 'select jsonb_build_object(''total'', count(*), ''public'', count(*) filter (where is_public), ''hidden'', count(*) filter (where not is_public)) from public.site_section_visibility' into metric;
     metrics := metrics || jsonb_build_object('page_controls', metric);

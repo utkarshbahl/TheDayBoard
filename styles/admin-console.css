@@ -1317,115 +1317,6 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   font-size: 12px;
 }
 
-/* Marks Calculator Admin */
-.admin-page .marks-admin-panel h2 {
-  margin: 0 0 8px;
-  font-size: 26px;
-  letter-spacing: -.8px;
-}
-
-.admin-page .marks-admin-panel > p,
-.admin-page .marks-admin-editor-heading p,
-.admin-page .marks-admin-grade-grid > p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.admin-page .marks-admin-selects {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.admin-page .marks-admin-selects label,
-.admin-page .marks-admin-assessment label,
-.admin-page .marks-admin-grade-grid label {
-  display: grid;
-  gap: 7px;
-  min-width: 0;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.admin-page .marks-admin-panel input,
-.admin-page .marks-admin-panel select {
-  width: 100%;
-  min-height: 42px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font: 13px Manrope, Arial, sans-serif;
-}
-
-.admin-page .marks-admin-editor {
-  margin-top: 22px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
-
-.admin-page .marks-admin-editor-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 14px;
-}
-
-.admin-page .marks-admin-assessment {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(110px, 1fr) auto;
-  gap: 12px;
-  align-items: end;
-  margin-top: 10px;
-}
-
-.admin-page .marks-admin-grade-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 22px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
-
-.admin-page .marks-admin-grade-grid h3,
-.admin-page .marks-admin-grade-grid > p {
-  grid-column: 1 / -1;
-}
-
-.admin-page .marks-admin-actions {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 20px;
-}
-
-.admin-page .marks-admin-editor-heading button,
-.admin-page .marks-remove-assessment {
-  min-height: 38px;
-  padding: 8px 13px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font: 700 12px Manrope, Arial, sans-serif;
-  cursor: pointer;
-}
-
-.admin-page .marks-admin-actions button {
-  min-height: 42px;
-  padding: 10px 18px;
-  border: 1px solid var(--card-dark);
-  border-radius: 10px;
-  background: var(--card-dark);
-  color: var(--on-dark);
-  font: 800 12px Manrope, Arial, sans-serif;
-  cursor: pointer;
-}
-
 /* Modals */
 .admin-modal {
   position: fixed;
@@ -1631,8 +1522,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
 html[data-theme="dusk"] .admin-section-nav button.is-active,
 html[data-theme="dusk"] .users-filter-tab.is-active,
 html[data-theme="dusk"] .mess-meal-tab.is-active,
-html[data-theme="dusk"] .admin-primary-btn,
-html[data-theme="dusk"] .admin-page .marks-admin-actions button {
+html[data-theme="dusk"] .admin-primary-btn {
   background: var(--accent) !important;
   color: var(--active-ink) !important;
   border-color: var(--accent) !important;
@@ -1650,9 +1540,7 @@ html[data-theme="dusk"] .laundry-step-btn,
 html[data-theme="dusk"] .order-move-btn,
 html[data-theme="dusk"] .survey-admin-action:not(.survey-publish),
 html[data-theme="dusk"] .survey-result-actions button,
-html[data-theme="dusk"] .remove-survey-question,
-html[data-theme="dusk"] .marks-admin-editor-heading button,
-html[data-theme="dusk"] .marks-remove-assessment {
+html[data-theme="dusk"] .remove-survey-question {
   background: var(--surface) !important;
   color: var(--ink) !important;
   border-color: var(--line) !important;
@@ -1706,9 +1594,7 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
     padding: 20px;
   }
   .admin-console-header,
-  .analytics-topline,
-  .admin-page .marks-admin-editor-heading,
-  .admin-page .marks-admin-actions {
+  .analytics-topline {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -1730,19 +1616,8 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
   .mess-time-fields,
   .mess-daily-fields,
   .page-notices-grid,
-  .marks-admin-selects,
   .survey-options {
     grid-template-columns: 1fr;
-  }
-  .admin-page .marks-admin-grade-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .admin-page .marks-admin-assessment {
-    grid-template-columns: minmax(0, 1fr) minmax(80px, .7fr);
-  }
-  .admin-page .marks-remove-assessment {
-    grid-column: 1 / -1;
-    justify-self: start;
   }
   .users-admin-row {
     flex-direction: column;

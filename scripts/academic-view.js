@@ -4,7 +4,6 @@ const views = new Map(tabs.map((tab) => [
     : tab.id === "courseInformationTab" ? "courseInformation"
       : tab.id === "sgpaTab" ? "sgpa"
       : tab.id === "cgpaTab" ? "cgpa"
-        : tab.id === "marksCalculatorTab" ? "marks"
           : "gradeTracker",
   { tab, panel: document.getElementById(tab.getAttribute("aria-controls")) },
 ]));
@@ -21,10 +20,6 @@ const setView = (view, focusTab = false) => {
     tab.tabIndex = selected ? 0 : -1;
     if (selected && focusTab) tab.focus();
   });
-
-  if (view === "marks") {
-    document.dispatchEvent(new CustomEvent("marks-calculator-open"));
-  }
 
   try {
     localStorage.setItem("academic-help-view", view);

@@ -1,7 +1,6 @@
 import { supabase } from "./supabase.js";
 import { sendPushEvent } from "./push-notifications.js?v=1";
 import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261217-registry-nav-v2";
-import { initializeMarksAdmin, loadMarksAdmin } from "./marks-calculator.js";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { MESS_DAYS, createMessMenuDataFromTable, isValidMessMenuData } from "./mess-menu-data.js";
 import {
@@ -30,7 +29,7 @@ const ADMIN_SECTION_GROUPS = [
   { label: "Dashboard", sections: [{ id: "traffic", label: "Overview" }] },
   { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }] },
   { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "surveys", label: "Opinions" }, { id: "lost-found", label: "Lost & Found" }] },
-  { label: "Academics", sections: [{ id: "marks", label: "Marks" }, { id: "curriculum", label: "Curriculum" }] },
+  { label: "Academics", sections: [{ id: "curriculum", label: "Curriculum" }] },
   { label: "Website", sections: [{ id: "visibility", label: "Pages & Notices" }, { id: "order", label: "Navigation Order" }, { id: "settings", label: "Settings & Health" }] },
 ];
 const ADMIN_SECTIONS = ADMIN_SECTION_GROUPS.flatMap((group) => group.sections);
@@ -216,7 +215,6 @@ function setSection(section) {
   byId("surveyAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "surveys");
   byId("lostFoundAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "lost-found");
   byId("privateMessagesAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "messages");
-  byId("marksAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "marks");
   byId("curriculumAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "curriculum");
   byId("sectionVisibilityPanel")?.classList.toggle("is-admin-section-hidden", section !== "visibility");
   byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "order");
@@ -243,7 +241,6 @@ function setSection(section) {
   }
   if (section === "lost-found") void loadLostFoundAdmin();
   if (section === "messages") void loadPrivateMessagesAdmin();
-  if (section === "marks") void loadMarksAdmin();
   if (section === "curriculum") loadCurriculumAdmin();
   if (section === "visibility") void loadPageNotices();
   if (section === "order") void loadOrder();
@@ -300,7 +297,6 @@ async function loadDataMonitor() {
       ]);
       return { value: pending, detail: `${approved} approved posts / pending review` };
     }],
-    ["Mark schemes", async () => ({ value: await count(supabase.from("course_mark_schemes").select("course_code", { count: "exact", head: true })), detail: "Editable course schemes" })],
     ["Page controls", async () => {
       const { data, error } = await supabase.from("site_section_visibility").select("section_key,is_public");
       if (error) throw error;
@@ -355,7 +351,6 @@ async function loadExtendedInsights() {
     metrics.surveys && { label: "Survey publication", value: `${Number(metrics.surveys.published ?? 0)} live`, detail: `${Number(metrics.surveys.drafts ?? 0)} drafts / ${Number(metrics.surveys.new_30d ?? 0)} created in 30 days` },
     metrics.survey_responses && { label: "Survey response activity", value: Number(metrics.survey_responses.total ?? 0).toLocaleString(), detail: `${Number(metrics.survey_responses.new_30d ?? 0)} submitted in 30 days / latest ${metrics.survey_responses.latest ? new Date(metrics.survey_responses.latest).toLocaleDateString() : "none"}` },
     metrics.lost_found && { label: "Lost & Found moderation", value: `${Number(metrics.lost_found.pending ?? 0)} pending`, detail: `${Number(metrics.lost_found.approved ?? 0)} approved / ${Number(metrics.lost_found.rejected ?? 0)} rejected / ${Number(metrics.lost_found.new_30d ?? 0)} new in 30 days` },
-    metrics.mark_schemes && { label: "Mark scheme updates", value: Number(metrics.mark_schemes.total ?? 0).toLocaleString(), detail: `${Number(metrics.mark_schemes.updated_30d ?? 0)} updated in 30 days` },
     metrics.page_controls && { label: "Public page controls", value: `${Number(metrics.page_controls.public ?? 0)} public`, detail: `${Number(metrics.page_controls.hidden ?? 0)} hidden / ${Number(metrics.page_controls.total ?? 0)} managed` },
     metrics.site_settings && { label: "Site configuration", value: `${Number(metrics.site_settings.total ?? 0)} settings`, detail: `Curriculum data ${metrics.site_settings.curriculum_data ? "present" : "missing"} / mess menu data ${metrics.site_settings.mess_menu_data ? "present" : "missing"}` },
     metrics.laundry && { label: "Laundry status", value: metrics.laundry.ready_token ?? "Unavailable", detail: `Ready token / last updated ${metrics.laundry.updated_at ? new Date(metrics.laundry.updated_at).toLocaleString() : "unknown"}` },
@@ -2337,7 +2332,6 @@ async function runHealthCheck() {
     ["Avatars bucket", () => supabase.storage.from("avatars").list("", { limit: 1 })],
     ["Laundry status", () => supabase.from("laundry_status").select("ready_token").limit(1)],
     ["Surveys", () => supabase.from("surveys").select("id").limit(1)],
-    ["Mark schemes", () => supabase.from("course_mark_schemes").select("course_code").limit(1)],
     ["Lost & Found", () => supabase.from("lost_found_items").select("id").limit(1)],
     ["Extended site insights", () => supabase.rpc("admin_get_site_insights", { p_days: 7 })],
     ["Access logs", () => supabase.rpc("admin_list_access_logs", { p_limit: 1 })],
@@ -2388,7 +2382,6 @@ async function initializeAdmin() {
   createSurveyPanel();
   createLostFoundAdminPanel();
   createPrivateMessagesAdminPanel();
-  initializeMarksAdmin();
   initializeCurriculumAdmin();
   const visibilityPanel = byId("sectionVisibilityPanel") || createVisibilityPanel();
   createOrderPanel();
