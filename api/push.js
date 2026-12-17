@@ -235,7 +235,7 @@ module.exports = async function push(req, res) {
       const sent = await sendToRows(rows, {
         title: senderName,
         body: messages[0].deleted_at ? "You have a new message." : String(messages[0].body || "You have a new message.").slice(0, 200),
-        url: `people.html?c=${encodeURIComponent(conversation.id)}`,
+        url: `/people.html?c=${encodeURIComponent(conversation.id)}`,
         tag: `message-${messages[0].id}`,
         type: "message",
       });

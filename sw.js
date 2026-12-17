@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v66";
+const CACHE_NAME = "thedayboard-offline-v67";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   "/",
@@ -127,22 +127,34 @@ self.addEventListener("push", (event) => {
   const body = String(payload.body || "You have a new update.").slice(0, 200);
   const target = new URL(String(payload.url || "/"), self.registration.scope);
   if (target.origin !== self.location.origin) target.href = self.registration.scope;
-  event.waitUntil(self.registration.showNotification(title, {
-    body,
-    icon: new URL("/assets/thedayboard-app-192.png", self.location.origin).href,
-    badge: new URL("/assets/ethers-club-icon.png", self.location.origin).href,
-    tag: String(payload.tag || `dayboard-${payload.type || "update"}`).slice(0, 100),
-    data: { url: `${target.pathname}${target.search}${target.hash}` },
-  }));
+  event.waitUntil((async () => {
+    if (payload.type === "message") {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      if (windows.some((client) => client.visibilityState === "visible" && client.focused)) return;
+    }
+    await self.registration.showNotification(title, {
+      body,
+      icon: new URL("/assets/thedayboard-app-192.png", self.location.origin).href,
+      badge: new URL("/assets/ethers-club-icon.png", self.location.origin).href,
+      tag: String(payload.tag || `dayboard-${payload.type || "update"}`).slice(0, 100),
+      data: { url: `${target.pathname}${target.search}${target.hash}` },
+    });
+  })());
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const target = new URL(String(event.notification.data?.url || "/"), self.registration.scope);
   if (target.origin !== self.location.origin) target.href = self.registration.scope;
-  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
-    const existing = clients.find((client) => new URL(client.url).origin === self.location.origin);
-    if (existing) return existing.navigate(target.href).then(() => existing.focus());
-    return self.clients.openWindow(target.href);
-  }));
+  event.waitUntil((async () => {
+    const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const appClients = clients.filter((client) => new URL(client.url).origin === self.location.origin);
+    const existing = appClients.find((client) => client.focused) || appClients[0];
+    if (existing) {
+      const navigated = await existing.navigate(target.href);
+      await (navigated || existing).focus();
+      return;
+    }
+    await self.clients.openWindow(target.href);
+  })());
 });
