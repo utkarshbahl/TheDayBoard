@@ -5,25 +5,31 @@
 
 .placements-heading {
   max-width: 680px;
+  margin-bottom: 26px;
+}
+
+.placements-heading .section-kicker {
+  margin-bottom: 8px;
+  font-size: 10px;
 }
 
 .placements-heading h1 {
   margin: 8px 0;
-  font-size: clamp(38px, 6vw, 62px);
-  letter-spacing: -2.8px;
+  font-size: clamp(32px, 4.8vw, 50px);
+  letter-spacing: -2.4px;
   line-height: 1;
 }
 
 .placements-heading > p:not(.section-kicker) {
   margin: 0;
   color: var(--muted);
-  font-size: 15px;
-  line-height: 1.65;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .placements-updated {
-  margin-top: 14px !important;
-  font: 11px "DM Mono", monospace !important;
+  margin-top: 10px !important;
+  font: 10px "DM Mono", monospace !important;
 }
 
 .placement-stats {
