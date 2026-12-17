@@ -44,10 +44,12 @@ if (list) {
   let messageRetentionDays = 7;
   let messageEditWindowMinutes = 15;
   let attachmentUrlTtlSeconds = 3600;
+  let maxAttachmentCount = 5;
+  let messageFeatures = {};
   const updateComposerState = () => {
     const hasConversation = Boolean(currentId);
     body.disabled = !hasConversation || !canSendMessages;
-    if (attachmentInput) attachmentInput.disabled = !hasConversation || !canSendMessages || sendInProgress;
+    if (attachmentInput) attachmentInput.disabled = !hasConversation || !canSendMessages || sendInProgress || messageFeatures.attachments === false;
     const submit = form.querySelector("button[type='submit']");
     submit.disabled = !hasConversation || !canSendMessages || sendInProgress || (!body.value.trim() && !selectedAttachments.length);
   };
@@ -180,6 +182,15 @@ if (list) {
     if (!empty && conversations.length) { empty = document.createElement("p"); empty.className = "empty-conversations conversation-filter-empty"; list.append(empty); }
     if (empty) { empty.hidden = rows.some((row) => !row.hidden); empty.textContent = filter === "archived" ? "No archived conversations." : filter === "unread" ? "No unread conversations." : "No conversations match your search."; }
   };
+  const syncFeatureControls = () => {
+    const searchTools = document.querySelector(".conversation-tools");
+    if (searchTools) searchTools.hidden = messageFeatures.inboxSearch === false;
+    if (archiveButton) archiveButton.hidden = messageFeatures.archive === false;
+    if (muteButton) muteButton.hidden = messageFeatures.mute === false;
+    list.querySelectorAll(".conversation-delete").forEach((button) => { button.hidden = messageFeatures.conversationDeletion === false; });
+    const attachLabel = document.querySelector(".attachment-button");
+    if (attachLabel) attachLabel.hidden = messageFeatures.attachments === false;
+  };
   conversationSearch?.addEventListener("input", applyConversationFilters);
   conversationFilter?.addEventListener("change", applyConversationFilters);
   const updateConversationPreference = async (key, value) => {
@@ -217,13 +228,38 @@ if (list) {
       chip.append(filename, remove); attachmentName.append(chip);
     });
   };
+  const addSelectedFiles = (incoming) => {
+    const uniqueIncoming = incoming.filter((file) => !selectedAttachments.some((item) => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified));
+    const availableSlots = Math.max(0, maxAttachmentCount - selectedAttachments.length);
+    if (uniqueIncoming.length > availableSlots) status.textContent = `You can attach up to ${maxAttachmentCount} files to one message.`;
+    selectedAttachments.push(...uniqueIncoming.slice(0, availableSlots));
+    renderAttachmentChips();
+    updateComposerState();
+    return uniqueIncoming.length <= availableSlots;
+  };
   attachmentInput?.addEventListener("change", () => {
-    const incoming = [...(attachmentInput.files || [])];
-    incoming.forEach((file) => {
-      if (!selectedAttachments.some((item) => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified)) selectedAttachments.push(file);
-    });
+    addSelectedFiles([...(attachmentInput.files || [])]);
     attachmentInput.value = "";
-    renderAttachmentChips(); updateComposerState();
+  });
+  body.addEventListener("paste", (event) => {
+    const clipboardItems = [...(event.clipboardData?.items || [])];
+    const pastedImages = clipboardItems
+      .filter((item) => item.kind === "file" && item.type.startsWith("image/"))
+      .map((item, index) => {
+        const blob = item.getAsFile();
+        if (!blob) return null;
+        const extension = blob.type.split("/")[1]?.replace("jpeg", "jpg") || "png";
+        const name = `pasted-image-${Date.now()}-${index + 1}.${extension}`;
+        return new File([blob], name, { type: blob.type, lastModified: Date.now() });
+      })
+      .filter(Boolean);
+    if (!pastedImages.length) return;
+    event.preventDefault();
+    if (messageFeatures.attachments === false) {
+      status.textContent = "Photo attachments are currently unavailable.";
+      return;
+    }
+    if (addSelectedFiles(pastedImages)) status.textContent = "Photo added. Send your message when you’re ready.";
   });
   back?.addEventListener("click", () => {
     currentId = "";
@@ -286,6 +322,7 @@ if (list) {
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "conversation-delete";
+      remove.hidden = messageFeatures.conversationDeletion === false;
       remove.setAttribute("aria-label", `Delete conversation with ${conversation.display_name || conversation.username || "Student"}`);
       remove.title = "Delete conversation";
       remove.textContent = "×";
@@ -425,29 +462,31 @@ if (list) {
       const actionOptions = document.createElement("div"); actionOptions.className = "message-action-options";
       actions.append(actionsToggle, actionOptions);
       const actionButton = (label, callback) => { const button = document.createElement("button"); button.type = "button"; button.textContent = label; button.addEventListener("click", callback); actionOptions.append(button); return button; };
-      actionButton("Reply", () => {
+      if (messageFeatures.replies !== false) actionButton("Reply", () => {
         replyToId = message.id;
         let preview = form.querySelector(".reply-draft");
         if (!preview) { preview = document.createElement("div"); preview.className = "reply-draft"; preview.setAttribute("role", "status"); form.before(preview); }
         preview.replaceChildren(document.createTextNode(`Replying to: ${message.body.slice(0, 90)}`));
         const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.addEventListener("click", () => { replyToId = null; preview.remove(); }); preview.append(" ", cancel); body.focus();
       });
-      const reactionControl = actionButton("♥", async () => {
+      const reactionControl = messageFeatures.reactions !== false ? actionButton("♥", async () => {
         const { data: existing } = await supabase.from("direct_message_reactions").select("message_id").eq("message_id", message.id).eq("user_id", session.user.id).eq("reaction", "♥").maybeSingle();
         const result = existing
           ? await supabase.from("direct_message_reactions").delete().eq("message_id", message.id).eq("user_id", session.user.id).eq("reaction", "♥")
           : await supabase.from("direct_message_reactions").insert({ message_id: message.id, user_id: session.user.id, reaction: "♥" });
         if (result.error) status.textContent = `Reaction could not be saved: ${result.error.message}`;
         else { status.textContent = existing ? "Reaction removed." : "Reaction added."; void syncMessageReactions([message.id]); }
-      });
-      reactionControl.dataset.reactionMessageId = String(message.id); reactionControl.setAttribute("aria-pressed", "false");
-      if (message.sender_id === session.user.id && Date.now() - Date.parse(message.created_at) <= messageEditWindowMinutes * 60000) {
+      }) : null;
+      if (reactionControl) { reactionControl.dataset.reactionMessageId = String(message.id); reactionControl.setAttribute("aria-pressed", "false"); }
+      if (message.sender_id === session.user.id && messageFeatures.editing !== false && Date.now() - Date.parse(message.created_at) <= messageEditWindowMinutes * 60000) {
         actionButton("Edit", async () => {
           const next = window.prompt("Edit message", message.body);
           if (next === null || !next.trim()) return;
           const { error } = await supabase.from("direct_messages").update({ body: next.trim(), edited_at: new Date().toISOString() }).eq("id", message.id);
           if (error) status.textContent = `Message could not be edited: ${error.message}`; else void renderThread();
         });
+      }
+      if (message.sender_id === session.user.id && messageFeatures.deletion !== false && !message.deleted_at) {
         actionButton("Delete", async () => {
           if (!window.confirm("Delete this message?")) return;
           const { data: savedAttachments } = await supabase.from("direct_message_attachments").select("attachment_path").eq("message_id", message.id);
@@ -460,7 +499,7 @@ if (list) {
           if (error) status.textContent = `Message could not be deleted: ${error.message}`; else void renderThread();
         });
       }
-      article.append(actions);
+      if (actionOptions.childElementCount) article.append(actions);
     }
     if (message.sender_id === session.user.id && !pending) {
       setMessageReceipt(article, Date.parse(message.created_at) <= peerLastReadAt);
@@ -703,16 +742,29 @@ if (list) {
     status.textContent = "Sign in to use messages.";
     const link = document.createElement("a"); link.href = "signin.html?return=people.html"; link.textContent = "Sign in"; status.append(" ", link);
   } else {
-    const settingsResult = await supabase.from("site_settings").select("key,value").in("key", ["private_messages_enabled", "private_message_retention_days", "private_message_history_page_size", "private_message_attachment_max_bytes", "private_message_attachment_mime_types", "private_message_edit_window_minutes", "private_message_attachment_url_ttl_seconds"]);
+    const settingsResult = await supabase.from("site_settings").select("key,value").in("key", ["private_messages_enabled", "private_message_retention_days", "private_message_history_page_size", "private_message_attachment_max_bytes", "private_message_attachment_mime_types", "private_message_max_attachments_per_message", "private_message_edit_window_minutes", "private_message_attachment_url_ttl_seconds", "private_message_attachments_enabled", "private_message_replies_enabled", "private_message_reactions_enabled", "private_message_editing_enabled", "private_message_deletion_enabled", "private_message_archive_enabled", "private_message_mute_enabled", "private_message_conversation_deletion_enabled", "private_message_inbox_search_enabled"]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
     const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
     messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || 7);
     messagePageSize = Math.max(10, Math.min(200, Number(messageSettings.private_message_history_page_size) || 50));
     messageEditWindowMinutes = Math.max(1, Number(messageSettings.private_message_edit_window_minutes) || 15);
+    maxAttachmentCount = Math.max(1, Math.min(20, Number(messageSettings.private_message_max_attachments_per_message) || 5));
+    messageFeatures = {
+      attachments: messageSettings.private_message_attachments_enabled !== "false",
+      replies: messageSettings.private_message_replies_enabled !== "false",
+      reactions: messageSettings.private_message_reactions_enabled !== "false",
+      editing: messageSettings.private_message_editing_enabled !== "false",
+      deletion: messageSettings.private_message_deletion_enabled !== "false",
+      archive: messageSettings.private_message_archive_enabled !== "false",
+      mute: messageSettings.private_message_mute_enabled !== "false",
+      conversationDeletion: messageSettings.private_message_conversation_deletion_enabled !== "false",
+      inboxSearch: messageSettings.private_message_inbox_search_enabled !== "false",
+    };
     attachmentUrlTtlSeconds = Math.max(300, Math.min(604800, Number(messageSettings.private_message_attachment_url_ttl_seconds) || 3600));
     const maxAttachmentBytes = Number(messageSettings.private_message_attachment_max_bytes) || 0;
     const allowedAttachmentTypes = new Set((messageSettings.private_message_attachment_mime_types || "").split(",").map((item) => item.trim()).filter(Boolean));
     if (attachmentInput && allowedAttachmentTypes.size) attachmentInput.accept = [...allowedAttachmentTypes].join(",");
+    syncFeatureControls();
     const profileResult = await supabase.from("user_profiles").select("username").eq("id", session.user.id).maybeSingle();
     canSendMessages = Boolean(!profileResult.error && profileResult.data?.username?.trim());
     profilePrompt.hidden = canSendMessages;
@@ -726,6 +778,12 @@ if (list) {
       updateComposerState();
       const conversationId = currentId;
       const filesToSend = [...selectedAttachments];
+      if (filesToSend.length > maxAttachmentCount) {
+        status.textContent = `Choose up to ${maxAttachmentCount} attachments per message.`; sendInProgress = false; updateComposerState(); return;
+      }
+      if (filesToSend.length && messageFeatures.attachments === false) {
+        status.textContent = "Attachments are currently unavailable."; sendInProgress = false; updateComposerState(); return;
+      }
       if (filesToSend.some((file) => !allowedAttachmentTypes.has(file.type) || !maxAttachmentBytes || file.size > maxAttachmentBytes)) {
         status.textContent = "One or more files have a type or size that is not allowed."; sendInProgress = false; updateComposerState(); return;
       }

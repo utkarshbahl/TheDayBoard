@@ -6,9 +6,19 @@ insert into public.site_settings (key, value) values
   ('private_message_retention_days', '7'),
   ('private_message_attachment_max_bytes', '10485760'),
   ('private_message_attachment_mime_types', 'image/jpeg,image/png,image/webp,application/pdf'),
+  ('private_message_max_attachments_per_message', '5'),
   ('private_message_history_page_size', '50'),
   ('private_message_edit_window_minutes', '15'),
-  ('private_message_attachment_url_ttl_seconds', '3600')
+  ('private_message_attachment_url_ttl_seconds', '3600'),
+  ('private_message_attachments_enabled', 'true'),
+  ('private_message_replies_enabled', 'true'),
+  ('private_message_reactions_enabled', 'true'),
+  ('private_message_editing_enabled', 'true'),
+  ('private_message_deletion_enabled', 'true'),
+  ('private_message_archive_enabled', 'true'),
+  ('private_message_mute_enabled', 'true'),
+  ('private_message_conversation_deletion_enabled', 'true'),
+  ('private_message_inbox_search_enabled', 'true')
 on conflict (key) do nothing;
 
 create table if not exists public.direct_conversation_preferences (
@@ -34,6 +44,23 @@ for all to authenticated using (
   )
 );
 grant select, insert, update, delete on public.direct_conversation_preferences to authenticated;
+create or replace function public.guard_direct_conversation_preferences()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.is_archived and (tg_op = 'INSERT' or new.is_archived is distinct from old.is_archived)
+     and exists (select 1 from public.site_settings where key='private_message_archive_enabled' and value='false') then
+    raise exception 'Conversation archiving is currently disabled.';
+  end if;
+  if new.is_muted and (tg_op = 'INSERT' or new.is_muted is distinct from old.is_muted)
+     and exists (select 1 from public.site_settings where key='private_message_mute_enabled' and value='false') then
+    raise exception 'Conversation muting is currently disabled.';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists direct_conversation_preferences_guard on public.direct_conversation_preferences;
+create trigger direct_conversation_preferences_guard before insert or update on public.direct_conversation_preferences
+for each row execute function public.guard_direct_conversation_preferences();
 
 alter table public.direct_messages
   add column if not exists edited_at timestamptz,
@@ -52,9 +79,15 @@ begin
   ) then
     raise exception 'Create your profile and choose an @username before sending messages.';
   end if;
+  if new.reply_to_id is not null and exists (select 1 from public.site_settings where key='private_message_replies_enabled' and value='false') then
+    raise exception 'Message replies are currently disabled.';
+  end if;
   if new.reply_to_id is not null and not exists (
     select 1 from public.direct_messages parent where parent.id=new.reply_to_id and parent.conversation_id=new.conversation_id
   ) then raise exception 'Reply target must belong to this conversation.'; end if;
+  if new.attachment_path is not null and exists (select 1 from public.site_settings where key='private_message_attachments_enabled' and value='false') then
+    raise exception 'Message attachments are currently disabled.';
+  end if;
   if new.attachment_path is not null then
     if new.attachment_path !~ ('^' || new.conversation_id::text || '/' || auth.uid()::text || '/[^/]+$')
        or new.attachment_name is null or new.attachment_type is null or new.attachment_size is null then
@@ -100,7 +133,7 @@ using (exists (select 1 from public.direct_messages m join public.direct_convers
   where m.id=message_id and public.can_access_direct_conversation(c.user_one,c.user_two)));
 drop policy if exists "Participants add own message reactions" on public.direct_message_reactions;
 create policy "Participants add own message reactions" on public.direct_message_reactions for insert to authenticated
-with check (user_id=auth.uid() and exists (select 1 from public.direct_messages m join public.direct_conversations c on c.id=m.conversation_id
+with check (user_id=auth.uid() and not exists (select 1 from public.site_settings where key='private_message_reactions_enabled' and value='false') and exists (select 1 from public.direct_messages m join public.direct_conversations c on c.id=m.conversation_id
   where m.id=message_id and public.can_access_direct_conversation(c.user_one,c.user_two)));
 drop policy if exists "Users remove own message reactions" on public.direct_message_reactions;
 create policy "Users remove own message reactions" on public.direct_message_reactions for delete to authenticated using (user_id=auth.uid());
@@ -135,6 +168,7 @@ drop policy if exists "Senders attach own uploaded files to messages" on public.
 create policy "Senders attach own uploaded files to messages" on public.direct_message_attachments for insert to authenticated
 with check (
   uploaded_by=auth.uid()
+  and not exists (select 1 from public.site_settings where key='private_message_attachments_enabled' and value='false')
   and attachment_path ~ ('^' || (select c.id::text from public.direct_messages m join public.direct_conversations c on c.id=m.conversation_id where m.id=message_id and m.sender_id=auth.uid()) || '/' || auth.uid()::text || '/[^/]+$')
   and exists (select 1 from public.direct_messages m join public.direct_conversations c on c.id=m.conversation_id
     where m.id=message_id and m.sender_id=auth.uid() and public.can_access_direct_conversation(c.user_one,c.user_two))
@@ -165,6 +199,7 @@ using (bucket_id='direct-message-attachments' and exists (
 drop policy if exists "Participants upload own message attachments" on storage.objects;
 create policy "Participants upload own message attachments" on storage.objects for insert to authenticated
 with check (bucket_id='direct-message-attachments'
+  and not exists (select 1 from public.site_settings where key='private_message_attachments_enabled' and value='false')
   and coalesce((metadata->>'size') ~ '^[0-9]+$' and (metadata->>'size')::bigint <= coalesce((select case when value ~ '^[0-9]{1,18}$' then value::bigint end from public.site_settings where key='private_message_attachment_max_bytes'),0),false)
   and coalesce(metadata->>'mimetype' = any(string_to_array(
     coalesce((select value from public.site_settings where key='private_message_attachment_mime_types'), ''), ','
@@ -202,9 +237,15 @@ begin
   end if;
   if old.deleted_at is not null then raise exception 'Deleted messages cannot be changed.'; end if;
   if new.deleted_at is not null then
+    if exists (select 1 from public.site_settings where key='private_message_deletion_enabled' and value='false') then
+      raise exception 'Message deletion is currently disabled.';
+    end if;
     new.body := 'Message deleted';
     new.edited_at := old.edited_at;
   else
+    if exists (select 1 from public.site_settings where key='private_message_editing_enabled' and value='false') then
+      raise exception 'Message editing is currently disabled.';
+    end if;
     if char_length(trim(new.body)) not between 1 and 2000 then raise exception 'Message text is outside the allowed length.'; end if;
     new.edited_at := now();
   end if;
@@ -253,6 +294,23 @@ language sql security definer set search_path = '' as $$
 $$;
 revoke all on function public.list_direct_conversations() from public;
 grant execute on function public.list_direct_conversations() to authenticated;
+
+create or replace function public.delete_direct_conversation(p_conversation_id uuid)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare removed_count integer;
+begin
+  if auth.uid() is null then raise exception 'Sign in is required to delete a conversation.'; end if;
+  if exists (select 1 from public.site_settings where key='private_message_conversation_deletion_enabled' and value='false') then
+    raise exception 'Conversation deletion is currently disabled.';
+  end if;
+  delete from public.direct_conversations where id=p_conversation_id and auth.uid() in (user_one,user_two);
+  get diagnostics removed_count = row_count;
+  if removed_count=0 then raise exception 'Conversation not found or you do not have permission to delete it.'; end if;
+  return true;
+end;
+$$;
+revoke all on function public.delete_direct_conversation(uuid) from public, anon;
+grant execute on function public.delete_direct_conversation(uuid) to authenticated;
 
 create or replace function public.get_unread_direct_message_count()
 returns bigint language sql stable security definer set search_path = '' as $$

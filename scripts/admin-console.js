@@ -1973,6 +1973,28 @@ function createSettingsPanel() {
       </section>
 
       <section class="settings-group">
+        <div class="settings-group-heading"><h3>Private message controls</h3><p>Set chat history, editing, attachment limits, and the message tools available to students. The master private-messages switch remains in the Messages admin section.</p></div>
+        <div class="settings-fields">
+          <label for="messageRetentionDaysSetting">Message retention (days)<input id="messageRetentionDaysSetting" type="number" min="1" max="3650" step="1" required><small>Older messages are removed by the scheduled retention cleanup.</small></label>
+          <label for="messageHistoryPageSizeSetting">Messages loaded per page<input id="messageHistoryPageSizeSetting" type="number" min="10" max="200" step="1" required></label>
+          <label for="messageEditWindowSetting">Message edit window (minutes)<input id="messageEditWindowSetting" type="number" min="1" max="1440" step="1" required></label>
+          <label for="messageAttachmentMaxMbSetting">Maximum attachment size (MiB)<input id="messageAttachmentMaxMbSetting" type="number" min="0.1" max="1024" step="0.1" required></label>
+          <label for="messageAttachmentCountSetting">Maximum attachments per message<input id="messageAttachmentCountSetting" type="number" min="1" max="20" step="1" required></label>
+          <label for="messageAttachmentTypesSetting" style="grid-column:1 / -1">Allowed attachment MIME types<input id="messageAttachmentTypesSetting" type="text" maxlength="500" required><small>Comma-separated MIME types, for example image/jpeg, image/png, application/pdf.</small></label>
+          <label for="messageAttachmentUrlTtlSetting">Attachment link lifetime (seconds)<input id="messageAttachmentUrlTtlSetting" type="number" min="300" max="604800" step="1" required></label>
+          <label class="settings-toggle-card"><input id="messageAttachmentsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageAttachmentsEnabledSetting">Attachments</button><span><strong>Allow message attachments</strong><small>Existing attachments remain viewable when turned off.</small></span></label>
+          <label class="settings-toggle-card"><input id="messageRepliesEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageRepliesEnabledSetting">Replies</button><span><strong>Allow replies to messages</strong></span></label>
+          <label class="settings-toggle-card"><input id="messageReactionsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageReactionsEnabledSetting">Reactions</button><span><strong>Allow message reactions</strong></span></label>
+          <label class="settings-toggle-card"><input id="messageEditingEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageEditingEnabledSetting">Editing</button><span><strong>Allow message editing</strong></span></label>
+          <label class="settings-toggle-card"><input id="messageDeletionEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageDeletionEnabledSetting">Message deletion</button><span><strong>Allow senders to delete their messages</strong></span></label>
+          <label class="settings-toggle-card"><input id="messageArchiveEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageArchiveEnabledSetting">Archive</button><span><strong>Allow conversation archiving</strong></span></label>
+          <label class="settings-toggle-card"><input id="messageMuteEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageMuteEnabledSetting">Mute</button><span><strong>Allow conversation muting</strong></span></label>
+          <label class="settings-toggle-card"><input id="messageConversationDeletionEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageConversationDeletionEnabledSetting">Conversation deletion</button><span><strong>Allow people to delete conversations</strong><small>Deletion removes the conversation and messages for both participants.</small></span></label>
+          <label class="settings-toggle-card"><input id="messageInboxSearchEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageInboxSearchEnabledSetting">Inbox search</button><span><strong>Allow inbox search and filters</strong></span></label>
+        </div>
+      </section>
+
+      <section class="settings-group">
         <div class="settings-group-heading"><h3>Site-wide announcement</h3><p>Show a dismissible message banner at the top of public pages.</p></div>
         <div class="settings-fields">
           <label for="announcementTextSetting" style="grid-column:1 / -1">Message<input id="announcementTextSetting" name="announcement_text" maxlength="240" placeholder="Optional message for every visitor"></label>
@@ -2080,6 +2102,22 @@ async function loadSettings() {
       "profile_setup_required",
       "profile_avatar_uploads_enabled",
       "onboarding_tutorial_enabled",
+      "private_message_retention_days",
+      "private_message_history_page_size",
+      "private_message_edit_window_minutes",
+      "private_message_attachment_max_bytes",
+      "private_message_attachment_mime_types",
+      "private_message_max_attachments_per_message",
+      "private_message_attachment_url_ttl_seconds",
+      "private_message_attachments_enabled",
+      "private_message_replies_enabled",
+      "private_message_reactions_enabled",
+      "private_message_editing_enabled",
+      "private_message_deletion_enabled",
+      "private_message_archive_enabled",
+      "private_message_mute_enabled",
+      "private_message_conversation_deletion_enabled",
+      "private_message_inbox_search_enabled",
       "announcement_text",
       "announcement_visible",
       "announcement_important",
@@ -2098,6 +2136,22 @@ async function loadSettings() {
   byId("profileSetupRequiredSetting").checked = values.profile_setup_required !== "false";
   byId("avatarUploadsEnabledSetting").checked = values.profile_avatar_uploads_enabled !== "false";
   byId("onboardingTutorialEnabledSetting").checked = values.onboarding_tutorial_enabled !== "false";
+  byId("messageRetentionDaysSetting").value = values.private_message_retention_days || "7";
+  byId("messageHistoryPageSizeSetting").value = values.private_message_history_page_size || "50";
+  byId("messageEditWindowSetting").value = values.private_message_edit_window_minutes || "15";
+  byId("messageAttachmentMaxMbSetting").value = (Number(values.private_message_attachment_max_bytes || 10485760) / 1048576).toString();
+  byId("messageAttachmentCountSetting").value = values.private_message_max_attachments_per_message || "5";
+  byId("messageAttachmentTypesSetting").value = values.private_message_attachment_mime_types || "image/jpeg,image/png,image/webp,application/pdf";
+  byId("messageAttachmentUrlTtlSetting").value = values.private_message_attachment_url_ttl_seconds || "3600";
+  byId("messageAttachmentsEnabledSetting").checked = values.private_message_attachments_enabled !== "false";
+  byId("messageRepliesEnabledSetting").checked = values.private_message_replies_enabled !== "false";
+  byId("messageReactionsEnabledSetting").checked = values.private_message_reactions_enabled !== "false";
+  byId("messageEditingEnabledSetting").checked = values.private_message_editing_enabled !== "false";
+  byId("messageDeletionEnabledSetting").checked = values.private_message_deletion_enabled !== "false";
+  byId("messageArchiveEnabledSetting").checked = values.private_message_archive_enabled !== "false";
+  byId("messageMuteEnabledSetting").checked = values.private_message_mute_enabled !== "false";
+  byId("messageConversationDeletionEnabledSetting").checked = values.private_message_conversation_deletion_enabled !== "false";
+  byId("messageInboxSearchEnabledSetting").checked = values.private_message_inbox_search_enabled !== "false";
   byId("announcementTextSetting").value = values.announcement_text || "";
   byId("announcementLinkSetting").value = values.announcement_link || "";
   if (values.announcement_expires) {
@@ -2125,6 +2179,25 @@ async function saveSettings(event) {
     message.textContent = "Enter a valid announcement expiry date.";
     return;
   }
+  const messageSettings = {
+    retentionDays: Number(byId("messageRetentionDaysSetting").value),
+    historyPageSize: Number(byId("messageHistoryPageSizeSetting").value),
+    editWindowMinutes: Number(byId("messageEditWindowSetting").value),
+    attachmentMaxBytes: Math.round(Number(byId("messageAttachmentMaxMbSetting").value) * 1048576),
+    attachmentCount: Number(byId("messageAttachmentCountSetting").value),
+    attachmentUrlTtl: Number(byId("messageAttachmentUrlTtlSetting").value),
+    attachmentTypes: byId("messageAttachmentTypesSetting").value.split(",").map((type) => type.trim()).filter(Boolean),
+  };
+  if (!Number.isInteger(messageSettings.retentionDays) || messageSettings.retentionDays < 1 || messageSettings.retentionDays > 3650
+    || !Number.isInteger(messageSettings.historyPageSize) || messageSettings.historyPageSize < 10 || messageSettings.historyPageSize > 200
+    || !Number.isInteger(messageSettings.editWindowMinutes) || messageSettings.editWindowMinutes < 1 || messageSettings.editWindowMinutes > 1440
+    || !Number.isFinite(messageSettings.attachmentMaxBytes) || messageSettings.attachmentMaxBytes < 104858
+    || !Number.isInteger(messageSettings.attachmentCount) || messageSettings.attachmentCount < 1 || messageSettings.attachmentCount > 20
+    || !Number.isInteger(messageSettings.attachmentUrlTtl) || messageSettings.attachmentUrlTtl < 300 || messageSettings.attachmentUrlTtl > 604800
+    || !messageSettings.attachmentTypes.length || messageSettings.attachmentTypes.some((type) => !/^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/i.test(type))) {
+    message.textContent = "Check the messaging limits and enter valid MIME types before saving.";
+    return;
+  }
   const updates = [
     { key: "site_name", value: byId("siteNameSetting").value.trim() },
     { key: "site_credit", value: byId("siteCreditSetting").value.trim() },
@@ -2132,6 +2205,22 @@ async function saveSettings(event) {
     { key: "profile_setup_required", value: String(byId("profileSetupRequiredSetting").checked) },
     { key: "profile_avatar_uploads_enabled", value: String(byId("avatarUploadsEnabledSetting").checked) },
     { key: "onboarding_tutorial_enabled", value: String(byId("onboardingTutorialEnabledSetting").checked) },
+    { key: "private_message_retention_days", value: String(messageSettings.retentionDays) },
+    { key: "private_message_history_page_size", value: String(messageSettings.historyPageSize) },
+    { key: "private_message_edit_window_minutes", value: String(messageSettings.editWindowMinutes) },
+    { key: "private_message_attachment_max_bytes", value: String(messageSettings.attachmentMaxBytes) },
+    { key: "private_message_attachment_mime_types", value: messageSettings.attachmentTypes.join(",") },
+    { key: "private_message_max_attachments_per_message", value: String(messageSettings.attachmentCount) },
+    { key: "private_message_attachment_url_ttl_seconds", value: String(messageSettings.attachmentUrlTtl) },
+    { key: "private_message_attachments_enabled", value: String(byId("messageAttachmentsEnabledSetting").checked) },
+    { key: "private_message_replies_enabled", value: String(byId("messageRepliesEnabledSetting").checked) },
+    { key: "private_message_reactions_enabled", value: String(byId("messageReactionsEnabledSetting").checked) },
+    { key: "private_message_editing_enabled", value: String(byId("messageEditingEnabledSetting").checked) },
+    { key: "private_message_deletion_enabled", value: String(byId("messageDeletionEnabledSetting").checked) },
+    { key: "private_message_archive_enabled", value: String(byId("messageArchiveEnabledSetting").checked) },
+    { key: "private_message_mute_enabled", value: String(byId("messageMuteEnabledSetting").checked) },
+    { key: "private_message_conversation_deletion_enabled", value: String(byId("messageConversationDeletionEnabledSetting").checked) },
+    { key: "private_message_inbox_search_enabled", value: String(byId("messageInboxSearchEnabledSetting").checked) },
     { key: "announcement_text", value: byId("announcementTextSetting").value.trim() },
     { key: "announcement_link", value: byId("announcementLinkSetting").value.trim() },
     {
