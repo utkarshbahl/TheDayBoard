@@ -898,7 +898,7 @@ if (list) {
     body.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
       event.preventDefault();
-      if (!form.querySelector("button[type='submit']").disabled) form.requestSubmit();
+      if (body.value.trim() || selectedAttachments.length) form.requestSubmit();
     });
     await loadConversations();
     if (currentId && document.visibilityState === "visible") void markConversationRead(currentId);
