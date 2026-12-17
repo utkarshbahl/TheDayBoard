@@ -12,6 +12,15 @@ if (list) {
   const back = document.querySelector("#threadBack");
   const typingIndicator = document.querySelector("#typingIndicator");
   const typingIndicatorText = document.querySelector("#typingIndicatorText");
+  const conversationSearch = document.querySelector("#conversationSearch");
+  const conversationFilter = document.querySelector("#conversationFilter");
+  const archiveButton = document.querySelector("#conversationArchive");
+  const muteButton = document.querySelector("#conversationMute");
+  const olderButton = document.querySelector("#loadOlderMessages");
+  const jumpButton = document.querySelector("#jumpToLatest");
+  const attachmentInput = document.querySelector("#messageAttachment");
+  const attachmentName = document.querySelector("#attachmentName");
+  const clearAttachment = document.querySelector("#clearAttachment");
   let renderedConversationId = null;
   let sendInProgress = false;
   const resizeComposer = () => {
@@ -23,6 +32,17 @@ if (list) {
   let session = (await supabase.auth.getSession()).data?.session ?? null;
   let currentId = new URLSearchParams(location.search).get("c");
   let conversations = [];
+  let conversationPreferences = new Map();
+  let selectedAttachment = null;
+  let replyToId = null;
+  let messagePageSize = 50;
+  let oldestLoadedAt = null;
+  let oldestLoadedId = null;
+  let hasOlderMessages = false;
+  let loadingOlder = false;
+  let messageRetentionDays = 7;
+  let messageEditWindowMinutes = 15;
+  let attachmentUrlTtlSeconds = 3600;
   let typingChannel = null;
   let typingConversationId = null;
   let typingChannelReady = false;
@@ -136,6 +156,53 @@ if (list) {
     if (!layout) return;
     layout.classList.toggle("is-mobile-thread", Boolean(currentId));
   };
+  const applyConversationFilters = () => {
+    const query = conversationSearch?.value.trim().toLocaleLowerCase() || "";
+    const filter = conversationFilter?.value || "all";
+    const rows = [...list.querySelectorAll(".conversation-item")];
+    rows.forEach((row) => {
+      const conversation = conversations.find((item) => item.conversation_id === row.dataset.conversationId);
+      const preference = conversationPreferences.get(row.dataset.conversationId) || {};
+      const archived = Boolean(preference.is_archived);
+      const matchesQuery = !query || `${conversation?.display_name || ""} ${conversation?.username || ""} ${conversation?.last_message || ""}`.toLocaleLowerCase().includes(query);
+      const matchesFilter = filter === "archived" ? archived : filter === "unread" ? !archived && Number(conversation?.unread_count) > 0 : !archived;
+      row.hidden = !matchesQuery || !matchesFilter;
+    });
+    let empty = list.querySelector(".conversation-filter-empty");
+    if (!empty && conversations.length) { empty = document.createElement("p"); empty.className = "empty-conversations conversation-filter-empty"; list.append(empty); }
+    if (empty) { empty.hidden = rows.some((row) => !row.hidden); empty.textContent = filter === "archived" ? "No archived conversations." : filter === "unread" ? "No unread conversations." : "No conversations match your search."; }
+  };
+  conversationSearch?.addEventListener("input", applyConversationFilters);
+  conversationFilter?.addEventListener("change", applyConversationFilters);
+  const updateConversationPreference = async (key, value) => {
+    if (!currentId || !session) return;
+    const preference = { ...(conversationPreferences.get(currentId) || {}), [key]: value };
+    const { error } = await supabase.from("direct_conversation_preferences").upsert({
+      conversation_id: currentId, user_id: session.user.id, ...preference,
+    }, { onConflict: "conversation_id,user_id" });
+    if (error) { status.textContent = `Could not update this conversation: ${error.message}`; return; }
+    conversationPreferences.set(currentId, preference);
+    archiveButton.textContent = preference.is_archived ? "Unarchive" : "Archive";
+    muteButton.textContent = preference.is_muted ? "Unmute" : "Mute";
+    if (key === "is_archived" && value && conversationFilter?.value !== "archived") {
+      currentId = ""; setTypingConversation(""); history.replaceState(null, "", "people.html"); syncMobileView(); void renderThread();
+    }
+    applyConversationFilters();
+  };
+  archiveButton?.addEventListener("click", () => updateConversationPreference("is_archived", !conversationPreferences.get(currentId)?.is_archived));
+  muteButton?.addEventListener("click", () => updateConversationPreference("is_muted", !conversationPreferences.get(currentId)?.is_muted));
+  olderButton?.addEventListener("click", () => void loadOlderMessages());
+  jumpButton?.addEventListener("click", () => { thread.scrollTop = thread.scrollHeight; jumpButton.hidden = true; });
+  thread.addEventListener("scroll", () => {
+    const atBottom = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 72;
+    if (atBottom) jumpButton.hidden = true;
+  }, { passive: true });
+  attachmentInput?.addEventListener("change", () => {
+    selectedAttachment = attachmentInput.files?.[0] || null;
+    attachmentName.textContent = selectedAttachment?.name || "";
+    clearAttachment.hidden = !selectedAttachment;
+  });
+  clearAttachment?.addEventListener("click", () => { selectedAttachment = null; attachmentInput.value = ""; attachmentName.textContent = ""; clearAttachment.hidden = true; attachmentInput.focus(); });
   back?.addEventListener("click", () => {
     currentId = "";
     setTypingConversation("");
@@ -172,6 +239,8 @@ if (list) {
     const { data, error } = await supabase.rpc("list_direct_conversations");
     if (error) { status.textContent = `Messages are unavailable: ${error.message}`; return; }
     conversations = data ?? [];
+    const preferenceResult = await supabase.from("direct_conversation_preferences").select("conversation_id,is_archived,is_muted").eq("user_id", session.user.id);
+    if (!preferenceResult.error) conversationPreferences = new Map((preferenceResult.data || []).map((item) => [item.conversation_id, item]));
     list.replaceChildren();
     conversations.forEach((conversation) => {
       const row = document.createElement("div"); row.className = "conversation-item";
@@ -239,6 +308,10 @@ if (list) {
       open.addEventListener("click", () => {
         const unreadCountAtOpen = Number(conversation.unread_count) || 0;
         currentId = conversation.conversation_id;
+        const preference = conversationPreferences.get(currentId) || {};
+        archiveButton.disabled = false; muteButton.disabled = false;
+        archiveButton.textContent = preference.is_archived ? "Unarchive" : "Archive";
+        muteButton.textContent = preference.is_muted ? "Unmute" : "Mute";
         setTypingConversation(currentId);
         history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`);
         syncMobileView();
@@ -254,8 +327,15 @@ if (list) {
       list.append(row);
     });
     if (!conversations.length) { const p = document.createElement("p"); p.className = "empty-conversations"; p.textContent = "No conversations yet. Find someone by username to start one."; list.append(p); }
+    applyConversationFilters();
     if (currentId && !conversations.some((c) => c.conversation_id === currentId)) currentId = "";
-    if (!currentId && conversations.length && !window.matchMedia("(max-width:700px)").matches) currentId = conversations[0].conversation_id;
+    if (!currentId && conversations.length && !window.matchMedia("(max-width:700px)").matches) {
+      currentId = conversations.find((item) => !conversationPreferences.get(item.conversation_id)?.is_archived)?.conversation_id || "";
+    }
+    const activePreference = conversationPreferences.get(currentId) || {};
+    archiveButton.disabled = !currentId; muteButton.disabled = !currentId;
+    archiveButton.textContent = activePreference.is_archived ? "Unarchive" : "Archive";
+    muteButton.textContent = activePreference.is_muted ? "Unmute" : "Mute";
     setTypingConversation(currentId);
     syncMobileView();
     if (refreshThread) void renderThread();
@@ -266,18 +346,12 @@ if (list) {
     if (!receipt) {
       receipt = document.createElement("span");
       receipt.className = "message-receipt";
-      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      icon.setAttribute("viewBox", "0 0 24 24");
-      icon.setAttribute("aria-hidden", "true");
-      icon.innerHTML = '<circle cx="9.5" cy="9.5" r="6.2"/><path d="m14 14 5.3 5.3"/><circle class="receipt-pupil" cx="9.5" cy="9.5" r="1.25"/><path class="receipt-spark" d="m17.5 3 .35 1 .95.35-.95.35-.35 1-.35-1-.95-.35.95-.35.35-1Z"/>';
-      receipt.append(icon);
       bubble.querySelector(".message-meta")?.append(receipt);
     }
     receipt.classList.toggle("is-read", isRead);
     receipt.classList.toggle("is-sent", !isRead);
-    const description = isRead
-      ? "Read — search complete. The vibe committee approves."
-      : "Delivered — searching for a reaction.";
+    const description = isRead ? "Read" : "Sent";
+    receipt.textContent = description;
     receipt.title = description;
     receipt.setAttribute("aria-label", description);
   };
@@ -285,9 +359,16 @@ if (list) {
     const article = document.createElement("article");
     article.className = `message-bubble${message.sender_id === session.user.id ? " is-mine" : ""}`;
     if (message.id !== undefined) article.dataset.messageId = String(message.id);
+    article.dataset.sourceState = `${message.body}|${message.edited_at || ""}|${message.deleted_at || ""}`;
     if (pending) article.dataset.pending = "true";
     const text = document.createElement("p");
-    text.textContent = message.body;
+    text.textContent = message.deleted_at ? "This message was deleted." : message.body;
+    if (message.edited_at && !message.deleted_at) {
+      const edited = document.createElement("small"); edited.className = "message-edited"; edited.textContent = "Edited"; text.append(" ", edited);
+    }
+    if (message.reply_to_id) {
+      const quote = document.createElement("blockquote"); quote.className = "message-reply"; quote.textContent = `Reply to message ${message.reply_to_id}`; article.append(quote);
+    }
     const time = document.createElement("time");
     time.dateTime = message.created_at;
     time.textContent = pending
@@ -297,10 +378,72 @@ if (list) {
     meta.className = "message-meta";
     meta.append(time);
     article.append(text, meta);
+    if (message.attachment_path && !message.deleted_at) {
+      const attachment = document.createElement("a"); attachment.className = "message-attachment";
+      attachment.textContent = message.attachment_name || "Download attachment"; attachment.target = "_blank"; attachment.rel = "noopener noreferrer";
+      attachment.href = "#"; attachment.setAttribute("aria-label", `Download attachment ${attachment.textContent}`);
+      void supabase.storage.from("direct-message-attachments").createSignedUrl(message.attachment_path, attachmentUrlTtlSeconds).then(({ data }) => {
+        if (!data?.signedUrl) { attachment.removeAttribute("href"); attachment.setAttribute("aria-disabled", "true"); return; }
+        attachment.href = data.signedUrl;
+        if (message.attachment_type?.startsWith("image/")) { const image = document.createElement("img"); image.src = data.signedUrl; image.alt = message.attachment_name || "Attached image"; image.loading = "lazy"; attachment.prepend(image); }
+      });
+      article.append(attachment);
+    }
+    if (message.id !== undefined && !message.deleted_at && !pending) {
+      const actions = document.createElement("div"); actions.className = "message-actions"; actions.setAttribute("aria-label", "Message actions");
+      const actionButton = (label, callback) => { const button = document.createElement("button"); button.type = "button"; button.textContent = label; button.addEventListener("click", callback); actions.append(button); return button; };
+      actionButton("Reply", () => {
+        replyToId = message.id;
+        let preview = form.querySelector(".reply-draft");
+        if (!preview) { preview = document.createElement("div"); preview.className = "reply-draft"; preview.setAttribute("role", "status"); form.before(preview); }
+        preview.replaceChildren(document.createTextNode(`Replying to: ${message.body.slice(0, 90)}`));
+        const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.addEventListener("click", () => { replyToId = null; preview.remove(); }); preview.append(" ", cancel); body.focus();
+      });
+      actionButton("Copy", async () => { try { await navigator.clipboard.writeText(message.body); status.textContent = "Message copied."; } catch { status.textContent = "Clipboard access is unavailable."; } });
+      const reactionControl = actionButton("♥", async () => {
+        const { data: existing } = await supabase.from("direct_message_reactions").select("message_id").eq("message_id", message.id).eq("user_id", session.user.id).eq("reaction", "♥").maybeSingle();
+        const result = existing
+          ? await supabase.from("direct_message_reactions").delete().eq("message_id", message.id).eq("user_id", session.user.id).eq("reaction", "♥")
+          : await supabase.from("direct_message_reactions").insert({ message_id: message.id, user_id: session.user.id, reaction: "♥" });
+        if (result.error) status.textContent = `Reaction could not be saved: ${result.error.message}`;
+        else { status.textContent = existing ? "Reaction removed." : "Reaction added."; void syncMessageReactions([message.id]); }
+      });
+      reactionControl.dataset.reactionMessageId = String(message.id); reactionControl.setAttribute("aria-pressed", "false");
+      if (message.sender_id === session.user.id && Date.now() - Date.parse(message.created_at) <= messageEditWindowMinutes * 60000) {
+        actionButton("Edit", async () => {
+          const next = window.prompt("Edit message", message.body);
+          if (next === null || !next.trim()) return;
+          const { error } = await supabase.from("direct_messages").update({ body: next.trim(), edited_at: new Date().toISOString() }).eq("id", message.id);
+          if (error) status.textContent = `Message could not be edited: ${error.message}`; else void renderThread();
+        });
+        actionButton("Delete", async () => {
+          if (!window.confirm("Delete this message?")) return;
+          if (message.attachment_path) {
+            const { error: attachmentError } = await supabase.storage.from("direct-message-attachments").remove([message.attachment_path]);
+            if (attachmentError) { status.textContent = `Attachment could not be removed: ${attachmentError.message}`; return; }
+          }
+          const { error } = await supabase.from("direct_messages").update({ body: "Message deleted", deleted_at: new Date().toISOString() }).eq("id", message.id);
+          if (error) status.textContent = `Message could not be deleted: ${error.message}`; else void renderThread();
+        });
+      }
+      article.append(actions);
+    }
     if (message.sender_id === session.user.id && !pending) {
       setMessageReceipt(article, Date.parse(message.created_at) <= peerLastReadAt);
     }
     return article;
+  };
+  const syncMessageReactions = async (messageIds) => {
+    if (!messageIds?.length) return;
+    const { data, error } = await supabase.from("direct_message_reactions").select("message_id,user_id,reaction").in("message_id", messageIds);
+    if (error) return;
+    const grouped = new Map();
+    (data || []).forEach((reaction) => grouped.set(String(reaction.message_id), [...(grouped.get(String(reaction.message_id)) || []), reaction]));
+    messageIds.forEach((id) => {
+      const rows = grouped.get(String(id)) || [];
+      const button = thread.querySelector(`[data-reaction-message-id="${id}"]`);
+      if (button) { button.textContent = `♥ ${rows.length}`; button.setAttribute("aria-pressed", String(rows.some((row) => row.user_id === session.user.id))); }
+    });
   };
   const getMessageDateKey = (timestamp) => {
     const date = new Date(timestamp);
@@ -339,22 +482,58 @@ if (list) {
     }
     container.append(bubble);
   };
+  const loadOlderMessages = async () => {
+    if (!currentId || !hasOlderMessages || loadingOlder || !oldestLoadedAt) return;
+    loadingOlder = true; olderButton.disabled = true;
+    const conversationId = currentId;
+    const oldHeight = thread.scrollHeight;
+    const { data, error } = await supabase.from("direct_messages")
+      .select("id,sender_id,body,created_at,edited_at,deleted_at,reply_to_id,attachment_path,attachment_name,attachment_type,attachment_size")
+      .eq("conversation_id", conversationId).gte("created_at", new Date(Date.now() - messageRetentionDays * 86400000).toISOString())
+      .or(`created_at.lt.${oldestLoadedAt},and(created_at.eq.${oldestLoadedAt},id.lt.${oldestLoadedId})`)
+      .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(messagePageSize);
+    loadingOlder = false; olderButton.disabled = false;
+    if (error) { status.textContent = `Could not load older messages: ${error.message}`; return; }
+    if (currentId !== conversationId) return;
+    const older = (data || []).reverse();
+    hasOlderMessages = older.length === messagePageSize;
+    olderButton.hidden = !hasOlderMessages;
+    if (!older.length) return;
+    const existingIds = new Set([...thread.querySelectorAll(".message-bubble[data-message-id]")].map((node) => node.dataset.messageId));
+    const nodes = [];
+    let previousKey = null;
+    older.forEach((message) => {
+      if (existingIds.has(String(message.id))) return;
+      const key = getMessageDateKey(message.created_at);
+      if (key !== previousKey) { nodes.push(createDateSeparator(message.created_at)); previousKey = key; }
+      nodes.push(createMessageBubble(message));
+    });
+    thread.prepend(...nodes);
+    oldestLoadedAt = older[0].created_at;
+    oldestLoadedId = older[0].id;
+    void syncMessageReactions(older.map((message) => message.id));
+    thread.scrollTop += thread.scrollHeight - oldHeight;
+  };
   const renderThread = async (unreadCountAtOpen = null) => {
     const conversation = conversations.find((item) => item.conversation_id === currentId);
     const unreadCount = unreadCountAtOpen ?? (Number(conversation?.unread_count) || 0);
     heading.textContent = conversation ? `${conversation.display_name} · @${conversation.username}` : "Choose a conversation";
     body.disabled = !conversation; form.querySelector("button").disabled = !conversation || sendInProgress;
+    if (attachmentInput) attachmentInput.disabled = !conversation || sendInProgress;
     if (!conversation) {
       thread.replaceChildren();
       renderedConversationId = null;
+      if (archiveButton) archiveButton.disabled = true;
+      if (muteButton) muteButton.disabled = true;
+      if (olderButton) olderButton.hidden = true;
       return;
     }
     const conversationId = currentId;
     const isSameConversation = renderedConversationId === conversationId;
     const wasAtBottom = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 48;
-    const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const cutoff = new Date(Date.now() - messageRetentionDays * 86400000).toISOString();
     const [messagesResult, conversationResult] = await Promise.all([
-      supabase.from("direct_messages").select("id,sender_id,body,created_at").eq("conversation_id", conversationId).gte("created_at", cutoff).order("created_at", { ascending: false }).limit(300),
+      supabase.from("direct_messages").select("id,sender_id,body,created_at,edited_at,deleted_at,reply_to_id,attachment_path,attachment_name,attachment_type,attachment_size").eq("conversation_id", conversationId).gte("created_at", cutoff).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(messagePageSize),
       supabase.from("direct_conversations").select("user_one,user_two,last_read_one_at,last_read_two_at").eq("id", conversationId).maybeSingle(),
     ]);
     if (messagesResult.error) { status.textContent = `Could not load messages: ${messagesResult.error.message}`; return; }
@@ -363,6 +542,9 @@ if (list) {
     }
     if (currentId !== conversationId) return;
     const messages = (messagesResult.data ?? []).reverse();
+    hasOlderMessages = messages.length === messagePageSize;
+    if (!isSameConversation) { oldestLoadedAt = messages[0]?.created_at || null; oldestLoadedId = messages[0]?.id || null; }
+    if (olderButton) olderButton.hidden = !hasOlderMessages;
     const conversationState = conversationResult.data;
     const peerLastReadAt = conversationState
       ? Date.parse(conversationState.user_one === session.user.id
@@ -389,7 +571,9 @@ if (list) {
       });
       thread.replaceChildren(...nodes);
       renderedConversationId = conversationId;
+      void syncMessageReactions(messages.map((message) => message.id));
       thread.scrollTop = thread.scrollHeight;
+      if (jumpButton) jumpButton.hidden = true;
       return;
     }
 
@@ -397,7 +581,8 @@ if (list) {
     const existingMessages = new Map([...thread.querySelectorAll(".message-bubble[data-message-id]")]
       .map((bubble) => [bubble.dataset.messageId, bubble]));
     existingMessages.forEach((bubble, id) => {
-      if (!messageIds.has(id)) {
+      const timestamp = bubble.querySelector("time")?.dateTime;
+      if (!messageIds.has(id) && (!oldestLoadedAt || timestamp >= oldestLoadedAt)) {
         bubble.remove();
         existingMessages.delete(id);
       }
@@ -405,7 +590,15 @@ if (list) {
     let addedMessage = false;
     messages.forEach((message) => {
       const id = String(message.id);
-      if (existingMessages.has(id)) return;
+      if (existingMessages.has(id)) {
+        const existing = existingMessages.get(id);
+        const sourceState = `${message.body}|${message.edited_at || ""}|${message.deleted_at || ""}`;
+        if (existing.dataset.sourceState !== sourceState) {
+          const replacement = createMessageBubble(message, false, peerLastReadAt);
+          existing.replaceWith(replacement); existingMessages.set(id, replacement);
+        }
+        return;
+      }
       const pendingBubble = thread.querySelector(".message-bubble[data-pending='true']");
       if (pendingBubble?.classList.contains("is-mine") && pendingBubble.querySelector("p").textContent === message.body) {
         pendingBubble.removeAttribute("data-pending");
@@ -422,29 +615,51 @@ if (list) {
       existingMessages.set(id, bubble);
       addedMessage = true;
     });
+    void syncMessageReactions(messages.map((message) => message.id));
     messages.forEach((message) => {
       if (message.sender_id !== session.user.id) return;
       const bubble = existingMessages.get(String(message.id));
       if (bubble) setMessageReceipt(bubble, Date.parse(message.created_at) <= peerLastReadAt);
     });
     if (addedMessage && wasAtBottom) thread.scrollTop = thread.scrollHeight;
+    else if (addedMessage && jumpButton) jumpButton.hidden = false;
   };
   if (!session) {
     status.textContent = "Sign in to use messages.";
     const link = document.createElement("a"); link.href = "signin.html?return=people.html"; link.textContent = "Sign in"; status.append(" ", link);
   } else {
-    const enabledResult = await supabase.from("site_settings").select("value").eq("key", "private_messages_enabled").maybeSingle();
+    const settingsResult = await supabase.from("site_settings").select("key,value").in("key", ["private_messages_enabled", "private_message_retention_days", "private_message_history_page_size", "private_message_attachment_max_bytes", "private_message_attachment_mime_types", "private_message_edit_window_minutes", "private_message_attachment_url_ttl_seconds"]);
+    const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
+    const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
+    messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || 7);
+    messagePageSize = Math.max(10, Math.min(200, Number(messageSettings.private_message_history_page_size) || 50));
+    messageEditWindowMinutes = Math.max(1, Number(messageSettings.private_message_edit_window_minutes) || 15);
+    attachmentUrlTtlSeconds = Math.max(300, Math.min(604800, Number(messageSettings.private_message_attachment_url_ttl_seconds) || 3600));
+    const maxAttachmentBytes = Number(messageSettings.private_message_attachment_max_bytes) || 0;
+    const allowedAttachmentTypes = new Set((messageSettings.private_message_attachment_mime_types || "").split(",").map((item) => item.trim()).filter(Boolean));
+    if (attachmentInput && allowedAttachmentTypes.size) attachmentInput.accept = [...allowedAttachmentTypes].join(",");
     if (enabledResult.data?.value === "false") { status.textContent = "Private messages are currently unavailable."; form.hidden = true; }
     else status.textContent = "Only conversation participants can view messages. Admins may review them for moderation.";
     form.addEventListener("submit", async (event) => {
-      event.preventDefault(); const value = body.value.trim(); if (!value || !currentId) return;
+      event.preventDefault(); const value = body.value.trim(); if ((!value && !selectedAttachment) || !currentId) return;
       const button = form.querySelector("button"); button.disabled = true;
       sendInProgress = true;
       const conversationId = currentId;
+      let attachmentPath = null;
+      if (selectedAttachment) {
+        if (!allowedAttachmentTypes.has(selectedAttachment.type) || !maxAttachmentBytes || selectedAttachment.size > maxAttachmentBytes) {
+          status.textContent = "This file type or size is not allowed."; sendInProgress = false; button.disabled = false; return;
+        }
+        attachmentPath = `${conversationId}/${session.user.id}/${crypto.randomUUID()}`;
+        const { error: uploadError } = await supabase.storage.from("direct-message-attachments").upload(attachmentPath, selectedAttachment, { contentType: selectedAttachment.type, upsert: false });
+        if (uploadError) { status.textContent = `Attachment could not be uploaded: ${uploadError.message}`; sendInProgress = false; button.disabled = false; return; }
+      }
       const pendingBubble = createMessageBubble({
         sender_id: session.user.id,
-        body: value,
+        body: value || selectedAttachment.name,
         created_at: new Date().toISOString(),
+        attachment_path: attachmentPath,
+        attachment_name: selectedAttachment?.name,
       }, true);
       appendMessageWithDate(thread, {
         created_at: pendingBubble.querySelector("time").dateTime,
@@ -455,13 +670,14 @@ if (list) {
       clearTypingDraft();
       const { data: sentMessage, error } = await supabase
         .from("direct_messages")
-        .insert({ conversation_id: conversationId, sender_id: session.user.id, body: value })
+        .insert({ conversation_id: conversationId, sender_id: session.user.id, body: value || selectedAttachment.name, reply_to_id: replyToId, attachment_path: attachmentPath, attachment_name: selectedAttachment?.name, attachment_type: selectedAttachment?.type, attachment_size: selectedAttachment?.size })
         .select("id,created_at")
         .single();
       sendInProgress = false;
       button.disabled = !currentId;
       if (error) {
         pendingBubble.remove();
+        if (attachmentPath) await supabase.storage.from("direct-message-attachments").remove([attachmentPath]);
         if (!body.value) {
           body.value = value;
           resizeComposer();
@@ -471,12 +687,10 @@ if (list) {
         console.error("Direct message could not be sent.", error);
         return;
       }
-      pendingBubble.removeAttribute("data-pending");
-      pendingBubble.dataset.messageId = String(sentMessage.id);
-      const time = pendingBubble.querySelector("time");
-      time.dateTime = sentMessage.created_at;
-      time.textContent = new Date(time.dateTime).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
-      setMessageReceipt(pendingBubble, false);
+      pendingBubble.remove();
+      void renderThread();
+      if (selectedAttachment) { selectedAttachment = null; attachmentInput.value = ""; attachmentName.textContent = ""; clearAttachment.hidden = true; }
+      replyToId = null; form.querySelector(".reply-draft")?.remove();
       status.textContent = "Message sent.";
       void loadConversations(false);
     });
@@ -497,6 +711,17 @@ if (list) {
           void loadConversations(false);
         }
       })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "direct_messages" }, async ({ new: message }) => {
+        if (message.conversation_id === currentId && document.visibilityState === "visible") {
+          const bubble = thread.querySelector(`[data-message-id="${message.id}"]`);
+          if (bubble) {
+            const { data } = await supabase.from("direct_messages").select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at,reply_to_id,attachment_path,attachment_name,attachment_type,attachment_size").eq("id", message.id).maybeSingle();
+            if (data && currentId === data.conversation_id) bubble.replaceWith(createMessageBubble(data));
+          }
+          void renderThread();
+        }
+        else void loadConversations(false);
+      })
       .subscribe((channelStatus) => {
         if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {
           console.error(`Direct message live updates are unavailable (${channelStatus}); periodic refresh remains enabled.`);
@@ -506,6 +731,10 @@ if (list) {
       .channel("direct-message-read-receipts")
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "direct_conversations" }, ({ new: conversation }) => {
         if (conversation.id === currentId) void renderThread();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "direct_message_reactions" }, ({ new: reaction, old: previous }) => {
+        const messageId = reaction?.message_id || previous?.message_id;
+        if (messageId) void syncMessageReactions([messageId]);
       })
       .subscribe((channelStatus) => {
         if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {
