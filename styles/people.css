@@ -127,12 +127,15 @@
 .message-reply { max-width: 50ch; overflow: hidden; margin: 0 0 8px; padding: 6px 9px; border-left: 2px solid var(--accent); border-radius: 4px; background: color-mix(in srgb,var(--surface-muted) 65%,transparent); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .send-message-form .attachment-button { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 1px solid var(--line); border-radius: 11px; color: var(--ink); font-size: 22px; cursor: pointer; }
 .send-message-form .attachment-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.attachment-list { display: flex; min-width: 0; max-width: min(34vw,260px); max-height: 62px; flex-wrap: wrap; gap: 4px; overflow-y: auto; }
-.attachment-chip { display: inline-flex; max-width: 190px; min-width: 0; align-items: center; gap: 4px; padding: 3px 4px 3px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-muted); color: var(--muted); font-size: 9px; }
+.attachment-list { display: flex; width: 100%; min-width: 0; max-width: 100%; max-height: 116px; flex-wrap: wrap; gap: 7px; overflow-y: auto; }
+.attachment-list:not(:empty) { margin-bottom: 8px; padding: 7px 10px; border-left: 2px solid var(--accent); border-radius: 4px; background: var(--surface-muted); }
+.attachment-chip { position: relative; display: inline-flex; max-width: min(240px,100%); min-width: 0; align-items: center; gap: 4px; padding: 5px 27px 5px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-muted); color: var(--muted); font-size: 9px; }
 .attachment-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.send-message-form .attachment-chip-remove { display: grid; width: 19px; min-width: 19px; min-height: 19px; flex: 0 0 19px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font: 700 13px/1 Manrope,Arial,sans-serif; cursor: pointer; }
-.send-message-form .attachment-chip-remove:hover { transform: none; background: color-mix(in srgb,var(--red) 12%,transparent); color: var(--red); }
-.send-message-form .attachment-chip-remove:disabled { opacity: .45; cursor: wait; }
+.attachment-chip.has-image-preview { width: 96px; height: 72px; padding: 3px; overflow: hidden; }
+.attachment-chip.has-image-preview img { display: block; width: 100%; height: 100%; border-radius: 5px; object-fit: cover; }
+.attachment-chip-remove { position: absolute; top: 2px; right: 2px; display: grid; width: 20px; min-width: 20px; min-height: 20px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); font: 700 13px/1 Manrope,Arial,sans-serif; cursor: pointer; }
+.attachment-chip-remove:hover { transform: none; background: var(--surface); color: var(--red); }
+.attachment-chip-remove:disabled { opacity: .45; cursor: wait; }
 .message-status-label { margin-left: auto; opacity: .8; font-size: 10px; }
 .message-bubble time { display: block; min-width: 0; opacity: .7; font: 9px "DM Mono",monospace; }
 .message-receipt { display: inline-flex; min-width: 14px; align-items: center; justify-content: center; color: var(--muted); font: 700 8px/1.2 Manrope,Arial,sans-serif; }

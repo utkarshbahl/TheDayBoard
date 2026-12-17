@@ -35,6 +35,7 @@ if (list) {
   let conversations = [];
   let conversationPreferences = new Map();
   let selectedAttachments = [];
+  let attachmentPreviewUrls = [];
   let replyToId = null;
   let messagePageSize = 50;
   let oldestLoadedAt = null;
@@ -217,15 +218,29 @@ if (list) {
     if (atBottom) jumpButton.hidden = true;
   }, { passive: true });
   const renderAttachmentChips = () => {
+    attachmentPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
+    attachmentPreviewUrls = [];
     attachmentName.replaceChildren();
     selectedAttachments.forEach((file, index) => {
       const chip = document.createElement("span"); chip.className = "attachment-chip";
-      const filename = document.createElement("span"); filename.textContent = file.name; filename.title = file.name;
+      if (file.type.startsWith("image/")) {
+        chip.classList.add("has-image-preview");
+        const preview = document.createElement("img");
+        const previewUrl = URL.createObjectURL(file);
+        attachmentPreviewUrls.push(previewUrl);
+        preview.src = previewUrl;
+        preview.alt = `Photo preview: ${file.name}`;
+        preview.title = file.name;
+        chip.append(preview);
+      } else {
+        const filename = document.createElement("span"); filename.textContent = file.name; filename.title = file.name;
+        chip.append(filename);
+      }
       const remove = document.createElement("button"); remove.type = "button"; remove.className = "attachment-chip-remove"; remove.textContent = "×";
       remove.setAttribute("aria-label", `Remove ${file.name}`); remove.title = `Remove ${file.name}`;
       remove.disabled = sendInProgress;
       remove.addEventListener("click", () => { selectedAttachments.splice(index, 1); renderAttachmentChips(); updateComposerState(); attachmentInput.focus(); });
-      chip.append(filename, remove); attachmentName.append(chip);
+      chip.append(remove); attachmentName.append(chip);
     });
   };
   const addSelectedFiles = (incoming) => {
