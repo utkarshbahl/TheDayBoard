@@ -31,7 +31,7 @@ const ADMIN_SECTION_GROUPS = [
   { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }] },
   { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "surveys", label: "Opinions" }, { id: "lost-found", label: "Lost & Found" }] },
   { label: "Academics", sections: [{ id: "marks", label: "Marks" }, { id: "curriculum", label: "Curriculum" }] },
-  { label: "Website", sections: [{ id: "website", label: "Website Settings" }] },
+  { label: "Website", sections: [{ id: "visibility", label: "Pages & Notices" }, { id: "order", label: "Navigation Order" }, { id: "settings", label: "Settings & Health" }] },
 ];
 const ADMIN_SECTIONS = ADMIN_SECTION_GROUPS.flatMap((group) => group.sections);
 document.addEventListener("visibilitychange", () => {
@@ -200,7 +200,6 @@ function createSectionNav() {
 
 function setSection(section) {
   if (section === "monitor") section = "traffic";
-  if (["visibility", "order", "settings"].includes(section)) section = "website";
   if (!ADMIN_SECTIONS.some((item) => item.id === section)) section = "traffic";
   activeAdminSection = section;
   try {
@@ -219,9 +218,9 @@ function setSection(section) {
   byId("privateMessagesAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "messages");
   byId("marksAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "marks");
   byId("curriculumAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "curriculum");
-  byId("sectionVisibilityPanel")?.classList.toggle("is-admin-section-hidden", section !== "website");
-  byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "website");
-  byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "website");
+  byId("sectionVisibilityPanel")?.classList.toggle("is-admin-section-hidden", section !== "visibility");
+  byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "order");
+  byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "settings");
 
   if (section === "traffic") {
     void loadOverviewData();
@@ -246,11 +245,9 @@ function setSection(section) {
   if (section === "messages") void loadPrivateMessagesAdmin();
   if (section === "marks") void loadMarksAdmin();
   if (section === "curriculum") loadCurriculumAdmin();
-  if (section === "website") {
-    void loadPageNotices();
-    void loadOrder();
-    void loadSettings();
-  }
+  if (section === "visibility") void loadPageNotices();
+  if (section === "order") void loadOrder();
+  if (section === "settings") void loadSettings();
 
   document.querySelectorAll("[data-section]").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.section === section);
