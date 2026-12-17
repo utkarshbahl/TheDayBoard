@@ -3,7 +3,7 @@ const PAGES = [
   { title: "Laundry Status", subtitle: "Live collection token & My Token Watcher", href: "laundry.html", kind: "Service", key: "laundry" },
   { title: "Mess Menu", subtitle: "Today's meal & weekly dining timetable", href: "mess-menu.html", kind: "Service", key: "mess" },
   { title: "Bus Timings", subtitle: "LNMIIT, Raja Park & Ajmeri Gate departures", href: "bus-timings.html", kind: "Service", key: "bus" },
-  { title: "Academics", subtitle: "Course information, curriculum, grade tracker & SGPA / CGPA", href: "curriculum.html", kind: "Academics", key: "curriculum" },
+  { title: "Academics", subtitle: "Curriculum, grade tracker & SGPA / CGPA", href: "curriculum.html", kind: "Academics", key: "curriculum" },
   { title: "Campus Map", subtitle: "Campus buildings & landmarks", href: "campus-map.html", kind: "Service", key: "campus-map" },
   { title: "Placements", subtitle: "Batch 2027 placement stats & company tracker", href: "placements.html", kind: "Service", key: "placements" },
   { title: "Campus Clubs", subtitle: "29 technical, cultural & sports clubs", href: "clubs.html", kind: "Community", key: "clubs" },

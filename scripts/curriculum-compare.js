@@ -1,4 +1,4 @@
-import { curriculumOrder } from "./curriculum-data.js";
+import { curriculumOrder } from "./curriculum-data.js?v=20261220-curriculum-refresh";
 import { loadCurriculum } from "./curriculum-runtime.js";
 
 const button = document.getElementById("compareCurriculumButton");

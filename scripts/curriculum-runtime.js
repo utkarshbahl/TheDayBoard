@@ -1,4 +1,4 @@
-﻿import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js";
+﻿import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js?v=20261220-curriculum-refresh";
 import { supabase } from "./supabase.js";
 
 let curriculumPromise;

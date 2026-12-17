@@ -1,4 +1,4 @@
-﻿import { curriculumOrder } from "./curriculum-data.js";
+﻿import { curriculumOrder } from "./curriculum-data.js?v=20261220-curriculum-refresh";
 import { loadCurriculum } from "./curriculum-runtime.js";
 
 const gradePoints = { A: 10, AB: 9, B: 8, BC: 7, C: 6, CD: 5, D: 4, F: 0 };
