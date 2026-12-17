@@ -1,7 +1,8 @@
 const tabs = [...document.querySelectorAll(".academic-view-tab")];
 const views = new Map(tabs.map((tab) => [
   tab.id === "curriculumTab" ? "curriculum"
-    : tab.id === "sgpaTab" ? "sgpa"
+    : tab.id === "courseInformationTab" ? "courseInformation"
+      : tab.id === "sgpaTab" ? "sgpa"
       : tab.id === "cgpaTab" ? "cgpa"
         : tab.id === "marksCalculatorTab" ? "marks"
           : "gradeTracker",
