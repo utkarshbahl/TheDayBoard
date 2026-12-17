@@ -88,6 +88,10 @@
 .jump-latest { position: absolute; z-index: 2; right: 28px; bottom: 112px; box-shadow: var(--glass-shadow); }
 .message-thread { position: relative; }
 .message-list { display: flex; min-height: 0; flex-direction: column; gap: 9px; overflow-y: auto; overscroll-behavior: contain; padding: 17px 2px; }
+.empty-thread-state { display: grid; min-height: 100%; align-content: center; justify-items: center; gap: 10px; padding: 28px; color: var(--muted); text-align: center; }
+.empty-thread-state strong { color: var(--ink); font-size: clamp(16px,2vw,21px); letter-spacing: -.4px; }
+.empty-thread-state p { max-width: 38ch; margin: 0; font-size: 12px; line-height: 1.6; }
+.empty-thread-marker { display: grid; width: 46px; height: 46px; place-items: center; border: 1px solid var(--line); border-radius: 15px; background: var(--surface-muted); color: var(--accent); font-size: 22px; }
 .typing-indicator { display: flex; min-height: 30px; align-items: center; gap: 8px; padding: 0 4px 8px; color: var(--muted); font-size: 10px; font-weight: 700; }
 .typing-indicator[hidden] { display: none; }
 .typing-dots { display: inline-flex; align-items: center; gap: 3px; }

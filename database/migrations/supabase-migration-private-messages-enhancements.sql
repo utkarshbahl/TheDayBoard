@@ -140,6 +140,7 @@ with check (
     where m.id=message_id and m.sender_id=auth.uid() and public.can_access_direct_conversation(c.user_one,c.user_two))
 );
 grant select, insert on public.direct_message_attachments to authenticated;
+grant usage, select on sequence public.direct_message_attachments_id_seq to authenticated;
 do $$
 begin
   if exists (select 1 from pg_publication where pubname='supabase_realtime')

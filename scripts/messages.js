@@ -353,9 +353,6 @@ if (list) {
     if (!conversations.length) { const p = document.createElement("p"); p.className = "empty-conversations"; p.textContent = "No conversations yet. Find someone by username to start one."; list.append(p); }
     applyConversationFilters();
     if (currentId && !conversations.some((c) => c.conversation_id === currentId)) currentId = "";
-    if (!currentId && conversations.length && !window.matchMedia("(max-width:700px)").matches) {
-      currentId = conversations.find((item) => !conversationPreferences.get(item.conversation_id)?.is_archived)?.conversation_id || "";
-    }
     const activePreference = conversationPreferences.get(currentId) || {};
     archiveButton.disabled = !currentId; muteButton.disabled = !currentId;
     archiveButton.textContent = activePreference.is_archived ? "Unarchive" : "Archive";
@@ -383,7 +380,8 @@ if (list) {
     const article = document.createElement("article");
     article.className = `message-bubble${message.sender_id === session.user.id ? " is-mine" : ""}`;
     if (message.id !== undefined) article.dataset.messageId = String(message.id);
-    article.dataset.sourceState = `${message.body}|${message.edited_at || ""}|${message.deleted_at || ""}`;
+    const attachmentState = (message.attachments || []).map((file) => file.attachment_path).join(",") || message.attachment_path || "";
+    article.dataset.sourceState = `${message.body}|${message.edited_at || ""}|${message.deleted_at || ""}|${attachmentState}`;
     if (pending) article.dataset.pending = "true";
     const text = document.createElement("p");
     text.textContent = message.deleted_at ? "This message was deleted." : message.body;
@@ -490,7 +488,7 @@ if (list) {
     if (error) { console.error("Message attachments could not be loaded.", error); return; }
     const grouped = new Map();
     (data || []).forEach((file) => grouped.set(String(file.message_id), [...(grouped.get(String(file.message_id)) || []), file]));
-    messages.forEach((message) => { message.attachments = grouped.get(String(message.id)) || []; });
+    messages.forEach((message) => { message.attachments = (grouped.get(String(message.id)) || []).sort((a, b) => a.attachment_path.localeCompare(b.attachment_path)); });
   };
   const loadReplyContexts = async (messages) => {
     const ids = [...new Set(messages.map((message) => message.reply_to_id).filter(Boolean))];
@@ -580,6 +578,15 @@ if (list) {
     updateComposerState();
     if (!conversation) {
       thread.replaceChildren();
+      const emptyState = document.createElement("div"); emptyState.className = "empty-thread-state";
+      const marker = document.createElement("span"); marker.className = "empty-thread-marker"; marker.setAttribute("aria-hidden", "true"); marker.textContent = "✦";
+      const title = document.createElement("strong"); title.textContent = "Ready to start talking?";
+      const description = document.createElement("p");
+      description.textContent = conversations.length
+        ? "Choose a conversation when you’re ready. Unread messages will stay unread until then."
+        : "Find someone by username to start a conversation.";
+      emptyState.append(marker, title, description);
+      thread.append(emptyState);
       renderedConversationId = null;
       if (archiveButton) archiveButton.disabled = true;
       if (muteButton) muteButton.disabled = true;
@@ -653,7 +660,8 @@ if (list) {
       const id = String(message.id);
       if (existingMessages.has(id)) {
         const existing = existingMessages.get(id);
-        const sourceState = `${message.body}|${message.edited_at || ""}|${message.deleted_at || ""}`;
+        const attachmentState = (message.attachments || []).map((file) => file.attachment_path).join(",") || message.attachment_path || "";
+        const sourceState = `${message.body}|${message.edited_at || ""}|${message.deleted_at || ""}|${attachmentState}`;
         if (existing.dataset.sourceState !== sourceState) {
           const replacement = createMessageBubble(message, false, peerLastReadAt);
           existing.replaceWith(replacement); existingMessages.set(id, replacement);
@@ -662,12 +670,9 @@ if (list) {
       }
       const pendingBubble = thread.querySelector(".message-bubble[data-pending='true']");
       if (pendingBubble?.classList.contains("is-mine") && pendingBubble.querySelector("p").textContent === message.body) {
-        pendingBubble.removeAttribute("data-pending");
-        pendingBubble.dataset.messageId = id;
-        const time = pendingBubble.querySelector("time");
-        time.dateTime = message.created_at;
-        time.textContent = new Date(message.created_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
-        existingMessages.set(id, pendingBubble);
+        const promotedBubble = createMessageBubble(message, false, peerLastReadAt);
+        pendingBubble.replaceWith(promotedBubble);
+        existingMessages.set(id, promotedBubble);
         addedMessage = true;
         return;
       }
@@ -751,7 +756,7 @@ if (list) {
           await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
           await supabase.from("direct_messages").update({ body: "Message deleted", deleted_at: new Date().toISOString() }).eq("id", sentMessage.id);
           status.textContent = `Attachments could not be linked to the message: ${attachmentError.message}`;
-          sendInProgress = false; updateComposerState(); pendingBubble.remove(); void renderThread(); return;
+          sendInProgress = false; updateComposerState(); void renderThread(); return;
         }
       }
       sendInProgress = false;
@@ -769,7 +774,13 @@ if (list) {
         console.error("Direct message could not be sent.", error);
         return;
       }
-      pendingBubble.remove();
+      pendingBubble.removeAttribute("data-pending");
+      pendingBubble.dataset.messageId = String(sentMessage.id);
+      pendingBubble.dataset.sourceState = `pending|${messageBody}`;
+      const sentTime = pendingBubble.querySelector("time");
+      sentTime.dateTime = sentMessage.created_at;
+      sentTime.textContent = new Date(sentMessage.created_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
+      setMessageReceipt(pendingBubble, false);
       void renderThread();
       selectedAttachments = []; renderAttachmentChips();
       updateComposerState();
