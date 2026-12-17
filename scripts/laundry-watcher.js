@@ -51,6 +51,9 @@ style.textContent = `
     align-items: center;
     flex-wrap: wrap;
   }
+  .laundry-watcher-form[hidden] {
+    display: none;
+  }
   .laundry-watcher-form input {
     flex: 1;
     min-width: 140px;
@@ -128,7 +131,8 @@ if (hero && readyNumberEl) {
       <h2>My token watcher</h2>
       <span id="myTokenBadge" class="laundry-watcher-badge" data-ready="false">Not set</span>
     </div>
-    <form id="myTokenForm" class="laundry-watcher-form">
+    <button type="button" id="myTokenSetup" class="laundry-watcher-save">Set token reminder</button>
+    <form id="myTokenForm" class="laundry-watcher-form" autocomplete="off" hidden>
       <input id="myTokenInput" type="number" min="0" inputmode="numeric" placeholder="Enter your token (e.g. 142)" aria-label="Your laundry token number">
       <button type="submit" class="laundry-watcher-save">Track token</button>
       <button type="button" id="myTokenClear" class="laundry-watcher-clear" hidden>Clear</button>
@@ -141,6 +145,8 @@ if (hero && readyNumberEl) {
   hero.append(card);
 
   const input = card.querySelector("#myTokenInput");
+  const setupBtn = card.querySelector("#myTokenSetup");
+  const form = card.querySelector("#myTokenForm");
   const clearBtn = card.querySelector("#myTokenClear");
   const badge = card.querySelector("#myTokenBadge");
   const track = card.querySelector("#myTokenProgress");
@@ -163,6 +169,7 @@ if (hero && readyNumberEl) {
     const saved = getSavedToken();
     const current = Number(readyNumberEl.textContent.trim());
     clearBtn.hidden = saved === null;
+    setupBtn.textContent = saved === null ? "Set token reminder" : "Change my token";
 
     if (saved === null) {
       badge.dataset.ready = "false";
@@ -207,7 +214,12 @@ if (hero && readyNumberEl) {
     }
   }
 
-  card.querySelector("#myTokenForm").addEventListener("submit", (event) => {
+  setupBtn.addEventListener("click", () => {
+    form.hidden = false;
+    input.focus();
+  });
+
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
     const val = Number(input.value);
     if (!Number.isInteger(val) || val < 0) return;
@@ -219,6 +231,7 @@ if (hero && readyNumberEl) {
       void Notification.requestPermission().catch(() => {});
     }
     refreshWatcher();
+    form.hidden = true;
   });
 
   clearBtn.addEventListener("click", () => {
@@ -227,6 +240,7 @@ if (hero && readyNumberEl) {
     } catch {}
     input.value = "";
     refreshWatcher();
+    form.hidden = true;
   });
 
   new MutationObserver(refreshWatcher).observe(readyNumberEl, {
