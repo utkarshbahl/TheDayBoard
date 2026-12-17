@@ -480,7 +480,7 @@ if (list) {
       const actionButton = (label, callback) => { const button = document.createElement("button"); button.type = "button"; button.textContent = label; button.addEventListener("click", callback); actionOptions.append(button); return button; };
       if (messageFeatures.replies !== false) actionButton("Reply", () => {
         replyToId = message.id;
-        let preview = form.querySelector(".reply-draft");
+        let preview = form.parentElement.querySelector(".reply-draft");
         if (!preview) { preview = document.createElement("div"); preview.className = "reply-draft"; preview.setAttribute("role", "status"); form.before(preview); }
         preview.replaceChildren(document.createTextNode(`Replying to: ${message.body.slice(0, 90)}`));
         const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.addEventListener("click", () => { replyToId = null; preview.remove(); }); preview.append(" ", cancel); body.focus();
@@ -876,7 +876,7 @@ if (list) {
       void renderThread();
       selectedAttachments = []; renderAttachmentChips();
       updateComposerState();
-      replyToId = null; form.querySelector(".reply-draft")?.remove();
+      replyToId = null; form.parentElement.querySelector(".reply-draft")?.remove();
       status.textContent = "Message sent.";
       void sendPushEvent(supabase, { action: "message", messageId: sentMessage.id });
       void loadConversations(false);
