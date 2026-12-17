@@ -2022,6 +2022,12 @@ function createSettingsPanel() {
           <label for="pushBroadcastMessage" style="grid-column:1 / -1">Notification message<input id="pushBroadcastMessage" maxlength="200" placeholder="Write a short update"></label>
           <div class="settings-admin-actions" style="grid-column:1 / -1;margin-top:0"><button type="button" id="sendPushBroadcast" class="admin-secondary-btn">Send push update</button><p id="pushBroadcastStatus" class="settings-admin-message" role="status"></p></div>
         </div>
+        <div class="settings-admin-actions" style="margin-top:18px">
+          <button type="button" id="refreshPushSubscribers" class="admin-secondary-btn">Refresh opted-in people</button>
+          <button type="button" id="resetPushSubscribers" class="admin-danger-btn">Reset all push subscriptions</button>
+          <p id="pushSubscribersStatus" class="settings-admin-message" role="status"></p>
+        </div>
+        <div id="pushSubscribersList" class="private-messages-admin-list" aria-live="polite"><p>Load the list to see opted-in people.</p></div>
       </section>
 
       <div class="settings-admin-actions">
@@ -2064,6 +2070,39 @@ function createSettingsPanel() {
     else if (result.disabled) status.textContent = "Push notifications are turned off globally.";
     else if (result.error) status.textContent = result.error;
     else status.textContent = `Sent to ${result.sent} subscribed device${result.sent === 1 ? "" : "s"}.`;
+  });
+
+  const refreshPushSubscribers = async () => {
+    const list = byId("pushSubscribersList");
+    const status = byId("pushSubscribersStatus");
+    list.innerHTML = "<p>Loading opted-in people…</p>";
+    const result = await sendPushEvent(supabase, { action: "list-subscriptions" });
+    if (!result || result.error) {
+      status.textContent = result?.error || "Could not load push subscriptions.";
+      list.innerHTML = "";
+      return;
+    }
+    status.textContent = `${result.people.length} people on ${result.totalDevices} device${result.totalDevices === 1 ? "" : "s"}.`;
+    list.innerHTML = result.people.length ? result.people.map((person) => `
+      <article class="private-message-admin-row">
+        <div><strong>${escapeHtml(person.name)}</strong>${person.username ? `<small>@${escapeHtml(person.username)}</small>` : ""}${person.email ? `<small>${escapeHtml(person.email)}</small>` : ""}</div>
+        <span>${person.devices} device${person.devices === 1 ? "" : "s"}</span>
+      </article>`).join("") : "<p>No active push subscriptions.</p>";
+  };
+  byId("refreshPushSubscribers")?.addEventListener("click", () => void refreshPushSubscribers());
+  byId("resetPushSubscribers")?.addEventListener("click", async (event) => {
+    if (!window.confirm("Remove every saved push subscription? All devices will need to opt in again.")) return;
+    const button = event.currentTarget;
+    const status = byId("pushSubscribersStatus");
+    button.disabled = true;
+    status.textContent = "Removing subscriptions…";
+    const result = await sendPushEvent(supabase, { action: "reset-subscriptions" });
+    button.disabled = false;
+    if (!result || result.error) status.textContent = result?.error || "Could not reset push subscriptions.";
+    else {
+      status.textContent = `Removed ${result.removed} push subscription${result.removed === 1 ? "" : "s"}.`;
+      await refreshPushSubscribers();
+    }
   });
 
   ["announcementTextSetting", "announcementVisibleSetting", "announcementImportantSetting", "announcementLinkSetting", "announcementExpiresSetting"].forEach((id) => {

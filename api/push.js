@@ -176,6 +176,46 @@ module.exports = async function push(req, res) {
       return respond(res, 200, { ok: true });
     }
 
+    if (action === "list-subscriptions" || action === "reset-subscriptions") {
+      if (!user?.id) return respond(res, 401, { error: "Sign in as an admin to manage push subscriptions." });
+      if (user.app_metadata?.role !== "admin") return respond(res, 403, { error: "Admin access is required." });
+      if (action === "reset-subscriptions") {
+        const removed = await db("push_subscriptions?id=not.is.null", {
+          method: "DELETE",
+          headers: { Prefer: "return=representation" },
+        });
+        return respond(res, 200, { ok: true, removed: removed?.length || 0 });
+      }
+      const subscriptions = await db("push_subscriptions?select=id,user_id,created_at");
+      const userIds = [...new Set(subscriptions.map((row) => row.user_id).filter(Boolean))];
+      const profiles = userIds.length
+        ? await db(`user_profiles?id=in.(${encodeURIComponent(userIds.join(","))})&select=id,email,display_name,username`)
+        : [];
+      const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
+      const people = new Map();
+      for (const subscription of subscriptions) {
+        const key = subscription.user_id || `anonymous-${subscription.id}`;
+        const person = people.get(key) || {
+          userId: subscription.user_id,
+          name: "Unlinked device",
+          email: "",
+          username: "",
+          devices: 0,
+          lastSubscribedAt: subscription.created_at,
+        };
+        const profile = subscription.user_id && profileById.get(subscription.user_id);
+        if (profile) {
+          person.name = profile.display_name || profile.username || profile.email || "Signed-in user";
+          person.email = profile.email || "";
+          person.username = profile.username || "";
+        }
+        person.devices += 1;
+        if (subscription.created_at > person.lastSubscribedAt) person.lastSubscribedAt = subscription.created_at;
+        people.set(key, person);
+      }
+      return respond(res, 200, { ok: true, totalDevices: subscriptions.length, people: [...people.values()] });
+    }
+
     if (!(await enabled())) return respond(res, 200, { ok: true, sent: 0, disabled: true });
     if (!pushConfigured()) return respond(res, 503, { error: "Push notifications are not configured on the server." });
     if (action === "message") {
