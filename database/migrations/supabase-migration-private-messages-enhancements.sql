@@ -114,6 +114,41 @@ begin
 end;
 $$;
 
+create table if not exists public.direct_message_attachments (
+  id bigint generated always as identity primary key,
+  message_id bigint not null references public.direct_messages(id) on delete cascade,
+  attachment_path text not null unique,
+  attachment_name text not null,
+  attachment_type text not null,
+  attachment_size bigint not null check (attachment_size > 0),
+  uploaded_by uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.direct_message_attachments enable row level security;
+drop policy if exists "Participants read direct message attachments" on public.direct_message_attachments;
+create policy "Participants read direct message attachments" on public.direct_message_attachments for select to authenticated
+using (exists (
+  select 1 from public.direct_messages m join public.direct_conversations c on c.id=m.conversation_id
+  where m.id=message_id and m.deleted_at is null and public.can_access_direct_conversation(c.user_one,c.user_two)
+));
+drop policy if exists "Senders attach own uploaded files to messages" on public.direct_message_attachments;
+create policy "Senders attach own uploaded files to messages" on public.direct_message_attachments for insert to authenticated
+with check (
+  uploaded_by=auth.uid()
+  and attachment_path ~ ('^' || (select c.id::text from public.direct_messages m join public.direct_conversations c on c.id=m.conversation_id where m.id=message_id and m.sender_id=auth.uid()) || '/' || auth.uid()::text || '/[^/]+$')
+  and exists (select 1 from public.direct_messages m join public.direct_conversations c on c.id=m.conversation_id
+    where m.id=message_id and m.sender_id=auth.uid() and public.can_access_direct_conversation(c.user_one,c.user_two))
+);
+grant select, insert on public.direct_message_attachments to authenticated;
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname='supabase_realtime')
+    and not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='direct_message_attachments') then
+    alter publication supabase_realtime add table public.direct_message_attachments;
+  end if;
+end;
+$$;
+
 -- Private bucket; object names are conversation/user/generated-name. The
 -- storage bucket MIME and size settings are the authoritative upload limits.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -123,7 +158,8 @@ drop policy if exists "Conversation participants read message attachments" on st
 create policy "Conversation participants read message attachments" on storage.objects for select to authenticated
 using (bucket_id='direct-message-attachments' and exists (
   select 1 from public.direct_messages m join public.direct_conversations c on c.id=m.conversation_id
-  where m.attachment_path=name and m.deleted_at is null and public.can_access_direct_conversation(c.user_one,c.user_two)
+  where m.deleted_at is null and public.can_access_direct_conversation(c.user_one,c.user_two)
+    and (m.attachment_path=name or exists (select 1 from public.direct_message_attachments a where a.message_id=m.id and a.attachment_path=name))
 ));
 drop policy if exists "Participants upload own message attachments" on storage.objects;
 create policy "Participants upload own message attachments" on storage.objects for insert to authenticated

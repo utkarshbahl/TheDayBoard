@@ -21,7 +21,6 @@ if (list) {
   const jumpButton = document.querySelector("#jumpToLatest");
   const attachmentInput = document.querySelector("#messageAttachment");
   const attachmentName = document.querySelector("#attachmentName");
-  const clearAttachment = document.querySelector("#clearAttachment");
   let renderedConversationId = null;
   let sendInProgress = false;
   let canSendMessages = false;
@@ -35,7 +34,7 @@ if (list) {
   let currentId = new URLSearchParams(location.search).get("c");
   let conversations = [];
   let conversationPreferences = new Map();
-  let selectedAttachment = null;
+  let selectedAttachments = [];
   let replyToId = null;
   let messagePageSize = 50;
   let oldestLoadedAt = null;
@@ -49,10 +48,8 @@ if (list) {
     const hasConversation = Boolean(currentId);
     body.disabled = !hasConversation || !canSendMessages;
     if (attachmentInput) attachmentInput.disabled = !hasConversation || !canSendMessages || sendInProgress;
-    if (clearAttachment) clearAttachment.hidden = !selectedAttachment;
-    if (clearAttachment) clearAttachment.disabled = sendInProgress;
     const submit = form.querySelector("button[type='submit']");
-    submit.disabled = !hasConversation || !canSendMessages || sendInProgress || (!body.value.trim() && !selectedAttachment);
+    submit.disabled = !hasConversation || !canSendMessages || sendInProgress || (!body.value.trim() && !selectedAttachments.length);
   };
   let typingChannel = null;
   let typingConversationId = null;
@@ -208,12 +205,26 @@ if (list) {
     const atBottom = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 72;
     if (atBottom) jumpButton.hidden = true;
   }, { passive: true });
+  const renderAttachmentChips = () => {
+    attachmentName.replaceChildren();
+    selectedAttachments.forEach((file, index) => {
+      const chip = document.createElement("span"); chip.className = "attachment-chip";
+      const filename = document.createElement("span"); filename.textContent = file.name; filename.title = file.name;
+      const remove = document.createElement("button"); remove.type = "button"; remove.className = "attachment-chip-remove"; remove.textContent = "×";
+      remove.setAttribute("aria-label", `Remove ${file.name}`); remove.title = `Remove ${file.name}`;
+      remove.disabled = sendInProgress;
+      remove.addEventListener("click", () => { selectedAttachments.splice(index, 1); renderAttachmentChips(); updateComposerState(); attachmentInput.focus(); });
+      chip.append(filename, remove); attachmentName.append(chip);
+    });
+  };
   attachmentInput?.addEventListener("change", () => {
-    selectedAttachment = attachmentInput.files?.[0] || null;
-    attachmentName.textContent = selectedAttachment?.name || "";
-    updateComposerState();
+    const incoming = [...(attachmentInput.files || [])];
+    incoming.forEach((file) => {
+      if (!selectedAttachments.some((item) => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified)) selectedAttachments.push(file);
+    });
+    attachmentInput.value = "";
+    renderAttachmentChips(); updateComposerState();
   });
-  clearAttachment?.addEventListener("click", () => { selectedAttachment = null; attachmentInput.value = ""; attachmentName.textContent = ""; updateComposerState(); attachmentInput.focus(); });
   back?.addEventListener("click", () => {
     currentId = "";
     setTypingConversation("");
@@ -304,12 +315,13 @@ if (list) {
       const nameLine = document.createElement("span"); nameLine.className = "conversation-name-line";
       nameLine.append(name);
       const unreadCount = Number(conversation.unread_count) || 0;
+      const unreadSlot = document.createElement("span"); unreadSlot.className = "unread-slot";
       if (unreadCount > 0) {
-        const badge = document.createElement("span");
-        badge.className = "unread-count";
-        badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
-        badge.setAttribute("aria-label", `${unreadCount} unread message${unreadCount === 1 ? "" : "s"}`);
-        nameLine.append(badge);
+        const unreadBadge = document.createElement("span");
+        unreadBadge.className = "unread-count";
+        unreadBadge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+        unreadBadge.setAttribute("aria-label", `${unreadCount} unread message${unreadCount === 1 ? "" : "s"}`);
+        unreadSlot.append(unreadBadge);
       }
       const preview = document.createElement("small"); preview.textContent = conversation.last_message || "Start a conversation";
       const open = document.createElement("button");
@@ -335,7 +347,7 @@ if (list) {
           item.querySelector(".conversation-open")?.setAttribute("aria-current", String(isCurrent));
         });
       });
-      row.append(avatar, open, remove);
+      row.append(avatar, open, unreadSlot, remove);
       list.append(row);
     });
     if (!conversations.length) { const p = document.createElement("p"); p.className = "empty-conversations"; p.textContent = "No conversations yet. Find someone by username to start one."; list.append(p); }
@@ -379,7 +391,12 @@ if (list) {
       const edited = document.createElement("small"); edited.className = "message-edited"; edited.textContent = "Edited"; text.append(" ", edited);
     }
     if (message.reply_to_id) {
-      const quote = document.createElement("blockquote"); quote.className = "message-reply"; quote.textContent = `Reply to message ${message.reply_to_id}`; article.append(quote);
+      const quote = document.createElement("blockquote"); quote.className = "message-reply";
+      const reply = message.replyContext;
+      quote.textContent = reply
+        ? `${reply.sender_id === session.user.id ? "You" : (conversations.find((item) => item.conversation_id === currentId)?.display_name || "Student")}: ${reply.deleted_at ? "Message deleted" : reply.body}`
+        : "Original message is no longer available.";
+      article.append(quote);
     }
     const time = document.createElement("time");
     time.dateTime = message.created_at;
@@ -390,17 +407,20 @@ if (list) {
     meta.className = "message-meta";
     meta.append(time);
     article.append(text, meta);
-    if (message.attachment_path && !message.deleted_at) {
+    const messageAttachments = message.attachments?.length
+      ? message.attachments
+      : (message.attachment_path ? [{ attachment_path: message.attachment_path, attachment_name: message.attachment_name, attachment_type: message.attachment_type }] : []);
+    if (!message.deleted_at) messageAttachments.forEach((file) => {
       const attachment = document.createElement("a"); attachment.className = "message-attachment";
-      attachment.textContent = message.attachment_name || "Download attachment"; attachment.target = "_blank"; attachment.rel = "noopener noreferrer";
+      attachment.textContent = file.attachment_name || "Download attachment"; attachment.target = "_blank"; attachment.rel = "noopener noreferrer";
       attachment.href = "#"; attachment.setAttribute("aria-label", `Download attachment ${attachment.textContent}`);
-      void supabase.storage.from("direct-message-attachments").createSignedUrl(message.attachment_path, attachmentUrlTtlSeconds).then(({ data }) => {
+      void supabase.storage.from("direct-message-attachments").createSignedUrl(file.attachment_path, attachmentUrlTtlSeconds).then(({ data }) => {
         if (!data?.signedUrl) { attachment.removeAttribute("href"); attachment.setAttribute("aria-disabled", "true"); return; }
         attachment.href = data.signedUrl;
-        if (message.attachment_type?.startsWith("image/")) { const image = document.createElement("img"); image.src = data.signedUrl; image.alt = message.attachment_name || "Attached image"; image.loading = "lazy"; attachment.prepend(image); }
+        if (file.attachment_type?.startsWith("image/")) { const image = document.createElement("img"); image.src = data.signedUrl; image.alt = file.attachment_name || "Attached image"; image.loading = "lazy"; attachment.prepend(image); }
       });
       article.append(attachment);
-    }
+    });
     if (message.id !== undefined && !message.deleted_at && !pending) {
       const actions = document.createElement("details"); actions.className = "message-actions";
       const actionsToggle = document.createElement("summary"); actionsToggle.textContent = "More"; actionsToggle.setAttribute("aria-label", "Show message actions");
@@ -433,8 +453,10 @@ if (list) {
         });
         actionButton("Delete", async () => {
           if (!window.confirm("Delete this message?")) return;
-          if (message.attachment_path) {
-            const { error: attachmentError } = await supabase.storage.from("direct-message-attachments").remove([message.attachment_path]);
+          const { data: savedAttachments } = await supabase.from("direct_message_attachments").select("attachment_path").eq("message_id", message.id);
+          const attachmentPaths = [...(savedAttachments || []).map((item) => item.attachment_path), ...(message.attachment_path ? [message.attachment_path] : [])];
+          if (attachmentPaths.length) {
+            const { error: attachmentError } = await supabase.storage.from("direct-message-attachments").remove(attachmentPaths);
             if (attachmentError) { status.textContent = `Attachment could not be removed: ${attachmentError.message}`; return; }
           }
           const { error } = await supabase.from("direct_messages").update({ body: "Message deleted", deleted_at: new Date().toISOString() }).eq("id", message.id);
@@ -459,6 +481,24 @@ if (list) {
       const button = thread.querySelector(`[data-reaction-message-id="${id}"]`);
       if (button) { button.textContent = `♥ ${rows.length}`; button.setAttribute("aria-pressed", String(rows.some((row) => row.user_id === session.user.id))); }
     });
+  };
+  const loadMessageAttachments = async (messages) => {
+    if (!messages.length) return;
+    const { data, error } = await supabase.from("direct_message_attachments")
+      .select("message_id,attachment_path,attachment_name,attachment_type,attachment_size")
+      .in("message_id", messages.map((message) => message.id));
+    if (error) { console.error("Message attachments could not be loaded.", error); return; }
+    const grouped = new Map();
+    (data || []).forEach((file) => grouped.set(String(file.message_id), [...(grouped.get(String(file.message_id)) || []), file]));
+    messages.forEach((message) => { message.attachments = grouped.get(String(message.id)) || []; });
+  };
+  const loadReplyContexts = async (messages) => {
+    const ids = [...new Set(messages.map((message) => message.reply_to_id).filter(Boolean))];
+    if (!ids.length) return;
+    const { data, error } = await supabase.from("direct_messages").select("id,body,sender_id,deleted_at").in("id", ids);
+    if (error) { console.error("Reply context could not be loaded.", error); return; }
+    const contexts = new Map((data || []).map((message) => [String(message.id), message]));
+    messages.forEach((message) => { message.replyContext = contexts.get(String(message.reply_to_id)) || null; });
   };
   const getMessageDateKey = (timestamp) => {
     const date = new Date(timestamp);
@@ -511,6 +551,8 @@ if (list) {
     if (error) { status.textContent = `Could not load older messages: ${error.message}`; return; }
     if (currentId !== conversationId) return;
     const older = (data || []).reverse();
+    await loadMessageAttachments(older);
+    await loadReplyContexts(older);
     hasOlderMessages = older.length === messagePageSize;
     olderButton.hidden = !hasOlderMessages;
     if (!older.length) return;
@@ -557,7 +599,10 @@ if (list) {
       console.error("Could not load the conversation read receipt.", conversationResult.error);
     }
     if (currentId !== conversationId) return;
-    const messages = (messagesResult.data ?? []).reverse();
+    const messageRows = messagesResult.data ?? [];
+    await loadMessageAttachments(messageRows);
+    await loadReplyContexts(messageRows);
+    const messages = messageRows.reverse();
     hasOlderMessages = messages.length === messagePageSize;
     if (!isSameConversation) { oldestLoadedAt = messages[0]?.created_at || null; oldestLoadedId = messages[0]?.id || null; }
     if (olderButton) olderButton.hidden = !hasOlderMessages;
@@ -661,27 +706,31 @@ if (list) {
     if (enabledResult.data?.value === "false") { status.textContent = "Private messages are currently unavailable."; form.hidden = true; }
     else status.textContent = "Only conversation participants can view messages. Admins may review them for moderation.";
     form.addEventListener("submit", async (event) => {
-      event.preventDefault(); const value = body.value.trim(); if ((!value && !selectedAttachment) || !currentId) return;
+      event.preventDefault(); const value = body.value.trim(); if ((!value && !selectedAttachments.length) || !currentId) return;
       if (!canSendMessages) { profilePrompt.hidden = false; return; }
-      const button = form.querySelector("button[type='submit']"); button.disabled = true;
       sendInProgress = true;
       updateComposerState();
       const conversationId = currentId;
-      let attachmentPath = null;
-      if (selectedAttachment) {
-        if (!allowedAttachmentTypes.has(selectedAttachment.type) || !maxAttachmentBytes || selectedAttachment.size > maxAttachmentBytes) {
-          status.textContent = "This file type or size is not allowed."; sendInProgress = false; updateComposerState(); return;
-        }
-        attachmentPath = `${conversationId}/${session.user.id}/${crypto.randomUUID()}`;
-        const { error: uploadError } = await supabase.storage.from("direct-message-attachments").upload(attachmentPath, selectedAttachment, { contentType: selectedAttachment.type, upsert: false });
-        if (uploadError) { status.textContent = `Attachment could not be uploaded: ${uploadError.message}`; sendInProgress = false; updateComposerState(); return; }
+      const filesToSend = [...selectedAttachments];
+      if (filesToSend.some((file) => !allowedAttachmentTypes.has(file.type) || !maxAttachmentBytes || file.size > maxAttachmentBytes)) {
+        status.textContent = "One or more files have a type or size that is not allowed."; sendInProgress = false; updateComposerState(); return;
       }
+      const uploadedAttachments = [];
+      for (const file of filesToSend) {
+        const attachmentPath = `${conversationId}/${session.user.id}/${crypto.randomUUID()}`;
+        const { error: uploadError } = await supabase.storage.from("direct-message-attachments").upload(attachmentPath, file, { contentType: file.type, upsert: false });
+        if (uploadError) {
+          if (uploadedAttachments.length) await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
+          status.textContent = `Attachment could not be uploaded: ${uploadError.message}`; sendInProgress = false; updateComposerState(); return;
+        }
+        uploadedAttachments.push({ attachment_path: attachmentPath, attachment_name: file.name, attachment_type: file.type, attachment_size: file.size });
+      }
+      const messageBody = value || (uploadedAttachments.length === 1 ? uploadedAttachments[0].attachment_name : `${uploadedAttachments.length} attachments`);
       const pendingBubble = createMessageBubble({
         sender_id: session.user.id,
-        body: value || selectedAttachment.name,
+        body: messageBody,
         created_at: new Date().toISOString(),
-        attachment_path: attachmentPath,
-        attachment_name: selectedAttachment?.name,
+        attachments: uploadedAttachments,
       }, true);
       appendMessageWithDate(thread, {
         created_at: pendingBubble.querySelector("time").dateTime,
@@ -692,14 +741,24 @@ if (list) {
       clearTypingDraft();
       const { data: sentMessage, error } = await supabase
         .from("direct_messages")
-        .insert({ conversation_id: conversationId, sender_id: session.user.id, body: value || selectedAttachment.name, reply_to_id: replyToId, attachment_path: attachmentPath, attachment_name: selectedAttachment?.name, attachment_type: selectedAttachment?.type, attachment_size: selectedAttachment?.size })
+        .insert({ conversation_id: conversationId, sender_id: session.user.id, body: messageBody, reply_to_id: replyToId })
         .select("id,created_at")
         .single();
+      if (!error && uploadedAttachments.length) {
+        const attachmentRows = uploadedAttachments.map((item) => ({ ...item, message_id: sentMessage.id, uploaded_by: session.user.id }));
+        const { error: attachmentError } = await supabase.from("direct_message_attachments").insert(attachmentRows);
+        if (attachmentError) {
+          await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
+          await supabase.from("direct_messages").update({ body: "Message deleted", deleted_at: new Date().toISOString() }).eq("id", sentMessage.id);
+          status.textContent = `Attachments could not be linked to the message: ${attachmentError.message}`;
+          sendInProgress = false; updateComposerState(); pendingBubble.remove(); void renderThread(); return;
+        }
+      }
       sendInProgress = false;
       updateComposerState();
       if (error) {
         pendingBubble.remove();
-        if (attachmentPath) await supabase.storage.from("direct-message-attachments").remove([attachmentPath]);
+        if (uploadedAttachments.length) await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
         if (!body.value) {
           body.value = value;
           resizeComposer();
@@ -712,7 +771,7 @@ if (list) {
       }
       pendingBubble.remove();
       void renderThread();
-      if (selectedAttachment) { selectedAttachment = null; attachmentInput.value = ""; attachmentName.textContent = ""; clearAttachment.hidden = true; }
+      selectedAttachments = []; renderAttachmentChips();
       updateComposerState();
       replyToId = null; form.querySelector(".reply-draft")?.remove();
       status.textContent = "Message sent.";
@@ -740,7 +799,10 @@ if (list) {
           const bubble = thread.querySelector(`[data-message-id="${message.id}"]`);
           if (bubble) {
             const { data } = await supabase.from("direct_messages").select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at,reply_to_id,attachment_path,attachment_name,attachment_type,attachment_size").eq("id", message.id).maybeSingle();
-            if (data && currentId === data.conversation_id) bubble.replaceWith(createMessageBubble(data));
+            if (data && currentId === data.conversation_id) {
+              await loadMessageAttachments([data]); await loadReplyContexts([data]);
+              bubble.replaceWith(createMessageBubble(data));
+            }
           }
           void renderThread();
         }
@@ -759,6 +821,10 @@ if (list) {
       .on("postgres_changes", { event: "*", schema: "public", table: "direct_message_reactions" }, ({ new: reaction, old: previous }) => {
         const messageId = reaction?.message_id || previous?.message_id;
         if (messageId) void syncMessageReactions([messageId]);
+      })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_message_attachments" }, async ({ new: attachment }) => {
+        const { data } = await supabase.from("direct_messages").select("conversation_id").eq("id", attachment.message_id).maybeSingle();
+        if (data?.conversation_id === currentId && document.visibilityState === "visible") void renderThread();
       })
       .subscribe((channelStatus) => {
         if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {
