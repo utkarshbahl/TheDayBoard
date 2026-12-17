@@ -637,6 +637,16 @@ if (list) {
         }
         nodes.push(createMessageBubble(message, false, peerLastReadAt));
       });
+      [...thread.querySelectorAll(".message-bubble[data-pending='true']")].forEach((pendingBubble) => {
+        const pendingTime = pendingBubble.querySelector("time")?.dateTime;
+        const pendingBody = pendingBubble.querySelector("p")?.textContent;
+        const alreadyLoaded = messages.some((message) => message.sender_id === session.user.id
+          && message.body === pendingBody && Math.abs(Date.parse(message.created_at) - Date.parse(pendingTime)) < 60000);
+        if (alreadyLoaded) { pendingBubble.remove(); return; }
+        const dateKey = getMessageDateKey(pendingTime);
+        if (dateKey !== previousDateKey) { nodes.push(createDateSeparator(pendingTime)); previousDateKey = dateKey; }
+        nodes.push(pendingBubble);
+      });
       thread.replaceChildren(...nodes);
       renderedConversationId = conversationId;
       void syncMessageReactions(messages.map((message) => message.id));
