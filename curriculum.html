@@ -56,7 +56,7 @@
 </script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/styles.css?v=20261216-registry-source"><link rel="stylesheet" href="styles/nav-rail.css?v=17"><link rel="stylesheet" href="styles/offline-prompt.css?v=1">
-  <link rel="stylesheet" href="styles/academic-view.css?v=20261217-course-information">
+  <link rel="stylesheet" href="styles/academic-view.css?v=20261220-course-information-ui">
 <script defer src="scripts/offline-prompt.js?v=1"></script>  <link rel="stylesheet" href="styles/material.css?v=11">
 </head>
 <body><div class="dayboard-loader" role="status" aria-label="Loading TheDayBoard"><span class="dayboard-loader-word" aria-hidden="true"><span>T</span><span>h</span><span>e</span><span>D</span><span>a</span><span>y</span><span>B</span><span>o</span><span>a</span><span>r</span><span>d</span></span></div>
@@ -98,12 +98,12 @@
         </div>
       </section>
       <section id="courseInformationView" class="academic-view-panel course-information-view" role="tabpanel" aria-labelledby="courseInformationTab" hidden>
-        <header class="course-information-heading"><div><p class="section-kicker">OFFICIAL COURSE DOCUMENTS</p><h2>Course information</h2><p>Browse course details by program and semester. Each CIF is linked to its official document.</p></div></header>
+        <header class="course-information-heading"><div><p class="section-kicker">COURSE FILES</p><h2>Course information</h2><p>Read course objectives, learning outcomes, syllabus topics, and references by program and semester.</p></div></header>
         <div class="course-information-controls">
-          <label>Program<select id="courseInformationProgram" disabled><option>Loading…</option></select></label>
-          <label>Semester<select id="courseInformationSemester" disabled><option>Loading…</option></select></label>
+          <label>Program<select id="courseInformationProgram" disabled><option>Loading...</option></select></label>
+          <label>Semester<select id="courseInformationSemester" disabled><option>Loading...</option></select></label>
         </div>
-        <p id="courseInformationStatus" class="course-information-status" role="status" aria-live="polite">Loading course information…</p>
+        <p id="courseInformationStatus" class="course-information-status" role="status" aria-live="polite">Loading course information...</p>
         <div id="courseInformationCourses" class="course-information-courses"></div>
       </section>
       <section id="sgpaView" class="academic-view-panel academic-help" role="tabpanel" aria-labelledby="sgpaTab" hidden><div class="academic-help-heading"><div><p class="section-kicker">ACADEMIC HELP</p><h2 id="academicHelpTitle">Calculate your SGPA</h2></div><p>Pick a grade for each course. Credits are filled from the selected curriculum.</p></div><div class="grade-scale" aria-label="Grade point scale"><span>A <b>10</b></span><span>AB <b>9</b></span><span>B <b>8</b></span><span>BC <b>7</b></span><span>C <b>6</b></span><span>CD <b>5</b></span><span>D <b>4</b></span><span>F <b>0</b></span></div><div id="sgpaRows" class="sgpa-rows"></div><div class="sgpa-result"><div><span>SGPA</span><strong id="sgpaValue">0.00</strong></div><p id="sgpaSummary">Select grades to see your weighted average.</p></div></section>
