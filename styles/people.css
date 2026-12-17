@@ -123,7 +123,10 @@
 .send-message-form .attachment-button { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 1px solid var(--line); border-radius: 11px; color: var(--ink); font-size: 22px; cursor: pointer; }
 .send-message-form .attachment-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .attachment-name { max-width: 140px; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-.clear-attachment { padding: 4px 6px; border: 0; background: transparent; color: var(--accent); font: 700 10px Manrope,Arial,sans-serif; cursor: pointer; }
+.attachment-name:not(:empty) { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-muted); }
+.send-message-form .clear-attachment { display: grid; width: 26px; min-width: 26px; min-height: 26px; flex: 0 0 26px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); font: 700 15px/1 Manrope,Arial,sans-serif; cursor: pointer; }
+.send-message-form .clear-attachment:hover { transform: none; background: color-mix(in srgb,var(--red) 12%,var(--surface)); color: var(--red); }
+.send-message-form .clear-attachment:disabled { opacity: .45; cursor: wait; }
 .message-status-label { margin-left: auto; opacity: .8; font-size: 10px; }
 .message-bubble time { display: block; min-width: 0; opacity: .7; font: 9px "DM Mono",monospace; }
 .message-receipt { display: inline-flex; min-width: 14px; align-items: center; justify-content: center; color: var(--muted); }

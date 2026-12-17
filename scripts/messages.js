@@ -45,6 +45,15 @@ if (list) {
   let messageRetentionDays = 7;
   let messageEditWindowMinutes = 15;
   let attachmentUrlTtlSeconds = 3600;
+  const updateComposerState = () => {
+    const hasConversation = Boolean(currentId);
+    body.disabled = !hasConversation || !canSendMessages;
+    if (attachmentInput) attachmentInput.disabled = !hasConversation || !canSendMessages || sendInProgress;
+    if (clearAttachment) clearAttachment.hidden = !selectedAttachment;
+    if (clearAttachment) clearAttachment.disabled = sendInProgress;
+    const submit = form.querySelector("button[type='submit']");
+    submit.disabled = !hasConversation || !canSendMessages || sendInProgress || (!body.value.trim() && !selectedAttachment);
+  };
   let typingChannel = null;
   let typingConversationId = null;
   let typingChannelReady = false;
@@ -202,9 +211,9 @@ if (list) {
   attachmentInput?.addEventListener("change", () => {
     selectedAttachment = attachmentInput.files?.[0] || null;
     attachmentName.textContent = selectedAttachment?.name || "";
-    clearAttachment.hidden = !selectedAttachment;
+    updateComposerState();
   });
-  clearAttachment?.addEventListener("click", () => { selectedAttachment = null; attachmentInput.value = ""; attachmentName.textContent = ""; clearAttachment.hidden = true; attachmentInput.focus(); });
+  clearAttachment?.addEventListener("click", () => { selectedAttachment = null; attachmentInput.value = ""; attachmentName.textContent = ""; updateComposerState(); attachmentInput.focus(); });
   back?.addEventListener("click", () => {
     currentId = "";
     setTypingConversation("");
@@ -218,6 +227,7 @@ if (list) {
   body.addEventListener("input", () => {
     resizeComposer();
     recordTypingActivity();
+    updateComposerState();
   });
   resizeComposer();
   const markConversationRead = async (conversationId) => {
@@ -525,8 +535,7 @@ if (list) {
     heading.textContent = conversation
       ? `${conversation.display_name || (conversation.username ? `@${conversation.username}` : "Student")}${conversation.username ? ` · @${conversation.username}` : ""}`
       : "Choose a conversation";
-    body.disabled = !conversation || !canSendMessages; form.querySelector("button[type='submit']").disabled = !conversation || !canSendMessages || sendInProgress;
-    if (attachmentInput) attachmentInput.disabled = !conversation || !canSendMessages || sendInProgress;
+    updateComposerState();
     if (!conversation) {
       thread.replaceChildren();
       renderedConversationId = null;
@@ -648,6 +657,7 @@ if (list) {
     const profileResult = await supabase.from("user_profiles").select("username").eq("id", session.user.id).maybeSingle();
     canSendMessages = Boolean(!profileResult.error && profileResult.data?.username?.trim());
     profilePrompt.hidden = canSendMessages;
+    updateComposerState();
     if (enabledResult.data?.value === "false") { status.textContent = "Private messages are currently unavailable."; form.hidden = true; }
     else status.textContent = "Only conversation participants can view messages. Admins may review them for moderation.";
     form.addEventListener("submit", async (event) => {
@@ -655,15 +665,16 @@ if (list) {
       if (!canSendMessages) { profilePrompt.hidden = false; return; }
       const button = form.querySelector("button[type='submit']"); button.disabled = true;
       sendInProgress = true;
+      updateComposerState();
       const conversationId = currentId;
       let attachmentPath = null;
       if (selectedAttachment) {
         if (!allowedAttachmentTypes.has(selectedAttachment.type) || !maxAttachmentBytes || selectedAttachment.size > maxAttachmentBytes) {
-          status.textContent = "This file type or size is not allowed."; sendInProgress = false; button.disabled = false; return;
+          status.textContent = "This file type or size is not allowed."; sendInProgress = false; updateComposerState(); return;
         }
         attachmentPath = `${conversationId}/${session.user.id}/${crypto.randomUUID()}`;
         const { error: uploadError } = await supabase.storage.from("direct-message-attachments").upload(attachmentPath, selectedAttachment, { contentType: selectedAttachment.type, upsert: false });
-        if (uploadError) { status.textContent = `Attachment could not be uploaded: ${uploadError.message}`; sendInProgress = false; button.disabled = false; return; }
+        if (uploadError) { status.textContent = `Attachment could not be uploaded: ${uploadError.message}`; sendInProgress = false; updateComposerState(); return; }
       }
       const pendingBubble = createMessageBubble({
         sender_id: session.user.id,
@@ -685,7 +696,7 @@ if (list) {
         .select("id,created_at")
         .single();
       sendInProgress = false;
-      button.disabled = !currentId;
+      updateComposerState();
       if (error) {
         pendingBubble.remove();
         if (attachmentPath) await supabase.storage.from("direct-message-attachments").remove([attachmentPath]);
@@ -694,6 +705,7 @@ if (list) {
           resizeComposer();
           recordTypingActivity();
         }
+        updateComposerState();
         status.textContent = `Message could not be sent: ${error.message}`;
         console.error("Direct message could not be sent.", error);
         return;
@@ -701,6 +713,7 @@ if (list) {
       pendingBubble.remove();
       void renderThread();
       if (selectedAttachment) { selectedAttachment = null; attachmentInput.value = ""; attachmentName.textContent = ""; clearAttachment.hidden = true; }
+      updateComposerState();
       replyToId = null; form.querySelector(".reply-draft")?.remove();
       status.textContent = "Message sent.";
       void loadConversations(false);
