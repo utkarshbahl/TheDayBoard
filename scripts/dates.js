@@ -11,43 +11,38 @@ const plusDays = (date, count) => { const next = new Date(date); next.setUTCDate
 const monthLabel = new Intl.DateTimeFormat("en-IN", { month: "long", timeZone: "UTC" });
 const dateLabel = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 const weekdayLabel = new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "UTC" });
+const dateTooltip = document.createElement("div");
+dateTooltip.className = "date-tooltip";
+dateTooltip.id = "dateTooltip";
+dateTooltip.setAttribute("role", "tooltip");
+dateTooltip.hidden = true;
+document.body.append(dateTooltip);
 let dates = [];
 let yearsWithData = new Set();
 let loadError = false;
-let expandedCell = null;
-let pinnedCell = null;
+let pinnedTooltip = false;
 
-function expandDateCell(cell, pin = false) {
-  if (expandedCell === cell) {
-    if (pin) pinnedCell = cell;
-    return;
-  }
-  if (expandedCell && expandedCell !== cell) collapseDateCell(expandedCell);
+function showDateTooltip(cell) {
+  document.querySelectorAll(".date-day[aria-describedby='dateTooltip']").forEach((other) => {
+    if (other !== cell) other.removeAttribute("aria-describedby");
+  });
+  dateTooltip.textContent = cell.dataset.tooltip || "";
+  dateTooltip.hidden = false;
+  dateTooltip.dataset.cell = cell.dataset.date;
+  cell.setAttribute("aria-describedby", dateTooltip.id);
   const rect = cell.getBoundingClientRect();
-  expandedCell = cell;
-  if (pin) pinnedCell = cell;
-  const info = cell.querySelector(".date-cell-info");
-  info.hidden = false;
-  cell.classList.add("is-expanded");
-  cell.setAttribute("aria-expanded", "true");
-
-  const width = cell.offsetWidth;
-  const height = cell.offsetHeight;
-  const left = Math.max(12, Math.min(innerWidth - width - 12, rect.left + rect.width / 2 - width / 2));
-  const top = rect.top - height - 8 >= 8 ? rect.top - height - 8 : Math.min(innerHeight - height - 12, rect.bottom + 8);
-  cell.style.left = `${left}px`;
-  cell.style.top = `${Math.max(8, top)}px`;
+  const below = rect.top < 115;
+  dateTooltip.classList.toggle("is-below", below);
+  const halfWidth = Math.min(dateTooltip.offsetWidth / 2 + 10, innerWidth / 2 - 8);
+  dateTooltip.style.left = `${Math.max(halfWidth, Math.min(innerWidth - halfWidth, rect.left + rect.width / 2))}px`;
+  dateTooltip.style.top = `${below ? rect.bottom + 8 : rect.top - 8}px`;
 }
 
-function collapseDateCell(cell = expandedCell) {
-  if (!cell) return;
-  cell.classList.remove("is-expanded");
-  cell.setAttribute("aria-expanded", "false");
-  cell.querySelector(".date-cell-info").hidden = true;
-  cell.style.removeProperty("left");
-  cell.style.removeProperty("top");
-  if (pinnedCell === cell) pinnedCell = null;
-  if (expandedCell === cell) expandedCell = null;
+function hideDateTooltip() {
+  pinnedTooltip = false;
+  dateTooltip.hidden = true;
+  delete dateTooltip.dataset.cell;
+  document.querySelectorAll(".date-day[aria-describedby='dateTooltip']").forEach((cell) => cell.removeAttribute("aria-describedby"));
 }
 
 
@@ -97,52 +92,32 @@ function renderMonth(year, month, dateMap) {
     const cell = document.createElement(events.length ? "button" : "span");
     const eventTypes = new Set(events.map((event) => event.date_type));
     cell.className = `date-day${weekend ? " is-weekend" : ""}${[...eventTypes].map((type) => ` is-${type}`).join("")}`;
-    const number = document.createElement("span");
-    number.className = "date-cell-number";
-    number.textContent = String(day);
-    cell.append(number);
+    cell.textContent = String(day);
     const accessibleDate = `${weekdayLabel.format(date)}, ${dateLabel.format(date)}`;
     const descriptions = events.map((event) => event.details ? `${event.title}: ${event.details}` : event.title);
     cell.setAttribute("aria-label", events.length ? `${accessibleDate}: ${descriptions.join("; ")}` : accessibleDate);
     if (events.length) {
+      const names = descriptions.join("\n");
       cell.type = "button";
       cell.tabIndex = 0;
       cell.dataset.date = key;
-      cell.setAttribute("aria-expanded", "false");
-      const info = document.createElement("span");
-      info.className = "date-cell-info";
-      info.hidden = true;
-      const dateHeading = document.createElement("strong");
-      dateHeading.className = "date-cell-info-date";
-      dateHeading.textContent = accessibleDate;
-      info.append(dateHeading);
-      events.forEach((event) => {
-        const item = document.createElement("span");
-        item.className = "date-cell-info-event";
-        const title = document.createElement("b");
-        title.textContent = event.title;
-        item.append(title);
-        if (event.details) {
-          const details = document.createElement("small");
-          details.textContent = event.details;
-          item.append(details);
-        }
-        info.append(item);
-      });
-      cell.append(info);
+      cell.dataset.tooltip = names;
       cell.addEventListener("pointerenter", (event) => {
-        if (event.pointerType !== "touch") expandDateCell(cell);
+        if (event.pointerType !== "touch") showDateTooltip(cell);
       });
       cell.addEventListener("pointerleave", () => {
-        if (!pinnedCell && document.activeElement !== cell) collapseDateCell(cell);
+        if (!pinnedTooltip && document.activeElement !== cell) hideDateTooltip();
       });
-      cell.addEventListener("focus", () => expandDateCell(cell));
+      cell.addEventListener("focus", () => showDateTooltip(cell));
       cell.addEventListener("blur", () => {
-        if (!pinnedCell) collapseDateCell(cell);
+        if (!pinnedTooltip) hideDateTooltip();
       });
       cell.addEventListener("click", () => {
-        if (pinnedCell === cell) collapseDateCell(cell);
-        else expandDateCell(cell, true);
+        if (pinnedTooltip && dateTooltip.dataset.cell === key) hideDateTooltip();
+        else {
+          pinnedTooltip = true;
+          showDateTooltip(cell);
+        }
       });
     }
     grid.append(cell);
@@ -152,10 +127,10 @@ function renderMonth(year, month, dateMap) {
 }
 
 document.addEventListener("pointerdown", (event) => {
-  if (pinnedCell && !event.target.closest(".date-day.is-expanded")) collapseDateCell(pinnedCell);
+  if (pinnedTooltip && !event.target.closest(".date-day[data-tooltip]")) hideDateTooltip();
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && expandedCell) collapseDateCell(expandedCell);
+  if (event.key === "Escape" && !dateTooltip.hidden) hideDateTooltip();
 });
 
 function render() {
