@@ -1,11 +1,7 @@
 import { supabase } from "./supabase.js";
 
-const form = document.querySelector("#codingProfileForm");
-const status = document.querySelector("#codingFormStatus");
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
-const signIn = document.querySelector("#codingSignIn");
-let session = null;
 let profiles = [];
 const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const format = (value) => value == null ? "—" : Number(value).toLocaleString();
@@ -76,31 +72,5 @@ async function loadStats(people) {
   boardStatus.textContent = "Ranked by combined accepted problems reported by both platforms. Ratings are shown separately because platform rating scales differ.";
 }
 
-async function loadOwnProfile() {
-  if (!session) { form.hidden = true; signIn.hidden = false; return; }
-  signIn.hidden = true;
-  form.hidden = false;
-  const { data, error } = await supabase.from("coding_profiles").select("codeforces_handle, leetcode_username").eq("user_id", session.user.id).maybeSingle();
-  if (error && error.code !== "PGRST116") throw error;
-  document.querySelector("#cfHandle").value = data?.codeforces_handle || "";
-  document.querySelector("#lcHandle").value = data?.leetcode_username || "";
-}
-
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (!session) return;
-  const codeforces_handle = document.querySelector("#cfHandle").value.trim();
-  const leetcode_username = document.querySelector("#lcHandle").value.trim();
-  if (!/^[\w.-]{1,40}$/.test(codeforces_handle || "ok") || !/^[\w.-]{1,40}$/.test(leetcode_username || "ok")) { status.textContent = "Use a valid public username for each platform."; return; }
-  status.textContent = "Saving…";
-  const payload = { user_id: session.user.id, codeforces_handle: codeforces_handle || null, leetcode_username: leetcode_username || null, updated_at: new Date().toISOString() };
-  const { error } = await supabase.from("coding_profiles").upsert(payload, { onConflict: "user_id" });
-  status.textContent = error ? `Could not save: ${error.message}` : "Handles saved.";
-  if (!error) await loadProfiles();
-});
-
 document.querySelector("#refreshCodingBoard").addEventListener("click", () => loadProfiles().catch((error) => { rows.innerHTML = `<tr><td colspan="6">Could not load leaderboard: ${escapeHTML(error.message)}</td></tr>`; }));
-supabase.auth.onAuthStateChange((_event, nextSession) => { session = nextSession; void loadOwnProfile().catch((error) => { status.textContent = `Could not load your handles: ${error.message}`; }); });
-const { data: auth } = await supabase.auth.getSession();
-session = auth.session;
-await Promise.all([loadOwnProfile().catch((error) => { status.textContent = `Could not load your handles: ${error.message}`; }), loadProfiles().catch((error) => { rows.innerHTML = `<tr><td colspan="6">Could not load leaderboard: ${escapeHTML(error.message)}</td></tr>`; })]);
+await loadProfiles().catch((error) => { rows.innerHTML = `<tr><td colspan="6">Could not load leaderboard: ${escapeHTML(error.message)}</td></tr>`; });

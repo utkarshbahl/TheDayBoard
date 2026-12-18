@@ -48,6 +48,8 @@ const el = {
   displayNameInput: document.querySelector("#displayNameInput"),
   displayNameCount: document.querySelector("#displayNameCount"),
   displayNameFeedback: document.querySelector("#displayNameFeedback"),
+  codeforcesHandleInput: document.querySelector("#codeforcesHandleInput"),
+  leetcodeUsernameInput: document.querySelector("#leetcodeUsernameInput"),
   usernameInput: document.querySelector("#usernameInput"),
   usernameStatusBadge: document.querySelector("#usernameStatusBadge"),
   usernameFeedback: document.querySelector("#usernameFeedback"),
@@ -576,6 +578,14 @@ async function loadProfileForSession(session) {
 
   el.displayNameInput.value = draftState.displayName;
   el.usernameInput.value = draftState.username;
+  const { data: codingProfile, error: codingProfileError } = await supabase
+    .from("coding_profiles")
+    .select("codeforces_handle, leetcode_username")
+    .eq("user_id", session.user.id)
+    .maybeSingle();
+  if (codingProfileError) console.warn("Could not load coding handles.", codingProfileError);
+  if (el.codeforcesHandleInput) el.codeforcesHandleInput.value = codingProfile?.codeforces_handle || "";
+  if (el.leetcodeUsernameInput) el.leetcodeUsernameInput.value = codingProfile?.leetcode_username || "";
   el.saveMessage.textContent = "";
   refreshPreview();
   scheduleUsernameCheck(true);
@@ -619,6 +629,16 @@ async function handleSave(event) {
     usernameState.checkedUsername === handleCheck.normalized
   ) {
     el.usernameInput.focus();
+    return;
+  }
+
+  const codeforcesHandle = el.codeforcesHandleInput?.value.trim() || "";
+  const leetcodeUsername = el.leetcodeUsernameInput?.value.trim() || "";
+  const validPublicHandle = /^[\w.-]{1,40}$/;
+  if ((codeforcesHandle && !validPublicHandle.test(codeforcesHandle)) || (leetcodeUsername && !validPublicHandle.test(leetcodeUsername))) {
+    el.saveMessage.textContent = "Use valid platform handles, or leave a field blank.";
+    el.saveMessage.dataset.tone = "error";
+    (codeforcesHandle && !validPublicHandle.test(codeforcesHandle) ? el.codeforcesHandleInput : el.leetcodeUsernameInput)?.focus();
     return;
   }
 
@@ -670,6 +690,14 @@ async function handleSave(event) {
       }
       throw error;
     }
+
+    const { error: codingSaveError } = await supabase.from("coding_profiles").upsert({
+      user_id: currentSession.user.id,
+      codeforces_handle: codeforcesHandle || null,
+      leetcode_username: leetcodeUsername || null,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "user_id" });
+    if (codingSaveError) throw new Error(`Profile saved, but coding handles could not be saved: ${codingSaveError.message}`);
 
     savedState = {
       displayName: data.display_name || nameCheck.normalized,

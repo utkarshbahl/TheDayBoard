@@ -222,6 +222,22 @@
               </label>
             </section>
 
+            <section class="profile-section" aria-labelledby="codingProfilesTitle">
+              <div class="profile-section-head">
+                <h2 id="codingProfilesTitle">Coding profiles</h2>
+                <span class="profile-section-note">Optional</span>
+              </div>
+              <p class="field-feedback">Add public handles to appear on the campus coding leaderboard. They are shown only while your profile is discoverable.</p>
+              <div class="profile-field">
+                <label for="codeforcesHandleInput">Codeforces handle</label>
+                <input id="codeforcesHandleInput" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. tourist">
+              </div>
+              <div class="profile-field">
+                <label for="leetcodeUsernameInput">LeetCode username</label>
+                <input id="leetcodeUsernameInput" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. leetcoder">
+              </div>
+            </section>
+
             <div class="profile-submit-bar">
               <button id="saveProfileBtn" type="submit" class="profile-save-btn">Save profile</button>
               <p id="profileSaveMessage" class="profile-save-message" role="status" aria-live="polite"></p>
