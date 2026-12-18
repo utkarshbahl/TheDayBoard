@@ -155,7 +155,7 @@
 .send-message-form textarea { min-height: 40px; max-height: 160px; flex: 1; padding: 8px 13px; border: 1px solid var(--line); border-radius: 12px; outline-color: var(--accent); background: var(--surface); color: var(--ink); font: 12px/1.4 Manrope,Arial,sans-serif; resize: none; overflow-y: hidden; }
 .thread-heading { display: flex; align-items: center; gap: 8px; }
 .thread-back { display: none; }
-#messagesStatus { position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+#messagesStatus { min-height: 19px; margin: 8px 2px 0; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
 .reply-draft { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-left: 2px solid var(--accent); background: var(--surface-muted); color: var(--muted); font-size: 11px; }
 .message-profile-prompt { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-muted); color: var(--muted); font-size: 12px; line-height: 1.5; }
 .message-profile-prompt a { margin-left: 5px; color: var(--accent); font-weight: 800; text-decoration: none; }
