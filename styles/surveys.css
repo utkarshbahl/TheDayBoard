@@ -82,7 +82,7 @@
   border-radius: 10px;
   background: var(--surface);
   color: var(--ink);
-  font: 14px Manrope, Arial, sans-serif;
+  font: 14px var(--font-sans);
 }
 
 .survey-card textarea {
@@ -98,7 +98,7 @@
   border-radius: 12px;
   background: var(--card-dark);
   color: var(--on-dark);
-  font: 800 13px Manrope, Arial, sans-serif;
+  font: 800 13px var(--font-sans);
   cursor: pointer;
 }
 html[data-theme="dusk"] .survey-submit {

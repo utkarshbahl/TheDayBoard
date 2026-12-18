@@ -48,14 +48,14 @@
 }
 
 .clubs-pulse strong {
-  font: 700 32px "DM Mono", monospace;
+  font: 700 32px var(--font-mono);
   letter-spacing: -1.5px;
 }
 
 .clubs-pulse span {
   margin-top: 7px;
   color: var(--muted);
-  font: 10px "DM Mono", monospace;
+  font: 10px var(--font-mono);
   letter-spacing: .7px;
   text-transform: uppercase;
 }
@@ -83,7 +83,7 @@
   border-radius: 999px;
   background: var(--glass);
   color: var(--ink);
-  font: 700 12px Manrope, Arial, sans-serif;
+  font: 700 12px var(--font-sans);
   cursor: pointer;
   box-shadow: var(--glass-highlight);
   backdrop-filter: blur(14px);
@@ -114,7 +114,7 @@ html[data-theme="dusk"] .club-filter.is-active {
 .club-count {
   margin: 18px 0 14px;
   color: var(--muted);
-  font: 11px "DM Mono", monospace;
+  font: 11px var(--font-mono);
 }
 
 .club-directory {
@@ -140,7 +140,7 @@ html[data-theme="dusk"] .club-filter.is-active {
 
 .club-group-heading span {
   color: var(--muted);
-  font: 10px "DM Mono", monospace;
+  font: 10px var(--font-mono);
   white-space: nowrap;
 }
 
@@ -172,7 +172,7 @@ html[data-theme="dusk"] .club-filter.is-active {
 
 .club-card-category {
   color: var(--accent);
-  font: 800 9px "DM Mono", monospace;
+  font: 800 9px var(--font-mono);
   letter-spacing: 1.2px;
   text-transform: uppercase;
 }
@@ -195,7 +195,7 @@ html[data-theme="dusk"] .club-filter.is-active {
   margin-top: auto !important;
   padding-top: 16px;
   color: var(--ink) !important;
-  font: 700 10px "DM Mono", monospace;
+  font: 700 10px var(--font-mono);
   letter-spacing: .4px;
   text-transform: uppercase;
 }

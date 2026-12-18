@@ -65,7 +65,7 @@
   background: var(--card-dark);
   color: var(--on-dark);
   border: 1.5px solid var(--accent);
-  font: 700 11px "DM Mono", monospace;
+  font: 700 11px var(--font-mono);
   flex: 0 0 34px;
 }
 
@@ -83,7 +83,7 @@
 }
 
 .home-profile-chip-copy strong {
-  font: 700 12px "DM Mono", monospace;
+  font: 700 12px var(--font-mono);
   color: var(--ink);
 }
 
@@ -167,7 +167,7 @@
 
 .dashboard-label {
   color: var(--muted);
-  font: 800 9px "DM Mono", monospace;
+  font: 800 9px var(--font-mono);
   letter-spacing: 1px;
 }
 
@@ -196,7 +196,7 @@
   right: 15px;
   bottom: 13px;
   color: var(--accent);
-  font: 18px "DM Mono", monospace;
+  font: 18px var(--font-mono);
 }
 
 .dashboard-status {
@@ -239,7 +239,7 @@
   border-radius: 999px;
   background: var(--surface);
   color: var(--muted);
-  font: 700 11px Manrope, Arial, sans-serif;
+  font: 700 11px var(--font-sans);
   cursor: pointer;
 }
 
@@ -315,7 +315,7 @@
 
 .service-number {
   color: var(--muted);
-  font: 700 10px "DM Mono", monospace;
+  font: 700 10px var(--font-mono);
   letter-spacing: 1px;
 }
 
@@ -341,7 +341,7 @@
   right: 17px;
   bottom: 14px;
   color: var(--accent);
-  font: 20px "DM Mono", monospace;
+  font: 20px var(--font-mono);
   font-style: normal;
 }
 

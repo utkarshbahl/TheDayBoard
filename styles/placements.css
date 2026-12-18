@@ -29,7 +29,7 @@
 
 .placements-updated {
   margin-top: 10px !important;
-  font: 10px "DM Mono", monospace !important;
+  font: 10px var(--font-mono) !important;
 }
 
 .placement-stats {
@@ -52,14 +52,14 @@
 .placement-stat span {
   display: block;
   color: var(--muted);
-  font: 10px "DM Mono", monospace;
+  font: 10px var(--font-mono);
   letter-spacing: 1px;
 }
 
 .placement-stat strong {
   display: block;
   margin-top: 10px;
-  font: 700 28px/1.1 "DM Mono", monospace;
+  font: 700 28px/1.1 var(--font-mono);
   letter-spacing: -1.5px;
 }
 
@@ -82,7 +82,7 @@
   display: grid;
   gap: 6px;
   color: var(--muted);
-  font: 800 10px "DM Mono", monospace;
+  font: 800 10px var(--font-mono);
   letter-spacing: .7px;
 }
 
@@ -95,7 +95,7 @@
   border-radius: 9px;
   background: var(--surface);
   color: var(--ink);
-  font: 13px Manrope, Arial, sans-serif;
+  font: 13px var(--font-sans);
 }
 
 .placement-toolbar a {
@@ -156,7 +156,7 @@
   padding: 4px 9px;
   border-radius: 999px;
   background: var(--surface-muted);
-  font: 800 10px "DM Mono", monospace;
+  font: 800 10px var(--font-mono);
 }
 
 .placement-status.is-completed {

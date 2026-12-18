@@ -21,9 +21,6 @@ const themeLabel = themeToggle?.querySelector("[data-theme-toggle-label]");
 
 const themeKey = "lnmiit-theme";
 const root = document.documentElement;
-const themeStyle = document.createElement("style");
-themeStyle.textContent = ".theme-toggle[hidden]{display:none!important}";
-document.head.append(themeStyle);
 const requestedReturn = new URLSearchParams(window.location.search).get("return");
 const returnUrl = requestedReturn?.startsWith("/") && !requestedReturn.startsWith("//")
   ? new URL(requestedReturn, window.location.origin)

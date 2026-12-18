@@ -31,12 +31,6 @@ const addUnavailableMessage = (label) => {
     <h1>${label} is currently unavailable.</h1>
     <p>Please check back later.</p>
   `;
-  message.style.cssText =
-    "max-width:760px;margin:80px auto;padding:38px;border:1px solid var(--line);border-radius:12px;background:var(--surface);";
-  message.querySelector("h1").style.cssText =
-    "margin:0;font-size:clamp(30px,5vw,51px);letter-spacing:-2px;line-height:1.05;";
-  message.querySelector("p:last-child").style.cssText =
-    "margin:16px 0 0;color:var(--muted);";
   document.querySelector("main")?.append(message);
 };
 

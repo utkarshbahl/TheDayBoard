@@ -6,9 +6,22 @@ import "./traffic.js?v=20261216-registry";
 
 const byId = (id) => document.getElementById(id);
 
-const navigationStyle = document.createElement("style");
-navigationStyle.textContent = ".staff-page .nav{gap:18px}.staff-page .staff-link{margin-left:auto;white-space:nowrap}";
-document.head.append(navigationStyle);
+const THEME_KEY = "lnmiit-theme";
+const root = document.documentElement;
+const themeToggle = document.querySelector(".theme-toggle");
+const themeLabel = themeToggle?.querySelector("[data-theme-toggle-label]");
+const syncTheme = (theme) => {
+  const isDusk = theme === "dusk";
+  root.dataset.theme = isDusk ? "dusk" : "light";
+  themeToggle?.setAttribute("aria-pressed", String(isDusk));
+  if (themeLabel) themeLabel.textContent = isDusk ? "Dark" : "Light";
+};
+syncTheme(root.dataset.theme === "dusk" ? "dusk" : "light");
+themeToggle?.addEventListener("click", () => {
+  const next = root.dataset.theme === "dusk" ? "light" : "dusk";
+  try { localStorage.setItem(THEME_KEY, next); } catch {}
+  syncTheme(next);
+});
 
 function showUpdatePanel() {
   byId("loginPanel").classList.add("hidden");
@@ -48,7 +61,7 @@ byId("updateForm").addEventListener("submit", async (event) => {
   const { error } = await supabase.from("laundry_status").update({ ready_token: Number(byId("newNumber").value) }).eq("id", 1);
   button.disabled = false;
   button.textContent = "Update live board";
-  byId("updateMessage").style.color = error ? "#b94331" : "#438022";
+  byId("updateMessage").dataset.tone = error ? "error" : "success";
   byId("updateMessage").textContent = error ? `Could not update: ${error.message}` : "Done! Students can see the new number.";
   if (!error) void sendPushEvent(supabase, { action: "laundry" });
 });

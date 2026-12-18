@@ -38,13 +38,7 @@ const apiRequest = async (session, body = null) => {
   return data;
 };
 
-const ensureStyles = () => {
-  if (document.getElementById("pushNotificationsStyle")) return;
-  const style = document.createElement("style");
-  style.id = "pushNotificationsStyle";
-  style.textContent = `.push-notifications-toggle{min-height:38px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:700 11px Manrope,Arial,sans-serif;cursor:pointer;white-space:nowrap}.push-notifications-toggle:disabled{opacity:.6;cursor:wait}@media(max-width:600px){.push-notifications-toggle{max-width:106px;overflow:hidden;text-overflow:ellipsis;padding:5px 8px;font-size:10px}}`;
-  document.head.append(style);
-};
+const ensureStyles = () => {};
 
 export function mountPushNotifications(session) {
   document.querySelectorAll(`.${CONTROL_CLASS}`).forEach((button) => button.remove());
