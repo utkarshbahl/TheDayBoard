@@ -1,4 +1,4 @@
-import "./section-visibility.js?v=20261218-analyzer-visibility";
+import "./section-visibility.js?v=20261216-registry-v2";
 import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";

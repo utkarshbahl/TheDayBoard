@@ -69,7 +69,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Other", description: "Explore Wi-Fi tools and campus services." },
   },
   { id: "speed-test", path: "/speed-test", title: "Wi-Fi Speed Test", trackTraffic: true, visibilityKey: "other" },
-  { id: "instagram-analyzer", path: "/instagram-analyzer", title: "Instagram Account Analyzer", trackTraffic: true, visibilityKey: "instagram-analyzer", visibilityControl: true, parentVisibilityKey: "other" },
+  { id: "instagram-analyzer", path: "/instagram-analyzer", title: "Instagram Account Analyzer", trackTraffic: true, visibilityKey: "other" },
   {
     id: "lost-found", path: "/lost-found", title: "Lost & Found", trackTraffic: true,
     visibilityKey: "lost-found", visibilityControl: true,
@@ -130,7 +130,7 @@ export const PAGE_SECTION_ROUTES = Object.fromEntries(
       const pages = SITE_SECTIONS.filter((section) => section.path && visibilityKeyOf(section) === key);
       const controller = SITE_SECTIONS.find((section) => section.visibilityControl && visibilityKeyOf(section) === key);
       return [key, pages.length === 1
-        ? { path: pages[0].path, label: controller?.title ?? pages[0].title, parentKey: pages[0].parentVisibilityKey }
+        ? { path: pages[0].path, label: controller?.title ?? pages[0].title }
         : { paths: pages.map((page) => page.path), label: controller?.title ?? pages[0].title }];
     }),
 );

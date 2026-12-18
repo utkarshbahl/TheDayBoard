@@ -52,9 +52,7 @@ function applyVisibility(rows) {
     element.hidden = visibility.get(element.dataset.feature) === false;
   });
   const currentSection = getSectionKey(currentPath);
-  const parentSection = currentSection ? sections[currentSection]?.parentKey : null;
-  const isPublic = !currentSection
-    || (visibility.get(currentSection) !== false && (!parentSection || visibility.get(parentSection) !== false));
+  const isPublic = !currentSection || visibility.get(currentSection) !== false;
   const main = document.querySelector("main");
   if (isPublic) {
     main?.querySelectorAll('[data-section-visibility-hidden="true"]').forEach((element) => {

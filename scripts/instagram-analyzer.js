@@ -1,4 +1,7 @@
+import { supabase } from "./supabase.js";
+
 const panel = document.querySelector("#instagramAnalyzerPanel");
+const disabledNotice = document.querySelector("#instagramAnalyzerDisabled");
 const form = document.querySelector("#instagramExportForm");
 const fileInput = document.querySelector("#instagramExportFile");
 const analyzeButton = document.querySelector("#analyzeInstagramExport");
@@ -15,6 +18,12 @@ const MAX_ARCHIVE_BYTES = 100 * 1024 * 1024;
 const MAX_JSON_BYTES = 50 * 1024 * 1024;
 const MAX_TOTAL_JSON_BYTES = 100 * 1024 * 1024;
 let relationshipData = null;
+
+const settingResult = await supabase.from("site_settings").select("value").eq("key", "instagram_analyzer_enabled").maybeSingle();
+if (!settingResult.error && settingResult.data?.value === "false") {
+  panel.hidden = true;
+  disabledNotice.hidden = false;
+}
 
 const classifyFilename = (filename) => {
   const basename = filename.replaceAll("\\", "/").split("/").pop().toLowerCase();
