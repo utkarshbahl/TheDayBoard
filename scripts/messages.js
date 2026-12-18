@@ -762,8 +762,8 @@ if (list) {
       inboxSearch: messageSettings.private_message_inbox_search_enabled !== "false",
     };
     attachmentUrlTtlSeconds = Math.max(300, Math.min(604800, Number(messageSettings.private_message_attachment_url_ttl_seconds) || 3600));
-    const maxAttachmentBytes = Number(messageSettings.private_message_attachment_max_bytes) || 0;
-    const allowedAttachmentTypes = new Set((messageSettings.private_message_attachment_mime_types || "").split(",").map((item) => item.trim()).filter(Boolean));
+    const maxAttachmentBytes = Number(messageSettings.private_message_attachment_max_bytes) || 10 * 1024 * 1024;
+    const allowedAttachmentTypes = new Set((messageSettings.private_message_attachment_mime_types || "image/jpeg,image/png,image/webp,application/pdf").split(",").map((item) => item.trim()).filter(Boolean));
     if (attachmentInput && allowedAttachmentTypes.size) attachmentInput.accept = [...allowedAttachmentTypes].join(",");
     syncFeatureControls();
     const profileResult = await supabase.from("user_profiles").select("username").eq("id", session.user.id).maybeSingle();
@@ -774,6 +774,7 @@ if (list) {
     else status.textContent = "Only conversation participants can view messages. Admins may review them for moderation.";
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (sendInProgress) return;
       let uploadedAttachments = [];
       let pendingBubble = null;
       let textToSend = "";
