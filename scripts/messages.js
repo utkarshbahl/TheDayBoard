@@ -466,7 +466,10 @@ if (list) {
       && (messageAttachments.length === 1
         ? message.body === messageAttachments[0].attachment_name
         : message.body === `${messageAttachments.length} attachments`);
-    if (hasImagesOnly && !message.deleted_at) text.hidden = true;
+    if (hasImagesOnly && !message.deleted_at) {
+      text.hidden = true;
+      article.classList.add("has-image-only");
+    }
     if (!message.deleted_at) messageAttachments.forEach((file) => {
       const isImage = file.attachment_type?.startsWith("image/");
       const attachment = document.createElement("a"); attachment.className = "message-attachment";

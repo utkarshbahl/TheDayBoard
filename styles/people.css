@@ -111,6 +111,7 @@
 .message-unread-separator span { font-weight: 800; }
 .message-bubble { position: relative; width: fit-content; min-width: min(190px,50%); max-width: min(calc(88% - 40px),680px); align-self: flex-start; padding: 8px 13px; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; background: var(--surface); }
 .message-bubble.is-mine { align-self: flex-end; border-color: transparent; border-radius: 14px 14px 4px 14px; background: var(--card-dark); color: var(--on-dark); }
+.message-bubble.has-image-only { width: fit-content; min-width: 0; }
 .message-bubble p { margin: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.4; white-space: pre-wrap; }
 .message-meta { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; margin-top: 3px; }
 .message-actions { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%); opacity: .78; }
@@ -125,6 +126,7 @@
 .message-attachment { display: block; margin-top: 8px; overflow-wrap: anywhere; color: var(--accent); }
 .message-attachment img { display: block; max-width: min(100%,420px); max-height: 340px; margin-bottom: 6px; border-radius: 10px; object-fit: contain; }
 .message-attachment.is-image-attachment { color: transparent; line-height: 0; }
+.message-bubble.has-image-only .message-attachment.is-image-attachment { display: inline-flex; width: fit-content; max-width: 100%; margin-top: 0; }
 .message-attachment.is-image-attachment img { margin-bottom: 0; }
 .message-reply { max-width: 50ch; overflow: hidden; margin: 0 0 8px; padding: 6px 9px; border-left: 2px solid var(--accent); border-radius: 4px; background: color-mix(in srgb,var(--surface-muted) 65%,transparent); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .send-message-form .attachment-button { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 1px solid var(--line); border-radius: 11px; color: var(--ink); font-size: 22px; cursor: pointer; }
