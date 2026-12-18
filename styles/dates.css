@@ -6,6 +6,7 @@
 
 /* Compact year view: all twelve Monday-to-Sunday month grids stay visible. */
 .dates-calendar{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.date-calendar-loading{grid-column:1/-1;margin:0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-size:13px}
 .date-month{background:var(--surface);border-color:var(--line);color:var(--ink)}
 .date-month-grid{gap:3px}
 .date-weekday{aspect-ratio:auto;min-height:20px;font-size:9px}
