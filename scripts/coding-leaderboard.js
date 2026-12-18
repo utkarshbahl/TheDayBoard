@@ -40,9 +40,16 @@ async function loadStats(people) {
         const statusResponse = await fetch(`https://codeforces.com/api/user.status?handle=${encodeURIComponent(person.codeforces_handle)}`);
         const submissions = await statusResponse.json();
         if (submissions.status === "OK") {
-          const solved = submissions.result.filter((item) => item.verdict === "OK").length;
-          row.querySelector(".cf-solved").textContent = format(solved);
-          score.cfSolved = solved;
+          const solved = new Set(submissions.result
+            .filter((item) => item.verdict === "OK")
+            .map(({ problem }) => {
+              const index = problem.index || problem.name;
+              if (problem.contestId != null) return `contest:${problem.contestId}:${index}`;
+              if (problem.problemsetName) return `set:${problem.problemsetName}:${index}`;
+              return `problem:${problem.name || index}`;
+            }));
+          row.querySelector(".cf-solved").textContent = format(solved.size);
+          score.cfSolved = solved.size;
         }
       } catch { row.querySelector(".cf-rating").textContent = "Unavailable"; }
       await pause(2100);
