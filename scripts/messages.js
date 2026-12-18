@@ -771,7 +771,7 @@ if (list) {
     profilePrompt.hidden = canSendMessages;
     updateComposerState();
     if (enabledResult.data?.value === "false") { status.textContent = "Private messages are currently unavailable."; form.hidden = true; }
-    else status.textContent = "Only conversation participants can view messages. Admins may review them for moderation.";
+    else status.textContent = "";
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (sendInProgress) return;

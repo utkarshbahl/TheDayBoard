@@ -17,14 +17,14 @@ with check (
     select 1 from public.site_settings
     where key = 'private_message_attachments_enabled' and value = 'false'
   )
-  and coalesce(
-    (metadata->>'size') ~ '^[0-9]+$'
-      and (metadata->>'size')::bigint <= coalesce((
-        select case when value ~ '^[0-9]{1,18}$' then value::bigint end
-        from public.site_settings where key = 'private_message_attachment_max_bytes'
-      ), 10485760),
-    false
-  )
+  and case
+    when coalesce(metadata->>'contentLength', metadata->>'size') ~ '^[0-9]+$'
+    then coalesce(metadata->>'contentLength', metadata->>'size')::bigint <= coalesce((
+      select case when value ~ '^[0-9]{1,18}$' then value::bigint end
+      from public.site_settings where key = 'private_message_attachment_max_bytes'
+    ), 10485760)
+    else false
+  end
   and coalesce(
     metadata->>'mimetype' = any(string_to_array(coalesce((
       select value from public.site_settings
