@@ -140,11 +140,12 @@ function render() {
   const yearRows = dates.filter((item) => item.starts_on.slice(0, 4) === String(year) || (item.ends_on && item.ends_on.slice(0, 4) === String(year)));
   const dateMap = createDateMap(yearRows, year);
   calendar.replaceChildren(...Array.from({ length: 12 }, (_, month) => renderMonth(year, month, dateMap)));
-  const holidays = yearRows.filter((item) => item.date_type === "holiday").length;
-  const breaks = yearRows.filter((item) => item.date_type === "break").length;
-  const academicDates = yearRows.filter((item) => ["exam", "registration", "academic"].includes(item.date_type)).length;
-  const otherDates = yearRows.filter((item) => item.date_type === "other").length;
-  summary.innerHTML = `<article><span>HOLIDAYS</span><strong>${holidays}</strong></article><article><span>BREAKS</span><strong>${breaks}</strong></article><article><span>ACADEMIC DATES</span><strong>${academicDates}</strong></article><article><span>OTHER DATES</span><strong>${otherDates}</strong></article>`;
+  const countDays = (types) => [...dateMap.values()].filter((events) => events.some((event) => types.includes(event.date_type))).length;
+  const holidays = countDays(["holiday"]);
+  const breaks = countDays(["break"]);
+  const academicDates = countDays(["exam", "registration", "academic"]);
+  const otherDates = countDays(["other"]);
+  summary.innerHTML = `<article><span>HOLIDAY DAYS</span><strong>${holidays}</strong></article><article><span>BREAK DAYS</span><strong>${breaks}</strong></article><article><span>ACADEMIC DAYS</span><strong>${academicDates}</strong></article><article><span>OTHER DAYS</span><strong>${otherDates}</strong></article>`;
   const dataYears = [...yearsWithData].sort((a, b) => a - b);
   note.hidden = !loadError && yearRows.length > 0;
   note.textContent = loadError
