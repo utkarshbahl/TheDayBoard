@@ -124,6 +124,8 @@
 .message-reactions button[aria-pressed="true"] { border-color: var(--accent); }
 .message-attachment { display: block; margin-top: 8px; overflow-wrap: anywhere; color: var(--accent); }
 .message-attachment img { display: block; max-width: min(100%,420px); max-height: 340px; margin-bottom: 6px; border-radius: 10px; object-fit: contain; }
+.message-attachment.is-image-attachment { color: transparent; line-height: 0; }
+.message-attachment.is-image-attachment img { margin-bottom: 0; }
 .message-reply { max-width: 50ch; overflow: hidden; margin: 0 0 8px; padding: 6px 9px; border-left: 2px solid var(--accent); border-radius: 4px; background: color-mix(in srgb,var(--surface-muted) 65%,transparent); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .send-message-form .attachment-button { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 1px solid var(--line); border-radius: 11px; color: var(--ink); font-size: 22px; cursor: pointer; }
 .send-message-form .attachment-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

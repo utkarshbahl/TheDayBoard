@@ -457,21 +457,32 @@ if (list) {
     const meta = document.createElement("div");
     meta.className = "message-meta";
     meta.append(time);
-    article.append(text, meta);
+    article.append(text);
     const messageAttachments = message.attachments?.length
       ? message.attachments
       : (message.attachment_path ? [{ attachment_path: message.attachment_path, attachment_name: message.attachment_name, attachment_type: message.attachment_type }] : []);
+    const hasImagesOnly = messageAttachments.length > 0
+      && messageAttachments.every((file) => file.attachment_type?.startsWith("image/"))
+      && (messageAttachments.length === 1
+        ? message.body === messageAttachments[0].attachment_name
+        : message.body === `${messageAttachments.length} attachments`);
+    if (hasImagesOnly && !message.deleted_at) text.hidden = true;
     if (!message.deleted_at) messageAttachments.forEach((file) => {
+      const isImage = file.attachment_type?.startsWith("image/");
       const attachment = document.createElement("a"); attachment.className = "message-attachment";
-      attachment.textContent = file.attachment_name || "Download attachment"; attachment.target = "_blank"; attachment.rel = "noopener noreferrer";
-      attachment.href = "#"; attachment.setAttribute("aria-label", `Download attachment ${attachment.textContent}`);
+      if (isImage) attachment.classList.add("is-image-attachment");
+      else attachment.textContent = file.attachment_name || "Download attachment";
+      attachment.target = "_blank"; attachment.rel = "noopener noreferrer";
+      attachment.href = "#";
+      attachment.setAttribute("aria-label", isImage ? "Open attached photo" : `Download attachment ${attachment.textContent}`);
       void supabase.storage.from("direct-message-attachments").createSignedUrl(file.attachment_path, attachmentUrlTtlSeconds).then(({ data }) => {
         if (!data?.signedUrl) { attachment.removeAttribute("href"); attachment.setAttribute("aria-disabled", "true"); return; }
         attachment.href = data.signedUrl;
-        if (file.attachment_type?.startsWith("image/")) { const image = document.createElement("img"); image.src = data.signedUrl; image.alt = file.attachment_name || "Attached image"; image.loading = "lazy"; attachment.prepend(image); }
+        if (isImage) { const image = document.createElement("img"); image.src = data.signedUrl; image.alt = file.attachment_name || "Attached photo"; image.loading = "lazy"; attachment.prepend(image); }
       });
       article.append(attachment);
     });
+    article.append(meta);
     if (message.id !== undefined && !message.deleted_at && !pending) {
       const actions = document.createElement("details"); actions.className = "message-actions";
       const actionsToggle = document.createElement("summary"); actionsToggle.textContent = "More"; actionsToggle.setAttribute("aria-label", "Show message actions");
