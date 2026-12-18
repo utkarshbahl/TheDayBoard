@@ -42,21 +42,3 @@ html[data-theme="dusk"] .date-day.is-other{color:var(--ink)}
 .date-cell-info-event{display:grid;gap:2px;padding-top:7px;border-top:1px solid var(--glass-border)}
 .date-cell-info-event b{font-size:12px}
 .date-cell-info-event small{color:color-mix(in srgb,var(--on-dark) 76%,transparent);font-size:11px;line-height:1.45}
-.dates-page .date-day{appearance:none;margin:0;padding:0;border:0;border-radius:8px;background:#f0f0f2;color:#25262a;font:700 11px/1 var(--font-sans);box-shadow:none}
-.dates-page .date-day.is-empty{background:transparent}
-.dates-page .date-day.is-weekend:not(.is-holiday):not(.is-break):not(.is-exam):not(.is-registration):not(.is-academic):not(.is-other){background:#e5e6e9;color:#656973}
-.dates-page .date-day.is-holiday{background:#c8cbd2;color:#17181b}
-.dates-page .date-day.is-break{background:#d7eadf;color:#1d5138}
-.dates-page .date-day.is-exam{background:#f4dfbf;color:#573508;box-shadow:inset 0 0 0 1px #d88d23}
-.dates-page .date-day.is-registration{background:#dce9f6;color:#173b61;box-shadow:inset 0 0 0 1px #4588cc}
-.dates-page .date-day.is-academic{background:#e9def3;color:#452d5d;box-shadow:inset 0 0 0 1px #8c65b5}
-.dates-page .date-day.is-other{background:#f1e5d2;color:#583d18;box-shadow:inset 0 0 0 1px #bb8030}
-html[data-theme="dusk"] .dates-page .date-day:not(.is-empty){background:#25272b;color:#e0e1e4}
-html[data-theme="dusk"] .dates-page .date-day.is-weekend:not(.is-holiday):not(.is-break):not(.is-exam):not(.is-registration):not(.is-academic):not(.is-other){background:#1d1f23;color:#a6a9b0}
-html[data-theme="dusk"] .dates-page .date-day.is-holiday{background:#c8cbd2;color:#17181b}
-html[data-theme="dusk"] .dates-page .date-day.is-break{background:#294638;color:#d7f2df}
-html[data-theme="dusk"] .dates-page .date-day.is-exam{background:#49371e;color:#f5dfba}
-html[data-theme="dusk"] .dates-page .date-day.is-registration{background:#2c4057;color:#d1e5fb}
-html[data-theme="dusk"] .dates-page .date-day.is-academic{background:#40304f;color:#e8d8f7}
-html[data-theme="dusk"] .dates-page .date-day.is-other{background:#4b3b23;color:#f2dfbf}
-.dates-page .date-day.is-expanded{background:var(--deep);color:var(--on-dark);box-shadow:var(--glass-shadow-hover)}
