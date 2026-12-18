@@ -39,16 +39,16 @@ function renderMonth(year, month, dateMap) {
   article.append(heading);
   const grid = document.createElement("div");
   grid.className = "date-month-grid";
-  ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach((day, index) => {
+  ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach((day, index) => {
     const label = document.createElement("span");
     label.className = "date-weekday";
     label.textContent = day;
-    label.setAttribute("aria-label", ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][index]);
+    label.setAttribute("aria-label", ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][index]);
     grid.append(label);
   });
   const first = new Date(Date.UTC(year, month, 1));
   const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  const offset = (first.getUTCDay() + 6) % 7;
+  const offset = first.getUTCDay();
   for (let blank = 0; blank < offset; blank += 1) {
     const empty = document.createElement("span");
     empty.className = "date-day is-empty";

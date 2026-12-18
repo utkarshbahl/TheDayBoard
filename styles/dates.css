@@ -4,7 +4,7 @@
 @media(max-width:360px){.dates-calendar{grid-template-columns:1fr}.date-month-grid{gap:3px}.date-weekday,.date-day{font-size:11px}}
 .dates-summary{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}@media(max-width:700px){.dates-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* Compact year view: all twelve Monday-to-Sunday month grids stay visible. */
+/* Compact year view: all twelve Sunday-to-Saturday month grids stay visible. */
 .dates-calendar{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .date-calendar-loading{grid-column:1/-1;margin:0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-size:13px}
 .date-month{background:var(--surface);border-color:var(--line);color:var(--ink)}
