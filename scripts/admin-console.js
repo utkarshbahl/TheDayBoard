@@ -29,7 +29,7 @@ const ADMIN_SECTION_GROUPS = [
   { label: "Dashboard", sections: [{ id: "traffic", label: "Overview" }] },
   { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }] },
   { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "surveys", label: "Opinions" }, { id: "lost-found", label: "Lost & Found" }] },
-  { label: "Academics", sections: [{ id: "curriculum", label: "Curriculum" }] },
+  { label: "Academics", sections: [{ id: "curriculum", label: "Curriculum" }, { id: "dates", label: "Holidays & Dates" }] },
   { label: "Website", sections: [{ id: "visibility", label: "Pages & Notices" }, { id: "order", label: "Navigation Order" }, { id: "settings", label: "Settings & Health" }] },
 ];
 const ADMIN_SECTIONS = ADMIN_SECTION_GROUPS.flatMap((group) => group.sections);
@@ -216,6 +216,7 @@ function setSection(section) {
   byId("lostFoundAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "lost-found");
   byId("privateMessagesAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "messages");
   byId("curriculumAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "curriculum");
+  byId("datesAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "dates");
   byId("sectionVisibilityPanel")?.classList.toggle("is-admin-section-hidden", section !== "visibility");
   byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "order");
   byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "settings");
@@ -242,6 +243,7 @@ function setSection(section) {
   if (section === "lost-found") void loadLostFoundAdmin();
   if (section === "messages") void loadPrivateMessagesAdmin();
   if (section === "curriculum") loadCurriculumAdmin();
+  if (section === "dates") void loadAcademicDatesAdmin();
   if (section === "visibility") void loadPageNotices();
   if (section === "order") void loadOrder();
   if (section === "settings") void loadSettings();
@@ -1627,6 +1629,132 @@ async function clearPrivateMessages() {
   if (!error) void loadPrivateMessagesAdmin();
 }
 
+function createDatesAdminPanel() {
+  if (byId("datesAdminPanel")) return byId("datesAdminPanel");
+  const panel = document.createElement("section");
+  panel.id = "datesAdminPanel";
+  panel.className = "is-admin-section-hidden";
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">ACADEMIC CALENDAR</p>
+      <h2>Holidays &amp; dates</h2>
+      <p>Manage the shared dates shown in Academics and the Dates planner. Add the next year's holiday list here; both pages update from this data.</p>
+    </div>
+    <form id="academicDateForm" class="settings-form">
+      <input id="academicDateId" type="hidden">
+      <div class="settings-group-heading"><h3 id="academicDateFormTitle">Add a date</h3><p>Use a single date or a date range for breaks, exams, and other events.</p></div>
+      <div class="page-notices-grid">
+        <label>Title<input id="academicDateTitle" maxlength="120" required placeholder="e.g. Republic Day"></label>
+        <label>Type<select id="academicDateType"><option value="holiday">Holiday</option><option value="break">Break / vacation</option><option value="exam">Exam</option><option value="registration">Registration</option><option value="academic">Academic date</option><option value="other">Other</option></select></label>
+        <label>Start date<input id="academicDateStart" type="date" required></label>
+        <label>End date (optional)<input id="academicDateEnd" type="date"></label>
+        <label>Details<input id="academicDateDetails" maxlength="500" placeholder="e.g. Subject to appearance of moon"></label>
+        <label>Source link<input id="academicDateSource" type="url" maxlength="500" placeholder="https://... (optional)"></label>
+      </div>
+      <div class="settings-admin-actions"><button type="submit" class="admin-primary-btn" id="saveAcademicDate">Save date</button><button type="button" class="admin-secondary-btn" id="cancelAcademicDateEdit" hidden>Cancel edit</button><p id="academicDateMessage" class="settings-admin-message" role="status"></p></div>
+    </form>
+    <div class="admin-panel-heading"><h3>Published dates</h3><div class="admin-data-actions"><button type="button" id="refreshAcademicDates">Refresh list</button></div></div>
+    <div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Date</th><th>Type</th><th>Title</th><th>Details</th><th>Actions</th></tr></thead><tbody id="academicDateRows"><tr><td colspan="5">Loading dates…</td></tr></tbody></table></div>
+  `;
+  byId("analyticsPanel").append(panel);
+  byId("academicDateForm").addEventListener("submit", saveAcademicDate);
+  byId("cancelAcademicDateEdit").addEventListener("click", resetAcademicDateForm);
+  byId("refreshAcademicDates").addEventListener("click", () => void loadAcademicDatesAdmin());
+  byId("academicDateRows").addEventListener("click", handleAcademicDateAction);
+  return panel;
+}
+
+function resetAcademicDateForm() {
+  byId("academicDateForm").reset();
+  byId("academicDateId").value = "";
+  byId("academicDateFormTitle").textContent = "Add a date";
+  byId("saveAcademicDate").textContent = "Save date";
+  byId("cancelAcademicDateEdit").hidden = true;
+  byId("academicDateMessage").textContent = "";
+}
+
+async function saveAcademicDate(event) {
+  event.preventDefault();
+  const start = byId("academicDateStart").value;
+  const end = byId("academicDateEnd").value || null;
+  const message = byId("academicDateMessage");
+  if (end && end < start) {
+    message.textContent = "The end date must be on or after the start date.";
+    return;
+  }
+  const payload = {
+    title: byId("academicDateTitle").value.trim(),
+    date_type: byId("academicDateType").value,
+    starts_on: start,
+    ends_on: end,
+    details: byId("academicDateDetails").value.trim() || null,
+    source_url: byId("academicDateSource").value.trim() || null,
+  };
+  const id = byId("academicDateId").value;
+  if (id) payload.id = id;
+  byId("saveAcademicDate").disabled = true;
+  message.textContent = "Saving…";
+  const { error } = await supabase.from("academic_dates").upsert(payload).select("id").single();
+  byId("saveAcademicDate").disabled = false;
+  if (error) {
+    message.textContent = `Could not save date: ${error.message}`;
+    return;
+  }
+  resetAcademicDateForm();
+  message.textContent = "Date saved. Academics and the Dates planner now use the updated list.";
+  await loadAcademicDatesAdmin();
+}
+
+async function loadAcademicDatesAdmin() {
+  const tbody = byId("academicDateRows");
+  if (!tbody) return;
+  const { data, error } = await supabase.from("academic_dates")
+    .select("id, title, starts_on, ends_on, date_type, details, source_url")
+    .order("starts_on").order("title");
+  if (error) {
+    tbody.innerHTML = `<tr><td colspan="5">Could not load dates: ${escapeHtml(error.message)}</td></tr>`;
+    return;
+  }
+  if (!data?.length) {
+    tbody.innerHTML = '<tr><td colspan="5">No academic dates yet.</td></tr>';
+    return;
+  }
+  const dateLabel = (date) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(`${date}T12:00:00+05:30`));
+  tbody.innerHTML = data.map((row) => `<tr><td>${dateLabel(row.starts_on)}${row.ends_on && row.ends_on !== row.starts_on ? ` – ${dateLabel(row.ends_on)}` : ""}</td><td>${escapeHtml(row.date_type)}</td><td>${escapeHtml(row.title)}${row.source_url ? `<small><a href="${escapeHtml(row.source_url)}" target="_blank" rel="noopener noreferrer">Source</a></small>` : ""}</td><td>${escapeHtml(row.details || "—")}</td><td><button type="button" data-date-action="edit" data-date-id="${escapeHtml(row.id)}">Edit</button> <button type="button" data-date-action="delete" data-date-id="${escapeHtml(row.id)}">Delete</button></td></tr>`).join("");
+}
+
+async function handleAcademicDateAction(event) {
+  const button = event.target.closest("[data-date-action]");
+  if (!button) return;
+  const rowId = button.dataset.dateId;
+  if (button.dataset.dateAction === "delete") {
+    if (!window.confirm("Delete this academic date?")) return;
+    const { error } = await supabase.from("academic_dates").delete().eq("id", rowId);
+    if (error) {
+      byId("academicDateMessage").textContent = `Could not delete date: ${error.message}`;
+      return;
+    }
+    await loadAcademicDatesAdmin();
+    return;
+  }
+  const { data, error } = await supabase.from("academic_dates").select("*").eq("id", rowId).single();
+  if (error) {
+    byId("academicDateMessage").textContent = `Could not load date: ${error.message}`;
+    return;
+  }
+  byId("academicDateId").value = data.id;
+  byId("academicDateTitle").value = data.title;
+  byId("academicDateType").value = data.date_type;
+  byId("academicDateStart").value = data.starts_on;
+  byId("academicDateEnd").value = data.ends_on || "";
+  byId("academicDateDetails").value = data.details || "";
+  byId("academicDateSource").value = data.source_url || "";
+  byId("academicDateFormTitle").textContent = "Edit date";
+  byId("saveAcademicDate").textContent = "Update date";
+  byId("cancelAcademicDateEdit").hidden = false;
+  byId("academicDateForm").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function createVisibilityPanel() {
   const panel = document.createElement("section");
   panel.id = "sectionVisibilityPanel";
@@ -2396,6 +2524,7 @@ async function initializeAdmin() {
   createSurveyPanel();
   createLostFoundAdminPanel();
   createPrivateMessagesAdminPanel();
+  createDatesAdminPanel();
   initializeCurriculumAdmin();
   const visibilityPanel = byId("sectionVisibilityPanel") || createVisibilityPanel();
   createOrderPanel();
