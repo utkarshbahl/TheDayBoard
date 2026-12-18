@@ -42,6 +42,12 @@ function renderHolidays(holidays) {
       note.textContent = holiday.note;
       copy.append(note);
     }
+    if (holiday.is_tentative) {
+      const tentative = document.createElement("small");
+      tentative.className = "holiday-tentative-label";
+      tentative.textContent = "Tentative — predicted date";
+      copy.append(tentative);
+    }
     item.append(time, copy);
     list.append(item);
   });
@@ -49,12 +55,12 @@ function renderHolidays(holidays) {
 
 if (list && summary) {
   supabase.from("academic_dates")
-    .select("title, starts_on, ends_on, details, date_type")
+    .select("title, starts_on, ends_on, details, date_type, is_tentative")
     .eq("date_type", "holiday")
     .order("starts_on")
     .then(({ data, error }) => {
       if (error) throw error;
-      renderHolidays((data || []).map((row) => ({ date: row.starts_on, name: row.title, note: row.details })));
+      renderHolidays((data || []).map((row) => ({ date: row.starts_on, name: row.title, note: row.details, is_tentative: row.is_tentative })));
     })
     .catch((error) => {
       console.error("Institute holidays could not be loaded.", error);
