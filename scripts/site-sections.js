@@ -86,10 +86,10 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Coding Leaderboard", description: "Connect coding profiles and compare campus progress." },
   },
   {
-    id: "leave-planner", path: "/leave-planner", title: "Leave planner", trackTraffic: true,
-    visibilityKey: "leave-planner", visibilityControl: true,
-    verticalNavigation: { path: "leave-planner.html", label: "Leave planner", iconPath: "M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Zm2 8h3m-3 4h3m3-4h3", featureKey: "leave-planner", activePaths: ["leave-planner.html"] },
-    homeCard: { title: "Leave Planner", description: "Find holidays and make the most of long weekends." },
+    id: "dates", path: "/dates", title: "Dates & leave planner", trackTraffic: true,
+    visibilityKey: "dates", visibilityControl: true,
+    navigation: { path: "dates.html", label: "Dates", orderable: true },
+    homeCard: { title: "Dates & Leave Planner", description: "See holidays, academic dates, and long weekends." },
   },
   {
     id: "profile", path: "/profile", title: "User profiles", trackTraffic: true,

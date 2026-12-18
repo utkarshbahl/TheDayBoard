@@ -1,3 +1,5 @@
+import { supabase } from "./supabase.js";
+
 const list = document.querySelector("#upcomingHolidaysList");
 const summary = document.querySelector("#upcomingHolidaysSummary");
 
@@ -46,11 +48,16 @@ function renderHolidays(holidays) {
 }
 
 if (list && summary) {
-  fetch("data/academic-holidays.json", { cache: "no-cache" })
-    .then((response) => {
-      if (!response.ok) throw new Error("Holiday list unavailable");
-      return response.json();
+  supabase.from("academic_dates")
+    .select("title, starts_on, ends_on, details, date_type")
+    .eq("date_type", "holiday")
+    .order("starts_on")
+    .then(({ data, error }) => {
+      if (error) throw error;
+      renderHolidays((data || []).map((row) => ({ date: row.starts_on, name: row.title, note: row.details })));
     })
-    .then(renderHolidays)
-    .catch(() => renderHolidays([]));
+    .catch((error) => {
+      console.error("Institute holidays could not be loaded.", error);
+      renderHolidays([]);
+    });
 }

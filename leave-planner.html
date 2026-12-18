@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Leave Planner | TheDayBoard</title><meta name="description" content="Plan leave around institute holidays, weekends, and academic breaks.">
+  <link rel="icon" href="assets/ethers-club-icon.png" type="image/png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#536482">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script data-theme-bootstrap>(()=>{const r=document.documentElement;r.classList.add("auth-check-pending");let t="light";try{t=localStorage.getItem("lnmiit-theme")==="dusk"?"dusk":"light";if(localStorage.getItem("dayboard-theme-enabled")==="false"){t="light";r.dataset.themeEnabled="false"}const x=JSON.parse(localStorage.getItem("dayboard-section-visibility-v1")||"[]");if(Array.isArray(x))r.dataset.hiddenSections=x.filter(a=>a?.is_public===false).map(a=>a.section_key).join(" ")}catch{}r.dataset.theme=t;r.classList.add("enhanced-ui")})();</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/styles.css?v=20261224-grey-glass"><link rel="stylesheet" href="styles/nav-rail.css?v=18"><link rel="stylesheet" href="styles/material.css?v=20261224-grey-glass"><link rel="stylesheet" href="styles/leave-planner.css">
+</head>
+<body><main>
+  <nav class="nav wrap"><div class="nav-start"><a class="mobile-home-link" href="index.html" aria-label="Home">⌂</a><a class="brand brand-desktop" href="index.html"><img class="brand-mark" src="assets/ethers-club-logo.png" alt="TheDayBoard"><span class="brand-name">The<b>DayBoard</b></span></a><details class="campus-menu"><summary class="campus-trigger"><img class="brand-mark" src="assets/ethers-club-logo.png" alt="TheDayBoard"><span class="brand-name">The<b>DayBoard</b></span><span class="campus-chevron"></span></summary><nav class="campus-dropdown" aria-label="Navigation"></nav></details><div class="nav-links" aria-label="Navigation"></div></div><div class="nav-actions"><button class="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false"><span class="theme-toggle-dot"></span><span data-theme-toggle-label>Light</span></button></div></nav>
+  <section class="leave-page wrap">
+    <header class="leave-heading"><p class="section-kicker">PLAN AHEAD</p><h1>Leave planner</h1><p>See institute holidays, long weekends, and leave days that can extend a break.</p></header>
+    <div class="leave-toolbar"><div class="leave-year-controls"><button id="previousYear" type="button" aria-label="Previous year">‹</button><label for="leaveYear">Calendar year</label><select id="leaveYear" aria-label="Calendar year"></select><button id="nextYear" type="button" aria-label="Next year">›</button></div><div class="leave-legend"><span><i class="legend-holiday"></i>Holiday</span><span><i class="legend-weekend"></i>Weekend</span></div></div>
+    <div class="leave-summary" id="leaveSummary" aria-live="polite"></div>
+    <p class="leave-source-note" id="leaveDataNote" hidden></p>
+    <section class="leave-calendar" id="leaveCalendar" aria-label="Year calendar"></section>
+    <section class="leave-breaks"><div><p class="section-kicker">CONNECTED BREAKS</p><h2>Long weekends</h2><div id="longWeekendList" class="leave-break-list"></div></div><div><p class="section-kicker">USE A LEAVE DAY</p><h2>Bridge a gap</h2><div id="bridgeList" class="leave-break-list"></div></div></section>
+    <p id="selectedHoliday" class="leave-selected" aria-live="polite">Select a highlighted holiday to see its details.</p>
+    <p class="leave-data-source">Holiday dates are shared with the holiday list in <a href="curriculum.html">Academics</a>.</p>
+  </section>
+</main><footer class="wrap site-footer-update"><span class="site-credit" data-site-name>TheDayBoard</span><span class="creator-credit" data-site-credit>by Utkarsh &amp; Yuvraj</span><span data-last-updated>Last updated</span></footer>
+<script type="module" src="scripts/nav.js?v=20261217-registry-nav-v3"></script><script type="module" src="scripts/leave-planner.js"></script></body></html>
