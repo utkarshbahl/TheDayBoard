@@ -27,36 +27,25 @@ function expandDateCell(cell, pin = false) {
   expandedCell = cell;
   if (pin) pinnedCell = cell;
   const info = cell.querySelector(".date-cell-info");
-  cell.classList.add("is-expanded-origin");
+  info.hidden = false;
+  cell.classList.add("is-expanded");
   cell.setAttribute("aria-expanded", "true");
-  const card = document.createElement("div");
-  card.className = "date-expanded-card";
-  card.setAttribute("role", "tooltip");
-  card.id = "expandedDateCard";
-  cell.setAttribute("aria-describedby", card.id);
-  const number = cell.querySelector(".date-cell-number").cloneNode(true);
-  const expandedInfo = info.cloneNode(true);
-  expandedInfo.hidden = false;
-  card.append(number, expandedInfo);
-  document.body.append(card);
-  const width = card.offsetWidth;
-  const height = card.offsetHeight;
+
+  const width = cell.offsetWidth;
+  const height = cell.offsetHeight;
   const left = Math.max(12, Math.min(innerWidth - width - 12, rect.left));
   const top = Math.max(8, Math.min(innerHeight - height - 8, rect.top));
-  card.style.left = `${left}px`;
-  card.style.top = `${Math.max(8, top)}px`;
-  card.addEventListener("click", () => { pinnedCell = cell; });
-  card.addEventListener("pointerleave", (event) => {
-    if (!pinnedCell && document.activeElement !== cell && event.relatedTarget !== cell) collapseDateCell(cell);
-  });
+  cell.style.left = `${left}px`;
+  cell.style.top = `${Math.max(8, top)}px`;
 }
 
 function collapseDateCell(cell = expandedCell) {
   if (!cell) return;
-  cell.classList.remove("is-expanded-origin");
+  cell.classList.remove("is-expanded");
   cell.setAttribute("aria-expanded", "false");
-  cell.removeAttribute("aria-describedby");
-  document.querySelector(".date-expanded-card")?.remove();
+  cell.querySelector(".date-cell-info").hidden = true;
+  cell.style.removeProperty("left");
+  cell.style.removeProperty("top");
   if (pinnedCell === cell) pinnedCell = null;
   if (expandedCell === cell) expandedCell = null;
 }
@@ -145,7 +134,7 @@ function renderMonth(year, month, dateMap) {
         if (event.pointerType !== "touch") expandDateCell(cell);
       });
       cell.addEventListener("pointerleave", () => {
-        if (!pinnedCell && document.activeElement !== cell && !document.querySelector(".date-expanded-card")?.matches(":hover")) collapseDateCell(cell);
+        if (!pinnedCell && document.activeElement !== cell) collapseDateCell(cell);
       });
       cell.addEventListener("focus", () => expandDateCell(cell));
       cell.addEventListener("blur", () => {
@@ -163,7 +152,7 @@ function renderMonth(year, month, dateMap) {
 }
 
 document.addEventListener("pointerdown", (event) => {
-  if (pinnedCell && !event.target.closest(".date-day.is-expanded-origin, .date-expanded-card")) collapseDateCell(pinnedCell);
+  if (pinnedCell && !event.target.closest(".date-day.is-expanded")) collapseDateCell(pinnedCell);
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && expandedCell) collapseDateCell(expandedCell);
