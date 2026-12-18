@@ -5,12 +5,54 @@
   <title>Dates | TheDayBoard</title><meta name="description" content="Explore institute holidays, academic dates, long weekends, and leave ideas.">
   <link rel="icon" href="assets/ethers-club-icon.png" type="image/png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#536482">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <script data-theme-bootstrap>(()=>{const r=document.documentElement;r.classList.add("auth-check-pending");let t="light";try{t=localStorage.getItem("lnmiit-theme")==="dusk"?"dusk":"light";if(localStorage.getItem("dayboard-theme-enabled")==="false"){t="light";r.dataset.themeEnabled="false"}const x=JSON.parse(localStorage.getItem("dayboard-section-visibility-v1")||"[]");if(Array.isArray(x))r.dataset.hiddenSections=x.filter(a=>a?.is_public===false).map(a=>a.section_key).join(" ")}catch{}r.dataset.theme=t;r.classList.add("enhanced-ui")})();</script>
+  <script data-theme-bootstrap>
+(() => {
+  const root = document.documentElement;
+  root.classList.add("auth-check-pending");
+  let theme = "light";
+  try {
+    theme = localStorage.getItem("lnmiit-theme") === "dusk" ? "dusk" : "light";
+    if (localStorage.getItem("dayboard-theme-enabled") === "false") {
+      theme = "light";
+      root.dataset.themeEnabled = "false";
+    }
+    const cachedSections = localStorage.getItem("dayboard-section-visibility-v1");
+    if (cachedSections) {
+      const rows = JSON.parse(cachedSections);
+      if (Array.isArray(rows)) {
+        const hidden = rows
+          .filter((row) => row && row.is_public === false && typeof row.section_key === "string")
+          .map((row) => row.section_key);
+        if (hidden.length) root.dataset.hiddenSections = hidden.join(" ");
+      }
+    }
+  } catch (error) {
+    console.error("Theme preference could not be read.", error);
+  }
+  root.dataset.theme = theme;
+  root.classList.add("enhanced-ui");
+  const syncToggle = () => {
+    const toggle = document.querySelector(".theme-toggle");
+    const label = toggle?.querySelector("[data-theme-toggle-label]");
+    if (!toggle || !label) return false;
+    const isDusk = theme === "dusk";
+    label.textContent = isDusk ? "Dark" : "Light";
+    toggle.setAttribute("aria-pressed", String(isDusk));
+    return true;
+  };
+  if (!syncToggle()) {
+    const observer = new MutationObserver(() => {
+      if (syncToggle()) observer.disconnect();
+    });
+    observer.observe(root, { childList: true, subtree: true });
+  }
+})();
+</script>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/styles.css?v=20261224-grey-glass"><link rel="stylesheet" href="styles/nav-rail.css?v=18"><link rel="stylesheet" href="styles/material.css?v=20261224-grey-glass"><link rel="stylesheet" href="styles/academic-view.css"><link rel="stylesheet" href="styles/dates.css?v=3">
 </head>
-<body><main>
-  <nav class="nav wrap"><div class="nav-start"><a class="mobile-home-link" href="index.html" aria-label="Home">⌂</a><a class="brand brand-desktop" href="index.html"><img class="brand-mark" src="assets/ethers-club-logo.png" alt="TheDayBoard"><span class="brand-name">The<b>DayBoard</b></span></a><details class="campus-menu"><summary class="campus-trigger"><img class="brand-mark" src="assets/ethers-club-logo.png" alt="TheDayBoard"><span class="brand-name">The<b>DayBoard</b></span><span class="campus-chevron"></span></summary><nav class="campus-dropdown" aria-label="Navigation"></nav></details><div class="nav-links" aria-label="Navigation"></div></div><div class="nav-actions"><button class="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false"><span class="theme-toggle-dot"></span><span data-theme-toggle-label>Light</span></button></div></nav>
+<body><div class="dayboard-loader" role="status" aria-label="Loading TheDayBoard"><span class="dayboard-loader-word" aria-hidden="true"><span>T</span><span>h</span><span>e</span><span>D</span><span>a</span><span>y</span><span>B</span><span>o</span><span>a</span><span>r</span><span>d</span></span></div><main>
+  <nav class="nav wrap"><div class="nav-start"><a class="mobile-home-link" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"></path></svg></a><a class="brand brand-desktop" href="index.html"><img class="brand-mark" src="assets/ethers-club-logo.png?v=20261212" alt="TheDayBoard"><span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span></span></a><details class="campus-menu"><summary class="campus-trigger"><img class="brand-mark" src="assets/ethers-club-logo.png?v=20261212" alt="TheDayBoard"><span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span></span><span class="campus-chevron" aria-hidden="true"></span></summary><nav class="campus-dropdown" aria-label="Navigation"><span class="campus-dropdown-label">Menu</span></nav></details><div class="nav-links" aria-label="Navigation"></div></div><div class="nav-actions"><button class="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false"><span class="theme-toggle-dot"></span><span data-theme-toggle-label>Light</span></button></div></nav>
   <section class="dates-page wrap">
     <header class="dates-heading"><p class="section-kicker">HOLIDAYS &amp; ACADEMIC DATES</p><h1>Plan your year</h1><p>See holidays, institute breaks, long weekends, and leave days that can extend a break. Select a marked date for details.</p></header>
     <section class="academic-calendar" aria-labelledby="calendarTitle">
