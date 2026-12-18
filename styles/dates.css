@@ -61,3 +61,11 @@ html[data-theme="dusk"] .dates-page .date-day.is-registration{background:#4588cc
 html[data-theme="dusk"] .dates-page .date-day.is-academic{background:#8c65b5;color:#fff}
 html[data-theme="dusk"] .dates-page .date-day.is-other{background:#bb8030;color:#fff}
 html[data-theme="dusk"] .dates-page .date-day.is-holiday{background:#c8cbd2;color:#17181b}
+.dates-page .date-day:not(.is-empty){background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
+.dates-page .date-day.is-weekend:not(.is-holiday):not(.is-break):not(.is-exam):not(.is-registration):not(.is-academic):not(.is-other){color:var(--muted)!important}
+.dates-page .date-day.is-break{background:#32856a!important;color:#fff!important}
+.dates-page .date-day.is-exam{background:#d88d23!important;color:#fff!important}
+.dates-page .date-day.is-registration{background:#4588cc!important;color:#fff!important}
+.dates-page .date-day.is-academic{background:#8c65b5!important;color:#fff!important}
+.dates-page .date-day.is-other{background:#bb8030!important;color:#fff!important}
+.dates-page .date-day.is-holiday{background:#c8cbd2!important;color:#17181b!important}
