@@ -79,4 +79,13 @@ async function loadStats(people) {
   boardStatus.textContent = "Ranked by combined accepted problems reported by both platforms. Ratings are shown separately because platform rating scales differ.";
 }
 
+document.querySelector("#refreshCodingBoard").addEventListener("click", () => {
+  const button = document.querySelector("#refreshCodingBoard");
+  button.disabled = true;
+  button.textContent = "Refreshing…";
+  loadProfiles()
+    .catch((error) => { rows.innerHTML = `<tr><td colspan="6">Could not load leaderboard: ${escapeHTML(error.message)}</td></tr>`; })
+    .finally(() => { button.disabled = false; button.textContent = "Refresh data"; });
+});
+
 await loadProfiles().catch((error) => { rows.innerHTML = `<tr><td colspan="6">Could not load leaderboard: ${escapeHTML(error.message)}</td></tr>`; });
