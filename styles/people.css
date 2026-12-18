@@ -160,6 +160,7 @@
 .thread-heading { display: flex; align-items: center; gap: 8px; }
 .thread-back { display: none; }
 #messagesStatus { min-height: 19px; margin: 8px 2px 0; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+#messagesStatus:empty { display: none; }
 .reply-draft { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-left: 2px solid var(--accent); background: var(--surface-muted); color: var(--muted); font-size: 11px; }
 .message-profile-prompt { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-muted); color: var(--muted); font-size: 12px; line-height: 1.5; }
 .message-profile-prompt a { margin-left: 5px; color: var(--accent); font-weight: 800; text-decoration: none; }
@@ -183,9 +184,8 @@
   .messages-layout.is-mobile-thread { grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr); }
   .messages-layout.is-mobile-thread aside { display: none; }
   .messages-layout.is-mobile-thread .message-thread { display: grid; min-height: 0; }
-  /* The fixed quick nav overlays the bottom of the viewport. Reserve its
-     space inside the thread so the attachment strip and composer stay clear. */
-  .messages-layout.is-mobile-thread .message-thread { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .messages-layout.is-mobile-thread { height: calc(100dvh - 205px); min-height: 300px; }
+  .messages-layout.is-mobile-thread .message-thread { padding-bottom: 18px; }
   .thread-back { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; margin: -7px 0 -7px -7px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); font: 800 20px Manrope,Arial,sans-serif; cursor: pointer; }
   .thread-back:active { background: var(--surface-muted); }
   .thread-heading { min-height: 38px; padding: 0 0 10px; }

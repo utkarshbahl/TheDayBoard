@@ -48,6 +48,9 @@ if (list) {
   let attachmentUrlTtlSeconds = 3600;
   let maxAttachmentCount = 5;
   let messageFeatures = {};
+  const syncOlderButtonVisibility = () => {
+    if (olderButton) olderButton.hidden = !hasOlderMessages || thread.scrollTop > 24;
+  };
   const updateComposerState = () => {
     const hasConversation = Boolean(currentId);
     body.disabled = !hasConversation || !canSendMessages;
@@ -217,6 +220,7 @@ if (list) {
   thread.addEventListener("scroll", () => {
     const atBottom = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 72;
     if (atBottom) jumpButton.hidden = true;
+    syncOlderButtonVisibility();
   }, { passive: true });
   const renderAttachmentChips = () => {
     attachmentPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
@@ -608,7 +612,7 @@ if (list) {
     await loadMessageAttachments(older);
     await loadReplyContexts(older);
     hasOlderMessages = older.length === messagePageSize;
-    olderButton.hidden = !hasOlderMessages;
+    syncOlderButtonVisibility();
     if (!older.length) return;
     const existingIds = new Set([...thread.querySelectorAll(".message-bubble[data-message-id]")].map((node) => node.dataset.messageId));
     const nodes = [];
@@ -623,6 +627,7 @@ if (list) {
     oldestLoadedAt = older[0].created_at;
     oldestLoadedId = older[0].id;
     thread.scrollTop += thread.scrollHeight - oldHeight;
+    syncOlderButtonVisibility();
   };
   const renderThread = async (unreadCountAtOpen = null) => {
     const conversation = conversations.find((item) => item.conversation_id === currentId);
@@ -667,7 +672,7 @@ if (list) {
     const messages = messageRows.reverse();
     hasOlderMessages = messages.length === messagePageSize;
     if (!isSameConversation) { oldestLoadedAt = messages[0]?.created_at || null; oldestLoadedId = messages[0]?.id || null; }
-    if (olderButton) olderButton.hidden = !hasOlderMessages;
+    syncOlderButtonVisibility();
     const conversationState = conversationResult.data;
     const peerLastReadAt = conversationState
       ? Date.parse(conversationState.user_one === session.user.id
@@ -705,6 +710,7 @@ if (list) {
       thread.replaceChildren(...nodes);
       renderedConversationId = conversationId;
       thread.scrollTop = thread.scrollHeight;
+      syncOlderButtonVisibility();
       if (jumpButton) jumpButton.hidden = true;
       return;
     }
