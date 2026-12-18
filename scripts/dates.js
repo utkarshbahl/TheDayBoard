@@ -64,9 +64,10 @@ function renderMonth(year, month, dateMap) {
     cell.className = `date-day${weekend ? " is-weekend" : ""}${[...eventTypes].map((type) => ` is-${type}`).join("")}`;
     cell.textContent = String(day);
     const accessibleDate = `${weekdayLabel.format(date)}, ${dateLabel.format(date)}`;
-    cell.setAttribute("aria-label", events.length ? `${accessibleDate}: ${events.map((event) => event.title).join(", ")}` : accessibleDate);
+    const descriptions = events.map((event) => event.details ? `${event.title}: ${event.details}` : event.title);
+    cell.setAttribute("aria-label", events.length ? `${accessibleDate}: ${descriptions.join("; ")}` : accessibleDate);
     if (events.length) {
-      const names = events.map((event) => event.title).join(", ");
+      const names = descriptions.join("\n");
       cell.tabIndex = 0;
       cell.title = names;
     }
@@ -99,7 +100,7 @@ let result;
 try {
   result = await Promise.race([
     supabase.from("academic_dates")
-      .select("title, starts_on, ends_on, date_type")
+      .select("title, starts_on, ends_on, date_type, details")
       .order("starts_on").order("title"),
     new Promise((resolve) => setTimeout(() => resolve({ data: null, error: new Error("Date request timed out") }), 8000)),
   ]);
