@@ -23,6 +23,9 @@ let loadError = false;
 let pinnedTooltip = false;
 
 function showDateTooltip(cell) {
+  document.querySelectorAll(".date-day[aria-describedby='dateTooltip']").forEach((other) => {
+    if (other !== cell) other.removeAttribute("aria-describedby");
+  });
   dateTooltip.textContent = cell.dataset.tooltip || "";
   dateTooltip.hidden = false;
   dateTooltip.dataset.cell = cell.dataset.date;
@@ -124,7 +127,7 @@ function renderMonth(year, month, dateMap) {
 }
 
 document.addEventListener("pointerdown", (event) => {
-  if (pinnedTooltip && !event.target.closest(".date-day")) hideDateTooltip();
+  if (pinnedTooltip && !event.target.closest(".date-day[data-tooltip]")) hideDateTooltip();
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !dateTooltip.hidden) hideDateTooltip();
