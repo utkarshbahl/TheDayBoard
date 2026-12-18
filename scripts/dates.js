@@ -7,6 +7,7 @@ const note = document.querySelector("#leaveDataNote");
 const longWeekendList = document.querySelector("#longWeekendList");
 const bridgeList = document.querySelector("#bridgeList");
 const selectedHoliday = document.querySelector("#selectedHoliday");
+const typeFilter = document.querySelector("#dateTypeFilter");
 const dateByISO = (iso) => new Date(`${iso}T12:00:00Z`);
 const isoDate = (date) => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
 const plusDays = (date, count) => { const next = new Date(date); next.setUTCDate(next.getUTCDate() + count); return next; };
@@ -143,10 +144,13 @@ function renderBreaks(yearRows, year, dateMap) {
   }
 
   const suggestions = [];
-  const addSuggestion = (holiday, leaveDays, start, end) => suggestions.push({
-    holiday: holiday.title, leaveDays: leaveDays.map(isoDate), start: isoDate(start), end: isoDate(end),
-    totalDays: (end - start) / 86400000 + 1,
-  });
+  const addSuggestion = (holiday, leaveDays, start, end) => {
+    if (leaveDays.some((day) => [0, 6].includes(day.getUTCDay()) || off.has(isoDate(day)))) return;
+    suggestions.push({
+      holiday: holiday.title, leaveDays: leaveDays.map(isoDate), start: isoDate(start), end: isoDate(end),
+      totalDays: (end - start) / 86400000 + 1,
+    });
+  };
   yearRows.filter((event) => event.date_type === "holiday").forEach((event) => {
     const holiday = dateByISO(event.starts_on);
     const weekday = holiday.getUTCDay();
@@ -185,16 +189,18 @@ function renderBreaks(yearRows, year, dateMap) {
 function render() {
   const year = Number(yearSelect.value);
   const yearRows = dates.filter((item) => item.starts_on.slice(0, 4) === String(year) || (item.ends_on && item.ends_on.slice(0, 4) === String(year)));
-  const dateMap = createDateMap(yearRows, year);
+  const visibleRows = typeFilter.value === "all" ? yearRows : yearRows.filter((item) => item.date_type === typeFilter.value);
+  const allDateMap = createDateMap(yearRows, year);
+  const dateMap = createDateMap(visibleRows, year);
   calendar.replaceChildren(...Array.from({ length: 12 }, (_, month) => renderMonth(year, month, dateMap)));
-  const counts = renderBreaks(yearRows, year, dateMap);
+  const counts = renderBreaks(yearRows, year, allDateMap);
   const holidays = yearRows.filter((item) => item.date_type === "holiday").length;
   const breaks = yearRows.filter((item) => item.date_type === "break").length;
   summary.innerHTML = `<article><span>HOLIDAYS</span><strong>${holidays}</strong></article><article><span>LONG WEEKENDS</span><strong>${counts.longWeekends}</strong></article><article><span>ACADEMIC BREAKS</span><strong>${breaks}</strong></article><article><span>LEAVE IDEAS</span><strong>${counts.bridgeSuggestions}</strong></article>`;
   const dataYears = [...yearsWithData].sort((a, b) => a - b);
-  note.hidden = yearRows.length > 0;
-  note.textContent = yearRows.length
-    ? ""
+  note.hidden = yearRows.length > 0 && (typeFilter.value === "all" || visibleRows.length > 0);
+  note.textContent = yearRows.length > 0
+    ? `No ${typeFilter.options[typeFilter.selectedIndex].text.toLowerCase()} found in ${year}.`
     : `No dates for ${year} have been added yet. Once an administrator adds the official list in Admin → Holidays & Dates, this calendar and the Academics holiday list update automatically.${dataYears.length ? ` Current data covers ${dataYears.join(", ")}.` : ""}`;
 }
 
@@ -211,6 +217,7 @@ function setupYearPicker() {
 }
 
 yearSelect.addEventListener("change", render);
+typeFilter.addEventListener("change", render);
 document.querySelector("#previousYear").addEventListener("click", () => { yearSelect.selectedIndex = Math.max(0, yearSelect.selectedIndex - 1); render(); });
 document.querySelector("#nextYear").addEventListener("click", () => { yearSelect.selectedIndex = Math.min(yearSelect.options.length - 1, yearSelect.selectedIndex + 1); render(); });
 
