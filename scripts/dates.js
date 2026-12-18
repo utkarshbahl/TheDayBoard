@@ -16,6 +16,7 @@ const dateLabel = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "sho
 const weekdayLabel = new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "UTC" });
 let dates = [];
 let yearsWithData = new Set();
+let loadError = false;
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -188,6 +189,7 @@ function renderBreaks(yearRows, year, dateMap) {
 }
 
 function render() {
+  calendar.setAttribute("aria-busy", "false");
   const year = Number(yearSelect.value);
   const yearRows = dates.filter((item) => item.starts_on.slice(0, 4) === String(year) || (item.ends_on && item.ends_on.slice(0, 4) === String(year)));
   const visibleRows = typeFilter.value === "all" ? yearRows : yearRows.filter((item) => item.date_type === typeFilter.value);
@@ -199,8 +201,10 @@ function render() {
   const breaks = yearRows.filter((item) => item.date_type === "break").length;
   summary.innerHTML = `<article><span>HOLIDAYS</span><strong>${holidays}</strong></article><article><span>LONG WEEKENDS</span><strong>${counts.longWeekends}</strong></article><article><span>ACADEMIC BREAKS</span><strong>${breaks}</strong></article><article><span>LEAVE IDEAS</span><strong>${counts.bridgeSuggestions}</strong></article>`;
   const dataYears = [...yearsWithData].sort((a, b) => a - b);
-  note.hidden = yearRows.length > 0 && (typeFilter.value === "all" || visibleRows.length > 0);
-  note.textContent = yearRows.length > 0
+  note.hidden = !loadError && yearRows.length > 0 && (typeFilter.value === "all" || visibleRows.length > 0);
+  note.textContent = loadError
+    ? "Academic dates could not be loaded. An administrator may need to apply the academic dates migration."
+    : yearRows.length > 0
     ? `No ${typeFilter.options[typeFilter.selectedIndex].text.toLowerCase()} found in ${year}.`
     : `No dates for ${year} have been added yet. Once an administrator adds the official list in Admin → Holidays & Dates, this calendar and the Academics holiday list update automatically.${dataYears.length ? ` Current data covers ${dataYears.join(", ")}.` : ""}`;
 }
@@ -226,8 +230,7 @@ const { data, error } = await supabase.from("academic_dates")
   .select("id, title, starts_on, ends_on, date_type, details, source_url")
   .order("starts_on").order("title");
 if (error) {
-  note.hidden = false;
-  note.textContent = "Academic dates could not be loaded. An administrator may need to apply the academic dates migration.";
+  loadError = true;
   dates = [];
   setupYearPicker();
   render();
