@@ -1643,7 +1643,7 @@ function createDatesAdminPanel() {
     </div>
     <form id="academicDateForm" class="page-notices-card">
       <input id="academicDateId" type="hidden">
-      <div class="settings-group-heading"><h3 id="academicDateFormTitle">Add a date</h3><p>Use a single date or a date range for breaks, exams, and other events. Mark predicted dates as tentative until officially confirmed.</p></div>
+      <div class="settings-group-heading"><h3 id="academicDateFormTitle">Add a date</h3><p>Use a single date or a date range for breaks, exams, and other events.</p></div>
       <div class="page-notices-grid">
         <label>Title<input id="academicDateTitle" maxlength="120" required placeholder="e.g. Republic Day"></label>
         <label>Type<select id="academicDateType"><option value="holiday">Holiday</option><option value="break">Break / vacation</option><option value="exam">Exam</option><option value="registration">Registration</option><option value="academic">Academic date</option><option value="other">Other</option></select></label>
@@ -1651,7 +1651,6 @@ function createDatesAdminPanel() {
         <label>End date (optional)<input id="academicDateEnd" type="date"></label>
         <label>Details<input id="academicDateDetails" maxlength="500" placeholder="e.g. Subject to appearance of moon"></label>
         <label>Source link<input id="academicDateSource" type="url" maxlength="500" placeholder="https://... (optional)"></label>
-        <label class="academic-date-tentative"><input id="academicDateTentative" type="checkbox"> Tentative (not officially confirmed)</label>
       </div>
       <div class="settings-admin-actions"><button type="submit" class="admin-primary-btn" id="saveAcademicDate">Save date</button><button type="button" class="admin-secondary-btn" id="cancelAcademicDateEdit" hidden>Cancel edit</button><p id="academicDateMessage" class="settings-admin-message" role="status"></p></div>
     </form>
@@ -1691,7 +1690,6 @@ async function saveAcademicDate(event) {
     ends_on: end,
     details: byId("academicDateDetails").value.trim() || null,
     source_url: byId("academicDateSource").value.trim() || null,
-    is_tentative: byId("academicDateTentative").checked,
   };
   if (payload.source_url && !/^https?:\/\//i.test(payload.source_url)) {
     message.textContent = "Source links must start with https:// or http://.";
@@ -1716,7 +1714,7 @@ async function loadAcademicDatesAdmin() {
   const tbody = byId("academicDateRows");
   if (!tbody) return;
   const { data, error } = await supabase.from("academic_dates")
-    .select("id, title, starts_on, ends_on, date_type, details, source_url, is_tentative")
+    .select("id, title, starts_on, ends_on, date_type, details, source_url")
     .order("starts_on").order("title");
   if (error) {
     tbody.innerHTML = `<tr><td colspan="5">Could not load dates: ${escapeHtml(error.message)}</td></tr>`;
@@ -1727,7 +1725,7 @@ async function loadAcademicDatesAdmin() {
     return;
   }
   const dateLabel = (date) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(`${date}T12:00:00+05:30`));
-  tbody.innerHTML = data.map((row) => `<tr><td>${dateLabel(row.starts_on)}${row.ends_on && row.ends_on !== row.starts_on ? ` – ${dateLabel(row.ends_on)}` : ""}</td><td>${escapeHtml(row.date_type)}${row.is_tentative ? "<small>Tentative</small>" : ""}</td><td>${escapeHtml(row.title)}${row.source_url ? `<small><a href="${escapeHtml(row.source_url)}" target="_blank" rel="noopener noreferrer">Source</a></small>` : ""}</td><td>${escapeHtml(row.details || "—")}</td><td><button type="button" data-date-action="edit" data-date-id="${escapeHtml(row.id)}">Edit</button> <button type="button" data-date-action="delete" data-date-id="${escapeHtml(row.id)}">Delete</button></td></tr>`).join("");
+  tbody.innerHTML = data.map((row) => `<tr><td>${dateLabel(row.starts_on)}${row.ends_on && row.ends_on !== row.starts_on ? ` – ${dateLabel(row.ends_on)}` : ""}</td><td>${escapeHtml(row.date_type)}</td><td>${escapeHtml(row.title)}${row.source_url ? `<small><a href="${escapeHtml(row.source_url)}" target="_blank" rel="noopener noreferrer">Source</a></small>` : ""}</td><td>${escapeHtml(row.details || "—")}</td><td><button type="button" data-date-action="edit" data-date-id="${escapeHtml(row.id)}">Edit</button> <button type="button" data-date-action="delete" data-date-id="${escapeHtml(row.id)}">Delete</button></td></tr>`).join("");
 }
 
 async function handleAcademicDateAction(event) {
@@ -1756,7 +1754,6 @@ async function handleAcademicDateAction(event) {
   byId("academicDateEnd").value = data.ends_on || "";
   byId("academicDateDetails").value = data.details || "";
   byId("academicDateSource").value = data.source_url || "";
-  byId("academicDateTentative").checked = data.is_tentative === true;
   byId("academicDateFormTitle").textContent = "Edit date";
   byId("saveAcademicDate").textContent = "Update date";
   byId("cancelAcademicDateEdit").hidden = false;
