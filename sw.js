@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v70";
+const CACHE_NAME = "thedayboard-offline-v71";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   "/",
@@ -23,15 +23,15 @@ const PRECACHE_URLS = [
   "/assets/thedayboard-app-512.png",
   "/scripts/offline-prompt.js",
   "/scripts/nav.js",
+  "/scripts/nav.js?v=20261218-analyzer-visibility",
   "/scripts/push-notifications.js",
   "/scripts/brand.js",
   "/scripts/ui-polish.js",
   "/scripts/section-visibility.js",
+  "/scripts/section-visibility.js?v=20261218-analyzer-visibility",
   "/scripts/site-sections.js",
-  "/scripts/other-tools.js",
-  "/scripts/other-tools.js?v=2",
   "/scripts/instagram-analyzer.js",
-  "/scripts/instagram-analyzer.js?v=2",
+  "/scripts/instagram-analyzer.js?v=3",
   "/scripts/supabase.js",
   "/scripts/profile-utils.js",
   "/scripts/command-palette.js",

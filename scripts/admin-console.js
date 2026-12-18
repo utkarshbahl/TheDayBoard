@@ -1983,17 +1983,6 @@ function createSettingsPanel() {
       </section>
 
       <section class="settings-group">
-        <div class="settings-group-heading"><h3>Optional tools</h3><p>Control non-campus tools listed in the Other section.</p></div>
-        <div class="settings-fields">
-          <label class="settings-toggle-card">
-            <input id="instagramAnalyzerEnabledSetting" class="toggle-input" type="checkbox">
-            <button class="toggle-button" type="button" data-toggle-for="instagramAnalyzerEnabledSetting">Instagram analyzer</button>
-            <span><strong>Enable Instagram account analyzer</strong><small>People import their own Instagram JSON export. The analyzer processes it in their browser and does not save it to TheDayBoard.</small></span>
-          </label>
-        </div>
-      </section>
-
-      <section class="settings-group">
         <div class="settings-group-heading"><h3>Site-wide announcement</h3><p>Show a dismissible message banner at the top of public pages.</p></div>
         <div class="settings-fields">
           <label for="announcementTextSetting" style="grid-column:1 / -1">Message<input id="announcementTextSetting" name="announcement_text" maxlength="240" placeholder="Optional message for every visitor"></label>
@@ -2199,7 +2188,6 @@ async function loadSettings() {
       "private_message_mute_enabled",
       "private_message_conversation_deletion_enabled",
       "private_message_inbox_search_enabled",
-      "instagram_analyzer_enabled",
       "push_notifications_enabled",
       "announcement_text",
       "announcement_visible",
@@ -2235,7 +2223,6 @@ async function loadSettings() {
   byId("messageMuteEnabledSetting").checked = values.private_message_mute_enabled !== "false";
   byId("messageConversationDeletionEnabledSetting").checked = values.private_message_conversation_deletion_enabled !== "false";
   byId("messageInboxSearchEnabledSetting").checked = values.private_message_inbox_search_enabled !== "false";
-  byId("instagramAnalyzerEnabledSetting").checked = values.instagram_analyzer_enabled !== "false";
   byId("pushNotificationsEnabledSetting").checked = values.push_notifications_enabled !== "false";
   byId("announcementTextSetting").value = values.announcement_text || "";
   byId("announcementLinkSetting").value = values.announcement_link || "";
@@ -2306,7 +2293,6 @@ async function saveSettings(event) {
     { key: "private_message_mute_enabled", value: String(byId("messageMuteEnabledSetting").checked) },
     { key: "private_message_conversation_deletion_enabled", value: String(byId("messageConversationDeletionEnabledSetting").checked) },
     { key: "private_message_inbox_search_enabled", value: String(byId("messageInboxSearchEnabledSetting").checked) },
-    { key: "instagram_analyzer_enabled", value: String(byId("instagramAnalyzerEnabledSetting").checked) },
     { key: "push_notifications_enabled", value: String(byId("pushNotificationsEnabledSetting").checked) },
     { key: "announcement_text", value: byId("announcementTextSetting").value.trim() },
     { key: "announcement_link", value: byId("announcementLinkSetting").value.trim() },
