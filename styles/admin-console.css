@@ -784,7 +784,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   font: 800 12px var(--font-sans);
 }
 
-.page-notices-grid input,
+.page-notices-grid input:not([type="checkbox"]),
 .page-notices-grid select {
   width: 100%;
   min-height: 42px;
@@ -795,6 +795,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   color: var(--ink);
   font: 13px var(--font-sans);
 }
+.academic-date-tentative{display:flex!important;align-items:center;gap:9px!important;align-self:end;min-height:42px}.academic-date-tentative input[type="checkbox"]{width:17px;min-height:17px;accent-color:var(--accent)}
 
 /* Order list */
 .section-order-list {

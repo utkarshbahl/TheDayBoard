@@ -63,7 +63,7 @@ function renderMonth(year, month, dateMap) {
     const events = dateMap.get(key) || [];
     const weekend = date.getUTCDay() === 0 || date.getUTCDay() === 6;
     const cell = document.createElement(events.length ? "button" : "span");
-    cell.className = `date-day${weekend ? " is-weekend" : ""}${events.some((event) => event.date_type === "holiday") ? " is-holiday" : ""}${events.some((event) => event.date_type === "break") ? " is-break" : ""}${events.some((event) => !["holiday", "break"].includes(event.date_type)) ? " has-event" : ""}`;
+    cell.className = `date-day${weekend ? " is-weekend" : ""}${events.some((event) => event.date_type === "holiday") ? " is-holiday" : ""}${events.some((event) => event.date_type === "break") ? " is-break" : ""}${events.some((event) => !["holiday", "break"].includes(event.date_type)) ? " has-event" : ""}${events.some((event) => event.is_tentative) ? " is-tentative" : ""}`;
     cell.textContent = String(day);
     if (events.length) {
       const names = events.map((event) => event.title).join(", ");
@@ -91,6 +91,12 @@ function showDateDetails(key, events) {
     const title = document.createElement("b");
     title.textContent = `${event.title} · ${event.date_type}`;
     item.append(title);
+    if (event.is_tentative) {
+      const tentative = document.createElement("small");
+      tentative.className = "date-tentative-note";
+      tentative.textContent = "Tentative date — not yet officially confirmed.";
+      item.append(tentative);
+    }
     if (event.details) {
       const details = document.createElement("small");
       details.textContent = event.details;
@@ -132,7 +138,7 @@ function renderBreaks(yearRows, year, dateMap) {
     if (!isOff && runStart !== null && previous) {
       const count = (dateByISO(previous) - dateByISO(runStart)) / 86400000 + 1;
       const containsHoliday = [...off].some((holiday) => holiday >= runStart && holiday <= previous && dateMap.get(holiday)?.some((event) => event.date_type === "holiday"));
-      if (count >= 3 && count <= 9 && containsHoliday) runs.push({ start: runStart, end: previous, length: count });
+      if (count >= 3 && count <= 9 && containsHoliday) runs.push({ start: runStart, end: previous, length: count, tentative: [...off].some((holiday) => holiday >= runStart && holiday <= previous && dateMap.get(holiday)?.some((event) => event.date_type === "holiday" && event.is_tentative)) });
       runStart = null;
     }
     previous = isOff ? key : null;
@@ -140,14 +146,14 @@ function renderBreaks(yearRows, year, dateMap) {
   if (runStart && previous) {
     const count = (dateByISO(previous) - dateByISO(runStart)) / 86400000 + 1;
     const containsHoliday = [...off].some((holiday) => holiday >= runStart && holiday <= previous && dateMap.get(holiday)?.some((event) => event.date_type === "holiday"));
-    if (count >= 3 && count <= 9 && containsHoliday) runs.push({ start: runStart, end: previous, length: count });
+    if (count >= 3 && count <= 9 && containsHoliday) runs.push({ start: runStart, end: previous, length: count, tentative: [...off].some((holiday) => holiday >= runStart && holiday <= previous && dateMap.get(holiday)?.some((event) => event.date_type === "holiday" && event.is_tentative)) });
   }
 
   const suggestions = [];
   const addSuggestion = (holiday, leaveDays, start, end) => {
     if (leaveDays.some((day) => [0, 6].includes(day.getUTCDay()) || off.has(isoDate(day)))) return;
     suggestions.push({
-      holiday: holiday.title, leaveDays: leaveDays.map(isoDate), start: isoDate(start), end: isoDate(end),
+      holiday: holiday.title, isTentative: holiday.is_tentative, leaveDays: leaveDays.map(isoDate), start: isoDate(start), end: isoDate(end),
       totalDays: (end - start) / 86400000 + 1,
     });
   };
@@ -170,7 +176,7 @@ function renderBreaks(yearRows, year, dateMap) {
   sortedRuns.forEach((item) => {
     const card = document.createElement("article");
     card.className = "date-break-card";
-    card.innerHTML = `<strong>${rangeLabel(item.start, item.end)}</strong><span>${item.length} consecutive days off · no leave days</span>`;
+    card.innerHTML = `<strong>${rangeLabel(item.start, item.end)}</strong><span>${item.length} consecutive days off · no leave days${item.tentative ? " · based on tentative dates" : ""}</span>`;
     longWeekendList.append(card);
   });
 
@@ -180,7 +186,7 @@ function renderBreaks(yearRows, year, dateMap) {
     const card = document.createElement("article");
     card.className = "date-break-card";
     const leaveLabels = item.leaveDays.map((day) => `${weekdayLabel.format(dateByISO(day))}, ${dateLabel.format(dateByISO(day))}`).join(" & ");
-    card.innerHTML = `<strong>${rangeLabel(item.start, item.end)}</strong><span>Take ${item.leaveDays.length} leave day${item.leaveDays.length === 1 ? "" : "s"} (${leaveLabels}) · ${item.totalDays} days away</span><small>Includes ${escapeHtml(item.holiday)}</small>`;
+    card.innerHTML = `<strong>${rangeLabel(item.start, item.end)}</strong><span>Take ${item.leaveDays.length} leave day${item.leaveDays.length === 1 ? "" : "s"} (${leaveLabels}) · ${item.totalDays} days away${item.isTentative ? " · tentative" : ""}</span><small>Includes ${escapeHtml(item.holiday)}</small>`;
     bridgeList.append(card);
   });
   return { longWeekends: sortedRuns.length, bridgeSuggestions: uniqueSuggestions.length };
@@ -196,7 +202,8 @@ function render() {
   const counts = renderBreaks(yearRows, year, allDateMap);
   const holidays = yearRows.filter((item) => item.date_type === "holiday").length;
   const breaks = yearRows.filter((item) => item.date_type === "break").length;
-  summary.innerHTML = `<article><span>HOLIDAYS</span><strong>${holidays}</strong></article><article><span>LONG WEEKENDS</span><strong>${counts.longWeekends}</strong></article><article><span>ACADEMIC BREAKS</span><strong>${breaks}</strong></article><article><span>LEAVE IDEAS</span><strong>${counts.bridgeSuggestions}</strong></article>`;
+  const tentativeCount = yearRows.filter((item) => item.is_tentative).length;
+  summary.innerHTML = `<article><span>HOLIDAYS</span><strong>${holidays}</strong></article><article><span>LONG WEEKENDS</span><strong>${counts.longWeekends}</strong></article><article><span>ACADEMIC BREAKS</span><strong>${breaks}</strong></article><article><span>LEAVE IDEAS</span><strong>${counts.bridgeSuggestions}</strong></article><article><span>TENTATIVE</span><strong>${tentativeCount}</strong></article>`;
   const dataYears = [...yearsWithData].sort((a, b) => a - b);
   note.hidden = yearRows.length > 0 && (typeFilter.value === "all" || visibleRows.length > 0);
   note.textContent = yearRows.length > 0
@@ -222,7 +229,7 @@ document.querySelector("#previousYear").addEventListener("click", () => { yearSe
 document.querySelector("#nextYear").addEventListener("click", () => { yearSelect.selectedIndex = Math.min(yearSelect.options.length - 1, yearSelect.selectedIndex + 1); render(); });
 
 const { data, error } = await supabase.from("academic_dates")
-  .select("id, title, starts_on, ends_on, date_type, details, source_url")
+  .select("id, title, starts_on, ends_on, date_type, details, source_url, is_tentative")
   .order("starts_on").order("title");
 if (error) {
   note.hidden = false;
