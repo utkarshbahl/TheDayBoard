@@ -605,6 +605,36 @@ async function loadProfileForSession(session) {
   }
 }
 
+function normalizeCodingProfileInput(value, platform) {
+  const input = String(value || "").trim();
+  if (!input) return { valid: true, handle: "" };
+
+  const isUrl = /^https?:\/\//i.test(input) || /^www\./i.test(input) || /^(?:codeforces\.com|leetcode\.com)\//i.test(input);
+  let handle = input;
+  if (isUrl) {
+    try {
+      const url = new URL(/^https?:\/\//i.test(input) ? input : `https://${input}`);
+      const host = url.hostname.toLowerCase().replace(/^www\./, "");
+      const segments = url.pathname.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
+      if (platform === "codeforces") {
+        if (host !== "codeforces.com" || segments.length !== 2 || segments[0].toLowerCase() !== "profile") return { valid: false };
+        handle = segments[1];
+      } else {
+        if (host !== "leetcode.com" || segments.length !== 2 || segments[0].toLowerCase() !== "u") return { valid: false };
+        handle = segments[1];
+      }
+    } catch {
+      return { valid: false };
+    }
+  } else if (/[/:?#\s]/.test(input)) {
+    return { valid: false };
+  }
+
+  return /^[A-Za-z0-9_.-]{1,40}$/.test(handle)
+    ? { valid: true, handle }
+    : { valid: false };
+}
+
 async function handleSave(event) {
   event.preventDefault();
   if (!currentSession) return;
@@ -632,15 +662,16 @@ async function handleSave(event) {
     return;
   }
 
-  const codeforcesHandle = el.codeforcesHandleInput?.value.trim() || "";
-  const leetcodeUsername = el.leetcodeUsernameInput?.value.trim() || "";
-  const validPublicHandle = /^[\w.-]{1,40}$/;
-  if ((codeforcesHandle && !validPublicHandle.test(codeforcesHandle)) || (leetcodeUsername && !validPublicHandle.test(leetcodeUsername))) {
-    el.saveMessage.textContent = "Use valid platform handles, or leave a field blank.";
+  const codeforcesInput = normalizeCodingProfileInput(el.codeforcesHandleInput?.value, "codeforces");
+  const leetcodeInput = normalizeCodingProfileInput(el.leetcodeUsernameInput?.value, "leetcode");
+  if (!codeforcesInput.valid || !leetcodeInput.valid) {
+    el.saveMessage.textContent = "Enter a valid handle or the matching platform profile link.";
     el.saveMessage.dataset.tone = "error";
-    (codeforcesHandle && !validPublicHandle.test(codeforcesHandle) ? el.codeforcesHandleInput : el.leetcodeUsernameInput)?.focus();
+    (!codeforcesInput.valid ? el.codeforcesHandleInput : el.leetcodeUsernameInput)?.focus();
     return;
   }
+  const codeforcesHandle = codeforcesInput.handle;
+  const leetcodeUsername = leetcodeInput.handle;
 
   el.saveBtn.disabled = true;
   el.saveBtn.textContent = "Saving...";
