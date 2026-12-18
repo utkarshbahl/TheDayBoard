@@ -79,5 +79,4 @@ async function loadStats(people) {
   boardStatus.textContent = "Ranked by combined accepted problems reported by both platforms. Ratings are shown separately because platform rating scales differ.";
 }
 
-document.querySelector("#refreshCodingBoard").addEventListener("click", () => loadProfiles().catch((error) => { rows.innerHTML = `<tr><td colspan="6">Could not load leaderboard: ${escapeHTML(error.message)}</td></tr>`; }));
 await loadProfiles().catch((error) => { rows.innerHTML = `<tr><td colspan="6">Could not load leaderboard: ${escapeHTML(error.message)}</td></tr>`; });
