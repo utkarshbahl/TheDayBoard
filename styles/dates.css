@@ -33,11 +33,6 @@ html[data-theme="dusk"] .date-day.is-other{color:var(--ink)}
 .dates-legend-standalone{justify-content:flex-end;margin:4px 0 12px}
 .dates-calendar-year{margin:0 0 10px;color:var(--muted);font:800 12px var(--font-mono);letter-spacing:.8px}
 @media(max-width:700px){.dates-legend-standalone{justify-content:flex-start;margin:0 0 10px}}
-.date-day.is-expanded{position:fixed!important;z-index:10050;width:min(280px,calc(100vw - 24px));height:auto;min-height:0;aspect-ratio:auto;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:start;justify-items:stretch;gap:10px;padding:13px;border:1px solid var(--glass-border);border-radius:15px;background:var(--deep);color:var(--on-dark);box-shadow:var(--glass-shadow-hover);text-align:left;white-space:normal;font:500 12px/1.45 var(--font-sans);transform:none!important;cursor:pointer}
-.date-cell-number{display:grid;width:30px;height:30px;place-items:center;border-radius:9px;background:var(--accent);color:var(--active-ink);font:800 12px var(--font-mono)}
-.date-cell-info{display:grid;min-width:0;gap:8px}
-.date-cell-info[hidden]{display:none}
-.date-cell-info-date{color:var(--accent);font:800 10px var(--font-mono);letter-spacing:.35px;text-transform:uppercase}
-.date-cell-info-event{display:grid;gap:2px;padding-top:7px;border-top:1px solid var(--glass-border)}
-.date-cell-info-event b{font-size:12px}
-.date-cell-info-event small{color:color-mix(in srgb,var(--on-dark) 76%,transparent);font-size:11px;line-height:1.45}
+.date-tooltip{position:fixed;z-index:10050;max-width:min(320px,calc(100vw - 24px));padding:11px 13px;border:1px solid var(--glass-border);border-radius:11px;background:var(--deep);color:var(--on-dark);box-shadow:var(--glass-shadow);font:600 12px/1.5 var(--font-sans);white-space:pre-line;pointer-events:none;transform:translate(-50%,-100%)}
+.date-tooltip.is-below{transform:translate(-50%,0)}
+.date-tooltip[hidden]{display:none!important}
