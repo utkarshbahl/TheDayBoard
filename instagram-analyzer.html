@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Instagram Account Analyzer | TheDayBoard</title>
+  <meta name="description" content="Privately compare your Instagram followers and following using your Instagram data export.">
+  <link rel="icon" href="assets/ethers-club-icon.png?v=20261212" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#536482">
+  <script data-theme-bootstrap>
+    (() => { const root = document.documentElement; root.classList.add("auth-check-pending"); try { root.dataset.theme = localStorage.getItem("lnmiit-theme") === "dusk" ? "dusk" : "light"; if (localStorage.getItem("dayboard-theme-enabled") === "false") root.dataset.themeEnabled = "false"; const rows = JSON.parse(localStorage.getItem("dayboard-section-visibility-v1") || "null"); if (Array.isArray(rows)) { const hidden = rows.filter((row) => row?.is_public === false && typeof row.section_key === "string").map((row) => row.section_key); if (hidden.length) root.dataset.hiddenSections = hidden.join(" "); } } catch {} root.classList.add("enhanced-ui"); })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/styles.css?v=20261224-grey-glass">
+  <link rel="stylesheet" href="styles/nav-rail.css?v=18">
+  <link rel="stylesheet" href="styles/instagram-analyzer.css?v=1">
+  <link rel="stylesheet" href="styles/material.css?v=20261224-grey-glass">
+</head>
+<body>
+  <div class="dayboard-loader" role="status" aria-label="Loading TheDayBoard"><span class="dayboard-loader-word" aria-hidden="true"><span>T</span><span>h</span><span>e</span><span>D</span><span>a</span><span>y</span><span>B</span><span>o</span><span>a</span><span>r</span><span>d</span></span></div>
+  <main>
+    <nav class="nav wrap"><div class="nav-start"><a class="mobile-home-link" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"></path></svg></a><a class="brand brand-desktop" href="index.html"><img class="brand-mark" src="assets/ethers-club-logo.png?v=20261212" alt="TheDayBoard"><span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span></span></a><details class="campus-menu"><summary class="campus-trigger"><img class="brand-mark" src="assets/ethers-club-logo.png?v=20261212" alt="TheDayBoard"><span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span></span><span class="campus-chevron" aria-hidden="true"></span></summary><nav class="campus-dropdown" aria-label="Navigation"><span class="campus-dropdown-label">Menu</span></nav></details><div class="nav-links" aria-label="Navigation"></div></div><div class="nav-actions"><button class="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false"><span class="theme-toggle-dot" aria-hidden="true"></span><span data-theme-toggle-label>Light</span></button></div></nav>
+    <section class="instagram-tool-page wrap" aria-labelledby="instagramAnalyzerTitle">
+      <header class="instagram-tool-heading"><p class="section-kicker">PRIVATE, LOCAL ANALYSIS</p><h1 id="instagramAnalyzerTitle">Instagram account analyzer</h1><p>See how your followers and following overlap using your own Instagram data export.</p></header>
+      <section id="instagramAnalyzerDisabled" class="instagram-notice" role="status" hidden><strong>This tool is currently unavailable.</strong></section>
+      <section id="instagramAnalyzerPanel" class="instagram-analyzer-card">
+        <div class="instagram-privacy-note"><strong>Your export stays on this device.</strong><span>The file is read in your browser and is not uploaded to TheDayBoard or saved to your account. Never enter your Instagram password here.</span></div>
+        <details class="instagram-export-help">
+          <summary>How to get your Instagram export</summary>
+          <ol>
+            <li>In Instagram, open <strong>Accounts Center → Your information and permissions → Export your information</strong>.</li>
+            <li>Choose your Instagram account, then select only <strong>Followers and following</strong>.</li>
+            <li>Choose <strong>All time</strong>, <strong>JSON</strong>, and download the export to your device.</li>
+            <li>Select the downloaded ZIP file below. You can also select the follower and following JSON files individually.</li>
+          </ol>
+        </details>
+        <form id="instagramExportForm" class="instagram-import-form">
+          <label for="instagramExportFile">Instagram export ZIP or JSON files<input id="instagramExportFile" type="file" accept=".zip,.json,application/zip,application/json" multiple required></label>
+          <div class="instagram-import-actions"><button id="analyzeInstagramExport" type="submit" class="instagram-primary" disabled>Analyze export</button><button id="clearInstagramAnalysis" type="button" class="instagram-secondary" hidden>Clear results</button></div>
+          <p id="instagramAnalyzerStatus" class="instagram-status" role="status" aria-live="polite"></p>
+        </form>
+        <section id="instagramAnalyzerResults" class="instagram-results" aria-live="polite" hidden>
+          <div id="instagramSummary" class="instagram-summary"></div>
+          <div class="instagram-results-heading"><div><h2>Account relationships</h2><p id="instagramSnapshotLabel"></p></div><button id="downloadInstagramReport" type="button" class="instagram-secondary">Download CSV</button></div>
+          <div class="instagram-list-controls"><label for="instagramRelationshipFilter">Show<select id="instagramRelationshipFilter"><option value="not-following-back">Don’t follow you back</option><option value="you-dont-follow">You don’t follow back</option><option value="mutual">You follow each other</option></select></label><label for="instagramRelationshipSearch">Find an account<input id="instagramRelationshipSearch" type="search" placeholder="Search username" autocomplete="off"></label></div>
+          <p id="instagramListDescription" class="instagram-list-description"></p>
+          <ul id="instagramRelationshipList" class="instagram-relationship-list"></ul>
+        </section>
+      </section>
+    </section>
+  </main>
+  <footer class="wrap site-footer-update"><span class="site-credit"><span data-site-name>TheDayBoard</span></span><span class="creator-credit" data-site-credit>by Utkarsh &amp; Yuvraj</span><span data-last-updated>Instagram account analyzer</span><a class="admin-access" href="admin.html">Admin</a></footer>
+  <script type="module" src="scripts/nav.js?v=20261217-registry-nav-v3"></script>
+  <script type="module" src="scripts/instagram-analyzer.js?v=1"></script>
+</body>
+</html>

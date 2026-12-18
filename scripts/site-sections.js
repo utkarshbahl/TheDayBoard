@@ -69,6 +69,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Other", description: "Explore Wi-Fi tools and campus services." },
   },
   { id: "speed-test", path: "/speed-test", title: "Wi-Fi Speed Test", trackTraffic: true, visibilityKey: "other" },
+  { id: "instagram-analyzer", path: "/instagram-analyzer", title: "Instagram Account Analyzer", trackTraffic: true, visibilityKey: "other" },
   {
     id: "lost-found", path: "/lost-found", title: "Lost & Found", trackTraffic: true,
     visibilityKey: "lost-found", visibilityControl: true,

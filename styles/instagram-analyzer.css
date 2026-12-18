@@ -1,0 +1,49 @@
+.instagram-tool-page { width: min(100% - 40px, 980px); padding-top: 44px; padding-bottom: 84px; }
+.instagram-tool-heading { max-width: 760px; margin-bottom: 25px; }
+.instagram-tool-heading h1 { margin: 0; font-size: clamp(34px,6vw,58px); letter-spacing: -2.8px; line-height: 1.04; }
+.instagram-tool-heading > p:last-child { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.instagram-analyzer-card { padding: clamp(16px,3vw,28px); border: 1px solid var(--glass-border); border-radius: 20px; background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
+.instagram-privacy-note { display: grid; gap: 4px; padding: 13px 15px; border: 1px solid color-mix(in srgb,var(--accent) 38%,var(--line)); border-radius: 12px; background: color-mix(in srgb,var(--accent) 8%,var(--surface)); }
+.instagram-privacy-note strong { color: var(--ink); font-size: 13px; }
+.instagram-privacy-note span,.instagram-export-help li { color: var(--muted); font-size: 12px; line-height: 1.55; }
+.instagram-export-help { margin: 16px 0; border-bottom: 1px solid var(--line); padding-bottom: 15px; }
+.instagram-export-help summary { color: var(--ink); font-size: 13px; font-weight: 800; cursor: pointer; }
+.instagram-export-help ol { display: grid; gap: 6px; margin: 12px 0 0; padding-left: 22px; }
+.instagram-export-help strong { color: var(--ink); }
+.instagram-import-form { display: grid; gap: 12px; }
+.instagram-import-form > label,.instagram-list-controls label { display: grid; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 800; }
+.instagram-import-form input[type=file],.instagram-list-controls input,.instagram-list-controls select { width: 100%; min-width: 0; min-height: 42px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: 600 12px Manrope,Arial,sans-serif; }
+.instagram-import-form input[type=file] { padding: 8px; }
+.instagram-import-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.instagram-primary,.instagram-secondary { min-height: 42px; padding: 0 15px; border: 1px solid var(--line); border-radius: 10px; font: 800 11px Manrope,Arial,sans-serif; cursor: pointer; }
+.instagram-primary { border-color: transparent; background: var(--card-dark); color: var(--on-dark); }
+.instagram-secondary { background: var(--surface); color: var(--ink); }
+.instagram-primary:disabled { opacity: .5; cursor: not-allowed; }
+.instagram-status { min-height: 0; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.instagram-results { display: grid; gap: 22px; margin-top: 25px; }
+.instagram-summary { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 9px; }
+.instagram-stat { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-muted); }
+.instagram-stat strong { display: block; color: var(--ink); font: 800 clamp(19px,3vw,27px)/1.1 Manrope,Arial,sans-serif; overflow-wrap: anywhere; }
+.instagram-stat span { display: block; margin-top: 6px; color: var(--muted); font-size: 10px; line-height: 1.35; }
+.instagram-results-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 18px; border-top: 1px solid var(--line); }
+.instagram-results-heading h2 { margin: 0; color: var(--ink); font-size: 19px; letter-spacing: -.5px; }
+.instagram-results-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+.instagram-list-controls { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 10px; }
+.instagram-list-description { margin: -12px 0 0; color: var(--muted); font-size: 11px; }
+.instagram-relationship-list { display: grid; max-height: min(55dvh,620px); gap: 7px; overflow: auto; margin: -12px 0 0; padding: 0 3px 0 0; list-style: none; }
+.instagram-relationship-row { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.instagram-relationship-row > div { min-width: 0; }
+.instagram-relationship-row a,.instagram-relationship-row strong { color: var(--ink); font-size: 12px; font-weight: 800; text-decoration: none; overflow-wrap: anywhere; }
+.instagram-relationship-row a:hover { color: var(--accent); text-decoration: underline; }
+.instagram-relationship-row small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.instagram-empty { padding: 18px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 12px; text-align: center; }
+.instagram-notice { margin-bottom: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-muted); color: var(--ink); font-size: 13px; }
+.instagram-notice[hidden],.instagram-analyzer-card[hidden] { display: none !important; }
+@media(max-width:700px) {
+  .instagram-tool-page { width: calc(100% - 24px); padding-top: 30px; padding-bottom: 65px; }
+  .instagram-tool-heading h1 { letter-spacing: -1.8px; }
+  .instagram-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .instagram-stat:last-child { grid-column: 1 / -1; }
+  .instagram-list-controls { grid-template-columns: 1fr; }
+  .instagram-results-heading { align-items: flex-start; }
+}
