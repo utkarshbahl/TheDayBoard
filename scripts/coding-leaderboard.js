@@ -4,7 +4,7 @@ const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
 let profiles = [];
 const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const format = (value) => value == null ? "—" : Number(value).toLocaleString();
+const format = (value) => value == null || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString();
 
 async function loadProfiles() {
   rows.innerHTML = '<tr><td colspan="7">Loading campus profiles…</td></tr>';
@@ -33,7 +33,7 @@ async function loadStats(people) {
         const info = await infoResponse.json();
         if (info.status === "OK") {
           const user = info.result[0];
-          score.cfRating = user.rating == null ? null : Number(user.rating);
+          score.cfRating = user.rating == null || !Number.isFinite(Number(user.rating)) ? null : Number(user.rating);
           row.querySelector(".cf-rating").textContent = `${user.rank || "Unrated"}${score.cfRating != null ? ` \u00b7 ${format(score.cfRating)}` : ""}`;
         } else row.querySelector(".cf-rating").textContent = "Unavailable";
         await pause(2100);
