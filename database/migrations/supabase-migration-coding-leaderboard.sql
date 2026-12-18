@@ -26,7 +26,7 @@ as $$
     up.username::text, cp.codeforces_handle::text, cp.leetcode_username::text
   from public.coding_profiles cp
   join public.user_profiles up on up.id = cp.user_id
-  where coalesce(up.is_discoverable, true) and coalesce(up.is_active, true)
+  where coalesce(up.is_active, true)
     and (nullif(trim(cp.codeforces_handle), '') is not null or nullif(trim(cp.leetcode_username), '') is not null)
   order by lower(coalesce(nullif(trim(up.display_name), ''), up.username, 'Student'));
 $$;
