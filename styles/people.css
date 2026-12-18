@@ -179,6 +179,9 @@
   .messages-layout.is-mobile-thread { grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr); }
   .messages-layout.is-mobile-thread aside { display: none; }
   .messages-layout.is-mobile-thread .message-thread { display: grid; min-height: 0; }
+  /* The fixed quick nav overlays the bottom of the viewport. Reserve its
+     space inside the thread so the attachment strip and composer stay clear. */
+  .messages-layout.is-mobile-thread .message-thread { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
   .thread-back { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; margin: -7px 0 -7px -7px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); font: 800 20px Manrope,Arial,sans-serif; cursor: pointer; }
   .thread-back:active { background: var(--surface-muted); }
   .thread-heading { min-height: 38px; padding: 0 0 10px; }
