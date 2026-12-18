@@ -42,8 +42,8 @@ values
     'https://lnmiit.ac.in/uploaded_files/Academic-Calendar-2026-27.pdf'
   ),
   (
-    'Summer Term', '2027-05-31', '2027-07-16', 'academic',
-    'Summer term runs May 31–July 16, 2027.',
+    'Summer Term Vacation', '2027-05-31', '2027-07-16', 'break',
+    'Summer term dates are treated as vacation: May 31–July 16, 2027.',
     'https://lnmiit.ac.in/uploaded_files/Academic-Calendar-2026-27.pdf'
   )
 on conflict (lower(title), starts_on) do update
