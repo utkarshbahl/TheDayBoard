@@ -30,3 +30,6 @@ html[data-theme="dusk"] .date-day.is-other{color:var(--ink)}
 @media(max-width:1000px){.dates-calendar{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.dates-calendar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.date-month{padding:10px}.date-month-grid{gap:2px}.date-weekday{min-height:18px;font-size:8px}.date-day{font-size:10px}.dates-legend{gap:8px 12px}}
 @media(max-width:360px){.dates-calendar{grid-template-columns:1fr}.date-weekday{font-size:9px}.date-day{font-size:11px}}
+.dates-legend-standalone{justify-content:flex-end;margin:4px 0 12px}
+.dates-calendar-year{margin:0 0 10px;color:var(--muted);font:800 12px var(--font-mono);letter-spacing:.8px}
+@media(max-width:700px){.dates-legend-standalone{justify-content:flex-start;margin:0 0 10px}}

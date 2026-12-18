@@ -1,10 +1,10 @@
 import { supabase } from "./supabase.js";
 
-const yearSelect = document.querySelector("#leaveYear");
 const calendar = document.querySelector("#leaveCalendar");
 const summary = document.querySelector("#leaveSummary");
 const note = document.querySelector("#leaveDataNote");
-const typeFilter = document.querySelector("#dateTypeFilter");
+const calendarYearLabel = document.querySelector("#calendarYearLabel");
+const calendarYear = new Date().getFullYear() + 1;
 const dateByISO = (iso) => new Date(`${iso}T12:00:00Z`);
 const isoDate = (date) => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
 const plusDays = (date, count) => { const next = new Date(date); next.setUTCDate(next.getUTCDate() + count); return next; };
@@ -78,10 +78,10 @@ function renderMonth(year, month, dateMap) {
 
 function render() {
   calendar.setAttribute("aria-busy", "false");
-  const year = Number(yearSelect.value);
+  const year = calendarYear;
+  calendarYearLabel.textContent = String(year);
   const yearRows = dates.filter((item) => item.starts_on.slice(0, 4) === String(year) || (item.ends_on && item.ends_on.slice(0, 4) === String(year)));
-  const visibleRows = typeFilter.value === "all" ? yearRows : yearRows.filter((item) => item.date_type === typeFilter.value);
-  const dateMap = createDateMap(visibleRows, year);
+  const dateMap = createDateMap(yearRows, year);
   calendar.replaceChildren(...Array.from({ length: 12 }, (_, month) => renderMonth(year, month, dateMap)));
   const holidays = yearRows.filter((item) => item.date_type === "holiday").length;
   const breaks = yearRows.filter((item) => item.date_type === "break").length;
@@ -89,30 +89,11 @@ function render() {
   const otherDates = yearRows.filter((item) => item.date_type === "other").length;
   summary.innerHTML = `<article><span>HOLIDAYS</span><strong>${holidays}</strong></article><article><span>BREAKS</span><strong>${breaks}</strong></article><article><span>ACADEMIC DATES</span><strong>${academicDates}</strong></article><article><span>OTHER DATES</span><strong>${otherDates}</strong></article>`;
   const dataYears = [...yearsWithData].sort((a, b) => a - b);
-  note.hidden = !loadError && yearRows.length > 0 && (typeFilter.value === "all" || visibleRows.length > 0);
+  note.hidden = !loadError && yearRows.length > 0;
   note.textContent = loadError
     ? "Academic dates could not be loaded. An administrator may need to apply the academic dates migration."
-    : yearRows.length > 0
-    ? `No ${typeFilter.options[typeFilter.selectedIndex].text.toLowerCase()} found in ${year}.`
-    : `No dates for ${year} have been added yet. Once an administrator adds the official list in Admin → Holidays & Dates, this calendar and the Academics holiday list update automatically.${dataYears.length ? ` Current data covers ${dataYears.join(", ")}.` : ""}`;
+    : `No dates for ${year} have been added yet. The calendar will fill in when ${year} dates are added in Admin.${dataYears.length ? ` Current data covers ${dataYears.join(", ")}.` : ""}`;
 }
-
-function setupYearPicker() {
-  const currentYear = new Date().getFullYear();
-  const years = new Set([...yearsWithData, currentYear - 1, currentYear, currentYear + 1, currentYear + 2]);
-  [...years].sort((a, b) => a - b).forEach((year) => {
-    const option = document.createElement("option");
-    option.value = String(year);
-    option.textContent = String(year);
-    yearSelect.append(option);
-  });
-  yearSelect.value = String(currentYear + 1);
-}
-
-yearSelect.addEventListener("change", render);
-typeFilter.addEventListener("change", render);
-document.querySelector("#previousYear").addEventListener("click", () => { yearSelect.selectedIndex = Math.max(0, yearSelect.selectedIndex - 1); render(); });
-document.querySelector("#nextYear").addEventListener("click", () => { yearSelect.selectedIndex = Math.min(yearSelect.options.length - 1, yearSelect.selectedIndex + 1); render(); });
 
 let result;
 try {
@@ -132,5 +113,4 @@ if (result.error) {
   dates = result.data || [];
   yearsWithData = new Set(dates.map((item) => Number(item.starts_on.slice(0, 4))));
 }
-setupYearPicker();
 render();
