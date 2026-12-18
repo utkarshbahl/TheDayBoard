@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v71";
+const CACHE_NAME = "thedayboard-offline-v72";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   "/",
@@ -6,6 +6,7 @@ const PRECACHE_URLS = [
   "/people.html",
   "/messages.html",
   "/coding-leaderboard.html",
+  "/dates.html",
   "/other.html",
   "/instagram-analyzer.html",
   OFFLINE_URL,
@@ -15,6 +16,7 @@ const PRECACHE_URLS = [
   "/styles/nav-rail.css",
   "/styles/people.css",
   "/styles/coding-leaderboard.css",
+  "/styles/dates.css",
   "/styles/instagram-analyzer.css",
   "/styles/instagram-analyzer.css?v=2",
   "/styles/onboarding.css",
@@ -43,6 +45,7 @@ const PRECACHE_URLS = [
   "/scripts/people.js",
   "/scripts/messages.js",
   "/scripts/coding-leaderboard.js",
+  "/scripts/dates.js",
   "/scripts/traffic.js",
 ];
 

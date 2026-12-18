@@ -784,7 +784,8 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   font: 800 12px var(--font-sans);
 }
 
-.page-notices-grid input {
+.page-notices-grid input,
+.page-notices-grid select {
   width: 100%;
   min-height: 42px;
   padding: 10px 12px;

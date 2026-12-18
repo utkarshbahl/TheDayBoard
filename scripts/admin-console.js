@@ -1640,7 +1640,7 @@ function createDatesAdminPanel() {
       <h2>Holidays &amp; dates</h2>
       <p>Manage the shared dates shown in Academics and the Dates planner. Add the next year's holiday list here; both pages update from this data.</p>
     </div>
-    <form id="academicDateForm" class="settings-form">
+    <form id="academicDateForm" class="page-notices-card">
       <input id="academicDateId" type="hidden">
       <div class="settings-group-heading"><h3 id="academicDateFormTitle">Add a date</h3><p>Use a single date or a date range for breaks, exams, and other events.</p></div>
       <div class="page-notices-grid">
@@ -2474,6 +2474,7 @@ async function runHealthCheck() {
     ["Avatars bucket", () => supabase.storage.from("avatars").list("", { limit: 1 })],
     ["Laundry status", () => supabase.from("laundry_status").select("ready_token").limit(1)],
     ["Surveys", () => supabase.from("surveys").select("id").limit(1)],
+    ["Academic dates", () => supabase.from("academic_dates").select("id").limit(1)],
     ["Lost & Found", () => supabase.from("lost_found_items").select("id").limit(1)],
     ["Extended site insights", () => supabase.rpc("admin_get_site_insights", { p_days: 7 })],
     ["Access logs", () => supabase.rpc("admin_list_access_logs", { p_limit: 1 })],

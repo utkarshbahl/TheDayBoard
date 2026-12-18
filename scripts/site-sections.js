@@ -38,6 +38,12 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Academics", description: "Explore curriculum resources." },
   },
   {
+    id: "dates", path: "/dates", title: "Dates & leave planner", trackTraffic: true,
+    visibilityKey: "dates", visibilityControl: true,
+    navigation: { path: "dates.html", label: "Dates", orderable: true },
+    homeCard: { title: "Dates & Leave Planner", description: "See holidays, academic dates, and long weekends." },
+  },
+  {
     id: "placements", path: "/placements", title: "Placements", trackTraffic: true,
     visibilityKey: "placements", visibilityControl: true,
     navigation: { path: "placements.html", label: "Placements", orderable: true },
@@ -84,12 +90,6 @@ export const SITE_SECTIONS = [
     visibilityKey: "coding-leaderboard", visibilityControl: true,
     verticalNavigation: { path: "coding-leaderboard.html", label: "Coding", iconPath: "M8 8 4 12l4 4m8-8 4 4-4 4m-3-10-2 12", featureKey: "coding-leaderboard", activePaths: ["coding-leaderboard.html"] },
     homeCard: { title: "Coding Leaderboard", description: "Connect coding profiles and compare campus progress." },
-  },
-  {
-    id: "dates", path: "/dates", title: "Dates & leave planner", trackTraffic: true,
-    visibilityKey: "dates", visibilityControl: true,
-    navigation: { path: "dates.html", label: "Dates", orderable: true },
-    homeCard: { title: "Dates & Leave Planner", description: "See holidays, academic dates, and long weekends." },
   },
   {
     id: "profile", path: "/profile", title: "User profiles", trackTraffic: true,
