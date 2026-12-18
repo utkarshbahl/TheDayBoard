@@ -128,6 +128,20 @@
 .message-attachment.is-image-attachment { color: transparent; line-height: 0; }
 .message-bubble.has-image-only .message-attachment.is-image-attachment { display: inline-flex; width: fit-content; max-width: 100%; margin-top: 0; }
 .message-attachment.is-image-attachment img { margin-bottom: 0; }
+.photo-viewer { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); border: 0; background: #0b0d12; color: #f4f5f8; }
+.photo-viewer::backdrop { background: rgba(4,6,10,.96); }
+.photo-viewer[open] { display: grid; grid-template-rows: 48px minmax(0,1fr); }
+.photo-viewer-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.photo-viewer-count { color: #c6cad4; font: 600 12px "DM Mono",monospace; }
+.photo-viewer button { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(255,255,255,.24); border-radius: 50%; background: rgba(28,31,39,.8); color: #fff; font: 700 24px/1 Manrope,Arial,sans-serif; cursor: pointer; }
+.photo-viewer button:hover { background: rgba(65,70,84,.9); }
+.photo-viewer-stage { display: grid; min-height: 0; place-items: center; overflow: hidden; }
+.photo-viewer-stage img { display: block; max-width: 100%; max-height: calc(100dvh - 84px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); object-fit: contain; touch-action: none; user-select: none; -webkit-user-drag: none; }
+.photo-viewer-nav { position: absolute; top: 50%; z-index: 1; transform: translateY(-50%); }
+.photo-viewer-prev { left: max(14px,env(safe-area-inset-left)); }
+.photo-viewer-next { right: max(14px,env(safe-area-inset-right)); }
+.photo-viewer button[hidden] { display: none; }
+.message-retry-button { padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--accent); font: 800 10px Manrope,Arial,sans-serif; cursor: pointer; }
 .message-reply { max-width: 50ch; overflow: hidden; margin: 0 0 8px; padding: 6px 9px; border-left: 2px solid var(--accent); border-radius: 4px; background: color-mix(in srgb,var(--surface-muted) 65%,transparent); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .send-message-form .attachment-button { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 1px solid var(--line); border-radius: 11px; color: var(--ink); font-size: 22px; cursor: pointer; }
 .send-message-form .attachment-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

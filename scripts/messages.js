@@ -48,6 +48,33 @@ if (list) {
   let attachmentUrlTtlSeconds = 3600;
   let maxAttachmentCount = 5;
   let messageFeatures = {};
+  const attachmentDrafts = new Map();
+  const draftStorageKey = (conversationId) => `dayboard-message-draft-v1:${session?.user?.id || ""}:${conversationId}`;
+  const saveConversationDraft = (conversationId = currentId) => {
+    if (!conversationId || !session) return;
+    const draft = body.value;
+    if (selectedAttachments.length) attachmentDrafts.set(conversationId, [...selectedAttachments]);
+    else attachmentDrafts.delete(conversationId);
+    try {
+      if (draft) localStorage.setItem(draftStorageKey(conversationId), draft);
+      else localStorage.removeItem(draftStorageKey(conversationId));
+    } catch (error) { console.warn("Message draft could not be saved.", error); }
+  };
+  const restoreConversationDraft = (conversationId) => {
+    if (!conversationId || !session) return;
+    try { body.value = localStorage.getItem(draftStorageKey(conversationId)) || ""; }
+    catch (error) { body.value = ""; console.warn("Message draft could not be restored.", error); }
+    selectedAttachments = [...(attachmentDrafts.get(conversationId) || [])];
+    resizeComposer();
+    renderAttachmentChips();
+    updateComposerState();
+  };
+  const discardConversationDraft = (conversationId = currentId) => {
+    if (!conversationId || !session) return;
+    attachmentDrafts.delete(conversationId);
+    try { localStorage.removeItem(draftStorageKey(conversationId)); }
+    catch (error) { console.warn("Message draft could not be cleared.", error); }
+  };
   const syncOlderButtonVisibility = () => {
     if (olderButton) olderButton.hidden = !hasOlderMessages || thread.scrollTop > 24;
   };
@@ -58,6 +85,93 @@ if (list) {
     const submit = form.querySelector("button[type='submit']");
     submit.disabled = !hasConversation || !canSendMessages || sendInProgress || (!body.value.trim() && !selectedAttachments.length);
   };
+  const photoViewer = document.createElement("dialog");
+  photoViewer.className = "photo-viewer";
+  photoViewer.setAttribute("aria-label", "Photo viewer");
+  photoViewer.innerHTML = `<div class="photo-viewer-toolbar"><span class="photo-viewer-count" aria-live="polite"></span><button type="button" data-photo-close aria-label="Close photo viewer">×</button></div><button type="button" class="photo-viewer-nav photo-viewer-prev" data-photo-prev aria-label="Previous photo">‹</button><div class="photo-viewer-stage"><img alt="" draggable="false"></div><button type="button" class="photo-viewer-nav photo-viewer-next" data-photo-next aria-label="Next photo">›</button>`;
+  document.body.append(photoViewer);
+  const photoViewerImage = photoViewer.querySelector(".photo-viewer-stage img");
+  const photoViewerCount = photoViewer.querySelector(".photo-viewer-count");
+  const photoViewerPrevious = photoViewer.querySelector("[data-photo-prev]");
+  const photoViewerNext = photoViewer.querySelector("[data-photo-next]");
+  let photoGallery = [];
+  let photoGalleryIndex = 0;
+  let photoScale = 1;
+  let photoOffsetX = 0;
+  let photoOffsetY = 0;
+  let photoPointers = new Map();
+  let photoPinchStart = null;
+  let photoDragStart = null;
+  const applyPhotoTransform = () => {
+    photoViewerImage.style.transform = `translate(${photoOffsetX}px,${photoOffsetY}px) scale(${photoScale})`;
+  };
+  const showPhotoAt = (index) => {
+    if (!photoGallery.length) return;
+    photoGalleryIndex = (index + photoGallery.length) % photoGallery.length;
+    const image = photoGallery[photoGalleryIndex];
+    photoViewerImage.src = image.currentSrc || image.src;
+    photoViewerImage.alt = image.alt || "Attached photo";
+    photoViewerCount.textContent = `${photoGalleryIndex + 1} / ${photoGallery.length}`;
+    photoViewerPrevious.hidden = photoGallery.length < 2;
+    photoViewerNext.hidden = photoGallery.length < 2;
+    photoScale = 1; photoOffsetX = 0; photoOffsetY = 0; applyPhotoTransform();
+  };
+  const openPhotoViewer = (image) => {
+    photoGallery = [...thread.querySelectorAll(".message-attachment.is-image-attachment img")];
+    photoGalleryIndex = photoGallery.indexOf(image);
+    if (photoGalleryIndex < 0) return;
+    photoPointers.clear(); photoPinchStart = null; photoDragStart = null;
+    showPhotoAt(photoGalleryIndex);
+    if (!photoViewer.open) photoViewer.showModal();
+  };
+  photoViewer.querySelector("[data-photo-close]").addEventListener("click", () => photoViewer.close());
+  photoViewerPrevious.addEventListener("click", () => showPhotoAt(photoGalleryIndex - 1));
+  photoViewerNext.addEventListener("click", () => showPhotoAt(photoGalleryIndex + 1));
+  photoViewer.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") showPhotoAt(photoGalleryIndex - 1);
+    if (event.key === "ArrowRight") showPhotoAt(photoGalleryIndex + 1);
+  });
+  photoViewer.addEventListener("close", () => { photoViewerImage.removeAttribute("src"); photoPointers.clear(); });
+  photoViewer.addEventListener("click", (event) => { if (event.target === photoViewer) photoViewer.close(); });
+  photoViewerImage.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    photoViewerImage.setPointerCapture(event.pointerId);
+    photoPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (photoPointers.size === 1) photoDragStart = { x: event.clientX, y: event.clientY, offsetX: photoOffsetX, offsetY: photoOffsetY };
+    if (photoPointers.size === 2) {
+      const points = [...photoPointers.values()];
+      photoPinchStart = { distance: Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y), scale: photoScale };
+      photoDragStart = null;
+    }
+  });
+  photoViewerImage.addEventListener("pointermove", (event) => {
+    if (!photoPointers.has(event.pointerId)) return;
+    photoPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (photoPointers.size >= 2 && photoPinchStart) {
+      const points = [...photoPointers.values()];
+      const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+      photoScale = Math.max(1, Math.min(5, photoPinchStart.scale * distance / Math.max(photoPinchStart.distance, 1)));
+      if (photoScale === 1) { photoOffsetX = 0; photoOffsetY = 0; }
+      applyPhotoTransform();
+    } else if (photoPointers.size === 1 && photoDragStart && photoScale > 1) {
+      photoOffsetX = photoDragStart.offsetX + event.clientX - photoDragStart.x;
+      photoOffsetY = photoDragStart.offsetY + event.clientY - photoDragStart.y;
+      applyPhotoTransform();
+    }
+  });
+  const finishPhotoPointer = (event) => {
+    if (photoPointers.has(event.pointerId)) photoPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const point = photoPointers.get(event.pointerId);
+    photoPointers.delete(event.pointerId);
+    if (photoPointers.size < 2) photoPinchStart = null;
+    if (!photoPointers.size && point && photoDragStart && photoScale === 1) {
+      const deltaX = point.x - photoDragStart.x;
+      if (Math.abs(deltaX) > 55) showPhotoAt(photoGalleryIndex + (deltaX < 0 ? 1 : -1));
+    }
+    if (!photoPointers.size) photoDragStart = null;
+  };
+  photoViewerImage.addEventListener("pointerup", finishPhotoPointer);
+  photoViewerImage.addEventListener("pointercancel", finishPhotoPointer);
   let typingChannel = null;
   let typingConversationId = null;
   let typingChannelReady = false;
@@ -209,18 +323,21 @@ if (list) {
     archiveButton.textContent = preference.is_archived ? "Unarchive" : "Archive";
     muteButton.textContent = preference.is_muted ? "Unmute" : "Mute";
     if (key === "is_archived" && value && conversationFilter?.value !== "archived") {
-      currentId = ""; setTypingConversation(""); history.replaceState(null, "", "people.html"); syncMobileView(); void renderThread();
+      saveConversationDraft();
+      currentId = ""; body.value = ""; selectedAttachments = []; renderAttachmentChips();
+      setTypingConversation(""); history.replaceState(null, "", "people.html"); syncMobileView(); void renderThread();
     }
     applyConversationFilters();
   };
   archiveButton?.addEventListener("click", () => updateConversationPreference("is_archived", !conversationPreferences.get(currentId)?.is_archived));
   muteButton?.addEventListener("click", () => updateConversationPreference("is_muted", !conversationPreferences.get(currentId)?.is_muted));
   olderButton?.addEventListener("click", () => void loadOlderMessages());
-  jumpButton?.addEventListener("click", () => { thread.scrollTop = thread.scrollHeight; jumpButton.hidden = true; });
+  jumpButton?.addEventListener("click", () => thread.scrollTo({ top: thread.scrollHeight, behavior: "smooth" }));
   thread.addEventListener("scroll", () => {
     const atBottom = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 72;
     if (atBottom) jumpButton.hidden = true;
     syncOlderButtonVisibility();
+    if (thread.scrollTop <= 24 && hasOlderMessages && !loadingOlder) void loadOlderMessages();
   }, { passive: true });
   const renderAttachmentChips = () => {
     attachmentPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
@@ -282,7 +399,9 @@ if (list) {
     if (addSelectedFiles(pastedImages)) status.textContent = "Photo added. Send your message when you’re ready.";
   });
   back?.addEventListener("click", () => {
+    saveConversationDraft();
     currentId = "";
+    body.value = ""; selectedAttachments = []; renderAttachmentChips();
     setTypingConversation("");
     history.replaceState(null, "", "people.html");
     syncMobileView();
@@ -293,9 +412,11 @@ if (list) {
   });
   body.addEventListener("input", () => {
     resizeComposer();
+    saveConversationDraft();
     recordTypingActivity();
     updateComposerState();
   });
+  window.addEventListener("pagehide", () => saveConversationDraft());
   resizeComposer();
   const markConversationRead = async (conversationId) => {
     const conversation = conversations.find((item) => item.conversation_id === conversationId);
@@ -359,9 +480,11 @@ if (list) {
           window.alert(`The conversation could not be deleted: ${error.message}`);
           return;
         }
+        discardConversationDraft(conversation.conversation_id);
         window.dispatchEvent(new Event("dayboard:unread-messages-changed"));
         if (currentId === conversation.conversation_id) {
           currentId = "";
+          body.value = ""; selectedAttachments = []; renderAttachmentChips();
           setTypingConversation("");
           history.replaceState(null, "", "people.html");
           syncMobileView();
@@ -387,8 +510,10 @@ if (list) {
       open.setAttribute("aria-current", String(conversation.conversation_id === currentId));
       open.append(nameLine, preview);
       open.addEventListener("click", () => {
+        saveConversationDraft();
         const unreadCountAtOpen = Number(conversation.unread_count) || 0;
         currentId = conversation.conversation_id;
+        restoreConversationDraft(currentId);
         const preference = conversationPreferences.get(currentId) || {};
         archiveButton.disabled = false; muteButton.disabled = false;
         archiveButton.textContent = preference.is_archived ? "Unarchive" : "Archive";
@@ -416,6 +541,7 @@ if (list) {
     muteButton.textContent = activePreference.is_muted ? "Unmute" : "Mute";
     setTypingConversation(currentId);
     syncMobileView();
+    if (!currentId) { body.value = ""; selectedAttachments = []; renderAttachmentChips(); }
     if (refreshThread) void renderThread();
   };
   const setMessageReceipt = (bubble, isRead) => {
@@ -482,6 +608,11 @@ if (list) {
       attachment.target = "_blank"; attachment.rel = "noopener noreferrer";
       attachment.href = "#";
       attachment.setAttribute("aria-label", isImage ? "Open attached photo" : `Download attachment ${attachment.textContent}`);
+      if (isImage) attachment.addEventListener("click", (event) => {
+        const image = attachment.querySelector("img");
+        if (!image || !attachment.href || attachment.getAttribute("aria-disabled") === "true") return;
+        event.preventDefault(); openPhotoViewer(image);
+      });
       void supabase.storage.from("direct-message-attachments").createSignedUrl(file.attachment_path, attachmentUrlTtlSeconds).then(({ data }) => {
         if (!data?.signedUrl) { attachment.removeAttribute("href"); attachment.setAttribute("aria-disabled", "true"); return; }
         attachment.href = data.signedUrl;
@@ -597,7 +728,7 @@ if (list) {
   };
   const loadOlderMessages = async () => {
     if (!currentId || !hasOlderMessages || loadingOlder || !oldestLoadedAt) return;
-    loadingOlder = true; olderButton.disabled = true;
+    loadingOlder = true; olderButton.disabled = true; olderButton.textContent = "Loading older messages…";
     const conversationId = currentId;
     const oldHeight = thread.scrollHeight;
     const { data, error } = await supabase.from("direct_messages")
@@ -605,7 +736,7 @@ if (list) {
       .eq("conversation_id", conversationId).gte("created_at", new Date(Date.now() - messageRetentionDays * 86400000).toISOString())
       .or(`created_at.lt.${oldestLoadedAt},and(created_at.eq.${oldestLoadedAt},id.lt.${oldestLoadedId})`)
       .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(messagePageSize);
-    loadingOlder = false; olderButton.disabled = false;
+    loadingOlder = false; olderButton.disabled = false; olderButton.textContent = "Load older messages";
     if (error) { status.textContent = `Could not load older messages: ${error.message}`; return; }
     if (currentId !== conversationId) return;
     const older = (data || []).reverse();
@@ -785,6 +916,43 @@ if (list) {
     const maxAttachmentBytes = Number(messageSettings.private_message_attachment_max_bytes) || 10 * 1024 * 1024;
     const allowedAttachmentTypes = new Set((messageSettings.private_message_attachment_mime_types || "image/jpeg,image/png,image/webp,application/pdf").split(",").map((item) => item.trim()).filter(Boolean));
     if (attachmentInput && allowedAttachmentTypes.size) attachmentInput.accept = [...allowedAttachmentTypes].join(",");
+    const showRetryButton = (message) => {
+      status.replaceChildren(document.createTextNode(`${message} `));
+      const retry = document.createElement("button");
+      retry.type = "button"; retry.className = "message-retry-button"; retry.textContent = "Retry";
+      retry.addEventListener("click", () => form.requestSubmit());
+      status.append(retry);
+    };
+    const uploadAttachmentWithProgress = async (path, file, index, total) => {
+      const authResult = await supabase.auth.getSession();
+      const activeSession = authResult.data?.session;
+      if (!activeSession) return { error: { message: "Your sign-in expired. Sign in and try again." } };
+      session = activeSession;
+      const objectPath = path.split("/").map(encodeURIComponent).join("/");
+      return new Promise((resolve) => {
+        const request = new XMLHttpRequest();
+        request.open("POST", `${supabase.supabaseUrl.replace(/\/$/, "")}/storage/v1/object/direct-message-attachments/${objectPath}`);
+        request.setRequestHeader("apikey", supabase.supabaseKey);
+        request.setRequestHeader("Authorization", `Bearer ${activeSession.access_token}`);
+        request.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+        request.setRequestHeader("cache-control", "3600");
+        request.setRequestHeader("x-upsert", "false");
+        request.upload.addEventListener("progress", (progress) => {
+          const percent = progress.lengthComputable ? ` · ${Math.round(progress.loaded / progress.total * 100)}%` : "";
+          status.textContent = `Uploading attachment ${index + 1} of ${total}${percent}`;
+        });
+        request.addEventListener("load", () => {
+          let result = {};
+          try { result = JSON.parse(request.responseText || "{}"); } catch { /* Keep the HTTP status as the fallback. */ }
+          resolve(request.status >= 200 && request.status < 300
+            ? { error: null }
+            : { error: { message: result.message || result.error || `Upload failed (${request.status}).` } });
+        }, { once: true });
+        request.addEventListener("error", () => resolve({ error: { message: "Network error while uploading the attachment." } }), { once: true });
+        request.addEventListener("abort", () => resolve({ error: { message: "Attachment upload was interrupted." } }), { once: true });
+        request.send(file);
+      });
+    };
     syncFeatureControls();
     const profileResult = await supabase.from("user_profiles").select("username").eq("id", session.user.id).maybeSingle();
     canSendMessages = Boolean(!profileResult.error && profileResult.data?.username?.trim());
@@ -817,14 +985,14 @@ if (list) {
         status.textContent = "One or more files have a type or size that is not allowed."; sendInProgress = false; updateComposerState(); return;
       }
       for (const [index, file] of filesToSend.entries()) {
-        status.textContent = filesToSend.length
-          ? `Uploading attachment ${index + 1} of ${filesToSend.length}…`
-          : "Sending message…";
+        status.textContent = filesToSend.length ? `Uploading attachment ${index + 1} of ${filesToSend.length}…` : "Sending message…";
         const attachmentPath = `${conversationId}/${session.user.id}/${crypto.randomUUID()}`;
-        const { error: uploadError } = await supabase.storage.from("direct-message-attachments").upload(attachmentPath, file, { contentType: file.type, upsert: false });
+        const { error: uploadError } = await uploadAttachmentWithProgress(attachmentPath, file, index, filesToSend.length);
         if (uploadError) {
           if (uploadedAttachments.length) await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
-          status.textContent = `Attachment could not be uploaded: ${uploadError.message}`; sendInProgress = false; updateComposerState(); return;
+          sendInProgress = false; updateComposerState();
+          showRetryButton(`Attachment could not be uploaded: ${uploadError.message}`);
+          return;
         }
         uploadedAttachments.push({ attachment_path: attachmentPath, attachment_name: file.name, attachment_type: file.type, attachment_size: file.size });
       }
@@ -867,8 +1035,10 @@ if (list) {
           if (attachmentError) {
             await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
             await supabase.from("direct_messages").update({ body: "Message deleted", deleted_at: new Date().toISOString() }).eq("id", sentMessage.id);
-            status.textContent = `Attachments could not be linked to the message: ${attachmentError.message}`;
-            sendInProgress = false; updateComposerState(); void renderThread(); return;
+            if (!body.value) { body.value = value; resizeComposer(); saveConversationDraft(conversationId); }
+            sendInProgress = false; updateComposerState();
+            showRetryButton(`Attachments could not be linked to the message: ${attachmentError.message}`);
+            void renderThread(); return;
           }
         }
       }
@@ -883,7 +1053,8 @@ if (list) {
           recordTypingActivity();
         }
         updateComposerState();
-        status.textContent = `Message could not be sent: ${error.message}`;
+        saveConversationDraft(conversationId);
+        showRetryButton(`Message could not be sent: ${error.message}`);
         console.error("Direct message could not be sent.", error);
         return;
       }
@@ -896,6 +1067,7 @@ if (list) {
       setMessageReceipt(pendingBubble, false);
       void renderThread();
       selectedAttachments = []; renderAttachmentChips();
+      discardConversationDraft(conversationId);
       updateComposerState();
       replyToId = null; form.parentElement.querySelector(".reply-draft")?.remove();
       status.textContent = "Message sent.";
@@ -912,7 +1084,8 @@ if (list) {
         if (textToSend && !body.value) { body.value = textToSend; resizeComposer(); }
         sendInProgress = false;
         updateComposerState();
-        status.textContent = `Message could not be sent: ${error?.message || "Unexpected error. Please try again."}`;
+        saveConversationDraft();
+        showRetryButton(`Message could not be sent: ${error?.message || "Unexpected error. Please try again."}`);
         console.error("Unexpected error while sending a direct message.", error);
       }
     });
@@ -922,6 +1095,7 @@ if (list) {
       if (body.value.trim() || selectedAttachments.length) form.requestSubmit();
     });
     await loadConversations();
+    if (currentId) restoreConversationDraft(currentId);
     if (currentId && document.visibilityState === "visible") void markConversationRead(currentId);
     const messageChannel = supabase
       .channel("direct-messages-live")
