@@ -11,9 +11,36 @@ const plusDays = (date, count) => { const next = new Date(date); next.setUTCDate
 const monthLabel = new Intl.DateTimeFormat("en-IN", { month: "long", timeZone: "UTC" });
 const dateLabel = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 const weekdayLabel = new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "UTC" });
+const dateTooltip = document.createElement("div");
+dateTooltip.className = "date-tooltip";
+dateTooltip.id = "dateTooltip";
+dateTooltip.setAttribute("role", "tooltip");
+dateTooltip.hidden = true;
+document.body.append(dateTooltip);
 let dates = [];
 let yearsWithData = new Set();
 let loadError = false;
+let pinnedTooltip = false;
+
+function showDateTooltip(cell) {
+  dateTooltip.textContent = cell.dataset.tooltip || "";
+  dateTooltip.hidden = false;
+  dateTooltip.dataset.cell = cell.dataset.date;
+  cell.setAttribute("aria-describedby", dateTooltip.id);
+  const rect = cell.getBoundingClientRect();
+  const below = rect.top < 115;
+  dateTooltip.classList.toggle("is-below", below);
+  const halfWidth = Math.min(dateTooltip.offsetWidth / 2 + 10, innerWidth / 2 - 8);
+  dateTooltip.style.left = `${Math.max(halfWidth, Math.min(innerWidth - halfWidth, rect.left + rect.width / 2))}px`;
+  dateTooltip.style.top = `${below ? rect.bottom + 8 : rect.top - 8}px`;
+}
+
+function hideDateTooltip() {
+  pinnedTooltip = false;
+  dateTooltip.hidden = true;
+  delete dateTooltip.dataset.cell;
+  document.querySelectorAll(".date-day[aria-describedby='dateTooltip']").forEach((cell) => cell.removeAttribute("aria-describedby"));
+}
 
 
 function createDateMap(yearRows, year) {
@@ -59,7 +86,7 @@ function renderMonth(year, month, dateMap) {
     const key = isoDate(date);
     const events = dateMap.get(key) || [];
     const weekend = date.getUTCDay() === 0 || date.getUTCDay() === 6;
-    const cell = document.createElement("span");
+    const cell = document.createElement(events.length ? "button" : "span");
     const eventTypes = new Set(events.map((event) => event.date_type));
     cell.className = `date-day${weekend ? " is-weekend" : ""}${[...eventTypes].map((type) => ` is-${type}`).join("")}`;
     cell.textContent = String(day);
@@ -68,14 +95,40 @@ function renderMonth(year, month, dateMap) {
     cell.setAttribute("aria-label", events.length ? `${accessibleDate}: ${descriptions.join("; ")}` : accessibleDate);
     if (events.length) {
       const names = descriptions.join("\n");
+      cell.type = "button";
       cell.tabIndex = 0;
-      cell.title = names;
+      cell.dataset.date = key;
+      cell.dataset.tooltip = names;
+      cell.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "touch") showDateTooltip(cell);
+      });
+      cell.addEventListener("pointerleave", () => {
+        if (!pinnedTooltip && document.activeElement !== cell) hideDateTooltip();
+      });
+      cell.addEventListener("focus", () => showDateTooltip(cell));
+      cell.addEventListener("blur", () => {
+        if (!pinnedTooltip) hideDateTooltip();
+      });
+      cell.addEventListener("click", () => {
+        if (pinnedTooltip && dateTooltip.dataset.cell === key) hideDateTooltip();
+        else {
+          pinnedTooltip = true;
+          showDateTooltip(cell);
+        }
+      });
     }
     grid.append(cell);
   }
   article.append(grid);
   return article;
 }
+
+document.addEventListener("pointerdown", (event) => {
+  if (pinnedTooltip && !event.target.closest(".date-day")) hideDateTooltip();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !dateTooltip.hidden) hideDateTooltip();
+});
 
 function render() {
   calendar.setAttribute("aria-busy", "false");
