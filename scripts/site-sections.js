@@ -80,6 +80,12 @@ export const SITE_SECTIONS = [
     quickNavigation: { path: "people.html", label: "Messages", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", featureKey: "people-messages", activePaths: ["people.html", "messages.html"] },
   },
   {
+    id: "coding-leaderboard", path: "/coding-leaderboard", title: "Coding leaderboard", trackTraffic: true,
+    visibilityKey: "coding-leaderboard", visibilityControl: true,
+    verticalNavigation: { path: "coding-leaderboard.html", label: "Coding", iconPath: "M8 8 4 12l4 4m8-8 4 4-4 4m-3-10-2 12", featureKey: "coding-leaderboard", activePaths: ["coding-leaderboard.html"] },
+    homeCard: { title: "Coding Leaderboard", description: "Connect coding profiles and compare campus progress." },
+  },
+  {
     id: "profile", path: "/profile", title: "User profiles", trackTraffic: true,
     quickNavigation: { path: "profile.html", label: "Profile", iconPath: "M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
     adminShortcut: { path: "profile.html", label: "My Profile" },
@@ -97,7 +103,11 @@ export const NAVIGATION_ORDER = SITE_SECTIONS
 
 export const QUICK_NAVIGATION = SITE_SECTIONS
   .filter((section) => section.quickNavigation || section.verticalNavigation)
-  .sort((left, right) => Number(Boolean(left.verticalNavigation)) - Number(Boolean(right.verticalNavigation)))
+  .sort((left, right) => {
+    if (left.id === "profile") return 1;
+    if (right.id === "profile") return -1;
+    return Number(Boolean(left.verticalNavigation)) - Number(Boolean(right.verticalNavigation));
+  })
   .map((section) => section.verticalNavigation ?? section.quickNavigation);
 
 export const ADMIN_SHORTCUTS = SITE_SECTIONS
