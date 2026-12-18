@@ -251,7 +251,7 @@ function setSection(section) {
   });
   document.querySelectorAll("[data-section-group]").forEach((group) => {
     const containsSection = Boolean(group.querySelector(`[data-section="${section}"]`));
-    group.open = containsSection;
+    group.open = false;
     group.classList.toggle("is-active", containsSection);
   });
   const select = document.querySelector(".admin-section-select");
