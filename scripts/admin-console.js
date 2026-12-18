@@ -306,6 +306,7 @@ async function loadDataMonitor() {
       return { value: rows.filter((row) => row.is_public).length, detail: `${rows.filter((row) => !row.is_public).length} hidden / ${rows.length} managed sections public` };
     }],
     ["Site settings", async () => ({ value: await count(supabase.from("site_settings").select("key", { count: "exact", head: true })), detail: "Global configuration values" })],
+    ["Academic dates", async () => ({ value: await count(supabase.from("academic_dates").select("id", { count: "exact", head: true })), detail: "Holidays, breaks, and calendar events" })],
     ["Placement tracker", async () => {
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 12000);
@@ -1690,6 +1691,10 @@ async function saveAcademicDate(event) {
     details: byId("academicDateDetails").value.trim() || null,
     source_url: byId("academicDateSource").value.trim() || null,
   };
+  if (payload.source_url && !/^https?:\/\//i.test(payload.source_url)) {
+    message.textContent = "Source links must start with https:// or http://.";
+    return;
+  }
   const id = byId("academicDateId").value;
   if (id) payload.id = id;
   byId("saveAcademicDate").disabled = true;
