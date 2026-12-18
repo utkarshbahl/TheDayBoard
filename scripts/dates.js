@@ -63,13 +63,12 @@ function renderMonth(year, month, dateMap) {
     const eventTypes = new Set(events.map((event) => event.date_type));
     cell.className = `date-day${weekend ? " is-weekend" : ""}${[...eventTypes].map((type) => ` is-${type}`).join("")}`;
     cell.textContent = String(day);
+    const accessibleDate = `${weekdayLabel.format(date)}, ${dateLabel.format(date)}`;
+    cell.setAttribute("aria-label", events.length ? `${accessibleDate}: ${events.map((event) => event.title).join(", ")}` : accessibleDate);
     if (events.length) {
       const names = events.map((event) => event.title).join(", ");
       cell.tabIndex = 0;
       cell.title = names;
-      cell.setAttribute("aria-label", `${weekdayLabel.format(date)}, ${dateLabel.format(date)}: ${names}`);
-    } else {
-      cell.setAttribute("aria-hidden", "true");
     }
     grid.append(cell);
   }
@@ -119,7 +118,7 @@ let result;
 try {
   result = await Promise.race([
     supabase.from("academic_dates")
-      .select("id, title, starts_on, ends_on, date_type, details, source_url")
+      .select("title, starts_on, ends_on, date_type")
       .order("starts_on").order("title"),
     new Promise((resolve) => setTimeout(() => resolve({ data: null, error: new Error("Date request timed out") }), 8000)),
   ]);
