@@ -33,8 +33,8 @@ function expandDateCell(cell, pin = false) {
 
   const width = cell.offsetWidth;
   const height = cell.offsetHeight;
-  const left = Math.max(12, Math.min(innerWidth - width - 12, rect.left));
-  const top = Math.max(8, Math.min(innerHeight - height - 8, rect.top));
+  const left = Math.max(12, Math.min(innerWidth - width - 12, rect.left + rect.width / 2 - width / 2));
+  const top = rect.top - height - 8 >= 8 ? rect.top - height - 8 : Math.min(innerHeight - height - 12, rect.bottom + 8);
   cell.style.left = `${left}px`;
   cell.style.top = `${Math.max(8, top)}px`;
 }
