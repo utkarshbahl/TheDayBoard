@@ -3,3 +3,29 @@
 @media(max-width:700px){.dates-page{padding:22px 17px 46px}.dates-heading{padding:8px 0 20px}.dates-heading h1{font-size:34px;letter-spacing:-1.5px}.dates-heading>p:last-child{font-size:12px}.dates-toolbar{align-items:flex-start;flex-direction:column}.dates-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.dates-summary article{padding:11px 12px}.dates-calendar{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.date-month{padding:9px}.date-month h2{font-size:12px}.date-month-grid{gap:1px}.date-weekday,.date-day{border-radius:5px;font-size:9px}.dates-breaks{grid-template-columns:1fr;gap:22px;margin-top:25px}.dates-selected{flex-direction:column;gap:5px}.dates-selected>strong{flex:auto}}
 @media(max-width:360px){.dates-calendar{grid-template-columns:1fr}.date-month-grid{gap:3px}.date-weekday,.date-day{font-size:11px}}
 .dates-summary{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}@media(max-width:700px){.dates-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Compact year view: all twelve Monday-to-Sunday month grids stay visible. */
+.dates-calendar{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.date-month{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.date-month-grid{gap:3px}
+.date-weekday{aspect-ratio:auto;min-height:20px;font-size:9px}
+.date-day{aspect-ratio:1;background:var(--surface-muted);color:var(--ink);font-weight:600}
+.date-day.is-empty{background:transparent}
+.date-day.is-weekend:not(.is-holiday):not(.is-break):not(.is-exam):not(.is-registration):not(.is-academic):not(.is-other){background:color-mix(in srgb,var(--muted) 17%,var(--surface));color:var(--muted)}
+.date-day.is-break{background:#32856a;color:#fff}
+.date-day.is-exam{background:color-mix(in srgb,#d88d23 30%,var(--surface));box-shadow:inset 0 0 0 1px #d88d23}
+.date-day.is-registration{background:color-mix(in srgb,#4588cc 28%,var(--surface));box-shadow:inset 0 0 0 1px #4588cc}
+.date-day.is-academic{background:color-mix(in srgb,#8c65b5 27%,var(--surface));box-shadow:inset 0 0 0 1px #8c65b5}
+.date-day.is-other{background:color-mix(in srgb,#bb8030 28%,var(--surface));box-shadow:inset 0 0 0 1px #bb8030}
+.date-day.is-holiday{background:var(--accent);color:var(--active-ink);box-shadow:none}
+.dates-legend .legend-exam{background:#d88d23}
+.dates-legend .legend-academic{background:#8c65b5}
+.dates-selected{background:var(--deep);color:var(--on-dark)}
+.dates-selected>strong{color:var(--accent)}
+html[data-theme="dusk"] .date-day.is-exam{color:var(--ink)}
+html[data-theme="dusk"] .date-day.is-registration{color:var(--ink)}
+html[data-theme="dusk"] .date-day.is-academic{color:var(--ink)}
+html[data-theme="dusk"] .date-day.is-other{color:var(--ink)}
+@media(max-width:1000px){.dates-calendar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.dates-calendar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.date-month{padding:10px}.date-month-grid{gap:2px}.date-weekday{min-height:18px;font-size:8px}.date-day{font-size:10px}.dates-legend{gap:8px 12px}}
+@media(max-width:360px){.dates-calendar{grid-template-columns:1fr}.date-weekday{font-size:9px}.date-day{font-size:11px}}

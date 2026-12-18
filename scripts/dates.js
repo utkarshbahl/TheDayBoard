@@ -42,7 +42,7 @@ function renderMonth(year, month, dateMap) {
   article.append(heading);
   const grid = document.createElement("div");
   grid.className = "date-month-grid";
-  ["M", "T", "W", "T", "F", "S", "S"].forEach((day, index) => {
+  ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach((day, index) => {
     const label = document.createElement("span");
     label.className = "date-weekday";
     label.textContent = day;
@@ -63,7 +63,8 @@ function renderMonth(year, month, dateMap) {
     const events = dateMap.get(key) || [];
     const weekend = date.getUTCDay() === 0 || date.getUTCDay() === 6;
     const cell = document.createElement(events.length ? "button" : "span");
-    cell.className = `date-day${weekend ? " is-weekend" : ""}${events.some((event) => event.date_type === "holiday") ? " is-holiday" : ""}${events.some((event) => event.date_type === "break") ? " is-break" : ""}${events.some((event) => !["holiday", "break"].includes(event.date_type)) ? " has-event" : ""}`;
+    const eventTypes = new Set(events.map((event) => event.date_type));
+    cell.className = `date-day${weekend ? " is-weekend" : ""}${[...eventTypes].map((type) => ` is-${type}`).join("")}`;
     cell.textContent = String(day);
     if (events.length) {
       const names = events.map((event) => event.title).join(", ");
@@ -227,7 +228,9 @@ const { data, error } = await supabase.from("academic_dates")
 if (error) {
   note.hidden = false;
   note.textContent = "Academic dates could not be loaded. An administrator may need to apply the academic dates migration.";
-  calendar.replaceChildren();
+  dates = [];
+  setupYearPicker();
+  render();
 } else {
   dates = data || [];
   yearsWithData = new Set(dates.map((item) => Number(item.starts_on.slice(0, 4))));
