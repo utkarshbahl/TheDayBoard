@@ -235,13 +235,21 @@ async function loadSplitSettings() {
     const { data } = await supabase
       .from("site_settings")
       .select("key, value")
-      .in("key", ["split_enabled", "split_shared_enabled", "split_upi_enabled"]);
+      .in("key", ["split_enabled", "split_shared_enabled", "split_upi_enabled", "split_reset_at"]);
     const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
     splitSettings = {
       enabled: values.split_enabled !== "false",
       shared: values.split_shared_enabled !== "false",
       upi: values.split_upi_enabled !== "false",
     };
+    // Admin reset: wipe stale local data so it cannot resurrect.
+    const resetAt = values.split_reset_at ? Date.parse(values.split_reset_at) : 0;
+    if (resetAt && (data.updatedAt || 0) < resetAt && (data.expenses.length || data.settlements.length)) {
+      data = { ...emptyData(), friends: data.friends, groups: data.groups, updatedAt: Date.now() };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      sharedExpenses = [];
+      sharedSettlements = [];
+    }
     if (!splitSettings.enabled) {
       setSyncStatus("Split & Spend is currently turned off by the admin.");
       document.querySelectorAll(".split-grid, .split-summary").forEach((el) => { el.hidden = true; });
@@ -434,7 +442,7 @@ function render() {
           <small>${owesYou ? "owes you" : "you owe"}</small></div>
           <span class="${owesYou ? "is-positive" : "is-negative"}">${money(value)}</span>
           ${upiLink}
-          <button type="button" class="split-settle-btn" data-settle="${friend.id}">Mark settled</button>
+          ${owesYou ? `<button type="button" class="split-settle-btn" data-settle="${friend.id}">Mark settled</button>` : `<small class="split-settle-note">Only ${escapeHtml(friend.name)} can mark this settled</small>`}
         </div>`;
       }).join("")
     : `<p class="split-empty">All settled up. Add a shared expense and who owes whom shows up here.</p>`;
@@ -628,7 +636,9 @@ document.addEventListener("click", async (event) => {
   const removeGroupId = event.target.closest("[data-remove-group]")?.dataset.removeGroup;
   if (settleId) {
     const value = computeBalances().get(settleId) || 0;
-    if (Math.abs(value) > 0.005 && isLinked(settleId) && supabase && userId) {
+    // Only the person who is owed the money can mark it settled.
+    if (value <= 0.005) return;
+    if (isLinked(settleId) && supabase && userId) {
       const { error } = await supabase.from("split_shared_settlements").insert({
         created_by: userId,
         from_user: value > 0 ? settleId : userId,

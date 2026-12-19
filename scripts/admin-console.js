@@ -469,6 +469,32 @@ function createFeaturePanels() {
         ${config.visibilityKey ? toggleRow(`visibility:${config.visibilityKey}`, "Page public", "When off, the page is hidden from navigation and visitors.") : ""}
         ${config.toggles.map(([key, label, detail]) => toggleRow(key, label, detail)).join("")}
       </div>`;
+    if (config.id === "split") {
+      const danger = document.createElement("div");
+      danger.className = "settings-toggle-card";
+      danger.innerHTML = `<div><strong>Reset all splits &amp; spends</strong>
+        <small>Permanently deletes every expense, shared split and settlement for all users. This cannot be undone.</small></div>
+        <button type="button" class="admin-danger-btn" id="splitResetAll">Reset everyone</button>`;
+      panel.append(danger);
+      danger.querySelector("#splitResetAll").addEventListener("click", async (event) => {
+        const message = byId("featureMessage-split");
+        if (!confirm("Delete ALL Split & Spend data for every user? This cannot be undone.")) return;
+        if (!confirm("Are you absolutely sure? Every expense and balance will be wiped.")) return;
+        event.target.disabled = true;
+        message.textContent = "Resetting…";
+        const results = await Promise.all([
+          supabase.from("split_shared_expenses").delete().not("id", "is", null),
+          supabase.from("split_shared_settlements").delete().not("id", "is", null),
+          supabase.from("split_expenses").delete().not("owner", "is", null),
+        ]);
+        event.target.disabled = false;
+        await saveSiteSettingsPairs([{ key: "split_reset_at", value: new Date().toISOString() }]);
+        const failed = results.find((result) => result.error);
+        message.textContent = failed
+          ? `Reset failed: ${failed.error.message} (run supabase-migration-split-admin-reset.sql if you have not yet).`
+          : "All Split & Spend data has been reset for everyone.";
+      });
+    }
     byId("analyticsPanel").append(panel);
     bindToggleButtons(panel);
     panel.querySelectorAll("[data-feature-setting]").forEach((button) => {
