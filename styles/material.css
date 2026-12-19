@@ -1888,3 +1888,24 @@ html body .nav,html body .campus-dropdown,html body .campus-trigger,html body .t
 /* Messaging: sender sky-blue glass, receiver clear neutral glass */
 html body .message-bubble{background:var(--bubble-theirs-bg);color:var(--bubble-theirs-ink);border-color:var(--bubble-theirs-border);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
 html body .message-bubble.is-mine{background:var(--bubble-mine-bg);color:var(--bubble-mine-ink);border-color:var(--bubble-mine-border);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+
+/* Sky-blue accents (logo colour), restrained; clear glass stays zero-tint */
+::selection{background:var(--sky);color:var(--sky-ink)}
+html body :focus-visible{outline:2px solid var(--sky-deep);outline-offset:2px}
+html body a:hover{color:var(--sky-deep)}
+.section-kicker{display:flex;align-items:center;gap:8px}
+.section-kicker::before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--sky);box-shadow:0 0 0 1px color-mix(in srgb,var(--sky-deep) 45%,transparent)}
+html body .nav-links a{position:relative}
+html body .nav-links a[aria-current="page"]{color:var(--sky-deep)}
+html body .nav-links a[aria-current="page"]::after{content:"";position:absolute;left:50%;bottom:-7px;width:5px;height:5px;border-radius:50%;background:var(--sky);transform:translateX(-50%);box-shadow:0 0 0 1px color-mix(in srgb,var(--sky-deep) 45%,transparent)}
+html body .dayboard-quick-nav a[aria-current="page"] svg{color:var(--sky-deep)}
+html body .dayboard-quick-nav a:hover svg{color:var(--sky-deep)}
+.campus-link-icon{color:var(--sky-deep)}
+html body .campus-dropdown.in-flow .campus-nav-link[aria-current=page]{background:var(--sky);color:var(--sky-ink);border-color:transparent}
+html body .campus-dropdown.in-flow .campus-nav-link[aria-current=page] .campus-link-icon{color:var(--sky-ink);border-color:color-mix(in srgb,var(--sky-ink) 25%,transparent)}
+html body .filter-tab.is-active,html body .semester-tab.is-active,html body .filter-tab.active,html body .semester-tab.active,html body .academic-view-tab.is-active,html body .users-filter-tab.is-active,html body .mess-meal-tab.is-active,html body .club-filter.is-active,html body .eatery-tab.is-active{background:var(--sky);color:var(--sky-ink);border-color:transparent}
+.laundry-progress-fill{background:var(--sky)}
+.onboarding-progress span{background:var(--sky)}
+html body [class*="badge"]:not([data-type=lost]):not([data-type=found]){border-color:color-mix(in srgb,var(--sky-deep) 40%,transparent)}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--sky-deep)}
+html{scrollbar-color:color-mix(in srgb,var(--sky-deep) 55%,transparent) transparent}
