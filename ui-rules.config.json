@@ -1,0 +1,35 @@
+{
+  "baseRef": "origin/main",
+  "checkedExtensions": [
+    ".css",
+    ".scss",
+    ".sass",
+    ".less",
+    ".js",
+    ".jsx",
+    ".ts",
+    ".tsx",
+    ".vue",
+    ".svelte",
+    ".html"
+  ],
+  "allowedPathPrefixes": [
+    "styles/tokens.css",
+    "scripts/config.js",
+    "scripts/site-config.js",
+    "scripts/site-sections.js",
+    "scripts/helpers.js",
+    "scripts/data.js",
+    "database/migrations/",
+    "manifest.webmanifest",
+    "scripts/check-ui-rules.mjs",
+    ".github/"
+  ],
+  "classicPaths": [
+    "styles/"
+  ],
+  "allowedPx": [
+    "0px",
+    "1px"
+  ]
+}
