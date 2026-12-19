@@ -1,10 +1,12 @@
 // Split & Spend: expense tracking + bill splitting with UPI settlement.
 //
-// Local-first: everything works offline from localStorage. When signed
-// in and the split_expenses table exists (see
-// database/migrations/supabase-migration-split-spend.sql), the same
-// data blob syncs to Supabase so it follows the user across devices.
-// Until that migration is run, sync silently stays off.
+// Local-first: solo and name-only expenses work offline from
+// localStorage and sync per-user via split_expenses
+// (supabase-migration-split-spend.sql). Expenses split with linked
+// @username friends are stored once in split_shared_expenses
+// (supabase-migration-split-shared.sql) so every participant sees
+// them on their own account, with shared settlements to match.
+// Until those migrations are run, everything falls back to local.
 import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js";
 
 const STORAGE_KEY = "thedayboard-split-spend-v1";
@@ -18,7 +20,7 @@ const money = (value) =>
 const escapeHtml = (text) =>
   String(text).replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[c]);
 
-const emptyData = () => ({ friends: [], groups: [], expenses: [], settlements: [], updatedAt: 0 });
+const emptyData = () => ({ friends: [], groups: [], expenses: [], settlements: [], hiddenShared: [], updatedAt: 0 });
 
 function loadLocal() {
   try {
@@ -36,6 +38,11 @@ let data = loadLocal();
 let supabase = null;
 let userId = null;
 let syncTimer = null;
+let ownProfile = null;
+// Shared records involving me, converted to the local expense shape.
+let sharedExpenses = [];
+let sharedSettlements = [];
+let sharedAvailable = false;
 
 function saveLocal() {
   data.updatedAt = Date.now();
@@ -74,6 +81,7 @@ async function initSync() {
     }
     void loadOwnProfile();
     void refreshFriendProfiles();
+    void loadShared();
     const { data: row, error } = await supabase
       .from("split_expenses")
       .select("data, updated_at")
@@ -123,6 +131,7 @@ async function loadOwnProfile() {
     profile = row || profile;
   }
   if (!profile) return;
+  ownProfile = profile;
   const name = profile.display_name || (profile.username ? `@${profile.username}` : "Your profile");
   slot.innerHTML = `${avatarHtml({ name, username: profile.username, avatar_url: profile.avatar_url })}
     <div><strong>${escapeHtml(name)}</strong><small>${profile.username ? `@${escapeHtml(profile.username)}` : "Set an @username in Profile to split by username"}</small></div>`;
@@ -155,12 +164,127 @@ async function refreshFriendProfiles() {
   }
 }
 
+
+// --- Shared expenses (visible to every linked participant) ----------
+const isLinked = (id) => data.friends.some((friend) => friend.id === id && friend.username);
+
+function personPayload(id) {
+  if (id === "me") {
+    return {
+      id: userId,
+      name: ownProfile?.display_name || (ownProfile?.username ? `@${ownProfile.username}` : "Me"),
+      username: ownProfile?.username || null,
+      avatar_url: ownProfile?.avatar_url || "",
+    };
+  }
+  const friend = data.friends.find((f) => f.id === id);
+  return {
+    id: friend?.username ? friend.id : null,
+    name: friend?.name || "Someone",
+    username: friend?.username || null,
+    avatar_url: friend?.avatar_url || "",
+  };
+}
+
+// Convert a shared row to this viewer's local expense shape.
+function sharedToLocal(row) {
+  const people = Array.isArray(row.people) ? row.people : [];
+  const keyOf = (person) =>
+    person.id === userId ? "me" : person.id || `name:${person.name}`;
+  const payer = people.find((person) => person.id === row.paid_by) || { id: row.paid_by, name: "Someone" };
+  return {
+    id: row.id,
+    shared: true,
+    createdBy: row.created_by,
+    title: row.title,
+    amount: Number(row.amount),
+    category: row.category || "Other",
+    date: String(row.expense_date).slice(0, 10),
+    paidBy: keyOf(payer),
+    splitWith: people.filter((person) => person !== payer).map(keyOf),
+    people,
+    groupId: null,
+    groupName: row.group_name || null,
+  };
+}
+
+function ensureFriendsFromShared() {
+  let changed = false;
+  sharedExpenses.forEach((expense) => {
+    (expense.people || []).forEach((person) => {
+      if (!person.id || person.id === userId) return;
+      if (!data.friends.some((friend) => friend.id === person.id)) {
+        data.friends.push({
+          id: person.id,
+          name: person.name || `@${person.username}`,
+          username: person.username || null,
+          avatar_url: person.avatar_url || "",
+          upi: "",
+        });
+        changed = true;
+      }
+    });
+  });
+  if (changed) saveLocal();
+}
+
+async function loadShared() {
+  if (!supabase || !userId) return;
+  try {
+    const [expensesResult, settlementsResult] = await Promise.all([
+      supabase.from("split_shared_expenses").select("*").order("expense_date", { ascending: false }).limit(200),
+      supabase.from("split_shared_settlements").select("*").order("created_at", { ascending: false }).limit(200),
+    ]);
+    if (expensesResult.error || settlementsResult.error) {
+      sharedAvailable = false;
+      return;
+    }
+    sharedAvailable = true;
+    const hidden = new Set(data.hiddenShared || []);
+    sharedExpenses = (expensesResult.data || [])
+      .filter((row) => !hidden.has(row.id))
+      .map(sharedToLocal);
+    sharedSettlements = (settlementsResult.data || []).map((row) => ({
+      id: row.id,
+      friendId: row.from_user === userId ? row.to_user : row.from_user,
+      amount: Number(row.amount),
+      direction: row.to_user === userId ? "they-paid-me" : "i-paid-them",
+      date: String(row.created_at).slice(0, 10),
+    }));
+    ensureFriendsFromShared();
+    render();
+  } catch (error) {
+    console.warn("Shared Split & Spend data could not load.", error);
+    sharedAvailable = false;
+  }
+}
+
+function subscribeShared() {
+  if (!supabase || !userId) return;
+  try {
+    supabase
+      .channel("split-shared")
+      .on("postgres_changes", { event: "*", schema: "public", table: "split_shared_expenses" }, () => void loadShared())
+      .on("postgres_changes", { event: "*", schema: "public", table: "split_shared_settlements" }, () => void loadShared())
+      .subscribe();
+  } catch (error) {
+    console.warn("Shared Split & Spend live updates unavailable.", error);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void loadShared();
+  });
+}
+
+const allExpenses = () =>
+  [...sharedExpenses, ...data.expenses].sort((a, b) => b.date.localeCompare(a.date));
+const allSettlements = () => [...sharedSettlements, ...data.settlements];
+
 // --- Money maths -------------------------------------------------------
 // Each expense is split equally between the payer and everyone in
 // splitWith. Balances are netted per friend against "me".
 function computeBalances() {
   const balances = new Map(data.friends.map((friend) => [friend.id, 0]));
-  data.expenses.forEach((expense) => {
+  allExpenses().forEach((expense) => {
     const participants = [expense.paidBy, ...expense.splitWith];
     const share = expense.amount / participants.length;
     if (expense.paidBy === "me") {
@@ -169,7 +293,7 @@ function computeBalances() {
       balances.set(expense.paidBy, (balances.get(expense.paidBy) || 0) - share);
     }
   });
-  data.settlements.forEach((settlement) => {
+  allSettlements().forEach((settlement) => {
     const delta = settlement.direction === "they-paid-me" ? -settlement.amount : settlement.amount;
     balances.set(settlement.friendId, (balances.get(settlement.friendId) || 0) + delta);
   });
@@ -211,7 +335,7 @@ function render() {
   const balances = computeBalances();
   const now = new Date();
   const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  const monthExpenses = data.expenses.filter((expense) => expense.date.startsWith(monthKey));
+  const monthExpenses = allExpenses().filter((expense) => expense.date.startsWith(monthKey));
   byId("splitMonthTotal").textContent = money(monthExpenses.reduce((sum, e) => sum + myShare(e), 0));
   byId("splitMonthNote").textContent = `${monthExpenses.length} expense${monthExpenses.length === 1 ? "" : "s"} this month`;
   let owedToYou = 0;
@@ -291,9 +415,10 @@ function render() {
     .join("");
 
   // Expense list
-  const friendName = (id) => (id === "me" ? "You" : data.friends.find((f) => f.id === id)?.name || "Someone");
+  const friendName = (id) =>
+    id === "me" ? "You" : id.startsWith("name:") ? id.slice(5) : data.friends.find((f) => f.id === id)?.name || "Someone";
   const groupName = (id) => data.groups.find((g) => g.id === id)?.name;
-  const visible = data.expenses.filter((expense) => !filter.value || expense.groupId === filter.value);
+  const visible = allExpenses().filter((expense) => !filter.value || expense.groupId === filter.value);
   byId("splitExpenseList").innerHTML = visible.length
     ? visible.slice(0, 50).map((expense) => `
       <div class="split-expense-row">
@@ -301,7 +426,7 @@ function render() {
           <strong>${escapeHtml(expense.title)}</strong>
           <small>${escapeHtml(expense.category)} · ${expense.date} · paid by ${escapeHtml(friendName(expense.paidBy))}${
             expense.splitWith.length ? ` · split with ${expense.splitWith.map((id) => escapeHtml(friendName(id))).join(", ")}` : ""
-          }${groupName(expense.groupId) ? ` · ${escapeHtml(groupName(expense.groupId))}` : ""}${expense.recurring ? " · monthly" : ""}</small>
+          }${groupName(expense.groupId) || expense.groupName ? ` · ${escapeHtml(groupName(expense.groupId) || expense.groupName)}` : ""}${expense.recurring ? " · monthly" : ""}${expense.shared ? " · shared" : ""}</small>
         </div>
         <span>${money(expense.amount)}</span>
         <button type="button" class="split-delete-btn" data-delete-expense="${expense.id}" aria-label="Delete ${escapeHtml(expense.title)}">&times;</button>
@@ -310,7 +435,7 @@ function render() {
 }
 
 // --- Actions -----------------------------------------------------------
-byId("splitExpenseForm").addEventListener("submit", (event) => {
+byId("splitExpenseForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const title = byId("expenseTitle").value.trim();
   const amount = Number(byId("expenseAmount").value);
@@ -324,6 +449,29 @@ byId("splitExpenseForm").addEventListener("submit", (event) => {
     .map((input) => input.value)
     .filter((id) => id !== paidBy);
   if (paidBy !== "me" && !splitWith.includes("me")) splitWith.push("me");
+  const linkedInvolved = isLinked(paidBy) || splitWith.some(isLinked);
+  if (linkedInvolved && supabase && userId && !byId("expenseRecurring").checked) {
+    const people = [paidBy, ...splitWith].map(personPayload);
+    const { error } = await supabase.from("split_shared_expenses").insert({
+      created_by: userId,
+      title,
+      amount: Math.round(amount * 100) / 100,
+      category: byId("expenseCategory").value,
+      expense_date: new Date().toISOString().slice(0, 10),
+      paid_by: paidBy === "me" ? userId : paidBy,
+      people,
+      participant_ids: people.map((person) => person.id).filter(Boolean),
+      group_name: data.groups.find((group) => group.id === byId("expenseGroup").value)?.name || null,
+    });
+    if (!error) {
+      event.target.reset();
+      message.textContent = "Added — now visible on everyone's account.";
+      await loadShared();
+      return;
+    }
+    console.warn("Shared expense could not be saved; keeping it local.", error);
+    message.textContent = "Shared saving unavailable, so this was kept on your account only.";
+  }
   data.expenses.unshift({
     id: uid(),
     title,
@@ -403,13 +551,26 @@ byId("splitGroupForm").addEventListener("submit", (event) => {
 
 byId("splitGroupFilter").addEventListener("change", render);
 
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
   const settleId = event.target.closest("[data-settle]")?.dataset.settle;
   const deleteId = event.target.closest("[data-delete-expense]")?.dataset.deleteExpense;
   const removeFriendId = event.target.closest("[data-remove-friend]")?.dataset.removeFriend;
   const removeGroupId = event.target.closest("[data-remove-group]")?.dataset.removeGroup;
   if (settleId) {
     const value = computeBalances().get(settleId) || 0;
+    if (Math.abs(value) > 0.005 && isLinked(settleId) && supabase && userId) {
+      const { error } = await supabase.from("split_shared_settlements").insert({
+        created_by: userId,
+        from_user: value > 0 ? settleId : userId,
+        to_user: value > 0 ? userId : settleId,
+        amount: Math.round(Math.abs(value) * 100) / 100,
+      });
+      if (!error) {
+        await loadShared();
+        return;
+      }
+      console.warn("Shared settlement could not be saved; keeping it local.", error);
+    }
     if (Math.abs(value) > 0.005) {
       data.settlements.unshift({
         id: uid(),
@@ -423,6 +584,23 @@ document.addEventListener("click", (event) => {
     }
   }
   if (deleteId) {
+    const sharedExpense = sharedExpenses.find((expense) => expense.id === deleteId);
+    if (sharedExpense && supabase && userId) {
+      if (sharedExpense.createdBy === userId) {
+        const { error } = await supabase.from("split_shared_expenses").delete().eq("id", deleteId);
+        if (!error) {
+          await loadShared();
+          return;
+        }
+        console.warn("Shared expense could not be deleted.", error);
+      } else {
+        // Someone else added it: hide it on this account only.
+        data.hiddenShared = [...(data.hiddenShared || []), deleteId];
+        saveLocal();
+        await loadShared();
+        return;
+      }
+    }
     data.expenses = data.expenses.filter((expense) => expense.id !== deleteId);
     saveLocal();
     render();
@@ -444,4 +622,4 @@ document.addEventListener("click", (event) => {
 
 generateRecurring();
 render();
-void initSync();
+void initSync().then(() => subscribeShared());
