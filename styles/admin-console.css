@@ -1013,7 +1013,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   padding: 12px 16px;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  background: var(--glass);
   font-size: 13px;
   box-shadow: var(--glass-shadow);
   backdrop-filter: blur(16px) saturate(125%);

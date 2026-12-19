@@ -35,7 +35,7 @@
   transition: color .16s ease, background-color .16s ease, transform .16s ease;
 }
 .dayboard-quick-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.dayboard-quick-nav a:hover,.dayboard-quick-nav a:focus-visible { background: color-mix(in srgb,var(--surface-muted) 80%,transparent); color: var(--ink); outline: none; }
+.dayboard-quick-nav a:hover,.dayboard-quick-nav a:focus-visible { background: var(--glass); color: var(--ink); outline: none; }
 .dayboard-quick-nav a[aria-current="page"] { background: color-mix(in srgb, var(--accent) 17%, transparent); color: var(--ink); }
 .dayboard-quick-nav a[aria-current="page"] svg { color: var(--accent); }
 .dayboard-quick-nav .nav-link::after { display: none; }
@@ -142,7 +142,7 @@
   transform: translate(-5px,-50%);
   border: 1px solid var(--quick-nav-edge);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb,var(--surface) 76%,transparent);
+  background: var(--glass);
   box-shadow: 0 10px 24px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.12);
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
