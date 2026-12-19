@@ -24,7 +24,7 @@ const renderFooter = (footer) => {
 
   const lastUpdated = document.createElement("span");
   lastUpdated.dataset.lastUpdated = "";
-  lastUpdated.textContent = "Last updated: Loading...";
+  lastUpdated.textContent = "Loading time...";
 
   const footerLogo = document.createElement("img");
   footerLogo.className = "footer-logo";
@@ -69,13 +69,16 @@ document
 // The footer's live clock. This used to live in nav.js, which meant
 // pages without the nav never updated it.
 const updateLiveTime = () => {
+  const now = new Date();
+  const date = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata", day: "numeric", month: "short",
+  }).format(now);
   const time = new Intl.DateTimeFormat("en-IN", {
-    timeZone: "Asia/Kolkata",
-    dateStyle: "long",
-    timeStyle: "short",
-  }).format(new Date());
+    timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true,
+  }).format(now);
   document.querySelectorAll("[data-last-updated]").forEach((element) => {
-    element.textContent = `Current time: ${time} IST`;
+    element.textContent = `${date} · ${time} IST`;
+    element.title = `Current time: ${date} at ${time} IST`;
   });
 };
 
