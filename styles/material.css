@@ -1775,7 +1775,7 @@ body .push-notifications-toggle{max-width:none;overflow:visible;flex:0 0 auto} /
   footer.site-footer-update .footer-linkedin{order:5;width:44px;height:44px;border-radius:12px} /* ui-rules-ignore: 44px tap target */
 }
 
-/* Liquid glass, wider extent: explicit surfaces only, grey scheme kept.
+/* Clear liquid glass, wider extent: explicit surfaces only, grey scheme kept.
    Stronger blur/translucency/highlight via tokens; text stays on --ink. */
 .nav,.campus-dropdown,.dayboard-quick-nav,.dashboard-card,.service-card,.notice-card,.panel,.signin-card,.course-panel,.landmark-card,.menu-day-card,.route-group,.map-frame,.campus-trigger,.menu-toggle,.filter-tab,.semester-tab,.footer-linkedin{
   background:var(--glass);
@@ -1792,6 +1792,7 @@ body .push-notifications-toggle{max-width:none;overflow:visible;flex:0 0 auto} /
 
 /* Rounder edges everywhere: radius tokens increased in tokens.css;
    these explicit surfaces had hardcoded radii, now token-driven. */
-body .nav,.dayboard-quick-nav{border-radius:var(--radius-xl)}
+body .nav{border-radius:var(--radius-xl)}
+body .dayboard-quick-nav{border-radius:var(--radius-pill)}
 body .service-card,body .signin-card,body .split-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .eatery-card,body .dashboard-card,body .desk-card,body .data-monitor-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .survey-card,body .survey-result-card,body .page-notices-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .landmark-card,body .map-frame,body .people-search,body .people-result,body .onboarding-card,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
 body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{border-radius:var(--radius-md)}
