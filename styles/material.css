@@ -1708,3 +1708,51 @@ html[data-theme="dusk"] body .visibility-toggle[data-is-public="false"] {
   border-color: color-mix(in srgb, var(--muted) 42%, transparent) !important;
   color: var(--muted) !important;
 }
+
+/* Constructive actions: green pill matching destructive red pill.
+   Save/Approve/Enable/Publish/Confirm/Add primaries + toggle On state.
+   Destructive stays red, neutral stays grey. */
+body .admin-primary-btn,
+body .split-primary-btn,
+body .profile-save-btn,
+body .survey-publish,
+body .survey-submit {
+  border: 1px solid var(--constructive-border);
+  border-radius: var(--radius-pill);
+  background: var(--constructive-bg);
+  color: var(--constructive);
+  box-shadow: none;
+  transition: background-color .18s, border-color .18s, transform .18s;
+}
+body .admin-primary-btn:hover:not(:disabled),
+body .split-primary-btn:hover:not(:disabled),
+body .profile-save-btn:hover:not(:disabled),
+body .survey-publish:hover:not(:disabled),
+body .survey-submit:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--constructive) 20%, transparent);
+  border-color: var(--constructive);
+  color: var(--constructive);
+  filter: none;
+}
+body .admin-primary-btn:active:not(:disabled),
+body .split-primary-btn:active:not(:disabled),
+body .profile-save-btn:active:not(:disabled) { transform: translateY(1px); }
+body .toggle-button[data-checked="true"],
+body .toggle-button[aria-pressed="true"],
+body .visibility-toggle[data-is-public="true"] {
+  background: var(--constructive-bg);
+  border-color: var(--constructive-border);
+  color: var(--constructive);
+}
+body .toggle-button[data-checked="true"]:hover,
+body .visibility-toggle[data-is-public="true"]:hover {
+  background: color-mix(in srgb, var(--constructive) 20%, transparent);
+  border-color: var(--constructive);
+  color: var(--constructive);
+}
+html[data-theme="dusk"] body .toggle-button[data-checked="true"],
+html[data-theme="dusk"] body .visibility-toggle[data-is-public="true"] {
+  background: var(--constructive-bg) !important;
+  border-color: var(--constructive-border) !important;
+  color: var(--constructive) !important;
+}

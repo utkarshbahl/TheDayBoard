@@ -32,3 +32,4 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 
 /* Pill toggle dimensions (Reset-everyone pill design, sitewide) */
 :root{--toggle-height:44px;--toggle-pad-y:12px;--toggle-pad-x:22px;--toggle-card-gap:14px;--toggle-text-basis:240px;--toggle-min-width:104px;--toggle-nav-height:38px;--toggle-nav-height-mobile:34px;--toggle-check-width:56px;--toggle-check-height:32px;--toggle-knob:20px;--toggle-knob-off:5px;--toggle-knob-on:29px}
+:root{--constructive:var(--ok);--constructive-bg:var(--ok-bg);--constructive-border:var(--ok-border)}
