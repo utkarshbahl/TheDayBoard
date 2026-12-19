@@ -20,3 +20,14 @@
 @media(max-width:700px){.cmap-svg{height:58dvh;min-height:380px}.cmap-label{font-size:20px}}
 
 #cmapChips{display:flex;flex-wrap:wrap;gap:8px}
+
+.cmap-green{fill:rgba(80,160,90,.13);stroke:rgba(80,160,90,.25);stroke-width:1.5}
+.cmap-green-label{fill:var(--muted);font:600 12px var(--font-sans);letter-spacing:2px;text-transform:uppercase}
+.cmap-tree{fill:rgba(80,160,90,.35)}
+.cmap-pitch{fill:rgba(220,200,150,.5);stroke:rgba(120,100,60,.5)}
+.cmap-pitch-ring{fill:none;stroke:rgba(255,255,255,.55);stroke-width:2;stroke-dasharray:6 6}
+.cmap-cat-hostel{fill:rgba(191,230,247,.20)}
+.cmap-cat-food{fill:rgba(255,190,120,.20)}
+.cmap-cat-sports{fill:rgba(120,210,150,.20)}
+.cmap-cat-admin{fill:rgba(200,180,255,.18)}
+.cmap-bldg{stroke-linejoin:round}
