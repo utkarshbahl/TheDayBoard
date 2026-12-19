@@ -4,7 +4,7 @@ html { scroll-behavior: smooth; }
 
 body,
 .staff-page {
-  min-height: 100vh;
+  min-height: 100dvh;
   background:
     radial-gradient(circle at 10% -8%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 34rem),
     radial-gradient(circle at 92% 8%, color-mix(in srgb, var(--muted) 12%, transparent), transparent 28rem),
@@ -828,7 +828,7 @@ footer,
 }
 .staff-page .staff-link { margin-left: auto; white-space: nowrap; }
 .desk {
-  min-height: calc(100vh - 110px);
+  min-height: calc(100dvh - 110px);
   display: grid;
   place-items: center;
   padding-top: 44px;
@@ -896,7 +896,7 @@ footer,
 .update-message[data-tone="success"] { color: var(--ok); }
 @media (max-width: 700px) {
   .staff-page .nav { max-width: calc(100% - 16px); margin-top: 8px; }
-  .desk { min-height: calc(100vh - 88px); padding: 26px 18px; }
+  .desk { min-height: calc(100dvh - 88px); padding: 26px 18px; }
   .desk-card { padding: 28px 22px; }
   .number-input { font-size: 58px; }
 }
@@ -1467,3 +1467,9 @@ body button:disabled,body input:disabled,body select:disabled,body textarea:disa
   body input:not([type=checkbox]):not([type=radio]):not([type=file]),
   body select,body textarea{font-size:16px}
 }
+
+/* Phase 5 spacing, safe areas, wrapping */
+body{padding-bottom:env(safe-area-inset-bottom)}
+p,li,td,th,h1,h2,h3{overflow-wrap:break-word}
+a{overflow-wrap:anywhere}
+.service-grid,.dashboard-grid,.notice-board{gap:16px}

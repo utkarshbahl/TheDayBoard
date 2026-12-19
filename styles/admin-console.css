@@ -1,7 +1,7 @@
 /* Admin Console — aligned with TheDayBoard Light & Dusk glass theme */
 
 .admin-page {
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 html[data-theme-enabled="false"].enhanced-ui .admin-page .nav-actions,

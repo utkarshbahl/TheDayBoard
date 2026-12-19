@@ -4,7 +4,7 @@
 }
 
 .profile-gate {
-  min-height: calc(100vh - 210px);
+  min-height: calc(100dvh - 210px);
   display: grid;
   place-items: center;
 }
