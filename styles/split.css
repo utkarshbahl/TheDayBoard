@@ -14,8 +14,8 @@
 .split-summary span{color:var(--muted);font:800 9px var(--font-mono);letter-spacing:.8px}
 .split-summary strong{margin-top:7px;font-size:28px;letter-spacing:-.8px;line-height:1.1}
 .split-summary small{margin-top:4px;color:var(--muted);font-size:11px}
-.is-positive{color:var(--ok,#2e7d4f)}
-.is-negative{color:var(--red,#c0392b)}
+.is-positive{color:var(--ok)}
+.is-negative{color:var(--red)}
 
 /* Layout + cards */
 .split-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:start;margin-bottom:16px}
