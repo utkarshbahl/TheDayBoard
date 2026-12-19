@@ -1,0 +1,345 @@
+// Split & Spend: expense tracking + bill splitting with UPI settlement.
+//
+// Local-first: everything works offline from localStorage. When signed
+// in and the split_expenses table exists (see
+// database/migrations/supabase-migration-split-spend.sql), the same
+// data blob syncs to Supabase so it follows the user across devices.
+// Until that migration is run, sync silently stays off.
+const STORAGE_KEY = "thedayboard-split-spend-v1";
+
+const byId = (id) => document.getElementById(id);
+const uid = () =>
+  globalThis.crypto?.randomUUID?.() ??
+  `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+const money = (value) =>
+  `₹${Math.abs(value).toLocaleString("en-IN", { maximumFractionDigits: value % 1 ? 2 : 0 })}`;
+const escapeHtml = (text) =>
+  String(text).replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[c]);
+
+const emptyData = () => ({ friends: [], groups: [], expenses: [], settlements: [], updatedAt: 0 });
+
+function loadLocal() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved && Array.isArray(saved.expenses) && Array.isArray(saved.friends)) {
+      return { ...emptyData(), ...saved };
+    }
+  } catch (error) {
+    console.warn("Saved Split & Spend data could not be read.", error);
+  }
+  return emptyData();
+}
+
+let data = loadLocal();
+let supabase = null;
+let userId = null;
+let syncTimer = null;
+
+function saveLocal() {
+  data.updatedAt = Date.now();
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (error) {
+    console.warn("Split & Spend data could not be saved on this device.", error);
+  }
+  scheduleSync();
+}
+
+function setSyncStatus(text) {
+  const el = byId("splitSyncStatus");
+  if (el) el.textContent = text;
+}
+
+function scheduleSync() {
+  if (!supabase || !userId) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(async () => {
+    const { error } = await supabase
+      .from("split_expenses")
+      .upsert({ owner: userId, data, updated_at: new Date(data.updatedAt).toISOString() }, { onConflict: "owner" });
+    setSyncStatus(error ? "Saved on this device. Sync unavailable." : "Synced to your account.");
+  }, 800);
+}
+
+async function initSync() {
+  try {
+    ({ supabase } = await import("./supabase.js"));
+    const { data: sessionData } = await supabase.auth.getSession();
+    userId = sessionData?.session?.user?.id ?? null;
+    if (!userId) {
+      setSyncStatus("Saved on this device. Sign in to sync across devices.");
+      return;
+    }
+    const { data: row, error } = await supabase
+      .from("split_expenses")
+      .select("data, updated_at")
+      .eq("owner", userId)
+      .maybeSingle();
+    if (error) {
+      setSyncStatus("Saved on this device. Sync unavailable.");
+      return;
+    }
+    const remote = row?.data;
+    if (remote && Array.isArray(remote.expenses) && (remote.updatedAt || 0) > (data.updatedAt || 0)) {
+      data = { ...emptyData(), ...remote };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      render();
+    } else if ((data.updatedAt || 0) > 0) {
+      scheduleSync();
+    }
+    setSyncStatus("Synced to your account.");
+  } catch (error) {
+    console.warn("Split & Spend sync could not start.", error);
+    setSyncStatus("Saved on this device.");
+  }
+}
+
+// --- Money maths -------------------------------------------------------
+// Each expense is split equally between the payer and everyone in
+// splitWith. Balances are netted per friend against "me".
+function computeBalances() {
+  const balances = new Map(data.friends.map((friend) => [friend.id, 0]));
+  data.expenses.forEach((expense) => {
+    const participants = [expense.paidBy, ...expense.splitWith];
+    const share = expense.amount / participants.length;
+    if (expense.paidBy === "me") {
+      expense.splitWith.forEach((id) => balances.set(id, (balances.get(id) || 0) + share));
+    } else if (expense.splitWith.includes("me")) {
+      balances.set(expense.paidBy, (balances.get(expense.paidBy) || 0) - share);
+    }
+  });
+  data.settlements.forEach((settlement) => {
+    const delta = settlement.direction === "they-paid-me" ? -settlement.amount : settlement.amount;
+    balances.set(settlement.friendId, (balances.get(settlement.friendId) || 0) + delta);
+  });
+  return balances;
+}
+
+function myShare(expense) {
+  const participants = [expense.paidBy, ...expense.splitWith];
+  return participants.includes("me") ? expense.amount / participants.length : 0;
+}
+
+// Recurring expenses re-appear once per month, generated on load.
+function generateRecurring() {
+  const now = new Date();
+  const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  let changed = false;
+  data.expenses
+    .filter((expense) => expense.recurring)
+    .forEach((template) => {
+      const exists = data.expenses.some(
+        (expense) => expense.recurringFrom === template.id && expense.date.startsWith(monthKey),
+      );
+      if (!exists && !template.date.startsWith(monthKey)) {
+        data.expenses.unshift({
+          ...template,
+          id: uid(),
+          recurring: false,
+          recurringFrom: template.id,
+          date: `${monthKey}-${template.date.slice(8, 10)}`,
+        });
+        changed = true;
+      }
+    });
+  if (changed) saveLocal();
+}
+
+// --- Rendering ---------------------------------------------------------
+function render() {
+  const balances = computeBalances();
+  const now = new Date();
+  const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const monthExpenses = data.expenses.filter((expense) => expense.date.startsWith(monthKey));
+  byId("splitMonthTotal").textContent = money(monthExpenses.reduce((sum, e) => sum + myShare(e), 0));
+  byId("splitMonthNote").textContent = `${monthExpenses.length} expense${monthExpenses.length === 1 ? "" : "s"} this month`;
+  let owedToYou = 0;
+  let youOwe = 0;
+  balances.forEach((value) => {
+    if (value > 0.005) owedToYou += value;
+    if (value < -0.005) youOwe += -value;
+  });
+  byId("splitOwedToYou").textContent = money(owedToYou);
+  byId("splitYouOwe").textContent = money(youOwe);
+
+  // Balances list
+  const balanceRows = data.friends
+    .map((friend) => ({ friend, value: balances.get(friend.id) || 0 }))
+    .filter(({ value }) => Math.abs(value) > 0.005)
+    .sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
+  byId("splitBalances").innerHTML = balanceRows.length
+    ? balanceRows.map(({ friend, value }) => {
+        const owesYou = value > 0;
+        const upiLink = !owesYou && friend.upi
+          ? `<a class="split-upi-btn" href="upi://pay?pa=${encodeURIComponent(friend.upi)}&pn=${encodeURIComponent(friend.name)}&am=${Math.abs(value).toFixed(2)}&cu=INR&tn=${encodeURIComponent("Split & Spend settlement")}">Pay via UPI</a>`
+          : "";
+        return `<div class="split-balance-row">
+          <div><strong>${escapeHtml(friend.name)}</strong>
+          <small>${owesYou ? "owes you" : "you owe"}</small></div>
+          <span class="${owesYou ? "is-positive" : "is-negative"}">${money(value)}</span>
+          ${upiLink}
+          <button type="button" class="split-settle-btn" data-settle="${friend.id}">Mark settled</button>
+        </div>`;
+      }).join("")
+    : `<p class="split-empty">All settled up. Add a shared expense and who owes whom shows up here.</p>`;
+
+  // Friends + groups chips, form selects
+  byId("splitFriendList").innerHTML = data.friends.length
+    ? data.friends.map((friend) =>
+        `<span class="split-chip">${escapeHtml(friend.name)}${friend.upi ? "" : " (no UPI)"}
+          <button type="button" data-remove-friend="${friend.id}" aria-label="Remove ${escapeHtml(friend.name)}">&times;</button></span>`).join("")
+    : `<p class="split-empty">No friends yet.</p>`;
+  byId("splitGroupList").innerHTML = data.groups.map((group) =>
+    `<span class="split-chip">${escapeHtml(group.name)}
+      <button type="button" data-remove-group="${group.id}" aria-label="Remove group ${escapeHtml(group.name)}">&times;</button></span>`).join("");
+
+  const paidBy = byId("expensePaidBy");
+  const paidByValue = paidBy.value;
+  paidBy.innerHTML = `<option value="me">Me</option>` +
+    data.friends.map((friend) => `<option value="${friend.id}">${escapeHtml(friend.name)}</option>`).join("");
+  paidBy.value = [...paidBy.options].some((o) => o.value === paidByValue) ? paidByValue : "me";
+
+  const groupOptions = `<option value="">No group</option>` +
+    data.groups.map((group) => `<option value="${group.id}">${escapeHtml(group.name)}</option>`).join("");
+  const groupSelect = byId("expenseGroup");
+  const groupValue = groupSelect.value;
+  groupSelect.innerHTML = groupOptions;
+  groupSelect.value = groupValue;
+  const filter = byId("splitGroupFilter");
+  const filterValue = filter.value;
+  filter.innerHTML = `<option value="">All groups</option>` +
+    data.groups.map((group) => `<option value="${group.id}">${escapeHtml(group.name)}</option>`).join("");
+  filter.value = filterValue;
+
+  const checked = new Set(
+    [...document.querySelectorAll("#expenseSplitWith input:checked")].map((input) => input.value),
+  );
+  byId("expenseSplitWith").innerHTML = data.friends.length
+    ? data.friends.map((friend) =>
+        `<label class="split-chip split-chip-check"><input type="checkbox" value="${friend.id}" ${checked.has(friend.id) ? "checked" : ""}> ${escapeHtml(friend.name)}</label>`).join("")
+    : `<p class="split-empty">Add friends below to split with them. Solo expenses still count towards your spending.</p>`;
+
+  // Category totals (this month, my share)
+  const byCategory = new Map();
+  monthExpenses.forEach((expense) =>
+    byCategory.set(expense.category, (byCategory.get(expense.category) || 0) + myShare(expense)));
+  byId("splitCategoryTotals").innerHTML = [...byCategory.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([category, total]) => `<span class="split-chip">${escapeHtml(category)} · ${money(total)}</span>`)
+    .join("");
+
+  // Expense list
+  const friendName = (id) => (id === "me" ? "You" : data.friends.find((f) => f.id === id)?.name || "Someone");
+  const groupName = (id) => data.groups.find((g) => g.id === id)?.name;
+  const visible = data.expenses.filter((expense) => !filter.value || expense.groupId === filter.value);
+  byId("splitExpenseList").innerHTML = visible.length
+    ? visible.slice(0, 50).map((expense) => `
+      <div class="split-expense-row">
+        <div>
+          <strong>${escapeHtml(expense.title)}</strong>
+          <small>${escapeHtml(expense.category)} · ${expense.date} · paid by ${escapeHtml(friendName(expense.paidBy))}${
+            expense.splitWith.length ? ` · split with ${expense.splitWith.map((id) => escapeHtml(friendName(id))).join(", ")}` : ""
+          }${groupName(expense.groupId) ? ` · ${escapeHtml(groupName(expense.groupId))}` : ""}${expense.recurring ? " · monthly" : ""}</small>
+        </div>
+        <span>${money(expense.amount)}</span>
+        <button type="button" class="split-delete-btn" data-delete-expense="${expense.id}" aria-label="Delete ${escapeHtml(expense.title)}">&times;</button>
+      </div>`).join("")
+    : `<p class="split-empty">Nothing here yet — your first expense takes five seconds.</p>`;
+}
+
+// --- Actions -----------------------------------------------------------
+byId("splitExpenseForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const title = byId("expenseTitle").value.trim();
+  const amount = Number(byId("expenseAmount").value);
+  const message = byId("splitFormMessage");
+  if (!title || !Number.isFinite(amount) || amount <= 0) {
+    message.textContent = "Enter what it was for and a valid amount.";
+    return;
+  }
+  const paidBy = byId("expensePaidBy").value;
+  const splitWith = [...document.querySelectorAll("#expenseSplitWith input:checked")]
+    .map((input) => input.value)
+    .filter((id) => id !== paidBy);
+  if (paidBy !== "me" && !splitWith.includes("me")) splitWith.push("me");
+  data.expenses.unshift({
+    id: uid(),
+    title,
+    amount: Math.round(amount * 100) / 100,
+    category: byId("expenseCategory").value,
+    date: new Date().toISOString().slice(0, 10),
+    paidBy,
+    splitWith,
+    groupId: byId("expenseGroup").value || null,
+    recurring: byId("expenseRecurring").checked,
+  });
+  saveLocal();
+  event.target.reset();
+  message.textContent = splitWith.length ? "Added and split." : "Added.";
+  render();
+});
+
+byId("splitFriendForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = byId("friendName").value.trim();
+  if (!name) return;
+  data.friends.push({ id: uid(), name, upi: byId("friendUpi").value.trim() });
+  saveLocal();
+  event.target.reset();
+  render();
+});
+
+byId("splitGroupForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = byId("groupName").value.trim();
+  if (!name) return;
+  data.groups.push({ id: uid(), name });
+  saveLocal();
+  event.target.reset();
+  render();
+});
+
+byId("splitGroupFilter").addEventListener("change", render);
+
+document.addEventListener("click", (event) => {
+  const settleId = event.target.closest("[data-settle]")?.dataset.settle;
+  const deleteId = event.target.closest("[data-delete-expense]")?.dataset.deleteExpense;
+  const removeFriendId = event.target.closest("[data-remove-friend]")?.dataset.removeFriend;
+  const removeGroupId = event.target.closest("[data-remove-group]")?.dataset.removeGroup;
+  if (settleId) {
+    const value = computeBalances().get(settleId) || 0;
+    if (Math.abs(value) > 0.005) {
+      data.settlements.unshift({
+        id: uid(),
+        friendId: settleId,
+        amount: Math.round(Math.abs(value) * 100) / 100,
+        direction: value > 0 ? "they-paid-me" : "i-paid-them",
+        date: new Date().toISOString().slice(0, 10),
+      });
+      saveLocal();
+      render();
+    }
+  }
+  if (deleteId) {
+    data.expenses = data.expenses.filter((expense) => expense.id !== deleteId);
+    saveLocal();
+    render();
+  }
+  if (removeFriendId) {
+    data.friends = data.friends.filter((friend) => friend.id !== removeFriendId);
+    saveLocal();
+    render();
+  }
+  if (removeGroupId) {
+    data.groups = data.groups.filter((group) => group.id !== removeGroupId);
+    data.expenses.forEach((expense) => {
+      if (expense.groupId === removeGroupId) expense.groupId = null;
+    });
+    saveLocal();
+    render();
+  }
+});
+
+generateRecurring();
+render();
+void initSync();

@@ -77,6 +77,12 @@ export const SITE_SECTIONS = [
   { id: "speed-test", path: "/speed-test", title: "Wi-Fi Speed Test", trackTraffic: true, visibilityKey: "other" },
   { id: "instagram-analyzer", path: "/instagram-analyzer", title: "Instagram Account Analyzer", trackTraffic: true, visibilityKey: "other" },
   {
+    id: "split", path: "/split", title: "Split & Spend", trackTraffic: true,
+    visibilityKey: "split", visibilityControl: true,
+    navigation: { path: "split.html", label: "Split", orderable: true },
+    homeCard: { title: "Split & Spend", description: "Track spending, split bills, settle with UPI." },
+  },
+  {
     id: "lost-found", path: "/lost-found", title: "Lost & Found", trackTraffic: true,
     visibilityKey: "lost-found", visibilityControl: true,
   },
