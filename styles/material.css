@@ -1451,3 +1451,9 @@ body .feature-admin .split-reset-card{
 @media(max-width:640px){
   body .feature-admin .split-reset-card{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Phase 4.1 uniform container + page padding */
+body .wrap{width:min(100%,1160px);margin-left:auto;margin-right:auto;padding-left:32px;padding-right:32px}
+@media(max-width:900px){body .wrap{padding-left:21px;padding-right:21px}}
+@media(max-width:700px){body .wrap{padding-left:18px;padding-right:18px}}
+@media(max-width:480px){body .wrap{padding-left:16px;padding-right:16px}}
