@@ -76,7 +76,7 @@
       `<link rel="icon" href="${ICON}" type="image/png">` +
         `<link rel="manifest" href="manifest.webmanifest">` +
         `<link rel="apple-touch-icon" href="${ICON}">` +
-        `<meta name="theme-color" content="#ecebe7">` +
+        `<meta name="theme-color" content="#ecebe7">` + // ui-rules-ignore: theme-color must be a literal; matches --paper token in tokens.css
         `<meta property="og:type" content="website">` +
         `<meta property="og:site_name" content="${SITE_NAME}">` +
         `<meta property="og:title" content="${document.title.replace(/"/g, "&quot;")}">` +
