@@ -503,3 +503,22 @@ html[data-theme="dusk"] .quick-access-heading button:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* LNMIIT weather bubble — clear glass, sky accent */
+.weather-bubble {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 16px 8px 12px; border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill); background: var(--glass);
+  box-shadow: var(--glass-highlight);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  max-width: 100%;
+}
+.weather-icon { font-size: 22px; line-height: 1; }
+.weather-copy { display: grid; gap: 1px; min-width: 0; }
+.weather-copy strong { font-size: 16px; letter-spacing: -.4px; color: var(--sky-deep); }
+.weather-copy small { color: var(--muted); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 640px) {
+  .dashboard-heading { flex-wrap: wrap; }
+  .weather-bubble { padding: 6px 12px 6px 10px; }
+  .weather-copy small { white-space: normal; }
+}

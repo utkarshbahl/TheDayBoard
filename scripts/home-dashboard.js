@@ -1,7 +1,7 @@
 import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
 import { watchTables } from "./live-updates.js";
-import { TABLES } from "./config.js";
+import { TABLES, WEATHER, STORAGE_KEYS } from "./config.js";
 
 const MESS_CACHE_KEY = "thedayboard-mess-menu-v1";
 const BUS_CACHE_KEY = "thedayboard-bus-schedule-v1";
@@ -278,6 +278,60 @@ if (dashboard) {
         });
     });
   }
+
+
+  // Weather bubble — always LNMIIT Jamdoli (config coords), Open-Meteo.
+  const WEATHER_CONDITIONS = {
+    0: ["☀️", "Clear"], 1: ["🌤️", "Mostly clear"], 2: ["⛅", "Partly cloudy"],
+    3: ["☁️", "Overcast"], 45: ["🌫️", "Fog"], 48: ["🌫️", "Fog"],
+    51: ["🌦️", "Light drizzle"], 53: ["🌦️", "Drizzle"], 55: ["🌦️", "Drizzle"],
+    56: ["🌧️", "Freezing drizzle"], 57: ["🌧️", "Freezing drizzle"],
+    61: ["🌧️", "Light rain"], 63: ["🌧️", "Rain"], 65: ["🌧️", "Heavy rain"],
+    66: ["🌧️", "Freezing rain"], 67: ["🌧️", "Freezing rain"],
+    71: ["🌨️", "Light snow"], 73: ["🌨️", "Snow"], 75: ["🌨️", "Heavy snow"],
+    77: ["🌨️", "Snow grains"], 80: ["🌦️", "Light showers"], 81: ["🌦️", "Showers"],
+    82: ["🌧️", "Heavy showers"], 85: ["🌨️", "Snow showers"], 86: ["🌨️", "Snow showers"],
+    95: ["⛈️", "Thunderstorm"], 96: ["⛈️", "Thunderstorm"], 99: ["⛈️", "Thunderstorm"],
+  };
+  function renderWeather(data, saved = false) {
+    const [icon, label] = WEATHER_CONDITIONS[data.code] ?? ["🌡️", "Weather"];
+    byId("weatherIcon").textContent = icon;
+    byId("weatherTemp").textContent = `${Math.round(data.temp)}°C`;
+    byId("weatherDetail").textContent =
+      `${label} · feels ${Math.round(data.feels)}° · 💧${Math.round(data.humidity)}% · 💨${Math.round(data.wind)} km/h · ${WEATHER.label}${saved ? " · saved" : ""}`;
+  }
+  async function loadWeather() {
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.weather) || "null"); } catch {}
+    if (cached?.data) renderWeather(cached.data, Date.now() - cached.at > WEATHER.cacheMs);
+    if (cached && Date.now() - cached.at < WEATHER.cacheMs) return;
+    const url = `${WEATHER.apiUrl}?latitude=${WEATHER.latitude}&longitude=${WEATHER.longitude}`
+      + `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m`
+      + `&timezone=${encodeURIComponent(WEATHER.timezone)}`;
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Weather ${response.status}`);
+      const current = (await response.json())?.current;
+      const data = {
+        temp: current?.temperature_2m, feels: current?.apparent_temperature,
+        humidity: current?.relative_humidity_2m, wind: current?.wind_speed_10m,
+        code: current?.weather_code,
+      };
+      if (![data.temp, data.feels, data.humidity, data.wind].every(Number.isFinite)) {
+        throw new Error("Weather data invalid");
+      }
+      renderWeather(data);
+      try { localStorage.setItem(STORAGE_KEYS.weather, JSON.stringify({ at: Date.now(), data })); } catch {}
+    } catch (error) {
+      console.warn("LNMIIT weather could not be loaded.", error);
+      if (!cached?.data) {
+        byId("weatherIcon").textContent = "🌡️";
+        byId("weatherTemp").textContent = "--°";
+        byId("weatherDetail").textContent = `${WEATHER.label} · weather unavailable`;
+      }
+    }
+  }
+  void loadWeather();
 
   void watchTables(["site_settings"], () => Promise.allSettled([loadMeal(), loadBus()]));
   import("./supabase.js").then(({ supabase }) =>
