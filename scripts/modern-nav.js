@@ -71,7 +71,7 @@ async function init() {
   shell.hidden = false;
   shell.innerHTML = `
   <header class="m-topbar m-glass">
-    <a class="m-logo" href="index.html"><img src="assets/ethers-club-logo.png" alt=""><span>The<b>DayBoard</b></span></a>
+    <a class="m-logo" href="index.html" aria-label="TheDayBoard home"><img src="assets/ethers-club-logo.png" alt="TheDayBoard"></a>
     <span class="m-topbar-title" aria-hidden="true">${esc(document.title.split("|")[0].trim())}</span>
     <div class="m-topbar-actions">
       <button type="button" class="m-search-pill" data-m-search>${svg("search")}<span>Search</span><kbd>Ctrl K</kbd></button>

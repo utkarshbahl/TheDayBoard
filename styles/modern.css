@@ -94,7 +94,7 @@ html[data-ui="modern"] .m-topbar{position:sticky;top:0;z-index:var(--z-nav);heig
   border-bottom:1px solid var(--m-border)}
 html[data-ui="modern"] .m-logo{display:flex;align-items:center;gap:var(--space-2);color:var(--ink);
   text-decoration:none;font:700 var(--m-text-body) var(--font-sans);white-space:nowrap}
-html[data-ui="modern"] .m-logo img{width:var(--space-8);height:var(--space-8);border-radius:var(--m-radius-pill)}
+html[data-ui="modern"] .m-logo img{height:var(--space-10);width:auto;border-radius:var(--m-radius-md)}
 html[data-ui="modern"] .m-topbar-title{flex:1;text-align:center;font:700 var(--m-text-small) var(--font-sans);
   opacity:0;transition:opacity var(--m-duration-base) var(--m-ease-standard)}
 html[data-ui="modern"] .m-topbar-title.is-visible{opacity:1}
