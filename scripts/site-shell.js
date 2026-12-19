@@ -108,7 +108,8 @@
         `<link rel="stylesheet" href="styles/tokens.css?v=20261219-clear-glass">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261219-bold-logo">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=19">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261219-clear-glass">`
+        `<link rel="stylesheet" href="styles/material.css?v=20261219-clear-glass">` +
+        `<link rel="stylesheet" href="styles/wallpaper.css?v=20261219-wallpaper">`
     );
     syncThemeColor();
     new MutationObserver(syncThemeColor).observe(document.documentElement, {

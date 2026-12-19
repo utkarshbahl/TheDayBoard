@@ -1796,3 +1796,10 @@ body .nav{border-radius:var(--radius-xl)}
 body .dayboard-quick-nav{border-radius:var(--radius-pill)}
 body .service-card,body .signin-card,body .split-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .eatery-card,body .dashboard-card,body .desk-card,body .data-monitor-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .survey-card,body .survey-result-card,body .page-notices-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .landmark-card,body .map-frame,body .people-search,body .people-result,body .onboarding-card,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
 body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{border-radius:var(--radius-md)}
+
+/* Concentric segmented controls: outer radius = inner pill radius + padding */
+.academic-view-switch{border-radius:var(--radius-pill)!important}
+.academic-view-tab,.eatery-tab{border-radius:var(--radius-pill)!important}
+.eatery-tabs{border-radius:var(--radius-pill)!important}
+.campus-dropdown{border-radius:calc(var(--radius-md) + 9px)!important}
+.campus-nav-link{border-radius:var(--radius-md)!important}
