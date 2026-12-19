@@ -1426,3 +1426,17 @@ body .settings-toggle-card>.admin-danger-btn{
 body .settings-toggle-card>.admin-danger-btn:hover{background:color-mix(in srgb,var(--red) 18%,transparent);border-color:var(--red)}
 body .settings-toggle-card>.admin-danger-btn:active{transform:translateY(1px)}
 body .settings-toggle-card>.admin-danger-btn:disabled{opacity:.55;cursor:wait}
+
+/* Reset card final layout: grid, text flexible, button compact */
+body .feature-admin .settings-toggle-card{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;
+}
+body .feature-admin .settings-toggle-card>div{min-width:0}
+body .feature-admin .settings-toggle-card>.admin-danger-btn{
+  width:auto!important;max-width:240px;justify-self:end;
+}
+body .feature-admin .settings-toggle-grid .settings-toggle-card{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:640px){
+  body .feature-admin .settings-toggle-card{grid-template-columns:minmax(0,1fr)}
+  body .feature-admin .settings-toggle-card>.admin-danger-btn{justify-self:start}
+}
