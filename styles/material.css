@@ -1457,3 +1457,13 @@ body .wrap{width:min(100%,1160px);margin-left:auto;margin-right:auto;padding-lef
 @media(max-width:900px){body .wrap{padding-left:21px;padding-right:21px}}
 @media(max-width:700px){body .wrap{padding-left:18px;padding-right:18px}}
 @media(max-width:480px){body .wrap{padding-left:16px;padding-right:16px}}
+
+/* Phase 4.3 controls uniformity + tap targets */
+body button{min-height:44px}
+body input:not([type=checkbox]):not([type=radio]):not([type=file]),
+body select{min-height:44px}
+body button:disabled,body input:disabled,body select:disabled,body textarea:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:700px){
+  body input:not([type=checkbox]):not([type=radio]):not([type=file]),
+  body select,body textarea{font-size:16px}
+}
