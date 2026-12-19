@@ -188,8 +188,7 @@ function render() {
   const breaks = countDays(["break"]);
   const holidays = countDays(["holiday"]);
   const academicDates = countDays(["exam", "registration", "academic"]);
-  const otherDates = countDays(["other"]);
-  summary.innerHTML = `<article><span>VACATION / BREAK DAYS</span><strong>${breaks}</strong></article><article><span>HOLIDAY DAYS</span><strong>${holidays}</strong></article><article><span>ACADEMIC DAYS</span><strong>${academicDates}</strong></article><article><span>OTHER DAYS</span><strong>${otherDates}</strong></article>`;
+  summary.innerHTML = `<article><span>VACATION / BREAK DAYS</span><strong>${breaks}</strong></article><article><span>HOLIDAY DAYS</span><strong>${holidays}</strong></article><article><span>ACADEMIC DAYS</span><strong>${academicDates}</strong></article>`;
   const dataYears = [...yearsWithData].sort((a, b) => a - b);
   note.hidden = !loadError && yearRows.length > 0;
   note.textContent = loadError
