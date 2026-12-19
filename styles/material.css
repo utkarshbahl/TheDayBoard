@@ -1440,3 +1440,14 @@ body .feature-admin .settings-toggle-grid .settings-toggle-card{grid-template-co
   body .feature-admin .settings-toggle-card{grid-template-columns:minmax(0,1fr)}
   body .feature-admin .settings-toggle-card>.admin-danger-btn{justify-self:start}
 }
+
+/* Toggle cards: switch left, text beside it. Reset card: button right. */
+body .feature-admin .settings-toggle-grid .settings-toggle-card{
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;
+}
+body .feature-admin .split-reset-card{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;
+}
+@media(max-width:640px){
+  body .feature-admin .split-reset-card{grid-template-columns:minmax(0,1fr)}
+}

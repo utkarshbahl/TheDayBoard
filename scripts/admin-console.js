@@ -462,7 +462,7 @@ function createFeaturePanels() {
       </div>`;
     if (config.id === "split") {
       const danger = document.createElement("div");
-      danger.className = "settings-toggle-card";
+      danger.className = "settings-toggle-card split-reset-card";
       danger.innerHTML = `<div><strong>Reset all splits &amp; spends</strong>
         <small>Permanently deletes every expense, shared split and settlement for all users. This cannot be undone.</small></div>
         <button type="button" class="admin-danger-btn" id="splitResetAll">Reset everyone</button>`;
