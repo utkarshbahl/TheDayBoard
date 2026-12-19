@@ -96,6 +96,7 @@ function syncToggleButtons(root = document) {
 }
 
 let adminUsers = [];
+let currentAdminId = null;
 let adminAccessLogs = [];
 let dataMonitorSnapshot = [];
 let dataMonitorExtraRows = [];
@@ -805,6 +806,13 @@ function renderAvatarElement(avatarUrl, initials) {
   return wrapper;
 }
 
+function effectiveRole(user) {
+  if (user.app_role) return user.app_role;
+  // Older admin_list_users() may not return app_role; the signed-in
+  // admin is known from the session claim.
+  return currentAdminId && user.id === currentAdminId ? "admin" : "user";
+}
+
 function renderUsers() {
   const list = byId("usersAdminList");
   const filter = byId("usersAdminFilter")?.value.trim().toLowerCase() || "";
@@ -839,7 +847,8 @@ function renderUsers() {
 
       const copy = document.createElement("div");
       copy.className = "admin-user-copy";
-      const role = user.app_role && user.app_role !== "user" ? user.app_role : "";
+      const effective = effectiveRole(user);
+      const role = effective !== "user" ? effective : "";
       copy.innerHTML = `
         <div class="admin-user-headline">
           <strong>${escapeHtml(user.display_name || "Unnamed user")}</strong>
@@ -922,7 +931,7 @@ function openUserModal(userId) {
   byId("modalUserJoined").textContent = `Joined ${new Date(user.created_at).toLocaleDateString()}`;
   byId("modalUserDisplayName").value = user.display_name || "";
   byId("modalUserUsername").value = user.username || "";
-  if (byId("modalUserRole")) byId("modalUserRole").value = user.app_role || "user";
+  if (byId("modalUserRole")) byId("modalUserRole").value = effectiveRole(user);
   byId("modalUserClearAvatar").checked = false;
   byId("modalUserActive").checked = user.is_active !== false;
   byId("adminUserModalMessage").textContent = "";
@@ -974,7 +983,7 @@ function wireUserModal() {
     const user = adminUsers.find((u) => u.id === editingUserId);
     const nextRole = byId("modalUserRole")?.value;
     let roleError = null;
-    if (!error && user && nextRole && nextRole !== (user.app_role || "user") && user.email) {
+    if (!error && user && nextRole && nextRole !== effectiveRole(user) && user.email) {
       ({ error: roleError } = await supabase.rpc("admin_set_user_role", {
         p_email: user.email,
         p_role: nextRole,
@@ -2746,6 +2755,7 @@ async function initializeAdmin() {
   if (!session) return showLogin();
   const { data: profile, error } = await supabase.from("user_profiles").select("is_active, display_name, username").eq("id", session.user.id).maybeSingle();
   const isAdmin = session.user.app_metadata?.role === "admin";
+  if (isAdmin) currentAdminId = session.user.id;
   if (error || !isAdmin || (profile && profile.is_active !== true)) {
     await supabase.auth.signOut();
     return showLogin("This account is not authorized for the admin dashboard.");
