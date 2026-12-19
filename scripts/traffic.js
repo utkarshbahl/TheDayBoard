@@ -1,4 +1,3 @@
-import { supabase } from "./supabase.js";
 import { TRAFFIC_PAGE_PATHS } from "./site-sections.js";
 
 const pagePath = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
@@ -18,9 +17,9 @@ function getVisitorId() {
 
 const visitorId = getVisitorId();
 if (TRAFFIC_PAGE_PATHS.has(pagePath) && visitorId) {
-  void supabase.from("site_page_views").insert({ page_path: pagePath, visitor_id: visitorId }).then(({ error }) => {
+  void import("./supabase.js").then(({ supabase }) => supabase.from("site_page_views").insert({ page_path: pagePath, visitor_id: visitorId }).then(({ error }) => {
     if (error) console.warn("Page view could not be recorded.", { pagePath, error });
-  }).catch((error) => {
+  })).catch((error) => {
     console.warn("Page view could not be recorded.", { pagePath, error });
   });
 }

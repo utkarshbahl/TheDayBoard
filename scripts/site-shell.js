@@ -156,15 +156,24 @@
         `<a class="brand brand-desktop" href="index.html"><img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}">${brandCopy}</a>` +
         `<details class="campus-menu"><summary class="campus-trigger">` +
         `<img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}">${brandCopy}` +
-        `<span class="campus-chevron" aria-hidden="true"></span></summary>` +
-        `<nav class="campus-dropdown" aria-label="${isAdmin ? "Admin navigation" : "Navigation"}">` +
-        `<span class="campus-dropdown-label">${isAdmin ? "Shortcuts" : "Menu"}</span></nav></details>` +
+        `<span class="campus-chevron" aria-hidden="true"></span></summary></details>` +
         `<div class="nav-links" aria-label="Navigation"></div></div>` +
-        `<div class="nav-actions">${themeToggle(isAdmin ? 'id="adminThemeToggle" ' : "")}</div></nav>`,
+        `<div class="nav-actions">${themeToggle(isAdmin ? 'id="adminThemeToggle" ' : "")}</div></nav>` +
+        `<div class="campus-menu-bubble wrap" hidden>` +
+        `<nav class="campus-dropdown in-flow" aria-label="${isAdmin ? "Admin navigation" : "Navigation"}">` +
+        `<span class="campus-dropdown-label">${isAdmin ? "Shortcuts" : "Menu"}</span></nav></div>`,
     );
   };
 
   if (shell === "head") writeHead();
   else if (shell === "loader") writeLoader();
-  else if (shell === "nav") writeNav();
+  else if (shell === "nav") {
+    writeNav();
+    const menu = document.querySelector(".campus-menu");
+    const bubble = document.querySelector(".campus-menu-bubble");
+    if (menu && bubble) {
+      menu.addEventListener("toggle", () => { bubble.hidden = !menu.open; });
+      bubble.addEventListener("click", (e) => { if (e.target.closest("a")) menu.open = false; });
+    }
+  }
 })();

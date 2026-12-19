@@ -154,7 +154,7 @@ function installInFlowMenu() {
   const menu = document.querySelector(".campus-menu");
   const dropdown = menu?.querySelector(".campus-dropdown");
   const nav = menu?.closest(".nav");
-  if (!menu || !dropdown || !nav) return;
+  if (!menu || !dropdown || !nav || document.querySelector(".campus-menu-bubble")) return;
   const bubble = document.createElement("div");
   bubble.className = "campus-menu-bubble wrap";
   bubble.hidden = true;
