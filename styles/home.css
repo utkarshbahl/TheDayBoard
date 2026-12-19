@@ -33,7 +33,7 @@
   gap: 11px;
   padding: 8px 14px 8px 8px;
   border: 1px solid var(--glass-border);
-  border-radius: 999px;
+  border-radius:var(--radius-pill);
   background: var(--glass);
   color: var(--ink);
   text-decoration: none;
@@ -98,7 +98,7 @@
   margin: 0 auto 26px;
   padding: 22px;
   border: 1px solid var(--glass-border);
-  border-radius: 20px;
+  border-radius:var(--radius-lg);
   background: var(--glass);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: blur(22px) saturate(140%);
@@ -147,7 +147,7 @@
   flex-direction: column;
   padding: 17px;
   border: 1px solid var(--glass-border);
-  border-radius: 14px;
+  border-radius:var(--radius-md);
   background: var(--glass-strong);
   color: var(--ink);
   text-decoration: none;
@@ -236,7 +236,7 @@
 .quick-access-heading button {
   padding: 5px 11px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius:var(--radius-pill);
   background: var(--surface);
   color: var(--muted);
   font: 700 11px var(--font-sans);
@@ -470,7 +470,7 @@ html[data-theme="dusk"] .quick-access-heading button:hover {
   .service-card {
     min-height: 132px;
     padding: 14px 36px 14px 14px;
-    border-radius: 14px;
+    border-radius:var(--radius-md);
   }
   .service-card strong {
     font-size: 18px;

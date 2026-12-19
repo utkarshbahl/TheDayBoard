@@ -34,7 +34,7 @@
   margin-bottom: 24px;
   padding: 6px;
   border: 1px solid var(--glass-border);
-  border-radius: 999px;
+  border-radius:var(--radius-pill);
   background: var(--glass);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: blur(16px);
@@ -45,7 +45,7 @@
   min-height: 38px;
   padding: 9px 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius:var(--radius-pill);
   background: transparent;
   color: var(--muted);
   font-family: var(--font-sans);
@@ -150,7 +150,7 @@ html[data-theme="dusk"] .eatery-card-featured {
   gap: 8px;
   margin-top: 22px;
   padding: 10px 15px;
-  border-radius: 10px;
+  border-radius:var(--radius-sm);
   background: var(--card-dark);
   color: var(--on-dark);
   font: 800 12px var(--font-sans);

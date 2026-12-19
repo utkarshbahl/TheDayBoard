@@ -236,10 +236,10 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 
 @media (max-width: 700px) {
   .nav {
-    border-radius: 20px;
+    border-radius:var(--radius-lg);
     box-shadow: var(--glass-highlight), var(--glass-shadow);
   }
-  .campus-dropdown { border-radius: 20px; }
+  .campus-dropdown { border-radius:var(--radius-lg); }
   .nav-actions { gap: 6px; }
   .sign-in-link,
   .theme-toggle,
@@ -426,7 +426,7 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
   .laundry-watcher-card,
   .panel,
   .desk-card {
-    border-radius: 20px;
+    border-radius:var(--radius-lg);
     backdrop-filter: var(--glass-blur-sm);
     -webkit-backdrop-filter: var(--glass-blur-sm);
   }
@@ -878,7 +878,7 @@ footer,
   width: 100%;
   margin-top: 8px;
   border: 2px solid var(--line);
-  border-radius: 14px;
+  border-radius:var(--radius-md);
   padding: 12px 16px;
   font: 700 72px/1 var(--font-mono);
   letter-spacing: -5px;

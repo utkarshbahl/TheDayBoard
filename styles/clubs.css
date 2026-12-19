@@ -80,7 +80,7 @@
   min-height: 38px;
   padding: 8px 15px;
   border: 1px solid var(--glass-border);
-  border-radius: 999px;
+  border-radius:var(--radius-pill);
   background: var(--glass);
   color: var(--ink);
   font: 700 12px var(--font-sans);

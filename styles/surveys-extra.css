@@ -24,7 +24,7 @@
   width: 100%;
   padding: 18px 50px 18px 18px;
   border: 1px solid var(--glass-border);
-  border-radius: 14px;
+  border-radius:var(--radius-md);
   background: var(--glass-strong);
   color: var(--ink);
   text-align: left;
@@ -75,7 +75,7 @@
   margin: 0 0 18px;
   padding: 6px 12px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius:var(--radius-pill);
   background: var(--surface);
   color: var(--ink);
   font: 700 12px var(--font-sans);
@@ -98,7 +98,7 @@
   margin-top: 20px;
   padding: 12px 13px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius:var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
   font: 14px var(--font-sans);

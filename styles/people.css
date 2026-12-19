@@ -6,7 +6,7 @@
   place-items: center;
   box-sizing: border-box;
   padding: 0 5px;
-  border-radius: 999px;
+  border-radius:var(--radius-pill);
   background: var(--accent);
   color: var(--active-ink);
   font: 800 10px/1 var(--font-mono);
@@ -58,7 +58,7 @@
 .person-copy { min-width: 0; flex: 1; }
 .person-copy h2 { overflow: hidden; margin: 0; font-size: 16px; letter-spacing: -.3px; text-overflow: ellipsis; white-space: nowrap; }
 .person-copy p { margin: 4px 0 0; color: var(--muted); font: 11px var(--font-mono); }
-.messages-layout { display: grid; height: max(560px,calc(100dvh - 120px)); grid-template-columns: minmax(260px,320px) minmax(0,1fr); overflow: hidden; border: 1px solid var(--glass-border); border-radius: 20px; background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
+.messages-layout { display: grid; height: max(560px,calc(100dvh - 120px)); grid-template-columns: minmax(260px,320px) minmax(0,1fr); overflow: hidden; border: 1px solid var(--glass-border); border-radius:var(--radius-lg); background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
 .messages-layout aside { min-width: 0; min-height: 0; overflow-y: auto; padding: 19px 13px; border-right: 1px solid var(--line); background: color-mix(in srgb,var(--surface) 42%,transparent); }
 .messages-layout aside h2 { margin: 0 8px 13px; font-size: 14px; letter-spacing: -.2px; }
 .conversation-list { display: grid; gap: 4px; }
@@ -117,14 +117,14 @@
 .message-actions { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%); opacity: .78; }
 .message-bubble:not(.is-mine) .message-actions { left: calc(100% + 6px); }
 .message-bubble.is-mine .message-actions { right: calc(100% + 6px); }
-.message-actions summary,.message-actions button,.message-reactions button { display: inline-flex; min-height: 22px; align-items: center; justify-content: center; padding: 1px 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 700 8px/1 var(--font-sans); cursor: pointer; }
+.message-actions summary,.message-actions button,.message-reactions button { display: inline-flex; min-height: 22px; align-items: center; justify-content: center; padding: 1px 5px; border: 1px solid var(--line); border-radius:var(--radius-pill); background: var(--surface); color: var(--ink); font: 700 8px/1 var(--font-sans); cursor: pointer; }
 .message-actions summary { width: fit-content; list-style: none; white-space: nowrap; }
 .message-actions summary::-webkit-details-marker { display: none; }
 .message-action-options { position: absolute; top: calc(100% + 4px); left: 0; display: flex; width: max-content; max-width: min(260px,calc(100vw - 80px)); flex-wrap: wrap; align-items: center; gap: 3px; padding: 5px; border: 1px solid var(--glass-border); border-radius: 12px; background: var(--glass-strong); box-shadow: var(--glass-highlight), var(--glass-shadow); backdrop-filter: var(--glass-blur-sm); -webkit-backdrop-filter: var(--glass-blur-sm); }
 .message-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .message-reactions button[aria-pressed="true"] { border-color: var(--accent); }
 .message-attachment { display: block; margin-top: 8px; overflow-wrap: anywhere; color: var(--accent); }
-.message-attachment img { display: block; max-width: min(100%,420px); max-height: 340px; margin-bottom: 6px; border-radius: 10px; object-fit: contain; }
+.message-attachment img { display: block; max-width: min(100%,420px); max-height: 340px; margin-bottom: 6px; border-radius:var(--radius-sm); object-fit: contain; }
 .message-attachment.is-image-attachment { color: transparent; line-height: 0; }
 .message-bubble.has-image-only .message-attachment.is-image-attachment { display: inline-flex; width: fit-content; max-width: 100%; margin-top: 0; }
 .message-attachment.is-image-attachment img { margin-bottom: 0; }
@@ -141,7 +141,7 @@
 .photo-viewer-prev { left: max(14px,env(safe-area-inset-left)); }
 .photo-viewer-next { right: max(14px,env(safe-area-inset-right)); }
 .photo-viewer button[hidden] { display: none; }
-.message-retry-button { padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--accent); font: 800 10px var(--font-sans); cursor: pointer; }
+.message-retry-button { padding: 3px 9px; border: 1px solid var(--line); border-radius:var(--radius-pill); background: var(--surface); color: var(--accent); font: 800 10px var(--font-sans); cursor: pointer; }
 .message-reply { max-width: 50ch; overflow: hidden; margin: 0 0 8px; padding: 6px 9px; border-left: 2px solid var(--accent); border-radius: 4px; background: color-mix(in srgb,var(--surface-muted) 65%,transparent); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .send-message-form .attachment-button { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-muted); color: var(--ink); font-size: 22px; cursor: pointer; }
 .send-message-form .attachment-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -176,7 +176,7 @@
 #messagesStatus { min-height: 19px; margin: 8px 2px 0; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
 #messagesStatus:empty { display: none; }
 .reply-draft { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-left: 2px solid var(--accent); background: var(--surface-muted); color: var(--muted); font-size: 11px; }
-.message-profile-prompt { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-muted); color: var(--muted); font-size: 12px; line-height: 1.5; }
+.message-profile-prompt { padding: 10px 12px; border: 1px solid var(--line); border-radius:var(--radius-sm); background: var(--surface-muted); color: var(--muted); font-size: 12px; line-height: 1.5; }
 .message-profile-prompt a { margin-left: 5px; color: var(--accent); font-weight: 800; text-decoration: none; }
 .message-profile-prompt a:hover { text-decoration: underline; }
 .reply-draft button { border: 0; background: transparent; color: var(--accent); font: 700 11px var(--font-sans); cursor: pointer; }

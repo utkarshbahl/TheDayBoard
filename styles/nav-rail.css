@@ -51,7 +51,7 @@
   box-sizing: border-box;
   padding: 0 4px;
   border: 2px solid var(--surface);
-  border-radius: 999px;
+  border-radius:var(--radius-pill);
   background: var(--info);
   color: #fff;
   font: 800 9px/1 var(--font-mono);
@@ -175,7 +175,7 @@
     padding: 6px;
     transform: translateX(-50%);
     border: 1px solid var(--glass-border);
-    border-radius: 24px;
+    border-radius:var(--radius-xl);
     background: color-mix(in srgb,var(--surface) 78%,transparent);
     box-shadow: 0 2px 8px rgba(25,28,36,.12),inset 0 1px 0 rgba(255,255,255,.12);
     backdrop-filter: blur(18px) saturate(125%);
