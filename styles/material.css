@@ -1785,7 +1785,9 @@ body .push-notifications-toggle{max-width:none;overflow:visible;flex:0 0 auto} /
   backdrop-filter:var(--glass-blur);
 }
 .dashboard-card:hover,.service-card:hover,.notice-card:hover{box-shadow:var(--glass-highlight),var(--glass-shadow-hover)}
-.campus-dropdown,.dayboard-quick-nav{background:var(--glass-strong)}
+.campus-dropdown{background:var(--glass-strong)}
+/* Rail, dock and top bar: identical glass colour in both themes */
+body .nav,body .dayboard-quick-nav{background:var(--glass);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 @supports not (backdrop-filter:blur(1px)){
   .nav,.campus-dropdown,.dayboard-quick-nav,.dashboard-card,.service-card,.notice-card,.panel,.signin-card,.course-panel,.landmark-card,.menu-day-card,.route-group,.map-frame,.campus-trigger,.menu-toggle,.filter-tab,.semester-tab,.footer-linkedin{background:var(--surface)}
 }
