@@ -1,3 +1,4 @@
+import { EXTERNAL_URLS } from "./config.js";
 const grades = ["A", "AB", "B", "BC", "C", "CD", "D", "F"];
 const subjects = [
   { id: "tce", label: "TCE" },
@@ -74,8 +75,8 @@ function getLatestUpdate(snapshot) {
 
 async function connectToLiveSummaries() {
   const [appModule, firestore] = await Promise.all([
-    import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
-    import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js"),
+    import(EXTERNAL_URLS.firebaseApp),
+    import(EXTERNAL_URLS.firebaseFirestore),
   ]);
   const app = appModule.getApps().find((item) => item.name === "thedayboard-grade-readonly")
     ?? appModule.initializeApp({

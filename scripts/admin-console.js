@@ -19,7 +19,7 @@ import {
 import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
-import { TABLES } from "./config.js";
+import { TABLES, EXTERNAL_URLS } from "./config.js";
 
 installSiteNavigation();
 
@@ -325,7 +325,7 @@ async function loadDataMonitor() {
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 12000);
       try {
-        const response = await fetch("https://placement27.vercel.app/api/statistics", { signal: controller.signal, cache: "no-store" });
+        const response = await fetch(`${EXTERNAL_URLS.placementsApi}/statistics`, { signal: controller.signal, cache: "no-store" });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const payload = await response.json();
         if (!payload.success) throw new Error("The tracker returned an invalid response.");
@@ -1215,7 +1215,7 @@ async function loadLaundryAdmin() {
 
   try {
     const res = await fetch(
-      "https://firestore.googleapis.com/v1/projects/laundry-lnm/databases/(default)/documents/laundry/status",
+      EXTERNAL_URLS.firestoreLaundryStatus,
     );
     if (res.ok) {
       const doc = await res.json();

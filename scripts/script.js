@@ -1,9 +1,6 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import {
-  doc,
-  getFirestore,
-  onSnapshot,
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { EXTERNAL_URLS } from "./config.js";
+const { initializeApp } = await import(EXTERNAL_URLS.firebaseApp);
+const { doc, getFirestore, onSnapshot } = await import(EXTERNAL_URLS.firebaseFirestore);
 
 const app = initializeApp({
   apiKey: "AIzaSyCtvIAHZs-8Dx5-5E0tawonsIOCFF9P4uRs",

@@ -1,3 +1,4 @@
+import { EXTERNAL_URLS } from "./config.js";
 import { supabase } from "./supabase.js";
 import { getOnboardingTutorialEnabled, maybeStartOnboardingTutorial } from "./onboarding-tour.js?v=3";
 import {
@@ -13,7 +14,7 @@ import {
   writeCachedProfile,
 } from "./profile-utils.js";
 
-const AUTH_REDIRECT_ORIGIN = "https://thedayboard.vercel.app";
+const AUTH_REDIRECT_ORIGIN = EXTERNAL_URLS.siteOrigin;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const CROP_STAGE_SIZE = 240;
 const EXPORT_AVATAR_SIZE = 256;

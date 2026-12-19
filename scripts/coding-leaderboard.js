@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { EXTERNAL_URLS } from "./config.js";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
@@ -15,7 +16,7 @@ async function loadProfiles() {
     rows.innerHTML = '<tr><td colspan="7">No coding profiles yet. Be the first to connect yours.</td></tr>';
     return;
   }
-  rows.innerHTML = profiles.map((p) => `<tr data-user="${escapeHTML(p.user_id)}"><td>—</td><td><strong>${escapeHTML(p.display_name || "Student")}</strong>${p.username ? `<small>@${escapeHTML(p.username)}</small>` : ""}</td><td class="campus-rating">\u2014</td><td>${p.codeforces_handle ? `<a target="_blank" rel="noopener noreferrer" href="https://codeforces.com/profile/${encodeURIComponent(p.codeforces_handle)}">${escapeHTML(p.codeforces_handle)}</a>` : "—"}<small class="cf-rating">Loading…</small></td><td class="cf-solved">—</td><td>${p.leetcode_username ? `<a target="_blank" rel="noopener noreferrer" href="https://leetcode.com/${encodeURIComponent(p.leetcode_username)}/">${escapeHTML(p.leetcode_username)}</a>` : "—"}<small class="lc-rating">Loading…</small></td><td class="lc-solved">—</td></tr>`).join("");
+  rows.innerHTML = profiles.map((p) => `<tr data-user="${escapeHTML(p.user_id)}"><td>—</td><td><strong>${escapeHTML(p.display_name || "Student")}</strong>${p.username ? `<small>@${escapeHTML(p.username)}</small>` : ""}</td><td class="campus-rating">\u2014</td><td>${p.codeforces_handle ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.codeforcesProfile}${encodeURIComponent(p.codeforces_handle)}">${escapeHTML(p.codeforces_handle)}</a>` : "—"}<small class="cf-rating">Loading…</small></td><td class="cf-solved">—</td><td>${p.leetcode_username ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.leetcodeProfile}${encodeURIComponent(p.leetcode_username)}/">${escapeHTML(p.leetcode_username)}</a>` : "—"}<small class="lc-rating">Loading…</small></td><td class="lc-solved">—</td></tr>`).join("");
   boardStatus.textContent = `Showing ${profiles.length} discoverable student profile${profiles.length === 1 ? "" : "s"}.`;
   void loadStats(profiles);
 }
@@ -29,7 +30,7 @@ async function loadStats(people) {
     const score = { cfRating: null, lcRating: null };
     if (person.codeforces_handle) {
       try {
-        const infoResponse = await fetch(`https://codeforces.com/api/user.info?handles=${encodeURIComponent(person.codeforces_handle)}`);
+        const infoResponse = await fetch(`${EXTERNAL_URLS.codeforcesApi}user.info?handles=${encodeURIComponent(person.codeforces_handle)}`);
         const info = await infoResponse.json();
         if (info.status === "OK") {
           const user = info.result[0];
@@ -37,7 +38,7 @@ async function loadStats(people) {
           row.querySelector(".cf-rating").textContent = `${user.rank || "Unrated"}${score.cfRating != null ? ` \u00b7 ${format(score.cfRating)}` : ""}`;
         } else row.querySelector(".cf-rating").textContent = "Unavailable";
         await pause(2100);
-        const statusResponse = await fetch(`https://codeforces.com/api/user.status?handle=${encodeURIComponent(person.codeforces_handle)}`);
+        const statusResponse = await fetch(`${EXTERNAL_URLS.codeforcesApi}user.status?handle=${encodeURIComponent(person.codeforces_handle)}`);
         const submissions = await statusResponse.json();
         if (submissions.status === "OK") {
           const solved = new Set(submissions.result

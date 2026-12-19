@@ -1,10 +1,11 @@
+import { EXTERNAL_URLS } from "../scripts/config.js";
 export default async function handler(request, response) {
   response.setHeader("Access-Control-Allow-Origin", "*");
   response.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=3600");
   const username = String(request.query?.username || "").trim();
   if (!/^[\w.-]{1,40}$/.test(username)) return response.status(400).json({ error: "Invalid username" });
   try {
-    const upstream = await fetch("https://leetcode.com/graphql/", {
+    const upstream = await fetch(EXTERNAL_URLS.leetcodeGraphql, {
       method: "POST",
       headers: { "Content-Type": "application/json", "User-Agent": "TheDayBoard/1.0" },
       body: JSON.stringify({ query: "query userPublicProfile($username: String!) { matchedUser(username: $username) { submitStats { acSubmissionNum { difficulty count } } } userContestRanking(username: $username) { rating globalRanking } }", variables: { username } }),

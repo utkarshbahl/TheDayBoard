@@ -1,4 +1,5 @@
-const API = "https://placement27.vercel.app/api";
+import { EXTERNAL_URLS } from "./config.js";
+const API = EXTERNAL_URLS.placementsApi;
 const byId = (id) => document.getElementById(id);
 const escapeHtml = (value) => String(value ?? "\u2014").replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
 let placements = [];

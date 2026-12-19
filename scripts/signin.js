@@ -2,7 +2,7 @@ import { supabase } from "./supabase.js";
 import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js";
 import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
-import { TABLES } from "./config.js";
+import { TABLES, EXTERNAL_URLS } from "./config.js";
 
 const button = document.querySelector("#googleSignIn");
 const message = document.querySelector("#signinMessage");
@@ -31,7 +31,7 @@ const returnPath = returnUrl
   && !/^\/signin(?:\.html)?\/?$/i.test(returnUrl.pathname)
   ? `${returnUrl.pathname}${returnUrl.search}${returnUrl.hash}`
   : "/";
-const AUTH_REDIRECT_ORIGIN = "https://thedayboard.vercel.app";
+const AUTH_REDIRECT_ORIGIN = EXTERNAL_URLS.siteOrigin;
 let currentTheme = "light";
 try {
   const savedTheme = localStorage.getItem(themeKey);

@@ -1,7 +1,7 @@
 import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
 import { watchTables } from "./live-updates.js";
-import { TABLES, WEATHER, STORAGE_KEYS } from "./config.js";
+import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS } from "./config.js";
 
 const MESS_CACHE_KEY = "thedayboard-mess-menu-v1";
 const BUS_CACHE_KEY = "thedayboard-bus-schedule-v1";
@@ -156,8 +156,8 @@ if (dashboard) {
 
   async function readLaundryStatus() {
     const [appModule, firestore] = await Promise.all([
-      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
-      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js"),
+      import(EXTERNAL_URLS.firebaseApp),
+      import(EXTERNAL_URLS.firebaseFirestore),
     ]);
     const app = appModule.getApps().find((item) => item.name === "thedayboard-home")
       ?? appModule.initializeApp({
