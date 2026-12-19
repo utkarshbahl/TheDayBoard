@@ -131,6 +131,18 @@ async function init() {
   </section>`;
   document.documentElement.classList.toggle("m-sidebar-collapsed", collapsed);
 
+  // Skip link + live region (Step 7 a11y).
+  const mainEl = document.querySelector("main");
+  if (mainEl && !mainEl.id) mainEl.id = "main-content";
+  if (!document.querySelector(".m-skip")) {
+    const skip = document.createElement("a");
+    skip.className = "m-skip"; skip.href = "#main-content"; skip.textContent = "Skip to content";
+    document.body.prepend(skip);
+    const live = document.createElement("div");
+    live.className = "m-live"; live.setAttribute("aria-live", "polite");
+    live.textContent = document.title;
+    document.body.append(live);
+  }
   // Breadcrumb above page title.
   const main = document.querySelector("main");
   const item = allItems.find((i) => i.route === current);
@@ -154,6 +166,7 @@ async function init() {
   requestAnimationFrame(positionGlide);
   addEventListener("resize", positionGlide);
 
+  import("./command-palette.js?v=5").catch(() => {});
   // Popovers.
   const panels = { alerts: shell.querySelector("[data-m-alerts-panel]"), profile: shell.querySelector("[data-m-profile-panel]") };
   const closePanels = () => Object.values(panels).forEach((p) => { p.hidden = true; });
