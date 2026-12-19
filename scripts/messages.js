@@ -626,17 +626,10 @@ if (list) {
       const actions = document.createElement("div"); actions.className = "message-actions"; actions.setAttribute("role","toolbar"); actions.setAttribute("aria-label","Message actions");
       const icon = (paths) => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
       const icons = {
-        ellipsis: icon('<circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/>'),
-        copy: icon('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
-        check: icon('<path d="M20 6 9 17l-5-5"/>'),
         reply: icon('<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>'),
-        edit: icon('<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>'),
         trash: icon('<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/>'),
       };
       const actionButton = (label, svg, callback, cls="") => { const b=document.createElement("button"); b.type="button"; b.className=cls; b.innerHTML=svg; b.title=label; b.setAttribute("aria-label",label); b.addEventListener("click",(e)=>{e.stopPropagation();callback(b);}); actions.append(b); return b; };
-      const canEdit = message.sender_id === session.user.id && messageFeatures.editing !== false && Date.now() - Date.parse(message.created_at) <= messageEditWindowMinutes * 60000;
-      actionButton("More actions", icons.ellipsis, () => { article.classList.toggle("show-actions"); if (canEdit) actions.classList.toggle("menu-open"); });
-      actionButton("Copy message", icons.copy, async (b) => { try { await navigator.clipboard.writeText(message.body); b.innerHTML=icons.check; setTimeout(()=>{b.innerHTML=icons.copy;},1200); } catch { status.textContent="Copy failed."; } });
       if (messageFeatures.replies !== false) actionButton("Reply", icons.reply, () => {
         replyToId = message.id;
         let preview = form.parentElement.querySelector(".reply-draft");
@@ -644,7 +637,6 @@ if (list) {
         preview.replaceChildren(document.createTextNode(`Replying to: ${message.body.slice(0, 90)}`));
         const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.addEventListener("click", () => { replyToId = null; preview.remove(); }); preview.append(" ", cancel); body.focus();
       });
-      if (canEdit) { const menu=document.createElement("div"); menu.className="message-action-menu"; const eb=document.createElement("button"); eb.type="button"; eb.innerHTML=icons.edit+"<span>Edit</span>"; eb.addEventListener("click",async(e)=>{e.stopPropagation(); const next=window.prompt("Edit message",message.body); if(next===null||!next.trim())return; const {error}=await supabase.from("direct_messages").update({body:next.trim(),edited_at:new Date().toISOString()}).eq("id",message.id); if(error)status.textContent=`Message could not be edited: ${error.message}`; else void renderThread();}); menu.append(eb); actions.append(menu); }
       if (message.sender_id === session.user.id && messageFeatures.deletion !== false) actionButton("Delete message", icons.trash, async () => {
         if (!window.confirm("Delete this message?")) return;
         const { data: savedAttachments } = await supabase.from("direct_message_attachments").select("attachment_path").eq("message_id", message.id);

@@ -109,7 +109,7 @@
         `<link rel="stylesheet" href="styles/styles.css?v=20261219-calendar-glass">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=20">` +
         `<link rel="stylesheet" href="styles/material.css?v=20261219-bubbles">` +
-        `<link rel="stylesheet" href="styles/wallpaper.css?v=clear2-20261219-wallpaper">`
+        `<link rel="stylesheet" href="styles/wallpaper.css?v=20261219-loader">`
     );
     syncThemeColor();
     new MutationObserver(syncThemeColor).observe(document.documentElement, {
