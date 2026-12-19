@@ -8,4 +8,4 @@
 - [ ] Works on desktop and mobile (safe areas, dvh, tap targets of at least 44px)
 - [ ] Dark and light themes checked
 - [ ] `node scripts/check-ui-rules.mjs` passes
-- [ ] Screenshots attached (classic and modern, desktop and mobile)
+- [ ] Screenshots attached (desktop and mobile)
