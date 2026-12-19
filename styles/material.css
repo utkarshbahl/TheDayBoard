@@ -1884,3 +1884,7 @@ html body .campus-dropdown.in-flow .campus-nav-link[aria-current=page]{backgroun
 
 /* Pure clear glass: no tint/gradient on any glass surface */
 html body .nav,html body .campus-dropdown,html body .campus-trigger,html body .theme-toggle{background:transparent!important;background-image:none!important;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+
+/* Messaging: sender sky-blue glass, receiver clear neutral glass */
+html body .message-bubble{background:var(--bubble-theirs-bg);color:var(--bubble-theirs-ink);border-color:var(--bubble-theirs-border);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+html body .message-bubble.is-mine{background:var(--bubble-mine-bg);color:var(--bubble-mine-ink);border-color:var(--bubble-mine-border);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}

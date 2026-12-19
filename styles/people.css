@@ -109,8 +109,8 @@
 .message-unread-separator { color: var(--accent); }
 .message-unread-separator::before,.message-unread-separator::after { background: color-mix(in srgb,var(--accent) 45%,var(--line)); }
 .message-unread-separator span { font-weight: 800; border-color: color-mix(in srgb,var(--accent) 35%,transparent); }
-.message-bubble { position: relative; width: fit-content; min-width: min(190px,50%); max-width: min(calc(88% - 40px),680px); align-self: flex-start; padding: 9px 13px; border: 1px solid var(--glass-border-subtle); border-radius: 16px 16px 16px 4px; background: var(--surface); }
-.message-bubble.is-mine { align-self: flex-end; border-color: rgba(255,255,255,.12); border-radius: 16px 16px 4px 16px; background: var(--card-dark); color: var(--on-dark); }
+.message-bubble { position: relative; width: fit-content; min-width: min(190px,50%); max-width: min(calc(88% - 40px),680px); align-self: flex-start; padding: 9px 13px; border: 1px solid var(--bubble-theirs-border); border-radius: 16px 16px 16px 4px; background: var(--bubble-theirs-bg); color: var(--bubble-theirs-ink); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+.message-bubble.is-mine { align-self: flex-end; border-color: var(--bubble-mine-border); border-radius: 16px 16px 4px 16px; background: var(--bubble-mine-bg); color: var(--bubble-mine-ink); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
 .message-bubble.has-image-only { width: fit-content; min-width: 0; }
 .message-bubble p { margin: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.4; white-space: pre-wrap; }
 .message-meta { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; margin-top: 3px; }
