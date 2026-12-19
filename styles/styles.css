@@ -89,7 +89,7 @@ html[data-theme=dusk] .site-announcement.is-important{background:var(--accent);c
 @media(max-width:700px){.home-byline{margin-top:18px;padding:5px 12px 5px 5px;font-size:9px;letter-spacing:1px}.home-byline-mark{width:22px;height:22px;flex:0 0 22px}}
 /* First-paint loader: this lives in the head stylesheet so cached content is
    covered before any page script has a chance to run. */
-html::before,html::after{position:fixed;z-index:9999;content:"";pointer-events:none;transition:opacity .36s ease,visibility .36s ease}html::before{inset:0;background:var(--paper)}html::after{top:50%;left:50%;width:64px;height:64px;border-radius:50%;background:var(--card-dark) url("../assets/ethers-club-icon.png?v=20261212") center/64px 64px no-repeat;box-shadow:0 0 0 12px var(--paper),0 0 0 13px var(--line);transform:translate(-50%,-50%);animation:dayboard-first-load 1.25s ease-in-out infinite}html.dayboard-ready::before,html.dayboard-ready::after{visibility:hidden;opacity:0}@keyframes dayboard-first-load{50%{transform:translate(-50%,-50%) scale(.88) rotate(-8deg)}}@media(prefers-reduced-motion:reduce){html::before,html::after{transition-duration:.01ms;animation-duration:.01ms}}
+html::before,html::after{position:fixed;z-index:98;content:"";pointer-events:none;transition:opacity .36s ease,visibility .36s ease}html::before{inset:0;background:var(--paper)}html::after{top:50%;left:50%;width:64px;height:64px;border-radius:50%;background:var(--card-dark) url("../assets/ethers-club-icon.png?v=20261212") center/64px 64px no-repeat;box-shadow:0 0 0 12px var(--paper),0 0 0 13px var(--line);transform:translate(-50%,-50%);animation:dayboard-first-load 1.25s ease-in-out infinite}html.dayboard-ready::before,html.dayboard-ready::after{visibility:hidden;opacity:0}@keyframes dayboard-first-load{50%{transform:translate(-50%,-50%) scale(.88) rotate(-8deg)}}@media(prefers-reduced-motion:reduce){html::before,html::after{transition-duration:.01ms;animation-duration:.01ms}}
 /* Credits are intentionally removed before JavaScript is available. */
 [data-site-credit],.brand-byline{display:none!important}
 .home-byline{display:none!important}
@@ -180,7 +180,7 @@ html::after{background-image:url("../assets/ethers-club-logo.png?v=20261212");ba
 @media(max-width:700px){.brand-mark{width:96px;height:24px;flex-basis:96px}.campus-trigger .brand-mark{width:78px;flex-basis:78px}}
 
 html::before,html::after{display:none!important}
-.dayboard-loader{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:var(--paper);opacity:1;visibility:visible}
+.dayboard-loader{position:fixed;inset:0;z-index:var(--z-loader);display:grid;place-items:center;background:var(--paper);opacity:1;visibility:visible}
 html.dayboard-ready .dayboard-loader{opacity:0;visibility:hidden;pointer-events:none}
 .dayboard-loader-word{display:flex;align-items:center;color:var(--ink);font:800 clamp(32px,9.5vw,78px)/1 var(--font-display);letter-spacing:-.065em;white-space:nowrap}
 .dayboard-loader-word span{display:inline-block;transform-origin:center 80%;animation:dayboard-letter-ripple 1.45s ease-in-out infinite}
