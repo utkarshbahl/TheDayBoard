@@ -1866,3 +1866,24 @@ html body .split-card .split-balance-row,html body .split-card .split-expense-ro
  html body .academic-calendar{border-radius:calc(var(--radius-md) + 17px)}
  html body .split-card{border-radius:calc(var(--radius-md) + 18px)}
 }
+
+/* Campus menu: in-flow expanding bubble (pushes content down), icon items */
+.campus-menu-bubble{padding-top:10px;padding-bottom:4px}
+.campus-menu-bubble[hidden]{display:none}
+html body .campus-dropdown.in-flow{position:static;width:100%;max-height:none;overflow:visible;
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px;
+ background:var(--glass);border:1px solid var(--glass-border);
+ border-radius:calc(var(--radius-md) + 14px)!important;
+ box-shadow:var(--glass-highlight),var(--glass-shadow);
+ -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+html body .campus-dropdown.in-flow .campus-dropdown-label{grid-column:1/-1;margin:2px 6px 4px}
+html body .campus-dropdown.in-flow .campus-nav-link{display:flex;align-items:center;gap:10px;min-height:52px;
+ padding:8px 9px;border:1px solid var(--glass-border);border-radius:var(--radius-md);
+ background:var(--glass-inner);color:var(--ink);font-size:13px;white-space:nowrap;font-weight:700}
+html body .campus-dropdown.in-flow .campus-nav-link:hover{background:var(--glass-inner-hover)}
+html body .campus-dropdown.in-flow .campus-nav-link[aria-current=page]{background:var(--ink);color:var(--surface-solid)}
+.campus-link-icon{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:50%;
+ border:1px solid var(--glass-border);background:var(--glass-inner)}
+.campus-link-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.campus-dropdown.in-flow .campus-nav-link>span:nth-child(2){flex:1}
+@media(max-width:380px){html body .campus-dropdown.in-flow{grid-template-columns:1fr}}
