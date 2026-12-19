@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from "./site-config.js";
+import { watchTables } from "./live-updates.js";
 
 const FALLBACK_NAME = SITE_CONFIG.name;
 const ANNOUNCEMENT_DISMISS_KEY = "dayboard-announcement-dismissed-v2";
@@ -132,3 +133,6 @@ export async function loadSiteIdentity() {
 
 applyCachedSiteSettings();
 void loadSiteIdentity().catch((error) => console.error("Site identity could not be loaded.", error));
+void watchTables(["site_settings"], () =>
+  loadSiteIdentity().catch((error) => console.error("Site identity could not be reloaded.", error)),
+);

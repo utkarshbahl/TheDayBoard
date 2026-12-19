@@ -1,5 +1,6 @@
 import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
+import { watchTables } from "./live-updates.js";
 
 const MESS_CACHE_KEY = "thedayboard-mess-menu-v1";
 const BUS_CACHE_KEY = "thedayboard-bus-schedule-v1";
@@ -277,6 +278,7 @@ if (dashboard) {
     });
   }
 
+  void watchTables(["site_settings"], () => Promise.allSettled([loadMeal(), loadBus()]));
   Promise.allSettled([loadMeal(), loadBus(), loadLaundry()]).then((results) => {
     dashboard.setAttribute("aria-busy", "false");
     const failures = results.filter((result) => result.status === "rejected");

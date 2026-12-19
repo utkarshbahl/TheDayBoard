@@ -1,6 +1,6 @@
 import "./site-chrome.js?v=1";
-import "./section-visibility.js?v=20261216-registry-v2";
-import "./brand.js?v=20261224";
+import "./section-visibility.js?v=20261219-live";
+import "./brand.js?v=20261219-live";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
 import "./command-palette.js?v=4";

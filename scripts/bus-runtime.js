@@ -9,6 +9,7 @@ import {
   isValidBusSchedule,
   renderBusTables,
 } from "./bus-data.js";
+import { rebuildServiceViews, watchTables } from "./live-updates.js";
 
 const weekdayTable = document.getElementById("weekdayScheduleSource");
 const weekendTable = document.getElementById("weekendScheduleSource");
@@ -64,3 +65,7 @@ await Promise.race([
   new Promise((resolve) => setTimeout(resolve, 2500)),
 ]);
 import("./service-tables.js?v=20261212a");
+void watchTables(["site_settings"], async () => {
+  await loadSavedSchedule();
+  await rebuildServiceViews();
+});

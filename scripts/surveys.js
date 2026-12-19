@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { watchTables } from "./live-updates.js";
 
 const mount = document.querySelector("#surveyMount");
 const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
@@ -52,3 +53,8 @@ async function loadSurvey() {
   renderSurveyChoices(surveys);
 }
 loadSurvey();
+// Live-refresh when surveys change, unless the user is mid-answer.
+void watchTables(["surveys", "survey_questions"], () => {
+  if (mount.querySelector("input:checked, textarea:not(:placeholder-shown)")) return;
+  return loadSurvey();
+});

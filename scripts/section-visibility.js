@@ -1,4 +1,5 @@
 import { PAGE_SECTION_ROUTES as sections } from "./site-sections.js";
+import { watchTables } from "./live-updates.js";
 
 const CACHE_KEY = "dayboard-section-visibility-v1";
 
@@ -94,3 +95,6 @@ async function initialize() {
 }
 
 void initialize().catch((error) => console.error("Section visibility could not be loaded.", error));
+void watchTables(["site_section_visibility"], () =>
+  initialize().catch((error) => console.error("Section visibility could not be reloaded.", error)),
+);

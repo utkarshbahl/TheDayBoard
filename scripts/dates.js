@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { watchTables } from "./live-updates.js";
 
 const calendar = document.querySelector("#leaveCalendar");
 const summary = document.querySelector("#leaveSummary");
@@ -196,22 +197,28 @@ function render() {
     : `No dates for ${year} have been added yet. The calendar will fill in when ${year} dates are added in Admin.${dataYears.length ? ` Current data covers ${dataYears.join(", ")}.` : ""}`;
 }
 
-let result;
-try {
-  result = await Promise.race([
-    supabase.from("academic_dates")
-      .select("title, starts_on, ends_on, date_type, details")
-      .order("starts_on").order("title"),
-    new Promise((resolve) => setTimeout(() => resolve({ data: null, error: new Error("Date request timed out") }), 8000)),
-  ]);
-} catch (error) {
-  result = { data: null, error };
+async function loadDates() {
+  let result;
+  try {
+    result = await Promise.race([
+      supabase.from("academic_dates")
+        .select("title, starts_on, ends_on, date_type, details")
+        .order("starts_on").order("title"),
+      new Promise((resolve) => setTimeout(() => resolve({ data: null, error: new Error("Date request timed out") }), 8000)),
+    ]);
+  } catch (error) {
+    result = { data: null, error };
+  }
+  if (result.error) {
+    loadError = true;
+    dates = [];
+  } else {
+    loadError = false;
+    dates = result.data || [];
+    yearsWithData = new Set(dates.map((item) => Number(item.starts_on.slice(0, 4))));
+  }
+  render();
 }
-if (result.error) {
-  loadError = true;
-  dates = [];
-} else {
-  dates = result.data || [];
-  yearsWithData = new Set(dates.map((item) => Number(item.starts_on.slice(0, 4))));
-}
-render();
+
+await loadDates();
+void watchTables(["academic_dates"], loadDates);

@@ -1,4 +1,5 @@
 import { DEFAULT_MESS_MENU, isValidMessMenuData, renderMessMenuTable } from "./mess-menu-data.js";
+import { rebuildServiceViews, watchTables } from "./live-updates.js";
 
 const table = document.getElementById("messMenuSource");
 const status = document.getElementById("messMenuStatus");
@@ -70,3 +71,7 @@ if (table) renderMessMenuTable(table, DEFAULT_MESS_MENU);
 restoreCachedMenu();
 import("./service-tables.js?v=20261212a");
 loadSavedMessMenu().catch((error) => showLoadError("Saved mess menu request failed.", error));
+void watchTables(["site_settings"], async () => {
+  await loadSavedMessMenu();
+  await rebuildServiceViews();
+});

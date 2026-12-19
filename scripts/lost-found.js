@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { watchTables } from "./live-updates.js";
 
 const form = document.querySelector("#lostFoundForm");
 const status = document.querySelector("#lfFormStatus");
@@ -73,3 +74,4 @@ form.addEventListener("submit", async (event) => {
 });
 
 void loadListings();
+void watchTables(["lost_found_items"], loadListings);
