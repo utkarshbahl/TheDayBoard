@@ -1696,3 +1696,18 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
 .feature-admin .settings-toggle-card { margin-top: 12px; cursor: default; }
 .feature-admin .settings-toggle-grid .settings-toggle-card { margin-top: 0; }
 .settings-toggle-grid { display: grid; gap: 12px; }
+
+/* Bus timings editor */
+.bus-admin-form{display:grid;gap:16px;margin-top:18px}
+.bus-admin-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bus-admin-field{display:grid;gap:8px;font-size:13px;font-weight:800}
+.bus-admin-field small{color:var(--muted);font-weight:600}
+.bus-admin-field textarea{
+  width:100%;min-height:340px;padding:14px 16px;resize:vertical;
+  border:1px solid var(--line);border-radius:var(--radius-md,14px);
+  background:var(--glass);color:var(--ink);
+  font:13px/1.7 var(--font-mono);white-space:pre;
+  -webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);
+}
+.bus-admin-field textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+@media(max-width:800px){.bus-admin-columns{grid-template-columns:1fr}.bus-admin-field textarea{min-height:260px}}

@@ -1423,9 +1423,11 @@ function createBusPanel() {
       <h2>Bus timings</h2>
       <p>One departure per line: <code>06:00 LNMIIT &gt; Raja Park</code>. Weekday lines run Monday to Friday and weekend lines Saturday to Sunday unless you add days, e.g. <code>07:00 LNMIIT &gt; Ajmeri Gate (Mon)</code>.</p>
     </div>
-    <form id="busSettingsForm">
-      <label>Weekday departures<textarea id="busWeekdayText" rows="18" spellcheck="false"></textarea></label>
-      <label>Weekend departures<textarea id="busWeekendText" rows="14" spellcheck="false"></textarea></label>
+    <form id="busSettingsForm" class="bus-admin-form">
+      <div class="bus-admin-columns">
+        <label class="bus-admin-field"><span>Weekday departures <small>Mon–Fri</small></span><textarea id="busWeekdayText" rows="18" spellcheck="false" placeholder="06:00 LNMIIT > Raja Park"></textarea></label>
+        <label class="bus-admin-field"><span>Weekend departures <small>Sat–Sun</small></span><textarea id="busWeekendText" rows="18" spellcheck="false" placeholder="07:00 LNMIIT > Ajmeri Gate"></textarea></label>
+      </div>
       <div class="mess-admin-actions">
         <button type="submit" class="admin-primary-btn">Save bus timings</button>
         <button type="button" id="resetBusDefault" class="admin-secondary-btn">Load built-in default schedule</button>
