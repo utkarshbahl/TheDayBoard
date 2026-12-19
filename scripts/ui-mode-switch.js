@@ -11,8 +11,15 @@ export const isAdminSession = (session) =>
 
 export async function getAdminSession() {
   try {
-    const { data } = await supabase.auth.getSession();
-    return isAdminSession(data?.session) ? data.session : null;
+    const { data: cached } = await supabase.auth.getSession();
+    if (!cached?.session) return null;
+    // Fresh token + server user check: a revoked admin must not
+    // be able to write ui_version with a stale JWT.
+    const { data, error } = await supabase.auth.refreshSession();
+    if (error || !isAdminSession(data?.session)) return null;
+    const { data: fresh, error: userError } = await supabase.auth.getUser();
+    if (userError || fresh?.user?.app_metadata?.role !== "admin") return null;
+    return data.session;
   } catch { return null; }
 }
 

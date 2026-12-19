@@ -2785,11 +2785,33 @@ async function runHealthCheck() {
 
 // --- Bootstrap ---
 
+let adminInitRunning = false;
 async function initializeAdmin() {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return showLogin();
+  if (adminInitRunning) return;
+  adminInitRunning = true;
+  try {
+  const { data: { session: cachedSession } } = await supabase.auth.getSession();
+  if (!cachedSession) return showLogin();
+  // Force a fresh token so a revoked admin role takes effect now,
+  // not whenever the cached JWT happens to expire.
+  let session = null;
+  try {
+    const { data, error: refreshError } = await supabase.auth.refreshSession();
+    if (!refreshError) session = data?.session ?? null;
+  } catch { session = null; }
+  if (!session) {
+    await supabase.auth.signOut().catch(() => {});
+    return showLogin("Your session could not be verified. Sign in again.");
+  }
+  const { data: freshUser, error: userError } = await supabase.auth.getUser()
+    .catch(() => ({ data: null, error: true }));
+  if (userError || !freshUser?.user) {
+    await supabase.auth.signOut().catch(() => {});
+    return showLogin("Your session could not be verified. Sign in again.");
+  }
   const { data: profile, error } = await supabase.from("user_profiles").select("is_active, display_name, username").eq("id", session.user.id).maybeSingle();
-  const isAdmin = session.user.app_metadata?.role === "admin";
+  const isAdmin = session.user.app_metadata?.role === "admin"
+    && freshUser.user.app_metadata?.role === "admin";
   if (isAdmin) currentAdminId = session.user.id;
   if (error || !isAdmin || (profile && profile.is_active !== true)) {
     await supabase.auth.signOut();
@@ -2835,6 +2857,9 @@ async function initializeAdmin() {
     await Promise.all([loadOverviewData(), loadVisibility(visibilityPanel)]);
   } catch (loadError) {
     console.error("Admin data could not be loaded.", loadError);
+  }
+  } finally {
+    adminInitRunning = false;
   }
 }
 
