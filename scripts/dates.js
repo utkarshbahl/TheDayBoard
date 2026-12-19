@@ -17,6 +17,31 @@ dateTooltip.id = "dateTooltip";
 dateTooltip.setAttribute("role", "tooltip");
 dateTooltip.hidden = true;
 document.body.append(dateTooltip);
+// When several institute dates land on the same day, only the highest
+// priority type colours the calendar cell and counts in the summary, so
+// overlapping ranges never stack or double-count. Lower priority entries
+// are still listed in the day's tooltip, after the primary one.
+const DATE_TYPE_PRIORITY = {
+  break: 0, // vacation / institute break
+  holiday: 1,
+  exam: 2,
+  registration: 3,
+  academic: 4,
+  other: 5,
+};
+const DATE_TYPE_LABELS = {
+  break: "Vacation / break",
+  holiday: "Holiday",
+  exam: "Exam",
+  registration: "Registration",
+  academic: "Academic date",
+  other: "Other",
+};
+const typePriority = (type) => DATE_TYPE_PRIORITY[type] ?? DATE_TYPE_PRIORITY.other;
+const sortByPriority = (events) => [...events].sort((a, b) =>
+  typePriority(a.date_type) - typePriority(b.date_type) || a.title.localeCompare(b.title));
+const primaryEvent = (events) => sortByPriority(events)[0] || null;
+
 let dates = [];
 let yearsWithData = new Set();
 let loadError = false;
@@ -55,7 +80,12 @@ function createDateMap(yearRows, year) {
       if (day.getUTCFullYear() !== year) continue;
       const key = isoDate(day);
       if (!map.has(key)) map.set(key, []);
-      map.get(key).push(row);
+      const dayEvents = map.get(key);
+      // The same entry can be added twice (e.g. a range re-entered in
+      // Admin); keep one copy per title + type per day.
+      if (!dayEvents.some((event) => event.title === row.title && event.date_type === row.date_type)) {
+        dayEvents.push(row);
+      }
     }
   });
   return map;
@@ -87,14 +117,21 @@ function renderMonth(year, month, dateMap) {
   for (let day = 1; day <= days; day += 1) {
     const date = new Date(Date.UTC(year, month, day));
     const key = isoDate(date);
-    const events = dateMap.get(key) || [];
+    const events = sortByPriority(dateMap.get(key) || []);
+    const primary = events[0] || null;
     const weekend = date.getUTCDay() === 0 || date.getUTCDay() === 6;
     const cell = document.createElement(events.length ? "button" : "span");
-    const eventTypes = new Set(events.map((event) => event.date_type));
-    cell.className = `date-day${weekend ? " is-weekend" : ""}${[...eventTypes].map((type) => ` is-${type}`).join("")}`;
+    // One type per day: the highest priority entry wins the cell colour,
+    // and weekend styling only shows when nothing else falls that day.
+    cell.className = `date-day${primary ? ` is-${primary.date_type}` : weekend ? " is-weekend" : ""}`;
+    if (primary) cell.dataset.dateType = primary.date_type;
     cell.textContent = String(day);
     const accessibleDate = `${weekdayLabel.format(date)}, ${dateLabel.format(date)}`;
-    const descriptions = events.map((event) => event.details ? `${event.title}: ${event.details}` : event.title);
+    const descriptions = events.map((event, index) => {
+      const label = DATE_TYPE_LABELS[event.date_type] || DATE_TYPE_LABELS.other;
+      const text = event.details ? `${event.title}: ${event.details}` : event.title;
+      return index === 0 ? `${label} — ${text}` : `Also ${label.toLowerCase()} — ${text}`;
+    });
     cell.setAttribute("aria-label", events.length ? `${accessibleDate}: ${descriptions.join("; ")}` : accessibleDate);
     if (events.length) {
       const names = descriptions.join("\n");
@@ -140,12 +177,18 @@ function render() {
   const yearRows = dates.filter((item) => item.starts_on.slice(0, 4) === String(year) || (item.ends_on && item.ends_on.slice(0, 4) === String(year)));
   const dateMap = createDateMap(yearRows, year);
   calendar.replaceChildren(...Array.from({ length: 12 }, (_, month) => renderMonth(year, month, dateMap)));
-  const countDays = (types) => [...dateMap.values()].filter((events) => events.some((event) => types.includes(event.date_type))).length;
-  const holidays = countDays(["holiday"]);
+  // Count each day once, under its highest priority type only, so a
+  // holiday inside a vacation (or an exam on a holiday) is not counted
+  // in two buckets.
+  const countDays = (types) => [...dateMap.values()].filter((events) => {
+    const primary = primaryEvent(events);
+    return primary && types.includes(primary.date_type);
+  }).length;
   const breaks = countDays(["break"]);
+  const holidays = countDays(["holiday"]);
   const academicDates = countDays(["exam", "registration", "academic"]);
   const otherDates = countDays(["other"]);
-  summary.innerHTML = `<article><span>HOLIDAY DAYS</span><strong>${holidays}</strong></article><article><span>BREAK DAYS</span><strong>${breaks}</strong></article><article><span>ACADEMIC DAYS</span><strong>${academicDates}</strong></article><article><span>OTHER DAYS</span><strong>${otherDates}</strong></article>`;
+  summary.innerHTML = `<article><span>VACATION / BREAK DAYS</span><strong>${breaks}</strong></article><article><span>HOLIDAY DAYS</span><strong>${holidays}</strong></article><article><span>ACADEMIC DAYS</span><strong>${academicDates}</strong></article><article><span>OTHER DAYS</span><strong>${otherDates}</strong></article>`;
   const dataYears = [...yearsWithData].sort((a, b) => a - b);
   note.hidden = !loadError && yearRows.length > 0;
   note.textContent = loadError
