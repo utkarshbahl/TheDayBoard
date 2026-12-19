@@ -3,7 +3,7 @@
 .split-heading h1{margin:0;font-size:clamp(38px,6vw,66px);letter-spacing:-3px;line-height:1}
 .split-heading>p:last-child{margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.6}
 .split-sync-status{color:var(--accent);font-weight:700}
-.split-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.split-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .split-summary article{padding:16px 18px;border:1px solid var(--glass-border);border-radius:16px;background:var(--glass);box-shadow:var(--glass-highlight),var(--glass-shadow)}
 .split-summary span,.split-summary strong,.split-summary small{display:block}
 .split-summary span{color:var(--muted);font:800 9px var(--font-mono);letter-spacing:.8px}

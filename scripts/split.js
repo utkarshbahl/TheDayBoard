@@ -336,8 +336,6 @@ function render() {
   const now = new Date();
   const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   const monthExpenses = allExpenses().filter((expense) => expense.date.startsWith(monthKey));
-  byId("splitMonthTotal").textContent = money(monthExpenses.reduce((sum, e) => sum + myShare(e), 0));
-  byId("splitMonthNote").textContent = `${monthExpenses.length} expense${monthExpenses.length === 1 ? "" : "s"} this month`;
   let owedToYou = 0;
   let youOwe = 0;
   balances.forEach((value) => {
