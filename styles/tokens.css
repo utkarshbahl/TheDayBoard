@@ -29,3 +29,6 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 *::-webkit-scrollbar-thumb{background:var(--scrollbar-thumb);border-radius:var(--radius-pill);border:2px solid transparent;background-clip:padding-box}
 *::-webkit-scrollbar-thumb:hover{background:var(--scrollbar-thumb-hover);background-clip:padding-box}
 *::-webkit-scrollbar-corner{background:transparent}
+
+/* Pill toggle dimensions (Reset-everyone pill design, sitewide) */
+:root{--toggle-height:44px;--toggle-pad-y:12px;--toggle-pad-x:22px;--toggle-card-gap:14px;--toggle-text-basis:240px;--toggle-min-width:104px;--toggle-nav-height:38px;--toggle-nav-height-mobile:34px;--toggle-check-width:56px;--toggle-check-height:32px;--toggle-knob:20px;--toggle-knob-off:5px;--toggle-knob-on:29px}

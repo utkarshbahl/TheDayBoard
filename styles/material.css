@@ -1482,3 +1482,229 @@ a{overflow-wrap:anywhere}
 @media (min-width: 901px) and (max-width: 1360px) {
   body.admin-page main.admin-main.wrap { padding-left: 98px; }
 }
+
+/* Pill toggles everywhere: soft tinted fill, 1px border, centred label
+   (same design as the Reset everyone pill; grey, red stays destructive-only) */
+body .toggle-button,
+body .visibility-toggle,
+body .theme-toggle,
+body .push-notifications-toggle,
+body .menu-toggle,
+body .lf-report-toggle,
+body .curriculum-compare-toggle,
+body .quick-nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--toggle-height);
+  padding: var(--toggle-pad-y) var(--toggle-pad-x);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font: 700 var(--text-base) var(--font-sans);
+  letter-spacing: 0;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color .18s, border-color .18s, color .18s, transform .18s;
+}
+body .toggle-button:hover,
+body .visibility-toggle:hover,
+body .theme-toggle:hover,
+body .push-notifications-toggle:hover:not(:disabled),
+body .menu-toggle:hover,
+body .lf-report-toggle:hover,
+body .curriculum-compare-toggle:hover,
+body .quick-nav-toggle:hover {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+body .toggle-button:active,
+body .visibility-toggle:active,
+body .theme-toggle:active,
+body .push-notifications-toggle:active:not(:disabled),
+body .menu-toggle:active,
+body .lf-report-toggle:active,
+body .curriculum-compare-toggle:active,
+body .quick-nav-toggle:active { transform: translateY(1px); }
+
+/* On: stronger filled pill. Off: muted outline pill. */
+body .toggle-button[data-checked="true"],
+body .toggle-button[aria-pressed="true"],
+body .visibility-toggle[data-is-public="true"] {
+  background: var(--md-primary-container);
+  border-color: color-mix(in srgb, var(--accent) 58%, transparent);
+  color: var(--md-on-primary-container);
+}
+body .toggle-button[data-checked="false"],
+body .toggle-button[aria-pressed="false"],
+body .visibility-toggle[data-is-public="false"] {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--muted) 42%, transparent);
+  color: var(--muted);
+}
+body .toggle-button[data-checked="false"]:hover,
+body .visibility-toggle[data-is-public="false"]:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+body .visibility-toggle:disabled,
+body .toggle-button:disabled { opacity: .55; cursor: wait; }
+
+/* Admin toggle cards: labelled pill (no switch knob / tick box), text left, pill right */
+body.admin-page .settings-toggle-card,
+body.admin-page .survey-toggle-card,
+body .feature-admin .settings-toggle-grid .settings-toggle-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--toggle-card-gap);
+}
+body.admin-page .settings-toggle-card > span,
+body.admin-page .survey-toggle-card > span,
+body.admin-page .settings-toggle-card > div {
+  order: 1;
+  flex: 1 1 var(--toggle-text-basis);
+  min-width: min(var(--toggle-text-basis), 100%);
+}
+body.admin-page .settings-toggle-card > .toggle-button,
+body.admin-page .survey-toggle-card > .toggle-button,
+body.admin-page .toggle-button {
+  position: static;
+  order: 2;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: var(--toggle-min-width);
+  height: auto;
+  margin-left: auto;
+  overflow: visible;
+  font-size: var(--text-base);
+  line-height: 1.2;
+}
+body.admin-page .toggle-button::before,
+body.admin-page .settings-toggle-card > .toggle-button::before,
+body.admin-page .survey-toggle-card > .toggle-button::before { content: none; }
+body.admin-page .toggle-button[data-checked="true"]::after { content: "On"; opacity: .72; font-weight: 800; }
+body.admin-page .toggle-button[data-checked="false"]::after { content: "Off"; opacity: .72; font-weight: 800; }
+
+/* Top-bar toggles keep a compact height so the nav does not grow */
+body .theme-toggle,
+body .push-notifications-toggle,
+body .quick-nav-toggle {
+  min-height: var(--toggle-nav-height);
+  height: var(--toggle-nav-height);
+  padding: var(--space-2) var(--space-4);
+}
+@media (max-width: 700px) {
+  body .theme-toggle,
+  body .push-notifications-toggle,
+  body .quick-nav-toggle { min-height: var(--toggle-nav-height-mobile); height: var(--toggle-nav-height-mobile); padding: var(--space-1) var(--space-3); }
+  body.admin-page .settings-toggle-card > .toggle-button,
+  body.admin-page .survey-toggle-card > .toggle-button { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  body .theme-toggle { width: var(--toggle-nav-height-mobile); padding: 0; }
+}
+
+/* Checkbox switches (profile privacy, admin modals, split recurring): pill track + knob */
+body .profile-privacy-check input[type="checkbox"],
+body .admin-modal-check input[type="checkbox"],
+body .split-check input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--toggle-check-width);
+  height: var(--toggle-check-height);
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--muted) 42%, transparent);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color .18s, border-color .18s;
+}
+body .profile-privacy-check input[type="checkbox"]::before,
+body .admin-modal-check input[type="checkbox"]::before,
+body .split-check input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: var(--toggle-knob-off);
+  width: var(--toggle-knob);
+  height: var(--toggle-knob);
+  border-radius: 50%;
+  background: var(--muted);
+  transform: translateY(-50%);
+  transition: left .18s ease, background-color .18s;
+}
+body .profile-privacy-check input[type="checkbox"]:checked,
+body .admin-modal-check input[type="checkbox"]:checked,
+body .split-check input[type="checkbox"]:checked {
+  background: var(--md-primary-container);
+  border-color: color-mix(in srgb, var(--accent) 58%, transparent);
+}
+body .profile-privacy-check input[type="checkbox"]:checked::before,
+body .admin-modal-check input[type="checkbox"]:checked::before,
+body .split-check input[type="checkbox"]:checked::before {
+  left: var(--toggle-knob-on);
+  background: var(--accent);
+}
+
+/* Admin pill toggles: outrank legacy switch/tick-box rules in admin-console.css */
+body.admin-page .settings-toggle-card > .toggle-button,
+body.admin-page .survey-toggle-card > .toggle-button,
+body.admin-page .toggle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--toggle-height);
+  padding: var(--toggle-pad-y) var(--toggle-pad-x);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+body.admin-page .settings-toggle-card > .toggle-button[data-checked="true"],
+body.admin-page .survey-toggle-card > .toggle-button[data-checked="true"],
+body.admin-page .toggle-button[data-checked="true"] {
+  background: var(--md-primary-container) !important;
+  border-color: color-mix(in srgb, var(--accent) 58%, transparent) !important;
+  color: var(--md-on-primary-container) !important;
+}
+body.admin-page .settings-toggle-card > .toggle-button[data-checked="false"],
+body.admin-page .survey-toggle-card > .toggle-button[data-checked="false"],
+body.admin-page .toggle-button[data-checked="false"] {
+  background: transparent !important;
+  border-color: color-mix(in srgb, var(--muted) 42%, transparent) !important;
+  color: var(--muted) !important;
+}
+body.admin-page .settings-toggle-card > .toggle-button[data-checked="true"]:hover,
+body.admin-page .survey-toggle-card > .toggle-button[data-checked="true"]:hover,
+body.admin-page .settings-toggle-card > .toggle-button[data-checked="false"]:hover,
+body.admin-page .survey-toggle-card > .toggle-button[data-checked="false"]:hover {
+  background: color-mix(in srgb, var(--accent) 22%, transparent) !important;
+  border-color: var(--accent) !important;
+  color: var(--ink) !important;
+}
+body .settings-toggle-card > .admin-danger-btn { order: 2; margin-left: auto; }
+html[data-theme="dusk"] body.admin-page .settings-toggle-card > .toggle-button[data-checked="true"],
+html[data-theme="dusk"] body.admin-page .survey-toggle-card > .toggle-button[data-checked="true"],
+html[data-theme="dusk"] body.admin-page .toggle-button[data-checked="true"],
+html[data-theme="dusk"] body .visibility-toggle[data-is-public="true"] {
+  background: var(--md-primary-container) !important;
+  border-color: color-mix(in srgb, var(--accent) 58%, transparent) !important;
+  color: var(--md-on-primary-container) !important;
+}
+html[data-theme="dusk"] body.admin-page .settings-toggle-card > .toggle-button[data-checked="false"],
+html[data-theme="dusk"] body.admin-page .survey-toggle-card > .toggle-button[data-checked="false"],
+html[data-theme="dusk"] body.admin-page .toggle-button[data-checked="false"],
+html[data-theme="dusk"] body .visibility-toggle[data-is-public="false"] {
+  background: transparent !important;
+  border-color: color-mix(in srgb, var(--muted) 42%, transparent) !important;
+  color: var(--muted) !important;
+}
