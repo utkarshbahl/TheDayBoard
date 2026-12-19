@@ -87,7 +87,7 @@ html[data-ui="modern"] .m-glass{
 }
 
 /* Step 5: modern desktop navigation */
-html[data-ui="modern"] .nav,html[data-ui="modern"] .quick-rail,html[data-ui="modern"] .vertical-rail{display:none}
+html[data-ui="modern"] .nav,html[data-ui="modern"] .dayboard-quick-nav{display:none}
 html[data-ui="modern"] [data-modern-shell]{display:contents}
 html[data-ui="modern"] .m-topbar{position:sticky;top:0;z-index:var(--z-nav);height:var(--m-topbar-h);
   display:flex;align-items:center;gap:var(--space-3);padding:0 var(--space-6);
