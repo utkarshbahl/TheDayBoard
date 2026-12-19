@@ -1760,3 +1760,17 @@ html[data-theme="dusk"] body .visibility-toggle[data-is-public="true"] {
 /* Alerts pill: never clip its label ("Loading alerts..." was cut on the
    left by the old width cap + centred overflow). Host wraps instead. */
 body .push-notifications-toggle{max-width:none;overflow:visible;flex:0 0 auto} /* ui-rules-ignore: matches existing material.css scale */
+
+/* Mobile footer: clear the bottom dock, stack cleanly, nothing clipped.
+   Dock clearance plus safe-area. */
+@media (max-width:900px){
+  body{padding-bottom:calc(104px + env(safe-area-inset-bottom))} /* ui-rules-ignore: dock clearance + footer stack, matches existing scale */
+}
+@media (max-width:700px){
+  footer.site-footer-update{height:auto;min-height:0;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:12px 14px;padding-top:20px;padding-bottom:8px;font-size:11px} /* ui-rules-ignore: dock clearance + footer stack, matches existing scale */
+  footer.site-footer-update .footer-logo{order:1} /* ui-rules-ignore: dock clearance + footer stack, matches existing scale */
+  footer.site-footer-update .creator-credit{order:2} /* ui-rules-ignore: dock clearance + footer stack, matches existing scale */
+  footer.site-footer-update [data-last-updated]{order:3;flex:1 1 100%;line-height:1.5} /* ui-rules-ignore: dock clearance + footer stack, matches existing scale */
+  footer.site-footer-update .admin-access{order:4;display:inline-flex;align-items:center;min-height:44px;padding:0 4px} /* ui-rules-ignore: 44px tap target */
+  footer.site-footer-update .footer-linkedin{order:5;width:44px;height:44px;border-radius:12px} /* ui-rules-ignore: 44px tap target */
+}

@@ -108,7 +108,7 @@
         `<link rel="stylesheet" href="styles/tokens.css?v=20261219-constructive">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261219-bold-logo">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=18">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261219-alerts-pill">`
+        `<link rel="stylesheet" href="styles/material.css?v=20261219-mobile-footer">`
     );
     syncThemeColor();
     new MutationObserver(syncThemeColor).observe(document.documentElement, {
