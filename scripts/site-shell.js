@@ -76,7 +76,11 @@
       `<link rel="icon" href="${ICON}" type="image/png">` +
         `<link rel="manifest" href="manifest.webmanifest">` +
         `<link rel="apple-touch-icon" href="${ICON}">` +
-        `<meta name="theme-color" content="#536482">` +
+        `<meta name="theme-color" content="#ecebe7">` +
+        `<meta property="og:type" content="website">` +
+        `<meta property="og:site_name" content="${SITE_NAME}">` +
+        `<meta property="og:title" content="${document.title.replace(/"/g, "&quot;")}">` +
+        `<meta name="twitter:card" content="summary">` +
         `<meta name="apple-mobile-web-app-capable" content="yes">` +
         `<meta name="apple-mobile-web-app-title" content="${SITE_NAME}">` +
         `<link rel="preconnect" href="https://fonts.googleapis.com">` +

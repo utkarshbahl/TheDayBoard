@@ -5,8 +5,8 @@
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
-    "background_color": "#f7f7fb",
-    "theme_color": "#536482",
+    "background_color": "#ecebe7",
+    "theme_color": "#ecebe7",
     "icons": [
         {
             "src": "/assets/thedayboard-app-192.png",
