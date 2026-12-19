@@ -406,7 +406,7 @@ html[data-theme="dusk"] .signin-signout:hover {
 
 @media (min-width: 901px) and (max-width: 1200px) { .enhanced-ui .nav-links { gap: clamp(10px, 1.2vw, 15px); } }
 
-@media (min-width: 361px) and (max-width: 400px) { .nav .campus-trigger .brand-mark { width: 70px; height: 20px; flex-basis: 70px; } }
+@media (min-width: 360px) and (max-width: 400px) { .nav .campus-trigger .brand-mark { width: 70px; height: 20px; flex-basis: 70px; } }
 
 /* Keep the creator credit visible in the shared footer. */
 .site-footer-update .creator-credit{display:inline!important;color:var(--muted);font-size:11px;white-space:nowrap}

@@ -82,7 +82,7 @@
         `<link rel="preconnect" href="https://fonts.googleapis.com">` +
         `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=1">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261219-phase6">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261224-grey-glass">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=18">` +
         `<link rel="stylesheet" href="styles/material.css?v=20261219-phase5">`,
