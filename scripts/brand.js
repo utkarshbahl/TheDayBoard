@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from "./site-config.js";
+import { TABLES } from "./config.js";
 import { watchTables } from "./live-updates.js";
 
 const FALLBACK_NAME = SITE_CONFIG.name;
@@ -112,7 +113,7 @@ export async function loadSiteIdentity() {
     console.error("Supabase client could not be loaded for site settings.", error);
     return;
   }
-  const { data, error } = await supabase.from("site_settings").select("key, value");
+  const { data, error } = await supabase.from(TABLES.siteSettings).select("key, value");
   if (error) {
     console.warn(
       "Site identity could not be loaded, showing the default name.",
@@ -133,6 +134,6 @@ export async function loadSiteIdentity() {
 
 applyCachedSiteSettings();
 void loadSiteIdentity().catch((error) => console.error("Site identity could not be loaded.", error));
-void watchTables(["site_settings"], () =>
+void watchTables([TABLES.siteSettings], () =>
   loadSiteIdentity().catch((error) => console.error("Site identity could not be reloaded.", error)),
 );
