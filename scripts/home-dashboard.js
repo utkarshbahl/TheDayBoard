@@ -1,6 +1,7 @@
 import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
 import { watchTables } from "./live-updates.js";
+import { TABLES } from "./config.js";
 
 const MESS_CACHE_KEY = "thedayboard-mess-menu-v1";
 const BUS_CACHE_KEY = "thedayboard-bus-schedule-v1";
@@ -84,7 +85,7 @@ if (dashboard) {
     }
     updateMeal(data);
     import("./supabase.js")
-      .then(({ supabase }) => supabase.from("site_settings").select("value").eq("key", "mess_menu_data").maybeSingle())
+      .then(({ supabase }) => supabase.from(TABLES.siteSettings).select("value").eq("key", "mess_menu_data").maybeSingle())
       .then(({ data: setting, error }) => {
         if (error) throw error;
         if (!setting?.value) return;
@@ -137,7 +138,7 @@ if (dashboard) {
     }
     renderBus(schedule);
     import("./supabase.js")
-      .then(({ supabase }) => supabase.from("site_settings").select("value").eq("key", "bus_schedule_data").maybeSingle())
+      .then(({ supabase }) => supabase.from(TABLES.siteSettings).select("value").eq("key", "bus_schedule_data").maybeSingle())
       .then(({ data: setting, error }) => {
         if (error) throw error;
         if (!setting?.value) return;
@@ -280,7 +281,7 @@ if (dashboard) {
 
   void watchTables(["site_settings"], () => Promise.allSettled([loadMeal(), loadBus()]));
   import("./supabase.js").then(({ supabase }) =>
-    supabase.from("site_settings").select("value").eq("key", "home_dashboard_enabled").maybeSingle(),
+    supabase.from(TABLES.siteSettings).select("value").eq("key", "home_dashboard_enabled").maybeSingle(),
   ).then(({ data }) => {
     if (data?.value === "false") dashboard.hidden = true;
   }).catch(() => {});

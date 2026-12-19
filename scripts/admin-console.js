@@ -19,6 +19,7 @@ import {
 import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
+import { TABLES } from "./config.js";
 
 installSiteNavigation();
 
@@ -60,11 +61,11 @@ function withRequestTimeout(request, timeoutMs = 20000) {
 }
 
 async function saveSiteSettingsPairs(pairs) {
-  const upsertResult = await supabase.from("site_settings").upsert(pairs, { onConflict: "key" });
+  const upsertResult = await supabase.from(TABLES.siteSettings).upsert(pairs, { onConflict: "key" });
   if (!upsertResult.error) return null;
   // Fallback for environments where site_settings INSERT policy hasn't been added yet
   const updates = await Promise.all(
-    pairs.map((entry) => supabase.from("site_settings").update({ value: entry.value }).eq("key", entry.key)),
+    pairs.map((entry) => supabase.from(TABLES.siteSettings).update({ value: entry.value }).eq("key", entry.key)),
   );
   return updates.find((result) => result.error)?.error ?? null;
 }
@@ -140,7 +141,7 @@ function initializeTheme() {
   });
 
   supabase
-    .from("site_settings")
+    .from(TABLES.siteSettings)
     .select("value")
     .eq("key", "theme_enabled")
     .maybeSingle()
@@ -308,7 +309,7 @@ async function loadDataMonitor() {
       const rows = data ?? [];
       return { value: rows.filter((row) => row.is_public).length, detail: `${rows.filter((row) => !row.is_public).length} hidden / ${rows.length} managed sections public` };
     }],
-    ["Site settings", async () => ({ value: await count(supabase.from("site_settings").select("key", { count: "exact", head: true })), detail: "Global configuration values" })],
+    ["Site settings", async () => ({ value: await count(supabase.from(TABLES.siteSettings).select("key", { count: "exact", head: true })), detail: "Global configuration values" })],
     ["Academic dates", async () => ({ value: await count(supabase.from("academic_dates").select("id", { count: "exact", head: true })), detail: "Holidays, breaks, and calendar events" })],
     ["Placement tracker", async () => {
       const controller = new AbortController();
@@ -508,7 +509,7 @@ function addPanelToggle(panelId, key, label, detail) {
   panel.append(card);
   bindToggleButtons(card);
   const input = byId(`featureToggle-${key}`);
-  supabase.from("site_settings").select("value").eq("key", key).maybeSingle()
+  supabase.from(TABLES.siteSettings).select("value").eq("key", key).maybeSingle()
     .then(({ data }) => {
       input.checked = data?.value !== "false";
       card.querySelector(".toggle-button")?._syncToggle?.();
@@ -527,7 +528,7 @@ async function loadFeaturePanel(id) {
   try {
     const keys = config.toggles.map(([key]) => key);
     if (keys.length) {
-      const { data } = await supabase.from("site_settings").select("key, value").in("key", keys);
+      const { data } = await supabase.from(TABLES.siteSettings).select("key, value").in("key", keys);
       const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
       keys.forEach((key) => {
         const input = byId(`featureToggle-${key}`);
@@ -615,7 +616,7 @@ async function loadPulseSummary() {
     supabase.from("laundry_status").select("ready_token, updated_at").eq("id", 1).maybeSingle(),
     supabase.rpc("admin_list_users"),
     supabase.from("site_section_visibility").select("section_key, is_public"),
-    supabase.from("site_settings").select("key, value").in("key", ["announcement_text", "announcement_visible", "theme_enabled"]),
+    supabase.from(TABLES.siteSettings).select("key, value").in("key", ["announcement_text", "announcement_visible", "theme_enabled"]),
   ]);
 
   if (laundryResult.status === "fulfilled" && laundryResult.value.data) {
@@ -1176,7 +1177,7 @@ async function loadLaundryAdmin() {
   const message = byId("adminLaundryMessage");
   const [{ data, error }, noticeResult] = await Promise.all([
     supabase.from("laundry_status").select("ready_token, updated_at").eq("id", 1).maybeSingle(),
-    supabase.from("site_settings").select("value").eq("key", "laundry_notice").maybeSingle(),
+    supabase.from(TABLES.siteSettings).select("value").eq("key", "laundry_notice").maybeSingle(),
   ]);
 
   if (error) {
@@ -1341,7 +1342,7 @@ async function loadMessSettings() {
   message.textContent = "Loading current mess menu...";
   let result;
   try {
-    result = await supabase.from("site_settings").select("value").eq("key", "mess_menu_data").maybeSingle();
+    result = await supabase.from(TABLES.siteSettings).select("value").eq("key", "mess_menu_data").maybeSingle();
   } catch (error) {
     message.textContent = "Mess settings could not be loaded. Check your connection and try again.";
     console.error("Mess settings could not be loaded.", error);
@@ -1450,7 +1451,7 @@ async function loadBusSettings() {
   message.textContent = "Loading current bus schedule...";
   let result;
   try {
-    result = await supabase.from("site_settings").select("value").eq("key", "bus_schedule_data").maybeSingle();
+    result = await supabase.from(TABLES.siteSettings).select("value").eq("key", "bus_schedule_data").maybeSingle();
   } catch (error) {
     message.textContent = "Bus settings could not be loaded. Check your connection and try again.";
     console.error("Bus settings could not be loaded.", error);
@@ -1835,7 +1836,7 @@ async function loadPrivateMessagesAdmin() {
   const toggle = byId("privateMessagesToggle");
   const message = byId("privateMessagesAdminMessage");
   const [setting, result] = await Promise.all([
-    supabase.from("site_settings").select("value").eq("key", "private_messages_enabled").maybeSingle(),
+    supabase.from(TABLES.siteSettings).select("value").eq("key", "private_messages_enabled").maybeSingle(),
     supabase.rpc("admin_list_direct_messages"),
   ]);
   if (setting.error || !setting.data) { state.textContent = "Controls unavailable"; message.textContent = "Run supabase-migration-private-messages.sql in Supabase first."; toggle.disabled = true; return; }
@@ -1859,7 +1860,7 @@ async function loadPrivateMessagesAdmin() {
 async function togglePrivateMessages() {
   const button = byId("privateMessagesToggle"); const enabled = button.dataset.enabled !== "true";
   button.disabled = true;
-  const { error } = await supabase.from("site_settings").update({ value: String(enabled) }).eq("key", "private_messages_enabled");
+  const { error } = await supabase.from(TABLES.siteSettings).update({ value: String(enabled) }).eq("key", "private_messages_enabled");
   button.disabled = false;
   byId("privateMessagesAdminMessage").textContent = error ? `Setting could not be saved: ${error.message}` : `Private messages ${enabled ? "enabled" : "disabled"}.`;
   if (!error) void loadPrivateMessagesAdmin();
@@ -2121,7 +2122,7 @@ async function loadVisibility(panel) {
   const { data, error } = await supabase.from("site_section_visibility").select("section_key, is_public").order("section_key");
   if (error) throw error;
   renderVisibility(panel, data ?? []);
-  const { data: themeSetting, error: themeError } = await supabase.from("site_settings").select("value").eq("key", "theme_enabled").maybeSingle();
+  const { data: themeSetting, error: themeError } = await supabase.from(TABLES.siteSettings).select("value").eq("key", "theme_enabled").maybeSingle();
   if (themeError) throw themeError;
   const themeButton = panel.querySelector(".theme-visibility-toggle");
   if (themeButton) {
@@ -2138,7 +2139,7 @@ async function updateThemeAvailability(panel, button) {
   const message = panel.querySelector(".section-visibility-message");
   button.disabled = true;
   const { data, error } = await supabase
-    .from("site_settings")
+    .from(TABLES.siteSettings)
     .update({ value: String(enabled) })
     .eq("key", "theme_enabled")
     .select("key,value")
@@ -2195,7 +2196,7 @@ async function updateVisibility(panel, button) {
 
 async function loadPageNotices() {
   const { data, error } = await supabase
-    .from("site_settings")
+    .from(TABLES.siteSettings)
     .select("key,value")
     .in("key", ["bus_notice", "placements_notice", "eateries_notice", "laundry_notice"]);
   if (error) return;
@@ -2277,7 +2278,7 @@ function renderOrderItems(order) {
 }
 
 async function loadOrder() {
-  const { data } = await supabase.from("site_settings").select("value").eq("key", "nav_order").maybeSingle();
+  const { data } = await supabase.from(TABLES.siteSettings).select("value").eq("key", "nav_order").maybeSingle();
   const allowedPaths = new Set(orderedSections.map(([path]) => path));
   const saved = [...new Set((data?.value?.split(",") ?? []).map((item) => item.trim()).filter((path) => allowedPaths.has(path)))];
   const order = [...saved, ...orderedSections.map(([path]) => path).filter((path) => !saved.includes(path))];
@@ -2546,7 +2547,7 @@ async function loadSettings() {
   const nameInput = byId("siteNameSetting");
   if (!nameInput || nameInput.dataset.loaded === "true") return;
   const { data, error } = await supabase
-    .from("site_settings")
+    .from(TABLES.siteSettings)
     .select("key,value")
     .in("key", [
       "site_name",
@@ -2708,7 +2709,7 @@ async function runHealthCheck() {
   if (!grid) return;
   grid.innerHTML = "<p>Checking database...</p>";
   const checks = [
-    ["Site settings", () => supabase.from("site_settings").select("key").limit(1)],
+    ["Site settings", () => supabase.from(TABLES.siteSettings).select("key").limit(1)],
     ["Section visibility", () => supabase.from("site_section_visibility").select("section_key").limit(1)],
     ["User profiles", () => supabase.from("user_profiles").select("id,username").limit(1)],
     ["Username RPC", () => supabase.rpc("check_username_available", { candidate: "test_check" })],

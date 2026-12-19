@@ -2,6 +2,7 @@ import { supabase } from "./supabase.js";
 import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js";
 import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
+import { TABLES } from "./config.js";
 
 const button = document.querySelector("#googleSignIn");
 const message = document.querySelector("#signinMessage");
@@ -57,7 +58,7 @@ themeToggle?.addEventListener("click", () => {
   applyTheme(nextTheme);
 });
 
-const themeAvailability = await supabase.from("site_settings").select("value").eq("key", "theme_enabled").maybeSingle();
+const themeAvailability = await supabase.from(TABLES.siteSettings).select("value").eq("key", "theme_enabled").maybeSingle();
 if (themeAvailability.error) console.error("Theme availability could not be loaded.", themeAvailability.error);
 if (themeAvailability.data?.value === "false") {
   applyTheme("light");
@@ -131,12 +132,12 @@ const updateSession = async (session) => {
       .eq("id", session.user.id)
       .maybeSingle(),
     supabase
-      .from("site_settings")
+      .from(TABLES.siteSettings)
       .select("value")
       .eq("key", "profile_setup_required")
       .maybeSingle(),
     supabase
-      .from("site_settings")
+      .from(TABLES.siteSettings)
       .select("value")
       .eq("key", "onboarding_tutorial_enabled")
       .maybeSingle(),

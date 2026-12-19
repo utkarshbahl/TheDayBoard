@@ -10,6 +10,7 @@ import {
   renderBusTables,
 } from "./bus-data.js";
 import { rebuildServiceViews, watchTables } from "./live-updates.js";
+import { TABLES } from "./config.js";
 
 const weekdayTable = document.getElementById("weekdayScheduleSource");
 const weekendTable = document.getElementById("weekendScheduleSource");
@@ -34,7 +35,7 @@ function restoreCachedSchedule() {
 async function loadSavedSchedule() {
   const { supabase } = await import("./supabase.js");
   const { data, error } = await supabase
-    .from("site_settings")
+    .from(TABLES.siteSettings)
     .select("value")
     .eq("key", "bus_schedule_data")
     .maybeSingle();

@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { TABLES } from "./config.js";
 
 const form = document.querySelector("#peopleSearchForm");
 if (form) {
@@ -26,7 +27,7 @@ if (form) {
       if (error) { status.textContent = `Search failed: ${error.message}`; return; }
       const person = data?.[0];
       if (!person) { status.textContent = `No discoverable profile found for @${username}.`; return; }
-      const setting = await supabase.from("site_settings").select("value").eq("key", "private_messages_enabled").maybeSingle();
+      const setting = await supabase.from(TABLES.siteSettings).select("value").eq("key", "private_messages_enabled").maybeSingle();
       result.replaceChildren();
       const avatar = document.createElement("div"); avatar.className = "person-avatar";
       if (person.avatar_url) { const img = document.createElement("img"); img.src = person.avatar_url; img.alt = ""; avatar.append(img); }

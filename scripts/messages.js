@@ -1,6 +1,7 @@
 import { supabase } from "./supabase.js";
 import { sendPushEvent } from "./push-notifications.js?v=1";
 import { getInitials, isSafeAvatarUrl } from "./profile-utils.js";
+import { TABLES } from "./config.js";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -894,7 +895,7 @@ if (list) {
     status.textContent = "Sign in to use messages.";
     const link = document.createElement("a"); link.href = "signin.html?return=people.html"; link.textContent = "Sign in"; status.append(" ", link);
   } else {
-    const settingsResult = await supabase.from("site_settings").select("key,value").in("key", ["private_messages_enabled", "private_message_retention_days", "private_message_history_page_size", "private_message_attachment_max_bytes", "private_message_attachment_mime_types", "private_message_max_attachments_per_message", "private_message_edit_window_minutes", "private_message_attachment_url_ttl_seconds", "private_message_attachments_enabled", "private_message_replies_enabled", "private_message_reactions_enabled", "private_message_editing_enabled", "private_message_deletion_enabled", "private_message_archive_enabled", "private_message_mute_enabled", "private_message_conversation_deletion_enabled", "private_message_inbox_search_enabled"]);
+    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", ["private_messages_enabled", "private_message_retention_days", "private_message_history_page_size", "private_message_attachment_max_bytes", "private_message_attachment_mime_types", "private_message_max_attachments_per_message", "private_message_edit_window_minutes", "private_message_attachment_url_ttl_seconds", "private_message_attachments_enabled", "private_message_replies_enabled", "private_message_reactions_enabled", "private_message_editing_enabled", "private_message_deletion_enabled", "private_message_archive_enabled", "private_message_mute_enabled", "private_message_conversation_deletion_enabled", "private_message_inbox_search_enabled"]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
     const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
     messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || 7);

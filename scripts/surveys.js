@@ -1,5 +1,6 @@
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
+import { TABLES } from "./config.js";
 
 const mount = document.querySelector("#surveyMount");
 const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
@@ -48,7 +49,7 @@ async function renderSelectedSurvey(survey, surveys) {
 }
 
 async function loadSurvey() {
-  const { data: setting } = await supabase.from("site_settings").select("value").eq("key", "surveys_responses_enabled").maybeSingle().catch(() => ({ data: null }));
+  const { data: setting } = await supabase.from(TABLES.siteSettings).select("value").eq("key", "surveys_responses_enabled").maybeSingle().catch(() => ({ data: null }));
   if (setting?.value === "false") {
     mount.innerHTML = `<div class="survey-empty"><p class="section-kicker">RESPONSES CLOSED</p><h2>Opinions are paused</h2><p>Responses are currently closed by the admin. Please check back soon.</p></div>`;
     return;

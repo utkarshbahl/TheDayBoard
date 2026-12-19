@@ -1,5 +1,6 @@
 import { DEFAULT_MESS_MENU, isValidMessMenuData, renderMessMenuTable } from "./mess-menu-data.js";
 import { rebuildServiceViews, watchTables } from "./live-updates.js";
+import { TABLES } from "./config.js";
 
 const table = document.getElementById("messMenuSource");
 const status = document.getElementById("messMenuStatus");
@@ -34,7 +35,7 @@ async function loadSavedMessMenu() {
   if (!table) return;
   const { supabase } = await import("./supabase.js");
   const { data, error } = await supabase
-    .from("site_settings")
+    .from(TABLES.siteSettings)
     .select("value")
     .eq("key", "mess_menu_data")
     .maybeSingle();

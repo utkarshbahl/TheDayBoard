@@ -1,5 +1,6 @@
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
+import { TABLES } from "./config.js";
 
 const form = document.querySelector("#lostFoundForm");
 const status = document.querySelector("#lfFormStatus");
@@ -74,7 +75,7 @@ form.addEventListener("submit", async (event) => {
 });
 
 void loadListings();
-supabase.from("site_settings").select("value").eq("key", "lost_found_submissions_enabled").maybeSingle()
+supabase.from(TABLES.siteSettings).select("value").eq("key", "lost_found_submissions_enabled").maybeSingle()
   .then(({ data }) => {
     if (data?.value === "false") {
       reportToggle?.remove();

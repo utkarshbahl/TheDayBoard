@@ -8,6 +8,7 @@
 // them on their own account, with shared settlements to match.
 // Until those migrations are run, everything falls back to local.
 import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js";
+import { TABLES } from "./config.js";
 
 const STORAGE_KEY = "thedayboard-split-spend-v1";
 
@@ -233,7 +234,7 @@ function ensureFriendsFromShared() {
 async function loadSplitSettings() {
   try {
     const { data } = await supabase
-      .from("site_settings")
+      .from(TABLES.siteSettings)
       .select("key, value")
       .in("key", ["split_enabled", "split_shared_enabled", "split_upi_enabled", "split_reset_at"]);
     const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));

@@ -2,6 +2,7 @@ import { curriculumOrder } from "./curriculum-data.js?v=20261220-curriculum-refr
 import { getCurriculumLoadError, loadCurriculum, setCurriculumData, validateCurriculumData } from "./curriculum-runtime.js";
 import { supabase } from "./supabase.js";
 import { escapeHtml } from "./helpers.js";
+import { TABLES } from "./config.js";
 
 const byId = (id) => document.getElementById(id);
 
@@ -150,7 +151,7 @@ async function saveCurriculum() {
   }
   saveButton.disabled = true;
   message.textContent = "Saving curriculum…";
-  const { error } = await supabase.from("site_settings").upsert({
+  const { error } = await supabase.from(TABLES.siteSettings).upsert({
     key: "curriculum_data",
     value: JSON.stringify(normalized),
   }, { onConflict: "key" });

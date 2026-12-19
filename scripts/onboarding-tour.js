@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { TABLES } from "./config.js";
 
 const storagePrefix = "dayboard-onboarding-last-shown-v2";
 const reminderInterval = 7 * 24 * 60 * 60 * 1000;
@@ -206,7 +207,7 @@ function createTour(session, mode, onFinish) {
 export async function getOnboardingTutorialEnabled() {
   try {
     const { data, error } = await supabase
-      .from("site_settings")
+      .from(TABLES.siteSettings)
       .select("value")
       .eq("key", "onboarding_tutorial_enabled")
       .maybeSingle();
