@@ -31,7 +31,7 @@ const ADMIN_SECTION_GROUPS = [
   { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }] },
   { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "bus", label: "Bus" }, { id: "surveys", label: "Opinions" }, { id: "lost-found", label: "Lost & Found" }] },
   { label: "Academics", sections: [{ id: "curriculum", label: "Curriculum" }, { id: "dates", label: "Holidays & Dates" }] },
-  { label: "Features", sections: [{ id: "split", label: "Split & Spend" }, { id: "clubs", label: "Clubs" }, { id: "eateries", label: "Eateries" }, { id: "placements", label: "Placements" }, { id: "campus-map", label: "Campus Map" }, { id: "coding", label: "Coding Leaderboard" }, { id: "instagram", label: "Instagram Analyzer" }, { id: "home", label: "Home Page" }] },
+  { label: "Features", sections: [{ id: "split", label: "Split & Spend" }, { id: "home", label: "Home Page" }] },
   { label: "Website", sections: [{ id: "visibility", label: "Pages & Notices" }, { id: "order", label: "Navigation Order" }, { id: "settings", label: "Settings & Health" }] },
 ];
 const ADMIN_SECTIONS = ADMIN_SECTION_GROUPS.flatMap((group) => group.sections);
@@ -427,20 +427,12 @@ async function loadExtendedInsights() {
 // controls: public/hidden visibility plus feature toggles stored in
 // site_settings and enforced by the client pages.
 const FEATURE_PANELS = [
-  { id: "split", label: "Split & Spend", visibilityKey: "split", blurb: "Expense tracking, bill splitting and UPI settlement.", toggles: [
+  { id: "split", label: "Split & Spend", blurb: "Expense tracking, bill splitting and UPI settlement. Page visibility lives in Pages & Notices.", toggles: [
     ["split_enabled", "Split & Spend enabled", "Turn the whole feature off for everyone."],
     ["split_shared_enabled", "Shared expenses", "Expenses split with @username friends appear on their accounts."],
     ["split_upi_enabled", "UPI settle buttons", "Show Pay via UPI buttons in balances."],
   ]},
-  { id: "clubs", label: "Clubs", visibilityKey: "clubs", blurb: "Campus clubs directory.", toggles: [] },
-  { id: "eateries", label: "Eateries", visibilityKey: "eateries", blurb: "Campus food spots and menus.", toggles: [] },
-  { id: "placements", label: "Placements", visibilityKey: "placements", blurb: "Batch placement updates and tracker.", toggles: [] },
-  { id: "campus-map", label: "Campus Map", visibilityKey: "campus-map", blurb: "Interactive campus map.", toggles: [] },
-  { id: "coding", label: "Coding Leaderboard", visibilityKey: "coding-leaderboard", blurb: "Coding profiles and campus leaderboard.", toggles: [] },
-  { id: "instagram", label: "Instagram Analyzer", visibilityKey: "instagram-analyzer", blurb: "Follower/following analyzer from Instagram data exports.", toggles: [
-    ["instagram_analyzer_enabled", "Analyzer enabled", "Allow use of the Instagram Account Analyzer."],
-  ]},
-  { id: "home", label: "Home Page", visibilityKey: null, blurb: "Home dashboard and first-visit experience.", toggles: [
+  { id: "home", label: "Home Page", blurb: "Home dashboard and first-visit experience. Page visibility lives in Pages & Notices.", toggles: [
     ["home_dashboard_enabled", "Campus dashboard", "Show the live meal / bus / laundry dashboard on Home."],
     ["onboarding_tutorial_enabled", "Onboarding tutorial", "Show the guided tour to new users."],
   ]},
@@ -466,7 +458,6 @@ function createFeaturePanels() {
       </div></div>
       <p id="featureMessage-${config.id}" class="settings-admin-message" role="status"></p>
       <div class="settings-toggle-grid">
-        ${config.visibilityKey ? toggleRow(`visibility:${config.visibilityKey}`, "Page public", "When off, the page is hidden from navigation and visitors.") : ""}
         ${config.toggles.map(([key, label, detail]) => toggleRow(key, label, detail)).join("")}
       </div>`;
     if (config.id === "split") {
@@ -503,15 +494,7 @@ function createFeaturePanels() {
         const key = button.dataset.featureSetting;
         const message = byId(`featureMessage-${config.id}`);
         button.disabled = true;
-        let error = null;
-        if (key.startsWith("visibility:")) {
-          ({ error } = await supabase
-            .from("site_section_visibility")
-            .update({ is_public: input.checked })
-            .eq("section_key", key.slice("visibility:".length)));
-        } else {
-          error = await saveSiteSettingsPairs([{ key, value: String(input.checked) }]);
-        }
+        const error = await saveSiteSettingsPairs([{ key, value: String(input.checked) }]);
         button.disabled = false;
         message.textContent = error ? error.message : "Saved. Applies live on open pages.";
       });
@@ -548,17 +531,6 @@ async function loadFeaturePanel(id) {
   if (!config) return;
   const message = byId(`featureMessage-${id}`);
   try {
-    if (config.visibilityKey) {
-      const { data } = await supabase
-        .from("site_section_visibility")
-        .select("is_public")
-        .eq("section_key", config.visibilityKey)
-        .maybeSingle();
-      const input = byId(`featureToggle-visibility:${config.visibilityKey}`);
-      if (input) {
-        input.checked = data?.is_public !== false;
-      }
-    }
     const keys = config.toggles.map(([key]) => key);
     if (keys.length) {
       const { data } = await supabase.from("site_settings").select("key, value").in("key", keys);
@@ -573,14 +545,6 @@ async function loadFeaturePanel(id) {
           button.setAttribute("aria-pressed", String(input.checked));
         }
       });
-    }
-    if (config.visibilityKey) {
-      const input = byId(`featureToggle-visibility:${config.visibilityKey}`);
-      const button = document.querySelector(`[data-toggle-for="featureToggle-visibility:${config.visibilityKey}"]`);
-      if (input && button) {
-        button.dataset.checked = String(input.checked);
-        button.setAttribute("aria-pressed", String(input.checked));
-      }
     }
   } catch (error) {
     if (message) message.textContent = error.message;
@@ -2399,16 +2363,6 @@ function createSettingsPanel() {
         </div>
       </section>
 
-      <section class="settings-group">
-        <div class="settings-group-heading"><h3>Optional tools</h3><p>Control non-campus tools listed in the Other section.</p></div>
-        <div class="settings-fields">
-          <label class="settings-toggle-card">
-            <input id="instagramAnalyzerEnabledSetting" class="toggle-input" type="checkbox">
-            <button class="toggle-button" type="button" data-toggle-for="instagramAnalyzerEnabledSetting">Instagram analyzer</button>
-            <span><strong>Enable Instagram account analyzer</strong><small>People import their own Instagram JSON export. The analyzer processes it in their browser and does not save it to TheDayBoard.</small></span>
-          </label>
-        </div>
-      </section>
 
       <section class="settings-group">
         <div class="settings-group-heading"><h3>Site-wide announcement</h3><p>Show a dismissible message banner at the top of public pages.</p></div>
@@ -2616,7 +2570,6 @@ async function loadSettings() {
       "private_message_mute_enabled",
       "private_message_conversation_deletion_enabled",
       "private_message_inbox_search_enabled",
-      "instagram_analyzer_enabled",
       "push_notifications_enabled",
       "announcement_text",
       "announcement_visible",
@@ -2652,7 +2605,6 @@ async function loadSettings() {
   byId("messageMuteEnabledSetting").checked = values.private_message_mute_enabled !== "false";
   byId("messageConversationDeletionEnabledSetting").checked = values.private_message_conversation_deletion_enabled !== "false";
   byId("messageInboxSearchEnabledSetting").checked = values.private_message_inbox_search_enabled !== "false";
-  byId("instagramAnalyzerEnabledSetting").checked = values.instagram_analyzer_enabled !== "false";
   byId("pushNotificationsEnabledSetting").checked = values.push_notifications_enabled !== "false";
   byId("announcementTextSetting").value = values.announcement_text || "";
   byId("announcementLinkSetting").value = values.announcement_link || "";
@@ -2723,7 +2675,6 @@ async function saveSettings(event) {
     { key: "private_message_mute_enabled", value: String(byId("messageMuteEnabledSetting").checked) },
     { key: "private_message_conversation_deletion_enabled", value: String(byId("messageConversationDeletionEnabledSetting").checked) },
     { key: "private_message_inbox_search_enabled", value: String(byId("messageInboxSearchEnabledSetting").checked) },
-    { key: "instagram_analyzer_enabled", value: String(byId("instagramAnalyzerEnabledSetting").checked) },
     { key: "push_notifications_enabled", value: String(byId("pushNotificationsEnabledSetting").checked) },
     { key: "announcement_text", value: byId("announcementTextSetting").value.trim() },
     { key: "announcement_link", value: byId("announcementLinkSetting").value.trim() },

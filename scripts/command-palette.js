@@ -11,7 +11,6 @@ const PAGES = [
   { title: "Eateries", subtitle: "Campus canteens & food spots", href: "eateries.html", kind: "Service", key: "eateries" },
   { title: "Lost & Found", subtitle: "Report and find lost items on campus", href: "lost-found.html", kind: "Community", key: "lost-found" },
   { title: "Split & Spend", subtitle: "Track spending, split bills, settle with UPI", href: "split.html", kind: "Money", key: "split" },
-  { title: "Instagram Account Analyzer", subtitle: "Compare followers and following from your data export", href: "instagram-analyzer.html", kind: "Tool", key: "instagram-analyzer" },
   { title: "My Profile", subtitle: "Personalize photo, display name & @username", href: "profile.html", kind: "Account" },
 ];
 

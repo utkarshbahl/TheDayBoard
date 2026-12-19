@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v89";
+const CACHE_NAME = "thedayboard-offline-v90";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   "/",
@@ -7,7 +7,6 @@ const PRECACHE_URLS = [
   "/messages.html",
   "/coding-leaderboard.html",
   "/dates.html",
-  "/instagram-analyzer.html",
   OFFLINE_URL,
   "/styles/styles.css",
   "/styles/material.css",
@@ -16,8 +15,6 @@ const PRECACHE_URLS = [
   "/styles/people.css",
   "/styles/coding-leaderboard.css",
   "/styles/dates.css",
-  "/styles/instagram-analyzer.css",
-  "/styles/instagram-analyzer.css?v=2",
   "/styles/onboarding.css",
   "/styles/offline-prompt.css",
   "/assets/ethers-club-logo.png",
@@ -42,8 +39,6 @@ const PRECACHE_URLS = [
   "/scripts/ui-polish.js",
   "/scripts/section-visibility.js",
   "/scripts/site-sections.js",
-  "/scripts/instagram-analyzer.js",
-  "/scripts/instagram-analyzer.js?v=2",
   "/scripts/supabase.js",
   "/scripts/profile-utils.js",
   "/scripts/command-palette.js",

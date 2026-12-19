@@ -67,7 +67,6 @@ export const SITE_SECTIONS = [
     navigation: { path: "eateries.html", label: "Eateries", orderable: true },
     homeCard: { title: "Eateries", description: "Find menus for campus food spots." },
   },
-  { id: "instagram-analyzer", path: "/instagram-analyzer", title: "Instagram Account Analyzer", trackTraffic: true, visibilityKey: "instagram-analyzer", visibilityControl: true },
   {
     id: "split", path: "/split", title: "Split & Spend", trackTraffic: true,
     visibilityKey: "split", visibilityControl: true,
