@@ -145,15 +145,7 @@ function closePalette() {
 }
 
 function mountTriggerButton() {
-  const navActions = document.querySelector(".nav-actions");
-  if (!navActions || navActions.querySelector(".cmdk-trigger")) return;
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "cmdk-trigger";
-  button.setAttribute("aria-label", "Quick search (Ctrl+K or /)");
-  button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="cmdk-trigger-text">Search</span><span class="cmdk-kbd">⌘K</span>`;
-  button.addEventListener("click", openCommandPalette);
-  navActions.prepend(button);
+  // Search pill removed from the top bar; palette stays on Ctrl/Cmd+K and "/".
 }
 
 // ---- Modern palette (Step 7): gated to data-ui="modern" ----

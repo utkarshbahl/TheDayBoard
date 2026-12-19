@@ -117,7 +117,7 @@
     // are empty placeholders (Steps 5-6); modern CSS/JS scope to
     // [data-ui="modern"] so classic rendering cannot be affected.
     document.write(
-      `<div data-modern-shell hidden></div><script type="module" src="scripts/modern-nav.js?v=5"><\/script>`,
+      `<div data-modern-shell hidden></div><script type="module" src="scripts/modern-nav.js?v=6"><\/script>`,
     );
     if (variant === "staff") {
       document.write(

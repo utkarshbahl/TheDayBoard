@@ -77,7 +77,6 @@ async function init() {
     <a class="m-logo" href="index.html" aria-label="TheDayBoard home"><img src="assets/ethers-club-logo.png" alt="TheDayBoard"></a>
     <span class="m-topbar-title" aria-hidden="true">${esc(document.title.split("|")[0].trim())}</span>
     <div class="m-topbar-actions">
-      <button type="button" class="m-search-pill" data-m-search>${svg("search")}<span>Search</span><kbd>Ctrl K</kbd></button>
       <button type="button" class="m-icon-btn m-bell" data-m-alerts aria-label="Alerts" aria-expanded="false">${svg("bell")}<span class="m-badge m-badge-dot" data-m-alert-dot hidden></span></button>
       <button type="button" class="m-avatar-btn" data-m-profile aria-label="Profile menu" aria-expanded="false">
         <span class="m-avatar">${avatarUrl && isSafeAvatarUrl(avatarUrl) ? `<img src="${esc(avatarUrl)}" alt="">` : esc(getInitials(name))}</span>
@@ -181,7 +180,7 @@ async function init() {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePanels(); });
 
   import("./ui-mode-switch.js").then((m) => m.showPendingUiToast()).catch(() => {});
-  shell.querySelector("[data-m-search]").addEventListener("click", async () => {
+  shell.querySelector("[data-m-search]")?.addEventListener("click", async () => {
     const palette = await import("./command-palette.js");
     palette.openCommandPalette();
   });
