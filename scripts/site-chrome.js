@@ -26,7 +26,14 @@ const renderFooter = (footer) => {
   lastUpdated.dataset.lastUpdated = "";
   lastUpdated.textContent = "Last updated: Loading...";
 
-  footer.append(siteCredit, creatorCredit, lastUpdated);
+  const footerLogo = document.createElement("img");
+  footerLogo.className = "footer-logo";
+  footerLogo.src = SITE_CONFIG.logo;
+  footerLogo.alt = SITE_CONFIG.name;
+  footerLogo.width = 110;
+  footerLogo.height = 25;
+
+  footer.append(footerLogo, siteCredit, creatorCredit, lastUpdated);
 
   SITE_CONFIG.footerLinks.forEach(({ label, href, className }) => {
     const link = document.createElement("a");

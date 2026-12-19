@@ -23,8 +23,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const LOGO = "assets/ethers-club-logo.svg?v=20261219-transparent";
-  const ICON = "assets/ethers-club-icon.png?v=20261212";
+  const LOGO = "assets/thedayboard-logo.svg?v=20261219-bold-sans";
+  const ICON = "assets/thedayboard-icon.svg?v=20261219-bold-sans";
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -91,20 +91,22 @@
       `<meta name="theme-color" content="${THEME_COLORS[document.documentElement.dataset.theme] || THEME_COLORS.light}">` +
         `<meta name="color-scheme" content="light dark">` +
         `<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">` +
-        `<link rel="icon" href="${ICON}" type="image/png">` +
+        `<link rel="icon" href="${ICON}" type="image/svg+xml">` +
         `<link rel="manifest" href="manifest.webmanifest">` +
         `<link rel="apple-touch-icon" href="${ICON}">` +
         `<meta property="og:type" content="website">` +
         `<meta property="og:site_name" content="${SITE_NAME}">` +
         `<meta property="og:title" content="${document.title.replace(/"/g, "&quot;")}">` +
         `<meta name="twitter:card" content="summary">` +
+        `<meta property="og:image" content="https://thedayboard.vercel.app/assets/thedayboard-logo.svg">` +
+        `<meta name="twitter:image" content="https://thedayboard.vercel.app/assets/thedayboard-logo.svg">` +
         `<meta name="apple-mobile-web-app-capable" content="yes">` +
         `<meta name="apple-mobile-web-app-title" content="${SITE_NAME}">` +
         `<link rel="preconnect" href="https://fonts.googleapis.com">` +
         `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
         `<link rel="stylesheet" href="styles/tokens.css?v=20261219-constructive">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261219-safe-area">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261219-bold-logo">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=18">` +
         `<link rel="stylesheet" href="styles/material.css?v=20261219-alerts-pill">`
     );
