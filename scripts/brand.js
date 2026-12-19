@@ -1,5 +1,6 @@
 import { SITE_CONFIG } from "./site-config.js";
 import { TABLES } from "./config.js";
+import { getAllSettings } from "./data.js";
 import { watchTables } from "./live-updates.js";
 
 const FALLBACK_NAME = SITE_CONFIG.name;
@@ -113,7 +114,7 @@ export async function loadSiteIdentity() {
     console.error("Supabase client could not be loaded for site settings.", error);
     return;
   }
-  const { data, error } = await supabase.from(TABLES.siteSettings).select("key, value");
+  const { data, error } = await getAllSettings(supabase);
   if (error) {
     console.warn(
       "Site identity could not be loaded, showing the default name.",
