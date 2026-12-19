@@ -23,30 +23,10 @@
     "database/migrations/",
     "manifest.webmanifest",
     "scripts/check-ui-rules.mjs",
-    ".github/",
-    "styles/modern.css",
-    "scripts/modern-components.js"
+    ".github/"
   ],
   "classicPaths": [
-    "styles/academic-view.css",
-    "styles/admin-console.css",
-    "styles/clubs.css",
-    "styles/coding-leaderboard.css",
-    "styles/dates.css",
-    "styles/eateries.css",
-    "styles/home.css",
-    "styles/lost-found.css",
-    "styles/material.css",
-    "styles/nav-rail.css",
-    "styles/offline-prompt.css",
-    "styles/onboarding.css",
-    "styles/people.css",
-    "styles/placements.css",
-    "styles/profile.css",
-    "styles/split.css",
-    "styles/styles.css",
-    "styles/surveys-extra.css",
-    "styles/surveys.css"
+    "styles/"
   ],
   "allowedPx": [
     "0px",

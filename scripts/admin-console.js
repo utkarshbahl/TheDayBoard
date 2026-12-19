@@ -435,42 +435,7 @@ const FEATURE_PANELS = [
   ]},
 ];
 
-function createUiVersionPanel() {
-  if (byId("uiVersionPanel")) return;
-  const panel = document.createElement("section");
-  panel.id = "uiVersionPanel";
-  panel.className = "feature-admin";
-  panel.innerHTML = `
-    <div class="admin-panel-heading"><div>
-      <h3>Site interface</h3>
-      <p>One switch for the whole site. The public interface is identical for admins and normal users.</p>
-    </div></div>
-    <div class="settings-toggle-card">
-      <div><strong>UI version</strong><small>Classic = current design. Modern = new navigation for everyone. Admin preview = modern for admins only.</small></div>
-      <div class="ui-version-switch" role="group" aria-label="Site UI version">
-        <button type="button" class="admin-secondary-btn" data-ui-version="classic">Classic</button>
-        <button type="button" class="admin-secondary-btn" data-ui-version="modern">Modern</button>
-        <button type="button" class="admin-secondary-btn" data-ui-version="modern_admin_preview">Admin preview</button>
-      </div>
-    </div>
-    <p id="uiVersionMessage" class="settings-admin-message" role="status"></p>`;
-  (byId("sectionVisibilityPanel") || byId("analyticsPanel")).prepend(panel);
-  const mark = (value) => panel.querySelectorAll("[data-ui-version]").forEach((b) =>
-    b.classList.toggle("is-active", b.dataset.uiVersion === value));
-  supabase.from(TABLES.siteSettings).select("value").eq("key", "ui_version").maybeSingle()
-    .then(({ data }) => mark(data?.value || "classic")).catch(() => mark("classic"));
-  panel.querySelectorAll("[data-ui-version]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      btn.disabled = true;
-      const { switchUiVersion } = await import("./ui-mode-switch.js");
-      const ok = await switchUiVersion(btn.dataset.uiVersion);
-      if (!ok) { btn.disabled = false; byId("uiVersionMessage").textContent = "Could not switch. Run supabase-migration-ui-version.sql, then try again."; }
-    });
-  });
-}
-
 function createFeaturePanels() {
-  createUiVersionPanel();
   FEATURE_PANELS.forEach((config) => {
     if (byId(`featurePanel-${config.id}`)) return;
     const panel = document.createElement("section");

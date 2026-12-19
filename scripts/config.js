@@ -30,26 +30,9 @@ export const STORAGE_KEYS = {
   laundryToken: "dayboard-my-laundry-token-v1",
   curriculumBranch: "curriculum-branch",
   curriculumSemester: "curriculum-semester",
-  msgListWidth: "dayboard-modern-msg-list-w",
-  msgDensity: "dayboard-modern-msg-density",
 };
 export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000 };
 export const LIMITS = { messagePageSize: 50, searchResults: 20 };
-export const UI_VERSION = {
-  settingKey: "ui_version",
-  cacheKey: "dayboard-ui-version-v1",
-  values: ["classic", "modern", "modern_admin_preview"],
-  fallback: "classic",
-};
-export const FLAGS = {
-  glass: true,
-  glideIndicator: true,
-  viewTransitions: true,
-  glanceChips: false,
-  density: true,
-  pins: true,
-  scrollTitle: true,
-};
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, STORAGE_KEYS, TIMEOUTS, LIMITS, UI_VERSION, FLAGS };
+  window.DayBoardConfig = { TABLES, STORAGE_KEYS, TIMEOUTS, LIMITS };
 }
