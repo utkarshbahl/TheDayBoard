@@ -1826,3 +1826,30 @@ body .admin-modal-card,body .people-search,body .people-result,body .message-bub
 html body .campus-dropdown,html body .cmdk-dialog,html body .admin-modal-card,html body .crop-modal-card,html body .dayboard-message-toast,html body .dayboard-quick-nav .dayboard-nav-label,html body .date-tooltip,html body .message-actions summary,html body .message-actions button{background:var(--glass-overlay);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur-overlay);backdrop-filter:var(--glass-blur-overlay)}
 /* Unify card blur with nav (was 18px override) */
 html body .dashboard-card,html body .service-card,html body .signin-card,html body .panel,html body .notice-card,html body .menu-day-card,html body .route-group,html body .split-card,html body .club-card,html body .eatery-card,html body .survey-card,html body .settings-toggle-card,html body .survey-toggle-card{-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+
+/* Nested glass: inner cards inside a glass panel must NOT stack tint+blur
+   (that reads as grey). Transparent fill, border + edge highlight only.
+   Hover uses black tint in dusk, never grey. */
+html body .campus-dashboard .dashboard-card,
+html body .academic-calendar .date-month,
+html body .academic-calendar .dates-summary>*,
+html body .panel .notice-card,html body .panel .landmark-card,
+html body .panel .menu-day-card,html body .panel .route-group,
+html body .panel .settings-toggle-card,html body .panel .survey-toggle-card,
+html body .course-panel .course-panel-heading,
+html body .menu-day-card .menu-day-header,
+html body .route-group .route-group-header,
+html body .split-card .split-balance-row,html body .split-card .split-expense-row,
+html body .split-card .split-upi-panel,html body .split-card .split-qr-panel,
+html body .survey-card .survey-choice,
+html body .people-search .conversation-item,html body .message-bubble,
+html body .admin-modal-card .admin-pulse-card,
+html body .signin-card input,html body .panel input,html body .panel select,html body .panel textarea,
+html body .split-card input,html body .split-card select,html body .split-card textarea,
+html body .campus-dashboard .dashboard-card:hover{
+  background:var(--glass-inner);border-color:var(--glass-border);
+  box-shadow:var(--glass-highlight);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+html body .campus-dashboard .dashboard-card:hover,
+html body .people-search .conversation-item:hover,
+html body .survey-card .survey-choice:hover{background:var(--glass-inner-hover)}
