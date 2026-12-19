@@ -88,3 +88,6 @@ html[data-theme=dusk] .split-primary-btn{background:var(--accent);color:var(--ac
   .split-inline-form button{flex:1 1 100%}
 }
 #splitGroupList .split-chip{padding-left:12px}
+#splitFriendList{margin-bottom:16px}
+#splitGroupList{margin-top:4px}
+.split-card .split-inline-form:last-of-type{margin-bottom:12px}
