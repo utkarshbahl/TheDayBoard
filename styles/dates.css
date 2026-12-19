@@ -13,12 +13,15 @@
 .date-day{aspect-ratio:1;background:var(--surface-muted);color:var(--ink);font-weight:600}
 .date-day.is-empty{background:transparent}
 .date-day.is-weekend:not(.is-holiday):not(.is-break):not(.is-exam):not(.is-registration):not(.is-academic):not(.is-other){background:color-mix(in srgb,var(--muted) 17%,var(--surface));color:var(--muted)}
-.date-day.is-break{background:#32856a;color:#fff}
-.date-day.is-exam{background:color-mix(in srgb,#d88d23 30%,var(--surface));box-shadow:inset 0 0 0 1px #d88d23}
-.date-day.is-registration{background:color-mix(in srgb,#4588cc 28%,var(--surface));box-shadow:inset 0 0 0 1px #4588cc}
-.date-day.is-academic{background:color-mix(in srgb,#8c65b5 27%,var(--surface));box-shadow:inset 0 0 0 1px #8c65b5}
+/* Ordered lowest to highest priority (vacation > holiday > exam >
+   registration > academic > other) so the cascade agrees with dates.js
+   even if a cell ever carries more than one type class. */
 .date-day.is-other{background:color-mix(in srgb,#bb8030 28%,var(--surface));box-shadow:inset 0 0 0 1px #bb8030}
+.date-day.is-academic{background:color-mix(in srgb,#8c65b5 27%,var(--surface));box-shadow:inset 0 0 0 1px #8c65b5}
+.date-day.is-registration{background:color-mix(in srgb,#4588cc 28%,var(--surface));box-shadow:inset 0 0 0 1px #4588cc}
+.date-day.is-exam{background:color-mix(in srgb,#d88d23 30%,var(--surface));box-shadow:inset 0 0 0 1px #d88d23}
 .date-day.is-holiday{background:var(--accent);color:var(--active-ink);box-shadow:none}
+.date-day.is-break{background:#32856a;color:#fff;box-shadow:none}
 .dates-legend .legend-exam{background:#d88d23}
 .dates-legend .legend-academic{background:#8c65b5}
 .dates-selected{background:var(--deep);color:var(--on-dark)}
