@@ -273,8 +273,14 @@ html[data-theme="dusk"].enhanced-ui body {
 .enhanced-ui .service-grid a[hidden] { display: none !important; }
 
 .sign-in-link.is-signed-in {
-  gap: 7px;
-  padding: 4px 11px 4px 5px;
+  width: var(--nav-avatar-size);
+  min-width: var(--nav-avatar-size);
+  height: var(--nav-avatar-size);
+  min-height: var(--nav-avatar-size);
+  gap: 0;
+  padding: calc((var(--nav-avatar-size) - var(--nav-avatar-img)) / 2 - 1px);
+  justify-content: center;
+  border-radius: 50%;
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line);
@@ -282,9 +288,9 @@ html[data-theme="dusk"].enhanced-ui body {
 .nav-profile-avatar {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
+  width: var(--nav-avatar-img);
+  height: var(--nav-avatar-img);
+  flex: 0 0 var(--nav-avatar-img);
   border-radius: 50%;
   overflow: hidden;
   background: var(--card-dark);
@@ -297,10 +303,6 @@ html[data-theme="dusk"].enhanced-ui body {
   height: 100%;
   object-fit: cover;
   display: block;
-}
-.nav-profile-label {
-  flex: 0 0 auto;
-  white-space: nowrap;
 }
 .signin-profile-preview {
   display: flex;
@@ -415,7 +417,6 @@ html[data-theme="dusk"] .signin-signout:hover {
 /* Keep the mobile campus menu prominent; show only the account avatar in the nav. */
 @media (max-width:700px){
   .nav .sign-in-link.is-signed-in{width:36px;min-width:36px;height:36px;min-height:36px;padding:4px;justify-content:center;gap:0}
-  .nav .sign-in-link.is-signed-in .nav-profile-label{display:none}
   .nav .sign-in-link.is-signed-in .nav-profile-avatar{width:25px;height:25px;flex-basis:25px}
 }
 

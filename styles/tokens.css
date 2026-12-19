@@ -9,7 +9,7 @@ html[data-theme="dusk"]{color-scheme:dark;--ink:#efefef;--paper:#121315;--paper-
 :root{
   /* spacing scale (4/8 base) */
   --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;
-  --space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
+  --space-5:20px;--nav-avatar-size:34px;--nav-avatar-img:26px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
   /* type scale */
   --text-xs:11px;--text-sm:12px;--text-base:13px;--text-md:15px;
   --text-lg:17px;--text-xl:20px;--text-2xl:24px;--text-3xl:32px;

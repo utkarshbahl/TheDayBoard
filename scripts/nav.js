@@ -113,30 +113,14 @@ const updateSignInState = (session, profile = null) => {
       avatar.textContent = initials;
     }
 
-    const label = document.createElement("span");
-    label.className = "nav-profile-label";
-    label.textContent = labelText;
-
-    link.append(avatar, label);
+    link.append(avatar);
     const titleLabel = username ? `${labelText} (@${username})` : email;
     link.setAttribute("aria-label", `Profile for ${titleLabel}`);
     link.title = `Edit profile (${titleLabel})`;
     link.classList.add("is-signed-in");
-    requestAnimationFrame(updateProfileNameVisibility);
   });
 };
 
-const updateProfileNameVisibility = () => {
-  document.querySelectorAll(".nav").forEach((nav) => {
-    const label = nav.querySelector(".sign-in-link.is-signed-in .nav-profile-label");
-    if (!label) return;
-    label.hidden = false;
-    if (nav.scrollWidth > nav.clientWidth + 16) label.hidden = true;
-  });
-};
-
-window.addEventListener("resize", updateProfileNameVisibility, { passive: true });
-document.fonts?.ready.then(updateProfileNameVisibility);
 
 const authErrorParams = new URLSearchParams(`${location.search}${location.hash.replace(/^#/, "&")}`);
 const authError = authErrorParams.get("error_description") || authErrorParams.get("error");
