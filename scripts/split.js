@@ -1,4 +1,4 @@
-// Split & Spend: expense tracking + bill splitting with UPI settlement.
+// Split & Spend: expense tracking + bill splitting with manual settlement.
 //
 // Local-first: solo and name-only expenses work offline from
 // localStorage and sync per-user via split_expenses
@@ -8,7 +8,7 @@
 // them on their own account, with shared settlements to match.
 // Until those migrations are run, everything falls back to local.
 import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js";
-import { TABLES, STORAGE_KEYS, UPI_APPS, UPI_QR_LIB_URL } from "./config.js";
+import { TABLES, STORAGE_KEYS } from "./config.js";
 
 const STORAGE_KEY = STORAGE_KEYS.splitSpend;
 
@@ -21,69 +21,7 @@ const money = (value) =>
 const escapeHtml = (text) =>
   String(text).replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[c]);
 
-// --- UPI -------------------------------------------------------------
-const UPI_ID_RE = /^[a-zA-Z0-9._-]{2,}@[a-zA-Z][a-zA-Z0-9]{1,}$/;
-const isValidUpiId = (value) => UPI_ID_RE.test(String(value || "").trim());
-function upiPayLink(upiId, name, amount, appId = "any") {
-  const app = UPI_APPS.find((item) => item.id === appId) || UPI_APPS[0];
-  // pa keeps its "@" unencoded — some UPI apps reject %40 there.
-  const query = [
-    `pa=${encodeURIComponent(upiId.trim()).replace("%40", "@")}`,
-    `pn=${encodeURIComponent(name || "TheDayBoard")}`,
-    amount > 0 ? `am=${amount.toFixed(2)}` : "",
-    "cu=INR",
-    `tn=${encodeURIComponent("Split & Spend settlement")}`,
-  ].filter(Boolean).join("&");
-  return `${app.scheme}?${query}`;
-}
-let qrLibPromise = null;
-function loadQrLib() {
-  if (globalThis.qrcode) return Promise.resolve(globalThis.qrcode);
-  qrLibPromise ??= new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = UPI_QR_LIB_URL;
-    script.onload = () => resolve(globalThis.qrcode);
-    script.onerror = () => reject(new Error("QR library failed to load"));
-    document.head.append(script);
-  });
-  return qrLibPromise;
-}
-// Renders a scannable UPI QR (amount baked in) into a panel element.
-async function showUpiQr(panel, upiId, name, amount) {
-  panel.hidden = false;
-  panel.innerHTML = `<p class="split-empty">Making QR…</p>`;
-  try {
-    const qrcode = await loadQrLib();
-    const qr = qrcode(0, "M");
-    qr.addData(upiPayLink(upiId, name, amount));
-    qr.make();
-    panel.innerHTML = `<div class="split-qr-box" role="img" aria-label="UPI QR code for ${escapeHtml(name)}">${qr.createSvgTag({ cellSize: 5, margin: 12, scalable: true })}</div>
-      <p>${amount > 0 ? `${money(amount)} to ` : ""}<strong>${escapeHtml(upiId)}</strong></p>
-      <small>Scan with any UPI app — amount is pre-filled.</small>`;
-  } catch (error) {
-    console.warn("UPI QR could not be generated.", error);
-    panel.innerHTML = `<p class="split-empty">QR unavailable offline. Pay to <strong>${escapeHtml(upiId)}</strong>${amount > 0 ? ` (${money(amount)})` : ""}.</p>`;
-  }
-}
-async function copyText(text, button) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const area = document.createElement("textarea");
-    area.value = text;
-    document.body.append(area);
-    area.select();
-    document.execCommand("copy");
-    area.remove();
-  }
-  if (button) {
-    const original = button.textContent;
-    button.textContent = "Copied";
-    setTimeout(() => { button.textContent = original; }, 1600);
-  }
-}
-
-const emptyData = () => ({ friends: [], groups: [], expenses: [], settlements: [], hiddenShared: [], myUpi: "", upiApp: "any", updatedAt: 0 });
+const emptyData = () => ({ friends: [], groups: [], expenses: [], settlements: [], hiddenShared: [], updatedAt: 0 });
 
 function loadLocal() {
   try {
@@ -106,7 +44,7 @@ let ownProfile = null;
 let sharedExpenses = [];
 let sharedSettlements = [];
 let sharedAvailable = false;
-let splitSettings = { enabled: true, shared: true, upi: true };
+let splitSettings = { enabled: true, shared: true };
 
 function saveLocal() {
   data.updatedAt = Date.now();
@@ -188,25 +126,12 @@ async function loadOwnProfile() {
   if (!slot || !userId) return;
   let profile = readCachedProfile(userId);
   if (!profile?.username) {
-    let { data: row, error } = await supabase
+    const { data: row } = await supabase
       .from(TABLES.userProfiles)
-      .select("display_name, username, avatar_url, upi_id")
+      .select("display_name, username, avatar_url")
       .eq("id", userId)
       .maybeSingle();
-    if (error) {
-      // upi_id column arrives with supabase-migration-split-upi.sql.
-      ({ data: row } = await supabase
-        .from(TABLES.userProfiles)
-        .select("display_name, username, avatar_url")
-        .eq("id", userId)
-        .maybeSingle());
-    }
     profile = row || profile;
-    if (profile?.upi_id && !data.myUpi) {
-      data.myUpi = profile.upi_id;
-      saveLocal();
-      renderUpiCard();
-    }
   }
   if (!profile) return;
   ownProfile = profile;
@@ -227,11 +152,9 @@ async function refreshFriendProfiles() {
       const person = rows?.[0];
       if (!person) continue;
       const name = person.display_name || `@${person.username}`;
-      if (friend.name !== name || friend.avatar_url !== (person.avatar_url || "") ||
-          (person.upi_id && friend.upi !== person.upi_id)) {
+      if (friend.name !== name || friend.avatar_url !== (person.avatar_url || "")) {
         friend.name = name;
         friend.avatar_url = person.avatar_url || "";
-        if (person.upi_id) friend.upi = person.upi_id;
         changed = true;
       }
     } catch (error) {
@@ -255,7 +178,6 @@ function personPayload(id) {
       name: ownProfile?.display_name || (ownProfile?.username ? `@${ownProfile.username}` : "Me"),
       username: ownProfile?.username || null,
       avatar_url: ownProfile?.avatar_url || "",
-      upi: data.myUpi || "",
     };
   }
   const friend = data.friends.find((f) => f.id === id);
@@ -264,7 +186,6 @@ function personPayload(id) {
     name: friend?.name || "Someone",
     username: friend?.username || null,
     avatar_url: friend?.avatar_url || "",
-    upi: friend?.upi || "",
   };
 }
 
@@ -296,17 +217,12 @@ function ensureFriendsFromShared() {
     (expense.people || []).forEach((person) => {
       if (!person.id || person.id === userId) return;
       const existing = data.friends.find((friend) => friend.id === person.id);
-      if (existing && person.upi && !existing.upi) {
-        existing.upi = person.upi;
-        changed = true;
-      }
       if (!existing) {
         data.friends.push({
           id: person.id,
           name: person.name || `@${person.username}`,
           username: person.username || null,
           avatar_url: person.avatar_url || "",
-          upi: person.upi || "",
         });
         changed = true;
       }
@@ -320,17 +236,16 @@ async function loadSplitSettings() {
     const { data } = await supabase
       .from(TABLES.siteSettings)
       .select("key, value")
-      .in("key", ["split_enabled", "split_shared_enabled", "split_upi_enabled", "split_reset_at"]);
+      .in("key", ["split_enabled", "split_shared_enabled", "split_reset_at"]);
     const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
     splitSettings = {
       enabled: values.split_enabled !== "false",
       shared: values.split_shared_enabled !== "false",
-      upi: values.split_upi_enabled !== "false",
     };
     // Admin reset: wipe stale local data so it cannot resurrect.
     const resetAt = values.split_reset_at ? Date.parse(values.split_reset_at) : 0;
     if (resetAt && (data.updatedAt || 0) < resetAt && (data.expenses.length || data.settlements.length)) {
-      data = { ...emptyData(), friends: data.friends, groups: data.groups, myUpi: data.myUpi, upiApp: data.upiApp, updatedAt: Date.now() };
+      data = { ...emptyData(), friends: data.friends, groups: data.groups, updatedAt: Date.now() };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       sharedExpenses = [];
       sharedSettlements = [];
@@ -496,24 +411,7 @@ function generateRecurring() {
 }
 
 // --- Rendering ---------------------------------------------------------
-function renderUpiCard() {
-  const input = byId("myUpiId");
-  if (input && document.activeElement !== input) input.value = data.myUpi || "";
-  const apps = byId("splitUpiApps");
-  if (apps) {
-    apps.innerHTML = UPI_APPS.map((app) =>
-      `<button type="button" role="radio" aria-checked="${data.upiApp === app.id}" class="split-app-pill${data.upiApp === app.id ? " is-selected" : ""}" data-upi-app="${app.id}">${app.label}</button>`).join("");
-  }
-  const status = byId("splitUpiStatus");
-  if (status && !status.dataset.touched) {
-    status.textContent = data.myUpi
-      ? `Connected: ${data.myUpi} — friends can pay you in one tap.`
-      : "Not connected yet. Your ID is only shared with friends you split with.";
-  }
-}
-
 function render() {
-  renderUpiCard();
   const balances = computeBalances();
   const now = new Date();
   const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
@@ -536,46 +434,14 @@ function render() {
     ? balanceRows.map(({ friend, value }) => {
         const owesYou = value > 0;
         const amount = Math.abs(value);
-        const preferred = UPI_APPS.find((app) => app.id === data.upiApp) || UPI_APPS[0];
-        let actions = "";
-        let panel = "";
-        if (splitSettings.upi && !owesYou && friend.upi) {
-          actions = `<a class="split-upi-btn" href="${escapeHtml(upiPayLink(friend.upi, friend.name, amount, preferred.id))}">Pay ${money(amount)}${preferred.id === "any" ? " via UPI" : ` · ${preferred.label}`}</a>
-            <button type="button" class="split-settle-btn" data-upi-more="${friend.id}" aria-expanded="false">More ways</button>`;
-          panel = `<div class="split-upi-panel" data-upi-panel="${friend.id}" hidden>
-            <div class="split-chip-list">${UPI_APPS.map((app) =>
-              `<a class="split-app-pill" href="${escapeHtml(upiPayLink(friend.upi, friend.name, amount, app.id))}">${app.label}</a>`).join("")}</div>
-            <div class="split-upi-panel-actions">
-              <button type="button" class="split-settle-btn" data-copy-upi="${escapeHtml(friend.upi)}">Copy UPI ID</button>
-              <button type="button" class="split-settle-btn" data-show-qr="${friend.id}">Show QR</button>
-            </div>
-            <div class="split-qr-panel" data-qr-panel="${friend.id}" hidden></div>
-          </div>`;
-        } else if (splitSettings.upi && !owesYou) {
-          actions = `<button type="button" class="split-settle-btn" data-upi-more="${friend.id}" aria-expanded="false">Add their UPI ID</button>`;
-          panel = `<div class="split-upi-panel" data-upi-panel="${friend.id}" hidden>
-            <form class="split-inline-form" data-friend-upi-form="${friend.id}">
-              <input maxlength="80" placeholder="${escapeHtml(friend.name)}'s UPI ID" aria-label="${escapeHtml(friend.name)}'s UPI ID" autocomplete="off" spellcheck="false">
-              <button type="submit" class="split-upi-save">Save</button>
-            </form>
-          </div>`;
-        } else if (splitSettings.upi && owesYou && data.myUpi) {
-          actions = `<button type="button" class="split-upi-btn split-upi-btn-button" data-request-upi="${friend.id}">Request via UPI</button>
-            <button type="button" class="split-settle-btn" data-show-qr="me-${friend.id}">Show QR</button>`;
-          panel = `<div class="split-qr-panel" data-qr-panel="me-${friend.id}" hidden></div>`;
-        } else if (splitSettings.upi && owesYou) {
-          actions = `<small class="split-settle-note">Connect your UPI above to request this in one tap</small>`;
-        }
         return `<div class="split-balance-block">
           <div class="split-balance-row">
           ${avatarHtml(friend)}
           <div><strong>${friendLabel(friend)}</strong>
           <small>${owesYou ? "owes you" : "you owe"}</small></div>
           <span class="${owesYou ? "is-positive" : "is-negative"}">${money(value)}</span>
-          ${actions}
           ${owesYou ? `<button type="button" class="split-settle-btn" data-settle="${friend.id}">Mark settled</button>` : `<small class="split-settle-note">Only ${escapeHtml(friend.name)} can mark this settled</small>`}
           </div>
-          ${panel}
         </div>`;
       }).join("")
     : `<p class="split-empty">All settled up. Add a shared expense and who owes whom shows up here.</p>`;
@@ -583,7 +449,7 @@ function render() {
   // Friends + groups chips, form selects
   byId("splitFriendList").innerHTML = data.friends.length
     ? data.friends.map((friend) =>
-        `<span class="split-chip">${avatarHtml(friend, true)}${friendLabel(friend)}${friend.upi ? "" : " (no UPI)"}
+        `<span class="split-chip">${avatarHtml(friend, true)}${friendLabel(friend)}
           <button type="button" data-remove-friend="${friend.id}" aria-label="Remove ${escapeHtml(friend.name)}">&times;</button></span>`).join("")
     : `<p class="split-empty">No friends yet.</p>`;
   byId("splitGroupList").innerHTML = data.groups.map((group) =>
@@ -703,7 +569,6 @@ byId("splitExpenseForm").addEventListener("submit", async (event) => {
 byId("splitFriendForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const raw = byId("friendName").value.trim();
-  const upi = byId("friendUpi").value.trim();
   const message = byId("splitFormMessage");
   if (!raw) return;
   if (raw.startsWith("@")) {
@@ -734,7 +599,7 @@ byId("splitFriendForm").addEventListener("submit", async (event) => {
         name: person.display_name || `@${person.username}`,
         username: person.username,
         avatar_url: person.avatar_url || "",
-        upi: person.upi_id || upi,
+        
       });
       message.textContent = `Added @${person.username}.`;
     } catch (error) {
@@ -743,7 +608,7 @@ byId("splitFriendForm").addEventListener("submit", async (event) => {
       return;
     }
   } else {
-    data.friends.push({ id: uid(), name: raw, upi });
+    data.friends.push({ id: uid(), name: raw });
   }
   saveLocal();
   event.target.reset();
@@ -830,106 +695,6 @@ document.addEventListener("click", async (event) => {
     });
     saveLocal();
     render();
-  }
-});
-
-// --- Connect UPI -------------------------------------------------------
-byId("splitUpiForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const value = byId("myUpiId").value.trim();
-  const status = byId("splitUpiStatus");
-  status.dataset.touched = "1";
-  if (value && !isValidUpiId(value)) {
-    status.textContent = "That doesn't look like a UPI ID — it should be like yourname@okhdfcbank.";
-    return;
-  }
-  data.myUpi = value;
-  saveLocal();
-  render();
-  if (!value) {
-    status.textContent = "UPI disconnected.";
-    byId("splitMyQr").hidden = true;
-    return;
-  }
-  status.textContent = `Connected: ${value} — friends can pay you in one tap.`;
-  void showUpiQr(byId("splitMyQr"), value, ownProfile?.display_name || "TheDayBoard", 0);
-  // Share it on the profile so linked friends auto-get it when settling.
-  // Pre-migration this fails silently; local + synced copy still works.
-  if (supabase && userId) {
-    const { error } = await supabase
-      .from(TABLES.userProfiles)
-      .update({ upi_id: value })
-      .eq("id", userId);
-    if (error) console.warn("UPI ID saved on this account only.", error);
-  }
-});
-
-document.addEventListener("submit", (event) => {
-  const form = event.target.closest("[data-friend-upi-form]");
-  if (!form) return;
-  event.preventDefault();
-  const friend = data.friends.find((item) => item.id === form.dataset.friendUpiForm);
-  const value = form.querySelector("input").value.trim();
-  if (!friend) return;
-  if (!isValidUpiId(value)) {
-    form.querySelector("input").focus();
-    form.querySelector("input").placeholder = "Enter a valid UPI ID (name@bank)";
-    return;
-  }
-  friend.upi = value;
-  saveLocal();
-  render();
-});
-
-document.addEventListener("click", async (event) => {
-  const appId = event.target.closest("[data-upi-app]")?.dataset.upiApp;
-  if (appId) {
-    data.upiApp = appId;
-    saveLocal();
-    render();
-    return;
-  }
-  const moreBtn = event.target.closest("[data-upi-more]");
-  if (moreBtn) {
-    const panel = document.querySelector(`[data-upi-panel="${CSS.escape(moreBtn.dataset.upiMore)}"]`);
-    if (panel) {
-      panel.hidden = !panel.hidden;
-      moreBtn.setAttribute("aria-expanded", String(!panel.hidden));
-    }
-    return;
-  }
-  const copyBtn = event.target.closest("[data-copy-upi]");
-  if (copyBtn) {
-    await copyText(copyBtn.dataset.copyUpi, copyBtn);
-    return;
-  }
-  const qrBtn = event.target.closest("[data-show-qr]");
-  if (qrBtn) {
-    const key = qrBtn.dataset.showQr;
-    const panel = document.querySelector(`[data-qr-panel="${CSS.escape(key)}"]`);
-    if (!panel) return;
-    if (!panel.hidden) { panel.hidden = true; return; }
-    const balances = computeBalances();
-    if (key.startsWith("me-")) {
-      const friendId = key.slice(3);
-      await showUpiQr(panel, data.myUpi, ownProfile?.display_name || "TheDayBoard", Math.abs(balances.get(friendId) || 0));
-    } else {
-      const friend = data.friends.find((item) => item.id === key);
-      if (friend?.upi) await showUpiQr(panel, friend.upi, friend.name, Math.abs(balances.get(key) || 0));
-    }
-    return;
-  }
-  const requestBtn = event.target.closest("[data-request-upi]");
-  if (requestBtn) {
-    const friend = data.friends.find((item) => item.id === requestBtn.dataset.requestUpi);
-    const amount = Math.abs(computeBalances().get(requestBtn.dataset.requestUpi) || 0);
-    const link = upiPayLink(data.myUpi, ownProfile?.display_name || "TheDayBoard", amount);
-    const text = `${friend ? `${friend.name}, ` : ""}you owe me ${money(amount)} on Split & Spend. Pay via UPI: ${link}`;
-    if (navigator.share) {
-      try { await navigator.share({ title: "Split & Spend settlement", text }); return; }
-      catch { /* user cancelled; fall through to copy */ }
-    }
-    await copyText(text, requestBtn);
   }
 });
 

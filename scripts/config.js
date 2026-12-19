@@ -35,16 +35,6 @@ export const STORAGE_KEYS = {
   geminiKey: "thedayboard-gemini-key-v1",
   aiTimetable: "thedayboard-ai-timetable-v1",
 };
-// UPI deep-link schemes. "any" uses the generic upi:// scheme so the
-// phone offers every installed UPI app; the rest open one app directly.
-export const UPI_APPS = [
-  { id: "any", label: "Any UPI app", scheme: "upi://pay" },
-  { id: "gpay", label: "Google Pay", scheme: "tez://upi/pay" },
-  { id: "phonepe", label: "PhonePe", scheme: "phonepe://pay" },
-  { id: "paytm", label: "Paytm", scheme: "paytmmp://pay" },
-  { id: "bhim", label: "BHIM", scheme: "bhim://pay" },
-];
-export const UPI_QR_LIB_URL = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";
 // Weather is always LNMIIT, Jamdoli, Jaipur only (official coordinates
 // 26.93641, 75.92381) — never the visitor's location.
 export const WEATHER = {
@@ -114,5 +104,5 @@ export const AVATAR_PRESETS = [
 export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000 };
 export const LIMITS = { messagePageSize: 50, searchResults: 20 };
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, STORAGE_KEYS, TIMEOUTS, LIMITS, UPI_APPS, WEATHER, GEMINI, EXTERNAL_URLS, AVATAR_PRESETS };
+  window.DayBoardConfig = { TABLES, STORAGE_KEYS, TIMEOUTS, LIMITS, WEATHER, GEMINI, EXTERNAL_URLS, AVATAR_PRESETS };
 }

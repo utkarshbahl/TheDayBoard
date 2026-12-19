@@ -433,10 +433,9 @@ async function loadExtendedInsights() {
 // enforced by the client pages. Page public/hidden lives in the
 // visibility list in the same panel.
 const FEATURE_PANELS = [
-  { id: "split", label: "Split & Spend", blurb: "Expense tracking, bill splitting and UPI settlement.", toggles: [
+  { id: "split", label: "Split & Spend", blurb: "Expense tracking and bill splitting.", toggles: [
     ["split_enabled", "Split & Spend enabled", "Turn the whole feature off for everyone."],
     ["split_shared_enabled", "Shared expenses", "Expenses split with @username friends appear on their accounts."],
-    ["split_upi_enabled", "UPI settle buttons", "Show Pay via UPI buttons in balances."],
   ]},
   { id: "home", label: "Home Page", blurb: "Home dashboard and first-visit experience.", toggles: [
     ["home_dashboard_enabled", "Campus dashboard", "Show the live meal / bus / laundry dashboard on Home."],

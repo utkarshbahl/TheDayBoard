@@ -71,7 +71,13 @@ export const SITE_SECTIONS = [
     id: "split", path: "/split", title: "Split & Spend", trackTraffic: true,
     visibilityKey: "split", visibilityControl: true,
     verticalNavigation: { path: "split.html", label: "Split", iconPath: "M12 3v18M7 7.5c0-1.7 2.2-3 5-3s5 1.3 5 3-2 2.6-5 3.2-5 1.5-5 3.3 2.2 3 5 3 5-1.3 5-3", featureKey: "split", activePaths: ["split.html"] },
-    homeCard: { title: "Split & Spend", description: "Track spending, split bills, settle with UPI." },
+    homeCard: { title: "Split & Spend", description: "Track spending, split bills, settle up manually." },
+  },
+  {
+    id: "ai-tools", path: "/ai-tools", title: "AI Tools", trackTraffic: true,
+    visibilityKey: "ai-tools", visibilityControl: true,
+    navigation: { path: "ai-tools.html", label: "AI Tools", orderable: true },
+    homeCard: { title: "AI Tools", description: "Timetable photo to schedule, notice summariser." },
   },
   {
     id: "lost-found", path: "/lost-found", title: "Lost & Found", trackTraffic: true,

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Split &amp; Spend | TheDayBoard</title>
-  <meta name="description" content="Track spending, split bills with friends, and settle instantly with UPI.">
+  <meta name="description" content="Track spending, split bills with friends, and settle up manually.">
   <script src="scripts/site-shell.js?v=20261219-clear-menu" data-shell="head"></script>
-  <link rel="stylesheet" href="styles/split.css?v=7">
+  <link rel="stylesheet" href="styles/split.css?v=8">
 </head>
 <body>
   <script src="scripts/site-shell.js?v=20261219-clear-menu" data-shell="loader"></script><main>
@@ -14,7 +14,7 @@
       <header class="split-heading">
         <p class="section-kicker">SPLIT &amp; SPEND</p>
         <h1>Money, sorted.</h1>
-        <p>Add an expense in seconds, split it with friends, and settle with one UPI tap. <span id="splitSyncStatus" class="split-sync-status">Saved on this device.</span></p>
+        <p>Add an expense in seconds, split it with friends, and settle up manually. <span id="splitSyncStatus" class="split-sync-status">Saved on this device.</span></p>
         <div id="splitOwnProfile" class="split-own-profile" hidden></div>
       </header>
 
@@ -52,19 +52,6 @@
         </section>
 
         <div class="split-side">
-          <section class="split-card" aria-labelledby="upiTitle">
-            <h2 id="upiTitle">Connect UPI</h2>
-            <p class="split-upi-note">Save your UPI ID once. Friends settling with you get a one-tap pay link and QR for the exact amount, and your Pay buttons open your preferred app.</p>
-            <form id="splitUpiForm" class="split-inline-form">
-              <input id="myUpiId" maxlength="80" placeholder="yourname@okhdfcbank" aria-label="Your UPI ID" autocomplete="off" spellcheck="false">
-              <button type="submit" class="split-upi-save">Save</button>
-            </form>
-            <p class="split-upi-label">Pay buttons open</p>
-            <div id="splitUpiApps" class="split-chip-list" role="radiogroup" aria-label="Preferred UPI app"></div>
-            <p id="splitUpiStatus" role="status"></p>
-            <div id="splitMyQr" class="split-qr-panel" hidden></div>
-          </section>
-
           <section class="split-card" aria-labelledby="balancesTitle">
             <h2 id="balancesTitle">Balances</h2>
             <div id="splitBalances"><p class="split-empty">No balances yet. Add a shared expense and who owes whom shows up here.</p></div>
@@ -74,7 +61,6 @@
             <h2 id="friendsTitle">Friends &amp; groups</h2>
             <form id="splitFriendForm" class="split-inline-form">
               <input id="friendName" maxlength="40" required placeholder="@username or friend's name" aria-label="Friend's username or name">
-              <input id="friendUpi" maxlength="80" placeholder="UPI ID (optional)" aria-label="Friend's UPI ID">
               <button type="submit">Add friend</button>
             </form>
             <div id="splitFriendList" class="split-chip-list"></div>
@@ -99,6 +85,6 @@
   </main>
   <footer class="wrap site-footer-update" data-site-footer></footer>
   <script type="module" src="scripts/nav.js?v=20261219-clear-menu"></script>
-  <script type="module" src="scripts/split.js?v=8"></script>
+  <script type="module" src="scripts/split.js?v=9"></script>
 </body>
 </html>

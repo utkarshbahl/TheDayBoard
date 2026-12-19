@@ -10,7 +10,7 @@ const PAGES = [
   { title: "Campus Opinions", subtitle: "Polls & anonymous campus surveys", href: "surveys.html", kind: "Community", key: "surveys" },
   { title: "Eateries", subtitle: "Campus canteens & food spots", href: "eateries.html", kind: "Service", key: "eateries" },
   { title: "Lost & Found", subtitle: "Report and find lost items on campus", href: "lost-found.html", kind: "Community", key: "lost-found" },
-  { title: "Split & Spend", subtitle: "Track spending, split bills, settle with UPI", href: "split.html", kind: "Money", key: "split" },
+  { title: "Split & Spend", subtitle: "Track spending, split bills, settle up manually", href: "split.html", kind: "Money", key: "split" },
   { title: "My Profile", subtitle: "Personalize photo, display name & @username", href: "profile.html", kind: "Account" },
 ];
 
