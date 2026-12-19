@@ -2399,7 +2399,6 @@ function createSettingsPanel() {
           <label for="messageAttachmentUrlTtlSetting">Attachment link lifetime (seconds)<input id="messageAttachmentUrlTtlSetting" type="number" min="300" max="604800" step="1" required></label>
           <label class="settings-toggle-card"><input id="messageAttachmentsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageAttachmentsEnabledSetting">Attachments</button><span><strong>Allow message attachments</strong><small>Existing attachments remain viewable when turned off.</small></span></label>
           <label class="settings-toggle-card"><input id="messageRepliesEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageRepliesEnabledSetting">Replies</button><span><strong>Allow replies to messages</strong></span></label>
-          <label class="settings-toggle-card"><input id="messageReactionsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageReactionsEnabledSetting">Reactions</button><span><strong>Allow message reactions</strong></span></label>
           <label class="settings-toggle-card"><input id="messageEditingEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageEditingEnabledSetting">Editing</button><span><strong>Allow message editing</strong></span></label>
           <label class="settings-toggle-card"><input id="messageDeletionEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageDeletionEnabledSetting">Message deletion</button><span><strong>Allow senders to delete their messages</strong></span></label>
           <label class="settings-toggle-card"><input id="messageArchiveEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageArchiveEnabledSetting">Archive</button><span><strong>Allow conversation archiving</strong></span></label>
@@ -2617,7 +2616,6 @@ async function loadSettings() {
       "private_message_attachment_url_ttl_seconds",
       "private_message_attachments_enabled",
       "private_message_replies_enabled",
-      "private_message_reactions_enabled",
       "private_message_editing_enabled",
       "private_message_deletion_enabled",
       "private_message_archive_enabled",
@@ -2652,7 +2650,6 @@ async function loadSettings() {
   byId("messageAttachmentUrlTtlSetting").value = values.private_message_attachment_url_ttl_seconds || "3600";
   byId("messageAttachmentsEnabledSetting").checked = values.private_message_attachments_enabled !== "false";
   byId("messageRepliesEnabledSetting").checked = values.private_message_replies_enabled !== "false";
-  byId("messageReactionsEnabledSetting").checked = values.private_message_reactions_enabled !== "false";
   byId("messageEditingEnabledSetting").checked = values.private_message_editing_enabled !== "false";
   byId("messageDeletionEnabledSetting").checked = values.private_message_deletion_enabled !== "false";
   byId("messageArchiveEnabledSetting").checked = values.private_message_archive_enabled !== "false";
@@ -2722,7 +2719,6 @@ async function saveSettings(event) {
     { key: "private_message_attachment_url_ttl_seconds", value: String(messageSettings.attachmentUrlTtl) },
     { key: "private_message_attachments_enabled", value: String(byId("messageAttachmentsEnabledSetting").checked) },
     { key: "private_message_replies_enabled", value: String(byId("messageRepliesEnabledSetting").checked) },
-    { key: "private_message_reactions_enabled", value: String(byId("messageReactionsEnabledSetting").checked) },
     { key: "private_message_editing_enabled", value: String(byId("messageEditingEnabledSetting").checked) },
     { key: "private_message_deletion_enabled", value: String(byId("messageDeletionEnabledSetting").checked) },
     { key: "private_message_archive_enabled", value: String(byId("messageArchiveEnabledSetting").checked) },

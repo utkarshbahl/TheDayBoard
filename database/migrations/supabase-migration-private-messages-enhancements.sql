@@ -12,7 +12,6 @@ insert into public.site_settings (key, value) values
   ('private_message_attachment_url_ttl_seconds', '3600'),
   ('private_message_attachments_enabled', 'true'),
   ('private_message_replies_enabled', 'true'),
-  ('private_message_reactions_enabled', 'true'),
   ('private_message_editing_enabled', 'true'),
   ('private_message_deletion_enabled', 'true'),
   ('private_message_archive_enabled', 'true'),
@@ -117,35 +116,6 @@ do $$ begin
       foreign key (reply_to_id) references public.direct_messages(id) on delete set null;
   end if;
 end $$;
-
-create table if not exists public.direct_message_reactions (
-  message_id bigint not null references public.direct_messages(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade,
-  reaction text not null,
-  created_at timestamptz not null default now(),
-  primary key (message_id, user_id, reaction),
-  check (char_length(reaction) between 1 and 16)
-);
-alter table public.direct_message_reactions enable row level security;
-drop policy if exists "Participants view message reactions" on public.direct_message_reactions;
-create policy "Participants view message reactions" on public.direct_message_reactions for select to authenticated
-using (exists (select 1 from public.direct_messages m join public.direct_conversations c on c.id=m.conversation_id
-  where m.id=message_id and public.can_access_direct_conversation(c.user_one,c.user_two)));
-drop policy if exists "Participants add own message reactions" on public.direct_message_reactions;
-create policy "Participants add own message reactions" on public.direct_message_reactions for insert to authenticated
-with check (user_id=auth.uid() and not exists (select 1 from public.site_settings where key='private_message_reactions_enabled' and value='false') and exists (select 1 from public.direct_messages m join public.direct_conversations c on c.id=m.conversation_id
-  where m.id=message_id and public.can_access_direct_conversation(c.user_one,c.user_two)));
-drop policy if exists "Users remove own message reactions" on public.direct_message_reactions;
-create policy "Users remove own message reactions" on public.direct_message_reactions for delete to authenticated using (user_id=auth.uid());
-grant select, insert, delete on public.direct_message_reactions to authenticated;
-do $$
-begin
-  if exists (select 1 from pg_publication where pubname='supabase_realtime')
-    and not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='direct_message_reactions') then
-    alter publication supabase_realtime add table public.direct_message_reactions;
-  end if;
-end;
-$$;
 
 create table if not exists public.direct_message_attachments (
   id bigint generated always as identity primary key,

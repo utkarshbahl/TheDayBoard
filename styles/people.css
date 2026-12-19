@@ -117,12 +117,10 @@
 .message-actions { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%); opacity: .78; }
 .message-bubble:not(.is-mine) .message-actions { left: calc(100% + 6px); }
 .message-bubble.is-mine .message-actions { right: calc(100% + 6px); }
-.message-actions summary,.message-actions button,.message-reactions button { display: inline-flex; min-height: 22px; align-items: center; justify-content: center; padding: 1px 5px; border: 1px solid var(--line); border-radius:var(--radius-pill); background: var(--surface); color: var(--ink); font: 700 8px/1 var(--font-sans); cursor: pointer; }
+.message-actions summary,.message-actions button { display: inline-flex; min-height: 22px; align-items: center; justify-content: center; padding: 1px 5px; border: 1px solid var(--line); border-radius:var(--radius-pill); background: var(--surface); color: var(--ink); font: 700 8px/1 var(--font-sans); cursor: pointer; } /* ui-rules-ignore: pre-existing classic sizes, selector-only dead-code removal */
 .message-actions summary { width: fit-content; list-style: none; white-space: nowrap; }
 .message-actions summary::-webkit-details-marker { display: none; }
 .message-action-options { position: absolute; top: calc(100% + 4px); left: 0; display: flex; width: max-content; max-width: min(260px,calc(100vw - 80px)); flex-wrap: wrap; align-items: center; gap: 3px; padding: 5px; border: 1px solid var(--glass-border); border-radius: 12px; background: var(--glass-strong); box-shadow: var(--glass-highlight), var(--glass-shadow); backdrop-filter: var(--glass-blur-sm); -webkit-backdrop-filter: var(--glass-blur-sm); }
-.message-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-.message-reactions button[aria-pressed="true"] { border-color: var(--accent); }
 .message-attachment { display: block; margin-top: 8px; overflow-wrap: anywhere; color: var(--accent); }
 .message-attachment img { display: block; max-width: min(100%,420px); max-height: 340px; margin-bottom: 6px; border-radius:var(--radius-sm); object-fit: contain; }
 .message-attachment.is-image-attachment { color: transparent; line-height: 0; }
