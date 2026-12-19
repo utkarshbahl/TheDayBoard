@@ -1774,3 +1774,18 @@ body .push-notifications-toggle{max-width:none;overflow:visible;flex:0 0 auto} /
   footer.site-footer-update .admin-access{order:4;display:inline-flex;align-items:center;min-height:44px;padding:0 4px} /* ui-rules-ignore: 44px tap target */
   footer.site-footer-update .footer-linkedin{order:5;width:44px;height:44px;border-radius:12px} /* ui-rules-ignore: 44px tap target */
 }
+
+/* Liquid glass, wider extent: explicit surfaces only, grey scheme kept.
+   Stronger blur/translucency/highlight via tokens; text stays on --ink. */
+.nav,.campus-dropdown,.dayboard-quick-nav,.dashboard-card,.service-card,.notice-card,.panel,.signin-card,.course-panel,.landmark-card,.menu-day-card,.route-group,.map-frame,.campus-trigger,.menu-toggle,.filter-tab,.semester-tab,.footer-linkedin{
+  background:var(--glass);
+  border-color:var(--glass-border);
+  box-shadow:var(--glass-highlight),var(--glass-shadow);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+}
+.dashboard-card:hover,.service-card:hover,.notice-card:hover{box-shadow:var(--glass-highlight),var(--glass-shadow-hover)}
+.campus-dropdown,.dayboard-quick-nav{background:var(--glass-strong)}
+@supports not (backdrop-filter:blur(1px)){
+  .nav,.campus-dropdown,.dayboard-quick-nav,.dashboard-card,.service-card,.notice-card,.panel,.signin-card,.course-panel,.landmark-card,.menu-day-card,.route-group,.map-frame,.campus-trigger,.menu-toggle,.filter-tab,.semester-tab,.footer-linkedin{background:var(--surface)}
+}
