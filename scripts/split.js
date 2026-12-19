@@ -253,9 +253,57 @@ async function loadShared() {
     }));
     ensureFriendsFromShared();
     render();
+    await migrateLocalLinkedExpenses(expensesResult.data || []);
   } catch (error) {
     console.warn("Shared Split & Spend data could not load.", error);
     sharedAvailable = false;
+  }
+}
+
+// Expenses split with linked friends before sharing existed (or while
+// it was unavailable) live only in this account's local data. Push
+// them to the shared table once so the other person sees them too.
+let migratingLocal = false;
+async function migrateLocalLinkedExpenses(existingRows) {
+  if (migratingLocal || !sharedAvailable) return;
+  const candidates = data.expenses.filter(
+    (expense) => !expense.recurring && (isLinked(expense.paidBy) || expense.splitWith.some(isLinked)),
+  );
+  if (!candidates.length) return;
+  migratingLocal = true;
+  try {
+    for (const expense of candidates) {
+      const alreadyShared = existingRows.some(
+        (row) =>
+          row.created_by === userId &&
+          row.title === expense.title &&
+          Number(row.amount) === expense.amount &&
+          String(row.expense_date).slice(0, 10) === expense.date,
+      );
+      if (!alreadyShared) {
+        const people = [expense.paidBy, ...expense.splitWith].map(personPayload);
+        const { error } = await supabase.from("split_shared_expenses").insert({
+          created_by: userId,
+          title: expense.title,
+          amount: expense.amount,
+          category: expense.category,
+          expense_date: expense.date,
+          paid_by: expense.paidBy === "me" ? userId : expense.paidBy,
+          people,
+          participant_ids: people.map((person) => person.id).filter(Boolean),
+          group_name: data.groups.find((group) => group.id === expense.groupId)?.name || null,
+        });
+        if (error) {
+          console.warn("Local expense could not be shared.", error);
+          continue;
+        }
+      }
+      data.expenses = data.expenses.filter((item) => item.id !== expense.id);
+    }
+    saveLocal();
+    await loadShared();
+  } finally {
+    migratingLocal = false;
   }
 }
 
