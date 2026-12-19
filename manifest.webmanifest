@@ -9,7 +9,7 @@
     "theme_color": "#ecebe7",
     "icons": [
         {
-            "src": "/assets/thedayboard-icon.svg",
+            "src": "/assets/thedayboard-logo-square.svg",
             "sizes": "any",
             "type": "image/svg+xml",
             "purpose": "any"

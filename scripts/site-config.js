@@ -11,7 +11,7 @@ export const SITE_CONFIG = {
   url: "https://thedayboard.vercel.app",
   logo: "assets/thedayboard-logo.svg?v=20261219-bold-sans",
   logoDark: "assets/thedayboard-logo-dark.svg?v=20261219-bold-sans",
-  icon: "assets/thedayboard-icon.svg?v=20261219-bold-sans",
+  icon: "assets/thedayboard-logo-square.svg?v=20261219-bold-sans",
   // Rendered in the footer of every page, in this order.
   footerLinks: [
     { label: "Admin", href: "admin.html", className: "admin-access" },

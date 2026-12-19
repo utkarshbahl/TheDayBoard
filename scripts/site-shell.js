@@ -24,7 +24,7 @@
 
   const SITE_NAME = "TheDayBoard";
   const LOGO = "assets/thedayboard-logo.svg?v=20261219-bold-sans";
-  const ICON = "assets/thedayboard-icon.svg?v=20261219-bold-sans";
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261219-bold-sans";
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
