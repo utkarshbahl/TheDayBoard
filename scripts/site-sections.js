@@ -38,10 +38,10 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Academics", description: "Explore curriculum resources." },
   },
   {
-    id: "dates", path: "/dates", title: "Dates & leave planner", trackTraffic: true,
+    id: "dates", path: "/dates", title: "Academic Dates", trackTraffic: true,
     visibilityKey: "dates", visibilityControl: true,
     navigation: { path: "dates.html", label: "Dates", orderable: true },
-    homeCard: { title: "Dates & Leave Planner", description: "See holidays, academic dates, and long weekends." },
+    homeCard: { title: "Academic Dates", description: "See holidays, academic dates, and long weekends." },
   },
   {
     id: "placements", path: "/placements", title: "Placements", trackTraffic: true,
