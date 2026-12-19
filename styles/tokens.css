@@ -56,3 +56,8 @@ html[data-ui="modern"][data-theme="dusk"]{
   --m-surface-overlay:color-mix(in srgb,var(--surface) 82%,var(--ink));
   --m-border:color-mix(in srgb,var(--ink) 14%,transparent);
 }
+html[data-ui="classic"] .ui-mode-toggle{display:inline-flex;gap:4px;align-items:center;padding:4px;
+  border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--muted);
+  font:700 11px var(--font-sans);cursor:pointer;white-space:nowrap}
+html[data-ui="classic"] .ui-mode-toggle span{padding:4px 8px;border-radius:999px}
+html[data-ui="classic"] .ui-mode-toggle .is-on{background:var(--ink);color:var(--active-ink)}
