@@ -536,29 +536,6 @@ const authSessionNotice = (message) => {
 
 let activeNavSession = null;
 
-function logAuthenticatedPageFetch(supabase, session) {
-  if (!session?.user?.id) return;
-  const path = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
-  const throttleKey = "dayboard-last-access-log-v1";
-  const now = Date.now();
-  try {
-    const prev = JSON.parse(sessionStorage.getItem(throttleKey) || "null");
-    if (prev && prev.userId === session.user.id && prev.path === path && now - Number(prev.ts) < 15000) {
-      return;
-    }
-    sessionStorage.setItem(throttleKey, JSON.stringify({ userId: session.user.id, path, ts: now }));
-  } catch {}
-  let sessionId = null;
-  try {
-    sessionId = sessionStorage.getItem("lnmiit-campus-session-id");
-  } catch {}
-  void supabase.rpc("log_user_access", { p_page_path: path, p_session_id: sessionId }).then(({ error }) => {
-    if (error && error.code !== "PGRST202") {
-      console.warn("Access log could not be recorded.", error.message);
-    }
-  });
-}
-
 async function syncUserProfile(supabase, session) {
   activeNavSession = session;
   mountPushNotifications(session);
@@ -568,8 +545,6 @@ async function syncUserProfile(supabase, session) {
     personalizeUserInterface(null, null);
     return;
   }
-
-  logAuthenticatedPageFetch(supabase, session);
 
   const cached = readCachedProfile(session.user.id);
   updateSignInState(session, cached);
