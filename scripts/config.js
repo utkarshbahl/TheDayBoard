@@ -30,9 +30,20 @@ export const STORAGE_KEYS = {
   laundryToken: "dayboard-my-laundry-token-v1",
   curriculumBranch: "curriculum-branch",
   curriculumSemester: "curriculum-semester",
+  splitSpend: "thedayboard-split-spend-v1",
 };
+// UPI deep-link schemes. "any" uses the generic upi:// scheme so the
+// phone offers every installed UPI app; the rest open one app directly.
+export const UPI_APPS = [
+  { id: "any", label: "Any UPI app", scheme: "upi://pay" },
+  { id: "gpay", label: "Google Pay", scheme: "tez://upi/pay" },
+  { id: "phonepe", label: "PhonePe", scheme: "phonepe://pay" },
+  { id: "paytm", label: "Paytm", scheme: "paytmmp://pay" },
+  { id: "bhim", label: "BHIM", scheme: "bhim://pay" },
+];
+export const UPI_QR_LIB_URL = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";
 export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000 };
 export const LIMITS = { messagePageSize: 50, searchResults: 20 };
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, STORAGE_KEYS, TIMEOUTS, LIMITS };
+  window.DayBoardConfig = { TABLES, STORAGE_KEYS, TIMEOUTS, LIMITS, UPI_APPS };
 }
