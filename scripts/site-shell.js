@@ -108,7 +108,7 @@
         `<link rel="stylesheet" href="styles/tokens.css?v=20261219-sky">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261219-calendar-glass">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=20">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261219-sky2">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261219-skyrevert">` +
         `<link rel="stylesheet" href="styles/wallpaper.css?v=20261219-loader">`
     );
     syncThemeColor();
