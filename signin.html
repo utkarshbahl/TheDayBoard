@@ -6,23 +6,7 @@
   <meta name="description" content="Sign in to TheDayBoard.">
   <link rel="icon" href="assets/ethers-club-icon.png?v=20261212" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <script data-theme-bootstrap>
-(() => {
-  const root = document.documentElement;
-  let theme = "light";
-  try {
-    theme = localStorage.getItem("lnmiit-theme") === "dusk" ? "dusk" : "light";
-    if (localStorage.getItem("dayboard-theme-enabled") === "false") {
-      theme = "light";
-      root.dataset.themeEnabled = "false";
-    }
-  } catch (error) {
-    console.error("Theme preference could not be read.", error);
-  }
-  root.dataset.theme = theme;
-  root.classList.add("enhanced-ui");
-})();
-</script>
+  <script src="scripts/theme-bootstrap.js?v=1" data-minimal></script>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/styles.css?v=20261224-grey-glass">
   <link rel="stylesheet" href="styles/nav-rail.css?v=18">
@@ -101,12 +85,7 @@
     </section>
   </main>
 
-  <footer class="wrap site-footer-update">
-    <span class="site-credit"><span data-site-name>TheDayBoard</span></span>
-    <span class="creator-credit" data-site-credit>by Utkarsh &amp; Yuvraj</span>
-    <span>Account access</span>
-    <a class="admin-access" href="index.html">Back to Home</a>
-  </footer>
+  <footer class="wrap site-footer-update" data-site-footer></footer>
 
   <script>document.documentElement.classList.add("dayboard-ready");</script>
   <script type="module" src="scripts/nav.js?v=20261217-registry-nav-v3"></script>

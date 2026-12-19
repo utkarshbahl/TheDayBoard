@@ -1,4 +1,6 @@
-const FALLBACK_NAME = "TheDayBoard";
+import { SITE_CONFIG } from "./site-config.js";
+
+const FALLBACK_NAME = SITE_CONFIG.name;
 const ANNOUNCEMENT_DISMISS_KEY = "dayboard-announcement-dismissed-v2";
 const SITE_SETTINGS_CACHE_KEY = "dayboard-site-settings-v1";
 
@@ -11,7 +13,7 @@ const applyText = (selector, value, fallback) => {
 
 export const applySiteIdentity = ({ site_name, site_credit } = {}) => {
   applyText("[data-site-name]", site_name, FALLBACK_NAME);
-  applyText("[data-site-credit]", site_credit, "by Utkarsh & Yuvraj");
+  applyText("[data-site-credit]", site_credit, SITE_CONFIG.credit);
   document.querySelectorAll(".brand-mark").forEach((image) => {
     image.alt = site_name || FALLBACK_NAME;
   });

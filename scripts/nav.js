@@ -1,3 +1,4 @@
+import "./site-chrome.js?v=1";
 import "./section-visibility.js?v=20261216-registry-v2";
 import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
@@ -278,19 +279,7 @@ document.querySelectorAll(".campus-menu").forEach((menu) => {
   links.forEach((link) => link.addEventListener("click", close));
 });
 
-const updateLiveTime = () => {
-  const time = new Intl.DateTimeFormat("en-IN", {
-    timeZone: "Asia/Kolkata",
-    dateStyle: "long",
-    timeStyle: "short",
-  }).format(new Date());
-  document.querySelectorAll("[data-last-updated]").forEach((element) => {
-    element.textContent = `Current time: ${time} IST`;
-  });
-};
-
-updateLiveTime();
-window.setInterval(updateLiveTime, 60_000);
+// Footer + its live clock are rendered centrally by scripts/site-chrome.js.
 
 const revealTargets = document.querySelectorAll(".service-card, .placement-stat, .placement-record, .survey-choice, .club-card, .route-group, .course-panel, .map-frame, .notice-card");
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {

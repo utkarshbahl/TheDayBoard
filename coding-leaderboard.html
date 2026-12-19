@@ -6,7 +6,7 @@
   <meta name="description" content="Compare Codeforces and LeetCode progress with the campus coding community.">
   <link rel="icon" href="assets/ethers-club-icon.png" type="image/png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#536482">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <script data-theme-bootstrap>(()=>{const r=document.documentElement;r.classList.add("auth-check-pending");let t="light";try{t=localStorage.getItem("lnmiit-theme")==="dusk"?"dusk":"light";if(localStorage.getItem("dayboard-theme-enabled")==="false"){t="light";r.dataset.themeEnabled="false"}const x=JSON.parse(localStorage.getItem("dayboard-section-visibility-v1")||"[]");if(Array.isArray(x))r.dataset.hiddenSections=x.filter(a=>a?.is_public===false).map(a=>a.section_key).join(" ")}catch{}r.dataset.theme=t;r.classList.add("enhanced-ui")})();</script>
+  <script src="scripts/theme-bootstrap.js?v=1"></script>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/styles.css?v=20261224-grey-glass"><link rel="stylesheet" href="styles/nav-rail.css?v=18"><link rel="stylesheet" href="styles/material.css?v=20261224-grey-glass"><link rel="stylesheet" href="styles/coding-leaderboard.css">
 </head>
@@ -16,5 +16,5 @@
     <header class="coding-heading"><p class="section-kicker">CAMPUS CODING</p><h1>Coding leaderboard</h1><p>Compare Codeforces and LeetCode stats.</p></header>
     <section class="coding-board" aria-label="Campus coding leaderboard"><div class="coding-refresh-row"><button id="refreshCodingBoard" type="button">Refresh data</button></div><div class="coding-table-wrap"><table><thead><tr><th>Rank</th><th>Student</th><th>Campus rating</th><th>Codeforces</th><th>CF solved</th><th>LeetCode rating</th><th>LC solved</th></tr></thead><tbody id="codingRows"><tr><td colspan="7">Loading campus profiles…</td></tr></tbody></table></div><p class="coding-footnote" id="codingBoardStatus" role="status"></p></section>
   </section>
-</main><footer class="wrap site-footer-update"><span class="site-credit" data-site-name>TheDayBoard</span><span class="creator-credit" data-site-credit>by Utkarsh &amp; Yuvraj</span><span data-last-updated>Last updated</span></footer>
+</main><footer class="wrap site-footer-update" data-site-footer></footer>
 <script type="module" src="scripts/nav.js?v=20261217-registry-nav-v3"></script><script type="module" src="scripts/coding-leaderboard.js"></script></body></html>
