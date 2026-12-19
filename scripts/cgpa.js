@@ -1,5 +1,6 @@
-﻿import { curriculumOrder } from "./curriculum-data.js?v=20261220-curriculum-refresh";
+import { curriculumOrder } from "./curriculum-data.js?v=20261220-curriculum-refresh";
 import { loadCurriculum } from "./curriculum-runtime.js";
+import { escapeHtml } from "./helpers.js";
 
 const gradePoints = { A: 10, AB: 9, B: 8, BC: 7, C: 6, CD: 5, D: 4, F: 0 };
 const storageKey = "thedayboard-cgpa-grades-v1";
@@ -8,9 +9,7 @@ const semestersElement = document.getElementById("cgpaSemesters");
 const valueElement = document.getElementById("cgpaValue");
 const summaryElement = document.getElementById("cgpaSummary");
 const clearButton = document.getElementById("cgpaClear");
-const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-})[character]);
+
 
 async function initializeCgpa() {
   if (!branchSelect || !semestersElement || !valueElement || !summaryElement || !clearButton) return;

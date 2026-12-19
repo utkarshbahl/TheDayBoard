@@ -1,5 +1,6 @@
-﻿import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js?v=20261220-curriculum-refresh";
+import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js?v=20261220-curriculum-refresh";
 import { loadCurriculum } from "./curriculum-runtime.js";
+import { escapeHtml } from "./helpers.js";
 
 const branchTabs = document.querySelector("#branchTabs");
 const semesterTabs = document.querySelector("#semesterTabs");
@@ -8,9 +9,7 @@ const courseBranch = document.querySelector("#courseBranch");
 const courseSemester = document.querySelector("#courseSemester");
 const courseCredits = document.querySelector("#courseCredits");
 const courseNote = document.querySelector("#courseNote");
-const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-})[character]);
+
 
 let curriculum = defaults;
 let branch = localStorage.getItem("curriculum-branch") || "CSE";

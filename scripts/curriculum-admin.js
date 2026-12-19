@@ -1,11 +1,10 @@
 import { curriculumOrder } from "./curriculum-data.js?v=20261220-curriculum-refresh";
 import { getCurriculumLoadError, loadCurriculum, setCurriculumData, validateCurriculumData } from "./curriculum-runtime.js";
 import { supabase } from "./supabase.js";
+import { escapeHtml } from "./helpers.js";
 
 const byId = (id) => document.getElementById(id);
-const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-})[character]);
+
 let curriculum = null;
 let loadedSuccessfully = false;
 

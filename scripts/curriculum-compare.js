@@ -1,5 +1,6 @@
 import { curriculumOrder } from "./curriculum-data.js?v=20261220-curriculum-refresh";
 import { loadCurriculum } from "./curriculum-runtime.js";
+import { escapeHtml } from "./helpers.js";
 
 const button = document.getElementById("compareCurriculumButton");
 const panel = document.getElementById("curriculumComparePanel");
@@ -8,9 +9,7 @@ const semesterA = document.getElementById("compareSemesterA");
 const branchB = document.getElementById("compareBranchB");
 const semesterB = document.getElementById("compareSemesterB");
 const results = document.getElementById("curriculumCompareResults");
-const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-})[character]);
+
 
 async function initializeComparison() {
   const curriculum = await loadCurriculum();
