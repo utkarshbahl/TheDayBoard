@@ -31,7 +31,6 @@ const ADMIN_SECTION_GROUPS = [
   { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }] },
   { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "bus", label: "Bus" }, { id: "surveys", label: "Opinions" }, { id: "lost-found", label: "Lost & Found" }] },
   { label: "Academics", sections: [{ id: "curriculum", label: "Curriculum" }, { id: "dates", label: "Holidays & Dates" }] },
-  { label: "Features", sections: [{ id: "split", label: "Split & Spend" }, { id: "home", label: "Home Page" }] },
   { label: "Website", sections: [{ id: "visibility", label: "Pages & Notices" }, { id: "order", label: "Navigation Order" }, { id: "settings", label: "Settings & Health" }] },
 ];
 const ADMIN_SECTIONS = ADMIN_SECTION_GROUPS.flatMap((group) => group.sections);
@@ -223,9 +222,6 @@ function setSection(section) {
   byId("sectionVisibilityPanel")?.classList.toggle("is-admin-section-hidden", section !== "visibility");
   byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "order");
   byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "settings");
-  FEATURE_PANELS.forEach((config) => {
-    byId(`featurePanel-${config.id}`)?.classList.toggle("is-admin-section-hidden", section !== config.id);
-  });
 
   if (section === "traffic") {
     void loadOverviewData();
@@ -251,10 +247,9 @@ function setSection(section) {
   if (section === "messages") void loadPrivateMessagesAdmin();
   if (section === "curriculum") loadCurriculumAdmin();
   if (section === "dates") void loadAcademicDatesAdmin();
-  if (section === "visibility") void loadPageNotices();
+  if (section === "visibility") { void loadPageNotices(); FEATURE_PANELS.forEach((config) => void loadFeaturePanel(config.id)); }
   if (section === "order") void loadOrder();
   if (section === "settings") void loadSettings();
-  if (FEATURE_PANELS.some((config) => config.id === section)) void loadFeaturePanel(section);
 
   document.querySelectorAll("[data-section]").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.section === section);
@@ -427,12 +422,12 @@ async function loadExtendedInsights() {
 // controls: public/hidden visibility plus feature toggles stored in
 // site_settings and enforced by the client pages.
 const FEATURE_PANELS = [
-  { id: "split", label: "Split & Spend", blurb: "Expense tracking, bill splitting and UPI settlement. Page visibility lives in Pages & Notices.", toggles: [
+  { id: "split", label: "Split & Spend", blurb: "Expense tracking, bill splitting and UPI settlement.", toggles: [
     ["split_enabled", "Split & Spend enabled", "Turn the whole feature off for everyone."],
     ["split_shared_enabled", "Shared expenses", "Expenses split with @username friends appear on their accounts."],
     ["split_upi_enabled", "UPI settle buttons", "Show Pay via UPI buttons in balances."],
   ]},
-  { id: "home", label: "Home Page", blurb: "Home dashboard and first-visit experience. Page visibility lives in Pages & Notices.", toggles: [
+  { id: "home", label: "Home Page", blurb: "Home dashboard and first-visit experience.", toggles: [
     ["home_dashboard_enabled", "Campus dashboard", "Show the live meal / bus / laundry dashboard on Home."],
     ["onboarding_tutorial_enabled", "Onboarding tutorial", "Show the guided tour to new users."],
   ]},
@@ -443,7 +438,7 @@ function createFeaturePanels() {
     if (byId(`featurePanel-${config.id}`)) return;
     const panel = document.createElement("section");
     panel.id = `featurePanel-${config.id}`;
-    panel.className = "feature-admin is-admin-section-hidden";
+    panel.className = "feature-admin";
     const toggleRow = (key, label, detail) => `
       <div class="settings-toggle-card">
         <div><strong>${escapeHtml(label)}</strong><small>${escapeHtml(detail)}</small></div>
@@ -452,8 +447,7 @@ function createFeaturePanels() {
       </div>`;
     panel.innerHTML = `
       <div class="admin-panel-heading"><div>
-        <p class="section-kicker">FEATURE CONTROLS</p>
-        <h2>${escapeHtml(config.label)}</h2>
+        <h3>${escapeHtml(config.label)}</h3>
         <p>${escapeHtml(config.blurb)}</p>
       </div></div>
       <p id="featureMessage-${config.id}" class="settings-admin-message" role="status"></p>
@@ -486,7 +480,7 @@ function createFeaturePanels() {
           : "All Split & Spend data has been reset for everyone.";
       });
     }
-    byId("analyticsPanel").append(panel);
+    (byId("sectionVisibilityPanel") || byId("analyticsPanel")).append(panel);
     bindToggleButtons(panel);
     panel.querySelectorAll("[data-feature-setting]").forEach((button) => {
       const input = byId(button.dataset.toggleFor);
@@ -2091,7 +2085,12 @@ function createThemeVisibilityRow() {
 }
 
 function renderVisibility(panel, rows) {
-  const visibility = new Map(rows.map((row) => [row.section_key, row.is_public]));
+  // Only sections in the SITE_SECTIONS registry are listed; stale DB
+  // rows (e.g. removed features) never appear here.
+  const knownKeys = new Set(sections.map(([key]) => key));
+  const visibility = new Map(
+    rows.filter((row) => knownKeys.has(row.section_key)).map((row) => [row.section_key, row.is_public]),
+  );
   panel.querySelector(".section-visibility-list").replaceChildren(
     ...sections.map(([key, label]) => {
       const row = document.createElement("div");
@@ -2767,13 +2766,13 @@ async function initializeAdmin() {
   createBusPanel();
   createSurveyPanel();
   createLostFoundAdminPanel();
-  createFeaturePanels();
   addPanelToggle("lostFoundAdminPanel", "lost_found_submissions_enabled", "Submissions open", "When off, users cannot report new lost/found items.");
   addPanelToggle("surveyAdminPanel", "surveys_responses_enabled", "Responses open", "When off, users cannot submit opinion responses.");
   createPrivateMessagesAdminPanel();
   createDatesAdminPanel();
   initializeCurriculumAdmin();
   const visibilityPanel = byId("sectionVisibilityPanel") || createVisibilityPanel();
+  createFeaturePanels();
   createOrderPanel();
   createSettingsPanel();
 
