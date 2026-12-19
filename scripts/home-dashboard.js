@@ -1,10 +1,8 @@
-import {
-  DEFAULT_MESS_TIMINGS,
-  createMessMenuDataFromTable,
-  isValidMessMenuData,
-} from "./mess-menu-data.js";
+import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
+import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
 
 const MESS_CACHE_KEY = "thedayboard-mess-menu-v1";
+const BUS_CACHE_KEY = "thedayboard-bus-schedule-v1";
 const LAUNDRY_CACHE_KEY = "thedayboard-laundry-ready-token-v1";
 const dashboard = document.querySelector("#campusDashboard");
 if (dashboard) {
@@ -23,11 +21,6 @@ if (dashboard) {
     detail.textContent = navigator.onLine ? "Open this page to check again." : "Connect to refresh live status.";
   }
 
-  async function getPageDocument(path) {
-    const response = await fetch(path);
-    if (!response.ok) throw new Error(`${path} could not be loaded (${response.status}).`);
-    return new DOMParser().parseFromString(await response.text(), "text/html");
-  }
 
   function formatTime(value) {
     const [hour, minute] = value.split(":").map(Number);
@@ -81,8 +74,7 @@ if (dashboard) {
   }
 
   async function loadMeal() {
-    const page = await getPageDocument("mess-menu.html");
-    let data = createMessMenuDataFromTable(page.getElementById("messMenuSource"));
+    let data = DEFAULT_MESS_MENU;
     try {
       const cachedMenu = JSON.parse(localStorage.getItem(MESS_CACHE_KEY) || "null");
       if (isValidMessMenuData(cachedMenu)) data = cachedMenu;
@@ -107,58 +99,13 @@ if (dashboard) {
       .catch((error) => console.warn("Live mess settings could not be loaded; showing the built-in menu.", error));
   }
 
-  function parseBusTime(value) {
-    const normalized = value.trim().toLowerCase();
-    if (normalized.includes("noon")) return 12 * 60;
-    const match = normalized.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/);
-    if (!match) return null;
-    let hour = Number(match[1]);
-    const minute = Number(match[2] ?? 0);
-    if (hour > 23 || minute > 59) return null;
-    if (match[3]) {
-      if (hour < 1 || hour > 12) return null;
-      hour = (hour % 12) + (match[3] === "pm" ? 12 : 0);
-    }
-    return hour * 60 + minute;
-  }
-
-  function daysForSchedule(value, fallback) {
-    const normalized = value.toLowerCase();
-    if (normalized.includes("monday to friday") || normalized.includes("weekdays")) return [1, 2, 3, 4, 5];
-    const weekdays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-    const days = weekdays.flatMap((day, index) => normalized.includes(day) ? [index] : []);
-    return days.length ? days : fallback;
-  }
-
-  function readBusEntries(page) {
-    const entries = [];
-    [
-      { id: "weekdayScheduleSource", defaultDays: [1, 2, 3, 4, 5] },
-      { id: "weekendScheduleSource", defaultDays: [0, 6] },
-    ].forEach(({ id, defaultDays }) => {
-      const table = page.getElementById(id);
-      if (!table) return;
-      const headers = [...table.tHead.rows[0].cells].map((cell) => cell.textContent.trim().toLowerCase());
-      const fromIndex = headers.indexOf("from");
-      const toIndex = headers.indexOf("to");
-      const timeIndex = headers.indexOf("time");
-      const daysIndex = headers.indexOf("runs on");
-      [...table.tBodies[0].rows].forEach((row) => {
-        const cells = [...row.cells].map((cell) => cell.textContent.trim());
-        const time = parseBusTime(cells[timeIndex] ?? "");
-        if (time === null) return;
-        const days = daysForSchedule(cells[daysIndex] ?? "", defaultDays);
-        entries.push({ from: cells[fromIndex], to: cells[toIndex], time, days });
+  function renderBus(schedule) {
+    const entries = [...schedule.weekday, ...schedule.weekend]
+      .filter((entry) => entry.from === "LNMIIT" && (entry.to === "Raja Park" || entry.to === "Ajmeri Gate"))
+      .map((entry) => {
+        const [hour, minute] = entry.time.split(":").map(Number);
+        return { ...entry, minutes: hour * 60 + minute };
       });
-    });
-    return entries;
-  }
-
-  async function loadBus() {
-    const page = await getPageDocument("bus-timings.html");
-    const entries = readBusEntries(page).filter((entry) =>
-      entry.from === "LNMIIT" && (entry.to === "Raja Park" || entry.to === "Ajmeri Gate"),
-    );
     const now = new Date();
     let next = null;
     for (let offset = 0; offset <= 7 && !next; offset += 1) {
@@ -168,7 +115,7 @@ if (dashboard) {
       entries.forEach((entry) => {
         if (!entry.days.includes(day.getDay())) return;
         const departure = new Date(day);
-        departure.setHours(Math.floor(entry.time / 60), entry.time % 60, 0, 0);
+        departure.setHours(Math.floor(entry.minutes / 60), entry.minutes % 60, 0, 0);
         if (departure <= now || (next && departure >= next.departure)) return;
         next = { ...entry, departure };
       });
@@ -176,7 +123,33 @@ if (dashboard) {
     if (!next) throw new Error("No upcoming bus departure was found.");
     const minutes = Math.ceil((next.departure.getTime() - now.getTime()) / 60000);
     busTarget.textContent = minutes < 1 ? "Leaving now" : formatDuration(minutes);
-    busDetail.textContent = `To ${next.to} · ${formatTime(`${String(Math.floor(next.time / 60)).padStart(2, "0")}:${String(next.time % 60).padStart(2, "0")}`)}`;
+    busDetail.textContent = `To ${next.to} \u00b7 ${formatTime(next.time)}`;
+  }
+
+  async function loadBus() {
+    let schedule = DEFAULT_BUS_SCHEDULE;
+    try {
+      const cached = JSON.parse(localStorage.getItem(BUS_CACHE_KEY) || "null");
+      if (isValidBusSchedule(cached)) schedule = cached;
+    } catch (error) {
+      console.warn("Saved offline bus schedule could not be read.", error);
+    }
+    renderBus(schedule);
+    import("./supabase.js")
+      .then(({ supabase }) => supabase.from("site_settings").select("value").eq("key", "bus_schedule_data").maybeSingle())
+      .then(({ data: setting, error }) => {
+        if (error) throw error;
+        if (!setting?.value) return;
+        const saved = JSON.parse(setting.value);
+        if (!isValidBusSchedule(saved)) throw new Error("Saved bus schedule has an invalid format.");
+        renderBus(saved);
+        try {
+          localStorage.setItem(BUS_CACHE_KEY, JSON.stringify(saved));
+        } catch (error) {
+          console.warn("Live bus schedule could not be saved for offline viewing.", error);
+        }
+      })
+      .catch((error) => console.warn("Live bus schedule could not be loaded; showing the built-in schedule.", error));
   }
 
   async function readLaundryStatus() {

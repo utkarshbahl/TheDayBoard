@@ -2,7 +2,8 @@ import { supabase } from "./supabase.js";
 import { sendPushEvent } from "./push-notifications.js?v=1";
 import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261217-registry-nav-v2";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
-import { MESS_DAYS, createMessMenuDataFromTable, isValidMessMenuData } from "./mess-menu-data.js";
+import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
+import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
 import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
@@ -28,7 +29,7 @@ let activeAdminSection = "traffic";
 const ADMIN_SECTION_GROUPS = [
   { label: "Dashboard", sections: [{ id: "traffic", label: "Overview" }] },
   { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }] },
-  { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "surveys", label: "Opinions" }, { id: "lost-found", label: "Lost & Found" }] },
+  { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "bus", label: "Bus" }, { id: "surveys", label: "Opinions" }, { id: "lost-found", label: "Lost & Found" }] },
   { label: "Academics", sections: [{ id: "curriculum", label: "Curriculum" }, { id: "dates", label: "Holidays & Dates" }] },
   { label: "Website", sections: [{ id: "visibility", label: "Pages & Notices" }, { id: "order", label: "Navigation Order" }, { id: "settings", label: "Settings & Health" }] },
 ];
@@ -212,6 +213,7 @@ function setSection(section) {
   byId("accessLogsPanel")?.classList.toggle("is-admin-section-hidden", section !== "logs");
   byId("laundryAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "laundry");
   byId("messAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "mess");
+  byId("busAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "bus");
   byId("surveyAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "surveys");
   byId("lostFoundAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "lost-found");
   byId("privateMessagesAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "messages");
@@ -236,6 +238,7 @@ function setSection(section) {
   if (section === "logs") void loadAccessLogs(true);
   if (section === "laundry") void loadLaundryAdmin();
   if (section === "mess") void loadMessSettings();
+  if (section === "bus") void loadBusSettings();
   if (section === "surveys" && !surveyResultsLoaded) {
     surveyResultsLoaded = true;
     void loadSurveyResults();
@@ -1105,7 +1108,7 @@ function createMessPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">MESS MANAGEMENT</p>
       <h2>Mess menu &amp; timings</h2>
-      <p>Update meal times, shared items, and the 7-day menu. Filter by meal below or reset to the built-in HTML table.</p>
+      <p>Update meal times, shared items, and the 7-day menu. Filter by meal below or reset to the built-in default menu.</p>
     </div>
     <div id="messMealTabs" class="mess-meal-tabs" role="tablist" aria-label="Filter mess meals"></div>
     <form id="messSettingsForm">
@@ -1133,11 +1136,7 @@ function createMessPanel() {
 }
 
 async function loadDefaultMessSettings() {
-  const response = await fetch("mess-menu.html");
-  if (!response.ok) throw new Error(`The current mess menu could not be loaded (${response.status}).`);
-  const markup = await response.text();
-  const page = new DOMParser().parseFromString(markup, "text/html");
-  return createMessMenuDataFromTable(page.getElementById("messMenuSource"));
+  return structuredClone(DEFAULT_MESS_MENU);
 }
 
 function applyMessMealFilter() {
@@ -1258,6 +1257,103 @@ async function saveMessSettings(event) {
   }
   byId("messAdminPanel").dataset.loaded = "true";
   message.textContent = "Mess menu and times saved.";
+}
+
+// --- Bus Schedule ---
+
+function createBusPanel() {
+  const panel = document.createElement("section");
+  panel.id = "busAdminPanel";
+  panel.className = "mess-admin is-admin-section-hidden";
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">BUS MANAGEMENT</p>
+      <h2>Bus timings</h2>
+      <p>One departure per line: <code>06:00 LNMIIT &gt; Raja Park</code>. Weekday lines run Monday to Friday and weekend lines Saturday to Sunday unless you add days, e.g. <code>07:00 LNMIIT &gt; Ajmeri Gate (Mon)</code>.</p>
+    </div>
+    <form id="busSettingsForm">
+      <label>Weekday departures<textarea id="busWeekdayText" rows="18" spellcheck="false"></textarea></label>
+      <label>Weekend departures<textarea id="busWeekendText" rows="14" spellcheck="false"></textarea></label>
+      <div class="mess-admin-actions">
+        <button type="submit" class="admin-primary-btn">Save bus timings</button>
+        <button type="button" id="resetBusDefault" class="admin-secondary-btn">Load built-in default schedule</button>
+        <p id="busSettingsMessage" role="status"></p>
+      </div>
+    </form>
+  `;
+  byId("analyticsPanel").append(panel);
+  byId("busSettingsForm").addEventListener("submit", saveBusSettings);
+  byId("resetBusDefault").addEventListener("click", () => {
+    renderBusSettings(structuredClone(DEFAULT_BUS_SCHEDULE));
+    byId("busSettingsMessage").textContent = "Loaded built-in schedule defaults. Click Save to publish.";
+  });
+  return panel;
+}
+
+function renderBusSettings(schedule) {
+  byId("busWeekdayText").value = busScheduleToText(schedule.weekday);
+  byId("busWeekendText").value = busScheduleToText(schedule.weekend);
+}
+
+async function loadBusSettings() {
+  const panel = byId("busAdminPanel");
+  const message = byId("busSettingsMessage");
+  if (!panel || panel.dataset.loaded === "true") return;
+  message.textContent = "Loading current bus schedule...";
+  let result;
+  try {
+    result = await supabase.from("site_settings").select("value").eq("key", "bus_schedule_data").maybeSingle();
+  } catch (error) {
+    message.textContent = "Bus settings could not be loaded. Check your connection and try again.";
+    console.error("Bus settings could not be loaded.", error);
+    return;
+  }
+  if (result.error) {
+    message.textContent = `Bus settings could not be loaded: ${result.error.message}`;
+    return;
+  }
+  try {
+    const data = result.data?.value ? JSON.parse(result.data.value) : structuredClone(DEFAULT_BUS_SCHEDULE);
+    if (!isValidBusSchedule(data)) throw new Error("The saved bus schedule has an invalid format.");
+    renderBusSettings(data);
+    panel.dataset.loaded = "true";
+    message.textContent = result.data?.value
+      ? "Saved schedule loaded."
+      : "Built-in schedule loaded. Save your changes to publish them (run supabase-migration-bus-schedule.sql first if saving fails).";
+  } catch (error) {
+    message.textContent = `Bus settings could not be prepared: ${error.message}`;
+  }
+}
+
+async function saveBusSettings(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  const message = byId("busSettingsMessage");
+  let data;
+  try {
+    data = {
+      weekday: parseBusScheduleText(byId("busWeekdayText").value, [1, 2, 3, 4, 5]),
+      weekend: parseBusScheduleText(byId("busWeekendText").value, [0, 6]),
+    };
+  } catch (error) {
+    message.textContent = error.message;
+    return;
+  }
+  if (!isValidBusSchedule(data)) {
+    message.textContent = "Check the schedule format and try again.";
+    return;
+  }
+  button.disabled = true;
+  message.textContent = "Saving bus timings...";
+  const error = await saveSiteSettingsPairs([{ key: "bus_schedule_data", value: JSON.stringify(data) }]);
+  button.disabled = false;
+  if (error) {
+    message.textContent = `Bus timings could not be saved: ${error.message}. Run supabase-migration-bus-schedule.sql in Supabase first.`;
+    return;
+  }
+  byId("busAdminPanel").dataset.loaded = "true";
+  message.textContent = "Bus timings saved.";
 }
 
 // --- Campus Opinions / Surveys ---
@@ -2527,6 +2623,7 @@ async function initializeAdmin() {
   createAccessLogsPanel();
   createLaundryPanel();
   createMessPanel();
+  createBusPanel();
   createSurveyPanel();
   createLostFoundAdminPanel();
   createPrivateMessagesAdminPanel();

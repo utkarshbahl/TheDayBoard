@@ -1,5 +1,4 @@
-import { isValidMessMenuData, renderMessMenuTable } from "./mess-menu-data.js";
-import "./service-tables.js?v=20261212a";
+import { DEFAULT_MESS_MENU, isValidMessMenuData, renderMessMenuTable } from "./mess-menu-data.js";
 
 const table = document.getElementById("messMenuSource");
 const status = document.getElementById("messMenuStatus");
@@ -63,5 +62,11 @@ async function loadSavedMessMenu() {
   }
 }
 
+// The table in mess-menu.html is an empty shell now; render the built-in
+// menu first, then let cached/Supabase data replace it. service-tables.js
+// builds the today/next-meal views from the table, so it loads after the
+// first render and re-renders on "mess-menu-updated".
+if (table) renderMessMenuTable(table, DEFAULT_MESS_MENU);
 restoreCachedMenu();
+import("./service-tables.js?v=20261212a");
 loadSavedMessMenu().catch((error) => showLoadError("Saved mess menu request failed.", error));

@@ -39,23 +39,6 @@ export function isValidMessMenuData(data) {
   );
 }
 
-export function createMessMenuDataFromTable(table) {
-  const rows = [...(table?.tBodies[0]?.rows ?? [])];
-  if (!rows.length || rows.length % 2 !== 0) throw new Error("The current mess menu table is incomplete.");
-  const meals = [];
-  for (let index = 0; index < rows.length; index += 2) {
-    const sharedRow = rows[index];
-    const dailyRow = rows[index + 1];
-    meals.push({
-      name: sharedRow.cells[0]?.textContent.trim() ?? "",
-      shared: sharedRow.cells[1]?.textContent.trim() ?? "",
-      dailyItems: [...dailyRow.cells].slice(1).map((cell) => cell.textContent.trim()),
-    });
-  }
-  const data = { meals, timings: JSON.parse(JSON.stringify(DEFAULT_MESS_TIMINGS)) };
-  if (!isValidMessMenuData(data)) throw new Error("The current mess menu table has an unexpected format.");
-  return data;
-}
 
 export function renderMessMenuTable(table, data) {
   if (!table || !isValidMessMenuData(data)) throw new Error("The saved mess menu has an invalid format.");
@@ -83,3 +66,65 @@ export function renderMessMenuTable(table, data) {
   table.tBodies[0].replaceChildren(rows);
   table.dataset.mealTimes = JSON.stringify(data.timings);
 }
+
+// Built-in fallback menu. The live menu is edited in Admin and stored
+// in Supabase site_settings (mess_menu_data); this copy is only used
+// until that loads, or if it is unavailable. It used to be hardcoded
+// as a table in mess-menu.html.
+export const DEFAULT_MESS_MENU = {
+  meals: [
+    {
+      "name": "Breakfast",
+      "shared": "Bread (brown/white), butter (normal/peanut)* (L), jam (L), tea/coffee/milk (hot/cold), Bournvita, sugar, fruit (one piece), cornflakes/oats",
+      "dailyItems": [
+        "Sprouts, omelet (L) / idly sambhar, coconut chutney",
+        "Boiled chana chat, aloo paratha, curd, garlic chutney, ketchup",
+        "Sprouts, boiled eggs (L) / sambhar vada, coconut chutney",
+        "Boiled moong chat, boiled eggs (L) / bedami puri, aloo sabji",
+        "Sprouts, omelet (L) / namkeen poha, jalebi",
+        "Sprouts, omelet (L) / dosa sambhar, coconut chutney",
+        "Sprouts, omelet (L) / samosa (L), jalebi, green chutney, imli chutney"
+      ]
+    },
+    {
+      "name": "Lunch",
+      "shared": "Salad (any two of cucumber, onion, tomato, beetroot, radish, carrot), plain & butter roti, missi roti",
+      "dailyItems": [
+        "Matar paneer, dal arhar, boondi raita (L), veg pulao, lemon pickle, fryums (L)",
+        "Gajar sangri matar, dal makhani, veg Manchow soup (L), pudina rice, mixed pickle, chikki (L), papad (L)",
+        "Lauki tamatar, rajma, palak boondi raita (L), plain rice, mixed pickle, besan burfi (L), fryums (L)",
+        "Aloo bhujia, kadhi pakora, jeera rice, lemon pickle, papad (L)",
+        "Dry chhole masala, dal fry, Schezwan rice, mixed pickle, angoori petha (L), fryums (L)",
+        "Bati, mix dal, mirch ka salan, chhach (L), veg biryani, lemon pickle, papad (L)",
+        "Panjabi chhole, masala mirch, lassi (L), lemon rice, bhature, mixed pickle, papad (L)"
+      ]
+    },
+    {
+      "name": "Snacks",
+      "shared": "Tea, coffee",
+      "dailyItems": [
+        "Dahi puri with aloo (6 pcs), green chutney, imli chutney",
+        "Dabeli, green chutney, ketchup",
+        "Veg Maggi",
+        "Aloo tikki (2 pcs), green chutney, imli chutney, chopped onion",
+        "Moong dal chila (2 pcs), green chutney, ketchup",
+        "Namkeen sewaiyan, ketchup",
+        "Chana chaat"
+      ]
+    },
+    {
+      "name": "Dinner",
+      "shared": "Salad (any one of cucumber, tomato, beetroot, radish, carrot, onion), plain & butter roti, roasted papad (L)",
+      "dailyItems": [
+        "Gobhi aloo matar sabji, dal urad tadka, aloo pyaz pulao, palak puri, lemon pickle, sama rice kheer (L)",
+        "Veg kofta, masoor daal, tawa pulao, mixed pickle, imarti (L)",
+        "Palak paneer, dal arhar, jeera rice, lemon pickle, gulab jamun (L)",
+        "Methi matar masala, dal makhani, makke ki roti, pudina rice, mixed pickle, gud, tomato soup (L)",
+        "Fried aloo pyaaz, dal fry, plain rice, mixed pickle, moong dal halwa (L)",
+        "Kadhai paneer, dal urad fry, jeera rice, lemon pickle, peda (L)",
+        "Bathua ki kadhi, mooli bhujia, dum biryani, lemon pickle, rasgulla (L)"
+      ]
+    }
+  ],
+  timings: DEFAULT_MESS_TIMINGS,
+};
