@@ -7,9 +7,9 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--space-5);
   padding-top: 10px;
-  margin-bottom: 24px;
+  margin-bottom: var(--space-6);
 }
 
 .home-heading h1 {
@@ -31,13 +31,13 @@
   display: inline-flex;
   align-items: center;
   gap: 11px;
-  padding: 8px 14px 8px 8px;
+  padding: var(--space-2) 14px var(--space-2) var(--space-2);
   border: 1px solid var(--glass-border);
   border-radius:var(--radius-pill);
   background: var(--glass);
   color: var(--ink);
   text-decoration: none;
-  box-shadow: var(--glass-highlight), 0 8px 22px rgba(35, 42, 49, .08);
+  box-shadow: var(--glass-highlight), 0 8px 22px color-mix(in srgb,var(--ink) 8%,transparent);
   backdrop-filter: blur(16px) saturate(135%);
   -webkit-backdrop-filter: blur(16px) saturate(135%);
   transition: transform .18s ease, border-color .18s ease;
@@ -112,12 +112,12 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   margin-bottom: 14px;
 }
 
 .dashboard-heading .section-kicker {
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-1);
 }
 
 .dashboard-heading > p {
@@ -136,7 +136,7 @@
 .dashboard-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .dashboard-card {
@@ -160,7 +160,7 @@
 .dashboard-card:hover,
 .dashboard-card:focus-visible {
   border-color: var(--accent);
-  box-shadow: var(--glass-highlight), 0 14px 28px rgba(35, 42, 49, .12);
+  box-shadow: var(--glass-highlight), 0 14px 28px color-mix(in srgb,var(--ink) 12%,transparent);
   transform: translateY(-2px);
   outline: none;
 }
@@ -183,7 +183,7 @@
   display: -webkit-box;
   overflow: hidden;
   margin-top: 6px;
-  padding-right: 20px;
+  padding-right: var(--space-5);
   color: var(--muted);
   font-size: 11px;
   line-height: 1.4;
@@ -207,13 +207,13 @@
 }
 
 .dashboard-status:not(:empty) {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 /* Quick Access Shortcuts */
 .quick-access {
-  margin-bottom: 24px;
-  padding: 18px 20px;
+  margin-bottom: var(--space-6);
+  padding: 18px var(--space-5);
   border: 1px solid var(--glass-border);
   border-radius: 16px;
   background: var(--glass);
@@ -226,7 +226,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .quick-access-heading .section-kicker {
@@ -252,12 +252,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 10px;
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 .quick-access-link {
   display: block;
-  padding: 12px 14px;
+  padding: var(--space-3) 14px;
   border: 1px solid var(--glass-border);
   border-radius: 12px;
   background: var(--glass-strong);
@@ -289,7 +289,7 @@
   display: flex;
   min-height: 140px;
   flex-direction: column;
-  padding: 18px 52px 16px 18px;
+  padding: 18px 52px var(--space-4) 18px;
   border: 1px solid var(--glass-border);
   border-radius: 16px;
   background: var(--glass);
@@ -308,7 +308,7 @@
 .service-card:hover,
 .service-card:focus-visible {
   border-color: var(--accent);
-  box-shadow: var(--glass-highlight), 0 18px 36px rgba(35, 42, 49, .14);
+  box-shadow: var(--glass-highlight), 0 18px 36px color-mix(in srgb,var(--ink) 14%,transparent);
   transform: translateY(-3px);
   outline: none;
 }
@@ -321,7 +321,7 @@
 
 .service-card strong {
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: var(--space-4);
   font-size: clamp(19px, 2.2vw, 24px);
   letter-spacing: -.9px;
   line-height: 1.15;
@@ -393,7 +393,7 @@ html[data-theme="dusk"] .quick-access-heading button:hover {
 
 @media (max-width: 700px) {
   .home-page {
-    padding-top: 24px;
+    padding-top: var(--space-6);
     padding-bottom: 60px;
   }
   .home-heading {
@@ -411,9 +411,9 @@ html[data-theme="dusk"] .quick-access-heading button:hover {
     letter-spacing: -1.4px;
   }
   .campus-dashboard {
-    padding: 16px;
+    padding: var(--space-4);
     border-radius: 16px;
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5);
   }
   .campus-dashboard.wrap {
     width: min(calc(100% - 36px), 1160px);
@@ -432,9 +432,9 @@ html[data-theme="dusk"] .quick-access-heading button:hover {
     min-height: 78px;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto auto;
-    column-gap: 8px;
+    column-gap: var(--space-2);
     align-items: center;
-    padding: 12px 14px;
+    padding: var(--space-3) 14px;
   }
   .dashboard-label {
     grid-column: 1;
@@ -452,7 +452,7 @@ html[data-theme="dusk"] .quick-access-heading button:hover {
     grid-row: 1 / span 2;
     align-self: center;
     margin: 0;
-    padding: 0 20px 0 0;
+    padding: 0 var(--space-5) 0 0;
     text-align: right;
     -webkit-line-clamp: 2;
   }
@@ -507,7 +507,7 @@ html[data-theme="dusk"] .quick-access-heading button:hover {
 /* LNMIIT weather bubble — clear glass, sky accent */
 .weather-bubble {
   display: inline-flex; align-items: center; gap: 10px;
-  padding: 8px 16px 8px 12px; border: 1px solid var(--glass-border);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3); border: 1px solid var(--glass-border);
   border-radius: var(--radius-pill); background: var(--glass);
   box-shadow: var(--glass-highlight);
   backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
@@ -519,6 +519,6 @@ html[data-theme="dusk"] .quick-access-heading button:hover {
 .weather-copy small { color: var(--muted); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 640px) {
   .dashboard-heading { flex-wrap: wrap; }
-  .weather-bubble { padding: 6px 12px 6px 10px; }
+  .weather-bubble { padding: 6px var(--space-3) 6px 10px; }
   .weather-copy small { white-space: normal; }
 }
