@@ -1256,8 +1256,6 @@ html[data-theme="dusk"] .admin-page .curriculum-admin-actions #curriculumAdminSa
 body .nav,
 body .service-card,
 body .signin-card,
-body .notice-board,
-body .site-footer-update,
 body .dayboard-loader,
 body .split-card,
 body .lf-form-card,
@@ -1275,8 +1273,6 @@ body .lf-report-cta{
 html[data-theme="dusk"] body .nav,
 html[data-theme="dusk"] body .service-card,
 html[data-theme="dusk"] body .signin-card,
-html[data-theme="dusk"] body .notice-board,
-html[data-theme="dusk"] body .site-footer-update,
 html[data-theme="dusk"] body .dayboard-loader,
 html[data-theme="dusk"] body .split-card,
 html[data-theme="dusk"] body .lf-form-card,
@@ -1293,4 +1289,10 @@ body input:not([type=checkbox]):not([type=radio]):not([type=file]),
 body select,body textarea{
   -webkit-backdrop-filter:blur(12px) saturate(150%);
   backdrop-filter:blur(12px) saturate(150%);
+}
+
+/* Footer stays flat text — never a glass box. */
+body .site-footer-update{
+  background:transparent;border:0;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
 }
