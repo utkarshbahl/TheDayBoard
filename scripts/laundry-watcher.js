@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=1";
+import { sendPushEvent } from "./push-notifications.js?v=2";
 
 const MY_TOKEN_KEY = "dayboard-my-laundry-token-v1";
 

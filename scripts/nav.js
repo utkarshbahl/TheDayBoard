@@ -6,7 +6,7 @@ import "./traffic.js?v=20261217-traffic-refresh";
 import "./command-palette.js?v=6";
 import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js";
 import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261217-registry-nav-v2";
-import { mountPushNotifications } from "./push-notifications.js?v=1";
+import { mountPushNotifications } from "./push-notifications.js?v=2";
 import {
   clearCachedProfile,
   getInitials,
