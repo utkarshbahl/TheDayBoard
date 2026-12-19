@@ -1853,3 +1853,16 @@ html body .campus-dashboard .dashboard-card:hover{
 html body .campus-dashboard .dashboard-card:hover,
 html body .people-search .conversation-item:hover,
 html body .survey-card .survey-choice:hover{background:var(--glass-inner-hover)}
+
+/* Concentric nested panels: outer radius = inner radius + padding */
+html body .campus-dashboard{border-radius:calc(var(--radius-md) + 22px)}
+html body .campus-dashboard .dashboard-card{border-radius:var(--radius-md)}
+html body .academic-calendar{border-radius:calc(var(--radius-md) + 24px)}
+html body .academic-calendar .date-month,html body .calendar-highlights>div{border-radius:var(--radius-md)}
+html body .split-card{border-radius:calc(var(--radius-md) + 22px)}
+html body .split-card .split-balance-row,html body .split-card .split-expense-row{border-radius:var(--radius-md)}
+@media(max-width:700px){
+ html body .campus-dashboard{border-radius:calc(var(--radius-md) + 16px)}
+ html body .academic-calendar{border-radius:calc(var(--radius-md) + 17px)}
+ html body .split-card{border-radius:calc(var(--radius-md) + 18px)}
+}
