@@ -5,10 +5,7 @@ html { scroll-behavior: smooth; }
 body,
 .staff-page {
   min-height: 100dvh;
-  background:
-    radial-gradient(circle at 10% -8%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 34rem),
-    radial-gradient(circle at 92% 8%, color-mix(in srgb, var(--muted) 12%, transparent), transparent 28rem),
-    linear-gradient(155deg, var(--paper), var(--paper-alt)) !important;
+  background:var(--paper);
   background-attachment: fixed !important;
   color: var(--ink);
   font-family: var(--font-sans);
@@ -16,10 +13,7 @@ body,
 
 html[data-theme="dusk"] body,
 html[data-theme="dusk"] .staff-page {
-  background:
-    radial-gradient(circle at 10% -8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 36rem),
-    radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--muted) 10%, transparent), transparent 30rem),
-    linear-gradient(155deg, var(--paper), var(--paper-alt)) !important;
+  background:var(--paper);
   background-attachment: fixed !important;
 }
 
@@ -143,7 +137,7 @@ code, pre, kbd, .section-kicker {
 
 .campus-dropdown-label { color: var(--muted); }
 .campus-nav-link { border-radius: 12px; }
-.campus-nav-link:hover { background: color-mix(in srgb, var(--accent) 13%, transparent); }
+.campus-nav-link:hover { background:transparent; }
 .campus-nav-link[aria-current="page"] {
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);
@@ -496,7 +490,7 @@ html[data-theme="dusk"] .service-card-featured {
 .token-card { border-radius: 28px; }
 .token-card .token-label { color: var(--muted); }
 html[data-theme="dusk"] .token-card .token-label { color: var(--accent); opacity: 1; }
-html[data-theme="dusk"] .token-card .shine { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+html[data-theme="dusk"] .token-card .shine { background:transparent; }
 html[data-theme="dusk"] .check { background: var(--accent); color: var(--active-ink); }
 html[data-theme="dusk"] .eyebrow { color: var(--accent); }
 html[data-theme="dusk"] .eyebrow i {
@@ -1527,7 +1521,7 @@ body .menu-toggle:hover,
 body .lf-report-toggle:hover,
 body .curriculum-compare-toggle:hover,
 body .quick-nav-toggle:hover {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  background:transparent;
   border-color: var(--accent);
   color: var(--ink);
 }
@@ -1695,7 +1689,7 @@ body.admin-page .settings-toggle-card > .toggle-button[data-checked="true"]:hove
 body.admin-page .survey-toggle-card > .toggle-button[data-checked="true"]:hover,
 body.admin-page .settings-toggle-card > .toggle-button[data-checked="false"]:hover,
 body.admin-page .survey-toggle-card > .toggle-button[data-checked="false"]:hover {
-  background: color-mix(in srgb, var(--accent) 22%, transparent) !important;
+  background:transparent;
   border-color: var(--accent) !important;
   color: var(--ink) !important;
 }

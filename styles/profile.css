@@ -125,7 +125,7 @@
 .profile-sync-pill[data-dirty="true"] {
   border-color: var(--accent);
   color: var(--ink);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background:transparent;
 }
 
 .profile-id-hero {
