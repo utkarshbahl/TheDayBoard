@@ -57,7 +57,7 @@ async function init() {
   const collapsed = store.get("dayboard-modern-sidebar-collapsed", false);
   const pins = store.get("dayboard-modern-pins", []);
   const closedGroups = store.get("dayboard-modern-closed-groups", []);
-  const allItems = NAV_GROUPS.flatMap((g) => g.items).filter((i) => !i.adminOnly || isAdmin);
+  const allItems = NAV_GROUPS.flatMap((g) => g.items).filter((i) => !i.adminOnly);
   const itemHtml = (item) => {
     const active = item.route === current || (item.route === "/" && current === "/index");
     const pinned = pins.includes(item.id);
@@ -79,7 +79,6 @@ async function init() {
     <div class="m-topbar-actions">
       <button type="button" class="m-search-pill" data-m-search>${svg("search")}<span>Search</span><kbd>Ctrl K</kbd></button>
       <button type="button" class="m-icon-btn m-bell" data-m-alerts aria-label="Alerts" aria-expanded="false">${svg("bell")}<span class="m-badge m-badge-dot" data-m-alert-dot hidden></span></button>
-      ${isAdmin ? `<button type="button" class="m-ui-toggle" data-m-ui-toggle aria-label="Switch whole site to classic UI (admin)"><span>Classic</span><span class="is-on">Modern</span></button>` : ""}
       <button type="button" class="m-avatar-btn" data-m-profile aria-label="Profile menu" aria-expanded="false">
         <span class="m-avatar">${avatarUrl && isSafeAvatarUrl(avatarUrl) ? `<img src="${esc(avatarUrl)}" alt="">` : esc(getInitials(name))}</span>
       </button>
@@ -96,7 +95,6 @@ async function init() {
       <button type="button" role="menuitem" data-m-theme="system">System</button>
       <a role="menuitem" href="profile.html">Settings</a>
       <a role="menuitem" href="profile.html">Notification settings</a>
-      ${isAdmin ? `<a role="menuitem" href="admin.html">Admin Center</a>` : ""}
       ${session ? `<button type="button" role="menuitem" data-m-signout>Sign out</button>` : `<a role="menuitem" href="signin.html">Sign in</a>`}
     </div>
   </header>
@@ -104,7 +102,7 @@ async function init() {
     <nav class="m-sidebar-scroll"><div class="m-glide" aria-hidden="true"></div>
       ${pinnedItems.length ? `<div class="m-group"><div class="m-group-label">Pinned</div>${pinnedItems.map(itemHtml).join("")}</div>` : ""}
       ${NAV_GROUPS.filter((g) => g.id !== "more").map((group) => {
-        const items = group.items.filter((i) => !i.adminOnly || isAdmin);
+        const items = group.items.filter((i) => !i.adminOnly);
         if (!items.length) return "";
         const closed = closedGroups.includes(group.id);
         return `<div class="m-group" data-group="${group.id}">
@@ -182,12 +180,6 @@ async function init() {
   document.addEventListener("click", (e) => { if (!shell.contains(e.target)) closePanels(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePanels(); });
 
-  shell.querySelector("[data-m-ui-toggle]")?.addEventListener("click", async (e) => {
-    e.currentTarget.disabled = true;
-    const { switchUiVersion } = await import("./ui-mode-switch.js");
-    const ok = await switchUiVersion("classic");
-    if (!ok) e.currentTarget.disabled = false;
-  });
   import("./ui-mode-switch.js").then((m) => m.showPendingUiToast()).catch(() => {});
   shell.querySelector("[data-m-search]").addEventListener("click", async () => {
     const palette = await import("./command-palette.js");
@@ -320,7 +312,7 @@ async function init() {
 
   const groupCards = (groupId) => {
     const g = NAV_GROUPS.find((x) => x.id === groupId);
-    const items = (g?.items || []).filter((i) => !i.adminOnly || isAdmin);
+    const items = (g?.items || []).filter((i) => !i.adminOnly);
     return `<div class="m-group-cards">${items.map((i) =>
       `<a class="m-group-card" href="${i.route}.html">${svg(i.icon)}<span><strong>${esc(i.label)}</strong><small>${esc(g.label || "")}</small></span></a>`).join("")}</div>`;
   };
@@ -331,7 +323,6 @@ async function init() {
       <button type="button" data-m-sheet-theme>Toggle theme</button>
       <a href="profile.html">Profile</a>
       <a href="profile.html">Settings</a>
-      ${isAdmin ? `<a href="admin.html">Admin Center</a>` : ""}
     </div>`;
   shell.querySelectorAll("[data-m-tab]").forEach((tab) => tab.addEventListener("click", () => {
     const id = tab.dataset.mTab;

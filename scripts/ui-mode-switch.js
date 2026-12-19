@@ -52,7 +52,7 @@ export async function switchUiVersion(next) {
   try {
     localStorage.setItem(CACHE_KEY, next);
     sessionStorage.setItem(PENDING_TOAST_KEY,
-      next === "modern" ? "Modern UI is now live for everyone." : "Classic UI is now live for everyone.");
+      next === "modern" ? "Modern UI is now live for everyone." : next === "modern_admin_preview" ? "Modern UI preview is on for admins only." : "Classic UI is now live for everyone.");
   } catch { /* ignore */ }
   document.documentElement.dataset.uiSetting = next;
   document.documentElement.dataset.ui = next;

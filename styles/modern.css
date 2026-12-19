@@ -325,3 +325,5 @@ html[data-ui="modern"] .cmdk-cheat-row{display:flex;justify-content:space-betwee
 @media (prefers-reduced-motion:reduce){
   ::view-transition-old(root),::view-transition-new(root){animation:none}
 }
+.ui-version-switch{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.ui-version-switch .is-active{background:var(--ink);color:var(--on-dark)}
