@@ -5,6 +5,8 @@
 // database/migrations/supabase-migration-split-spend.sql), the same
 // data blob syncs to Supabase so it follows the user across devices.
 // Until that migration is run, sync silently stays off.
+import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js";
+
 const STORAGE_KEY = "thedayboard-split-spend-v1";
 
 const byId = (id) => document.getElementById(id);
@@ -70,6 +72,8 @@ async function initSync() {
       setSyncStatus("Saved on this device. Sign in to sync across devices.");
       return;
     }
+    void loadOwnProfile();
+    void refreshFriendProfiles();
     const { data: row, error } = await supabase
       .from("split_expenses")
       .select("data, updated_at")
@@ -91,6 +95,63 @@ async function initSync() {
   } catch (error) {
     console.warn("Split & Spend sync could not start.", error);
     setSyncStatus("Saved on this device.");
+  }
+}
+
+// Friends can be linked to existing DayBoard profiles (@username +
+// profile photo, same system as People & Messages) or plain names.
+function avatarHtml(person, small = false) {
+  const cls = `split-avatar${small ? " split-avatar-sm" : ""}`;
+  if (person?.avatar_url && isSafeAvatarUrl(person.avatar_url)) {
+    return `<span class="${cls}"><img src="${escapeHtml(person.avatar_url)}" alt=""></span>`;
+  }
+  return `<span class="${cls}" aria-hidden="true">${escapeHtml(getInitials(person?.name, person?.username))}</span>`;
+}
+const friendLabel = (friend) =>
+  friend.username ? `${friend.name} <small>@${escapeHtml(friend.username)}</small>` : escapeHtml(friend.name);
+
+async function loadOwnProfile() {
+  const slot = byId("splitOwnProfile");
+  if (!slot || !userId) return;
+  let profile = readCachedProfile(userId);
+  if (!profile?.username) {
+    const { data: row } = await supabase
+      .from("user_profiles")
+      .select("display_name, username, avatar_url")
+      .eq("id", userId)
+      .maybeSingle();
+    profile = row || profile;
+  }
+  if (!profile) return;
+  const name = profile.display_name || (profile.username ? `@${profile.username}` : "Your profile");
+  slot.innerHTML = `${avatarHtml({ name, username: profile.username, avatar_url: profile.avatar_url })}
+    <div><strong>${escapeHtml(name)}</strong><small>${profile.username ? `@${escapeHtml(profile.username)}` : "Set an @username in Profile to split by username"}</small></div>`;
+  slot.hidden = false;
+}
+
+// Keep linked friends' names/photos fresh from their DayBoard profiles.
+async function refreshFriendProfiles() {
+  const linked = data.friends.filter((friend) => friend.username);
+  if (!linked.length || !supabase) return;
+  let changed = false;
+  for (const friend of linked) {
+    try {
+      const { data: rows } = await supabase.rpc("lookup_profile_by_username", { p_username: friend.username });
+      const person = rows?.[0];
+      if (!person) continue;
+      const name = person.display_name || `@${person.username}`;
+      if (friend.name !== name || friend.avatar_url !== (person.avatar_url || "")) {
+        friend.name = name;
+        friend.avatar_url = person.avatar_url || "";
+        changed = true;
+      }
+    } catch (error) {
+      console.warn("Friend profile refresh failed.", error);
+    }
+  }
+  if (changed) {
+    saveLocal();
+    render();
   }
 }
 
@@ -174,7 +235,8 @@ function render() {
           ? `<a class="split-upi-btn" href="upi://pay?pa=${encodeURIComponent(friend.upi)}&pn=${encodeURIComponent(friend.name)}&am=${Math.abs(value).toFixed(2)}&cu=INR&tn=${encodeURIComponent("Split & Spend settlement")}">Pay via UPI</a>`
           : "";
         return `<div class="split-balance-row">
-          <div><strong>${escapeHtml(friend.name)}</strong>
+          ${avatarHtml(friend)}
+          <div><strong>${friendLabel(friend)}</strong>
           <small>${owesYou ? "owes you" : "you owe"}</small></div>
           <span class="${owesYou ? "is-positive" : "is-negative"}">${money(value)}</span>
           ${upiLink}
@@ -186,7 +248,7 @@ function render() {
   // Friends + groups chips, form selects
   byId("splitFriendList").innerHTML = data.friends.length
     ? data.friends.map((friend) =>
-        `<span class="split-chip">${escapeHtml(friend.name)}${friend.upi ? "" : " (no UPI)"}
+        `<span class="split-chip">${avatarHtml(friend, true)}${friendLabel(friend)}${friend.upi ? "" : " (no UPI)"}
           <button type="button" data-remove-friend="${friend.id}" aria-label="Remove ${escapeHtml(friend.name)}">&times;</button></span>`).join("")
     : `<p class="split-empty">No friends yet.</p>`;
   byId("splitGroupList").innerHTML = data.groups.map((group) =>
@@ -216,7 +278,7 @@ function render() {
   );
   byId("expenseSplitWith").innerHTML = data.friends.length
     ? data.friends.map((friend) =>
-        `<label class="split-chip split-chip-check"><input type="checkbox" value="${friend.id}" ${checked.has(friend.id) ? "checked" : ""}> ${escapeHtml(friend.name)}</label>`).join("")
+        `<label class="split-chip split-chip-check"><input type="checkbox" value="${friend.id}" ${checked.has(friend.id) ? "checked" : ""}> ${avatarHtml(friend, true)} ${friendLabel(friend)}</label>`).join("")
     : `<p class="split-empty">Add friends below to split with them. Solo expenses still count towards your spending.</p>`;
 
   // Category totals (this month, my share)
@@ -279,11 +341,51 @@ byId("splitExpenseForm").addEventListener("submit", (event) => {
   render();
 });
 
-byId("splitFriendForm").addEventListener("submit", (event) => {
+byId("splitFriendForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const name = byId("friendName").value.trim();
-  if (!name) return;
-  data.friends.push({ id: uid(), name, upi: byId("friendUpi").value.trim() });
+  const raw = byId("friendName").value.trim();
+  const upi = byId("friendUpi").value.trim();
+  const message = byId("splitFormMessage");
+  if (!raw) return;
+  if (raw.startsWith("@")) {
+    const username = raw.replace(/^@+/, "").toLowerCase();
+    if (!/^[a-z0-9][a-z0-9._-]{1,22}[a-z0-9]$/.test(username)) {
+      message.textContent = "Enter a valid @username (3–24 characters).";
+      return;
+    }
+    if (data.friends.some((friend) => friend.username === username)) {
+      message.textContent = `@${username} is already in your friends.`;
+      return;
+    }
+    try {
+      if (!supabase) ({ supabase } = await import("./supabase.js"));
+      const { data: rows, error } = await supabase.rpc("lookup_profile_by_username", { p_username: username });
+      if (error) throw error;
+      const person = rows?.[0];
+      if (!person) {
+        message.textContent = `No DayBoard profile found for @${username}. Add them by name instead, or check the spelling.`;
+        return;
+      }
+      if (userId && person.id === userId) {
+        message.textContent = "That's your own profile.";
+        return;
+      }
+      data.friends.push({
+        id: person.id,
+        name: person.display_name || `@${person.username}`,
+        username: person.username,
+        avatar_url: person.avatar_url || "",
+        upi,
+      });
+      message.textContent = `Added @${person.username}.`;
+    } catch (error) {
+      console.warn("Profile lookup failed.", error);
+      message.textContent = "Profile lookup failed. Check your connection, or add them by name.";
+      return;
+    }
+  } else {
+    data.friends.push({ id: uid(), name: raw, upi });
+  }
   saveLocal();
   event.target.reset();
   render();

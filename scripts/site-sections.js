@@ -79,7 +79,7 @@ export const SITE_SECTIONS = [
   {
     id: "split", path: "/split", title: "Split & Spend", trackTraffic: true,
     visibilityKey: "split", visibilityControl: true,
-    navigation: { path: "split.html", label: "Split", orderable: true },
+    verticalNavigation: { path: "split.html", label: "Split", iconPath: "M12 3v18M7 7.5c0-1.7 2.2-3 5-3s5 1.3 5 3-2 2.6-5 3.2-5 1.5-5 3.3 2.2 3 5 3 5-1.3 5-3", featureKey: "split", activePaths: ["split.html"] },
     homeCard: { title: "Split & Spend", description: "Track spending, split bills, settle with UPI." },
   },
   {
@@ -158,7 +158,7 @@ export const PAGE_SECTION_ROUTES = Object.fromEntries(
 );
 
 export const HOME_PAGE_CARDS = SITE_SECTIONS
-  .filter((section) => section.homeCard && section.navigation?.orderable)
+  .filter((section) => section.homeCard && (section.navigation?.orderable || section.verticalNavigation))
   .map((section) => ({
     id: section.id,
     path: section.path,

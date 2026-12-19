@@ -5,7 +5,7 @@
   <title>Split &amp; Spend | TheDayBoard</title>
   <meta name="description" content="Track spending, split bills with friends, and settle instantly with UPI.">
   <script src="scripts/site-shell.js?v=1" data-shell="head"></script>
-  <link rel="stylesheet" href="styles/split.css?v=1">
+  <link rel="stylesheet" href="styles/split.css?v=2">
 </head>
 <body>
   <script src="scripts/site-shell.js?v=1" data-shell="loader"></script><main>
@@ -15,6 +15,7 @@
         <p class="section-kicker">SPLIT &amp; SPEND</p>
         <h1>Money, sorted.</h1>
         <p>Add an expense in seconds, split it with friends, and settle with one UPI tap. <span id="splitSyncStatus" class="split-sync-status">Saved on this device.</span></p>
+        <div id="splitOwnProfile" class="split-own-profile" hidden></div>
       </header>
 
       <section class="split-summary" aria-label="Summary">
@@ -60,7 +61,7 @@
           <section class="split-card" aria-labelledby="friendsTitle">
             <h2 id="friendsTitle">Friends &amp; groups</h2>
             <form id="splitFriendForm" class="split-inline-form">
-              <input id="friendName" maxlength="40" required placeholder="Friend's name" aria-label="Friend's name">
+              <input id="friendName" maxlength="40" required placeholder="@username or friend's name" aria-label="Friend's username or name">
               <input id="friendUpi" maxlength="80" placeholder="UPI ID (optional)" aria-label="Friend's UPI ID">
               <button type="submit">Add friend</button>
             </form>
@@ -86,6 +87,6 @@
   </main>
   <footer class="wrap site-footer-update" data-site-footer></footer>
   <script type="module" src="scripts/nav.js?v=20261217-registry-nav-v3"></script>
-  <script type="module" src="scripts/split.js?v=1"></script>
+  <script type="module" src="scripts/split.js?v=2"></script>
 </body>
 </html>
