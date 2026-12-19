@@ -4,6 +4,19 @@ import { getInitials, isSafeAvatarUrl } from "./profile-utils.js";
 import { TABLES } from "./config.js";
 
 const list = document.querySelector("#conversationList");
+const isModernUi = document.documentElement.dataset.ui === "modern";
+const relativeTime = (value) => {
+  const then = Date.parse(value || "");
+  if (!Number.isFinite(then)) return "";
+  const mins = Math.max(0, Math.round((Date.now() - then) / 60000));
+  if (mins < 1) return "now";
+  if (mins < 60) return `${mins}m`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours}h`;
+  const days = Math.round(hours / 24);
+  if (days < 7) return `${days}d`;
+  return new Date(then).toLocaleDateString([], { day: "numeric", month: "short" });
+};
 if (list) {
   const thread = document.querySelector("#messageList");
   const heading = document.querySelector("#threadHeading");
@@ -191,6 +204,13 @@ if (list) {
       .filter(([userId]) => userId !== session.user.id)
       .flatMap(([, states]) => states)
       .filter((state) => state.active && state.mode);
+    if (isModernUi) {
+      const peerPresent = Object.keys(presence).some((userId) => userId !== session.user.id);
+      list.querySelectorAll(".conversation-item").forEach((row) => {
+        row.querySelector(".m-presence-dot")?.classList.toggle("is-online",
+          peerPresent && row.dataset.conversationId === typingConversationId);
+      });
+    }
     const mode = remoteStates.some((state) => state.mode === "overthinking")
       ? "overthinking"
       : remoteStates.length
@@ -492,9 +512,21 @@ if (list) {
         }
         await loadConversations();
       });
+      if (isModernUi) {
+        const dot = document.createElement("span");
+        dot.className = "m-presence-dot"; dot.setAttribute("aria-hidden", "true");
+        avatar.append(dot);
+      }
       const name = document.createElement("strong"); name.textContent = displayName;
       const nameLine = document.createElement("span"); nameLine.className = "conversation-name-line";
       nameLine.append(name);
+      if (isModernUi && conversation.last_message_at) {
+        const when = document.createElement("time");
+        when.className = "conversation-time";
+        when.dateTime = conversation.last_message_at;
+        when.textContent = relativeTime(conversation.last_message_at);
+        nameLine.append(when);
+      }
       const unreadCount = Number(conversation.unread_count) || 0;
       const unreadSlot = document.createElement("span"); unreadSlot.className = "unread-slot";
       if (unreadCount > 0) {

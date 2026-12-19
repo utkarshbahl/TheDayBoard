@@ -30,6 +30,8 @@ export const STORAGE_KEYS = {
   laundryToken: "dayboard-my-laundry-token-v1",
   curriculumBranch: "curriculum-branch",
   curriculumSemester: "curriculum-semester",
+  msgListWidth: "dayboard-modern-msg-list-w",
+  msgDensity: "dayboard-modern-msg-density",
 };
 export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000 };
 export const LIMITS = { messagePageSize: 50, searchResults: 20 };
