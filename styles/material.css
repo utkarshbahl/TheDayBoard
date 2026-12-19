@@ -1247,3 +1247,44 @@ html[data-theme="dusk"] .admin-page .curriculum-admin-actions #curriculumAdminSa
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Liquid glass material only — no colour or layout changes.
+   Frosted blur, saturation lift and specular edge highlights on the
+   existing glass surfaces, using the site's own grey tokens. */
+body .nav,
+body [class*="-card"],
+body [class*="-panel"],
+body .service-card,
+body .signin-card,
+body .notice-board,
+body .site-footer-update,
+body .dayboard-loader{
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.45),
+    inset 1px 0 0 rgba(255,255,255,.14),
+    inset -1px 0 0 rgba(255,255,255,.08),
+    inset 0 -1px 0 rgba(255,255,255,.10),
+    var(--glass-shadow);
+}
+html[data-theme="dusk"] body .nav,
+html[data-theme="dusk"] body [class*="-card"],
+html[data-theme="dusk"] body [class*="-panel"],
+html[data-theme="dusk"] body .service-card,
+html[data-theme="dusk"] body .signin-card,
+html[data-theme="dusk"] body .notice-board,
+html[data-theme="dusk"] body .site-footer-update,
+html[data-theme="dusk"] body .dayboard-loader{
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    inset 1px 0 0 rgba(255,255,255,.07),
+    inset -1px 0 0 rgba(255,255,255,.04),
+    inset 0 -1px 0 rgba(255,255,255,.05),
+    var(--glass-shadow);
+}
+body input:not([type=checkbox]):not([type=radio]):not([type=file]),
+body select,body textarea{
+  -webkit-backdrop-filter:blur(12px) saturate(150%);
+  backdrop-filter:blur(12px) saturate(150%);
+}
