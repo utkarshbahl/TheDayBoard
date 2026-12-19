@@ -1715,9 +1715,17 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
 /* Grouped admin page navigation */
 .admin-section-nav { position: sticky; top: var(--space-3); z-index: 30; display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); background: var(--glass-strong); box-shadow: var(--glass-shadow); }
 .admin-section-search { width: 100%; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font: 600 var(--text-sm) var(--font-sans); }
-.admin-section-group { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.admin-section-group { position: static; display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
 .admin-section-group-label { min-width: calc(var(--space-4) * 6); color: var(--muted); font: 800 var(--text-xs) var(--font-sans); letter-spacing: var(--tracking-wide, .08em); text-transform: uppercase; }
-.admin-section-group-items { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+/* Static inline items: overrides legacy absolute dropdown rule above so
+   groups can never stack as floating menus. */
+.admin-section-group > .admin-section-group-items { position: static; z-index: auto; display: flex; flex-wrap: wrap; min-width: 0; gap: var(--space-2); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.admin-section-group > .admin-section-group-items button { width: auto; text-align: center; }
+@media (max-width: 700px) {
+  .admin-section-nav { display: grid; }
+  .admin-section-nav button { display: inline-flex; }
+  .admin-section-group-label { min-width: 100%; }
+}
 .admin-section-group.is-active .admin-section-group-label { color: var(--accent); }
 .admin-subpage-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
 .admin-subpage-chips button { padding: var(--space-3) var(--space-4); border: 1px solid var(--glass-border); border-radius: var(--radius-pill); background: var(--glass); color: var(--ink); font: 700 var(--text-sm) var(--font-sans); cursor: pointer; }
