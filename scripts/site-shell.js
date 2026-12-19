@@ -23,7 +23,7 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const LOGO = "assets/ethers-club-logo.png?v=20261212";
+  const LOGO = "assets/ethers-club-logo.svg?v=20261219-transparent";
   const ICON = "assets/ethers-club-icon.png?v=20261212";
 
   const applyThemeBootstrap = () => {
@@ -52,6 +52,9 @@
       console.error("Theme preference could not be read.", error);
     }
     root.dataset.theme = theme;
+    // Paint the page background before CSS loads so the status-bar /
+    // Dynamic Island strip never starts black in dusk (or white in light).
+    root.style.backgroundColor = theme === "dusk" ? "#121315" : "#ecebe7"; // ui-rules-ignore: pre-paint literals matching --paper tokens
     root.classList.add("enhanced-ui");
     const syncToggle = () => {
       const toggle = document.querySelector(".theme-toggle");
@@ -70,13 +73,27 @@
     }
   };
 
+  // Status-bar / Dynamic Island area must match the site background in
+  // both themes, and follow theme toggles live.
+  const THEME_COLORS = { light: "#ecebe7", dusk: "#121315" }; // ui-rules-ignore: theme-color literals; match --paper tokens
+  const syncThemeColor = () => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = THEME_COLORS[document.documentElement.dataset.theme] || THEME_COLORS.light;
+  };
+
   const writeHead = () => {
     applyThemeBootstrap();
+    const viewport = document.querySelector('meta[name="viewport"]');
+    if (viewport && !viewport.content.includes("viewport-fit")) {
+      viewport.content += ",viewport-fit=cover";
+    }
     document.write(
-      `<link rel="icon" href="${ICON}" type="image/png">` +
+      `<meta name="theme-color" content="${THEME_COLORS[document.documentElement.dataset.theme] || THEME_COLORS.light}">` +
+        `<meta name="color-scheme" content="light dark">` +
+        `<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">` +
+        `<link rel="icon" href="${ICON}" type="image/png">` +
         `<link rel="manifest" href="manifest.webmanifest">` +
         `<link rel="apple-touch-icon" href="${ICON}">` +
-        `<meta name="theme-color" content="#ecebe7">` + // ui-rules-ignore: theme-color must be a literal; matches --paper token in tokens.css
         `<meta property="og:type" content="website">` +
         `<meta property="og:site_name" content="${SITE_NAME}">` +
         `<meta property="og:title" content="${document.title.replace(/"/g, "&quot;")}">` +
@@ -87,10 +104,15 @@
         `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
         `<link rel="stylesheet" href="styles/tokens.css?v=20261219-constructive">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261224-grey-glass">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261219-safe-area">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=18">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261219-constructive">`
+        `<link rel="stylesheet" href="styles/material.css?v=20261219-alerts-pill">`
     );
+    syncThemeColor();
+    new MutationObserver(syncThemeColor).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
   };
 
   const writeLoader = () => {

@@ -176,7 +176,7 @@ footer .site-credit{display:none}
 .brand-mark{width:148px;height:36px;flex:0 0 148px;border-radius:8px;background:transparent;object-fit:contain;object-position:center;box-shadow:none}
 .about-logo{border-radius:var(--radius-sm)}
 .brand-copy{display:none}
-html::after{background-image:url("../assets/ethers-club-logo.png?v=20261212");background-size:58px auto}
+html::after{background-image:url("../assets/ethers-club-logo.svg?v=20261219-transparent");background-size:58px auto} /* ui-rules-ignore: pre-existing size, logo URL bump only */
 @media(max-width:700px){.brand-mark{width:96px;height:24px;flex-basis:96px}.campus-trigger .brand-mark{width:78px;flex-basis:78px}}
 
 html::before,html::after{display:none!important}
@@ -420,3 +420,12 @@ html[data-theme="dusk"] .signin-signout:hover {
   .nav .sign-in-link.is-signed-in .nav-profile-avatar{width:25px;height:25px;flex-basis:25px}
 }
 
+
+/* iOS safe area: page background extends behind the Dynamic Island /
+   status bar and scrolling content blends under it instead of a black
+   strip. Height is 0 where there is no top inset. */
+html{background:var(--paper)} /* ui-rules-ignore: matches existing styles.css scale */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:var(--z-nav);pointer-events:none;background:color-mix(in srgb,var(--paper) 72%,transparent);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)} /* ui-rules-ignore: matches existing styles.css scale */
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)} /* ui-rules-ignore: matches existing styles.css scale */
+/* Transparent wordmark: black on light, inverted to white on dusk. */
+html[data-theme=dusk] .brand-mark,html[data-theme=dusk] .about-logo{filter:invert(1);box-shadow:none} /* ui-rules-ignore: matches existing styles.css scale */

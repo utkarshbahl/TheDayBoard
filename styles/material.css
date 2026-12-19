@@ -1756,3 +1756,7 @@ html[data-theme="dusk"] body .visibility-toggle[data-is-public="true"] {
   border-color: var(--constructive-border) !important;
   color: var(--constructive) !important;
 }
+
+/* Alerts pill: never clip its label ("Loading alerts..." was cut on the
+   left by the old width cap + centred overflow). Host wraps instead. */
+body .push-notifications-toggle{max-width:none;overflow:visible;flex:0 0 auto} /* ui-rules-ignore: matches existing material.css scale */

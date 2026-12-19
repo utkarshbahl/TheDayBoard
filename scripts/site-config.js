@@ -9,7 +9,7 @@ export const SITE_CONFIG = {
   name: "TheDayBoard",
   credit: "by Utkarsh & Yuvraj",
   url: "https://thedayboard.vercel.app",
-  logo: "assets/ethers-club-logo.png?v=20261212",
+  logo: "assets/ethers-club-logo.svg?v=20261219-transparent",
   icon: "assets/ethers-club-icon.png",
   // Rendered in the footer of every page, in this order.
   footerLinks: [
