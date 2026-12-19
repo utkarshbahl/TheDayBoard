@@ -72,6 +72,7 @@
 
   const writeHead = () => {
     applyThemeBootstrap();
+    document.write(`<script src="scripts/ui-version.js?v=1"><\/script>`);
     document.write(
       `<link rel="icon" href="${ICON}" type="image/png">` +
         `<link rel="manifest" href="manifest.webmanifest">` +
@@ -111,6 +112,13 @@
     `<span data-theme-toggle-label>Light</span></button>`;
 
   const writeNav = () => {
+    // AppShell: classic markup below is unchanged. Modern mount points
+    // are empty placeholders (Steps 5-6); modern CSS/JS scope to
+    // [data-ui="modern"] so classic rendering cannot be affected.
+    document.write(
+      `<div data-modern-shell hidden><div data-modern-topbar></div>` +
+        `<div data-modern-sidebar></div><div data-modern-tabbar></div></div>`,
+    );
     if (variant === "staff") {
       document.write(
         `<nav class="nav wrap">` +
