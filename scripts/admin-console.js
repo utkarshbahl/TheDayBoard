@@ -182,7 +182,7 @@ function createSectionNav() {
   nav.id = "adminSectionNav";
   nav.className = "admin-section-nav";
   nav.setAttribute("aria-label", "Admin sections");
-  nav.innerHTML = `<div class="admin-section-groups">${ADMIN_SECTION_GROUPS.map((group) => `<details class="admin-section-group" data-section-group><summary>${group.label}</summary><div>${group.sections.map(({ id, label }) => `<button type="button" data-section="${id}">${label}</button>`).join("")}</div></details>`).join("")}</div><select class="admin-section-select" aria-label="Admin section">${ADMIN_SECTION_GROUPS.map((group) => `<optgroup label="${group.label}">${group.sections.map(({ id, label }) => `<option value="${id}">${label}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  nav.innerHTML = `<input type="search" class="admin-section-search" placeholder="Search settings…" aria-label="Search admin settings">${ADMIN_SECTION_GROUPS.map((group) => `<div class="admin-section-group" data-section-group><span class="admin-section-group-label">${group.label}</span><div class="admin-section-group-items">${group.sections.map(({ id, label }) => `<button type="button" data-section="${id}">${label}</button>`).join("")}</div></div>`).join("")}`;
 
   byId("analyticsPanel").before(nav);
   byId("refreshTraffic")?.addEventListener("click", () => void loadOverviewData());
@@ -192,7 +192,18 @@ function createSectionNav() {
     const button = event.target.closest("[data-section]");
     if (button) setSection(button.dataset.section);
   });
-  nav.querySelector("select").addEventListener("change", (event) => setSection(event.target.value));
+  nav.querySelector(".admin-section-search").addEventListener("input", (event) => {
+    const query = event.target.value.trim().toLowerCase();
+    nav.querySelectorAll("[data-section-group]").forEach((group) => {
+      let visible = 0;
+      group.querySelectorAll("[data-section]").forEach((button) => {
+        const match = !query || button.textContent.toLowerCase().includes(query) || group.querySelector(".admin-section-group-label").textContent.toLowerCase().includes(query);
+        button.hidden = !match;
+        if (match) visible += 1;
+      });
+      group.hidden = visible === 0;
+    });
+  });
 
   byId("adminPulseGrid")?.addEventListener("click", (event) => {
     const card = event.target.closest("[data-jump-section]");
@@ -257,12 +268,10 @@ function setSection(section) {
     button.classList.toggle("is-active", button.dataset.section === section);
   });
   document.querySelectorAll("[data-section-group]").forEach((group) => {
-    const containsSection = Boolean(group.querySelector(`[data-section="${section}"]`));
-    group.open = false;
-    group.classList.toggle("is-active", containsSection);
+    group.classList.toggle("is-active", Boolean(group.querySelector(`[data-section="${section}"]`)));
   });
-  const select = document.querySelector(".admin-section-select");
-  if (select) select.value = section;
+  if (location.hash !== `#${section}`) history.replaceState(null, "", `#${section}`);
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 function createDataMonitorPanel() {
@@ -431,7 +440,6 @@ const FEATURE_PANELS = [
   ]},
   { id: "home", label: "Home Page", blurb: "Home dashboard and first-visit experience.", toggles: [
     ["home_dashboard_enabled", "Campus dashboard", "Show the live meal / bus / laundry dashboard on Home."],
-    ["onboarding_tutorial_enabled", "Onboarding tutorial", "Show the guided tour to new users."],
   ]},
 ];
 
@@ -482,7 +490,9 @@ function createFeaturePanels() {
           : "All Split & Spend data has been reset for everyone.";
       });
     }
-    (byId("sectionVisibilityPanel") || byId("analyticsPanel")).append(panel);
+    const visibilityHost = byId("sectionVisibilityPanel");
+    if (visibilityHost && visibilityHost.dataset.subpage && visibilityHost.dataset.subpage !== "features") panel.hidden = true;
+    (visibilityHost || byId("analyticsPanel")).append(panel);
     bindToggleButtons(panel);
     panel.querySelectorAll("[data-feature-setting]").forEach((button) => {
       const input = byId(button.dataset.toggleFor);
@@ -2084,6 +2094,14 @@ function createVisibilityPanel() {
   });
 
   byId("pageNoticesForm").addEventListener("submit", savePageNotices);
+  addSubpageChips(panel, [["pages","Page access"],["notices","Page notices"],["features","Split & Home"]], (page) => {
+    panel.querySelector(".admin-data-actions").hidden = page !== "pages";
+    panel.querySelector(".section-visibility-list").hidden = page !== "pages";
+    panel.querySelector(".section-visibility-message").hidden = page !== "pages";
+    byId("pageNoticesForm").hidden = page !== "notices";
+    panel.querySelectorAll(".feature-admin").forEach((el) => { el.hidden = page !== "features"; });
+    panel.dataset.subpage = page;
+  });
   return panel;
 }
 
@@ -2306,6 +2324,23 @@ async function saveOrder() {
 
 // --- Settings, Profiles Policy & System Health ---
 
+
+// Sub-page chips: show one group at a time inside long panels.
+function addSubpageChips(panel, items, apply) {
+  if (!panel || panel.querySelector(".admin-subpage-chips")) return;
+  const chips = document.createElement("div");
+  chips.className = "admin-subpage-chips";
+  chips.innerHTML = items.map(([id, label], i) => `<button type="button" data-subpage="${id}" class="${i === 0 ? "is-active" : ""}">${label}</button>`).join("");
+  panel.querySelector(".admin-panel-heading")?.after(chips);
+  chips.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-subpage]");
+    if (!button) return;
+    chips.querySelectorAll("[data-subpage]").forEach((b) => b.classList.toggle("is-active", b === button));
+    apply(button.dataset.subpage);
+  });
+  apply(items[0][0]);
+}
+
 function createSettingsPanel() {
   const panel = document.createElement("section");
   panel.id = "settingsAdminPanel";
@@ -2438,6 +2473,14 @@ function createSettingsPanel() {
     </section>
   `;
   byId("analyticsPanel").append(panel);
+  const settingsGroups = [...panel.querySelectorAll(".settings-group")];
+  const settingsPages = [["identity","Site identity"],["profiles","Profiles"],["messages","Message controls"],["announcement","Announcement"],["push","Push"],["health","Health"]];
+  settingsGroups.forEach((group, i) => { group.dataset.settingsPage = settingsPages[i]?.[0] || ""; });
+  addSubpageChips(panel, settingsPages, (page) => {
+    settingsGroups.forEach((group) => { group.hidden = group.dataset.settingsPage !== page; });
+    const actions = panel.querySelector(".settings-admin-actions");
+    if (actions) actions.hidden = page === "health";
+  });
   byId("siteSettingsForm").addEventListener("submit", saveSettings);
   bindToggleButtons(panel);
   byId("sendPushBroadcast")?.addEventListener("click", async (event) => {
@@ -2811,7 +2854,7 @@ async function initializeAdmin() {
 
   let savedSection = "traffic";
   try {
-    const storedSection = localStorage.getItem("dayboard-admin-section");
+    const storedSection = location.hash.slice(1) || localStorage.getItem("dayboard-admin-section");
     if (storedSection) savedSection = storedSection;
   } catch (storageError) {
     console.error("Admin section preference could not be read.", storageError);
