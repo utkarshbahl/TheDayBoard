@@ -124,7 +124,8 @@ function renderMonth(year, month, dateMap) {
     const cell = document.createElement(events.length ? "button" : "span");
     // One type per day: the highest priority entry wins the cell colour,
     // and weekend styling only shows when nothing else falls that day.
-    cell.className = `date-day${primary ? ` is-${primary.date_type}` : weekend ? " is-weekend" : ""}`;
+    const todayKey = new Date().toLocaleDateString("en-CA");
+    cell.className = `date-day${primary ? ` is-${primary.date_type}` : weekend ? " is-weekend" : ""}${key === todayKey ? " is-today" : ""}`;
     if (primary) cell.dataset.dateType = primary.date_type;
     cell.textContent = String(day);
     const accessibleDate = `${weekdayLabel.format(date)}, ${dateLabel.format(date)}`;
