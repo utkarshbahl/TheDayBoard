@@ -179,6 +179,57 @@ function init() {
     { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-current"] });
   syncHeaderAvatar();
 
+  // Mobile two-screen state: tab bar auto-hides inside a thread.
+  const syncThreadOpen = () => document.documentElement.classList.toggle(
+    "m-msg-thread-open", layout.classList.contains("is-mobile-thread"));
+  new MutationObserver(syncThreadOpen).observe(layout,
+    { attributes: true, attributeFilter: ["class"] });
+  syncThreadOpen();
+
+  // Keyboard: size the app to the visual viewport so the composer
+  // sits directly above the keyboard with no gap.
+  const viewport = window.visualViewport;
+  if (viewport) {
+    const syncViewport = () => {
+      document.documentElement.style.setProperty("--m-vv-h", `${viewport.height}px`);
+      document.documentElement.classList.toggle("m-msg-keyboard",
+        viewport.height < window.innerHeight - 120);
+    };
+    viewport.addEventListener("resize", syncViewport);
+    viewport.addEventListener("scroll", syncViewport);
+    syncViewport();
+  }
+
+  // Swipe-back from the left edge inside a thread (mobile).
+  let swipeStart = null;
+  layout.addEventListener("touchstart", (event) => {
+    if (!window.matchMedia("(max-width: 767px)").matches) return; // breakpoint token convention
+    if (!layout.classList.contains("is-mobile-thread")) return;
+    const touch = event.touches[0];
+    if (touch.clientX <= 24) swipeStart = { x: touch.clientX, y: touch.clientY };
+  }, { passive: true });
+  layout.addEventListener("touchmove", (event) => {
+    if (!swipeStart) return;
+    const touch = event.touches[0];
+    const dx = touch.clientX - swipeStart.x;
+    const dy = Math.abs(touch.clientY - swipeStart.y);
+    if (dx > 0 && dy < 60) {
+      layout.style.transform = `translateX(${Math.min(dx, 120)}px)`;
+      layout.style.transition = "none";
+    }
+  }, { passive: true });
+  const endSwipe = (event) => {
+    if (!swipeStart) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - swipeStart.x;
+    swipeStart = null;
+    layout.style.transition = "";
+    layout.style.transform = "";
+    if (dx > 80) document.querySelector("#threadBack")?.click();
+  };
+  layout.addEventListener("touchend", endSwipe, { passive: true });
+  layout.addEventListener("touchcancel", endSwipe, { passive: true });
+
   // Composer grows to the modern token max (classic cap stays classic).
   const body = document.querySelector("#messageBody");
   body?.addEventListener("input", () => {

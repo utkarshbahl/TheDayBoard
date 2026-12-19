@@ -91,7 +91,7 @@
         `<link rel="stylesheet" href="styles/styles.css?v=20261224-grey-glass">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=18">` +
         `<link rel="stylesheet" href="styles/material.css?v=20261219-phase74">` +
-        `<link rel="stylesheet" href="styles/modern.css?v=20261219-modern9">`,
+        `<link rel="stylesheet" href="styles/modern.css?v=20261219-modern10">`,
     );
   };
 

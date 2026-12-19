@@ -522,3 +522,56 @@ html[data-ui="modern"] body.people-messages-page .m-msg-resize{display:none}
   html[data-ui="modern"] body.people-messages-page .m-msg-resize:hover,
   html[data-ui="modern"] body.people-messages-page .m-msg-resize:focus-visible{background:var(--m-accent-soft)}
 }
+
+/* Step 9: modern messaging mobile two-screen */
+@media (max-width:767px){
+  html[data-ui="modern"] body.people-messages-page{display:block;overflow:hidden;
+    padding-bottom:calc(var(--m-tabbar-h) + var(--space-3) + env(safe-area-inset-bottom))}
+  html[data-ui="modern"] body.people-messages-page main{
+    height:calc(var(--m-vv-h) - var(--m-topbar-mobile-h) - env(safe-area-inset-top)
+      - var(--m-tabbar-h) - var(--space-3) - env(safe-area-inset-bottom));min-height:0}
+  html[data-ui="modern"] body.people-messages-page .people-page{height:100%;min-height:0;padding:var(--space-3)}
+  html[data-ui="modern"] body.people-messages-page .people-inbox{height:100%;min-height:0;margin:0}
+  html[data-ui="modern"] body.people-messages-page .messages-layout{height:100%;min-height:0;
+    display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;
+    transition:transform var(--m-duration-base) var(--m-ease-standard)}
+  html[data-ui="modern"] body.people-messages-page .people-sidebar{border-right:0}
+  html[data-ui="modern"] body.people-messages-page .message-thread{display:none}
+  html[data-ui="modern"] body.people-messages-page .m-msg-resize{display:none}
+  html[data-ui="modern"].m-msg-thread-open body.people-messages-page{padding-bottom:0}
+  html[data-ui="modern"].m-msg-thread-open body.people-messages-page main{
+    height:calc(var(--m-vv-h) - var(--m-topbar-mobile-h) - env(safe-area-inset-top))}
+  html[data-ui="modern"].m-msg-thread-open body.people-messages-page .m-tabbar{
+    transform:translateY(calc(100% + var(--space-6)))}
+  html[data-ui="modern"] body.people-messages-page .messages-layout.is-mobile-thread .people-sidebar{display:none}
+  html[data-ui="modern"] body.people-messages-page .messages-layout.is-mobile-thread .message-thread{
+    display:grid;animation:m-msg-slide-in var(--m-duration-base) var(--m-ease-emphasised)}
+  @keyframes m-msg-slide-in{from{transform:translateX(var(--space-8));opacity:.4}to{transform:none;opacity:1}}
+  html[data-ui="modern"] body.people-messages-page .thread-heading{padding:0 var(--space-3);gap:var(--space-2)}
+  html[data-ui="modern"] body.people-messages-page .m-thread-avatar{
+    width:var(--m-msg-avatar-compact);height:var(--m-msg-avatar-compact)}
+  html[data-ui="modern"] body.people-messages-page .thread-actions button{padding:0 var(--space-2)}
+  html[data-ui="modern"] body.people-messages-page .thread-back{display:grid;place-items:center;
+    width:var(--m-composer-min-h);height:var(--m-composer-min-h);flex:0 0 auto;margin:0;
+    border:0;border-radius:var(--m-radius-pill);background:transparent;color:var(--ink);
+    font-size:var(--m-icon-lg);cursor:pointer}
+  html[data-ui="modern"] body.people-messages-page .thread-back:active{background:var(--m-accent-soft)}
+  html[data-ui="modern"] body.people-messages-page .message-list{padding:var(--space-3)}
+  html[data-ui="modern"] body.people-messages-page .message-bubble{max-width:var(--m-bubble-max-mobile)}
+  html[data-ui="modern"] body.people-messages-page .send-message-form{
+    margin:var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom))}
+  html[data-ui="modern"].m-msg-keyboard body.people-messages-page .send-message-form{
+    margin-bottom:var(--space-2)}
+  html[data-ui="modern"] body.people-messages-page .conversation-delete{opacity:.6}
+}
+@media (max-width:767px) and (orientation:landscape) and (max-height:500px){
+  html[data-ui="modern"] body.people-messages-page main{
+    height:calc(var(--m-vv-h) - var(--m-topbar-mobile-h) - env(safe-area-inset-top)
+      - var(--m-tabbar-landscape-h) - var(--space-3) - env(safe-area-inset-bottom))}
+  html[data-ui="modern"].m-msg-thread-open body.people-messages-page main{
+    height:calc(var(--m-vv-h) - var(--m-topbar-mobile-h) - env(safe-area-inset-top))}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-ui="modern"] body.people-messages-page .messages-layout.is-mobile-thread .message-thread{animation:none}
+  html[data-ui="modern"] body.people-messages-page .messages-layout{transition:none}
+}
