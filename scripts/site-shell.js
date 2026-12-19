@@ -72,7 +72,7 @@
 
   const writeHead = () => {
     applyThemeBootstrap();
-    document.write(`<script src="scripts/ui-version.js?v=1"><\/script><script defer src="scripts/ui-toggle.js?v=1"><\/script>`);
+    document.write(`<script src="scripts/ui-version.js?v=1"><\/script><script type="module" src="scripts/ui-toggle.js?v=2"><\/script>`);
     document.write(
       `<link rel="icon" href="${ICON}" type="image/png">` +
         `<link rel="manifest" href="manifest.webmanifest">` +

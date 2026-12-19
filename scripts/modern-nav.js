@@ -76,7 +76,7 @@ async function init() {
     <div class="m-topbar-actions">
       <button type="button" class="m-search-pill" data-m-search>${svg("search")}<span>Search</span><kbd>Ctrl K</kbd></button>
       <button type="button" class="m-icon-btn m-bell" data-m-alerts aria-label="Alerts" aria-expanded="false">${svg("bell")}<span class="m-badge m-badge-dot" data-m-alert-dot hidden></span></button>
-      <button type="button" class="m-ui-toggle" data-m-ui-toggle aria-label="Switch to classic UI"><span>Classic</span><span class="is-on">Modern</span></button>
+      ${isAdmin ? `<button type="button" class="m-ui-toggle" data-m-ui-toggle aria-label="Switch whole site to classic UI (admin)"><span>Classic</span><span class="is-on">Modern</span></button>` : ""}
       <button type="button" class="m-avatar-btn" data-m-profile aria-label="Profile menu" aria-expanded="false">
         <span class="m-avatar">${avatarUrl && isSafeAvatarUrl(avatarUrl) ? `<img src="${esc(avatarUrl)}" alt="">` : esc(getInitials(name))}</span>
       </button>
@@ -153,10 +153,13 @@ async function init() {
   document.addEventListener("click", (e) => { if (!shell.contains(e.target)) closePanels(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePanels(); });
 
-  shell.querySelector("[data-m-ui-toggle]").addEventListener("click", () => {
-    try { localStorage.setItem("dayboard-ui-version-v1", "classic"); } catch { /* ignore */ }
-    location.reload();
+  shell.querySelector("[data-m-ui-toggle]")?.addEventListener("click", async (e) => {
+    e.currentTarget.disabled = true;
+    const { switchUiVersion } = await import("./ui-mode-switch.js");
+    const ok = await switchUiVersion("classic");
+    if (!ok) e.currentTarget.disabled = false;
   });
+  import("./ui-mode-switch.js").then((m) => m.showPendingUiToast()).catch(() => {});
   shell.querySelector("[data-m-search]").addEventListener("click", async () => {
     const palette = await import("./command-palette.js");
     palette.openCommandPalette();

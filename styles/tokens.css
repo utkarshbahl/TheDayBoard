@@ -61,3 +61,10 @@ html[data-ui="classic"] .ui-mode-toggle{display:inline-flex;gap:4px;align-items:
   font:700 11px var(--font-sans);cursor:pointer;white-space:nowrap}
 html[data-ui="classic"] .ui-mode-toggle span{padding:4px 8px;border-radius:999px}
 html[data-ui="classic"] .ui-mode-toggle .is-on{background:var(--ink);color:var(--active-ink)}
+.ui-mode-toast{position:fixed;left:50%;bottom:calc(var(--space-6) + env(safe-area-inset-bottom));
+  transform:translate(-50%,var(--space-2));z-index:var(--z-toast);max-width:90vw;
+  padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-lg);
+  background:var(--surface);color:var(--ink);box-shadow:var(--glass-shadow);
+  font:600 var(--text-base) var(--font-sans);opacity:0;pointer-events:none;
+  transition:opacity var(--transition-base),transform var(--transition-base)}
+.ui-mode-toast.is-visible{opacity:1;transform:translate(-50%,0)}
