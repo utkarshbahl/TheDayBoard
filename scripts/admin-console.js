@@ -29,7 +29,7 @@ let overviewRefreshPending = false;
 let activeAdminSection = "traffic";
 const ADMIN_SECTION_GROUPS = [
   { label: "Dashboard", sections: [{ id: "traffic", label: "Overview" }] },
-  { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }] },
+  { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }] },
   { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "bus", label: "Bus" }, { id: "surveys", label: "Opinions" }, { id: "lost-found", label: "Lost & Found" }] },
   { label: "Academics", sections: [{ id: "curriculum", label: "Curriculum" }, { id: "dates", label: "Holidays & Dates" }] },
   { label: "Website", sections: [{ id: "visibility", label: "Pages & Notices" }, { id: "order", label: "Navigation Order" }, { id: "settings", label: "Settings & Health" }] },
@@ -97,6 +97,7 @@ function syncToggleButtons(root = document) {
 
 let adminUsers = [];
 let currentAdminId = null;
+let adminAccessLogs = [];
 let dataMonitorSnapshot = [];
 let dataMonitorExtraRows = [];
 let userFilterMode = "all";
@@ -222,6 +223,7 @@ function setSection(section) {
 
   byId("adminOverviewSection")?.classList.toggle("is-admin-section-hidden", section !== "traffic");
   byId("usersAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "users");
+  byId("accessLogsPanel")?.classList.toggle("is-admin-section-hidden", section !== "logs");
   byId("laundryAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "laundry");
   byId("messAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "mess");
   byId("busAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "bus");
@@ -246,6 +248,7 @@ function setSection(section) {
     overviewRefreshTimer = null;
   }
   if (section === "users") void loadUsers(true);
+  if (section === "logs") void loadAccessLogs(true);
   if (section === "laundry") void loadLaundryAdmin();
   if (section === "mess") void loadMessSettings();
   if (section === "bus") void loadBusSettings();
@@ -1013,6 +1016,121 @@ function wireUserModal() {
     await loadUsers(true);
     void loadPulseSummary();
   });
+}
+
+// --- Access Logs (Website Fetches & Auto-Sign-In) ---
+
+function createAccessLogsPanel() {
+  const panel = document.createElement("section");
+  panel.id = "accessLogsPanel";
+  panel.className = "users-admin is-admin-section-hidden";
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">ACCOUNT ACTIVITY &amp; AUTO-SIGN-IN</p>
+      <h2>Access logs</h2>
+      <p>Every time a signed-in user opens or fetches the website (including auto-signin sessions), the account, page, and timestamp are recorded here.</p>
+    </div>
+    <div class="admin-data-actions">
+      <button type="button" id="refreshAccessLogs">Refresh logs</button>
+      <button type="button" id="exportAccessLogs">Export CSV</button>
+    </div>
+    <input id="accessLogsFilter" class="users-admin-filter" type="search" placeholder="Filter by name, @username, Gmail, or page path (e.g. /laundry)" aria-label="Filter access logs">
+    <div id="accessLogsList" class="users-admin-list"><p>Loading access logs...</p></div>
+  `;
+  byId("analyticsPanel").append(panel);
+
+  byId("refreshAccessLogs").addEventListener("click", () => void loadAccessLogs(true));
+  byId("exportAccessLogs").addEventListener("click", exportAccessLogs);
+  byId("accessLogsFilter").addEventListener("input", renderAccessLogs);
+  return panel;
+}
+
+function renderAccessLogs() {
+  const list = byId("accessLogsList");
+  const q = byId("accessLogsFilter")?.value.trim().toLowerCase() || "";
+  if (!list) return;
+
+  const filtered = adminAccessLogs.filter((entry) =>
+    `${entry.display_name || ""} ${entry.username ? `@${entry.username}` : ""} ${entry.email || ""} ${entry.page_path || ""}`
+      .toLowerCase()
+      .includes(q),
+  );
+
+  if (!filtered.length) {
+    list.innerHTML = "<p>No matching access logs yet.</p>";
+    return;
+  }
+
+  list.replaceChildren(
+    ...filtered.map((entry) => {
+      const row = document.createElement("div");
+      row.className = "access-log-row";
+      const initials = getInitials(entry.display_name, entry.username, entry.email);
+
+      const identity = document.createElement("div");
+      identity.className = "admin-user-identity";
+      identity.append(renderAvatarElement(entry.avatar_url, initials));
+
+      const copy = document.createElement("div");
+      copy.className = "admin-user-copy";
+      copy.innerHTML = `
+        <div class="admin-user-headline">
+          <strong>${escapeHtml(entry.display_name || "Unnamed user")}</strong>
+          ${entry.username ? `<span class="admin-username-pill">@${escapeHtml(entry.username)}</span>` : ""}
+        </div>
+        <small>${escapeHtml(entry.email || "No email")}</small>
+      `;
+      identity.append(copy);
+
+      const meta = document.createElement("div");
+      meta.className = "access-log-meta";
+      const timeStr = new Date(entry.created_at).toLocaleString("en-IN", {
+        day: "numeric",
+        month: "short",
+        hour: "numeric",
+        minute: "2-digit",
+      });
+      meta.innerHTML = `<span class="access-log-path">${escapeHtml(entry.page_path || "/")}</span><time class="users-admin-date">${escapeHtml(timeStr)}</time>`;
+
+      row.append(identity, meta);
+      return row;
+    }),
+  );
+}
+
+async function loadAccessLogs(refresh = false) {
+  const list = byId("accessLogsList");
+  if (!list || (list.dataset.loaded === "true" && !refresh)) return;
+  list.innerHTML = "<p>Loading access logs...</p>";
+  const { data, error } = await supabase.rpc("admin_list_access_logs", { p_limit: 200 });
+  if (error) {
+    const missing =
+      ["PGRST202", "PGRST205", "42P01"].includes(error.code) ||
+      /does not exist|schema cache/i.test(error.message ?? "");
+    list.innerHTML = missing
+      ? `<p>No access logs yet. Run <code>database/migrations/supabase-migration-restore-access-logs.sql</code> in Supabase SQL Editor to start recording them.</p>`
+      : `<p>Access logs could not be loaded: ${escapeHtml(error.message)}</p>`;
+    return;
+  }
+  adminAccessLogs = data ?? [];
+  list.dataset.loaded = "true";
+  renderAccessLogs();
+}
+
+function exportAccessLogs() {
+  if (!adminAccessLogs.length) return;
+  downloadCsv(
+    "thedayboard-access-logs.csv",
+    ["Timestamp", "Display Name", "Username", "Email", "Page Path", "Session ID"],
+    adminAccessLogs.map((entry) => [
+      new Date(entry.created_at).toISOString(),
+      entry.display_name || "",
+      entry.username ? `@${entry.username}` : "",
+      entry.email || "",
+      entry.page_path || "/",
+      entry.session_id || "",
+    ]),
+  );
 }
 
 // --- Laundry Live Control ---
@@ -2651,6 +2769,7 @@ async function runHealthCheck() {
     ["Academic dates", () => supabase.from("academic_dates").select("id").limit(1)],
     ["Lost & Found", () => supabase.from("lost_found_items").select("id").limit(1)],
     ["Extended site insights", () => supabase.rpc("admin_get_site_insights", { p_days: 7 })],
+    ["Access logs", () => supabase.rpc("admin_list_access_logs", { p_limit: 1 })],
   ];
   const results = await Promise.all(
     checks.map(async ([label, run]) => {
@@ -2715,6 +2834,7 @@ async function initializeAdmin() {
   createSectionNav();
   createDataMonitorPanel();
   createUsersPanel();
+  createAccessLogsPanel();
   createLaundryPanel();
   createMessPanel();
   createBusPanel();

@@ -1425,9 +1425,44 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   color: var(--on-dark);
 }
 
+.access-log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 15px;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: var(--glass-strong);
+  box-shadow: var(--glass-highlight);
+}
+
+.access-log-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.access-log-path {
+  padding: 3px 9px;
+  border-radius:var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font: 600 11px var(--font-mono);
+}
+
 @media (max-width: 700px) {
   .admin-promote-form {
     grid-template-columns: 1fr;
+  }
+  .access-log-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .access-log-meta {
+    width: 100%;
+    justify-content: space-between;
   }
 }
 
