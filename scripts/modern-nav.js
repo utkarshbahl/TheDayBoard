@@ -73,15 +73,28 @@ async function init() {
   const pinnedItems = pins.map((id) => allItems.find((i) => i.id === id)).filter(Boolean);
   shell.hidden = false;
   shell.innerHTML = `
-  <header class="m-topbar m-glass">
-    <a class="m-logo" href="index.html" aria-label="TheDayBoard home"><img src="assets/ethers-club-logo.png" alt="TheDayBoard"></a>
-    <span class="m-topbar-title" aria-hidden="true">${esc(document.title.split("|")[0].trim())}</span>
-    <div class="m-topbar-actions">
+  <aside class="m-sidebar${collapsed ? " is-collapsed" : ""}" aria-label="Primary">
+    <a class="m-logo m-sidebar-logo" href="index.html" aria-label="TheDayBoard home"><img src="assets/ethers-club-logo.png" alt="TheDayBoard"></a>
+    <nav class="m-sidebar-scroll"><div class="m-glide" aria-hidden="true"></div>
+      ${pinnedItems.length ? `<div class="m-group"><div class="m-group-label">Pinned</div>${pinnedItems.map(itemHtml).join("")}</div>` : ""}
+      ${NAV_GROUPS.filter((g) => g.id !== "more").map((group) => {
+        const items = group.items.filter((i) => !i.adminOnly);
+        if (!items.length) return "";
+        const closed = closedGroups.includes(group.id);
+        return `<div class="m-group" data-group="${group.id}">
+          ${group.label ? `<button type="button" class="m-group-toggle" data-m-group="${group.id}" aria-expanded="${!closed}"><span class="m-group-label">${group.label}</span>${svg("chevron")}</button>` : ""}
+          <div class="m-group-items"${closed ? " hidden" : ""}>${items.map(itemHtml).join("")}</div>
+        </div>`;
+      }).join("")}
+    </nav>
+    <div class="m-sidebar-foot">
       <button type="button" class="m-icon-btn m-bell" data-m-alerts aria-label="Alerts" aria-expanded="false">${svg("bell")}<span class="m-badge m-badge-dot" data-m-alert-dot hidden></span></button>
       <button type="button" class="m-avatar-btn" data-m-profile aria-label="Profile menu" aria-expanded="false">
         <span class="m-avatar">${avatarUrl && isSafeAvatarUrl(avatarUrl) ? `<img src="${esc(avatarUrl)}" alt="">` : esc(getInitials(name))}</span>
+        <span class="m-nav-label">${esc(name || "Profile")}</span>
       </button>
     </div>
+    <button type="button" class="m-collapse-btn" data-m-collapse aria-label="Toggle sidebar">${svg("collapse")}<span class="m-nav-label">Collapse</span></button>
     <div class="m-popover m-alerts" data-m-alerts-panel hidden role="dialog" aria-label="Alerts">
       <div class="m-popover-head"><strong>Alerts</strong><button type="button" class="m-link-btn" data-m-mark-read>Mark all read</button></div>
       <div data-m-alerts-list><p class="m-muted">No alerts right now.</p></div>
@@ -96,21 +109,6 @@ async function init() {
       <a role="menuitem" href="profile.html">Notification settings</a>
       ${session ? `<button type="button" role="menuitem" data-m-signout>Sign out</button>` : `<a role="menuitem" href="signin.html">Sign in</a>`}
     </div>
-  </header>
-  <aside class="m-sidebar${collapsed ? " is-collapsed" : ""}" aria-label="Primary">
-    <nav class="m-sidebar-scroll"><div class="m-glide" aria-hidden="true"></div>
-      ${pinnedItems.length ? `<div class="m-group"><div class="m-group-label">Pinned</div>${pinnedItems.map(itemHtml).join("")}</div>` : ""}
-      ${NAV_GROUPS.filter((g) => g.id !== "more").map((group) => {
-        const items = group.items.filter((i) => !i.adminOnly);
-        if (!items.length) return "";
-        const closed = closedGroups.includes(group.id);
-        return `<div class="m-group" data-group="${group.id}">
-          ${group.label ? `<button type="button" class="m-group-toggle" data-m-group="${group.id}" aria-expanded="${!closed}"><span class="m-group-label">${group.label}</span>${svg("chevron")}</button>` : ""}
-          <div class="m-group-items"${closed ? " hidden" : ""}>${items.map(itemHtml).join("")}</div>
-        </div>`;
-      }).join("")}
-    </nav>
-    <button type="button" class="m-collapse-btn" data-m-collapse aria-label="Toggle sidebar">${svg("collapse")}<span class="m-nav-label">Collapse</span></button>
   </aside>
   <div class="m-backdrop" data-m-backdrop hidden></div>
   <nav class="m-tabbar m-glass" aria-label="Primary mobile">
@@ -322,6 +320,7 @@ async function init() {
       <button type="button" data-m-sheet-theme>Toggle theme</button>
       <a href="profile.html">Profile</a>
       <a href="profile.html">Settings</a>
+      <a href="index.html">Alerts</a>
     </div>`;
   shell.querySelectorAll("[data-m-tab]").forEach((tab) => tab.addEventListener("click", () => {
     const id = tab.dataset.mTab;

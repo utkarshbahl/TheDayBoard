@@ -91,7 +91,7 @@
         `<link rel="stylesheet" href="styles/styles.css?v=20261224-grey-glass">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=18">` +
         `<link rel="stylesheet" href="styles/material.css?v=20261219-phase74">` +
-        `<link rel="stylesheet" href="styles/modern.css?v=20261220-modern10">`,
+        `<link rel="stylesheet" href="styles/modern.css?v=20261219-notopbar">`,
     );
   };
 
@@ -117,7 +117,7 @@
     // are empty placeholders (Steps 5-6); modern CSS/JS scope to
     // [data-ui="modern"] so classic rendering cannot be affected.
     document.write(
-      `<div data-modern-shell hidden></div><script type="module" src="scripts/modern-nav.js?v=6"><\/script>`,
+      `<div data-modern-shell hidden></div><script type="module" src="scripts/modern-nav.js?v=7"><\/script>`,
     );
     if (variant === "staff") {
       document.write(
