@@ -1411,3 +1411,18 @@ html,body{overflow-x:clip}
   .settings-toggle-card,.survey-toggle-card{padding:14px}
   .admin-panel-heading{flex-wrap:wrap;gap:12px}
 }
+
+/* Danger/reset card: text left, compact styled button right */
+body .settings-toggle-card{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+body .settings-toggle-card>div{flex:1 1 280px;min-width:min(280px,100%)}
+body .settings-toggle-card>.admin-danger-btn{
+  flex:0 0 auto;width:auto;min-height:44px;padding:12px 22px;
+  border:1px solid var(--danger-border);border-radius:var(--radius-pill,999px);
+  background:var(--danger-bg);color:var(--red);
+  font:700 13px var(--font-sans);cursor:pointer;white-space:nowrap;
+  -webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);
+  transition:background-color .18s,transform .18s,border-color .18s;
+}
+body .settings-toggle-card>.admin-danger-btn:hover{background:color-mix(in srgb,var(--red) 18%,transparent);border-color:var(--red)}
+body .settings-toggle-card>.admin-danger-btn:active{transform:translateY(1px)}
+body .settings-toggle-card>.admin-danger-btn:disabled{opacity:.55;cursor:wait}
