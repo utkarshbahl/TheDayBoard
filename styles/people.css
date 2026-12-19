@@ -24,7 +24,7 @@
 .people-search { display: grid; gap: 10px; max-width: 720px; padding: 22px; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
 .people-search label { color: var(--ink); font-size: 12px; font-weight: 800; }
 .people-search > div { display: flex; min-width: 0; align-items: center; gap: 10px; }
-.people-search > div > span { color: var(--muted); font: 700 15px var(--font-mono); }
+.people-search > div > span { flex: 0 0 auto; color: var(--muted); font: 700 15px var(--font-mono); }
 .people-search input { min-width: 0; height: 46px; flex: 1; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px; outline-color: var(--accent); background: var(--surface); color: var(--ink); font: 600 14px var(--font-sans); }
 .people-search button,.people-result button,.send-message-form button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 0 18px; border: 0; border-radius: 11px; background: var(--card-dark); color: var(--on-dark); font: 800 12px var(--font-sans); cursor: pointer; transition: transform .16s ease,opacity .16s ease; }
 .people-search button:hover,.people-result button:hover,.send-message-form button:hover { transform: translateY(-1px); }

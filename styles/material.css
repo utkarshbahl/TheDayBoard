@@ -1469,3 +1469,16 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 p,li,td,th,h1,h2,h3{overflow-wrap:break-word}
 a{overflow-wrap:anywhere}
 .service-grid,.dashboard-grid,.notice-board{gap:16px}
+
+/* Phase 7.4 tablet fixes (signed-in 1024px verification) */
+@media (max-width: 1200px) {
+  body .nav-links { display: none; }
+  body .campus-menu { display: block; }
+  body .brand-desktop { display: none; }
+  body .nav-start { gap: 12px; min-width: 0; }
+  body .nav-actions { gap: 10px; flex: 0 0 auto; }
+  body .staff-link { white-space: nowrap; }
+}
+@media (min-width: 901px) and (max-width: 1360px) {
+  body.admin-page main.admin-main.wrap { padding-left: 98px; }
+}
