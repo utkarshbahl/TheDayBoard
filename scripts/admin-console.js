@@ -418,10 +418,10 @@ async function loadExtendedInsights() {
 }
 
 
-// --- Feature control panels -------------------------------------------
-// One organised panel per site section that previously had no Admin
-// controls: public/hidden visibility plus feature toggles stored in
-// site_settings and enforced by the client pages.
+// --- Feature toggles (rendered inside Pages & Notices) ----------------
+// Split & Spend / Home Page toggles stored in site_settings and
+// enforced by the client pages. Page public/hidden lives in the
+// visibility list in the same panel.
 const FEATURE_PANELS = [
   { id: "split", label: "Split & Spend", blurb: "Expense tracking, bill splitting and UPI settlement.", toggles: [
     ["split_enabled", "Split & Spend enabled", "Turn the whole feature off for everyone."],
