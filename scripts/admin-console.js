@@ -421,10 +421,27 @@ function createLostFoundAdminPanel() {
   const panel = document.createElement("section");
   panel.id = "lostFoundAdminPanel";
   panel.className = "lost-found-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">CAMPUS COMMUNITY</p><h2>Lost &amp; Found review</h2><p>Approve posts to publish them, or reject posts that should not appear.</p></div><button type="button" class="admin-secondary-btn" id="refreshLostFound">Refresh</button></div><p id="lostFoundAdminMessage" class="settings-admin-message" role="status"></p><div id="lostFoundAdminList" class="lost-found-admin-list"><p>Loading posts…</p></div>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">CAMPUS COMMUNITY</p><h2>Lost &amp; Found review</h2><p>Approve posts to publish them, reject posts that should not appear, or delete a post once the item is found and returned.</p></div><button type="button" class="admin-secondary-btn" id="refreshLostFound">Refresh</button></div><p id="lostFoundAdminMessage" class="settings-admin-message" role="status"></p><div id="lostFoundAdminList" class="lost-found-admin-list"><p>Loading posts…</p></div>`;
   byId("analyticsPanel").append(panel);
   byId("refreshLostFound").addEventListener("click", () => void loadLostFoundAdmin());
   panel.addEventListener("click", async (event) => {
+    const deleteButton = event.target.closest("[data-lf-delete]");
+    if (deleteButton) {
+      if (!confirm("Delete this Lost & Found post permanently? Use this once the item has been found and returned.")) return;
+      deleteButton.disabled = true;
+      const { data: item } = await supabase.from("lost_found_items").select("photo_url").eq("id", deleteButton.dataset.lfDelete).maybeSingle();
+      const { error } = await supabase.from("lost_found_items").delete().eq("id", deleteButton.dataset.lfDelete);
+      if (error) {
+        byId("lostFoundAdminMessage").textContent = error.message;
+        deleteButton.disabled = false;
+        return;
+      }
+      const photoPath = item?.photo_url?.split("/lost-found-photos/")[1];
+      if (photoPath) void supabase.storage.from("lost-found-photos").remove([decodeURIComponent(photoPath)]);
+      byId("lostFoundAdminMessage").textContent = "Post deleted.";
+      void loadLostFoundAdmin();
+      return;
+    }
     const button = event.target.closest("[data-lf-action]");
     if (!button) return;
     button.disabled = true;
@@ -449,7 +466,7 @@ async function loadLostFoundAdmin() {
     return;
   }
   if (!data?.length) { list.innerHTML = "<p>No submissions yet.</p>"; return; }
-  list.innerHTML = data.map((item) => `<article class="lost-found-admin-row"><div class="lost-found-admin-body">${item.photo_url ? `<img src="${escapeHtml(item.photo_url)}" alt="">` : ""}<div><div class="lost-found-admin-meta"><span>${escapeHtml(item.item_type.toUpperCase())}</span><span data-status="${escapeHtml(item.status)}">${escapeHtml(item.status.toUpperCase())}</span><time>${new Date(item.created_at).toLocaleString()}</time></div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><p><strong>Contact:</strong> ${escapeHtml(item.contact)}</p></div></div>${item.status === "pending" ? `<div class="lost-found-admin-actions"><button class="admin-primary-btn" type="button" data-lf-action="approved" data-id="${escapeHtml(item.id)}">Approve</button><button class="admin-danger-btn" type="button" data-lf-action="rejected" data-id="${escapeHtml(item.id)}">Reject</button></div>` : ""}</article>`).join("");
+  list.innerHTML = data.map((item) => `<article class="lost-found-admin-row"><div class="lost-found-admin-body">${item.photo_url ? `<img src="${escapeHtml(item.photo_url)}" alt="">` : ""}<div><div class="lost-found-admin-meta"><span>${escapeHtml(item.item_type.toUpperCase())}</span><span data-status="${escapeHtml(item.status)}">${escapeHtml(item.status.toUpperCase())}</span><time>${new Date(item.created_at).toLocaleString()}</time></div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><p><strong>Contact:</strong> ${escapeHtml(item.contact)}</p></div></div><div class="lost-found-admin-actions">${item.status === "pending" ? `<button class="admin-primary-btn" type="button" data-lf-action="approved" data-id="${escapeHtml(item.id)}">Approve</button><button class="admin-danger-btn" type="button" data-lf-action="rejected" data-id="${escapeHtml(item.id)}">Reject</button>` : ""}<button class="admin-danger-btn" type="button" data-lf-delete="${escapeHtml(item.id)}">${item.status === "approved" ? "Delete (found &amp; returned)" : "Delete"}</button></div></article>`).join("");
 }
 
 // --- Overview & Traffic ---

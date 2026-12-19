@@ -9,7 +9,9 @@ const PAGES = [
   { title: "Campus Clubs", subtitle: "29 technical, cultural & sports clubs", href: "clubs.html", kind: "Community", key: "clubs" },
   { title: "Campus Opinions", subtitle: "Polls & anonymous campus surveys", href: "surveys.html", kind: "Community", key: "surveys" },
   { title: "Eateries", subtitle: "Campus canteens & food spots", href: "eateries.html", kind: "Service", key: "eateries" },
-  { title: "Wi-Fi Speed Test", subtitle: "Check this device's connection to TheDayBoard", href: "speed-test.html", kind: "Other", key: "other" },
+  { title: "Lost & Found", subtitle: "Report and find lost items on campus", href: "lost-found.html", kind: "Community", key: "lost-found" },
+  { title: "Split & Spend", subtitle: "Track spending, split bills, settle with UPI", href: "split.html", kind: "Money", key: "split" },
+  { title: "Instagram Account Analyzer", subtitle: "Compare followers and following from your data export", href: "instagram-analyzer.html", kind: "Tool", key: "instagram-analyzer" },
   { title: "My Profile", subtitle: "Personalize photo, display name & @username", href: "profile.html", kind: "Account" },
 ];
 

@@ -67,15 +67,7 @@ export const SITE_SECTIONS = [
     navigation: { path: "eateries.html", label: "Eateries", orderable: true },
     homeCard: { title: "Eateries", description: "Find menus for campus food spots." },
   },
-  {
-    id: "other", path: "/other", title: "Other", trackTraffic: true,
-    visibilityKey: "other", visibilityControl: true,
-    navigation: { path: "other.html", label: "Other", orderable: true, placement: "vertical" },
-    verticalNavigation: { path: "other.html", label: "Other", iconPath: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", featureKey: "other", activePaths: ["other.html"] },
-    homeCard: { title: "Other", description: "Explore Wi-Fi tools and campus services." },
-  },
-  { id: "speed-test", path: "/speed-test", title: "Wi-Fi Speed Test", trackTraffic: true, visibilityKey: "other" },
-  { id: "instagram-analyzer", path: "/instagram-analyzer", title: "Instagram Account Analyzer", trackTraffic: true, visibilityKey: "other" },
+  { id: "instagram-analyzer", path: "/instagram-analyzer", title: "Instagram Account Analyzer", trackTraffic: true, visibilityKey: "instagram-analyzer", visibilityControl: true },
   {
     id: "split", path: "/split", title: "Split & Spend", trackTraffic: true,
     visibilityKey: "split", visibilityControl: true,
@@ -85,6 +77,8 @@ export const SITE_SECTIONS = [
   {
     id: "lost-found", path: "/lost-found", title: "Lost & Found", trackTraffic: true,
     visibilityKey: "lost-found", visibilityControl: true,
+    navigation: { path: "lost-found.html", label: "Lost & Found", orderable: true },
+    homeCard: { title: "Lost & Found", description: "Report and find lost items on campus." },
   },
   {
     id: "people", path: "/people", title: "People & Messages", trackTraffic: true,
