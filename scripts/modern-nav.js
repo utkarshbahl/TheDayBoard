@@ -32,6 +32,8 @@ const ICONS = {
   pin: "M9 4h6l-1 6 3 3H7l3-3-1-6Zm3 9v7",
   chevron: "m9 6 6 6-6 6",
   collapse: "M15 6l-6 6 6 6M20 4v16",
+  grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  close: "M6 6l12 12M18 6L6 18",
 };
 const svg = (name) =>
   `<svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name] || ICONS.home}"/></svg>`;
@@ -67,6 +69,7 @@ async function init() {
       ${FLAGS.pins ? `<button type="button" class="m-pin${pinned ? " is-pinned" : ""}" data-pin="${item.id}" aria-label="${pinned ? "Unpin" : "Pin"} ${esc(item.label)}">${svg("pin")}</button>` : ""}
     </div>`;
   };
+  const group = NAV_GROUPS.find((g) => g.items.some((i) => i.route === current));
   const pinnedItems = pins.map((id) => allItems.find((i) => i.id === id)).filter(Boolean);
   shell.hidden = false;
   shell.innerHTML = `
@@ -111,12 +114,25 @@ async function init() {
       }).join("")}
     </nav>
     <button type="button" class="m-collapse-btn" data-m-collapse aria-label="Toggle sidebar">${svg("collapse")}<span class="m-nav-label">Collapse</span></button>
-  </aside>`;
+  </aside>
+  <div class="m-backdrop" data-m-backdrop hidden></div>
+  <nav class="m-tabbar m-glass" aria-label="Primary mobile">
+    ${[["home","Home","home"],["campus","Campus","map"],["academics","Academics","book"],["career","Career","briefcase"],["more","More","grid"]].map(([id,label,icon]) => {
+      const active = id === "home" ? (current === "/" || current === "/index") : group?.id === id;
+      return `<button type="button" class="m-tab${active ? " is-active" : ""}" data-m-tab="${id}" ${active ? 'aria-current="page"' : ""}>${svg(icon)}<span>${label}</span></button>`;
+    }).join("")}
+  </nav>
+  <div class="m-sheet-backdrop" data-m-sheet-backdrop hidden></div>
+  <section class="m-sheet" data-m-sheet hidden role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="m-sheet-handle" data-m-sheet-handle aria-hidden="true"></div>
+    <div class="m-sheet-head"><strong data-m-sheet-title>More</strong>
+      <button type="button" class="m-icon-btn" data-m-sheet-close aria-label="Close">${svg("close")}</button></div>
+    <div class="m-sheet-body" data-m-sheet-body></div>
+  </section>`;
   document.documentElement.classList.toggle("m-sidebar-collapsed", collapsed);
 
   // Breadcrumb above page title.
   const main = document.querySelector("main");
-  const group = NAV_GROUPS.find((g) => g.items.some((i) => i.route === current));
   const item = allItems.find((i) => i.route === current);
   if (main && item && group?.label) {
     const crumb = document.createElement("nav");
@@ -224,6 +240,108 @@ async function init() {
       });
     }
   } catch { /* alerts optional */ }
+
+
+  // Step 6: tablet drawer, mobile tab bar, bottom sheet.
+  const backdrop = shell.querySelector("[data-m-backdrop]");
+  const sidebarEl = shell.querySelector(".m-sidebar");
+  const closeDrawer = () => {
+    document.documentElement.classList.remove("m-drawer-open");
+    backdrop.hidden = true;
+  };
+  backdrop.addEventListener("click", closeDrawer);
+  const origCollapse = shell.querySelector("[data-m-collapse]");
+  origCollapse.addEventListener("click", () => {
+    if (innerWidth >= 768 && innerWidth < 1024) {
+      const open = document.documentElement.classList.toggle("m-drawer-open");
+      backdrop.hidden = !open;
+    }
+  });
+
+  const sheet = shell.querySelector("[data-m-sheet]");
+  const sheetBackdrop = shell.querySelector("[data-m-sheet-backdrop]");
+  const sheetBody = sheet.querySelector("[data-m-sheet-body]");
+  const sheetTitle = sheet.querySelector("[data-m-sheet-title]");
+  let lastFocus = null;
+  const closeSheet = () => {
+    sheet.hidden = true; sheetBackdrop.hidden = true;
+    document.body.style.overflow = "";
+    sheet.style.transform = "";
+    lastFocus?.focus?.();
+  };
+  const openSheet = (title, html, full = false) => {
+    lastFocus = document.activeElement;
+    sheetTitle.textContent = title;
+    sheetBody.innerHTML = html;
+    sheet.classList.toggle("is-full", full);
+    sheet.hidden = false; sheetBackdrop.hidden = false;
+    document.body.style.overflow = "hidden";
+    sheet.querySelector("[data-m-sheet-close]").focus();
+  };
+  sheetBackdrop.addEventListener("click", closeSheet);
+  sheet.querySelector("[data-m-sheet-close]").addEventListener("click", closeSheet);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeSheet(); closeDrawer(); }
+    if (e.key === "Tab" && !sheet.hidden) {
+      const focusables = [...sheet.querySelectorAll("a,button")].filter((el) => !el.hidden);
+      if (!focusables.length) return;
+      const first = focusables[0], last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  // Drag to dismiss (button alternatives always available).
+  let dragY = null;
+  const handle = sheet.querySelector("[data-m-sheet-handle]");
+  handle.addEventListener("pointerdown", (e) => { dragY = e.clientY; handle.setPointerCapture(e.pointerId); });
+  handle.addEventListener("pointermove", (e) => {
+    if (dragY === null) return;
+    const dy = Math.max(0, e.clientY - dragY);
+    sheet.style.transform = `translateY(${dy}px)`;
+  });
+  handle.addEventListener("pointerup", (e) => {
+    const dy = dragY === null ? 0 : e.clientY - dragY;
+    dragY = null;
+    if (dy > 90) closeSheet(); else sheet.style.transform = "";
+  });
+
+  const groupCards = (groupId) => {
+    const g = NAV_GROUPS.find((x) => x.id === groupId);
+    const items = (g?.items || []).filter((i) => !i.adminOnly || isAdmin);
+    return `<div class="m-group-cards">${items.map((i) =>
+      `<a class="m-group-card" href="${i.route}.html">${svg(i.icon)}<span><strong>${esc(i.label)}</strong><small>${esc(g.label || "")}</small></span></a>`).join("")}</div>`;
+  };
+  const moreGrid = () => `
+    <div class="m-more-grid">${allItems.map((i) =>
+      `<a class="m-more-cell" href="${i.route}.html">${svg(i.icon)}<span>${esc(i.label)}</span></a>`).join("")}</div>
+    <div class="m-sheet-links">
+      <button type="button" data-m-sheet-theme>Toggle theme</button>
+      <a href="profile.html">Profile</a>
+      <a href="profile.html">Settings</a>
+      ${isAdmin ? `<a href="admin.html">Admin Center</a>` : ""}
+    </div>`;
+  shell.querySelectorAll("[data-m-tab]").forEach((tab) => tab.addEventListener("click", () => {
+    const id = tab.dataset.mTab;
+    shell.querySelectorAll("[data-m-tab]").forEach((t) => t.classList.toggle("is-active", t === tab));
+    if (id === "home") { location.href = "index.html"; return; }
+    if (id === "more") { openSheet("More", moreGrid()); return; }
+    const g = NAV_GROUPS.find((x) => x.id === id);
+    openSheet(g?.label || id, groupCards(id), true);
+  }));
+  sheetBody.addEventListener("click", (e) => {
+    if (e.target.closest("[data-m-sheet-theme]")) {
+      const next = document.documentElement.dataset.theme === "dusk" ? "light" : "dusk";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("lnmiit-theme", next); } catch { /* ignore */ }
+    }
+  });
+  // Hide tab bar while typing (keyboard open).
+  document.addEventListener("focusin", (e) => {
+    if (e.target.matches("input,textarea,select,[contenteditable]"))
+      document.documentElement.classList.add("m-keyboard-open");
+  });
+  document.addEventListener("focusout", () =>
+    document.documentElement.classList.remove("m-keyboard-open"));
 
   // Scroll title fade.
   if (FLAGS.scrollTitle) {
