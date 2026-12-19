@@ -1805,3 +1805,11 @@ body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),b
 .eatery-tabs{border-radius:var(--radius-pill)!important}
 .campus-dropdown{border-radius:calc(var(--radius-md) + 9px)!important}
 .campus-nav-link{border-radius:var(--radius-md)!important}
+
+/* ALL surfaces clear liquid glass: one token, one blur, both themes.
+   Surface tokens in tokens.css now resolve to the same clear glass;
+   this covers inputs and former dark-slab headers/cards. Semantic
+   primary/active/destructive/constructive controls keep solid fills. */
+body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .course-panel-heading,body .menu-day-header,body .route-group-header,body .schedule thead th,body .menu thead th,body .grade-tracker-table th,body .curriculum-compare-side>header,body .token-card,body .next-meal-card,body .sgpa-result,body .staff-section,body .academic-calendar,body .eatery-card-featured,body .service-card-featured,body .notice-card-featured,body .message-bubble.is-mine,body .date-tooltip{background:var(--glass);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .admin-modal-card,body .people-search,body .people-result,body .message-bubble,body .conversation-item,body .split-card,body .survey-card,body .club-card,body .eatery-card,body .cmdk-dialog,body .crop-modal-card,body .onboarding-card,body .profile-form-card,body .profile-id-card,body .data-monitor-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
