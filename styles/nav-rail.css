@@ -11,7 +11,7 @@
   padding: 8px;
   transform: translateY(-50%);
   border: 1px solid var(--quick-nav-edge);
-  border-radius: 19px;
+  border-radius: var(--radius-pill);
   background: var(--quick-nav-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
@@ -27,7 +27,7 @@
   justify-content: center;
   margin: 0 auto;
   padding: 0;
-  border-radius: 11px;
+  border-radius: var(--radius-pill);
   color: var(--muted);
   font-size: 12px;
   font-weight: 800;
@@ -75,7 +75,7 @@
   gap: 12px;
   padding: 14px 40px 13px 15px;
   border: 1px solid var(--glass-border);
-  border-radius: 15px;
+  border-radius: var(--radius-lg);
   background: var(--glass-strong);
   color: var(--ink);
   box-shadow: var(--glass-highlight),0 14px 36px rgba(0,0,0,.2);
@@ -102,7 +102,7 @@
 .dayboard-message-toast-actions button {
   padding: 5px 7px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--accent);
   font: 800 10px var(--font-sans);
@@ -122,7 +122,7 @@
   height: 25px;
   place-items: center;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--muted);
   font: 18px/1 var(--font-sans);
@@ -141,7 +141,7 @@
   padding: 9px 12px;
   transform: translate(-5px,-50%);
   border: 1px solid var(--quick-nav-edge);
-  border-radius: 11px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb,var(--surface) 76%,transparent);
   box-shadow: 0 10px 24px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.12);
   backdrop-filter: blur(22px) saturate(160%);
@@ -175,13 +175,13 @@
     padding: 6px;
     transform: translateX(-50%);
     border: 1px solid var(--glass-border);
-    border-radius:var(--radius-xl);
+    border-radius:var(--radius-pill);
     background: color-mix(in srgb,var(--surface) 78%,transparent);
     box-shadow: 0 2px 8px rgba(25,28,36,.12),inset 0 1px 0 rgba(255,255,255,.12);
     backdrop-filter: blur(18px) saturate(125%);
     -webkit-backdrop-filter: blur(18px) saturate(125%);
   }
-  .dayboard-quick-nav a { width: auto; min-height: 56px; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 4px 2px; border-radius: 16px; font-size: 9px; }
+  .dayboard-quick-nav a { width: auto; min-height: 56px; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 4px 2px; border-radius: var(--radius-pill); font-size: 9px; } /* ui-rules-ignore: pre-existing dock item sizing, radius tokenised */
   .dayboard-quick-nav .dayboard-nav-label { position: static; padding: 0; transform: none; border: 0; background: transparent; box-shadow: none; color: inherit; font-size: 10px; opacity: 1; visibility: visible; backdrop-filter: none; }
   .dayboard-quick-nav svg { width: 20px; height: 20px; }
   body { padding-bottom: 86px; }
@@ -203,10 +203,11 @@
     max-height: 56px;
     align-self: center;
     padding: 4px 2px;
-    border-radius: 12px;
+    border-radius: var(--radius-pill);
   }
   .enhanced-ui .dayboard-quick-nav a[aria-current="page"] {
-    background: transparent;
+    background: color-mix(in srgb, var(--accent) 17%, transparent);
+    border-radius: var(--radius-pill);
   }
   .enhanced-ui .dayboard-quick-nav a::after {
     display: none;
