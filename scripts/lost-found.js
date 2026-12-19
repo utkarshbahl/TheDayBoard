@@ -74,4 +74,12 @@ form.addEventListener("submit", async (event) => {
 });
 
 void loadListings();
+supabase.from("site_settings").select("value").eq("key", "lost_found_submissions_enabled").maybeSingle()
+  .then(({ data }) => {
+    if (data?.value === "false") {
+      reportToggle?.remove();
+      if (status) status.textContent = "Submissions are currently closed by the admin.";
+    }
+  })
+  .catch(() => {});
 void watchTables(["lost_found_items"], loadListings);

@@ -48,6 +48,11 @@ async function renderSelectedSurvey(survey, surveys) {
 }
 
 async function loadSurvey() {
+  const { data: setting } = await supabase.from("site_settings").select("value").eq("key", "surveys_responses_enabled").maybeSingle().catch(() => ({ data: null }));
+  if (setting?.value === "false") {
+    mount.innerHTML = `<div class="survey-empty"><p class="section-kicker">RESPONSES CLOSED</p><h2>Opinions are paused</h2><p>Responses are currently closed by the admin. Please check back soon.</p></div>`;
+    return;
+  }
   const { data: surveys, error } = await supabase.from("open_survey_index").select("id,title,description,collect_name,password_protected").order("published_at", { ascending: false });
   if (error || !surveys?.length) { showEmpty(); return; }
   renderSurveyChoices(surveys);

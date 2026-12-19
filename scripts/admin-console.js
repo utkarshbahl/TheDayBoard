@@ -31,6 +31,7 @@ const ADMIN_SECTION_GROUPS = [
   { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }] },
   { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "bus", label: "Bus" }, { id: "surveys", label: "Opinions" }, { id: "lost-found", label: "Lost & Found" }] },
   { label: "Academics", sections: [{ id: "curriculum", label: "Curriculum" }, { id: "dates", label: "Holidays & Dates" }] },
+  { label: "Features", sections: [{ id: "split", label: "Split & Spend" }, { id: "clubs", label: "Clubs" }, { id: "eateries", label: "Eateries" }, { id: "placements", label: "Placements" }, { id: "campus-map", label: "Campus Map" }, { id: "coding", label: "Coding Leaderboard" }, { id: "instagram", label: "Instagram Analyzer" }, { id: "home", label: "Home Page" }] },
   { label: "Website", sections: [{ id: "visibility", label: "Pages & Notices" }, { id: "order", label: "Navigation Order" }, { id: "settings", label: "Settings & Health" }] },
 ];
 const ADMIN_SECTIONS = ADMIN_SECTION_GROUPS.flatMap((group) => group.sections);
@@ -222,6 +223,9 @@ function setSection(section) {
   byId("sectionVisibilityPanel")?.classList.toggle("is-admin-section-hidden", section !== "visibility");
   byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "order");
   byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "settings");
+  FEATURE_PANELS.forEach((config) => {
+    byId(`featurePanel-${config.id}`)?.classList.toggle("is-admin-section-hidden", section !== config.id);
+  });
 
   if (section === "traffic") {
     void loadOverviewData();
@@ -250,6 +254,7 @@ function setSection(section) {
   if (section === "visibility") void loadPageNotices();
   if (section === "order") void loadOrder();
   if (section === "settings") void loadSettings();
+  if (FEATURE_PANELS.some((config) => config.id === section)) void loadFeaturePanel(section);
 
   document.querySelectorAll("[data-section]").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.section === section);
@@ -414,6 +419,146 @@ async function loadExtendedInsights() {
     ...tables.map((table) => ({ label: `Database: ${table.table}`, value: table.estimated_rows ?? 0, detail: `${formatDataSize(table.total_bytes)} on disk (estimated rows)`, ok: true })),
     ...buckets.map((bucket) => ({ label: `Storage: ${bucket.bucket}`, value: bucket.objects ?? 0, detail: `${formatDataSize(bucket.bytes)} used`, ok: true })),
   ];
+}
+
+
+// --- Feature control panels -------------------------------------------
+// One organised panel per site section that previously had no Admin
+// controls: public/hidden visibility plus feature toggles stored in
+// site_settings and enforced by the client pages.
+const FEATURE_PANELS = [
+  { id: "split", label: "Split & Spend", visibilityKey: "split", blurb: "Expense tracking, bill splitting and UPI settlement.", toggles: [
+    ["split_enabled", "Split & Spend enabled", "Turn the whole feature off for everyone."],
+    ["split_shared_enabled", "Shared expenses", "Expenses split with @username friends appear on their accounts."],
+    ["split_upi_enabled", "UPI settle buttons", "Show Pay via UPI buttons in balances."],
+  ]},
+  { id: "clubs", label: "Clubs", visibilityKey: "clubs", blurb: "Campus clubs directory.", toggles: [] },
+  { id: "eateries", label: "Eateries", visibilityKey: "eateries", blurb: "Campus food spots and menus.", toggles: [] },
+  { id: "placements", label: "Placements", visibilityKey: "placements", blurb: "Batch placement updates and tracker.", toggles: [] },
+  { id: "campus-map", label: "Campus Map", visibilityKey: "campus-map", blurb: "Interactive campus map.", toggles: [] },
+  { id: "coding", label: "Coding Leaderboard", visibilityKey: "coding-leaderboard", blurb: "Coding profiles and campus leaderboard.", toggles: [] },
+  { id: "instagram", label: "Instagram Analyzer", visibilityKey: "instagram-analyzer", blurb: "Follower/following analyzer from Instagram data exports.", toggles: [
+    ["instagram_analyzer_enabled", "Analyzer enabled", "Allow use of the Instagram Account Analyzer."],
+  ]},
+  { id: "home", label: "Home Page", visibilityKey: null, blurb: "Home dashboard and first-visit experience.", toggles: [
+    ["home_dashboard_enabled", "Campus dashboard", "Show the live meal / bus / laundry dashboard on Home."],
+    ["onboarding_tutorial_enabled", "Onboarding tutorial", "Show the guided tour to new users."],
+  ]},
+];
+
+function createFeaturePanels() {
+  FEATURE_PANELS.forEach((config) => {
+    if (byId(`featurePanel-${config.id}`)) return;
+    const panel = document.createElement("section");
+    panel.id = `featurePanel-${config.id}`;
+    panel.className = "feature-admin is-admin-section-hidden";
+    const toggleRow = (key, label, detail) => `
+      <div class="settings-toggle-card">
+        <div><strong>${escapeHtml(label)}</strong><small>${escapeHtml(detail)}</small></div>
+        <input type="checkbox" id="featureToggle-${key}" hidden>
+        <button type="button" class="toggle-button" data-toggle-for="featureToggle-${key}" data-feature-setting="${key}" aria-label="${escapeHtml(label)}"></button>
+      </div>`;
+    panel.innerHTML = `
+      <div class="admin-panel-heading"><div>
+        <p class="section-kicker">FEATURE CONTROLS</p>
+        <h2>${escapeHtml(config.label)}</h2>
+        <p>${escapeHtml(config.blurb)}</p>
+      </div></div>
+      <p id="featureMessage-${config.id}" class="settings-admin-message" role="status"></p>
+      <div class="settings-toggle-grid">
+        ${config.visibilityKey ? toggleRow(`visibility:${config.visibilityKey}`, "Page public", "When off, the page is hidden from navigation and visitors.") : ""}
+        ${config.toggles.map(([key, label, detail]) => toggleRow(key, label, detail)).join("")}
+      </div>`;
+    byId("analyticsPanel").append(panel);
+    bindToggleButtons(panel);
+    panel.querySelectorAll("[data-feature-setting]").forEach((button) => {
+      const input = byId(button.dataset.toggleFor);
+      input.addEventListener("change", async () => {
+        const key = button.dataset.featureSetting;
+        const message = byId(`featureMessage-${config.id}`);
+        button.disabled = true;
+        let error = null;
+        if (key.startsWith("visibility:")) {
+          ({ error } = await supabase
+            .from("site_section_visibility")
+            .update({ is_public: input.checked })
+            .eq("section_key", key.slice("visibility:".length)));
+        } else {
+          error = await saveSiteSettingsPairs([{ key, value: String(input.checked) }]);
+        }
+        button.disabled = false;
+        message.textContent = error ? error.message : "Saved. Applies live on open pages.";
+      });
+    });
+  });
+}
+
+// Extra toggles inside existing Campus panels.
+function addPanelToggle(panelId, key, label, detail) {
+  const panel = byId(panelId);
+  if (!panel || byId(`featureToggle-${key}`)) return;
+  const card = document.createElement("div");
+  card.className = "settings-toggle-card";
+  card.innerHTML = `<div><strong>${escapeHtml(label)}</strong><small>${escapeHtml(detail)}</small></div>
+    <input type="checkbox" id="featureToggle-${key}" hidden>
+    <button type="button" class="toggle-button" data-toggle-for="featureToggle-${key}" aria-label="${escapeHtml(label)}"></button>`;
+  panel.append(card);
+  bindToggleButtons(card);
+  const input = byId(`featureToggle-${key}`);
+  supabase.from("site_settings").select("value").eq("key", key).maybeSingle()
+    .then(({ data }) => {
+      input.checked = data?.value !== "false";
+      card.querySelector(".toggle-button")?._syncToggle?.();
+    })
+    .catch(() => {});
+  input.addEventListener("change", async () => {
+    const error = await saveSiteSettingsPairs([{ key, value: String(input.checked) }]);
+    if (error) console.error(error.message);
+  });
+}
+
+async function loadFeaturePanel(id) {
+  const config = FEATURE_PANELS.find((item) => item.id === id);
+  if (!config) return;
+  const message = byId(`featureMessage-${id}`);
+  try {
+    if (config.visibilityKey) {
+      const { data } = await supabase
+        .from("site_section_visibility")
+        .select("is_public")
+        .eq("section_key", config.visibilityKey)
+        .maybeSingle();
+      const input = byId(`featureToggle-visibility:${config.visibilityKey}`);
+      if (input) {
+        input.checked = data?.is_public !== false;
+      }
+    }
+    const keys = config.toggles.map(([key]) => key);
+    if (keys.length) {
+      const { data } = await supabase.from("site_settings").select("key, value").in("key", keys);
+      const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
+      keys.forEach((key) => {
+        const input = byId(`featureToggle-${key}`);
+        if (!input) return;
+        input.checked = values[key] !== "false";
+        const button = document.querySelector(`[data-toggle-for="featureToggle-${key}"]`);
+        if (button) {
+          button.dataset.checked = String(input.checked);
+          button.setAttribute("aria-pressed", String(input.checked));
+        }
+      });
+    }
+    if (config.visibilityKey) {
+      const input = byId(`featureToggle-visibility:${config.visibilityKey}`);
+      const button = document.querySelector(`[data-toggle-for="featureToggle-visibility:${config.visibilityKey}"]`);
+      if (input && button) {
+        button.dataset.checked = String(input.checked);
+        button.setAttribute("aria-pressed", String(input.checked));
+      }
+    }
+  } catch (error) {
+    if (message) message.textContent = error.message;
+  }
 }
 
 function createLostFoundAdminPanel() {
@@ -2643,6 +2788,9 @@ async function initializeAdmin() {
   createBusPanel();
   createSurveyPanel();
   createLostFoundAdminPanel();
+  createFeaturePanels();
+  addPanelToggle("lostFoundAdminPanel", "lost_found_submissions_enabled", "Submissions open", "When off, users cannot report new lost/found items.");
+  addPanelToggle("surveyAdminPanel", "surveys_responses_enabled", "Responses open", "When off, users cannot submit opinion responses.");
   createPrivateMessagesAdminPanel();
   createDatesAdminPanel();
   initializeCurriculumAdmin();

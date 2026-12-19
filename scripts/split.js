@@ -43,6 +43,7 @@ let ownProfile = null;
 let sharedExpenses = [];
 let sharedSettlements = [];
 let sharedAvailable = false;
+let splitSettings = { enabled: true, shared: true, upi: true };
 
 function saveLocal() {
   data.updatedAt = Date.now();
@@ -79,6 +80,7 @@ async function initSync() {
       setSyncStatus("Saved on this device. Sign in to sync across devices.");
       return;
     }
+    void loadSplitSettings();
     void loadOwnProfile();
     void refreshFriendProfiles();
     void loadShared();
@@ -228,8 +230,30 @@ function ensureFriendsFromShared() {
   if (changed) saveLocal();
 }
 
+async function loadSplitSettings() {
+  try {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("key, value")
+      .in("key", ["split_enabled", "split_shared_enabled", "split_upi_enabled"]);
+    const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
+    splitSettings = {
+      enabled: values.split_enabled !== "false",
+      shared: values.split_shared_enabled !== "false",
+      upi: values.split_upi_enabled !== "false",
+    };
+    if (!splitSettings.enabled) {
+      setSyncStatus("Split & Spend is currently turned off by the admin.");
+      document.querySelectorAll(".split-grid, .split-summary").forEach((el) => { el.hidden = true; });
+    }
+    render();
+  } catch (error) {
+    console.warn("Split settings could not load.", error);
+  }
+}
+
 async function loadShared() {
-  if (!supabase || !userId) return;
+  if (!supabase || !userId || !splitSettings.shared) return;
   try {
     const [expensesResult, settlementsResult] = await Promise.all([
       supabase.from("split_shared_expenses").select("*").order("expense_date", { ascending: false }).limit(200),
@@ -401,7 +425,7 @@ function render() {
   byId("splitBalances").innerHTML = balanceRows.length
     ? balanceRows.map(({ friend, value }) => {
         const owesYou = value > 0;
-        const upiLink = !owesYou && friend.upi
+        const upiLink = splitSettings.upi && !owesYou && friend.upi
           ? `<a class="split-upi-btn" href="upi://pay?pa=${encodeURIComponent(friend.upi)}&pn=${encodeURIComponent(friend.name)}&am=${Math.abs(value).toFixed(2)}&cu=INR&tn=${encodeURIComponent("Split & Spend settlement")}">Pay via UPI</a>`
           : "";
         return `<div class="split-balance-row">
@@ -496,7 +520,7 @@ byId("splitExpenseForm").addEventListener("submit", async (event) => {
     .filter((id) => id !== paidBy);
   if (paidBy !== "me" && !splitWith.includes("me")) splitWith.push("me");
   const linkedInvolved = isLinked(paidBy) || splitWith.some(isLinked);
-  if (linkedInvolved && supabase && userId && !byId("expenseRecurring").checked) {
+  if (linkedInvolved && splitSettings.shared && supabase && userId && !byId("expenseRecurring").checked) {
     const people = [paidBy, ...splitWith].map(personPayload);
     const { error } = await supabase.from("split_shared_expenses").insert({
       created_by: userId,

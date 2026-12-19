@@ -279,6 +279,11 @@ if (dashboard) {
   }
 
   void watchTables(["site_settings"], () => Promise.allSettled([loadMeal(), loadBus()]));
+  import("./supabase.js").then(({ supabase }) =>
+    supabase.from("site_settings").select("value").eq("key", "home_dashboard_enabled").maybeSingle(),
+  ).then(({ data }) => {
+    if (data?.value === "false") dashboard.hidden = true;
+  }).catch(() => {});
   Promise.allSettled([loadMeal(), loadBus(), loadLaundry()]).then((results) => {
     dashboard.setAttribute("aria-busy", "false");
     const failures = results.filter((result) => result.status === "rejected");
