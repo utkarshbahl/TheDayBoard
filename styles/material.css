@@ -1944,3 +1944,52 @@ html body .weather-icon{color:var(--sky-deep)}
 @media(max-width:700px){
   html body .nav{width:calc(100% - (var(--topbar-inset-mobile) * 2));margin-left:auto;margin-right:auto}
 }
+
+/* ===== Better-than-Instagram polish: speed feel, smoothness, micro-interactions =====
+   Clear glass / zero tint / soft borders / subtle sky are unchanged.
+   Animations use transform + opacity only (60fps, no layout thrash). */
+html{scroll-padding-top:var(--scroll-padding-top);scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-kerning:normal;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+img,video,iframe{max-width:100%}
+img{height:auto}
+a,button,summary,[role="button"],input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* Instant shell: content eases in once, loader already covers first paint */
+@keyframes dayboard-page-in{from{opacity:0;transform:translateY(var(--page-enter-shift))}to{opacity:1;transform:none}}
+main{animation:dayboard-page-in var(--motion-page) var(--ease-out) both}
+/* Cross-document page transitions where supported (progressive enhancement) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:dayboard-page-out var(--motion-base) var(--ease-in-out) both}
+::view-transition-new(root){animation:dayboard-page-in var(--motion-page) var(--ease-out) both}
+@keyframes dayboard-page-out{to{opacity:0;transform:translateY(calc(var(--page-enter-shift) * -1))}}
+/* Tap feedback: immediate, springy, transform-only */
+button,a,summary,[role="button"]{transition:transform var(--motion-fast) var(--ease-out),opacity var(--motion-fast) var(--ease-out)}
+button:active,summary:active,[role="button"]:active{transform:scale(var(--tap-scale))}
+.nav-links a:active,.dayboard-quick-nav a:active,.campus-nav-link:active{transform:scale(var(--tap-scale))}
+.dashboard-card:active,.service-card:active,.club-card:active,.survey-choice:active,.route-group:active{transform:scale(var(--card-tap-scale))}
+@media(hover:hover) and (pointer:fine){
+  .dashboard-card,.service-card,.club-card{transition:transform var(--motion-base) var(--ease-out),opacity var(--motion-base) var(--ease-out)}
+  .dashboard-card:hover,.service-card:hover,.club-card:hover{transform:translateY(var(--hover-lift))}
+  button:hover{opacity:var(--hover-opacity)}
+}
+/* Menu bubble + dialogs ease in instead of popping */
+@keyframes dayboard-pop-in{from{opacity:0;transform:translateY(calc(var(--page-enter-shift) * -1)) scale(var(--card-tap-scale))}to{opacity:1;transform:none}}
+.campus-menu-bubble:not([hidden]){animation:dayboard-pop-in var(--motion-base) var(--ease-out) both;transform-origin:top center}
+dialog[open],.admin-modal:not([hidden]),.cmdk-modal:not([hidden]){animation:dayboard-pop-in var(--motion-base) var(--ease-out) both}
+/* Skeleton feel while live data loads: pulse opacity, zero layout shift */
+@keyframes dayboard-skeleton{50%{opacity:var(--skeleton-opacity)}}
+[aria-busy="true"] .dashboard-card strong,[aria-busy="true"] .dashboard-card .dashboard-detail{animation:dayboard-skeleton var(--skeleton-duration) var(--ease-in-out) infinite}
+[aria-busy="true"]{cursor:progress}
+/* Below-fold blocks skip rendering until near viewport */
+.service-grid,.quick-access,footer.site-footer-update{content-visibility:auto;contain-intrinsic-size:auto var(--below-fold-size)}
+/* Smooth in-page anchor scrolling only when motion is welcome (below) */
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+/* Reduced motion: everything settles instantly, no transitions/animations */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  main,.campus-menu-bubble:not([hidden]),dialog[open]{animation:none}
+  button:active,a:active,summary:active,[role="button"]:active,.dashboard-card:active,.service-card:active{transform:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+}

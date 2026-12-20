@@ -109,12 +109,15 @@
         `<meta name="apple-mobile-web-app-title" content="${SITE_NAME}">` +
         `<link rel="preconnect" href="https://fonts.googleapis.com">` +
         `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
+        `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
+        `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261220-clear-glass">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261220-polish">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261220-audit">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=20261220-clear-glass">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261220-audit">` +
-        `<link rel="stylesheet" href="styles/wallpaper.css?v=20261219-loader">`
+        `<link rel="stylesheet" href="styles/material.css?v=20261220-polish">` +
+        `<link rel="stylesheet" href="styles/wallpaper.css?v=20261219-loader">` +
+        `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*.html"},{not:{href_matches:"/(admin|signin|staff|offline).html"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
     new MutationObserver(syncThemeColor).observe(document.documentElement, {
@@ -189,6 +192,47 @@
       neutraliseInvisibleOverlays();
     });
 
+    // Instant navigation: prefetch a page the moment intent is shown
+    // (hover / focus / touchstart), so the tap lands on a warm cache.
+    // Skipped on save-data / slow connections and for auth/admin pages.
+    const prefetched = new Set();
+    const connection = navigator.connection;
+    const prefetchAllowed = () =>
+      !connection?.saveData && !/(^|-)2g$/.test(connection?.effectiveType || "");
+    const prefetchLink = (link) => {
+      if (!link || !prefetchAllowed()) return;
+      let url;
+      try { url = new URL(link.href, location.href); } catch { return; }
+      if (url.origin !== location.origin || url.pathname === location.pathname) return;
+      if (!/\.html$/.test(url.pathname) || /\/(admin|signin|staff|offline)\.html$/.test(url.pathname)) return;
+      if (link.target === "_blank" || link.hasAttribute("download")) return;
+      const key = url.pathname;
+      if (prefetched.has(key)) return;
+      prefetched.add(key);
+      const hint = document.createElement("link");
+      hint.rel = "prefetch";
+      hint.as = "document";
+      hint.href = url.href;
+      document.head.append(hint);
+    };
+    const intentTarget = (event) => event.target.closest?.("a[href]");
+    document.addEventListener("pointerover", (e) => prefetchLink(intentTarget(e)), { passive: true });
+    document.addEventListener("focusin", (e) => prefetchLink(intentTarget(e)));
+    document.addEventListener("touchstart", (e) => prefetchLink(intentTarget(e)), { passive: true });
+    // Images decode off the main thread; below-fold images load lazily.
+    const optimiseImages = () => {
+      document.querySelectorAll("img:not([data-img-optimised])").forEach((img) => {
+        img.dataset.imgOptimised = "";
+        if (!img.hasAttribute("decoding")) img.decoding = "async";
+        if (!img.hasAttribute("loading") && !img.classList.contains("brand-mark") &&
+            img.getBoundingClientRect().top > window.innerHeight) img.loading = "lazy";
+      });
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", optimiseImages, { once: true });
+    } else optimiseImages();
+    window.addEventListener("pageshow", optimiseImages);
+
     let lastSwCheck = 0;
     const checkForSwUpdate = () => {
       if (!("serviceWorker" in navigator)) return;
@@ -236,7 +280,7 @@
     if (variant === "staff") {
       document.write(
         `<nav class="nav wrap">` +
-          `<a class="brand" href="index.html"><img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}">` +
+          `<a class="brand" href="index.html"><img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}" width="664" height="150" fetchpriority="high" decoding="async">` +
           `<span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span>` +
           `<span class="brand-byline" data-site-credit>by Ethers Club</span></span></a>` +
           `<div class="nav-actions"><a class="staff-link" href="laundry.html">View board <span>-&gt;</span></a>` +
@@ -250,9 +294,9 @@
       `<nav class="${navClass}"><div class="nav-start">` +
         `<a class="mobile-home-link" href="index.html" aria-label="Home" title="Home">` +
         `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"></path></svg></a>` +
-        `<a class="brand brand-desktop" href="index.html"><img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}">${brandCopy}</a>` +
+        `<a class="brand brand-desktop" href="index.html"><img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}" width="664" height="150" fetchpriority="high" decoding="async">${brandCopy}</a>` +
         `<details class="campus-menu"><summary class="campus-trigger">` +
-        `<img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}">${brandCopy}` +
+        `<img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}" width="664" height="150" fetchpriority="high" decoding="async">${brandCopy}` +
         `<span class="campus-chevron" aria-hidden="true"></span></summary></details>` +
         `<div class="nav-links" aria-label="Navigation"></div></div>` +
         `<div class="nav-actions">${themeToggle(isAdmin ? 'id="adminThemeToggle" ' : "")}</div></nav>` +

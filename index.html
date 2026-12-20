@@ -4,22 +4,22 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>TheDayBoard</title>
   <meta name="description" content="Useful student tools and updates for laundry, meals, bus timings, academics, maps, clubs, and more.">
-  <script src="scripts/site-shell.js?v=20261220-audit" data-shell="head"></script>
+  <script src="scripts/site-shell.js?v=20261220-polish" data-shell="head"></script>
   
   
 
-  <link rel="stylesheet" href="styles/onboarding.css?v=2"><link rel="stylesheet" href="styles/home.css?v=8">  <link rel="stylesheet" href="styles/offline-prompt.css?v=2">
+  <link rel="stylesheet" href="styles/onboarding.css?v=2"><link rel="stylesheet" href="styles/home.css?v=20261220-hero">  <link rel="stylesheet" href="styles/offline-prompt.css?v=2">
   <script defer src="scripts/offline-prompt.js?v=1"></script>
   
 </head>
-<body><script src="scripts/site-shell.js?v=20261220-audit" data-shell="loader"></script><main>
-  <script src="scripts/site-shell.js?v=20261220-audit" data-shell="nav"></script>
+<body><script src="scripts/site-shell.js?v=20261220-polish" data-shell="loader"></script><main>
+  <script src="scripts/site-shell.js?v=20261220-polish" data-shell="nav"></script>
   <section class="home-page wrap">
     <header class="home-heading">
       <div>
         <p class="section-kicker">CAMPUS DAYBOARD</p>
         <h1>Hi, <span data-user-name>there</span>.</h1>
-        <p class="home-subtitle">Live laundry tokens, mess meals, bus departures, and campus tools in one place.</p>
+        <p class="home-subtitle">Everything on campus, right now.</p><div class="home-meta-line"><div class="weather-bubble" id="weatherBubble" role="status" aria-live="polite" aria-label="Weather at LNMIIT Jamdoli Jaipur"><span class="weather-icon" id="weatherIcon" aria-hidden="true">◌</span><span class="weather-copy"><strong id="weatherTemp">--°</strong><small id="weatherDetail">LNMIIT · Jamdoli</small></span></div><p class="dashboard-status" id="dashboardStatus" role="status" aria-live="polite"></p></div>
       </div>
       <a class="home-profile-chip" id="homeProfileChip" href="profile.html" hidden>
         <span class="home-profile-chip-avatar" id="homeProfileChipAvatar" aria-hidden="true"></span>
@@ -30,16 +30,15 @@
       </a>
     </header>
     <section class="campus-dashboard" id="campusDashboard" aria-labelledby="dashboardTitle" aria-busy="true">
-      <div class="dashboard-heading"><div><p class="section-kicker">LIVE PULSE</p><h2 id="dashboardTitle">Today</h2></div><div class="weather-bubble" id="weatherBubble" role="status" aria-live="polite" aria-label="Weather at LNMIIT Jamdoli Jaipur"><span class="weather-icon" id="weatherIcon" aria-hidden="true">◌</span><span class="weather-copy"><strong id="weatherTemp">--°</strong><small id="weatherDetail">LNMIIT · Jamdoli</small></span></div></div>
+      <h2 id="dashboardTitle" class="visually-hidden">Today on campus</h2>
       <div class="dashboard-grid">
-        <a class="dashboard-card" href="laundry.html"><span class="dashboard-label">LAUNDRY STATUS</span><strong id="dashboardToken">Checking...</strong><span class="dashboard-detail" id="dashboardLaundryDetail">Loading live status</span><span class="dashboard-arrow" aria-hidden="true">→</span></a>
-        <a class="dashboard-card" href="mess-menu.html"><span class="dashboard-label" id="dashboardMealLabel">MESS</span><strong id="dashboardMeal">Checking...</strong><span class="dashboard-detail" id="dashboardMealDetail">Loading today's meal</span><span class="dashboard-arrow" aria-hidden="true">→</span></a>
-        <a class="dashboard-card" href="bus-timings.html"><span class="dashboard-label">NEXT BUS</span><strong id="dashboardBus">Checking...</strong><span class="dashboard-detail" id="dashboardBusDetail">Loading departures</span><span class="dashboard-arrow" aria-hidden="true">→</span></a>
+        <a class="dashboard-card" href="laundry.html"><span class="dashboard-label"><span class="dashboard-dot dot-laundry" aria-hidden="true"></span>Laundry token</span><strong id="dashboardToken">Checking...</strong><span class="dashboard-detail" id="dashboardLaundryDetail">Loading live status</span><span class="dashboard-arrow" aria-hidden="true">→</span></a>
+        <a class="dashboard-card" href="mess-menu.html"><span class="dashboard-label"><span class="dashboard-dot dot-meal" aria-hidden="true"></span><span id="dashboardMealLabel">Next meal</span></span><strong id="dashboardMeal">Checking...</strong><span class="dashboard-detail" id="dashboardMealDetail">Loading today's meal</span><span class="dashboard-arrow" aria-hidden="true">→</span></a>
+        <a class="dashboard-card" href="bus-timings.html"><span class="dashboard-label"><span class="dashboard-dot dot-bus" aria-hidden="true"></span>Next bus</span><strong id="dashboardBus">Checking...</strong><span class="dashboard-detail" id="dashboardBusDetail">Loading departures</span><span class="dashboard-arrow" aria-hidden="true">→</span></a>
       </div>
-      <p class="dashboard-status" id="dashboardStatus" role="status" aria-live="polite"></p>
-    </section>
+      </section>
     <section class="quick-access" id="quickAccess" hidden><div class="quick-access-heading"><p class="section-kicker">YOUR SHORTCUTS</p><button type="button" id="clearQuickAccess">Clear all</button></div><div class="quick-access-grid" id="quickAccessGrid"></div></section><nav class="service-grid" aria-label="Pages"></nav>
   </section>
-</main><footer class="wrap site-footer-update" data-site-footer></footer><script type="module" src="scripts/home-dashboard.js?v=6"></script><script type="module" src="scripts/home-search.js?v=20261216-pin-sync"></script><script type="module" src="scripts/nav.js?v=20261219-clear-menu"></script><script type="module" src="scripts/onboarding-tour.js?v=3"></script>
+</main><footer class="wrap site-footer-update" data-site-footer></footer><script type="module" src="scripts/home-dashboard.js?v=6"></script><script type="module" src="scripts/home-search.js?v=20261216-pin-sync"></script><script type="module" src="scripts/nav.js?v=20261220-polish"></script><script type="module" src="scripts/onboarding-tour.js?v=3"></script>
 </body>
 </html>

@@ -3,10 +3,8 @@ import "./section-visibility.js?v=20261219-live";
 import "./brand.js?v=20261219-live";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
-import "./command-palette.js?v=6";
 import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js";
 import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261219-inflow-clear";
-import { mountPushNotifications } from "./push-notifications.js?v=2";
 import {
   clearCachedProfile,
   getInitials,
@@ -23,6 +21,27 @@ const NAV_ORDER_SET = new Set(NAV_ORDER);
 const root = document.documentElement;
 
 installSiteNavigation();
+
+// Noncritical modules load at idle so first paint / first tap stay instant.
+const whenIdle = (fn) => {
+  if ("requestIdleCallback" in window) requestIdleCallback(fn, { timeout: 2500 });
+  else setTimeout(fn, 1200);
+};
+let commandPalettePromise = null;
+const loadCommandPalette = () => {
+  commandPalettePromise ??= import("./command-palette.js?v=6").catch(() => null);
+  return commandPalettePromise;
+};
+whenIdle(loadCommandPalette);
+document.addEventListener("keydown", (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") void loadCommandPalette();
+}, { passive: true });
+let pushModulePromise = null;
+const mountPushNotifications = (session) => {
+  pushModulePromise ??= import("./push-notifications.js?v=2").catch(() => null);
+  void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
+};
+
 
 const getUserName = (session, profile = null) => {
   const metadata = session?.user?.user_metadata ?? {};
@@ -51,7 +70,7 @@ const personalizeUserInterface = (session, profile = null) => {
 
   const name = getUserName(session, profile);
   document.querySelectorAll("[data-user-name]").forEach((element) => {
-    element.textContent = name;
+    element.textContent = name.startsWith("@") ? name : name.split(/\s+/)[0];
   });
 
   if (chip && chipAvatar && chipHandle) {
