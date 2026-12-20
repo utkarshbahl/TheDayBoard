@@ -1436,7 +1436,7 @@ function scheduleJamReload() {
   jamReloadTimer = setTimeout(() => void loadJamAdmin(true), 600);
 }
 
-const JAM_PROVIDER_LABELS = { youtube: "YouTube", spotify: "Spotify" };
+const JAM_PROVIDER_LABELS = { youtube: "YouTube", spotify: "Spotify", instagram: "Instagram Reels" };
 
 async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");

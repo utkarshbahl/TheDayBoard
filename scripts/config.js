@@ -90,8 +90,8 @@ export const BUS_LIVE = {
 
 // Jam: host-synced playback, rooms auto-expire.
 export const LISTENING = {
-  pastePlaceholder: "Paste a YouTube or Spotify link",
-  emptyText: "Nothing playing yet. Search for a song below.",
+  pastePlaceholder: "Paste a YouTube, Spotify or Instagram Reel link",
+  emptyText: "Nothing playing yet. Search for a song or share an Instagram Reel below.",
   codeLength: 6,
   codeAlphabet: "0123456789",
   codeAttempts: 5,
@@ -106,6 +106,7 @@ export const LISTENING = {
   searchProviders: [
     { id: "youtube", label: "YouTube", endpoint: "/api/youtube-search", placeholder: "Search songs on YouTube", note: "Tap a result to play it here, synced for everyone." },
     { id: "spotify", label: "Spotify", endpoint: "/api/spotify-search", placeholder: "Search songs on Spotify", note: "Tap a result to queue it. It opens in each person's Spotify with the shared timer." },
+    { id: "instagram", label: "Instagram Reels", placeholder: "Paste a Reel link below", note: "Paste public Reels, queue them, then use Next Reel to move everyone together." },
   ],
   searchMinLength: 2,
   searchMaxLength: 100,

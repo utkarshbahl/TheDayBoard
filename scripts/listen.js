@@ -4,7 +4,9 @@
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-voteskip";
+// Instagram Reel embeds are cross-origin; Next Reel advances the
+// shared queue for everyone rather than mirroring private iframe scrolling.
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261221-jam-reels";
 import { ensureUsername } from "./username-gate.js";
 
 const root = document.getElementById("listenRoot");
@@ -30,10 +32,18 @@ function parseLink(raw) {
       return { provider: "youtube", videoId: id, url: raw.trim() };
   }
   if (host === "open.spotify.com") return { provider: "spotify", videoId: null, url: raw.trim() };
+  if (host === "instagram.com" && url.protocol === "https:") {
+    const reelId = url.pathname.match(/^\/reels?\/([A-Za-z0-9_-]{1,32})\/?$/)?.[1];
+    if (reelId) return {
+      provider: "instagram", videoId: null,
+      url: `https://www.instagram.com/reel/${reelId}/`,
+    };
+  }
   return null;
 }
-const providerLabel = { youtube: "YouTube", spotify: "Spotify" };
-const trackTitle = (t) => t?.track_title || t?.title || `${providerLabel[t?.provider] ?? "YouTube"} song`;
+const providerLabel = { youtube: "YouTube", spotify: "Spotify", instagram: "Instagram Reels" };
+const trackTitle = (t) => t?.track_title || t?.title
+  || (t?.provider === "instagram" ? "Instagram Reel" : `${providerLabel[t?.provider] ?? "YouTube"} song`);
 const trackSubtitle = (t) => t?.track_subtitle || t?.subtitle || providerLabel[t?.provider] || "";
 const trackThumb = (t) => t?.track_thumbnail || t?.thumbnail ||
   (t?.provider === "youtube" && (t.video_id || t.videoId)
@@ -464,7 +474,7 @@ async function init() {
           </details>
           <div class="listen-queue-head"><div class="listen-queue-heading"><h3 class="listen-section-title">Queue</h3><span class="listen-queue-total" data-queue-total></span></div><div class="listen-queue-head-actions"><button type="button" class="listen-btn" data-shuffle>Shuffle</button><button type="button" class="listen-btn" data-clear-queue>Clear</button></div></div>
           <ul class="listen-queue" data-queue></ul>
-          <h3 class="listen-section-title">Recently played</h3>
+          <h3 class="listen-section-title" data-history-title>Recently played</h3>
           <ul class="listen-queue" data-history></ul>
         </div>
         <aside class="listen-room-sidebar">
@@ -513,14 +523,23 @@ async function init() {
     });
     root.querySelectorAll("[data-search-tab]").forEach((tab) => tab.addEventListener("click", () => {
       searchProvider = tab.dataset.searchTab;
+      searchSeq++;
+      searchAbort?.abort();
       searchResults = [];
       root.querySelectorAll("[data-search-tab]").forEach((item) =>
         item.setAttribute("aria-selected", String(item.dataset.searchTab === searchProvider)));
       const input = root.querySelector("[data-search] input");
+      const isInstagram = searchProvider === "instagram";
+      root.querySelector("[data-search]").hidden = isInstagram;
+      root.querySelector("[data-paste]").open = isInstagram;
+      root.querySelector('[data-add] [data-action="play"]').textContent = isInstagram ? "Share now" : "Play now";
+      root.querySelector('[data-add] [data-action="queue"]').textContent = isInstagram ? "Add Reel" : "Add to queue";
+      const queueHeading = root.querySelector(".listen-queue-heading .listen-section-title");
+      if (queueHeading) queueHeading.textContent = isInstagram || room.provider === "instagram" ? "Reel queue" : "Queue";
       input.placeholder = activeSearchMeta().placeholder;
       setSearchStatus(activeSearchMeta().note);
       renderResults();
-      if (input.value.trim().length >= LISTENING.searchMinLength) void runSearch(input.value);
+      if (!isInstagram && input.value.trim().length >= LISTENING.searchMinLength) void runSearch(input.value);
     }));
     root.querySelector("[data-search]")?.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -548,23 +567,42 @@ async function init() {
     if (el) el.textContent = text;
   }
 
+  function destroyYouTubePlayer() {
+    if (!player) return;
+    const oldPlayer = player;
+    player = null;
+    playerReady = false;
+    try { oldPlayer.destroy(); }
+    catch (error) { console.warn("Jam player cleanup failed", error); }
+  }
+
   function renderRoomState() {
     const now = root.querySelector("[data-now]");
     const controls = root.querySelector("[data-controls]");
     if (!now || !controls || !room) return;
+    const existingStage = now.querySelector("[data-player-stage]");
+    const currentStageProvider = existingStage?.querySelector("#listenPlayer")
+      ? "youtube"
+      : existingStage?.querySelector(".listen-instagram-player") ? "instagram" : null;
+    const invalidInstagramEmbed = room.provider === "instagram"
+      && parseLink(room.track_url)?.provider !== "instagram";
+    const stageWillChange = !room.track_url
+      || (currentStageProvider && currentStageProvider !== room.provider)
+      || (invalidInstagramEmbed && currentStageProvider === "instagram");
+    const sidebar = root.querySelector(".listen-room-sidebar");
+    if (existingStage && stageWillChange && sidebar && existingStage.contains(sidebar))
+      restoreFullscreenChat();
+    if (room.provider !== "youtube") destroyYouTubePlayer();
     if (!room.track_url) {
+      destroyYouTubePlayer();
       now.innerHTML = `<div class="listen-player"><div class="listen-player-empty">${esc(LISTENING.emptyText)}</div></div>`;
       controls.innerHTML = "";
       updateSyncVisibility();
       return;
     }
     const nowMeta = `<div class="listen-now">${trackMetaHtml(room)}</div>`;
-    if (room.provider === "youtube") {
-      if (!now.querySelector("[data-player-stage]")) now.innerHTML = `${nowMeta}<div class="listen-player-stage" data-player-stage><div class="listen-player" data-player-shell><div id="listenPlayer"></div><div class="listen-player-actions"><button type="button" class="listen-player-action" data-player-chat aria-pressed="true" aria-label="Toggle room chat">Chat</button><button type="button" class="listen-player-action" data-player-call hidden>See room</button><button type="button" class="listen-player-action" data-fullscreen aria-label="Enter full screen">Full screen</button></div></div></div>`;
-      else {
-        const meta = now.querySelector(".listen-now");
-        if (meta) meta.innerHTML = trackMetaHtml(room);
-      }
+    const playerActions = `<div class="listen-player-actions"><button type="button" class="listen-player-action" data-player-chat aria-pressed="true" aria-label="Toggle room chat">Chat</button><button type="button" class="listen-player-action" data-player-call hidden>See room</button><button type="button" class="listen-player-action" data-fullscreen aria-label="Enter full screen">Full screen</button></div>`;
+    const bindPlayerActions = () => {
       const fullscreenButton = now.querySelector("[data-fullscreen]");
       if (fullscreenButton) fullscreenButton.onclick = () => void enterPlayerFullscreen();
       const chatButton = now.querySelector("[data-player-chat]");
@@ -576,20 +614,60 @@ async function init() {
         callButton.hidden = !callJoined;
         callButton.setAttribute("aria-pressed", String(callJoined));
       }
+    };
+    if (room.provider === "youtube") {
+      if (!now.querySelector("#listenPlayer")) now.innerHTML = `${nowMeta}<div class="listen-player-stage" data-player-stage><div class="listen-player" data-player-shell><div id="listenPlayer"></div>${playerActions}</div></div>`;
+      else {
+        const meta = now.querySelector(".listen-now");
+        if (meta) meta.innerHTML = trackMetaHtml(room);
+      }
+      bindPlayerActions();
+      if (window.YT?.Player) createPlayer();
+      else loadYouTubeApi();
       if (playerReady && player?.getVideoData?.().video_id !== room.video_id) loadVideo();
+    } else if (room.provider === "instagram") {
+      const reel = parseLink(room.track_url);
+      if (!reel || reel.provider !== "instagram") {
+        now.innerHTML = `<div class="listen-note"><p>This Instagram Reel link can’t be embedded. Add a public Reel link instead.</p></div>`;
+      } else {
+        const existingStage = now.querySelector("[data-player-stage]");
+        const existingPlayer = existingStage?.querySelector(".listen-instagram-player");
+        if (!existingPlayer) {
+          now.innerHTML = `${nowMeta}<div class="listen-player-stage" data-player-stage><div class="listen-player listen-instagram-player" data-player-shell data-track-url="${esc(reel.url)}"><iframe class="listen-instagram-embed" src="${esc(reel.url)}embed/" title="Instagram Reel" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>${playerActions}</div></div><a class="listen-instagram-open" href="${esc(reel.url)}" target="_blank" rel="noopener">Open in Instagram ↗</a>`;
+        } else {
+          const meta = now.querySelector(".listen-now");
+          if (meta) meta.innerHTML = trackMetaHtml(room);
+          if (existingPlayer.dataset.trackUrl !== reel.url) {
+            existingPlayer.dataset.trackUrl = reel.url;
+            const embed = existingPlayer.querySelector(".listen-instagram-embed");
+            if (embed) embed.src = `${reel.url}embed/`;
+            const openLink = now.querySelector(".listen-instagram-open");
+            if (openLink) openLink.href = reel.url;
+          }
+        }
+        bindPlayerActions();
+      }
     } else {
       now.innerHTML = `<div class="listen-note"><div class="listen-now">${trackMetaHtml(room)}</div>
         <p>Open it in your own app, then press play when the timer starts. Audio cannot be streamed from ${esc(providerLabel[room.provider])} to other people.</p>
         <a class="listen-btn listen-btn-primary" href="${esc(room.track_url)}" target="_blank" rel="noopener">Open in ${esc(providerLabel[room.provider])}</a></div>`;
     }
+    const isInstagram = room.provider === "instagram";
+    const nextIsInstagram = queue[0]?.provider === "instagram" || (!queue.length && isInstagram);
+    const queueHeading = root.querySelector(".listen-queue-heading .listen-section-title");
+    if (queueHeading) queueHeading.textContent = isInstagram ? "Reel queue" : "Queue";
+    const historyHeading = root.querySelector("[data-history-title]");
+    if (historyHeading) historyHeading.textContent = isInstagram ? "Recently shared" : "Recently played";
     controls.innerHTML = `
-      <button type="button" class="listen-btn listen-btn-primary" data-toggle>${room.is_playing ? "Pause" : "Play"}</button>
-      <button type="button" class="listen-btn" data-next ${queue.length ? "" : "disabled"}>Next</button>
-      <button type="button" class="listen-btn" data-vote-skip aria-pressed="${skipVotes.some((v) => v.user_id === user.id)}">Vote skip ${skipVotes.length}/${votesNeeded()}</button>
-      <span class="listen-time" data-clock>${fmt(expectedPosition())}</span>
-      ${room.provider === "youtube" ? `<input type="range" min="0" max="100" value="0" data-seek aria-label="Seek">` : ""}
-      <span class="listen-time" data-duration></span>
-      <span class="listen-status listen-status-flush">${room.is_playing ? "Playing" : "Paused"} · ${esc(providerLabel[room.provider] ?? "")}</span>`;
+      ${isInstagram ? "" : `<button type="button" class="listen-btn listen-btn-primary" data-toggle>${room.is_playing ? "Pause" : "Play"}</button>`}
+      <button type="button" class="listen-btn" data-next ${queue.length ? "" : "disabled"}>${nextIsInstagram ? "Next Reel" : "Next"}</button>
+      <button type="button" class="listen-btn" data-vote-skip aria-pressed="${skipVotes.some((v) => v.user_id === user.id)}">${isInstagram ? "Vote to skip Reel" : "Vote skip"} ${skipVotes.length}/${votesNeeded()}</button>
+      ${isInstagram
+        ? `<span class="listen-status listen-status-flush">Queue Reels and use Next Reel to scroll together.</span>`
+        : `<span class="listen-time" data-clock>${fmt(expectedPosition())}</span>
+          ${room.provider === "youtube" ? `<input type="range" min="0" max="100" value="0" data-seek aria-label="Seek">` : ""}
+          <span class="listen-time" data-duration></span>
+          <span class="listen-status listen-status-flush">${room.is_playing ? "Playing" : "Paused"} · ${esc(providerLabel[room.provider] ?? "")}</span>`}`;
     controls.querySelector("[data-toggle]")?.addEventListener("click", () => void togglePlay());
     controls.querySelector("[data-next]")?.addEventListener("click", () => void playNext());
     controls.querySelector("[data-vote-skip]")?.addEventListener("click", () => void voteSkip());
@@ -599,6 +677,7 @@ async function init() {
     });
     updateSyncVisibility();
     clearInterval(clockTimer);
+    if (isInstagram) { clockTimer = null; return; }
     clockTimer = setInterval(() => {
       updateSyncVisibility();
       const clock = root.querySelector("[data-clock]");
@@ -946,6 +1025,7 @@ async function init() {
   function updateSyncVisibility() {
     const btn = root.querySelector("[data-sync]");
     if (!room?.track_url) { syncNeeded = false; if (btn) btn.hidden = true; return; }
+    if (room.provider === "instagram") { syncNeeded = false; if (btn) btn.hidden = true; return; }
     if (room.provider !== "youtube") {
       syncNeeded = manualSyncKey !== syncStateKey();
     } else if (!playerReady || !window.YT?.PlayerState ||
@@ -1014,6 +1094,13 @@ async function init() {
   }
 
   async function runSearch(rawQuery) {
+    if (searchProvider === "instagram") {
+      searchResults = [];
+      renderResults();
+      root.querySelector("[data-paste]").open = true;
+      setSearchStatus(activeSearchMeta().note);
+      return;
+    }
     const query = rawQuery.trim();
     if (query.length < LISTENING.searchMinLength) return;
     const seq = ++searchSeq;
@@ -1078,7 +1165,13 @@ async function init() {
   async function addTrack(raw, action) {
     const parsed = parseLink(raw);
     if (!parsed) {
-      setStatus("That link is not YouTube or Spotify.");
+      setStatus("Paste a valid YouTube, Spotify or Instagram Reel link.");
+      return;
+    }
+    if (parsed.provider === "instagram") {
+      parsed.title = "Instagram Reel";
+      parsed.subtitle = "Shared Reel";
+      await addParsedTrack(parsed, action);
       return;
     }
     try {
@@ -1105,7 +1198,7 @@ async function init() {
         track_subtitle: parsed.subtitle ?? null, track_thumbnail: parsed.thumbnail ?? null,
         track_duration_seconds: parsed.durationSeconds ?? null,
         is_playing: true, position_seconds: 0 });
-      setStatus("Playing for everyone.");
+      setStatus(parsed.provider === "instagram" ? "Reel shared with everyone." : "Playing for everyone.");
       return;
     }
     const { error } = await supabase.from(TABLES.listeningQueue).insert({
@@ -1117,7 +1210,8 @@ async function init() {
       sort_order: (queue.at(-1)?.sort_order ?? Date.now()) + 1000,
     });
     if (!error) void touchActivity();
-    setStatus(error ? (error.code === "23505" ? "Already in the queue." : "Could not add to the queue.") : "Added to the queue.");
+    setStatus(error ? (error.code === "23505" ? "Already in the queue." : "Could not add to the queue.")
+      : (parsed.provider === "instagram" ? "Added to the Reel queue." : "Added to the queue."));
     if (!error) void refreshQueue();
   }
 
@@ -1133,7 +1227,7 @@ async function init() {
     const item = queue[0] ?? null;
     if (!item) {
       setStatus(queue.length
-        ? "No songs queued — add one."
+        ? (room.provider === "instagram" ? "No Reels queued — add one." : "No songs queued — add one.")
         : "Queue is empty.");
       return;
     }
@@ -1173,7 +1267,11 @@ async function init() {
         ? `${queue.length} item${queue.length === 1 ? "" : "s"}${known ? ` · ${fmtTotal(known)}${unknown ? "+" : ""}` : ""}` : "";
     }
     const next = root.querySelector("[data-next]");
-    if (next) next.disabled = !queue.length;
+    if (next) {
+      next.disabled = !queue.length;
+      next.textContent = queue[0]?.provider === "instagram"
+        || (!queue.length && room?.provider === "instagram") ? "Next Reel" : "Next";
+    }
     const el = root.querySelector("[data-queue]");
     if (!el) return;
     el.innerHTML = queue.map((item, index) => `<li>
@@ -1181,14 +1279,14 @@ async function init() {
       <span class="listen-queue-actions">
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="-1" ${index === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="1" ${index === queue.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
-        <button type="button" class="listen-btn" data-play-queued="${item.id}">Play</button>
+        <button type="button" class="listen-btn" data-play-queued="${item.id}">${item.provider === "instagram" ? "Share" : "Play"}</button>
         <button type="button" class="listen-btn" data-remove-queued="${item.id}">Remove</button>
-      </span></li>`).join("") || `<li><span>Queue is empty. Anyone can add a song.</span></li>`;
+      </span></li>`).join("") || `<li><span>Queue is empty. Anyone can add a song or Reel.</span></li>`;
     el.querySelectorAll("[data-play-queued]").forEach((btn) => btn.addEventListener("click", async () => {
       const item = queue.find((q) => q.id === btn.dataset.playQueued);
       if (!item) return;
       const { error } = await supabase.from(TABLES.listeningQueue).delete().eq("id", item.id);
-      if (error) { setStatus("Could not play that song. Try again."); return; }
+      if (error) { setStatus("Could not share that item. Try again."); return; }
       await setState({ provider: item.provider, video_id: item.video_id,
         track_url: item.track_url, track_title: item.track_title ?? null,
         track_subtitle: item.track_subtitle ?? null, track_thumbnail: item.track_thumbnail ?? null,
@@ -1368,7 +1466,7 @@ async function init() {
       events: {
         onReady: () => { playerReady = true; loadVideo(); startDriftCorrection(); },
         onStateChange: (event) => {
-          if (!applyingRemote && window.YT?.PlayerState) {
+          if (!applyingRemote && room?.provider === "youtube" && room.track_url && window.YT?.PlayerState) {
             if (event.data === window.YT.PlayerState.PAUSED) {
               void setState({
                 is_playing: false,
