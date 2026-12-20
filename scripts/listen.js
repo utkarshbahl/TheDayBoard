@@ -65,7 +65,7 @@ async function init() {
   else if (profile?.username) displayName = `@${profile.username}`;
 
   let room = null, queue = [], messages = [], playedHistory = [], skipVotes = [], members = [], channel = null, player = null, playerReady = false;
-  let callChannel = null, localMedia = null, micEnabled = true, cameraEnabled = true;
+  let callChannel = null, localMedia = null, callJoined = false, micEnabled = true, cameraEnabled = true;
   const callPeers = new Map();
   let joiningCode = null, creatingRoom = false, enterSeq = 0;
   let myRoom = null, myRoomMembers = 0, lobbyTimer = null, lobbyRefreshing = false; // host's one active room, if any
@@ -560,7 +560,7 @@ async function init() {
     }
     const nowMeta = `<div class="listen-now">${trackMetaHtml(room)}</div>`;
     if (room.provider === "youtube") {
-      if (!now.querySelector("[data-player-stage]")) now.innerHTML = `${nowMeta}<div class="listen-player-stage" data-player-stage><div class="listen-player" data-player-shell><div id="listenPlayer"></div><div class="listen-player-actions"><button type="button" class="listen-player-action" data-player-chat aria-pressed="true" aria-label="Toggle room chat">Chat</button><button type="button" class="listen-player-action" data-player-call>Join call</button><button type="button" class="listen-player-action" data-fullscreen aria-label="Enter full screen">Full screen</button></div></div></div>`;
+      if (!now.querySelector("[data-player-stage]")) now.innerHTML = `${nowMeta}<div class="listen-player-stage" data-player-stage><div class="listen-player" data-player-shell><div id="listenPlayer"></div><div class="listen-player-actions"><button type="button" class="listen-player-action" data-player-chat aria-pressed="true" aria-label="Toggle room chat">Chat</button><button type="button" class="listen-player-action" data-player-call hidden>See room</button><button type="button" class="listen-player-action" data-fullscreen aria-label="Enter full screen">Full screen</button></div></div></div>`;
       else {
         const meta = now.querySelector(".listen-now");
         if (meta) meta.innerHTML = trackMetaHtml(room);
@@ -571,12 +571,10 @@ async function init() {
       if (chatButton) chatButton.onclick = (event) => toggleFullscreenChat(event.currentTarget);
       const callButton = now.querySelector("[data-player-call]");
       if (callButton) {
-        callButton.onclick = () => {
-          if (localMedia) root.querySelector("[data-call-panel]")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          else void joinCall();
-        };
-        callButton.textContent = localMedia ? "In call" : "Join call";
-        callButton.setAttribute("aria-pressed", String(Boolean(localMedia)));
+        callButton.onclick = () => root.querySelector("[data-call-panel]")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        callButton.textContent = "See room";
+        callButton.hidden = !callJoined;
+        callButton.setAttribute("aria-pressed", String(callJoined));
       }
       if (playerReady && player?.getVideoData?.().video_id !== room.video_id) loadVideo();
     } else {
@@ -648,14 +646,15 @@ async function init() {
     const mic = root.querySelector("[data-call-mic]");
     const camera = root.querySelector("[data-call-camera]");
     const leave = root.querySelector("[data-call-leave]");
-    const inCall = Boolean(localMedia);
-    if (join) join.hidden = inCall;
+    const inCall = callJoined;
+    if (join) join.hidden = Boolean(localMedia) || inCall;
     if (mic) { mic.hidden = !inCall; mic.textContent = micEnabled ? "Mute mic" : "Unmute mic"; }
     if (camera) { camera.hidden = !inCall; camera.textContent = cameraEnabled ? "Turn camera off" : "Turn camera on"; }
     if (leave) leave.hidden = !inCall;
     const callButton = root.querySelector("[data-player-call]");
     if (callButton) {
-      callButton.textContent = inCall ? "In call" : "Join call";
+      callButton.textContent = "See room";
+      callButton.hidden = !inCall;
       callButton.setAttribute("aria-pressed", String(inCall));
     }
   }
@@ -803,6 +802,7 @@ async function init() {
     micEnabled = true;
     cameraEnabled = true;
     renderCallParticipants();
+    setCallStatus("Connecting to room call…");
     let finishSubscription;
     const subscribed = new Promise((resolve) => {
       const timer = setTimeout(() => resolve(false), LISTENING.joinTimeoutMs);
@@ -836,6 +836,8 @@ async function init() {
       setCallStatus("Could not join the room call. Check your connection and try again.");
       return;
     }
+    callJoined = true;
+    renderCallParticipants();
     await reconcileCallPeers();
   }
 
@@ -867,6 +869,7 @@ async function init() {
   async function leaveCall() {
     const oldChannel = callChannel;
     callChannel = null;
+    callJoined = false;
     for (const peer of callPeers.values()) peer.connection.close();
     callPeers.clear();
     if (localMedia) localMedia.getTracks().forEach((track) => track.stop());
