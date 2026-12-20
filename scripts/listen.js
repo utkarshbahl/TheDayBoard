@@ -4,7 +4,7 @@
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-createpoll";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-enterfix";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -41,7 +41,7 @@ const trackKey = (t) => t ? `${t.provider ?? ""}|${t.video_id || t.videoId || ""
 
 async function init() {
   let supabase;
-  try { ({ supabase } = await import("./supabase.js?v=20261220-jam-createpoll")); }
+  try { ({ supabase } = await import("./supabase.js?v=20261220-jam-enterfix")); }
   catch { root.innerHTML = `<section class="listen-card"><p class="listen-status">Jam could not load. Check your connection.</p></section>`; return; }
   const authResult = await Promise.race([supabase.auth.getUser(),
     new Promise((resolve) => setTimeout(() => resolve({ data: { user: null } }), LISTENING.joinTimeoutMs))]);
@@ -57,7 +57,7 @@ async function init() {
   if (profile?.display_name) displayName = profile.display_name;
   else if (profile?.username) displayName = `@${profile.username}`;
 
-  let room = null, queue = [], messages = [], history = [], skipVotes = [], members = [], channel = null, player = null, playerReady = false;
+  let room = null, queue = [], messages = [], playedHistory = [], skipVotes = [], members = [], channel = null, player = null, playerReady = false;
   let joiningCode = null, creatingRoom = false, enterSeq = 0;
   let myRoom = null, myRoomMembers = 0; // host's one active room, if any
   // Session storage survives internal navigation and refresh in this
@@ -276,8 +276,9 @@ async function init() {
       if (seq !== enterSeq || room) return; // superseded by create/manual join
       if (error || !data) {
         if (savedRoomCode() === code) clearSavedRoomCode();
-        if (new URLSearchParams(location.search).get("room") === code)
-          history.replaceState(null, "", "listen.html");
+        if (new URLSearchParams(location.search).get("room") === code) {
+          try { history.replaceState(null, "", "listen"); } catch { /* URL cleanup only */ }
+        }
         renderLobby(error?.message === "timeout"
           ? "Joining timed out. Check your connection and try again."
           : error
@@ -307,22 +308,27 @@ async function init() {
   async function enterRoom(data) {
     room = data;
     enterSeq++;
+    // Render first, before anything that can throw or hang: a
+    // shadowed `history` local once made replaceState throw here,
+    // so Enter silently did nothing. Any failure below must still
+    // leave a visible room (or a visible error), never the lobby.
+    try { renderRoom(); }
+    catch (error) {
+      console.error("Jam render failed", error);
+      root.innerHTML = `<section class="listen-card"><p class="section-kicker">ROOM CODE</p>
+        <div class="listen-code">${esc(room.code)}</div>
+        <p class="listen-status">You are in the room, but controls failed to load (${esc(error.message)}). Refresh to retry.</p>
+        <button type="button" class="listen-btn" data-leave>Leave</button></section>`;
+      root.querySelector("[data-leave]")?.addEventListener("click", () => void leave());
+    }
     saveRoomCode(room.code);
     clearInterval(memberTimer);
     // Heartbeat even when hidden: the host may be looking at Admin
     // in another tab and must still count as in the room.
     memberTimer = setInterval(() => { void heartbeatMember(); void refreshMembers(); },
       LISTENING.memberHeartbeatMs);
-    history.replaceState(null, "", `listen.html?room=${room.code}`);
-    try { renderRoom(); }
-    catch (error) {
-      console.error("Jam render failed", error);
-      root.innerHTML = `<section class="listen-card"><p class="section-kicker">ROOM CODE</p>
-        <div class="listen-code">${esc(room.code)}</div>
-        <p class="listen-status">You are in the room. Share the code; refresh if controls do not appear.</p>
-        <button type="button" class="listen-btn" data-leave>Leave</button></section>`;
-      root.querySelector("[data-leave]")?.addEventListener("click", () => void leave());
-    }
+    try { history.replaceState(null, "", `listen?room=${room.code}`); }
+    catch (error) { console.warn("Jam URL update failed", error); }
     void heartbeatMember();
     void Promise.allSettled([refreshQueue(), refreshMessages(), refreshHistory(), refreshSkipVotes(), refreshMembers()]
       .map((task) => withTimeout(task)));
@@ -420,7 +426,7 @@ async function init() {
       </form>
     </section>`;
     root.querySelector("[data-copy]")?.addEventListener("click", async (e) => {
-      try { await navigator.clipboard.writeText(`${EXTERNAL_URLS.siteOrigin}/listen.html?room=${room.code}`); e.target.textContent = "Copied"; }
+      try { await navigator.clipboard.writeText(`${EXTERNAL_URLS.siteOrigin}/listen?room=${room.code}`); e.target.textContent = "Copied"; }
       catch { setStatus("Copy the room code instead: " + room.code); }
     });
     root.querySelector("[data-leave]")?.addEventListener("click", () => void leave());
@@ -813,19 +819,19 @@ async function init() {
     const { data } = await withTimeout(supabase.from(TABLES.listeningHistory)
       .select("*").eq("room_code", room.code)
       .order("played_at", { ascending: false }).limit(LISTENING.maxHistory));
-    history = data ?? []; renderHistory();
+    playedHistory = data ?? []; renderHistory();
   }
 
   function renderHistory() {
     const el = root.querySelector("[data-history]");
     if (!el) return;
-    el.innerHTML = history.map((item) => `<li>
+    el.innerHTML = playedHistory.map((item) => `<li>
       <span class="listen-queue-main">${trackMetaHtml(item, item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : "")}</span>
       <span class="listen-queue-actions">
         <button type="button" class="listen-btn" data-requeue="${item.id}">Queue again</button>
       </span></li>`).join("") || `<li><span>Nothing played yet.</span></li>`;
     el.querySelectorAll("[data-requeue]").forEach((btn) => btn.addEventListener("click", () => {
-      const item = history.find((h) => h.id === btn.dataset.requeue);
+      const item = playedHistory.find((h) => h.id === btn.dataset.requeue);
       if (item) void addParsedTrack({ provider: item.provider, videoId: item.video_id,
         url: item.track_url, title: item.track_title, subtitle: item.track_subtitle,
         thumbnail: item.track_thumbnail, durationSeconds: item.duration_seconds }, "queue");
@@ -950,11 +956,12 @@ async function init() {
         .eq("room_code", room.code).eq("user_id", user.id));
     }
     if (channel) await withTimeout(channel.unsubscribe());
-    channel = null; room = null; queue = []; messages = []; history = []; skipVotes = []; members = []; searchResults = [];
+    channel = null; room = null; queue = []; messages = []; playedHistory = []; skipVotes = []; members = []; searchResults = [];
     clearTimeout(searchTimer); searchAbort?.abort();
-    history.replaceState(null, "", "listen.html");
-    await refreshMyRoom();
+    try { history.replaceState(null, "", "listen"); } catch { /* URL cleanup only */ }
     renderLobby(message ?? "");
+    await refreshMyRoom();
+    if (!room) renderLobby(message ?? "");
   }
 
   // Internal navigation/refresh must not leave the room: pagehide

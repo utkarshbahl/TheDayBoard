@@ -149,6 +149,13 @@ const updateSession = async (session) => {
   }
 
   const setupRequired = setupSetting?.value !== "false";
+  // Invite links (e.g. /listen?room=433775) bounce signed-out users
+  // here with ?return=… — after OAuth, go straight back so the room
+  // auto-joins instead of stranding them on the sign-in page.
+  if (hadOAuthReturn && !error && profile?.username && returnPath && returnPath !== "/") {
+    window.location.replace(returnPath);
+    return;
+  }
   if (tutorialError) {
     console.error("The onboarding tutorial setting could not be loaded.", tutorialError);
   }

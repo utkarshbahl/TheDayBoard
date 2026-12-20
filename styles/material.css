@@ -2037,6 +2037,6 @@ html body .dates-selected{background:var(--glass);color:var(--on-glass);border:1
 html body .dates-selected>strong,html body .dates-selected a{color:var(--on-glass-accent)}
 html body .dates-selected small{color:var(--on-glass-muted)}
 /* Solid accent/ink controls: paired ink token both themes */
-html body .calendar-link:not(.calendar-link-secondary),html body .about-return-link{color:var(--active-ink)}
+html body .calendar-link:not(.calendar-link-secondary){color:var(--active-ink)}
 html body .coding-connect button{background:var(--card-dark);color:var(--on-dark)}
 html[data-theme="dusk"] body .coding-connect button{background:var(--accent);color:var(--active-ink)}

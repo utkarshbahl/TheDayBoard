@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v233";
+const CACHE_NAME = "thedayboard-offline-v234";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   "/",
@@ -101,7 +101,10 @@ self.addEventListener("fetch", (event) => {
         if (response.ok) await cache.put(cacheKey, response.clone());
         return response;
       } catch (error) {
-        const cached = await cache.match(cacheKey);
+        const cached = await cache.match(cacheKey)
+          // Clean URLs (/listen?room=…) are precached as /listen.html.
+          || (!url.pathname.endsWith(".html")
+            ? await cache.match(new Request(`${url.origin}${url.pathname}.html`)) : null);
         if (cached) return cached;
         const fallback = await cache.match(OFFLINE_URL);
         if (fallback) return fallback;

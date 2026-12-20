@@ -46,6 +46,10 @@
         {
             "source": "/laundry",
             "destination": "/laundry.html"
+        },
+        {
+            "source": "/listen",
+            "destination": "/listen.html"
         }
     ]
 }

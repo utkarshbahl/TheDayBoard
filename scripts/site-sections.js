@@ -6,7 +6,6 @@ export const SITE_SECTIONS = [
     quickNavigation: { path: "index.html", label: "Home", iconPath: "M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6" },
     adminShortcut: { path: "index.html", label: "Public Home" },
   },
-  { id: "about", path: "/about", title: "About", trackTraffic: true },
   { id: "signin", path: "/signin", title: "Sign in", trackTraffic: true, headerAction: { path: "signin.html", label: "Sign in", className: "sign-in-link" } },
   { id: "admin", path: "/admin", title: "Admin console", trackTraffic: true },
   { id: "staff", path: "/staff", title: "Laundry staff", trackTraffic: true, adminShortcut: { path: "staff.html", label: "Staff Desk" }, adminAction: { path: "staff.html", label: "Staff Desk" } },
