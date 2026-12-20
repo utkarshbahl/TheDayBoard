@@ -86,7 +86,7 @@ export const SITE_SECTIONS = [
   {
     id: "people", path: "/people", title: "People & Messages", trackTraffic: true,
     visibilityKey: "people-messages", visibilityControl: true,
-    quickNavigation: { path: "people.html", label: "Messages", gridLabel: "People", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", featureKey: "people-messages", activePaths: ["people.html", "messages.html"] },
+    quickNavigation: { path: "people.html", label: "Messages", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", featureKey: "people-messages", activePaths: ["people.html", "messages.html"] },
   },
   {
     id: "coding-leaderboard", path: "/coding-leaderboard", title: "Coding leaderboard", trackTraffic: true,
@@ -172,18 +172,3 @@ export const HOME_PAGE_CARDS = SITE_SECTIONS
     visibilityKey: visibilityKeyOf(section),
     ...section.homeCard,
   }));
-
-// Every showcase feature, derived from the same registry entries that drive
-// the top nav and dock/rail, for the expandable dock icon grid.
-export const FEATURE_NAVIGATION = SITE_SECTIONS
-  .filter((section) => section.navigation || section.quickNavigation || section.verticalNavigation)
-  .map((section) => {
-    const entry = section.verticalNavigation ?? section.quickNavigation ?? section.navigation;
-    return {
-      path: entry.path,
-      label: entry.gridLabel ?? entry.label,
-      iconPath: entry.iconPath,
-      featureKey: entry.featureKey ?? visibilityKeyOf(section),
-      activePaths: entry.activePaths ?? [entry.path],
-    };
-  });

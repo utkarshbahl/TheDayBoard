@@ -17,7 +17,7 @@
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
 }
-.dayboard-quick-nav a,.dayboard-quick-nav .dayboard-dock-expand {
+.dayboard-quick-nav a {
   position: relative;
   display: grid;
   width: 44px;
@@ -35,7 +35,7 @@
   transition: color .16s ease, background-color .16s ease, transform .16s ease;
 }
 .dayboard-quick-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.dayboard-quick-nav a:hover,.dayboard-quick-nav a:focus-visible,.dayboard-quick-nav .dayboard-dock-expand:hover,.dayboard-quick-nav .dayboard-dock-expand:focus-visible { background: var(--glass); color: var(--ink); outline: none; }
+.dayboard-quick-nav a:hover,.dayboard-quick-nav a:focus-visible { background: var(--glass); color: var(--ink); outline: none; }
 .dayboard-quick-nav a[aria-current="page"] { background:transparent; color: var(--sky-deep); }
 .dayboard-quick-nav a[aria-current="page"] svg { color: var(--sky-deep); }
 .dayboard-quick-nav .dayboard-unread-badge {
@@ -152,7 +152,7 @@
   pointer-events: none;
   transition: opacity .16s ease,transform .16s ease,visibility .16s ease;
 }
-.dayboard-quick-nav a:hover .dayboard-nav-label,.dayboard-quick-nav a:focus-visible .dayboard-nav-label,.dayboard-quick-nav .dayboard-dock-expand:hover .dayboard-nav-label,.dayboard-quick-nav .dayboard-dock-expand:focus-visible .dayboard-nav-label { transform: translate(0,-50%); opacity: 1; visibility: visible; }
+.dayboard-quick-nav a:hover .dayboard-nav-label,.dayboard-quick-nav a:focus-visible .dayboard-nav-label { transform: translate(0,-50%); opacity: 1; visibility: visible; }
 @media (min-width: 901px) and (max-width: 1360px) {
   body:not(.admin-page) main > .wrap:not(.people-page),
   body:not(.admin-page) main.wrap:not(.people-page),
@@ -212,59 +212,3 @@
   }
 }
 
-.dayboard-dock-expand { border: 0; background: transparent; font-family: inherit; cursor: pointer; }
-.dayboard-dock-expand[aria-expanded="true"] { color: var(--sky-deep); }
-.dayboard-feature-sheet { position: fixed; inset: 0; z-index: var(--z-sheet); }
-.dayboard-feature-sheet[hidden] { display: none; }
-.dayboard-feature-backdrop { position: absolute; inset: 0; width: 100%; border: 0; background: var(--sheet-scrim); cursor: pointer; }
-.dayboard-feature-panel {
-  position: absolute; top: 50%; left: calc(var(--rail-offset) + var(--rail-width) + var(--space-4));
-  width: min(var(--feature-sheet-width), calc(100vw - var(--rail-width) - var(--space-12)));
-  max-height: calc(100dvh - var(--space-12)); overflow-y: auto; box-sizing: border-box;
-  padding: var(--space-4); transform: translateY(-50%);
-  border: var(--border-width) solid var(--glass-border); border-radius: var(--radius-xl);
-  background: var(--glass); color: var(--on-glass);
-  box-shadow: var(--glass-highlight), var(--glass-shadow);
-  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-  animation: dayboard-feature-in var(--motion-base) var(--ease-out) both;
-}
-@keyframes dayboard-feature-in { from { opacity: 0; } to { opacity: 1; } }
-.dayboard-feature-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
-.dayboard-feature-head strong { font-size: var(--text-lg); letter-spacing: var(--tracking-tight); }
-.dayboard-feature-close {
-  display: grid; width: var(--feature-icon-size); height: var(--feature-icon-size); place-items: center;
-  border: var(--border-width) solid var(--glass-border); border-radius: var(--radius-pill);
-  background: var(--glass); color: var(--on-glass); font-size: var(--text-xl); cursor: pointer;
-}
-.dayboard-feature-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-2); }
-.dayboard-feature-tile {
-  display: flex; min-height: var(--feature-tile-height); flex-direction: column; align-items: center; justify-content: center;
-  gap: var(--space-2); padding: var(--space-2) var(--space-1); box-sizing: border-box;
-  border-radius: var(--radius-lg); color: var(--on-glass); text-decoration: none; text-align: center;
-  transition: background-color var(--motion-fast) ease, transform var(--motion-fast) ease;
-}
-.dayboard-feature-tile[hidden] { display: none; }
-.dayboard-feature-tile:hover,.dayboard-feature-tile:focus-visible { background: var(--glass); outline: none; }
-.dayboard-feature-tile:active { transform: scale(var(--tap-scale)); }
-.dayboard-feature-tile[aria-current="page"] { color: var(--sky-deep); }
-.dayboard-feature-icon {
-  display: grid; width: var(--feature-icon-size); height: var(--feature-icon-size); place-items: center;
-  border: var(--border-width) solid var(--glass-border); border-radius: var(--radius-pill);
-  background: var(--glass); box-shadow: var(--glass-highlight);
-}
-.dayboard-feature-icon svg { width: var(--feature-icon-glyph); height: var(--feature-icon-glyph); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.dayboard-feature-label { font-size: var(--text-xs); font-weight: var(--weight-bold); line-height: 1.15; overflow-wrap: anywhere; }
-body.dayboard-sheet-open { overflow: hidden; }
-@media (max-width: 900px) {
-  html body .dayboard-quick-nav .dayboard-dock-expand { flex: 1 1 0; width: auto; min-width: 0; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin: 0; padding: var(--space-1) 2px; border-radius: var(--radius-pill); font-size: 9px; white-space: nowrap; } /* ui-rules-ignore: matches existing dock item sizing */
-  .dayboard-feature-panel {
-    top: auto; right: var(--space-4); bottom: calc(var(--dock-height) + var(--dock-offset) + var(--space-3) + env(safe-area-inset-bottom));
-    left: var(--space-4); width: auto; max-height: calc(100dvh - var(--dock-height) - var(--space-12));
-    transform: none; border-radius: var(--radius-xl);
-  }
-  .dayboard-feature-grid { grid-template-columns: repeat(4, 1fr); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dayboard-feature-panel { animation: none; }
-  .dayboard-feature-tile { transition: none; }
-}

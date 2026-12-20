@@ -112,9 +112,9 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261220-dockgrid">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261220-dockrestore">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261220-type">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261220-dockgrid">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261220-dockrestore">` +
         `<link rel="stylesheet" href="styles/material.css?v=20261220-type">` +
         `<link rel="stylesheet" href="styles/wallpaper.css?v=20261220-wallblur">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*.html"},{not:{href_matches:"/(admin|signin|staff|offline).html"}}]},eagerness:"moderate"}]})}<\/script>`
@@ -135,7 +135,7 @@
   // up forever).
   const LOADER_MAX_MS = 6000; // mirrors TIMEOUTS.loaderMaxMs in scripts/config.js
   const OVERLAY_SELECTOR =
-    ".dayboard-feature-sheet,.cmdk-modal,.onboarding-scrim,.onboarding-card,.admin-modal,.crop-modal,.campus-menu-bubble";
+    ".cmdk-modal,.onboarding-scrim,.onboarding-card,.admin-modal,.crop-modal,.campus-menu-bubble";
   const installInteractionGuard = () => {
     if (window.__dayboardInteractionGuard) return;
     window.__dayboardInteractionGuard = true;

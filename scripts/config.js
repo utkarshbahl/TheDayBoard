@@ -151,6 +151,8 @@ export const LISTENING = {
   memberHeartbeatMs: 30 * 1000,
   createRoomRpc: "create_listening_room",
   joinTimeoutMs: 10 * 1000,
+  createTimeoutMs: 8 * 1000,
+  createPollMs: 800,
   memberStaleMs: 3 * 60 * 1000,
   defaultVolume: 80,
   hostTransferStaleMs: 5 * 60 * 1000,

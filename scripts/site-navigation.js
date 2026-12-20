@@ -1,4 +1,4 @@
-import { ADMIN_SHORTCUTS, FEATURE_NAVIGATION, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js";
+import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js";
 
 import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js";
 
@@ -127,79 +127,6 @@ function installQuickNavigation() {
     if ([path, ...activePaths].includes(current)) link.setAttribute("aria-current", "page");
     nav.append(link);
   });
-  const expand = document.createElement("button");
-  expand.type = "button";
-  expand.className = "dayboard-dock-expand";
-  expand.setAttribute("aria-label", "All features");
-  expand.setAttribute("aria-expanded", "false");
-  expand.setAttribute("aria-controls", "dayboardFeatureSheet");
-  expand.title = "All features";
-  const expandLabel = document.createElement("span");
-  expandLabel.className = "dayboard-nav-label";
-  expandLabel.textContent = "All";
-  expand.append(svgIcon("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"), expandLabel);
-  nav.append(expand);
-
-  const sheet = document.createElement("div");
-  sheet.className = "dayboard-feature-sheet";
-  sheet.id = "dayboardFeatureSheet";
-  sheet.hidden = true;
-  const backdrop = document.createElement("button");
-  backdrop.type = "button";
-  backdrop.className = "dayboard-feature-backdrop";
-  backdrop.setAttribute("aria-label", "Close all features");
-  const panel = document.createElement("section");
-  panel.className = "dayboard-feature-panel";
-  panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-modal", "true");
-  panel.setAttribute("aria-label", "All features");
-  const head = document.createElement("div");
-  head.className = "dayboard-feature-head";
-  const title = document.createElement("strong");
-  title.textContent = "All features";
-  const close = document.createElement("button");
-  close.type = "button";
-  close.className = "dayboard-feature-close";
-  close.setAttribute("aria-label", "Close");
-  close.textContent = "\u00d7";
-  head.append(title, close);
-  const grid = document.createElement("div");
-  grid.className = "dayboard-feature-grid";
-  const hiddenSections = new Set((document.documentElement.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
-  FEATURE_NAVIGATION.forEach(({ path, label, iconPath, featureKey, activePaths = [] }) => {
-    const tile = document.createElement("a");
-    tile.className = "dayboard-feature-tile";
-    tile.href = path;
-    if (featureKey) tile.dataset.feature = featureKey;
-    tile.hidden = hiddenSections.has(featureKey);
-    if ([path, ...activePaths].includes(current)) tile.setAttribute("aria-current", "page");
-    const iconWrap = document.createElement("span");
-    iconWrap.className = "dayboard-feature-icon";
-    iconWrap.append(svgIcon(iconPath));
-    const text = document.createElement("span");
-    text.className = "dayboard-feature-label";
-    text.textContent = label;
-    tile.append(iconWrap, text);
-    grid.append(tile);
-  });
-  panel.append(head, grid);
-  sheet.append(backdrop, panel);
-
-  const setOpen = (open) => {
-    sheet.hidden = !open;
-    expand.setAttribute("aria-expanded", String(open));
-    document.body.classList.toggle("dayboard-sheet-open", open);
-    if (open) close.focus({ preventScroll: true });
-    else expand.focus({ preventScroll: true });
-  };
-  expand.addEventListener("click", () => setOpen(sheet.hidden));
-  close.addEventListener("click", () => setOpen(false));
-  backdrop.addEventListener("click", () => setOpen(false));
-  grid.addEventListener("click", (event) => { if (event.target.closest("a")) setOpen(false); });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !sheet.hidden) setOpen(false);
-  });
-  document.body.append(sheet);
   document.body.append(nav);
 }
 
@@ -225,8 +152,6 @@ export function updateSiteNavigationOrder(order) {
       if (link) nav.append(link);
     });
     nav.querySelectorAll(":scope > [data-admin-shortcut]").forEach((link) => nav.append(link));
-    const expand = nav.querySelector(":scope > .dayboard-dock-expand");
-    if (expand) nav.append(expand);
   });
 }
 

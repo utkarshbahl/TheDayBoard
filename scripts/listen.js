@@ -4,7 +4,7 @@
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-enterfix";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-createpoll";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -41,7 +41,7 @@ const trackKey = (t) => t ? `${t.provider ?? ""}|${t.video_id || t.videoId || ""
 
 async function init() {
   let supabase;
-  try { ({ supabase } = await import("./supabase.js?v=20261220-jam-enterfix")); }
+  try { ({ supabase } = await import("./supabase.js?v=20261220-jam-createpoll")); }
   catch { root.innerHTML = `<section class="listen-card"><p class="listen-status">Jam could not load. Check your connection.</p></section>`; return; }
   const authResult = await Promise.race([supabase.auth.getUser(),
     new Promise((resolve) => setTimeout(() => resolve({ data: { user: null } }), LISTENING.joinTimeoutMs))]);
@@ -181,26 +181,71 @@ async function init() {
     if (creatingRoom || room) return;
     if (myRoom) { void enterRoom(myRoom); return; }
     creatingRoom = true;
-    enterSeq++; // supersede any pending auto-rejoin
+    const seq = ++enterSeq; // supersede any pending auto-rejoin
     const btn = root.querySelector("[data-create-btn]");
     if (btn) { btn.disabled = true; btn.textContent = "Creating…"; }
     try {
       // Server enforces one active room per host and returns the
-      // existing room instead of creating a second one.
-      const { data, error } = await withTimeout(supabase.rpc(LISTENING.createRoomRpc,
-        { p_host_name: displayName }));
-      if (error || !data) {
-        await refreshMyRoom();
-        renderLobby(myRoom
-          ? "You already have an active room. Enter it below."
-          : `Could not create a room (${error?.message ?? "no room returned"}). Try again.`);
+      // existing room instead of creating a second one. The insert
+      // can land in the DB long before the RPC response reaches the
+      // browser (slow auth lock / network), which left the button
+      // stuck on "Creating…" even though the room existed. So race
+      // the RPC against polling for the created room and enter as
+      // soon as either path sees it.
+      const rpc = withTimeout(
+        supabase.rpc(LISTENING.createRoomRpc, { p_host_name: displayName }),
+        LISTENING.createTimeoutMs);
+      const deadline = Date.now() + LISTENING.createTimeoutMs;
+      let rpcResult = null, pollInFlight = null;
+      rpc.then((result) => { rpcResult = result; });
+      while (!room && seq === enterSeq) {
+        const winner = await Promise.race([
+          rpc.then((result) => ({ result })),
+          new Promise((resolve) => setTimeout(
+            () => resolve({ poll: true }), LISTENING.createPollMs)),
+        ]);
+        if (winner.result) { rpcResult = winner.result; break; }
+        if (Date.now() >= deadline) break;
+        // Poll in the background of the race: refreshMyRoom has its
+        // own timeout, so cap this wait at one poll interval too.
+        pollInFlight ??= refreshMyRoom().finally(() => { pollInFlight = null; });
+        await Promise.race([
+          pollInFlight,
+          new Promise((resolve) => setTimeout(resolve, LISTENING.createPollMs)),
+        ]);
+        if (myRoom && seq === enterSeq && !room) { await enterRoom(myRoom); return; }
+        if (rpcResult) break;
+      }
+      if (room || seq !== enterSeq) return;
+      const { data, error } = rpcResult ?? await rpc;
+      if (data && !error) {
+        myRoom = data;
+        await enterRoom(data);
         return;
       }
-      myRoom = data;
-      await enterRoom(data);
+      // RPC timed out / errored: the room may still exist. Check
+      // once, but never leave "Creating…" on screen while checking.
+      renderLobby("Checking whether your room was created…");
+      await Promise.race([
+        refreshMyRoom(),
+        new Promise((resolve) => setTimeout(resolve, LISTENING.createPollMs * 3)),
+      ]);
+      if (room || seq !== enterSeq) return;
+      if (myRoom) { await enterRoom(myRoom); return; }
+      renderLobby(error?.message === "timeout"
+        ? "Creating timed out. Check your connection and try again."
+        : `Could not create a room (${error?.message ?? "no room returned"}). Try again.`);
     } catch (error) {
-      if (!room) renderLobby(`Could not create a room (${error.message}). Try again.`);
-    } finally { creatingRoom = false; }
+      if (!room && seq === enterSeq)
+        renderLobby(`Could not create a room (${error.message}). Try again.`);
+    } finally {
+      creatingRoom = false;
+      const stuck = root.querySelector("[data-create-btn]");
+      if (!room && stuck?.disabled) {
+        stuck.disabled = false;
+        stuck.textContent = "Create room";
+      }
+    }
   }
 
   async function endMyRoom() {
