@@ -4,7 +4,7 @@
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-oneroom2";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-enterfix";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -41,16 +41,19 @@ const trackKey = (t) => t ? `${t.provider ?? ""}|${t.video_id || t.videoId || ""
 
 async function init() {
   let supabase;
-  try { ({ supabase } = await import("./supabase.js?v=20261220-jam-oneroom2")); }
+  try { ({ supabase } = await import("./supabase.js?v=20261220-jam-enterfix")); }
   catch { root.innerHTML = `<section class="listen-card"><p class="listen-status">Jam could not load. Check your connection.</p></section>`; return; }
-  const { data: { user } } = await supabase.auth.getUser();
+  const authResult = await Promise.race([supabase.auth.getUser(),
+    new Promise((resolve) => setTimeout(() => resolve({ data: { user: null } }), LISTENING.joinTimeoutMs))]);
+  const user = authResult?.data?.user ?? null;
   if (!user) {
     root.innerHTML = `<section class="listen-card"><h2>Sign in first</h2><p>Rooms are for signed-in students so everyone in the room can queue safely.</p><p><a class="listen-btn listen-btn-primary" href="signin.html">Sign in</a></p></section>`;
     return;
   }
   let displayName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Listener";
-  const { data: profile } = await supabase.from(TABLES.userProfiles)
-    .select("display_name, username").eq("id", user.id).maybeSingle();
+  const { data: profile } = await Promise.race([
+    supabase.from(TABLES.userProfiles).select("display_name, username").eq("id", user.id).maybeSingle(),
+    new Promise((resolve) => setTimeout(() => resolve({ data: null }), LISTENING.joinTimeoutMs))]);
   if (profile?.display_name) displayName = profile.display_name;
   else if (profile?.username) displayName = `@${profile.username}`;
 
@@ -69,6 +72,12 @@ async function init() {
   let searchSeq = 0, searchAbort = null;
   let volume = Math.min(100, Math.max(0, Number(localStorage.getItem(STORAGE_KEYS.jamVolume) ?? LISTENING.defaultVolume) || 0));
   const searchMeta = () => LISTENING.searchProviders.find((item) => item.id === searchProvider);
+  // No Jam await may hang the UI: every network call races a timeout.
+  const withTimeout = (promise, ms = LISTENING.joinTimeoutMs) => Promise.race([
+    Promise.resolve(promise),
+    new Promise((resolve) => setTimeout(
+      () => resolve({ data: null, error: new Error("timeout") }), ms)),
+  ]);
 
   const isHost = () => room && room.host_id === user.id;
   const expectedPosition = () => {
@@ -79,17 +88,17 @@ async function init() {
   };
 
   async function refreshMyRoom() {
-    const { data } = await supabase.from(TABLES.listeningRooms)
+    const { data } = await withTimeout(supabase.from(TABLES.listeningRooms)
       .select("*").eq("host_id", user.id)
       .gt("expires_at", new Date().toISOString())
-      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      .order("created_at", { ascending: false }).limit(1).maybeSingle());
     myRoom = data ?? null;
     myRoomMembers = 0;
     if (myRoom) {
-      const { count } = await supabase.from(TABLES.listeningMembers)
+      const { count } = await withTimeout(supabase.from(TABLES.listeningMembers)
         .select("user_id", { count: "exact", head: true })
         .eq("room_code", myRoom.code)
-        .gt("last_seen_at", new Date(Date.now() - LISTENING.memberStaleMs).toISOString());
+        .gt("last_seen_at", new Date(Date.now() - LISTENING.memberStaleMs).toISOString()));
       myRoomMembers = Math.max(1, count ?? 0); // host always counts
     }
     return myRoom;
@@ -149,7 +158,7 @@ async function init() {
     <p class="listen-status" role="status">${esc(status)}</p>
     `;
     root.querySelector("[data-create]")?.addEventListener("submit", (e) => { e.preventDefault(); void createRoom(); });
-    root.querySelector("[data-enter-my-room]")?.addEventListener("click", () => { if (myRoom) void joinRoom(myRoom.code); });
+    root.querySelector("[data-enter-my-room]")?.addEventListener("click", () => { if (myRoom) void enterRoom(myRoom); });
     root.querySelector("[data-end-my-room]")?.addEventListener("click", () => void endMyRoom());
     const joinInput = root.querySelector("[data-join-code]");
     joinInput.addEventListener("input", () => {
@@ -170,7 +179,7 @@ async function init() {
 
   async function createRoom() {
     if (creatingRoom || room) return;
-    if (myRoom) { void joinRoom(myRoom.code); return; }
+    if (myRoom) { void enterRoom(myRoom); return; }
     creatingRoom = true;
     enterSeq++; // supersede any pending auto-rejoin
     const btn = root.querySelector("[data-create-btn]");
@@ -178,8 +187,8 @@ async function init() {
     try {
       // Server enforces one active room per host and returns the
       // existing room instead of creating a second one.
-      const { data, error } = await supabase.rpc(LISTENING.createRoomRpc,
-        { p_host_name: displayName });
+      const { data, error } = await withTimeout(supabase.rpc(LISTENING.createRoomRpc,
+        { p_host_name: displayName }));
       if (error || !data) {
         await refreshMyRoom();
         renderLobby(myRoom
@@ -215,12 +224,10 @@ async function init() {
     const input = root.querySelector("[data-join-code]");
     if (btn) { btn.disabled = true; btn.textContent = "Joining…"; }
     if (input) input.disabled = true;
+    if (myRoom?.code === code) { joiningCode = null; await enterRoom(myRoom); return; }
     try {
-      const query = supabase.from(TABLES.listeningRooms)
-        .select("*").eq("code", code).gt("expires_at", new Date().toISOString()).maybeSingle();
-      const timeout = new Promise((resolve) =>
-        setTimeout(() => resolve({ data: null, error: new Error("timeout") }), LISTENING.joinTimeoutMs));
-      const { data, error } = await Promise.race([query, timeout]);
+      const { data, error } = await withTimeout(supabase.from(TABLES.listeningRooms)
+        .select("*").eq("code", code).gt("expires_at", new Date().toISOString()).maybeSingle());
       if (seq !== enterSeq || room) return; // superseded by create/manual join
       if (error || !data) {
         if (savedRoomCode() === code) clearSavedRoomCode();
@@ -234,6 +241,8 @@ async function init() {
         return;
       }
       await enterRoom(data);
+    } catch (error) {
+      if (!room) renderLobby(`Could not join right now (${error.message}). Try again.`, { code });
     } finally { joiningCode = null; }
   }
 
@@ -243,10 +252,10 @@ async function init() {
       room_code: room.code, user_id: user.id, display_name: displayName,
       is_host: isHost(), last_seen_at: new Date().toISOString(),
     };
-    let { error } = await supabase.from(TABLES.listeningMembers)
-      .upsert(row, { onConflict: "room_code,user_id" });
-    if (error) ({ error } = await supabase.from(TABLES.listeningMembers)
+    let { error } = await withTimeout(supabase.from(TABLES.listeningMembers)
       .upsert(row, { onConflict: "room_code,user_id" }));
+    if (error) ({ error } = await withTimeout(supabase.from(TABLES.listeningMembers)
+      .upsert(row, { onConflict: "room_code,user_id" })));
     if (error) console.warn("Jam heartbeat failed", error.message);
   }
 
@@ -270,19 +279,22 @@ async function init() {
       root.querySelector("[data-leave]")?.addEventListener("click", () => void leave());
     }
     void heartbeatMember();
-    await Promise.allSettled([refreshQueue(), refreshMessages(), refreshHistory(), refreshSkipVotes(), refreshMembers()]);
-    try { subscribe(); } catch (e) { console.warn("Jam subscribe failed", e); }
+    void Promise.allSettled([refreshQueue(), refreshMessages(), refreshHistory(), refreshSkipVotes(), refreshMembers()]
+      .map((task) => withTimeout(task)));
+    void subscribe().catch((e) => console.warn("Jam subscribe failed", e));
     try { loadYouTubeApi(); } catch (e) { console.warn("Jam player failed", e); }
   }
 
-  function subscribe() {
-    channel?.unsubscribe();
-    channel = supabase.channel(`listening-${room.code}`, { config: { presence: { key: user.id } } });
+  async function subscribe() {
+    const old = channel; channel = null;
+    if (old) await withTimeout(old.unsubscribe());
+    if (!room) return;
+    channel = supabase.channel(`listening-${room.code}-${enterSeq}`, { config: { presence: { key: user.id } } });
     channel
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningRooms, filter: `code=eq.${room.code}` },
         (payload) => {
           if (payload.eventType === "DELETE") {
-            if (!payload.old?.code || payload.old.code === room?.code) leave("The host ended the room.");
+            if (payload.old?.code && payload.old.code === room?.code) void leave("The host ended the room.");
             return;
           }
           const hostChanged = room && payload.new.host_id !== room.host_id;
@@ -624,8 +636,8 @@ async function init() {
 
   async function refreshQueue() {
     if (!room) return;
-    const { data } = await supabase.from(TABLES.listeningQueue)
-      .select("*").eq("room_code", room.code).order("sort_order").order("created_at");
+    const { data } = await withTimeout(supabase.from(TABLES.listeningQueue)
+      .select("*").eq("room_code", room.code).order("sort_order").order("created_at"));
     queue = data ?? []; renderQueue();
   }
 
@@ -689,8 +701,8 @@ async function init() {
 
   async function refreshMembers() {
     if (!room) return;
-    const { data } = await supabase.from(TABLES.listeningMembers)
-      .select("*").eq("room_code", room.code).order("joined_at");
+    const { data } = await withTimeout(supabase.from(TABLES.listeningMembers)
+      .select("*").eq("room_code", room.code).order("joined_at"));
     members = data ?? [];
     // Host gone long enough: longest-present member claims the room.
     const host = members.find((m) => m.user_id === room.host_id);
@@ -706,9 +718,9 @@ async function init() {
 
   async function refreshSkipVotes() {
     if (!room) return;
-    const { data } = await supabase.from(TABLES.listeningSkipVotes)
+    const { data } = await withTimeout(supabase.from(TABLES.listeningSkipVotes)
       .select("*").eq("room_code", room.code)
-      .eq("track_url", room.track_url ?? "");
+      .eq("track_url", room.track_url ?? ""));
     skipVotes = data ?? [];
     renderRoomState();
     if (room.track_url && skipVotes.length >= votesNeeded() && presentMembers().length > 1)
@@ -753,9 +765,9 @@ async function init() {
 
   async function refreshHistory() {
     if (!room) return;
-    const { data } = await supabase.from(TABLES.listeningHistory)
+    const { data } = await withTimeout(supabase.from(TABLES.listeningHistory)
       .select("*").eq("room_code", room.code)
-      .order("played_at", { ascending: false }).limit(LISTENING.maxHistory);
+      .order("played_at", { ascending: false }).limit(LISTENING.maxHistory));
     history = data ?? []; renderHistory();
   }
 
@@ -777,9 +789,9 @@ async function init() {
 
   async function refreshMessages() {
     if (!room) return;
-    const { data } = await supabase.from(TABLES.listeningMessages)
+    const { data } = await withTimeout(supabase.from(TABLES.listeningMessages)
       .select("*").eq("room_code", room.code).order("created_at", { ascending: false })
-      .limit(LISTENING.maxMessages);
+      .limit(LISTENING.maxMessages));
     messages = (data ?? []).reverse(); renderMessages();
   }
 
@@ -889,10 +901,10 @@ async function init() {
     if (room && !message) {
       // Leaving removes presence; if the host leaves, the next present
       // member claims host via transfer_listening_host.
-      await supabase.from(TABLES.listeningMembers).delete()
-        .eq("room_code", room.code).eq("user_id", user.id);
+      await withTimeout(supabase.from(TABLES.listeningMembers).delete()
+        .eq("room_code", room.code).eq("user_id", user.id));
     }
-    await channel?.unsubscribe();
+    if (channel) await withTimeout(channel.unsubscribe());
     channel = null; room = null; queue = []; messages = []; history = []; skipVotes = []; members = []; searchResults = [];
     clearTimeout(searchTimer); searchAbort?.abort();
     history.replaceState(null, "", "listen.html");
@@ -906,7 +918,7 @@ async function init() {
   window.addEventListener("pagehide", () => { if (room) saveRoomCode(room.code); });
   window.addEventListener("pageshow", (event) => {
     if (!event.persisted) return;
-    if (room) { void heartbeatMember(); void refreshMembers(); subscribe(); syncPlayer(true); }
+    if (room) { void heartbeatMember(); void refreshMembers(); void subscribe(); syncPlayer(true); }
     else if (savedRoomCode()) void joinRoom(savedRoomCode());
   });
   document.addEventListener("visibilitychange", () => {
