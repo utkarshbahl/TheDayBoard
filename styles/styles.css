@@ -120,7 +120,7 @@ html::before,html::after{position:fixed;z-index:98;content:"";pointer-events:non
 
 /* Refined glass surface system — shared by light mode and Dusk mode. */
 body{min-height:100dvh;background-image:none;background-attachment:fixed}
-.nav{position:sticky;top:12px;height:82px;margin-top:var(--space-3);border:1px solid var(--glass-border);border-radius:var(--radius-lg);background:var(--glass);box-shadow:var(--glass-highlight),0 10px 30px color-mix(in srgb,var(--ink) 7%,transparent);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%)}
+.nav{position:sticky;top:var(--topbar-sticky-top);height:82px;margin-top:var(--space-3);border:1px solid var(--glass-border);border-radius:var(--radius-lg);background:var(--glass);box-shadow:var(--glass-highlight),0 10px 30px color-mix(in srgb,var(--ink) 7%,transparent);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%)}
 .brand-mark{box-shadow:0 3px 10px color-mix(in srgb,var(--ink) 13%,transparent)}
 .campus-trigger,.campus-dropdown{background:var(--glass-strong);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--nav-shadow);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .campus-nav-link:hover{background:transparent}
@@ -425,8 +425,8 @@ html[data-theme="dusk"] .signin-signout:hover {
    status bar and scrolling content blends under it instead of a black
    strip. Height is 0 where there is no top inset. */
 html{background:var(--paper)} /* ui-rules-ignore: matches existing styles.css scale */
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:var(--z-nav);pointer-events:none;background:color-mix(in srgb,var(--paper) 72%,transparent);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)} /* ui-rules-ignore: matches existing styles.css scale */
-body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)} /* ui-rules-ignore: matches existing styles.css scale */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-top);z-index:var(--z-nav);pointer-events:none;background:color-mix(in srgb,var(--paper) 72%,transparent);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)} /* ui-rules-ignore: matches existing styles.css scale */
+body{padding-top:var(--safe-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)} /* ui-rules-ignore: matches existing styles.css scale */
 /* Transparent wordmark: black on light, inverted to white on dusk. */
 html[data-theme=dusk] .brand-mark,html[data-theme=dusk] .about-logo{filter:none;box-shadow:none}
 

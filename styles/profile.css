@@ -94,7 +94,7 @@
 
 .profile-id-card {
   position: sticky;
-  top: 106px;
+  top: calc(var(--topbar-sticky-top) + var(--topbar-height) + var(--space-3));
   padding: var(--space-6);
 }
 
