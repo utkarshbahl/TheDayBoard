@@ -51,8 +51,9 @@
 .stop-display[data-phase="running"]{border-color:var(--danger-border)}
 .stop-display-value{font:800 calc(var(--text-3xl) * 2 + var(--space-2))/1 var(--font-mono)}
 .stop-display-hint{padding:var(--space-2) var(--space-4);border:1px solid var(--glass-border-subtle);border-radius:var(--radius-pill);background:var(--glass);color:var(--ink);font:800 var(--text-sm) var(--font-sans)}
-.stop-action-main{flex:2;min-height:calc(var(--toggle-height) + var(--space-4));padding:var(--space-3) var(--space-6);border-color:var(--sky);background:var(--sky);color:var(--sky-ink);font-size:var(--text-xl)}
-.stop-actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-5)}
+.stop-action-main{flex:2;height:var(--toggle-height);min-height:var(--toggle-height);padding:var(--space-2) var(--space-6);border-color:var(--sky);background:var(--sky);color:var(--sky-ink);font-size:var(--text-lg)}
+.stop-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-top:var(--space-5)}
+.stop-actions .game-btn{height:var(--toggle-height);min-height:var(--toggle-height)}
 .stop-board-title{margin:var(--space-6) 0 var(--space-3);font-size:var(--text-lg)}
 .stop-board{display:grid;gap:var(--space-3)}
 .stop-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-3);padding:var(--space-4);border:1px solid var(--glass-border-subtle);border-radius:var(--radius-lg);background:var(--glass)}
@@ -67,5 +68,5 @@
   .reaction-pad{min-height:240px}
   .stop-display{min-height:calc(var(--space-12) * 4 + var(--space-2))}.stop-display-value{font-size:calc(var(--text-3xl) + var(--space-6))}.stop-actions .stop-action-main{flex:2}
   .game-controls,.stop-actions{width:100%}
-  .game-controls .game-btn,.stop-actions .game-btn{flex:1}
+  .game-controls .game-btn,.stop-actions .game-btn:not(.stop-action-main){flex:1}
 }
