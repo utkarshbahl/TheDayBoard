@@ -38,7 +38,7 @@ document.addEventListener("keydown", (event) => {
 }, { passive: true });
 let pushModulePromise = null;
 const mountPushNotifications = (session) => {
-  pushModulePromise ??= import("./push-notifications.js?v=2").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=3").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 
@@ -56,15 +56,10 @@ const getUserName = (session, profile = null) => {
 };
 
 const personalizeUserInterface = (session, profile = null) => {
-  const chip = document.getElementById("homeProfileChip");
-  const chipAvatar = document.getElementById("homeProfileChipAvatar");
-  const chipHandle = document.getElementById("homeProfileChipHandle");
-
   if (!session) {
     document.querySelectorAll("[data-user-name]").forEach((element) => {
       element.textContent = "there";
     });
-    if (chip) chip.hidden = true;
     return;
   }
 
@@ -73,26 +68,6 @@ const personalizeUserInterface = (session, profile = null) => {
     element.textContent = name.startsWith("@") ? name : name.split(/\s+/)[0];
   });
 
-  if (chip && chipAvatar && chipHandle) {
-    const metadata = session.user?.user_metadata ?? {};
-    const displayName = profile?.display_name || metadata.full_name || metadata.name || "";
-    const username = profile?.username || "";
-    const avatarUrl =
-      profile?.avatar_url !== undefined && profile?.avatar_url !== null
-        ? profile.avatar_url
-        : metadata.avatar_url || metadata.picture || "";
-    chipAvatar.replaceChildren();
-    if (avatarUrl && isSafeAvatarUrl(avatarUrl)) {
-      const img = document.createElement("img");
-      img.src = avatarUrl;
-      img.alt = "";
-      chipAvatar.append(img);
-    } else {
-      chipAvatar.textContent = getInitials(displayName, username, session.user?.email);
-    }
-    chipHandle.textContent = username ? `@${username}` : (displayName || "Set up @username");
-    chip.hidden = false;
-  }
 };
 
 const updateSignInState = (session, profile = null) => {

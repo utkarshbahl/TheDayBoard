@@ -38,8 +38,8 @@
   border-radius: 16px;
   background: var(--glass);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .clubs-pulse strong,
@@ -86,8 +86,8 @@
   font: 700 12px var(--font-sans);
   cursor: pointer;
   box-shadow: var(--glass-highlight);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   transition: background-color .18s, color .18s, border-color .18s;
 }
 
@@ -159,8 +159,8 @@ html[data-theme="dusk"] .club-filter.is-active {
   border-radius: 16px;
   background: var(--glass);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
 

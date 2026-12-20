@@ -43,17 +43,9 @@ const ensureStyles = () => {};
 export function mountPushNotifications(session) {
   document.querySelectorAll(`.${CONTROL_CLASS}`).forEach((button) => button.remove());
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
-  // Alerts button lives beside the home profile card, not in the top bar.
-  const chip = document.querySelector(".home-profile-chip");
-  if (!chip) return;
-  let host = chip.parentElement.querySelector(".home-profile-actions");
-  if (!host) {
-    host = document.createElement("div");
-    host.className = "home-profile-actions";
-    host.style.cssText = "display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;flex-shrink:0";
-    chip.before(host);
-    host.append(chip);
-  }
+  // Alerts button lives in the home hero meta line, not in the top bar.
+  const host = document.querySelector(".home-meta-line");
+  if (!host) return;
   const hosts = [host];
   ensureStyles();
 

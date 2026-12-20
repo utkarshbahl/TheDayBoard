@@ -28,8 +28,8 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   border-radius:var(--radius-lg);
   background: var(--glass);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .admin-login h1 {
@@ -156,8 +156,8 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   cursor: pointer;
   list-style: none;
   box-shadow: var(--glass-highlight);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .admin-section-group > summary::after {
@@ -187,8 +187,8 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   border-radius:var(--radius-md);
   background: var(--glass-strong);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .admin-section-nav button,
@@ -203,8 +203,8 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   cursor: pointer;
   white-space: nowrap;
   box-shadow: var(--glass-highlight);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .admin-section-nav button:hover {
@@ -236,8 +236,8 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   border-radius:var(--radius-lg);
   background: var(--glass);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .admin-console-header {
@@ -1008,8 +1008,8 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   background: var(--glass);
   font-size: 13px;
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .announcement-live-preview.is-important {
@@ -1321,7 +1321,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   place-items: center;
   padding: var(--space-5);
   background: rgba(0, 0, 0, .42);
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--glass-blur);
 }
 
 .admin-modal-card {
@@ -1649,7 +1649,7 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
   }
 }
 
-.curriculum-admin{margin-top:var(--space-5);padding:var(--space-6);border:1px solid var(--glass-border);border-radius:var(--radius-sm);background:var(--glass);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.curriculum-admin{margin-top:var(--space-5);padding:var(--space-6);border:1px solid var(--glass-border);border-radius:var(--radius-sm);background:var(--glass);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
 .curriculum-admin-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin:var(--space-5) 0}
 .curriculum-admin-selects label,.curriculum-admin-semester-fields label,.curriculum-admin-course label{display:grid;gap:7px;color:var(--ink);font-size:11px;font-weight:800}
 .curriculum-admin-selects select,.curriculum-admin-semester-fields input,.curriculum-admin-semester-fields textarea,.curriculum-admin-course input{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font:13px var(--font-sans)}
@@ -1707,7 +1707,7 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
   border:1px solid var(--line);border-radius:var(--radius-md,14px);
   background:var(--glass);color:var(--ink);
   font:13px/1.7 var(--font-mono);white-space:pre;
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
 }
 .bus-admin-field textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 @media(max-width:800px){.bus-admin-columns{grid-template-columns:1fr}.bus-admin-field textarea{min-height:260px}}

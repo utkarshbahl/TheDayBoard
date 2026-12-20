@@ -7,3 +7,8 @@ body,.staff-page,html[data-theme="dusk"] body,html[data-theme="dusk"] .staff-pag
 
 /* Loading screen: same wallpaper (theme + orientation via --wallpaper) */
 html body .dayboard-loader{background-color:var(--paper);background-image:var(--wallpaper);background-size:cover;background-position:center;background-repeat:no-repeat}
+
+/* Frosted wallpaper: blurred, less attention-catching (zero tint) */
+html{background:var(--paper)}
+body,.staff-page,html[data-theme="dusk"] body,html[data-theme="dusk"] .staff-page{background-image:none!important;background-color:transparent!important}
+body::before{content:"";position:fixed;inset:-32px;z-index:-1;background-image:var(--wallpaper);background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(6px);pointer-events:none}

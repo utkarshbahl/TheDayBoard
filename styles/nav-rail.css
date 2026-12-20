@@ -79,8 +79,8 @@
   background: var(--glass-strong);
   color: var(--ink);
   box-shadow: var(--glass-highlight),0 14px 36px color-mix(in srgb,var(--ink) 20%,transparent);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   pointer-events: auto;
   animation: dayboard-message-toast-in .2s ease-out both;
 }
@@ -144,8 +144,8 @@
   border-radius: var(--radius-pill);
   background: var(--glass);
   box-shadow: 0 10px 24px color-mix(in srgb,var(--ink) 14%,transparent),inset 0 1px 0 color-mix(in srgb,var(--white) 12%,transparent);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   color: var(--ink);
   white-space: nowrap;
   opacity: 0;

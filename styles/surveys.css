@@ -29,8 +29,8 @@
   border-radius:var(--radius-lg);
   background: var(--glass);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .survey-card h2 {

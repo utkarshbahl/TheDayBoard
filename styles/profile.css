@@ -88,8 +88,8 @@
   border-radius:var(--radius-lg);
   background: var(--glass);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .profile-id-card {
@@ -647,7 +647,7 @@
   place-items: center;
   padding: var(--space-5);
   background: rgba(0, 0, 0, .42);
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--glass-blur);
 }
 
 .crop-modal-card {
