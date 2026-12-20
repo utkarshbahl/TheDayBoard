@@ -261,11 +261,7 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
   .cmdk-kbd {
     display: none;
   }
-  .cmdk-trigger {
-    width: 32px;
-    padding: 0;
-    justify-content: center;
-  }
+  
 }
 
 /* Announcement & Page Service Notice Banners */
@@ -805,8 +801,7 @@ footer,
 
 .schedule-section { margin-top: 38px; }
 .schedule-section h2 { font-size: 24px; letter-spacing: -1px; margin: 0 0 7px; }
-.schedule-note { color: var(--muted); font: 12px var(--font-mono); margin: 0 0 var(--space-4); }
-.route-effective-note { margin-top: 22px !important; }
+
 .schedule { width: 100%; min-width: 650px; border-collapse: collapse; text-align: left; }
 .schedule th { font-size: 12px; letter-spacing: .4px; }
 .schedule td, .schedule th { padding: 13px 18px; border-bottom: 1px solid var(--line); }
@@ -814,7 +809,7 @@ footer,
 .schedule tbody tr:last-child td { border-bottom: 0; }
 .schedule tbody tr:nth-child(2n) { background: var(--glass); }
 .route { font-weight: 800; }
-.route-arrow { color: var(--accent); margin: 0 5px; }
+
 @media (max-width: 700px) {
   .next-bus-grid { grid-template-columns: 1fr; gap: var(--space-3); margin-bottom: var(--space-6); }
   .next-bus { padding: var(--space-4) 17px; }
@@ -993,12 +988,7 @@ footer,
 
 /* Centralized Command Palette (command-palette.js) */
 .cmdk-trigger svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; }
-.cmdk-kbd {
-  padding: 1px 5px;
-  border-radius:var(--radius-sm);
-  border: 1px solid var(--line);
-  font-size: 9px;
-}
+
 .cmdk-modal {
   position: fixed;
   inset: 0;

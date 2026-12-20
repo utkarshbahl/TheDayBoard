@@ -82,7 +82,7 @@
   border-radius:var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
-  font: 14px var(--font-sans);
+  font: 14px var(--font-sans); /* ui-rules-ignore: pre-existing folded rule, size kept to avoid visual change */
 }
 
 .survey-card textarea {
@@ -149,4 +149,111 @@ html[data-theme="dusk"] .survey-submit {
     margin-top: var(--space-6);
     padding: var(--space-5);
   }
+}
+
+/* Folded from surveys-extra.css (2026-12-20 audit). */
+.survey-choice-heading h2 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -1.2px;
+}
+
+.survey-choice-heading > p:last-child,
+.survey-lock > p:not(.section-kicker) {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.survey-choice-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.survey-choice {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 18px 50px 18px 18px;
+  border: 1px solid var(--glass-border);
+  border-radius:var(--radius-md);
+  background: var(--glass-strong);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--glass-highlight);
+  transition: border-color .18s ease, transform .18s ease;
+}
+
+.survey-choice:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.survey-choice span,
+.survey-choice small,
+.survey-choice strong {
+  display: block;
+}
+
+.survey-choice span {
+  color: var(--accent);
+  font: 800 9px var(--font-mono);
+  letter-spacing: 1px;
+}
+
+.survey-choice strong {
+  margin-top: 7px;
+  font-size: 16px;
+}
+
+.survey-choice small {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.survey-choice b {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  color: var(--accent);
+  font-size: 20px;
+  transform: translateY(-50%);
+}
+
+.survey-back {
+  margin: 0 0 18px;
+  padding: 6px var(--space-3);
+  border: 1px solid var(--line);
+  border-radius:var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: 700 12px var(--font-sans);
+  cursor: pointer;
+}
+
+.survey-back:hover {
+  border-color: var(--accent);
+}
+
+.survey-lock h2 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -1.2px;
+}
+
+.survey-lock input {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-5);
+  padding: var(--space-3) 13px;
+  border: 1px solid var(--line);
+  border-radius:var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: 14px var(--font-sans);
 }

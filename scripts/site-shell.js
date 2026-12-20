@@ -98,7 +98,11 @@
         `<meta property="og:type" content="website">` +
         `<meta property="og:site_name" content="${SITE_NAME}">` +
         `<meta property="og:title" content="${document.title.replace(/"/g, "&quot;")}">` +
+        `<meta property="og:description" content="${(document.querySelector('meta[name="description"]')?.content || "").replace(/"/g, "&quot;")}">` +
+        `<meta property="og:url" content="https://thedayboard.vercel.app${location.pathname}">` +
         `<meta name="twitter:card" content="summary">` +
+        `<meta name="twitter:title" content="${document.title.replace(/"/g, "&quot;")}">` +
+        `<meta name="twitter:description" content="${(document.querySelector('meta[name="description"]')?.content || "").replace(/"/g, "&quot;")}">` +
         `<meta property="og:image" content="https://thedayboard.vercel.app/assets/thedayboard-logo.svg">` +
         `<meta name="twitter:image" content="https://thedayboard.vercel.app/assets/thedayboard-logo.svg">` +
         `<meta name="apple-mobile-web-app-capable" content="yes">` +
@@ -107,9 +111,9 @@
         `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
         `<link rel="stylesheet" href="styles/tokens.css?v=20261220-clear-glass">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261220-clear-glass">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261220-audit">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=20261220-clear-glass">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261220-clear-glass">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261220-audit">` +
         `<link rel="stylesheet" href="styles/wallpaper.css?v=20261219-loader">`
     );
     syncThemeColor();

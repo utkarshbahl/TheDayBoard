@@ -145,10 +145,6 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   width: 100%;
 }
 
-.admin-section-group {
-  position: relative;
-}
-
 .admin-section-group > summary {
   min-height: 38px;
   padding: 10px 15px;
@@ -162,10 +158,6 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   box-shadow: var(--glass-highlight);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-}
-
-.admin-section-group > summary::-webkit-details-marker {
-  display: none;
 }
 
 .admin-section-group > summary::after {
