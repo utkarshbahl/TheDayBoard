@@ -1993,3 +1993,50 @@ dialog[open],.admin-modal:not([hidden]),.cmdk-modal:not([hidden]){animation:dayb
   button:active,a:active,summary:active,[role="button"]:active,.dashboard-card:active,.service-card:active{transform:none}
   ::view-transition-old(root),::view-transition-new(root){animation:none}
 }
+
+/* Contrast on glass (central): former dark-slab surfaces are now frosted
+   glass in BOTH themes, so their inner text must use on-glass tokens
+   (dark in light, light in dusk) — never --on-dark/white. */
+html body .next-meal-card .next-meal-time,
+html body .next-meal-card .next-meal-menu p,
+html body .next-meal-card .next-meal-shared,
+html body .next-meal-card .next-meal-detail,
+html body .token-card .token-word,
+html body .staff-section .staff-copy>p,
+html body .sgpa-result p,
+html body .academic-calendar p:not(.section-kicker),
+html body .calendar-highlights span,
+html body .calendar-highlights small,
+html body .upcoming-holidays-heading>#upcomingHolidaysSummary,
+html body .upcoming-holidays-list small,
+html body .upcoming-holidays-list .upcoming-holidays-empty,
+html body .eatery-card-featured p,
+html body .eatery-card-featured .menu-placeholder,
+html body .service-card-featured small{color:var(--on-glass-muted)}
+html body .next-meal-card .next-meal-kicker,
+html body .next-meal-card .next-meal-menu-label,
+html body .sgpa-result span,
+html body .sgpa-result strong,
+html body .academic-calendar .section-kicker,
+html body .upcoming-holidays-list time,
+html body .course-panel-heading .section-kicker,
+html body .course-panel-heading .credit-total{color:var(--on-glass-accent)}
+html body .next-meal-card .next-meal-detail,
+html body .sgpa-result strong,
+html body .eatery-card-featured,
+html body .token-card,
+html body .staff-section,
+html body .service-card-featured,
+html body .notice-card-featured{color:var(--on-glass)}
+html body .next-meal-copy{border-color:var(--glass-line)}
+html body .calendar-link-secondary{color:var(--on-glass);border-color:var(--glass-line);background:var(--glass)}
+html body .calendar-link-secondary:hover,html body .calendar-link-secondary:focus-visible{color:var(--on-glass);border-color:var(--on-glass-accent)}
+html body .upcoming-holidays{border-top-color:var(--glass-line)}
+html body .upcoming-holidays-list li,html body .calendar-highlights>div{border-color:var(--glass-line)}
+html body .dates-selected{background:var(--glass);color:var(--on-glass);border:1px solid var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+html body .dates-selected>strong,html body .dates-selected a{color:var(--on-glass-accent)}
+html body .dates-selected small{color:var(--on-glass-muted)}
+/* Solid accent/ink controls: paired ink token both themes */
+html body .calendar-link:not(.calendar-link-secondary),html body .about-return-link{color:var(--active-ink)}
+html body .coding-connect button{background:var(--card-dark);color:var(--on-dark)}
+html[data-theme="dusk"] body .coding-connect button{background:var(--accent);color:var(--active-ink)}
