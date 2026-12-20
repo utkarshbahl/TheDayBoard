@@ -183,8 +183,8 @@ function currentPlayer() { return stop.players[stop.turn]; }
 function showStopTurn() {
   stop.phase = "ready";
   $("stopTurn").textContent = `Round ${stop.round} of ${stop.rounds} — ${currentPlayer().name}, your turn. Target ${stop.target.toFixed(2)}s.`;
-  $("stopDisplay").textContent = "0.00";
-  $("stopStatus").textContent = "Tap Start, count in your head, tap Stop at the target. The timer hides while it runs.";
+  $("stopDisplay").textContent = "?.??";
+  $("stopStatus").textContent = "Tap Start, count in your head, tap Stop at the target. The timer is fully blind — you never see it running.";
   $("stopAction").textContent = "Start timer";
   renderStopBoard();
 }
@@ -246,13 +246,7 @@ $("stopAction").addEventListener("click", () => {
     stop.startedAt = performance.now();
     $("stopAction").textContent = "Stop!";
     $("stopStatus").textContent = "Timer running\u2026 trust your counting.";
-    const tick = () => {
-      if (stop.phase !== "running") return;
-      const elapsed = (performance.now() - stop.startedAt) / 1000;
-      $("stopDisplay").textContent = elapsed < GAMES.stopRevealSeconds ? elapsed.toFixed(2) : "?.??";
-      stop.raf = requestAnimationFrame(tick);
-    };
-    tick();
+    $("stopDisplay").textContent = "?.??";
     return;
   }
   if (stop.phase !== "running") return;

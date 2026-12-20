@@ -108,7 +108,6 @@ export const AVATAR_PRESETS = [
 export const GAMES = {
   reactionMinDelayMs: 1200,
   reactionMaxDelayMs: 4500,
-  stopRevealSeconds: 2,
   typingPassages: [
     "the quick brown fox jumps over the lazy dog while the morning sun rises over the quiet campus and students hurry to their first class of the day",
     "a good habit is built one small step at a time and the secret is to keep going even when progress feels slow because steady effort always wins",
