@@ -29,7 +29,7 @@ let overviewRefreshPending = false;
 let activeAdminSection = "traffic";
 const ADMIN_SECTION_GROUPS = [
   { label: "Dashboard", sections: [{ id: "traffic", label: "Overview" }] },
-  { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }] },
+  { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }, { id: "games", label: "Games Stats" }] },
   { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "bus", label: "Bus" }, { id: "surveys", label: "Opinions" }, { id: "lost-found", label: "Lost & Found" }] },
   { label: "Academics", sections: [{ id: "curriculum", label: "Curriculum" }, { id: "dates", label: "Holidays & Dates" }] },
   { label: "Website", sections: [{ id: "visibility", label: "Pages & Notices" }, { id: "order", label: "Navigation Order" }, { id: "settings", label: "Settings & Health" }] },
@@ -224,6 +224,7 @@ function setSection(section) {
   byId("adminOverviewSection")?.classList.toggle("is-admin-section-hidden", section !== "traffic");
   byId("usersAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "users");
   byId("accessLogsPanel")?.classList.toggle("is-admin-section-hidden", section !== "logs");
+  byId("gamesStatsPanel")?.classList.toggle("is-admin-section-hidden", section !== "games");
   byId("laundryAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "laundry");
   byId("messAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "mess");
   byId("busAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "bus");
@@ -249,6 +250,7 @@ function setSection(section) {
   }
   if (section === "users") void loadUsers(true);
   if (section === "logs") void loadAccessLogs(true);
+  if (section === "games") void loadGamesStats(true);
   if (section === "laundry") void loadLaundryAdmin();
   if (section === "mess") void loadMessSettings();
   if (section === "bus") void loadBusSettings();
@@ -1128,6 +1130,147 @@ function exportAccessLogs() {
       entry.email || "",
       entry.page_path || "/",
       entry.session_id || "",
+    ]),
+  );
+}
+
+
+// --- Games Stats (per-user usage) ---
+
+let adminGameStats = [];
+
+function createGamesStatsPanel() {
+  if (byId("gamesStatsPanel")) return byId("gamesStatsPanel");
+  const panel = document.createElement("section");
+  panel.id = "gamesStatsPanel";
+  panel.className = "users-admin is-admin-section-hidden";
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">GAMES CORNER USAGE</p>
+      <h2>Games stats</h2>
+      <p>Per-user plays, best scores and last played across Typing Speed, Reaction Time and Perfect Stop. Recorded when a signed-in user finishes a game.</p>
+    </div>
+    <div class="admin-data-actions">
+      <button type="button" id="refreshGamesStats">Refresh stats</button>
+      <button type="button" id="exportGamesStats">Export CSV</button>
+    </div>
+    <input id="gamesStatsFilter" class="users-admin-filter" type="search" placeholder="Filter by name or @username" aria-label="Filter games stats">
+    <div id="gamesStatsList" class="users-admin-list"><p>Loading games stats...</p></div>
+  `;
+  byId("analyticsPanel").append(panel);
+  byId("refreshGamesStats").addEventListener("click", () => void loadGamesStats(true));
+  byId("exportGamesStats").addEventListener("click", exportGamesStats);
+  byId("gamesStatsFilter").addEventListener("input", renderGamesStats);
+  return panel;
+}
+
+function renderGamesStats() {
+  const list = byId("gamesStatsList");
+  if (!list) return;
+  const q = byId("gamesStatsFilter")?.value.trim().toLowerCase() || "";
+  const filtered = adminGameStats.filter((entry) =>
+    `${entry.display_name || ""} ${entry.username ? `@${entry.username}` : ""}`.toLowerCase().includes(q));
+  if (!filtered.length) {
+    list.innerHTML = "<p>No games played yet by signed-in users.</p>";
+    return;
+  }
+  list.replaceChildren(...filtered.map((entry) => {
+    const row = document.createElement("div");
+    row.className = "access-log-row";
+    const identity = document.createElement("div");
+    identity.className = "admin-user-identity";
+    identity.append(renderAvatarElement(entry.avatar_url, getInitials(entry.display_name, entry.username, "")));
+    const copy = document.createElement("div");
+    copy.className = "admin-user-copy";
+    copy.innerHTML = `
+      <div class="admin-user-headline">
+        <strong>${escapeHtml(entry.display_name || "Unnamed user")}</strong>
+        ${entry.username ? `<span class="admin-username-pill">@${escapeHtml(entry.username)}</span>` : ""}
+      </div>
+      <small>${entry.totalPlays} plays · last played ${escapeHtml(entry.lastPlayedLabel)}</small>
+    `;
+    identity.append(copy);
+    const meta = document.createElement("div");
+    meta.className = "games-stats-meta";
+    meta.innerHTML = `
+      <span class="access-log-path">Typing ${entry.typingPlays} · best ${entry.bestWpm ?? "—"} WPM</span>
+      <span class="access-log-path">Reaction ${entry.reactionPlays} · best ${entry.bestReaction ?? "—"} ms</span>
+      <span class="access-log-path">Perfect Stop ${entry.stopPlays} · ${entry.stopWins} wins</span>
+    `;
+    row.append(identity, meta);
+    return row;
+  }));
+}
+
+async function loadGamesStats(refresh = false) {
+  const list = byId("gamesStatsList");
+  if (!list || (list.dataset.loaded === "true" && !refresh)) return;
+  list.innerHTML = "<p>Loading games stats...</p>";
+  const { data: events, error } = await supabase
+    .from(TABLES.gameEvents)
+    .select("user_id, game, score, accuracy, duration_seconds, won, players, created_at")
+    .order("created_at", { ascending: false })
+    .limit(5000);
+  if (error) {
+    list.innerHTML = `<p>Games stats could not be loaded: ${escapeHtml(error.message)}</p>`;
+    return;
+  }
+  const byUser = new Map();
+  for (const event of events ?? []) {
+    const entry = byUser.get(event.user_id) ?? {
+      user_id: event.user_id, totalPlays: 0, typingPlays: 0, reactionPlays: 0,
+      stopPlays: 0, stopWins: 0, bestWpm: null, bestReaction: null, lastPlayed: event.created_at,
+    };
+    entry.totalPlays += 1;
+    if (event.created_at > entry.lastPlayed) entry.lastPlayed = event.created_at;
+    if (event.game === "typing") {
+      entry.typingPlays += 1;
+      if (event.score != null) entry.bestWpm = Math.max(entry.bestWpm ?? 0, Number(event.score));
+    } else if (event.game === "reaction") {
+      entry.reactionPlays += 1;
+      if (event.score != null) {
+        entry.bestReaction = entry.bestReaction == null
+          ? Number(event.score) : Math.min(entry.bestReaction, Number(event.score));
+      }
+    } else if (event.game === "stop") {
+      entry.stopPlays += 1;
+      if (event.won) entry.stopWins += 1;
+    }
+    byUser.set(event.user_id, entry);
+  }
+  const ids = [...byUser.keys()];
+  if (ids.length) {
+    const { data: profiles } = await supabase
+      .from(TABLES.userProfiles)
+      .select("id, display_name, username, avatar_url")
+      .in("id", ids);
+    for (const profile of profiles ?? []) {
+      const entry = byUser.get(profile.id);
+      if (entry) Object.assign(entry, profile);
+    }
+  }
+  adminGameStats = [...byUser.values()]
+    .map((entry) => ({
+      ...entry,
+      lastPlayedLabel: new Date(entry.lastPlayed).toLocaleString("en-IN", {
+        day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
+      }),
+    }))
+    .sort((a, b) => b.totalPlays - a.totalPlays);
+  list.dataset.loaded = "true";
+  renderGamesStats();
+}
+
+function exportGamesStats() {
+  if (!adminGameStats.length) return;
+  downloadCsv(
+    "thedayboard-games-stats.csv",
+    ["Display Name", "Username", "Total Plays", "Typing Plays", "Best WPM", "Reaction Plays", "Best Reaction ms", "Perfect Stop Plays", "Perfect Stop Wins", "Last Played"],
+    adminGameStats.map((entry) => [
+      entry.display_name || "", entry.username || "", entry.totalPlays,
+      entry.typingPlays, entry.bestWpm ?? "", entry.reactionPlays,
+      entry.bestReaction ?? "", entry.stopPlays, entry.stopWins,
+      new Date(entry.lastPlayed).toISOString(),
     ]),
   );
 }
@@ -2799,28 +2942,33 @@ async function initializeAdmin() {
   if (!cachedSession) return showLogin();
   // Force a fresh token so a revoked admin role takes effect now,
   // not whenever the cached JWT happens to expire.
+  // Verify with a fresh token so a revoked admin role takes effect now.
+  // NEVER sign out here: a transient refresh/network failure, or simply
+  // not being an admin, must not log the user out of the whole website.
+  // Retry the refresh once, then fall back to the cached session and let
+  // the server-side role check below decide.
   let session = null;
-  try {
-    const { data, error: refreshError } = await supabase.auth.refreshSession();
-    if (!refreshError) session = data?.session ?? null;
-  } catch { session = null; }
-  if (!session) {
-    await supabase.auth.signOut().catch(() => {});
-    return showLogin("Your session could not be verified. Sign in again.");
+  for (let attempt = 0; attempt < 2 && !session; attempt += 1) {
+    try {
+      const { data, error: refreshError } = await supabase.auth.refreshSession();
+      if (!refreshError) session = data?.session ?? null;
+    } catch { session = null; }
+    if (!session && attempt === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    }
   }
+  session ??= cachedSession;
   const { data: freshUser, error: userError } = await supabase.auth.getUser()
     .catch(() => ({ data: null, error: true }));
   if (userError || !freshUser?.user) {
-    await supabase.auth.signOut().catch(() => {});
-    return showLogin("Your session could not be verified. Sign in again.");
+    return showLogin("Your session could not be verified just now. You are still signed in — check your connection and reload this page.");
   }
   const { data: profile, error } = await supabase.from("user_profiles").select("is_active, display_name, username").eq("id", session.user.id).maybeSingle();
   const isAdmin = session.user.app_metadata?.role === "admin"
     && freshUser.user.app_metadata?.role === "admin";
   if (isAdmin) currentAdminId = session.user.id;
   if (error || !isAdmin || (profile && profile.is_active !== true)) {
-    await supabase.auth.signOut();
-    return showLogin("This account is not authorized for the admin dashboard.");
+    return showLogin("This account is not authorized for the admin dashboard. You are still signed in to the website.");
   }
 
   const identityEl = byId("adminSessionIdentity");
@@ -2834,6 +2982,7 @@ async function initializeAdmin() {
   createDataMonitorPanel();
   createUsersPanel();
   createAccessLogsPanel();
+  createGamesStatsPanel();
   createLaundryPanel();
   createMessPanel();
   createBusPanel();

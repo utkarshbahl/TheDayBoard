@@ -23,6 +23,7 @@ export const TABLES = {
   codingProfiles: "coding_profiles",
   sitePageViews: "site_page_views",
   busLiveShares: "bus_live_shares",
+  gameEvents: "game_events",
 };
 export const STORAGE_KEYS = {
   theme: "lnmiit-theme",

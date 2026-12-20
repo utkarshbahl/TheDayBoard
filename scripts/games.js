@@ -1,6 +1,26 @@
 import { GAMES, STORAGE_KEYS, TABLES } from "./config.js";
 
 const $ = (id) => document.getElementById(id);
+let supabaseClientPromise = null;
+function getSupabaseClient() {
+  supabaseClientPromise ??= Promise.race([
+    import("./supabase.js").then((module) => module.supabase),
+    new Promise((_, reject) => setTimeout(
+      () => reject(new Error("profile lookup timed out")), GAMES.profileLookupTimeoutMs)),
+  ]).catch(() => null);
+  return supabaseClientPromise;
+}
+async function recordGameEvent(event) {
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    await supabase.from(TABLES.gameEvents).insert({ user_id: session.user.id, ...event });
+  } catch {
+    // Stats are best-effort; never break a game over recording.
+  }
+}
 const readBest = (key) => {
   const value = Number(localStorage.getItem(key));
   return Number.isFinite(value) && value > 0 ? value : null;
@@ -100,6 +120,10 @@ function finishTyping() {
     localStorage.setItem(STORAGE_KEYS.gamesTypingBest, String(wpm));
   }
   updateTyping();
+  void recordGameEvent({
+    game: "typing", score: wpm, accuracy,
+    duration_seconds: Number($("typingDuration").value),
+  });
   $("typingStatus").textContent = `Done — ${wpm} WPM at ${accuracy}% accuracy. Restart to go again.`;
 }
 function resetTyping(newPassage = false) {
@@ -182,6 +206,7 @@ $("reactionPad").addEventListener("click", () => {
   if (reaction.state === "ready") {
     const ms = Math.round(performance.now() - reaction.readyAt);
     reaction.results.push(ms);
+    void recordGameEvent({ game: "reaction", score: ms });
     renderReaction();
     setReactionPad("result", `${ms} ms`, "Tap to go again.", `Reaction time ${ms} ms.`);
     return;
@@ -222,10 +247,8 @@ function renderStopNames() {
 }
 async function loadDefaultPlayerName() {
   try {
-    const { supabase } = await Promise.race([
-      import("./supabase.js"),
-      new Promise((_, reject) => setTimeout(() => reject(new Error("profile lookup timed out")), GAMES.profileLookupTimeoutMs)),
-    ]);
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return;
     const metadata = session.user.user_metadata ?? {};
@@ -330,6 +353,10 @@ function handleStopAction() {
       stop.roundResults = []; stop.turn = 0; stop.round += 1; stop.target = randomStopTarget();
       if (stop.round > stop.rounds) {
         const ranked = [...stop.players].sort((a, b) => b.points - a.points || a.totalDiff - b.totalDiff);
+        void recordGameEvent({
+          game: "stop", score: stop.players[0].points,
+          won: ranked[0] === stop.players[0], players: stop.players.length,
+        });
         $("stopTurn").textContent = `Game over \u2014 ${ranked[0].name} wins!`;
         $("stopDisplayValue").textContent = "\u{1F3C6}";
         $("stopStatus").textContent = "Closest each round earned a point. Play again or quit to change players.";

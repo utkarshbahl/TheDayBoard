@@ -1444,6 +1444,14 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   flex-shrink: 0;
 }
 
+.games-stats-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
 .access-log-path {
   padding: 3px 9px;
   border-radius:var(--radius-pill);

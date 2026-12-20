@@ -623,10 +623,19 @@ async function initializeAuthentication() {
     console.error("Authentication state could not be loaded.", sessionResult.error);
   }
 
-  const session = sessionResult.data?.session ?? null;
+  let session = sessionResult.data?.session ?? null;
+  // A transient getSession failure (offline, token refresh in flight)
+  // must not bounce a signed-in user to sign-in: retry via refresh once,
+  // and never redirect when the check itself errored.
+  if (!session && sessionResult.error) {
+    try {
+      const refreshed = await supabase.auth.refreshSession();
+      session = refreshed.data?.session ?? null;
+    } catch { session = null; }
+  }
   watchPeopleUnreadBadge(supabase, session);
   const isSignInPage = /^\/signin(?:\.html)?\/?$/i.test(location.pathname);
-  if (!isSignInPage && authSettingResult.data?.is_public === false && !session) {
+  if (!isSignInPage && authSettingResult.data?.is_public === false && !session && !sessionResult.error) {
     const returnPath = `${location.pathname}${location.search}`;
     const signInUrl = new URL("signin.html", location.href);
     signInUrl.searchParams.set("return", returnPath);

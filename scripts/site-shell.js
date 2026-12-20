@@ -196,20 +196,13 @@
         .catch(() => {});
     };
     // A new service worker taking over mid-session can leave old JS
-    // running against new assets. Reload once, but only while hidden so
-    // nobody loses typing; the next resume then starts fresh.
-    let swUpdatePending = false;
-    if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (document.hidden) window.location.reload();
-        else swUpdatePending = true;
-      });
-    }
+    // running against new assets (JS/CSS are network-first, so this is
+    // rare). Do NOT force a reload, especially not while hidden: a reload
+    // can interrupt Supabase token rotation and get the session revoked,
+    // suddenly logging the user out. The next natural navigation picks
+    // up the new worker.
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        if (swUpdatePending) window.location.reload();
-        return;
-      }
+      if (document.hidden) return;
       if (root.classList.contains("dayboard-ready")) {
         document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
       }
