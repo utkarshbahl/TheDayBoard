@@ -106,7 +106,7 @@
         `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
         `<link rel="stylesheet" href="styles/tokens.css?v=20261219-clearbars">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261219-calendar-glass">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261220-tap-guard">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=20">` +
         `<link rel="stylesheet" href="styles/material.css?v=20261219-skyrevert">` +
         `<link rel="stylesheet" href="styles/wallpaper.css?v=20261219-loader">`
@@ -115,6 +115,105 @@
     new MutationObserver(syncThemeColor).observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["data-theme"],
+    });
+  };
+
+  // Interaction guard: a resumed/restored mobile PWA must never come back
+  // with taps dead while scrolling still works. That symptom is a
+  // full-screen layer (loader, modal, scrim) left over the page, or stale
+  // JS after a service-worker update. This classic script runs on every
+  // page before any module, so the failsafes live here, not in nav.js
+  // (whose import chain can stall on a slow network and leave the loader
+  // up forever).
+  const LOADER_MAX_MS = 6000; // mirrors TIMEOUTS.loaderMaxMs in scripts/config.js
+  const OVERLAY_SELECTOR =
+    ".cmdk-modal,.onboarding-scrim,.onboarding-card,.admin-modal,.crop-modal,.campus-menu-bubble";
+  const installInteractionGuard = () => {
+    if (window.__dayboardInteractionGuard) return;
+    window.__dayboardInteractionGuard = true;
+    const root = document.documentElement;
+
+    const dismissLoader = () => {
+      root.classList.remove("auth-check-pending");
+      root.classList.add("dayboard-ready");
+      document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
+    };
+    // Loader failsafe: reveal the page even if auth/module loading hangs,
+    // and remove the loader node once the page is ready so it can never
+    // sit invisibly over the content intercepting taps.
+    const loaderDeadline = Date.now() + LOADER_MAX_MS;
+    const watchLoader = () => {
+      if (root.classList.contains("dayboard-ready")) {
+        document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
+        return;
+      }
+      if (Date.now() >= loaderDeadline) {
+        dismissLoader();
+        return;
+      }
+      window.setTimeout(watchLoader, 400);
+    };
+    window.setTimeout(watchLoader, 400);
+
+    const closeOverlays = () => {
+      document.querySelectorAll(OVERLAY_SELECTOR).forEach((el) => { el.hidden = true; });
+      document.querySelectorAll(".onboarding-highlight,.onboarding-highlight-container")
+        .forEach((el) => el.classList.remove("onboarding-highlight", "onboarding-highlight-container"));
+      document.querySelectorAll("dialog.photo-viewer[open]").forEach((el) => el.close());
+      document.querySelectorAll(".campus-menu[open]").forEach((el) => { el.open = false; });
+    };
+    // Any overlay that is invisible must not eat taps; a visible one gets
+    // its pointer events back (in case a previous pass disabled them).
+    const neutraliseInvisibleOverlays = () => {
+      document.querySelectorAll(OVERLAY_SELECTOR).forEach((el) => {
+        if (el.hidden) return; // CSS [hidden] rule already disables it
+        const style = getComputedStyle(el);
+        const invisible = style.visibility === "hidden" || Number(style.opacity) < 0.05;
+        if (invisible && el.style.pointerEvents !== "none") el.style.pointerEvents = "none";
+        if (!invisible && el.style.pointerEvents === "none") el.style.removeProperty("pointer-events");
+      });
+    };
+
+    // Clean snapshot into bfcache / app suspension, clean state on restore.
+    window.addEventListener("pagehide", closeOverlays);
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        closeOverlays();
+        dismissLoader();
+      }
+      neutraliseInvisibleOverlays();
+    });
+
+    let lastSwCheck = 0;
+    const checkForSwUpdate = () => {
+      if (!("serviceWorker" in navigator)) return;
+      const now = Date.now();
+      if (now - lastSwCheck < 60000) return;
+      lastSwCheck = now;
+      navigator.serviceWorker.getRegistrations()
+        .then((regs) => regs.forEach((r) => r.update()))
+        .catch(() => {});
+    };
+    // A new service worker taking over mid-session can leave old JS
+    // running against new assets. Reload once, but only while hidden so
+    // nobody loses typing; the next resume then starts fresh.
+    let swUpdatePending = false;
+    if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (document.hidden) window.location.reload();
+        else swUpdatePending = true;
+      });
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (swUpdatePending) window.location.reload();
+        return;
+      }
+      if (root.classList.contains("dayboard-ready")) {
+        document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
+      }
+      neutraliseInvisibleOverlays();
+      checkForSwUpdate();
     });
   };
 
@@ -165,7 +264,7 @@
     );
   };
 
-  if (shell === "head") writeHead();
+  if (shell === "head") { installInteractionGuard(); writeHead(); }
   else if (shell === "loader") writeLoader();
   else if (shell === "nav") {
     writeNav();
