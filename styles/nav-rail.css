@@ -39,6 +39,7 @@
 .dayboard-quick-nav a[aria-current="page"] { background:transparent; color: var(--ink); }
 .dayboard-quick-nav a[aria-current="page"] svg { color: var(--accent); }
 .dayboard-quick-nav .nav-link::after { display: none; }
+.dayboard-quick-nav a[aria-current="page"]::after { content:""; position:absolute; left:50%; bottom:3px; width:5px; height:5px; border-radius:50%; background:var(--sky); transform:translateX(-50%); }
 .dayboard-quick-nav .dayboard-unread-badge {
   position: absolute;
   top: 1px;
