@@ -39,7 +39,6 @@ export const STORAGE_KEYS = {
 // Weather is always LNMIIT, Jamdoli, Jaipur only (official coordinates
 // 26.93641, 75.92381) — never the visitor's location.
 export const WEATHER = {
-  label: "LNMIIT · Jamdoli",
   latitude: 26.93641,
   longitude: 75.92381,
   timezone: "Asia/Kolkata",

@@ -298,7 +298,7 @@ if (dashboard) {
     byId("weatherIcon").textContent = icon;
     byId("weatherTemp").textContent = `${Math.round(data.temp)}°C`;
     byId("weatherDetail").textContent =
-      `${label} · feels ${Math.round(data.feels)}° · 💧${Math.round(data.humidity)}% · 💨${Math.round(data.wind)} km/h · ${WEATHER.label}${saved ? " · saved" : ""}`;
+      `${label} · feels ${Math.round(data.feels)}° · 💧${Math.round(data.humidity)}% · 💨${Math.round(data.wind)} km/h${saved ? " · saved" : ""}`;
   }
   async function loadWeather() {
     let cached = null;
@@ -327,7 +327,7 @@ if (dashboard) {
       if (!cached?.data) {
         byId("weatherIcon").textContent = "🌡️";
         byId("weatherTemp").textContent = "--°";
-        byId("weatherDetail").textContent = `${WEATHER.label} · weather unavailable`;
+        byId("weatherDetail").textContent = "Weather unavailable";
       }
     }
   }
