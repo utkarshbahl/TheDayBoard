@@ -535,11 +535,13 @@ async function init() {
     }
     const nowMeta = `<div class="listen-now">${trackMetaHtml(room)}</div>`;
     if (room.provider === "youtube") {
-      if (!now.querySelector("#listenPlayer")) now.innerHTML = `${nowMeta}<div class="listen-player" data-player-shell><div id="listenPlayer"></div></div>`;
+      if (!now.querySelector("[data-player-stage]")) now.innerHTML = `${nowMeta}<div class="listen-player-stage" data-player-stage><div class="listen-player" data-player-shell><div id="listenPlayer"></div><div class="listen-player-actions"><button type="button" class="listen-player-action" data-player-chat aria-pressed="true" aria-label="Toggle room chat">Chat</button><button type="button" class="listen-player-action" data-fullscreen aria-label="Enter full screen">Full screen</button></div></div></div>`;
       else {
         const meta = now.querySelector(".listen-now");
         if (meta) meta.innerHTML = trackMetaHtml(room);
       }
+      now.querySelector("[data-fullscreen]")?.addEventListener("click", () => void enterPlayerFullscreen(), { once: true });
+      now.querySelector("[data-player-chat]")?.addEventListener("click", (event) => toggleFullscreenChat(event.currentTarget), { once: true });
       if (playerReady && player?.getVideoData?.().video_id !== room.video_id) loadVideo();
     } else {
       now.innerHTML = `<div class="listen-note"><div class="listen-now">${trackMetaHtml(room)}</div>
@@ -574,6 +576,51 @@ async function init() {
       if (seek && duration && document.activeElement !== seek)
         seek.value = String(Math.min(100, (expectedPosition() / duration) * 100));
     }, LISTENING.clockMs);
+  }
+
+  async function enterPlayerFullscreen() {
+    const stage = root.querySelector("[data-player-stage]");
+    if (!stage) return;
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+      return;
+    }
+    const chat = root.querySelector(".listen-room-chat");
+    stage.classList.add("is-chat-open");
+    stage.querySelector("[data-player-chat]")?.setAttribute("aria-pressed", "true");
+    if (chat) stage.append(chat);
+    try {
+      await stage.requestFullscreen();
+    } catch {
+      stage.classList.remove("is-chat-open");
+      restoreFullscreenChat();
+    }
+  }
+
+  function toggleFullscreenChat(button) {
+    const stage = root.querySelector("[data-player-stage]");
+    const chat = root.querySelector(".listen-room-chat");
+    if (document.fullscreenElement && stage) {
+      const open = !stage.classList.contains("is-chat-open");
+      stage.classList.toggle("is-chat-open", open);
+      button?.setAttribute("aria-pressed", String(open));
+      if (open && chat && chat.parentElement !== stage) stage.append(chat);
+      return;
+    }
+    if (chat) {
+      chat.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      chat.classList.remove("is-chat-highlight");
+      void chat.offsetWidth;
+      chat.classList.add("is-chat-highlight");
+      setTimeout(() => chat.classList.remove("is-chat-highlight"), 900);
+    }
+  }
+
+  function restoreFullscreenChat() {
+    const chat = root.querySelector(".listen-room-chat");
+    const layout = root.querySelector(".listen-room-layout");
+    if (chat && layout) layout.append(chat);
+    root.querySelector("[data-player-stage]")?.classList.remove("is-chat-open");
   }
 
   const syncStateKey = () => room ? `${room.code}|${room.track_url}|${room.is_playing}|${room.state_updated_at}` : null;
@@ -1088,6 +1135,17 @@ async function init() {
     if (document.hidden) return;
     if (room) { void heartbeatMember(); void refreshMembers(); if (room.track_url) void resyncRoom(); }
     else void refreshLobby();
+  });
+  document.addEventListener("fullscreenchange", () => {
+    const button = root.querySelector("[data-fullscreen]");
+    if (document.fullscreenElement) {
+      button?.setAttribute("aria-label", "Exit full screen");
+      button && (button.textContent = "Exit full screen");
+    } else {
+      restoreFullscreenChat();
+      button?.setAttribute("aria-label", "Enter full screen");
+      button && (button.textContent = "Full screen");
+    }
   });
   window.addEventListener("focus", () => { if (!room) void refreshLobby(); });
 

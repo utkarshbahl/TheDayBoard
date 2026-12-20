@@ -212,3 +212,24 @@
 .listen-room-layout{grid-template-columns:1fr}
 .listen-room-chat{position:static;min-height:360px;max-height:none}
 }
+
+.listen-player-stage{min-width:0}
+.listen-player-actions{position:absolute;top:var(--space-3);right:var(--space-3);z-index:5;display:flex;gap:var(--space-2)}
+.listen-player-action{min-height:36px;padding:8px 12px;border:1px solid rgba(255,255,255,.24);border-radius:var(--radius-pill);background:rgba(10,10,14,.78);color:#fff;font:800 var(--text-sm) var(--font-sans);cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.22);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.listen-player-action:hover,.listen-player-action[aria-pressed="true"]{background:rgba(0,0,0,.92);border-color:var(--sky)}
+.listen-player-action:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.listen-player-stage:fullscreen{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);align-items:stretch;gap:16px;padding:16px;background:#09090d}
+.listen-player-stage:fullscreen .listen-player{width:100%;height:calc(100vh - 32px);aspect-ratio:auto;border:0;border-radius:var(--radius-md)}
+.listen-player-stage:fullscreen.is-chat-open .listen-player{grid-column:1}
+.listen-player-stage:fullscreen:not(.is-chat-open) .listen-player{grid-column:1/-1}
+.listen-player-stage:fullscreen:not(.is-chat-open) .listen-room-chat{display:none}
+.listen-player-stage:fullscreen.is-chat-open .listen-room-chat{position:static;display:flex;width:360px;min-height:0;height:calc(100vh - 32px);max-height:none;border-radius:var(--radius-md)}
+.listen-chat-highlight{outline:2px solid var(--sky);outline-offset:3px}
+@media(max-width:700px){
+.listen-player-actions{top:var(--space-2);right:var(--space-2)}
+.listen-player-action{min-height:32px;padding:6px 9px;font-size:var(--text-xs)}
+.listen-player-stage:fullscreen{grid-template-columns:1fr}
+.listen-player-stage:fullscreen .listen-player{height:calc(100vh - 32px)}
+.listen-player-stage:fullscreen.is-chat-open .listen-player{height:45vh}
+.listen-player-stage:fullscreen.is-chat-open .listen-room-chat{width:100%;height:calc(55vh - 32px)}
+}
