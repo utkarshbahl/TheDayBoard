@@ -51,14 +51,15 @@ async function init() {
 
   function renderLobby(status = "") {
     root.innerHTML = `
-    <div class="listen-grid">
-      <section class="listen-card"><h2>Create a room</h2>
+    <div class="listen-lobby">
+      <details class="listen-card listen-create">
+        <summary><span>Create a room</span><span class="listen-chevron" aria-hidden="true"></span></summary>
         <p>You become the host — you pick the track and control play, pause and seek for everyone.</p>
         <form class="listen-form" data-create>
           <input name="customCode" inputmode="numeric" pattern="[0-9]{4}|[0-9]{6}" maxlength="6" autocomplete="off" placeholder="Custom code (optional, 4 or 6 digits)" aria-label="Custom room code, 4 or 6 digits">
           <button class="listen-btn listen-btn-primary" type="submit">Create room</button>
         </form>
-      </section>
+      </details>
       <section class="listen-card"><h2>Join a room</h2>
         <p>Enter the 4 or 6 digit code your friend shared.</p>
         <form class="listen-form" data-join>
@@ -147,7 +148,7 @@ async function init() {
         <div><p class="section-kicker">ROOM CODE</p><div class="listen-code">${esc(room.code)}</div>
         <p class="listen-status">Host: ${esc(room.host_name)}${isHost() ? " (you)" : ""} · Share the code or this page link.</p>
         <div class="listen-members" data-members></div></div>
-        <div class="listen-controls" style="margin:0">
+        <div class="listen-controls listen-controls-flush">
           <button type="button" class="listen-btn" data-copy>Copy invite link</button>
           <button type="button" class="listen-btn" data-leave>${isHost() ? "End room" : "Leave"}</button>
         </div>
@@ -222,7 +223,7 @@ async function init() {
       ${isHost() ? `<button type="button" class="listen-btn listen-btn-primary" data-toggle>${room.is_playing ? "Pause" : "Play"}</button>` : ""}
       <span class="listen-time" data-clock>${fmt(expectedPosition())}</span>
       ${isHost() && room.provider === "youtube" ? `<input type="range" min="0" max="100" value="0" data-seek aria-label="Seek">` : ""}
-      <span class="listen-status" style="margin:0">${room.is_playing ? "Playing" : "Paused"} · ${esc(providerLabel[room.provider] ?? "")}</span>`;
+      <span class="listen-status listen-status-flush">${room.is_playing ? "Playing" : "Paused"} · ${esc(providerLabel[room.provider] ?? "")}</span>`;
     controls.querySelector("[data-toggle]")?.addEventListener("click", () => void togglePlay());
     controls.querySelector("[data-seek]")?.addEventListener("change", (e) => {
       const duration = player?.getDuration?.() || 0;

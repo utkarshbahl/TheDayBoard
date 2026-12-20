@@ -11,8 +11,8 @@ html[data-theme="dusk"]{color-scheme:dark;--ink:#efefef;--paper:#121315;--paper-
   --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;
   --space-5:20px;--nav-avatar-size:34px;--nav-avatar-img:26px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
   /* type scale */
-  --text-xs:11px;--text-sm:12px;--text-base:13px;--text-md:15px;
-  --text-lg:17px;--text-xl:20px;--text-2xl:24px;--text-3xl:32px;
+  --text-xs:10px;--text-sm:11px;--text-base:12px;--text-md:13.5px;--text-body:14.5px;
+  --text-lg:15px;--text-xl:18px;--text-2xl:21px;--text-3xl:28px;
   /* z-index layers */
   --z-nav:40;--z-dock:50;--z-dropdown:60;--z-modal:100;--z-toast:110;--z-loader:120;
   /* transitions */
@@ -40,5 +40,6 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 @media(max-width:480px){:root{--topbar-inset-mobile:var(--space-4)}}
 
 /* Motion + interaction polish (single source; transform/opacity only) */
-:root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-in-out:cubic-bezier(.65,0,.35,1);--motion-fast:120ms;--motion-base:200ms;--motion-page:320ms;--tap-scale:.97;--card-tap-scale:.985;--hover-lift:-2px;--page-enter-shift:8px;--skeleton-opacity:.45;--skeleton-duration:1.2s;--hover-opacity:.92;--below-fold-size:640px;--text-hero:64px;--dot-size:8px;--card-min-height:132px;--scroll-padding-top:calc(var(--safe-top) + var(--topbar-height) + var(--space-6))}
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-in-out:cubic-bezier(.65,0,.35,1);--motion-fast:120ms;--motion-base:200ms;--motion-page:320ms;--tap-scale:.97;--card-tap-scale:.985;--hover-lift:-2px;--page-enter-shift:8px;--skeleton-opacity:.45;--skeleton-duration:1.2s;--hover-opacity:.92;--below-fold-size:640px;--text-hero:56px;--dot-size:8px;--card-min-height:132px;--scroll-padding-top:calc(var(--safe-top) + var(--topbar-height) + var(--space-6))}
 @media(max-width:700px){:root{--scroll-padding-top:calc(var(--safe-top) + var(--topbar-height-mobile) + var(--space-5))}}
+:root{--border-width:1px;--weight-bold:700;--weight-extrabold:800;--tracking-tight:-.04em;--tracking-code:.18em;--disabled-opacity:.55;--text-input:16px;--chevron-size:9px;--chevron-width:2px;--grid-card-min:280px;--form-field-basis:180px;--range-basis:160px;--player-ratio:16/9}
