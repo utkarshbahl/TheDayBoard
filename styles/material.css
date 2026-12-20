@@ -177,8 +177,8 @@ code, pre, kbd, .section-kicker {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
-  height: 34px;
+  min-height: 40px;
+  height: 40px;
   padding: 0 var(--space-3);
   border: 1px solid var(--glass-border);
   background: var(--glass-strong);
@@ -235,8 +235,8 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
   .theme-toggle,
   .cmdk-trigger,
   .push-notifications-toggle {
-    min-height: 32px;
-    height: 32px;
+    min-height: 40px;
+    height: 40px;
     padding: 0 9px;
     font-size: 10px;
   }
@@ -1850,7 +1850,6 @@ html body .dashboard-card,html body .service-card,html body .signin-card,html bo
 /* Nested glass: inner cards inside a glass panel must NOT stack tint+blur
    (that reads as grey). Transparent fill, border + edge highlight only.
    Hover uses black tint in dusk, never grey. */
-html body .campus-dashboard .dashboard-card,
 html body .academic-calendar .date-month,
 html body .academic-calendar .dates-summary>*,
 html body .panel .notice-card,html body .panel .landmark-card,
@@ -1864,12 +1863,10 @@ html body .survey-card .survey-choice,
 html body .people-search .conversation-item,html body .message-bubble,
 html body .admin-modal-card .admin-pulse-card,
 html body .signin-card input,html body .panel input,html body .panel select,html body .panel textarea,
-html body .split-card input,html body .split-card select,html body .split-card textarea,
-html body .campus-dashboard .dashboard-card:hover{
+html body .split-card input,html body .split-card select,html body .split-card textarea{
   background:var(--glass-inner);border-color:var(--glass-border);
   box-shadow:var(--glass-highlight);
   -webkit-backdrop-filter:none;backdrop-filter:none}
-html body .campus-dashboard .dashboard-card:hover,
 html body .people-search .conversation-item:hover,
 html body .survey-card .survey-choice:hover{background:var(--glass-inner-hover)}
 
