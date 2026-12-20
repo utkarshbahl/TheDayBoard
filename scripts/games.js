@@ -180,9 +180,14 @@ function renderStopBoard() {
   }));
 }
 function currentPlayer() { return stop.players[stop.turn]; }
+function randomStopTarget() {
+  const min = Math.round(GAMES.stopTargetMinSeconds * 100);
+  const max = Math.round(GAMES.stopTargetMaxSeconds * 100);
+  return (min + Math.floor(Math.random() * (max - min + 1))) / 100;
+}
 function showStopTurn() {
   stop.phase = "ready";
-  $("stopTurn").textContent = `Round ${stop.round} of ${stop.rounds} — ${currentPlayer().name}, your turn. Target ${stop.target.toFixed(2)}s.`;
+  $("stopTurn").textContent = `Round ${stop.round} of ${stop.rounds} — ${currentPlayer().name}, your turn. Stop at ${stop.target.toFixed(2)}s.`;
   $("stopDisplay").textContent = "?.??";
   $("stopStatus").textContent = "Tap Start, count in your head, tap Stop at the target. The timer is fully blind — you never see it running.";
   $("stopAction").textContent = "Start timer";
@@ -196,7 +201,7 @@ $("stopStartGame").addEventListener("click", () => {
   const names = [...$("stopNames").querySelectorAll("input")]
     .map((input, index) => input.value.trim() || `Player ${index + 1}`);
   stop.players = names.map((name) => ({ name, points: 0, totalDiff: 0 }));
-  stop.target = Number($("stopTarget").value);
+  stop.target = randomStopTarget();
   stop.rounds = Number($("stopRounds").value);
   stop.round = 1;
   stop.turn = 0;
@@ -216,7 +221,7 @@ $("stopQuit").addEventListener("click", () => {
 $("stopAction").addEventListener("click", () => {
   if (stop.phase === "again") {
     stop.players.forEach((player) => { player.points = 0; player.totalDiff = 0; });
-    stop.round = 1; stop.turn = 0; stop.roundResults = [];
+    stop.round = 1; stop.turn = 0; stop.roundResults = []; stop.target = randomStopTarget();
     showStopTurn();
     return;
   }
@@ -226,7 +231,7 @@ $("stopAction").addEventListener("click", () => {
       const best = Math.min(...stop.roundResults.map((result) => result.diff));
       stop.roundResults.filter((result) => result.diff === best)
         .forEach((result) => { result.player.points += 1; });
-      stop.roundResults = []; stop.turn = 0; stop.round += 1;
+      stop.roundResults = []; stop.turn = 0; stop.round += 1; stop.target = randomStopTarget();
       if (stop.round > stop.rounds) {
         const ranked = [...stop.players].sort((a, b) => b.points - a.points || a.totalDiff - b.totalDiff);
         $("stopTurn").textContent = `Game over \u2014 ${ranked[0].name} wins!`;

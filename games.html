@@ -67,7 +67,7 @@
 
     <section class="game-card" id="panel-stop" role="tabpanel" aria-labelledby="tab-stop" data-game-panel="stop" hidden>
       <div class="game-head">
-        <div><h2>Perfect Stop</h2><p>Stop the hidden timer as close to the target as you can. Pass the phone after every turn.</p></div>
+        <div><h2>Perfect Stop</h2><p>Each round gets a random target under 10 seconds. Stop the hidden timer as close to it as you can. Pass the phone after every turn.</p></div>
       </div>
 
       <div id="stopSetup">
@@ -75,11 +75,6 @@
           <label>Players
             <select id="stopPlayerCount" aria-label="Number of players">
               <option value="2" selected>2</option><option value="3">3</option><option value="4">4</option>
-            </select>
-          </label>
-          <label>Target
-            <select id="stopTarget" aria-label="Target time">
-              <option value="5">5.00s</option><option value="10" selected>10.00s</option><option value="15">15.00s</option>
             </select>
           </label>
           <label>Rounds
@@ -110,4 +105,4 @@
   </section>
 </main><footer class="wrap site-footer-update" data-site-footer></footer>
 <script type="module" src="scripts/nav.js?v=20261219-clear-menu"></script>
-<script type="module" src="scripts/games.js?v=20261220-blind-stop"></script></body></html>
+<script type="module" src="scripts/games.js?v=20261220-random-target"></script></body></html>
