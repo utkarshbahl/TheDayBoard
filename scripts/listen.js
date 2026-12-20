@@ -4,7 +4,7 @@
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-synchide";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-voteskip";
 import { ensureUsername } from "./username-gate.js";
 
 const root = document.getElementById("listenRoot");
@@ -433,6 +433,7 @@ async function init() {
         </div>
       </div>
       <div data-now></div>
+      <button type="button" class="listen-btn listen-sync" data-sync hidden>${esc(LISTENING.syncLabel)}</button>
       <div class="listen-controls listen-playback" data-controls></div>
       <p class="listen-status" data-status role="status"></p>
       <h3 class="listen-section-title">Play something</h3>
@@ -469,6 +470,7 @@ async function init() {
       try { await navigator.clipboard.writeText(`${EXTERNAL_URLS.siteOrigin}/listen?room=${room.code}`); e.target.textContent = "Copied"; }
       catch { setStatus("Copy the room code instead: " + room.code); }
     });
+    root.querySelector("[data-sync]")?.addEventListener("click", (e) => void resyncRoom(e.currentTarget));
     root.querySelector("[data-leave]")?.addEventListener("click", () => void leave());
     root.querySelector("[data-end]")?.addEventListener("click", () => void endRoom());
     root.querySelector("[data-clear-queue]")?.addEventListener("click", () => void clearQueue());
@@ -522,6 +524,7 @@ async function init() {
     if (!room.track_url) {
       now.innerHTML = `<div class="listen-player"><div class="listen-player-empty">${esc(LISTENING.emptyText)}</div></div>`;
       controls.innerHTML = "";
+      updateSyncVisibility();
       return;
     }
     const nowMeta = `<div class="listen-now">${trackMetaHtml(room)}</div>`;
@@ -541,8 +544,6 @@ async function init() {
       <button type="button" class="listen-btn listen-btn-primary" data-toggle>${room.is_playing ? "Pause" : "Play"}</button>
       <button type="button" class="listen-btn" data-next ${queue.length ? "" : "disabled"}>Next</button>
       <button type="button" class="listen-btn" data-vote-skip aria-pressed="${skipVotes.some((v) => v.user_id === user.id)}">Vote skip ${skipVotes.length}/${votesNeeded()}</button>
-      <button type="button" class="listen-btn" data-sync ${syncNeeded ? "" : "hidden"}>${esc(LISTENING.syncLabel)}</button>
-      ${room.provider === "youtube" ? `<button type="button" class="listen-btn" data-fullscreen>Fullscreen video</button>` : ""}
       <span class="listen-time" data-clock>${fmt(expectedPosition())}</span>
       ${room.provider === "youtube" ? `<input type="range" min="0" max="100" value="0" data-seek aria-label="Seek">` : ""}
       <span class="listen-time" data-duration></span>
@@ -550,8 +551,6 @@ async function init() {
     controls.querySelector("[data-toggle]")?.addEventListener("click", () => void togglePlay());
     controls.querySelector("[data-next]")?.addEventListener("click", () => void playNext());
     controls.querySelector("[data-vote-skip]")?.addEventListener("click", () => void voteSkip());
-    controls.querySelector("[data-sync]")?.addEventListener("click", (e) => void resyncRoom(e.currentTarget));
-    controls.querySelector("[data-fullscreen]")?.addEventListener("click", () => void toggleFullscreen());
     controls.querySelector("[data-seek]")?.addEventListener("change", (e) => {
       const duration = player?.getDuration?.() || 0;
       if (duration) void setState({ position_seconds: (Number(e.target.value) / 100) * duration });
@@ -627,20 +626,6 @@ async function init() {
     }
   }
 
-  async function toggleFullscreen() {
-    const shell = root.querySelector("[data-player-shell]");
-    if (!shell) return;
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else if (shell.requestFullscreen) await shell.requestFullscreen();
-      else if (shell.webkitRequestFullscreen) shell.webkitRequestFullscreen();
-      else {
-        const frame = shell.querySelector("iframe");
-        if (frame?.webkitEnterFullscreen) frame.webkitEnterFullscreen();
-        else setStatus("Fullscreen is not available in this browser.");
-      }
-    } catch { setStatus("Fullscreen is not available in this browser."); }
-  }
 
   async function setState(patch) {
     const next = { ...patch, state_updated_at: new Date().toISOString(),
