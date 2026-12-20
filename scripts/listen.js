@@ -4,7 +4,7 @@
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-fullscreen";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-synchide";
 import { ensureUsername } from "./username-gate.js";
 
 const root = document.getElementById("listenRoot");
@@ -75,6 +75,7 @@ async function init() {
   const clearSavedRoomCode = () => { try { sessionStorage.removeItem(STORAGE_KEYS.jamRoom); } catch { /* storage unavailable */ } };
   let endedTrackKey = null, endedHandling = false;
   let applyingRemote = false, driftTimer = null, clockTimer = null, memberTimer = null;
+  let syncNeeded = true, manualSyncKey = null;
   let searchProvider = LISTENING.searchProviders[0].id, searchResults = [], searchTimer = null;
   let searchSeq = 0, searchAbort = null;
   const searchMeta = () => LISTENING.searchProviders.find((item) => item.id === searchProvider);
@@ -340,6 +341,7 @@ async function init() {
   }
 
   async function enterRoom(data) {
+    syncNeeded = true; manualSyncKey = null;
     clearInterval(lobbyTimer); lobbyTimer = null;
     room = data;
     enterSeq++;
@@ -369,6 +371,9 @@ async function init() {
       .map((task) => withTimeout(task)));
     void subscribe().catch((e) => console.warn("Jam subscribe failed", e));
     try { loadYouTubeApi(); } catch (e) { console.warn("Jam player failed", e); }
+    // Joining a room that is already playing: fetch the freshest
+    // room state and force-seek to the room position immediately.
+    if (room.track_url) void resyncRoom();
   }
 
   async function subscribe() {
@@ -536,6 +541,7 @@ async function init() {
       <button type="button" class="listen-btn listen-btn-primary" data-toggle>${room.is_playing ? "Pause" : "Play"}</button>
       <button type="button" class="listen-btn" data-next ${queue.length ? "" : "disabled"}>Next</button>
       <button type="button" class="listen-btn" data-vote-skip aria-pressed="${skipVotes.some((v) => v.user_id === user.id)}">Vote skip ${skipVotes.length}/${votesNeeded()}</button>
+      <button type="button" class="listen-btn" data-sync ${syncNeeded ? "" : "hidden"}>${esc(LISTENING.syncLabel)}</button>
       ${room.provider === "youtube" ? `<button type="button" class="listen-btn" data-fullscreen>Fullscreen video</button>` : ""}
       <span class="listen-time" data-clock>${fmt(expectedPosition())}</span>
       ${room.provider === "youtube" ? `<input type="range" min="0" max="100" value="0" data-seek aria-label="Seek">` : ""}
@@ -544,13 +550,16 @@ async function init() {
     controls.querySelector("[data-toggle]")?.addEventListener("click", () => void togglePlay());
     controls.querySelector("[data-next]")?.addEventListener("click", () => void playNext());
     controls.querySelector("[data-vote-skip]")?.addEventListener("click", () => void voteSkip());
+    controls.querySelector("[data-sync]")?.addEventListener("click", (e) => void resyncRoom(e.currentTarget));
     controls.querySelector("[data-fullscreen]")?.addEventListener("click", () => void toggleFullscreen());
     controls.querySelector("[data-seek]")?.addEventListener("change", (e) => {
       const duration = player?.getDuration?.() || 0;
       if (duration) void setState({ position_seconds: (Number(e.target.value) / 100) * duration });
     });
+    updateSyncVisibility();
     clearInterval(clockTimer);
     clockTimer = setInterval(() => {
+      updateSyncVisibility();
       const clock = root.querySelector("[data-clock]");
       if (clock) clock.textContent = fmt(expectedPosition());
       const seek = root.querySelector("[data-seek]");
@@ -560,6 +569,62 @@ async function init() {
       if (seek && duration && document.activeElement !== seek)
         seek.value = String(Math.min(100, (expectedPosition() / duration) * 100));
     }, LISTENING.clockMs);
+  }
+
+  const syncStateKey = () => room ? `${room.code}|${room.track_url}|${room.is_playing}|${room.state_updated_at}` : null;
+
+  // Sync button only shows when actually out of sync: drift beyond
+  // the threshold, play/pause mismatch, wrong/unready player, or
+  // (non-YouTube) room state changed since the last manual sync.
+  function updateSyncVisibility() {
+    const btn = root.querySelector("[data-sync]");
+    if (!room?.track_url) { syncNeeded = false; if (btn) btn.hidden = true; return; }
+    if (room.provider !== "youtube") {
+      syncNeeded = manualSyncKey !== syncStateKey();
+    } else if (!playerReady || !window.YT?.PlayerState ||
+        player?.getVideoData?.().video_id !== room.video_id) {
+      syncNeeded = true;
+    } else {
+      const state = player.getPlayerState?.();
+      const states = window.YT.PlayerState;
+      const stateMatches = room.is_playing
+        ? state === states.PLAYING
+        : state === states.PAUSED || state === states.CUED;
+      const duration = player.getDuration?.() || room.track_duration_seconds || 0;
+      const target = duration ? Math.min(expectedPosition(), Math.max(0, duration - 1)) : expectedPosition();
+      const drift = Math.abs((player.getCurrentTime?.() || 0) - target);
+      syncNeeded = !stateMatches || drift > LISTENING.driftThresholdSeconds;
+    }
+    if (btn && !btn.disabled) btn.hidden = !syncNeeded;
+  }
+
+  // Manual/auto resync: re-fetch the room row (in case a realtime
+  // update was missed), then force the local player to the room's
+  // exact position and play/pause state. Never writes room state,
+  // so syncing cannot disturb anyone else.
+  async function resyncRoom(button) {
+    if (!room?.track_url) return;
+    const code = room.code;
+    if (button) { button.disabled = true; button.textContent = LISTENING.syncingLabel; }
+    try {
+      const { data, error } = await withTimeout(supabase.from(TABLES.listeningRooms)
+        .select("*").eq("code", code).maybeSingle());
+      if (error || !data) throw error ?? new Error("room not found");
+      if (!room || room.code !== code) return; // left/switched meanwhile
+      room = data;
+      renderRoomState();
+      syncPlayer(true);
+      manualSyncKey = syncStateKey();
+      if (button) setStatus(LISTENING.syncedLabel);
+    } catch {
+      // Fall back to forcing the last known room state locally.
+      syncPlayer(true);
+      if (button) setStatus(LISTENING.syncFailedLabel);
+    } finally {
+      const btn = root.querySelector("[data-sync]");
+      if (btn) { btn.disabled = false; btn.textContent = LISTENING.syncLabel; }
+      updateSyncVisibility();
+    }
   }
 
   async function toggleFullscreen() {
@@ -980,12 +1045,11 @@ async function init() {
     if (!playerReady || room?.provider !== "youtube") { createPlayer(); return; }
     if (player.getVideoData?.().video_id !== room.video_id) { loadVideo(); return; }
     applyingRemote = true;
-    if (!room.is_playing) { player.pauseVideo(); setTimeout(() => { applyingRemote = false; }, LISTENING.applyingMs); return; }
     const duration = player.getDuration?.() || room.track_duration_seconds || 0;
     const target = duration ? Math.min(expectedPosition(), Math.max(0, duration - 1)) : expectedPosition();
     const drift = Math.abs((player.getCurrentTime?.() || 0) - target);
     if (force || drift > LISTENING.driftThresholdSeconds) player.seekTo(target, true);
-    player.playVideo();
+    if (room.is_playing) player.playVideo(); else player.pauseVideo();
     setTimeout(() => { applyingRemote = false; }, LISTENING.applyingMs);
   }
 
@@ -1030,7 +1094,7 @@ async function init() {
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
-    if (room) { void heartbeatMember(); void refreshMembers(); }
+    if (room) { void heartbeatMember(); void refreshMembers(); if (room.track_url) void resyncRoom(); }
     else void refreshLobby();
   });
   window.addEventListener("focus", () => { if (!room) void refreshLobby(); });

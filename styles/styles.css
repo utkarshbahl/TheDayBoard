@@ -146,9 +146,6 @@ html[data-theme=dusk] .site-announcement.is-important{background:var(--accent);c
 
 .home-byline b{color:var(--ink);font-weight:800}
 @media(max-width:700px){}
-/* First-paint loader: this lives in the head stylesheet so cached content is
-   covered before any page script has a chance to run. */
-html::before,html::after{position:fixed;z-index:98;content:"";pointer-events:none;transition:opacity .36s ease,visibility .36s ease}html::before{inset:0;background:var(--paper)}html::after{top:50%;left:50%;width:64px;height:64px;border-radius:50%;background:var(--card-dark) url("../assets/ethers-club-icon.png?v=20261212") center/64px 64px no-repeat;box-shadow:0 0 0 12px var(--paper),0 0 0 13px var(--line);transform:translate(-50%,-50%);animation:dayboard-first-load 1.25s ease-in-out infinite}html.dayboard-ready::before,html.dayboard-ready::after{visibility:hidden;opacity:0}@keyframes dayboard-first-load{50%{transform:translate(-50%,-50%) scale(.88) rotate(-8deg)}}@media(prefers-reduced-motion:reduce){html::before,html::after{transition-duration:.01ms;animation-duration:.01ms}}
 /* Credits are intentionally removed before JavaScript is available. */
 [data-site-credit],.brand-byline{display:none!important}
 
@@ -251,10 +248,8 @@ footer .site-credit{display:none}
 
 .brand-mark{width:148px;height:36px;flex:0 0 148px;border-radius:var(--radius-sm);background:transparent;object-fit:contain;object-position:center;box-shadow:none}
 .brand-copy{display:none}
-html::after{background-image:url("../assets/ethers-club-logo.svg?v=20261219-transparent");background-size:58px auto} /* ui-rules-ignore: pre-existing size, logo URL bump only */
 @media(max-width:700px){.brand-mark{width:96px;height:24px;flex-basis:96px}.campus-trigger .brand-mark{width:78px;flex-basis:78px}}
 
-html::before,html::after{display:none!important}
 .dayboard-loader{
   position: fixed;
   inset: 0;

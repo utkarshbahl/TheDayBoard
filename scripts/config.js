@@ -123,6 +123,10 @@ export const LISTENING = {
   createTimeoutMs: 8 * 1000,
   createPollMs: 800,
   lobbyRefreshMs: 5000, // lobby polls for a room created on another device
+  syncLabel: "Sync",
+  syncingLabel: "Syncing…",
+  syncedLabel: "Synced with the room.",
+  syncFailedLabel: "Could not sync. Try again.",
   memberStaleMs: 3 * 60 * 1000,
   hostTransferStaleMs: 5 * 60 * 1000,
   maxHistory: 20,
