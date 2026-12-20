@@ -324,8 +324,7 @@ html[data-theme="dusk"].enhanced-ui body {
 .enhanced-ui .nav-link { position: relative; display:inline-flex;align-items:center;min-height:44px;padding: 7px 0; transition: color .2s ease, transform .2s ease; }
 .enhanced-ui .nav-link::after { position: absolute; right: 0; bottom: 1px; left: 0; height: 2px; border-radius:var(--radius-pill); background: var(--accent); content: ""; transform: scaleX(0); transform-origin: right; transition: transform .22s ease; }
 .enhanced-ui .nav-link:hover { opacity: 1; transform: translateY(-1px); }
-.enhanced-ui .nav-link:hover::after,
-.enhanced-ui .nav-link[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
+.enhanced-ui .nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
 .enhanced-ui .theme-toggle { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease !important; }
 .enhanced-ui .theme-toggle:hover { transform: translateY(-1px); border-color: var(--accent); }
 .enhanced-ui .service-card,

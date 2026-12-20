@@ -1490,11 +1490,15 @@ a{overflow-wrap:anywhere}
 .service-grid,.dashboard-grid,.notice-board{gap:var(--space-4)}
 
 /* Phase 7.4 tablet fixes (signed-in 1024px verification) */
-@media (max-width: 1200px) {
-  body .nav-links { display: none; }
-  body .campus-menu { display: block; }
-  body .brand-desktop { display: none; }
-  body .nav-start { gap: var(--space-3); min-width: 0; }
+@media (min-width: 901px) and (max-width: 1200px) {
+  /* Links stay visible: compact, horizontally scrollable row */
+  body .nav { width: calc(100% - 32px); gap: var(--space-3); }
+  html.enhanced-ui body .nav-start { flex: 1 1 auto; gap: var(--space-3); min-width: 0; }
+  html.enhanced-ui body .nav-links { display: flex; flex: 1 1 auto; min-width: 0; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  body .nav-links::-webkit-scrollbar { display: none; }
+  html.enhanced-ui body .nav-links a { flex: 0 0 auto; padding: 7px 9px; font-size: 14px; }
+  body .campus-menu { display: none; }
+  body .brand-desktop { display: flex; flex: 0 0 auto; }
   body .nav-actions { gap: 10px; flex: 0 0 auto; }
   body .staff-link { white-space: nowrap; }
 }
@@ -1915,13 +1919,12 @@ html body .message-bubble.is-mine{background:var(--bubble-mine-bg);color:var(--b
    icons, selected pills. Clear glass stays zero-tint. */
 html body :focus-visible{outline:2px solid var(--sky-deep);outline-offset:2px}
 html body a:hover{color:var(--sky-deep)}
-/* Active nav: sky text + dot, no fill pill (top bar, rail, dock, menu).
+/* Active nav: sky text only, no dot, no fill pill (top bar, rail, dock, menu).
    Auto width + nowrap so labels like Mess never clip. */
 html body .nav-links a{position:relative;display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:max-content;flex:0 0 auto;white-space:nowrap;overflow:visible;border-radius:var(--radius-pill);padding:7px 14px}
 html body .campus-dropdown .campus-nav-link{width:auto;min-width:0;white-space:nowrap}
 html body .dayboard-quick-nav a{width:auto;min-width:max-content;white-space:nowrap}
 html body .nav-links a[aria-current="page"]{background:transparent;color:var(--sky-deep);font-weight:800}
-html body .nav-links a[aria-current="page"]::after{content:"";position:absolute;left:50%;bottom:1px;width:5px;height:5px;border-radius:50%;background:var(--sky);transform:translateX(-50%)}
 html body .dayboard-quick-nav a[aria-current="page"]{background:transparent;color:var(--sky-deep)}
 html body .dayboard-quick-nav a[aria-current="page"] svg{color:var(--sky-deep)}
 html body .campus-dropdown.in-flow .campus-nav-link[aria-current=page]{background:transparent;color:var(--sky-deep);border-color:transparent}

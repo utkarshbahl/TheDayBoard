@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v208";
+const CACHE_NAME = "thedayboard-offline-v210";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   "/",

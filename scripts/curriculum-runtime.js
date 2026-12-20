@@ -1,5 +1,4 @@
 ﻿import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js?v=20261220-curriculum-refresh";
-import { supabase } from "./supabase.js";
 import { TABLES } from "./config.js";
 
 let curriculumPromise;
@@ -38,6 +37,7 @@ function normalizeCurriculum(value) {
 export async function loadCurriculum() {
   if (!curriculumPromise) {
     curriculumPromise = (async () => {
+      const { supabase } = await import("./supabase.js");
       const { data, error } = await supabase.from(TABLES.siteSettings).select("value").eq("key", "curriculum_data").maybeSingle();
       if (error) throw error;
       if (!data?.value) {
