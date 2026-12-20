@@ -4,9 +4,7 @@
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-// Instagram Reel embeds are cross-origin; Next Reel advances the
-// shared queue for everyone rather than mirroring private iframe scrolling.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261221-jam-reels";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261221-reels-turns";
 import { ensureUsername } from "./username-gate.js";
 
 const root = document.getElementById("listenRoot");
@@ -41,7 +39,7 @@ function parseLink(raw) {
   }
   return null;
 }
-const providerLabel = { youtube: "YouTube", spotify: "Spotify", instagram: "Instagram Reels" };
+const providerLabel = { youtube: "YouTube", spotify: "Spotify", instagram: "Instagram" };
 const trackTitle = (t) => t?.track_title || t?.title
   || (t?.provider === "instagram" ? "Instagram Reel" : `${providerLabel[t?.provider] ?? "YouTube"} song`);
 const trackSubtitle = (t) => t?.track_subtitle || t?.subtitle || providerLabel[t?.provider] || "";
@@ -76,6 +74,7 @@ async function init() {
 
   let room = null, queue = [], messages = [], playedHistory = [], skipVotes = [], members = [], channel = null, player = null, playerReady = false;
   let callChannel = null, localMedia = null, callJoined = false, micEnabled = true, cameraEnabled = true;
+  let reelsTurn = null, reelsShareStream = null, reelsTurnTimer = null;
   const callPeers = new Map();
   let joiningCode = null, creatingRoom = false, enterSeq = 0;
   let myRoom = null, myRoomMembers = 0, lobbyTimer = null, lobbyRefreshing = false; // host's one active room, if any
@@ -491,6 +490,22 @@ async function init() {
             <h3 class="listen-chat-title">Room call</h3>
             <div class="listen-call-tiles" data-call-tiles></div>
             <p class="listen-status listen-call-status" data-call-status role="status">Join the call to share your camera and microphone.</p>
+            <section class="listen-reels-turns" data-reels-turns aria-label="Instagram Reels turns">
+              <h4>Instagram Reels turns</h4>
+              <p>Open Instagram Reels in a browser tab. During your turn, choose that tab in the share picker, not your whole screen. Jam shows only the selected tab and stops sharing after 30 seconds; Instagram may still show its own controls. Jam never accesses your Instagram login.</p>
+              <div class="listen-reels-stage" data-reels-stage hidden>
+                <video data-reels-screen autoplay playsinline muted></video>
+                <span class="listen-reels-screen-name" data-reels-screen-name></span>
+              </div>
+              <ol class="listen-reels-order" data-reels-order aria-label="Reels turn order" hidden></ol>
+              <p class="listen-status" data-reels-status role="status">Join the call to start or take a turn.</p>
+              <div class="listen-call-controls">
+                <button type="button" class="listen-btn listen-btn-primary" data-reels-start hidden>Start 30-second turns</button>
+                <button type="button" class="listen-btn" data-reels-share hidden>Share Reels tab</button>
+                <button type="button" class="listen-btn" data-reels-stop hidden>Stop sharing</button>
+                <button type="button" class="listen-btn" data-reels-end hidden>End turns</button>
+              </div>
+            </section>
             <div class="listen-call-controls">
               <button type="button" class="listen-btn listen-btn-primary" data-call-join>Join call</button>
               <button type="button" class="listen-btn" data-call-mic hidden>Mute mic</button>
@@ -502,6 +517,9 @@ async function init() {
         </aside>
       </div>
     </section>`;
+    const isInstagram = searchProvider === "instagram";
+    root.querySelector("[data-search]").hidden = isInstagram;
+    root.querySelector("[data-paste]").hidden = isInstagram;
     root.querySelector("[data-copy]")?.addEventListener("click", async (e) => {
       try { await navigator.clipboard.writeText(`${EXTERNAL_URLS.siteOrigin}/listen?room=${room.code}`); e.target.textContent = "Copied"; }
       catch { setStatus("Copy the room code instead: " + room.code); }
@@ -515,6 +533,10 @@ async function init() {
     root.querySelector("[data-call-mic]")?.addEventListener("click", () => void toggleCallTrack("audio"));
     root.querySelector("[data-call-camera]")?.addEventListener("click", () => void toggleCallTrack("video"));
     root.querySelector("[data-call-leave]")?.addEventListener("click", () => void leaveCall());
+    root.querySelector("[data-reels-start]")?.addEventListener("click", () => void startReelsTurns());
+    root.querySelector("[data-reels-share]")?.addEventListener("click", () => void shareReelsTab());
+    root.querySelector("[data-reels-stop]")?.addEventListener("click", () => void stopReelsShare());
+    root.querySelector("[data-reels-end]")?.addEventListener("click", () => void endReelsTurns());
     root.querySelector("[data-add]")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const action = e.submitter?.dataset.action ?? "queue";
@@ -531,14 +553,15 @@ async function init() {
       const input = root.querySelector("[data-search] input");
       const isInstagram = searchProvider === "instagram";
       root.querySelector("[data-search]").hidden = isInstagram;
-      root.querySelector("[data-paste]").open = isInstagram;
-      root.querySelector('[data-add] [data-action="play"]').textContent = isInstagram ? "Share now" : "Play now";
-      root.querySelector('[data-add] [data-action="queue"]').textContent = isInstagram ? "Add Reel" : "Add to queue";
+      const paste = root.querySelector("[data-paste]");
+      paste.hidden = isInstagram;
+      if (isInstagram) paste.open = false;
       const queueHeading = root.querySelector(".listen-queue-heading .listen-section-title");
-      if (queueHeading) queueHeading.textContent = isInstagram || room.provider === "instagram" ? "Reel queue" : "Queue";
+      if (queueHeading) queueHeading.textContent = room.provider === "instagram" ? "Reel queue" : "Queue";
       input.placeholder = activeSearchMeta().placeholder;
       setSearchStatus(activeSearchMeta().note);
       renderResults();
+      if (isInstagram) root.querySelector("[data-call-panel]")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       if (!isInstagram && input.value.trim().length >= LISTENING.searchMinLength) void runSearch(input.value);
     }));
     root.querySelector("[data-search]")?.addEventListener("submit", (e) => {
@@ -559,6 +582,7 @@ async function init() {
       if (await sendMessage(new FormData(form).get("text").toString())) form.reset();
     });
     renderCallParticipants();
+    renderReelsTurns();
     renderRoomState(); renderQueue(); renderMessages(); renderMembers(); renderHistory();
   }
 
@@ -663,7 +687,7 @@ async function init() {
       <button type="button" class="listen-btn" data-next ${queue.length ? "" : "disabled"}>${nextIsInstagram ? "Next Reel" : "Next"}</button>
       <button type="button" class="listen-btn" data-vote-skip aria-pressed="${skipVotes.some((v) => v.user_id === user.id)}">${isInstagram ? "Vote to skip Reel" : "Vote skip"} ${skipVotes.length}/${votesNeeded()}</button>
       ${isInstagram
-        ? `<span class="listen-status listen-status-flush">Queue Reels and use Next Reel to scroll together.</span>`
+        ? `<span class="listen-status listen-status-flush">Use the Instagram tab and take turns in the room call.</span>`
         : `<span class="listen-time" data-clock>${fmt(expectedPosition())}</span>
           ${room.provider === "youtube" ? `<input type="range" min="0" max="100" value="0" data-seek aria-label="Seek">` : ""}
           <span class="listen-time" data-duration></span>
@@ -703,13 +727,15 @@ async function init() {
     if (localMedia) participants.push({
       userId: user.id, name: displayName, stream: localMedia,
       camera: cameraEnabled, mic: micEnabled, local: true,
+      sharingReels: Boolean(reelsShareStream),
     });
     for (const [userId, peer] of callPeers) participants.push({
       userId, name: peer.name, stream: peer.stream,
       camera: peer.camera !== false, mic: peer.mic !== false, local: false,
+      sharingReels: peer.sharingReels === true,
     });
     tiles.innerHTML = participants.map((participant, index) => `
-      <article class="listen-call-tile${participant.camera ? "" : " is-camera-off"}">
+      <article class="listen-call-tile${participant.camera ? "" : " is-camera-off"}${participant.sharingReels ? " is-reels-sharing" : ""}">
         <video data-call-video="${index}" autoplay playsinline ${participant.local ? "muted" : ""} ${participant.local && !participant.camera ? "hidden" : ""}></video>
         <span class="listen-call-placeholder" ${participant.camera ? "hidden" : ""}>${esc(participant.name)} · Camera off</span>
         <span class="listen-call-name">${esc(participant.name)}${participant.local ? " (you)" : ""} · ${participant.mic ? "Mic on" : "Muted"}</span>
@@ -736,6 +762,199 @@ async function init() {
       callButton.hidden = !inCall;
       callButton.setAttribute("aria-pressed", String(inCall));
     }
+    renderReelsTurns();
+  }
+
+  function currentReelsTurn() {
+    if (!reelsTurn?.users?.length || !Number.isFinite(reelsTurn.startedAt)) return null;
+    const elapsed = Math.max(0, Date.now() - reelsTurn.startedAt);
+    const index = Math.floor(elapsed / 30000) % reelsTurn.users.length;
+    return {
+      person: reelsTurn.users[index],
+      index,
+      secondsLeft: 30 - Math.floor((elapsed % 30000) / 1000),
+    };
+  }
+
+  function renderReelsTurns() {
+    const status = root.querySelector("[data-reels-status]");
+    const stage = root.querySelector("[data-reels-stage]");
+    const video = root.querySelector("[data-reels-screen]");
+    const name = root.querySelector("[data-reels-screen-name]");
+    const order = root.querySelector("[data-reels-order]");
+    const start = root.querySelector("[data-reels-start]");
+    const share = root.querySelector("[data-reels-share]");
+    const stop = root.querySelector("[data-reels-stop]");
+    const end = root.querySelector("[data-reels-end]");
+    if (!status || !stage || !video) return;
+    const turn = currentReelsTurn();
+    if (order) {
+      order.hidden = !reelsTurn?.users?.length;
+      order.innerHTML = (reelsTurn?.users ?? []).map((person, index) =>
+        `<li${index === turn?.index ? ' class="is-active" aria-current="step"' : ""}>${esc(person.name)}</li>`
+      ).join("");
+    }
+    const isMyTurn = turn?.person?.userId === user.id;
+    const sharedStream = turn?.person?.userId === user.id
+      ? reelsShareStream
+      : (callPeers.get(turn?.person?.userId)?.sharingReels
+        ? callPeers.get(turn.person.userId).stream : null);
+    const visibleStream = sharedStream?.getVideoTracks()
+      .some((track) => track.readyState === "live") ? sharedStream : null;
+    if (reelsShareStream && !isMyTurn) void stopReelsShare();
+    stage.hidden = !visibleStream;
+    if (video.srcObject !== visibleStream) video.srcObject = visibleStream;
+    if (name) name.textContent = visibleStream ? `${turn.person.name} is sharing Instagram Reels` : "";
+    if (visibleStream && video.paused) void video.play().catch(() => {});
+    if (start) {
+      start.hidden = !callJoined || !isHost();
+      start.textContent = reelsTurn ? "Restart 30-second turns" : "Start 30-second turns";
+    }
+    if (share) share.hidden = !callJoined || !isMyTurn || Boolean(reelsShareStream);
+    if (stop) stop.hidden = !reelsShareStream;
+    if (end) end.hidden = !callJoined || !isHost() || !Boolean(reelsTurn);
+    if (!callJoined) {
+      status.textContent = "Join the call to start or take a turn.";
+    } else if (!turn) {
+      status.textContent = isHost()
+        ? "Start turns when everyone who wants to share has joined the call."
+        : "Waiting for the room host to start Reels turns.";
+    } else if (visibleStream) {
+      status.textContent = `${turn.person.name}'s turn · ${turn.secondsLeft}s left.`;
+    } else if (isMyTurn) {
+      status.textContent = `Your turn · ${turn.secondsLeft}s left. Choose the Instagram Reels tab in the browser share picker.`;
+    } else {
+      status.textContent = `${turn.person.name}'s turn · ${turn.secondsLeft}s left.`;
+    }
+  }
+
+  async function startReelsTurns() {
+    if (!callJoined || !callChannel || !isHost()) return;
+    const users = Object.values(callChannel.presenceState()).flat()
+      .filter((person) => person.userId)
+      .map((person) => ({ userId: person.userId, name: person.name || "Room member" }))
+      .sort((left, right) => left.userId.localeCompare(right.userId));
+    if (!users.some((person) => person.userId === user.id)) {
+      setReelsStatus("Could not find you in the room call. Leave and rejoin, then try again.");
+      return;
+    }
+    const previousTurn = reelsTurn;
+    reelsTurn = { users, startedAt: Date.now() };
+    const result = await updateCallPresence();
+    if (!result) {
+      reelsTurn = previousTurn;
+      renderReelsTurns();
+      setReelsStatus("Could not sync Reels turns to the room. Check your connection and try again.");
+      return;
+    }
+    renderReelsTurns();
+  }
+
+  async function endReelsTurns() {
+    if (!callJoined || !callChannel || !isHost()) return;
+    if (reelsShareStream) await stopReelsShare();
+    const previousTurn = reelsTurn;
+    reelsTurn = null;
+    if (!await updateCallPresence()) {
+      reelsTurn = previousTurn;
+      renderReelsTurns();
+      setReelsStatus("Could not sync the end of Reels turns. Check your connection and try again.");
+      return;
+    }
+    renderReelsTurns();
+  }
+
+  function setReelsStatus(message) {
+    const status = root.querySelector("[data-reels-status]");
+    if (status) status.textContent = message;
+  }
+
+  async function shareReelsTab() {
+    const turn = currentReelsTurn();
+    if (!callJoined || !localMedia || !callChannel || turn?.person?.userId !== user.id) return;
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      setReelsStatus("Screen sharing is not supported in this browser. Try a current desktop browser.");
+      return;
+    }
+    const turnStartedAt = reelsTurn.startedAt;
+    const turnNumber = Math.floor(Math.max(0, Date.now() - turnStartedAt) / 30000);
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 15, displaySurface: "browser" },
+        audio: false,
+        selfBrowserSurface: "exclude",
+        monitorTypeSurfaces: "exclude",
+      });
+      const screenTrack = stream.getVideoTracks()[0];
+      const currentTurnNumber = reelsTurn
+        ? Math.floor(Math.max(0, Date.now() - reelsTurn.startedAt) / 30000) : -1;
+      if (!screenTrack || currentReelsTurn()?.person?.userId !== user.id
+        || reelsTurn?.startedAt !== turnStartedAt || currentTurnNumber !== turnNumber) {
+        stream.getTracks().forEach((track) => track.stop());
+        setReelsStatus("Your turn ended before sharing started. Wait for your next turn.");
+        return;
+      }
+      const displaySurface = screenTrack.getSettings().displaySurface;
+      if (displaySurface !== "browser") {
+        stream.getTracks().forEach((track) => track.stop());
+        setReelsStatus("Jam only accepts browser-tab shares. Choose the Instagram Reels tab in a browser that supports tab sharing.");
+        return;
+      }
+      reelsShareStream = stream;
+      try {
+        for (const peer of callPeers.values()) {
+          const sender = peer.connection.getSenders().find((item) => item.track?.kind === "video");
+          if (!sender) throw new Error(`Missing video sender for ${peer.name}`);
+          await sender.replaceTrack(screenTrack);
+        }
+      } catch (error) {
+        console.error("Jam Reels screen share could not connect", error);
+        await stopReelsShare();
+        setReelsStatus("Could not share Reels with everyone. Try leaving and rejoining the call.");
+        return;
+      }
+      screenTrack.onended = () => void stopReelsShare();
+      if (!await updateCallPresence()) {
+        await stopReelsShare({ sync: false });
+        setReelsStatus("Could not sync your screen share to the room. Please try again.");
+        return;
+      }
+      renderCallParticipants();
+      setReelsStatus("Sharing your selected browser tab. Your screen share will stop when your 30-second turn ends.");
+    } catch (error) {
+      if (error?.name === "NotAllowedError") {
+        setReelsStatus("Screen sharing was cancelled. You can try again during your turn.");
+      } else {
+        console.error("Jam Reels screen share failed", error);
+        setReelsStatus("Could not start screen sharing. Check your browser permissions and try again.");
+      }
+    }
+  }
+
+  async function stopReelsShare({ restore = true, sync = true } = {}) {
+    const stream = reelsShareStream;
+    if (!stream) return;
+    reelsShareStream = null;
+    const screenTrack = stream.getVideoTracks()[0];
+    if (screenTrack) screenTrack.onended = null;
+    if (restore && localMedia) {
+      const cameraTrack = localMedia.getVideoTracks()[0] ?? null;
+      for (const peer of callPeers.values()) {
+        const sender = peer.connection.getSenders().find((item) => item.track?.kind === "video");
+        if (sender) {
+          try { await sender.replaceTrack(cameraTrack); }
+          catch (error) {
+            console.error("Jam could not restore camera after Reels share", error);
+            setReelsStatus("Screen sharing stopped, but your camera could not be restored. Rejoin the call.");
+          }
+        }
+      }
+    }
+    stream.getTracks().forEach((track) => track.stop());
+    renderCallParticipants();
+    renderReelsTurns();
+    if (sync && callChannel && !await updateCallPresence())
+      setReelsStatus("Screen sharing stopped, but the room status could not sync. Check your connection.");
   }
 
   async function sendCallSignal(to, type, value) {
@@ -759,17 +978,22 @@ async function init() {
     });
     const peer = {
       connection, name, stream: new MediaStream(), pendingCandidates: [],
-      camera: true, mic: true,
+      camera: true, mic: true, sharingReels: false,
     };
     callPeers.set(peerId, peer);
-    for (const track of localMedia.getTracks()) connection.addTrack(track, localMedia);
+    for (const track of localMedia.getTracks()) {
+      const screenTrack = track.kind === "video" ? reelsShareStream?.getVideoTracks()[0] : null;
+      connection.addTrack(screenTrack ?? track, screenTrack ? reelsShareStream : localMedia);
+    }
     connection.onicecandidate = (event) => {
       if (event.candidate) void sendCallSignal(peerId, "candidate", event.candidate.toJSON());
     };
     connection.ontrack = (event) => {
-      const incoming = event.streams[0];
-      if (incoming) peer.stream = incoming;
-      else peer.stream.addTrack(event.track);
+      const incomingTracks = event.streams[0]?.getTracks() ?? [event.track];
+      for (const track of incomingTracks) {
+        if (!peer.stream.getTracks().some((current) => current.id === track.id))
+          peer.stream.addTrack(track);
+      }
       renderCallParticipants();
     };
     connection.onconnectionstatechange = () => {
@@ -797,6 +1021,13 @@ async function init() {
   async function reconcileCallPeers() {
     if (!callChannel || !localMedia) return;
     const presence = Object.values(callChannel.presenceState()).flat();
+    const hostPresence = presence.find((person) => person.userId === room?.host_id);
+    const nextTurn = normalizeReelsTurn(hostPresence?.reelsTurn);
+    if (JSON.stringify(nextTurn) !== JSON.stringify(reelsTurn)) {
+      reelsTurn = nextTurn;
+      if (!reelsTurn && reelsShareStream) void stopReelsShare();
+      renderReelsTurns();
+    }
     const peers = new Map(presence
       .filter((person) => person.userId && person.userId !== user.id)
       .map((person) => [person.userId, person]));
@@ -812,8 +1043,11 @@ async function init() {
         peer.name = person.name || "Room member";
         peer.camera = person.camera !== false;
         peer.mic = person.microphone !== false;
+        peer.sharingReels = person.sharingReels === true;
       } else {
         createCallPeer(peerId, person.name || "Room member", user.id.localeCompare(peerId) < 0);
+        const newPeer = callPeers.get(peerId);
+        if (newPeer) newPeer.sharingReels = person.sharingReels === true;
       }
     }
     renderCallParticipants();
@@ -880,7 +1114,9 @@ async function init() {
     }
     micEnabled = true;
     cameraEnabled = true;
+    reelsTurn = null;
     renderCallParticipants();
+    renderReelsTurns();
     setCallStatus("Connecting to room call…");
     let finishSubscription;
     const subscribed = new Promise((resolve) => {
@@ -898,9 +1134,7 @@ async function init() {
         if (state === "SUBSCRIBED") {
           try {
             if (callChannel !== newChannel) return;
-            await newChannel.track({
-              userId: user.id, name: displayName, camera: cameraEnabled, microphone: micEnabled,
-            });
+            await newChannel.track(callPresencePayload());
             finishSubscription(true);
           } catch (error) {
             console.error("Jam call presence failed", error);
@@ -918,18 +1152,42 @@ async function init() {
     callJoined = true;
     renderCallParticipants();
     await reconcileCallPeers();
+    clearInterval(reelsTurnTimer);
+    reelsTurnTimer = setInterval(renderReelsTurns, 1000);
+  }
+
+  function callPresencePayload() {
+    return {
+      userId: user.id,
+      name: displayName,
+      camera: cameraEnabled,
+      microphone: micEnabled,
+      sharingReels: Boolean(reelsShareStream),
+      ...(isHost() ? { reelsTurn } : {}),
+    };
+  }
+
+  function normalizeReelsTurn(value) {
+    if (!value || !Array.isArray(value.users) || !Number.isFinite(value.startedAt)) return null;
+    const users = value.users
+      .filter((person) => person && typeof person.userId === "string")
+      .map((person) => ({ userId: person.userId, name: String(person.name || "Room member") }));
+    return users.length ? { users, startedAt: value.startedAt } : null;
   }
 
   async function updateCallPresence() {
-    if (!callChannel) return;
+    if (!callChannel) return false;
     try {
-      const result = await callChannel.track({
-        userId: user.id, name: displayName, camera: cameraEnabled, microphone: micEnabled,
-      });
-      if (result !== "ok") setCallStatus("Your call controls changed, but room status could not sync.");
+      const result = await callChannel.track(callPresencePayload());
+      if (result !== "ok") {
+        setCallStatus("Your call controls changed, but room status could not sync.");
+        return false;
+      }
+      return true;
     } catch (error) {
       console.error("Jam call controls failed to sync", error);
       setCallStatus("Your call controls changed, but room status could not sync.");
+      return false;
     }
   }
 
@@ -949,12 +1207,16 @@ async function init() {
     const oldChannel = callChannel;
     callChannel = null;
     callJoined = false;
+    clearInterval(reelsTurnTimer);
+    reelsTurnTimer = null;
+    await stopReelsShare({ restore: false, sync: false });
     for (const peer of callPeers.values()) peer.connection.close();
     callPeers.clear();
     if (localMedia) localMedia.getTracks().forEach((track) => track.stop());
     localMedia = null;
     micEnabled = true;
     cameraEnabled = true;
+    reelsTurn = null;
     renderCallParticipants();
     setCallStatus("You left the call.");
     if (oldChannel) {
@@ -1097,8 +1359,8 @@ async function init() {
     if (searchProvider === "instagram") {
       searchResults = [];
       renderResults();
-      root.querySelector("[data-paste]").open = true;
       setSearchStatus(activeSearchMeta().note);
+      root.querySelector("[data-call-panel]")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
     }
     const query = rawQuery.trim();
@@ -1165,7 +1427,7 @@ async function init() {
   async function addTrack(raw, action) {
     const parsed = parseLink(raw);
     if (!parsed) {
-      setStatus("Paste a valid YouTube, Spotify or Instagram Reel link.");
+      setStatus("Paste a valid YouTube or Spotify link.");
       return;
     }
     if (parsed.provider === "instagram") {
