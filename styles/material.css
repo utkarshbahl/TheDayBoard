@@ -1790,18 +1790,27 @@ html[data-theme="dusk"] body .visibility-toggle[data-is-public="true"] {
    left by the old width cap + centred overflow). Host wraps instead. */
 body .push-notifications-toggle{max-width:none;overflow:visible;flex:0 0 auto} /* ui-rules-ignore: matches existing material.css scale */
 
-/* Mobile footer: clear the bottom dock, stack cleanly, nothing clipped.
-   Dock clearance plus safe-area. */
+/* Mobile footer: two clean lines, never under the bottom dock.
+   Line 1: logo + credit left, live time right.
+   Line 2: Admin left, LinkedIn right.
+   Body clearance = dock height + dock offset + one space-6 gap +
+   safe-area, all from tokens, so the footer bottom always sits a
+   full gap above the dock top on every page. */
 @media (max-width:900px){
-  body{padding-bottom:calc(104px + env(safe-area-inset-bottom))} /* ui-rules-ignore: dock clearance + footer stack, matches existing scale */
+  body{padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-6) + env(safe-area-inset-bottom))}
+  footer.site-footer-update{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:var(--space-3);row-gap:var(--space-2);height:auto;min-height:0;margin-top:var(--space-6);padding-top:var(--space-5);padding-bottom:var(--space-2);font-size:11px}
+  footer.site-footer-update .footer-logo{grid-row:1;grid-column:1;width:88px;height:auto} /* ui-rules-ignore: fixed logo aspect, matches footer-logo sizing */
+  footer.site-footer-update .site-credit{display:none}
+  footer.site-footer-update .creator-credit{grid-row:1;grid-column:2;justify-self:start;font-size:9px;white-space:nowrap}
+  footer.site-footer-update [data-last-updated]{grid-row:1;grid-column:3;justify-self:end;font-size:10px;line-height:1.5;white-space:nowrap}
+  footer.site-footer-update .admin-access{grid-row:2;grid-column:1;justify-self:start;display:inline-flex;align-items:center;min-height:44px;padding:0 var(--space-1)} /* ui-rules-ignore: 44px tap target */
+  footer.site-footer-update .footer-linkedin{grid-row:2;grid-column:3;justify-self:end;width:44px;height:44px;border-radius:var(--radius-sm)} /* ui-rules-ignore: 44px tap target */
 }
-@media (max-width:700px){
-  footer.site-footer-update{height:auto;min-height:0;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:var(--space-3) 14px;padding-top:var(--space-5);padding-bottom:var(--space-2);font-size:11px} /* ui-rules-ignore: dock clearance + footer stack, matches existing scale */
-  footer.site-footer-update .footer-logo{order:1} /* ui-rules-ignore: dock clearance + footer stack, matches existing scale */
-  footer.site-footer-update .creator-credit{order:2} /* ui-rules-ignore: dock clearance + footer stack, matches existing scale */
-  footer.site-footer-update [data-last-updated]{order:3;flex:1 1 100%;line-height:1.5} /* ui-rules-ignore: dock clearance + footer stack, matches existing scale */
-  footer.site-footer-update .admin-access{order:4;display:inline-flex;align-items:center;min-height:44px;padding:0 var(--space-1)} /* ui-rules-ignore: 44px tap target */
-  footer.site-footer-update .footer-linkedin{order:5;width:44px;height:44px;border-radius:var(--radius-sm)} /* ui-rules-ignore: 44px tap target */
+@media (max-width:380px){
+  footer.site-footer-update{column-gap:var(--space-2)}
+  footer.site-footer-update .footer-logo{width:84px} /* ui-rules-ignore: fixed logo aspect, matches footer-logo sizing */
+  footer.site-footer-update .creator-credit{font-size:9px}
+  footer.site-footer-update [data-last-updated]{font-size:9px}
 }
 
 /* Clear liquid glass, wider extent: explicit surfaces only, grey scheme kept.

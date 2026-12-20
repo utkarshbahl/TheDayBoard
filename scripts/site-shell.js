@@ -92,8 +92,9 @@
         `<meta name="color-scheme" content="light dark">` +
         `<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">` +
         `<link rel="icon" href="${ICON}" type="image/svg+xml">` +
-        `<link rel="manifest" href="manifest.webmanifest">` +
-        `<link rel="apple-touch-icon" href="${ICON}">` +
+        `<link rel="icon" href="/api/app-icon?size=192" type="image/png" sizes="192x192">` +
+        `<link rel="manifest" href="manifest.webmanifest?v=20261220-footer-icon">` +
+        `<link rel="apple-touch-icon" sizes="180x180" href="/api/app-icon?size=180">` +
         `<meta property="og:type" content="website">` +
         `<meta property="og:site_name" content="${SITE_NAME}">` +
         `<meta property="og:title" content="${document.title.replace(/"/g, "&quot;")}">` +
@@ -107,8 +108,8 @@
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
         `<link rel="stylesheet" href="styles/tokens.css?v=20261219-clearbars">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261220-tap-guard">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261219-skyrevert">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261220-footer-icon">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261220-footer-icon">` +
         `<link rel="stylesheet" href="styles/wallpaper.css?v=20261219-loader">`
     );
     syncThemeColor();

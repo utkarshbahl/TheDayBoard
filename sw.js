@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v179";
+const CACHE_NAME = "thedayboard-offline-v180";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   "/",
@@ -23,8 +23,9 @@ const PRECACHE_URLS = [
   "/assets/thedayboard-logo-dark.svg",
   "/assets/thedayboard-icon.svg",
   "/assets/thedayboard-logo-square.svg",
-  "/assets/thedayboard-app-192.png",
-  "/assets/thedayboard-app-512.png",
+  "/api/app-icon?size=192",
+  "/api/app-icon?size=512",
+  "/api/app-icon?size=180",
   "/scripts/offline-prompt.js",
   "/scripts/nav.js",
   "/scripts/site-config.js",
@@ -154,8 +155,8 @@ self.addEventListener("push", (event) => {
     }
     await self.registration.showNotification(title, {
       body,
-      icon: new URL("/assets/thedayboard-app-192.png", self.location.origin).href,
-      badge: new URL("/assets/thedayboard-app-192.png", self.location.origin).href,
+      icon: new URL("/api/app-icon?size=192", self.location.origin).href,
+      badge: new URL("/api/app-icon?size=192", self.location.origin).href,
       tag: String(payload.tag || `dayboard-${payload.type || "update"}`).slice(0, 100),
       data: { url: `${target.pathname}${target.search}${target.hash}` },
     });

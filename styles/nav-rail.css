@@ -166,7 +166,7 @@
   .dayboard-quick-nav {
     top: auto;
     right: auto;
-    bottom: calc(10px + env(safe-area-inset-bottom));
+    bottom: calc(var(--dock-offset) + env(safe-area-inset-bottom));
     left: 50%;
     display: grid;
     width: min(260px,calc(100% - 36px));
@@ -184,12 +184,12 @@
   .dayboard-quick-nav a { width: auto; min-height: 56px; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: var(--space-1) 2px; border-radius: var(--radius-pill); font-size: 9px; } /* ui-rules-ignore: pre-existing dock item sizing, radius tokenised */
   .dayboard-quick-nav .dayboard-nav-label { position: static; padding: 0; transform: none; border: 0; background: transparent; box-shadow: none; color: inherit; font-size: 10px; opacity: 1; visibility: visible; backdrop-filter: none; }
   .dayboard-quick-nav svg { width: 20px; height: 20px; }
-  body { padding-bottom: 86px; }
+  body { padding-bottom: calc(var(--dock-height) + var(--dock-offset) + var(--space-6) + env(safe-area-inset-bottom)); }
 }
 
 @media (max-width: 900px) {
   .enhanced-ui .dayboard-quick-nav {
-    height: 70px;
+    height: var(--dock-height);
     align-items: center;
     grid-auto-rows: 56px;
   }
