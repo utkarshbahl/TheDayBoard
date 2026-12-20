@@ -35,8 +35,9 @@
   transition: color .16s ease, background-color .16s ease, transform .16s ease;
 }
 .dayboard-quick-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.dayboard-quick-nav a:hover,.dayboard-quick-nav a:focus-visible { background: var(--glass); color: var(--ink); outline: none; }
-.dayboard-quick-nav a[aria-current="page"] { background:transparent; color: var(--sky-deep); }
+.dayboard-quick-nav a:hover,.dayboard-quick-nav a:focus-visible { background: var(--glass); color: var(--ink); outline: none; box-shadow: none; text-decoration: none; }
+.dayboard-quick-nav a::before,.dayboard-quick-nav a::after { content: none; display: none; }
+.dayboard-quick-nav a[aria-current="page"] { background:transparent; border-color: transparent; box-shadow: none; color: var(--sky-deep); outline: none; text-decoration: none; }
 .dayboard-quick-nav a[aria-current="page"] svg { color: var(--sky-deep); }
 .dayboard-quick-nav .dayboard-unread-badge {
   position: absolute;
