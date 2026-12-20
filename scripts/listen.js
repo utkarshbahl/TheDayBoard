@@ -4,7 +4,7 @@
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-oneroom";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-oneroom2";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -41,7 +41,7 @@ const trackKey = (t) => t ? `${t.provider ?? ""}|${t.video_id || t.videoId || ""
 
 async function init() {
   let supabase;
-  try { ({ supabase } = await import("./supabase.js?v=20261220-jam-oneroom")); }
+  try { ({ supabase } = await import("./supabase.js?v=20261220-jam-oneroom2")); }
   catch { root.innerHTML = `<section class="listen-card"><p class="listen-status">Jam could not load. Check your connection.</p></section>`; return; }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
@@ -147,7 +147,7 @@ async function init() {
       </section>
     </div>
     <p class="listen-status" role="status">${esc(status)}</p>
-    <div class="listen-note"><strong>How it works:</strong> Search YouTube or Spotify inside the room — no link pasting needed. YouTube plays right here, synced for everyone, with no ads added by us (YouTube may still show its own). Spotify can't be streamed to others, so it opens in each person's own app with a shared timer to press play together.</div>`;
+    `;
     root.querySelector("[data-create]")?.addEventListener("submit", (e) => { e.preventDefault(); void createRoom(); });
     root.querySelector("[data-enter-my-room]")?.addEventListener("click", () => { if (myRoom) void joinRoom(myRoom.code); });
     root.querySelector("[data-end-my-room]")?.addEventListener("click", () => void endMyRoom());
