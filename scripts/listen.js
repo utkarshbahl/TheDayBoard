@@ -540,8 +540,10 @@ async function init() {
         const meta = now.querySelector(".listen-now");
         if (meta) meta.innerHTML = trackMetaHtml(room);
       }
-      now.querySelector("[data-fullscreen]")?.addEventListener("click", () => void enterPlayerFullscreen(), { once: true });
-      now.querySelector("[data-player-chat]")?.addEventListener("click", (event) => toggleFullscreenChat(event.currentTarget), { once: true });
+      const fullscreenButton = now.querySelector("[data-fullscreen]");
+      if (fullscreenButton) fullscreenButton.onclick = () => void enterPlayerFullscreen();
+      const chatButton = now.querySelector("[data-player-chat]");
+      if (chatButton) chatButton.onclick = (event) => toggleFullscreenChat(event.currentTarget);
       if (playerReady && player?.getVideoData?.().video_id !== room.video_id) loadVideo();
     } else {
       now.innerHTML = `<div class="listen-note"><div class="listen-now">${trackMetaHtml(room)}</div>
@@ -1053,6 +1055,22 @@ async function init() {
       events: {
         onReady: () => { playerReady = true; loadVideo(); startDriftCorrection(); },
         onStateChange: (event) => {
+          if (!applyingRemote && window.YT?.PlayerState) {
+            if (event.data === window.YT.PlayerState.PAUSED) {
+              void setState({
+                is_playing: false,
+                position_seconds: player.getCurrentTime?.() || 0
+              });
+              return;
+            }
+            if (event.data === window.YT.PlayerState.PLAYING) {
+              void setState({
+                is_playing: true,
+                position_seconds: player.getCurrentTime?.() || 0
+              });
+              return;
+            }
+          }
           if (event.data !== window.YT.PlayerState.ENDED || room?.provider !== "youtube") return;
           const key = `${room.code}|${room.video_id}|${room.state_updated_at}`;
           if (endedHandling || endedTrackKey === key) return;
