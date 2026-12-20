@@ -13,10 +13,10 @@
 .offline-page { max-width: 760px; padding-top: 56px; padding-bottom: 80px; }
 .offline-page h1 { margin: 10px 0; font-size: clamp(38px, 7vw, 58px); letter-spacing: -2px; }
 .offline-page > p:not(.section-kicker) { color: var(--muted); line-height: 1.6; }
-.offline-page-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.offline-page-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-6); }
 .offline-page-links a { display: block; padding: 18px; border: 1px solid var(--glass-border); border-radius: var(--md-radius-medium); background: var(--glass); color: var(--ink); font-weight: 800; text-decoration: none; box-shadow: var(--glass-highlight), var(--glass-shadow); }
 .offline-page-links a:hover,.offline-page-links a:focus-visible { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--glass-highlight), var(--glass-shadow-hover); }
-.offline-page-note { margin-top: 24px; padding: 14px; border-radius: 8px; background: var(--surface-muted); color: var(--muted); font-size: 12px; line-height: 1.6; }
+.offline-page-note { margin-top: var(--space-6); padding: 14px; border-radius:var(--radius-sm); background: var(--surface-muted); color: var(--muted); font-size: 12px; line-height: 1.6; }
 @media (max-width: 540px) {
   .offline-page-links { grid-template-columns: 1fr; }
 }

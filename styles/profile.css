@@ -85,11 +85,11 @@
 .profile-form-card,
 .crop-modal-card {
   border: 1px solid var(--glass-border);
-  border-radius: 18px;
+  border-radius:var(--radius-lg);
   background: var(--glass);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .profile-id-card {
@@ -219,7 +219,7 @@
 .profile-mini-preview {
   padding: 13px 14px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius:var(--radius-sm);
   background: var(--surface);
 }
 
@@ -604,7 +604,7 @@
   min-height: 44px;
   padding: var(--space-3) var(--space-6);
   border: 1px solid var(--card-dark);
-  border-radius: 12px;
+  border-radius:var(--radius-sm);
   background: var(--card-dark);
   color: var(--on-dark);
   font: 800 13px var(--font-sans);
@@ -614,7 +614,7 @@
 
 .profile-save-btn:hover:not(:disabled),
 .profile-save-btn:focus-visible:not(:disabled) {
-  filter: brightness(1.12);
+  filter:;
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -646,7 +646,7 @@
   display: grid;
   place-items: center;
   padding: var(--space-5);
-  background: rgba(17, 21, 27, .64);
+  background: rgba(0, 0, 0, .42);
   backdrop-filter: blur(8px);
 }
 
@@ -702,7 +702,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  box-shadow: 0 0 0 999px rgba(17, 21, 27, .52), inset 0 0 0 2px color-mix(in srgb,var(--white) 75%,transparent);
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, .42), inset 0 0 0 2px color-mix(in srgb,var(--white) 75%,transparent);
   pointer-events: none;
 }
 

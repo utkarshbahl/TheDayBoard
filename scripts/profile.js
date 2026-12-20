@@ -349,7 +349,7 @@ function renderCropCanvas() {
   const y = (CROP_STAGE_SIZE - drawHeight) / 2 + offsetY;
 
   ctx.clearRect(0, 0, CROP_STAGE_SIZE, CROP_STAGE_SIZE);
-  ctx.fillStyle = "#141920";
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--profile-dark").trim();
   ctx.fillRect(0, 0, CROP_STAGE_SIZE, CROP_STAGE_SIZE);
   ctx.drawImage(img, x, y, drawWidth, drawHeight);
 }

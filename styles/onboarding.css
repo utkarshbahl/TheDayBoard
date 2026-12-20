@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 95;
-  background: rgba(12, 16, 22, .52);
+  background: rgba(0, 0, 0, .38);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
@@ -13,7 +13,7 @@
   bottom: max(20px, env(safe-area-inset-bottom));
   z-index: 97;
   width: min(440px, calc(100vw - 32px));
-  padding: 24px;
+  padding: var(--space-6);
   border: 1px solid var(--glass-border);
   border-radius:var(--radius-lg);
   background: var(--glass-strong);
@@ -29,7 +29,7 @@
 }
 
 .onboarding-kicker {
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
   color: var(--accent);
   font: 700 10px var(--font-mono);
   letter-spacing: 1.4px;
@@ -44,7 +44,7 @@
 
 .onboarding-copy {
   min-height: 76px;
-  margin: 12px 0 18px;
+  margin: var(--space-3) 0 18px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.65;
@@ -87,9 +87,9 @@
 .onboarding-actions .onboarding-next {
   border-color: var(--card-dark);
   background: var(--card-dark);
-  color: #fff;
+  color: var(--white);
   font-weight: 800;
-  box-shadow: 0 4px 12px rgba(23, 61, 103, .3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
 }
 
 .onboarding-actions .onboarding-next:hover {
@@ -104,8 +104,8 @@
 
 .onboarding-highlight {
   z-index: 96 !important;
-  border-radius: 12px;
-  box-shadow: 0 0 0 5px var(--accent), 0 0 0 100vmax rgba(15, 20, 28, .52) !important;
+  border-radius:var(--radius-sm);
+  box-shadow: 0 0 0 5px var(--accent), 0 0 0 100vmax rgba(0, 0, 0, .38) !important;
 }
 
 .onboarding-highlight-container {

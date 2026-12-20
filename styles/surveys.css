@@ -23,14 +23,14 @@
 
 .survey-card {
   width: min(100%, 760px);
-  margin-top: 32px;
+  margin-top: var(--space-8);
   padding: 28px;
   border: 1px solid var(--glass-border);
-  border-radius: 18px;
+  border-radius:var(--radius-lg);
   background: var(--glass);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 .survey-card h2 {
@@ -47,8 +47,8 @@
 }
 
 .survey-question {
-  margin-top: 24px;
-  padding-top: 20px;
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
   border-top: 1px solid var(--line);
 }
 
@@ -76,8 +76,8 @@
 .survey-card textarea {
   display: block;
   width: 100%;
-  margin-top: 8px;
-  padding: 12px 13px;
+  margin-top: var(--space-2);
+  padding: var(--space-3) 13px;
   border: 1px solid var(--line);
   border-radius:var(--radius-sm);
   background: var(--surface);
@@ -91,11 +91,11 @@
 }
 
 .survey-submit {
-  margin-top: 24px;
+  margin-top: var(--space-6);
   min-height: 44px;
-  padding: 12px 20px;
+  padding: var(--space-3) var(--space-5);
   border: 1px solid var(--card-dark);
-  border-radius: 12px;
+  border-radius:var(--radius-sm);
   background: var(--card-dark);
   color: var(--on-dark);
   font: 800 13px var(--font-sans);
@@ -114,7 +114,7 @@ html[data-theme="dusk"] .survey-submit {
 
 .survey-message {
   min-height: 20px;
-  margin: 12px 0 0;
+  margin: var(--space-3) 0 0;
   color: var(--muted);
   font-size: 12px;
 }
@@ -125,15 +125,15 @@ html[data-theme="dusk"] .survey-submit {
 
 .survey-empty {
   text-align: center;
-  padding: 25px 12px;
+  padding: 25px var(--space-3);
 }
 
 .survey-empty h2 {
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 
 .survey-empty p {
-  margin: 12px auto 0;
+  margin: var(--space-3) auto 0;
   max-width: 40ch;
   color: var(--muted);
   font-size: 14px;
@@ -146,7 +146,7 @@ html[data-theme="dusk"] .survey-submit {
     padding-bottom: 60px;
   }
   .survey-card {
-    margin-top: 24px;
-    padding: 20px;
+    margin-top: var(--space-6);
+    padding: var(--space-5);
   }
 }

@@ -25,11 +25,11 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   margin: var(--space-6) auto;
   padding: 36px;
   border: 1px solid var(--glass-border);
-  border-radius: 18px;
+  border-radius:var(--radius-lg);
   background: var(--glass);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
 }
 
 .admin-login h1 {
@@ -79,7 +79,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   min-height: 44px;
   padding: var(--space-3) var(--space-5);
   border: 1px solid var(--card-dark);
-  border-radius: 12px;
+  border-radius:var(--radius-sm);
   background: var(--card-dark);
   color: var(--on-dark);
   font: 800 13px var(--font-sans);
@@ -98,7 +98,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   margin-top: 10px;
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius:var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
   font: 800 13px var(--font-sans);
@@ -233,7 +233,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
 .admin-section-select {
   display: none;
   width: 100%;
-  border-radius: 12px;
+  border-radius:var(--radius-sm);
 }
 
 .analytics-panel {
@@ -244,8 +244,8 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   border-radius:var(--radius-lg);
   background: var(--glass);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
 }
 
 .admin-console-header {
@@ -538,7 +538,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   gap: 14px;
   padding: 14px var(--space-4);
   border: 1px solid var(--glass-border);
-  border-radius: 12px;
+  border-radius:var(--radius-sm);
   background: var(--glass-strong);
   box-shadow: var(--glass-highlight);
 }
@@ -561,7 +561,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   overflow: hidden;
   background: var(--card-dark);
   color: var(--on-dark);
-  border: 1.5px solid var(--accent);
+  border: 1px solid var(--glass-border);
   font: 700 13px var(--font-mono);
 }
 
@@ -711,7 +711,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   min-height: 44px;
   padding: 11px 13px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius:var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
   font: 14px var(--font-sans);
@@ -731,7 +731,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   gap: 15px;
   padding: 13px var(--space-4);
   border: 1px solid var(--glass-border);
-  border-radius: 12px;
+  border-radius:var(--radius-sm);
   background: var(--glass-strong);
   font-size: 13px;
 }
@@ -790,7 +790,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   min-height: 42px;
   padding: 10px var(--space-3);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius:var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
   font: 13px var(--font-sans);
@@ -811,7 +811,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   width: 100%;
   padding: 13px var(--space-4);
   border: 1px solid var(--glass-border);
-  border-radius: 12px;
+  border-radius:var(--radius-sm);
   background: var(--glass-strong);
   color: var(--ink);
   font: 700 14px var(--font-sans);
@@ -841,7 +841,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   min-height: 30px;
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius:var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
   font: 700 12px var(--font-mono);
@@ -876,7 +876,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   min-height: 42px;
   padding: 10px var(--space-4);
   border: 0;
-  border-radius: 8px;
+  border-radius:var(--radius-sm);
   background: var(--ok-bg);
   color: var(--ok);
   font: 800 12px var(--font-sans);
@@ -890,7 +890,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   width: 20px;
   height: 20px;
   margin-right: 9px;
-  border-radius: 5px;
+  border-radius:var(--radius-sm);
   background: var(--ok);
   color: var(--white);
   font-size: 12px;
@@ -968,7 +968,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   min-height: 42px;
   padding: 10px var(--space-3);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius:var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
   font: 13px/1.35 var(--font-sans);
@@ -1016,8 +1016,8 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   background: var(--glass);
   font-size: 13px;
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(16px) saturate(125%);
-  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .announcement-live-preview.is-important {
@@ -1126,7 +1126,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   min-height: 40px;
   padding: 9px 11px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius:var(--radius-sm);
   background: var(--surface-muted);
   color: var(--ink);
   font: 13px var(--font-sans);
@@ -1200,7 +1200,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
 .survey-written-answer {
   margin: 10px 0 0;
   padding: 11px;
-  border-radius: 8px;
+  border-radius:var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
   font-size: 12px;
@@ -1295,7 +1295,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   min-height: 42px;
   padding: 10px var(--space-3);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius:var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
   font: 13px/1.45 var(--font-sans);
@@ -1328,7 +1328,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   display: grid;
   place-items: center;
   padding: var(--space-5);
-  background: rgba(17, 21, 27, .64);
+  background: rgba(0, 0, 0, .42);
   backdrop-filter: blur(8px);
 }
 
@@ -1336,7 +1336,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   width: min(100%, 480px);
   padding: var(--space-6);
   border: 1px solid var(--glass-border);
-  border-radius: 18px;
+  border-radius:var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--glass-shadow);
   display: grid;
@@ -1376,7 +1376,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   min-height: 42px;
   padding: 10px var(--space-3);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius:var(--radius-sm);
   background: var(--surface-muted);
   color: var(--ink);
   font: 13px var(--font-sans);
@@ -1432,7 +1432,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   gap: 14px;
   padding: var(--space-3) 15px;
   border: 1px solid var(--glass-border);
-  border-radius: 12px;
+  border-radius:var(--radius-sm);
   background: var(--glass-strong);
   box-shadow: var(--glass-highlight);
 }
@@ -1715,7 +1715,7 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
   border:1px solid var(--line);border-radius:var(--radius-md,14px);
   background:var(--glass);color:var(--ink);
   font:13px/1.7 var(--font-mono);white-space:pre;
-  -webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
 }
 .bus-admin-field textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 @media(max-width:800px){.bus-admin-columns{grid-template-columns:1fr}.bus-admin-field textarea{min-height:260px}}
