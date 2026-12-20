@@ -182,26 +182,43 @@ function createSectionNav() {
   nav.id = "adminSectionNav";
   nav.className = "admin-section-nav";
   nav.setAttribute("aria-label", "Admin sections");
-  nav.innerHTML = `<input type="search" class="admin-section-search" placeholder="Search settings…" aria-label="Search admin settings">${ADMIN_SECTION_GROUPS.map((group) => `<div class="admin-section-group" data-section-group><span class="admin-section-group-label">${group.label}</span><div class="admin-section-group-items">${group.sections.map(({ id, label }) => `<button type="button" data-section="${id}">${label}</button>`).join("")}</div></div>`).join("")}`;
+  nav.innerHTML = `<input type="search" class="admin-section-search" placeholder="Search settings…" aria-label="Search admin settings">${ADMIN_SECTION_GROUPS.map((group) => `<details class="admin-section-group" data-section-group><summary>${group.label}</summary><div class="admin-section-group-items">${group.sections.map(({ id, label }) => `<button type="button" data-section="${id}">${label}</button>`).join("")}</div></details>`).join("")}`;
 
   byId("analyticsPanel").before(nav);
   byId("refreshTraffic")?.addEventListener("click", () => void loadOverviewData());
   byId("exportTraffic")?.addEventListener("click", exportTraffic);
 
   nav.addEventListener("click", (event) => {
+    const summary = event.target.closest(".admin-section-group > summary");
+    if (summary) {
+      // One dropdown open at a time.
+      nav.querySelectorAll(".admin-section-group[open]").forEach((group) => {
+        if (group !== summary.parentElement) group.open = false;
+      });
+      return;
+    }
     const button = event.target.closest("[data-section]");
-    if (button) setSection(button.dataset.section);
+    if (button) {
+      nav.querySelectorAll(".admin-section-group[open]").forEach((group) => { group.open = false; });
+      setSection(button.dataset.section);
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (!nav.contains(event.target)) {
+      nav.querySelectorAll(".admin-section-group[open]").forEach((group) => { group.open = false; });
+    }
   });
   nav.querySelector(".admin-section-search").addEventListener("input", (event) => {
     const query = event.target.value.trim().toLowerCase();
     nav.querySelectorAll("[data-section-group]").forEach((group) => {
       let visible = 0;
       group.querySelectorAll("[data-section]").forEach((button) => {
-        const match = !query || button.textContent.toLowerCase().includes(query) || group.querySelector(".admin-section-group-label").textContent.toLowerCase().includes(query);
+        const match = !query || button.textContent.toLowerCase().includes(query) || group.querySelector("summary").textContent.toLowerCase().includes(query);
         button.hidden = !match;
         if (match) visible += 1;
       });
       group.hidden = visible === 0;
+      group.open = Boolean(query) && visible > 0;
     });
   });
 
@@ -281,7 +298,7 @@ function createDataMonitorPanel() {
   const panel = document.createElement("section");
   panel.id = "dataMonitorPanel";
   panel.className = "data-monitor-panel";
-  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">LIVE DATA INVENTORY</p><h2>Data monitor</h2><p>Traffic, storage, and live records across the site.</p></div><div class="data-monitor-actions"><button type="button" class="admin-secondary-btn" id="exportDataMonitor">Export snapshot</button><button type="button" class="admin-secondary-btn" id="refreshDataMonitor">Refresh data</button></div></div><p id="dataMonitorUpdated" class="data-monitor-updated" aria-live="polite">Not refreshed yet</p><div id="dataMonitorGrid" class="data-monitor-grid"><p>Loading data sources...</p></div><section class="data-monitor-detail"><h3>Traffic by page</h3><p>Anonymous page views and visitors. Visitor counts use temporary session IDs, not student accounts.</p><div id="dataMonitorTrafficSummary" class="data-monitor-traffic-summary"></div><div id="dataMonitorTrend" class="data-monitor-trend"></div><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Page</th><th>30-day views</th><th>30-day visitors</th><th>7-day views</th><th>Last visit</th></tr></thead><tbody id="dataMonitorPageRows"><tr><td colspan="5">Loading traffic insights...</td></tr></tbody></table></div></section><section class="data-monitor-detail"><h3>File storage</h3><p>Object counts and sizes by Supabase Storage bucket.</p><div id="dataMonitorStorageSummary" class="data-monitor-traffic-summary"></div><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Bucket</th><th>Files</th><th>Storage used</th></tr></thead><tbody id="dataMonitorStorageRows"><tr><td colspan="3">Loading storage usage...</td></tr></tbody></table></div></section><div class="data-monitor-shortcuts"><button type="button" data-jump-section="users">Users &amp; profiles</button><button type="button" data-jump-section="surveys">Opinions &amp; responses</button><button type="button" data-jump-section="lost-found">Lost &amp; Found</button><button type="button" data-jump-section="visibility">Pages &amp; notices</button><button type="button" data-jump-section="settings">Global settings</button></div>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">LIVE DATA INVENTORY</p><h2>Data monitor</h2><p>Traffic, storage, and live records across the site.</p></div><div class="data-monitor-actions"><button type="button" class="admin-secondary-btn" id="exportDataMonitor">Export snapshot</button><button type="button" class="admin-secondary-btn" id="refreshDataMonitor">Refresh data</button></div></div><p id="dataMonitorUpdated" class="data-monitor-updated" aria-live="polite">Not refreshed yet</p><div id="dataMonitorGrid" class="data-monitor-grid"><p>Loading data sources...</p></div><section class="data-monitor-detail"><h3>Traffic by page</h3><p>Anonymous page views and visitors. Visitor counts use temporary session IDs, not student accounts.</p><div id="dataMonitorTrafficSummary" class="data-monitor-traffic-summary"></div><div id="dataMonitorTrend" class="data-monitor-trend"></div><details class="admin-collapsible"><summary>Page views table</summary><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Page</th><th>30-day views</th><th>30-day visitors</th><th>7-day views</th><th>Last visit</th></tr></thead><tbody id="dataMonitorPageRows"><tr><td colspan="5">Loading traffic insights...</td></tr></tbody></table></div></details></section><section class="data-monitor-detail"><h3>File storage</h3><p>Object counts and sizes by Supabase Storage bucket.</p><div id="dataMonitorStorageSummary" class="data-monitor-traffic-summary"></div><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Bucket</th><th>Files</th><th>Storage used</th></tr></thead><tbody id="dataMonitorStorageRows"><tr><td colspan="3">Loading storage usage...</td></tr></tbody></table></div></section><div class="data-monitor-shortcuts"><button type="button" data-jump-section="users">Users &amp; profiles</button><button type="button" data-jump-section="surveys">Opinions &amp; responses</button><button type="button" data-jump-section="lost-found">Lost &amp; Found</button><button type="button" data-jump-section="visibility">Pages &amp; notices</button><button type="button" data-jump-section="settings">Global settings</button></div>`;
   byId("adminOverviewSection").append(panel);
   byId("refreshDataMonitor").addEventListener("click", () => void loadDataMonitor());
   byId("exportDataMonitor").addEventListener("click", () => downloadCsv("dayboard-data-monitor.csv", ["Data source", "Count", "Details", "Available"], [...dataMonitorSnapshot, ...dataMonitorExtraRows].map((row) => [row.label, row.value, row.detail, row.ok ? "Yes" : "No"])));
@@ -1485,7 +1502,7 @@ function renderMessSettings(data) {
             `<label>${MESS_DAYS[dayIndex]} menu items<textarea data-day-index="${dayIndex}" rows="2">${escapeHtml(item)}</textarea></label>`,
         )
         .join("");
-      return `<fieldset class="mess-meal-editor" aria-labelledby="messMealHeading${index}" data-meal-name="${escapeHtml(meal.name)}"><div class="mess-meal-heading"><h3 id="messMealHeading${index}">${escapeHtml(meal.name)}</h3></div><h4>Meal times</h4><div class="mess-time-fields">${timeFields}</div><label>Shared / daily staple items<textarea data-field="shared" rows="2">${escapeHtml(meal.shared)}</textarea></label><h4>Daily menu</h4><div class="mess-daily-fields">${dailyItems}</div></fieldset>`;
+      return `<details class="admin-collapsible mess-meal-editor" data-meal-name="${escapeHtml(meal.name)}"><summary>${escapeHtml(meal.name)} editor</summary><h4>Meal times</h4><div class="mess-time-fields">${timeFields}</div><label>Shared / daily staple items<textarea data-field="shared" rows="2">${escapeHtml(meal.shared)}</textarea></label><h4>Daily menu</h4><div class="mess-daily-fields">${dailyItems}</div></details>`;
     })
     .join("");
   applyMessMealFilter();
@@ -1575,10 +1592,11 @@ function createBusPanel() {
       <p>One departure per line: <code>06:00 LNMIIT &gt; Raja Park</code>. Weekday lines run Monday to Friday and weekend lines Saturday to Sunday unless you add days, e.g. <code>07:00 LNMIIT &gt; Ajmeri Gate (Mon)</code>.</p>
     </div>
     <form id="busSettingsForm" class="bus-admin-form">
+      <details class="admin-collapsible"><summary>Bus departures editor</summary>
       <div class="bus-admin-columns">
         <label class="bus-admin-field"><span>Weekday departures <small>Mon–Fri</small></span><textarea id="busWeekdayText" rows="18" spellcheck="false" placeholder="06:00 LNMIIT > Raja Park"></textarea></label>
         <label class="bus-admin-field"><span>Weekend departures <small>Sat–Sun</small></span><textarea id="busWeekendText" rows="18" spellcheck="false" placeholder="07:00 LNMIIT > Ajmeri Gate"></textarea></label>
-      </div>
+      </div></details>
       <div class="mess-admin-actions">
         <button type="submit" class="admin-primary-btn">Save bus timings</button>
         <button type="button" id="resetBusDefault" class="admin-secondary-btn">Load built-in default schedule</button>
@@ -1980,7 +1998,7 @@ function createPrivateMessagesAdminPanel() {
   const panel = document.createElement("section");
   panel.id = "privateMessagesAdminPanel";
   panel.className = "private-messages-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><div class="private-messages-admin-list" id="privateMessagesAdminList"></div>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><details class="admin-collapsible"><summary>Private messages list</summary><div class="private-messages-admin-list" id="privateMessagesAdminList"></div></details>`;
   byId("analyticsPanel").append(panel);
   byId("privateMessagesToggle").addEventListener("click", togglePrivateMessages);
   byId("privateMessagesClear").addEventListener("click", clearPrivateMessages);
@@ -2055,8 +2073,9 @@ function createDatesAdminPanel() {
       </div>
       <div class="settings-admin-actions"><button type="submit" class="admin-primary-btn" id="saveAcademicDate">Save date</button><button type="button" class="admin-secondary-btn" id="cancelAcademicDateEdit" hidden>Cancel edit</button><p id="academicDateMessage" class="settings-admin-message" role="status"></p></div>
     </form>
-    <div class="admin-panel-heading"><h3>Published dates</h3><div class="admin-data-actions"><button type="button" id="refreshAcademicDates">Refresh list</button></div></div>
-    <div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Date</th><th>Type</th><th>Title</th><th>Details</th><th>Actions</th></tr></thead><tbody id="academicDateRows"><tr><td colspan="5">Loading dates…</td></tr></tbody></table></div>
+    <details class="admin-collapsible"><summary>Published dates</summary>
+    <div class="admin-data-actions"><button type="button" id="refreshAcademicDates">Refresh list</button></div>
+    <div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Date</th><th>Type</th><th>Title</th><th>Details</th><th>Actions</th></tr></thead><tbody id="academicDateRows"><tr><td colspan="5">Loading dates…</td></tr></tbody></table></div></details>
   `;
   byId("analyticsPanel").append(panel);
   byId("academicDateForm").addEventListener("submit", saveAcademicDate);
