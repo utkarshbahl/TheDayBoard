@@ -4,8 +4,8 @@
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-enterfix";
-import { displayHandle } from "./profile-utils.js";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-lobbysync";
+import { gateUsername } from "./username-gate.js";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -19,16 +19,23 @@ function parseLink(raw) {
   try { url = new URL(raw.trim()); } catch { return null; }
   const host = url.hostname.replace(/^www\.|^m\./, "");
   if (host === "youtube.com" || host === "music.youtube.com") {
-    const id = url.searchParams.get("v");
-    if (id) return { provider: "youtube", videoId: id, url: raw.trim() };
+    const pathId = url.pathname.match(/^\/(?:shorts|live|embed)\/([A-Za-z0-9_-]{6,32})/)?.[1];
+    const id = url.searchParams.get("v") || pathId;
+    if (id && /^[A-Za-z0-9_-]{6,32}$/.test(id))
+      return { provider: "youtube", videoId: id, url: raw.trim() };
   }
-  if (host === "youtu.be" && url.pathname.length > 1)
-    return { provider: "youtube", videoId: url.pathname.slice(1), url: raw.trim() };
+  if (host === "youtu.be" && url.pathname.length > 1) {
+    const id = url.pathname.slice(1).split("/")[0];
+    if (/^[A-Za-z0-9_-]{6,32}$/.test(id))
+      return { provider: "youtube", videoId: id, url: raw.trim() };
+  }
   if (host === "open.spotify.com") return { provider: "spotify", videoId: null, url: raw.trim() };
   return null;
 }
 const providerLabel = { youtube: "YouTube", spotify: "Spotify" };
-const trackTitle = (t) => t?.track_title || t?.title || `${providerLabel[t?.provider] ?? "Song"} track`;
+const modeMeta = (mode) => LISTENING.modes.find((item) => item.id === mode) ?? LISTENING.modes[0];
+const itemMode = (t) => modeMeta(t?.mode).id;
+const trackTitle = (t) => t?.track_title || t?.title || `${providerLabel[t?.provider] ?? "YouTube"} ${modeMeta(t?.mode).itemLabel}`;
 const trackSubtitle = (t) => t?.track_subtitle || t?.subtitle || providerLabel[t?.provider] || "";
 const trackThumb = (t) => t?.track_thumbnail || t?.thumbnail ||
   (t?.provider === "youtube" && (t.video_id || t.videoId)
@@ -38,11 +45,11 @@ const trackMetaHtml = (t, extra = "") => `
   <span class="listen-queue-text"><strong>${esc(trackTitle(t))}</strong>
   <small>${esc(trackSubtitle(t))}${extra}</small></span>`;
 
-const trackKey = (t) => t ? `${t.provider ?? ""}|${t.video_id || t.videoId || ""}|${t.track_url || t.url || ""}` : "";
+const trackKey = (t) => t ? `${itemMode(t)}|${t.provider ?? ""}|${t.video_id || t.videoId || ""}|${t.track_url || t.url || ""}` : "";
 
 async function init() {
   let supabase;
-  try { ({ supabase } = await import("./supabase.js?v=20261220-jam-enterfix")); }
+  try { ({ supabase } = await import("./supabase.js?v=20261220-jam-lobbysync")); }
   catch { root.innerHTML = `<section class="listen-card"><p class="listen-status">Jam could not load. Check your connection.</p></section>`; return; }
   const authResult = await Promise.race([supabase.auth.getUser(),
     new Promise((resolve) => setTimeout(() => resolve({ data: { user: null } }), LISTENING.joinTimeoutMs))]);
@@ -51,14 +58,20 @@ async function init() {
     root.innerHTML = `<section class="listen-card"><h2>Sign in first</h2><p>Rooms are for signed-in students so everyone in the room can queue safely.</p><p><a class="listen-btn listen-btn-primary" href="signin.html">Sign in</a></p></section>`;
     return;
   }
+  if (!(await gateUsername({
+    supabase, user, mount: root, block: [...root.children],
+    feature: "Jam", onReady: () => void init(),
+  }))) return;
+  let displayName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Listener";
   const { data: profile } = await Promise.race([
-    supabase.from(TABLES.userProfiles).select("username").eq("id", user.id).maybeSingle(),
+    supabase.from(TABLES.userProfiles).select("display_name, username").eq("id", user.id).maybeSingle(),
     new Promise((resolve) => setTimeout(() => resolve({ data: null }), LISTENING.joinTimeoutMs))]);
-  const displayName = displayHandle(profile);
+  if (profile?.display_name) displayName = profile.display_name;
+  else if (profile?.username) displayName = `@${profile.username}`;
 
   let room = null, queue = [], messages = [], playedHistory = [], skipVotes = [], members = [], channel = null, player = null, playerReady = false;
   let joiningCode = null, creatingRoom = false, enterSeq = 0;
-  let myRoom = null, myRoomMembers = 0; // host's one active room, if any
+  let myRoom = null, myRoomMembers = 0, lobbyTimer = null, lobbyRefreshing = false; // host's one active room, if any
   // Session storage survives internal navigation and refresh in this
   // tab, but is cleared when the website/tab is closed. Only manual
   // Leave/End (or the room ending) clears it sooner.
@@ -69,7 +82,6 @@ async function init() {
   let applyingRemote = false, driftTimer = null, clockTimer = null, memberTimer = null;
   let searchProvider = LISTENING.searchProviders[0].id, searchResults = [], searchTimer = null;
   let searchSeq = 0, searchAbort = null;
-  let volume = Math.min(100, Math.max(0, Number(localStorage.getItem(STORAGE_KEYS.jamVolume) ?? LISTENING.defaultVolume) || 0));
   const searchMeta = () => LISTENING.searchProviders.find((item) => item.id === searchProvider);
   // No Jam await may hang the UI: every network call races a timeout.
   const withTimeout = (promise, ms = LISTENING.joinTimeoutMs) => Promise.race([
@@ -79,6 +91,10 @@ async function init() {
   ]);
 
   const isHost = () => room && room.host_id === user.id;
+  const roomMode = () => itemMode(room);
+  const activeSearchMeta = () => roomMode() === "video"
+    ? { ...searchMeta(), placeholder: modeMeta("video").searchPlaceholder, note: modeMeta("video").searchNote }
+    : searchMeta();
   const expectedPosition = () => {
     if (!room) return 0;
     const pos = room.position_seconds +
@@ -87,10 +103,11 @@ async function init() {
   };
 
   async function refreshMyRoom() {
-    const { data } = await withTimeout(supabase.from(TABLES.listeningRooms)
+    const { data, error } = await withTimeout(supabase.from(TABLES.listeningRooms)
       .select("*").eq("host_id", user.id)
       .gt("expires_at", new Date().toISOString())
       .order("created_at", { ascending: false }).limit(1).maybeSingle());
+    if (error) return myRoom; // transient failure must not hide a live room
     myRoom = data ?? null;
     myRoomMembers = 0;
     if (myRoom) {
@@ -113,8 +130,8 @@ async function init() {
   function myRoomHtml() {
     if (!myRoom) return "";
     const track = myRoom.track_url
-      ? `${trackTitle(myRoom)}${trackSubtitle(myRoom) ? ` · ${trackSubtitle(myRoom)}` : ""} · ${myRoom.is_playing ? "Playing" : "Paused"}`
-      : "No song yet";
+      ? `${modeMeta(myRoom.mode).label} · ${trackTitle(myRoom)}${trackSubtitle(myRoom) ? ` · ${trackSubtitle(myRoom)}` : ""} · ${myRoom.is_playing ? "Playing" : "Paused"}`
+      : `${modeMeta(myRoom.mode).label} · No ${modeMeta(myRoom.mode).itemLabel} yet`;
     return `
       <section class="listen-card listen-my-room">
         <div class="listen-my-room-head">
@@ -133,7 +150,33 @@ async function init() {
       </section>`;
   }
 
+  const myRoomSignature = () => myRoom
+    ? [myRoom.code, myRoomMembers, myRoom.mode, myRoom.track_url, myRoom.is_playing,
+       Math.round((new Date(myRoom.expires_at) - Date.now()) / 60000)].join("|")
+    : "";
+  // A room created on another device (same account) must appear here
+  // without a manual reload: poll while in the lobby, and refresh on
+  // focus / tab return / BFCache restore. Re-render only on change,
+  // preserving the typed join code, status and Create open state.
+  async function refreshLobby() {
+    if (room || creatingRoom || joiningCode || lobbyRefreshing || document.hidden) return;
+    lobbyRefreshing = true;
+    try {
+      const before = myRoomSignature();
+      const typed = root.querySelector("[data-join-code]")?.value ?? "";
+      const status = root.querySelector(".listen-status")?.textContent ?? "";
+      const createOpen = root.querySelector(".listen-create")?.open ?? false;
+      await refreshMyRoom();
+      if (room || myRoomSignature() === before) return;
+      renderLobby(status, { code: typed });
+      const details = root.querySelector(".listen-create");
+      if (details && createOpen) details.open = true;
+    } finally { lobbyRefreshing = false; }
+  }
+
   function renderLobby(status = "", { autoJoin = false, code = "" } = {}) {
+    clearInterval(lobbyTimer);
+    lobbyTimer = setInterval(() => void refreshLobby(), LISTENING.lobbyRefreshMs);
     // Expired rooms are hidden by RLS; do not delete from the client
     // (a skewed device clock could match live host rooms).
     root.innerHTML = `
@@ -141,7 +184,7 @@ async function init() {
       ${myRoomHtml()}
       ${myRoom ? "" : `<details class="listen-card listen-create">
         <summary><span>Create a room</span><span class="listen-chevron" aria-hidden="true"></span></summary>
-        <p>You become the host. Everyone in the room can add, reorder, remove, play, pause, seek, skip and loop songs. A random 6 digit room code is generated for you to share. Rooms auto-close after 60 minutes of inactivity.</p>
+        <p>You become the host. Everyone in the room can switch between Music and Watch Party, and add, reorder, remove, play, pause, seek, skip and loop. A random 6 digit room code is generated for you to share. Rooms auto-close after 60 minutes of inactivity.</p>
         <form class="listen-form" data-create>
           <button class="listen-btn listen-btn-primary" type="submit" data-create-btn>Create room</button>
         </form>
@@ -305,6 +348,7 @@ async function init() {
   }
 
   async function enterRoom(data) {
+    clearInterval(lobbyTimer); lobbyTimer = null;
     room = data;
     enterSeq++;
     // Render first, before anything that can throw or hang: a
@@ -348,8 +392,10 @@ async function init() {
             return;
           }
           const hostChanged = room && payload.new.host_id !== room.host_id;
+          const modeChanged = room && itemMode(payload.new) !== itemMode(room);
           room = payload.new;
-          if (hostChanged) { renderRoom(); void heartbeatMember(); }
+          if (modeChanged) { searchProvider = roomMode() === "video" ? LISTENING.videoProvider : searchProvider; searchResults = []; }
+          if (hostChanged || modeChanged) { renderRoom(); void heartbeatMember(); }
           else { renderRoomState(); }
           syncPlayer();
         })
@@ -374,7 +420,7 @@ async function init() {
     if (!el || !channel) return;
     const people = Object.values(channel.presenceState()).flat();
     el.innerHTML = people.map((p) =>
-      `<span class="listen-member">${esc(displayHandle(null, p.name))}${p.host ? " · host" : ""}</span>`).join("")
+      `<span class="listen-member">${esc(p.name)}${p.host ? " · host" : ""}</span>`).join("")
       || `<span class="listen-member">${esc(displayName)}</span>`;
   }
 
@@ -383,7 +429,7 @@ async function init() {
     <section class="listen-card">
       <div class="listen-room-head">
         <div><p class="section-kicker">ROOM CODE</p><div class="listen-code">${esc(room.code)}</div>
-        <p class="listen-status">Host: ${esc(displayHandle(null, room.host_name))}${isHost() ? " (you)" : ""} · Share the code or this page link. Auto-closes after 60 minutes of inactivity.</p>
+        <p class="listen-status">Host: ${esc(room.host_name)}${isHost() ? " (you)" : ""} · Share the code or this page link. Auto-closes after 60 minutes of inactivity.</p>
         <div class="listen-members" data-members></div></div>
         <div class="listen-controls listen-controls-flush">
           <button type="button" class="listen-btn" data-copy>Copy invite link</button>
@@ -391,28 +437,31 @@ async function init() {
           ${isHost() ? `<button type="button" class="listen-btn" data-end>End room</button>` : ""}
         </div>
       </div>
+      <div class="listen-tabs listen-mode-tabs" role="tablist" aria-label="Room mode">
+        ${LISTENING.modes.map((item) => `<button type="button" role="tab" class="listen-tab" data-room-mode="${item.id}" aria-selected="${item.id === roomMode()}">${esc(item.label)}</button>`).join("")}
+      </div>
       <div data-now></div>
       <div class="listen-controls" data-controls></div>
       <p class="listen-status" data-status role="status"></p>
-      <h3 class="listen-section-title">Play something</h3>
+      <h3 class="listen-section-title">${roomMode() === "video" ? "Watch something" : "Play something"}</h3>
       <div class="listen-tabs" role="tablist" aria-label="Search provider">
-        ${LISTENING.searchProviders.map((item) => `<button type="button" role="tab" class="listen-tab" data-search-tab="${item.id}" aria-selected="${item.id === searchProvider}">${esc(item.label)}</button>`).join("")}
+        ${LISTENING.searchProviders.filter((item) => roomMode() !== "video" || item.id === LISTENING.videoProvider).map((item) => `<button type="button" role="tab" class="listen-tab" data-search-tab="${item.id}" aria-selected="${item.id === searchProvider}">${esc(item.label)}</button>`).join("")}
       </div>
       <form class="listen-form" data-search>
-        <input name="query" type="search" autocomplete="off" placeholder="${esc(searchMeta().placeholder)}" aria-label="Search songs">
+        <input name="query" type="search" autocomplete="off" placeholder="${esc(activeSearchMeta().placeholder)}" aria-label="Search ${modeMeta(roomMode()).itemLabel}s">
         <button class="listen-btn listen-btn-primary" type="submit">Search</button>
       </form>
-      <p class="listen-status" data-search-status role="status">${esc(searchMeta().note)}</p>
+      <p class="listen-status" data-search-status role="status">${esc(activeSearchMeta().note)}</p>
       <ul class="listen-results" data-results></ul>
       <details class="listen-paste" data-paste>
         <summary>Paste a link instead</summary>
         <form class="listen-form" data-add>
-          <input name="link" type="url" inputmode="url" placeholder="Paste a YouTube or Spotify link" aria-label="Track link" required>
+          <input name="link" type="url" inputmode="url" placeholder="${esc(modeMeta(roomMode()).pastePlaceholder)}" aria-label="Track link" required>
           <button class="listen-btn listen-btn-primary" type="submit" data-action="play">Play now</button>
           <button class="listen-btn" type="submit" data-action="queue">Add to queue</button>
         </form>
       </details>
-      <div class="listen-controls listen-controls-flush"><h3 class="listen-section-title">Queue</h3><span class="listen-status listen-status-flush" data-queue-total></span><button type="button" class="listen-btn" data-shuffle>Shuffle</button><button type="button" class="listen-btn" data-clear-queue>Clear</button></div>
+      <div class="listen-controls listen-queue-head"><h3 class="listen-section-title">Queue</h3><span class="listen-status listen-status-flush" data-queue-total></span><button type="button" class="listen-btn" data-shuffle>Shuffle</button><button type="button" class="listen-btn" data-clear-queue>Clear</button></div>
       <ul class="listen-queue" data-queue></ul>
       <h3 class="listen-section-title">Recently played</h3>
       <ul class="listen-queue" data-history></ul>
@@ -424,6 +473,7 @@ async function init() {
         <button class="listen-btn listen-btn-primary" type="submit">Send</button>
       </form>
     </section>`;
+    root.querySelectorAll("[data-room-mode]").forEach((tab) => tab.addEventListener("click", () => void switchMode(tab.dataset.roomMode)));
     root.querySelector("[data-copy]")?.addEventListener("click", async (e) => {
       try { await navigator.clipboard.writeText(`${EXTERNAL_URLS.siteOrigin}/listen?room=${room.code}`); e.target.textContent = "Copied"; }
       catch { setStatus("Copy the room code instead: " + room.code); }
@@ -444,8 +494,8 @@ async function init() {
       root.querySelectorAll("[data-search-tab]").forEach((item) =>
         item.setAttribute("aria-selected", String(item.dataset.searchTab === searchProvider)));
       const input = root.querySelector("[data-search] input");
-      input.placeholder = searchMeta().placeholder;
-      setSearchStatus(searchMeta().note);
+      input.placeholder = activeSearchMeta().placeholder;
+      setSearchStatus(activeSearchMeta().note);
       renderResults();
       if (input.value.trim().length >= LISTENING.searchMinLength) void runSearch(input.value);
     }));
@@ -457,7 +507,7 @@ async function init() {
       clearTimeout(searchTimer);
       const query = e.target.value;
       if (query.trim().length < LISTENING.searchMinLength) {
-        searchResults = []; renderResults(); setSearchStatus(searchMeta().note); return;
+        searchResults = []; renderResults(); setSearchStatus(activeSearchMeta().note); return;
       }
       searchTimer = setTimeout(() => void runSearch(query), LISTENING.searchDebounceMs);
     });
@@ -479,40 +529,40 @@ async function init() {
     const controls = root.querySelector("[data-controls]");
     if (!now || !controls || !room) return;
     if (!room.track_url) {
-      now.innerHTML = `<div class="listen-player"><div class="listen-player-empty">Nothing playing yet. Search for a song below.</div></div>`;
+      now.innerHTML = `<div class="listen-player${roomMode() === "video" ? " listen-player-video" : ""}"><div class="listen-player-empty">${esc(modeMeta(roomMode()).emptyText)}</div></div>`;
       controls.innerHTML = "";
       return;
     }
-    const nowMeta = `<div class="listen-now">${trackMetaHtml(room)}</div>`;
+    const nowMeta = `<div class="listen-now">${trackMetaHtml(room, ` · ${esc(modeMeta(roomMode()).label)}`)}</div>`;
     if (room.provider === "youtube") {
-      if (!now.querySelector("#listenPlayer")) now.innerHTML = `${nowMeta}<div class="listen-player"><div id="listenPlayer"></div></div>`;
-      else { const meta = now.querySelector(".listen-now"); if (meta) meta.innerHTML = trackMetaHtml(room); }
+      if (!now.querySelector("#listenPlayer")) now.innerHTML = `${nowMeta}<div class="listen-player${roomMode() === "video" ? " listen-player-video" : ""}" data-player-shell><div id="listenPlayer"></div></div>`;
+      else {
+        now.querySelector("[data-player-shell]")?.classList.toggle("listen-player-video", roomMode() === "video");
+        const meta = now.querySelector(".listen-now");
+        if (meta) meta.innerHTML = trackMetaHtml(room, ` · ${esc(modeMeta(roomMode()).label)}`);
+      }
       if (playerReady && player?.getVideoData?.().video_id !== room.video_id) loadVideo();
     } else {
       now.innerHTML = `<div class="listen-note"><div class="listen-now">${trackMetaHtml(room)}</div>
-        <p>Open it in your own app, then press play when the timer starts. Audio can't be streamed from ${esc(providerLabel[room.provider])} to other people.</p>
+        <p>${roomMode() === "video" ? "This is a Spotify song. Switch to Music, or search for a YouTube video above." : `Open it in your own app, then press play when the timer starts. Audio cannot be streamed from ${esc(providerLabel[room.provider])} to other people.`}</p>
         <a class="listen-btn listen-btn-primary" href="${esc(room.track_url)}" target="_blank" rel="noopener">Open in ${esc(providerLabel[room.provider])}</a></div>`;
     }
     controls.innerHTML = `
       <button type="button" class="listen-btn listen-btn-primary" data-toggle>${room.is_playing ? "Pause" : "Play"}</button>
-      <button type="button" class="listen-btn" data-next ${queue.length ? "" : "disabled"}>Next</button>
+      <button type="button" class="listen-btn" data-next ${queue.some((q) => itemMode(q) === roomMode()) ? "" : "disabled"}>Next</button>
       <button type="button" class="listen-btn" data-vote-skip aria-pressed="${skipVotes.some((v) => v.user_id === user.id)}">Vote skip ${skipVotes.length}/${votesNeeded()}</button>
       <button type="button" class="listen-btn" data-loop aria-pressed="${Boolean(room.is_loop)}">Loop ${room.is_loop ? "on" : "off"}</button>
+      ${room.provider === "youtube" ? `<button type="button" class="listen-btn" data-fullscreen>Fullscreen</button>` : ""}
       <span class="listen-time" data-clock>${fmt(expectedPosition())}</span>
       ${room.provider === "youtube" ? `<input type="range" min="0" max="100" value="0" data-seek aria-label="Seek">` : ""}
       <span class="listen-time" data-duration></span>
-      <label class="listen-volume">Volume <input type="range" min="0" max="100" value="${volume}" data-volume aria-label="Volume (only you)"></label>
       <span class="listen-status listen-status-flush">${room.is_playing ? "Playing" : "Paused"} · ${esc(providerLabel[room.provider] ?? "")}</span>`;
     controls.querySelector("[data-toggle]")?.addEventListener("click", () => void togglePlay());
     controls.querySelector("[data-next]")?.addEventListener("click", () => void playNext());
     controls.querySelector("[data-vote-skip]")?.addEventListener("click", () => void voteSkip());
     controls.querySelector("[data-loop]")?.addEventListener("click", () =>
       void setState({ is_loop: !room.is_loop, position_seconds: expectedPosition() }));
-    controls.querySelector("[data-volume]")?.addEventListener("input", (e) => {
-      volume = Number(e.target.value);
-      localStorage.setItem(STORAGE_KEYS.jamVolume, String(volume));
-      player?.setVolume?.(volume);
-    });
+    controls.querySelector("[data-fullscreen]")?.addEventListener("click", () => void toggleFullscreen());
     controls.querySelector("[data-seek]")?.addEventListener("change", (e) => {
       const duration = player?.getDuration?.() || 0;
       if (duration) void setState({ position_seconds: (Number(e.target.value) / 100) * duration });
@@ -528,6 +578,29 @@ async function init() {
       if (seek && duration && document.activeElement !== seek)
         seek.value = String(Math.min(100, (expectedPosition() / duration) * 100));
     }, LISTENING.clockMs);
+  }
+
+  async function switchMode(mode) {
+    if (!room || !LISTENING.modes.some((item) => item.id === mode) || mode === roomMode()) return;
+    searchProvider = mode === "video" ? LISTENING.videoProvider : searchProvider;
+    searchResults = [];
+    await setState({ mode, is_playing: false, position_seconds: expectedPosition() });
+    if (roomMode() === mode) { renderRoom(); setStatus(mode === "video" ? "Watch Party on — search for a video." : "Music on — search for a song."); }
+  }
+
+  async function toggleFullscreen() {
+    const shell = root.querySelector("[data-player-shell]");
+    if (!shell) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (shell.requestFullscreen) await shell.requestFullscreen();
+      else if (shell.webkitRequestFullscreen) shell.webkitRequestFullscreen();
+      else {
+        const frame = shell.querySelector("iframe");
+        if (frame?.webkitEnterFullscreen) frame.webkitEnterFullscreen();
+        else setStatus("Fullscreen is not available in this browser.");
+      }
+    } catch { setStatus("Fullscreen is not available in this browser."); }
   }
 
   async function setState(patch) {
@@ -571,7 +644,7 @@ async function init() {
       }
       searchResults = data.results ?? [];
       renderResults();
-      setSearchStatus(searchResults.length ? searchMeta().note : "No songs found. Try another search.");
+      setSearchStatus(searchResults.length ? activeSearchMeta().note : `No ${modeMeta(roomMode()).itemLabel}s found. Try another search.`);
     } catch (error) {
       if (seq !== searchSeq || error.name === "AbortError") return;
       searchResults = []; renderResults();
@@ -599,20 +672,24 @@ async function init() {
       if (!result) return;
       void addParsedTrack(
         { provider: result.provider, videoId: result.provider === "youtube" ? result.id : null, url: result.url,
-          title: result.title, subtitle: result.subtitle, thumbnail: result.thumbnail, durationSeconds: result.durationSeconds ?? null },
+          title: result.title, subtitle: result.subtitle, thumbnail: result.thumbnail, durationSeconds: result.durationSeconds ?? null, mode: roomMode() },
         result.provider === "youtube" ? "play" : "queue");
     }));
     el.querySelectorAll("[data-result-queue]").forEach((btn) => btn.addEventListener("click", () => {
       const result = searchResults[Number(btn.dataset.resultQueue)];
       if (result) void addParsedTrack({ provider: result.provider,
         videoId: result.provider === "youtube" ? result.id : null, url: result.url,
-        title: result.title, subtitle: result.subtitle, thumbnail: result.thumbnail, durationSeconds: result.durationSeconds ?? null }, "queue");
+        title: result.title, subtitle: result.subtitle, thumbnail: result.thumbnail, durationSeconds: result.durationSeconds ?? null, mode: roomMode() }, "queue");
     }));
   }
 
   async function addTrack(raw, action) {
     const parsed = parseLink(raw);
-    if (!parsed) { setStatus("That link is not YouTube or Spotify."); return; }
+    if (!parsed || (roomMode() === "video" && parsed.provider !== LISTENING.videoProvider)) {
+      setStatus(roomMode() === "video" ? "Paste a YouTube video link for Watch Party." : "That link is not YouTube or Spotify.");
+      return;
+    }
+    parsed.mode = roomMode();
     try {
       const endpoint = parsed.provider === "youtube" ? EXTERNAL_URLS.youtubeOembed : EXTERNAL_URLS.spotifyOembed;
       const response = await fetch(`${endpoint}${encodeURIComponent(parsed.url)}`);
@@ -627,21 +704,25 @@ async function init() {
   }
 
   async function addParsedTrack(parsed, action) {
+    parsed = { ...parsed, mode: itemMode(parsed.mode ? parsed : { mode: roomMode() }) };
+    if (parsed.mode === "video" && parsed.provider !== LISTENING.videoProvider) {
+      setStatus("Watch Party needs a YouTube video."); return;
+    }
     const key = trackKey(parsed);
     if (action === "queue" && (trackKey(room) === key || queue.some((q) => trackKey(q) === key))) {
       setStatus("Already in the room — duplicates are skipped."); return;
     }
     if (action === "play") {
-      await setState({ provider: parsed.provider, video_id: parsed.videoId,
+      await setState({ mode: parsed.mode, provider: parsed.provider, video_id: parsed.videoId,
         track_url: parsed.url, track_title: parsed.title ?? null,
         track_subtitle: parsed.subtitle ?? null, track_thumbnail: parsed.thumbnail ?? null,
         track_duration_seconds: parsed.durationSeconds ?? null,
         is_playing: true, position_seconds: 0 });
-      setStatus("Playing for everyone.");
+      setStatus(parsed.mode === "video" ? "Watching together." : "Playing for everyone.");
       return;
     }
     const { error } = await supabase.from(TABLES.listeningQueue).insert({
-      room_code: room.code, added_by: user.id, added_by_name: displayName,
+      room_code: room.code, added_by: user.id, added_by_name: displayName, mode: parsed.mode,
       provider: parsed.provider, video_id: parsed.videoId, track_url: parsed.url,
       track_title: parsed.title ?? null, track_subtitle: parsed.subtitle ?? null,
       track_thumbnail: parsed.thumbnail ?? null,
@@ -662,11 +743,16 @@ async function init() {
   }
 
   async function playNext() {
-    const item = queue[0];
-    if (!item) { setStatus("Queue is empty."); return; }
+    const item = queue.find((q) => itemMode(q) === roomMode()) ?? null;
+    if (!item) {
+      setStatus(queue.length
+        ? `No ${modeMeta(roomMode()).itemLabel}s queued — switch mode or add one.`
+        : "Queue is empty.");
+      return;
+    }
     const { error } = await supabase.from(TABLES.listeningQueue).delete().eq("id", item.id);
     if (error) { setStatus("Could not skip. Try again."); return; }
-    await setState({ provider: item.provider, video_id: item.video_id,
+    await setState({ mode: itemMode(item), provider: item.provider, video_id: item.video_id,
       track_url: item.track_url, track_title: item.track_title ?? null,
       track_subtitle: item.track_subtitle ?? null, track_thumbnail: item.track_thumbnail ?? null,
       track_duration_seconds: item.duration_seconds ?? null,
@@ -697,26 +783,26 @@ async function init() {
       const known = queue.reduce((sum, q) => sum + (q.duration_seconds || 0), 0);
       const unknown = queue.some((q) => !q.duration_seconds);
       totalEl.textContent = queue.length
-        ? `${queue.length} song${queue.length === 1 ? "" : "s"}${known ? ` · ${fmtTotal(known)}${unknown ? "+" : ""}` : ""}` : "";
+        ? `${queue.length} item${queue.length === 1 ? "" : "s"}${known ? ` · ${fmtTotal(known)}${unknown ? "+" : ""}` : ""}` : "";
     }
     const next = root.querySelector("[data-next]");
-    if (next) next.disabled = !queue.length;
+    if (next) next.disabled = !queue.some((q) => itemMode(q) === roomMode());
     const el = root.querySelector("[data-queue]");
     if (!el) return;
     el.innerHTML = queue.map((item, index) => `<li>
-      <span class="listen-queue-main">${trackMetaHtml(item, `${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""} · added by ${esc(displayHandle(null, item.added_by_name))}`)}</span>
+      <span class="listen-queue-main">${trackMetaHtml(item, ` · ${esc(modeMeta(item.mode).label)}${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""} · added by ${esc(item.added_by_name)}`)}</span>
       <span class="listen-queue-actions">
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="-1" ${index === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="1" ${index === queue.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
         <button type="button" class="listen-btn" data-play-queued="${item.id}">Play</button>
         <button type="button" class="listen-btn" data-remove-queued="${item.id}">Remove</button>
-      </span></li>`).join("") || `<li><span>Queue is empty. Anyone can add a song.</span></li>`;
+      </span></li>`).join("") || `<li><span>Queue is empty. Anyone can add a ${modeMeta(roomMode()).itemLabel}.</span></li>`;
     el.querySelectorAll("[data-play-queued]").forEach((btn) => btn.addEventListener("click", async () => {
       const item = queue.find((q) => q.id === btn.dataset.playQueued);
       if (!item) return;
       const { error } = await supabase.from(TABLES.listeningQueue).delete().eq("id", item.id);
       if (error) { setStatus("Could not play that song. Try again."); return; }
-      await setState({ provider: item.provider, video_id: item.video_id,
+      await setState({ mode: itemMode(item), provider: item.provider, video_id: item.video_id,
         track_url: item.track_url, track_title: item.track_title ?? null,
         track_subtitle: item.track_subtitle ?? null, track_thumbnail: item.track_thumbnail ?? null,
         track_duration_seconds: item.duration_seconds ?? null,
@@ -825,13 +911,13 @@ async function init() {
     const el = root.querySelector("[data-history]");
     if (!el) return;
     el.innerHTML = playedHistory.map((item) => `<li>
-      <span class="listen-queue-main">${trackMetaHtml(item, item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : "")}</span>
+      <span class="listen-queue-main">${trackMetaHtml(item, ` · ${esc(modeMeta(item.mode).label)}${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""}`)}</span>
       <span class="listen-queue-actions">
         <button type="button" class="listen-btn" data-requeue="${item.id}">Queue again</button>
       </span></li>`).join("") || `<li><span>Nothing played yet.</span></li>`;
     el.querySelectorAll("[data-requeue]").forEach((btn) => btn.addEventListener("click", () => {
       const item = playedHistory.find((h) => h.id === btn.dataset.requeue);
-      if (item) void addParsedTrack({ provider: item.provider, videoId: item.video_id,
+      if (item) void addParsedTrack({ mode: itemMode(item), provider: item.provider, videoId: item.video_id,
         url: item.track_url, title: item.track_title, subtitle: item.track_subtitle,
         thumbnail: item.track_thumbnail, durationSeconds: item.duration_seconds }, "queue");
     }));
@@ -848,7 +934,7 @@ async function init() {
   function renderMessages() {
     const el = root.querySelector("[data-messages]");
     if (!el) return;
-    el.innerHTML = messages.map((m) => `<li><span><strong>${esc(displayHandle(null, m.sender_name))}</strong>
+    el.innerHTML = messages.map((m) => `<li><span><strong>${esc(m.sender_name)}</strong>
       <small>${esc(m.body)}</small></span></li>`).join("") || `<li><span>No messages yet.</span></li>`;
   }
 
@@ -885,13 +971,14 @@ async function init() {
   }
 
   function createPlayer() {
+    if (!window.YT?.Player) { loadYouTubeApi(); return; }
     const mount = document.getElementById("listenPlayer");
     if (!mount || player) { if (playerReady) loadVideo(); return; }
     player = new window.YT.Player("listenPlayer", {
       width: "100%", height: "100%",
       playerVars: { controls: 0, modestbranding: 1, rel: 0, playsinline: 1, disablekb: 1 },
       events: {
-        onReady: () => { playerReady = true; player.setVolume(volume); loadVideo(); startDriftCorrection(); },
+        onReady: () => { playerReady = true; loadVideo(); startDriftCorrection(); },
         onStateChange: (event) => {
           if (event.data !== window.YT.PlayerState.ENDED || room?.provider !== "youtube") return;
           const key = `${room.code}|${room.video_id}|${room.state_updated_at}`;
@@ -901,7 +988,7 @@ async function init() {
           void (async () => {
             try {
               if (room.is_loop) await setState({ is_playing: true, position_seconds: 0 });
-              else if (queue.length) await playNext();
+              else if (queue.some((q) => itemMode(q) === roomMode())) await playNext();
               // Empty queue + loop off: stop paused at 0, never replay.
               else await setState({ is_playing: false, position_seconds: 0 });
             } finally { endedHandling = false; }
@@ -971,10 +1058,14 @@ async function init() {
     if (!event.persisted) return;
     if (room) { void heartbeatMember(); void refreshMembers(); void subscribe(); syncPlayer(true); }
     else if (savedRoomCode()) void joinRoom(savedRoomCode());
+    else void refreshLobby();
   });
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && room) { void heartbeatMember(); void refreshMembers(); }
+    if (document.hidden) return;
+    if (room) { void heartbeatMember(); void refreshMembers(); }
+    else void refreshLobby();
   });
+  window.addEventListener("focus", () => { if (!room) void refreshLobby(); });
 
   await refreshMyRoom();
   renderLobby("", { autoJoin: true });

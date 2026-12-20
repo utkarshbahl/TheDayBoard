@@ -42,7 +42,6 @@ export const STORAGE_KEYS = {
   splitSpend: "thedayboard-split-spend-v1",
   weather: "thedayboard-lnmiit-weather-v1",
   gamesTypingBest: "thedayboard-games-typing-best-v1",
-  jamVolume: "thedayboard-jam-volume-v1",
   jamRoom: "thedayboard-jam-room-v1",
 };
 // Weather is always LNMIIT, Jamdoli, Jaipur only (official coordinates
@@ -123,6 +122,12 @@ export const AVATAR_PRESETS = [
 
 // Jam: host-synced playback, rooms auto-expire.
 export const LISTENING = {
+  modes: [
+    { id: "music", label: "Music", itemLabel: "song", searchPlaceholder: "Search songs on YouTube", searchNote: "Tap a result to play it here, synced for everyone.", pastePlaceholder: "Paste a YouTube or Spotify link", emptyText: "Nothing playing yet. Search for a song below." },
+    { id: "video", label: "Watch Party", itemLabel: "video", searchPlaceholder: "Search videos on YouTube", searchNote: "Tap a result to watch it here, synced for everyone.", pastePlaceholder: "Paste a YouTube video link", emptyText: "Nothing playing yet. Search for a video below." },
+  ],
+  defaultMode: "music",
+  videoProvider: "youtube",
   codeLength: 6,
   codeAlphabet: "0123456789",
   codeAttempts: 5,
@@ -153,8 +158,8 @@ export const LISTENING = {
   joinTimeoutMs: 10 * 1000,
   createTimeoutMs: 8 * 1000,
   createPollMs: 800,
+  lobbyRefreshMs: 5000, // lobby polls for a room created on another device
   memberStaleMs: 3 * 60 * 1000,
-  defaultVolume: 80,
   hostTransferStaleMs: 5 * 60 * 1000,
   maxHistory: 20,
 };

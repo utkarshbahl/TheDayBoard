@@ -205,7 +205,7 @@ module.exports = async function push(req, res) {
         };
         const profile = subscription.user_id && profileById.get(subscription.user_id);
         if (profile) {
-          person.name = profile.username ? `@${profile.username}` : "@unknown";
+          person.name = profile.display_name || profile.username || profile.email || "Signed-in user";
           person.email = profile.email || "";
           person.username = profile.username || "";
         }
@@ -226,7 +226,7 @@ module.exports = async function push(req, res) {
       if (!messages?.length) return respond(res, 404, { error: "Message not found." });
       const profiles = await db(`user_profiles?id=eq.${user.id}&select=display_name,username,email`);
       const sender = profiles?.[0];
-      const senderName = sender?.username ? `@${sender.username}` : "@unknown";
+      const senderName = String(sender?.display_name || sender?.username || sender?.email?.split("@")[0] || "Someone").slice(0, 60);
       const conversations = await db(`direct_conversations?id=eq.${messages[0].conversation_id}&select=user_one,user_two`);
       const conversation = conversations?.[0];
       if (!conversation || ![conversation.user_one, conversation.user_two].includes(user.id)) return respond(res, 403, { error: "You cannot notify this conversation." });

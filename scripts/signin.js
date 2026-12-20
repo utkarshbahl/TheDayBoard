@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { clearCachedProfile, displayHandle, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js";
+import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js";
 import "./brand.js?v=20261224";
 import "./ui-polish.js?v=20261216-cool-theme";
 import { TABLES, EXTERNAL_URLS } from "./config.js";
@@ -73,7 +73,7 @@ if (hadOAuthReturn) {
 
 const renderProfileSummary = (session, profile) => {
   const metadata = session.user.user_metadata ?? {};
-  const displayName = displayHandle(profile);
+  const displayName = profile?.display_name || metadata.full_name || metadata.name || session.user.email?.split("@")[0] || "Your Name";
   const username = profile?.username || "";
   const avatarUrl = profile?.avatar_url !== undefined && profile?.avatar_url !== null
     ? profile.avatar_url
@@ -87,11 +87,11 @@ const renderProfileSummary = (session, profile) => {
       img.alt = "";
       profileAvatar.append(img);
     } else {
-      profileAvatar.textContent = getInitials("", username, session.user.email);
+      profileAvatar.textContent = getInitials(displayName, username, session.user.email);
     }
   }
   if (profileName) profileName.textContent = displayName;
-  if (profileHandle) profileHandle.textContent = username ? "Your DayBoard profile" : "No @username set yet";
+  if (profileHandle) profileHandle.textContent = username ? `@${username}` : "No @username set yet";
   if (editProfileLink) {
     editProfileLink.href = returnPath && returnPath !== "/"
       ? `profile.html?return=${encodeURIComponent(returnPath)}`

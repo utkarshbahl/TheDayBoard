@@ -1,5 +1,5 @@
 import { GAMES, STORAGE_KEYS, TABLES } from "./config.js";
-import { displayHandle } from "./profile-utils.js";
+import { gateUsername } from "./username-gate.js";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -11,7 +11,9 @@ function getSupabaseClient() {
   ]).catch(() => null);
   return supabaseClientPromise;
 }
+let usernameReady = false;
 async function recordGameEvent(event) {
+  if (!usernameReady) return;
   try {
     const supabase = await getSupabaseClient();
     if (!supabase) return;
@@ -32,21 +34,33 @@ const tabs = [...document.querySelectorAll("[data-game-tab]")];
 const panels = [...document.querySelectorAll("[data-game-panel]")];
 let currentGame = "typing";
 async function heartbeatPresence() {
+  if (!usernameReady) return;
   try {
     const supabase = await getSupabaseClient();
     if (!supabase) return;
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return;
-    const { data: profile } = await supabase.from(TABLES.userProfiles)
-      .select("username").eq("id", session.user.id).maybeSingle();
-    const name = displayHandle(profile);
+    const name = session.user.user_metadata?.full_name
+      || session.user.email?.split("@")[0] || "Player";
     await supabase.from(TABLES.gamePresence).upsert({
       user_id: session.user.id, display_name: name, game: currentGame,
       last_seen_at: new Date().toISOString(),
     }, { onConflict: "user_id" });
   } catch { /* presence is best-effort */ }
 }
-void heartbeatPresence();
+void (async () => {
+  const supabase = await getSupabaseClient();
+  const { data: { session } } = supabase
+    ? await supabase.auth.getSession() : { data: { session: null } };
+  if (!supabase || !session?.user) { usernameReady = true; return; }
+  usernameReady = await gateUsername({
+    supabase, user: session.user,
+    mount: document.querySelector(".games-page"),
+    block: [document.querySelector(".games-tabs"), ...panels],
+    feature: "Games",
+  });
+  if (usernameReady) void heartbeatPresence();
+})();
 setInterval(() => { if (!document.hidden) void heartbeatPresence(); },
   GAMES.presenceHeartbeatMs);
 
@@ -277,12 +291,15 @@ async function loadDefaultPlayerName() {
     if (!supabase) return;
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return;
+    const metadata = session.user.user_metadata ?? {};
+    let name = metadata.full_name || metadata.name || "";
     const { data: profile } = await supabase
       .from(TABLES.userProfiles)
-      .select("username")
+      .select("display_name, username")
       .eq("id", session.user.id)
       .maybeSingle();
-    let name = profile?.username ? displayHandle(profile) : "";
+    name = profile?.display_name || (profile?.username ? `@${profile.username}` : "") || name
+      || session.user.email?.split("@")[0] || "";
     name = String(name).trim().slice(0, 24);
     if (!name) return;
     const first = $("stopNames").querySelector("input");

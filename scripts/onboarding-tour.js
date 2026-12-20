@@ -30,7 +30,7 @@ const steps = [
   },
   {
     title: "Set your display name",
-    text: "Your @username is how everyone sees you across TheDayBoard. The live preview updates as you type.",
+    text: "Your display name appears in your home greeting and profile card. The live preview updates as you type.",
     target: '.profile-section[aria-labelledby="identitySectionTitle"]',
   },
   {

@@ -7,7 +7,6 @@ import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js";
 import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261220-dockrestore";
 import {
   clearCachedProfile,
-  displayHandle,
   getInitials,
   isSafeAvatarUrl,
   readCachedProfile,
@@ -44,7 +43,17 @@ const mountPushNotifications = (session) => {
 };
 
 
-const getUserName = (session, profile = null) => displayHandle(profile);
+const getUserName = (session, profile = null) => {
+  const metadata = session?.user?.user_metadata ?? {};
+  return (
+    profile?.display_name ||
+    (profile?.username ? `@${profile.username}` : "") ||
+    metadata.full_name ||
+    metadata.name ||
+    session?.user?.email?.split("@")[0] ||
+    "there"
+  );
+};
 
 const personalizeUserInterface = (session, profile = null) => {
   if (!session) {
@@ -56,7 +65,7 @@ const personalizeUserInterface = (session, profile = null) => {
 
   const name = getUserName(session, profile);
   document.querySelectorAll("[data-user-name]").forEach((element) => {
-    element.textContent = name;
+    element.textContent = name.startsWith("@") ? name : name.split(/\s+/)[0];
   });
 
 };
@@ -79,8 +88,9 @@ const updateSignInState = (session, profile = null) => {
       profile?.avatar_url !== undefined && profile?.avatar_url !== null
         ? profile.avatar_url
         : metadata.avatar_url || metadata.picture || "";
-    const labelText = displayHandle(profile);
-    const initials = getInitials("", username, email);
+    const displayName = profile?.display_name || metadata.full_name || metadata.name || "";
+    const labelText = displayName || (username ? `@${username}` : "Profile");
+    const initials = getInitials(displayName, username, email);
 
     link.setAttribute("href", "profile.html");
     link.replaceChildren();
@@ -98,7 +108,7 @@ const updateSignInState = (session, profile = null) => {
     }
 
     link.append(avatar);
-    const titleLabel = username ? labelText : email;
+    const titleLabel = username ? `${labelText} (@${username})` : email;
     link.setAttribute("aria-label", `Profile for ${titleLabel}`);
     link.title = `Edit profile (${titleLabel})`;
     link.classList.add("is-signed-in");
@@ -376,7 +386,7 @@ const getMessageSenderName = async (supabase, conversationId) => {
     console.warn("Message sender was not present in the conversation list.", conversationId);
     return "Someone";
   }
-  return displayHandle(conversation);
+  return conversation.display_name || (conversation.username ? `@${conversation.username}` : "Someone");
 };
 
 const notifyIncomingMessage = async (supabase, conversationId, messageBody) => {
@@ -563,18 +573,11 @@ async function syncUserProfile(supabase, session) {
   updateSignInState(session, cached);
   personalizeUserInterface(session, cached);
 
-  let { data, error } = await supabase
+  const { data, error } = await supabase
     .from("user_profiles")
     .select("id, display_name, username, avatar_url, updated_at")
     .eq("id", session.user.id)
     .maybeSingle();
-
-  // Everyone gets an auto-assigned @username until they change it in
-  // Profile; this also creates the profile row for new sign-ups.
-  if (!error && !data?.username) {
-    const ensured = await supabase.rpc("ensure_my_username");
-    if (!ensured.error && ensured.data) data = ensured.data;
-  }
 
   if (error || !data) return;
   writeCachedProfile(session.user.id, data);

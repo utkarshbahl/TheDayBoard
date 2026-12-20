@@ -167,10 +167,10 @@ function refreshPreview() {
   setAvatarVisual(el.previewMiniAvatarImg, el.previewMiniAvatarInitials, draftState.avatarUrl, initials);
   setAvatarVisual(el.formAvatarImg, el.formAvatarInitials, draftState.avatarUrl, initials);
 
-  el.previewDisplayName.textContent = cleanHandle ? `@${cleanHandle}` : "@unknown";
-  el.previewUsername.textContent = "Your DayBoard profile";
-  el.previewGreetingName.textContent = cleanHandle ? `@${cleanHandle}` : "@unknown";
-  el.previewNavName.textContent = cleanHandle ? `@${cleanHandle}` : "@unknown";
+  el.previewDisplayName.textContent = cleanName || "Your Name";
+  el.previewUsername.textContent = cleanHandle ? `@${cleanHandle}` : "@username";
+  el.previewGreetingName.textContent = cleanName || cleanHandle || "there";
+  el.previewNavName.textContent = cleanName || (cleanHandle ? `@${cleanHandle}` : "Profile");
   el.displayNameCount.textContent = `${draftState.displayName.length} / 40`;
 
   const dirty = isDirty();
@@ -317,7 +317,7 @@ function validateNameField() {
     el.displayNameFeedback.dataset.tone = "error";
     return false;
   }
-  el.displayNameFeedback.textContent = "Kept on your profile; the site shows your @username.";
+  el.displayNameFeedback.textContent = "Shown in your DayBoard greeting and header badge.";
   el.displayNameFeedback.dataset.tone = "neutral";
   return result.valid;
 }
