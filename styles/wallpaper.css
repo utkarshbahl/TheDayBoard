@@ -9,7 +9,7 @@ body,.staff-page,html[data-theme="dusk"] body,html[data-theme="dusk"] .staff-pag
 /* Loading screen: same wallpaper (theme + orientation via --wallpaper) */
 html body .dayboard-loader{overflow:hidden;background-color:var(--paper)}
 html body .dayboard-loader::before{content:"";position:absolute;inset:-16px;background-image:var(--wallpaper);background-size:cover;background-position:center;background-repeat:no-repeat;filter:var(--wallpaper-filter);pointer-events:none}
-html body .dayboard-loader::after{content:"";position:absolute;inset:0;background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);pointer-events:none}
+html body .dayboard-loader::after{content:"";position:absolute;inset:0;background:var(--glass-inner);pointer-events:none}
 html body .dayboard-loader>*{position:relative;z-index:1}
 
 /* Wallpaper visible with slight blur (zero tint). Body creates its own
