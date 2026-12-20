@@ -32,8 +32,6 @@ export const STORAGE_KEYS = {
   curriculumSemester: "curriculum-semester",
   splitSpend: "thedayboard-split-spend-v1",
   weather: "thedayboard-lnmiit-weather-v1",
-  geminiKey: "thedayboard-gemini-key-v1",
-  aiTimetable: "thedayboard-ai-timetable-v1",
 };
 // Weather is always LNMIIT, Jamdoli, Jaipur only (official coordinates
 // 26.93641, 75.92381) — never the visitor's location.
@@ -44,14 +42,6 @@ export const WEATHER = {
   timezone: "Asia/Kolkata",
   apiUrl: "https://api.open-meteo.com/v1/forecast",
   cacheMs: 30 * 60 * 1000,
-};
-// AI tools are bring-your-own-key: Google sign-in does NOT grant Gemini
-// API quota. Each user pastes their own free key from ai.google.dev;
-// it is stored only in their browser localStorage, never on our server.
-export const GEMINI = {
-  model: "gemini-2.0-flash",
-  apiBase: "https://generativelanguage.googleapis.com/v1beta/models",
-  keyUrl: "https://aistudio.google.com/apikey",
 };
 // External service URLs — single source of truth. Feature scripts
 // import from here instead of repeating literals.
@@ -104,5 +94,5 @@ export const AVATAR_PRESETS = [
 export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000 };
 export const LIMITS = { messagePageSize: 50, searchResults: 20 };
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, STORAGE_KEYS, TIMEOUTS, LIMITS, WEATHER, GEMINI, EXTERNAL_URLS, AVATAR_PRESETS };
+  window.DayBoardConfig = { TABLES, STORAGE_KEYS, TIMEOUTS, LIMITS, WEATHER, EXTERNAL_URLS, AVATAR_PRESETS };
 }

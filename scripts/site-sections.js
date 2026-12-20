@@ -74,12 +74,6 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Split & Spend", description: "Track spending, split bills, settle up manually." },
   },
   {
-    id: "ai-tools", path: "/ai-tools", title: "AI Tools", trackTraffic: true,
-    visibilityKey: "ai-tools", visibilityControl: true,
-    navigation: { path: "ai-tools.html", label: "AI Tools", orderable: true },
-    homeCard: { title: "AI Tools", description: "Timetable photo to schedule, notice summariser." },
-  },
-  {
     id: "lost-found", path: "/lost-found", title: "Lost & Found", trackTraffic: true,
     visibilityKey: "lost-found", visibilityControl: true,
     navigation: { path: "lost-found.html", label: "Lost & Found", orderable: true },
