@@ -1,10 +1,10 @@
 // Jam: synced playback; everyone in the room can add, reorder,
-// remove, play, pause, seek, skip and loop. Host keeps end-room. YouTube plays in
+// remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-lobbysync";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-fullscreen";
 import { gateUsername } from "./username-gate.js";
 
 const root = document.getElementById("listenRoot");
@@ -33,9 +33,7 @@ function parseLink(raw) {
   return null;
 }
 const providerLabel = { youtube: "YouTube", spotify: "Spotify" };
-const modeMeta = (mode) => LISTENING.modes.find((item) => item.id === mode) ?? LISTENING.modes[0];
-const itemMode = (t) => modeMeta(t?.mode).id;
-const trackTitle = (t) => t?.track_title || t?.title || `${providerLabel[t?.provider] ?? "YouTube"} ${modeMeta(t?.mode).itemLabel}`;
+const trackTitle = (t) => t?.track_title || t?.title || `${providerLabel[t?.provider] ?? "YouTube"} song`;
 const trackSubtitle = (t) => t?.track_subtitle || t?.subtitle || providerLabel[t?.provider] || "";
 const trackThumb = (t) => t?.track_thumbnail || t?.thumbnail ||
   (t?.provider === "youtube" && (t.video_id || t.videoId)
@@ -45,7 +43,7 @@ const trackMetaHtml = (t, extra = "") => `
   <span class="listen-queue-text"><strong>${esc(trackTitle(t))}</strong>
   <small>${esc(trackSubtitle(t))}${extra}</small></span>`;
 
-const trackKey = (t) => t ? `${itemMode(t)}|${t.provider ?? ""}|${t.video_id || t.videoId || ""}|${t.track_url || t.url || ""}` : "";
+const trackKey = (t) => t ? `${t.provider ?? ""}|${t.video_id || t.videoId || ""}|${t.track_url || t.url || ""}` : "";
 
 async function init() {
   let supabase;
@@ -91,10 +89,7 @@ async function init() {
   ]);
 
   const isHost = () => room && room.host_id === user.id;
-  const roomMode = () => itemMode(room);
-  const activeSearchMeta = () => roomMode() === "video"
-    ? { ...searchMeta(), placeholder: modeMeta("video").searchPlaceholder, note: modeMeta("video").searchNote }
-    : searchMeta();
+  const activeSearchMeta = () => searchMeta();
   const expectedPosition = () => {
     if (!room) return 0;
     const pos = room.position_seconds +
@@ -130,8 +125,8 @@ async function init() {
   function myRoomHtml() {
     if (!myRoom) return "";
     const track = myRoom.track_url
-      ? `${modeMeta(myRoom.mode).label} · ${trackTitle(myRoom)}${trackSubtitle(myRoom) ? ` · ${trackSubtitle(myRoom)}` : ""} · ${myRoom.is_playing ? "Playing" : "Paused"}`
-      : `${modeMeta(myRoom.mode).label} · No ${modeMeta(myRoom.mode).itemLabel} yet`;
+      ? `${trackTitle(myRoom)}${trackSubtitle(myRoom) ? ` · ${trackSubtitle(myRoom)}` : ""} · ${myRoom.is_playing ? "Playing" : "Paused"}`
+      : `No song yet`;
     return `
       <section class="listen-card listen-my-room">
         <div class="listen-my-room-head">
@@ -151,7 +146,7 @@ async function init() {
   }
 
   const myRoomSignature = () => myRoom
-    ? [myRoom.code, myRoomMembers, myRoom.mode, myRoom.track_url, myRoom.is_playing,
+    ? [myRoom.code, myRoomMembers, myRoom.track_url, myRoom.is_playing,
        Math.round((new Date(myRoom.expires_at) - Date.now()) / 60000)].join("|")
     : "";
   // A room created on another device (same account) must appear here
@@ -184,7 +179,7 @@ async function init() {
       ${myRoomHtml()}
       ${myRoom ? "" : `<details class="listen-card listen-create">
         <summary><span>Create a room</span><span class="listen-chevron" aria-hidden="true"></span></summary>
-        <p>You become the host. Everyone in the room can switch between Music and Watch Party, and add, reorder, remove, play, pause, seek, skip and loop. A random 6 digit room code is generated for you to share. Rooms auto-close after 60 minutes of inactivity.</p>
+        <p>You become the host. Everyone in the room can add, reorder, remove, play, pause, seek and skip. A random 6 digit room code is generated for you to share. Rooms auto-close after 60 minutes of inactivity.</p>
         <form class="listen-form" data-create>
           <button class="listen-btn listen-btn-primary" type="submit" data-create-btn>Create room</button>
         </form>
@@ -392,10 +387,8 @@ async function init() {
             return;
           }
           const hostChanged = room && payload.new.host_id !== room.host_id;
-          const modeChanged = room && itemMode(payload.new) !== itemMode(room);
           room = payload.new;
-          if (modeChanged) { searchProvider = roomMode() === "video" ? LISTENING.videoProvider : searchProvider; searchResults = []; }
-          if (hostChanged || modeChanged) { renderRoom(); void heartbeatMember(); }
+          if (hostChanged) { renderRoom(); void heartbeatMember(); }
           else { renderRoomState(); }
           syncPlayer();
         })
@@ -437,18 +430,15 @@ async function init() {
           ${isHost() ? `<button type="button" class="listen-btn" data-end>End room</button>` : ""}
         </div>
       </div>
-      <div class="listen-tabs listen-mode-tabs" role="tablist" aria-label="Room mode">
-        ${LISTENING.modes.map((item) => `<button type="button" role="tab" class="listen-tab" data-room-mode="${item.id}" aria-selected="${item.id === roomMode()}">${esc(item.label)}</button>`).join("")}
-      </div>
       <div data-now></div>
       <div class="listen-controls listen-playback" data-controls></div>
       <p class="listen-status" data-status role="status"></p>
-      <h3 class="listen-section-title">${roomMode() === "video" ? "Watch something" : "Play something"}</h3>
+      <h3 class="listen-section-title">Play something</h3>
       <div class="listen-tabs" role="tablist" aria-label="Search provider">
-        ${LISTENING.searchProviders.filter((item) => roomMode() !== "video" || item.id === LISTENING.videoProvider).map((item) => `<button type="button" role="tab" class="listen-tab" data-search-tab="${item.id}" aria-selected="${item.id === searchProvider}">${esc(item.label)}</button>`).join("")}
+        ${LISTENING.searchProviders.map((item) => `<button type="button" role="tab" class="listen-tab" data-search-tab="${item.id}" aria-selected="${item.id === searchProvider}">${esc(item.label)}</button>`).join("")}
       </div>
       <form class="listen-form" data-search>
-        <input name="query" type="search" autocomplete="off" placeholder="${esc(activeSearchMeta().placeholder)}" aria-label="Search ${modeMeta(roomMode()).itemLabel}s">
+        <input name="query" type="search" autocomplete="off" placeholder="${esc(activeSearchMeta().placeholder)}" aria-label="Search songs">
         <button class="listen-btn listen-btn-primary" type="submit">Search</button>
       </form>
       <p class="listen-status" data-search-status role="status">${esc(activeSearchMeta().note)}</p>
@@ -456,7 +446,7 @@ async function init() {
       <details class="listen-paste" data-paste>
         <summary>Paste a link instead</summary>
         <form class="listen-form" data-add>
-          <input name="link" type="url" inputmode="url" placeholder="${esc(modeMeta(roomMode()).pastePlaceholder)}" aria-label="Track link" required>
+          <input name="link" type="url" inputmode="url" placeholder="${esc(LISTENING.pastePlaceholder)}" aria-label="Track link" required>
           <button class="listen-btn listen-btn-primary" type="submit" data-action="play">Play now</button>
           <button class="listen-btn" type="submit" data-action="queue">Add to queue</button>
         </form>
@@ -473,7 +463,6 @@ async function init() {
         <button class="listen-btn listen-btn-primary" type="submit">Send</button>
       </form>
     </section>`;
-    root.querySelectorAll("[data-room-mode]").forEach((tab) => tab.addEventListener("click", () => void switchMode(tab.dataset.roomMode)));
     root.querySelector("[data-copy]")?.addEventListener("click", async (e) => {
       try { await navigator.clipboard.writeText(`${EXTERNAL_URLS.siteOrigin}/listen?room=${room.code}`); e.target.textContent = "Copied"; }
       catch { setStatus("Copy the room code instead: " + room.code); }
@@ -529,30 +518,28 @@ async function init() {
     const controls = root.querySelector("[data-controls]");
     if (!now || !controls || !room) return;
     if (!room.track_url) {
-      now.innerHTML = `<div class="listen-player${roomMode() === "video" ? " listen-player-video" : ""}"><div class="listen-player-empty">${esc(modeMeta(roomMode()).emptyText)}</div></div>`;
+      now.innerHTML = `<div class="listen-player"><div class="listen-player-empty">${esc(LISTENING.emptyText)}</div></div>`;
       controls.innerHTML = "";
       return;
     }
-    const nowMeta = `<div class="listen-now">${trackMetaHtml(room, ` · ${esc(modeMeta(roomMode()).label)}`)}</div>`;
+    const nowMeta = `<div class="listen-now">${trackMetaHtml(room)}</div>`;
     if (room.provider === "youtube") {
-      if (!now.querySelector("#listenPlayer")) now.innerHTML = `${nowMeta}<div class="listen-player${roomMode() === "video" ? " listen-player-video" : ""}" data-player-shell><div id="listenPlayer"></div></div>`;
+      if (!now.querySelector("#listenPlayer")) now.innerHTML = `${nowMeta}<div class="listen-player" data-player-shell><div id="listenPlayer"></div></div>`;
       else {
-        now.querySelector("[data-player-shell]")?.classList.toggle("listen-player-video", roomMode() === "video");
         const meta = now.querySelector(".listen-now");
-        if (meta) meta.innerHTML = trackMetaHtml(room, ` · ${esc(modeMeta(roomMode()).label)}`);
+        if (meta) meta.innerHTML = trackMetaHtml(room);
       }
       if (playerReady && player?.getVideoData?.().video_id !== room.video_id) loadVideo();
     } else {
       now.innerHTML = `<div class="listen-note"><div class="listen-now">${trackMetaHtml(room)}</div>
-        <p>${roomMode() === "video" ? "This is a Spotify song. Switch to Music, or search for a YouTube video above." : `Open it in your own app, then press play when the timer starts. Audio cannot be streamed from ${esc(providerLabel[room.provider])} to other people.`}</p>
+        <p>Open it in your own app, then press play when the timer starts. Audio cannot be streamed from ${esc(providerLabel[room.provider])} to other people.</p>
         <a class="listen-btn listen-btn-primary" href="${esc(room.track_url)}" target="_blank" rel="noopener">Open in ${esc(providerLabel[room.provider])}</a></div>`;
     }
     controls.innerHTML = `
       <button type="button" class="listen-btn listen-btn-primary" data-toggle>${room.is_playing ? "Pause" : "Play"}</button>
-      <button type="button" class="listen-btn" data-next ${queue.some((q) => itemMode(q) === roomMode()) ? "" : "disabled"}>Next</button>
+      <button type="button" class="listen-btn" data-next ${queue.length ? "" : "disabled"}>Next</button>
       <button type="button" class="listen-btn" data-vote-skip aria-pressed="${skipVotes.some((v) => v.user_id === user.id)}">Vote skip ${skipVotes.length}/${votesNeeded()}</button>
-      <button type="button" class="listen-btn" data-loop aria-pressed="${Boolean(room.is_loop)}">Loop ${room.is_loop ? "on" : "off"}</button>
-      ${room.provider === "youtube" ? `<button type="button" class="listen-btn" data-fullscreen>Fullscreen</button>` : ""}
+      ${room.provider === "youtube" ? `<button type="button" class="listen-btn" data-fullscreen>Fullscreen video</button>` : ""}
       <span class="listen-time" data-clock>${fmt(expectedPosition())}</span>
       ${room.provider === "youtube" ? `<input type="range" min="0" max="100" value="0" data-seek aria-label="Seek">` : ""}
       <span class="listen-time" data-duration></span>
@@ -560,8 +547,6 @@ async function init() {
     controls.querySelector("[data-toggle]")?.addEventListener("click", () => void togglePlay());
     controls.querySelector("[data-next]")?.addEventListener("click", () => void playNext());
     controls.querySelector("[data-vote-skip]")?.addEventListener("click", () => void voteSkip());
-    controls.querySelector("[data-loop]")?.addEventListener("click", () =>
-      void setState({ is_loop: !room.is_loop, position_seconds: expectedPosition() }));
     controls.querySelector("[data-fullscreen]")?.addEventListener("click", () => void toggleFullscreen());
     controls.querySelector("[data-seek]")?.addEventListener("change", (e) => {
       const duration = player?.getDuration?.() || 0;
@@ -578,14 +563,6 @@ async function init() {
       if (seek && duration && document.activeElement !== seek)
         seek.value = String(Math.min(100, (expectedPosition() / duration) * 100));
     }, LISTENING.clockMs);
-  }
-
-  async function switchMode(mode) {
-    if (!room || !LISTENING.modes.some((item) => item.id === mode) || mode === roomMode()) return;
-    searchProvider = mode === "video" ? LISTENING.videoProvider : searchProvider;
-    searchResults = [];
-    await setState({ mode, is_playing: false, position_seconds: expectedPosition() });
-    if (roomMode() === mode) { renderRoom(); setStatus(mode === "video" ? "Watch Party on — search for a video." : "Music on — search for a song."); }
   }
 
   async function toggleFullscreen() {
@@ -644,7 +621,7 @@ async function init() {
       }
       searchResults = data.results ?? [];
       renderResults();
-      setSearchStatus(searchResults.length ? activeSearchMeta().note : `No ${modeMeta(roomMode()).itemLabel}s found. Try another search.`);
+      setSearchStatus(searchResults.length ? activeSearchMeta().note : "No songs found. Try another search.");
     } catch (error) {
       if (seq !== searchSeq || error.name === "AbortError") return;
       searchResults = []; renderResults();
@@ -672,24 +649,23 @@ async function init() {
       if (!result) return;
       void addParsedTrack(
         { provider: result.provider, videoId: result.provider === "youtube" ? result.id : null, url: result.url,
-          title: result.title, subtitle: result.subtitle, thumbnail: result.thumbnail, durationSeconds: result.durationSeconds ?? null, mode: roomMode() },
+          title: result.title, subtitle: result.subtitle, thumbnail: result.thumbnail, durationSeconds: result.durationSeconds ?? null },
         result.provider === "youtube" ? "play" : "queue");
     }));
     el.querySelectorAll("[data-result-queue]").forEach((btn) => btn.addEventListener("click", () => {
       const result = searchResults[Number(btn.dataset.resultQueue)];
       if (result) void addParsedTrack({ provider: result.provider,
         videoId: result.provider === "youtube" ? result.id : null, url: result.url,
-        title: result.title, subtitle: result.subtitle, thumbnail: result.thumbnail, durationSeconds: result.durationSeconds ?? null, mode: roomMode() }, "queue");
+        title: result.title, subtitle: result.subtitle, thumbnail: result.thumbnail, durationSeconds: result.durationSeconds ?? null }, "queue");
     }));
   }
 
   async function addTrack(raw, action) {
     const parsed = parseLink(raw);
-    if (!parsed || (roomMode() === "video" && parsed.provider !== LISTENING.videoProvider)) {
-      setStatus(roomMode() === "video" ? "Paste a YouTube video link for Watch Party." : "That link is not YouTube or Spotify.");
+    if (!parsed) {
+      setStatus("That link is not YouTube or Spotify.");
       return;
     }
-    parsed.mode = roomMode();
     try {
       const endpoint = parsed.provider === "youtube" ? EXTERNAL_URLS.youtubeOembed : EXTERNAL_URLS.spotifyOembed;
       const response = await fetch(`${endpoint}${encodeURIComponent(parsed.url)}`);
@@ -704,25 +680,21 @@ async function init() {
   }
 
   async function addParsedTrack(parsed, action) {
-    parsed = { ...parsed, mode: itemMode(parsed.mode ? parsed : { mode: roomMode() }) };
-    if (parsed.mode === "video" && parsed.provider !== LISTENING.videoProvider) {
-      setStatus("Watch Party needs a YouTube video."); return;
-    }
     const key = trackKey(parsed);
     if (action === "queue" && (trackKey(room) === key || queue.some((q) => trackKey(q) === key))) {
       setStatus("Already in the room — duplicates are skipped."); return;
     }
     if (action === "play") {
-      await setState({ mode: parsed.mode, provider: parsed.provider, video_id: parsed.videoId,
+      await setState({ provider: parsed.provider, video_id: parsed.videoId,
         track_url: parsed.url, track_title: parsed.title ?? null,
         track_subtitle: parsed.subtitle ?? null, track_thumbnail: parsed.thumbnail ?? null,
         track_duration_seconds: parsed.durationSeconds ?? null,
         is_playing: true, position_seconds: 0 });
-      setStatus(parsed.mode === "video" ? "Watching together." : "Playing for everyone.");
+      setStatus("Playing for everyone.");
       return;
     }
     const { error } = await supabase.from(TABLES.listeningQueue).insert({
-      room_code: room.code, added_by: user.id, added_by_name: displayName, mode: parsed.mode,
+      room_code: room.code, added_by: user.id, added_by_name: displayName,
       provider: parsed.provider, video_id: parsed.videoId, track_url: parsed.url,
       track_title: parsed.title ?? null, track_subtitle: parsed.subtitle ?? null,
       track_thumbnail: parsed.thumbnail ?? null,
@@ -743,16 +715,16 @@ async function init() {
   }
 
   async function playNext() {
-    const item = queue.find((q) => itemMode(q) === roomMode()) ?? null;
+    const item = queue[0] ?? null;
     if (!item) {
       setStatus(queue.length
-        ? `No ${modeMeta(roomMode()).itemLabel}s queued — switch mode or add one.`
+        ? "No songs queued — add one."
         : "Queue is empty.");
       return;
     }
     const { error } = await supabase.from(TABLES.listeningQueue).delete().eq("id", item.id);
     if (error) { setStatus("Could not skip. Try again."); return; }
-    await setState({ mode: itemMode(item), provider: item.provider, video_id: item.video_id,
+    await setState({ provider: item.provider, video_id: item.video_id,
       track_url: item.track_url, track_title: item.track_title ?? null,
       track_subtitle: item.track_subtitle ?? null, track_thumbnail: item.track_thumbnail ?? null,
       track_duration_seconds: item.duration_seconds ?? null,
@@ -786,23 +758,23 @@ async function init() {
         ? `${queue.length} item${queue.length === 1 ? "" : "s"}${known ? ` · ${fmtTotal(known)}${unknown ? "+" : ""}` : ""}` : "";
     }
     const next = root.querySelector("[data-next]");
-    if (next) next.disabled = !queue.some((q) => itemMode(q) === roomMode());
+    if (next) next.disabled = !queue.length;
     const el = root.querySelector("[data-queue]");
     if (!el) return;
     el.innerHTML = queue.map((item, index) => `<li>
-      <span class="listen-queue-main">${trackMetaHtml(item, ` · ${esc(modeMeta(item.mode).label)}${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""} · added by ${esc(item.added_by_name)}`)}</span>
+      <span class="listen-queue-main">${trackMetaHtml(item, `${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""} · added by ${esc(item.added_by_name)}`)}</span>
       <span class="listen-queue-actions">
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="-1" ${index === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="1" ${index === queue.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
         <button type="button" class="listen-btn" data-play-queued="${item.id}">Play</button>
         <button type="button" class="listen-btn" data-remove-queued="${item.id}">Remove</button>
-      </span></li>`).join("") || `<li><span>Queue is empty. Anyone can add a ${modeMeta(roomMode()).itemLabel}.</span></li>`;
+      </span></li>`).join("") || `<li><span>Queue is empty. Anyone can add a song.</span></li>`;
     el.querySelectorAll("[data-play-queued]").forEach((btn) => btn.addEventListener("click", async () => {
       const item = queue.find((q) => q.id === btn.dataset.playQueued);
       if (!item) return;
       const { error } = await supabase.from(TABLES.listeningQueue).delete().eq("id", item.id);
       if (error) { setStatus("Could not play that song. Try again."); return; }
-      await setState({ mode: itemMode(item), provider: item.provider, video_id: item.video_id,
+      await setState({ provider: item.provider, video_id: item.video_id,
         track_url: item.track_url, track_title: item.track_title ?? null,
         track_subtitle: item.track_subtitle ?? null, track_thumbnail: item.track_thumbnail ?? null,
         track_duration_seconds: item.duration_seconds ?? null,
@@ -911,13 +883,13 @@ async function init() {
     const el = root.querySelector("[data-history]");
     if (!el) return;
     el.innerHTML = playedHistory.map((item) => `<li>
-      <span class="listen-queue-main">${trackMetaHtml(item, ` · ${esc(modeMeta(item.mode).label)}${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""}`)}</span>
+      <span class="listen-queue-main">${trackMetaHtml(item, `${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""}`)}</span>
       <span class="listen-queue-actions">
         <button type="button" class="listen-btn" data-requeue="${item.id}">Queue again</button>
       </span></li>`).join("") || `<li><span>Nothing played yet.</span></li>`;
     el.querySelectorAll("[data-requeue]").forEach((btn) => btn.addEventListener("click", () => {
       const item = playedHistory.find((h) => h.id === btn.dataset.requeue);
-      if (item) void addParsedTrack({ mode: itemMode(item), provider: item.provider, videoId: item.video_id,
+      if (item) void addParsedTrack({ provider: item.provider, videoId: item.video_id,
         url: item.track_url, title: item.track_title, subtitle: item.track_subtitle,
         thumbnail: item.track_thumbnail, durationSeconds: item.duration_seconds }, "queue");
     }));
@@ -987,9 +959,8 @@ async function init() {
           player.pauseVideo();
           void (async () => {
             try {
-              if (room.is_loop) await setState({ is_playing: true, position_seconds: 0 });
-              else if (queue.some((q) => itemMode(q) === roomMode())) await playNext();
-              // Empty queue + loop off: stop paused at 0, never replay.
+              if (queue.length) await playNext();
+              // Empty queue: stop paused at 0, never replay.
               else await setState({ is_playing: false, position_seconds: 0 });
             } finally { endedHandling = false; }
           })();

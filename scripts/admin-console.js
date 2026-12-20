@@ -1406,7 +1406,6 @@ function scheduleJamReload() {
 }
 
 const JAM_PROVIDER_LABELS = { youtube: "YouTube", spotify: "Spotify" };
-const JAM_MODE_LABELS = { music: "Music", video: "Watch Party" };
 
 async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");
@@ -1427,13 +1426,6 @@ async function loadJamAdmin(refresh = false) {
   summary.innerHTML = `
     ${statCards([
       ["Active rooms", stats.active_rooms ?? 0],
-      ["Music rooms now", stats.music_rooms_now ?? 0],
-      ["Watch Party rooms now", stats.watch_party_rooms_now ?? 0],
-      ["Mode switches", stats.mode_switches ?? 0],
-      ["Songs queued", stats.songs_queued ?? 0],
-      ["Songs played", stats.songs_played ?? 0],
-      ["Videos queued", stats.videos_queued ?? 0],
-      ["Videos played", stats.videos_played ?? 0],
       ["Rooms created", stats.total_rooms ?? 0],
       ["Rooms today", stats.rooms_today ?? 0],
       ["Listeners now", stats.listeners_now ?? 0],
@@ -1446,15 +1438,12 @@ async function loadJamAdmin(refresh = false) {
       ["Skip votes", stats.skip_votes ?? 0],
       ["Host transfers", stats.host_transfers ?? 0],
     ])}
-    <h3 class="admin-subheading">Mode split</h3>
-    <div class="admin-chip-row">${(stats.mode_split ?? []).map((row) =>
-      `<span class="access-log-path">${escapeHtml(JAM_MODE_LABELS[row.mode] ?? row.mode)} · ${row.tracks} items</span>`).join("") || "<span>No items yet.</span>"}</div>
     <h3 class="admin-subheading">Platform split</h3>
     <div class="admin-chip-row">${(stats.platform_split ?? []).map((row) =>
       `<span class="access-log-path">${escapeHtml(JAM_PROVIDER_LABELS[row.provider] ?? row.provider)} · ${row.tracks} tracks${platformTotal ? ` (${Math.round((row.tracks / platformTotal) * 100)}%)` : ""}</span>`).join("") || "<span>No tracks yet.</span>"}</div>
     <h3 class="admin-subheading">Top tracks</h3>
     <div class="admin-chip-row">${(stats.top_tracks ?? []).map((row) =>
-      `<span class="access-log-path">${escapeHtml(JAM_MODE_LABELS[row.mode] ?? "Music")} · ${escapeHtml(JAM_PROVIDER_LABELS[row.provider] ?? row.provider ?? "")} · ${escapeHtml(row.track_title || row.track_url)} · ${row.plays}×</span>`).join("") || "<span>No tracks yet.</span>"}</div>
+      `<span class="access-log-path">${escapeHtml(JAM_PROVIDER_LABELS[row.provider] ?? row.provider ?? "")} · ${escapeHtml(row.track_title || row.track_url)} · ${row.plays}×</span>`).join("") || "<span>No tracks yet.</span>"}</div>
     <h3 class="admin-subheading">Top hosts</h3>
     <div class="admin-chip-row">${(stats.top_hosts ?? []).map((row) =>
       `<span class="access-log-path">${escapeHtml(row.host_name)} · ${row.rooms} rooms</span>`).join("") || "<span>No rooms yet.</span>"}</div>
@@ -1474,7 +1463,6 @@ async function loadJamAdmin(refresh = false) {
         <div class="admin-user-headline">
           <strong>Room ${escapeHtml(room.code)}</strong>
           <span class="admin-username-pill">Host: ${escapeHtml(room.host_name)}</span>
-          <span class="access-log-path">${escapeHtml(JAM_MODE_LABELS[room.mode] ?? "Music")}</span>
           <span class="access-log-path">${room.is_playing ? "Playing" : "Paused"}${room.provider ? ` · ${escapeHtml(JAM_PROVIDER_LABELS[room.provider] ?? room.provider)}` : ""}</span>
         </div>
         <small>${room.track_url ? escapeHtml(room.track_title || room.track_url) : "Nothing playing yet"}
@@ -1487,22 +1475,11 @@ async function loadJamAdmin(refresh = false) {
         </div>
       </div>
       <div class="admin-data-actions">
-        <button type="button" data-jam-mode="${escapeHtml(room.code)}" data-next-mode="${room.mode === "video" ? "music" : "video"}">Switch to ${room.mode === "video" ? "Music" : "Watch Party"}</button>
         <button type="button" class="admin-danger-btn" data-close-jam="${escapeHtml(room.code)}">Close room</button>
       </div>`;
     return row;
   }));
   if (!rooms.length) list.innerHTML = "<p>No active Jam rooms right now.</p>";
-  list.querySelectorAll("[data-jam-mode]").forEach((button) =>
-    button.addEventListener("click", async () => {
-      const code = button.dataset.jamMode;
-      const nextMode = button.dataset.nextMode;
-      if (!confirm(`Switch Jam room ${code} to ${JAM_MODE_LABELS[nextMode]}? Playback will pause.`)) return;
-      button.disabled = true;
-      const { error } = await supabase.rpc("admin_set_jam_mode", { p_code: code, p_mode: nextMode });
-      if (error) { button.disabled = false; alert(`Could not switch the room mode: ${error.message}`); return; }
-      void loadJamAdmin(true);
-    }));
   list.querySelectorAll("[data-close-jam]").forEach((button) =>
     button.addEventListener("click", async () => {
       const code = button.dataset.closeJam;

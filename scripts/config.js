@@ -122,12 +122,8 @@ export const AVATAR_PRESETS = [
 
 // Jam: host-synced playback, rooms auto-expire.
 export const LISTENING = {
-  modes: [
-    { id: "music", label: "Music", itemLabel: "song", searchPlaceholder: "Search songs on YouTube", searchNote: "Tap a result to play it here, synced for everyone.", pastePlaceholder: "Paste a YouTube or Spotify link", emptyText: "Nothing playing yet. Search for a song below." },
-    { id: "video", label: "Watch Party", itemLabel: "video", searchPlaceholder: "Search videos on YouTube", searchNote: "Tap a result to watch it here, synced for everyone.", pastePlaceholder: "Paste a YouTube video link", emptyText: "Nothing playing yet. Search for a video below." },
-  ],
-  defaultMode: "music",
-  videoProvider: "youtube",
+  pastePlaceholder: "Paste a YouTube or Spotify link",
+  emptyText: "Nothing playing yet. Search for a song below.",
   codeLength: 6,
   codeAlphabet: "0123456789",
   codeAttempts: 5,
