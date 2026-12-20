@@ -22,6 +22,7 @@ export const TABLES = {
   splitSharedSettlements: "split_shared_settlements",
   codingProfiles: "coding_profiles",
   sitePageViews: "site_page_views",
+  busLiveShares: "bus_live_shares",
 };
 export const STORAGE_KEYS = {
   theme: "lnmiit-theme",
@@ -58,6 +59,16 @@ export const EXTERNAL_URLS = {
   supabaseUrl: "https://xlepegdbvdrtyvjzhgxm.supabase.co",
   supabaseLib: "https://esm.sh/@supabase/supabase-js@2",
   googleMapsSearch: "https://www.google.com/maps/search/?api=1&query=",
+  googleMapsEmbed: "https://www.google.com/maps?q=",
+};
+// Bus Live Share: opt-in rider location, no history kept.
+export const BUS_LIVE = {
+  routes: ["LNMIIT \u2192 Raja Park", "LNMIIT \u2192 Ajmeri Gate", "Raja Park \u2192 LNMIIT", "Ajmeri Gate \u2192 LNMIIT"],
+  expiryMs: 90 * 60 * 1000,
+  staleMs: 2 * 60 * 1000,
+  pollMs: 15 * 1000,
+  minUpdateMs: 10 * 1000,
+  mapZoom: 14,
 };
 export const AVATAR_PRESETS = [
   {
@@ -94,5 +105,5 @@ export const AVATAR_PRESETS = [
 export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000 };
 export const LIMITS = { messagePageSize: 50, searchResults: 20 };
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, STORAGE_KEYS, TIMEOUTS, LIMITS, WEATHER, EXTERNAL_URLS, AVATAR_PRESETS };
+  window.DayBoardConfig = { TABLES, STORAGE_KEYS, TIMEOUTS, LIMITS, WEATHER, EXTERNAL_URLS, AVATAR_PRESETS, BUS_LIVE };
 }

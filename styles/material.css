@@ -334,6 +334,7 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 .quick-access,
 .campus-dashboard,
 .next-bus,
+.bus-live,
 .course-panel,
 .map-frame,
 .menu-day-card,
@@ -776,6 +777,32 @@ footer,
   margin: 0 0 6px;
 }
 .next-bus-detail { color: var(--muted); font-size: 13px; margin: 0; }
+
+/* Bus Live Share (inside Bus section) */
+.bus-live { padding: var(--space-5) 22px; margin-bottom: 34px; }
+.bus-live-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); flex-wrap: wrap; }
+.bus-live h2 { font-size: clamp(22px, 3.6vw, 32px); letter-spacing: -1.1px; line-height: 1.1; margin: 0 0 6px; }
+.bus-live-count { border: 1px solid var(--glass-border-subtle); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-3); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.bus-live-controls { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: end; margin-top: var(--space-4); }
+.bus-live-route { display: grid; gap: var(--space-1); font-size: 13px; color: var(--muted); flex: 1 1 220px; }
+.bus-live-route select { min-height: 44px; border-radius: var(--radius-pill); border: 1px solid var(--glass-border-subtle); background: var(--glass); color: var(--ink); padding: 0 var(--space-4); font-size: 16px; backdrop-filter: var(--glass-blur-sm); -webkit-backdrop-filter: var(--glass-blur-sm); }
+.bus-live-share { min-height: 44px; border-radius: var(--radius-pill); border: 1px solid var(--ok-border); background: var(--ok-bg); color: var(--ok); padding: 0 var(--space-5); font-weight: 700; cursor: pointer; }
+.bus-live-share.is-sharing { border-color: var(--danger-border); background: var(--danger-bg); color: var(--red); }
+.bus-live-share:disabled { opacity: .5; cursor: default; }
+.bus-live-status { color: var(--muted); font-size: 13px; min-height: 18px; margin: var(--space-3) 0 0; }
+.bus-live-map { margin-top: var(--space-3); border-radius: var(--radius-lg); overflow: hidden; }
+.bus-live-map iframe { width: 100%; height: 320px; border: 0; display: block; }
+.bus-live-list { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.bus-live-rider { display: flex; align-items: center; gap: var(--space-3); border: 1px solid var(--glass-border-subtle); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); background: var(--glass); backdrop-filter: var(--glass-blur-sm); -webkit-backdrop-filter: var(--glass-blur-sm); }
+.bus-live-rider.is-stale { opacity: .45; }
+.bus-live-dot { width: 10px; height: 10px; border-radius: var(--radius-pill); background: var(--ok); flex: none; }
+.bus-live-rider.is-stale .bus-live-dot { background: var(--muted); }
+.bus-live-rider-main { display: grid; flex: 1; min-width: 0; }
+.bus-live-rider-main small { color: var(--muted); }
+.bus-live-open { color: var(--accent); font-weight: 700; font-size: 13px; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+.bus-live-empty { color: var(--muted); font-size: 13px; padding: var(--space-2) 0; }
+@media (max-width: 700px) { .bus-live { padding: var(--space-4) 17px; margin-bottom: var(--space-6); } .bus-live-map iframe { height: 260px; } }
+
 .schedule-section { margin-top: 38px; }
 .schedule-section h2 { font-size: 24px; letter-spacing: -1px; margin: 0 0 7px; }
 .schedule-note { color: var(--muted); font: 12px var(--font-mono); margin: 0 0 var(--space-4); }

@@ -26,6 +26,10 @@ export const SITE_SECTIONS = [
     navigation: { path: "bus-timings.html", label: "Bus", orderable: true },
   },
   {
+    id: "bus-live", title: "Bus Live Share", trackTraffic: false,
+    visibilityKey: "bus-live", visibilityControl: true,
+  },
+  {
     id: "campus-map", path: "/campus-map", title: "Campus map", trackTraffic: true,
     visibilityKey: "campus-map", visibilityControl: true,
     navigation: { path: "campus-map.html", label: "Map", orderable: true },
