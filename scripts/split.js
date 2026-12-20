@@ -9,7 +9,7 @@
 // Until those migrations are run, everything falls back to local.
 import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js";
 import { TABLES, STORAGE_KEYS } from "./config.js";
-import { gateUsername } from "./username-gate.js";
+import { ensureUsername } from "./username-gate.js";
 
 const STORAGE_KEY = STORAGE_KEYS.splitSpend;
 
@@ -83,12 +83,7 @@ async function initSync() {
       return;
     }
     void loadSplitSettings();
-    void gateUsername({
-      supabase, user: sessionData.session.user,
-      mount: byId("splitFriendForm")?.closest(".split-card"),
-      feature: "Split with linked friends",
-      onReady: (saved) => { ownProfile = saved; void loadOwnProfile(); },
-    });
+    void ensureUsername({ supabase, user: sessionData.session.user });
     void loadOwnProfile();
     void refreshFriendProfiles();
     void loadShared();
@@ -580,8 +575,11 @@ byId("splitFriendForm").addEventListener("submit", async (event) => {
   if (!raw) return;
   if (raw.startsWith("@")) {
     if (!ownProfile?.username) {
-      message.textContent = "Create your @username above before adding linked friends.";
-      document.querySelector(".username-gate input")?.focus();
+      await ensureUsername({ supabase, user: { id: userId } });
+      await loadOwnProfile();
+    }
+    if (!ownProfile?.username) {
+      message.textContent = "Your @username is still being set up. Try again in a moment.";
       return;
     }
     const username = raw.replace(/^@+/, "").toLowerCase();

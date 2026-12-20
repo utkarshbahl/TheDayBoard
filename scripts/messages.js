@@ -2,7 +2,7 @@ import { supabase } from "./supabase.js";
 import { sendPushEvent } from "./push-notifications.js?v=1";
 import { getInitials, isSafeAvatarUrl } from "./profile-utils.js";
 import { TABLES } from "./config.js";
-import { gateUsername } from "./username-gate.js";
+import { ensureUsername } from "./username-gate.js";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -948,11 +948,7 @@ if (list) {
       });
     };
     syncFeatureControls();
-    canSendMessages = await gateUsername({
-      supabase, user: session.user,
-      mount: document.querySelector(".people-page") || layout?.parentElement,
-      block: [layout], feature: "Messages",
-    });
+    canSendMessages = await ensureUsername({ supabase, user: session.user });
     profilePrompt.hidden = true;
     updateComposerState();
     if (enabledResult.data?.value === "false") { status.textContent = "Private messages are currently unavailable."; form.hidden = true; }

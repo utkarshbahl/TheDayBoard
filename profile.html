@@ -5,16 +5,7 @@
   <title>Profile | TheDayBoard</title>
   <meta name="description" content="Personalize your profile photo, display name, and unique username on TheDayBoard.">
   <script src="scripts/site-shell.js?v=20261220-wallpaper" data-shell="head"></script>
-  
-  
-  
-  
-  
-  
-  
-  
-  <link rel="stylesheet" href="styles/onboarding.css?v=2">
-  <link rel="stylesheet" href="styles/profile.css?v=20261220-clear-glass">
+  <link rel="stylesheet" href="styles/profile.css?v=20261220-profile-fit">
   <link rel="stylesheet" href="styles/offline-prompt.css?v=2">
   <script defer src="scripts/offline-prompt.js?v=1"></script>
   
@@ -34,7 +25,7 @@
           <div class="signin-highlights">
             <div class="signin-highlight">
               <strong>Photo</strong>
-              <span>Upload, crop, or pick a badge</span>
+              <span>Upload, crop, or use initials</span>
             </div>
             <div class="signin-highlight">
               <strong>Display Name</strong>
@@ -67,7 +58,6 @@
             <p class="profile-subtitle">Set your profile photo, display name, and a unique handle for TheDayBoard.</p>
           </div>
           <div class="profile-header-actions">
-            <button id="replayOnboardingTutorial" class="profile-back-link profile-tutorial-replay" type="button" hidden>Replay site tour</button>
             <a id="profileBackLink" class="profile-back-link" href="index.html">← Back to home</a>
           </div>
         </header>
@@ -139,11 +129,6 @@
                 <button id="useGooglePhotoBtn" type="button" class="profile-secondary-btn" hidden>Use Google photo</button>
                 <button id="removeAvatarBtn" type="button" class="profile-secondary-btn">Use initials only</button>
               </div>
-
-              <div class="profile-presets-block">
-                <span class="profile-presets-label">OR PICK A DAYBOARD BADGE</span>
-                <div id="avatarPresetsGrid" class="avatar-presets-grid" role="group" aria-label="Preset profile badges"></div>
-              </div>
             </section>
 
             <section class="profile-section" aria-labelledby="identitySectionTitle">
@@ -202,6 +187,18 @@
             </div>
           </form>
         </div>
+
+        <section class="profile-danger-card" aria-labelledby="deleteAccountTitle">
+          <div>
+            <h2 id="deleteAccountTitle">Delete account</h2>
+            <p>Permanently deletes your account, profile, messages, Jam rooms, split data and everything else tied to it. This cannot be undone.</p>
+          </div>
+          <div class="profile-danger-actions">
+            <input id="deleteAccountConfirm" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type DELETE to confirm" aria-label="Type DELETE to confirm account deletion">
+            <button id="deleteAccountBtn" type="button" class="profile-delete-btn" disabled>Delete my account</button>
+          </div>
+          <p id="deleteAccountMessage" class="field-feedback" role="status" aria-live="polite"></p>
+        </section>
       </div>
     </section>
   </main>
@@ -234,7 +231,7 @@
   <footer class="wrap site-footer-update" data-site-footer></footer>
 
   <script type="module" src="scripts/nav.js?v=20261220-polish"></script>
-  <script type="module" src="scripts/profile.js?v=3"></script>
+  <script type="module" src="scripts/profile.js?v=20261220-profile-fit"></script>
 
 </body>
 </html>

@@ -1,8 +1,6 @@
 import { EXTERNAL_URLS } from "./config.js";
 import { supabase } from "./supabase.js";
-import { getOnboardingTutorialEnabled, maybeStartOnboardingTutorial } from "./onboarding-tour.js?v=3";
 import {
-  AVATAR_PRESETS,
   clearCachedProfile,
   getInitials,
   isSafeAvatarUrl,
@@ -26,7 +24,6 @@ const el = {
   studio: document.querySelector("#profileStudio"),
   kicker: document.querySelector("#profileKicker"),
   backLink: document.querySelector("#profileBackLink"),
-  replayTutorialBtn: document.querySelector("#replayOnboardingTutorial"),
   syncState: document.querySelector("#profileSyncState"),
   previewAvatarImg: document.querySelector("#previewAvatarImg"),
   previewAvatarInitials: document.querySelector("#previewAvatarInitials"),
@@ -45,7 +42,6 @@ const el = {
   formAvatarInitials: document.querySelector("#formAvatarInitials"),
   useGooglePhotoBtn: document.querySelector("#useGooglePhotoBtn"),
   removeAvatarBtn: document.querySelector("#removeAvatarBtn"),
-  avatarPresetsGrid: document.querySelector("#avatarPresetsGrid"),
   displayNameInput: document.querySelector("#displayNameInput"),
   displayNameCount: document.querySelector("#displayNameCount"),
   displayNameFeedback: document.querySelector("#displayNameFeedback"),
@@ -65,6 +61,9 @@ const el = {
   cropCloseBtn: document.querySelector("#cropCloseBtn"),
   cropCancelBtn: document.querySelector("#cropCancelBtn"),
   cropApplyBtn: document.querySelector("#cropApplyBtn"),
+  deleteConfirm: document.querySelector("#deleteAccountConfirm"),
+  deleteBtn: document.querySelector("#deleteAccountBtn"),
+  deleteMessage: document.querySelector("#deleteAccountMessage"),
 };
 
 const params = new URLSearchParams(window.location.search);
@@ -114,40 +113,6 @@ function setAvatarVisual(imgNode, initialsNode, avatarUrl, initials) {
   }
 }
 
-function updatePresetHighlight() {
-  if (!el.avatarPresetsGrid) return;
-  el.avatarPresetsGrid.querySelectorAll(".avatar-preset-btn").forEach((btn) => {
-    btn.setAttribute("aria-pressed", String(btn.dataset.presetUrl === draftState.avatarUrl));
-  });
-}
-
-function renderPresets() {
-  if (!el.avatarPresetsGrid) return;
-  el.avatarPresetsGrid.innerHTML = "";
-  AVATAR_PRESETS.forEach((preset) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "avatar-preset-btn";
-    button.dataset.presetUrl = preset.url;
-    button.title = preset.label;
-    button.setAttribute("aria-label", `Use ${preset.label} badge`);
-    button.setAttribute("aria-pressed", "false");
-
-    const img = document.createElement("img");
-    img.src = preset.url;
-    img.alt = preset.label;
-    button.append(img);
-
-    button.addEventListener("click", () => {
-      draftState.avatarUrl = preset.url;
-      draftState.pendingAvatarBlob = null;
-      draftState.pendingAvatarDataUrl = "";
-      refreshPreview();
-    });
-    el.avatarPresetsGrid.append(button);
-  });
-}
-
 function isDirty() {
   return (
     draftState.displayName.trim() !== savedState.displayName ||
@@ -177,7 +142,6 @@ function refreshPreview() {
   el.syncState.textContent = dirty ? "Unsaved changes" : "Saved";
   el.syncState.dataset.dirty = String(dirty);
 
-  updatePresetHighlight();
 }
 
 function renderUsernameSuggestions(preferredBase = "") {
@@ -513,7 +477,6 @@ async function loadProfileForSession(session) {
   if (!session) {
     el.authGate.hidden = false;
     el.studio.hidden = true;
-    if (el.replayTutorialBtn) el.replayTutorialBtn.hidden = true;
     return;
   }
 
@@ -595,15 +558,6 @@ async function loadProfileForSession(session) {
     writeCachedProfile(session.user.id, dbProfile);
   }
 
-  const tutorialEnabled = await getOnboardingTutorialEnabled();
-  if (el.replayTutorialBtn) el.replayTutorialBtn.hidden = !tutorialEnabled;
-  if (!error && !dbProfile?.username && tutorialEnabled) {
-    const isProfileContinuation = params.get("onboarding") === "profile";
-    void maybeStartOnboardingTutorial(session, {
-      mode: isProfileContinuation ? "profile" : "full",
-      force: isProfileContinuation,
-    });
-  }
 }
 
 function normalizeCodingProfileInput(value, platform) {
@@ -764,9 +718,33 @@ async function handleSave(event) {
   }
 }
 
+// --- Delete own account ---
+el.deleteConfirm?.addEventListener("input", () => {
+  if (el.deleteBtn) el.deleteBtn.disabled = el.deleteConfirm.value.trim() !== "DELETE";
+});
+el.deleteBtn?.addEventListener("click", async () => {
+  if (!currentSession || el.deleteConfirm?.value.trim() !== "DELETE") return;
+  if (!window.confirm("Delete your account and all your data permanently? This cannot be undone.")) return;
+  el.deleteBtn.disabled = true;
+  el.deleteBtn.textContent = "Deleting...";
+  if (el.deleteMessage) el.deleteMessage.textContent = "";
+  const { error } = await supabase.rpc("delete_own_account");
+  if (error) {
+    el.deleteBtn.disabled = false;
+    el.deleteBtn.textContent = "Delete my account";
+    if (el.deleteMessage) {
+      el.deleteMessage.textContent = error.message || "Account could not be deleted. Try again.";
+      el.deleteMessage.dataset.tone = "error";
+    }
+    return;
+  }
+  clearCachedProfile();
+  await supabase.auth.signOut().catch(() => {});
+  window.location.assign("signin.html");
+});
+
 // --- Event Wiring ---
 
-renderPresets();
 wireCropperEvents();
 
 el.googleSignInBtn?.addEventListener("click", async () => {
@@ -856,14 +834,6 @@ el.usernameInput?.addEventListener("input", () => {
 });
 
 el.form?.addEventListener("submit", handleSave);
-el.replayTutorialBtn?.addEventListener("click", async () => {
-  if (!currentSession) return;
-  if (!(await getOnboardingTutorialEnabled())) {
-    el.replayTutorialBtn.hidden = true;
-    return;
-  }
-  await maybeStartOnboardingTutorial(currentSession, { force: true });
-});
 
 if (window.location.hash.includes("access_token") || window.location.search.includes("code=")) {
   history.replaceState(null, "", `${window.location.pathname}${safeReturnPath ? `?return=${encodeURIComponent(safeReturnPath)}` : ""}`);
@@ -876,7 +846,7 @@ const [{ data: { session } }, { data: uploadSetting }] = await Promise.all([
 if (uploadSetting?.value === "false" && el.avatarDropzone) {
   el.avatarDropzone.hidden = true;
   const note = document.querySelector(".profile-section-note");
-  if (note) note.textContent = "Custom uploads disabled by admin · Pick a badge or Google photo";
+  if (note) note.textContent = "Custom uploads disabled by admin · Use your Google photo or initials";
 }
 await loadProfileForSession(session);
 

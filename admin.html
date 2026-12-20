@@ -137,6 +137,12 @@
           <span>Account active (uncheck to suspend admin/portal access)</span>
         </label>
         <p id="adminUserModalMessage" class="admin-modal-message" role="status"></p>
+        <div class="admin-delete-user">
+          <strong>Delete user completely</strong>
+          <p>Permanently deletes this account and all its data (profile, messages, Jam rooms, split data). Type the user's email to confirm.</p>
+          <input id="modalDeleteUserConfirm" type="email" autocomplete="off" spellcheck="false" placeholder="Type user email to confirm" aria-label="Type user email to confirm deletion">
+          <button type="button" id="modalDeleteUserBtn" class="admin-danger-btn" disabled>Delete user</button>
+        </div>
         <div class="admin-modal-actions">
           <button type="button" id="adminUserModalCancel" class="admin-secondary-btn">Cancel</button>
           <button type="submit" id="adminUserModalSave" class="admin-primary-btn">Save profile</button>
@@ -183,7 +189,7 @@
 
   <footer class="wrap site-footer-update" data-site-footer></footer>
 
-  <script type="module" src="scripts/site-chrome.js?v=1"></script><script type="module" src="scripts/admin-console.js?v=20261220-jam-admin"></script>
+  <script type="module" src="scripts/site-chrome.js?v=1"></script><script type="module" src="scripts/admin-console.js?v=20261220-delete-user"></script>
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.update())).catch(() => {});

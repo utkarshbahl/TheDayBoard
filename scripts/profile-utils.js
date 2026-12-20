@@ -1,5 +1,3 @@
-import { AVATAR_PRESETS } from "./config.js";
-export { AVATAR_PRESETS };
 const PROFILE_CACHE_KEY = "dayboard-user-profile-v1";
 
 export const RESERVED_USERNAMES = new Set([
@@ -82,7 +80,7 @@ export function isSafeAvatarUrl(url) {
   if (!trimmed) return false;
   if (/^https?:\/\//i.test(trimmed)) return true;
   if (/^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(trimmed)) return true;
-  return AVATAR_PRESETS.some((preset) => preset.url === trimmed);
+  return false;
 }
 
 const sanitizeSlug = (value) =>

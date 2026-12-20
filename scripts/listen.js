@@ -5,7 +5,7 @@
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
 import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-fullscreen";
-import { gateUsername } from "./username-gate.js";
+import { ensureUsername } from "./username-gate.js";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -56,10 +56,7 @@ async function init() {
     root.innerHTML = `<section class="listen-card"><h2>Sign in first</h2><p>Rooms are for signed-in students so everyone in the room can queue safely.</p><p><a class="listen-btn listen-btn-primary" href="signin.html">Sign in</a></p></section>`;
     return;
   }
-  if (!(await gateUsername({
-    supabase, user, mount: root, block: [...root.children],
-    feature: "Jam", onReady: () => void init(),
-  }))) return;
+  await ensureUsername({ supabase, user });
   let displayName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Listener";
   const { data: profile } = await Promise.race([
     supabase.from(TABLES.userProfiles).select("display_name, username").eq("id", user.id).maybeSingle(),

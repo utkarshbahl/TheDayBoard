@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { EXTERNAL_URLS } from "./config.js";
-import { gateUsername } from "./username-gate.js";
+import { ensureUsername } from "./username-gate.js";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
@@ -115,12 +115,7 @@ document.querySelector("#refreshCodingBoard").addEventListener("click", () => {
 });
 
 const { data: { session: codingSession } } = await supabase.auth.getSession();
-const codingReady = !codingSession?.user || await gateUsername({
-  supabase, user: codingSession.user,
-  mount: document.querySelector(".coding-page"),
-  block: [document.querySelector(".coding-board")],
-  feature: "Coding leaderboard",
-});
-if (codingReady) {
+if (codingSession?.user) await ensureUsername({ supabase, user: codingSession.user });
+{
   await loadProfiles().catch((error) => { rows.innerHTML = `<tr><td colspan="7">Could not load leaderboard: ${escapeHTML(error.message)}</td></tr>`; });
 }

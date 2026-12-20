@@ -374,7 +374,6 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 .messages-layout,
 .laundry-watcher-card,
 .offline-page-links a,
-.onboarding-card,
 .cmdk-dialog,
 .notice-card {
   border: 1px solid var(--glass-border);
@@ -573,7 +572,6 @@ select:-webkit-autofill {
 .people-search button,
 .people-result button,
 .send-message-form button,
-.onboarding-actions .onboarding-next,
 .admin-modal-actions .admin-primary-btn {
   border-radius: var(--radius-pill);
   border: 1px solid transparent;
@@ -600,11 +598,6 @@ html[data-theme="dusk"] .eatery-menu-link,
 html[data-theme="dusk"] .people-search button,
 html[data-theme="dusk"] .people-result button,
 html[data-theme="dusk"] .send-message-form button,
-html[data-theme="dusk"] .onboarding-actions .onboarding-next {
-  background: var(--accent) !important;
-  color: var(--active-ink) !important;
-  border-color: var(--accent) !important;
-}
 
 .panel button:not(#signOut):hover,
 .signin-google:hover,
@@ -618,11 +611,6 @@ html[data-theme="dusk"] .onboarding-actions .onboarding-next {
 .lf-report-toggle:hover,
 .speed-test-actions button:hover:not(:disabled),
 .laundry-watcher-save:hover,
-.onboarding-actions .onboarding-next:hover {
-  transform: translateY(-1px);
-  filter:;
-  box-shadow: 0 10px 24px color-mix(in srgb,var(--ink) 22%,transparent);
-}
 
 .admin-secondary-btn,
 .profile-secondary-btn,
@@ -1828,7 +1816,7 @@ body .nav,body .dayboard-quick-nav{background:var(--glass);border-color:var(--gl
    these explicit surfaces had hardcoded radii, now token-driven. */
 body .nav{border-radius:var(--radius-xl)}
 body .dayboard-quick-nav{border-radius:var(--radius-pill)}
-body .service-card,body .signin-card,body .split-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .eatery-card,body .dashboard-card,body .desk-card,body .data-monitor-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .survey-card,body .survey-result-card,body .page-notices-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .landmark-card,body .map-frame,body .people-search,body .people-result,body .onboarding-card,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
+body .service-card,body .signin-card,body .split-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .eatery-card,body .dashboard-card,body .desk-card,body .data-monitor-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .survey-card,body .survey-result-card,body .page-notices-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .landmark-card,body .map-frame,body .people-search,body .people-result,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
 body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{border-radius:var(--radius-md)}
 
 /* Concentric segmented controls: outer radius = inner pill radius + padding */
@@ -1844,7 +1832,7 @@ body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),b
    primary/active/destructive/constructive controls keep solid fills. */
 body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 body .course-panel-heading,body .menu-day-header,body .route-group-header,body .schedule thead th,body .menu thead th,body .grade-tracker-table th,body .curriculum-compare-side>header,body .token-card,body .next-meal-card,body .sgpa-result,body .staff-section,body .academic-calendar,body .eatery-card-featured,body .service-card-featured,body .notice-card-featured,body .message-bubble.is-mine,body .date-tooltip{background:var(--glass);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-body .admin-modal-card,body .people-search,body .people-result,body .message-bubble,body .conversation-item,body .split-card,body .survey-card,body .club-card,body .eatery-card,body .cmdk-dialog,body .crop-modal-card,body .onboarding-card,body .profile-form-card,body .profile-id-card,body .data-monitor-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .admin-modal-card,body .people-search,body .people-result,body .message-bubble,body .conversation-item,body .split-card,body .survey-card,body .club-card,body .eatery-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .data-monitor-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 
 /* Overlays: clear glass, stronger blur + slight opacity for readable text */
 html body .campus-dropdown,html body .cmdk-dialog,html body .admin-modal-card,html body .crop-modal-card,html body .dayboard-message-toast,html body .dayboard-quick-nav .dayboard-nav-label,html body .date-tooltip,html body .message-actions summary,html body .message-actions button{background:var(--glass-overlay);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur-overlay);backdrop-filter:var(--glass-blur-overlay)}
@@ -1936,7 +1924,6 @@ html body .filter-tab.is-active,html body .semester-tab.is-active,html body .fil
 .section-kicker::before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--sky)}
 html body .weather-icon{color:var(--sky-deep)}
 .laundry-progress-fill{background:var(--sky)}
-.onboarding-progress span{background:var(--sky)}
 ::selection{background:var(--sky);color:var(--sky-ink)}
 
 /* Mobile top bar: inset to match page content padding, never edge-to-edge.

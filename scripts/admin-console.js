@@ -958,6 +958,13 @@ function openUserModal(userId) {
   byId("modalUserClearAvatar").checked = false;
   byId("modalUserActive").checked = user.is_active !== false;
   byId("adminUserModalMessage").textContent = "";
+  const deleteConfirm = byId("modalDeleteUserConfirm");
+  const deleteBtn = byId("modalDeleteUserBtn");
+  if (deleteConfirm) deleteConfirm.value = "";
+  if (deleteBtn) {
+    deleteBtn.disabled = true;
+    deleteBtn.textContent = user.id === currentAdminId ? "Use Profile to delete yourself" : "Delete user";
+  }
   byId("adminUserModal").hidden = false;
 }
 
@@ -967,6 +974,30 @@ function closeUserModal() {
 }
 
 function wireUserModal() {
+  byId("modalDeleteUserConfirm")?.addEventListener("input", (event) => {
+    const user = adminUsers.find((item) => item.id === editingUserId);
+    const btn = byId("modalDeleteUserBtn");
+    if (btn) btn.disabled = !user || user.id === currentAdminId || event.target.value.trim().toLowerCase() !== String(user.email || "").toLowerCase();
+  });
+  byId("modalDeleteUserBtn")?.addEventListener("click", async () => {
+    const user = adminUsers.find((item) => item.id === editingUserId);
+    const btn = byId("modalDeleteUserBtn");
+    const msg = byId("adminUserModalMessage");
+    if (!user || user.id === currentAdminId) return;
+    if (!window.confirm(`Delete ${user.email || user.display_name || "this user"} and all their data permanently? This cannot be undone.`)) return;
+    btn.disabled = true;
+    btn.textContent = "Deleting...";
+    const { error } = await supabase.rpc("admin_delete_user", { target_user_id: user.id });
+    if (error) {
+      btn.disabled = false;
+      btn.textContent = "Delete user";
+      msg.textContent = error.message || "User could not be deleted.";
+      return;
+    }
+    closeUserModal();
+    await loadUsers(true);
+    void loadPulseSummary();
+  });
   byId("adminUserModalClose")?.addEventListener("click", closeUserModal);
   byId("adminUserModalCancel")?.addEventListener("click", closeUserModal);
   byId("adminUserModalForm")?.addEventListener("submit", async (event) => {
@@ -2740,12 +2771,7 @@ function createSettingsPanel() {
           <label class="settings-toggle-card">
             <input id="avatarUploadsEnabledSetting" class="toggle-input" type="checkbox">
             <button class="toggle-button" type="button" data-toggle-for="avatarUploadsEnabledSetting">Allow photo uploads</button>
-            <span><strong>Custom profile photo uploads</strong><small>When off, users can still choose DayBoard badges, their Google photo, or initials.</small></span>
-          </label>
-          <label class="settings-toggle-card">
-            <input id="onboardingTutorialEnabledSetting" class="toggle-input" type="checkbox">
-            <button class="toggle-button" type="button" data-toggle-for="onboardingTutorialEnabledSetting">First-time tutorial</button>
-            <span><strong>Interactive website and profile tour</strong><small>Introduce new users to campus tools and remind them weekly until their profile is complete.</small></span>
+            <span><strong>Custom profile photo uploads</strong><small>When off, users can still use their Google photo or initials.</small></span>
           </label>
         </div>
       </section>
@@ -2969,7 +2995,6 @@ async function loadSettings() {
       "default_theme",
       "profile_setup_required",
       "profile_avatar_uploads_enabled",
-      "onboarding_tutorial_enabled",
       "private_message_retention_days",
       "private_message_history_page_size",
       "private_message_edit_window_minutes",
@@ -3003,7 +3028,6 @@ async function loadSettings() {
   byId("defaultThemeSetting").value = values.default_theme === "dusk" ? "dusk" : "light";
   byId("profileSetupRequiredSetting").checked = values.profile_setup_required !== "false";
   byId("avatarUploadsEnabledSetting").checked = values.profile_avatar_uploads_enabled !== "false";
-  byId("onboardingTutorialEnabledSetting").checked = values.onboarding_tutorial_enabled !== "false";
   byId("messageRetentionDaysSetting").value = values.private_message_retention_days || "7";
   byId("messageHistoryPageSizeSetting").value = values.private_message_history_page_size || "50";
   byId("messageEditWindowSetting").value = values.private_message_edit_window_minutes || "15";
@@ -3072,7 +3096,6 @@ async function saveSettings(event) {
     { key: "default_theme", value: byId("defaultThemeSetting").value },
     { key: "profile_setup_required", value: String(byId("profileSetupRequiredSetting").checked) },
     { key: "profile_avatar_uploads_enabled", value: String(byId("avatarUploadsEnabledSetting").checked) },
-    { key: "onboarding_tutorial_enabled", value: String(byId("onboardingTutorialEnabledSetting").checked) },
     { key: "private_message_retention_days", value: String(messageSettings.retentionDays) },
     { key: "private_message_history_page_size", value: String(messageSettings.historyPageSize) },
     { key: "private_message_edit_window_minutes", value: String(messageSettings.editWindowMinutes) },

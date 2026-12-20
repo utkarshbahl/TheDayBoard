@@ -1,5 +1,5 @@
 import { GAMES, STORAGE_KEYS, TABLES } from "./config.js";
-import { gateUsername } from "./username-gate.js";
+import { ensureUsername } from "./username-gate.js";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -53,12 +53,7 @@ void (async () => {
   const { data: { session } } = supabase
     ? await supabase.auth.getSession() : { data: { session: null } };
   if (!supabase || !session?.user) { usernameReady = true; return; }
-  usernameReady = await gateUsername({
-    supabase, user: session.user,
-    mount: document.querySelector(".games-page"),
-    block: [document.querySelector(".games-tabs"), ...panels],
-    feature: "Games",
-  });
+  usernameReady = await ensureUsername({ supabase, user: session.user });
   if (usernameReady) void heartbeatPresence();
 })();
 setInterval(() => { if (!document.hidden) void heartbeatPresence(); },

@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { TABLES } from "./config.js";
-import { gateUsername } from "./username-gate.js";
+import { ensureUsername } from "./username-gate.js";
 
 const form = document.querySelector("#peopleSearchForm");
 if (form) {
@@ -15,12 +15,8 @@ if (form) {
     form.querySelector("button").disabled = true;
     const link = document.createElement("a"); link.href = "signin.html?return=people.html"; link.textContent = "Sign in"; status.append(" ", link);
   } else {
-    const hasUsername = await gateUsername({
-      supabase, user: session.user,
-      mount: document.querySelector(".people-page"),
-      block: [form], feature: "People & Messages",
-    });
-    status.textContent = hasUsername ? "Search by exact username." : "Create your @username above to search and message.";
+    await ensureUsername({ supabase, user: session.user });
+    status.textContent = "Search by exact username.";
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const username = input.value.trim().replace(/^@+/, "").toLowerCase();
@@ -39,7 +35,7 @@ if (form) {
       const copy = document.createElement("div"); copy.className = "person-copy";
       const name = document.createElement("h2"); name.textContent = person.display_name || `@${person.username}`;
       const handle = document.createElement("p"); handle.textContent = `@${person.username}`; copy.append(name, handle);
-      const button = document.createElement("button"); button.type = "button"; button.textContent = hasUsername ? "Message" : "Create profile first";
+      const button = document.createElement("button"); button.type = "button"; button.textContent = "Message";
       button.disabled = setting.data?.value === "false" || person.id === session.user.id;
       if (person.id === session.user.id) button.textContent = "Your profile";
       if (setting.data?.value === "false") button.title = "Messaging is currently disabled.";

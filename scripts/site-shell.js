@@ -135,7 +135,7 @@
   // up forever).
   const LOADER_MAX_MS = 6000; // mirrors TIMEOUTS.loaderMaxMs in scripts/config.js
   const OVERLAY_SELECTOR =
-    ".cmdk-modal,.onboarding-scrim,.onboarding-card,.admin-modal,.crop-modal,.campus-menu-bubble";
+    ".cmdk-modal,.admin-modal,.crop-modal,.campus-menu-bubble";
   const installInteractionGuard = () => {
     if (window.__dayboardInteractionGuard) return;
     window.__dayboardInteractionGuard = true;
@@ -165,8 +165,6 @@
 
     const closeOverlays = () => {
       document.querySelectorAll(OVERLAY_SELECTOR).forEach((el) => { el.hidden = true; });
-      document.querySelectorAll(".onboarding-highlight,.onboarding-highlight-container")
-        .forEach((el) => el.classList.remove("onboarding-highlight", "onboarding-highlight-container"));
       document.querySelectorAll("dialog.photo-viewer[open]").forEach((el) => el.close());
       document.querySelectorAll(".campus-menu[open]").forEach((el) => { el.open = false; });
     };
