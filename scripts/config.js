@@ -33,6 +33,7 @@ export const STORAGE_KEYS = {
   curriculumSemester: "curriculum-semester",
   splitSpend: "thedayboard-split-spend-v1",
   weather: "thedayboard-lnmiit-weather-v1",
+  gamesTypingBest: "thedayboard-games-typing-best-v1",
 };
 // Weather is always LNMIIT, Jamdoli, Jaipur only (official coordinates
 // 26.93641, 75.92381) — never the visitor's location.
@@ -102,8 +103,22 @@ export const AVATAR_PRESETS = [
     url: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' fill='%2311151b'/%3E%3Ccircle cx='28' cy='26' r='32' fill='%23e6b866' fill-opacity='.22'/%3E%3Ccircle cx='64' cy='50' r='20' fill='%23f3eee6'/%3E%3Cpath d='M28 114c4-22 18-34 36-34s32 12 36 34' fill='%23e6b866'/%3E%3C/svg%3E",
   },
 ];
+
+// Games Corner settings and typing passages.
+export const GAMES = {
+  reactionMinDelayMs: 1200,
+  reactionMaxDelayMs: 4500,
+  stopRevealSeconds: 2,
+  typingPassages: [
+    "the quick brown fox jumps over the lazy dog while the morning sun rises over the quiet campus and students hurry to their first class of the day",
+    "a good habit is built one small step at a time and the secret is to keep going even when progress feels slow because steady effort always wins",
+    "she packed her bag with books and a bottle of water then walked across the green lawn toward the library to finish her notes before lunch",
+    "technology moves fast but clear thinking moves faster so take a breath read the question twice and write the simplest solution that works well",
+    "the train rolled into the station under a pale evening sky and travellers gathered their bags while vendors called out for hot tea and snacks",
+  ],
+};
 export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000 };
 export const LIMITS = { messagePageSize: 50, searchResults: 20 };
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, STORAGE_KEYS, TIMEOUTS, LIMITS, WEATHER, EXTERNAL_URLS, AVATAR_PRESETS, BUS_LIVE };
+  window.DayBoardConfig = { TABLES, STORAGE_KEYS, TIMEOUTS, LIMITS, WEATHER, EXTERNAL_URLS, AVATAR_PRESETS, BUS_LIVE, GAMES };
 }

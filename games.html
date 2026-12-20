@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Games Corner | TheDayBoard</title>
+  <meta name="description" content="Typing speed, reaction time and Perfect Stop multiplayer games on TheDayBoard.">
+  <script src="scripts/site-shell.js?v=20261220-safe-top" data-shell="head"></script>
+  <link rel="stylesheet" href="styles/games.css?v=20261220-games">
+</head>
+<body><script src="scripts/site-shell.js?v=20261220-safe-top" data-shell="loader"></script><main>
+  <script src="scripts/site-shell.js?v=20261220-safe-top" data-shell="nav"></script>
+  <section class="games-page wrap">
+    <header class="games-heading">
+      <p class="section-kicker"><span class="games-dot" aria-hidden="true"></span>GAMES CORNER</p>
+      <h1>Games</h1>
+      <p>Quick games for a free minute — solo or pass the phone around.</p>
+    </header>
+
+    <div class="games-tabs" role="tablist" aria-label="Choose a game">
+      <button type="button" role="tab" id="tab-typing" aria-controls="panel-typing" aria-selected="true" data-game-tab="typing">Typing Speed</button>
+      <button type="button" role="tab" id="tab-reaction" aria-controls="panel-reaction" aria-selected="false" data-game-tab="reaction">Reaction Time</button>
+      <button type="button" role="tab" id="tab-stop" aria-controls="panel-stop" aria-selected="false" data-game-tab="stop">Perfect Stop</button>
+    </div>
+
+    <section class="game-card" id="panel-typing" role="tabpanel" aria-labelledby="tab-typing" data-game-panel="typing">
+      <div class="game-head">
+        <div><h2>Typing Speed</h2><p>Type the passage. Timer starts on your first keystroke.</p></div>
+        <div class="game-controls">
+          <label>Time
+            <select id="typingDuration" aria-label="Typing test duration">
+              <option value="30" selected>30s</option><option value="60">60s</option>
+            </select>
+          </label>
+          <button type="button" class="game-btn" id="typingRestart">Restart</button>
+          <button type="button" class="game-btn" id="typingNew">New passage</button>
+        </div>
+      </div>
+      <div class="game-stats" aria-live="polite">
+        <div><span id="typingTime">30</span><small>seconds left</small></div>
+        <div><span id="typingWpm">0</span><small>WPM</small></div>
+        <div><span id="typingAccuracy">100%</span><small>accuracy</small></div>
+        <div><span id="typingBest">—</span><small>best WPM</small></div>
+      </div>
+      <p class="typing-passage" id="typingPassage" aria-label="Passage to type"></p>
+      <label class="typing-label" for="typingInput">Type here</label>
+      <textarea id="typingInput" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Start typing…"></textarea>
+      <p class="game-status" id="typingStatus" role="status">Ready when you are.</p>
+    </section>
+
+    <section class="game-card" id="panel-reaction" role="tabpanel" aria-labelledby="tab-reaction" data-game-panel="reaction" hidden>
+      <div class="game-head">
+        <div><h2>Reaction Time</h2><p>Wait for green, then tap as fast as you can. Tap early and it is a foul.</p></div>
+        <div class="game-controls"><button type="button" class="game-btn" id="reactionReset">Reset scores</button></div>
+      </div>
+      <div class="game-stats" aria-live="polite">
+        <div><span id="reactionLast">—</span><small>last (ms)</small></div>
+        <div><span id="reactionBest">—</span><small>best (ms)</small></div>
+        <div><span id="reactionAverage">—</span><small>average (ms)</small></div>
+        <div><span id="reactionAttempts">0</span><small>attempts</small></div>
+      </div>
+      <button type="button" class="reaction-pad" id="reactionPad" data-state="idle">
+        <strong id="reactionPadTitle">Tap to start</strong>
+        <span id="reactionPadText">Then wait for green…</span>
+      </button>
+      <p class="game-status" id="reactionStatus" role="status">No attempts yet.</p>
+    </section>
+
+    <section class="game-card" id="panel-stop" role="tabpanel" aria-labelledby="tab-stop" data-game-panel="stop" hidden>
+      <div class="game-head">
+        <div><h2>Perfect Stop</h2><p>Stop the hidden timer as close to the target as you can. Pass the phone after every turn.</p></div>
+      </div>
+
+      <div id="stopSetup">
+        <div class="stop-settings">
+          <label>Players
+            <select id="stopPlayerCount" aria-label="Number of players">
+              <option value="2" selected>2</option><option value="3">3</option><option value="4">4</option>
+            </select>
+          </label>
+          <label>Target
+            <select id="stopTarget" aria-label="Target time">
+              <option value="5">5.00s</option><option value="10" selected>10.00s</option><option value="15">15.00s</option>
+            </select>
+          </label>
+          <label>Rounds
+            <select id="stopRounds" aria-label="Number of rounds">
+              <option value="3" selected>3</option><option value="5">5</option>
+            </select>
+          </label>
+        </div>
+        <div class="stop-names" id="stopNames"></div>
+        <button type="button" class="game-btn game-btn-primary" id="stopStartGame">Start game</button>
+      </div>
+
+      <div id="stopPlay" hidden>
+        <p class="stop-turn" id="stopTurn"></p>
+        <div class="stop-display" id="stopDisplay">0.00</div>
+        <p class="game-status" id="stopStatus" role="status"></p>
+        <div class="stop-actions">
+          <button type="button" class="game-btn game-btn-primary" id="stopAction">Start timer</button>
+          <button type="button" class="game-btn" id="stopQuit">Quit game</button>
+        </div>
+      </div>
+
+      <div id="stopBoardWrap" hidden>
+        <h3 class="stop-board-title">Scoreboard</h3>
+        <div class="stop-board" id="stopBoard"></div>
+      </div>
+    </section>
+  </section>
+</main><footer class="wrap site-footer-update" data-site-footer></footer>
+<script type="module" src="scripts/nav.js?v=20261219-clear-menu"></script>
+<script type="module" src="scripts/games.js?v=20261220-games"></script></body></html>

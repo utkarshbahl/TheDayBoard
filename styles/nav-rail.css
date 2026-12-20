@@ -169,7 +169,7 @@
     bottom: calc(var(--dock-offset) + env(safe-area-inset-bottom));
     left: 50%;
     display: grid;
-    width: min(260px,calc(100% - 36px));
+    width: min(var(--dock-width),calc(100% - var(--space-6)));
     grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
     gap: 3px;
     padding: 6px;

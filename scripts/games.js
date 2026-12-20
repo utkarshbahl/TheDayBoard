@@ -1,0 +1,270 @@
+import { GAMES, STORAGE_KEYS } from "./config.js";
+
+const $ = (id) => document.getElementById(id);
+const readBest = (key) => {
+  const value = Number(localStorage.getItem(key));
+  return Number.isFinite(value) && value > 0 ? value : null;
+};
+
+/* Tabs */
+const tabs = [...document.querySelectorAll("[data-game-tab]")];
+const panels = [...document.querySelectorAll("[data-game-panel]")];
+function selectGame(name) {
+  tabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.gameTab === name)));
+  panels.forEach((panel) => { panel.hidden = panel.dataset.gamePanel !== name; });
+  if (name !== "reaction") cancelReactionWait();
+  if (name !== "stop") cancelStopTimer();
+}
+tabs.forEach((tab) => tab.addEventListener("click", () => selectGame(tab.dataset.gameTab)));
+
+/* ---------- Typing speed ---------- */
+const typing = {
+  passage: "", startedAt: null, timer: null, finished: false,
+  best: readBest(STORAGE_KEYS.gamesTypingBest),
+};
+function renderPassage(typed = "") {
+  $("typingPassage").replaceChildren(...[...typing.passage].map((char, index) => {
+    const span = document.createElement("span");
+    span.textContent = char;
+    if (index < typed.length) span.className = typed[index] === char ? "is-correct" : "is-wrong";
+    else if (index === typed.length) span.className = "is-current";
+    return span;
+  }));
+}
+function typingStats() {
+  const typed = $("typingInput").value;
+  const correct = [...typed].filter((char, index) => char === typing.passage[index]).length;
+  const elapsedMinutes = typing.startedAt ? (performance.now() - typing.startedAt) / 60000 : 0;
+  const wpm = elapsedMinutes > 0 ? Math.round((correct / 5) / elapsedMinutes) : 0;
+  const accuracy = typed.length ? Math.round((correct / typed.length) * 100) : 100;
+  return { correct, wpm, accuracy };
+}
+function updateTyping() {
+  const { wpm, accuracy } = typingStats();
+  $("typingWpm").textContent = String(wpm);
+  $("typingAccuracy").textContent = `${accuracy}%`;
+  $("typingBest").textContent = typing.best ? String(typing.best) : "—";
+  renderPassage($("typingInput").value);
+}
+function finishTyping() {
+  if (typing.finished) return;
+  typing.finished = true;
+  clearInterval(typing.timer);
+  $("typingInput").disabled = true;
+  const { wpm, accuracy } = typingStats();
+  if (wpm > (typing.best ?? 0)) {
+    typing.best = wpm;
+    localStorage.setItem(STORAGE_KEYS.gamesTypingBest, String(wpm));
+  }
+  updateTyping();
+  $("typingStatus").textContent = `Done — ${wpm} WPM at ${accuracy}% accuracy. Restart to go again.`;
+}
+function resetTyping(newPassage = false) {
+  clearInterval(typing.timer);
+  if (newPassage || !typing.passage) {
+    const pool = GAMES.typingPassages.filter((passage) => passage !== typing.passage);
+    typing.passage = pool[Math.floor(Math.random() * pool.length)] ?? GAMES.typingPassages[0];
+  }
+  typing.startedAt = null;
+  typing.finished = false;
+  $("typingInput").value = "";
+  $("typingInput").disabled = false;
+  $("typingTime").textContent = $("typingDuration").value;
+  $("typingStatus").textContent = "Ready when you are.";
+  updateTyping();
+}
+$("typingInput").addEventListener("input", () => {
+  if (typing.finished) return;
+  const input = $("typingInput");
+  if (input.value.length > typing.passage.length) input.value = input.value.slice(0, typing.passage.length);
+  if (!typing.startedAt && input.value.length) {
+    typing.startedAt = performance.now();
+    const duration = Number($("typingDuration").value);
+    typing.timer = setInterval(() => {
+      const left = Math.max(0, duration - Math.floor((performance.now() - typing.startedAt) / 1000));
+      $("typingTime").textContent = String(left);
+      updateTyping();
+      if (left <= 0) finishTyping();
+    }, 250);
+  }
+  updateTyping();
+  if (input.value.length >= typing.passage.length) finishTyping();
+});
+$("typingRestart").addEventListener("click", () => resetTyping(false));
+$("typingNew").addEventListener("click", () => resetTyping(true));
+$("typingDuration").addEventListener("change", () => resetTyping(false));
+resetTyping(true);
+
+/* ---------- Reaction time ---------- */
+const reaction = { state: "idle", timeout: null, readyAt: 0, results: [] };
+function renderReaction() {
+  const results = reaction.results;
+  $("reactionLast").textContent = results.length ? String(results[results.length - 1]) : "—";
+  $("reactionBest").textContent = results.length ? String(Math.min(...results)) : "—";
+  $("reactionAverage").textContent = results.length
+    ? String(Math.round(results.reduce((sum, value) => sum + value, 0) / results.length)) : "—";
+  $("reactionAttempts").textContent = String(results.length);
+}
+function setReactionPad(state, title, text, status) {
+  reaction.state = state;
+  $("reactionPad").dataset.state = state;
+  $("reactionPadTitle").textContent = title;
+  $("reactionPadText").textContent = text;
+  if (status) $("reactionStatus").textContent = status;
+}
+function cancelReactionWait() {
+  clearTimeout(reaction.timeout);
+  if (reaction.state === "waiting") setReactionPad("idle", "Tap to start", "Then wait for green…");
+}
+$("reactionPad").addEventListener("click", () => {
+  if (reaction.state === "waiting") {
+    clearTimeout(reaction.timeout);
+    setReactionPad("foul", "Too soon!", "Tap to try again.", "Foul — you tapped before green.");
+    return;
+  }
+  if (reaction.state === "ready") {
+    const ms = Math.round(performance.now() - reaction.readyAt);
+    reaction.results.push(ms);
+    renderReaction();
+    setReactionPad("result", `${ms} ms`, "Tap to go again.", `Reaction time ${ms} ms.`);
+    return;
+  }
+  setReactionPad("waiting", "Wait for green…", "Do not tap yet.", "Waiting…");
+  const delay = GAMES.reactionMinDelayMs
+    + Math.random() * (GAMES.reactionMaxDelayMs - GAMES.reactionMinDelayMs);
+  reaction.timeout = setTimeout(() => {
+    reaction.readyAt = performance.now();
+    setReactionPad("ready", "Tap!", "Now!", "Green — tap!");
+  }, delay);
+});
+$("reactionReset").addEventListener("click", () => {
+  cancelReactionWait();
+  reaction.results = [];
+  renderReaction();
+  setReactionPad("idle", "Tap to start", "Then wait for green…", "Scores reset.");
+});
+renderReaction();
+
+/* ---------- Perfect Stop (pass-and-play) ---------- */
+const stop = {
+  players: [], target: 10, rounds: 3, round: 1, turn: 0,
+  phase: "setup", startedAt: 0, raf: null, roundResults: [],
+};
+function renderStopNames() {
+  const count = Number($("stopPlayerCount").value);
+  $("stopNames").replaceChildren(...Array.from({ length: count }, (_, index) => {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 24;
+    input.value = `Player ${index + 1}`;
+    input.setAttribute("aria-label", `Player ${index + 1} name`);
+    return input;
+  }));
+}
+$("stopPlayerCount").addEventListener("change", renderStopNames);
+renderStopNames();
+
+function renderStopBoard() {
+  const wrap = $("stopBoardWrap");
+  wrap.hidden = !stop.players.length;
+  const ranked = [...stop.players].sort((a, b) => b.points - a.points || a.totalDiff - b.totalDiff);
+  $("stopBoard").replaceChildren(...ranked.map((player, index) => {
+    const row = document.createElement("div");
+    row.className = "stop-row";
+    const name = document.createElement("strong");
+    name.textContent = `${index + 1}. ${player.name}`;
+    const score = document.createElement("span");
+    score.textContent = `${player.points} pts · total off by ${player.totalDiff.toFixed(2)}s`;
+    row.append(name, score);
+    return row;
+  }));
+}
+function currentPlayer() { return stop.players[stop.turn]; }
+function showStopTurn() {
+  stop.phase = "ready";
+  $("stopTurn").textContent = `Round ${stop.round} of ${stop.rounds} — ${currentPlayer().name}, your turn. Target ${stop.target.toFixed(2)}s.`;
+  $("stopDisplay").textContent = "0.00";
+  $("stopStatus").textContent = "Tap Start, count in your head, tap Stop at the target. The timer hides while it runs.";
+  $("stopAction").textContent = "Start timer";
+  renderStopBoard();
+}
+function cancelStopTimer() {
+  cancelAnimationFrame(stop.raf);
+  if (stop.phase === "running") showStopTurn();
+}
+$("stopStartGame").addEventListener("click", () => {
+  const names = [...$("stopNames").querySelectorAll("input")]
+    .map((input, index) => input.value.trim() || `Player ${index + 1}`);
+  stop.players = names.map((name) => ({ name, points: 0, totalDiff: 0 }));
+  stop.target = Number($("stopTarget").value);
+  stop.rounds = Number($("stopRounds").value);
+  stop.round = 1;
+  stop.turn = 0;
+  stop.roundResults = [];
+  $("stopSetup").hidden = true;
+  $("stopPlay").hidden = false;
+  showStopTurn();
+});
+$("stopQuit").addEventListener("click", () => {
+  cancelAnimationFrame(stop.raf);
+  stop.phase = "setup";
+  stop.players = [];
+  $("stopPlay").hidden = true;
+  $("stopSetup").hidden = false;
+  renderStopBoard();
+});
+$("stopAction").addEventListener("click", () => {
+  if (stop.phase === "again") {
+    stop.players.forEach((player) => { player.points = 0; player.totalDiff = 0; });
+    stop.round = 1; stop.turn = 0; stop.roundResults = [];
+    showStopTurn();
+    return;
+  }
+  if (stop.phase === "result") {
+    stop.turn += 1;
+    if (stop.turn >= stop.players.length) {
+      const best = Math.min(...stop.roundResults.map((result) => result.diff));
+      stop.roundResults.filter((result) => result.diff === best)
+        .forEach((result) => { result.player.points += 1; });
+      stop.roundResults = []; stop.turn = 0; stop.round += 1;
+      if (stop.round > stop.rounds) {
+        const ranked = [...stop.players].sort((a, b) => b.points - a.points || a.totalDiff - b.totalDiff);
+        $("stopTurn").textContent = `Game over \u2014 ${ranked[0].name} wins!`;
+        $("stopDisplay").textContent = "\u{1F3C6}";
+        $("stopStatus").textContent = "Closest each round earned a point. Play again or quit to change players.";
+        $("stopAction").textContent = "Play again";
+        stop.phase = "again";
+        renderStopBoard();
+        return;
+      }
+    }
+    showStopTurn();
+    return;
+  }
+  if (stop.phase === "ready") {
+    stop.phase = "running";
+    stop.startedAt = performance.now();
+    $("stopAction").textContent = "Stop!";
+    $("stopStatus").textContent = "Timer running\u2026 trust your counting.";
+    const tick = () => {
+      if (stop.phase !== "running") return;
+      const elapsed = (performance.now() - stop.startedAt) / 1000;
+      $("stopDisplay").textContent = elapsed < GAMES.stopRevealSeconds ? elapsed.toFixed(2) : "?.??";
+      stop.raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return;
+  }
+  if (stop.phase !== "running") return;
+  cancelAnimationFrame(stop.raf);
+  const elapsed = (performance.now() - stop.startedAt) / 1000;
+  const diff = Math.abs(elapsed - stop.target);
+  const player = currentPlayer();
+  player.totalDiff += diff;
+  stop.roundResults.push({ player, elapsed, diff });
+  $("stopDisplay").textContent = elapsed.toFixed(2);
+  stop.phase = "result";
+  $("stopAction").textContent = "Next";
+  $("stopStatus").textContent = `${player.name} stopped at ${elapsed.toFixed(2)}s \u2014 ${diff.toFixed(2)}s ${elapsed < stop.target ? "early" : elapsed > stop.target ? "late" : "exactly on target"}. Pass the phone.`;
+  renderStopBoard();
+});

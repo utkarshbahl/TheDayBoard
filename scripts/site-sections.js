@@ -95,6 +95,11 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Coding Leaderboard", description: "Connect coding profiles and compare campus progress." },
   },
   {
+    id: "games", path: "/games", title: "Games Corner", trackTraffic: true,
+    visibilityKey: "games", visibilityControl: true,
+    verticalNavigation: { path: "games.html", label: "Games", iconPath: "M6 9h12a4 4 0 0 1 4 4v1a3 3 0 0 1-5.2 2L15 14.5H9L7.2 16A3 3 0 0 1 2 14v-1a4 4 0 0 1 4-4Zm1 2v4M5 13h4m6-1h.01M18 14h.01", featureKey: "games", activePaths: ["games.html"] },
+  },
+  {
     id: "profile", path: "/profile", title: "User profiles", trackTraffic: true,
     quickNavigation: { path: "profile.html", label: "Profile", iconPath: "M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
     adminShortcut: { path: "profile.html", label: "My Profile" },
