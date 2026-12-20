@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { sendPushEvent } from "./push-notifications.js?v=2";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261219-inflow-clear";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261220-dockgrid";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
