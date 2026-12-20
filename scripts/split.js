@@ -7,7 +7,7 @@
 // (supabase-migration-split-shared.sql) so every participant sees
 // them on their own account, with shared settlements to match.
 // Until those migrations are run, everything falls back to local.
-import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js";
+import { displayHandle, getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js";
 import { TABLES, STORAGE_KEYS } from "./config.js";
 
 const STORAGE_KEY = STORAGE_KEYS.splitSpend;
@@ -118,8 +118,11 @@ function avatarHtml(person, small = false) {
   }
   return `<span class="${cls}" aria-hidden="true">${escapeHtml(getInitials(person?.name, person?.username))}</span>`;
 }
-const friendLabel = (friend) =>
-  friend.username ? `${friend.name} <small>@${escapeHtml(friend.username)}</small>` : escapeHtml(friend.name);
+// Linked friends are always their @username; plain name-only entries
+// have no username, so their local label is all there is to show.
+const personLabel = (person) =>
+  person?.username ? displayHandle(person) : (person?.name || "@unknown");
+const friendLabel = (friend) => escapeHtml(personLabel(friend));
 
 async function loadOwnProfile() {
   const slot = byId("splitOwnProfile");
@@ -135,9 +138,9 @@ async function loadOwnProfile() {
   }
   if (!profile) return;
   ownProfile = profile;
-  const name = profile.display_name || (profile.username ? `@${profile.username}` : "Your profile");
+  const name = displayHandle(profile);
   slot.innerHTML = `${avatarHtml({ name, username: profile.username, avatar_url: profile.avatar_url })}
-    <div><strong>${escapeHtml(name)}</strong><small>${profile.username ? `@${escapeHtml(profile.username)}` : "Set an @username in Profile to split by username"}</small></div>`;
+    <div><strong>${escapeHtml(name)}</strong><small>Your DayBoard profile</small></div>`;
   slot.hidden = false;
 }
 
@@ -151,7 +154,7 @@ async function refreshFriendProfiles() {
       const { data: rows } = await supabase.rpc("lookup_profile_by_username", { p_username: friend.username });
       const person = rows?.[0];
       if (!person) continue;
-      const name = person.display_name || `@${person.username}`;
+      const name = displayHandle(person);
       if (friend.name !== name || friend.avatar_url !== (person.avatar_url || "")) {
         friend.name = name;
         friend.avatar_url = person.avatar_url || "";
@@ -175,7 +178,7 @@ function personPayload(id) {
   if (id === "me") {
     return {
       id: userId,
-      name: ownProfile?.display_name || (ownProfile?.username ? `@${ownProfile.username}` : "Me"),
+      name: displayHandle(ownProfile),
       username: ownProfile?.username || null,
       avatar_url: ownProfile?.avatar_url || "",
     };
@@ -183,7 +186,7 @@ function personPayload(id) {
   const friend = data.friends.find((f) => f.id === id);
   return {
     id: friend?.username ? friend.id : null,
-    name: friend?.name || "Someone",
+    name: friend ? personLabel(friend) : "@unknown",
     username: friend?.username || null,
     avatar_url: friend?.avatar_url || "",
   };
@@ -220,7 +223,7 @@ function ensureFriendsFromShared() {
       if (!existing) {
         data.friends.push({
           id: person.id,
-          name: person.name || `@${person.username}`,
+          name: person.username ? displayHandle(person) : (person.name || "@unknown"),
           username: person.username || null,
           avatar_url: person.avatar_url || "",
         });
@@ -440,7 +443,7 @@ function render() {
           <div><strong>${friendLabel(friend)}</strong>
           <small>${owesYou ? "owes you" : "you owe"}</small></div>
           <span class="${owesYou ? "is-positive" : "is-negative"}">${money(value)}</span>
-          ${owesYou ? `<button type="button" class="split-settle-btn" data-settle="${friend.id}">Mark settled</button>` : `<small class="split-settle-note">Only ${escapeHtml(friend.name)} can mark this settled</small>`}
+          ${owesYou ? `<button type="button" class="split-settle-btn" data-settle="${friend.id}">Mark settled</button>` : `<small class="split-settle-note">Only ${escapeHtml(personLabel(friend))} can mark this settled</small>`}
           </div>
         </div>`;
       }).join("")
@@ -450,7 +453,7 @@ function render() {
   byId("splitFriendList").innerHTML = data.friends.length
     ? data.friends.map((friend) =>
         `<span class="split-chip">${avatarHtml(friend, true)}${friendLabel(friend)}
-          <button type="button" data-remove-friend="${friend.id}" aria-label="Remove ${escapeHtml(friend.name)}">&times;</button></span>`).join("")
+          <button type="button" data-remove-friend="${friend.id}" aria-label="Remove ${escapeHtml(personLabel(friend))}">&times;</button></span>`).join("")
     : `<p class="split-empty">No friends yet.</p>`;
   byId("splitGroupList").innerHTML = data.groups.map((group) =>
     `<span class="split-chip">${escapeHtml(group.name)}
@@ -459,7 +462,7 @@ function render() {
   const paidBy = byId("expensePaidBy");
   const paidByValue = paidBy.value;
   paidBy.innerHTML = `<option value="me">Me</option>` +
-    data.friends.map((friend) => `<option value="${friend.id}">${escapeHtml(friend.name)}</option>`).join("");
+    data.friends.map((friend) => `<option value="${friend.id}">${escapeHtml(personLabel(friend))}</option>`).join("");
   paidBy.value = [...paidBy.options].some((o) => o.value === paidByValue) ? paidByValue : "me";
 
   const groupOptions = `<option value="">No group</option>` +
@@ -492,8 +495,12 @@ function render() {
     .join("");
 
   // Expense list
-  const friendName = (id) =>
-    id === "me" ? "You" : id.startsWith("name:") ? id.slice(5) : data.friends.find((f) => f.id === id)?.name || "Someone";
+  const friendName = (id) => {
+    if (id === "me") return "You";
+    if (id.startsWith("name:")) return id.slice(5);
+    const friend = data.friends.find((f) => f.id === id);
+    return friend ? personLabel(friend) : "@unknown";
+  };
   const groupName = (id) => data.groups.find((g) => g.id === id)?.name;
   const visible = allExpenses().filter((expense) => !filter.value || expense.groupId === filter.value);
   byId("splitExpenseList").innerHTML = visible.length
@@ -596,7 +603,7 @@ byId("splitFriendForm").addEventListener("submit", async (event) => {
       }
       data.friends.push({
         id: person.id,
-        name: person.display_name || `@${person.username}`,
+        name: displayHandle(person),
         username: person.username,
         avatar_url: person.avatar_url || "",
         

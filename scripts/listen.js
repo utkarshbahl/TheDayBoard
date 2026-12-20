@@ -5,6 +5,7 @@
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
 import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-enterfix";
+import { displayHandle } from "./profile-utils.js";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -50,12 +51,10 @@ async function init() {
     root.innerHTML = `<section class="listen-card"><h2>Sign in first</h2><p>Rooms are for signed-in students so everyone in the room can queue safely.</p><p><a class="listen-btn listen-btn-primary" href="signin.html">Sign in</a></p></section>`;
     return;
   }
-  let displayName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Listener";
   const { data: profile } = await Promise.race([
-    supabase.from(TABLES.userProfiles).select("display_name, username").eq("id", user.id).maybeSingle(),
+    supabase.from(TABLES.userProfiles).select("username").eq("id", user.id).maybeSingle(),
     new Promise((resolve) => setTimeout(() => resolve({ data: null }), LISTENING.joinTimeoutMs))]);
-  if (profile?.display_name) displayName = profile.display_name;
-  else if (profile?.username) displayName = `@${profile.username}`;
+  const displayName = displayHandle(profile);
 
   let room = null, queue = [], messages = [], playedHistory = [], skipVotes = [], members = [], channel = null, player = null, playerReady = false;
   let joiningCode = null, creatingRoom = false, enterSeq = 0;
@@ -375,7 +374,7 @@ async function init() {
     if (!el || !channel) return;
     const people = Object.values(channel.presenceState()).flat();
     el.innerHTML = people.map((p) =>
-      `<span class="listen-member">${esc(p.name)}${p.host ? " · host" : ""}</span>`).join("")
+      `<span class="listen-member">${esc(displayHandle(null, p.name))}${p.host ? " · host" : ""}</span>`).join("")
       || `<span class="listen-member">${esc(displayName)}</span>`;
   }
 
@@ -384,7 +383,7 @@ async function init() {
     <section class="listen-card">
       <div class="listen-room-head">
         <div><p class="section-kicker">ROOM CODE</p><div class="listen-code">${esc(room.code)}</div>
-        <p class="listen-status">Host: ${esc(room.host_name)}${isHost() ? " (you)" : ""} · Share the code or this page link. Auto-closes after 60 minutes of inactivity.</p>
+        <p class="listen-status">Host: ${esc(displayHandle(null, room.host_name))}${isHost() ? " (you)" : ""} · Share the code or this page link. Auto-closes after 60 minutes of inactivity.</p>
         <div class="listen-members" data-members></div></div>
         <div class="listen-controls listen-controls-flush">
           <button type="button" class="listen-btn" data-copy>Copy invite link</button>
@@ -705,7 +704,7 @@ async function init() {
     const el = root.querySelector("[data-queue]");
     if (!el) return;
     el.innerHTML = queue.map((item, index) => `<li>
-      <span class="listen-queue-main">${trackMetaHtml(item, `${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""} · added by ${esc(item.added_by_name)}`)}</span>
+      <span class="listen-queue-main">${trackMetaHtml(item, `${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""} · added by ${esc(displayHandle(null, item.added_by_name))}`)}</span>
       <span class="listen-queue-actions">
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="-1" ${index === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="1" ${index === queue.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
@@ -849,7 +848,7 @@ async function init() {
   function renderMessages() {
     const el = root.querySelector("[data-messages]");
     if (!el) return;
-    el.innerHTML = messages.map((m) => `<li><span><strong>${esc(m.sender_name)}</strong>
+    el.innerHTML = messages.map((m) => `<li><span><strong>${esc(displayHandle(null, m.sender_name))}</strong>
       <small>${esc(m.body)}</small></span></li>`).join("") || `<li><span>No messages yet.</span></li>`;
   }
 

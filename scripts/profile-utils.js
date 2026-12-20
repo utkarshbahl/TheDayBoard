@@ -67,8 +67,25 @@ export function validateDisplayName(raw) {
   return { valid: true, normalized, error: "" };
 }
 
+// The one way a user is labelled anywhere on the site: their unique
+// @username, never their display name. Accepts a profile-like object,
+// a bare username, or a stored label that is already a handle
+// (Jam/chat snapshots); anything else falls back to @unknown.
+export function displayHandle(profileOrUsername, storedLabel = "") {
+  const username = typeof profileOrUsername === "string"
+    ? profileOrUsername
+    : profileOrUsername?.username;
+  const clean = normalizeUsername(username);
+  if (clean) return `@${clean}`;
+  const stored = String(storedLabel ?? "").trim();
+  if (stored.startsWith("@") && normalizeUsername(stored)) {
+    return `@${normalizeUsername(stored)}`;
+  }
+  return "@unknown";
+}
+
 export function getInitials(name, username, email) {
-  const source = String(name || "").trim() || String(username || "").trim() || String(email || "").split("@")[0] || "DB";
+  const source = String(username || "").trim() || String(name || "").trim() || String(email || "").split("@")[0] || "DB";
   const words = source.split(/[\s._-]+/).filter(Boolean);
   if (words.length >= 2) {
     return `${words[0][0]}${words[1][0]}`.toUpperCase();
@@ -110,6 +127,9 @@ export function suggestUsernames(name, email, preferredBase = "") {
       `${nameWords[0]}.${nameWords[1]}`,
       `${nameWords[0]}_${nameWords[1][0]}`,
       `${nameWords[0]}${nameWords[1].slice(0, 2)}`,
+      `${nameWords[0]}${nameWords[1]}`,
+      `${nameWords[0]}_${nameWords[1]}`,
+      `${nameWords[0]}.${nameWords[1][0]}`,
     );
   } else if (nameWords.length === 1) {
     candidates.push(nameWords[0], `${nameWords[0]}_26`, `${nameWords[0]}.campus`);

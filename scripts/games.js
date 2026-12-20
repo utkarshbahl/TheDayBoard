@@ -1,4 +1,5 @@
 import { GAMES, STORAGE_KEYS, TABLES } from "./config.js";
+import { displayHandle } from "./profile-utils.js";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -36,8 +37,9 @@ async function heartbeatPresence() {
     if (!supabase) return;
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return;
-    const name = session.user.user_metadata?.full_name
-      || session.user.email?.split("@")[0] || "Player";
+    const { data: profile } = await supabase.from(TABLES.userProfiles)
+      .select("username").eq("id", session.user.id).maybeSingle();
+    const name = displayHandle(profile);
     await supabase.from(TABLES.gamePresence).upsert({
       user_id: session.user.id, display_name: name, game: currentGame,
       last_seen_at: new Date().toISOString(),
@@ -275,15 +277,12 @@ async function loadDefaultPlayerName() {
     if (!supabase) return;
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return;
-    const metadata = session.user.user_metadata ?? {};
-    let name = metadata.full_name || metadata.name || "";
     const { data: profile } = await supabase
       .from(TABLES.userProfiles)
-      .select("display_name, username")
+      .select("username")
       .eq("id", session.user.id)
       .maybeSingle();
-    name = profile?.display_name || (profile?.username ? `@${profile.username}` : "") || name
-      || session.user.email?.split("@")[0] || "";
+    let name = profile?.username ? displayHandle(profile) : "";
     name = String(name).trim().slice(0, 24);
     if (!name) return;
     const first = $("stopNames").querySelector("input");

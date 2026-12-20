@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { sendPushEvent } from "./push-notifications.js?v=1";
-import { getInitials, isSafeAvatarUrl } from "./profile-utils.js";
+import { displayHandle, getInitials, isSafeAvatarUrl } from "./profile-utils.js";
 import { TABLES } from "./config.js";
 
 const list = document.querySelector("#conversationList");
@@ -201,7 +201,7 @@ if (list) {
       return;
     }
     const conversation = conversations.find((item) => item.conversation_id === typingConversationId);
-    const senderName = conversation?.display_name || (conversation?.username ? `@${conversation.username}` : "Someone");
+    const senderName = displayHandle(conversation);
     typingIndicatorText.textContent = `${senderName} is ${mode === "overthinking" ? "overthinking" : "typing"}…`;
     typingIndicator.classList.toggle("is-overthinking", mode === "overthinking");
     typingIndicator.hidden = false;
@@ -294,7 +294,7 @@ if (list) {
       const conversation = conversations.find((item) => item.conversation_id === row.dataset.conversationId);
       const preference = conversationPreferences.get(row.dataset.conversationId) || {};
       const archived = Boolean(preference.is_archived);
-      const matchesQuery = !query || `${conversation?.display_name || ""} ${conversation?.username || ""} ${conversation?.last_message || ""}`.toLocaleLowerCase().includes(query);
+      const matchesQuery = !query || `${conversation?.username || ""} ${conversation?.last_message || ""}`.toLocaleLowerCase().includes(query);
       const matchesFilter = filter === "archived" ? archived : filter === "unread" ? !archived && Number(conversation?.unread_count) > 0 : !archived;
       row.hidden = !matchesQuery || !matchesFilter;
     });
@@ -447,11 +447,11 @@ if (list) {
       const row = document.createElement("div"); row.className = "conversation-item";
       row.dataset.conversationId = conversation.conversation_id;
       row.setAttribute("aria-current", String(conversation.conversation_id === currentId));
-      const displayName = conversation.display_name || (conversation.username ? `@${conversation.username}` : "Student");
+      const displayName = displayHandle(conversation);
       const avatar = document.createElement("span");
       avatar.className = "conversation-avatar";
       avatar.setAttribute("aria-hidden", "true");
-      const initials = getInitials(conversation.display_name, conversation.username);
+      const initials = getInitials("", conversation.username);
       if (isSafeAvatarUrl(conversation.avatar_url)) {
         const image = document.createElement("img");
         image.src = conversation.avatar_url;
@@ -465,11 +465,11 @@ if (list) {
       remove.type = "button";
       remove.className = "conversation-delete";
       remove.hidden = messageFeatures.conversationDeletion === false;
-      remove.setAttribute("aria-label", `Delete conversation with ${conversation.display_name || conversation.username || "Student"}`);
+      remove.setAttribute("aria-label", `Delete conversation with ${displayHandle(conversation)}`);
       remove.title = "Delete conversation";
       remove.textContent = "×";
       remove.addEventListener("click", async () => {
-        const name = conversation.display_name || (conversation.username ? `@${conversation.username}` : "Student");
+        const name = displayHandle(conversation);
         if (!window.confirm(`Do you want to delete messages with ${name}?`)) return;
         if (!window.confirm(`This permanently deletes the entire conversation and all its messages for both people. Delete the conversation with ${name}?`)) return;
         remove.disabled = true;
@@ -576,7 +576,7 @@ if (list) {
       const quote = document.createElement("blockquote"); quote.className = "message-reply";
       const reply = message.replyContext;
       quote.textContent = reply
-        ? `${reply.sender_id === session.user.id ? "You" : (conversations.find((item) => item.conversation_id === currentId)?.display_name || "Student")}: ${reply.deleted_at ? "Message deleted" : reply.body}`
+        ? `${reply.sender_id === session.user.id ? "You" : displayHandle(conversations.find((item) => item.conversation_id === currentId))}: ${reply.deleted_at ? "Message deleted" : reply.body}`
         : "Original message is no longer available.";
       article.append(quote);
     }
@@ -758,7 +758,7 @@ if (list) {
     const conversation = conversations.find((item) => item.conversation_id === currentId);
     const unreadCount = unreadCountAtOpen ?? (Number(conversation?.unread_count) || 0);
     heading.textContent = conversation
-      ? `${conversation.display_name || (conversation.username ? `@${conversation.username}` : "Student")}${conversation.username ? ` · @${conversation.username}` : ""}`
+      ? displayHandle(conversation)
       : "Choose a conversation";
     updateComposerState();
     if (!conversation) {

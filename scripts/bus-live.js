@@ -2,6 +2,7 @@
 // others can see where the bus is. Location exists only while sharing
 // (one row per rider, deleted on stop, auto-expires) — no history.
 import { TABLES, BUS_LIVE, EXTERNAL_URLS, WEATHER } from "./config.js";
+import { displayHandle } from "./profile-utils.js";
 
 const root = document.getElementById("busLiveShare");
 if (root) { wireDropdown(); void init(); }
@@ -61,11 +62,9 @@ async function init() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) { els.status.textContent = "Sign in to share or see live bus locations."; els.toggle.disabled = true; return; }
 
-  let displayName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Rider";
   const { data: profile } = await supabase.from(TABLES.userProfiles)
-    .select("display_name, username").eq("id", user.id).maybeSingle();
-  if (profile?.display_name) displayName = profile.display_name;
-  else if (profile?.username) displayName = `@${profile.username}`;
+    .select("username").eq("id", user.id).maybeSingle();
+  const displayName = displayHandle(profile);
 
   let watchId = null, expiresAt = 0, lastSent = 0, mapAnchor = null;
 
@@ -85,7 +84,7 @@ async function init() {
       const mine = row.user_id === user.id;
       return `<li class="bus-live-rider${stale ? " is-stale" : ""}">
         <span class="bus-live-dot" aria-hidden="true"></span>
-        <span class="bus-live-rider-main"><strong>${escapeHtml(row.display_name)}${mine ? " (you)" : ""}</strong>
+        <span class="bus-live-rider-main"><strong>${escapeHtml(displayHandle(null, row.display_name))}${mine ? " (you)" : ""}</strong>
         <small>${escapeHtml(row.route)} · updated ${ago}${stale ? " · may have stopped" : ""}</small></span>
         <a class="bus-live-open" href="${EXTERNAL_URLS.googleMapsSearch}${row.latitude},${row.longitude}" target="_blank" rel="noopener">Open in Maps</a>
       </li>`;

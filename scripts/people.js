@@ -1,5 +1,6 @@
 import { supabase } from "./supabase.js";
 import { TABLES } from "./config.js";
+import { displayHandle, getInitials } from "./profile-utils.js";
 
 const form = document.querySelector("#peopleSearchForm");
 if (form) {
@@ -31,10 +32,10 @@ if (form) {
       result.replaceChildren();
       const avatar = document.createElement("div"); avatar.className = "person-avatar";
       if (person.avatar_url) { const img = document.createElement("img"); img.src = person.avatar_url; img.alt = ""; avatar.append(img); }
-      else avatar.textContent = (person.display_name || person.username).slice(0, 2).toUpperCase();
+      else avatar.textContent = getInitials("", person.username);
       const copy = document.createElement("div"); copy.className = "person-copy";
-      const name = document.createElement("h2"); name.textContent = person.display_name || `@${person.username}`;
-      const handle = document.createElement("p"); handle.textContent = `@${person.username}`; copy.append(name, handle);
+      const name = document.createElement("h2"); name.textContent = displayHandle(person);
+      copy.append(name);
       const button = document.createElement("button"); button.type = "button"; button.textContent = hasUsername ? "Message" : "Create profile first";
       button.disabled = setting.data?.value === "false" || person.id === session.user.id;
       if (person.id === session.user.id) button.textContent = "Your profile";

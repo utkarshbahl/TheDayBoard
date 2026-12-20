@@ -10,6 +10,7 @@ import {
   VISIBILITY_SECTIONS as sections,
 } from "./site-sections.js";
 import {
+  displayHandle,
   getInitials,
   isSafeAvatarUrl,
   normalizeUsername,
@@ -842,7 +843,7 @@ function renderUsers() {
   if (!list) return;
 
   const filtered = adminUsers.filter((user) => {
-    const matchesSearch = `${user.display_name || ""} ${user.username ? `@${user.username}` : ""} ${user.email || ""}`
+    const matchesSearch = `${user.username ? `@${user.username}` : ""} ${user.email || ""}`
       .toLowerCase()
       .includes(filter);
     if (!matchesSearch) return false;
@@ -862,7 +863,7 @@ function renderUsers() {
       const row = document.createElement("div");
       row.className = "users-admin-row";
       const active = user.is_active !== false;
-      const initials = getInitials(user.display_name, user.username, user.email);
+      const initials = getInitials("", user.username, user.email);
 
       const identity = document.createElement("div");
       identity.className = "admin-user-identity";
@@ -874,8 +875,7 @@ function renderUsers() {
       const role = effective !== "user" ? effective : "";
       copy.innerHTML = `
         <div class="admin-user-headline">
-          <strong>${escapeHtml(user.display_name || "Unnamed user")}</strong>
-          ${user.username ? `<span class="admin-username-pill">@${escapeHtml(user.username)}</span>` : ""}
+          <strong>${escapeHtml(displayHandle(user))}</strong>
           ${role ? `<span class="admin-role-pill" data-role="${escapeHtml(role)}">${escapeHtml(role === "admin" ? "ADMIN" : "STAFF")}</span>` : ""}
           <span class="admin-status-pill${active ? "" : " is-disabled"}">${active ? "Active" : "Disabled"}</span>
         </div>
@@ -921,10 +921,9 @@ function exportUsers() {
   if (!adminUsers.length) return;
   downloadCsv(
     "thedayboard-users.csv",
-    ["Display Name", "Username", "Email", "Has Photo", "Status", "Signed Up"],
+    ["Username", "Email", "Has Photo", "Status", "Signed Up"],
     adminUsers.map((user) => [
-      user.display_name || "Unnamed user",
-      user.username ? `@${user.username}` : "",
+      displayHandle(user),
       user.email || "",
       user.avatar_url ? "Yes" : "No",
       user.is_active === false ? "Disabled" : "Active",
@@ -1047,7 +1046,7 @@ function createAccessLogsPanel() {
       <button type="button" id="refreshAccessLogs">Refresh logs</button>
       <button type="button" id="exportAccessLogs">Export CSV</button>
     </div>
-    <input id="accessLogsFilter" class="users-admin-filter" type="search" placeholder="Filter by name, @username, Gmail, or page path (e.g. /laundry)" aria-label="Filter access logs">
+    <input id="accessLogsFilter" class="users-admin-filter" type="search" placeholder="Filter by @username, Gmail, or page path (e.g. /laundry)" aria-label="Filter access logs">
     <div id="accessLogsList" class="users-admin-list"><p>Loading access logs...</p></div>
   `;
   byId("analyticsPanel").append(panel);
@@ -1064,7 +1063,7 @@ function renderAccessLogs() {
   if (!list) return;
 
   const filtered = adminAccessLogs.filter((entry) =>
-    `${entry.display_name || ""} ${entry.username ? `@${entry.username}` : ""} ${entry.email || ""} ${entry.page_path || ""}`
+    `${entry.username ? `@${entry.username}` : ""} ${entry.email || ""} ${entry.page_path || ""}`
       .toLowerCase()
       .includes(q),
   );
@@ -1078,7 +1077,7 @@ function renderAccessLogs() {
     ...filtered.map((entry) => {
       const row = document.createElement("div");
       row.className = "access-log-row";
-      const initials = getInitials(entry.display_name, entry.username, entry.email);
+      const initials = getInitials("", entry.username, entry.email);
 
       const identity = document.createElement("div");
       identity.className = "admin-user-identity";
@@ -1088,8 +1087,7 @@ function renderAccessLogs() {
       copy.className = "admin-user-copy";
       copy.innerHTML = `
         <div class="admin-user-headline">
-          <strong>${escapeHtml(entry.display_name || "Unnamed user")}</strong>
-          ${entry.username ? `<span class="admin-username-pill">@${escapeHtml(entry.username)}</span>` : ""}
+          <strong>${escapeHtml(displayHandle(entry))}</strong>
         </div>
         <small>${escapeHtml(entry.email || "No email")}</small>
       `;
@@ -1134,11 +1132,10 @@ function exportAccessLogs() {
   if (!adminAccessLogs.length) return;
   downloadCsv(
     "thedayboard-access-logs.csv",
-    ["Timestamp", "Display Name", "Username", "Email", "Page Path", "Session ID"],
+    ["Timestamp", "Username", "Email", "Page Path", "Session ID"],
     adminAccessLogs.map((entry) => [
       new Date(entry.created_at).toISOString(),
-      entry.display_name || "",
-      entry.username ? `@${entry.username}` : "",
+      displayHandle(entry),
       entry.email || "",
       entry.page_path || "/",
       entry.session_id || "",
@@ -1168,7 +1165,7 @@ function createGamesStatsPanel() {
     </div>
     <div id="gamesStatsSummary"></div>
     <div id="gamesLivePlayers"></div>
-    <input id="gamesStatsFilter" class="users-admin-filter" type="search" placeholder="Filter by name or @username" aria-label="Filter games stats">
+    <input id="gamesStatsFilter" class="users-admin-filter" type="search" placeholder="Filter by @username" aria-label="Filter games stats">
     <div id="gamesStatsList" class="users-admin-list"><p>Loading games stats...</p></div>
   `;
   byId("analyticsPanel").append(panel);
@@ -1183,7 +1180,7 @@ function renderGamesStats() {
   if (!list) return;
   const q = byId("gamesStatsFilter")?.value.trim().toLowerCase() || "";
   const filtered = adminGameStats.filter((entry) =>
-    `${entry.display_name || ""} ${entry.username ? `@${entry.username}` : ""}`.toLowerCase().includes(q));
+    `${entry.username ? `@${entry.username}` : ""}`.toLowerCase().includes(q));
   if (!filtered.length) {
     list.innerHTML = "<p>No games played yet by signed-in users.</p>";
     return;
@@ -1193,13 +1190,12 @@ function renderGamesStats() {
     row.className = "access-log-row";
     const identity = document.createElement("div");
     identity.className = "admin-user-identity";
-    identity.append(renderAvatarElement(entry.avatar_url, getInitials(entry.display_name, entry.username, "")));
+    identity.append(renderAvatarElement(entry.avatar_url, getInitials("", entry.username, "")));
     const copy = document.createElement("div");
     copy.className = "admin-user-copy";
     copy.innerHTML = `
       <div class="admin-user-headline">
-        <strong>${escapeHtml(entry.display_name || "Unnamed user")}</strong>
-        ${entry.username ? `<span class="admin-username-pill">@${escapeHtml(entry.username)}</span>` : ""}
+        <strong>${escapeHtml(displayHandle(entry))}</strong>
       </div>
       <small>${entry.totalPlays} plays · last played ${escapeHtml(entry.lastPlayedLabel)}</small>
     `;
@@ -1334,19 +1330,19 @@ async function renderGamesSummary(events) {
     ${trendBars(last7Days(events, (event) => event.created_at))}
     <h3 class="admin-subheading">Top players</h3>
     <div class="admin-chip-row">${adminGameStats.slice(0, 5).map((entry) =>
-      `<span class="access-log-path">${escapeHtml(entry.display_name || entry.username || "Player")} · ${entry.totalPlays} plays</span>`).join("") || "<span>No plays yet.</span>"}</div>
+      `<span class="access-log-path">${escapeHtml(displayHandle(entry))} · ${entry.totalPlays} plays</span>`).join("") || "<span>No plays yet.</span>"}</div>
     <h3 class="admin-subheading">Recent players</h3>
     <div class="admin-chip-row">${[...adminGameStats]
       .sort((a, b) => new Date(b.lastPlayed) - new Date(a.lastPlayed)).slice(0, 8)
-      .map((entry) => `<span class="access-log-path">${escapeHtml(entry.display_name || entry.username || "Player")} · ${escapeHtml(entry.lastPlayedLabel)}</span>`).join("") || "<span>No plays yet.</span>"}</div>`;
+      .map((entry) => `<span class="access-log-path">${escapeHtml(displayHandle(entry))} · ${escapeHtml(entry.lastPlayedLabel)}</span>`).join("") || "<span>No plays yet.</span>"}</div>`;
   if (live) {
     const { data: presence } = await supabase.from(TABLES.gamePresence)
-      .select("display_name, game, last_seen_at")
+      .select("user_id, display_name, game, last_seen_at")
       .gt("last_seen_at", new Date(Date.now() - 90 * 1000).toISOString())
       .order("last_seen_at", { ascending: false });
     live.innerHTML = `<h3 class="admin-subheading">Playing now (${presence?.length ?? 0})</h3>
       <div class="admin-chip-row">${(presence ?? []).map((person) =>
-        `<span class="access-log-path">${escapeHtml(person.display_name)} · ${escapeHtml(person.game || "games")}</span>`).join("") || "<span>Nobody in Games right now.</span>"}</div>`;
+        `<span class="access-log-path">${escapeHtml(displayHandle(null, person.display_name))} · ${escapeHtml(person.game || "games")}</span>`).join("") || "<span>Nobody in Games right now.</span>"}</div>`;
   }
 }
 
@@ -1354,9 +1350,9 @@ function exportGamesStats() {
   if (!adminGameStats.length) return;
   downloadCsv(
     "thedayboard-games-stats.csv",
-    ["Display Name", "Username", "Total Plays", "Typing Plays", "Best WPM", "Reaction Plays", "Best Reaction ms", "Perfect Stop Plays", "Perfect Stop Wins", "Last Played"],
+    ["Username", "Total Plays", "Typing Plays", "Best WPM", "Reaction Plays", "Best Reaction ms", "Perfect Stop Plays", "Perfect Stop Wins", "Last Played"],
     adminGameStats.map((entry) => [
-      entry.display_name || "", entry.username || "", entry.totalPlays,
+      displayHandle(entry), entry.totalPlays,
       entry.typingPlays, entry.bestWpm ?? "", entry.reactionPlays,
       entry.bestReaction ?? "", entry.stopPlays, entry.stopWins,
       new Date(entry.lastPlayed).toISOString(),
@@ -1446,7 +1442,7 @@ async function loadJamAdmin(refresh = false) {
       `<span class="access-log-path">${escapeHtml(JAM_PROVIDER_LABELS[row.provider] ?? row.provider ?? "")} · ${escapeHtml(row.track_title || row.track_url)} · ${row.plays}×</span>`).join("") || "<span>No tracks yet.</span>"}</div>
     <h3 class="admin-subheading">Top hosts</h3>
     <div class="admin-chip-row">${(stats.top_hosts ?? []).map((row) =>
-      `<span class="access-log-path">${escapeHtml(row.host_name)} · ${row.rooms} rooms</span>`).join("") || "<span>No rooms yet.</span>"}</div>
+      `<span class="access-log-path">${escapeHtml(displayHandle(null, row.host_name))} · ${row.rooms} rooms</span>`).join("") || "<span>No rooms yet.</span>"}</div>
     <h3 class="admin-subheading">Rooms created, last 7 days</h3>
     ${trendBars(last7Days(
       (stats.trend_7d ?? []).flatMap((row) =>
@@ -1462,7 +1458,7 @@ async function loadJamAdmin(refresh = false) {
       <div class="admin-user-copy">
         <div class="admin-user-headline">
           <strong>Room ${escapeHtml(room.code)}</strong>
-          <span class="admin-username-pill">Host: ${escapeHtml(room.host_name)}</span>
+          <span class="admin-username-pill">Host: ${escapeHtml(displayHandle(null, room.host_name))}</span>
           <span class="access-log-path">${room.is_playing ? "Playing" : "Paused"}${room.provider ? ` · ${escapeHtml(JAM_PROVIDER_LABELS[room.provider] ?? room.provider)}` : ""}</span>
         </div>
         <small>${room.track_url ? escapeHtml(room.track_url) : "Nothing playing yet"}
@@ -1471,7 +1467,7 @@ async function loadJamAdmin(refresh = false) {
         <div class="admin-chip-row">
           <span class="access-log-path">${room.member_count} in room</span>
           ${members.map((member) =>
-            `<span class="access-log-path">${escapeHtml(member.name)}${member.is_host ? " · host" : ""}</span>`).join("")}
+            `<span class="access-log-path">${escapeHtml(displayHandle(null, member.name))}${member.is_host ? " · host" : ""}</span>`).join("")}
         </div>
       </div>
       <button type="button" class="admin-danger-btn" data-close-jam="${escapeHtml(room.code)}">Close room</button>`;
@@ -2228,7 +2224,7 @@ async function loadPrivateMessagesAdmin() {
   message.textContent = `${rows.length} recent messages shown (up to 200).`;
   byId("privateMessagesAdminList").replaceChildren(...rows.map((item) => {
     const row = document.createElement("article"); row.className = "private-messages-admin-row";
-    const copy = document.createElement("div"); const meta = document.createElement("small"); meta.textContent = `${item.sender_name} · ${new Date(item.created_at).toLocaleString()}`;
+    const copy = document.createElement("div"); const meta = document.createElement("small"); meta.textContent = `${displayHandle(item, item.sender_name)} · ${new Date(item.created_at).toLocaleString()}`;
     const body = document.createElement("p"); body.textContent = item.body; copy.append(meta, body);
     const remove = document.createElement("button"); remove.type = "button"; remove.className = "admin-secondary-btn"; remove.textContent = "Delete";
     remove.addEventListener("click", async () => { remove.disabled = true; const { error } = await supabase.from("direct_messages").delete().eq("id", item.id); if (error) { message.textContent = `Could not delete message: ${error.message}`; remove.disabled = false; return; } void loadPrivateMessagesAdmin(); });
@@ -3190,8 +3186,7 @@ async function initializeAdmin() {
 
   const identityEl = byId("adminSessionIdentity");
   if (identityEl) {
-    const label = profile?.display_name || session.user.email || "Administrator";
-    identityEl.textContent = profile?.username ? `${label} (@${profile.username})` : label;
+    identityEl.textContent = displayHandle(profile);
   }
 
   showAdmin();
