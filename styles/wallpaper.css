@@ -8,7 +8,10 @@ body,.staff-page,html[data-theme="dusk"] body,html[data-theme="dusk"] .staff-pag
 /* Loading screen: same wallpaper (theme + orientation via --wallpaper) */
 html body .dayboard-loader{background-color:var(--paper);background-image:var(--wallpaper);background-size:cover;background-position:center;background-repeat:no-repeat}
 
-/* Frosted wallpaper: blurred, less attention-catching (zero tint) */
+/* Wallpaper visible with slight blur (zero tint). Body creates its own
+   stacking context so the fixed layer paints above the html fallback
+   background but below all page content. */
 html{background:var(--paper)}
+body{position:relative;isolation:isolate}
 body,.staff-page,html[data-theme="dusk"] body,html[data-theme="dusk"] .staff-page{background-image:none!important;background-color:transparent!important}
-body::before{content:"";position:fixed;inset:-32px;z-index:-1;background-image:var(--wallpaper);background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(6px);pointer-events:none}
+body::after{content:"";position:fixed;inset:-16px;height:auto;z-index:-1;background-image:var(--wallpaper);background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(2.5px) contrast(.92) saturate(.9);pointer-events:none}

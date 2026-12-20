@@ -38,7 +38,7 @@ document.addEventListener("keydown", (event) => {
 }, { passive: true });
 let pushModulePromise = null;
 const mountPushNotifications = (session) => {
-  pushModulePromise ??= import("./push-notifications.js?v=3").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=4").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 

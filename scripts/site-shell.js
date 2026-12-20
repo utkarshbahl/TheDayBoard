@@ -112,11 +112,11 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261220-frost">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261220-wallpaper">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261220-audit">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=20261220-clear-glass">` +
         `<link rel="stylesheet" href="styles/material.css?v=20261220-polish">` +
-        `<link rel="stylesheet" href="styles/wallpaper.css?v=20261220-frost">` +
+        `<link rel="stylesheet" href="styles/wallpaper.css?v=20261220-wallpaper">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*.html"},{not:{href_matches:"/(admin|signin|staff|offline).html"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();

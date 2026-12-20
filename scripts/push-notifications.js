@@ -55,7 +55,7 @@ export function mountPushNotifications(session) {
     button.className = CONTROL_CLASS;
     button.textContent = "Loading alerts...";
     button.setAttribute("aria-label", "Manage push notifications");
-    host.prepend(button);
+    host.append(button); // below the weather line
 
     let config = null;
     let subscription = null;
