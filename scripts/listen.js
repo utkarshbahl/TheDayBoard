@@ -54,23 +54,22 @@ async function init() {
     <div class="listen-lobby">
       <details class="listen-card listen-create">
         <summary><span>Create a room</span><span class="listen-chevron" aria-hidden="true"></span></summary>
-        <p>You become the host — you pick the track and control play, pause and seek for everyone.</p>
+        <p>You become the host — you pick the track and control play, pause and seek for everyone. A random 6 digit room code is generated for you to share.</p>
         <form class="listen-form" data-create>
-          <input name="customCode" inputmode="numeric" pattern="[0-9]{4}|[0-9]{6}" maxlength="6" autocomplete="off" placeholder="Custom code (optional, 4 or 6 digits)" aria-label="Custom room code, 4 or 6 digits">
           <button class="listen-btn listen-btn-primary" type="submit">Create room</button>
         </form>
       </details>
       <section class="listen-card"><h2>Join a room</h2>
-        <p>Enter the 4 or 6 digit code your friend shared.</p>
+        <p>Enter the 6 digit code your friend shared.</p>
         <form class="listen-form" data-join>
-          <input name="code" maxlength="6" inputmode="numeric" pattern="[0-9]{4}|[0-9]{6}" autocomplete="off" placeholder="Room code (4 or 6 digits)" aria-label="Room code" required>
+          <input name="code" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" placeholder="Room code (6 digits)" aria-label="Room code" required>
           <button class="listen-btn listen-btn-primary" type="submit">Join</button>
         </form>
       </section>
     </div>
     <p class="listen-status" role="status">${esc(status)}</p>
     <div class="listen-note"><strong>How it works:</strong> YouTube plays right here, synced for everyone, with no ads added by us (YouTube may still show its own). Spotify and Apple Music can't be streamed to others, so those open in each person's own app with a shared timer to press play together.</div>`;
-    root.querySelector("[data-create]").addEventListener("submit", (e) => { e.preventDefault(); void createRoom(new FormData(e.target).get("customCode").toString().trim()); });
+    root.querySelector("[data-create]").addEventListener("submit", (e) => { e.preventDefault(); void createRoom(); });
     root.querySelector("[data-join]").addEventListener("submit", (e) => {
       e.preventDefault();
       void joinRoom(new FormData(e.target).get("code").toString().trim());
@@ -79,12 +78,9 @@ async function init() {
     if (codeParam) void joinRoom(codeParam);
   }
 
-  async function createRoom(customCode = "") {
-    if (customCode && !/^(\d{4}|\d{6})$/.test(customCode)) { renderLobby("Custom code must be 4 or 6 digits."); return; }
-    if (customCode) await supabase.from(TABLES.listeningRooms).delete()
-      .eq("code", customCode).lt("expires_at", new Date().toISOString());
+  async function createRoom() {
     for (let attempt = 0; attempt < LISTENING.codeAttempts; attempt++) {
-      const code = customCode || Array.from({ length: LISTENING.codeLength },
+      const code = Array.from({ length: LISTENING.codeLength },
         () => LISTENING.codeAlphabet[Math.floor(Math.random() * LISTENING.codeAlphabet.length)]).join("");
       const { data, error } = await supabase.from(TABLES.listeningRooms).insert({
         code, host_id: user.id, host_name: displayName,
@@ -92,7 +88,6 @@ async function init() {
       }).select().single();
       if (!error) { await enterRoom(data); return; }
       if (error.code !== "23505") { renderLobby("Could not create a room right now. Try again."); return; }
-      if (customCode) { renderLobby("That code is already in use by a live room. Pick another."); return; }
     }
     renderLobby("Could not create a room right now. Try again.");
   }
