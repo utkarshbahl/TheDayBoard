@@ -431,7 +431,7 @@ async function init() {
         <div><p class="section-kicker">ROOM CODE</p><div class="listen-code">${esc(room.code)}</div>
         <p class="listen-status">Host: ${esc(room.host_name)}${isHost() ? " (you)" : ""} · Share the code or this page link. Auto-closes after 60 minutes of inactivity.</p>
         <div class="listen-members" data-members></div></div>
-        <div class="listen-controls listen-controls-flush">
+        <div class="listen-controls listen-controls-flush listen-room-actions">
           <button type="button" class="listen-btn" data-copy>Copy invite link</button>
           <button type="button" class="listen-btn" data-leave>Leave</button>
           ${isHost() ? `<button type="button" class="listen-btn" data-end>End room</button>` : ""}
@@ -441,7 +441,7 @@ async function init() {
         ${LISTENING.modes.map((item) => `<button type="button" role="tab" class="listen-tab" data-room-mode="${item.id}" aria-selected="${item.id === roomMode()}">${esc(item.label)}</button>`).join("")}
       </div>
       <div data-now></div>
-      <div class="listen-controls" data-controls></div>
+      <div class="listen-controls listen-playback" data-controls></div>
       <p class="listen-status" data-status role="status"></p>
       <h3 class="listen-section-title">${roomMode() === "video" ? "Watch something" : "Play something"}</h3>
       <div class="listen-tabs" role="tablist" aria-label="Search provider">
@@ -461,7 +461,7 @@ async function init() {
           <button class="listen-btn" type="submit" data-action="queue">Add to queue</button>
         </form>
       </details>
-      <div class="listen-controls listen-queue-head"><h3 class="listen-section-title">Queue</h3><span class="listen-status listen-status-flush" data-queue-total></span><button type="button" class="listen-btn" data-shuffle>Shuffle</button><button type="button" class="listen-btn" data-clear-queue>Clear</button></div>
+      <div class="listen-queue-head"><div class="listen-queue-heading"><h3 class="listen-section-title">Queue</h3><span class="listen-queue-total" data-queue-total></span></div><div class="listen-queue-head-actions"><button type="button" class="listen-btn" data-shuffle>Shuffle</button><button type="button" class="listen-btn" data-clear-queue>Clear</button></div></div>
       <ul class="listen-queue" data-queue></ul>
       <h3 class="listen-section-title">Recently played</h3>
       <ul class="listen-queue" data-history></ul>
