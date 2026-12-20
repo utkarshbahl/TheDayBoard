@@ -29,7 +29,7 @@ let overviewRefreshPending = false;
 let activeAdminSection = "traffic";
 const ADMIN_SECTION_GROUPS = [
   { label: "Dashboard", sections: [{ id: "traffic", label: "Overview" }] },
-  { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }, { id: "games", label: "Games Stats" }] },
+  { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }, { id: "games", label: "Games Stats" }, { id: "jam", label: "Jam Rooms" }] },
   { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "bus", label: "Bus" }, { id: "surveys", label: "Opinions" }, { id: "lost-found", label: "Lost & Found" }] },
   { label: "Academics", sections: [{ id: "curriculum", label: "Curriculum" }, { id: "dates", label: "Holidays & Dates" }] },
   { label: "Website", sections: [{ id: "visibility", label: "Pages & Notices" }, { id: "order", label: "Navigation Order" }, { id: "settings", label: "Settings & Health" }] },
@@ -242,6 +242,7 @@ function setSection(section) {
   byId("usersAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "users");
   byId("accessLogsPanel")?.classList.toggle("is-admin-section-hidden", section !== "logs");
   byId("gamesStatsPanel")?.classList.toggle("is-admin-section-hidden", section !== "games");
+  byId("jamAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "jam");
   byId("laundryAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "laundry");
   byId("messAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "mess");
   byId("busAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "bus");
@@ -268,6 +269,7 @@ function setSection(section) {
   if (section === "users") void loadUsers(true);
   if (section === "logs") void loadAccessLogs(true);
   if (section === "games") void loadGamesStats(true);
+  if (section === "jam") void loadJamAdmin(true);
   if (section === "laundry") void loadLaundryAdmin();
   if (section === "mess") void loadMessSettings();
   if (section === "bus") void loadBusSettings();
@@ -1164,6 +1166,8 @@ function createGamesStatsPanel() {
       <button type="button" id="refreshGamesStats">Refresh stats</button>
       <button type="button" id="exportGamesStats">Export CSV</button>
     </div>
+    <div id="gamesStatsSummary"></div>
+    <div id="gamesLivePlayers"></div>
     <input id="gamesStatsFilter" class="users-admin-filter" type="search" placeholder="Filter by name or @username" aria-label="Filter games stats">
     <div id="gamesStatsList" class="users-admin-list"><p>Loading games stats...</p></div>
   `;
@@ -1269,6 +1273,81 @@ async function loadGamesStats(refresh = false) {
     .sort((a, b) => b.totalPlays - a.totalPlays);
   list.dataset.loaded = "true";
   renderGamesStats();
+  void renderGamesSummary(events ?? []);
+}
+
+function statCards(cards) {
+  return `<div class="admin-stat-grid">${cards.map(([label, value]) =>
+    `<div class="admin-stat-card"><strong>${escapeHtml(value)}</strong><span>${escapeHtml(label)}</span></div>`).join("")}</div>`;
+}
+
+function trendBars(days) {
+  const max = Math.max(1, ...days.map((day) => day.count));
+  return `<div class="admin-trend" aria-label="Last 7 days">${days.map((day) =>
+    `<div class="admin-trend-day"><span class="admin-trend-bar" style="height:${Math.round((day.count / max) * 100)}%"></span><small>${escapeHtml(day.label)}</small><small>${day.count}</small></div>`).join("")}</div>`;
+}
+
+function last7Days(events, dateOf) {
+  const days = [];
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const date = new Date(); date.setDate(date.getDate() - offset);
+    const key = date.toDateString();
+    days.push({
+      label: date.toLocaleDateString("en-IN", { weekday: "narrow" }),
+      count: events.filter((event) => new Date(dateOf(event)).toDateString() === key).length,
+    });
+  }
+  return days;
+}
+
+async function renderGamesSummary(events) {
+  const summary = byId("gamesStatsSummary");
+  const live = byId("gamesLivePlayers");
+  if (!summary) return;
+  const today = new Date().toDateString();
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const perGame = { typing: 0, reaction: 0, stop: 0 };
+  let bestWpm = null, bestReaction = null, stopWins = 0;
+  for (const event of events) {
+    if (perGame[event.game] != null) perGame[event.game] += 1;
+    if (event.game === "typing" && event.score != null)
+      bestWpm = Math.max(bestWpm ?? 0, Number(event.score));
+    if (event.game === "reaction" && event.score != null)
+      bestReaction = bestReaction == null ? Number(event.score)
+        : Math.min(bestReaction, Number(event.score));
+    if (event.game === "stop" && event.won) stopWins += 1;
+  }
+  summary.innerHTML = `
+    ${statCards([
+      ["Total plays", events.length],
+      ["Plays today", events.filter((e) => new Date(e.created_at).toDateString() === today).length],
+      ["Plays (7 days)", events.filter((e) => new Date(e.created_at).getTime() >= weekAgo).length],
+      ["Players", new Set(events.map((e) => e.user_id)).size],
+      ["Typing plays", perGame.typing],
+      ["Reaction plays", perGame.reaction],
+      ["Perfect Stop plays", perGame.stop],
+      ["Best typing", bestWpm == null ? "—" : `${bestWpm} WPM`],
+      ["Best reaction", bestReaction == null ? "—" : `${bestReaction} ms`],
+      ["Perfect Stop wins", stopWins],
+    ])}
+    <h3 class="admin-subheading">Plays, last 7 days</h3>
+    ${trendBars(last7Days(events, (event) => event.created_at))}
+    <h3 class="admin-subheading">Top players</h3>
+    <div class="admin-chip-row">${adminGameStats.slice(0, 5).map((entry) =>
+      `<span class="access-log-path">${escapeHtml(entry.display_name || entry.username || "Player")} · ${entry.totalPlays} plays</span>`).join("") || "<span>No plays yet.</span>"}</div>
+    <h3 class="admin-subheading">Recent players</h3>
+    <div class="admin-chip-row">${[...adminGameStats]
+      .sort((a, b) => new Date(b.lastPlayed) - new Date(a.lastPlayed)).slice(0, 8)
+      .map((entry) => `<span class="access-log-path">${escapeHtml(entry.display_name || entry.username || "Player")} · ${escapeHtml(entry.lastPlayedLabel)}</span>`).join("") || "<span>No plays yet.</span>"}</div>`;
+  if (live) {
+    const { data: presence } = await supabase.from(TABLES.gamePresence)
+      .select("display_name, game, last_seen_at")
+      .gt("last_seen_at", new Date(Date.now() - 90 * 1000).toISOString())
+      .order("last_seen_at", { ascending: false });
+    live.innerHTML = `<h3 class="admin-subheading">Playing now (${presence?.length ?? 0})</h3>
+      <div class="admin-chip-row">${(presence ?? []).map((person) =>
+        `<span class="access-log-path">${escapeHtml(person.display_name)} · ${escapeHtml(person.game || "games")}</span>`).join("") || "<span>Nobody in Games right now.</span>"}</div>`;
+  }
 }
 
 function exportGamesStats() {
@@ -1283,6 +1362,131 @@ function exportGamesStats() {
       new Date(entry.lastPlayed).toISOString(),
     ]),
   );
+}
+
+
+// --- Jam Rooms (active rooms, members, stats) ---
+
+let jamAdminChannel = null;
+let jamReloadTimer = null;
+
+function createJamPanel() {
+  if (byId("jamAdminPanel")) return byId("jamAdminPanel");
+  const panel = document.createElement("section");
+  panel.id = "jamAdminPanel";
+  panel.className = "users-admin is-admin-section-hidden";
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">JAM</p>
+      <h2>Jam rooms</h2>
+      <p>Every active room and everyone in it, live. Close a room to end it for all listeners. Jam visibility is in Pages &amp; Notices.</p>
+    </div>
+    <div class="admin-data-actions">
+      <button type="button" id="refreshJamAdmin">Refresh</button>
+    </div>
+    <div id="jamStatsSummary"></div>
+    <div id="jamRoomsList" class="users-admin-list"><p>Loading Jam rooms...</p></div>
+  `;
+  byId("analyticsPanel").append(panel);
+  byId("refreshJamAdmin").addEventListener("click", () => void loadJamAdmin(true));
+  // Realtime: reload when rooms or membership change.
+  jamAdminChannel = supabase.channel("admin-jam")
+    .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningRooms },
+      () => scheduleJamReload())
+    .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningMembers },
+      () => scheduleJamReload())
+    .subscribe();
+  return panel;
+}
+
+function scheduleJamReload() {
+  if (activeAdminSection !== "jam") return;
+  clearTimeout(jamReloadTimer);
+  jamReloadTimer = setTimeout(() => void loadJamAdmin(true), 600);
+}
+
+const JAM_PROVIDER_LABELS = { youtube: "YouTube", spotify: "Spotify" };
+
+async function loadJamAdmin(refresh = false) {
+  const list = byId("jamRoomsList");
+  const summary = byId("jamStatsSummary");
+  if (!list || (list.dataset.loaded === "true" && !refresh)) return;
+  const [roomsResult, statsResult] = await Promise.all([
+    supabase.rpc("admin_jam_rooms"),
+    supabase.rpc("admin_jam_stats"),
+  ]);
+  if (roomsResult.error || statsResult.error) {
+    list.innerHTML = `<p>Jam admin could not load: ${escapeHtml(
+      (roomsResult.error || statsResult.error).message)}</p>`;
+    return;
+  }
+  const stats = statsResult.data ?? {};
+  const platformTotal = (stats.platform_split ?? [])
+    .reduce((sum, row) => sum + Number(row.tracks || 0), 0);
+  summary.innerHTML = `
+    ${statCards([
+      ["Active rooms", stats.active_rooms ?? 0],
+      ["Rooms created", stats.total_rooms ?? 0],
+      ["Rooms today", stats.rooms_today ?? 0],
+      ["Listeners now", stats.listeners_now ?? 0],
+      ["Peak listeners", stats.listeners_peak ?? 0],
+      ["Total joins", stats.total_joins ?? 0],
+      ["Tracks queued", stats.tracks_queued ?? 0],
+      ["Tracks played", stats.tracks_played ?? 0],
+      ["Queued now", stats.queued_now ?? 0],
+      ["Chat messages", stats.chat_messages ?? 0],
+      ["Reactions", stats.reactions ?? 0],
+    ])}
+    <h3 class="admin-subheading">Platform split</h3>
+    <div class="admin-chip-row">${(stats.platform_split ?? []).map((row) =>
+      `<span class="access-log-path">${escapeHtml(JAM_PROVIDER_LABELS[row.provider] ?? row.provider)} · ${row.tracks} tracks${platformTotal ? ` (${Math.round((row.tracks / platformTotal) * 100)}%)` : ""}</span>`).join("") || "<span>No tracks yet.</span>"}</div>
+    <h3 class="admin-subheading">Top tracks</h3>
+    <div class="admin-chip-row">${(stats.top_tracks ?? []).map((row) =>
+      `<span class="access-log-path">${escapeHtml(JAM_PROVIDER_LABELS[row.provider] ?? row.provider ?? "")} · ${escapeHtml(row.track_url)} · ${row.plays}×</span>`).join("") || "<span>No tracks yet.</span>"}</div>
+    <h3 class="admin-subheading">Top hosts</h3>
+    <div class="admin-chip-row">${(stats.top_hosts ?? []).map((row) =>
+      `<span class="access-log-path">${escapeHtml(row.host_name)} · ${row.rooms} rooms</span>`).join("") || "<span>No rooms yet.</span>"}</div>
+    <h3 class="admin-subheading">Rooms created, last 7 days</h3>
+    ${trendBars(last7Days(
+      (stats.trend_7d ?? []).flatMap((row) =>
+        Array.from({ length: Number(row.rooms || 0) }, () => ({ day: row.day }))),
+      (event) => event.day))}`;
+  const rooms = roomsResult.data ?? [];
+  list.innerHTML = rooms.length ? "" : "<p>No active Jam rooms right now.</p>";
+  list.replaceChildren(...rooms.map((room) => {
+    const row = document.createElement("div");
+    row.className = "access-log-row";
+    const members = room.members ?? [];
+    row.innerHTML = `
+      <div class="admin-user-copy">
+        <div class="admin-user-headline">
+          <strong>Room ${escapeHtml(room.code)}</strong>
+          <span class="admin-username-pill">Host: ${escapeHtml(room.host_name)}</span>
+          <span class="access-log-path">${room.is_playing ? "Playing" : "Paused"}${room.provider ? ` · ${escapeHtml(JAM_PROVIDER_LABELS[room.provider] ?? room.provider)}` : ""}</span>
+        </div>
+        <small>${room.track_url ? escapeHtml(room.track_url) : "Nothing playing yet"}
+          · ${room.queued_tracks} queued · ${room.messages} messages
+          · started ${escapeHtml(new Date(room.created_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))}</small>
+        <div class="admin-chip-row">
+          <span class="access-log-path">${room.member_count} in room</span>
+          ${members.map((member) =>
+            `<span class="access-log-path">${escapeHtml(member.name)}${member.is_host ? " · host" : ""}</span>`).join("")}
+        </div>
+      </div>
+      <button type="button" class="admin-danger-btn" data-close-jam="${escapeHtml(room.code)}">Close room</button>`;
+    return row;
+  }));
+  if (!rooms.length) list.innerHTML = "<p>No active Jam rooms right now.</p>";
+  list.querySelectorAll("[data-close-jam]").forEach((button) =>
+    button.addEventListener("click", async () => {
+      const code = button.dataset.closeJam;
+      if (!confirm(`Close Jam room ${code} for everyone in it?`)) return;
+      button.disabled = true;
+      const { error } = await supabase.rpc("admin_close_jam_room", { p_code: code });
+      if (error) { button.disabled = false; alert(`Could not close the room: ${error.message}`); return; }
+      void loadJamAdmin(true);
+    }));
+  list.dataset.loaded = "true";
 }
 
 // --- Laundry Live Control ---
@@ -2995,6 +3199,7 @@ async function initializeAdmin() {
   createUsersPanel();
   createAccessLogsPanel();
   createGamesStatsPanel();
+  createJamPanel();
   createLaundryPanel();
   createMessPanel();
   createBusPanel();

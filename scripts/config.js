@@ -27,6 +27,8 @@ export const TABLES = {
   listeningRooms: "listening_rooms",
   listeningQueue: "listening_queue",
   listeningMessages: "listening_messages",
+  listeningMembers: "listening_members",
+  gamePresence: "game_presence",
 };
 export const STORAGE_KEYS = {
   theme: "lnmiit-theme",
@@ -65,6 +67,10 @@ export const EXTERNAL_URLS = {
   googleMapsSearch: "https://www.google.com/maps/search/?api=1&query=",
   googleMapsEmbed: "https://www.google.com/maps?q=",
   youtubeIframeApi: "https://www.youtube.com/iframe_api",
+  youtubeDataApi: "https://www.googleapis.com/youtube/v3",
+  youtubeWatch: "https://www.youtube.com/watch?v=",
+  spotifyAccountsApi: "https://accounts.spotify.com/api/token",
+  spotifyApi: "https://api.spotify.com/v1",
 };
 // Bus Live Share: opt-in rider location, no history kept.
 export const BUS_LIVE = {
@@ -122,11 +128,29 @@ export const LISTENING = {
   maxMessages: 50,
   maxChatLength: 300,
   reactions: ["\u2764\uFE0F", "\uD83D\uDD25", "\uD83D\uDE02", "\uD83D\uDC4F", "\uD83C\uDFB5"],
+  searchProviders: [
+    { id: "youtube", label: "YouTube", endpoint: "/api/youtube-search", placeholder: "Search songs on YouTube", note: "Tap a result to play it here, synced for everyone." },
+    { id: "spotify", label: "Spotify", endpoint: "/api/spotify-search", placeholder: "Search songs on Spotify", note: "Tap a result to queue it. It opens in each person's Spotify with the shared timer." },
+  ],
+  searchMinLength: 2,
+  searchMaxLength: 100,
+  searchDebounceMs: 450,
+  searchMaxResults: 8,
+  searchMarket: "IN",
+  searchTimeoutMs: 8000,
+  searchCacheMs: 10 * 60 * 1000,
+  searchCacheMaxEntries: 100,
+  searchRateLimit: 30,
+  searchRateWindowMs: 60 * 1000,
+  memberHeartbeatMs: 30 * 1000,
+  memberStaleMs: 90 * 1000,
 };
 
 // Games Corner settings. Typing text is generated endlessly from this
 // sentence bank so a passage can never run out before the timer does.
 export const GAMES = {
+  presenceHeartbeatMs: 30 * 1000,
+  presenceStaleMs: 90 * 1000,
   reactionMinDelayMs: 1200,
   reactionMaxDelayMs: 4500,
   stopTargetMinSeconds: 2,

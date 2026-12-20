@@ -29,7 +29,28 @@ const readBest = (key) => {
 /* Tabs */
 const tabs = [...document.querySelectorAll("[data-game-tab]")];
 const panels = [...document.querySelectorAll("[data-game-panel]")];
+let currentGame = "typing";
+async function heartbeatPresence() {
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    const name = session.user.user_metadata?.full_name
+      || session.user.email?.split("@")[0] || "Player";
+    await supabase.from(TABLES.gamePresence).upsert({
+      user_id: session.user.id, display_name: name, game: currentGame,
+      last_seen_at: new Date().toISOString(),
+    }, { onConflict: "user_id" });
+  } catch { /* presence is best-effort */ }
+}
+void heartbeatPresence();
+setInterval(() => { if (!document.hidden) void heartbeatPresence(); },
+  GAMES.presenceHeartbeatMs);
+
 function selectGame(name) {
+  currentGame = name;
+  void heartbeatPresence();
   tabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.gameTab === name)));
   panels.forEach((panel) => { panel.hidden = panel.dataset.gamePanel !== name; });
   if (name !== "reaction") cancelReactionWait();

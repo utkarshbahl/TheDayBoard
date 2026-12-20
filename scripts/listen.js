@@ -1,7 +1,8 @@
-// Jam: host-controlled synced playback. YouTube plays in
+// Jam: synced playback; everyone in the room can add, reorder,
+// remove and play queued songs. Host keeps pause/seek/end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
-// Spotify / Apple Music audio is DRM-protected and cannot be streamed
-// to other people, so those links open in each listener's own app
+// Spotify audio is DRM-protected and cannot be streamed to other
+// people, so those links open in each listener's own app
 // with a shared synced timer instead.
 import { TABLES, LISTENING, EXTERNAL_URLS } from "./config.js";
 
@@ -22,10 +23,9 @@ function parseLink(raw) {
   if (host === "youtu.be" && url.pathname.length > 1)
     return { provider: "youtube", videoId: url.pathname.slice(1), url: raw.trim() };
   if (host === "open.spotify.com") return { provider: "spotify", videoId: null, url: raw.trim() };
-  if (host === "music.apple.com") return { provider: "apple", videoId: null, url: raw.trim() };
   return null;
 }
-const providerLabel = { youtube: "YouTube", spotify: "Spotify", apple: "Apple Music" };
+const providerLabel = { youtube: "YouTube", spotify: "Spotify" };
 
 async function init() {
   let supabase;
@@ -33,7 +33,7 @@ async function init() {
   catch { root.innerHTML = `<section class="listen-card"><p class="listen-status">Jam could not load. Check your connection.</p></section>`; return; }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
-    root.innerHTML = `<section class="listen-card"><h2>Sign in first</h2><p>Rooms are for signed-in students so the host controls stay safe.</p><p><a class="listen-btn listen-btn-primary" href="signin.html">Sign in</a></p></section>`;
+    root.innerHTML = `<section class="listen-card"><h2>Sign in first</h2><p>Rooms are for signed-in students so everyone in the room can queue safely.</p><p><a class="listen-btn listen-btn-primary" href="signin.html">Sign in</a></p></section>`;
     return;
   }
   let displayName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Listener";
@@ -43,7 +43,10 @@ async function init() {
   else if (profile?.username) displayName = `@${profile.username}`;
 
   let room = null, queue = [], messages = [], channel = null, player = null, playerReady = false;
-  let applyingRemote = false, driftTimer = null, clockTimer = null;
+  let applyingRemote = false, driftTimer = null, clockTimer = null, memberTimer = null;
+  let searchProvider = LISTENING.searchProviders[0].id, searchResults = [], searchTimer = null;
+  let searchSeq = 0, searchAbort = null;
+  const searchMeta = () => LISTENING.searchProviders.find((item) => item.id === searchProvider);
 
   const isHost = () => room && room.host_id === user.id;
   const expectedPosition = () => !room ? 0
@@ -54,7 +57,7 @@ async function init() {
     <div class="listen-lobby">
       <details class="listen-card listen-create">
         <summary><span>Create a room</span><span class="listen-chevron" aria-hidden="true"></span></summary>
-        <p>You become the host — you pick the track and control play, pause and seek for everyone. A random 6 digit room code is generated for you to share.</p>
+        <p>You become the host and control pause and seek. Everyone in the room can add, reorder, remove and play songs. A random 6 digit room code is generated for you to share.</p>
         <form class="listen-form" data-create>
           <button class="listen-btn listen-btn-primary" type="submit">Create room</button>
         </form>
@@ -68,7 +71,7 @@ async function init() {
       </section>
     </div>
     <p class="listen-status" role="status">${esc(status)}</p>
-    <div class="listen-note"><strong>How it works:</strong> YouTube plays right here, synced for everyone, with no ads added by us (YouTube may still show its own). Spotify and Apple Music can't be streamed to others, so those open in each person's own app with a shared timer to press play together.</div>`;
+    <div class="listen-note"><strong>How it works:</strong> Search YouTube or Spotify inside the room — no link pasting needed. YouTube plays right here, synced for everyone, with no ads added by us (YouTube may still show its own). Spotify can't be streamed to others, so it opens in each person's own app with a shared timer to press play together.</div>`;
     root.querySelector("[data-create]").addEventListener("submit", (e) => { e.preventDefault(); void createRoom(); });
     root.querySelector("[data-join]").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -99,8 +102,20 @@ async function init() {
     await enterRoom(data);
   }
 
+  async function heartbeatMember() {
+    if (!room) return;
+    await supabase.from(TABLES.listeningMembers).upsert({
+      room_code: room.code, user_id: user.id, display_name: displayName,
+      is_host: isHost(), last_seen_at: new Date().toISOString(),
+    }, { onConflict: "room_code,user_id" });
+  }
+
   async function enterRoom(data) {
     room = data;
+    void heartbeatMember();
+    clearInterval(memberTimer);
+    memberTimer = setInterval(() => { if (!document.hidden) void heartbeatMember(); },
+      LISTENING.memberHeartbeatMs);
     history.replaceState(null, "", `listen.html?room=${room.code}`);
     renderRoom();
     await Promise.all([refreshQueue(), refreshMessages()]);
@@ -151,12 +166,24 @@ async function init() {
       <div data-now></div>
       <div class="listen-controls" data-controls></div>
       <p class="listen-status" data-status role="status"></p>
-      <h3 class="listen-section-title">${isHost() ? "Play something" : "Suggest a track"}</h3>
-      <form class="listen-form" data-add>
-        <input name="link" type="url" inputmode="url" placeholder="Paste a YouTube, Spotify or Apple Music link" aria-label="Track link" required>
-        ${isHost() ? `<button class="listen-btn listen-btn-primary" type="submit" data-action="play">Play now</button>` : ""}
-        <button class="listen-btn" type="submit" data-action="queue">Add to queue</button>
+      <h3 class="listen-section-title">Play something</h3>
+      <div class="listen-tabs" role="tablist" aria-label="Search provider">
+        ${LISTENING.searchProviders.map((item) => `<button type="button" role="tab" class="listen-tab" data-search-tab="${item.id}" aria-selected="${item.id === searchProvider}">${esc(item.label)}</button>`).join("")}
+      </div>
+      <form class="listen-form" data-search>
+        <input name="query" type="search" autocomplete="off" placeholder="${esc(searchMeta().placeholder)}" aria-label="Search songs">
+        <button class="listen-btn listen-btn-primary" type="submit">Search</button>
       </form>
+      <p class="listen-status" data-search-status role="status">${esc(searchMeta().note)}</p>
+      <ul class="listen-results" data-results></ul>
+      <details class="listen-paste" data-paste>
+        <summary>Paste a link instead</summary>
+        <form class="listen-form" data-add>
+          <input name="link" type="url" inputmode="url" placeholder="Paste a YouTube or Spotify link" aria-label="Track link" required>
+          <button class="listen-btn listen-btn-primary" type="submit" data-action="play">Play now</button>
+          <button class="listen-btn" type="submit" data-action="queue">Add to queue</button>
+        </form>
+      </details>
       <h3 class="listen-section-title">Queue</h3>
       <ul class="listen-queue" data-queue></ul>
       <h3 class="listen-section-title">Room chat</h3>
@@ -178,6 +205,29 @@ async function init() {
       const action = e.submitter?.dataset.action ?? "queue";
       void addTrack(new FormData(e.target).get("link").toString(), action);
       e.target.reset();
+    });
+    root.querySelectorAll("[data-search-tab]").forEach((tab) => tab.addEventListener("click", () => {
+      searchProvider = tab.dataset.searchTab;
+      searchResults = [];
+      root.querySelectorAll("[data-search-tab]").forEach((item) =>
+        item.setAttribute("aria-selected", String(item.dataset.searchTab === searchProvider)));
+      const input = root.querySelector("[data-search] input");
+      input.placeholder = searchMeta().placeholder;
+      setSearchStatus(searchMeta().note);
+      renderResults();
+      if (input.value.trim().length >= LISTENING.searchMinLength) void runSearch(input.value);
+    }));
+    root.querySelector("[data-search]").addEventListener("submit", (e) => {
+      e.preventDefault();
+      void runSearch(new FormData(e.target).get("query").toString());
+    });
+    root.querySelector("[data-search] input").addEventListener("input", (e) => {
+      clearTimeout(searchTimer);
+      const query = e.target.value;
+      if (query.trim().length < LISTENING.searchMinLength) {
+        searchResults = []; renderResults(); setSearchStatus(searchMeta().note); return;
+      }
+      searchTimer = setTimeout(() => void runSearch(query), LISTENING.searchDebounceMs);
     });
     root.querySelector("[data-chat]").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -201,7 +251,7 @@ async function init() {
     const controls = root.querySelector("[data-controls]");
     if (!now || !controls || !room) return;
     if (!room.track_url) {
-      now.innerHTML = `<div class="listen-player"><div class="listen-player-empty">Nothing playing yet.${isHost() ? " Paste a link below." : " Waiting for the host."}</div></div>`;
+      now.innerHTML = `<div class="listen-player"><div class="listen-player-empty">Nothing playing yet. Search for a song below.</div></div>`;
       controls.innerHTML = "";
       return;
     }
@@ -211,7 +261,7 @@ async function init() {
     } else {
       now.innerHTML = `<div class="listen-note"><strong>${esc(providerLabel[room.provider])} track</strong>
         <p>${esc(room.track_url)}</p>
-        <p>Open it in your own app, then press play when the host starts the timer. Audio can't be streamed from ${esc(providerLabel[room.provider])} to other people.</p>
+        <p>Open it in your own app, then press play when the timer starts. Audio can't be streamed from ${esc(providerLabel[room.provider])} to other people.</p>
         <a class="listen-btn listen-btn-primary" href="${esc(room.track_url)}" target="_blank" rel="noopener">Open in ${esc(providerLabel[room.provider])}</a></div>`;
     }
     controls.innerHTML = `
@@ -235,8 +285,8 @@ async function init() {
     }, LISTENING.clockMs);
   }
 
-  async function setState(patch) {
-    if (!isHost()) return;
+  async function setState(patch, anyone = false) {
+    if (!isHost() && !anyone) return;
     const next = { ...patch, state_updated_at: new Date().toISOString(),
       expires_at: new Date(Date.now() + LISTENING.roomExpiryMs).toISOString() };
     const { data, error } = await supabase.from(TABLES.listeningRooms)
@@ -249,18 +299,87 @@ async function init() {
     await setState({ is_playing: !room.is_playing, position_seconds: expectedPosition() });
   }
 
+  function setSearchStatus(text) {
+    const el = root.querySelector("[data-search-status]");
+    if (el) el.textContent = text;
+  }
+
+  async function runSearch(rawQuery) {
+    const query = rawQuery.trim();
+    if (query.length < LISTENING.searchMinLength) return;
+    const seq = ++searchSeq;
+    searchAbort?.abort();
+    searchAbort = new AbortController();
+    setSearchStatus(`Searching ${searchMeta().label}…`);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const response = await fetch(`${searchMeta().endpoint}?q=${encodeURIComponent(query)}`, {
+        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
+        signal: searchAbort.signal,
+      });
+      const data = await response.json().catch(() => null);
+      if (seq !== searchSeq) return;
+      if (!response.ok) {
+        searchResults = []; renderResults();
+        setSearchStatus(data?.error ?? "Search failed. Paste a link below instead.");
+        if (data?.code === "not_configured") root.querySelector("[data-paste]")?.setAttribute("open", "");
+        return;
+      }
+      searchResults = data.results ?? [];
+      renderResults();
+      setSearchStatus(searchResults.length ? searchMeta().note : "No songs found. Try another search.");
+    } catch (error) {
+      if (seq !== searchSeq || error.name === "AbortError") return;
+      searchResults = []; renderResults();
+      setSearchStatus("Search failed. Check your connection, or paste a link below.");
+    }
+  }
+
+  function renderResults() {
+    const el = root.querySelector("[data-results]");
+    if (!el) return;
+    el.innerHTML = searchResults.map((result, index) => {
+      const playNow = result.provider === "youtube";
+      return `<li class="listen-result">
+        <button type="button" class="listen-result-main" data-result="${index}">
+          ${result.thumbnail ? `<img class="listen-thumb" src="${esc(result.thumbnail)}" alt="" loading="lazy">` : `<span class="listen-thumb listen-thumb-empty" aria-hidden="true"></span>`}
+          <span class="listen-result-text"><strong>${esc(result.title)}</strong>
+          <small>${esc(result.subtitle)}${result.durationSeconds ? ` · ${fmt(result.durationSeconds)}` : ""}</small></span>
+          <span class="listen-result-action">${playNow ? "Play now" : "Add to queue"}</span>
+        </button>
+        <button type="button" class="listen-btn" data-result-queue="${index}">Queue</button>
+      </li>`;
+    }).join("");
+    el.querySelectorAll("[data-result]").forEach((btn) => btn.addEventListener("click", () => {
+      const result = searchResults[Number(btn.dataset.result)];
+      if (!result) return;
+      void addParsedTrack(
+        { provider: result.provider, videoId: result.provider === "youtube" ? result.id : null, url: result.url },
+        result.provider === "youtube" ? "play" : "queue");
+    }));
+    el.querySelectorAll("[data-result-queue]").forEach((btn) => btn.addEventListener("click", () => {
+      const result = searchResults[Number(btn.dataset.resultQueue)];
+      if (result) void addParsedTrack({ provider: result.provider, videoId: result.id, url: result.url }, "queue");
+    }));
+  }
+
   async function addTrack(raw, action) {
     const parsed = parseLink(raw);
-    if (!parsed) { setStatus("That link is not YouTube, Spotify or Apple Music."); return; }
-    if (action === "play" && isHost()) {
+    if (!parsed) { setStatus("That link is not YouTube or Spotify."); return; }
+    await addParsedTrack(parsed, action);
+  }
+
+  async function addParsedTrack(parsed, action) {
+    if (action === "play") {
       await setState({ provider: parsed.provider, video_id: parsed.videoId,
-        track_url: parsed.url, is_playing: true, position_seconds: 0 });
+        track_url: parsed.url, is_playing: true, position_seconds: 0 }, true);
       setStatus("Playing for everyone.");
       return;
     }
     const { error } = await supabase.from(TABLES.listeningQueue).insert({
       room_code: room.code, added_by: user.id, added_by_name: displayName,
       provider: parsed.provider, video_id: parsed.videoId, track_url: parsed.url,
+      sort_order: (queue.at(-1)?.sort_order ?? Date.now()) + 1000,
     });
     setStatus(error ? "Could not add to the queue." : "Added to the queue.");
     if (!error) void refreshQueue();
@@ -269,29 +388,48 @@ async function init() {
   async function refreshQueue() {
     if (!room) return;
     const { data } = await supabase.from(TABLES.listeningQueue)
-      .select("*").eq("room_code", room.code).order("created_at");
+      .select("*").eq("room_code", room.code).order("sort_order").order("created_at");
     queue = data ?? []; renderQueue();
   }
 
   function renderQueue() {
     const el = root.querySelector("[data-queue]");
     if (!el) return;
-    el.innerHTML = queue.map((item) => `<li>
+    el.innerHTML = queue.map((item, index) => `<li>
       <span><strong>${esc(providerLabel[item.provider] ?? item.provider)}</strong>
       <small>${esc(item.track_url)} · added by ${esc(item.added_by_name)}</small></span>
       <span class="listen-queue-actions">
-        ${isHost() ? `<button type="button" class="listen-btn" data-play-queued="${item.id}">Play</button>` : ""}
-        ${isHost() || item.added_by === user.id ? `<button type="button" class="listen-btn" data-remove-queued="${item.id}">Remove</button>` : ""}
-      </span></li>`).join("") || `<li><span>Queue is empty.</span></li>`;
+        <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="-1" ${index === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+        <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="1" ${index === queue.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+        <button type="button" class="listen-btn" data-play-queued="${item.id}">Play</button>
+        <button type="button" class="listen-btn" data-remove-queued="${item.id}">Remove</button>
+      </span></li>`).join("") || `<li><span>Queue is empty. Anyone can add a song.</span></li>`;
     el.querySelectorAll("[data-play-queued]").forEach((btn) => btn.addEventListener("click", async () => {
       const item = queue.find((q) => q.id === btn.dataset.playQueued);
       if (!item) return;
-      await supabase.from(TABLES.listeningQueue).delete().eq("id", item.id);
+      const { error } = await supabase.from(TABLES.listeningQueue).delete().eq("id", item.id);
+      if (error) { setStatus("Could not play that song. Try again."); return; }
       await setState({ provider: item.provider, video_id: item.video_id,
-        track_url: item.track_url, is_playing: true, position_seconds: 0 });
+        track_url: item.track_url, is_playing: true, position_seconds: 0 }, true);
+      void refreshQueue();
     }));
     el.querySelectorAll("[data-remove-queued]").forEach((btn) => btn.addEventListener("click", async () => {
-      await supabase.from(TABLES.listeningQueue).delete().eq("id", btn.dataset.removeQueued);
+      const { error } = await supabase.from(TABLES.listeningQueue).delete().eq("id", btn.dataset.removeQueued);
+      setStatus(error ? "Could not remove that song." : "Removed from the queue.");
+      void refreshQueue();
+    }));
+    el.querySelectorAll("[data-move-queued]").forEach((btn) => btn.addEventListener("click", async () => {
+      const index = queue.findIndex((q) => q.id === btn.dataset.moveQueued);
+      const other = queue[index + Number(btn.dataset.dir)];
+      if (index < 0 || !other) return;
+      const item = queue[index];
+      const a = item.sort_order ?? index * 1000;
+      const b = other.sort_order ?? (index + Number(btn.dataset.dir)) * 1000;
+      const [first, second] = await Promise.all([
+        supabase.from(TABLES.listeningQueue).update({ sort_order: b }).eq("id", item.id),
+        supabase.from(TABLES.listeningQueue).update({ sort_order: a === b ? b + Number(btn.dataset.dir) : a }).eq("id", other.id),
+      ]);
+      if (first.error || second.error) setStatus("Could not reorder the queue.");
       void refreshQueue();
     }));
   }
@@ -374,10 +512,14 @@ async function init() {
   }
 
   async function leave(message) {
-    clearInterval(driftTimer); clearInterval(clockTimer);
+    clearInterval(driftTimer); clearInterval(clockTimer); clearInterval(memberTimer);
+    if (room && !isHost())
+      await supabase.from(TABLES.listeningMembers).delete()
+        .eq("room_code", room.code).eq("user_id", user.id);
     if (isHost() && !message) await supabase.from(TABLES.listeningRooms).delete().eq("code", room.code);
     await channel?.unsubscribe();
-    channel = null; room = null; queue = []; messages = [];
+    channel = null; room = null; queue = []; messages = []; searchResults = [];
+    clearTimeout(searchTimer); searchAbort?.abort();
     history.replaceState(null, "", "listen.html");
     renderLobby(message ?? "");
   }
