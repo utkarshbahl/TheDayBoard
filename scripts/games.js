@@ -207,12 +207,19 @@ function randomStopTarget() {
   const max = Math.round(GAMES.stopTargetMaxSeconds * 100);
   return (min + Math.floor(Math.random() * (max - min + 1))) / 100;
 }
+function setStopDisplayState(phase, hint, label) {
+  const display = $("stopDisplay");
+  display.dataset.phase = phase;
+  display.setAttribute("aria-label", label);
+  $("stopDisplayHint").textContent = hint;
+}
 function showStopTurn() {
   stop.phase = "ready";
   $("stopTurn").textContent = `Round ${stop.round} of ${stop.rounds} — ${currentPlayer().name}, your turn. Stop at ${stop.target.toFixed(2)}s.`;
-  $("stopDisplay").textContent = "?.??";
-  $("stopStatus").textContent = "Tap Start, count in your head, tap Stop at the target. The timer is fully blind — you never see it running.";
+  $("stopDisplayValue").textContent = "?.??";
+  $("stopStatus").textContent = "Tap anywhere on the timer to start, count in your head, then tap anywhere again to stop. The timer is fully blind — you never see it running.";
   $("stopAction").textContent = "Start timer";
+  setStopDisplayState("ready", "Tap anywhere to start", "Start timer");
   renderStopBoard();
 }
 function cancelStopTimer() {
@@ -240,7 +247,7 @@ $("stopQuit").addEventListener("click", () => {
   $("stopSetup").hidden = false;
   renderStopBoard();
 });
-$("stopAction").addEventListener("click", () => {
+function handleStopAction() {
   if (stop.phase === "again") {
     stop.players.forEach((player) => { player.points = 0; player.totalDiff = 0; });
     stop.round = 1; stop.turn = 0; stop.roundResults = []; stop.target = randomStopTarget();
@@ -257,10 +264,11 @@ $("stopAction").addEventListener("click", () => {
       if (stop.round > stop.rounds) {
         const ranked = [...stop.players].sort((a, b) => b.points - a.points || a.totalDiff - b.totalDiff);
         $("stopTurn").textContent = `Game over \u2014 ${ranked[0].name} wins!`;
-        $("stopDisplay").textContent = "\u{1F3C6}";
+        $("stopDisplayValue").textContent = "\u{1F3C6}";
         $("stopStatus").textContent = "Closest each round earned a point. Play again or quit to change players.";
         $("stopAction").textContent = "Play again";
         stop.phase = "again";
+        setStopDisplayState("again", "Tap anywhere to play again", "Play again");
         renderStopBoard();
         return;
       }
@@ -272,8 +280,9 @@ $("stopAction").addEventListener("click", () => {
     stop.phase = "running";
     stop.startedAt = performance.now();
     $("stopAction").textContent = "Stop!";
-    $("stopStatus").textContent = "Timer running\u2026 trust your counting.";
-    $("stopDisplay").textContent = "?.??";
+    $("stopStatus").textContent = "Timer running\u2026 tap anywhere to stop.";
+    $("stopDisplayValue").textContent = "?.??";
+    setStopDisplayState("running", "Tap anywhere to stop", "Stop timer");
     return;
   }
   if (stop.phase !== "running") return;
@@ -283,11 +292,19 @@ $("stopAction").addEventListener("click", () => {
   const player = currentPlayer();
   player.totalDiff += diff;
   stop.roundResults.push({ player, elapsed, diff });
-  $("stopDisplay").textContent = elapsed.toFixed(2);
+  $("stopDisplayValue").textContent = elapsed.toFixed(2);
   stop.phase = "result";
   $("stopAction").textContent = "Next";
+  setStopDisplayState("result", "Tap anywhere for next", "Next player");
   $("stopStatus").textContent = `${player.name} stopped at ${elapsed.toFixed(2)}s \u2014 ${diff.toFixed(2)}s ${elapsed < stop.target ? "early" : elapsed > stop.target ? "late" : "exactly on target"}. Pass the phone.`;
   renderStopBoard();
+}
+$("stopAction").addEventListener("click", handleStopAction);
+$("stopDisplay").addEventListener("click", handleStopAction);
+$("stopPlay").addEventListener("click", (event) => {
+  // Tapping anywhere on the timer card starts/stops; real controls keep their own action.
+  if (event.target.closest("button, input, select, a")) return;
+  handleStopAction();
 });
 
 /* ---------- Press Space to start / play ---------- */

@@ -44,7 +44,12 @@
 .stop-names{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--space-3);margin-bottom:var(--space-5)}
 .stop-names input{width:100%;box-sizing:border-box}
 .stop-turn{margin:0 0 var(--space-3);font-size:var(--text-lg);font-weight:800}
-.stop-display{display:grid;place-items:center;min-height:180px;margin-bottom:var(--space-4);padding:var(--space-6);border:1px solid var(--glass-border-subtle);border-radius:var(--radius-xl);background:var(--glass);font:800 64px/1 var(--font-mono);color:var(--accent)}
+.stop-display{display:grid;place-items:center;align-content:center;gap:var(--space-3);width:100%;min-height:calc(var(--space-12) * 4 + var(--space-6));margin-bottom:var(--space-4);padding:var(--space-6);border:calc(var(--space-1) / 2) solid var(--sky);border-radius:var(--radius-xl);background:var(--glass);color:var(--accent);cursor:pointer;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.stop-display:active{transform:scale(.99)}
+.stop-display[data-phase="running"]{border-color:var(--danger-border)}
+.stop-display-value{font:800 calc(var(--text-3xl) * 2 + var(--space-2))/1 var(--font-mono)}
+.stop-display-hint{padding:var(--space-2) var(--space-4);border:1px solid var(--glass-border-subtle);border-radius:var(--radius-pill);background:var(--glass);color:var(--ink);font:800 var(--text-sm) var(--font-sans)}
+.stop-action-main{flex:2;min-height:calc(var(--toggle-height) + var(--space-4));padding:var(--space-3) var(--space-6);border-color:var(--sky);background:var(--sky);color:var(--sky-ink);font-size:var(--text-xl)}
 .stop-actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-5)}
 .stop-board-title{margin:var(--space-6) 0 var(--space-3);font-size:var(--text-lg)}
 .stop-board{display:grid;gap:var(--space-3)}
@@ -58,7 +63,7 @@
   .games-tabs button{padding:var(--space-3) var(--space-2);font-size:var(--text-sm)}
   .game-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .reaction-pad{min-height:240px}
-  .stop-display{font-size:52px;min-height:150px}
+  .stop-display{min-height:calc(var(--space-12) * 4 + var(--space-2))}.stop-display-value{font-size:calc(var(--text-3xl) + var(--space-6))}.stop-actions .stop-action-main{flex:2}
   .game-controls,.stop-actions{width:100%}
   .game-controls .game-btn,.stop-actions .game-btn{flex:1}
 }

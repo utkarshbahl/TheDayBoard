@@ -5,7 +5,7 @@
   <title>Games Corner | TheDayBoard</title>
   <meta name="description" content="Typing speed, reaction time and Perfect Stop multiplayer games on TheDayBoard.">
   <script src="scripts/site-shell.js?v=20261220-safe-top" data-shell="head"></script>
-  <link rel="stylesheet" href="styles/games.css?v=20261220-typing-overlay">
+  <link rel="stylesheet" href="styles/games.css?v=20261220-stop-tap">
 </head>
 <body><script src="scripts/site-shell.js?v=20261220-safe-top" data-shell="loader"></script><main>
   <script src="scripts/site-shell.js?v=20261220-safe-top" data-shell="nav"></script>
@@ -69,7 +69,7 @@
 
     <section class="game-card" id="panel-stop" role="tabpanel" aria-labelledby="tab-stop" data-game-panel="stop" hidden>
       <div class="game-head">
-        <div><h2>Perfect Stop</h2><p>Each round gets a random target under 10 seconds. Press Space or tap to start and stop the hidden timer as close to it as you can. Pass the phone after every turn.</p></div>
+        <div><h2>Perfect Stop</h2><p>Each round gets a random target under 10 seconds. Press Space or tap anywhere on the timer to start and stop it as close to it as you can. Pass the phone after every turn.</p></div>
       </div>
 
       <div id="stopSetup">
@@ -91,10 +91,10 @@
 
       <div id="stopPlay" hidden>
         <p class="stop-turn" id="stopTurn"></p>
-        <div class="stop-display" id="stopDisplay">?.??</div>
+        <button type="button" class="stop-display" id="stopDisplay" data-phase="ready" aria-label="Start timer"><span class="stop-display-value" id="stopDisplayValue">?.??</span><span class="stop-display-hint" id="stopDisplayHint">Tap anywhere to start</span></button>
         <p class="game-status" id="stopStatus" role="status"></p>
         <div class="stop-actions">
-          <button type="button" class="game-btn game-btn-primary" id="stopAction">Start timer</button>
+          <button type="button" class="game-btn game-btn-primary stop-action-main" id="stopAction">Start timer</button>
           <button type="button" class="game-btn" id="stopQuit">Quit game</button>
         </div>
       </div>
@@ -107,4 +107,4 @@
   </section>
 </main><footer class="wrap site-footer-update" data-site-footer></footer>
 <script type="module" src="scripts/nav.js?v=20261219-clear-menu"></script>
-<script type="module" src="scripts/games.js?v=20261220-space-start"></script></body></html>
+<script type="module" src="scripts/games.js?v=20261220-stop-tap"></script></body></html>
