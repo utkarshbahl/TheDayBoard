@@ -34,7 +34,7 @@ create table if not exists public.listening_events (
   id uuid primary key default gen_random_uuid(),
   event_type text not null check (event_type in (
     'room_created', 'track_queued', 'track_played',
-    'chat_message', 'reaction', 'listener_joined')),
+    'chat_message', 'listener_joined')),
   provider text check (provider in ('youtube', 'spotify', 'apple')),
   room_code text,
   host_name text,
@@ -79,8 +79,7 @@ begin
   elsif tg_table_name = 'listening_messages' and tg_op = 'INSERT' then
     insert into public.listening_events (event_type, room_code, actor_name)
     values (
-      case when new.body in ('❤️', '🔥', '😂', '👏', '🎵')
-           then 'reaction' else 'chat_message' end,
+'chat_message',
       new.room_code, new.sender_name);
   elsif tg_table_name = 'listening_members' and tg_op = 'INSERT' then
     -- value = listeners online right after this join (for peak).
@@ -190,7 +189,6 @@ begin
     'tracks_played', (select count(*) from public.listening_events where event_type = 'track_played'),
     'queued_now', (select count(*) from public.listening_queue),
     'chat_messages', (select count(*) from public.listening_events where event_type = 'chat_message'),
-    'reactions', (select count(*) from public.listening_events where event_type = 'reaction'),
     'platform_split', coalesce((
       select jsonb_agg(jsonb_build_object('provider', provider, 'tracks', tracks)
                        order by tracks desc)

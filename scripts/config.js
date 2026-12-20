@@ -28,6 +28,8 @@ export const TABLES = {
   listeningQueue: "listening_queue",
   listeningMessages: "listening_messages",
   listeningMembers: "listening_members",
+  listeningHistory: "listening_history",
+  listeningSkipVotes: "listening_skip_votes",
   gamePresence: "game_presence",
 };
 export const STORAGE_KEYS = {
@@ -40,6 +42,7 @@ export const STORAGE_KEYS = {
   splitSpend: "thedayboard-split-spend-v1",
   weather: "thedayboard-lnmiit-weather-v1",
   gamesTypingBest: "thedayboard-games-typing-best-v1",
+  jamVolume: "thedayboard-jam-volume-v1",
 };
 // Weather is always LNMIIT, Jamdoli, Jaipur only (official coordinates
 // 26.93641, 75.92381) — never the visitor's location.
@@ -71,6 +74,9 @@ export const EXTERNAL_URLS = {
   youtubeWatch: "https://www.youtube.com/watch?v=",
   spotifyAccountsApi: "https://accounts.spotify.com/api/token",
   spotifyApi: "https://api.spotify.com/v1",
+  youtubeOembed: "https://www.youtube.com/oembed?format=json&url=",
+  spotifyOembed: "https://open.spotify.com/oembed?url=",
+  youtubeThumbnail: "https://i.ytimg.com/vi/",
 };
 // Bus Live Share: opt-in rider location, no history kept.
 export const BUS_LIVE = {
@@ -119,7 +125,7 @@ export const LISTENING = {
   codeLength: 6,
   codeAlphabet: "0123456789",
   codeAttempts: 5,
-  roomExpiryMs: 6 * 60 * 60 * 1000,
+  roomExpiryMs: 60 * 60 * 1000, // auto-close after 60 min inactivity
   driftThresholdSeconds: 1.5,
   driftCheckMs: 4000,
   clockMs: 500,
@@ -127,7 +133,6 @@ export const LISTENING = {
   applyingMs: 800,
   maxMessages: 50,
   maxChatLength: 300,
-  reactions: ["\u2764\uFE0F", "\uD83D\uDD25", "\uD83D\uDE02", "\uD83D\uDC4F", "\uD83C\uDFB5"],
   searchProviders: [
     { id: "youtube", label: "YouTube", endpoint: "/api/youtube-search", placeholder: "Search songs on YouTube", note: "Tap a result to play it here, synced for everyone." },
     { id: "spotify", label: "Spotify", endpoint: "/api/spotify-search", placeholder: "Search songs on Spotify", note: "Tap a result to queue it. It opens in each person's Spotify with the shared timer." },
@@ -143,7 +148,10 @@ export const LISTENING = {
   searchRateLimit: 30,
   searchRateWindowMs: 60 * 1000,
   memberHeartbeatMs: 30 * 1000,
-  memberStaleMs: 90 * 1000,
+  memberStaleMs: 3 * 60 * 1000,
+  defaultVolume: 80,
+  hostTransferStaleMs: 5 * 60 * 1000,
+  maxHistory: 20,
 };
 
 // Games Corner settings. Typing text is generated endlessly from this

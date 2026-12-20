@@ -1,16 +1,17 @@
 // Jam: synced playback; everyone in the room can add, reorder,
-// remove and play queued songs. Host keeps pause/seek/end-room. YouTube plays in
+// remove, play, pause, seek, skip and loop. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS } from "./config.js";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const fmtTotal = (s) => s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m` : fmt(s);
 
 function parseLink(raw) {
   let url;
@@ -26,6 +27,17 @@ function parseLink(raw) {
   return null;
 }
 const providerLabel = { youtube: "YouTube", spotify: "Spotify" };
+const trackTitle = (t) => t?.track_title || t?.title || `${providerLabel[t?.provider] ?? "Song"} track`;
+const trackSubtitle = (t) => t?.track_subtitle || t?.subtitle || providerLabel[t?.provider] || "";
+const trackThumb = (t) => t?.track_thumbnail || t?.thumbnail ||
+  (t?.provider === "youtube" && (t.video_id || t.videoId)
+    ? `${EXTERNAL_URLS.youtubeThumbnail}${t.video_id || t.videoId}/hqdefault.jpg` : "");
+const trackMetaHtml = (t, extra = "") => `
+  ${trackThumb(t) ? `<img class="listen-thumb" src="${esc(trackThumb(t))}" alt="" loading="lazy">` : `<span class="listen-thumb listen-thumb-empty" aria-hidden="true"></span>`}
+  <span class="listen-queue-text"><strong>${esc(trackTitle(t))}</strong>
+  <small>${esc(trackSubtitle(t))}${extra}</small></span>`;
+
+const trackKey = (t) => t ? `${t.provider ?? ""}|${t.video_id || t.videoId || ""}|${t.track_url || t.url || ""}` : "";
 
 async function init() {
   let supabase;
@@ -42,22 +54,30 @@ async function init() {
   if (profile?.display_name) displayName = profile.display_name;
   else if (profile?.username) displayName = `@${profile.username}`;
 
-  let room = null, queue = [], messages = [], channel = null, player = null, playerReady = false;
+  let room = null, queue = [], messages = [], history = [], skipVotes = [], members = [], channel = null, player = null, playerReady = false;
+  let endedTrackKey = null, endedHandling = false;
   let applyingRemote = false, driftTimer = null, clockTimer = null, memberTimer = null;
   let searchProvider = LISTENING.searchProviders[0].id, searchResults = [], searchTimer = null;
   let searchSeq = 0, searchAbort = null;
+  let volume = Math.min(100, Math.max(0, Number(localStorage.getItem(STORAGE_KEYS.jamVolume) ?? LISTENING.defaultVolume) || 0));
   const searchMeta = () => LISTENING.searchProviders.find((item) => item.id === searchProvider);
 
   const isHost = () => room && room.host_id === user.id;
-  const expectedPosition = () => !room ? 0
-    : room.position_seconds + (room.is_playing ? (Date.now() - new Date(room.state_updated_at).getTime()) / 1000 : 0);
+  const expectedPosition = () => {
+    if (!room) return 0;
+    const pos = room.position_seconds +
+      (room.is_playing ? (Date.now() - new Date(room.state_updated_at).getTime()) / 1000 : 0);
+    return room.track_duration_seconds ? Math.min(pos, room.track_duration_seconds) : pos;
+  };
 
   function renderLobby(status = "") {
+    // Expired rooms delete (cascade clears queue/chat/members/history/votes).
+    void supabase.from(TABLES.listeningRooms).delete().lt("expires_at", new Date().toISOString());
     root.innerHTML = `
     <div class="listen-lobby">
       <details class="listen-card listen-create">
         <summary><span>Create a room</span><span class="listen-chevron" aria-hidden="true"></span></summary>
-        <p>You become the host and control pause and seek. Everyone in the room can add, reorder, remove and play songs. A random 6 digit room code is generated for you to share.</p>
+        <p>You become the host. Everyone in the room can add, reorder, remove, play, pause, seek, skip and loop songs. A random 6 digit room code is generated for you to share. Rooms auto-close after 60 minutes of inactivity.</p>
         <form class="listen-form" data-create>
           <button class="listen-btn listen-btn-primary" type="submit">Create room</button>
         </form>
@@ -104,21 +124,28 @@ async function init() {
 
   async function heartbeatMember() {
     if (!room) return;
-    await supabase.from(TABLES.listeningMembers).upsert({
+    const row = {
       room_code: room.code, user_id: user.id, display_name: displayName,
       is_host: isHost(), last_seen_at: new Date().toISOString(),
-    }, { onConflict: "room_code,user_id" });
+    };
+    let { error } = await supabase.from(TABLES.listeningMembers)
+      .upsert(row, { onConflict: "room_code,user_id" });
+    if (error) ({ error } = await supabase.from(TABLES.listeningMembers)
+      .upsert(row, { onConflict: "room_code,user_id" }));
+    if (error) console.warn("Jam heartbeat failed", error.message);
   }
 
   async function enterRoom(data) {
     room = data;
-    void heartbeatMember();
+    await heartbeatMember();
     clearInterval(memberTimer);
-    memberTimer = setInterval(() => { if (!document.hidden) void heartbeatMember(); },
+    // Heartbeat even when hidden: the host may be looking at Admin
+    // in another tab and must still count as in the room.
+    memberTimer = setInterval(() => { void heartbeatMember(); void refreshMembers(); },
       LISTENING.memberHeartbeatMs);
     history.replaceState(null, "", `listen.html?room=${room.code}`);
     renderRoom();
-    await Promise.all([refreshQueue(), refreshMessages()]);
+    await Promise.all([refreshQueue(), refreshMessages(), refreshHistory(), refreshSkipVotes(), refreshMembers()]);
     subscribe();
     loadYouTubeApi();
   }
@@ -130,12 +157,22 @@ async function init() {
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningRooms, filter: `code=eq.${room.code}` },
         (payload) => {
           if (payload.eventType === "DELETE") { leave("The host ended the room."); return; }
-          room = payload.new; renderRoomState(); syncPlayer();
+          const hostChanged = room && payload.new.host_id !== room.host_id;
+          room = payload.new;
+          if (hostChanged) { renderRoom(); void heartbeatMember(); }
+          else { renderRoomState(); }
+          syncPlayer();
         })
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningQueue, filter: `room_code=eq.${room.code}` },
         () => void refreshQueue())
       .on("postgres_changes", { event: "INSERT", schema: "public", table: TABLES.listeningMessages, filter: `room_code=eq.${room.code}` },
-        (payload) => { messages = [...messages.slice(-LISTENING.maxMessages + 1), payload.new]; renderMessages(); })
+        (payload) => { if (!messages.some((m) => m.id === payload.new.id)) messages = [...messages.slice(-LISTENING.maxMessages + 1), payload.new]; renderMessages(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningHistory, filter: `room_code=eq.${room.code}` },
+        () => void refreshHistory())
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningSkipVotes, filter: `room_code=eq.${room.code}` },
+        () => void refreshSkipVotes())
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningMembers, filter: `room_code=eq.${room.code}` },
+        () => void refreshMembers())
       .on("presence", { event: "sync" }, () => renderMembers())
       .subscribe(async (status) => {
         if (status === "SUBSCRIBED") await channel.track({ name: displayName, host: isHost() });
@@ -156,11 +193,12 @@ async function init() {
     <section class="listen-card">
       <div class="listen-room-head">
         <div><p class="section-kicker">ROOM CODE</p><div class="listen-code">${esc(room.code)}</div>
-        <p class="listen-status">Host: ${esc(room.host_name)}${isHost() ? " (you)" : ""} · Share the code or this page link.</p>
+        <p class="listen-status">Host: ${esc(room.host_name)}${isHost() ? " (you)" : ""} · Share the code or this page link. Auto-closes after 60 minutes of inactivity.</p>
         <div class="listen-members" data-members></div></div>
         <div class="listen-controls listen-controls-flush">
           <button type="button" class="listen-btn" data-copy>Copy invite link</button>
-          <button type="button" class="listen-btn" data-leave>${isHost() ? "End room" : "Leave"}</button>
+          <button type="button" class="listen-btn" data-leave>Leave</button>
+          ${isHost() ? `<button type="button" class="listen-btn" data-end>End room</button>` : ""}
         </div>
       </div>
       <div data-now></div>
@@ -184,12 +222,13 @@ async function init() {
           <button class="listen-btn" type="submit" data-action="queue">Add to queue</button>
         </form>
       </details>
-      <h3 class="listen-section-title">Queue</h3>
+      <div class="listen-controls listen-controls-flush"><h3 class="listen-section-title">Queue</h3><span class="listen-status listen-status-flush" data-queue-total></span><button type="button" class="listen-btn" data-shuffle>Shuffle</button><button type="button" class="listen-btn" data-clear-queue>Clear</button></div>
       <ul class="listen-queue" data-queue></ul>
+      <h3 class="listen-section-title">Recently played</h3>
+      <ul class="listen-queue" data-history></ul>
       <h3 class="listen-section-title">Room chat</h3>
-      <div class="listen-reactions" data-reactions>${LISTENING.reactions.map((r) =>
-        `<button type="button" class="listen-btn" data-reaction="${r}" aria-label="React ${r}">${r}</button>`).join("")}</div>
       <ul class="listen-queue" data-messages></ul>
+      <p class="listen-status" data-chat-status role="status"></p>
       <form class="listen-form" data-chat>
         <input name="text" maxlength="${LISTENING.maxChatLength}" placeholder="Say something…" aria-label="Chat message" required>
         <button class="listen-btn listen-btn-primary" type="submit">Send</button>
@@ -200,6 +239,9 @@ async function init() {
       catch { setStatus("Copy the room code instead: " + room.code); }
     });
     root.querySelector("[data-leave]").addEventListener("click", () => void leave());
+    root.querySelector("[data-end]")?.addEventListener("click", () => void endRoom());
+    root.querySelector("[data-clear-queue]").addEventListener("click", () => void clearQueue());
+    root.querySelector("[data-shuffle]").addEventListener("click", () => void shuffleQueue());
     root.querySelector("[data-add]").addEventListener("submit", (e) => {
       e.preventDefault();
       const action = e.submitter?.dataset.action ?? "queue";
@@ -229,16 +271,12 @@ async function init() {
       }
       searchTimer = setTimeout(() => void runSearch(query), LISTENING.searchDebounceMs);
     });
-    root.querySelector("[data-chat]").addEventListener("submit", (e) => {
+    root.querySelector("[data-chat]").addEventListener("submit", async (e) => {
       e.preventDefault();
-      void sendMessage(new FormData(e.target).get("text").toString());
-      e.target.reset();
+      const form = e.target;
+      if (await sendMessage(new FormData(form).get("text").toString())) form.reset();
     });
-    root.querySelector("[data-reactions]").addEventListener("click", (e) => {
-      const r = e.target.closest("[data-reaction]")?.dataset.reaction;
-      if (r) void sendMessage(r);
-    });
-    renderRoomState(); renderQueue(); renderMessages(); renderMembers();
+    renderRoomState(); renderQueue(); renderMessages(); renderMembers(); renderHistory();
   }
 
   function setStatus(text) {
@@ -255,21 +293,36 @@ async function init() {
       controls.innerHTML = "";
       return;
     }
+    const nowMeta = `<div class="listen-now">${trackMetaHtml(room)}</div>`;
     if (room.provider === "youtube") {
-      if (!now.querySelector("#listenPlayer")) now.innerHTML = `<div class="listen-player"><div id="listenPlayer"></div></div>`;
+      if (!now.querySelector("#listenPlayer")) now.innerHTML = `${nowMeta}<div class="listen-player"><div id="listenPlayer"></div></div>`;
+      else { const meta = now.querySelector(".listen-now"); if (meta) meta.innerHTML = trackMetaHtml(room); }
       if (playerReady && player?.getVideoData?.().video_id !== room.video_id) loadVideo();
     } else {
-      now.innerHTML = `<div class="listen-note"><strong>${esc(providerLabel[room.provider])} track</strong>
-        <p>${esc(room.track_url)}</p>
+      now.innerHTML = `<div class="listen-note"><div class="listen-now">${trackMetaHtml(room)}</div>
         <p>Open it in your own app, then press play when the timer starts. Audio can't be streamed from ${esc(providerLabel[room.provider])} to other people.</p>
         <a class="listen-btn listen-btn-primary" href="${esc(room.track_url)}" target="_blank" rel="noopener">Open in ${esc(providerLabel[room.provider])}</a></div>`;
     }
     controls.innerHTML = `
-      ${isHost() ? `<button type="button" class="listen-btn listen-btn-primary" data-toggle>${room.is_playing ? "Pause" : "Play"}</button>` : ""}
+      <button type="button" class="listen-btn listen-btn-primary" data-toggle>${room.is_playing ? "Pause" : "Play"}</button>
+      <button type="button" class="listen-btn" data-next ${queue.length ? "" : "disabled"}>Next</button>
+      <button type="button" class="listen-btn" data-vote-skip aria-pressed="${skipVotes.some((v) => v.user_id === user.id)}">Vote skip ${skipVotes.length}/${votesNeeded()}</button>
+      <button type="button" class="listen-btn" data-loop aria-pressed="${Boolean(room.is_loop)}">Loop ${room.is_loop ? "on" : "off"}</button>
       <span class="listen-time" data-clock>${fmt(expectedPosition())}</span>
-      ${isHost() && room.provider === "youtube" ? `<input type="range" min="0" max="100" value="0" data-seek aria-label="Seek">` : ""}
+      ${room.provider === "youtube" ? `<input type="range" min="0" max="100" value="0" data-seek aria-label="Seek">` : ""}
+      <span class="listen-time" data-duration></span>
+      <label class="listen-volume">Volume <input type="range" min="0" max="100" value="${volume}" data-volume aria-label="Volume (only you)"></label>
       <span class="listen-status listen-status-flush">${room.is_playing ? "Playing" : "Paused"} · ${esc(providerLabel[room.provider] ?? "")}</span>`;
     controls.querySelector("[data-toggle]")?.addEventListener("click", () => void togglePlay());
+    controls.querySelector("[data-next]")?.addEventListener("click", () => void playNext());
+    controls.querySelector("[data-vote-skip]")?.addEventListener("click", () => void voteSkip());
+    controls.querySelector("[data-loop]")?.addEventListener("click", () =>
+      void setState({ is_loop: !room.is_loop, position_seconds: expectedPosition() }));
+    controls.querySelector("[data-volume]")?.addEventListener("input", (e) => {
+      volume = Number(e.target.value);
+      localStorage.setItem(STORAGE_KEYS.jamVolume, String(volume));
+      player?.setVolume?.(volume);
+    });
     controls.querySelector("[data-seek]")?.addEventListener("change", (e) => {
       const duration = player?.getDuration?.() || 0;
       if (duration) void setState({ position_seconds: (Number(e.target.value) / 100) * duration });
@@ -280,13 +333,14 @@ async function init() {
       if (clock) clock.textContent = fmt(expectedPosition());
       const seek = root.querySelector("[data-seek]");
       const duration = player?.getDuration?.() || 0;
+      const dur = root.querySelector("[data-duration]");
+      if (dur) dur.textContent = duration ? fmt(duration) : "";
       if (seek && duration && document.activeElement !== seek)
         seek.value = String(Math.min(100, (expectedPosition() / duration) * 100));
     }, LISTENING.clockMs);
   }
 
-  async function setState(patch, anyone = false) {
-    if (!isHost() && !anyone) return;
+  async function setState(patch) {
     const next = { ...patch, state_updated_at: new Date().toISOString(),
       expires_at: new Date(Date.now() + LISTENING.roomExpiryMs).toISOString() };
     const { data, error } = await supabase.from(TABLES.listeningRooms)
@@ -341,12 +395,12 @@ async function init() {
     el.innerHTML = searchResults.map((result, index) => {
       const playNow = result.provider === "youtube";
       return `<li class="listen-result">
-        <button type="button" class="listen-result-main" data-result="${index}">
+        <span class="listen-result-main">
           ${result.thumbnail ? `<img class="listen-thumb" src="${esc(result.thumbnail)}" alt="" loading="lazy">` : `<span class="listen-thumb listen-thumb-empty" aria-hidden="true"></span>`}
           <span class="listen-result-text"><strong>${esc(result.title)}</strong>
           <small>${esc(result.subtitle)}${result.durationSeconds ? ` · ${fmt(result.durationSeconds)}` : ""}</small></span>
-          <span class="listen-result-action">${playNow ? "Play now" : "Add to queue"}</span>
-        </button>
+        </span>
+        ${playNow ? `<button type="button" class="listen-btn listen-btn-primary" data-result="${index}">Play now</button>` : ""}
         <button type="button" class="listen-btn" data-result-queue="${index}">Queue</button>
       </li>`;
     }).join("");
@@ -354,35 +408,90 @@ async function init() {
       const result = searchResults[Number(btn.dataset.result)];
       if (!result) return;
       void addParsedTrack(
-        { provider: result.provider, videoId: result.provider === "youtube" ? result.id : null, url: result.url },
+        { provider: result.provider, videoId: result.provider === "youtube" ? result.id : null, url: result.url,
+          title: result.title, subtitle: result.subtitle, thumbnail: result.thumbnail, durationSeconds: result.durationSeconds ?? null },
         result.provider === "youtube" ? "play" : "queue");
     }));
     el.querySelectorAll("[data-result-queue]").forEach((btn) => btn.addEventListener("click", () => {
       const result = searchResults[Number(btn.dataset.resultQueue)];
-      if (result) void addParsedTrack({ provider: result.provider, videoId: result.id, url: result.url }, "queue");
+      if (result) void addParsedTrack({ provider: result.provider,
+        videoId: result.provider === "youtube" ? result.id : null, url: result.url,
+        title: result.title, subtitle: result.subtitle, thumbnail: result.thumbnail, durationSeconds: result.durationSeconds ?? null }, "queue");
     }));
   }
 
   async function addTrack(raw, action) {
     const parsed = parseLink(raw);
     if (!parsed) { setStatus("That link is not YouTube or Spotify."); return; }
+    try {
+      const endpoint = parsed.provider === "youtube" ? EXTERNAL_URLS.youtubeOembed : EXTERNAL_URLS.spotifyOembed;
+      const response = await fetch(`${endpoint}${encodeURIComponent(parsed.url)}`);
+      if (response.ok) {
+        const meta = await response.json();
+        parsed.title = meta.title ?? null;
+        parsed.subtitle = meta.author_name ?? providerLabel[parsed.provider];
+        parsed.thumbnail = meta.thumbnail_url ?? null;
+      }
+    } catch { /* fallback title/thumbnail still render */ }
     await addParsedTrack(parsed, action);
   }
 
   async function addParsedTrack(parsed, action) {
+    const key = trackKey(parsed);
+    if (action === "queue" && (trackKey(room) === key || queue.some((q) => trackKey(q) === key))) {
+      setStatus("Already in the room — duplicates are skipped."); return;
+    }
     if (action === "play") {
       await setState({ provider: parsed.provider, video_id: parsed.videoId,
-        track_url: parsed.url, is_playing: true, position_seconds: 0 }, true);
+        track_url: parsed.url, track_title: parsed.title ?? null,
+        track_subtitle: parsed.subtitle ?? null, track_thumbnail: parsed.thumbnail ?? null,
+        track_duration_seconds: parsed.durationSeconds ?? null,
+        is_playing: true, position_seconds: 0 });
       setStatus("Playing for everyone.");
       return;
     }
     const { error } = await supabase.from(TABLES.listeningQueue).insert({
       room_code: room.code, added_by: user.id, added_by_name: displayName,
       provider: parsed.provider, video_id: parsed.videoId, track_url: parsed.url,
+      track_title: parsed.title ?? null, track_subtitle: parsed.subtitle ?? null,
+      track_thumbnail: parsed.thumbnail ?? null,
+      duration_seconds: parsed.durationSeconds ?? null,
       sort_order: (queue.at(-1)?.sort_order ?? Date.now()) + 1000,
     });
-    setStatus(error ? "Could not add to the queue." : "Added to the queue.");
+    if (!error) void touchActivity();
+    setStatus(error ? (error.code === "23505" ? "Already in the queue." : "Could not add to the queue.") : "Added to the queue.");
     if (!error) void refreshQueue();
+  }
+
+  async function touchActivity() {
+    if (!room) return;
+    const { data } = await supabase.from(TABLES.listeningRooms)
+      .update({ expires_at: new Date(Date.now() + LISTENING.roomExpiryMs).toISOString() })
+      .eq("code", room.code).select().single();
+    if (data) room = data;
+  }
+
+  async function playNext() {
+    const item = queue[0];
+    if (!item) { setStatus("Queue is empty."); return; }
+    const { error } = await supabase.from(TABLES.listeningQueue).delete().eq("id", item.id);
+    if (error) { setStatus("Could not skip. Try again."); return; }
+    await setState({ provider: item.provider, video_id: item.video_id,
+      track_url: item.track_url, track_title: item.track_title ?? null,
+      track_subtitle: item.track_subtitle ?? null, track_thumbnail: item.track_thumbnail ?? null,
+      track_duration_seconds: item.duration_seconds ?? null,
+      is_playing: true, position_seconds: 0 });
+    void refreshQueue();
+  }
+
+  async function shuffleQueue() {
+    if (queue.length < 2) return;
+    const shuffled = [...queue].sort(() => Math.random() - 0.5);
+    const base = Date.now();
+    const results = await Promise.all(shuffled.map((item, i) =>
+      supabase.from(TABLES.listeningQueue).update({ sort_order: base + i * 1000 }).eq("id", item.id)));
+    setStatus(results.some((r) => r.error) ? "Could not shuffle." : "Queue shuffled.");
+    void refreshQueue();
   }
 
   async function refreshQueue() {
@@ -393,11 +502,19 @@ async function init() {
   }
 
   function renderQueue() {
+    const totalEl = root.querySelector("[data-queue-total]");
+    if (totalEl) {
+      const known = queue.reduce((sum, q) => sum + (q.duration_seconds || 0), 0);
+      const unknown = queue.some((q) => !q.duration_seconds);
+      totalEl.textContent = queue.length
+        ? `${queue.length} song${queue.length === 1 ? "" : "s"}${known ? ` · ${fmtTotal(known)}${unknown ? "+" : ""}` : ""}` : "";
+    }
+    const next = root.querySelector("[data-next]");
+    if (next) next.disabled = !queue.length;
     const el = root.querySelector("[data-queue]");
     if (!el) return;
     el.innerHTML = queue.map((item, index) => `<li>
-      <span><strong>${esc(providerLabel[item.provider] ?? item.provider)}</strong>
-      <small>${esc(item.track_url)} · added by ${esc(item.added_by_name)}</small></span>
+      <span class="listen-queue-main">${trackMetaHtml(item, `${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""} · added by ${esc(item.added_by_name)}`)}</span>
       <span class="listen-queue-actions">
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="-1" ${index === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="1" ${index === queue.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
@@ -410,7 +527,10 @@ async function init() {
       const { error } = await supabase.from(TABLES.listeningQueue).delete().eq("id", item.id);
       if (error) { setStatus("Could not play that song. Try again."); return; }
       await setState({ provider: item.provider, video_id: item.video_id,
-        track_url: item.track_url, is_playing: true, position_seconds: 0 }, true);
+        track_url: item.track_url, track_title: item.track_title ?? null,
+        track_subtitle: item.track_subtitle ?? null, track_thumbnail: item.track_thumbnail ?? null,
+        track_duration_seconds: item.duration_seconds ?? null,
+        is_playing: true, position_seconds: 0 });
       void refreshQueue();
     }));
     el.querySelectorAll("[data-remove-queued]").forEach((btn) => btn.addEventListener("click", async () => {
@@ -434,6 +554,99 @@ async function init() {
     }));
   }
 
+
+  const presentMembers = () => members.filter(
+    (m) => Date.now() - new Date(m.last_seen_at).getTime() < LISTENING.memberStaleMs);
+  const votesNeeded = () => Math.max(1, Math.floor(presentMembers().length / 2) + 1);
+
+  async function refreshMembers() {
+    if (!room) return;
+    const { data } = await supabase.from(TABLES.listeningMembers)
+      .select("*").eq("room_code", room.code).order("joined_at");
+    members = data ?? [];
+    // Host gone long enough: longest-present member claims the room.
+    const host = members.find((m) => m.user_id === room.host_id);
+    const hostGone = !host ||
+      Date.now() - new Date(host.last_seen_at).getTime() > LISTENING.hostTransferStaleMs;
+    if (!isHost() && hostGone) {
+      const { data: transferred } = await supabase.rpc("transfer_listening_host",
+        { p_room_code: room.code });
+      if (transferred) setStatus("Host left — you are the host now.");
+    }
+    renderRoomState();
+  }
+
+  async function refreshSkipVotes() {
+    if (!room) return;
+    const { data } = await supabase.from(TABLES.listeningSkipVotes)
+      .select("*").eq("room_code", room.code)
+      .eq("track_url", room.track_url ?? "");
+    skipVotes = data ?? [];
+    renderRoomState();
+    if (room.track_url && skipVotes.length >= votesNeeded() && presentMembers().length > 1)
+      void skipByVote();
+  }
+
+  let voteSkipBusy = false;
+  async function skipByVote() {
+    if (voteSkipBusy || !room?.track_url) return;
+    voteSkipBusy = true;
+    try {
+      await supabase.from(TABLES.listeningSkipVotes).delete().eq("room_code", room.code);
+      skipVotes = [];
+      if (queue.length) await playNext();
+      else await setState({ is_playing: false, position_seconds: 0 });
+      setStatus("Skipped by vote.");
+    } finally { voteSkipBusy = false; }
+  }
+
+  async function voteSkip() {
+    if (!room?.track_url) return;
+    if (skipVotes.some((v) => v.user_id === user.id)) {
+      await supabase.from(TABLES.listeningSkipVotes).delete()
+        .eq("room_code", room.code).eq("user_id", user.id);
+    } else {
+      const { error } = await supabase.from(TABLES.listeningSkipVotes).insert({
+        room_code: room.code, user_id: user.id, track_url: room.track_url });
+      if (error && error.code !== "23505") { setStatus("Vote could not be counted."); return; }
+    }
+    void touchActivity();
+    await refreshSkipVotes();
+  }
+
+  async function clearQueue() {
+    if (!queue.length) { setStatus("Queue is already empty."); return; }
+    if (!confirm("Clear the whole queue for everyone?")) return;
+    const { error } = await supabase.from(TABLES.listeningQueue)
+      .delete().eq("room_code", room.code);
+    setStatus(error ? "Could not clear the queue." : "Queue cleared.");
+    void refreshQueue();
+  }
+
+  async function refreshHistory() {
+    if (!room) return;
+    const { data } = await supabase.from(TABLES.listeningHistory)
+      .select("*").eq("room_code", room.code)
+      .order("played_at", { ascending: false }).limit(LISTENING.maxHistory);
+    history = data ?? []; renderHistory();
+  }
+
+  function renderHistory() {
+    const el = root.querySelector("[data-history]");
+    if (!el) return;
+    el.innerHTML = history.map((item) => `<li>
+      <span class="listen-queue-main">${trackMetaHtml(item, item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : "")}</span>
+      <span class="listen-queue-actions">
+        <button type="button" class="listen-btn" data-requeue="${item.id}">Queue again</button>
+      </span></li>`).join("") || `<li><span>Nothing played yet.</span></li>`;
+    el.querySelectorAll("[data-requeue]").forEach((btn) => btn.addEventListener("click", () => {
+      const item = history.find((h) => h.id === btn.dataset.requeue);
+      if (item) void addParsedTrack({ provider: item.provider, videoId: item.video_id,
+        url: item.track_url, title: item.track_title, subtitle: item.track_subtitle,
+        thumbnail: item.track_thumbnail, durationSeconds: item.duration_seconds }, "queue");
+    }));
+  }
+
   async function refreshMessages() {
     if (!room) return;
     const { data } = await supabase.from(TABLES.listeningMessages)
@@ -451,11 +664,22 @@ async function init() {
 
   async function sendMessage(body) {
     body = body.trim();
-    if (!body) return;
-    const { error } = await supabase.from(TABLES.listeningMessages).insert({
+    if (!body || !room) return false;
+    const status = root.querySelector("[data-chat-status]");
+    const { data, error } = await supabase.from(TABLES.listeningMessages).insert({
       room_code: room.code, sender_id: user.id, sender_name: displayName, body,
-    });
-    if (error) setStatus("Message could not send.");
+    }).select().single();
+    if (error) {
+      if (status) status.textContent = "Message could not send. Try again.";
+      return false;
+    }
+    if (status) status.textContent = "";
+    void touchActivity();
+    if (data && !messages.some((m) => m.id === data.id)) {
+      messages = [...messages.slice(-LISTENING.maxMessages + 1), data];
+      renderMessages();
+    }
+    return true;
   }
 
   // --- YouTube IFrame API (official embed; modestbranding, rel=0) ---
@@ -477,12 +701,21 @@ async function init() {
       width: "100%", height: "100%",
       playerVars: { controls: 0, modestbranding: 1, rel: 0, playsinline: 1, disablekb: 1 },
       events: {
-        onReady: () => { playerReady = true; loadVideo(); startDriftCorrection(); },
+        onReady: () => { playerReady = true; player.setVolume(volume); loadVideo(); startDriftCorrection(); },
         onStateChange: (event) => {
-          // Listeners tapping the video must not break sync.
-          if (!isHost() && !applyingRemote && room?.provider === "youtube") syncPlayer(true);
-          if (isHost() && event.data === window.YT.PlayerState.ENDED && queue.length)
-            root.querySelector("[data-play-queued]")?.click();
+          if (event.data !== window.YT.PlayerState.ENDED || room?.provider !== "youtube") return;
+          const key = `${room.code}|${room.video_id}|${room.state_updated_at}`;
+          if (endedHandling || endedTrackKey === key) return;
+          endedHandling = true; endedTrackKey = key;
+          player.pauseVideo();
+          void (async () => {
+            try {
+              if (room.is_loop) await setState({ is_playing: true, position_seconds: 0 });
+              else if (queue.length) await playNext();
+              // Empty queue + loop off: stop paused at 0, never replay.
+              else await setState({ is_playing: false, position_seconds: 0 });
+            } finally { endedHandling = false; }
+          })();
         },
       },
     });
@@ -491,8 +724,10 @@ async function init() {
   function loadVideo() {
     if (!playerReady || room?.provider !== "youtube" || !room.video_id) return;
     applyingRemote = true;
-    player.loadVideoById({ videoId: room.video_id, startSeconds: expectedPosition() });
-    if (!room.is_playing) setTimeout(() => player.pauseVideo(), LISTENING.pauseDelayMs);
+    if (room.is_playing)
+      player.loadVideoById({ videoId: room.video_id, startSeconds: expectedPosition() });
+    else
+      player.cueVideoById({ videoId: room.video_id, startSeconds: room.position_seconds || 0 });
     setTimeout(() => { applyingRemote = false; }, LISTENING.applyingMs);
   }
 
@@ -500,9 +735,12 @@ async function init() {
     if (!playerReady || room?.provider !== "youtube") { createPlayer(); return; }
     if (player.getVideoData?.().video_id !== room.video_id) { loadVideo(); return; }
     applyingRemote = true;
-    const drift = Math.abs((player.getCurrentTime?.() || 0) - expectedPosition());
-    if (force || drift > LISTENING.driftThresholdSeconds) player.seekTo(expectedPosition(), true);
-    if (room.is_playing) player.playVideo(); else player.pauseVideo();
+    if (!room.is_playing) { player.pauseVideo(); setTimeout(() => { applyingRemote = false; }, LISTENING.applyingMs); return; }
+    const duration = player.getDuration?.() || room.track_duration_seconds || 0;
+    const target = duration ? Math.min(expectedPosition(), Math.max(0, duration - 1)) : expectedPosition();
+    const drift = Math.abs((player.getCurrentTime?.() || 0) - target);
+    if (force || drift > LISTENING.driftThresholdSeconds) player.seekTo(target, true);
+    player.playVideo();
     setTimeout(() => { applyingRemote = false; }, LISTENING.applyingMs);
   }
 
@@ -511,14 +749,22 @@ async function init() {
     driftTimer = setInterval(() => { if (!document.hidden) syncPlayer(); }, LISTENING.driftCheckMs);
   }
 
+  async function endRoom() {
+    if (!isHost() || !confirm("End this room for everyone?")) return;
+    await supabase.from(TABLES.listeningRooms).delete().eq("code", room.code);
+    await leave("Room ended.");
+  }
+
   async function leave(message) {
     clearInterval(driftTimer); clearInterval(clockTimer); clearInterval(memberTimer);
-    if (room && !isHost())
+    if (room && !message) {
+      // Leaving removes presence; if the host leaves, the next present
+      // member claims host via transfer_listening_host.
       await supabase.from(TABLES.listeningMembers).delete()
         .eq("room_code", room.code).eq("user_id", user.id);
-    if (isHost() && !message) await supabase.from(TABLES.listeningRooms).delete().eq("code", room.code);
+    }
     await channel?.unsubscribe();
-    channel = null; room = null; queue = []; messages = []; searchResults = [];
+    channel = null; room = null; queue = []; messages = []; history = []; skipVotes = []; members = []; searchResults = [];
     clearTimeout(searchTimer); searchAbort?.abort();
     history.replaceState(null, "", "listen.html");
     renderLobby(message ?? "");

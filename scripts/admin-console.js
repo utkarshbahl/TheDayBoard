@@ -1435,14 +1435,15 @@ async function loadJamAdmin(refresh = false) {
       ["Tracks played", stats.tracks_played ?? 0],
       ["Queued now", stats.queued_now ?? 0],
       ["Chat messages", stats.chat_messages ?? 0],
-      ["Reactions", stats.reactions ?? 0],
+      ["Skip votes", stats.skip_votes ?? 0],
+      ["Host transfers", stats.host_transfers ?? 0],
     ])}
     <h3 class="admin-subheading">Platform split</h3>
     <div class="admin-chip-row">${(stats.platform_split ?? []).map((row) =>
       `<span class="access-log-path">${escapeHtml(JAM_PROVIDER_LABELS[row.provider] ?? row.provider)} · ${row.tracks} tracks${platformTotal ? ` (${Math.round((row.tracks / platformTotal) * 100)}%)` : ""}</span>`).join("") || "<span>No tracks yet.</span>"}</div>
     <h3 class="admin-subheading">Top tracks</h3>
     <div class="admin-chip-row">${(stats.top_tracks ?? []).map((row) =>
-      `<span class="access-log-path">${escapeHtml(JAM_PROVIDER_LABELS[row.provider] ?? row.provider ?? "")} · ${escapeHtml(row.track_url)} · ${row.plays}×</span>`).join("") || "<span>No tracks yet.</span>"}</div>
+      `<span class="access-log-path">${escapeHtml(JAM_PROVIDER_LABELS[row.provider] ?? row.provider ?? "")} · ${escapeHtml(row.track_title || row.track_url)} · ${row.plays}×</span>`).join("") || "<span>No tracks yet.</span>"}</div>
     <h3 class="admin-subheading">Top hosts</h3>
     <div class="admin-chip-row">${(stats.top_hosts ?? []).map((row) =>
       `<span class="access-log-path">${escapeHtml(row.host_name)} · ${row.rooms} rooms</span>`).join("") || "<span>No rooms yet.</span>"}</div>

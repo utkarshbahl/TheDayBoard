@@ -89,8 +89,11 @@ function scrollTypingWindow() {
   const current = passage.querySelector(".is-current");
   if (!current) { passage.style.transform = ""; ghost.style.transform = ""; return; }
   const lineHeight = Number.parseFloat(getComputedStyle(passage).lineHeight) || current.offsetHeight;
-  // Keep one completed line visible above the caret line.
-  const offset = Math.max(0, current.offsetTop - lineHeight);
+  // Snap to whole lines only: a partial line is never shown. offsetTop can
+  // sit a few px inside the line box, so round to the nearest line first,
+  // then keep one completed line visible above the caret line.
+  const caretLine = Math.round(current.offsetTop / lineHeight);
+  const offset = Math.max(0, (caretLine - 1) * lineHeight);
   const transform = offset ? `translateY(${-offset}px)` : "";
   passage.style.transform = transform;
   ghost.style.transform = transform;
