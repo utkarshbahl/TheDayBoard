@@ -20,9 +20,37 @@ tabs.forEach((tab) => tab.addEventListener("click", () => selectGame(tab.dataset
 
 /* ---------- Typing speed ---------- */
 const typing = {
-  passage: "", startedAt: null, timer: null, finished: false,
-  best: readBest(STORAGE_KEYS.gamesTypingBest),
+  passage: "", initialPassage: "", lastSentence: "", startedAt: null,
+  timer: null, finished: false, best: readBest(STORAGE_KEYS.gamesTypingBest),
 };
+function nextTypingSentence() {
+  const bank = GAMES.typingSentences;
+  let sentence = bank[Math.floor(Math.random() * bank.length)];
+  while (bank.length > 1 && sentence === typing.lastSentence) {
+    sentence = bank[Math.floor(Math.random() * bank.length)];
+  }
+  typing.lastSentence = sentence;
+  return sentence;
+}
+function buildTypingPassage(sentenceCount) {
+  return Array.from({ length: sentenceCount }, () => nextTypingSentence()).join(" ");
+}
+function ensureTypingLookahead(typedLength) {
+  // Append well before the end is reached: the text is effectively
+  // unlimited and can never finish before the timer, at any speed.
+  while (typing.passage.length - typedLength < GAMES.typingLookaheadChars) {
+    typing.passage += ` ${buildTypingPassage(GAMES.typingAppendSentences)}`;
+  }
+}
+function scrollTypingWindow() {
+  const passage = $("typingPassage");
+  const current = passage.querySelector(".is-current");
+  if (!current) { passage.style.transform = ""; return; }
+  const lineHeight = Number.parseFloat(getComputedStyle(passage).lineHeight) || current.offsetHeight;
+  // Keep one completed line visible above the caret line.
+  const offset = Math.max(0, current.offsetTop - lineHeight);
+  passage.style.transform = offset ? `translateY(${-offset}px)` : "";
+}
 function renderPassage(typed = "") {
   $("typingPassage").replaceChildren(...[...typing.passage].map((char, index) => {
     const span = document.createElement("span");
@@ -33,6 +61,7 @@ function renderPassage(typed = "") {
     } else if (index === typed.length) span.className = "is-current";
     return span;
   }));
+  scrollTypingWindow();
 }
 function focusTyping() {
   const input = $("typingInput");
@@ -48,12 +77,12 @@ function typingStats() {
   const accuracy = typed.length ? Math.round((correct / typed.length) * 100) : 100;
   return { correct, wpm, accuracy };
 }
-function updateTyping() {
+function updateTyping(render = true) {
   const { wpm, accuracy } = typingStats();
   $("typingWpm").textContent = String(wpm);
   $("typingAccuracy").textContent = `${accuracy}%`;
   $("typingBest").textContent = typing.best ? String(typing.best) : "—";
-  renderPassage($("typingInput").value);
+  if (render) renderPassage($("typingInput").value);
 }
 function finishTyping() {
   if (typing.finished) return;
@@ -71,23 +100,25 @@ function finishTyping() {
 }
 function resetTyping(newPassage = false) {
   clearInterval(typing.timer);
-  if (newPassage || !typing.passage) {
-    const pool = GAMES.typingPassages.filter((passage) => passage !== typing.passage);
-    typing.passage = pool[Math.floor(Math.random() * pool.length)] ?? GAMES.typingPassages[0];
+  if (newPassage || !typing.initialPassage) {
+    typing.lastSentence = "";
+    typing.initialPassage = buildTypingPassage(GAMES.typingInitialSentences);
   }
+  typing.passage = typing.initialPassage;
+  ensureTypingLookahead(0);
   typing.startedAt = null;
   typing.finished = false;
   $("typingInput").value = "";
   $("typingInput").disabled = false;
   $("typingStage").classList.remove("is-finished");
   $("typingTime").textContent = $("typingDuration").value;
-  $("typingStatus").textContent = "Tap the passage and start typing.";
+  $("typingStatus").textContent = "Tap the passage and start typing. The text keeps coming until time runs out.";
   updateTyping();
 }
 $("typingInput").addEventListener("input", () => {
   if (typing.finished) return;
   const input = $("typingInput");
-  if (input.value.length > typing.passage.length) input.value = input.value.slice(0, typing.passage.length);
+  ensureTypingLookahead(input.value.length);
   if (!typing.startedAt && input.value.length) {
     typing.startedAt = performance.now();
     $("typingStatus").textContent = "Keep going — green is right, red is wrong.";
@@ -95,12 +126,11 @@ $("typingInput").addEventListener("input", () => {
     typing.timer = setInterval(() => {
       const left = Math.max(0, duration - Math.floor((performance.now() - typing.startedAt) / 1000));
       $("typingTime").textContent = String(left);
-      updateTyping();
+      updateTyping(false);
       if (left <= 0) finishTyping();
     }, 250);
   }
   updateTyping();
-  if (input.value.length >= typing.passage.length) finishTyping();
 });
 /* The input is invisible and covers the passage, so tapping the text
    focuses it (mobile keyboard) while typing colours the passage itself. */
@@ -111,6 +141,7 @@ $("typingInput").addEventListener("keyup", () => {
   const input = $("typingInput");
   if (input.selectionStart !== input.value.length) focusTyping();
 });
+window.addEventListener("resize", scrollTypingWindow);
 $("typingRestart").addEventListener("click", () => { resetTyping(false); focusTyping(); });
 $("typingNew").addEventListener("click", () => { resetTyping(true); focusTyping(); });
 $("typingDuration").addEventListener("change", () => { resetTyping(false); focusTyping(); });
