@@ -4,7 +4,21 @@
 import { TABLES, BUS_LIVE, EXTERNAL_URLS, WEATHER } from "./config.js";
 
 const root = document.getElementById("busLiveShare");
-if (root) void init();
+if (root) { wireDropdown(); void init(); }
+
+// Same collapsible pattern as "See full bus schedule": a pill toggle
+// that shows/hides the section and swaps its label.
+function wireDropdown() {
+  const toggle = document.getElementById("busLiveToggle");
+  const label = toggle?.querySelector("[data-bus-live-toggle-label]");
+  if (!toggle || !label) return;
+  toggle.addEventListener("click", () => {
+    const expanded = toggle.getAttribute("aria-expanded") === "true";
+    toggle.setAttribute("aria-expanded", String(!expanded));
+    root.hidden = expanded;
+    label.textContent = expanded ? "See bus live share" : "Hide bus live share";
+  });
+}
 
 async function init() {
   root.innerHTML = `
