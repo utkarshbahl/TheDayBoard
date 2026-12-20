@@ -114,6 +114,7 @@ export const GAMES = {
   typingInitialSentences: 14,
   typingAppendSentences: 8,
   typingLookaheadChars: 700,
+  profileLookupTimeoutMs: 4000,
   typingSentences: [
     "The morning light spilled across the quiet street while people opened their windows and listened to birds calling from the trees.",
     "A good story can carry you across oceans and mountains without asking you to leave the comfort of your favourite chair.",

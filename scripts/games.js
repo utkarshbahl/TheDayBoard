@@ -1,4 +1,4 @@
-import { GAMES, STORAGE_KEYS } from "./config.js";
+import { GAMES, STORAGE_KEYS, TABLES } from "./config.js";
 
 const $ = (id) => document.getElementById(id);
 const readBest = (key) => {
@@ -206,20 +206,52 @@ renderReaction();
 const stop = {
   players: [], target: 10, rounds: 3, round: 1, turn: 0,
   phase: "setup", startedAt: 0, raf: null, roundResults: [],
+  defaultPlayerName: "Player 1",
 };
 function renderStopNames() {
   const count = Number($("stopPlayerCount").value);
+  const existing = [...$("stopNames").querySelectorAll("input")].map((input) => input.value);
   $("stopNames").replaceChildren(...Array.from({ length: count }, (_, index) => {
     const input = document.createElement("input");
     input.type = "text";
     input.maxLength = 24;
-    input.value = `Player ${index + 1}`;
+    input.value = existing[index] || (index === 0 ? stop.defaultPlayerName : `Player ${index + 1}`);
     input.setAttribute("aria-label", `Player ${index + 1} name`);
     return input;
   }));
 }
+async function loadDefaultPlayerName() {
+  try {
+    const { supabase } = await Promise.race([
+      import("./supabase.js"),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("profile lookup timed out")), GAMES.profileLookupTimeoutMs)),
+    ]);
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    const metadata = session.user.user_metadata ?? {};
+    let name = metadata.full_name || metadata.name || "";
+    const { data: profile } = await supabase
+      .from(TABLES.userProfiles)
+      .select("display_name, username")
+      .eq("id", session.user.id)
+      .maybeSingle();
+    name = profile?.display_name || (profile?.username ? `@${profile.username}` : "") || name
+      || session.user.email?.split("@")[0] || "";
+    name = String(name).trim().slice(0, 24);
+    if (!name) return;
+    const first = $("stopNames").querySelector("input");
+    // Only replace the untouched default; never overwrite a name they typed.
+    if (first && (first.value === stop.defaultPlayerName || first.value === "Player 1")) {
+      first.value = name;
+    }
+    stop.defaultPlayerName = name;
+  } catch {
+    // Signed out / offline: keep "Player 1".
+  }
+}
 $("stopPlayerCount").addEventListener("change", renderStopNames);
 renderStopNames();
+void loadDefaultPlayerName();
 
 function renderStopBoard() {
   const wrap = $("stopBoardWrap");
