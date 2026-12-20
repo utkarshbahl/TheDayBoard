@@ -1948,3 +1948,9 @@ html body .weather-icon{color:var(--sky-deep)}
 .laundry-progress-fill{background:var(--sky)}
 .onboarding-progress span{background:var(--sky)}
 ::selection{background:var(--sky);color:var(--sky-ink)}
+
+/* Mobile top bar: inset to match page content padding, never edge-to-edge.
+   body .wrap width:100% otherwise overrides the mobile .nav width. */
+@media(max-width:700px){
+  html body .nav{width:calc(100% - (var(--topbar-inset-mobile) * 2));margin-left:auto;margin-right:auto}
+}
