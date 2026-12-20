@@ -97,7 +97,12 @@ export const SITE_SECTIONS = [
   {
     id: "games", path: "/games", title: "Games Corner", trackTraffic: true,
     visibilityKey: "games", visibilityControl: true,
-    verticalNavigation: { path: "games.html", label: "Games", iconPath: "M6 9h12a4 4 0 0 1 4 4v1a3 3 0 0 1-5.2 2L15 14.5H9L7.2 16A3 3 0 0 1 2 14v-1a4 4 0 0 1 4-4Zm1 2v4M5 13h4m6-1h.01M18 14h.01", featureKey: "games", activePaths: ["games.html"] },
+    navigation: { path: "games.html", label: "Games", orderable: true },
+  },
+  {
+    id: "listen", path: "/listen", title: "Jam", trackTraffic: true,
+    visibilityKey: "listen", visibilityControl: true,
+    verticalNavigation: { path: "listen.html", label: "Jam", iconPath: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z", featureKey: "listen", activePaths: ["listen.html"] },
   },
   {
     id: "profile", path: "/profile", title: "User profiles", trackTraffic: true,
