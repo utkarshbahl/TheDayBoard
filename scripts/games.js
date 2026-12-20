@@ -289,3 +289,34 @@ $("stopAction").addEventListener("click", () => {
   $("stopStatus").textContent = `${player.name} stopped at ${elapsed.toFixed(2)}s \u2014 ${diff.toFixed(2)}s ${elapsed < stop.target ? "early" : elapsed > stop.target ? "late" : "exactly on target"}. Pass the phone.`;
   renderStopBoard();
 });
+
+/* ---------- Press Space to start / play ---------- */
+document.addEventListener("keydown", (event) => {
+  if (event.code !== "Space" || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+  const active = tabs.find((tab) => tab.getAttribute("aria-selected") === "true")?.dataset.gameTab;
+  const target = event.target;
+  const inField = target.closest?.("select, textarea, input:not(#typingInput)");
+  if (active === "typing") {
+    // Space starts (focuses) or restarts; once typing, Space types normally.
+    if (typing.finished) {
+      event.preventDefault();
+      resetTyping(false);
+      focusTyping();
+    } else if (!typing.startedAt || document.activeElement !== $("typingInput")) {
+      event.preventDefault();
+      focusTyping();
+    }
+    return;
+  }
+  if (inField) return; // let Space type in name fields / selects
+  if (active === "reaction") {
+    event.preventDefault();
+    document.activeElement?.blur?.();
+    $("reactionPad").click();
+  } else if (active === "stop") {
+    event.preventDefault();
+    document.activeElement?.blur?.();
+    if (stop.phase === "setup") $("stopStartGame").click();
+    else $("stopAction").click();
+  }
+});
