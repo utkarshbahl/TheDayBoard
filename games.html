@@ -5,7 +5,7 @@
   <title>Games Corner | TheDayBoard</title>
   <meta name="description" content="Typing speed, reaction time and Perfect Stop multiplayer games on TheDayBoard.">
   <script src="scripts/site-shell.js?v=20261220-safe-top" data-shell="head"></script>
-  <link rel="stylesheet" href="styles/games.css?v=20261220-games">
+  <link rel="stylesheet" href="styles/games.css?v=20261220-typing-overlay">
 </head>
 <body><script src="scripts/site-shell.js?v=20261220-safe-top" data-shell="loader"></script><main>
   <script src="scripts/site-shell.js?v=20261220-safe-top" data-shell="nav"></script>
@@ -41,10 +41,12 @@
         <div><span id="typingAccuracy">100%</span><small>accuracy</small></div>
         <div><span id="typingBest">—</span><small>best WPM</small></div>
       </div>
-      <p class="typing-passage" id="typingPassage" aria-label="Passage to type"></p>
-      <label class="typing-label" for="typingInput">Type here</label>
-      <textarea id="typingInput" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Start typing…"></textarea>
-      <p class="game-status" id="typingStatus" role="status">Ready when you are.</p>
+      <div class="typing-stage" id="typingStage">
+        <p class="typing-passage" id="typingPassage" aria-hidden="true"></p>
+        <span class="typing-hint" id="typingHint" aria-hidden="true">Tap here and start typing</span>
+        <input class="typing-hidden-input" id="typingInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Type the passage shown above">
+      </div>
+      <p class="game-status" id="typingStatus" role="status">Tap the passage and start typing.</p>
     </section>
 
     <section class="game-card" id="panel-reaction" role="tabpanel" aria-labelledby="tab-reaction" data-game-panel="reaction" hidden>
@@ -105,4 +107,4 @@
   </section>
 </main><footer class="wrap site-footer-update" data-site-footer></footer>
 <script type="module" src="scripts/nav.js?v=20261219-clear-menu"></script>
-<script type="module" src="scripts/games.js?v=20261220-random-target"></script></body></html>
+<script type="module" src="scripts/games.js?v=20261220-typing-overlay"></script></body></html>

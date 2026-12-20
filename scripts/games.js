@@ -14,6 +14,7 @@ function selectGame(name) {
   panels.forEach((panel) => { panel.hidden = panel.dataset.gamePanel !== name; });
   if (name !== "reaction") cancelReactionWait();
   if (name !== "stop") cancelStopTimer();
+  if (name === "typing" && !typing.finished) focusTyping();
 }
 tabs.forEach((tab) => tab.addEventListener("click", () => selectGame(tab.dataset.gameTab)));
 
@@ -26,10 +27,18 @@ function renderPassage(typed = "") {
   $("typingPassage").replaceChildren(...[...typing.passage].map((char, index) => {
     const span = document.createElement("span");
     span.textContent = char;
-    if (index < typed.length) span.className = typed[index] === char ? "is-correct" : "is-wrong";
-    else if (index === typed.length) span.className = "is-current";
+    if (index < typed.length) {
+      span.className = typed[index] === char ? "is-correct" : "is-wrong";
+      if (char === " ") span.classList.add("is-space");
+    } else if (index === typed.length) span.className = "is-current";
     return span;
   }));
+}
+function focusTyping() {
+  const input = $("typingInput");
+  input.focus({ preventScroll: true });
+  const end = input.value.length;
+  input.setSelectionRange(end, end);
 }
 function typingStats() {
   const typed = $("typingInput").value;
@@ -51,6 +60,7 @@ function finishTyping() {
   typing.finished = true;
   clearInterval(typing.timer);
   $("typingInput").disabled = true;
+  $("typingStage").classList.add("is-finished");
   const { wpm, accuracy } = typingStats();
   if (wpm > (typing.best ?? 0)) {
     typing.best = wpm;
@@ -69,8 +79,9 @@ function resetTyping(newPassage = false) {
   typing.finished = false;
   $("typingInput").value = "";
   $("typingInput").disabled = false;
+  $("typingStage").classList.remove("is-finished");
   $("typingTime").textContent = $("typingDuration").value;
-  $("typingStatus").textContent = "Ready when you are.";
+  $("typingStatus").textContent = "Tap the passage and start typing.";
   updateTyping();
 }
 $("typingInput").addEventListener("input", () => {
@@ -79,6 +90,7 @@ $("typingInput").addEventListener("input", () => {
   if (input.value.length > typing.passage.length) input.value = input.value.slice(0, typing.passage.length);
   if (!typing.startedAt && input.value.length) {
     typing.startedAt = performance.now();
+    $("typingStatus").textContent = "Keep going — green is right, red is wrong.";
     const duration = Number($("typingDuration").value);
     typing.timer = setInterval(() => {
       const left = Math.max(0, duration - Math.floor((performance.now() - typing.startedAt) / 1000));
@@ -90,10 +102,20 @@ $("typingInput").addEventListener("input", () => {
   updateTyping();
   if (input.value.length >= typing.passage.length) finishTyping();
 });
-$("typingRestart").addEventListener("click", () => resetTyping(false));
-$("typingNew").addEventListener("click", () => resetTyping(true));
-$("typingDuration").addEventListener("change", () => resetTyping(false));
+/* The input is invisible and covers the passage, so tapping the text
+   focuses it (mobile keyboard) while typing colours the passage itself. */
+$("typingInput").addEventListener("paste", (event) => event.preventDefault());
+$("typingInput").addEventListener("drop", (event) => event.preventDefault());
+$("typingInput").addEventListener("click", focusTyping);
+$("typingInput").addEventListener("keyup", () => {
+  const input = $("typingInput");
+  if (input.selectionStart !== input.value.length) focusTyping();
+});
+$("typingRestart").addEventListener("click", () => { resetTyping(false); focusTyping(); });
+$("typingNew").addEventListener("click", () => { resetTyping(true); focusTyping(); });
+$("typingDuration").addEventListener("change", () => { resetTyping(false); focusTyping(); });
 resetTyping(true);
+if (window.matchMedia("(pointer: fine)").matches) focusTyping();
 
 /* ---------- Reaction time ---------- */
 const reaction = { state: "idle", timeout: null, readyAt: 0, results: [] };
