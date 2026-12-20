@@ -180,7 +180,10 @@ html[data-theme="dusk"] .eatery-menu-link {
   }
   .eatery-tabs {
     width: 100%;
+    flex-wrap: nowrap;
     overflow-x: auto;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
   }
   .eatery-tab {
     flex: 0 0 auto;

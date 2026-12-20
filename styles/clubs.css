@@ -239,6 +239,17 @@ html[data-theme="dusk"] .club-filter.is-active {
   .clubs-pulse strong {
     font-size: 24px;
   }
+  .club-controls {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: var(--space-2);
+  }
+  .club-filter {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
   .club-grid {
     grid-template-columns: 1fr;
   }
