@@ -149,6 +149,7 @@ export const LISTENING = {
   searchRateLimit: 30,
   searchRateWindowMs: 60 * 1000,
   memberHeartbeatMs: 30 * 1000,
+  createRoomRpc: "create_listening_room",
   joinTimeoutMs: 10 * 1000,
   memberStaleMs: 3 * 60 * 1000,
   defaultVolume: 80,

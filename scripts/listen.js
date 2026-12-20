@@ -4,7 +4,7 @@
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-joinfix";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-oneroom";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -41,7 +41,7 @@ const trackKey = (t) => t ? `${t.provider ?? ""}|${t.video_id || t.videoId || ""
 
 async function init() {
   let supabase;
-  try { ({ supabase } = await import("./supabase.js?v=20261220-jam-joinfix")); }
+  try { ({ supabase } = await import("./supabase.js?v=20261220-jam-oneroom")); }
   catch { root.innerHTML = `<section class="listen-card"><p class="listen-status">Jam could not load. Check your connection.</p></section>`; return; }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
@@ -55,7 +55,8 @@ async function init() {
   else if (profile?.username) displayName = `@${profile.username}`;
 
   let room = null, queue = [], messages = [], history = [], skipVotes = [], members = [], channel = null, player = null, playerReady = false;
-  let joiningCode = null;
+  let joiningCode = null, creatingRoom = false, enterSeq = 0;
+  let myRoom = null, myRoomMembers = 0; // host's one active room, if any
   // Session storage survives internal navigation and refresh in this
   // tab, but is cleared when the website/tab is closed. Only manual
   // Leave/End (or the room ending) clears it sooner.
@@ -77,18 +78,66 @@ async function init() {
     return room.track_duration_seconds ? Math.min(pos, room.track_duration_seconds) : pos;
   };
 
+  async function refreshMyRoom() {
+    const { data } = await supabase.from(TABLES.listeningRooms)
+      .select("*").eq("host_id", user.id)
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    myRoom = data ?? null;
+    myRoomMembers = 0;
+    if (myRoom) {
+      const { count } = await supabase.from(TABLES.listeningMembers)
+        .select("user_id", { count: "exact", head: true })
+        .eq("room_code", myRoom.code)
+        .gt("last_seen_at", new Date(Date.now() - LISTENING.memberStaleMs).toISOString());
+      myRoomMembers = Math.max(1, count ?? 0); // host always counts
+    }
+    return myRoom;
+  }
+
+  const expiryText = (roomRow) => {
+    const mins = Math.max(0, Math.round((new Date(roomRow.expires_at) - Date.now()) / 60000));
+    const at = new Date(roomRow.expires_at)
+      .toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+    return `Auto-closes in ${mins} min (${at}) if inactive`;
+  };
+
+  function myRoomHtml() {
+    if (!myRoom) return "";
+    const track = myRoom.track_url
+      ? `${trackTitle(myRoom)}${trackSubtitle(myRoom) ? ` · ${trackSubtitle(myRoom)}` : ""} · ${myRoom.is_playing ? "Playing" : "Paused"}`
+      : "No song yet";
+    return `
+      <section class="listen-card listen-my-room">
+        <div class="listen-my-room-head">
+          <h2>Your active room</h2>
+          <span class="listen-code">${esc(myRoom.code)}</span>
+        </div>
+        <div class="listen-my-room-meta">
+          <p>${esc(track)}</p>
+          <p>${myRoomMembers} in room · ${esc(expiryText(myRoom))}</p>
+          <p>You can create a new room after this one ends or expires.</p>
+        </div>
+        <div class="listen-my-room-actions">
+          <button class="listen-btn listen-btn-primary" type="button" data-enter-my-room>Enter room</button>
+          <button class="listen-btn" type="button" data-end-my-room>End room</button>
+        </div>
+      </section>`;
+  }
+
   function renderLobby(status = "", { autoJoin = false, code = "" } = {}) {
-    // Expired rooms delete (cascade clears queue/chat/members/history/votes).
-    void supabase.from(TABLES.listeningRooms).delete().lt("expires_at", new Date().toISOString());
+    // Expired rooms are hidden by RLS; do not delete from the client
+    // (a skewed device clock could match live host rooms).
     root.innerHTML = `
     <div class="listen-lobby">
-      <details class="listen-card listen-create">
+      ${myRoomHtml()}
+      ${myRoom ? "" : `<details class="listen-card listen-create">
         <summary><span>Create a room</span><span class="listen-chevron" aria-hidden="true"></span></summary>
         <p>You become the host. Everyone in the room can add, reorder, remove, play, pause, seek, skip and loop songs. A random 6 digit room code is generated for you to share. Rooms auto-close after 60 minutes of inactivity.</p>
         <form class="listen-form" data-create>
-          <button class="listen-btn listen-btn-primary" type="submit">Create room</button>
+          <button class="listen-btn listen-btn-primary" type="submit" data-create-btn>Create room</button>
         </form>
-      </details>
+      </details>`}
       <section class="listen-card"><h2>Join a room</h2>
         <p>Enter the 6 digit code your friend shared.</p>
         <form class="listen-form" data-join>
@@ -99,7 +148,9 @@ async function init() {
     </div>
     <p class="listen-status" role="status">${esc(status)}</p>
     <div class="listen-note"><strong>How it works:</strong> Search YouTube or Spotify inside the room — no link pasting needed. YouTube plays right here, synced for everyone, with no ads added by us (YouTube may still show its own). Spotify can't be streamed to others, so it opens in each person's own app with a shared timer to press play together.</div>`;
-    root.querySelector("[data-create]").addEventListener("submit", (e) => { e.preventDefault(); void createRoom(); });
+    root.querySelector("[data-create]")?.addEventListener("submit", (e) => { e.preventDefault(); void createRoom(); });
+    root.querySelector("[data-enter-my-room]")?.addEventListener("click", () => { if (myRoom) void joinRoom(myRoom.code); });
+    root.querySelector("[data-end-my-room]")?.addEventListener("click", () => void endMyRoom());
     const joinInput = root.querySelector("[data-join-code]");
     joinInput.addEventListener("input", () => {
       joinInput.value = joinInput.value.replace(/\D/g, "").slice(0, LISTENING.codeLength);
@@ -118,17 +169,37 @@ async function init() {
   }
 
   async function createRoom() {
-    for (let attempt = 0; attempt < LISTENING.codeAttempts; attempt++) {
-      const code = Array.from({ length: LISTENING.codeLength },
-        () => LISTENING.codeAlphabet[Math.floor(Math.random() * LISTENING.codeAlphabet.length)]).join("");
-      const { data, error } = await supabase.from(TABLES.listeningRooms).insert({
-        code, host_id: user.id, host_name: displayName,
-        expires_at: new Date(Date.now() + LISTENING.roomExpiryMs).toISOString(),
-      }).select().single();
-      if (!error) { await enterRoom(data); return; }
-      if (error.code !== "23505") { renderLobby("Could not create a room right now. Try again."); return; }
-    }
-    renderLobby("Could not create a room right now. Try again.");
+    if (creatingRoom || room) return;
+    if (myRoom) { void joinRoom(myRoom.code); return; }
+    creatingRoom = true;
+    enterSeq++; // supersede any pending auto-rejoin
+    const btn = root.querySelector("[data-create-btn]");
+    if (btn) { btn.disabled = true; btn.textContent = "Creating…"; }
+    try {
+      // Server enforces one active room per host and returns the
+      // existing room instead of creating a second one.
+      const { data, error } = await supabase.rpc(LISTENING.createRoomRpc,
+        { p_host_name: displayName });
+      if (error || !data) {
+        await refreshMyRoom();
+        renderLobby(myRoom
+          ? "You already have an active room. Enter it below."
+          : `Could not create a room (${error?.message ?? "no room returned"}). Try again.`);
+        return;
+      }
+      myRoom = data;
+      await enterRoom(data);
+    } catch (error) {
+      if (!room) renderLobby(`Could not create a room (${error.message}). Try again.`);
+    } finally { creatingRoom = false; }
+  }
+
+  async function endMyRoom() {
+    if (!myRoom || !confirm("End your room for everyone?")) return;
+    await supabase.from(TABLES.listeningRooms).delete().eq("code", myRoom.code);
+    if (savedRoomCode() === myRoom.code) clearSavedRoomCode();
+    myRoom = null; myRoomMembers = 0;
+    renderLobby("Room ended. You can create a new one now.");
   }
 
   async function joinRoom(rawCode) {
@@ -139,6 +210,7 @@ async function init() {
       return;
     }
     joiningCode = code;
+    const seq = ++enterSeq;
     const btn = root.querySelector("[data-join-btn]");
     const input = root.querySelector("[data-join-code]");
     if (btn) { btn.disabled = true; btn.textContent = "Joining…"; }
@@ -149,6 +221,7 @@ async function init() {
       const timeout = new Promise((resolve) =>
         setTimeout(() => resolve({ data: null, error: new Error("timeout") }), LISTENING.joinTimeoutMs));
       const { data, error } = await Promise.race([query, timeout]);
+      if (seq !== enterSeq || room) return; // superseded by create/manual join
       if (error || !data) {
         if (savedRoomCode() === code) clearSavedRoomCode();
         if (new URLSearchParams(location.search).get("room") === code)
@@ -179,6 +252,7 @@ async function init() {
 
   async function enterRoom(data) {
     room = data;
+    enterSeq++;
     saveRoomCode(room.code);
     clearInterval(memberTimer);
     // Heartbeat even when hidden: the host may be looking at Admin
@@ -186,7 +260,15 @@ async function init() {
     memberTimer = setInterval(() => { void heartbeatMember(); void refreshMembers(); },
       LISTENING.memberHeartbeatMs);
     history.replaceState(null, "", `listen.html?room=${room.code}`);
-    renderRoom();
+    try { renderRoom(); }
+    catch (error) {
+      console.error("Jam render failed", error);
+      root.innerHTML = `<section class="listen-card"><p class="section-kicker">ROOM CODE</p>
+        <div class="listen-code">${esc(room.code)}</div>
+        <p class="listen-status">You are in the room. Share the code; refresh if controls do not appear.</p>
+        <button type="button" class="listen-btn" data-leave>Leave</button></section>`;
+      root.querySelector("[data-leave]")?.addEventListener("click", () => void leave());
+    }
     void heartbeatMember();
     await Promise.allSettled([refreshQueue(), refreshMessages(), refreshHistory(), refreshSkipVotes(), refreshMembers()]);
     try { subscribe(); } catch (e) { console.warn("Jam subscribe failed", e); }
@@ -199,7 +281,10 @@ async function init() {
     channel
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningRooms, filter: `code=eq.${room.code}` },
         (payload) => {
-          if (payload.eventType === "DELETE") { leave("The host ended the room."); return; }
+          if (payload.eventType === "DELETE") {
+            if (!payload.old?.code || payload.old.code === room?.code) leave("The host ended the room.");
+            return;
+          }
           const hostChanged = room && payload.new.host_id !== room.host_id;
           room = payload.new;
           if (hostChanged) { renderRoom(); void heartbeatMember(); }
@@ -811,6 +896,7 @@ async function init() {
     channel = null; room = null; queue = []; messages = []; history = []; skipVotes = []; members = []; searchResults = [];
     clearTimeout(searchTimer); searchAbort?.abort();
     history.replaceState(null, "", "listen.html");
+    await refreshMyRoom();
     renderLobby(message ?? "");
   }
 
@@ -827,5 +913,6 @@ async function init() {
     if (!document.hidden && room) { void heartbeatMember(); void refreshMembers(); }
   });
 
+  await refreshMyRoom();
   renderLobby("", { autoJoin: true });
 }

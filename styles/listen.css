@@ -69,3 +69,9 @@
 
 .listen-form{scroll-margin-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-4))}
 @media(max-width:700px){.listen-form input[name="code"]{flex:1 1 100%}.listen-form [data-join-btn]{flex:1 1 100%}}
+.listen-my-room-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3)}
+.listen-my-room-head h2{margin:0}
+.listen-my-room-meta{display:grid;gap:var(--space-1);margin-top:var(--space-3)}
+.listen-my-room-meta p{margin:0}
+.listen-my-room-actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-4)}
+@media(max-width:700px){.listen-my-room-actions .listen-btn{flex:1}}
