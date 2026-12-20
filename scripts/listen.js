@@ -432,39 +432,45 @@ async function init() {
           ${isHost() ? `<button type="button" class="listen-btn" data-end>End room</button>` : ""}
         </div>
       </div>
-      <div data-now></div>
-      <button type="button" class="listen-btn listen-sync" data-sync hidden>${esc(LISTENING.syncLabel)}</button>
-      <div class="listen-controls listen-playback" data-controls></div>
-      <p class="listen-status" data-status role="status"></p>
-      <h3 class="listen-section-title">Play something</h3>
-      <div class="listen-tabs" role="tablist" aria-label="Search provider">
-        ${LISTENING.searchProviders.map((item) => `<button type="button" role="tab" class="listen-tab" data-search-tab="${item.id}" aria-selected="${item.id === searchProvider}">${esc(item.label)}</button>`).join("")}
+      <div class="listen-room-layout">
+        <div class="listen-room-main">
+          <div data-now></div>
+          <button type="button" class="listen-btn listen-sync" data-sync hidden>${esc(LISTENING.syncLabel)}</button>
+          <div class="listen-controls listen-playback" data-controls></div>
+          <p class="listen-status" data-status role="status"></p>
+          <h3 class="listen-section-title">Play something</h3>
+          <div class="listen-tabs" role="tablist" aria-label="Search provider">
+            ${LISTENING.searchProviders.map((item) => `<button type="button" role="tab" class="listen-tab" data-search-tab="${item.id}" aria-selected="${item.id === searchProvider}">${esc(item.label)}</button>`).join("")}
+          </div>
+          <form class="listen-form" data-search>
+            <input name="query" type="search" autocomplete="off" placeholder="${esc(activeSearchMeta().placeholder)}" aria-label="Search songs">
+            <button class="listen-btn listen-btn-primary" type="submit">Search</button>
+          </form>
+          <p class="listen-status" data-search-status role="status">${esc(activeSearchMeta().note)}</p>
+          <ul class="listen-results" data-results></ul>
+          <details class="listen-paste" data-paste>
+            <summary>Paste a link instead</summary>
+            <form class="listen-form" data-add>
+              <input name="link" type="url" inputmode="url" placeholder="${esc(LISTENING.pastePlaceholder)}" aria-label="Track link" required>
+              <button class="listen-btn listen-btn-primary" type="submit" data-action="play">Play now</button>
+              <button class="listen-btn" type="submit" data-action="queue">Add to queue</button>
+            </form>
+          </details>
+          <div class="listen-queue-head"><div class="listen-queue-heading"><h3 class="listen-section-title">Queue</h3><span class="listen-queue-total" data-queue-total></span></div><div class="listen-queue-head-actions"><button type="button" class="listen-btn" data-shuffle>Shuffle</button><button type="button" class="listen-btn" data-clear-queue>Clear</button></div></div>
+          <ul class="listen-queue" data-queue></ul>
+          <h3 class="listen-section-title">Recently played</h3>
+          <ul class="listen-queue" data-history></ul>
+        </div>
+        <aside class="listen-room-chat" aria-label="Room chat">
+          <h3 class="listen-chat-title">Room chat</h3>
+          <ul class="listen-chat-messages" data-messages></ul>
+          <p class="listen-status listen-chat-status" data-chat-status role="status"></p>
+          <form class="listen-chat-form" data-chat>
+            <input name="text" maxlength="${LISTENING.maxChatLength}" placeholder="Say something…" aria-label="Chat message" required>
+            <button class="listen-btn listen-btn-primary" type="submit">Send</button>
+          </form>
+        </aside>
       </div>
-      <form class="listen-form" data-search>
-        <input name="query" type="search" autocomplete="off" placeholder="${esc(activeSearchMeta().placeholder)}" aria-label="Search songs">
-        <button class="listen-btn listen-btn-primary" type="submit">Search</button>
-      </form>
-      <p class="listen-status" data-search-status role="status">${esc(activeSearchMeta().note)}</p>
-      <ul class="listen-results" data-results></ul>
-      <details class="listen-paste" data-paste>
-        <summary>Paste a link instead</summary>
-        <form class="listen-form" data-add>
-          <input name="link" type="url" inputmode="url" placeholder="${esc(LISTENING.pastePlaceholder)}" aria-label="Track link" required>
-          <button class="listen-btn listen-btn-primary" type="submit" data-action="play">Play now</button>
-          <button class="listen-btn" type="submit" data-action="queue">Add to queue</button>
-        </form>
-      </details>
-      <div class="listen-queue-head"><div class="listen-queue-heading"><h3 class="listen-section-title">Queue</h3><span class="listen-queue-total" data-queue-total></span></div><div class="listen-queue-head-actions"><button type="button" class="listen-btn" data-shuffle>Shuffle</button><button type="button" class="listen-btn" data-clear-queue>Clear</button></div></div>
-      <ul class="listen-queue" data-queue></ul>
-      <h3 class="listen-section-title">Recently played</h3>
-      <ul class="listen-queue" data-history></ul>
-      <h3 class="listen-section-title">Room chat</h3>
-      <ul class="listen-queue" data-messages></ul>
-      <p class="listen-status" data-chat-status role="status"></p>
-      <form class="listen-form" data-chat>
-        <input name="text" maxlength="${LISTENING.maxChatLength}" placeholder="Say something…" aria-label="Chat message" required>
-        <button class="listen-btn listen-btn-primary" type="submit">Send</button>
-      </form>
     </section>`;
     root.querySelector("[data-copy]")?.addEventListener("click", async (e) => {
       try { await navigator.clipboard.writeText(`${EXTERNAL_URLS.siteOrigin}/listen?room=${room.code}`); e.target.textContent = "Copied"; }
@@ -954,7 +960,8 @@ async function init() {
     const el = root.querySelector("[data-messages]");
     if (!el) return;
     el.innerHTML = messages.map((m) => `<li><span><strong>${esc(m.sender_name)}</strong>
-      <small>${esc(m.body)}</small></span></li>`).join("") || `<li><span>No messages yet.</span></li>`;
+      <small>${esc(m.body)}</small></span></li>`).join("");
+    el.scrollTop = el.scrollHeight;
   }
 
   async function sendMessage(body) {
