@@ -66,3 +66,6 @@
 .listen-volume{display:inline-flex;align-items:center;gap:var(--space-2);font:var(--weight-bold) var(--text-sm) var(--font-sans);color:var(--muted)}
 .listen-volume input[type="range"]{flex:0 1 var(--range-basis)}
 .listen-btn[aria-pressed="true"]{color:var(--accent);border-color:var(--sky)}
+
+.listen-form{scroll-margin-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-4))}
+@media(max-width:700px){.listen-form input[name="code"]{flex:1 1 100%}.listen-form [data-join-btn]{flex:1 1 100%}}

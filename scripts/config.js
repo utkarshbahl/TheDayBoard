@@ -43,6 +43,7 @@ export const STORAGE_KEYS = {
   weather: "thedayboard-lnmiit-weather-v1",
   gamesTypingBest: "thedayboard-games-typing-best-v1",
   jamVolume: "thedayboard-jam-volume-v1",
+  jamRoom: "thedayboard-jam-room-v1",
 };
 // Weather is always LNMIIT, Jamdoli, Jaipur only (official coordinates
 // 26.93641, 75.92381) — never the visitor's location.
@@ -148,6 +149,7 @@ export const LISTENING = {
   searchRateLimit: 30,
   searchRateWindowMs: 60 * 1000,
   memberHeartbeatMs: 30 * 1000,
+  joinTimeoutMs: 10 * 1000,
   memberStaleMs: 3 * 60 * 1000,
   defaultVolume: 80,
   hostTransferStaleMs: 5 * 60 * 1000,

@@ -4,7 +4,7 @@
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261220-jam-joinfix";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -41,7 +41,7 @@ const trackKey = (t) => t ? `${t.provider ?? ""}|${t.video_id || t.videoId || ""
 
 async function init() {
   let supabase;
-  try { ({ supabase } = await import("./supabase.js")); }
+  try { ({ supabase } = await import("./supabase.js?v=20261220-jam-joinfix")); }
   catch { root.innerHTML = `<section class="listen-card"><p class="listen-status">Jam could not load. Check your connection.</p></section>`; return; }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
@@ -55,6 +55,13 @@ async function init() {
   else if (profile?.username) displayName = `@${profile.username}`;
 
   let room = null, queue = [], messages = [], history = [], skipVotes = [], members = [], channel = null, player = null, playerReady = false;
+  let joiningCode = null;
+  // Session storage survives internal navigation and refresh in this
+  // tab, but is cleared when the website/tab is closed. Only manual
+  // Leave/End (or the room ending) clears it sooner.
+  const savedRoomCode = () => { try { return sessionStorage.getItem(STORAGE_KEYS.jamRoom); } catch { return null; } };
+  const saveRoomCode = (code) => { try { sessionStorage.setItem(STORAGE_KEYS.jamRoom, code); } catch { /* storage unavailable */ } };
+  const clearSavedRoomCode = () => { try { sessionStorage.removeItem(STORAGE_KEYS.jamRoom); } catch { /* storage unavailable */ } };
   let endedTrackKey = null, endedHandling = false;
   let applyingRemote = false, driftTimer = null, clockTimer = null, memberTimer = null;
   let searchProvider = LISTENING.searchProviders[0].id, searchResults = [], searchTimer = null;
@@ -70,7 +77,7 @@ async function init() {
     return room.track_duration_seconds ? Math.min(pos, room.track_duration_seconds) : pos;
   };
 
-  function renderLobby(status = "") {
+  function renderLobby(status = "", { autoJoin = false, code = "" } = {}) {
     // Expired rooms delete (cascade clears queue/chat/members/history/votes).
     void supabase.from(TABLES.listeningRooms).delete().lt("expires_at", new Date().toISOString());
     root.innerHTML = `
@@ -85,20 +92,29 @@ async function init() {
       <section class="listen-card"><h2>Join a room</h2>
         <p>Enter the 6 digit code your friend shared.</p>
         <form class="listen-form" data-join>
-          <input name="code" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" placeholder="Room code (6 digits)" aria-label="Room code" required>
-          <button class="listen-btn listen-btn-primary" type="submit">Join</button>
+          <input name="code" data-join-code maxlength="6" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="go" placeholder="Room code (6 digits)" aria-label="Room code" value="${esc(code)}" required>
+          <button class="listen-btn listen-btn-primary" type="submit" data-join-btn>Join</button>
         </form>
       </section>
     </div>
     <p class="listen-status" role="status">${esc(status)}</p>
     <div class="listen-note"><strong>How it works:</strong> Search YouTube or Spotify inside the room — no link pasting needed. YouTube plays right here, synced for everyone, with no ads added by us (YouTube may still show its own). Spotify can't be streamed to others, so it opens in each person's own app with a shared timer to press play together.</div>`;
     root.querySelector("[data-create]").addEventListener("submit", (e) => { e.preventDefault(); void createRoom(); });
+    const joinInput = root.querySelector("[data-join-code]");
+    joinInput.addEventListener("input", () => {
+      joinInput.value = joinInput.value.replace(/\D/g, "").slice(0, LISTENING.codeLength);
+    });
     root.querySelector("[data-join]").addEventListener("submit", (e) => {
       e.preventDefault();
-      void joinRoom(new FormData(e.target).get("code").toString().trim());
+      void joinRoom(joinInput.value);
     });
-    const codeParam = new URLSearchParams(location.search).get("room");
-    if (codeParam) void joinRoom(codeParam);
+    // Auto-rejoin only on first load. Re-rendering the lobby after a
+    // failed manual join / leave must never retry the saved or URL
+    // code: that looped forever on mobile, wiping the typed code.
+    if (autoJoin) {
+      const codeParam = new URLSearchParams(location.search).get("room") || savedRoomCode();
+      if (codeParam) void joinRoom(codeParam);
+    }
   }
 
   async function createRoom() {
@@ -115,11 +131,37 @@ async function init() {
     renderLobby("Could not create a room right now. Try again.");
   }
 
-  async function joinRoom(code) {
-    const { data, error } = await supabase.from(TABLES.listeningRooms)
-      .select("*").eq("code", code).gt("expires_at", new Date().toISOString()).maybeSingle();
-    if (error || !data) { renderLobby("That room code was not found, or the room has ended."); return; }
-    await enterRoom(data);
+  async function joinRoom(rawCode) {
+    const code = String(rawCode ?? "").replace(/\D/g, "").slice(0, LISTENING.codeLength);
+    if (joiningCode || room?.code === code) return;
+    if (code.length !== LISTENING.codeLength) {
+      renderLobby("Enter the 6 digit room code.", { code });
+      return;
+    }
+    joiningCode = code;
+    const btn = root.querySelector("[data-join-btn]");
+    const input = root.querySelector("[data-join-code]");
+    if (btn) { btn.disabled = true; btn.textContent = "Joining…"; }
+    if (input) input.disabled = true;
+    try {
+      const query = supabase.from(TABLES.listeningRooms)
+        .select("*").eq("code", code).gt("expires_at", new Date().toISOString()).maybeSingle();
+      const timeout = new Promise((resolve) =>
+        setTimeout(() => resolve({ data: null, error: new Error("timeout") }), LISTENING.joinTimeoutMs));
+      const { data, error } = await Promise.race([query, timeout]);
+      if (error || !data) {
+        if (savedRoomCode() === code) clearSavedRoomCode();
+        if (new URLSearchParams(location.search).get("room") === code)
+          history.replaceState(null, "", "listen.html");
+        renderLobby(error?.message === "timeout"
+          ? "Joining timed out. Check your connection and try again."
+          : error
+            ? `Could not join right now (${error.message}). Try again.`
+            : "That room code was not found, or the room has ended.", { code });
+        return;
+      }
+      await enterRoom(data);
+    } finally { joiningCode = null; }
   }
 
   async function heartbeatMember() {
@@ -137,7 +179,7 @@ async function init() {
 
   async function enterRoom(data) {
     room = data;
-    await heartbeatMember();
+    saveRoomCode(room.code);
     clearInterval(memberTimer);
     // Heartbeat even when hidden: the host may be looking at Admin
     // in another tab and must still count as in the room.
@@ -145,9 +187,10 @@ async function init() {
       LISTENING.memberHeartbeatMs);
     history.replaceState(null, "", `listen.html?room=${room.code}`);
     renderRoom();
-    await Promise.all([refreshQueue(), refreshMessages(), refreshHistory(), refreshSkipVotes(), refreshMembers()]);
-    subscribe();
-    loadYouTubeApi();
+    void heartbeatMember();
+    await Promise.allSettled([refreshQueue(), refreshMessages(), refreshHistory(), refreshSkipVotes(), refreshMembers()]);
+    try { subscribe(); } catch (e) { console.warn("Jam subscribe failed", e); }
+    try { loadYouTubeApi(); } catch (e) { console.warn("Jam player failed", e); }
   }
 
   function subscribe() {
@@ -234,15 +277,15 @@ async function init() {
         <button class="listen-btn listen-btn-primary" type="submit">Send</button>
       </form>
     </section>`;
-    root.querySelector("[data-copy]").addEventListener("click", async (e) => {
+    root.querySelector("[data-copy]")?.addEventListener("click", async (e) => {
       try { await navigator.clipboard.writeText(`${EXTERNAL_URLS.siteOrigin}/listen.html?room=${room.code}`); e.target.textContent = "Copied"; }
       catch { setStatus("Copy the room code instead: " + room.code); }
     });
-    root.querySelector("[data-leave]").addEventListener("click", () => void leave());
+    root.querySelector("[data-leave]")?.addEventListener("click", () => void leave());
     root.querySelector("[data-end]")?.addEventListener("click", () => void endRoom());
-    root.querySelector("[data-clear-queue]").addEventListener("click", () => void clearQueue());
-    root.querySelector("[data-shuffle]").addEventListener("click", () => void shuffleQueue());
-    root.querySelector("[data-add]").addEventListener("submit", (e) => {
+    root.querySelector("[data-clear-queue]")?.addEventListener("click", () => void clearQueue());
+    root.querySelector("[data-shuffle]")?.addEventListener("click", () => void shuffleQueue());
+    root.querySelector("[data-add]")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const action = e.submitter?.dataset.action ?? "queue";
       void addTrack(new FormData(e.target).get("link").toString(), action);
@@ -259,11 +302,11 @@ async function init() {
       renderResults();
       if (input.value.trim().length >= LISTENING.searchMinLength) void runSearch(input.value);
     }));
-    root.querySelector("[data-search]").addEventListener("submit", (e) => {
+    root.querySelector("[data-search]")?.addEventListener("submit", (e) => {
       e.preventDefault();
       void runSearch(new FormData(e.target).get("query").toString());
     });
-    root.querySelector("[data-search] input").addEventListener("input", (e) => {
+    root.querySelector("[data-search] input")?.addEventListener("input", (e) => {
       clearTimeout(searchTimer);
       const query = e.target.value;
       if (query.trim().length < LISTENING.searchMinLength) {
@@ -271,7 +314,7 @@ async function init() {
       }
       searchTimer = setTimeout(() => void runSearch(query), LISTENING.searchDebounceMs);
     });
-    root.querySelector("[data-chat]").addEventListener("submit", async (e) => {
+    root.querySelector("[data-chat]")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const form = e.target;
       if (await sendMessage(new FormData(form).get("text").toString())) form.reset();
@@ -756,6 +799,7 @@ async function init() {
   }
 
   async function leave(message) {
+    clearSavedRoomCode();
     clearInterval(driftTimer); clearInterval(clockTimer); clearInterval(memberTimer);
     if (room && !message) {
       // Leaving removes presence; if the host leaves, the next present
@@ -770,5 +814,18 @@ async function init() {
     renderLobby(message ?? "");
   }
 
-  renderLobby();
+  // Internal navigation/refresh must not leave the room: pagehide
+  // only re-saves the code for auto-rejoin; presence is removed only
+  // by manual Leave/End above.
+  window.addEventListener("pagehide", () => { if (room) saveRoomCode(room.code); });
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    if (room) { void heartbeatMember(); void refreshMembers(); subscribe(); syncPlayer(true); }
+    else if (savedRoomCode()) void joinRoom(savedRoomCode());
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && room) { void heartbeatMember(); void refreshMembers(); }
+  });
+
+  renderLobby("", { autoJoin: true });
 }
