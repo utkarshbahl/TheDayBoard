@@ -44,14 +44,18 @@ function ensureTypingLookahead(typedLength) {
 }
 function scrollTypingWindow() {
   const passage = $("typingPassage");
+  const ghost = $("typingGhost");
   const current = passage.querySelector(".is-current");
-  if (!current) { passage.style.transform = ""; return; }
+  if (!current) { passage.style.transform = ""; ghost.style.transform = ""; return; }
   const lineHeight = Number.parseFloat(getComputedStyle(passage).lineHeight) || current.offsetHeight;
   // Keep one completed line visible above the caret line.
   const offset = Math.max(0, current.offsetTop - lineHeight);
-  passage.style.transform = offset ? `translateY(${-offset}px)` : "";
+  const transform = offset ? `translateY(${-offset}px)` : "";
+  passage.style.transform = transform;
+  ghost.style.transform = transform;
 }
 function renderPassage(typed = "") {
+  $("typingGhost").textContent = typing.passage;
   $("typingPassage").replaceChildren(...[...typing.passage].map((char, index) => {
     const span = document.createElement("span");
     span.textContent = char;
