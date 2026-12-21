@@ -166,7 +166,7 @@
   .dayboard-quick-nav {
     top: auto;
     right: auto;
-    bottom: calc(var(--dock-offset,10px) + env(safe-area-inset-bottom));
+    bottom: calc(var(--dock-offset,10px) + var(--safe-bottom));
     left: 50%;
     display: flex;
     align-items: stretch;
@@ -185,7 +185,7 @@
   html body .dayboard-quick-nav a { flex: 1 1 0; width: auto; min-width: 0; height: var(--dock-item-height); min-height: var(--dock-item-height); display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; border-radius: var(--radius-pill); white-space: nowrap; } /* ui-rules-ignore: pre-existing dock item sizing, radius tokenised */
   .dayboard-quick-nav .dayboard-nav-label { display: none; }
   .dayboard-quick-nav svg { width: var(--dock-icon-size); height: var(--dock-icon-size); }
-  body { padding-bottom: calc(var(--dock-height) + var(--dock-offset) + var(--space-6) + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(var(--dock-height) + var(--dock-offset) + var(--space-4) + var(--safe-bottom)); }
 }
 
 @media (max-width: 900px) {

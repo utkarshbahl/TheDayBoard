@@ -1,4 +1,4 @@
-import { PAGE_TITLE_BY_PATH } from "./site-sections.js?v=20261221-topbar310";
+import { PAGE_TITLE_BY_PATH } from "./site-sections.js?v=20261221-dock311";
 
 const cards = () => [...document.querySelectorAll(".service-grid .service-card")];
 const dashboardCards = () => [...document.querySelectorAll(".campus-dashboard .dashboard-card")];

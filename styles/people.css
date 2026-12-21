@@ -235,11 +235,11 @@ body.people-messages-page .message-thread { min-height: 0; }
 body.people-messages-page .conversation-item,body.people-messages-page .conversation-tools input,body.people-messages-page .conversation-tools select,body.people-messages-page .people-sidebar .people-search input,body.people-messages-page .people-sidebar .people-search button,body.people-messages-page .thread-actions button,body.people-messages-page .send-message-form textarea,body.people-messages-page .send-message-form button,body.people-messages-page .send-message-form .attachment-button { border-radius: var(--radius-md); }
 @media (max-width:900px) {
   body.people-messages-page .people-page.wrap { padding-left: var(--msg-gap); }
-  body.people-messages-page .messages-layout { height: calc(100dvh - var(--safe-top) - var(--topbar-offset) - var(--topbar-height) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom) - var(--footer-height-mobile) - var(--space-6)); grid-template-columns: minmax(240px,var(--msg-list-width-tablet)) minmax(0,1fr); } /* ui-rules-ignore: list pane minimum, width from token */
+  body.people-messages-page .messages-layout { height: calc(100dvh - var(--safe-top) - var(--topbar-offset) - var(--topbar-height) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - var(--safe-bottom) - var(--footer-height-mobile) - var(--space-6)); grid-template-columns: minmax(240px,var(--msg-list-width-tablet)) minmax(0,1fr); } /* ui-rules-ignore: list pane minimum, width from token */
 }
 @media (max-width:700px) {
   body.people-messages-page .people-page.wrap { width: auto; padding: var(--msg-gap) var(--msg-gap-mobile) 0; }
-  body.people-messages-page .messages-layout,body.people-messages-page .messages-layout.is-mobile-thread { height: calc(100dvh - var(--safe-top) - var(--topbar-offset-mobile) - var(--topbar-height-mobile) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom) - var(--footer-height-mobile) - var(--space-6)); min-height: 0; grid-template-columns: minmax(0,1fr); }
+  body.people-messages-page .messages-layout,body.people-messages-page .messages-layout.is-mobile-thread { height: calc(100dvh - var(--safe-top) - var(--topbar-offset-mobile) - var(--topbar-height-mobile) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - var(--safe-bottom) - var(--footer-height-mobile) - var(--space-6)); min-height: 0; grid-template-columns: minmax(0,1fr); }
   body.people-messages-page .messages-layout.is-mobile-thread .message-thread { padding-bottom: var(--msg-gap); }
 }
 
@@ -314,10 +314,10 @@ html body main .conversation-item:last-child{border-bottom:0}
 html body main .conversation-item:hover,html body main .conversation-item[aria-current="true"]{background:var(--glass-inner-hover)}
 html body main .conversation-open{border-radius:0;background:transparent;box-shadow:none}
 @media(max-width:900px){
-  body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--topbar-offset) - var(--topbar-height) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom))}
+  body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--topbar-offset) - var(--topbar-height) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - var(--safe-bottom))}
 }
 @media(max-width:700px){
-  body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--topbar-offset-mobile) - var(--topbar-height-mobile) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom))}
+  body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--topbar-offset-mobile) - var(--topbar-height-mobile) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - var(--safe-bottom))}
 }
 
 /* Expand to the left and bottom: top bar is hidden off Home, so
@@ -329,11 +329,11 @@ body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - v
 body.people-messages-page .messages-layout aside{padding:var(--space-3) var(--space-2)}
 @media(max-width:900px){
   body.people-messages-page .people-page.wrap{padding:var(--msg-gap)}
-  body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom))}
+  body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - var(--safe-bottom))}
 }
 @media(max-width:700px){
   body.people-messages-page .people-page.wrap{padding:var(--msg-gap) var(--msg-gap-mobile)}
-  body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom))}
+  body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - var(--safe-bottom))}
   html.keyboard-open body.people-messages-page main .messages-layout{top:calc(var(--safe-top) + var(--msg-gap))}
 }
 
@@ -407,7 +407,7 @@ html body .message-bubble.has-image-only .message-attachment img{border-radius:v
 }
 @media(max-width:700px){
   body.people-messages-page .people-page.wrap{padding-top:0}
-  body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom))}
+  body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - var(--safe-bottom))}
   body.people-messages-page .message-thread{padding:2px 10px 8px}
   body.people-messages-page .thread-heading{min-height:34px;padding:0 0 6px}
   html body .message-list{padding-top:8px}

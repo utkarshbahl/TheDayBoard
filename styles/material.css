@@ -1751,7 +1751,7 @@ body .push-notifications-toggle{max-width:none;overflow:visible;flex:0 0 auto} /
    safe-area, all from tokens, so the footer bottom always sits a
    full gap above the dock top on every page. */
 @media (max-width:900px){
-  body{padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-6) + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-4) + var(--safe-bottom))}
   footer.site-footer-update{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:var(--space-3);row-gap:var(--space-2);height:auto;min-height:0;margin-top:var(--space-6);padding-top:var(--space-5);padding-bottom:var(--space-2);font-size:11px}
   footer.site-footer-update .footer-logo{grid-row:1;grid-column:1;width:88px;height:auto} /* ui-rules-ignore: fixed logo aspect, matches footer-logo sizing */
   footer.site-footer-update .site-credit{display:none}
@@ -2258,7 +2258,7 @@ body{min-height:100dvh;height:auto;overflow-y:visible;padding-bottom:calc(var(--
 body>main{flex:1 0 auto;overflow:visible}
 body>footer.site-footer-update{position:static;height:auto;min-height:var(--footer-height);box-sizing:border-box;flex-wrap:wrap;overflow:visible;margin-top:var(--space-8);padding-top:var(--space-5);padding-bottom:calc(var(--space-5) + env(safe-area-inset-bottom))}
 @media(max-width:900px){
-  body{padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-6) + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-4) + var(--safe-bottom))}
   body>footer.site-footer-update{min-height:0;padding-bottom:var(--space-4)}
 }
 /* Branch / semester tabs: rounded pills again, never square. */

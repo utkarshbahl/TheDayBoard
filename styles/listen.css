@@ -84,7 +84,7 @@
 
 /* Mobile spacing overhaul: one column rhythm, nothing touching, dock clearance */
 @media(max-width:700px){
-.listen-page{padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-6))}
+.listen-page{padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--safe-bottom) + var(--space-4))}
 .listen-heading{margin-bottom:var(--space-3)}
 .listen-card{padding:var(--space-4)}
 .listen-section-title{margin:var(--space-6) 0 var(--space-3)}
