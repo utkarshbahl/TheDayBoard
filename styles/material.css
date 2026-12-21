@@ -2118,31 +2118,31 @@ html body main img{border-radius:var(--radius-md)}
 html body{background-color:var(--paper);background-image:var(--bg-aurora),radial-gradient(var(--dot-grid) 1px,transparent 1px);background-size:auto,auto,auto,var(--dot-size-grid) var(--dot-size-grid);background-attachment:fixed,fixed,fixed,fixed}
 html body .dayboard-loader{background-color:var(--paper);background-image:var(--bg-aurora)}
 /* Glass chrome */
-html body .nav,html body .dayboard-quick-nav{background:var(--glass-fill);border:var(--rule-width) solid var(--glass-border);box-shadow:var(--glass-highlight),var(--glow-ring);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+html body .nav,html body .dayboard-quick-nav{background:var(--glass-fill);border:var(--rule-width) solid var(--glass-border);box-shadow:var(--glass-highlight),var(--glow-ring,var(--glass-shadow));-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 html body .nav-links a{border-radius:var(--radius-pill);padding:var(--space-2) var(--space-3);transition:color var(--motion-base) var(--ease-out),background-color var(--motion-base) var(--ease-out)}
-html body .nav-links a:hover{background:var(--accent-grad-soft);color:var(--ink)}
-html body .nav-links a[aria-current="page"]{background:var(--accent-grad-soft);color:var(--motif)}
+html body .nav-links a:hover{background:var(--accent-grad-soft,var(--accent-soft));color:var(--ink)}
+html body .nav-links a[aria-current="page"]{background:var(--accent-grad-soft,var(--accent-soft));color:var(--motif)}
 html body .dayboard-quick-nav a{border-radius:var(--radius-md);transition:color var(--motion-base) var(--ease-out),background-color var(--motion-base) var(--ease-out)}
-html body .dayboard-quick-nav a[aria-current="page"]{background:var(--accent-grad-soft);color:var(--motif)}
-html body .campus-dropdown{background:var(--glass-fill);border:var(--rule-width) solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:var(--glass-highlight),var(--glow-ring);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+html body .dayboard-quick-nav a[aria-current="page"]{background:var(--accent-grad-soft,var(--accent-soft));color:var(--motif)}
+html body .campus-dropdown{background:var(--glass-fill);border:var(--rule-width) solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:var(--glass-highlight),var(--glow-ring,var(--glass-shadow));-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 /* Rich glass surfaces, curved, lift on hover */
 html body main [class*="-card"]:not([class*="-heading"]):not([class*="-category"]):not([class*="-focus"]):not([class*="-featured"]),
 html body main [class*="-panel"]:not([class*="-heading"]),
 html body .dashboard-card,html body .service-card,html body .club-card,html body .notice-card,html body dialog,html body .admin-modal-card,html body .cmdk-modal{background:var(--glass-fill);border:var(--rule-width) solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur-sm);backdrop-filter:var(--glass-blur-sm);transition:transform var(--motion-base) var(--ease-out),border-color var(--motion-base) var(--ease-out),box-shadow var(--motion-base) var(--ease-out)}
-html body main a[class*="-card"]:hover,html body .dashboard-card:hover,html body .service-card:hover,html body .club-card:hover{transform:translateY(var(--hover-lift));border-color:var(--glass-border-hover);box-shadow:var(--glass-highlight),var(--glass-shadow-hover),var(--glow-ring)}
+html body main a[class*="-card"]:hover,html body .dashboard-card:hover,html body .service-card:hover,html body .club-card:hover{transform:translateY(var(--hover-lift));border-color:var(--glass-border-hover);box-shadow:var(--glass-highlight),var(--glass-shadow-hover),var(--glow-ring,var(--glass-shadow))}
 /* Gradient primary actions */
-html body .btn-primary,html body button[type="submit"],html body .primary-btn,html body .sign-in-link,html body .nav .sign-in-link{background:var(--btn-bg);color:var(--btn-ink);border-radius:var(--radius-pill);border:var(--rule-width) solid transparent;box-shadow:var(--btn-glow);transition:transform var(--motion-base) var(--ease-out),filter var(--motion-base) var(--ease-out)}
+html body .btn-primary,html body button[type="submit"],html body .primary-btn,html body .sign-in-link,html body .nav .sign-in-link{background:var(--btn-bg);color:var(--btn-ink);border-radius:var(--radius-pill);border:var(--rule-width) solid transparent;box-shadow:var(--btn-glow,var(--glass-shadow));transition:transform var(--motion-base) var(--ease-out),filter var(--motion-base) var(--ease-out)}
 html body .btn-primary:hover,html body button[type="submit"]:hover,html body .primary-btn:hover,html body .sign-in-link:hover{filter:brightness(1.08);transform:translateY(var(--hover-lift))}
 /* Inputs: glass + glow focus */
 html body input,html body textarea,html body select{background:var(--glass-fill);border:var(--rule-width) solid var(--glass-border);border-radius:var(--radius-md);color:var(--ink);transition:border-color var(--motion-base) var(--ease-out),box-shadow var(--motion-base) var(--ease-out)}
-html body input:focus-visible,html body textarea:focus-visible,html body select:focus-visible{outline:none;border-color:var(--glass-border-hover);box-shadow:var(--glow-ring)}
+html body input:focus-visible,html body textarea:focus-visible,html body select:focus-visible{outline:none;border-color:var(--glass-border-hover);box-shadow:var(--glow-ring,var(--glass-shadow))}
 /* Kickers + headings */
 html body .section-kicker{color:var(--motif)}
-html body .section-kicker::before{content:"";width:var(--space-2);height:var(--space-2);border-radius:var(--radius-pill);background:var(--accent-grad);box-shadow:var(--btn-glow);flex:none}
-html body .home-heading h1{background:var(--hero-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+html body .section-kicker::before{content:"";width:var(--space-2);height:var(--space-2);border-radius:var(--radius-pill);background:var(--accent-grad,var(--motif));box-shadow:var(--btn-glow,var(--glass-shadow));flex:none}
+html body .home-heading h1{background:var(--hero-grad,var(--ink));-webkit-background-clip:text;background-clip:text;color:transparent}
 html body main h1{letter-spacing:var(--tracking-tight)}
 /* Tabs / pills active = gradient */
-html body .filter-tab.is-active,html body .semester-tab.is-active,html body .academic-view-switch button[aria-pressed="true"]{background:var(--accent-grad);color:var(--btn-ink);border-color:transparent;box-shadow:var(--btn-glow)}
+html body .filter-tab.is-active,html body .semester-tab.is-active,html body .academic-view-switch button[aria-pressed="true"]{background:var(--accent-grad,var(--motif));color:var(--btn-ink);border-color:transparent;box-shadow:var(--btn-glow,var(--glass-shadow))}
 /* Footer: hairline only, no watermark */
 html body .site-footer-update{border-top:var(--rule-width) solid var(--hairline)}
 html body .site-footer-update::after{content:none}

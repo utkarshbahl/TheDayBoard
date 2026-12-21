@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-curved" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-curved" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-curved" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-future" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-future" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-future" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -78,7 +78,7 @@
   // bar itself is black-translucent via static metas in every HTML
   // head (iOS reads those at install/launch; JS-injected ones were
   // ignored and left an opaque black bar over the page).
-  const THEME_COLORS = { light: "#e6e3da", dusk: "#1a1d21" }; // ui-rules-ignore: theme-color literals; match --paper tokens
+  const THEME_COLORS = { light: "#e8edf5", dusk: "#070b14" }; // ui-rules-ignore: theme-color literals; match --paper tokens
   const syncThemeColor = () => {
     const root = document.documentElement;
     const theme = root.dataset.theme === "dusk" ? "dusk" : "light";
@@ -136,10 +136,10 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-curved">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-curved">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-curved">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-nowatermark">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-future">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-future">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-future">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-future2">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
