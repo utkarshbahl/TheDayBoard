@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-dock320";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-dock320";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-bg321";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-bg321";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-dock320";
+} from "./site-sections.js?v=20261221-bg321";
 import {
   getInitials,
   identityLabel,
@@ -17,7 +17,7 @@ import {
   validateDisplayName,
   validateUsername,
 } from "./profile-utils.js?v=20261221-username-labels";
-import "./brand.js?v=20261221-dock320";
+import "./brand.js?v=20261221-bg321";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
 import { TABLES, EXTERNAL_URLS, LISTENING } from "./config.js";
@@ -2572,6 +2572,15 @@ async function loadVisibility(panel) {
   byId("backgroundDarkInput").value = valid(bg.background_dark, "#17181a");
 }
 
+
+// Auto-contrast ink for the admin background colour: every surface
+// token derives from --paper + --bg-ink in tokens.css.
+const inkForBackground = (hex) => {
+  const n = parseInt(String(hex).slice(1), 16);
+  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const lum = 0.2126 * lin(n >> 16 & 255) + 0.7152 * lin(n >> 8 & 255) + 0.0722 * lin(n & 255);
+  return (lum + 0.05) / 0.05 > 1.05 / (lum + 0.05) ? "#161616" : "#f6f6f6";
+};
 async function saveBackgroundColors(event) {
   event.preventDefault();
   const light = byId("backgroundLightInput").value;
@@ -2587,6 +2596,7 @@ async function saveBackgroundColors(event) {
   const theme = document.documentElement.dataset.theme === "dusk" ? "dusk" : "light";
   const color = theme === "dusk" ? dark : light;
   document.documentElement.style.setProperty("--paper", color);
+  document.documentElement.style.setProperty("--bg-ink", inkForBackground(color));
   document.documentElement.style.backgroundColor = color;
   msg.textContent = "Background saved for everyone.";
 }

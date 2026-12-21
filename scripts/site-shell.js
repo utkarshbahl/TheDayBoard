@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-dock320" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-dock320" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-dock320" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-bg321" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-bg321" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-bg321" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -30,6 +30,15 @@
   const validColor = (v) => /^#[0-9a-f]{6}$/i.test(v || "") ? v.toLowerCase() : null;
   const cachedBackgrounds = () => { try { return JSON.parse(localStorage.getItem(BACKGROUND_CACHE_KEY) || "{}"); } catch { return {}; } };
   const cachedBackground = (theme) => validColor(cachedBackgrounds()[theme]) || THEME_COLORS[theme];
+
+  // Auto-contrast ink for the admin background colour: every surface
+  // token derives from --paper + --bg-ink in tokens.css.
+  const inkForBackground = (hex) => {
+    const n = parseInt(String(hex).slice(1), 16);
+    const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const lum = 0.2126 * lin(n >> 16 & 255) + 0.7152 * lin(n >> 8 & 255) + 0.0722 * lin(n & 255);
+    return (lum + 0.05) / 0.05 > 1.05 / (lum + 0.05) ? "#161616" : "#f6f6f6";
+  };
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
     if (!minimal) root.classList.add("auth-check-pending");
@@ -66,6 +75,7 @@
     // Dynamic Island strip never starts black in dusk (or white in light).
     root.style.backgroundColor = cachedBackground(theme);
     root.style.setProperty("--paper", cachedBackground(theme));
+    root.style.setProperty("--bg-ink", inkForBackground(cachedBackground(theme)));
     root.style.colorScheme = theme === "dusk" ? "dark" : "light";
     root.classList.add("enhanced-ui");
     const syncToggle = () => {
@@ -102,6 +112,7 @@
     if (scheme) scheme.content = theme === "dusk" ? "dark" : "light";
     root.style.backgroundColor = cachedBackground(theme);
     root.style.setProperty("--paper", cachedBackground(theme));
+    root.style.setProperty("--bg-ink", inkForBackground(cachedBackground(theme)));
     root.style.colorScheme = theme === "dusk" ? "dark" : "light";
   };
 
@@ -148,10 +159,10 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-dock320">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-dock320">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-dock320">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-dock320">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-bg321">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-bg321">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-bg321">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-bg321">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"conservative"}]})}<\/script>`
     );
     syncThemeColor();

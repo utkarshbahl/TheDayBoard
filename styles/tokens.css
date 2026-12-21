@@ -57,3 +57,71 @@ html[data-theme="dusk"]{--chat-theirs:#262628;--chat-theirs-ink:#ffffff;--chat-c
 :root{--text-2xs:8px;--text-9:9px;--text-13:13px;--text-14:14px;--text-19:19px;--text-22:22px;--text-23:23px;--text-26:26px;--text-30:30px;--text-32:32px;--text-34:34px;--text-44:44px}
 @media(max-width:900px){:root{--glass-blur:blur(24px) saturate(1.4);--glass-blur-sm:blur(18px) saturate(1.3);--rail-glass-blur:blur(24px) saturate(1.4);--nav-frost-blur:blur(28px) saturate(1.5)}}
 :root{--text-20:20px;--text-24:24px}
+
+/* Admin background colour: EVERY surface derives proportionally from
+   --paper (the admin-chosen background) + --bg-ink (auto black/white
+   chosen by luminance in site-shell/nav/admin + inline pre-paint).
+   Change the background and cards, tables, nav, chat and text all
+   shift with it, readable on any colour. One central umbrella. */
+:root{--bg-ink:#191919}
+html[data-theme="dusk"]{--bg-ink:#f2f2f2}
+:root,html[data-theme="dusk"]{
+--ink:var(--bg-ink);
+--muted:color-mix(in srgb,var(--bg-ink) 80%,var(--paper));
+--credit:color-mix(in srgb,var(--bg-ink) 74%,var(--paper));
+--paper-alt:color-mix(in srgb,var(--paper) 86%,var(--bg-ink));
+--line:color-mix(in srgb,var(--bg-ink) 16%,transparent);
+--glass-line:var(--line);
+--accent:color-mix(in srgb,var(--sky) 35%,var(--bg-ink));
+--sky-deep:color-mix(in srgb,var(--sky) 45%,var(--bg-ink));
+--on-glass:var(--ink);--on-glass-muted:var(--muted);--on-glass-accent:var(--sky-deep);
+--surface-tint-soft:color-mix(in srgb,var(--paper) 94%,var(--bg-ink));
+--surface-tint:color-mix(in srgb,var(--paper) 88%,var(--bg-ink));
+--surface-tint-strong:color-mix(in srgb,var(--paper) 80%,var(--bg-ink));
+--surface-solid:color-mix(in srgb,var(--paper) 90%,var(--bg-ink));
+--surface-muted:color-mix(in srgb,var(--bg-ink) 7%,transparent);
+--menu-hover:color-mix(in srgb,var(--bg-ink) 10%,transparent);
+--accent-soft:color-mix(in srgb,var(--bg-ink) 8%,transparent);
+--md-primary-container:color-mix(in srgb,var(--bg-ink) 10%,transparent);
+--md-on-primary-container:var(--bg-ink);
+--glass:color-mix(in srgb,var(--surface-tint) 76%,transparent);
+--glass-fill:linear-gradient(180deg,color-mix(in srgb,var(--surface-tint-soft) 84%,transparent),color-mix(in srgb,var(--surface-tint) 68%,transparent));
+--nav-glass:color-mix(in srgb,var(--surface-tint) 84%,transparent);
+--nav-glass-fill:linear-gradient(180deg,color-mix(in srgb,var(--surface-tint-soft) 88%,transparent),color-mix(in srgb,var(--surface-tint) 76%,transparent));
+--glass-strong:var(--glass);
+--glass-subtle:color-mix(in srgb,var(--bg-ink) 5%,transparent);
+--glass-inner:color-mix(in srgb,var(--bg-ink) 6%,transparent);
+--glass-inner-hover:color-mix(in srgb,var(--bg-ink) 10%,transparent);
+--glass-overlay:var(--glass);--glass-overlay-fill:var(--glass-fill);
+--glass-border:color-mix(in srgb,var(--bg-ink) 14%,transparent);
+--glass-border-hover:color-mix(in srgb,var(--bg-ink) 26%,transparent);
+--glass-border-subtle:color-mix(in srgb,var(--bg-ink) 9%,transparent);
+--glass-highlight:inset 0 1px 0 color-mix(in srgb,var(--bg-ink) 18%,transparent),inset 0 -1px 0 color-mix(in srgb,var(--bg-ink) 18%,transparent),inset 1px 0 0 color-mix(in srgb,var(--bg-ink) 18%,transparent),inset -1px 0 0 color-mix(in srgb,var(--bg-ink) 18%,transparent);
+--glass-liquid-highlight:var(--glass-highlight);
+--glass-glow:color-mix(in srgb,var(--bg-ink) 10%,transparent);
+--glass-depth:color-mix(in srgb,var(--bg-ink) 18%,transparent);
+--glass-shadow:0 0 8px var(--glass-glow),0 0 30px var(--glass-depth);
+--glass-shadow-hover:0 0 12px color-mix(in srgb,var(--bg-ink) 13%,transparent),0 0 40px color-mix(in srgb,var(--bg-ink) 22%,transparent);
+--nav-shadow:0 0 10px var(--glass-glow),0 0 32px var(--glass-depth);
+--nav-glass-shadow:0 0 8px var(--glass-glow),0 0 28px var(--glass-depth);
+--scrim:color-mix(in srgb,color-mix(in srgb,var(--paper) 18%,#000000) 52%,transparent);
+--card-dark:color-mix(in srgb,var(--paper) 28%,#101010);
+--deep:color-mix(in srgb,var(--paper) 20%,#0c0c0c);
+--on-dark:color-mix(in srgb,var(--paper) 8%,#f6f6f6);
+--active-ink:var(--on-dark);
+--profile-dark:var(--card-dark);
+--nav-pill:color-mix(in srgb,var(--surface-tint) 88%,transparent);
+--nav-pill-active:color-mix(in srgb,var(--bg-ink) 16%,transparent);
+--nav-pill-border:color-mix(in srgb,var(--bg-ink) 12%,transparent);
+--nav-icon:color-mix(in srgb,var(--bg-ink) 92%,transparent);
+--chat-theirs:var(--surface-tint-strong);--chat-theirs-ink:var(--bg-ink);
+--chat-composer:var(--surface-solid);--chat-composer-ink:var(--bg-ink);
+--chat-placeholder:var(--muted);
+--bubble-theirs-bg:var(--surface-tint-strong);--bubble-theirs-ink:var(--bg-ink);
+--danger-bg:color-mix(in srgb,var(--red) 12%,transparent);
+--danger-border:color-mix(in srgb,var(--red) 36%,transparent);
+--ok-bg:color-mix(in srgb,var(--ok) 14%,transparent);
+--ok-border:color-mix(in srgb,var(--ok) 36%,transparent);
+--warn-bg:color-mix(in srgb,var(--warn) 14%,transparent);
+--focus-ring:color-mix(in srgb,var(--bg-ink) 28%,transparent);
+--focus-border:color-mix(in srgb,var(--bg-ink) 24%,transparent)}

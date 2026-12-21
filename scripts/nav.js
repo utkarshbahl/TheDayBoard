@@ -1,10 +1,10 @@
 import "./site-chrome.js?v=1";
 import "./section-visibility.js?v=20261219-live";
-import "./brand.js?v=20261221-dock320";
+import "./brand.js?v=20261221-bg321";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-dock320";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-dock320";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-bg321";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-bg321";
 import {
   clearCachedProfile,
   getInitials,
@@ -29,7 +29,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261221-dock320").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261221-bg321").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -41,13 +41,13 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261221-dock320").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261221-bg321").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261221-dock320").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261221-bg321").catch(() => null); });
 
 
 const getUserName = (session, profile = null) => {
@@ -516,6 +516,15 @@ async function loadNavigationOrder() {
   writeLocalSetting(NAV_ORDER_CACHE_KEY, order.join(","));
 }
 
+
+// Auto-contrast ink for the admin background colour: every surface
+// token derives from --paper + --bg-ink in tokens.css.
+const inkForBackground = (hex) => {
+  const n = parseInt(String(hex).slice(1), 16);
+  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const lum = 0.2126 * lin(n >> 16 & 255) + 0.7152 * lin(n >> 8 & 255) + 0.0722 * lin(n & 255);
+  return (lum + 0.05) / 0.05 > 1.05 / (lum + 0.05) ? "#161616" : "#f6f6f6";
+};
 async function loadBackgroundColors() {
   const supabase = await supabasePromise;
   if (!supabase) return;
@@ -528,6 +537,7 @@ async function loadBackgroundColors() {
   try { localStorage.setItem("dayboard-background-v1", JSON.stringify(colors)); } catch {}
   const theme = root.dataset.theme === "dusk" ? "dusk" : "light";
   root.style.setProperty("--paper", colors[theme]);
+  root.style.setProperty("--bg-ink", inkForBackground(colors[theme]));
   root.style.backgroundColor = colors[theme];
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = colors[theme];
