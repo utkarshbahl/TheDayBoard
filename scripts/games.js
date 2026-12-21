@@ -1,7 +1,7 @@
 import { GAMES, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-mapillary313";
-import { identityLabel } from "./profile-utils.js?v=20261221-mapillary313";
+import { ensureUsername } from "./username-gate.js?v=20261221-pinpoint314";
+import { identityLabel } from "./profile-utils.js?v=20261221-pinpoint314";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -615,20 +615,19 @@ function haversineKm([lat1, lon1], [lat2, lon2]) {
   const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
-let geoViewer=null, geoViewerReady=null, geoToken=null;
-async function loadMapillaryToken(){
-  if(geoToken!==null)return geoToken;
-  try{const s=await getSupabaseClient();const{data}=await s.from(TABLES.siteSettings).select("value").eq("key",SITE_SETTING_KEYS.mapillaryToken).maybeSingle();geoToken=(data?.value||"").trim();}catch{geoToken="";}
-  return geoToken;
-}
-function loadMapillaryViewer(token){
-  geoViewerReady??=new Promise((resolve,reject)=>{
-    const css=document.createElement("link");css.rel="stylesheet";css.href=GAMES.mapillaryViewerCss;document.head.append(css);
-    const js=document.createElement("script");js.src=GAMES.mapillaryViewerJs;
-    js.onload=()=>{try{geoViewer=new window.mapillary.Viewer({accessToken:token,container:"geoViewer",component:{cover:false}});resolve(geoViewer);}catch(e){reject(e);}};
-    js.onerror=reject;document.head.append(js);
-  });
-  return geoViewerReady;
+let geoFrame=null, geoUsedPlaces=[];
+window.addEventListener("message",(event)=>{
+  if(event.origin!==GAMES.geoEmbedOrigin||event.data?.type!=="onLoad")return;
+  if(geo.actual)$("geoLoading").hidden=true;
+});
+function geoPickPlace(){
+  if(geoUsedPlaces.length>=GAMES.geoPlaces.length)geoUsedPlaces=[];
+  let index;
+  do{index=Math.floor(Math.random()*GAMES.geoPlaces.length);}while(geoUsedPlaces.includes(index));
+  geoUsedPlaces.push(index);
+  const[lat,lon]=GAMES.geoPlaces[index];
+  const jitter=()=> (Math.random()*2-1)*GAMES.geoJitterDeg;
+  return [lat+jitter(),lon+jitter()];
 }
 async function geoLoadRound() {
   if (geo.loading) return;
@@ -637,28 +636,19 @@ async function geoLoadRound() {
   $("geoLoading").textContent = "Finding a street somewhere on Earth…";
   $("geoGuess").disabled = true; $("geoGuess").textContent = "Drop a pin first";
   renderGeoMap();
-  const token=await loadMapillaryToken();
-  if(!token){geo.loading=false;$("geoLoading").textContent="Pinpoint needs a free Mapillary client token — Admin → Games Stats → paste it once, then it works for everyone.";$("geoStatus").textContent="Waiting for the Mapillary token in Admin.";return;}
-  for (let attempt = 0; attempt < 8 && !geo.actual; attempt += 1) {
-    try {
-      const [lat, lon] = GAMES.geoPlaces[Math.floor(Math.random() * GAMES.geoPlaces.length)];
-      const d = GAMES.geoSearchDeg;
-      const url = `${GAMES.mapillaryApi}?bbox=${lon-d},${lat-d},${lon+d},${lat+d}&fields=id,geometry,is_pano&limit=${GAMES.geoSearchLimit}`;
-      const response = await fetch(url,{headers:{Authorization:`OAuth ${token}`}});
-      if (!response.ok) continue;
-      const data = await response.json();
-      const rows=(data.data||[]).filter(r=>r.id&&r.geometry?.coordinates);
-      if (!rows.length) continue;
-      const panos=rows.filter(r=>r.is_pano); const pool=panos.length?panos:rows;
-      const row=pool[Math.floor(Math.random()*pool.length)];
-      const viewer=await loadMapillaryViewer(token);
-      await viewer.moveTo(row.id);
-      const [flon,flat]=row.geometry.coordinates;
-      geo.actual=[flat,flon]; $("geoLoading").hidden=true;
-    } catch { /* try another city */ }
-  }
+  const [lat, lon] = geoPickPlace();
+  const params=new URLSearchParams({nm:"false",npz:"false",showRoadLabels:"false",lat:String(lat),long:String(lon),showAnswer:"false",hidden:"false"});
+  const frame=document.createElement("iframe");
+  frame.className="geo-frame"; frame.title="Street view — drag to look around, follow the arrows to move";
+  frame.allow="fullscreen"; frame.referrerPolicy="strict-origin-when-cross-origin";
+  geoFrame?.remove(); geoFrame=frame;
+  $("geoViewer").append(frame);
+  geo.actual=[lat,lon];
+  // Reloading the iframe per round is the documented way to change location;
+  // hide the loader on its onLoad postMessage, with a timed fallback.
+  frame.src=`${GAMES.geoEmbedUrl}?${params}`;
+  setTimeout(()=>{if(geoFrame===frame)$("geoLoading").hidden=true;},GAMES.geoEmbedLoadMs);
   geo.loading = false;
-  if (!geo.actual) { $("geoLoading").hidden=false; $("geoLoading").textContent = "Could not load street view — check connection/token and tap New game."; return; }
   geo.round += 1; geoStats();
   $("geoStatus").textContent = "Where is this? Move around in street view, then drag the map and drop your pin.";
 }
@@ -669,6 +659,7 @@ $("geoGuess").addEventListener("click", () => {
   }
   if (!geo.guess || !geo.actual) return;
   geo.done = true;
+  geoFrame?.contentWindow?.postMessage({type:"updateProps",props:{showAnswer:true,showRoadLabels:true}},GAMES.geoEmbedOrigin);
   const km = haversineKm(geo.guess, geo.actual);
   const points = Math.round(GAMES.geoMaxScore * Math.exp(-km / GAMES.geoScoreScaleKm));
   geo.score += points;

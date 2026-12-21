@@ -1,8 +1,8 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-mapillary313";
-import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-mapillary313";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-pinpoint314";
+import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-pinpoint314";
 import { TABLES, TIMEOUTS, MESSAGES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-mapillary313";
+import { ensureUsername } from "./username-gate.js?v=20261221-pinpoint314";
 
 const list = document.querySelector("#conversationList");
 if (list) {

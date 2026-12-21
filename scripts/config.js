@@ -130,7 +130,6 @@ export const SITE_SETTING_KEYS = {
   homeDashboardEnabled: "home_dashboard_enabled",
   laundryNotice: "laundry_notice",
   lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
-  mapillaryToken: "mapillary_client_token",
   messMenuData: "mess_menu_data",
   navOrder: "nav_order",
   placementsNotice: "placements_notice",
@@ -405,10 +404,11 @@ export const GAMES = {
   playerNameMax: 24,
   scribbleRounds: 5, scribbleDrawSeconds: 60, scribbleGuessSeconds: 45,
   geoRounds: 5, geoMaxScore: 5000, geoScoreScaleKm: 2000,
-  mapillaryApi: "https://graph.mapillary.com/images",
-  mapillaryViewerJs: "https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.js",
-  mapillaryViewerCss: "https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css",
-  geoSearchDeg: 0.08, geoSearchLimit: 100,
+  // Pinpoint street view: WorldGuessr's documented hosted svEmbed (Google
+  // Street View underneath) — no key/token, movable, free to play.
+  geoEmbedUrl: "https://www.worldguessr.com/svEmbed",
+  geoEmbedOrigin: "https://www.worldguessr.com",
+  geoEmbedLoadMs: 4000, geoJitterDeg: 0.02,
   osmTileUrl: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   scribbleWords: ["elephant","bicycle","volcano","penguin","lighthouse","guitar","rainbow","castle","octopus","helicopter","pizza","snowman","kangaroo","telescope","waterfall","dragon","submarine","cactus","rocket","butterfly","skateboard","pyramid","jellyfish","campfire","hot air balloon","ice cream","spider web","treasure map","roller coaster","flamingo","mushroom","anchor","kite","robot","pirate ship","sunflower","igloo","peacock","magnet","ladder","tornado","cupcake","giraffe","binoculars","snow globe","windmill","seahorse","backpack","fireworks","chameleon"],
   geoPlaces: [[48.86,2.35],[51.51,-0.13],[40.71,-74.01],[35.68,139.69],[-33.87,151.21],[19.08,72.88],[28.61,77.21],[13.08,80.27],[52.52,13.40],[41.90,12.50],[40.42,-3.70],[52.37,4.90],[37.77,-122.42],[43.65,-79.38],[-23.55,-46.63],[-34.60,-58.38],[30.04,31.24],[-26.20,28.05],[1.35,103.82],[22.32,114.17],[55.76,37.62],[59.33,18.07],[60.17,24.94],[64.15,-21.94],[36.17,-115.14],[25.20,55.27],[41.01,28.98],[37.98,23.73],[50.08,14.44],[47.50,19.04]],
