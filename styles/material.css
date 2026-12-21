@@ -2291,10 +2291,8 @@ html body .dayboard-quick-nav a[aria-current="page"] svg{color:var(--ink)}
    html[data-theme] specificity so dusk glass rules cannot diverge. */
 html[data-theme] body .nav,html[data-theme] body .dayboard-quick-nav{background:var(--nav-pill);background-image:none;border:1px solid var(--nav-pill-border);border-radius:var(--radius-pill);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);-webkit-backdrop-filter:var(--nav-frost-blur);backdrop-filter:var(--nav-frost-blur)}
 
-/* No footer on mobile app; desktop keeps it. */
-@media(max-width:900px){
-  body>footer.site-footer-update,body>footer.wrap{display:none!important}
-}
+/* Footer back on mobile too (normal flow, above the dock via body
+   padding); only hidden while the keyboard is open. */
 
 /* Rows/badge stable304: conversation rows are plain list rows — no
    bubble border, radius, fill, shadow or blur in any state. */

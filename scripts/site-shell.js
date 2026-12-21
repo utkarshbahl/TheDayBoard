@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-dock314" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-dock314" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-dock314" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-dock315" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-dock315" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-dock315" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -144,10 +144,10 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-dock314">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-dock314">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-dock314">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-dock314">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-dock315">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-dock315">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-dock315">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-dock315">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"conservative"}]})}<\/script>`
     );
     syncThemeColor();
@@ -389,6 +389,22 @@
       maxVisualHeight = window.innerHeight;
       window.setTimeout(syncKeyboard, 350);
     });
+
+    // Dynamic dock sizing: shrink the mobile dock while scrolling down,
+    // expand at the top or on scroll up (Instagram-style).
+    let lastScrollY = window.scrollY || 0;
+    let dockTicking = false;
+    const syncDockSize = () => {
+      dockTicking = false;
+      const y = Math.max(0, window.scrollY || 0);
+      if (y < 24) root.classList.remove("dock-compact");
+      else if (y > lastScrollY + 6 && y > 90) root.classList.add("dock-compact");
+      else if (y < lastScrollY - 6) root.classList.remove("dock-compact");
+      lastScrollY = y;
+    };
+    window.addEventListener("scroll", () => {
+      if (!dockTicking) { dockTicking = true; requestAnimationFrame(syncDockSize); }
+    }, { passive: true });
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) return;
