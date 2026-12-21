@@ -1249,6 +1249,7 @@ html[data-theme="dusk"] .admin-page .curriculum-admin-actions #curriculumAdminSa
    explicit: a broad [class*="-card"] match flattened data panels
    (e.g. curriculum) into black slabs. */
 body .nav,
+body .dayboard-quick-nav,
 body .service-card,
 body .signin-card,
 body .dayboard-loader,
@@ -1258,14 +1259,10 @@ body .lf-item-card,
 body .lf-report-cta{
   -webkit-backdrop-filter:var(--glass-blur);
   backdrop-filter:var(--glass-blur);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb,var(--white) 45%,transparent),
-    inset 1px 0 0 color-mix(in srgb,var(--white) 14%,transparent),
-    inset -1px 0 0 color-mix(in srgb,var(--white) 8%,transparent),
-    inset 0 -1px 0 color-mix(in srgb,var(--white) 10%,transparent),
-    var(--glass-shadow);
+  box-shadow:var(--glass-liquid-highlight),var(--glass-shadow);
 }
 html[data-theme="dusk"] body .nav,
+html[data-theme="dusk"] body .dayboard-quick-nav,
 html[data-theme="dusk"] body .service-card,
 html[data-theme="dusk"] body .signin-card,
 html[data-theme="dusk"] body .dayboard-loader,
@@ -1273,12 +1270,7 @@ html[data-theme="dusk"] body .split-card,
 html[data-theme="dusk"] body .lf-form-card,
 html[data-theme="dusk"] body .lf-item-card,
 html[data-theme="dusk"] body .lf-report-cta{
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb,var(--white) 18%,transparent),
-    inset 1px 0 0 color-mix(in srgb,var(--white) 7%,transparent),
-    inset -1px 0 0 color-mix(in srgb,var(--white) 4%,transparent),
-    inset 0 -1px 0 color-mix(in srgb,var(--white) 5%,transparent),
-    var(--glass-shadow);
+  box-shadow:var(--glass-liquid-highlight),var(--glass-shadow);
 }
 body input:not([type=checkbox]):not([type=radio]):not([type=file]),
 body select,body textarea{
@@ -1343,12 +1335,7 @@ body .survey-toggle-card{
   -webkit-backdrop-filter:var(--glass-blur);
   backdrop-filter:var(--glass-blur);
   border-radius:var(--radius-lg,20px);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb,var(--white) 45%,transparent),
-    inset 1px 0 0 color-mix(in srgb,var(--white) 14%,transparent),
-    inset -1px 0 0 color-mix(in srgb,var(--white) 8%,transparent),
-    inset 0 -1px 0 color-mix(in srgb,var(--white) 10%,transparent),
-    var(--glass-shadow);
+  box-shadow:var(--glass-liquid-highlight),var(--glass-shadow);
 }
 html[data-theme="dusk"] body .nav,
 html[data-theme="dusk"] body .service-card,
@@ -1379,12 +1366,7 @@ html[data-theme="dusk"] body .route-group,
 html[data-theme="dusk"] body .notice-card,
 html[data-theme="dusk"] body .settings-toggle-card,
 html[data-theme="dusk"] body .survey-toggle-card{
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb,var(--white) 18%,transparent),
-    inset 1px 0 0 color-mix(in srgb,var(--white) 7%,transparent),
-    inset -1px 0 0 color-mix(in srgb,var(--white) 4%,transparent),
-    inset 0 -1px 0 color-mix(in srgb,var(--white) 5%,transparent),
-    var(--glass-shadow);
+  box-shadow:var(--glass-liquid-highlight),var(--glass-shadow);
 }
 
 /* --- Uniform controls --- */
@@ -1799,7 +1781,7 @@ body .push-notifications-toggle{max-width:none;overflow:visible;flex:0 0 auto} /
 .dashboard-card:hover,.service-card:hover,.notice-card:hover{box-shadow:var(--glass-highlight),var(--glass-shadow-hover)}
 
 /* Rail, dock and top bar: identical glass colour in both themes */
-body .nav,body .dayboard-quick-nav{background:var(--glass);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .nav,body .dayboard-quick-nav{background:var(--nav-glass);background-image:none;border-color:var(--glass-border);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 @supports not (backdrop-filter:var(--glass-blur)){
   .nav,.campus-dropdown,.dayboard-quick-nav,.dashboard-card,.service-card,.notice-card,.panel,.signin-card,.course-panel,.landmark-card,.menu-day-card,.route-group,.map-frame,.campus-trigger,.menu-toggle,.filter-tab,.semester-tab,.footer-linkedin{background:var(--surface)}
 }
@@ -1889,7 +1871,10 @@ html body .campus-dropdown.in-flow .campus-nav-link[aria-current=page]{backgroun
 @media(max-width:380px){html body .campus-dropdown.in-flow{grid-template-columns:1fr}}
 
 /* Pure clear glass: no tint/gradient on any glass surface */
-html body .nav,html body .campus-dropdown,html body .campus-trigger,html body .theme-toggle{background:var(--glass);background-image:none;border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+html body .nav,html body .dayboard-quick-nav{background:var(--nav-glass);background-image:none;border-color:var(--glass-border);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+html body .campus-dropdown,html body .campus-trigger,html body .theme-toggle{background:var(--glass);background-image:none;border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+/* Dusk liquid block above outranks the parity rule; restate nav stack */
+html[data-theme="dusk"] body .nav,html[data-theme="dusk"] body .dayboard-quick-nav{box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow)}
 
 /* Messaging: sender sky-blue glass, receiver clear neutral glass */
 html body .message-bubble{background:var(--bubble-theirs-bg);color:var(--bubble-theirs-ink);border-color:var(--bubble-theirs-border);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}

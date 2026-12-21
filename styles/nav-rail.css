@@ -1,5 +1,5 @@
 .dayboard-quick-nav {
-  --quick-nav-fill: var(--glass);
+  --quick-nav-fill: var(--nav-glass);
   --quick-nav-edge: var(--glass-border);
   position: fixed;
   z-index: var(--z-dock);
@@ -13,7 +13,7 @@
   border: 1px solid var(--quick-nav-edge);
   border-radius: var(--radius-pill);
   background: var(--quick-nav-fill);
-  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  box-shadow: var(--glass-liquid-highlight), var(--nav-glass-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
 }
@@ -177,8 +177,8 @@
     transform: translateX(-50%);
     border: 1px solid var(--glass-border);
     border-radius:var(--radius-pill);
-    background: var(--glass);
-    box-shadow: var(--glass-highlight),var(--glass-shadow);
+    background: var(--nav-glass);
+    box-shadow: var(--glass-liquid-highlight),var(--nav-glass-shadow);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
   }
