@@ -2005,3 +2005,6 @@ body,.staff-page{background:transparent !important}
 
 /* Rail/dock: no oval fill on any state — colour only */
 html body .dayboard-quick-nav a,html body .dayboard-quick-nav a:hover,html body .dayboard-quick-nav a:focus-visible,html body .dayboard-quick-nav a:active,html body .dayboard-quick-nav a[aria-current="page"]{background:transparent;border-color:transparent;box-shadow:none;outline:none}
+
+/* Top nav tabs: all capital (central token) */
+html body .nav-links a{text-transform:var(--nav-tab-transform)}

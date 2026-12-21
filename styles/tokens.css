@@ -36,7 +36,7 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 :root{--constructive:var(--ok);--constructive-bg:var(--ok-bg);--constructive-border:var(--ok-border)}
 
 /* Nav + messaging layout dimensions (single source; nav bars themselves unchanged) */
-:root{--safe-top:env(safe-area-inset-top,0px);--topbar-height:64px;--topbar-offset:12px;--topbar-height-mobile:50px;--topbar-offset-mobile:8px;--topbar-inset-mobile:var(--page-pad-mobile);--topbar-sticky-top:calc(var(--safe-top) + var(--topbar-offset));--rail-width:62px;--rail-offset:18px;--dock-height:60px;--dock-offset:10px;--dock-width:358px;--msg-gap:12px;--msg-gap-mobile:8px;--msg-list-width:340px;--msg-list-width-tablet:300px;--keyboard-inset:0px}
+:root{--safe-top:env(safe-area-inset-top,0px);--topbar-height:64px;--nav-tab-transform:uppercase;--topbar-offset:12px;--topbar-height-mobile:50px;--topbar-offset-mobile:8px;--topbar-inset-mobile:var(--page-pad-mobile);--topbar-sticky-top:calc(var(--safe-top) + var(--topbar-offset));--rail-width:62px;--rail-offset:18px;--dock-height:60px;--dock-offset:10px;--dock-width:358px;--msg-gap:12px;--msg-gap-mobile:8px;--msg-list-width:340px;--msg-list-width-tablet:300px;--keyboard-inset:0px}
 @media(max-width:700px){:root{--topbar-sticky-top:calc(var(--safe-top) + var(--topbar-offset-mobile))}}
 @media(max-width:480px){:root{--topbar-inset-mobile:var(--space-4)}}
 
@@ -48,11 +48,11 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 
 /* Doodle wallpaper as-is: one full-screen image, no tile, no blur (dark = uploaded, light = similar) */
-:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-symbol294");--wallpaper-size:cover}
-html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-symbol294")}
+:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-caps295");--wallpaper-size:cover}
+html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-caps295")}
 /* Per-user wallpaper presets: one token set, light + dusk variants. */
-:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261221-symbol294") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
-html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261221-symbol294") center/cover}
+:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261221-caps295") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
+html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261221-caps295") center/cover}
 html[data-wallpaper="plain"]{--wallpaper-image:none}
 html[data-wallpaper="sky"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
 html[data-wallpaper="sage"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
