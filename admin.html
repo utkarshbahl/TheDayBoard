@@ -1,21 +1,21 @@
 <!doctype html>
 <html lang="en">
 <head><script>/* pre-paint theme: inline on purpose, external script fetch flashed light */try{var t=localStorage.getItem("lnmiit-theme")==="dusk"&&localStorage.getItem("dayboard-theme-enabled")!=="false"?"dusk":"light";document.documentElement.dataset.theme=t;document.documentElement.style.backgroundColor=t==="dusk"?"#121315":"#ecebe7";document.documentElement.style.colorScheme=t==="dusk"?"dark":"light"}catch(e){}</script><style>html{background:#ecebe7;color-scheme:light}html[data-theme="dusk"]{background:#121315;color-scheme:dark}</style>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261221-statusbar">
   <title>Admin Console | TheDayBoard</title>
   <meta name="description" content="Admin console for TheDayBoard.">
   <meta name="robots" content="noindex, nofollow">
-  <script src="scripts/site-shell.js?v=20261221-glassparity" data-shell="head" data-minimal></script>
+  <script src="scripts/site-shell.js?v=20261221-railglass" data-shell="head" data-minimal></script>
   
   
   
   
   
-  <link rel="stylesheet" href="styles/admin-console.css?v=20261220-jam-admin">
+  <link rel="stylesheet" href="styles/admin-console.css?v=20261221-adminmodal">
   
 </head>
 <body class="admin-page">
-  <script src="scripts/site-shell.js?v=20261221-glassparity" data-shell="loader"></script><script src="scripts/site-shell.js?v=20261221-glassparity" data-shell="nav" data-variant="admin"></script>
+  <script src="scripts/site-shell.js?v=20261221-railglass" data-shell="loader"></script><script src="scripts/site-shell.js?v=20261221-railglass" data-shell="nav" data-variant="admin"></script>
 
 
 
@@ -129,10 +129,6 @@
           </select>
         </label>
         <label class="admin-modal-check">
-          <input id="modalUserClearAvatar" type="checkbox">
-          <span>Remove custom profile photo (reset to initials)</span>
-        </label>
-        <label class="admin-modal-check">
           <input id="modalUserActive" type="checkbox" checked>
           <span>Account active (uncheck to suspend admin/portal access)</span>
         </label>
@@ -189,7 +185,7 @@
 
   <footer class="wrap site-footer-update" data-site-footer></footer>
 
-  <script type="module" src="scripts/site-chrome.js?v=1"></script><script type="module" src="scripts/admin-console.js?v=20261221-gamestop"></script>
+  <script type="module" src="scripts/site-chrome.js?v=1"></script><script type="module" src="scripts/admin-console.js?v=20261221-adminmodal"></script>
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.update())).catch(() => {});

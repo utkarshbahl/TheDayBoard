@@ -1782,14 +1782,19 @@ body .push-notifications-toggle{max-width:none;overflow:visible;flex:0 0 auto} /
 
 /* Rail, dock and top bar: identical glass colour in both themes */
 body .nav,body .dayboard-quick-nav{background:var(--nav-glass);background-image:none;border-color:var(--glass-border);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+/* Rail/dock are ~62px wide: the top bar's blur(64px) averages their
+   whole backdrop into one flat colour, so identical computed glass
+   rendered opaque white (light) / black (dusk) while the wide top bar
+   stayed clear. Same fill/highlight/shadow; only the blur radius is
+   scaled to the element so content behind actually shows through. */
+body .dayboard-quick-nav{-webkit-backdrop-filter:var(--rail-glass-blur);backdrop-filter:var(--rail-glass-blur)}
 @supports not (backdrop-filter:var(--glass-blur)){
   .nav,.campus-dropdown,.dayboard-quick-nav,.dashboard-card,.service-card,.notice-card,.panel,.signin-card,.course-panel,.landmark-card,.menu-day-card,.route-group,.map-frame,.campus-trigger,.menu-toggle,.filter-tab,.semester-tab,.footer-linkedin{background:var(--surface)}
 }
 
 /* Rounder edges everywhere: radius tokens increased in tokens.css;
    these explicit surfaces had hardcoded radii, now token-driven. */
-body .nav{border-radius:var(--radius-xl)}
-body .dayboard-quick-nav{border-radius:var(--radius-pill)}
+body .nav,body .dayboard-quick-nav{border-radius:var(--radius-xl)}
 body .service-card,body .signin-card,body .split-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .eatery-card,body .dashboard-card,body .desk-card,body .data-monitor-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .survey-card,body .survey-result-card,body .page-notices-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .landmark-card,body .map-frame,body .people-search,body .people-result,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
 body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{border-radius:var(--radius-md)}
 
@@ -1870,11 +1875,19 @@ html body .campus-dropdown.in-flow .campus-nav-link[aria-current=page]{backgroun
 .campus-dropdown.in-flow .campus-nav-link>span:nth-child(2){flex:1}
 @media(max-width:380px){html body .campus-dropdown.in-flow{grid-template-columns:1fr}}
 
-/* Pure clear glass: no tint/gradient on any glass surface */
-html body .nav,html body .dayboard-quick-nav{background:var(--nav-glass);background-image:none;border-color:var(--glass-border);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+/* Pure clear glass: no tint/gradient on any glass surface.
+   Desktop top bar is the reference and stays byte-identical in computed
+   style; rail, dock and mobile top bar take this exact same stack
+   (fill, border, radius, highlight+shadow, blur, transition) from the
+   one central token set, in both themes. Radius token caps at half the
+   rail width / dock height, so their pill shape is unchanged. */
+html body .nav,html body .dayboard-quick-nav{background:var(--nav-glass);background-image:none;border:1px solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);transition:border-color .25s ease,background-color .25s ease}
+html body .dayboard-quick-nav{backdrop-filter:var(--rail-glass-blur);-webkit-backdrop-filter:var(--rail-glass-blur)}
+html body .dayboard-quick-nav:hover{border-color:var(--line)}
+/* Dusk liquid block above outranks the parity rule; restate identical stack */
+html[data-theme="dusk"] body .nav,html[data-theme="dusk"] body .dayboard-quick-nav{background:var(--nav-glass);background-image:none;border:1px solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+html[data-theme="dusk"] body .dayboard-quick-nav{backdrop-filter:var(--rail-glass-blur);-webkit-backdrop-filter:var(--rail-glass-blur)}
 html body .campus-dropdown,html body .campus-trigger,html body .theme-toggle{background:var(--glass);background-image:none;border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
-/* Dusk liquid block above outranks the parity rule; restate nav stack */
-html[data-theme="dusk"] body .nav,html[data-theme="dusk"] body .dayboard-quick-nav{box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow)}
 
 /* Messaging: sender sky-blue glass, receiver clear neutral glass */
 html body .message-bubble{background:var(--bubble-theirs-bg);color:var(--bubble-theirs-ink);border-color:var(--bubble-theirs-border);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}

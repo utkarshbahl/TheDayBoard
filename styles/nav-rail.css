@@ -11,11 +11,11 @@
   padding: var(--space-2);
   transform: translateY(-50%);
   border: 1px solid var(--quick-nav-edge);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xl);
   background: var(--quick-nav-fill);
   box-shadow: var(--glass-liquid-highlight), var(--nav-glass-shadow);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--rail-glass-blur);
+  -webkit-backdrop-filter: var(--rail-glass-blur);
 }
 .dayboard-quick-nav a {
   position: relative;
@@ -176,11 +176,11 @@
     padding: 6px;
     transform: translateX(-50%);
     border: 1px solid var(--glass-border);
-    border-radius:var(--radius-pill);
+    border-radius:var(--radius-xl);
     background: var(--nav-glass);
     box-shadow: var(--glass-liquid-highlight),var(--nav-glass-shadow);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--rail-glass-blur);
+    -webkit-backdrop-filter: var(--rail-glass-blur);
   }
   html body .dayboard-quick-nav a { flex: 1 1 0; width: auto; min-width: 0; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin: 0; padding: var(--space-1) 2px; border-radius: var(--radius-pill); font-size: 9px; white-space: nowrap; } /* ui-rules-ignore: pre-existing dock item sizing, radius tokenised */
   .dayboard-quick-nav .dayboard-nav-label { position: static; max-width: 100%; padding: 0; transform: none; border: 0; background: transparent; box-shadow: none; color: inherit; font-size: 10px; letter-spacing: 0; text-align: center; opacity: 1; visibility: visible; backdrop-filter: none; }

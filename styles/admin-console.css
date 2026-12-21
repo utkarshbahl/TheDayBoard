@@ -76,7 +76,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: var(--toggle-height);
   padding: var(--space-3) var(--space-5);
   border: 1px solid var(--card-dark);
   border-radius:var(--radius-sm);
@@ -94,7 +94,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
 
 .admin-google-login {
   width: 100%;
-  min-height: 44px;
+  min-height: var(--toggle-height);
   margin-top: 10px;
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line);
@@ -706,7 +706,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
 
 .laundry-admin-controls-card input {
   width: 100%;
-  min-height: 44px;
+  min-height: var(--toggle-height);
   padding: 11px 13px;
   border: 1px solid var(--line);
   border-radius:var(--radius-sm);
@@ -1318,66 +1318,109 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   font-size: 12px;
 }
 
-/* Modals */
+/* Modals: one central glass system for every admin popup.
+   Card is height-capped and the form scrolls inside it; JS locks
+   background scroll while any .admin-modal is open. */
+html.admin-modal-open,
+html.admin-modal-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 .admin-modal {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: var(--z-modal);
   display: grid;
   place-items: center;
-  padding: var(--space-5);
-  background: rgba(0, 0, 0, .42);
-  backdrop-filter: var(--glass-blur);
+  padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  background: var(--scrim);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  overscroll-behavior: contain;
 }
-
 .admin-modal-card {
-  width: min(100%, 480px);
-  padding: var(--space-6);
-  border: 1px solid var(--glass-border);
-  border-radius:var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--glass-shadow);
-  display: grid;
-  gap: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  width: min(100%, var(--modal-width));
+  max-height: calc(100dvh - var(--space-8) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  padding: 0;
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  background: var(--glass-overlay);
+  color: var(--on-glass);
+  box-shadow: var(--glass-liquid-highlight), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur-overlay);
+  -webkit-backdrop-filter: var(--glass-blur-overlay);
+  overflow: hidden;
 }
-
 .admin-modal-head {
+  flex: 0 0 auto;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--space-3);
+  padding: var(--space-6) var(--space-6) var(--space-4);
 }
-
+.admin-modal-head .section-kicker { margin: 0; color: var(--on-glass-muted); }
 .admin-modal-head h2 {
   margin: var(--space-1) 0 0;
-  font-size: 20px;
-  letter-spacing: -.6px;
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-tight);
+  color: var(--on-glass);
 }
-
 .admin-modal-form {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   display: grid;
-  gap: 14px;
+  align-content: start;
+  gap: var(--space-4);
+  padding: 0 var(--space-6);
 }
-
 .admin-modal-form > label:not(.admin-modal-check) {
   display: grid;
-  gap: 6px;
-  font: 800 12px var(--font-sans);
+  gap: var(--space-2);
+  font: var(--weight-extrabold) var(--text-sm) var(--font-sans);
+  color: var(--on-glass);
 }
-
 .admin-modal-form input[type="text"],
 .admin-modal-form input[type="password"],
 .admin-modal-form input[type="email"],
 .admin-modal-form select,
 .admin-modal-form textarea {
   width: 100%;
-  min-height: 42px;
-  padding: 10px var(--space-3);
-  border: 1px solid var(--line);
-  border-radius:var(--radius-sm);
-  background: var(--surface-muted);
-  color: var(--ink);
-  font: 13px var(--font-sans);
+  min-height: var(--toggle-height);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--glass-line);
+  border-radius: var(--radius-md);
+  background: var(--glass-inner);
+  color: var(--on-glass);
+  font: var(--text-md) var(--font-sans);
+  outline: none;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+}
+.admin-modal-form textarea { resize: vertical; }
+.admin-modal-form input:focus,
+.admin-modal-form select:focus,
+.admin-modal-form textarea:focus {
+  border-color: var(--on-glass-accent);
+  background: var(--glass-inner-hover);
+  box-shadow: 0 0 0 var(--focus-ring-width) color-mix(in srgb, var(--on-glass-accent) 24%, transparent);
+}
+.admin-modal-form input::placeholder,
+.admin-modal-form textarea::placeholder { color: var(--on-glass-muted); }
+@media (max-width: 700px) {
+  .admin-modal { padding-left: var(--space-3); padding-right: var(--space-3); }
+  .admin-modal-head { padding: var(--space-5) var(--space-5) var(--space-3); }
+  .admin-modal-form { padding: 0 var(--space-5); }
+  /* text-input size stops iOS Safari auto-zoom on focus */
+  .admin-modal-form input[type="text"],
+  .admin-modal-form input[type="password"],
+  .admin-modal-form input[type="email"],
+  .admin-modal-form select,
+  .admin-modal-form textarea { font-size: var(--text-input); }
 }
 
 .admin-promote-card {
@@ -1476,10 +1519,10 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius:var(--radius-sm);
-  background: var(--surface-muted);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--glass-line);
+  border-radius: var(--radius-md);
+  background: var(--glass-inner);
 }
 
 .admin-user-modal-meta {
@@ -1489,42 +1532,57 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
 }
 
 .admin-user-modal-meta strong {
-  font-size: 13px;
+  font-size: var(--text-md);
+  color: var(--on-glass);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .admin-user-modal-meta small {
-  color: var(--muted);
-  font: 11px var(--font-mono);
+  color: var(--on-glass-muted);
+  font: var(--text-sm) var(--font-mono);
 }
 
 .admin-modal-check {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font: 600 12px var(--font-sans);
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--glass-line);
+  border-radius: var(--radius-md);
+  background: var(--glass-inner);
+  font: var(--weight-semibold) var(--text-sm) var(--font-sans);
+  color: var(--on-glass);
   cursor: pointer;
 }
-
-.admin-modal-check input {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--accent);
-}
+.admin-modal-check > span { order: 1; }
+.admin-modal-check > input { order: 2; }
 
 .admin-modal-message {
-  min-height: 18px;
   margin: 0;
   color: var(--red);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
+.admin-modal-message:empty { display: none; }
 
 .admin-modal-actions {
+  position: sticky;
+  bottom: 0;
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--space-6));
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  border-top: var(--border-width) solid var(--glass-line);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  backdrop-filter: var(--glass-blur-overlay);
+  -webkit-backdrop-filter: var(--glass-blur-overlay);
+}
+@media (max-width: 700px) {
+  .admin-modal-actions { margin: 0 calc(-1 * var(--space-5)); padding: var(--space-3) var(--space-5) var(--space-5); }
+  .admin-modal-actions > button { flex: 1 1 0; }
 }
 
 /* Dusk Mode Overrides countering styles.css global button rule */
@@ -1760,20 +1818,27 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
 .admin-trend-bar{width:100%;min-height:var(--space-1);border-radius:var(--radius-sm);background:var(--sky)}
 
 .admin-danger-btn {
-  min-height: 44px; padding: var(--space-3) var(--space-5);
-  border: 1px solid var(--danger-border); border-radius: var(--radius-sm);
+  min-height: var(--toggle-height); padding: var(--space-3) var(--space-5);
+  border: var(--border-width) solid var(--danger-border); border-radius: var(--radius-pill);
   background: var(--danger-bg); color: var(--red);
-  font: 800 13px var(--font-sans); cursor: pointer;
+  font: var(--weight-extrabold) var(--text-md) var(--font-sans); cursor: pointer;
 }
 .admin-danger-btn:disabled { opacity: var(--disabled-opacity); cursor: not-allowed; }
 .admin-delete-user {
   display: grid; gap: var(--space-3);
-  margin-top: var(--space-4); padding: var(--space-4);
-  border: 1px solid var(--danger-border); border-radius: var(--radius-md);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--danger-border); border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  color: var(--on-glass);
 }
-.admin-delete-user p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.admin-delete-user p { margin: 0; color: var(--on-glass-muted); font-size: var(--text-sm); line-height: 1.55; }
 .admin-delete-user input {
-  min-height: 44px; padding: var(--space-3) 14px;
-  border: 1px solid var(--line); border-radius: var(--radius-sm);
-  background: var(--surface); color: var(--ink); font-size: 16px;
+  min-height: var(--toggle-height); padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--glass-line); border-radius: var(--radius-md);
+  background: var(--glass-inner); color: var(--on-glass); font-size: var(--text-input);
+  outline: none;
+}
+.admin-delete-user input:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 var(--focus-ring-width) color-mix(in srgb, var(--red) 22%, transparent);
 }

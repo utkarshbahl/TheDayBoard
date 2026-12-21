@@ -24,6 +24,40 @@ import { TABLES, EXTERNAL_URLS } from "./config.js";
 installSiteNavigation();
 
 const byId = (id) => document.getElementById(id);
+// Admin popups: one open/close path for every .admin-modal so background
+// scroll locks, the card scrolls internally, and backdrop/Escape close.
+function syncAdminModalScrollLock() {
+  const anyOpen = [...document.querySelectorAll(".admin-modal")].some((modal) => !modal.hidden);
+  document.documentElement.classList.toggle("admin-modal-open", anyOpen);
+}
+function openAdminModal(id) {
+  const modal = byId(id);
+  if (!modal) return;
+  modal.hidden = false;
+  const form = modal.querySelector(".admin-modal-form");
+  if (form) form.scrollTop = 0;
+  syncAdminModalScrollLock();
+  modal.querySelector(".admin-modal-head button")?.focus({ preventScroll: true });
+}
+function closeAdminModal(id) {
+  const modal = byId(id);
+  if (modal) modal.hidden = true;
+  syncAdminModalScrollLock();
+}
+document.querySelectorAll(".admin-modal").forEach((modal) => {
+  modal.addEventListener("click", (event) => {
+    if (event.target !== modal) return;
+    if (modal.id === "adminUserModal") closeUserModal();
+    else if (modal.id === "adminSurveyModal") closeSurveyModal();
+    else closeAdminModal(modal.id);
+  });
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (!byId("adminUserModal")?.hidden) closeUserModal();
+  else if (!byId("adminSurveyModal")?.hidden) closeSurveyModal();
+});
+
 let overviewRefreshTimer = null;
 let overviewRefreshPending = false;
 let activeAdminSection = "traffic";
@@ -955,7 +989,6 @@ function openUserModal(userId) {
   byId("modalUserDisplayName").value = user.display_name || "";
   byId("modalUserUsername").value = user.username || "";
   if (byId("modalUserRole")) byId("modalUserRole").value = effectiveRole(user);
-  byId("modalUserClearAvatar").checked = false;
   byId("modalUserActive").checked = user.is_active !== false;
   byId("adminUserModalMessage").textContent = "";
   const deleteConfirm = byId("modalDeleteUserConfirm");
@@ -963,14 +996,14 @@ function openUserModal(userId) {
   if (deleteConfirm) deleteConfirm.value = "";
   if (deleteBtn) {
     deleteBtn.disabled = true;
-    deleteBtn.textContent = user.id === currentAdminId ? "Use Profile to delete yourself" : "Delete user";
+    deleteBtn.textContent = user.id === currentAdminId ? "Cannot delete yourself" : "Delete user";
   }
-  byId("adminUserModal").hidden = false;
+  openAdminModal("adminUserModal");
 }
 
 function closeUserModal() {
   editingUserId = null;
-  byId("adminUserModal").hidden = true;
+  closeAdminModal("adminUserModal");
 }
 
 function wireUserModal() {
@@ -1030,7 +1063,7 @@ function wireUserModal() {
       p_user_id: editingUserId,
       p_display_name: cleanName.normalized || null,
       p_username: rawUsername || null,
-      p_clear_avatar: byId("modalUserClearAvatar").checked,
+      p_clear_avatar: false,
       p_is_active: byId("modalUserActive").checked,
     });
 
@@ -2156,12 +2189,12 @@ function openSurveyModal() {
   byId("modalSurveyPublished").checked = Boolean(survey.is_published);
   byId("modalSurveyCollectName").checked = Boolean(survey.collect_name);
   byId("adminSurveyModalMessage").textContent = "";
-  byId("adminSurveyModal").hidden = false;
+  openAdminModal("adminSurveyModal");
 }
 
 function closeSurveyModal() {
   editingSurveyId = null;
-  byId("adminSurveyModal").hidden = true;
+  closeAdminModal("adminSurveyModal");
 }
 
 function wireSurveyModal() {

@@ -74,8 +74,10 @@
     }
   };
 
-  // Status-bar / Dynamic Island area must match the site background in
-  // both themes, and follow theme toggles live.
+  // Safari chrome tint follows the active theme live. The PWA status
+  // bar itself is black-translucent via static metas in every HTML
+  // head (iOS reads those at install/launch; JS-injected ones were
+  // ignored and left an opaque black bar over the page).
   const THEME_COLORS = { light: "#ecebe7", dusk: "#121315" }; // ui-rules-ignore: theme-color literals; match --paper tokens
   const syncThemeColor = () => {
     const root = document.documentElement;
@@ -100,10 +102,8 @@
     document.write(
       `<meta name="theme-color" content="${THEME_COLORS[document.documentElement.dataset.theme] || THEME_COLORS.light}">` +
         `<meta name="color-scheme" content="${document.documentElement.dataset.theme === "dusk" ? "dark" : "light"}">` +
-        `<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">` +
         `<link rel="icon" href="${ICON}" type="image/svg+xml">` +
         `<link rel="icon" href="/api/app-icon?size=192" type="image/png" sizes="192x192">` +
-        `<link rel="manifest" href="manifest.webmanifest?v=20261220-footer-icon">` +
         `<link rel="apple-touch-icon" sizes="180x180" href="/api/app-icon?size=180">` +
         `<meta property="og:type" content="website">` +
         `<meta property="og:site_name" content="${SITE_NAME}">` +
@@ -115,18 +115,16 @@
         `<meta name="twitter:description" content="${(document.querySelector('meta[name="description"]')?.content || "").replace(/"/g, "&quot;")}">` +
         `<meta property="og:image" content="https://thedayboard.vercel.app/assets/thedayboard-logo.svg">` +
         `<meta name="twitter:image" content="https://thedayboard.vercel.app/assets/thedayboard-logo.svg">` +
-        `<meta name="apple-mobile-web-app-capable" content="yes">` +
         `<meta name="apple-mobile-web-app-title" content="${SITE_NAME}">` +
         `<link rel="preconnect" href="https://fonts.googleapis.com">` +
         `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-glassparity">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261220-deadcss">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-glassparity">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-glassparity">` +
-        `<link rel="stylesheet" href="styles/wallpaper.css?v=20261221-noblur">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-railglass">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-statusbar">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-railglass">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-railglass">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*.html"},{not:{href_matches:"/(admin|signin|staff|offline).html"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();

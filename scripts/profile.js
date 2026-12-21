@@ -61,9 +61,6 @@ const el = {
   cropCloseBtn: document.querySelector("#cropCloseBtn"),
   cropCancelBtn: document.querySelector("#cropCancelBtn"),
   cropApplyBtn: document.querySelector("#cropApplyBtn"),
-  deleteConfirm: document.querySelector("#deleteAccountConfirm"),
-  deleteBtn: document.querySelector("#deleteAccountBtn"),
-  deleteMessage: document.querySelector("#deleteAccountMessage"),
 };
 
 const params = new URLSearchParams(window.location.search);
@@ -717,31 +714,6 @@ async function handleSave(event) {
     el.saveBtn.textContent = "Save profile";
   }
 }
-
-// --- Delete own account ---
-el.deleteConfirm?.addEventListener("input", () => {
-  if (el.deleteBtn) el.deleteBtn.disabled = el.deleteConfirm.value.trim() !== "DELETE";
-});
-el.deleteBtn?.addEventListener("click", async () => {
-  if (!currentSession || el.deleteConfirm?.value.trim() !== "DELETE") return;
-  if (!window.confirm("Delete your account and all your data permanently? This cannot be undone.")) return;
-  el.deleteBtn.disabled = true;
-  el.deleteBtn.textContent = "Deleting...";
-  if (el.deleteMessage) el.deleteMessage.textContent = "";
-  const { error } = await supabase.rpc("delete_own_account");
-  if (error) {
-    el.deleteBtn.disabled = false;
-    el.deleteBtn.textContent = "Delete my account";
-    if (el.deleteMessage) {
-      el.deleteMessage.textContent = error.message || "Account could not be deleted. Try again.";
-      el.deleteMessage.dataset.tone = "error";
-    }
-    return;
-  }
-  clearCachedProfile();
-  await supabase.auth.signOut().catch(() => {});
-  window.location.assign("signin.html");
-});
 
 // --- Event Wiring ---
 
