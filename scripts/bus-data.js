@@ -11,7 +11,7 @@ export const BUS_DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thurs
 export const DEFAULT_BUS_SCHEDULE = {
   "weekday": [
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Raja Park",
       "time": "06:00",
       "days": [
@@ -24,7 +24,7 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Raja Park",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "07:00",
       "days": [
         1,
@@ -35,7 +35,7 @@ export const DEFAULT_BUS_SCHEDULE = {
       ]
     },
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Ajmeri Gate",
       "time": "07:00",
       "days": [
@@ -48,7 +48,7 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Ajmeri Gate",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "08:00",
       "days": [
         1,
@@ -59,7 +59,7 @@ export const DEFAULT_BUS_SCHEDULE = {
       ]
     },
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Ajmeri Gate",
       "time": "07:00",
       "days": [
@@ -68,14 +68,14 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Ajmeri Gate",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "08:00",
       "days": [
         1
       ]
     },
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Raja Park",
       "time": "10:00",
       "days": [
@@ -88,7 +88,7 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Raja Park",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "11:00",
       "days": [
         1,
@@ -99,7 +99,7 @@ export const DEFAULT_BUS_SCHEDULE = {
       ]
     },
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Raja Park",
       "time": "14:00",
       "days": [
@@ -112,7 +112,7 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Raja Park",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "16:00",
       "days": [
         1,
@@ -123,7 +123,7 @@ export const DEFAULT_BUS_SCHEDULE = {
       ]
     },
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Raja Park",
       "time": "16:30",
       "days": [
@@ -135,7 +135,7 @@ export const DEFAULT_BUS_SCHEDULE = {
       ]
     },
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Ajmeri Gate",
       "time": "18:05",
       "days": [
@@ -147,7 +147,7 @@ export const DEFAULT_BUS_SCHEDULE = {
       ]
     },
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Ajmeri Gate",
       "time": "18:45",
       "days": [
@@ -160,14 +160,14 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Raja Park",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "17:30",
       "days": [
         5
       ]
     },
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Raja Park",
       "time": "19:30",
       "days": [
@@ -176,7 +176,7 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Ajmeri Gate",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "20:15",
       "days": [
         1,
@@ -188,7 +188,7 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Raja Park",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "21:00",
       "days": [
         1,
@@ -200,7 +200,7 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Ajmeri Gate",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "21:00",
       "days": [
         1,
@@ -213,7 +213,7 @@ export const DEFAULT_BUS_SCHEDULE = {
   ],
   "weekend": [
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Ajmeri Gate",
       "time": "07:00",
       "days": [
@@ -223,7 +223,7 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Ajmeri Gate",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "08:00",
       "days": [
         0,
@@ -231,7 +231,7 @@ export const DEFAULT_BUS_SCHEDULE = {
       ]
     },
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Raja Park",
       "time": "10:00",
       "days": [
@@ -241,7 +241,7 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Raja Park",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "12:00",
       "days": [
         0,
@@ -249,7 +249,7 @@ export const DEFAULT_BUS_SCHEDULE = {
       ]
     },
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Raja Park",
       "time": "13:00",
       "days": [
@@ -259,7 +259,7 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Raja Park",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "15:00",
       "days": [
         0,
@@ -267,7 +267,7 @@ export const DEFAULT_BUS_SCHEDULE = {
       ]
     },
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Raja Park",
       "time": "16:00",
       "days": [
@@ -276,7 +276,7 @@ export const DEFAULT_BUS_SCHEDULE = {
       ]
     },
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Ajmeri Gate",
       "time": "16:30",
       "days": [
@@ -286,7 +286,7 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Raja Park",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "17:15",
       "days": [
         0,
@@ -294,7 +294,7 @@ export const DEFAULT_BUS_SCHEDULE = {
       ]
     },
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Raja Park",
       "time": "17:00",
       "days": [
@@ -303,7 +303,7 @@ export const DEFAULT_BUS_SCHEDULE = {
       ]
     },
     {
-      "from": "Campus",
+      "from": "LNMIIT",
       "to": "Ajmeri Gate",
       "time": "18:00",
       "days": [
@@ -313,7 +313,7 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Ajmeri Gate",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "20:15",
       "days": [
         0,
@@ -322,7 +322,7 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Raja Park",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "21:00",
       "days": [
         0,
@@ -331,7 +331,7 @@ export const DEFAULT_BUS_SCHEDULE = {
     },
     {
       "from": "Ajmeri Gate",
-      "to": "Campus",
+      "to": "LNMIIT",
       "time": "21:00",
       "days": [
         0,
@@ -340,10 +340,6 @@ export const DEFAULT_BUS_SCHEDULE = {
     }
   ]
 };
-
-// Saved schedules may still carry the old campus place name; always
-// display the generic label.
-export const displayPlaceName = (value) => String(value ?? "").replace(/\bLNMIIT\b/gi, "Campus");
 
 const isValidTime = (value) => typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 
@@ -385,7 +381,7 @@ export function renderBusTables(weekdayTable, weekendTable, data) {
     const rows = document.createDocumentFragment();
     entries.forEach((entry) => {
       const row = document.createElement("tr");
-      const cells = [displayPlaceName(entry.from), displayPlaceName(entry.to), formatBusTime(entry.time)];
+      const cells = [entry.from, entry.to, formatBusTime(entry.time)];
       if (withDays) cells.push(busDaysLabel(entry.days));
       cells.forEach((text) => {
         const cell = document.createElement("td");
@@ -401,8 +397,8 @@ export function renderBusTables(weekdayTable, weekendTable, data) {
 }
 
 // Admin editor format: one departure per line, e.g.
-//   06:00 Campus > Raja Park
-//   07:00 Campus > Ajmeri Gate (Mon)
+//   06:00 LNMIIT > Raja Park
+//   07:00 LNMIIT > Ajmeri Gate (Mon)
 // Weekday lines default to Mon-Fri, weekend lines to Sat-Sun.
 const DAY_ALIASES = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
 
@@ -411,7 +407,7 @@ export function busScheduleToText(entries) {
     const standard = [1, 2, 3, 4, 5].join() === [...entry.days].sort().join()
       || [0, 6].join() === [...entry.days].sort().join();
     const suffix = standard ? "" : ` (${entry.days.map((day) => BUS_DAY_NAMES[day].slice(0, 3)).join(",")})`;
-    return `${entry.time} ${displayPlaceName(entry.from)} > ${displayPlaceName(entry.to)}${suffix}`;
+    return `${entry.time} ${entry.from} > ${entry.to}${suffix}`;
   }).join("\n");
 }
 
@@ -419,7 +415,7 @@ export function parseBusScheduleText(text, defaultDays) {
   const entries = [];
   text.split("\n").map((line) => line.trim()).filter(Boolean).forEach((line) => {
     const match = line.match(/^(\d{1,2}:\d{2})\s+(.+?)\s*>\s*(.+?)(?:\s*\(([^)]+)\))?$/);
-    if (!match) throw new Error(`Could not read line: "${line}". Use "06:00 Campus > Raja Park".`);
+    if (!match) throw new Error(`Could not read line: "${line}". Use "06:00 LNMIIT > Raja Park".`);
     const [, time, from, to, dayList] = match;
     const normalizedTime = time.padStart(5, "0");
     if (!isValidTime(normalizedTime)) throw new Error(`Invalid time in line: "${line}".`);
@@ -428,7 +424,7 @@ export function parseBusScheduleText(text, defaultDays) {
       days = dayList.split(",").map((part) => DAY_ALIASES[part.trim().slice(0, 3).toLowerCase()]);
       if (days.some((day) => day === undefined)) throw new Error(`Invalid days in line: "${line}". Use e.g. (Mon) or (Mon,Wed,Fri).`);
     }
-    entries.push({ from: displayPlaceName(from.trim()), to: displayPlaceName(to.trim()), time: normalizedTime, days });
+    entries.push({ from: from.trim(), to: to.trim(), time: normalizedTime, days });
   });
   if (!entries.length) throw new Error("Add at least one departure.");
   return entries;

@@ -1,6 +1,6 @@
-import { ADMIN_ALL_TABS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js?v=20261221-bg321";
+import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js?v=20261221-cleanurls";
 
-import { HEADER_ACTIONS } from "./site-sections.js?v=20261221-bg321";
+import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261221-cleanurls";
 
 const pageFile = () => location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 const isAdmin = document.body.classList.contains("admin-page");
@@ -92,12 +92,15 @@ function installNavigationLinks() {
       }
       label.textContent = "Menu";
     }
-    // Admin top bar: every possible tab, hidden sections included.
-    const entries = (isAdmin ? ADMIN_ALL_TABS : NAVIGATION_ORDER.filter((entry) => entry[3] !== "vertical"))
+    const entries = NAVIGATION_ORDER
+      .filter((entry) => entry[3] !== "vertical")
       .map((entry) => createSectionLink(entry, nav.classList.contains("campus-dropdown") ? "campus-nav-link" : "nav-link"));
     entries.forEach((link) => {
-      link.hidden = !isAdmin && hiddenSections.has(link.dataset.feature);
+      link.hidden = hiddenSections.has(link.dataset.feature);
     });
+    if (isAdmin && nav.classList.contains("campus-dropdown")) {
+      entries.push(...ADMIN_SHORTCUTS.map((entry) => createAdminShortcut(entry, nav.classList.contains("campus-dropdown") ? "campus-nav-link" : "nav-link")));
+    }
     nav.replaceChildren(...(label ? [label] : []), ...entries);
     nav.setAttribute("aria-label", isAdmin ? "Site navigation" : "Navigation");
   });
@@ -109,12 +112,11 @@ function installQuickNavigation() {
   nav.className = "dayboard-quick-nav";
   nav.setAttribute("aria-label", "Quick navigation");
   const current = pageFile();
-  const hiddenSections = new Set((document.documentElement.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
   QUICK_NAVIGATION.forEach(({ path, label, iconPath, featureKey, activePaths = [] }) => {
     const link = document.createElement("a");
     link.className = "nav-link";
     link.href = path;
-    if (featureKey) { link.dataset.feature = featureKey; link.hidden = !isAdmin && hiddenSections.has(featureKey); }
+    if (featureKey) link.dataset.feature = featureKey;
     link.setAttribute("aria-label", label);
     link.title = label;
     const icon = svgIcon(iconPath);
@@ -131,8 +133,7 @@ function installQuickNavigation() {
 function installHeaderActions() {
   const actions = document.querySelector(".nav-actions");
   if (!actions) return;
-  // Admin already has every tab (Staff included) in the top bar.
-  const entries = isAdmin ? [] : HEADER_ACTIONS;
+  const entries = isAdmin ? ADMIN_ACTIONS : HEADER_ACTIONS;
   entries.forEach(({ path, label, className }) => {
     const link = document.createElement("a");
     link.className = className || "nav-link admin-site-action";

@@ -88,7 +88,7 @@ async function init() {
       return `<li class="bus-live-rider${stale ? " is-stale" : ""}">
         <span class="bus-live-dot" aria-hidden="true"></span>
         <span class="bus-live-rider-main"><strong>${escapeHtml(row.display_name)}${mine ? " (you)" : ""}</strong>
-        <small>${escapeHtml(String(row.route ?? "").replace(/\bLNMIIT\b/gi, "Campus"))} · updated ${ago}${stale ? " · may have stopped" : ""}</small></span>
+        <small>${escapeHtml(row.route)} · updated ${ago}${stale ? " · may have stopped" : ""}</small></span>
         <a class="bus-live-open" href="${EXTERNAL_URLS.googleMapsSearch}${row.latitude},${row.longitude}" target="_blank" rel="noopener">Open in Maps</a>
       </li>`;
     }).join("") || `<li class="bus-live-empty">Nobody is sharing right now. If you're on the bus, be the first.</li>`;

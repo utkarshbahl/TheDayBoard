@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v321";
+const CACHE_NAME = "thedayboard-offline-v277";
 const OFFLINE_URL = "/offline";
 // Core shell only: precaching every page/feature (~780KB) competed with the
 // first page load. Other pages/assets are runtime-cached on first visit
@@ -11,23 +11,23 @@ const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = [
   "/",
   OFFLINE_URL,
-  "/styles/tokens.css?v=20261221-bg321",
-  "/styles/styles.css?v=20261221-bg321",
-  "/styles/material.css?v=20261221-bg321",
-  "/styles/home.css?v=20261221-bg321",
-  "/styles/nav-rail.css?v=20261221-bg321",
-  "/styles/offline-prompt.css?v=20261221-bg321",
+  "/styles/tokens.css?v=20261221-duskgrey",
+  "/styles/styles.css?v=20261221-contrast",
+  "/styles/material.css?v=20261221-glowclip",
+  "/styles/home.css?v=20261221-glow360",
+  "/styles/nav-rail.css?v=20261221-contrast",
+  "/styles/offline-prompt.css?v=20261221-fullwidth",
   "/assets/thedayboard-logo.svg?v=20261219-bold-sans",
   "/assets/thedayboard-logo-square.svg?v=20261219-bold-sans",
-  "/scripts/offline-prompt.js?v=20261221-bg321",
-  "/scripts/nav.js?v=20261221-bg321",
+  "/scripts/offline-prompt.js?v=20261221-improve275",
+  "/scripts/nav.js?v=20261221-improve275",
   "/scripts/site-config.js",
   "/scripts/site-chrome.js?v=1",
-  "/scripts/site-shell.js?v=20261221-bg321",
-  "/scripts/site-sections.js?v=20261221-bg321",
+  "/scripts/site-shell.js?v=20261221-improve275",
+  "/scripts/site-sections.js?v=20261221-cleanurls",
   "/scripts/supabase.js",
   "/scripts/config.js",
-  "/scripts/home-dashboard.js?v=20261221-bg321",
+  "/scripts/home-dashboard.js?v=20261220-frosted",
 ];
 
 self.addEventListener("install", (event) => {
@@ -71,27 +71,9 @@ self.addEventListener("fetch", (event) => {
         return await cache.match(cacheKey) || await cache.match(OFFLINE_URL);
       }
       try {
-        // Network-first with a hard timeout: a hanging fetch (flaky
-        // PWA network / SW update) used to leave taps on People/nav
-        // doing nothing half the time. Fall back to the cached page
-        // fast; the network copy still refreshes the cache behind it.
-        const network = fetch(request).then(async (response) => {
-          if (response.ok && !response.redirected) await cache.put(cacheKey, response.clone());
-          return response;
-        });
-        const cachedPage = await cache.match(cacheKey)
-          || (!url.pathname.endsWith(".html")
-            ? await cache.match(new Request(`${url.origin}${url.pathname}.html`)) : null);
-        if (cachedPage) {
-          const winner = await Promise.race([
-            network.catch(() => null),
-            new Promise((resolve) => setTimeout(() => resolve(null), 1200)),
-          ]);
-          if (winner) return winner;
-          event.waitUntil(network.catch(() => null));
-          return cachedPage;
-        }
-        return await network;
+        const response = await fetch(request);
+        if (response.ok && !response.redirected) await cache.put(cacheKey, response.clone());
+        return response;
       } catch (error) {
         const cached = await cache.match(cacheKey)
           // Older cached clean pages may be stored under their .html key.

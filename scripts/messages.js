@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-bg321";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-improve275";
 import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-username-labels";
 import { TABLES } from "./config.js";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
@@ -7,7 +7,6 @@ import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
 const list = document.querySelector("#conversationList");
 if (list) {
   const thread = document.querySelector("#messageList");
-  thread?.addEventListener("click", (e) => { if (!e.target.closest(".message-bubble")) thread.querySelectorAll(".message-bubble.show-actions").forEach((el) => el.classList.remove("show-actions")); });
   const heading = document.querySelector("#threadHeading");
   const form = document.querySelector("#sendMessageForm");
   const body = document.querySelector("#messageBody");
@@ -27,7 +26,6 @@ if (list) {
   const attachmentName = document.querySelector("#attachmentName");
   let renderedConversationId = null;
   let sendInProgress = false;
-  const recentlySentIds = new Map(); // id -> sent-at ms; a refresh that raced the insert must never delete the just-sent bubble
   let canSendMessages = false;
   const resizeComposer = () => {
     body.style.height = "auto";
@@ -56,24 +54,6 @@ if (list) {
   const signedAttachmentUrls = new Map();
   const preloadedImages = new Set();
   const preloadImage = (url) => { if (!url || preloadedImages.has(url)) return; preloadedImages.add(url); const img = new Image(); img.decoding = "async"; img.src = url; };
-  const pendingCompressions = new Set();
-  const compressImageFile = async (file) => {
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 350 * 1024) return file;
-    try {
-      const bitmap = await createImageBitmap(file);
-      const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      bitmap.close?.();
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
-      if (!blob || blob.size >= file.size) return file;
-      return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg", lastModified: Date.now() });
-    } catch { return file; }
-  };
   const primeAttachmentUrls = async (messages) => {
     const files = messages.flatMap((m) => m.attachments || []);
     const now = Date.now();
@@ -118,8 +98,7 @@ if (list) {
     body.disabled = !hasConversation || !canSendMessages;
     if (attachmentInput) attachmentInput.disabled = !hasConversation || !canSendMessages || sendInProgress || messageFeatures.attachments === false;
     const submit = form.querySelector("button[type='submit']");
-    const hasDraft = Boolean(body.value.trim() || selectedAttachments.length);
-    submit.disabled = !hasConversation || !canSendMessages || sendInProgress || !hasDraft;
+    submit.disabled = !hasConversation || !canSendMessages || sendInProgress || (!body.value.trim() && !selectedAttachments.length);
   };
   const photoViewer = document.createElement("dialog");
   photoViewer.className = "photo-viewer";
@@ -405,15 +384,7 @@ if (list) {
     const uniqueIncoming = incoming.filter((file) => !selectedAttachments.some((item) => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified));
     const availableSlots = Math.max(0, maxAttachmentCount - selectedAttachments.length);
     if (uniqueIncoming.length > availableSlots) status.textContent = `You can attach up to ${maxAttachmentCount} files to one message.`;
-    const added = uniqueIncoming.slice(0, availableSlots);
-    selectedAttachments.push(...added);
-    added.forEach((file) => {
-      const job = compressImageFile(file).then((compressed) => {
-        const at = selectedAttachments.indexOf(file);
-        if (at >= 0 && compressed !== file) { selectedAttachments[at] = compressed; renderAttachmentChips(); }
-      }).finally(() => pendingCompressions.delete(job));
-      pendingCompressions.add(job);
-    });
+    selectedAttachments.push(...uniqueIncoming.slice(0, availableSlots));
     renderAttachmentChips();
     updateComposerState();
     return uniqueIncoming.length <= availableSlots;
@@ -659,20 +630,15 @@ if (list) {
         if (!image || !attachment.href || attachment.getAttribute("aria-disabled") === "true") return;
         event.preventDefault(); openPhotoViewer(image);
       });
-      if (isImage && file.preview_url) {
-        const image = document.createElement("img"); image.src = file.preview_url; image.alt = file.attachment_name || "Attached photo"; image.loading = "eager"; image.decoding = "async"; attachment.href = file.preview_url; attachment.append(image);
-      } else if (isImage) { const ph = document.createElement("span"); ph.className = "message-photo-placeholder"; ph.setAttribute("aria-hidden", "true"); attachment.append(ph); }
+      if (isImage) { const ph = document.createElement("span"); ph.className = "message-photo-placeholder"; ph.setAttribute("aria-hidden", "true"); attachment.append(ph); }
       const applyUrl = (url) => {
-        if (!url) { if (!file.preview_url) { attachment.removeAttribute("href"); attachment.setAttribute("aria-disabled", "true"); } return; }
+        if (!url) { attachment.removeAttribute("href"); attachment.setAttribute("aria-disabled", "true"); return; }
         attachment.href = url;
-        if (!isImage) return;
-        const existing = attachment.querySelector("img");
-        if (!existing) { const image = document.createElement("img"); image.src = url; image.alt = file.attachment_name || "Attached photo"; image.loading = "eager"; image.decoding = "async"; image.fetchPriority = "high"; image.addEventListener("load", () => attachment.querySelector(".message-photo-placeholder")?.remove(), { once: true }); attachment.prepend(image); }
-        else if (existing.src !== url) { const swap = new Image(); swap.onload = () => { existing.src = url; }; swap.src = url; }
+        if (isImage && !attachment.querySelector("img")) { const image = document.createElement("img"); image.src = url; image.alt = file.attachment_name || "Attached photo"; image.loading = "eager"; image.decoding = "async"; image.fetchPriority = "high"; image.addEventListener("load", () => attachment.querySelector(".message-photo-placeholder")?.remove(), { once: true }); attachment.prepend(image); }
       };
-      const cached = file.attachment_path ? signedAttachmentUrls.get(file.attachment_path) : null;
+      const cached = signedAttachmentUrls.get(file.attachment_path);
       if (cached?.expiresAt > Date.now() + 60000) applyUrl(cached.url);
-      else if (file.attachment_path) void supabase.storage.from("direct-message-attachments").createSignedUrl(file.attachment_path, attachmentUrlTtlSeconds).then(({ data }) => { if (data?.signedUrl) signedAttachmentUrls.set(file.attachment_path, { url: data.signedUrl, expiresAt: Date.now() + attachmentUrlTtlSeconds * 1000 }); applyUrl(data?.signedUrl); });
+      else void supabase.storage.from("direct-message-attachments").createSignedUrl(file.attachment_path, attachmentUrlTtlSeconds).then(({ data }) => { if (data?.signedUrl) signedAttachmentUrls.set(file.attachment_path, { url: data.signedUrl, expiresAt: Date.now() + attachmentUrlTtlSeconds * 1000 }); applyUrl(data?.signedUrl); });
       article.append(attachment);
     });
     article.append(meta);
@@ -682,41 +648,14 @@ if (list) {
       const icons = {
         reply: icon('<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>'),
         trash: icon('<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/>'),
-        pencil: icon('<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>'),
       };
-      const actionButton = (label, svg, callback, cls="") => { const b=document.createElement("button"); b.type="button"; b.className=cls; b.innerHTML=svg; const text=document.createElement("span"); text.textContent=label.replace(" message",""); b.append(text); b.title=label; b.setAttribute("aria-label",label); b.addEventListener("click",(e)=>{e.stopPropagation();article.classList.remove("show-actions");callback(b);}); actions.append(b); return b; };
+      const actionButton = (label, svg, callback, cls="") => { const b=document.createElement("button"); b.type="button"; b.className=cls; b.innerHTML=svg; b.title=label; b.setAttribute("aria-label",label); b.addEventListener("click",(e)=>{e.stopPropagation();callback(b);}); actions.append(b); return b; };
       if (messageFeatures.replies !== false) actionButton("Reply", icons.reply, () => {
         replyToId = message.id;
         let preview = form.parentElement.querySelector(".reply-draft");
         if (!preview) { preview = document.createElement("div"); preview.className = "reply-draft"; preview.setAttribute("role", "status"); form.before(preview); }
         preview.replaceChildren(document.createTextNode(`Replying to: ${message.body.slice(0, 90)}`));
         const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.addEventListener("click", () => { replyToId = null; preview.remove(); }); preview.append(" ", cancel); body.focus();
-      });
-      const withinEditWindow = Date.now() - Date.parse(message.created_at) < messageEditWindowMinutes * 60000;
-      if (message.sender_id === session.user.id && messageFeatures.editing !== false && withinEditWindow && !hasImagesOnly) actionButton("Edit message", icons.pencil, () => {
-        if (article.querySelector(".message-edit")) return;
-        const form = document.createElement("form"); form.className = "message-edit";
-        const input = document.createElement("textarea"); input.value = message.body; input.maxLength = 2000; input.rows = Math.min(6, Math.max(1, message.body.split("\n").length)); input.setAttribute("aria-label", "Edit message");
-        const row = document.createElement("div"); row.className = "message-edit-row";
-        const save = document.createElement("button"); save.type = "submit"; save.textContent = "Save";
-        const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel";
-        const close = () => { form.remove(); text.hidden = false; };
-        cancel.addEventListener("click", close);
-        input.addEventListener("keydown", (event) => {
-          if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); }
-          if (event.key === "Escape") close();
-        });
-        form.addEventListener("submit", async (event) => {
-          event.preventDefault();
-          const next = input.value.trim();
-          if (!next || next === message.body) { close(); return; }
-          save.disabled = true; cancel.disabled = true;
-          const { error } = await supabase.from("direct_messages").update({ body: next }).eq("id", message.id);
-          if (error) { status.textContent = `Message could not be edited: ${error.message}`; save.disabled = false; cancel.disabled = false; return; }
-          void renderThread();
-        });
-        row.append(save, cancel); form.append(input, row);
-        text.hidden = true; text.after(form); input.focus(); input.setSelectionRange(input.value.length, input.value.length);
       });
       if (message.sender_id === session.user.id && messageFeatures.deletion !== false) actionButton("Delete message", icons.trash, async () => {
         if (!window.confirm("Delete this message?")) return;
@@ -727,16 +666,10 @@ if (list) {
         if (error) status.textContent = `Message could not be deleted: ${error.message}`; else void renderThread();
       }, "is-delete");
       article.append(actions);
-      let pressTimer = null, hideTimer = null;
-      const showActions = (stickyMs) => { clearTimeout(hideTimer); thread.querySelectorAll(".message-bubble.show-actions").forEach((el) => { if (el !== article) el.classList.remove("show-actions"); }); article.classList.add("show-actions"); if (stickyMs) hideTimer = setTimeout(() => article.classList.remove("show-actions"), stickyMs); };
-      const scheduleHide = () => { clearTimeout(hideTimer); hideTimer = setTimeout(() => { if (!article.matches(":hover") && !article.contains(document.activeElement)) article.classList.remove("show-actions"); }, 1200); };
-      article.addEventListener("mouseenter", () => showActions(0));
-      article.addEventListener("mouseleave", scheduleHide);
-      actions.addEventListener("mouseenter", () => { clearTimeout(hideTimer); article.classList.add("show-actions"); });
-      actions.addEventListener("mouseleave", scheduleHide);
-      article.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") return; pressTimer = setTimeout(() => showActions(8000), 400); });
+      let pressTimer = null;
+      article.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") return; pressTimer = setTimeout(() => article.classList.add("show-actions"), 450); });
       ["pointerup","pointercancel","pointerleave"].forEach((ev) => article.addEventListener(ev, () => clearTimeout(pressTimer)));
-      article.addEventListener("click", (e) => { if (window.matchMedia("(hover: none)").matches && !e.target.closest("button,a")) { if (article.classList.contains("show-actions")) article.classList.remove("show-actions"); else showActions(8000); } });
+      article.addEventListener("click", (e) => { if (window.matchMedia("(hover: none)").matches && !e.target.closest("button,a")) article.classList.toggle("show-actions"); });
     }
     if (message.sender_id === session.user.id && !pending) {
       setMessageReceipt(article, Date.parse(message.created_at) <= peerLastReadAt);
@@ -931,9 +864,6 @@ if (list) {
       .map((bubble) => [bubble.dataset.messageId, bubble]));
     existingMessages.forEach((bubble, id) => {
       const timestamp = bubble.querySelector("time")?.dateTime;
-      const justSentAt = recentlySentIds.get(id);
-      if (justSentAt && Date.now() - justSentAt < 60000 && !messageIds.has(id)) return; // fetch raced the insert; keep the bubble, next refresh reconciles
-      if (justSentAt && messageIds.has(id)) recentlySentIds.delete(id);
       if (!messageIds.has(id) && (!oldestLoadedAt || timestamp >= oldestLoadedAt)) {
         bubble.remove();
         existingMessages.delete(id);
@@ -954,14 +884,9 @@ if (list) {
       }
       const pendingBubble = thread.querySelector(".message-bubble[data-pending='true']");
       if (pendingBubble?.classList.contains("is-mine") && pendingBubble.querySelector("p").textContent === message.body) {
-        // Promote the optimistic bubble in place — replacing the node
-        // made the sent message vanish and reappear.
-        const preview = pendingBubble.querySelector(".is-image-attachment img")?.src;
-        if (preview?.startsWith("blob:") && message.attachments?.[0]) message.attachments[0].preview_url = preview;
-        const realBubble = createMessageBubble(message, false, peerLastReadAt);
-        pendingBubble.replaceWith(realBubble);
-        recentlySentIds.set(id, Date.now());
-        existingMessages.set(id, realBubble);
+        const promotedBubble = createMessageBubble(message, false, peerLastReadAt);
+        pendingBubble.replaceWith(promotedBubble);
+        existingMessages.set(id, promotedBubble);
         addedMessage = true;
         return;
       }
@@ -1059,7 +984,6 @@ if (list) {
       sendInProgress = true;
       updateComposerState();
       const conversationId = currentId;
-      await Promise.all([...pendingCompressions]);
       const filesToSend = [...selectedAttachments];
       if (filesToSend.length > maxAttachmentCount) {
         status.textContent = `Choose up to ${maxAttachmentCount} attachments per message.`; sendInProgress = false; updateComposerState(); return;
@@ -1070,38 +994,33 @@ if (list) {
       if (filesToSend.some((file) => !allowedAttachmentTypes.has(file.type) || !maxAttachmentBytes || file.size > maxAttachmentBytes)) {
         status.textContent = "One or more files have a type or size that is not allowed."; sendInProgress = false; updateComposerState(); return;
       }
-      const previewUrls = filesToSend.map((file) => file.type.startsWith("image/") ? URL.createObjectURL(file) : null);
-      const messageBody = value || (filesToSend.length === 1 ? filesToSend[0].name : `${filesToSend.length} attachments`);
-      // Instant bubble with the local photo preview — never a blank
-      // blue box while the upload runs.
+      for (const [index, file] of filesToSend.entries()) {
+        status.textContent = filesToSend.length ? `Uploading attachment ${index + 1} of ${filesToSend.length}…` : "Sending message…";
+        const attachmentPath = `${conversationId}/${session.user.id}/${crypto.randomUUID()}`;
+        const { error: uploadError } = await uploadAttachmentWithProgress(attachmentPath, file, index, filesToSend.length);
+        if (uploadError) {
+          if (uploadedAttachments.length) await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
+          sendInProgress = false; updateComposerState();
+          showRetryButton(`Attachment could not be uploaded: ${uploadError.message}`);
+          return;
+        }
+        uploadedAttachments.push({ attachment_path: attachmentPath, attachment_name: file.name, attachment_type: file.type, attachment_size: file.size });
+      }
+      const messageBody = value || (uploadedAttachments.length === 1 ? uploadedAttachments[0].attachment_name : `${uploadedAttachments.length} attachments`);
+      status.textContent = "Sending message…";
       pendingBubble = createMessageBubble({
         sender_id: session.user.id,
         body: messageBody,
         created_at: new Date().toISOString(),
-        attachments: filesToSend.map((file, i) => ({ attachment_name: file.name, attachment_type: file.type, preview_url: previewUrls[i] })),
+        attachments: uploadedAttachments,
       }, true);
-      appendMessageWithDate(thread, { created_at: pendingBubble.querySelector("time").dateTime }, pendingBubble);
+      appendMessageWithDate(thread, {
+        created_at: pendingBubble.querySelector("time").dateTime,
+      }, pendingBubble);
       thread.scrollTop = thread.scrollHeight;
       body.value = "";
       resizeComposer();
       clearTypingDraft();
-      status.textContent = filesToSend.length ? "Sending photo…" : "Sending message…";
-      const uploads = await Promise.all(filesToSend.map(async (file, index) => {
-        const attachmentPath = `${conversationId}/${session.user.id}/${crypto.randomUUID()}`;
-        const { error: uploadError } = await uploadAttachmentWithProgress(attachmentPath, file, index, filesToSend.length);
-        return { file, index, attachmentPath, uploadError };
-      }));
-      const failed = uploads.find((item) => item.uploadError);
-      uploadedAttachments = uploads.filter((item) => !item.uploadError)
-        .map((item) => ({ attachment_path: item.attachmentPath, attachment_name: item.file.name, attachment_type: item.file.type, attachment_size: item.file.size, preview_url: previewUrls[item.index] }));
-      if (failed) {
-        pendingBubble.remove(); pendingBubble = null;
-        if (uploadedAttachments.length) await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
-        if (!body.value) { body.value = value; resizeComposer(); }
-        sendInProgress = false; updateComposerState(); saveConversationDraft(conversationId);
-        showRetryButton(`Attachment could not be uploaded: ${failed.uploadError.message}`);
-        return;
-      }
       const { data: sentMessage, error } = await supabase
         .from("direct_messages")
         .insert({
@@ -1120,7 +1039,7 @@ if (list) {
         .single();
       if (!error && uploadedAttachments.length) {
         status.textContent = "Finishing attachment…";
-        const attachmentRows = uploadedAttachments.slice(1).map(({ preview_url, ...item }) => ({ ...item, message_id: sentMessage.id, uploaded_by: session.user.id }));
+        const attachmentRows = uploadedAttachments.slice(1).map((item) => ({ ...item, message_id: sentMessage.id, uploaded_by: session.user.id }));
         if (attachmentRows.length) {
           const { error: attachmentError } = await supabase.from("direct_message_attachments").insert(attachmentRows);
           if (attachmentError) {
@@ -1149,19 +1068,14 @@ if (list) {
         console.error("Direct message could not be sent.", error);
         return;
       }
-      recentlySentIds.set(String(sentMessage.id), Date.now());
-      // Rebuild as a real bubble (pending ones have no actions, so
-      // Edit never appeared on just-sent messages). Local photo
-      // preview rides along, so nothing flickers or goes blank.
-      const realBubble = createMessageBubble({
-        id: sentMessage.id, sender_id: session.user.id, body: messageBody,
-        created_at: sentMessage.created_at, reply_to_id: replyToId,
-        attachments: uploadedAttachments,
-      }, false, Number.NaN);
-      pendingBubble.replaceWith(realBubble);
-      pendingBubble = realBubble;
-      // No renderThread here: the bubble is already correct in place.
-      // A refresh racing the insert was deleting it for a second.
+      pendingBubble.removeAttribute("data-pending");
+      pendingBubble.dataset.messageId = String(sentMessage.id);
+      pendingBubble.dataset.sourceState = `pending|${messageBody}`;
+      const sentTime = pendingBubble.querySelector("time");
+      sentTime.dateTime = sentMessage.created_at;
+      sentTime.textContent = new Date(sentMessage.created_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
+      setMessageReceipt(pendingBubble, false);
+      void renderThread();
       selectedAttachments = []; renderAttachmentChips();
       discardConversationDraft(conversationId);
       updateComposerState();

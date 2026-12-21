@@ -105,7 +105,7 @@ export const SITE_SECTIONS = [
   },
   {
     id: "profile", path: "/profile", title: "User profiles", trackTraffic: true,
-    quickNavigation: { path: "/profile", label: "Profile", featureKey: "profile", iconPath: "M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
+    quickNavigation: { path: "/profile", label: "Profile", iconPath: "M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
     adminShortcut: { path: "/profile", label: "My Profile" },
   },
   { id: "messages", path: "/messages", title: "Private messages", trackTraffic: true, visibilityKey: "people-messages" },
@@ -127,16 +127,6 @@ export const QUICK_NAVIGATION = SITE_SECTIONS
     return Number(Boolean(left.verticalNavigation)) - Number(Boolean(right.verticalNavigation));
   })
   .map((section) => section.verticalNavigation ?? section.quickNavigation);
-
-// Every page tab there is, for the Admin top bar: shown whether the
-// section is public or hidden, so admin can always reach everything.
-export const ADMIN_ALL_TABS = SITE_SECTIONS
-  .filter((section) => section.path && section.id !== "messages" && section.id !== "retired-study")
-  .map((section) => [
-    section.path,
-    section.navigation?.label ?? section.verticalNavigation?.label ?? section.quickNavigation?.label ?? section.title,
-    visibilityKeyOf(section),
-  ]);
 
 export const ADMIN_SHORTCUTS = SITE_SECTIONS
   .filter((section) => section.adminShortcut)

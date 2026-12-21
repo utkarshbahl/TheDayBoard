@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-bg321" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-bg321" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-bg321" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-improve275" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-improve275" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-improve275" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -26,19 +26,6 @@
   const LOGO = "assets/thedayboard-logo.svg?v=20261219-bold-sans";
   const ICON = "assets/thedayboard-logo-square.svg?v=20261219-bold-sans";
 
-  const BACKGROUND_CACHE_KEY = "dayboard-background-v1";
-  const validColor = (v) => /^#[0-9a-f]{6}$/i.test(v || "") ? v.toLowerCase() : null;
-  const cachedBackgrounds = () => { try { return JSON.parse(localStorage.getItem(BACKGROUND_CACHE_KEY) || "{}"); } catch { return {}; } };
-  const cachedBackground = (theme) => validColor(cachedBackgrounds()[theme]) || THEME_COLORS[theme];
-
-  // Auto-contrast ink for the admin background colour: every surface
-  // token derives from --paper + --bg-ink in tokens.css.
-  const inkForBackground = (hex) => {
-    const n = parseInt(String(hex).slice(1), 16);
-    const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-    const lum = 0.2126 * lin(n >> 16 & 255) + 0.7152 * lin(n >> 8 & 255) + 0.0722 * lin(n & 255);
-    return (lum + 0.05) / 0.05 > 1.05 / (lum + 0.05) ? "#161616" : "#f6f6f6";
-  };
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
     if (!minimal) root.classList.add("auth-check-pending");
@@ -49,7 +36,9 @@
         theme = "light";
         root.dataset.themeEnabled = "false";
       }
-      const cachedSections = localStorage.getItem("dayboard-section-visibility-v1");
+      const cachedSections = minimal
+        ? null
+        : localStorage.getItem("dayboard-section-visibility-v1");
       if (cachedSections) {
         const rows = JSON.parse(cachedSections);
         if (Array.isArray(rows)) {
@@ -63,19 +52,9 @@
       console.error("Theme preference could not be read.", error);
     }
     root.dataset.theme = theme;
-    // Top bar shows on Home, every section reached from Home's top nav
-    // (Laundry, Mess, Bus, Map, Academics, Dates, Placements, Clubs,
-    // Opinions, Eateries, Lost & Found, Games) and Admin (all tabs).
-    // Hidden on People/Jam/Profile/Split/Coding/Sign in/Staff.
-    root.dataset.topbar = /^\/(admin)(\.html)?$/.test(location.pathname)
-      ? "admin"
-      : /^(\/|\/(index|laundry|mess-menu|bus-timings|campus-map|curriculum|dates|placements|clubs|surveys|eateries|lost-found|games)(\.html)?)$/.test(location.pathname)
-        ? "home" : "hidden";
     // Paint the page background before CSS loads so the status-bar /
     // Dynamic Island strip never starts black in dusk (or white in light).
-    root.style.backgroundColor = cachedBackground(theme);
-    root.style.setProperty("--paper", cachedBackground(theme));
-    root.style.setProperty("--bg-ink", inkForBackground(cachedBackground(theme)));
+    root.style.backgroundColor = THEME_COLORS[theme];
     root.style.colorScheme = theme === "dusk" ? "dark" : "light";
     root.classList.add("enhanced-ui");
     const syncToggle = () => {
@@ -99,20 +78,18 @@
   // bar itself is black-translucent via static metas in every HTML
   // head (iOS reads those at install/launch; JS-injected ones were
   // ignored and left an opaque black bar over the page).
-  const THEME_COLORS = { light: "#f2ead8", dusk: "#17181a" }; // ui-rules-ignore: theme-color literals; match --paper tokens
+  const THEME_COLORS = { light: "#d8d6cf", dusk: "#24262a" }; // ui-rules-ignore: theme-color literals; match --paper tokens
   const syncThemeColor = () => {
     const root = document.documentElement;
     const theme = root.dataset.theme === "dusk" ? "dusk" : "light";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = cachedBackground(theme);
+    if (meta) meta.content = THEME_COLORS[theme];
     // color-scheme must name ONLY the active theme: "light dark" lets
     // iOS Safari tint its top/bottom chrome from the phone's OS scheme,
     // so a light-mode phone showed white bars around the dusk site.
     const scheme = document.querySelector('meta[name="color-scheme"]');
     if (scheme) scheme.content = theme === "dusk" ? "dark" : "light";
-    root.style.backgroundColor = cachedBackground(theme);
-    root.style.setProperty("--paper", cachedBackground(theme));
-    root.style.setProperty("--bg-ink", inkForBackground(cachedBackground(theme)));
+    root.style.backgroundColor = THEME_COLORS[theme];
     root.style.colorScheme = theme === "dusk" ? "dark" : "light";
   };
 
@@ -147,7 +124,7 @@
       ['meta[name="twitter:image"]', `<meta name="twitter:image" content="${shareImage}">`],
     ].filter(([selector]) => !document.querySelector(selector)).map(([, tag]) => tag).join("");
     document.write(
-      `<meta name="theme-color" content="${cachedBackground(document.documentElement.dataset.theme)}">` +
+      `<meta name="theme-color" content="${THEME_COLORS[document.documentElement.dataset.theme] || THEME_COLORS.light}">` +
         `<meta name="color-scheme" content="${document.documentElement.dataset.theme === "dusk" ? "dark" : "light"}">` +
         `<link rel="icon" href="${ICON}" type="image/svg+xml">` +
         `<link rel="icon" href="/api/app-icon?size=192" type="image/png" sizes="192x192">` +
@@ -158,12 +135,12 @@
         `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
-        `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-bg321">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-bg321">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-bg321">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-bg321">` +
-        `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"conservative"}]})}<\/script>`
+        `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-premium">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-premium">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-premium">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-premium">` +
+        `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
     new MutationObserver(syncThemeColor).observe(document.documentElement, {
@@ -179,7 +156,7 @@
   // page before any module, so the failsafes live here, not in nav.js
   // (whose import chain can stall on a slow network and leave the loader
   // up forever).
-  const LOADER_MAX_MS = 3500; // mirrors TIMEOUTS.loaderMaxMs in scripts/config.js
+  const LOADER_MAX_MS = 6000; // mirrors TIMEOUTS.loaderMaxMs in scripts/config.js
   const OVERLAY_SELECTOR =
     ".cmdk-modal,.admin-modal,.crop-modal,.campus-menu-bubble";
   const installInteractionGuard = () => {
@@ -187,81 +164,27 @@
     window.__dayboardInteractionGuard = true;
     const root = document.documentElement;
 
-    let loaderDone = false;
-    let loaderSettleTimer = 0;
-    let loaderWatchTimer = 0;
-    let loaderObserver = null;
     const dismissLoader = () => {
-      if (loaderDone) return;
-      loaderDone = true;
-      window.clearTimeout(loaderSettleTimer);
-      window.clearTimeout(loaderWatchTimer);
-      loaderObserver?.disconnect();
       root.classList.remove("auth-check-pending");
-      root.classList.add("dayboard-ready", "dayboard-loader-done");
-      window.setTimeout(() => {
-        document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
-      }, 300);
+      root.classList.add("dayboard-ready");
+      document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
     };
-    // Auth finishing is not page-ready: Jam and other data pages used to
-    // reveal a bare "Loading..." card. Keep the central loader up until
-    // auth is settled AND the page's initial loading placeholders are
-    // gone, with the existing hard deadline as the failsafe.
+    // Loader failsafe: reveal the page even if auth/module loading hangs,
+    // and remove the loader node once the page is ready so it can never
+    // sit invisibly over the content intercepting taps.
     const loaderDeadline = Date.now() + LOADER_MAX_MS;
-    const isVisible = (el) => {
-      if (!el || el.hidden || el.closest("[hidden]")) return false;
-      const style = getComputedStyle(el);
-      return style.display !== "none" && style.visibility !== "hidden" &&
-        el.getClientRects().length > 0;
-    };
-    const hasInitialLoading = () => {
-      const main = document.querySelector("main");
-      if (!main) return document.readyState === "loading";
-      if ([...main.querySelectorAll('[aria-busy="true"]')].some(isVisible)) return true;
-      return [...main.querySelectorAll("p,span,strong,small,td,h2,[role='status']")]
-        .some((el) => {
-          if (!isVisible(el) || el.closest("button,a,input,select,textarea")) return false;
-          const text = el.textContent.replace(/\s+/g, " ").trim();
-          return text.length <= 80 && /^(loading|checking)\b/i.test(text);
-        });
-    };
     const watchLoader = () => {
-      if (loaderDone) return;
+      if (root.classList.contains("dayboard-ready")) {
+        document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
+        return;
+      }
       if (Date.now() >= loaderDeadline) {
         dismissLoader();
         return;
       }
-      const authReady = root.classList.contains("dayboard-ready") ||
-        !root.classList.contains("auth-check-pending");
-      if (authReady && document.readyState !== "loading" && !hasInitialLoading()) {
-        if (!loaderSettleTimer) {
-          loaderSettleTimer = window.setTimeout(() => {
-            loaderSettleTimer = 0;
-            if (!hasInitialLoading()) dismissLoader();
-            else watchLoader();
-          }, 80);
-        }
-        return;
-      }
-      window.clearTimeout(loaderSettleTimer);
-      loaderSettleTimer = 0;
-      if (!loaderWatchTimer) {
-        loaderWatchTimer = window.setTimeout(() => {
-          loaderWatchTimer = 0;
-          watchLoader();
-        }, 200);
-      }
+      window.setTimeout(watchLoader, 400);
     };
-    watchLoader();
-    loaderObserver = new MutationObserver(() => {
-      if (!loaderDone) watchLoader();
-    }).observe(root, {
-      attributes: true,
-      attributeFilter: ["class", "aria-busy", "hidden"],
-      childList: true,
-      characterData: true,
-      subtree: true,
-    });
+    window.setTimeout(watchLoader, 400);
 
     const closeOverlays = () => {
       document.querySelectorAll(OVERLAY_SELECTOR).forEach((el) => { el.hidden = true; });
@@ -316,6 +239,7 @@
     const intentTarget = (event) => event.target.closest?.("a[href]");
     document.addEventListener("pointerover", (e) => prefetchLink(intentTarget(e)), { passive: true });
     document.addEventListener("focusin", (e) => prefetchLink(intentTarget(e)));
+    document.addEventListener("touchstart", (e) => prefetchLink(intentTarget(e)), { passive: true });
     // Images decode off the main thread; below-fold images load lazily.
     const optimiseImages = () => {
       document.querySelectorAll("img:not([data-img-optimised])").forEach((img) => {
@@ -362,13 +286,7 @@
       const vv = window.visualViewport;
       const visualHeight = vv?.height || window.innerHeight;
       if (!textFieldFocused) maxVisualHeight = Math.max(maxVisualHeight, visualHeight);
-      // iOS can shrink innerHeight too, under-reporting the inset and
-      // leaving the composer behind the keyboard accessory bar. Take
-      // the larger of layout-based and full-height-based insets.
-      const inset = vv ? Math.max(0, Math.round(Math.max(
-        window.innerHeight - vv.height - vv.offsetTop,
-        maxVisualHeight - vv.height
-      ))) : 0;
+      const inset = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
       root.style.setProperty("--keyboard-inset", `${inset}px`);
       const open = textFieldFocused &&
         (inset > KEYBOARD_MIN_INSET_PX || visualHeight < maxVisualHeight - KEYBOARD_MIN_INSET_PX);
@@ -379,22 +297,16 @@
         if (list) requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
       }
     };
-    let keyboardTimer = 0;
     document.addEventListener("focusin", (e) => {
       if (!isTextField(e.target)) return;
       textFieldFocused = true;
       syncKeyboard();
       requestAnimationFrame(syncKeyboard);
       window.setTimeout(syncKeyboard, 350);
-      // Keyboard animates in stages on iOS; keep the inset honest
-      // while a field stays focused so the bar never slips behind it.
-      window.clearInterval(keyboardTimer);
-      keyboardTimer = window.setInterval(syncKeyboard, 120);
     });
     document.addEventListener("focusout", (e) => {
       if (!isTextField(e.target) || isTextField(e.relatedTarget)) return;
       textFieldFocused = false;
-      window.clearInterval(keyboardTimer);
       window.setTimeout(syncKeyboard, 50);
     });
     window.visualViewport?.addEventListener("resize", syncKeyboard);
@@ -405,36 +317,9 @@
       window.setTimeout(syncKeyboard, 350);
     });
 
-    // Dynamic dock sizing: shrink the mobile dock while scrolling down,
-    // expand at the top or on scroll up (Instagram-style).
-    let lastScrollY = window.scrollY || 0;
-    let dockTicking = false;
-    let navCompact = false;
-    const syncDockSize = () => {
-      dockTicking = false;
-      if (root.classList.contains("keyboard-open")) return;
-      const y = Math.max(0, window.scrollY || 0);
-      const delta = y - lastScrollY;
-      // Hysteresis: only flip on a deliberate scroll, never on the
-      // 1-2px jitter / rubber-banding that made the dock jump upward.
-      let next = navCompact;
-      if (y < 24) next = false;
-      else if (delta > 14 && y > 110) next = true;
-      else if (delta < -14) next = false;
-      if (next !== navCompact) {
-        navCompact = next;
-        root.classList.toggle("dock-compact", next);
-        root.classList.toggle("nav-compact", next);
-      }
-      if (Math.abs(delta) > 4) lastScrollY = y;
-    };
-    window.addEventListener("scroll", () => {
-      if (!dockTicking) { dockTicking = true; requestAnimationFrame(syncDockSize); }
-    }, { passive: true });
-
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) return;
-      if (root.classList.contains("dayboard-loader-done")) {
+      if (root.classList.contains("dayboard-ready")) {
         document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
       }
       neutraliseInvisibleOverlays();

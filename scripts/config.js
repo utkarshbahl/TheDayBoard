@@ -61,7 +61,7 @@ export const PUSH = {
   // tab returning to the foreground (load-time check is not throttled).
   swUpdateCheckMs: 5 * 60 * 1000,
 };
-// Weather is always campus only (official coordinates
+// Weather is always LNMIIT, Jamdoli, Jaipur only (official coordinates
 // 26.93641, 75.92381) — never the visitor's location.
 export const WEATHER = {
   latitude: 26.93641,
@@ -95,7 +95,7 @@ export const EXTERNAL_URLS = {
 };
 // Bus Live Share: opt-in rider location, no history kept.
 export const BUS_LIVE = {
-  routes: ["Campus \u2192 Raja Park", "Campus \u2192 Ajmeri Gate", "Raja Park \u2192 Campus", "Ajmeri Gate \u2192 Campus"],
+  routes: ["LNMIIT \u2192 Raja Park", "LNMIIT \u2192 Ajmeri Gate", "Raja Park \u2192 LNMIIT", "Ajmeri Gate \u2192 LNMIIT"],
   expiryMs: 90 * 60 * 1000,
   staleMs: 2 * 60 * 1000,
   pollMs: 15 * 1000,
@@ -229,7 +229,7 @@ export const GAMES = {
   profileLookupTimeoutMs: 4000,
   // Sentence bank: scripts/games-sentences.js (Games page only).
 };
-export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 3500 };
+export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000 };
 export const LIMITS = { messagePageSize: 50, searchResults: 20 };
 if (typeof window !== "undefined") {
   window.DayBoardConfig = { TABLES, STORAGE_KEYS, TIMEOUTS, LIMITS, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };

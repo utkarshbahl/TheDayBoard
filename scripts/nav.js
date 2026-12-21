@@ -1,10 +1,10 @@
 import "./site-chrome.js?v=1";
 import "./section-visibility.js?v=20261219-live";
-import "./brand.js?v=20261221-bg321";
+import "./brand.js?v=20261221-cleanurls";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-bg321";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-bg321";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-cleanurls";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-cleanurls";
 import {
   clearCachedProfile,
   getInitials,
@@ -29,7 +29,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261221-bg321").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261221-cleanurls").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -41,13 +41,13 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261221-bg321").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261221-improve275").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261221-bg321").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261221-improve275").catch(() => null); });
 
 
 const getUserName = (session, profile = null) => {
@@ -84,7 +84,6 @@ const updateSignInState = (session, profile = null) => {
       link.textContent = "Sign in";
       link.setAttribute("aria-label", "Sign in");
       link.classList.remove("is-signed-in");
-      document.querySelectorAll('.dayboard-quick-nav [data-feature="profile"]').forEach((quick) => { quick.querySelector(".dayboard-nav-avatar")?.remove(); quick.classList.remove("has-avatar"); });
       link.removeAttribute("title");
       return;
     }
@@ -116,18 +115,6 @@ const updateSignInState = (session, profile = null) => {
     }
 
     link.append(avatar);
-    document.querySelectorAll('.dayboard-quick-nav [data-feature="profile"]').forEach((quick) => {
-      quick.querySelector(".dayboard-nav-avatar")?.remove();
-      quick.classList.remove("has-avatar");
-      if (avatarUrl && isSafeAvatarUrl(avatarUrl)) {
-        const photo = document.createElement("img");
-        photo.className = "dayboard-nav-avatar";
-        photo.src = avatarUrl;
-        photo.alt = "";
-        quick.prepend(photo);
-        quick.classList.add("has-avatar");
-      }
-    });
     const titleLabel = username ? `${labelText} (@${username})` : email;
     link.setAttribute("aria-label", `Profile for ${titleLabel}`);
     link.title = `Edit profile (${titleLabel})`;
@@ -516,33 +503,6 @@ async function loadNavigationOrder() {
   writeLocalSetting(NAV_ORDER_CACHE_KEY, order.join(","));
 }
 
-
-// Auto-contrast ink for the admin background colour: every surface
-// token derives from --paper + --bg-ink in tokens.css.
-const inkForBackground = (hex) => {
-  const n = parseInt(String(hex).slice(1), 16);
-  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-  const lum = 0.2126 * lin(n >> 16 & 255) + 0.7152 * lin(n >> 8 & 255) + 0.0722 * lin(n & 255);
-  return (lum + 0.05) / 0.05 > 1.05 / (lum + 0.05) ? "#161616" : "#f6f6f6";
-};
-async function loadBackgroundColors() {
-  const supabase = await supabasePromise;
-  if (!supabase) return;
-  const { data, error } = await supabase.from("site_settings").select("key,value")
-    .in("key", ["background_light", "background_dark"]);
-  if (error) { console.error("Background colours could not be loaded.", error); return; }
-  const map = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
-  const valid = (v) => /^#[0-9a-f]{6}$/i.test(v || "") ? v.toLowerCase() : null;
-  const colors = { light: valid(map.background_light) || "#f2ead8", dusk: valid(map.background_dark) || "#17181a" };
-  try { localStorage.setItem("dayboard-background-v1", JSON.stringify(colors)); } catch {}
-  const theme = root.dataset.theme === "dusk" ? "dusk" : "light";
-  root.style.setProperty("--paper", colors[theme]);
-  root.style.setProperty("--bg-ink", inkForBackground(colors[theme]));
-  root.style.backgroundColor = colors[theme];
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = colors[theme];
-}
-
 async function applyThemeAvailability() {
   const supabase = await supabasePromise;
   if (!supabase) return;
@@ -696,7 +656,6 @@ async function initializeAuthentication() {
 }
 
 void loadNavigationOrder().catch((error) => console.error("Navigation order could not be loaded.", error));
-void loadBackgroundColors().catch((error) => console.error("Background colours could not be loaded.", error));
 void applyThemeAvailability().catch((error) => console.error("Theme availability could not be loaded.", error));
 void initializeAuthentication().catch((error) => {
   console.error("Authentication state could not be loaded.", error);
