@@ -261,20 +261,21 @@ body.people-messages-page .conversation-item,body.people-messages-page .conversa
   html.keyboard-open #messagesStatus { display: none; }
 }
 
-/* Message reply/delete: one liquid-glass pill, big targets, hover bridge
-   + delayed hide (JS) so it never vanishes while moving to tap it. */
-html body .message-actions{top:50%;gap:0;padding:var(--msg-action-pad);border:1px solid var(--glass-border);border-radius:var(--radius-pill);background:var(--glass-overlay-fill);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur-overlay);-webkit-backdrop-filter:var(--glass-blur-overlay);transform:translateY(-50%) scale(.92);opacity:0;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+/* Message reply/delete: tiny plain text actions, NO bubble/pill of
+   their own. Hover bridge + delayed hide (JS) so they never vanish
+   while moving to tap; invisible hit area keeps them tappable. */
+html body .message-actions{top:50%;gap:var(--space-2);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transform:translateY(-50%);opacity:0;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out)}
 html body .message-bubble:not(.is-mine) .message-actions{left:calc(100% + var(--msg-action-gap))}
 html body .message-bubble.is-mine .message-actions{right:calc(100% + var(--msg-action-gap))}
 html body .message-actions::before{content:"";position:absolute;top:0;bottom:0;width:calc(var(--msg-action-gap) + 4px)}
 html body .message-bubble:not(.is-mine) .message-actions::before{right:100%}
 html body .message-bubble.is-mine .message-actions::before{left:100%}
-html body .message-bubble:hover .message-actions,html body .message-bubble:focus-within .message-actions,html body .message-bubble.show-actions .message-actions{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
-html body .message-actions>button{display:inline-flex;width:auto;height:var(--msg-action-height);min-width:var(--msg-action-height);align-items:center;justify-content:center;gap:6px;padding:0 var(--msg-action-pad-x);border:0;border-radius:var(--radius-pill);background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ink);font:700 var(--msg-action-font)/1 var(--font-brand);cursor:pointer;transition:background var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+html body .message-bubble:hover .message-actions,html body .message-bubble:focus-within .message-actions,html body .message-bubble.show-actions .message-actions{opacity:1;pointer-events:auto;transform:translateY(-50%)}
+html body .message-actions>button{display:inline-flex;width:auto;height:var(--msg-action-height);min-width:var(--msg-action-height);align-items:center;justify-content:center;gap:3px;padding:0 var(--msg-action-pad-x);border:0;border-radius:0;min-height:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ink);font:700 var(--msg-action-font)/1 var(--font-brand);cursor:pointer;transition:background var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
 html body .message-actions>button{position:relative}
 html body .message-actions>button::after{content:"";position:absolute;left:0;right:0;top:calc((var(--msg-action-height) - var(--msg-action-hit)) / 2);height:var(--msg-action-hit)}
 html body .message-actions>button svg{width:var(--msg-action-icon);height:var(--msg-action-icon);flex:0 0 auto}
-html body .message-actions>button:hover,html body .message-actions>button:focus-visible{background:var(--glass-inner-hover);outline:none}
+html body .message-actions>button:hover,html body .message-actions>button:focus-visible{background:transparent;text-decoration:underline;outline:none}
 html body .message-actions>button:active{transform:scale(var(--tap-scale))}
 html body .message-actions>button.is-delete{color:var(--red)}
 @media (prefers-reduced-motion:reduce){html body .message-actions,html body .message-actions>button{transition:none}}

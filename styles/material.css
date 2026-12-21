@@ -2109,18 +2109,11 @@ html body .dayboard-message-toast-actions{align-self:center}
 html body .dayboard-message-toast-actions a{display:inline-flex;align-items:center;min-height:0;line-height:1}
 html body .dayboard-message-toast-dismiss{position:static}
 
-/* Desktop top bar: condensed to the left (logo + actions), expands
-   to full width on hover/focus. Mobile unchanged. */
-@media(min-width:901px){
-  html body .nav,html body:not(.admin-page) main>.nav.wrap{width:fit-content;gap:var(--space-4);max-width:calc(100% - (var(--topbar-offset) * 2));margin-left:var(--topbar-offset);margin-right:auto;padding-left:var(--space-4);padding-right:var(--space-4);overflow:hidden}
-  html body .nav .nav-links{max-width:0;overflow:hidden;opacity:0;white-space:nowrap;transition:max-width var(--motion-page) var(--ease-out),opacity var(--motion-base) var(--ease-out)}
-  html body .nav:hover .nav-links,html body .nav:focus-within .nav-links{max-width:var(--topbar-links-width);opacity:1}
-  html body .nav .nav-actions{flex:0 0 auto}
-  html body .nav .nav-start{flex:0 1 auto;justify-content:flex-start;gap:var(--space-4)}
-}
-@media(min-width:901px) and (prefers-reduced-motion:reduce){
-  html body .nav,html body .nav .nav-links{transition:none}
-}
+/* Top bar restored to its pre-condense form, visible on Home only.
+   Every other page (People, Jam, services, admin, sign-in) hides it;
+   the rail/dock remains the way around. site-shell.js stamps
+   data-topbar on <html> before first paint. */
+html[data-topbar="hidden"] body .nav,html[data-topbar="hidden"] body .campus-menu-bubble{display:none}
 
 /* Table corners, sitewide: header/footer cells carry the wrap radius
    so no square cell background pokes past a curved corner, and a
