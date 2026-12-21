@@ -26,7 +26,7 @@ html[data-theme="dusk"] .staff-page {
   }
 }
 
-/* Celestial wallpaper: fixed layer behind everything, slight blur.
+/* Doodle wallpaper: fixed layer behind everything, slight blur.
    Zoomed out: the pattern repeats at half viewport width
    (--wallpaper-tile) instead of one giant cropped copy. */
 body{position:relative;z-index:0}

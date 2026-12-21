@@ -48,7 +48,7 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 :root{--msg-action-height:18px;--msg-action-hit:36px;--msg-action-pad:0px;--msg-action-pad-x:3px;--msg-action-gap:2px;--msg-action-icon:10px;--msg-action-font:10px;--msg-action-hide-delay:1200ms;--cross-size:32px;--cross-size-sm:20px}
 
-/* Celestial wallpaper (original pattern; vector master renders crisp at 4K+) */
-:root{--wallpaper-image:url("../assets/wallpaper-celestial-light-desktop.svg?v=20261221-dark295");--wallpaper-blur:6px;--badge-bg:#d92323;--wallpaper-tile:34vw;--wallpaper-veil:rgba(216,214,207,.18)}
-html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-celestial-dark-desktop.svg?v=20261221-dark295");--wallpaper-veil:rgba(10,9,20,.38)}
-@media(max-width:900px){:root{--wallpaper-tile:55vw;--wallpaper-image:url("../assets/wallpaper-celestial-light-mobile.svg?v=20261221-dark295")}html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-celestial-dark-mobile.svg?v=20261221-dark295")}}
+/* Doodle space wallpaper: uploaded dark pattern + generated light version, mirrored tile so repeats are seamless */
+:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-doodle296");--wallpaper-blur:1.5px;--badge-bg:#d92323;--wallpaper-tile:55vw;--wallpaper-veil:rgba(240,238,232,0)}
+html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-doodle296");--wallpaper-veil:rgba(10,10,12,.05)}
+@media(max-width:900px){:root{--wallpaper-tile:90vw}}
