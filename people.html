@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en">
 <head><script>/* pre-paint theme: inline on purpose, external script fetch flashed light */try{var t=localStorage.getItem("lnmiit-theme")==="dusk"&&localStorage.getItem("dayboard-theme-enabled")!=="false"?"dusk":"light";document.documentElement.dataset.theme=t;document.documentElement.style.backgroundColor=t==="dusk"?"#000000":"#ded2b8";document.documentElement.style.colorScheme=t==="dusk"?"dark":"light"}catch(e){}</script><style>html{background:#ded2b8;color-scheme:light}html[data-theme="dusk"]{background:#000000;color-scheme:dark}</style>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261221-stable304">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261221-thin305">
   <title>People | TheDayBoard</title>
   <meta name="description" content="Find people by their exact username on TheDayBoard.">
   <link rel="canonical" href="https://www.thedayboard.me/people"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="People | TheDayBoard"><meta property="og:description" content="Find people by their exact username on TheDayBoard."><meta property="og:url" content="https://www.thedayboard.me/people"><meta property="og:image" content="https://www.thedayboard.me/assets/thedayboard-app-512.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="TheDayBoard logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="People | TheDayBoard"><meta name="twitter:description" content="Find people by their exact username on TheDayBoard."><meta name="twitter:image" content="https://www.thedayboard.me/assets/thedayboard-app-512.png"><meta name="twitter:image:alt" content="TheDayBoard logo">
-  <script src="scripts/site-shell.js?v=20261221-stable304" data-shell="head"></script>
+  <script src="scripts/site-shell.js?v=20261221-thin305" data-shell="head"></script>
   
   
   
@@ -14,14 +14,14 @@
   
   
   
-  <link rel="stylesheet" href="styles/people.css?v=20261221-stable304">
-  <link rel="stylesheet" href="styles/offline-prompt.css?v=20261221-stable304">
+  <link rel="stylesheet" href="styles/people.css?v=20261221-thin305">
+  <link rel="stylesheet" href="styles/offline-prompt.css?v=20261221-thin305">
   
-  <script defer src="scripts/offline-prompt.js?v=20261221-stable304"></script>
+  <script defer src="scripts/offline-prompt.js?v=20261221-thin305"></script>
 </head>
 <body class="people-messages-page">
-  <script src="scripts/site-shell.js?v=20261221-stable304" data-shell="loader"></script><main>
-    <script src="scripts/site-shell.js?v=20261221-stable304" data-shell="nav"></script>
+  <script src="scripts/site-shell.js?v=20261221-thin305" data-shell="loader"></script><main>
+    <script src="scripts/site-shell.js?v=20261221-thin305" data-shell="nav"></script>
     <section class="people-page wrap">
       <section class="people-inbox" aria-labelledby="peopleInboxTitle">
         <div class="messages-layout">
@@ -34,13 +34,13 @@
             <div class="conversation-tools" role="search"><label class="sr-only" for="conversationSearch">Search conversations</label><input id="conversationSearch" type="search" placeholder="Search chats" autocomplete="off"><label class="sr-only" for="conversationFilter">Filter conversations</label><select id="conversationFilter" aria-label="Filter conversations"><option value="all">All chats</option><option value="unread">Unread</option><option value="archived">Archived</option></select></div>
             <div id="conversationList" class="conversation-list"></div>
           </aside>
-          <section class="message-thread"><div class="thread-heading"><button id="threadBack" class="thread-back" type="button" aria-label="Back to conversations">←</button><span id="threadHeading">Choose a conversation</span><div class="thread-actions"><button id="conversationArchive" type="button" disabled>Archive</button><button id="conversationMute" type="button" disabled>Mute</button></div></div><div class="history-controls"><button id="loadOlderMessages" class="load-older" type="button" hidden>Load older messages</button></div><div id="messageList" class="message-list" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation messages"></div><button id="jumpToLatest" class="jump-latest" type="button" hidden>New messages</button><div id="typingIndicator" class="typing-indicator" hidden aria-live="polite"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="typingIndicatorText"></span></div><div id="messageProfilePrompt" class="message-profile-prompt" role="status" hidden>You need a profile with an <strong>@username</strong> to send messages. <a href="/profile?return=/people">Create your profile</a></div><div id="attachmentName" class="attachment-list" aria-live="polite"></div><form id="sendMessageForm" class="send-message-form"><label class="attachment-button" for="messageAttachment" aria-label="Attach a file" title="Attach a file">+</label><input id="messageAttachment" type="file" multiple hidden><label class="sr-only" for="messageBody">Message</label><textarea id="messageBody" rows="1" maxlength="2000" placeholder="Message" disabled></textarea><button type="button" id="composerMic" class="composer-mic" aria-label="Voice input" title="Voice input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit" class="composer-send" aria-label="Send message" title="Send" hidden disabled>↑</button></form><p id="messagesStatus" class="people-status" role="status">Loading…</p></section>
+          <section class="message-thread"><div class="thread-heading"><button id="threadBack" class="thread-back" type="button" aria-label="Back to conversations">←</button><span id="threadHeading">Choose a conversation</span><div class="thread-actions"><button id="conversationArchive" type="button" disabled>Archive</button><button id="conversationMute" type="button" disabled>Mute</button></div></div><div class="history-controls"><button id="loadOlderMessages" class="load-older" type="button" hidden>Load older messages</button></div><div id="messageList" class="message-list" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation messages"></div><button id="jumpToLatest" class="jump-latest" type="button" hidden>New messages</button><div id="typingIndicator" class="typing-indicator" hidden aria-live="polite"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="typingIndicatorText"></span></div><div id="messageProfilePrompt" class="message-profile-prompt" role="status" hidden>You need a profile with an <strong>@username</strong> to send messages. <a href="/profile?return=/people">Create your profile</a></div><div id="attachmentName" class="attachment-list" aria-live="polite"></div><form id="sendMessageForm" class="send-message-form"><label class="attachment-button" for="messageAttachment" aria-label="Attach a file" title="Attach a file">+</label><input id="messageAttachment" type="file" multiple hidden><label class="sr-only" for="messageBody">Message</label><textarea id="messageBody" rows="1" maxlength="2000" placeholder="Message" disabled></textarea><button type="submit" class="composer-send" aria-label="Send message" title="Send" disabled>↑</button></form><p id="messagesStatus" class="people-status" role="status">Loading…</p></section>
         </div>
       </section>
     </section>
   </main>
   <footer class="wrap site-footer-update" data-site-footer></footer>
-  <script type="module" src="scripts/nav.js?v=20261221-stable304"></script>
+  <script type="module" src="scripts/nav.js?v=20261221-thin305"></script>
   <script type="module" src="scripts/people.js?v=20261221-jampresence"></script>
-  <script type="module" src="scripts/messages.js?v=20261221-stable304"></script>
+  <script type="module" src="scripts/messages.js?v=20261221-thin305"></script>
 </body></html>

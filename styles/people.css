@@ -346,7 +346,7 @@ body.people-messages-page .messages-layout aside{padding:var(--space-3) var(--sp
 .message-edit-row button:disabled{opacity:var(--disabled-opacity);cursor:default;text-decoration:none}
 
 /* Muse-style chat: exact blue/grey rounded bubbles, text sized to the
-   box, one pill composer (+ Message mic/send), no sharp outer box. */
+   box, one pill composer (+ Message, send only), no sharp outer box. */
 html body .message-list{gap:8px;padding:var(--space-4) var(--space-2)}
 html body .message-bubble{max-width:min(72%,640px);padding:var(--bubble-pad-y) var(--bubble-pad-x);border:0;border-radius:var(--bubble-radius);background:var(--chat-theirs);color:var(--chat-theirs-ink);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 html body .message-bubble.is-mine{background:var(--chat-blue);color:var(--white)}
@@ -355,11 +355,10 @@ html body .message-bubble time{font-size:10px;opacity:.75}
 html body .send-message-form{display:flex;align-items:flex-end;gap:2px;min-height:var(--composer-height);padding:6px 8px;border:1px solid var(--nav-pill-border);border-radius:var(--composer-radius);background:var(--chat-composer);box-shadow:none}
 html body .send-message-form textarea{min-height:40px;max-height:140px;flex:1;padding:9px 6px;border:0;border-radius:0;background:transparent;color:var(--chat-composer-ink);font:500 var(--chat-font)/1.35 var(--font-sans);outline:none;box-shadow:none;resize:none}
 html body .send-message-form textarea::placeholder{color:var(--chat-placeholder)}
-html body .send-message-form .attachment-button,html body .send-message-form .composer-mic,html body .send-message-form .composer-send{display:grid;width:40px;height:40px;min-height:40px;flex:0 0 40px;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--chat-composer-ink);font-size:24px;font-weight:400;cursor:pointer;box-shadow:none;transform:none}
-html body .send-message-form .composer-mic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html body .send-message-form .attachment-button,html body .send-message-form .composer-send{display:grid;width:40px;height:40px;min-height:40px;flex:0 0 40px;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--chat-composer-ink);font-size:24px;font-weight:400;cursor:pointer;box-shadow:none;transform:none}
 html body .send-message-form .composer-send{background:var(--chat-blue);color:var(--white);font-size:19px;font-weight:800}
 html body .send-message-form .composer-send:disabled{opacity:.45;cursor:default}
-html body .send-message-form .composer-mic[hidden],html body .send-message-form .composer-send[hidden]{display:none}
+html body .send-message-form .composer-send[hidden]{display:none}
 html body .reply-draft{border:0;border-radius:var(--composer-radius) var(--composer-radius) 0 0;background:var(--chat-composer);color:var(--muted);padding:10px 16px 2px;font-size:13px}
 @media(max-width:700px){
   html body .message-bubble{max-width:82%}
@@ -380,3 +379,13 @@ html body .reply-draft{border:0;border-radius:var(--composer-radius) var(--compo
   html.keyboard-open body.people-messages-page .message-thread{padding-bottom:0}
   html.keyboard-open body.people-messages-page #messagesStatus{display:none!important}
 }
+
+/* Thinner bubbles: date/time + receipt live below the bubble, shown
+   on hover (desktop) or tap/long-press (.show-actions, phone).
+   Sending… stays visible while pending. */
+html body .message-bubble .message-meta{position:absolute;top:calc(100% + 2px);left:2px;z-index:2;margin:0;gap:6px;white-space:nowrap;color:var(--muted);opacity:0;pointer-events:none;transition:opacity .15s ease}
+html body .message-bubble.is-mine .message-meta{left:auto;right:2px}
+html body .message-bubble:hover .message-meta,html body .message-bubble:focus-within .message-meta,html body .message-bubble.show-actions .message-meta,html body .message-bubble[data-pending="true"] .message-meta{opacity:1}
+html body .message-bubble .message-meta time{color:inherit;opacity:1}
+html body .message-bubble .message-meta .message-receipt{color:inherit;font-size:10px}
+@media(prefers-reduced-motion:reduce){html body .message-bubble .message-meta{transition:none}}
