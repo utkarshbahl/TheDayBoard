@@ -1,5 +1,5 @@
 import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
-import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
+import { DEFAULT_BUS_SCHEDULE, displayPlaceName, isValidBusSchedule } from "./bus-data.js";
 import { watchTables } from "./live-updates.js";
 import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS } from "./config.js";
 
@@ -103,7 +103,7 @@ if (dashboard) {
 
   function renderBus(schedule) {
     const entries = [...schedule.weekday, ...schedule.weekend]
-      .filter((entry) => entry.from === "LNMIIT" && (entry.to === "Raja Park" || entry.to === "Ajmeri Gate"))
+      .filter((entry) => displayPlaceName(entry.from) === "Campus" && (entry.to === "Raja Park" || entry.to === "Ajmeri Gate"))
       .map((entry) => {
         const [hour, minute] = entry.time.split(":").map(Number);
         return { ...entry, minutes: hour * 60 + minute };
@@ -280,7 +280,7 @@ if (dashboard) {
   }
 
 
-  // Weather bubble — always LNMIIT Jamdoli (config coords), Open-Meteo.
+  // Weather bubble — always campus (config coords), Open-Meteo.
   const WEATHER_CONDITIONS = {
     0: ["☀️", "Clear"], 1: ["🌤️", "Mostly clear"], 2: ["⛅", "Partly cloudy"],
     3: ["☁️", "Overcast"], 45: ["🌫️", "Fog"], 48: ["🌫️", "Fog"],
@@ -323,7 +323,7 @@ if (dashboard) {
       renderWeather(data);
       try { localStorage.setItem(STORAGE_KEYS.weather, JSON.stringify({ at: Date.now(), data })); } catch {}
     } catch (error) {
-      console.warn("LNMIIT weather could not be loaded.", error);
+      console.warn("Campus weather could not be loaded.", error);
       if (!cached?.data) {
         byId("weatherIcon").textContent = "🌡️";
         byId("weatherTemp").textContent = "--°";

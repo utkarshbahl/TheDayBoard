@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-perf317";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-perf317";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-generic318";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-generic318";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-perf317";
+} from "./site-sections.js?v=20261221-generic318";
 import {
   getInitials,
   identityLabel,
@@ -17,7 +17,7 @@ import {
   validateDisplayName,
   validateUsername,
 } from "./profile-utils.js?v=20261221-username-labels";
-import "./brand.js?v=20261221-perf317";
+import "./brand.js?v=20261221-generic318";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
 import { TABLES, EXTERNAL_URLS, LISTENING } from "./config.js";
@@ -1828,13 +1828,13 @@ function createBusPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">BUS MANAGEMENT</p>
       <h2>Bus timings</h2>
-      <p>One departure per line: <code>06:00 LNMIIT &gt; Raja Park</code>. Weekday lines run Monday to Friday and weekend lines Saturday to Sunday unless you add days, e.g. <code>07:00 LNMIIT &gt; Ajmeri Gate (Mon)</code>.</p>
+      <p>One departure per line: <code>06:00 Campus &gt; Raja Park</code>. Weekday lines run Monday to Friday and weekend lines Saturday to Sunday unless you add days, e.g. <code>07:00 Campus &gt; Ajmeri Gate (Mon)</code>.</p>
     </div>
     <form id="busSettingsForm" class="bus-admin-form">
       <details class="admin-collapsible"><summary>Bus departures editor</summary>
       <div class="bus-admin-columns">
-        <label class="bus-admin-field"><span>Weekday departures <small>Mon–Fri</small></span><textarea id="busWeekdayText" rows="18" spellcheck="false" placeholder="06:00 LNMIIT > Raja Park"></textarea></label>
-        <label class="bus-admin-field"><span>Weekend departures <small>Sat–Sun</small></span><textarea id="busWeekendText" rows="18" spellcheck="false" placeholder="07:00 LNMIIT > Ajmeri Gate"></textarea></label>
+        <label class="bus-admin-field"><span>Weekday departures <small>Mon–Fri</small></span><textarea id="busWeekdayText" rows="18" spellcheck="false" placeholder="06:00 Campus > Raja Park"></textarea></label>
+        <label class="bus-admin-field"><span>Weekend departures <small>Sat–Sun</small></span><textarea id="busWeekendText" rows="18" spellcheck="false" placeholder="07:00 Campus > Ajmeri Gate"></textarea></label>
       </div></details>
       <div class="mess-admin-actions">
         <button type="submit" class="admin-primary-btn">Save bus timings</button>

@@ -6,7 +6,7 @@ const clubs = [
   ["tech", "Finlogue", "Finance and fintech", "Financial literacy, markets, and technology-driven finance."],
   ["tech", "Phoenix", "Robotics", "Robotics projects, design, and hands-on engineering."],
   ["tech", "Qbit", "Quantum computing", "Quantum concepts, algorithms, and emerging computation."],
-  ["tech", "TEDxLNMIIT", "Ideas and public dialogue", "Independent talks and conversations around ideas worth spreading."],
+  ["tech", "TEDx", "Ideas and public dialogue", "Independent talks and conversations around ideas worth spreading."],
   ["cultural", "Aaveg", "Street theatre", "Performance-led social awareness and campus expression."],
   ["cultural", "Capriccio", "Music", "Vocal and instrumental music, performances, and practice."],
   ["cultural", "Eminence", "Fashion", "Fashion, styling, and stage presentation."],

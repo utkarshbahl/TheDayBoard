@@ -61,7 +61,7 @@ export const PUSH = {
   // tab returning to the foreground (load-time check is not throttled).
   swUpdateCheckMs: 5 * 60 * 1000,
 };
-// Weather is always LNMIIT, Jamdoli, Jaipur only (official coordinates
+// Weather is always campus only (official coordinates
 // 26.93641, 75.92381) — never the visitor's location.
 export const WEATHER = {
   latitude: 26.93641,
@@ -95,7 +95,7 @@ export const EXTERNAL_URLS = {
 };
 // Bus Live Share: opt-in rider location, no history kept.
 export const BUS_LIVE = {
-  routes: ["LNMIIT \u2192 Raja Park", "LNMIIT \u2192 Ajmeri Gate", "Raja Park \u2192 LNMIIT", "Ajmeri Gate \u2192 LNMIIT"],
+  routes: ["Campus \u2192 Raja Park", "Campus \u2192 Ajmeri Gate", "Raja Park \u2192 Campus", "Ajmeri Gate \u2192 Campus"],
   expiryMs: 90 * 60 * 1000,
   staleMs: 2 * 60 * 1000,
   pollMs: 15 * 1000,

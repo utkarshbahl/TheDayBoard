@@ -2,7 +2,7 @@ const PAGES = [
   { title: "Home", subtitle: "Campus services and shortcuts", href: "/", kind: "Page" },
   { title: "Laundry Status", subtitle: "Live collection token & My Token Watcher", href: "/laundry", kind: "Service", key: "laundry" },
   { title: "Mess Menu", subtitle: "Today's meal & weekly dining timetable", href: "/mess-menu", kind: "Service", key: "mess" },
-  { title: "Bus Timings", subtitle: "LNMIIT, Raja Park & Ajmeri Gate departures", href: "/bus-timings", kind: "Service", key: "bus" },
+  { title: "Bus Timings", subtitle: "Campus, Raja Park & Ajmeri Gate departures", href: "/bus-timings", kind: "Service", key: "bus" },
   { title: "Academics", subtitle: "Curriculum, grade tracker & SGPA / CGPA", href: "/curriculum", kind: "Academics", key: "curriculum" },
   { title: "Campus Map", subtitle: "Campus buildings & landmarks", href: "/campus-map", kind: "Service", key: "campus-map" },
   { title: "Placements", subtitle: "Batch 2027 placement stats & company tracker", href: "/placements", kind: "Service", key: "placements" },
@@ -15,7 +15,7 @@ const PAGES = [
 ];
 
 const CLUB_ITEMS = [
-  "Astronomy", "Cipher", "Cybros", "E-Cell", "Finlogue", "Phoenix", "Qbit", "TEDxLNMIIT",
+  "Astronomy", "Cipher", "Cybros", "E-Cell", "Finlogue", "Phoenix", "Qbit", "TEDx",
   "Aaveg", "Capriccio", "Eminence", "Fundoo", "Imagination", "Insignia", "Rendition", "Sankalp", "Vignette",
   "Badminton", "Basketball", "Carrom", "Chess", "Cricket", "Football", "Kabaddi", "Lawn Tennis", "Squash", "Table Tennis", "Volleyball", "Zenith",
 ].map((name) => ({

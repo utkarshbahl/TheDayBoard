@@ -1,6 +1,6 @@
-import { ADMIN_ALL_TABS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js?v=20261221-perf317";
+import { ADMIN_ALL_TABS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js?v=20261221-generic318";
 
-import { HEADER_ACTIONS } from "./site-sections.js?v=20261221-perf317";
+import { HEADER_ACTIONS } from "./site-sections.js?v=20261221-generic318";
 
 const pageFile = () => location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 const isAdmin = document.body.classList.contains("admin-page");
