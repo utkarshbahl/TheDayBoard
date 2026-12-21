@@ -43,9 +43,11 @@ export const STORAGE_KEYS = {
   pushSync: "thedayboard-push-sync-v1",
   swLastUpdateCheck: "thedayboard-sw-update-check-v1",
   wallpaper: "thedayboard-site-wallpaper-v1",
+  wallpaperPersonal: "thedayboard-personal-wallpaper-v1",
   customisation: "thedayboard-site-customisation-v1",
 };
-// Sitewide wallpaper presets (set in Admin -> Customisation) (visuals live in styles/tokens.css).
+// Wallpaper presets: Admin sets the site default; each person may
+// override it in Profile (null = site default). Visuals in tokens.css.
 export const WALLPAPER_THEMES = [
   { id: "doodle", label: "Doodle" },
   { id: "plain", label: "Plain" },

@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-pushlist302";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-pushlist302";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-wallpaper303";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-wallpaper303";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-pushlist302";
+} from "./site-sections.js?v=20261221-wallpaper303";
 import {
   getInitials,
   identityLabel,
@@ -17,11 +17,11 @@ import {
   validateDisplayName,
   validateUsername,
 } from "./profile-utils.js?v=20261221-username-labels";
-import "./brand.js?v=20261221-pushlist302";
+import "./brand.js?v=20261221-wallpaper303";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
 import { TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES } from "./config.js";
-import { applyCustomisation, applyWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-pushlist302";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-wallpaper303";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -458,11 +458,12 @@ async function loadFeaturePanel(id) {
 }
 
 
-// --- Customisation (sitewide, Admin-set for everyone) -----------------
+// --- Customisation (Admin default wallpaper + sitewide choices) -----
 let siteCustomisationState = {
   wallpaperTheme: DEFAULT_WALLPAPER_THEME,
   customisation: { ...DEFAULT_CUSTOMISATION },
 };
+let wallpaperStats = null;
 
 function renderCustomisationAdmin() {
   const wallpaperGrid = byId("adminWallpaperGrid");
@@ -482,6 +483,16 @@ function renderCustomisationAdmin() {
       button.addEventListener("click", () => void chooseSiteWallpaper(theme.id));
       return button;
     }));
+  }
+  const statsHost = byId("adminWallpaperStats");
+  if (statsHost) {
+    if (!wallpaperStats) statsHost.textContent = "Personal wallpaper counts could not be loaded.";
+    else {
+      const counts = new Map(wallpaperStats.map((row) => [row.wallpaper_theme, Number(row.users) || 0]));
+      const parts = [`Site default: ${counts.get("site-default") || 0}`];
+      for (const theme of WALLPAPER_THEMES) parts.push(`${theme.label}: ${counts.get(theme.id) || 0}`);
+      statsHost.textContent = `People using — ${parts.join(" · ")}`;
+    }
   }
   const groupsHost = byId("adminCustomisationGroups");
   if (groupsHost) {
@@ -521,16 +532,16 @@ async function saveSiteCustomisation(message) {
   ]);
   if (message) message.textContent = error
     ? `Could not save: ${error.message}`
-    : "Saved for everyone. Open pages pick it up on their next load.";
+    : "Saved. People with their own wallpaper keep theirs; everyone else picks this up on next load.";
   return error;
 }
 
 async function chooseSiteWallpaper(themeId) {
   const previous = siteCustomisationState.wallpaperTheme;
-  siteCustomisationState.wallpaperTheme = applyWallpaperTheme(themeId);
+  siteCustomisationState.wallpaperTheme = applySiteWallpaperTheme(themeId);
   renderCustomisationAdmin();
   if (await saveSiteCustomisation(byId("adminCustomisationMessage"))) {
-    siteCustomisationState.wallpaperTheme = applyWallpaperTheme(previous);
+    siteCustomisationState.wallpaperTheme = applySiteWallpaperTheme(previous);
     renderCustomisationAdmin();
   }
 }
@@ -546,11 +557,13 @@ async function chooseSiteCustomisation(groupId, optionId) {
 }
 
 async function loadCustomisationAdmin() {
+  const { data: stats, error: statsError } = await supabase.rpc("admin_wallpaper_theme_stats");
+  wallpaperStats = statsError ? null : (stats ?? []);
   const loaded = await loadSiteCustomisation(supabase);
   if (loaded) siteCustomisationState = loaded;
   else {
     siteCustomisationState = {
-      wallpaperTheme: normalizeWallpaperTheme(document.documentElement.dataset.wallpaper),
+      wallpaperTheme: normalizeWallpaperTheme(localStorage.getItem("thedayboard-site-wallpaper-v1")),
       customisation: normalizeCustomisation(Object.fromEntries(
         CUSTOMISATION_GROUPS.map((group) => [group.id, document.documentElement.dataset[group.id]]),
       )),
@@ -568,7 +581,7 @@ function createCustomisationPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">WEBSITE LOOK</p>
       <h2>Customisation</h2>
-      <p>One look for the entire website, for everyone. Every choice applies instantly here and saves for all visitors, in light and dark mode.</p>
+      <p>Default look for the entire website. The wallpaper is the site default — anyone can pick their own in Profile. Every other choice applies to everyone, in light and dark mode.</p>
     </div>
     <div class="customisation-preview" aria-hidden="true">
       <span class="customisation-preview-dot"></span>
@@ -577,8 +590,9 @@ function createCustomisationPanel() {
       <span class="customisation-preview-link">Accent link</span>
     </div>
     <div class="customisation-group">
-      <div class="customisation-group-head"><strong>Wallpaper theme</strong><small>Preset background for the whole site.</small></div>
-      <div class="wallpaper-theme-grid" id="adminWallpaperGrid" role="group" aria-label="Wallpaper theme"></div>
+      <div class="customisation-group-head"><strong>Default wallpaper theme</strong><small>For everyone who has not picked their own in Profile.</small></div>
+      <div class="wallpaper-theme-grid" id="adminWallpaperGrid" role="group" aria-label="Default wallpaper theme"></div>
+      <p class="settings-admin-message" id="adminWallpaperStats" role="status"></p>
     </div>
     <div id="adminCustomisationGroups"></div>
     <div class="customisation-actions">
@@ -592,13 +606,13 @@ function createCustomisationPanel() {
       customisation: { ...siteCustomisationState.customisation },
     };
     siteCustomisationState = {
-      wallpaperTheme: applyWallpaperTheme(DEFAULT_WALLPAPER_THEME),
+      wallpaperTheme: applySiteWallpaperTheme(DEFAULT_WALLPAPER_THEME),
       customisation: applyCustomisation(DEFAULT_CUSTOMISATION),
     };
     renderCustomisationAdmin();
     if (await saveSiteCustomisation(byId("adminCustomisationMessage"))) {
       siteCustomisationState = {
-        wallpaperTheme: applyWallpaperTheme(previous.wallpaperTheme),
+        wallpaperTheme: applySiteWallpaperTheme(previous.wallpaperTheme),
         customisation: applyCustomisation(previous.customisation),
       };
       renderCustomisationAdmin();

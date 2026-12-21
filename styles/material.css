@@ -2008,3 +2008,16 @@ html body .dayboard-quick-nav a,html body .dayboard-quick-nav a:hover,html body 
 
 /* Top nav tabs: all capital (central token) */
 html body .nav-links a{text-transform:var(--nav-tab-transform)}
+/* Wallpaper preset picker (Profile personal + Admin default; central tokens only) */
+.wallpaper-theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--space-12) * 2),1fr));gap:var(--space-3)}
+.wallpaper-theme-choice{display:grid;gap:var(--space-2);padding:var(--space-2);border:var(--border-width) solid var(--line);border-radius:var(--radius-md);background:var(--glass-fill);color:var(--ink);font:700 var(--text-sm) var(--font-sans);cursor:pointer;text-align:center}
+.wallpaper-theme-choice:hover,.wallpaper-theme-choice:focus-visible{border-color:var(--glass-border-hover);outline:none}
+.wallpaper-theme-choice[aria-pressed="true"]{border-color:var(--accent);box-shadow:var(--glass-highlight),var(--glass-shadow)}
+.wallpaper-theme-swatch{display:block;height:var(--wallpaper-swatch-height);border-radius:var(--radius-sm);border:var(--border-width) solid var(--glass-border)}
+.wallpaper-theme-swatch[data-wallpaper-swatch="doodle"]{background:var(--wallpaper-preview-doodle)}
+.wallpaper-theme-swatch[data-wallpaper-swatch="plain"]{background:var(--wallpaper-preview-plain)}
+.wallpaper-theme-swatch[data-wallpaper-swatch="sky"]{background:var(--wallpaper-preview-sky)}
+.wallpaper-theme-swatch[data-wallpaper-swatch="sage"]{background:var(--wallpaper-preview-sage)}
+.wallpaper-theme-swatch[data-wallpaper-swatch="blush"]{background:var(--wallpaper-preview-blush)}
+.wallpaper-theme-grid{grid-auto-rows:var(--grid-uniform-rows)}
+

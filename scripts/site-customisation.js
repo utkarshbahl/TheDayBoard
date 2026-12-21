@@ -1,7 +1,7 @@
-// Sitewide customisation set in Admin -> Customisation. The same
-// wallpaper + choices apply to everyone (signed in or out); the last
-// known values are cached locally so site-shell.js can paint them
-// before first paint on the next visit.
+// Customisation set in Admin -> Customisation. The wallpaper there is
+// the site default: a person's own Profile choice overrides it for
+// them only. The other choices apply to everyone. Last known values
+// are cached locally so site-shell.js can paint before first paint.
 import {
   CUSTOMISATION_GROUPS,
   DEFAULT_CUSTOMISATION,
@@ -16,10 +16,44 @@ export function normalizeWallpaperTheme(value) {
   return WALLPAPER_THEMES.some((theme) => theme.id === value) ? value : DEFAULT_WALLPAPER_THEME;
 }
 
-export function applyWallpaperTheme(value) {
+export function normalizePersonalWallpaperTheme(value) {
+  return WALLPAPER_THEMES.some((theme) => theme.id === value) ? value : null;
+}
+
+function cachedWallpaper(key) {
+  try { return normalizePersonalWallpaperTheme(localStorage.getItem(key)); } catch { return null; }
+}
+
+export function cachedSiteWallpaperTheme() {
+  return cachedWallpaper(STORAGE_KEYS.wallpaper) ?? DEFAULT_WALLPAPER_THEME;
+}
+
+export function cachedPersonalWallpaperTheme() {
+  return cachedWallpaper(STORAGE_KEYS.wallpaperPersonal);
+}
+
+function paintWallpaper() {
+  document.documentElement.dataset.wallpaper =
+    cachedPersonalWallpaperTheme() ?? cachedSiteWallpaperTheme();
+}
+
+// Admin default: stored for everyone; a personal override still wins
+// on this device.
+export function applySiteWallpaperTheme(value) {
   const theme = normalizeWallpaperTheme(value);
-  document.documentElement.dataset.wallpaper = theme;
   try { localStorage.setItem(STORAGE_KEYS.wallpaper, theme); } catch {}
+  paintWallpaper();
+  return theme;
+}
+
+// Personal override: null clears it and falls back to the Admin default.
+export function applyPersonalWallpaperTheme(value) {
+  const theme = normalizePersonalWallpaperTheme(value);
+  try {
+    if (theme) localStorage.setItem(STORAGE_KEYS.wallpaperPersonal, theme);
+    else localStorage.removeItem(STORAGE_KEYS.wallpaperPersonal);
+  } catch {}
+  paintWallpaper();
   return theme;
 }
 
@@ -44,7 +78,7 @@ export function applyCustomisation(value) {
 
 export function applySiteCustomisation(settings = {}) {
   return {
-    wallpaperTheme: applyWallpaperTheme(settings[SITE_SETTING_KEYS.wallpaperTheme]),
+    wallpaperTheme: applySiteWallpaperTheme(settings[SITE_SETTING_KEYS.wallpaperTheme]),
     customisation: applyCustomisation(settings[SITE_SETTING_KEYS.customisation]),
   };
 }

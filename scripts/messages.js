@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-pushlist302";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-wallpaper303";
 import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-username-labels";
 import { TABLES, TIMEOUTS, MESSAGES } from "./config.js";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
