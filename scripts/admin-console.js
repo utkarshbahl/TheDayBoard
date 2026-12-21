@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-dock315";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-dock315";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-bg316";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-bg316";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-dock315";
+} from "./site-sections.js?v=20261221-bg316";
 import {
   getInitials,
   identityLabel,
@@ -17,7 +17,7 @@ import {
   validateDisplayName,
   validateUsername,
 } from "./profile-utils.js?v=20261221-username-labels";
-import "./brand.js?v=20261221-dock315";
+import "./brand.js?v=20261221-bg316";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
 import { TABLES, EXTERNAL_URLS, LISTENING } from "./config.js";
@@ -2433,6 +2433,14 @@ function createVisibilityPanel() {
       <button type="button" id="pauseAllSectionsBtn" class="admin-danger-btn">Pause all public sections</button>
       <button type="button" id="showAllSectionsBtn">Make all sections public</button>
     </div>
+    <form id="backgroundColorsForm" class="page-notices-card">
+      <div class="settings-group-heading"><h3>Background colour</h3><p>Any colour for Light and Dark mode, applied sitewide for everyone.</p></div>
+      <div class="page-notices-grid">
+        <label>Light background<input id="backgroundLightInput" type="color" value="#f2ead8"></label>
+        <label>Dark background<input id="backgroundDarkInput" type="color" value="#17181a"></label>
+      </div>
+      <div class="settings-admin-actions"><button type="submit" class="admin-primary-btn">Save background</button><button type="button" id="backgroundResetBtn">Reset defaults</button><p id="backgroundColorsMessage" class="settings-admin-message" role="status"></p></div>
+    </form>
     <div class="section-visibility-list"></div>
     <p class="section-visibility-message" role="status"></p>
     <form id="pageNoticesForm" class="page-notices-card">
@@ -2489,9 +2497,12 @@ function createVisibilityPanel() {
   });
 
   byId("pageNoticesForm").addEventListener("submit", savePageNotices);
+  byId("backgroundColorsForm").addEventListener("submit", saveBackgroundColors);
+  byId("backgroundResetBtn").addEventListener("click", () => { byId("backgroundLightInput").value = "#f2ead8"; byId("backgroundDarkInput").value = "#17181a"; byId("backgroundColorsForm").requestSubmit(); });
   addSubpageChips(panel, [["pages","Page access"],["notices","Page notices"],["features","Split & Home"]], (page) => {
     panel.querySelector(".admin-data-actions").hidden = page !== "pages";
     panel.querySelector(".section-visibility-list").hidden = page !== "pages";
+    byId("backgroundColorsForm").hidden = page !== "pages";
     panel.querySelector(".section-visibility-message").hidden = page !== "pages";
     byId("pageNoticesForm").hidden = page !== "notices";
     panel.querySelectorAll(".feature-admin").forEach((el) => { el.hidden = page !== "features"; });
@@ -2554,6 +2565,30 @@ async function loadVisibility(panel) {
     themeButton.dataset.isPublic = String(enabled);
     themeButton.disabled = false;
   }
+  const { data: bgRows } = await supabase.from(TABLES.siteSettings).select("key,value").in("key", ["background_light", "background_dark"]);
+  const bg = Object.fromEntries((bgRows ?? []).map((r) => [r.key, r.value]));
+  const valid = (v, d) => /^#[0-9a-f]{6}$/i.test(v || "") ? v : d;
+  byId("backgroundLightInput").value = valid(bg.background_light, "#f2ead8");
+  byId("backgroundDarkInput").value = valid(bg.background_dark, "#17181a");
+}
+
+async function saveBackgroundColors(event) {
+  event.preventDefault();
+  const light = byId("backgroundLightInput").value;
+  const dark = byId("backgroundDarkInput").value;
+  const msg = byId("backgroundColorsMessage");
+  msg.textContent = "Saving...";
+  const error = await saveSiteSettingsPairs([
+    { key: "background_light", value: light },
+    { key: "background_dark", value: dark },
+  ]);
+  if (error) { msg.textContent = `Could not save background: ${error.message}`; return; }
+  try { localStorage.setItem("dayboard-background-v1", JSON.stringify({ light, dusk: dark })); } catch {}
+  const theme = document.documentElement.dataset.theme === "dusk" ? "dusk" : "light";
+  const color = theme === "dusk" ? dark : light;
+  document.documentElement.style.setProperty("--paper", color);
+  document.documentElement.style.backgroundColor = color;
+  msg.textContent = "Background saved for everyone.";
 }
 
 async function updateThemeAvailability(panel, button) {

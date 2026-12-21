@@ -30,7 +30,7 @@
     console.error("Theme preference could not be read.", error);
   }
   root.dataset.theme = theme;
-  root.style.backgroundColor = theme === "dusk" ? "#000000" : "#f2ead8"; // ui-rules-ignore: pre-paint literals matching --paper tokens
+  root.style.backgroundColor = theme === "dusk" ? "#17181a" : "#f2ead8"; // ui-rules-ignore: pre-paint literals matching --paper tokens
   root.style.colorScheme = theme === "dusk" ? "dark" : "light";
   root.classList.add("enhanced-ui");
   const syncToggle = () => {

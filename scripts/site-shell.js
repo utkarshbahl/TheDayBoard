@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-dock315" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-dock315" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-dock315" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-bg316" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-bg316" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-bg316" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -26,6 +26,10 @@
   const LOGO = "assets/thedayboard-logo.svg?v=20261219-bold-sans";
   const ICON = "assets/thedayboard-logo-square.svg?v=20261219-bold-sans";
 
+  const BACKGROUND_CACHE_KEY = "dayboard-background-v1";
+  const validColor = (v) => /^#[0-9a-f]{6}$/i.test(v || "") ? v.toLowerCase() : null;
+  const cachedBackgrounds = () => { try { return JSON.parse(localStorage.getItem(BACKGROUND_CACHE_KEY) || "{}"); } catch { return {}; } };
+  const cachedBackground = (theme) => validColor(cachedBackgrounds()[theme]) || THEME_COLORS[theme];
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
     if (!minimal) root.classList.add("auth-check-pending");
@@ -36,9 +40,7 @@
         theme = "light";
         root.dataset.themeEnabled = "false";
       }
-      const cachedSections = minimal
-        ? null
-        : localStorage.getItem("dayboard-section-visibility-v1");
+      const cachedSections = localStorage.getItem("dayboard-section-visibility-v1");
       if (cachedSections) {
         const rows = JSON.parse(cachedSections);
         if (Array.isArray(rows)) {
@@ -62,7 +64,8 @@
         ? "home" : "hidden";
     // Paint the page background before CSS loads so the status-bar /
     // Dynamic Island strip never starts black in dusk (or white in light).
-    root.style.backgroundColor = THEME_COLORS[theme];
+    root.style.backgroundColor = cachedBackground(theme);
+    root.style.setProperty("--paper", cachedBackground(theme));
     root.style.colorScheme = theme === "dusk" ? "dark" : "light";
     root.classList.add("enhanced-ui");
     const syncToggle = () => {
@@ -86,18 +89,19 @@
   // bar itself is black-translucent via static metas in every HTML
   // head (iOS reads those at install/launch; JS-injected ones were
   // ignored and left an opaque black bar over the page).
-  const THEME_COLORS = { light: "#f2ead8", dusk: "#000000" }; // ui-rules-ignore: theme-color literals; match --paper tokens
+  const THEME_COLORS = { light: "#f2ead8", dusk: "#17181a" }; // ui-rules-ignore: theme-color literals; match --paper tokens
   const syncThemeColor = () => {
     const root = document.documentElement;
     const theme = root.dataset.theme === "dusk" ? "dusk" : "light";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = THEME_COLORS[theme];
+    if (meta) meta.content = cachedBackground(theme);
     // color-scheme must name ONLY the active theme: "light dark" lets
     // iOS Safari tint its top/bottom chrome from the phone's OS scheme,
     // so a light-mode phone showed white bars around the dusk site.
     const scheme = document.querySelector('meta[name="color-scheme"]');
     if (scheme) scheme.content = theme === "dusk" ? "dark" : "light";
-    root.style.backgroundColor = THEME_COLORS[theme];
+    root.style.backgroundColor = cachedBackground(theme);
+    root.style.setProperty("--paper", cachedBackground(theme));
     root.style.colorScheme = theme === "dusk" ? "dark" : "light";
   };
 
@@ -132,7 +136,7 @@
       ['meta[name="twitter:image"]', `<meta name="twitter:image" content="${shareImage}">`],
     ].filter(([selector]) => !document.querySelector(selector)).map(([, tag]) => tag).join("");
     document.write(
-      `<meta name="theme-color" content="${THEME_COLORS[document.documentElement.dataset.theme] || THEME_COLORS.light}">` +
+      `<meta name="theme-color" content="${cachedBackground(document.documentElement.dataset.theme)}">` +
         `<meta name="color-scheme" content="${document.documentElement.dataset.theme === "dusk" ? "dark" : "light"}">` +
         `<link rel="icon" href="${ICON}" type="image/svg+xml">` +
         `<link rel="icon" href="/api/app-icon?size=192" type="image/png" sizes="192x192">` +
@@ -144,10 +148,10 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-dock315">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-dock315">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-dock315">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-dock315">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-bg316">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-bg316">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-bg316">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-bg316">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"conservative"}]})}<\/script>`
     );
     syncThemeColor();
@@ -394,13 +398,24 @@
     // expand at the top or on scroll up (Instagram-style).
     let lastScrollY = window.scrollY || 0;
     let dockTicking = false;
+    let navCompact = false;
     const syncDockSize = () => {
       dockTicking = false;
+      if (root.classList.contains("keyboard-open")) return;
       const y = Math.max(0, window.scrollY || 0);
-      if (y < 24) root.classList.remove("dock-compact");
-      else if (y > lastScrollY + 6 && y > 90) root.classList.add("dock-compact");
-      else if (y < lastScrollY - 6) root.classList.remove("dock-compact");
-      lastScrollY = y;
+      const delta = y - lastScrollY;
+      // Hysteresis: only flip on a deliberate scroll, never on the
+      // 1-2px jitter / rubber-banding that made the dock jump upward.
+      let next = navCompact;
+      if (y < 24) next = false;
+      else if (delta > 14 && y > 110) next = true;
+      else if (delta < -14) next = false;
+      if (next !== navCompact) {
+        navCompact = next;
+        root.classList.toggle("dock-compact", next);
+        root.classList.toggle("nav-compact", next);
+      }
+      if (Math.abs(delta) > 4) lastScrollY = y;
     };
     window.addEventListener("scroll", () => {
       if (!dockTicking) { dockTicking = true; requestAnimationFrame(syncDockSize); }

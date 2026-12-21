@@ -1,10 +1,10 @@
 import "./site-chrome.js?v=1";
 import "./section-visibility.js?v=20261219-live";
-import "./brand.js?v=20261221-dock315";
+import "./brand.js?v=20261221-bg316";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-dock315";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-dock315";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-bg316";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-bg316";
 import {
   clearCachedProfile,
   getInitials,
@@ -29,7 +29,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261221-dock315").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261221-bg316").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -41,13 +41,13 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261221-dock315").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261221-bg316").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261221-dock315").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261221-bg316").catch(() => null); });
 
 
 const getUserName = (session, profile = null) => {
@@ -516,6 +516,23 @@ async function loadNavigationOrder() {
   writeLocalSetting(NAV_ORDER_CACHE_KEY, order.join(","));
 }
 
+async function loadBackgroundColors() {
+  const supabase = await supabasePromise;
+  if (!supabase) return;
+  const { data, error } = await supabase.from("site_settings").select("key,value")
+    .in("key", ["background_light", "background_dark"]);
+  if (error) { console.error("Background colours could not be loaded.", error); return; }
+  const map = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
+  const valid = (v) => /^#[0-9a-f]{6}$/i.test(v || "") ? v.toLowerCase() : null;
+  const colors = { light: valid(map.background_light) || "#f2ead8", dusk: valid(map.background_dark) || "#17181a" };
+  try { localStorage.setItem("dayboard-background-v1", JSON.stringify(colors)); } catch {}
+  const theme = root.dataset.theme === "dusk" ? "dusk" : "light";
+  root.style.setProperty("--paper", colors[theme]);
+  root.style.backgroundColor = colors[theme];
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = colors[theme];
+}
+
 async function applyThemeAvailability() {
   const supabase = await supabasePromise;
   if (!supabase) return;
@@ -669,6 +686,7 @@ async function initializeAuthentication() {
 }
 
 void loadNavigationOrder().catch((error) => console.error("Navigation order could not be loaded.", error));
+void loadBackgroundColors().catch((error) => console.error("Background colours could not be loaded.", error));
 void applyThemeAvailability().catch((error) => console.error("Theme availability could not be loaded.", error));
 void initializeAuthentication().catch((error) => {
   console.error("Authentication state could not be loaded.", error);

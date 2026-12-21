@@ -1,6 +1,6 @@
-import { ADMIN_ALL_TABS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js?v=20261221-dock315";
+import { ADMIN_ALL_TABS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js?v=20261221-bg316";
 
-import { HEADER_ACTIONS } from "./site-sections.js?v=20261221-dock315";
+import { HEADER_ACTIONS } from "./site-sections.js?v=20261221-bg316";
 
 const pageFile = () => location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 const isAdmin = document.body.classList.contains("admin-page");
@@ -109,11 +109,12 @@ function installQuickNavigation() {
   nav.className = "dayboard-quick-nav";
   nav.setAttribute("aria-label", "Quick navigation");
   const current = pageFile();
+  const hiddenSections = new Set((document.documentElement.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
   QUICK_NAVIGATION.forEach(({ path, label, iconPath, featureKey, activePaths = [] }) => {
     const link = document.createElement("a");
     link.className = "nav-link";
     link.href = path;
-    if (featureKey) link.dataset.feature = featureKey;
+    if (featureKey) { link.dataset.feature = featureKey; link.hidden = !isAdmin && hiddenSections.has(featureKey); }
     link.setAttribute("aria-label", label);
     link.title = label;
     const icon = svgIcon(iconPath);
