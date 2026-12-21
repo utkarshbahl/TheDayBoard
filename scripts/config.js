@@ -237,7 +237,7 @@ export const GAMES = {
   profileLookupTimeoutMs: 4000,
   // Sentence bank: scripts/games-sentences.js (Games page only).
 };
-export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000, messageActionsHideMs: 900 };
+export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000, messageActionsHideMs: 3000 };
 export const LIMITS = { messagePageSize: 50, searchResults: 20 };
 if (typeof window !== "undefined") {
   window.DayBoardConfig = { TABLES, STORAGE_KEYS, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, TIMEOUTS, LIMITS, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };

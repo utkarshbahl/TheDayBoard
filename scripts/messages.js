@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-deadflash288";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-actions289";
 import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-username-labels";
 import { TABLES, TIMEOUTS } from "./config.js";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
@@ -691,11 +691,13 @@ if (list) {
       article.append(actions);
       let hideActionsTimer = null;
       const keepActions = () => { clearTimeout(hideActionsTimer); article.classList.add("show-actions"); };
-      const scheduleHideActions = () => { clearTimeout(hideActionsTimer); hideActionsTimer = setTimeout(() => { if (!article.matches(":focus-within")) article.classList.remove("show-actions"); }, TIMEOUTS.messageActionsHideMs); };
+      const scheduleHideActions = () => { clearTimeout(hideActionsTimer); hideActionsTimer = setTimeout(() => { if (article.matches(":hover") || article.matches(":focus-within")) { scheduleHideActions(); return; } article.classList.remove("show-actions"); }, TIMEOUTS.messageActionsHideMs); };
       article.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") keepActions(); });
-      article.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") scheduleHideActions(); });
+      article.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") keepActions(); });
+      article.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !article.contains(e.relatedTarget)) scheduleHideActions(); });
       actions.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") keepActions(); });
-      actions.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") scheduleHideActions(); });
+      actions.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") keepActions(); });
+      actions.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !article.contains(e.relatedTarget)) scheduleHideActions(); });
       article.addEventListener("focusin", keepActions);
       article.addEventListener("focusout", (e) => { if (!article.contains(e.relatedTarget)) scheduleHideActions(); });
       let pressTimer = null;
@@ -910,6 +912,7 @@ if (list) {
         const sourceState = `${message.body}|${message.edited_at || ""}|${message.deleted_at || ""}|${attachmentState}`;
         if (existing.dataset.sourceState !== sourceState) {
           const replacement = createMessageBubble(message, false, peerLastReadAt);
+          if (existing.classList.contains("show-actions")) replacement.classList.add("show-actions");
           existing.replaceWith(replacement); existingMessages.set(id, replacement);
         }
         return;
@@ -1156,7 +1159,9 @@ if (list) {
             const { data } = await supabase.from("direct_messages").select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at,reply_to_id,attachment_path,attachment_name,attachment_type,attachment_size").eq("id", message.id).maybeSingle();
             if (data && currentId === data.conversation_id) {
               await loadMessageAttachments([data]); await loadReplyContexts([data]);
-              bubble.replaceWith(createMessageBubble(data));
+              const replacement = createMessageBubble(data);
+              if (bubble.classList.contains("show-actions")) replacement.classList.add("show-actions");
+              bubble.replaceWith(replacement);
             }
           }
           void renderThread();
