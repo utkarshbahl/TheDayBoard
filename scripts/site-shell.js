@@ -124,7 +124,7 @@
         `<link rel="stylesheet" href="styles/tokens.css?v=20261221-select">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261221-fullwidth">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-glow360">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-fullwidth">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-nostatcards">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();

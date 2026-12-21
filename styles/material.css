@@ -1316,7 +1316,6 @@ body .club-card,
 body .eatery-card,
 body .dashboard-card,
 body .desk-card,
-body .data-monitor-card,
 body .admin-pulse-card,
 body .admin-modal-card,
 body .crop-modal-card,
@@ -1350,8 +1349,7 @@ html[data-theme="dusk"] body .club-card,
 html[data-theme="dusk"] body .eatery-card,
 html[data-theme="dusk"] body .dashboard-card,
 html[data-theme="dusk"] body .desk-card,
-html[data-theme="dusk"] body .data-monitor-card,
-html[data-theme="dusk"] body .admin-pulse-card,
+html[data-theme="dusk"] html[data-theme="dusk"] body .admin-pulse-card,
 html[data-theme="dusk"] body .admin-modal-card,
 html[data-theme="dusk"] body .crop-modal-card,
 html[data-theme="dusk"] body .profile-form-card,
@@ -1792,7 +1790,7 @@ body .dayboard-quick-nav{-webkit-backdrop-filter:var(--rail-glass-blur);backdrop
 /* Rounder edges everywhere: radius tokens increased in tokens.css;
    these explicit surfaces had hardcoded radii, now token-driven. */
 body .nav,body .dayboard-quick-nav{border-radius:var(--radius-xl)}
-body .service-card,body .signin-card,body .split-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .eatery-card,body .dashboard-card,body .desk-card,body .data-monitor-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .survey-card,body .survey-result-card,body .page-notices-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .landmark-card,body .map-frame,body .people-search,body .people-result,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
+body .service-card,body .signin-card,body .split-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .eatery-card,body .dashboard-card,body .desk-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .survey-card,body .survey-result-card,body .page-notices-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .landmark-card,body .map-frame,body .people-search,body .people-result,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
 body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{border-radius:var(--radius-md)}
 
 /* Concentric segmented controls: outer radius = inner pill radius + padding */
@@ -1808,7 +1806,7 @@ body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),b
    primary/active/destructive/constructive controls keep solid fills. */
 body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 body .course-panel-heading,body .menu-day-header,body .route-group-header,body .schedule thead th,body .menu thead th,body .grade-tracker-table th,body .curriculum-compare-side>header,body .token-card,body .next-meal-card,body .sgpa-result,body .staff-section,body .academic-calendar,body .eatery-card-featured,body .service-card-featured,body .notice-card-featured,body .message-bubble.is-mine,body .date-tooltip{background:var(--glass);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-body .admin-modal-card,body .people-search,body .people-result,body .message-bubble,body .conversation-item,body .split-card,body .survey-card,body .club-card,body .eatery-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .data-monitor-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .admin-modal-card,body .people-search,body .people-result,body .message-bubble,body .conversation-item,body .split-card,body .survey-card,body .club-card,body .eatery-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 
 /* Overlays: clear glass, stronger blur + slight opacity for readable text */
 html body .campus-dropdown,html body .cmdk-dialog,html body .admin-modal-card,html body .crop-modal-card,html body .dayboard-message-toast,html body .dayboard-quick-nav .dayboard-nav-label,html body .date-tooltip,html body .message-actions summary,html body .message-actions button{background:var(--glass-overlay);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur-overlay);backdrop-filter:var(--glass-blur-overlay)}

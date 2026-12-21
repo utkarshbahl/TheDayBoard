@@ -4,14 +4,14 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261221-statusbar">
   <title>Lost &amp; Found | TheDayBoard</title>
   <meta name="description" content="Report lost and found items on campus.">
-  <script src="scripts/site-shell.js?v=20261221-fullwidth" data-shell="head"></script>
+  <script src="scripts/site-shell.js?v=20261221-nostatcards" data-shell="head"></script>
   
   
   <link rel="stylesheet" href="styles/home.css?v=8"><link rel="stylesheet" href="styles/lost-found.css?v=20261221-fullwidth">
 </head>
 <body>
-  <script src="scripts/site-shell.js?v=20261221-fullwidth" data-shell="loader"></script><main>
-    <script src="scripts/site-shell.js?v=20261221-fullwidth" data-shell="nav"></script>
+  <script src="scripts/site-shell.js?v=20261221-nostatcards" data-shell="loader"></script><main>
+    <script src="scripts/site-shell.js?v=20261221-nostatcards" data-shell="nav"></script>
     <section class="lostfound-page wrap"><header class="other-heading"><p class="section-kicker">CAMPUS COMMUNITY</p><h1>Lost <span>&amp;</span> Found</h1><p>Browse approved posts or report an item. New posts appear after admin approval.</p></header>
       <section class="lf-listing-section"><div class="lf-listing-heading"><div><p class="section-kicker">APPROVED POSTS</p><h2>Campus listings</h2></div><div class="lf-filters"><button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="lost" aria-pressed="false">Lost</button><button type="button" data-filter="found" aria-pressed="false">Found</button></div></div><div id="lostFoundListings" class="lf-listings" aria-live="polite"><p>Loading listings...</p></div></section>
       <section class="lf-report-section"><div class="lf-report-cta"><div><p class="section-kicker">HAVE AN ITEM TO REPORT?</p><p>Share a lost or found item with the campus.</p></div><button id="toggleReportForm" class="lf-report-toggle" type="button" aria-expanded="false" aria-controls="lfReportPanel">Report an item</button></div><section id="lfReportPanel" class="lf-form-card" aria-labelledby="lfFormTitle" hidden><h2 id="lfFormTitle">Submit an item</h2><form id="lostFoundForm"><fieldset><legend>What are you posting?</legend><label class="lf-choice"><input type="radio" name="item_type" value="lost" checked><span>Lost item</span></label><label class="lf-choice"><input type="radio" name="item_type" value="found"><span>Found item</span></label></fieldset><label>Item name<input name="title" maxlength="90" required placeholder="e.g. Blue water bottle"></label><label>Description<textarea name="description" maxlength="1200" rows="4" required placeholder="Where and when was it lost or found? Add details that help identify it."></textarea></label><label>Contact me<input name="contact" maxlength="120" required placeholder="Email, phone, or campus username"></label><label>Photo (optional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"><small>One JPEG, PNG, or WebP photo, up to 2 MB.</small></label><button class="lf-submit" type="submit">Send for approval</button><p id="lfFormStatus" role="status" aria-live="polite"></p></form></section></section>

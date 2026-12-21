@@ -334,7 +334,7 @@ function createDataMonitorPanel() {
   const panel = document.createElement("section");
   panel.id = "dataMonitorPanel";
   panel.className = "data-monitor-panel";
-  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">LIVE DATA INVENTORY</p><h2>Data monitor</h2><p>Traffic, storage, and live records across the site.</p></div><div class="data-monitor-actions"><button type="button" class="admin-secondary-btn" id="exportDataMonitor">Export snapshot</button><button type="button" class="admin-secondary-btn" id="refreshDataMonitor">Refresh data</button></div></div><p id="dataMonitorUpdated" class="data-monitor-updated" aria-live="polite">Not refreshed yet</p><div id="dataMonitorGrid" class="data-monitor-grid"><p>Loading data sources...</p></div><section class="data-monitor-detail"><h3>Traffic by page</h3><p>Anonymous page views and visitors. Visitor counts use temporary session IDs, not student accounts.</p><div id="dataMonitorTrafficSummary" class="data-monitor-traffic-summary"></div><div id="dataMonitorTrend" class="data-monitor-trend"></div><details class="admin-collapsible"><summary>Page views table</summary><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Page</th><th>30-day views</th><th>30-day visitors</th><th>7-day views</th><th>Last visit</th></tr></thead><tbody id="dataMonitorPageRows"><tr><td colspan="5">Loading traffic insights...</td></tr></tbody></table></div></details></section><section class="data-monitor-detail"><h3>File storage</h3><p>Object counts and sizes by Supabase Storage bucket.</p><div id="dataMonitorStorageSummary" class="data-monitor-traffic-summary"></div><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Bucket</th><th>Files</th><th>Storage used</th></tr></thead><tbody id="dataMonitorStorageRows"><tr><td colspan="3">Loading storage usage...</td></tr></tbody></table></div></section><div class="data-monitor-shortcuts"><button type="button" data-jump-section="users">Users &amp; profiles</button><button type="button" data-jump-section="surveys">Opinions &amp; responses</button><button type="button" data-jump-section="lost-found">Lost &amp; Found</button><button type="button" data-jump-section="visibility">Pages &amp; notices</button><button type="button" data-jump-section="settings">Global settings</button></div>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">LIVE DATA INVENTORY</p><h2>Data monitor</h2><p>Traffic, storage, and live records across the site.</p></div><div class="data-monitor-actions"><button type="button" class="admin-secondary-btn" id="exportDataMonitor">Export snapshot</button><button type="button" class="admin-secondary-btn" id="refreshDataMonitor">Refresh data</button></div></div><p id="dataMonitorUpdated" class="data-monitor-updated" aria-live="polite">Not refreshed yet</p><section class="data-monitor-detail"><h3>Traffic by page</h3><p>Anonymous page views and visitors. Visitor counts use temporary session IDs, not student accounts.</p><div id="dataMonitorTrafficSummary" class="data-monitor-traffic-summary"></div><div id="dataMonitorTrend" class="data-monitor-trend"></div><details class="admin-collapsible"><summary>Page views table</summary><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Page</th><th>30-day views</th><th>30-day visitors</th><th>7-day views</th><th>Last visit</th></tr></thead><tbody id="dataMonitorPageRows"><tr><td colspan="5">Loading traffic insights...</td></tr></tbody></table></div></details></section><section class="data-monitor-detail"><h3>File storage</h3><p>Object counts and sizes by Supabase Storage bucket.</p><div id="dataMonitorStorageSummary" class="data-monitor-traffic-summary"></div><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Bucket</th><th>Files</th><th>Storage used</th></tr></thead><tbody id="dataMonitorStorageRows"><tr><td colspan="3">Loading storage usage...</td></tr></tbody></table></div></section><div class="data-monitor-shortcuts"><button type="button" data-jump-section="users">Users &amp; profiles</button><button type="button" data-jump-section="surveys">Opinions &amp; responses</button><button type="button" data-jump-section="lost-found">Lost &amp; Found</button><button type="button" data-jump-section="visibility">Pages &amp; notices</button><button type="button" data-jump-section="settings">Global settings</button></div>`;
   byId("adminOverviewSection").append(panel);
   byId("refreshDataMonitor").addEventListener("click", () => void loadDataMonitor());
   byId("exportDataMonitor").addEventListener("click", () => downloadCsv("dayboard-data-monitor.csv", ["Data source", "Count", "Details", "Available"], [...dataMonitorSnapshot, ...dataMonitorExtraRows].map((row) => [row.label, row.value, row.detail, row.ok ? "Yes" : "No"])));
@@ -345,9 +345,7 @@ function createDataMonitorPanel() {
 }
 
 async function loadDataMonitor() {
-  const grid = byId("dataMonitorGrid");
-  if (!grid) return;
-  grid.innerHTML = "<p>Checking managed data...</p>";
+  if (!byId("dataMonitorPanel")) return;
   const count = async (query) => {
     const result = await query;
     if (result.error) throw result.error;
@@ -393,7 +391,6 @@ async function loadDataMonitor() {
     catch (error) { return { label, value: "Unavailable", detail: error.message || "Check the table setup and admin permissions.", ok: false }; }
   }));
   dataMonitorSnapshot = results;
-  grid.innerHTML = results.map((item) => `<article class="data-monitor-card" data-ok="${item.ok}"><span>${escapeHtml(item.label)}</span><strong>${escapeHtml(item.value)}</strong><small>${escapeHtml(item.detail)}</small></article>`).join("");
   await loadExtendedInsights();
   byId("dataMonitorUpdated").textContent = `Last checked ${new Date().toLocaleString()}`;
 }
@@ -418,27 +415,11 @@ async function loadExtendedInsights() {
   }
   const traffic = data.traffic ?? {};
   const metrics = data.metrics ?? {};
-  const detailCards = [
-    metrics.surveys && { label: "Survey publication", value: `${Number(metrics.surveys.published ?? 0)} live`, detail: `${Number(metrics.surveys.drafts ?? 0)} drafts / ${Number(metrics.surveys.new_30d ?? 0)} created in 30 days` },
-    metrics.survey_responses && { label: "Survey response activity", value: Number(metrics.survey_responses.total ?? 0).toLocaleString(), detail: `${Number(metrics.survey_responses.new_30d ?? 0)} submitted in 30 days / latest ${metrics.survey_responses.latest ? new Date(metrics.survey_responses.latest).toLocaleDateString() : "none"}` },
-    metrics.lost_found && { label: "Lost & Found moderation", value: `${Number(metrics.lost_found.pending ?? 0)} pending`, detail: `${Number(metrics.lost_found.approved ?? 0)} approved / ${Number(metrics.lost_found.rejected ?? 0)} rejected / ${Number(metrics.lost_found.new_30d ?? 0)} new in 30 days` },
-    metrics.page_controls && { label: "Public page controls", value: `${Number(metrics.page_controls.public ?? 0)} public`, detail: `${Number(metrics.page_controls.hidden ?? 0)} hidden / ${Number(metrics.page_controls.total ?? 0)} managed` },
-    metrics.site_settings && { label: "Site configuration", value: `${Number(metrics.site_settings.total ?? 0)} settings`, detail: `Curriculum data ${metrics.site_settings.curriculum_data ? "present" : "missing"} / mess menu data ${metrics.site_settings.mess_menu_data ? "present" : "missing"}` },
-    metrics.laundry && { label: "Laundry status", value: metrics.laundry.ready_token ?? "Unavailable", detail: `Ready token / last updated ${metrics.laundry.updated_at ? new Date(metrics.laundry.updated_at).toLocaleString() : "unknown"}` },
-  ].filter(Boolean);
-  const grid = byId("dataMonitorGrid");
-  for (const card of grid.querySelectorAll('[data-insight-card="true"]')) card.remove();
-  grid.insertAdjacentHTML("beforeend", detailCards.map((card) => `<article class="data-monitor-card" data-insight-card="true" data-ok="true"><span>${escapeHtml(card.label)}</span><strong>${escapeHtml(card.value)}</strong><small>${escapeHtml(card.detail)}</small></article>`).join(""));
   const profiles = metrics.profiles;
   const profileCard = dataMonitorSnapshot.find((row) => row.label === "Student profiles");
   if (profiles && profileCard) {
     profileCard.value = Number(profiles.total ?? 0).toLocaleString();
     profileCard.detail = `${Number(profiles.active ?? 0).toLocaleString()} active / ${Number(profiles.suspended ?? 0).toLocaleString()} suspended / ${Number(profiles.new_30d ?? 0).toLocaleString()} new in 30 days`;
-    const card = [...byId("dataMonitorGrid").querySelectorAll(".data-monitor-card")].find((element) => element.querySelector("span")?.textContent === "Student profiles");
-    if (card) {
-      card.querySelector("strong").textContent = profileCard.value;
-      card.querySelector("small").textContent = profileCard.detail;
-    }
   }
   byId("dataMonitorTrafficSummary").innerHTML = [
     ["30-DAY VISITORS", traffic.visitors_window], ["30-DAY PAGE VIEWS", traffic.page_views_window],
