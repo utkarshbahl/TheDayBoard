@@ -41,13 +41,13 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261221-oldsite283").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261221-loader284").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261221-oldsite283").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261221-loader284").catch(() => null); });
 
 
 const getUserName = (session, profile = null) => {

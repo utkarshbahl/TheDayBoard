@@ -85,6 +85,7 @@ function installNavigationLinks() {
   const hiddenSections = new Set((document.documentElement.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
   document.querySelectorAll(".nav-links, .campus-dropdown").forEach((nav) => {
     let label = [...nav.children].find((child) => child.classList.contains("campus-dropdown-label"));
+    const closeButton = [...nav.children].find((child) => child.classList.contains("campus-menu-close"));
     if (nav.classList.contains("campus-dropdown")) {
       if (!label) {
         label = document.createElement("span");
@@ -101,7 +102,7 @@ function installNavigationLinks() {
     if (isAdmin && nav.classList.contains("campus-dropdown")) {
       entries.push(...ADMIN_SHORTCUTS.map((entry) => createAdminShortcut(entry, nav.classList.contains("campus-dropdown") ? "campus-nav-link" : "nav-link")));
     }
-    nav.replaceChildren(...(label ? [label] : []), ...entries);
+    nav.replaceChildren(...(label ? [label] : []), ...(closeButton ? [closeButton] : []), ...entries);
     nav.setAttribute("aria-label", isAdmin ? "Site navigation" : "Navigation");
   });
 }

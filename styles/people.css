@@ -230,16 +230,16 @@
    token gap from top bar, left rail and viewport edges on desktop;
    dock clearance on tablet/mobile. Footer sits below the fold. */
 body.people-messages-page .people-page.wrap { width: auto; max-width: none; margin: 0; padding: var(--msg-gap) var(--msg-gap) var(--msg-gap) calc(var(--rail-offset) + var(--rail-width) + var(--msg-gap)); }
-body.people-messages-page .messages-layout { height: calc(100dvh - var(--safe-top) - var(--topbar-offset) - var(--topbar-height) - var(--msg-gap) - var(--msg-gap)); min-height: 0; grid-template-columns: minmax(280px,var(--msg-list-width)) minmax(0,1fr); border-radius: var(--md-radius-large); } /* ui-rules-ignore: list pane minimum, width from token */
+body.people-messages-page .messages-layout { height: calc(100dvh - var(--safe-top) - var(--topbar-offset) - var(--topbar-height) - var(--msg-gap) - var(--msg-gap) - var(--footer-height)); min-height: 0; grid-template-columns: minmax(280px,var(--msg-list-width)) minmax(0,1fr); border-radius: var(--md-radius-large); } /* ui-rules-ignore: list pane minimum, width from token */
 body.people-messages-page .message-thread { min-height: 0; }
 body.people-messages-page .conversation-item,body.people-messages-page .conversation-tools input,body.people-messages-page .conversation-tools select,body.people-messages-page .people-sidebar .people-search input,body.people-messages-page .people-sidebar .people-search button,body.people-messages-page .thread-actions button,body.people-messages-page .send-message-form textarea,body.people-messages-page .send-message-form button,body.people-messages-page .send-message-form .attachment-button { border-radius: var(--radius-md); }
 @media (max-width:900px) {
   body.people-messages-page .people-page.wrap { padding-left: var(--msg-gap); }
-  body.people-messages-page .messages-layout { height: calc(100dvh - var(--safe-top) - var(--topbar-offset) - var(--topbar-height) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom)); grid-template-columns: minmax(240px,var(--msg-list-width-tablet)) minmax(0,1fr); } /* ui-rules-ignore: list pane minimum, width from token */
+  body.people-messages-page .messages-layout { height: calc(100dvh - var(--safe-top) - var(--topbar-offset) - var(--topbar-height) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom) - var(--footer-height-mobile) - var(--space-6)); grid-template-columns: minmax(240px,var(--msg-list-width-tablet)) minmax(0,1fr); } /* ui-rules-ignore: list pane minimum, width from token */
 }
 @media (max-width:700px) {
   body.people-messages-page .people-page.wrap { width: auto; padding: var(--msg-gap) var(--msg-gap-mobile) 0; }
-  body.people-messages-page .messages-layout,body.people-messages-page .messages-layout.is-mobile-thread { height: calc(100dvh - var(--safe-top) - var(--topbar-offset-mobile) - var(--topbar-height-mobile) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom)); min-height: 0; grid-template-columns: minmax(0,1fr); }
+  body.people-messages-page .messages-layout,body.people-messages-page .messages-layout.is-mobile-thread { height: calc(100dvh - var(--safe-top) - var(--topbar-offset-mobile) - var(--topbar-height-mobile) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom) - var(--footer-height-mobile) - var(--space-6)); min-height: 0; grid-template-columns: minmax(0,1fr); }
   body.people-messages-page .messages-layout.is-mobile-thread .message-thread { padding-bottom: var(--msg-gap); }
 }
 
@@ -260,3 +260,26 @@ body.people-messages-page .conversation-item,body.people-messages-page .conversa
   }
   html.keyboard-open #messagesStatus { display: none; }
 }
+
+/* Message reply/delete: one liquid-glass pill, big targets, hover bridge
+   + delayed hide (JS) so it never vanishes while moving to tap it. */
+html body .message-actions{top:50%;gap:0;padding:4px;border:1px solid var(--glass-border);border-radius:var(--radius-pill);background:var(--glass-overlay-fill);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur-overlay);-webkit-backdrop-filter:var(--glass-blur-overlay);transform:translateY(-50%) scale(.92);opacity:0;pointer-events:none;transition:opacity var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+html body .message-bubble:not(.is-mine) .message-actions{left:calc(100% + var(--msg-action-gap))}
+html body .message-bubble.is-mine .message-actions{right:calc(100% + var(--msg-action-gap))}
+html body .message-actions::before{content:"";position:absolute;top:0;bottom:0;width:calc(var(--msg-action-gap) + 4px)}
+html body .message-bubble:not(.is-mine) .message-actions::before{right:100%}
+html body .message-bubble.is-mine .message-actions::before{left:100%}
+html body .message-bubble:hover .message-actions,html body .message-bubble:focus-within .message-actions,html body .message-bubble.show-actions .message-actions{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
+html body .message-actions>button{display:inline-flex;width:auto;height:var(--msg-action-height);min-width:var(--msg-action-height);align-items:center;justify-content:center;gap:6px;padding:0 var(--msg-action-pad-x);border:0;border-radius:var(--radius-pill);background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ink);font:700 var(--msg-action-font)/1 var(--font-brand);cursor:pointer;transition:background var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+html body .message-actions>button svg{width:var(--msg-action-icon);height:var(--msg-action-icon);flex:0 0 auto}
+html body .message-actions>button:hover,html body .message-actions>button:focus-visible{background:var(--glass-inner-hover);outline:none}
+html body .message-actions>button:active{transform:scale(var(--tap-scale))}
+html body .message-actions>button.is-delete{color:var(--red)}
+@media (prefers-reduced-motion:reduce){html body .message-actions,html body .message-actions>button{transition:none}}
+
+/* Messages sit flat on the page background — no big glass bubble
+   container around the list + thread, desktop or mobile. Only the
+   hairline divider between panes stays. */
+html body main .messages-layout{border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html body main .messages-layout aside{background:transparent}
+@media(max-width:700px){html body main .messages-layout{border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}}

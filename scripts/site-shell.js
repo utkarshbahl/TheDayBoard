@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-oldsite283" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-oldsite283" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-oldsite283" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-loader284" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-loader284" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-loader284" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -135,11 +135,11 @@
         `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
-        `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-oldsite283">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-oldsite283">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-oldsite283">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-oldsite283">` +
+        `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-loader284">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-loader284">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-loader284">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-loader284">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -164,27 +164,81 @@
     window.__dayboardInteractionGuard = true;
     const root = document.documentElement;
 
+    let loaderDone = false;
+    let loaderSettleTimer = 0;
+    let loaderWatchTimer = 0;
+    let loaderObserver = null;
     const dismissLoader = () => {
+      if (loaderDone) return;
+      loaderDone = true;
+      window.clearTimeout(loaderSettleTimer);
+      window.clearTimeout(loaderWatchTimer);
+      loaderObserver?.disconnect();
       root.classList.remove("auth-check-pending");
-      root.classList.add("dayboard-ready");
-      document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
-    };
-    // Loader failsafe: reveal the page even if auth/module loading hangs,
-    // and remove the loader node once the page is ready so it can never
-    // sit invisibly over the content intercepting taps.
-    const loaderDeadline = Date.now() + LOADER_MAX_MS;
-    const watchLoader = () => {
-      if (root.classList.contains("dayboard-ready")) {
+      root.classList.add("dayboard-ready", "dayboard-loader-done");
+      window.setTimeout(() => {
         document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
-        return;
-      }
+      }, 300);
+    };
+    // Auth finishing is not page-ready: Jam and other data pages used to
+    // reveal a bare "Loading..." card. Keep the central loader up until
+    // auth is settled AND the page's initial loading placeholders are
+    // gone, with the existing hard deadline as the failsafe.
+    const loaderDeadline = Date.now() + LOADER_MAX_MS;
+    const isVisible = (el) => {
+      if (!el || el.hidden || el.closest("[hidden]")) return false;
+      const style = getComputedStyle(el);
+      return style.display !== "none" && style.visibility !== "hidden" &&
+        el.getClientRects().length > 0;
+    };
+    const hasInitialLoading = () => {
+      const main = document.querySelector("main");
+      if (!main) return document.readyState === "loading";
+      if ([...main.querySelectorAll('[aria-busy="true"]')].some(isVisible)) return true;
+      return [...main.querySelectorAll("p,span,strong,small,td,h2,[role='status']")]
+        .some((el) => {
+          if (!isVisible(el) || el.closest("button,a,input,select,textarea")) return false;
+          const text = el.textContent.replace(/\s+/g, " ").trim();
+          return text.length <= 80 && /^(loading|checking)\b/i.test(text);
+        });
+    };
+    const watchLoader = () => {
+      if (loaderDone) return;
       if (Date.now() >= loaderDeadline) {
         dismissLoader();
         return;
       }
-      window.setTimeout(watchLoader, 400);
+      const authReady = root.classList.contains("dayboard-ready") ||
+        !root.classList.contains("auth-check-pending");
+      if (authReady && document.readyState !== "loading" && !hasInitialLoading()) {
+        if (!loaderSettleTimer) {
+          loaderSettleTimer = window.setTimeout(() => {
+            loaderSettleTimer = 0;
+            if (!hasInitialLoading()) dismissLoader();
+            else watchLoader();
+          }, 250);
+        }
+        return;
+      }
+      window.clearTimeout(loaderSettleTimer);
+      loaderSettleTimer = 0;
+      if (!loaderWatchTimer) {
+        loaderWatchTimer = window.setTimeout(() => {
+          loaderWatchTimer = 0;
+          watchLoader();
+        }, 200);
+      }
     };
-    window.setTimeout(watchLoader, 400);
+    watchLoader();
+    loaderObserver = new MutationObserver(() => {
+      if (!loaderDone) watchLoader();
+    }).observe(root, {
+      attributes: true,
+      attributeFilter: ["class", "aria-busy", "hidden"],
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
 
     const closeOverlays = () => {
       document.querySelectorAll(OVERLAY_SELECTOR).forEach((el) => { el.hidden = true; });
@@ -319,7 +373,7 @@
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) return;
-      if (root.classList.contains("dayboard-ready")) {
+      if (root.classList.contains("dayboard-loader-done")) {
         document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
       }
       neutraliseInvisibleOverlays();
@@ -370,7 +424,8 @@
         `<div class="nav-actions">${themeToggle(isAdmin ? 'id="adminThemeToggle" ' : "")}</div></nav>` +
         `<div class="campus-menu-bubble wrap" hidden>` +
         `<nav class="campus-dropdown in-flow" aria-label="${isAdmin ? "Admin navigation" : "Navigation"}">` +
-        `<span class="campus-dropdown-label">${isAdmin ? "Shortcuts" : "Menu"}</span></nav></div>`,
+        `<span class="campus-dropdown-label">${isAdmin ? "Shortcuts" : "Menu"}</span>` +
+        `<button class="campus-menu-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></nav></div>`,
     );
   };
 
@@ -382,7 +437,35 @@
     const bubble = document.querySelector(".campus-menu-bubble");
     if (menu && bubble) {
       menu.addEventListener("toggle", () => { bubble.hidden = !menu.open; });
-      bubble.addEventListener("click", (e) => { if (e.target.closest("a")) menu.open = false; });
+      bubble.addEventListener("click", (e) => { if (e.target.closest("a,.campus-menu-close")) menu.open = false; });
+      // Mobile side-swipe: swipe right from the left edge opens the
+      // menu sheet, swipe left anywhere on the open sheet closes it.
+      // Thresholds come from the central --app-swipe-* tokens.
+      const swipeToken = (name, fallback) => {
+        const value = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+        return Number.isFinite(value) ? value : fallback;
+      };
+      let swipeStart = null;
+      document.addEventListener("touchstart", (e) => {
+        if (window.innerWidth > 900 || e.touches.length !== 1) { swipeStart = null; return; }
+        const t = e.touches[0];
+        const edge = swipeToken("--app-swipe-edge", 24);
+        swipeStart = (menu.open || t.clientX <= edge)
+          ? { x: t.clientX, y: t.clientY, open: menu.open }
+          : null;
+      }, { passive: true });
+      document.addEventListener("touchend", (e) => {
+        if (!swipeStart || e.changedTouches.length !== 1) { swipeStart = null; return; }
+        const t = e.changedTouches[0];
+        const dx = t.clientX - swipeStart.x;
+        const dy = t.clientY - swipeStart.y;
+        const distance = swipeToken("--app-swipe-distance", 56);
+        if (Math.abs(dx) >= distance && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          if (!swipeStart.open && dx > 0) menu.open = true;
+          else if (swipeStart.open && dx < 0) menu.open = false;
+        }
+        swipeStart = null;
+      }, { passive: true });
     }
   }
 })();

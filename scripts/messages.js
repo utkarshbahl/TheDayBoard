@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-oldsite283";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-loader284";
 import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-username-labels";
 import { TABLES } from "./config.js";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
@@ -7,6 +7,7 @@ import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
 const list = document.querySelector("#conversationList");
 if (list) {
   const thread = document.querySelector("#messageList");
+  thread?.addEventListener("click", (e) => { if (!e.target.closest(".message-bubble")) thread.querySelectorAll(".message-bubble.show-actions").forEach((el) => el.classList.remove("show-actions")); });
   const heading = document.querySelector("#threadHeading");
   const form = document.querySelector("#sendMessageForm");
   const body = document.querySelector("#messageBody");
@@ -649,7 +650,7 @@ if (list) {
         reply: icon('<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>'),
         trash: icon('<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/>'),
       };
-      const actionButton = (label, svg, callback, cls="") => { const b=document.createElement("button"); b.type="button"; b.className=cls; b.innerHTML=svg; b.title=label; b.setAttribute("aria-label",label); b.addEventListener("click",(e)=>{e.stopPropagation();callback(b);}); actions.append(b); return b; };
+      const actionButton = (label, svg, callback, cls="") => { const b=document.createElement("button"); b.type="button"; b.className=cls; b.innerHTML=svg; const text=document.createElement("span"); text.textContent=label.replace(" message",""); b.append(text); b.title=label; b.setAttribute("aria-label",label); b.addEventListener("click",(e)=>{e.stopPropagation();article.classList.remove("show-actions");callback(b);}); actions.append(b); return b; };
       if (messageFeatures.replies !== false) actionButton("Reply", icons.reply, () => {
         replyToId = message.id;
         let preview = form.parentElement.querySelector(".reply-draft");
@@ -666,10 +667,16 @@ if (list) {
         if (error) status.textContent = `Message could not be deleted: ${error.message}`; else void renderThread();
       }, "is-delete");
       article.append(actions);
-      let pressTimer = null;
-      article.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") return; pressTimer = setTimeout(() => article.classList.add("show-actions"), 450); });
+      let pressTimer = null, hideTimer = null;
+      const showActions = (stickyMs) => { clearTimeout(hideTimer); thread.querySelectorAll(".message-bubble.show-actions").forEach((el) => { if (el !== article) el.classList.remove("show-actions"); }); article.classList.add("show-actions"); if (stickyMs) hideTimer = setTimeout(() => article.classList.remove("show-actions"), stickyMs); };
+      const scheduleHide = () => { clearTimeout(hideTimer); hideTimer = setTimeout(() => { if (!article.matches(":hover") && !article.contains(document.activeElement)) article.classList.remove("show-actions"); }, 1200); };
+      article.addEventListener("mouseenter", () => showActions(0));
+      article.addEventListener("mouseleave", scheduleHide);
+      actions.addEventListener("mouseenter", () => { clearTimeout(hideTimer); article.classList.add("show-actions"); });
+      actions.addEventListener("mouseleave", scheduleHide);
+      article.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") return; pressTimer = setTimeout(() => showActions(8000), 400); });
       ["pointerup","pointercancel","pointerleave"].forEach((ev) => article.addEventListener(ev, () => clearTimeout(pressTimer)));
-      article.addEventListener("click", (e) => { if (window.matchMedia("(hover: none)").matches && !e.target.closest("button,a")) article.classList.toggle("show-actions"); });
+      article.addEventListener("click", (e) => { if (window.matchMedia("(hover: none)").matches && !e.target.closest("button,a")) { if (article.classList.contains("show-actions")) article.classList.remove("show-actions"); else showActions(8000); } });
     }
     if (message.sender_id === session.user.id && !pending) {
       setMessageReceipt(article, Date.parse(message.created_at) <= peerLastReadAt);
