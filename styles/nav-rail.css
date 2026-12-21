@@ -172,8 +172,8 @@
     align-items: stretch;
     box-sizing: border-box;
     width: min(var(--dock-width,358px),calc(100% - (2 * var(--space-4,16px))));
-    gap: 3px;
-    padding: 6px;
+    gap: var(--dock-gap);
+    padding: var(--dock-pad);
     transform: translateX(-50%);
     border: 1px solid var(--glass-border);
     border-radius:var(--radius-xl);
@@ -182,15 +182,15 @@
     backdrop-filter: var(--nav-frost-blur);
     -webkit-backdrop-filter: var(--nav-frost-blur);
   }
-  html body .dayboard-quick-nav a { flex: 1 1 0; width: auto; min-width: 0; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin: 0; padding: var(--space-1) 2px; border-radius: var(--radius-pill); font-size: 9px; white-space: nowrap; } /* ui-rules-ignore: pre-existing dock item sizing, radius tokenised */
-  .dayboard-quick-nav .dayboard-nav-label { position: static; max-width: 100%; padding: 0; transform: none; border: 0; background: transparent; box-shadow: none; color: inherit; font-size: 10px; letter-spacing: 0; text-align: center; opacity: 1; visibility: visible; backdrop-filter: none; }
-  .dayboard-quick-nav svg { width: 20px; height: 20px; }
+  html body .dayboard-quick-nav a { flex: 1 1 0; width: auto; min-width: 0; height: var(--dock-item-height); min-height: var(--dock-item-height); display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; border-radius: var(--radius-pill); white-space: nowrap; } /* ui-rules-ignore: pre-existing dock item sizing, radius tokenised */
+  .dayboard-quick-nav .dayboard-nav-label { display: none; }
+  .dayboard-quick-nav svg { width: var(--dock-icon-size); height: var(--dock-icon-size); }
   body { padding-bottom: calc(var(--dock-height) + var(--dock-offset) + var(--space-6) + env(safe-area-inset-bottom)); }
 }
 
 @media (max-width: 900px) {
   .enhanced-ui .dayboard-quick-nav {
-    height: var(--dock-height,60px);
+    height: var(--dock-height);
     align-items: stretch;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -200,15 +200,15 @@
     flex: 1 1 0;
     width: auto;
     min-width: 0;
-    height: 48px;
-    min-height: 48px;
-    max-height: 48px;
+    height: var(--dock-item-height);
+    min-height: var(--dock-item-height);
+    max-height: var(--dock-item-height);
     align-self: center;
-    padding: var(--space-1) 2px;
+    padding: 0;
     border-radius: var(--radius-pill);
   }
   .enhanced-ui .dayboard-quick-nav a[aria-current="page"] {
-    background:transparent;
+    background:var(--nav-pill-active);
     border-radius: var(--radius-pill);
   }
 }

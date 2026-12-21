@@ -2319,3 +2319,15 @@ html body .dayboard-quick-nav .dayboard-unread-badge{
 @media(max-width:900px){
   html body .dayboard-quick-nav .dayboard-unread-badge{top:0;right:calc(50% - 22px)}
 }
+
+/* Dock308: mobile dock exactly Muse — icons only (aria-labels stay),
+   active = dark pill segment inside, thinner dock + composer. */
+@media(max-width:900px){
+  html body .dayboard-quick-nav{height:var(--dock-height);padding:var(--dock-pad);gap:var(--dock-gap);align-items:stretch}
+  html body .dayboard-quick-nav a{flex:1 1 0;height:var(--dock-item-height);min-height:var(--dock-item-height);max-height:var(--dock-item-height);align-self:center;padding:0;border-radius:var(--radius-pill);background:transparent;color:var(--muted)}
+  html body .dayboard-quick-nav .dayboard-nav-label{display:none!important}
+  html body .dayboard-quick-nav a>svg{width:var(--dock-icon-size);height:var(--dock-icon-size)}
+  html body .dayboard-quick-nav a[aria-current="page"]{background:var(--nav-pill-active);color:var(--ink);box-shadow:none}
+  html body .dayboard-quick-nav a[aria-current="page"] svg{color:var(--ink)}
+  html body .dayboard-quick-nav .dayboard-unread-badge{top:var(--dock-badge-top);right:calc(50% - var(--dock-badge-inset))}
+}

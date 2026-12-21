@@ -352,11 +352,11 @@ html body .message-bubble{max-width:min(72%,640px);padding:var(--bubble-pad-y) v
 html body .message-bubble.is-mine{background:var(--chat-blue);color:var(--white)}
 html body .message-bubble p{font-size:var(--chat-font);line-height:1.35;font-weight:500}
 html body .message-bubble time{font-size:10px;opacity:.75}
-html body .send-message-form{display:flex;align-items:flex-end;gap:2px;min-height:var(--composer-height);padding:6px 8px;border:1px solid var(--nav-pill-border);border-radius:var(--composer-radius);background:var(--chat-composer);box-shadow:none}
-html body .send-message-form textarea{min-height:40px;max-height:140px;flex:1;padding:9px 6px;border:0;border-radius:0;background:transparent;color:var(--chat-composer-ink);font:500 var(--chat-font)/1.35 var(--font-sans);outline:none;box-shadow:none;resize:none}
+html body .send-message-form{display:flex;align-items:flex-end;gap:var(--composer-gap);min-height:var(--composer-height);padding:var(--composer-pad-y) var(--composer-pad-x);border:1px solid var(--nav-pill-border);border-radius:var(--composer-radius);background:var(--chat-composer);box-shadow:none}
+html body .send-message-form textarea{min-height:var(--composer-textarea-min);max-height:var(--composer-textarea-max);flex:1;padding:var(--composer-pad-x);border:0;border-radius:0;background:transparent;color:var(--chat-composer-ink);font:500 var(--chat-font)/1.35 var(--font-sans);outline:none;box-shadow:none;resize:none}
 html body .send-message-form textarea::placeholder{color:var(--chat-placeholder)}
-html body .send-message-form .attachment-button,html body .send-message-form .composer-send{display:grid;width:40px;height:40px;min-height:40px;flex:0 0 40px;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--chat-composer-ink);font-size:24px;font-weight:400;cursor:pointer;box-shadow:none;transform:none}
-html body .send-message-form .composer-send{background:var(--chat-blue);color:var(--white);font-size:19px;font-weight:800}
+html body .send-message-form .attachment-button,html body .send-message-form .composer-send{display:grid;width:var(--composer-button-size);height:var(--composer-button-size);min-height:var(--composer-button-size);flex:0 0 var(--composer-button-size);place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--chat-composer-ink);font-size:var(--composer-attach-font);font-weight:400;cursor:pointer;box-shadow:none;transform:none}
+html body .send-message-form .composer-send{background:var(--chat-blue);color:var(--white);font-size:var(--composer-send-font);font-weight:800}
 html body .send-message-form .composer-send:disabled{opacity:.45;cursor:default}
 html body .send-message-form .composer-send[hidden]{display:none}
 html body .reply-draft{border:0;border-radius:var(--composer-radius) var(--composer-radius) 0 0;background:var(--chat-composer);color:var(--muted);padding:10px 16px 2px;font-size:13px}
