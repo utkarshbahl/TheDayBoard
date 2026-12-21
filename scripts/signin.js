@@ -1,8 +1,8 @@
 import { supabase } from "./supabase.js";
 import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js?v=20261221-username-labels";
-import "./brand.js?v=20261221-glass283";
+import "./brand.js?v=20261221-origin284";
 import "./ui-polish.js?v=20261216-cool-theme";
-import { TABLES, EXTERNAL_URLS } from "./config.js";
+import { TABLES, SITE_ORIGIN } from "./config.js";
 
 const button = document.querySelector("#googleSignIn");
 const message = document.querySelector("#signinMessage");
@@ -31,7 +31,6 @@ const returnPath = returnUrl
   && !/^\/signin(?:\.html)?\/?$/i.test(returnUrl.pathname)
   ? `${returnUrl.pathname}${returnUrl.search}${returnUrl.hash}`
   : "/";
-const AUTH_REDIRECT_ORIGIN = EXTERNAL_URLS.siteOrigin;
 let currentTheme = "light";
 try {
   const savedTheme = localStorage.getItem(themeKey);
@@ -174,9 +173,7 @@ button?.addEventListener("click", async () => {
   message.textContent = "";
   const options = {};
   if (["http:", "https:"].includes(window.location.protocol)) {
-    const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-    const origin = isLocal ? window.location.origin : AUTH_REDIRECT_ORIGIN;
-    options.redirectTo = `${origin}/signin${requestedReturn ? `?return=${encodeURIComponent(returnPath)}` : ""}`;
+    options.redirectTo = `${SITE_ORIGIN}/signin${requestedReturn ? `?return=${encodeURIComponent(returnPath)}` : ""}`;
   }
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",

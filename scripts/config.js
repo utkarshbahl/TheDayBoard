@@ -75,10 +75,13 @@ export const WEATHER = {
   apiUrl: "https://api.open-meteo.com/v1/forecast",
   cacheMs: 30 * 60 * 1000,
 };
+// The site's own origin is never hardcoded: auth redirects and
+// invite links must return to whichever host served the page
+// (custom domain, Vercel, Cloudflare, localhost).
+export const SITE_ORIGIN = window.location.origin;
 // External service URLs — single source of truth. Feature scripts
 // import from here instead of repeating literals.
 export const EXTERNAL_URLS = {
-  siteOrigin: "https://thedayboard.vercel.app",
   codeforcesProfile: "https://codeforces.com/profile/",
   codeforcesApi: "https://codeforces.com/api/",
   leetcodeProfile: "https://leetcode.com/",

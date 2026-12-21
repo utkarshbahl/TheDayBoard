@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-glass283" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-glass283" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-glass283" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-origin284" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-origin284" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-origin284" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -104,7 +104,7 @@
     // WhatsApp do not run JS, so JS-injected OG tags never previewed).
     // This is only a fallback for a future page that forgets them: it
     // fills in whichever tags are missing and never duplicates one.
-    const SITE_ORIGIN = "https://www.thedayboard.me";
+    const SITE_ORIGIN = location.origin;
     const cleanPath = location.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "") || "/";
     const pageUrl = `${SITE_ORIGIN}${cleanPath}`;
     const shareImage = `${SITE_ORIGIN}/assets/thedayboard-app-512.png`;
@@ -137,10 +137,10 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-glass283">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-glass283">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-glass283">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-glass283">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-origin284">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-origin284">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-origin284">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-origin284">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();

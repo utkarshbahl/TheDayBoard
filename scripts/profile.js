@@ -1,4 +1,4 @@
-import { EXTERNAL_URLS, WALLPAPER_THEMES } from "./config.js";
+import { SITE_ORIGIN, WALLPAPER_THEMES } from "./config.js";
 import { supabase } from "./supabase.js";
 import {
   applyWallpaperTheme,
@@ -14,7 +14,6 @@ import {
   writeCachedProfile,
 } from "./profile-utils.js?v=20261221-username-labels";
 
-const AUTH_REDIRECT_ORIGIN = EXTERNAL_URLS.siteOrigin;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const CROP_STAGE_SIZE = 240;
 const EXPORT_AVATAR_SIZE = 256;
@@ -761,12 +760,10 @@ wireCropperEvents();
 el.googleSignInBtn?.addEventListener("click", async () => {
   el.googleSignInBtn.disabled = true;
   el.gateMessage.textContent = "";
-  const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-  const redirectOrigin = isLocal ? window.location.origin : AUTH_REDIRECT_ORIGIN;
   const returnQuery = safeReturnPath ? `?return=${encodeURIComponent(safeReturnPath)}` : "";
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${redirectOrigin}/profile${returnQuery}` },
+    options: { redirectTo: `${SITE_ORIGIN}/profile${returnQuery}` },
   });
   if (error) {
     el.googleSignInBtn.disabled = false;

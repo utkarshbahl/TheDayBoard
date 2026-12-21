@@ -8,7 +8,7 @@
 export const SITE_CONFIG = {
   name: "TheDayBoard",
   credit: "by Utkarsh & Yuvraj",
-  url: "https://www.thedayboard.me",
+  url: window.location.origin,
   logo: "assets/thedayboard-logo.svg?v=20261219-bold-sans",
   logoDark: "assets/thedayboard-logo-dark.svg?v=20261219-bold-sans",
   icon: "assets/thedayboard-logo-square.svg?v=20261219-bold-sans",
