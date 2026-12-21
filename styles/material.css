@@ -2111,7 +2111,6 @@ body>main>.signin-page,body>main>.desk{min-height:100%}
      It covers the entire page — nothing behind it shows. The
      bubble still blurs/dims the page, visible only while the
      sheet slides in from the left. */
-  html.enhanced-ui body:has(.campus-menu[open])>main{position:relative;z-index:var(--z-dropdown)}
   html.enhanced-ui body .campus-menu-bubble{position:fixed;inset:0;z-index:var(--z-dropdown);width:100vw;height:100dvh;margin:0;padding:0;background:var(--app-sheet-scrim);-webkit-backdrop-filter:var(--app-sheet-blur);backdrop-filter:var(--app-sheet-blur)}
   html.enhanced-ui body .campus-menu-bubble:not([hidden]){animation:app-scrim-in var(--motion-base) var(--ease-out) both}
   html.enhanced-ui body .campus-dropdown{display:block;position:absolute;inset:0;width:var(--app-sheet);max-height:none;overflow-y:auto;padding:calc(var(--safe-top) + var(--space-8)) var(--space-6) var(--space-8);border:0;border-radius:0!important;background:var(--app-sheet-glass);box-shadow:none;-webkit-backdrop-filter:var(--app-sheet-blur);backdrop-filter:var(--app-sheet-blur);animation:app-sheet-in var(--motion-page) var(--ease-out) both}
@@ -2128,3 +2127,34 @@ body>main>.signin-page,body>main>.desk{min-height:100%}
   html.enhanced-ui body .campus-link-icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   html.enhanced-ui body .campus-link-arrow{display:none}
 }
+
+/* Cross (×) buttons everywhere: no oval/circle background, border or
+   shadow — just the cross, centred. Square hit area kept, but the
+   generic 44px button min-height must not stretch them into ovals. */
+html body .dayboard-message-toast-dismiss,
+html body .conversation-delete,
+html body .attachment-chip-remove,
+html body .site-announcement button,
+html body .campus-menu-close,
+html body .photo-viewer button[data-photo-close],
+html body .split-delete-btn,
+html body [data-remove-friend],
+html body [data-remove-group]{display:grid;place-items:center;align-self:center;flex:0 0 auto;width:var(--cross-size);height:var(--cross-size);min-width:var(--cross-size);min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--muted);line-height:1;cursor:pointer}
+html body .dayboard-message-toast-dismiss:hover,
+html body .conversation-delete:hover,
+html body .attachment-chip-remove:hover,
+html body .site-announcement button:hover,
+html body .campus-menu-close:hover,
+html body .photo-viewer button[data-photo-close]:hover,
+html body .split-delete-btn:hover,
+html body [data-remove-friend]:hover,
+html body [data-remove-group]:hover{background:transparent;box-shadow:none;color:var(--ink)}
+html body .conversation-delete:hover,html body .attachment-chip-remove:hover,html body .split-delete-btn:hover{color:var(--red)}
+html body .attachment-chip-remove{width:var(--cross-size-sm);height:var(--cross-size-sm);min-width:var(--cross-size-sm)}
+html body .photo-viewer button[data-photo-close]{color:var(--white)}
+html body .campus-menu-close{color:var(--app-ink)}
+/* Toast: copy, Open and × on one centred line */
+html body .dayboard-message-toast{align-items:center;padding:var(--space-3) var(--space-2) var(--space-3) var(--space-4)}
+html body .dayboard-message-toast-actions{align-self:center}
+html body .dayboard-message-toast-actions a{display:inline-flex;align-items:center;min-height:0;line-height:1}
+html body .dayboard-message-toast-dismiss{position:static}

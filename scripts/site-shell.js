@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-loader284" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-loader284" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-loader284" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-cross285" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-cross285" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-cross285" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -136,10 +136,10 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-loader284">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-loader284">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-loader284">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-loader284">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-cross285">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-cross285">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-cross285">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-cross285">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -436,7 +436,17 @@
     const menu = document.querySelector(".campus-menu");
     const bubble = document.querySelector(".campus-menu-bubble");
     if (menu && bubble) {
-      menu.addEventListener("toggle", () => { bubble.hidden = !menu.open; });
+      const bubbleHome = { parent: bubble.parentNode, next: bubble.nextSibling };
+      menu.addEventListener("toggle", () => {
+        bubble.hidden = !menu.open;
+        // Mobile menu covers the entire page: lift the bubble out of
+        // <main> (its transform/stacking context traps it under the
+        // fixed footer/dock) while open, restore it on close.
+        if (menu.open && window.innerWidth <= 900) document.body.append(bubble);
+        else if (!menu.open && bubble.parentNode === document.body) {
+          bubbleHome.parent.insertBefore(bubble, bubbleHome.next);
+        }
+      });
       bubble.addEventListener("click", (e) => { if (e.target.closest("a,.campus-menu-close")) menu.open = false; });
       // Mobile side-swipe: swipe right from the left edge opens the
       // menu sheet, swipe left anywhere on the open sheet closes it.

@@ -49,5 +49,5 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 
 /* Mobile app UI (<=900px only; desktop untouched) */
 :root{--app-bg:#f6f6f7;--app-surface:#ffffff;--app-pill:#ececee;--app-ink:#111111;--app-control:48px;--app-sheet:100%;--app-sheet-glass:#f6f6f7;--app-sheet-scrim:rgba(246,246,247,.18);--app-sheet-blur:blur(36px) saturate(1.8);--app-swipe-edge:24px;--app-swipe-distance:56px}
-:root{--msg-action-height:44px;--msg-action-pad-x:14px;--msg-action-gap:8px;--msg-action-icon:17px;--msg-action-font:13px;--msg-action-hide-delay:1200ms}
+:root{--msg-action-height:34px;--msg-action-hit:44px;--msg-action-pad:3px;--msg-action-pad-x:10px;--msg-action-gap:6px;--msg-action-icon:14px;--msg-action-font:12px;--msg-action-hide-delay:1200ms;--cross-size:32px;--cross-size-sm:20px}
 html[data-theme="dusk"]{--app-bg:#000000;--app-surface:#171717;--app-pill:#232323;--app-ink:#ffffff;--app-sheet-glass:#000000;--app-sheet-scrim:rgba(0,0,0,.22)}
