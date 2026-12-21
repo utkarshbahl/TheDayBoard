@@ -1,18 +1,19 @@
 import "./site-chrome.js?v=1";
 import "./section-visibility.js?v=20261219-live";
-import "./brand.js?v=20261221-custom304";
+import "./brand.js?v=20261221-toast305";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-custom304";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-custom304";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-toast305";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-toast305";
 import {
   clearCachedProfile,
   getInitials,
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261221-custom304";
-import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261221-custom304";
+} from "./profile-utils.js?v=20261221-toast305";
+import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261221-toast305";
+import { LIMITS, TIMEOUTS } from "./config.js?v=20261221-toast305";
 
 const THEME_KEY = "lnmiit-theme";
 const THEME_ENABLED_CACHE_KEY = "dayboard-theme-enabled";
@@ -30,7 +31,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261221-custom304").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261221-toast305").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -42,13 +43,13 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261221-custom304").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261221-toast305").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261221-custom304").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261221-toast305").catch(() => null); });
 
 
 const getUserName = (session, profile = null) => {
@@ -376,11 +377,11 @@ const showMessageToast = (conversationId = null, messageBody = "", senderName = 
   dismiss.className = "dayboard-message-toast-dismiss";
   dismiss.setAttribute("aria-label", "Dismiss message notification");
   dismiss.textContent = "×";
-  dismiss.addEventListener("click", () => toast.remove());
+  dismiss.addEventListener("click", (event) => { event.stopPropagation(); toast.remove(); });
   toast.append(copy, actions, dismiss);
   messageToastHost.append(toast);
-  while (messageToastHost.children.length > 3) messageToastHost.firstElementChild?.remove();
-  window.setTimeout(() => toast.remove(), 8000);
+  while (messageToastHost.children.length > LIMITS.messageToastsMax) messageToastHost.firstElementChild?.remove();
+  window.setTimeout(() => toast.remove(), TIMEOUTS.messageToastMs);
 };
 
 const getMessageSenderName = async (supabase, conversationId) => {

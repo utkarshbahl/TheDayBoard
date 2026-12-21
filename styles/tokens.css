@@ -48,17 +48,19 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 
 /* Doodle wallpaper as-is: one full-screen image, no tile, no blur (dark = uploaded, light = similar) */
-:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-custom304");--wallpaper-size:cover}
-html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-custom304")}
+:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-toast305");--wallpaper-size:cover}
+html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-toast305")}
 /* Sitewide wallpaper presets (Admin-set): one token set, light + dusk variants. */
-:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261221-custom304") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
-html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261221-custom304") center/cover}
+:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261221-toast305") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
+html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261221-toast305") center/cover}
 html[data-wallpaper="plain"]{--wallpaper-image:none}
 html[data-wallpaper="sky"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
 html[data-wallpaper="sage"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
 html[data-wallpaper="blush"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
 :root{--msg-pane-gap:var(--msg-gap);--msg-pane-radius:var(--md-radius-large);--msg-composer-radius:var(--radius-pill);--msg-edit-width:320px;--msg-action-size:calc(var(--space-8) + var(--space-1));--msg-action-icon:calc(var(--space-4) + var(--space-1));--msg-action-gap:var(--space-1);--msg-action-hover:color-mix(in srgb,var(--ink) 8%,transparent);--msg-action-divider:var(--glass-border);--msg-action-bridge:calc(var(--msg-action-gap) + var(--space-3));--msg-action-bridge-height:calc(var(--msg-action-size) + var(--space-4));--wallpaper-swatch-height:calc(var(--space-12) + var(--space-4))}
 :root{--logo-nav-size:38px;--logo-nav-size-mobile:34px;--wallpaper-dim:transparent}
+/* Message toast: ONE centred row (copy | Open | dismiss) — every value from here, nothing hardcoded in nav-rail.css */
+:root{--toast-width:360px;--toast-inset:var(--space-4);--toast-mobile-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-6));--toast-gap:var(--space-3);--toast-pad-y:var(--space-3);--toast-pad-x:var(--space-4);--toast-radius:var(--radius-lg);--toast-title-size:var(--text-md);--toast-body-size:var(--text-sm);--toast-body-leading:1.4;--toast-body-lines:3;--toast-action-size:var(--text-sm);--toast-action-pad-y:var(--space-2);--toast-action-pad-x:var(--space-2);--toast-dismiss-size:calc(var(--space-6) + var(--space-1));--toast-dismiss-icon:var(--text-xl);--toast-enter-shift:var(--space-2)}
 /* Home service cards: reserved title/description lines so every card shares one baseline */
 :root{--service-title-size:clamp(19px,2.2vw,24px);--service-title-leading:1.15;--service-title-lines:2;--service-desc-size:var(--text-base);--service-desc-leading:1.45;--service-desc-lines:2;--service-desc-gap:6px}
 @media(max-width:700px){:root{--service-title-size:var(--text-xl);--service-desc-size:10.5px;--service-desc-leading:1.35;--service-desc-lines:3}}

@@ -60,77 +60,90 @@
 }
 .dayboard-message-toast-host {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 80;
+  right: var(--toast-inset);
+  bottom: var(--toast-inset);
+  z-index: var(--z-toast);
   display: grid;
-  width: min(360px,calc(100vw - 32px));
+  width: min(var(--toast-width),calc(100vw - (2 * var(--toast-inset))));
   gap: var(--space-2);
   pointer-events: none;
 }
+/* One centred row: copy | Open | dismiss all share the toast centre line.
+   The Open link stretches over the whole toast (see ::after), so pressing
+   anywhere on the popup opens the message; dismiss sits above that layer. */
 .dayboard-message-toast {
   position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: 14px var(--space-10) 13px 15px;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
+  align-items: center;
+  gap: var(--toast-gap);
+  padding: var(--toast-pad-y) var(--toast-pad-x);
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--toast-radius);
   background: var(--glass-fill);
   color: var(--ink);
   box-shadow: var(--glass-highlight),var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   pointer-events: auto;
-  animation: dayboard-message-toast-in .2s ease-out both;
+  cursor: pointer;
+  animation: dayboard-message-toast-in var(--motion-base) var(--ease-out) both;
 }
 .dayboard-message-toast-copy { display: grid; min-width: 0; flex: 1 1 auto; gap: var(--space-1); }
-.dayboard-message-toast-copy strong { font-size: 13px; }
+.dayboard-message-toast-copy strong { font-size: var(--toast-title-size); line-height: var(--toast-body-leading); }
 .dayboard-message-toast-copy span {
   display: -webkit-box;
   overflow: hidden;
   color: var(--muted);
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: var(--toast-body-size);
+  line-height: var(--toast-body-leading);
   overflow-wrap: anywhere;
   white-space: normal;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: var(--toast-body-lines);
 }
-.dayboard-message-toast-actions { display: flex; flex: 0 0 auto; align-items: center; gap: var(--space-2); }
+.dayboard-message-toast-actions { display: flex; flex: 0 0 auto; align-items: center; align-self: center; gap: var(--space-2); }
 .dayboard-message-toast-actions a,
 .dayboard-message-toast-actions button {
-  padding: 5px 7px;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--toast-action-pad-y) var(--toast-action-pad-x);
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--accent);
-  font: 800 10px var(--font-sans);
+  font: var(--weight-extrabold) var(--toast-action-size)/1 var(--font-sans);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+}
+.dayboard-message-toast-actions a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--toast-radius);
 }
 .dayboard-message-toast-actions a:hover,
 .dayboard-message-toast-actions button:hover { background:transparent; }
 .dayboard-message-toast-actions button:disabled { color: var(--muted); cursor: default; }
 .dayboard-message-toast-dismiss {
-  position: absolute;
-  top: 8px;
-  right: 8px;
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  align-self: center;
   display: grid;
-  width: 25px;
-  height: 25px;
+  width: var(--toast-dismiss-size);
+  height: var(--toast-dismiss-size);
   place-items: center;
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--muted);
-  font: 18px/1 var(--font-sans);
+  font: var(--toast-dismiss-icon)/1 var(--font-sans);
   cursor: pointer;
 }
 .dayboard-message-toast-dismiss:hover { background: var(--surface-muted); color: var(--ink); }
 @keyframes dayboard-message-toast-in {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(var(--toast-enter-shift)); }
   to { opacity: 1; transform: translateY(0); }
 }
 .dayboard-quick-nav .dayboard-nav-label {
@@ -162,7 +175,7 @@
   }
 }
 @media (max-width: 900px) {
-  .dayboard-message-toast-host { right: 16px; bottom: calc(94px + env(safe-area-inset-bottom)); }
+  .dayboard-message-toast-host { bottom: calc(var(--toast-mobile-bottom) + env(safe-area-inset-bottom)); }
   .dayboard-quick-nav {
     top: auto;
     right: auto;

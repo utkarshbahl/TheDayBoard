@@ -297,8 +297,8 @@ export const GAMES = {
   profileLookupTimeoutMs: 4000,
   // Sentence bank: scripts/games-sentences.js (Games page only).
 };
-export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000, messageActionsHideMs: 3000 };
-export const LIMITS = { messagePageSize: 50, searchResults: 20, accessLogPageSize: 200, accessLogExportBatchSize: 500 };
+export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000, messageActionsHideMs: 3000, messageToastMs: 8000 };
+export const LIMITS = { messagePageSize: 50, searchResults: 20, accessLogPageSize: 200, accessLogExportBatchSize: 500, messageToastsMax: 3 };
 // Chat photos: compress on selection so send + receive are fast; decode-wait
 // cap so photos paint with the messages without ever hanging the thread.
 export const MESSAGES = { photoMaxDimension: 1600, photoCompressAboveBytes: 350 * 1024, photoQuality: 0.82, photoDecodeWaitMs: 1500 };
