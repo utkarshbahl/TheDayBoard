@@ -2283,8 +2283,12 @@ body.admin-page .nav-links .nav-link{flex:0 0 auto;white-space:nowrap}
 
 /* Nav bars in the same Muse pill style: dark-grey translucent pill,
    active item = darker pill inside, icons plain. Top + rail + dock. */
-html body .nav,html body .dayboard-quick-nav{background:var(--nav-pill);background-image:none;border:1px solid var(--nav-pill-border);border-radius:var(--radius-pill);box-shadow:none;-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4)}
+html body .nav,html body .dayboard-quick-nav{background:var(--nav-pill);background-image:none;border:1px solid var(--nav-pill-border);border-radius:var(--radius-pill);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);-webkit-backdrop-filter:var(--nav-frost-blur);backdrop-filter:var(--nav-frost-blur)}
 html body .dayboard-quick-nav a{border-radius:var(--radius-pill);background:transparent;color:var(--muted)}
 html body .dayboard-quick-nav a:hover,html body .dayboard-quick-nav a:focus-visible{background:transparent;color:var(--ink)}
 html body .dayboard-quick-nav a[aria-current="page"]{background:var(--nav-pill-active);color:var(--ink)}
 html body .dayboard-quick-nav a[aria-current="page"] svg{color:var(--ink)}
+
+/* Frost302: top nav + rail/dock one central frost token, both themes.
+   html[data-theme] specificity so dusk glass rules cannot diverge. */
+html[data-theme] body .nav,html[data-theme] body .dayboard-quick-nav{background:var(--nav-pill);background-image:none;border:1px solid var(--nav-pill-border);border-radius:var(--radius-pill);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);-webkit-backdrop-filter:var(--nav-frost-blur);backdrop-filter:var(--nav-frost-blur)}
