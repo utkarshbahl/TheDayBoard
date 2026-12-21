@@ -73,15 +73,14 @@
   display: grid;
   grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
   gap: var(--space-6);
-  align-items: stretch;
+  align-items: start;
 }
 
 .profile-preview-col {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto;
   gap: var(--space-6);
   min-width: 0;
-  min-height: 100%;
 }
 
 .profile-id-card,
@@ -272,10 +271,10 @@
 }
 
 .profile-form-card {
-  padding: 28px;
   display: grid;
-  grid-template-rows: auto auto 1fr;
-  gap: 28px;
+  grid-template-rows: auto auto auto;
+  align-content: start;
+  gap: var(--space-5);
 }
 
 .profile-section {
@@ -532,7 +531,7 @@
 }
 
 .profile-submit-bar {
-  align-self: end;
+  align-self: start;
   display: flex;
   align-items: center;
   gap: var(--space-4);
