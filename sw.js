@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v287";
+const CACHE_NAME = "thedayboard-offline-v288";
 const OFFLINE_URL = "/offline";
 // Core shell only: precaching every page/feature (~780KB) competed with the
 // first page load. Other pages/assets are runtime-cached on first visit
@@ -11,20 +11,20 @@ const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = [
   "/",
   OFFLINE_URL,
-  "/styles/tokens.css?v=20261221-actions287",
-  "/styles/styles.css?v=20261221-actions287",
-  "/styles/material.css?v=20261221-actions287",
+  "/styles/tokens.css?v=20261221-deadflash288",
+  "/styles/styles.css?v=20261221-deadflash288",
+  "/styles/material.css?v=20261221-deadflash288",
   "/styles/home.css?v=20261221-glow360",
-  "/styles/nav-rail.css?v=20261221-actions287",
+  "/styles/nav-rail.css?v=20261221-deadflash288",
   "/styles/offline-prompt.css?v=20261221-fullwidth",
   "/assets/thedayboard-logo.svg?v=20261219-bold-sans",
   "/assets/thedayboard-logo-square.svg?v=20261219-bold-sans",
-  "/scripts/offline-prompt.js?v=20261221-actions287",
-  "/scripts/nav.js?v=20261221-actions287",
+  "/scripts/offline-prompt.js?v=20261221-deadflash288",
+  "/scripts/nav.js?v=20261221-deadflash288",
   "/scripts/site-config.js",
   "/scripts/site-chrome.js?v=1",
-  "/scripts/site-shell.js?v=20261221-actions287",
-  "/scripts/site-sections.js?v=20261221-actions287",
+  "/scripts/site-shell.js?v=20261221-deadflash288",
+  "/scripts/site-sections.js?v=20261221-deadflash288",
   "/scripts/supabase.js",
   "/scripts/config.js",
   "/scripts/home-dashboard.js?v=20261220-frosted",

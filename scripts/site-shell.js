@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-actions287" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-actions287" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-actions287" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-deadflash288" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-deadflash288" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-deadflash288" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -29,6 +29,19 @@
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
     if (!minimal) root.classList.add("auth-check-pending");
+    // Signed-out + sign-in required (cached from last visit): go straight
+    // to sign-in before first paint, never render the dead home page.
+    try {
+      const returning = location.hash.includes("access_token") || location.search.includes("code=");
+      const hasSession = Object.keys(localStorage).some((k) => k.includes("auth-token"));
+      if (!minimal && !returning && !hasSession &&
+          localStorage.getItem("dayboard-auth-required") === "1" &&
+          !/^\/signin(?:\.html)?\/?$/i.test(location.pathname)) {
+        const url = new URL("/signin", location.href);
+        url.searchParams.set("return", location.pathname + location.search);
+        location.replace(url.href);
+      }
+    } catch {}
     let theme = "light";
     try {
       theme = localStorage.getItem("lnmiit-theme") === "dusk" ? "dusk" : "light";
@@ -137,10 +150,10 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-actions287">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-actions287">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-actions287">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-actions287">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-deadflash288">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-deadflash288">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-deadflash288">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-deadflash288">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -180,6 +193,20 @@
         return;
       }
       if (Date.now() >= loaderDeadline) {
+        // Auth never settled: if there is no stored session and sign-in
+        // is required, redirect instead of revealing the signed-out page.
+        let hasSession = false;
+        try { hasSession = Object.keys(localStorage).some((k) => k.includes("auth-token")); } catch {}
+        if (!hasSession && !/^\/signin(?:\.html)?\/?$/i.test(location.pathname)) {
+          try {
+            if (localStorage.getItem("dayboard-auth-required") === "1") {
+              const url = new URL("/signin", location.href);
+              url.searchParams.set("return", location.pathname + location.search);
+              location.replace(url.href);
+              return;
+            }
+          } catch {}
+        }
         dismissLoader();
         return;
       }
@@ -209,7 +236,9 @@
     window.addEventListener("pageshow", (event) => {
       if (event.persisted) {
         closeOverlays();
-        dismissLoader();
+        // Only dismiss if auth already settled; a bfcache restore of a
+        // signed-out page must stay covered until nav.js redirects.
+        if (root.classList.contains("dayboard-ready")) dismissLoader();
       }
       neutraliseInvisibleOverlays();
     });

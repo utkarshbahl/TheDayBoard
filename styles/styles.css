@@ -248,7 +248,14 @@ footer .site-credit{display:none}
   place-items: center;
   opacity: 1;
   visibility: visible;
+  /* Opaque cover: the page behind (signed-out home, empty menu) must
+     never show through while auth is still being checked. */
+  background: var(--wallpaper-image) center/var(--wallpaper-size) no-repeat var(--paper);
+  color: var(--ink);
 }
+/* Until auth settles, nothing but the loader paints — no "Hi, there."
+   home, no empty MENU bubble, on any page. */
+html.auth-check-pending body > *:not(.dayboard-loader){visibility:hidden}
 html.dayboard-ready .dayboard-loader{opacity:0;visibility:hidden;pointer-events:none}
 /* A hidden element must never intercept taps, even when a component rule
    sets display:grid/flex on it (that overrides the UA [hidden] rule).
