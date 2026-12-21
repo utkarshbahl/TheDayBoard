@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-nodatamonitor300";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-nodatamonitor300";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-nosettingssearch301";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-nosettingssearch301";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-nodatamonitor300";
+} from "./site-sections.js?v=20261221-nosettingssearch301";
 import {
   getInitials,
   identityLabel,
@@ -17,11 +17,11 @@ import {
   validateDisplayName,
   validateUsername,
 } from "./profile-utils.js?v=20261221-username-labels";
-import "./brand.js?v=20261221-nodatamonitor300";
+import "./brand.js?v=20261221-nosettingssearch301";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
 import { TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES } from "./config.js";
-import { applyCustomisation, applyWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-nodatamonitor300";
+import { applyCustomisation, applyWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-nosettingssearch301";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -233,7 +233,7 @@ function createSectionNav() {
   nav.id = "adminSectionNav";
   nav.className = "admin-section-nav";
   nav.setAttribute("aria-label", "Admin sections");
-  nav.innerHTML = `<input type="search" class="admin-section-search" placeholder="Search settings…" aria-label="Search admin settings">${ADMIN_SECTION_GROUPS.map((group) => `<details class="admin-section-group" data-section-group><summary>${group.label}</summary><div class="admin-section-group-items">${group.sections.map(({ id, label }) => `<button type="button" data-section="${id}">${label}</button>`).join("")}</div></details>`).join("")}`;
+  nav.innerHTML = ADMIN_SECTION_GROUPS.map((group) => `<details class="admin-section-group" data-section-group><summary>${group.label}</summary><div class="admin-section-group-items">${group.sections.map(({ id, label }) => `<button type="button" data-section="${id}">${label}</button>`).join("")}</div></details>`).join("");
 
   byId("analyticsPanel").before(nav);
   byId("refreshTraffic")?.addEventListener("click", () => void loadOverviewData());
@@ -259,20 +259,6 @@ function createSectionNav() {
       nav.querySelectorAll(".admin-section-group[open]").forEach((group) => { group.open = false; });
     }
   });
-  nav.querySelector(".admin-section-search").addEventListener("input", (event) => {
-    const query = event.target.value.trim().toLowerCase();
-    nav.querySelectorAll("[data-section-group]").forEach((group) => {
-      let visible = 0;
-      group.querySelectorAll("[data-section]").forEach((button) => {
-        const match = !query || button.textContent.toLowerCase().includes(query) || group.querySelector("summary").textContent.toLowerCase().includes(query);
-        button.hidden = !match;
-        if (match) visible += 1;
-      });
-      group.hidden = visible === 0;
-      group.open = Boolean(query) && visible > 0;
-    });
-  });
-
   byId("adminPulseGrid")?.addEventListener("click", (event) => {
     const card = event.target.closest("[data-jump-section]");
     if (card) setSection(card.dataset.jumpSection);

@@ -1600,8 +1600,7 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
 @media(max-width:800px){.bus-admin-columns{grid-template-columns:1fr}.bus-admin-field textarea{min-height:260px}}
 
 /* Grouped admin page navigation: compact group dropdowns */
-.admin-section-nav { position: relative; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); background: var(--glass-fill); box-shadow: var(--glass-shadow); }
-.admin-section-search { flex: 1 1 calc(var(--space-4) * 12); min-width: 0; height: var(--toggle-height); padding: var(--space-2) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--glass-fill); color: var(--ink); font: 600 var(--text-sm) var(--font-sans); }
+.admin-section-nav { position: relative; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; width: fit-content; max-width: 100%; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); background: var(--glass-fill); box-shadow: var(--glass-shadow); }
 .admin-section-group { position: relative; }
 .admin-section-group > summary { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--toggle-height); padding: var(--space-2) var(--space-4); border: 1px solid var(--glass-border-subtle); border-radius: var(--radius-pill); background: var(--glass-fill); color: var(--ink); font: 800 var(--text-sm) var(--font-sans); cursor: pointer; list-style: none; white-space: nowrap; backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
 .admin-section-group > summary::-webkit-details-marker { display: none; }
@@ -1612,7 +1611,6 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
 .admin-section-group:not([open]) > .admin-section-group-items { display: none; }
 .admin-section-group > .admin-section-group-items button { display: block; width: 100%; height: var(--toggle-height); text-align: left; }
 @media (max-width: 700px) {
-  .admin-section-search { flex-basis: 100%; }
   .admin-section-group > .admin-section-group-items { min-width: calc(var(--space-4) * 11); }
 }
 @media (prefers-reduced-motion: reduce) { .admin-section-group > summary::after { transition: none; } }
