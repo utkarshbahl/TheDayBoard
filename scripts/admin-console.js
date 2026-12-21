@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-logo291";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-logo291";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-logs292";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-logs292";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-logo291";
+} from "./site-sections.js?v=20261221-logs292";
 import {
   getInitials,
   identityLabel,
@@ -17,10 +17,10 @@ import {
   validateDisplayName,
   validateUsername,
 } from "./profile-utils.js?v=20261221-username-labels";
-import "./brand.js?v=20261221-logo291";
+import "./brand.js?v=20261221-logs292";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
-import { TABLES, EXTERNAL_URLS, LISTENING } from "./config.js";
+import { TABLES, EXTERNAL_URLS, LIMITS, LISTENING } from "./config.js";
 
 installSiteNavigation();
 
@@ -147,6 +147,11 @@ function syncToggleButtons(root = document) {
 let adminUsers = [];
 let currentAdminId = null;
 let adminAccessLogs = [];
+let adminAccessLogsTotal = 0;
+let adminAccessLogsQuery = "";
+let adminAccessLogsLoading = false;
+let adminAccessLogsRequest = 0;
+let adminAccessLogsFilterTimer = null;
 let dataMonitorExtraRows = [];
 let lastTrafficAnalytics = null;
 let userFilterMode = "all";
@@ -1074,35 +1079,52 @@ function createAccessLogsPanel() {
       <button type="button" id="refreshAccessLogs">Refresh logs</button>
       <button type="button" id="exportAccessLogs">Export CSV</button>
     </div>
-    <input id="accessLogsFilter" class="users-admin-filter" type="search" placeholder="Filter by name, @username, Gmail, or page path (e.g. /laundry)" aria-label="Filter access logs">
+    <input id="accessLogsFilter" class="users-admin-filter" type="search" placeholder="Search all logs by name, @username, Gmail, or page path (e.g. /laundry)" aria-label="Search all access logs">
+    <p id="accessLogsCount" class="access-logs-count" aria-live="polite"></p>
     <div id="accessLogsList" class="users-admin-list"><p>Loading access logs...</p></div>
+    <div class="admin-data-actions access-logs-more-actions">
+      <button type="button" id="loadMoreAccessLogs" hidden>Load more</button>
+    </div>
   `;
   byId("analyticsPanel").append(panel);
 
   byId("refreshAccessLogs").addEventListener("click", () => void loadAccessLogs(true));
-  byId("exportAccessLogs").addEventListener("click", exportAccessLogs);
-  byId("accessLogsFilter").addEventListener("input", renderAccessLogs);
+  byId("exportAccessLogs").addEventListener("click", () => void exportAccessLogs());
+  byId("loadMoreAccessLogs").addEventListener("click", () => void loadAccessLogs(false, true));
+  byId("accessLogsFilter").addEventListener("input", (event) => {
+    window.clearTimeout(adminAccessLogsFilterTimer);
+    adminAccessLogsFilterTimer = window.setTimeout(() => {
+      adminAccessLogsQuery = event.target.value.trim();
+      void loadAccessLogs(true);
+    }, 250);
+  });
   return panel;
 }
 
 function renderAccessLogs() {
   const list = byId("accessLogsList");
-  const q = byId("accessLogsFilter")?.value.trim().toLowerCase() || "";
   if (!list) return;
 
-  const filtered = adminAccessLogs.filter((entry) =>
-    `${entry.display_name || ""} ${entry.username ? `@${entry.username}` : ""} ${entry.email || ""} ${entry.page_path || ""}`
-      .toLowerCase()
-      .includes(q),
-  );
+  const count = byId("accessLogsCount");
+  if (count) {
+    count.textContent = adminAccessLogsTotal
+      ? `Showing ${adminAccessLogs.length.toLocaleString("en-IN")} of ${adminAccessLogsTotal.toLocaleString("en-IN")} access logs${adminAccessLogsQuery ? " matching your search" : ""}.`
+      : "";
+  }
+  const loadMore = byId("loadMoreAccessLogs");
+  if (loadMore) {
+    loadMore.hidden = adminAccessLogs.length >= adminAccessLogsTotal;
+    loadMore.disabled = adminAccessLogsLoading;
+    loadMore.textContent = adminAccessLogsLoading ? "Loading..." : "Load more";
+  }
 
-  if (!filtered.length) {
+  if (!adminAccessLogs.length) {
     list.innerHTML = "<p>No matching access logs yet.</p>";
     return;
   }
 
   list.replaceChildren(
-    ...filtered.map((entry) => {
+    ...adminAccessLogs.map((entry) => {
       const row = document.createElement("div");
       row.className = "access-log-row";
       const initials = getInitials(entry.display_name, entry.username, entry.email);
@@ -1138,41 +1160,106 @@ function renderAccessLogs() {
   );
 }
 
-async function loadAccessLogs(refresh = false) {
+async function fetchAccessLogsPage(offset, limit, query = adminAccessLogsQuery) {
+  return supabase.rpc("admin_list_access_logs", {
+    p_limit: limit,
+    p_offset: offset,
+    p_search: query || null,
+  });
+}
+
+async function loadAccessLogs(refresh = false, append = false) {
   const list = byId("accessLogsList");
-  if (!list || (list.dataset.loaded === "true" && !refresh)) return;
-  list.innerHTML = "<p>Loading access logs...</p>";
-  const { data, error } = await supabase.rpc("admin_list_access_logs", { p_limit: 200 });
+  if (!list || (append && adminAccessLogsLoading) || (list.dataset.loaded === "true" && !refresh && !append)) return;
+  if (append && adminAccessLogs.length >= adminAccessLogsTotal) return;
+
+  const request = ++adminAccessLogsRequest;
+  const offset = append ? adminAccessLogs.length : 0;
+  adminAccessLogsLoading = true;
+  if (!append) list.innerHTML = "<p>Loading access logs...</p>";
+  renderAccessLogsCountOnly();
+
+  const { data, error } = await fetchAccessLogsPage(offset, LIMITS.accessLogPageSize);
+  if (request !== adminAccessLogsRequest) return;
+  adminAccessLogsLoading = false;
+
   if (error) {
     const missing =
       ["PGRST202", "PGRST205", "42P01"].includes(error.code) ||
       /does not exist|schema cache/i.test(error.message ?? "");
-    list.innerHTML = missing
-      ? `<p>No access logs yet. Run <code>database/migrations/supabase-migration-restore-access-logs.sql</code> in Supabase SQL Editor to start recording them.</p>`
-      : `<p>Access logs could not be loaded: ${escapeHtml(error.message)}</p>`;
+    if (!append) {
+      adminAccessLogs = [];
+      adminAccessLogsTotal = 0;
+      list.innerHTML = missing
+        ? `<p>No access logs yet. Run <code>database/migrations/supabase-migration-access-logs-pagination.sql</code> in Supabase SQL Editor to start recording them.</p>`
+        : `<p>Access logs could not be loaded: ${escapeHtml(error.message)}</p>`;
+    }
+    renderAccessLogsCountOnly();
     return;
   }
-  adminAccessLogs = data ?? [];
+
+  const rows = data ?? [];
+  adminAccessLogs = append ? [...adminAccessLogs, ...rows] : rows;
+  adminAccessLogsTotal = Number(rows[0]?.total_count ?? (append ? adminAccessLogsTotal : rows.length));
   list.dataset.loaded = "true";
   renderAccessLogs();
 }
 
-function exportAccessLogs() {
-  if (!adminAccessLogs.length) return;
-  downloadCsv(
-    "thedayboard-access-logs.csv",
-    ["Timestamp", "Display Name", "Username", "Email", "Page Path", "Session ID"],
-    adminAccessLogs.map((entry) => [
-      new Date(entry.created_at).toISOString(),
-      entry.display_name || "",
-      entry.username ? `@${entry.username}` : "",
-      entry.email || "",
-      entry.page_path || "/",
-      entry.session_id || "",
-    ]),
-  );
+function renderAccessLogsCountOnly() {
+  const count = byId("accessLogsCount");
+  if (count && adminAccessLogsTotal) {
+    count.textContent = `Showing ${adminAccessLogs.length.toLocaleString("en-IN")} of ${adminAccessLogsTotal.toLocaleString("en-IN")} access logs${adminAccessLogsQuery ? " matching your search" : ""}.`;
+  }
+  const loadMore = byId("loadMoreAccessLogs");
+  if (loadMore) {
+    loadMore.hidden = adminAccessLogs.length >= adminAccessLogsTotal;
+    loadMore.disabled = adminAccessLogsLoading;
+    loadMore.textContent = adminAccessLogsLoading ? "Loading..." : "Load more";
+  }
 }
 
+async function exportAccessLogs() {
+  const button = byId("exportAccessLogs");
+  if (!button || button.disabled) return;
+  button.disabled = true;
+  const originalText = button.textContent;
+  button.textContent = "Preparing export...";
+  try {
+    const all = [];
+    let total = Number.POSITIVE_INFINITY;
+    while (all.length < total) {
+      const { data, error } = await fetchAccessLogsPage(
+        all.length,
+        LIMITS.accessLogExportBatchSize,
+        adminAccessLogsQuery,
+      );
+      if (error) throw error;
+      const rows = data ?? [];
+      if (!rows.length) break;
+      total = Number(rows[0]?.total_count ?? rows.length);
+      all.push(...rows);
+    }
+    if (!all.length) return;
+    downloadCsv(
+      "thedayboard-access-logs.csv",
+      ["Timestamp", "Display Name", "Username", "Email", "Page Path", "Session ID"],
+      all.map((entry) => [
+        new Date(entry.created_at).toISOString(),
+        entry.display_name || "",
+        entry.username ? `@${entry.username}` : "",
+        entry.email || "",
+        entry.page_path || "/",
+        entry.session_id || "",
+      ]),
+    );
+  } catch (error) {
+    const list = byId("accessLogsList");
+    if (list) list.insertAdjacentHTML("beforebegin", `<p>Access logs could not be exported: ${escapeHtml(error.message || error)}</p>`);
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
 
 // --- Games Stats (per-user usage) ---
 

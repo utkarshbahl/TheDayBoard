@@ -502,7 +502,7 @@ html[data-theme="dusk"] .signin-signout:hover {
 html{background:var(--paper)} /* ui-rules-ignore: matches existing styles.css scale */
 body{padding-top:var(--safe-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)} /* ui-rules-ignore: matches existing styles.css scale */
 /* Z pinned-board lockup: ink wordmark on light, paper wordmark on dusk. */
-html[data-theme=dusk] .brand-mark,html[data-theme=dusk] .footer-logo{content:url("../assets/thedayboard-logo-dark.svg?v=20261221-logo291");filter:none;box-shadow:none}
+html[data-theme=dusk] .brand-mark{content:url("../assets/thedayboard-logo-dark.svg?v=20261221-logs292");filter:none;box-shadow:none}
 
 .brand-mark{border-radius:var(--radius-sm)}
-.footer-logo{display:block;width:118px;height:28px;flex:0 0 auto;object-fit:contain} /* ui-rules-ignore: fixed logo aspect, matches brand-mark sizing */
+.footer-logo{display:block;width:118px;height:27px;flex:0 0 auto;object-fit:contain} /* ui-rules-ignore: fixed logo aspect, matches brand-mark sizing */

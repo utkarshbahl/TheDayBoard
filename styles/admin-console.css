@@ -1677,3 +1677,15 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
 .admin-page .data-monitor-detail h3{line-height:1.25}
 
 .admin-stat-grid{grid-auto-rows:var(--grid-uniform-rows)}
+
+.access-logs-count {
+  margin: 0 0 var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.access-logs-more-actions {
+  justify-content: center;
+}
+.access-logs-more-actions button[hidden] {
+  display: none;
+}
