@@ -441,6 +441,20 @@ export const GAMES = {
   mergeSize: 4, mergeTarget: 2048, mergeAnimMs: 170, mergeSpawnFourChance: 0.1,
   snakeCells: 20, snakeStartMs: 170, snakeMinMs: 80, snakeSpeedUpMs: 4,
   minesRows: 9, minesCols: 9, minesCount: 10,
+  // Central start/end overlay copy for every game (one system, all games).
+  overlay: { readyLabel: "Ready", playLabel: "Play", againLabel: "Play again",
+    allGamesLabel: "All games", keepGoingLabel: "Keep going", burstPieces: 26 },
+  meta: {
+    typing: { name: "Key Rush", icon: "⌨", tagline: "Type the endless passage. Green is right, red is wrong.", start: "Start typing", endIcon: "🏁" },
+    reaction: { name: "Blink Reflex", icon: "⚡", tagline: "Wait for green, then tap as fast as you can. Early is a foul.", start: "Start", endIcon: "⚡" },
+    stop: { name: "Blind Stop", icon: "◷", tagline: "Stop the invisible timer dead on target. Pass the phone each turn.", start: "Set up players", endIcon: "🏆" },
+    word: { name: "Word Duel", icon: "Aa", tagline: "Guess the 5-letter word in six tries. Green right, amber near, grey out.", start: "New solo word", endIcon: "🎉" },
+    trivia: { name: "Brain Rush", icon: "?", tagline: "Ten questions, fifteen seconds each. Fast answers score more.", start: "Start quiz", endIcon: "🧠" },
+    memory: { name: "Pair Up", icon: "▦", tagline: "Flip cards and match all eight pairs in as few moves as you can.", start: "Shuffle & play", endIcon: "✨" },
+    merge: { name: "Merge 2048", icon: "2⁴", tagline: "Slide tiles, merge same numbers, chase the 2048 tile.", start: "New game", endIcon: "🧱" },
+    snake: { name: "Sky Snake", icon: "∿", tagline: "Eat the red food, grow longer, do not bite yourself or the walls.", start: "Start", endIcon: "💥" },
+    mines: { name: "Minefield", icon: "✹", tagline: "Reveal every safe square. Numbers count neighbouring mines. Flag the rest.", start: "New board", endIcon: "💥" },
+  },
   // Sentence bank: scripts/games-sentences.js (Games page only).
 };
 export const TIMEOUTS = {

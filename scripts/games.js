@@ -1,7 +1,7 @@
 import { GAMES, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-merge318";
-import { identityLabel } from "./profile-utils.js?v=20261221-merge318";
+import { ensureUsername } from "./username-gate.js?v=20261221-overlay319";
+import { identityLabel } from "./profile-utils.js?v=20261221-overlay319";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -69,9 +69,98 @@ function selectGame(name) {
   panels.forEach((panel) => { panel.hidden = panel.dataset.gamePanel !== name; });
   if (name !== "reaction") cancelReactionWait();
   if (name !== "stop") cancelStopTimer();
-  if (name === "typing" && !typing.finished) focusTyping();
+  if (name !== "hub") showStartOverlay(name);
   if (name !== "snake" && typeof snakeStop === "function") snakeStop();
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ---------- Central start / end / blast overlay (every game) ---------- */
+const overlayEls = new Map();
+function gameOverlay(game) {
+  if (overlayEls.has(game)) return overlayEls.get(game);
+  const panel = document.querySelector(`[data-game-panel="${game}"]`);
+  const el = document.createElement("div");
+  el.className = "game-overlay"; el.hidden = true;
+  el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "false");
+  el.innerHTML = `<div class="game-burst" aria-hidden="true"></div>
+    <div class="game-overlay-card">
+      <span class="game-overlay-icon" aria-hidden="true"></span>
+      <h3></h3><p class="game-overlay-name"></p>
+      <p class="game-overlay-score" hidden></p>
+      <p class="game-overlay-detail"></p>
+      <div class="game-overlay-actions">
+        <button type="button" class="game-btn game-overlay-main"></button>
+        <button type="button" class="game-btn game-overlay-alt" hidden></button>
+        <button type="button" class="game-btn game-overlay-home"></button>
+      </div>
+    </div>`;
+  panel.append(el);
+  overlayEls.set(game, el);
+  return el;
+}
+function hideGameOverlay(game) { gameOverlay(game).hidden = true; }
+function showGameOverlay(game, { icon, title, name, score = "", detail = "",
+    actionLabel, onAction, altLabel = "", onAlt = null, burst = false }) {
+  const el = gameOverlay(game), meta = GAMES.meta[game] || {};
+  el.querySelector(".game-overlay-icon").textContent = icon || meta.icon || "🎮";
+  el.querySelector("h3").textContent = title;
+  el.querySelector(".game-overlay-name").textContent = name || presenceLabel;
+  const scoreEl = el.querySelector(".game-overlay-score");
+  scoreEl.textContent = score; scoreEl.hidden = !score;
+  el.querySelector(".game-overlay-detail").textContent = detail;
+  const main = el.querySelector(".game-overlay-main");
+  main.textContent = actionLabel;
+  main.onclick = () => { hideGameOverlay(game); onAction?.(); };
+  const alt = el.querySelector(".game-overlay-alt");
+  alt.hidden = !altLabel; alt.textContent = altLabel;
+  alt.onclick = () => { hideGameOverlay(game); onAlt?.(); };
+  const home = el.querySelector(".game-overlay-home");
+  home.textContent = GAMES.overlay.allGamesLabel;
+  home.onclick = () => selectGame("hub");
+  const burstEl = el.querySelector(".game-burst");
+  burstEl.replaceChildren();
+  if (burst && document.documentElement.dataset.motion !== "off") {
+    const colors = ["--game-typing","--game-reaction","--game-stop","--game-word",
+      "--game-trivia","--game-memory","--game-merge","--game-snake"];
+    for (let i = 0; i < GAMES.overlay.burstPieces; i++) {
+      const piece = document.createElement("i");
+      const angle = (i / GAMES.overlay.burstPieces) * Math.PI * 2;
+      const dist = 34 + (i % 5) * 9;
+      piece.style.setProperty("--burst-x", `${Math.cos(angle) * dist}vmin`);
+      piece.style.setProperty("--burst-y", `${Math.sin(angle) * dist}vmin`);
+      piece.style.setProperty("--burst-r", `${i * 47}deg`);
+      piece.style.setProperty("--burst-color", `var(${colors[i % colors.length]})`);
+      burstEl.append(piece);
+    }
+  }
+  el.hidden = false;
+  main.focus({ preventScroll: true });
+}
+const startActions = {
+  typing: () => { resetTyping(false); focusTyping(); },
+  reaction: () => $("reactionPad").click(),
+  stop: () => { if (stop.phase === "again") handleStopAction(); },
+  word: () => $("wordSolo").click(),
+  trivia: () => $("triviaStart").click(),
+  memory: () => memoryStart(),
+  merge: () => mergeStart(),
+  snake: () => $("snakeStart").click(),
+  mines: () => minesStart(),
+};
+function showStartOverlay(game) {
+  const meta = GAMES.meta[game];
+  if (!meta) return;
+  showGameOverlay(game, { icon: meta.icon,
+    title: `${GAMES.overlay.readyLabel}, ${presenceLabel}?`,
+    detail: meta.tagline, actionLabel: meta.start,
+    onAction: startActions[game] });
+}
+function showEndOverlay(game, { title, score, detail, name, burst = true,
+    altLabel = "", onAlt = null }) {
+  const meta = GAMES.meta[game] || {};
+  showGameOverlay(game, { icon: meta.endIcon || meta.icon, title, name, score,
+    detail, actionLabel: GAMES.overlay.againLabel,
+    onAction: startActions[game], altLabel, onAlt, burst });
 }
 document.querySelectorAll("[data-open-game]").forEach((card) =>
   card.addEventListener("click", () => selectGame(card.dataset.openGame)));
@@ -167,6 +256,8 @@ function finishTyping() {
     duration_seconds: Number($("typingDuration").value),
   });
   $("typingStatus").textContent = `Done — ${wpm} WPM at ${accuracy}% accuracy. Restart to go again.`;
+  showEndOverlay("typing", { title: "Time up!", score: `${wpm} WPM`,
+    detail: `${accuracy}% accuracy${typing.best === wpm ? " · new best!" : ""}` });
 }
 function resetTyping(newPassage = false) {
   clearInterval(typing.timer);
@@ -243,6 +334,8 @@ $("reactionPad").addEventListener("click", () => {
   if (reaction.state === "waiting") {
     clearTimeout(reaction.timeout);
     setReactionPad("foul", "Too soon!", "Tap to try again.", "Foul — you tapped before green.");
+    showEndOverlay("reaction", { title: "Too soon! 💥", score: "Foul",
+      detail: "You tapped before green. Wait for the green pad, then tap." });
     return;
   }
   if (reaction.state === "ready") {
@@ -251,6 +344,8 @@ $("reactionPad").addEventListener("click", () => {
     void recordGameEvent({ game: "reaction", score: ms });
     renderReaction();
     setReactionPad("result", `${ms} ms`, "Tap to go again.", `Reaction time ${ms} ms.`);
+    showEndOverlay("reaction", { title: "Nice reflex!", score: `${ms} ms`,
+      detail: `Best ${Math.min(...reaction.results)} ms · ${reaction.results.length} attempts` });
     return;
   }
   setReactionPad("waiting", "Wait for green…", "Do not tap yet.", "Waiting…");
@@ -404,6 +499,10 @@ function handleStopAction() {
         stop.phase = "again";
         setStopDisplayState("again", "Tap anywhere to play again", "Play again");
         renderStopBoard();
+        showEndOverlay("stop", { title: `${ranked[0].name} wins! 🏆`,
+          name: ranked[0].name, score: `${ranked[0].points} pts`,
+          detail: ranked.map((pl) => `${pl.name}: ${pl.points} pts`).join(" · "),
+          altLabel: "Change players", onAlt: () => $("stopQuit").click() });
         return;
       }
     }
@@ -530,10 +629,14 @@ $("wordForm").addEventListener("submit", (e) => {
     $("wordStatus").textContent=`🎉 Got it in ${word.guesses.length} — +${score} points!`;
     showBest("wordBest", STORAGE_KEYS.gamesWordBest); setBest(STORAGE_KEYS.gamesWordBest, score); showBest("wordBest", STORAGE_KEYS.gamesWordBest);
     void recordGameEvent({game:"word", score, won:true, players: word.mode==="Duel"?2:1});
+    showEndOverlay("word", { title: "You got it! 🎉", score: `+${score}`,
+      detail: `${word.secret} in ${word.guesses.length} ${word.guesses.length===1?"guess":"guesses"}.` });
   } else if (word.guesses.length >= GAMES.wordGuesses) {
     word.over=true; $("wordScore").textContent="0";
     $("wordStatus").textContent=`Out of guesses — it was ${word.secret}.`;
     void recordGameEvent({game:"word", score:0, won:false, players: word.mode==="Duel"?2:1});
+    showEndOverlay("word", { title: "Out of guesses 💀", score: word.secret,
+      detail: "That was the word. Six fresh tries next round." });
   } else $("wordStatus").textContent=`${GAMES.wordGuesses-word.guesses.length} guesses left.`;
 });
 wordRender();
@@ -550,6 +653,8 @@ function triviaNext(){
     $("triviaStatus").textContent="Press Start to run it back.";
     setBest(STORAGE_KEYS.gamesTriviaBest, trivia.score); triviaStats();
     void recordGameEvent({game:"trivia", score:trivia.score});
+    showEndOverlay("trivia", { title: "Quiz done! 🧠", score: `${trivia.score} pts`,
+      detail: `Best ${readBest(STORAGE_KEYS.gamesTriviaBest) ?? trivia.score} pts across ${GAMES.triviaRounds} questions.` });
     return;
   }
   trivia.round++; trivia.locked=false; trivia.left=GAMES.triviaSeconds;
@@ -582,7 +687,7 @@ function memoryStart(){
   Object.assign(memory,{open:[],pairs:0,moves:0,startedAt:null,lock:false,done:false});
   memory.cards=shuffle(GAMES.memorySymbols.flatMap((s)=>[s,s]));
   $("memoryGrid").replaceChildren(...memory.cards.map((symbol,i)=>{
-    const b=document.createElement("button"); b.type="button"; b.className="memory-card"; b.textContent="?"; b.dataset.symbol=symbol; b.setAttribute("aria-label",`Card ${i+1}`);
+    const b=document.createElement("button"); b.type="button"; b.className="memory-card"; b.textContent="?"; b.dataset.symbol=symbol; b.dataset.symbolIndex=GAMES.memorySymbols.indexOf(symbol); b.setAttribute("aria-label",`Card ${i+1}`);
     b.addEventListener("click",()=>memoryFlip(b)); return b;
   }));
   $("memoryStatus").textContent="Tap a card to start."; memoryStats();
@@ -603,6 +708,8 @@ function memoryFlip(card){
       $("memoryStatus").textContent=`🎉 All pairs in ${memory.moves} moves, ${seconds}s — ${score} points!`;
       setBest(STORAGE_KEYS.gamesMemoryBest, memory.moves, true);
       void recordGameEvent({game:"memory", score, duration_seconds:seconds, won:true});
+      showEndOverlay("memory", { title: "All pairs! ✨", score: `${score} pts`,
+        detail: `${memory.moves} moves in ${seconds}s.` });
     }
   } else {
     memory.lock=true; $("memoryStatus").textContent="Not a pair — remember those.";
@@ -687,8 +794,12 @@ function mergeMove(dir){
     setBest(STORAGE_KEYS.gamesMergeBest, merge.score);
     const values=mergeValues(), top=Math.max(...values);
     const stuck=!values.includes(0)&&!values.some((v,i)=>(i%n<n-1&&values[i+1]===v)||(i+n<n*n&&values[i+n]===v));
-    if(top>=GAMES.mergeTarget&&!merge.recorded){ merge.recorded=true; $("mergeStatus").textContent=`🏆 2048! Score ${merge.score} — keep going or start again.`; void recordGameEvent({game:"merge",score:merge.score,won:true}); }
-    else if(stuck){ merge.over=true; $("mergeStatus").textContent=`No moves left — final score ${merge.score}.`; if(!merge.recorded) void recordGameEvent({game:"merge",score:merge.score,won:false}); }
+    if(top>=GAMES.mergeTarget&&!merge.recorded){ merge.recorded=true; $("mergeStatus").textContent=`🏆 2048! Score ${merge.score} — keep going or start again.`; void recordGameEvent({game:"merge",score:merge.score,won:true});
+      showEndOverlay("merge", { title: "2048! 🏆", score: String(merge.score),
+        detail: "You made the 2048 tile.", altLabel: GAMES.overlay.keepGoingLabel, onAlt: () => {} }); }
+    else if(stuck){ merge.over=true; $("mergeStatus").textContent=`No moves left — final score ${merge.score}.`; if(!merge.recorded) void recordGameEvent({game:"merge",score:merge.score,won:false});
+      showEndOverlay("merge", { title: "No moves left 🧱", score: String(merge.score),
+        detail: `Top tile ${top}. The board is full and nothing merges.` }); }
     else $("mergeStatus").textContent="Keep merging.";
     mergeRender();
   },wait);
@@ -703,9 +814,12 @@ function snakeDraw(){
   const canvas=$("snakeCanvas"), ctx=canvas.getContext("2d"), n=GAMES.snakeCells, cell=canvas.width/n;
   const styles=getComputedStyle(document.documentElement);
   ctx.fillStyle=styles.getPropertyValue("--glass-fill").trim()||"transparent"; ctx.clearRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle=styles.getPropertyValue("--semantic-danger").trim()||styles.getPropertyValue("--red").trim();
+  ctx.strokeStyle=styles.getPropertyValue("--snake-grid").trim(); ctx.lineWidth=1;
+  for(let i=1;i<n;i++){ ctx.beginPath(); ctx.moveTo(i*cell,0); ctx.lineTo(i*cell,canvas.height); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i*cell); ctx.lineTo(canvas.width,i*cell); ctx.stroke(); }
+  ctx.fillStyle=styles.getPropertyValue("--snake-food").trim();
   ctx.beginPath(); ctx.arc((snake.food[0]+.5)*cell,(snake.food[1]+.5)*cell,cell*.36,0,Math.PI*2); ctx.fill();
-  snake.body.forEach(([x,y],i)=>{ ctx.fillStyle=styles.getPropertyValue(i===0?"--sky-deep":"--sky").trim()||styles.getPropertyValue("--accent").trim(); ctx.beginPath(); ctx.roundRect(x*cell+2,y*cell+2,cell-4,cell-4,cell*.3); ctx.fill(); });
+  snake.body.forEach(([x,y],i)=>{ ctx.fillStyle=styles.getPropertyValue(i===0?"--snake-head":"--snake-body").trim(); ctx.beginPath(); ctx.roundRect(x*cell+2,y*cell+2,cell-4,cell-4,cell*.3); ctx.fill(); });
   $("snakeScore").textContent=String(snake.score); $("snakeLength").textContent=String(snake.body.length);
   const speed=Math.max(GAMES.snakeMinMs,GAMES.snakeStartMs-snake.score*GAMES.snakeSpeedUpMs);
   $("snakeSpeed").textContent=`${(GAMES.snakeStartMs/speed).toFixed(1)}×`; showBest("snakeBest",STORAGE_KEYS.gamesSnakeBest);
@@ -726,7 +840,10 @@ function snakeStep(){
     snakeStop(); snake.paused=false; $("snakePause").textContent="Pause";
     $("snakeStatus").textContent=`💥 Game over — score ${snake.score}. Press Start to retry.`;
     setBest(STORAGE_KEYS.gamesSnakeBest,snake.score); snakeDraw();
-    void recordGameEvent({game:"snake",score:snake.score}); return;
+    void recordGameEvent({game:"snake",score:snake.score});
+    showEndOverlay("snake", { title: "Crash! 💥", score: String(snake.score),
+      detail: `Length ${snake.body.length}. Eat red food, avoid walls and yourself.` });
+    return;
   }
   snake.body.unshift(head);
   if(eating){ snake.score++; snakePlaceFood(); snakeLoop(); $("snakeStatus").textContent=`Yum — score ${snake.score}.`; }
@@ -801,7 +918,10 @@ function minesTap(i){
     mines.over=true; clearInterval(mines.timer);
     mines.cells.forEach((cell)=>{if(cell.mine)cell.open=true;});
     minesPaint(); $("minesStatus").textContent="💥 Boom. New board to try again.";
-    void recordGameEvent({game:"mines",score:mines.revealed,won:false}); return;
+    void recordGameEvent({game:"mines",score:mines.revealed,won:false});
+    showEndOverlay("mines", { title: "BOOM! 💥", score: `${mines.revealed} revealed`,
+      detail: "That square was a mine. Numbers count neighbouring mines — flag the suspects." });
+    return;
   }
   minesReveal(i); minesPaint();
   const safeTotal=GAMES.minesRows*GAMES.minesCols-GAMES.minesCount;
@@ -812,6 +932,8 @@ function minesTap(i){
     $("minesStatus").textContent=`🎉 Cleared in ${seconds}s — ${score} points!`;
     setBest(STORAGE_KEYS.gamesMinesBest,seconds,true); minesStats();
     void recordGameEvent({game:"mines",score,duration_seconds:seconds,won:true});
+    showEndOverlay("mines", { title: "Field cleared! 🎉", score: `${score} pts`,
+      detail: `Every safe square revealed in ${seconds}s.` });
   } else $("minesStatus").textContent=`${safeTotal-mines.revealed} safe squares left.`;
 }
 $("minesStart").addEventListener("click",minesStart);
