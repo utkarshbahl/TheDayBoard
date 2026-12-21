@@ -64,31 +64,54 @@ export const SITE_SETTING_KEYS = {
 // Sitewide customisation (set in Admin -> Customisation; visuals live
 // in styles/tokens.css as html[data-*] token overrides).
 export const CUSTOMISATION_GROUPS = [
-  { id: "accent", label: "Accent", hint: "Links, active tabs and sender chat bubbles.", options: [
+  { id: "accent", section: "Colour & surface", label: "Accent", hint: "Links, active tabs and sender chat bubbles.", options: [
     { id: "default", label: "Default" }, { id: "blue", label: "Blue" },
     { id: "sky", label: "Sky" }, { id: "mono", label: "Mono" } ] },
-  { id: "glass", label: "Glass", hint: "How see-through every card and nav bar is.", options: [
+  { id: "glass", section: "Colour & surface", label: "Glass", hint: "How see-through every card and nav bar is.", options: [
     { id: "clear", label: "Clear" }, { id: "balanced", label: "Balanced" },
     { id: "solid", label: "Solid" } ] },
-  { id: "corners", label: "Corners", hint: "Roundness of cards, buttons and bubbles.", options: [
-    { id: "less", label: "Less round" }, { id: "soft", label: "Soft" },
-    { id: "round", label: "Extra round" } ] },
-  { id: "text", label: "Text size", hint: "Bigger or smaller words across the site.", options: [
-    { id: "compact", label: "Compact" }, { id: "default", label: "Default" },
-    { id: "large", label: "Large" } ] },
-  { id: "spacing", label: "Spacing", hint: "How much room cards and sections get.", options: [
-    { id: "compact", label: "Compact" }, { id: "default", label: "Default" },
-    { id: "comfy", label: "Comfy" } ] },
-  { id: "glow", label: "Glow", hint: "The soft halo around glass surfaces.", options: [
+  { id: "blur", section: "Colour & surface", label: "Blur", hint: "Frosting strength behind glass. Light is faster on phones.", options: [
+    { id: "light", label: "Light" }, { id: "default", label: "Default" },
+    { id: "heavy", label: "Heavy" } ] },
+  { id: "borders", section: "Colour & surface", label: "Borders", hint: "Edge strength on cards, inputs and tables.", options: [
+    { id: "soft", label: "Soft" }, { id: "default", label: "Default" },
+    { id: "strong", label: "Strong" } ] },
+  { id: "contrast", section: "Colour & surface", label: "Text contrast", hint: "How strong secondary text reads.", options: [
+    { id: "soft", label: "Soft" }, { id: "default", label: "Default" },
+    { id: "high", label: "High" } ] },
+  { id: "glow", section: "Colour & surface", label: "Glow", hint: "The soft halo around glass surfaces.", options: [
     { id: "off", label: "Off" }, { id: "soft", label: "Soft" },
     { id: "default", label: "Default" }, { id: "strong", label: "Strong" } ] },
-  { id: "motion", label: "Motion", hint: "Animation speed, or none at all.", options: [
+  { id: "wallpaperdim", section: "Colour & surface", label: "Wallpaper dim", hint: "Calms the wallpaper behind everything.", options: [
+    { id: "none", label: "None" }, { id: "soft", label: "Soft" },
+    { id: "strong", label: "Strong" } ] },
+  { id: "corners", section: "Shape & layout", label: "Corners", hint: "Roundness of cards, buttons and bubbles.", options: [
+    { id: "less", label: "Less round" }, { id: "soft", label: "Soft" },
+    { id: "round", label: "Extra round" } ] },
+  { id: "buttons", section: "Shape & layout", label: "Buttons & pills", hint: "Full pill shape, or gentler rounded ends.", options: [
+    { id: "pill", label: "Pill" }, { id: "rounded", label: "Rounded" } ] },
+  { id: "width", section: "Shape & layout", label: "Content width", hint: "How wide pages stretch on big screens.", options: [
+    { id: "narrow", label: "Narrow" }, { id: "default", label: "Default" },
+    { id: "wide", label: "Wide" } ] },
+  { id: "spacing", section: "Shape & layout", label: "Spacing", hint: "How much room cards and sections get.", options: [
+    { id: "compact", label: "Compact" }, { id: "default", label: "Default" },
+    { id: "comfy", label: "Comfy" } ] },
+  { id: "text", section: "Shape & layout", label: "Text size", hint: "Bigger or smaller words across the site.", options: [
+    { id: "compact", label: "Compact" }, { id: "default", label: "Default" },
+    { id: "large", label: "Large" } ] },
+  { id: "navcase", section: "Navigation & motion", label: "Top tabs", hint: "Capital letters or normal case in the top bar.", options: [
+    { id: "caps", label: "ALL CAPS" }, { id: "normal", label: "Normal" } ] },
+  { id: "docklabels", section: "Navigation & motion", label: "Dock labels", hint: "Words under the bottom dock icons on phones.", options: [
+    { id: "show", label: "Show" }, { id: "hide", label: "Icons only" } ] },
+  { id: "motion", section: "Navigation & motion", label: "Motion", hint: "Animation speed, or none at all.", options: [
     { id: "full", label: "Full" }, { id: "gentle", label: "Gentle" },
     { id: "off", label: "Off" } ] },
 ];
 export const DEFAULT_CUSTOMISATION = Object.freeze({
-  accent: "default", glass: "balanced", corners: "soft", text: "default",
-  spacing: "default", glow: "default", motion: "full",
+  accent: "default", glass: "balanced", blur: "default", borders: "default",
+  contrast: "default", glow: "default", wallpaperdim: "none",
+  corners: "soft", buttons: "pill", width: "default", spacing: "default",
+  text: "default", navcase: "caps", docklabels: "show", motion: "full",
 });
 // Web push (client side; server limits/TTLs live in api/push.js PUSH).
 // One global opt-in per device covers laundry readiness, direct

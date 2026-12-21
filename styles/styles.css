@@ -250,7 +250,7 @@ footer .site-credit{display:none}
   visibility: visible;
   /* Opaque cover: the page behind (signed-out home, empty menu) must
      never show through while auth is still being checked. */
-  background: var(--wallpaper-image) center/var(--wallpaper-size) no-repeat var(--paper);
+  background: linear-gradient(var(--wallpaper-dim),var(--wallpaper-dim)),var(--wallpaper-image) center/var(--wallpaper-size) no-repeat var(--paper);
   color: var(--ink);
 }
 /* Until auth settles, nothing but the loader paints — no "Hi, there."

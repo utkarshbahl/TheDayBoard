@@ -5,7 +5,7 @@ import {
   cachedSiteWallpaperTheme,
   loadSiteCustomisation,
   normalizePersonalWallpaperTheme,
-} from "./site-customisation.js?v=20261221-wallpaper303";
+} from "./site-customisation.js?v=20261221-custom304";
 import { supabase } from "./supabase.js";
 import {
   clearCachedProfile,
@@ -17,7 +17,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261221-wallpaper303";
+} from "./profile-utils.js?v=20261221-custom304";
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const CROP_STAGE_SIZE = 240;

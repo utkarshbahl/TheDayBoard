@@ -1998,8 +1998,8 @@ html body select option{background:var(--surface-solid);color:var(--ink)}
 @media(max-width:700px){html body select{font-size:var(--text-input)}}
 
 /* Doodle wallpaper as-is: single fixed full-screen image, no tile, no blur. */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--wallpaper-image) center/var(--wallpaper-size) no-repeat var(--paper)}
-body .dayboard-loader{background:var(--wallpaper-image) center/var(--wallpaper-size) no-repeat var(--paper)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--wallpaper-dim),var(--wallpaper-dim)),var(--wallpaper-image) center/var(--wallpaper-size) no-repeat var(--paper)}
+body .dayboard-loader{background:linear-gradient(var(--wallpaper-dim),var(--wallpaper-dim)),var(--wallpaper-image) center/var(--wallpaper-size) no-repeat var(--paper)}
 html{background:var(--paper)}
 body,.staff-page{background:transparent !important}
 

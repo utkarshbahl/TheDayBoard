@@ -48,17 +48,17 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 
 /* Doodle wallpaper as-is: one full-screen image, no tile, no blur (dark = uploaded, light = similar) */
-:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-wallpaper303");--wallpaper-size:cover}
-html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-wallpaper303")}
+:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-custom304");--wallpaper-size:cover}
+html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-custom304")}
 /* Sitewide wallpaper presets (Admin-set): one token set, light + dusk variants. */
-:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261221-wallpaper303") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
-html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261221-wallpaper303") center/cover}
+:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261221-custom304") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
+html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261221-custom304") center/cover}
 html[data-wallpaper="plain"]{--wallpaper-image:none}
 html[data-wallpaper="sky"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
 html[data-wallpaper="sage"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
 html[data-wallpaper="blush"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
 :root{--msg-pane-gap:var(--msg-gap);--msg-pane-radius:var(--md-radius-large);--msg-composer-radius:var(--radius-pill);--msg-edit-width:320px;--msg-action-size:calc(var(--space-8) + var(--space-1));--msg-action-icon:calc(var(--space-4) + var(--space-1));--msg-action-gap:var(--space-1);--msg-action-hover:color-mix(in srgb,var(--ink) 8%,transparent);--msg-action-divider:var(--glass-border);--msg-action-bridge:calc(var(--msg-action-gap) + var(--space-3));--msg-action-bridge-height:calc(var(--msg-action-size) + var(--space-4));--wallpaper-swatch-height:calc(var(--space-12) + var(--space-4))}
-:root{--logo-nav-size:38px;--logo-nav-size-mobile:34px}
+:root{--logo-nav-size:38px;--logo-nav-size-mobile:34px;--wallpaper-dim:transparent}
 /* Home service cards: reserved title/description lines so every card shares one baseline */
 :root{--service-title-size:clamp(19px,2.2vw,24px);--service-title-leading:1.15;--service-title-lines:2;--service-desc-size:var(--text-base);--service-desc-leading:1.45;--service-desc-lines:2;--service-desc-gap:6px}
 @media(max-width:700px){:root{--service-title-size:var(--text-xl);--service-desc-size:10.5px;--service-desc-leading:1.35;--service-desc-lines:3}}
@@ -86,3 +86,19 @@ html[data-glow="strong"]{--glass-glow:color-mix(in srgb,var(--ink) 18%,transpare
 html[data-motion="gentle"]{--transition-fast:.25s;--transition-base:.35s;--transition-slow:.5s;--motion-fast:180ms;--motion-base:300ms;--motion-page:450ms;--hover-lift:-1px;--tap-scale:.99;--page-enter-shift:4px}
 html[data-motion="off"]{--transition-fast:0s;--transition-base:0s;--transition-slow:0s;--motion-fast:0ms;--motion-base:0ms;--motion-page:0ms;--hover-lift:0px;--tap-scale:1;--card-tap-scale:1;--page-enter-shift:0px}
 html[data-motion="off"]{scroll-behavior:auto}
+
+/* More Admin customisation: same central tokens, both themes. Blur sits
+   after Glass so the two controls compose (glass = fill, blur = frosting). */
+html[data-blur="light"]{--glass-blur:blur(14px) saturate(1.25)}
+html[data-blur="heavy"]{--glass-blur:blur(52px) saturate(1.55)}
+html[data-borders="soft"]{--line:color-mix(in srgb,var(--ink) 7%,transparent);--glass-border:color-mix(in srgb,var(--ink) 5%,transparent);--glass-border-hover:color-mix(in srgb,var(--ink) 12%,transparent);--glass-border-subtle:color-mix(in srgb,var(--ink) 4%,transparent)}
+html[data-borders="strong"]{--line:color-mix(in srgb,var(--ink) 30%,transparent);--glass-border:color-mix(in srgb,var(--ink) 26%,transparent);--glass-border-hover:color-mix(in srgb,var(--ink) 40%,transparent);--glass-border-subtle:color-mix(in srgb,var(--ink) 18%,transparent)}
+html[data-contrast="soft"]{--muted:color-mix(in srgb,var(--ink) 50%,var(--paper));--credit:color-mix(in srgb,var(--ink) 46%,var(--paper));--on-glass-muted:var(--muted)}
+html[data-contrast="high"]{--muted:color-mix(in srgb,var(--ink) 86%,var(--paper));--credit:color-mix(in srgb,var(--ink) 80%,var(--paper));--on-glass-muted:var(--muted)}
+html[data-wallpaperdim="soft"]{--wallpaper-dim:color-mix(in srgb,var(--paper) 38%,transparent)}
+html[data-wallpaperdim="strong"]{--wallpaper-dim:color-mix(in srgb,var(--paper) 66%,transparent)}
+html[data-buttons="rounded"]{--radius-pill:18px;--select-radius:18px;--msg-composer-radius:18px}
+html[data-width="narrow"]{--container:980px}
+html[data-width="wide"]{--container:1360px}
+html[data-navcase="normal"]{--nav-tab-transform:none}
+html[data-docklabels="hide"] .dayboard-quick-nav .dayboard-nav-label{display:none}
