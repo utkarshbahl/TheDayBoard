@@ -1323,14 +1323,67 @@ html.admin-modal-open body {
   min-width: 0;
 }
 
+.games-stats-sections {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.games-stats-section {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight);
+}
+
+.games-stats-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.games-stats-section-head h3 {
+  margin: 0;
+  color: var(--on-glass);
+  font-size: var(--text-md);
+  overflow-wrap: anywhere;
+}
+
+.games-stats-section-head span,
+.games-stats-empty {
+  color: var(--on-glass-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+.games-stats-empty {
+  margin: 0;
+}
+
 .games-stats-row {
-  flex-direction: column;
-  align-items: stretch;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.games-stats-rank {
+  flex: none;
+  min-width: var(--size-28);
+  color: var(--on-glass-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-extrabold);
+  text-align: center;
 }
 
 .games-stats-row .admin-user-identity {
-  flex: none;
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .games-stats-row .admin-user-copy small {
@@ -1341,11 +1394,24 @@ html.admin-modal-open body {
 
 .games-stats-meta {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
-  justify-content: flex-start;
+  justify-content: flex-end;
   gap: var(--space-2);
-  width: 100%;
   min-width: 0;
+}
+
+@media (max-width: 700px) {
+  .games-stats-row {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .games-stats-meta {
+    width: 100%;
+    justify-content: flex-start;
+    padding-left: calc(var(--size-28) + var(--size-14));
+  }
 }
 
 .access-log-path {

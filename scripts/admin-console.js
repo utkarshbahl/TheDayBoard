@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-gamesstats324";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-gamesstats324";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-gameswise325";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-gameswise325";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-gamesstats324";
+} from "./site-sections.js?v=20261221-gameswise325";
 import {
   getInitials,
   identityLabel,
@@ -16,12 +16,12 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261221-gamesstats324";
-import "./brand.js?v=20261221-gamesstats324";
-import "./ui-polish.js?v=20261221-gamesstats324";
-import "./traffic.js?v=20261221-gamesstats324";
-import { TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES } from "./config.js";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-gamesstats324";
+} from "./profile-utils.js?v=20261221-gameswise325";
+import "./brand.js?v=20261221-gameswise325";
+import "./ui-polish.js?v=20261221-gameswise325";
+import "./traffic.js?v=20261221-gameswise325";
+import { GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES } from "./config.js";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-gameswise325";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1326,9 +1326,32 @@ async function exportAccessLogs() {
   }
 }
 
-// --- Games Stats (per-user usage) ---
+// --- Games Stats (game-wise leaderboards) ---
 
 let adminGameStats = [];
+
+const gameMetaEntries = () => Object.entries(GAMES.meta);
+
+function gameBestLabel(meta, stat) {
+  if (!stat || stat.best == null) return "—";
+  return `${stat.best} ${meta.unit}`;
+}
+
+function gameLeaderboard(gameId, meta) {
+  return adminGameStats
+    .filter((entry) => entry.games[gameId]?.plays > 0)
+    .sort((a, b) => {
+      const sa = a.games[gameId];
+      const sb = b.games[gameId];
+      if (sa.best == null && sb.best != null) return 1;
+      if (sb.best == null && sa.best != null) return -1;
+      if (sa.best != null && sb.best != null && sa.best !== sb.best) {
+        return meta.lowerBetter ? sa.best - sb.best : sb.best - sa.best;
+      }
+      return sb.plays - sa.plays
+        || new Date(sb.lastPlayed) - new Date(sa.lastPlayed);
+    });
+}
 
 function createGamesStatsPanel() {
   if (byId("gamesStatsPanel")) return byId("gamesStatsPanel");
@@ -1339,7 +1362,7 @@ function createGamesStatsPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">GAMES CORNER USAGE</p>
       <h2>Games stats</h2>
-      <p>Per-user plays, best scores and last played across all nine games: Key Rush, Blink Reflex, Blind Stop, Word Duel, Brain Rush, Pair Up, Merge 2048, Sky Snake, Minefield. Recorded when a signed-in user finishes a game.</p>
+      <p>Game-wise leaderboards for all nine games — plays, best score and last played per player, ranked inside each game. Recorded when a signed-in user finishes a game.</p>
     </div>
     <div class="admin-data-actions">
       <button type="button" id="refreshGamesStats">Refresh stats</button>
@@ -1347,8 +1370,8 @@ function createGamesStatsPanel() {
     </div>
     <div id="gamesStatsSummary"></div>
     <div id="gamesLivePlayers"></div>
-    <input id="gamesStatsFilter" class="users-admin-filter" type="search" placeholder="Filter by name or @username" aria-label="Filter games stats">
-    <div id="gamesStatsList" class="users-admin-list"><p>Loading games stats...</p></div>
+    <input id="gamesStatsFilter" class="users-admin-filter" type="search" placeholder="Filter by game, name or @username" aria-label="Filter games stats">
+    <div id="gamesStatsList" class="games-stats-sections"><p>Loading games stats...</p></div>
   `;
   byId("analyticsPanel").append(panel);
   byId("refreshGamesStats").addEventListener("click", () => void loadGamesStats(true));
@@ -1361,44 +1384,65 @@ function renderGamesStats() {
   const list = byId("gamesStatsList");
   if (!list) return;
   const q = byId("gamesStatsFilter")?.value.trim().toLowerCase() || "";
-  const filtered = adminGameStats.filter((entry) =>
-    `${entry.display_name || ""} ${entry.username ? `@${entry.username}` : ""}`.toLowerCase().includes(q));
-  if (!filtered.length) {
-    list.innerHTML = "<p>No games played yet by signed-in users.</p>";
+  const sections = [];
+  for (const [gameId, meta] of gameMetaEntries()) {
+    const board = gameLeaderboard(gameId, meta);
+    const gameMatches = !q || meta.name.toLowerCase().includes(q);
+    const rows = board.filter((entry) => gameMatches
+      || `${entry.display_name || ""} ${entry.username ? `@${entry.username}` : ""}`.toLowerCase().includes(q));
+    if (q && !rows.length) continue;
+    const totalPlays = board.reduce((sum, entry) => sum + entry.games[gameId].plays, 0);
+    const section = document.createElement("section");
+    section.className = "games-stats-section";
+    const heading = document.createElement("div");
+    heading.className = "games-stats-section-head";
+    heading.innerHTML = `
+      <h3>${escapeHtml(meta.icon)} ${escapeHtml(meta.name)}</h3>
+      <span>${totalPlays} plays · ${board.length} ${board.length === 1 ? "player" : "players"}</span>
+    `;
+    section.append(heading);
+    if (!rows.length) {
+      const empty = document.createElement("p");
+      empty.className = "games-stats-empty";
+      empty.textContent = "No plays yet.";
+      section.append(empty);
+    }
+    rows.forEach((entry) => {
+      const stat = entry.games[gameId];
+      const row = document.createElement("div");
+      row.className = "access-log-row games-stats-row";
+      const rank = document.createElement("span");
+      rank.className = "games-stats-rank";
+      rank.textContent = `#${board.indexOf(entry) + 1}`;
+      const identity = document.createElement("div");
+      identity.className = "admin-user-identity";
+      identity.append(renderAvatarElement(entry.avatar_url, getInitials(entry.display_name, entry.username, "")));
+      const copy = document.createElement("div");
+      copy.className = "admin-user-copy";
+      copy.innerHTML = `
+        <div class="admin-user-headline">
+          <strong>${escapeHtml(adminIdentityName(entry))}</strong>
+          ${adminUsernamePill(entry)}
+        </div>
+        <small>last played ${escapeHtml(stat.lastPlayedLabel)}</small>
+      `;
+      identity.append(copy);
+      const metaPills = document.createElement("div");
+      metaPills.className = "games-stats-meta";
+      metaPills.innerHTML = `
+        <span class="access-log-path">${stat.plays} plays</span>
+        <span class="access-log-path">best ${escapeHtml(gameBestLabel(meta, stat))}</span>
+      `;
+      row.append(rank, identity, metaPills);
+      section.append(row);
+    });
+    sections.push(section);
+  }
+  if (!sections.length) {
+    list.innerHTML = "<p>No games match that filter.</p>";
     return;
   }
-  list.replaceChildren(...filtered.map((entry) => {
-    const row = document.createElement("div");
-    row.className = "access-log-row games-stats-row";
-    const identity = document.createElement("div");
-    identity.className = "admin-user-identity";
-    identity.append(renderAvatarElement(entry.avatar_url, getInitials(entry.display_name, entry.username, "")));
-    const copy = document.createElement("div");
-    copy.className = "admin-user-copy";
-    copy.innerHTML = `
-      <div class="admin-user-headline">
-        <strong>${escapeHtml(adminIdentityName(entry))}</strong>
-          ${adminUsernamePill(entry)}
-      </div>
-      <small>${entry.totalPlays} plays · last played ${escapeHtml(entry.lastPlayedLabel)}</small>
-    `;
-    identity.append(copy);
-    const meta = document.createElement("div");
-    meta.className = "games-stats-meta";
-    meta.innerHTML = `
-      <span class="access-log-path">Key Rush ${entry.typingPlays} · best ${entry.bestWpm ?? "—"} WPM</span>
-      <span class="access-log-path">Blink Reflex ${entry.reactionPlays} · best ${entry.bestReaction ?? "—"} ms</span>
-      <span class="access-log-path">Blind Stop ${entry.stopPlays} · ${entry.stopWins} wins</span>
-      <span class="access-log-path">Word Duel ${entry.wordPlays} · best ${entry.bestWord ?? "—"}</span>
-      <span class="access-log-path">Brain Rush ${entry.triviaPlays} · best ${entry.bestTrivia ?? "—"}</span>
-      <span class="access-log-path">Pair Up ${entry.memoryPlays} · best ${entry.bestMemory ?? "—"}</span>
-      <span class="access-log-path">Merge 2048 ${entry.mergePlays} · best ${entry.bestMerge ?? "—"}</span>
-      <span class="access-log-path">Sky Snake ${entry.snakePlays} · best ${entry.bestSnake ?? "—"}</span>
-      <span class="access-log-path">Minefield ${entry.minesPlays} · best ${entry.bestMines ?? "—"}</span>
-    `;
-    row.append(identity, meta);
-    return row;
-  }));
+  list.replaceChildren(...sections);
 }
 
 async function loadGamesStats(refresh = false) {
@@ -1416,43 +1460,25 @@ async function loadGamesStats(refresh = false) {
   }
   const byUser = new Map();
   for (const event of events ?? []) {
+    const meta = GAMES.meta[event.game];
+    if (!meta) continue;
     const entry = byUser.get(event.user_id) ?? {
-      user_id: event.user_id, totalPlays: 0, typingPlays: 0, reactionPlays: 0,
-      stopPlays: 0, stopWins: 0, wordPlays: 0, bestWord: null, triviaPlays: 0, bestTrivia: null, memoryPlays: 0, bestMemory: null, mergePlays: 0, bestMerge: null, snakePlays: 0, bestSnake: null, minesPlays: 0, bestMines: null, bestWpm: null, bestReaction: null, lastPlayed: event.created_at,
+      user_id: event.user_id, totalPlays: 0, lastPlayed: event.created_at, games: {},
     };
+    const stat = entry.games[event.game] ?? { plays: 0, best: null, wins: 0, lastPlayed: event.created_at };
     entry.totalPlays += 1;
+    stat.plays += 1;
     if (event.created_at > entry.lastPlayed) entry.lastPlayed = event.created_at;
-    if (event.game === "typing") {
-      entry.typingPlays += 1;
-      if (event.score != null) entry.bestWpm = Math.max(entry.bestWpm ?? 0, Number(event.score));
-    } else if (event.game === "reaction") {
-      entry.reactionPlays += 1;
-      if (event.score != null) {
-        entry.bestReaction = entry.bestReaction == null
-          ? Number(event.score) : Math.min(entry.bestReaction, Number(event.score));
-      }
-    } else if (event.game === "stop") {
-      entry.stopPlays += 1;
-      if (event.won) entry.stopWins += 1;
-    } else if (event.game === "word") {
-      entry.wordPlays += 1;
-      if (event.score != null) entry.bestWord = Math.max(entry.bestWord ?? 0, Number(event.score));
-    } else if (event.game === "trivia") {
-      entry.triviaPlays += 1;
-      if (event.score != null) entry.bestTrivia = Math.max(entry.bestTrivia ?? 0, Number(event.score));
-    } else if (event.game === "memory") {
-      entry.memoryPlays += 1;
-      if (event.score != null) entry.bestMemory = Math.max(entry.bestMemory ?? 0, Number(event.score));
-    } else if (event.game === "merge") {
-      entry.mergePlays += 1;
-      if (event.score != null) entry.bestMerge = Math.max(entry.bestMerge ?? 0, Number(event.score));
-    } else if (event.game === "snake") {
-      entry.snakePlays += 1;
-      if (event.score != null) entry.bestSnake = Math.max(entry.bestSnake ?? 0, Number(event.score));
-    } else if (event.game === "mines") {
-      entry.minesPlays += 1;
-      if (event.score != null) entry.bestMines = Math.max(entry.bestMines ?? 0, Number(event.score));
+    if (event.created_at > stat.lastPlayed) stat.lastPlayed = event.created_at;
+    if (event.won) stat.wins += 1;
+    if (meta.winsBest) {
+      stat.best = stat.wins;
+    } else if (event.score != null) {
+      const score = Number(event.score);
+      stat.best = stat.best == null ? score
+        : meta.lowerBetter ? Math.min(stat.best, score) : Math.max(stat.best, score);
     }
+    entry.games[event.game] = stat;
     byUser.set(event.user_id, entry);
   }
   const ids = new Set(byUser.keys());
@@ -1472,14 +1498,16 @@ async function loadGamesStats(refresh = false) {
       });
     }
   }
-  adminGameStats = [...byUser.values()]
-    .map((entry) => ({
-      ...entry,
-      lastPlayedLabel: new Date(entry.lastPlayed).toLocaleString("en-IN", {
-        day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
-      }),
-    }))
-    .sort((a, b) => b.totalPlays - a.totalPlays);
+  const label = (value) => new Date(value).toLocaleString("en-IN", {
+    day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
+  });
+  adminGameStats = [...byUser.values()].map((entry) => ({
+    ...entry,
+    lastPlayedLabel: label(entry.lastPlayed),
+    games: Object.fromEntries(Object.entries(entry.games).map(([gameId, stat]) => [
+      gameId, { ...stat, lastPlayedLabel: label(stat.lastPlayed) },
+    ])),
+  }));
   list.dataset.loaded = "true";
   renderGamesStats();
   void renderGamesSummary(events ?? []);
@@ -1515,17 +1543,16 @@ async function renderGamesSummary(events) {
   if (!summary) return;
   const today = new Date().toDateString();
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const perGame = { typing: 0, reaction: 0, stop: 0, word: 0, trivia: 0, memory: 0, merge: 0, snake: 0, mines: 0 };
-  let bestWpm = null, bestReaction = null, stopWins = 0;
-  for (const event of events) {
-    if (perGame[event.game] != null) perGame[event.game] += 1;
-    if (event.game === "typing" && event.score != null)
-      bestWpm = Math.max(bestWpm ?? 0, Number(event.score));
-    if (event.game === "reaction" && event.score != null)
-      bestReaction = bestReaction == null ? Number(event.score)
-        : Math.min(bestReaction, Number(event.score));
-    if (event.game === "stop" && event.won) stopWins += 1;
-  }
+  const perGameCards = gameMetaEntries().flatMap(([gameId, meta]) => {
+    const board = gameLeaderboard(gameId, meta);
+    const plays = board.reduce((sum, entry) => sum + entry.games[gameId].plays, 0);
+    const leader = board[0];
+    return [
+      [`${meta.name} plays`, plays],
+      [`Best ${meta.name}`, leader
+        ? `${gameBestLabel(meta, leader.games[gameId])} · ${identityLabel(leader, "Player")}` : "—"],
+    ];
+  });
   summary.innerHTML = `
     <details class="admin-collapsible"><summary>Games stats summary</summary><div>
     ${statCards([
@@ -1533,28 +1560,11 @@ async function renderGamesSummary(events) {
       ["Plays today", events.filter((e) => new Date(e.created_at).toDateString() === today).length],
       ["Plays (7 days)", events.filter((e) => new Date(e.created_at).getTime() >= weekAgo).length],
       ["Players", new Set(events.map((e) => e.user_id)).size],
-      ["Key Rush plays", perGame.typing],
-      ["Blink Reflex plays", perGame.reaction],
-      ["Blind Stop plays", perGame.stop],
-      ["Word Duel plays", perGame.word],
-      ["Brain Rush plays", perGame.trivia],
-      ["Pair Up plays", perGame.memory],
-      ["Merge 2048 plays", perGame.merge],
-      ["Sky Snake plays", perGame.snake],
-      ["Minefield plays", perGame.mines],
-      ["Best Key Rush", bestWpm == null ? "—" : `${bestWpm} WPM`],
-      ["Best Blink Reflex", bestReaction == null ? "—" : `${bestReaction} ms`],
-      ["Blind Stop wins", stopWins],
+      ...perGameCards,
     ])}
     <h3 class="admin-subheading">Plays, last 7 days</h3>
     ${trendBars(last7Days(events, (event) => event.created_at))}
-    <h3 class="admin-subheading">Top players</h3>
-    <div class="admin-chip-row">${adminGameStats.slice(0, LIMITS.adminTopGames).map((entry) =>
-      `<span class="access-log-path">${escapeHtml(identityLabel(entry, "Player"))} · ${entry.totalPlays} plays</span>`).join("") || "<span>No plays yet.</span>"}</div>
-    <h3 class="admin-subheading">Recent players</h3>
-    <div class="admin-chip-row">${[...adminGameStats]
-      .sort((a, b) => new Date(b.lastPlayed) - new Date(a.lastPlayed)).slice(0, LIMITS.adminRecentGames)
-      .map((entry) => `<span class="access-log-path">${escapeHtml(identityLabel(entry, "Player"))} · ${escapeHtml(entry.lastPlayedLabel)}</span>`).join("") || "<span>No plays yet.</span>"}</div></div></details>`;
+    </div></details>`;
   if (live) {
     const { data: presence } = await supabase.from(TABLES.gamePresence)
       .select("user_id, display_name, game, last_seen_at")
@@ -1562,21 +1572,25 @@ async function renderGamesSummary(events) {
       .order("last_seen_at", { ascending: false });
     live.innerHTML = `<h3 class="admin-subheading">Playing now (${presence?.length ?? 0})</h3>
       <div class="admin-chip-row">${(presence ?? []).map((person) =>
-        `<span class="access-log-path">${escapeHtml(person.display_name)} · ${escapeHtml({ typing:"Key Rush", reaction:"Blink Reflex", stop:"Blind Stop", word:"Word Duel", trivia:"Brain Rush", memory:"Pair Up", merge:"Merge 2048", snake:"Sky Snake", mines:"Minefield", hub:"choosing a game"}[person.game] || "games")}</span>`).join("") || "<span>Nobody in Games right now.</span>"}</div>`;
+        `<span class="access-log-path">${escapeHtml(person.display_name)} · ${escapeHtml(GAMES.meta[person.game]?.name || "choosing a game")}</span>`).join("") || "<span>Nobody in Games right now.</span>"}</div>`;
   }
 }
 
 function exportGamesStats() {
   if (!adminGameStats.length) return;
+  const rows = gameMetaEntries().flatMap(([gameId, meta]) =>
+    gameLeaderboard(gameId, meta).map((entry, index) => {
+      const stat = entry.games[gameId];
+      return [
+        meta.name, index + 1, adminIdentityName(entry), entry.username || "",
+        stat.plays, stat.best ?? "", meta.unit, stat.wins,
+        new Date(stat.lastPlayed).toISOString(),
+      ];
+    }));
   downloadCsv(
     "thedayboard-games-stats.csv",
-    ["Display Name", "Username", "Total Plays", "Key Rush Plays", "Best WPM", "Blink Reflex Plays", "Best Reaction ms", "Blind Stop Plays", "Blind Stop Wins", "Word Duel Plays", "Best Word Duel", "Brain Rush Plays", "Best Brain Rush", "Pair Up Plays", "Best Pair Up", "Merge 2048 Plays", "Best Merge 2048", "Sky Snake Plays", "Best Sky Snake", "Minefield Plays", "Best Minefield", "Last Played"],
-    adminGameStats.map((entry) => [
-      adminIdentityName(entry), entry.username || "", entry.totalPlays,
-      entry.typingPlays, entry.bestWpm ?? "", entry.reactionPlays,
-      entry.bestReaction ?? "", entry.stopPlays, entry.stopWins, entry.wordPlays, entry.bestWord ?? "", entry.triviaPlays, entry.bestTrivia ?? "", entry.memoryPlays, entry.bestMemory ?? "", entry.mergePlays, entry.bestMerge ?? "", entry.snakePlays, entry.bestSnake ?? "", entry.minesPlays, entry.bestMines ?? "",
-      new Date(entry.lastPlayed).toISOString(),
-    ]),
+    ["Game", "Rank", "Display Name", "Username", "Plays", "Best", "Unit", "Wins", "Last Played"],
+    rows,
   );
 }
 
