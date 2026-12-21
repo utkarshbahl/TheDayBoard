@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js";
+} from "./site-sections.js?v=20261221-gamesrail";
 import {
   getInitials,
   isSafeAvatarUrl,
