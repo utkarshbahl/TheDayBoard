@@ -494,14 +494,14 @@ select,
 textarea {
   border: 1px solid var(--line);
   border-radius:var(--radius-sm);
-  background-color: var(--surface-muted);
+  background: var(--surface-muted);
   color: var(--ink);
 }
 
 html[data-theme="dusk"] input:not([type="checkbox"]):not([type="radio"]),
 html[data-theme="dusk"] select,
 html[data-theme="dusk"] textarea {
-  background-color: var(--surface-muted);
+  background: var(--surface-muted);
   color: var(--ink);
   border-color: var(--line);
 }
@@ -1699,7 +1699,7 @@ body .push-notifications-toggle{max-width:none;overflow:visible;flex:0 0 auto} /
 .dashboard-card:hover,.service-card:hover,.notice-card:hover{box-shadow:var(--glass-highlight),var(--glass-shadow-hover)}
 
 /* Rail, dock and top bar: identical glass colour in both themes */
-body .nav,body .dayboard-quick-nav{background:var(--nav-glass-fill);background-image:none;border-color:var(--glass-border);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .nav,body .dayboard-quick-nav{background:var(--nav-glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 /* Rail/dock are ~62px wide: the top bar's blur(64px) averages their
    whole backdrop into one flat colour, so identical computed glass
    rendered opaque white (light) / black (dusk) while the wide top bar
@@ -1796,13 +1796,13 @@ html body .campus-dropdown.in-flow .campus-nav-link[aria-current=page]{backgroun
    (fill, border, radius, highlight+shadow, blur, transition) from the
    one central token set, in both themes. Radius token caps at half the
    rail width / dock height, so their pill shape is unchanged. */
-html body .nav,html body .dayboard-quick-nav{background:var(--nav-glass-fill);background-image:none;border:1px solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);transition:border-color .25s ease,background-color .25s ease}
+html body .nav,html body .dayboard-quick-nav{background:var(--nav-glass-fill);border:1px solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);transition:border-color .25s ease,background-color .25s ease}
 html body .dayboard-quick-nav{backdrop-filter:var(--rail-glass-blur);-webkit-backdrop-filter:var(--rail-glass-blur)}
 html body .dayboard-quick-nav:hover{border-color:var(--line)}
 /* Dusk liquid block above outranks the parity rule; restate identical stack */
-html[data-theme="dusk"] body .nav,html[data-theme="dusk"] body .dayboard-quick-nav{background:var(--nav-glass-fill);background-image:none;border:1px solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+html[data-theme="dusk"] body .nav,html[data-theme="dusk"] body .dayboard-quick-nav{background:var(--nav-glass-fill);border:1px solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
 html[data-theme="dusk"] body .dayboard-quick-nav{backdrop-filter:var(--rail-glass-blur);-webkit-backdrop-filter:var(--rail-glass-blur)}
-html body .campus-dropdown,html body .campus-trigger,html body .theme-toggle{background:var(--glass-fill);background-image:none;border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+html body .campus-dropdown,html body .campus-trigger,html body .theme-toggle{background:var(--glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
 
 /* Messaging bubbles: solid sender blue / receiver grey, large uniform radius */
 html body .message-bubble{background:var(--bubble-theirs-bg);color:var(--bubble-theirs-ink);border:0;border-radius:var(--bubble-radius);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
