@@ -2331,3 +2331,32 @@ html body .dayboard-quick-nav .dayboard-unread-badge{
   html body .dayboard-quick-nav a[aria-current="page"] svg{color:var(--ink)}
   html body .dayboard-quick-nav .dayboard-unread-badge{top:var(--dock-badge-top);right:calc(50% - var(--dock-badge-inset))}
 }
+
+/* Audit312 sitewide: no overflow, no square blocks, no stray lines,
+   no wasted space — one central sweep, both themes. */
+html,body{overflow-x:clip}
+img,video,iframe,table{max-width:100%}
+html body .nav{box-sizing:border-box;max-width:calc(100% - var(--space-8))}
+@media(min-width:901px){
+  html body .nav{gap:var(--space-4)}
+  html body .nav-start,html body .nav-actions{flex:0 0 auto;min-width:0}
+  html body .nav-links{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:clamp(var(--space-3),1.4vw,var(--space-5))}
+  html body .nav-links::-webkit-scrollbar{display:none}
+  html body .nav-links .nav-link{flex:0 0 auto;white-space:nowrap}
+}
+html body .club-filter,html body .filter-tab,html body .semester-tab,html body .eatery-tab,html body .mess-meal-tab,html body .academic-view-tab,html body .users-filter-tab,html body .lf-filters button{border-radius:var(--radius-pill)}
+html body .clubs-note,html body .course-note,html body .upcoming-holidays{border-top:0;margin-top:var(--space-6)}
+html body .course-panel-heading,html body .menu-day-header{border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+html body .people-sidebar,html body .messages-layout aside{border-right:0}
+html body .section-unavailable{margin:var(--space-8) auto;padding:var(--space-6)}
+html body>footer.site-footer-update{margin-top:var(--space-6)}
+html body .token-card{overflow:hidden}
+html body .club-controls,html body .branch-tabs,html body .semester-tabs{max-width:100%;min-width:0}
+@media(min-width:901px){html body .nav{width:calc(100% - var(--space-8));margin-left:auto;margin-right:auto}}
+html body .course-note{background:transparent;border:0;box-shadow:none}
+@media(min-width:901px){
+  html.enhanced-ui body .nav{width:calc(100% - var(--space-8));max-width:calc(100% - var(--space-8))}
+  html.enhanced-ui body .nav-links{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+  html.enhanced-ui body .nav-actions{flex:0 0 auto}
+}
+@media(min-width:901px){html.enhanced-ui body .nav-start{flex:1 1 auto;min-width:0}}
