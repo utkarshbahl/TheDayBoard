@@ -85,8 +85,9 @@
 .scribble-canvas{width:100%;height:auto;aspect-ratio:900/560;border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-lg);background:var(--brand-paper);touch-action:none;cursor:crosshair}
 .scribble-form{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-4)}
 .scribble-form input{flex:1;min-width:var(--size-180);box-sizing:border-box;height:var(--toggle-height);padding:var(--space-2) var(--space-4);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font:700 var(--text-md) var(--font-sans)}
-.geo-photo{display:grid;place-items:center;min-height:var(--size-240);margin-bottom:var(--space-4);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-lg);background:var(--glass-fill);overflow:hidden;color:var(--muted)}
-.geo-photo img{width:100%;max-height:var(--size-420);object-fit:cover;display:block}
+.geo-photo{position:relative;display:grid;place-items:center;height:var(--size-420);min-height:var(--size-240);margin-bottom:var(--space-4);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-lg);background:var(--glass-fill);overflow:hidden;color:var(--muted)}
+.geo-viewer{position:absolute;inset:0}
+.geo-photo p{position:relative;z-index:var(--z-raise-3);padding:var(--space-4);text-align:center}
 .geo-map{position:relative;height:var(--size-320);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-lg);overflow:hidden;cursor:grab;touch-action:none;background:var(--glass-fill)}
 .geo-map:active{cursor:grabbing}
 .geo-tiles{position:absolute;inset:0}

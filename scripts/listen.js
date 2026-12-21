@@ -2,8 +2,8 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-navcaps312";
-import { identityLabel } from "./profile-utils.js?v=20261221-navcaps312";
+import { ensureUsername } from "./username-gate.js?v=20261221-mapillary313";
+import { identityLabel } from "./profile-utils.js?v=20261221-mapillary313";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();

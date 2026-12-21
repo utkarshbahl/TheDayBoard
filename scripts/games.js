@@ -1,7 +1,7 @@
-import { GAMES, STORAGE_KEYS, TABLES } from "./config.js";
+import { GAMES, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-navcaps312";
-import { identityLabel } from "./profile-utils.js?v=20261221-navcaps312";
+import { ensureUsername } from "./username-gate.js?v=20261221-mapillary313";
+import { identityLabel } from "./profile-utils.js?v=20261221-mapillary313";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -586,7 +586,9 @@ function worldToLonLat([x, y], zoom) {
   const lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
   return [lat, lon];
 }
-function renderGeoMap() {
+let geoRenderQueued=false;
+function renderGeoMap(){if(geoRenderQueued)return;geoRenderQueued=true;requestAnimationFrame(()=>{geoRenderQueued=false;renderGeoMapNow();});}
+function renderGeoMapNow() {
   const map = $("geoMap"); if (!map || map.clientWidth === 0) return;
   const [cx, cy] = lonLatToWorld(geo.center, geo.zoom);
   const left = cx - map.clientWidth / 2, top = cy - map.clientHeight / 2;
@@ -596,7 +598,7 @@ function renderGeoMap() {
     for (let ty = Math.floor(top / 256); ty * 256 < top + map.clientHeight; ty += 1) {
       if (ty < 0 || ty >= maxTile) continue;
       const wrapped = ((tx % maxTile) + maxTile) % maxTile;
-      tiles.push(`<img alt="" draggable="false" src="${GAMES.osmTileUrl.replace("{z}", geo.zoom).replace("{x}", wrapped).replace("{y}", ty)}" style="left:${tx * 256 - left}px;top:${ty * 256 - top}px">`);
+      tiles.push(`<img alt="" draggable="false" decoding="async" src="${GAMES.osmTileUrl.replace("{z}", geo.zoom).replace("{x}", wrapped).replace("{y}", ty)}" style="left:${tx * 256 - left}px;top:${ty * 256 - top}px">`);
     }
   }
   $("geoTiles").innerHTML = tiles.join("");
@@ -613,39 +615,52 @@ function haversineKm([lat1, lon1], [lat2, lon2]) {
   const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
+let geoViewer=null, geoViewerReady=null, geoToken=null;
+async function loadMapillaryToken(){
+  if(geoToken!==null)return geoToken;
+  try{const s=await getSupabaseClient();const{data}=await s.from(TABLES.siteSettings).select("value").eq("key",SITE_SETTING_KEYS.mapillaryToken).maybeSingle();geoToken=(data?.value||"").trim();}catch{geoToken="";}
+  return geoToken;
+}
+function loadMapillaryViewer(token){
+  geoViewerReady??=new Promise((resolve,reject)=>{
+    const css=document.createElement("link");css.rel="stylesheet";css.href=GAMES.mapillaryViewerCss;document.head.append(css);
+    const js=document.createElement("script");js.src=GAMES.mapillaryViewerJs;
+    js.onload=()=>{try{geoViewer=new window.mapillary.Viewer({accessToken:token,container:"geoViewer",component:{cover:false}});resolve(geoViewer);}catch(e){reject(e);}};
+    js.onerror=reject;document.head.append(js);
+  });
+  return geoViewerReady;
+}
 async function geoLoadRound() {
   if (geo.loading) return;
   geo.loading = true; geo.guess = null; geo.done = false; geo.actual = null;
-  $("geoImg").hidden = true; $("geoLoading").hidden = false;
+  $("geoLoading").hidden = false;
   $("geoLoading").textContent = "Finding a street somewhere on Earth…";
   $("geoGuess").disabled = true; $("geoGuess").textContent = "Drop a pin first";
   renderGeoMap();
-  for (let attempt = 0; attempt < 6 && !geo.actual; attempt += 1) {
+  const token=await loadMapillaryToken();
+  if(!token){geo.loading=false;$("geoLoading").textContent="Pinpoint needs a free Mapillary client token — Admin → Games Stats → paste it once, then it works for everyone.";$("geoStatus").textContent="Waiting for the Mapillary token in Admin.";return;}
+  for (let attempt = 0; attempt < 8 && !geo.actual; attempt += 1) {
     try {
       const [lat, lon] = GAMES.geoPlaces[Math.floor(Math.random() * GAMES.geoPlaces.length)];
-      const d = 0.06;
-      const url = `${GAMES.panoramaxApi}?bbox=${lon - d},${lat - d},${lon + d},${lat + d}&limit=40`;
-      const response = await fetch(url);
+      const d = GAMES.geoSearchDeg;
+      const url = `${GAMES.mapillaryApi}?bbox=${lon-d},${lat-d},${lon+d},${lat+d}&fields=id,geometry,is_pano&limit=${GAMES.geoSearchLimit}`;
+      const response = await fetch(url,{headers:{Authorization:`OAuth ${token}`}});
       if (!response.ok) continue;
       const data = await response.json();
-      const features = (data.features || []).filter((f) => f.assets?.sd?.href && f.geometry?.coordinates);
-      if (!features.length) continue;
-      const feature = features[Math.floor(Math.random() * features.length)];
-      const [flon, flat] = feature.geometry.coordinates;
-      geo.actual = [flat, flon];
-      const img = $("geoImg");
-      img.onload = () => { img.hidden = false; $("geoLoading").hidden = true; };
-      img.onerror = () => { geo.actual = null; void geoLoadRound(); };
-      img.src = feature.assets.sd.href;
+      const rows=(data.data||[]).filter(r=>r.id&&r.geometry?.coordinates);
+      if (!rows.length) continue;
+      const panos=rows.filter(r=>r.is_pano); const pool=panos.length?panos:rows;
+      const row=pool[Math.floor(Math.random()*pool.length)];
+      const viewer=await loadMapillaryViewer(token);
+      await viewer.moveTo(row.id);
+      const [flon,flat]=row.geometry.coordinates;
+      geo.actual=[flat,flon]; $("geoLoading").hidden=true;
     } catch { /* try another city */ }
   }
   geo.loading = false;
-  if (!geo.actual) {
-    $("geoLoading").textContent = "Could not load a photo — check connection and tap New game.";
-    return;
-  }
+  if (!geo.actual) { $("geoLoading").hidden=false; $("geoLoading").textContent = "Could not load street view — check connection/token and tap New game."; return; }
   geo.round += 1; geoStats();
-  $("geoStatus").textContent = "Where is this? Drag the map, zoom in, click to drop your pin.";
+  $("geoStatus").textContent = "Where is this? Move around in street view, then drag the map and drop your pin.";
 }
 $("geoGuess").addEventListener("click", () => {
   if (geo.done) {

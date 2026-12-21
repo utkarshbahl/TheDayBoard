@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { EXTERNAL_URLS, RPCS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-navcaps312";
+import { ensureUsername } from "./username-gate.js?v=20261221-mapillary313";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
