@@ -1,7 +1,7 @@
 // Jam: synced playback; everyone in the room can add, reorder,
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
-import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS } from "./config.js?v=20261221-search307";
+import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS } from "./config.js?v=20261221-jamsearch308";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
 import { identityLabel } from "./profile-utils.js?v=20261221-username-labels";
 
@@ -574,6 +574,21 @@ async function init() {
       const action = e.submitter?.dataset.action ?? "queue";
       void addTrack(new FormData(e.target).get("link").toString(), action);
       e.target.reset();
+    });
+    // Search button / Enter: never let the form submit natively
+    // (that reloads the page and drops the room). Run the search
+    // now instead, cancelling any pending debounced one; an
+    // explicit press also retries after a failure / refreshes
+    // results, so clear the dedupe key first.
+    root.querySelector("[data-search]")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearTimeout(searchTimer);
+      const query = new FormData(e.target).get("query")?.toString().trim() ?? "";
+      if (query.length < LISTENING.searchMinLength) {
+        setSearchStatus(activeSearchMeta().note); return;
+      }
+      lastSearchKey = null;
+      void runSearch(query);
     });
     // Search as you type: debounced centrally,
     // stale in-flight requests cancelled on every keystroke so a
