@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-origin284";
-import "./brand.js?v=20261221-origin284";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-uniform285";
+import "./brand.js?v=20261221-uniform285";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261216-registry";
 

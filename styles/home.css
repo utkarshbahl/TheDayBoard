@@ -481,3 +481,5 @@ html body .campus-dashboard{padding:0;border:0;border-radius:0;background:transp
   html body .campus-dashboard{padding:0;margin-bottom:var(--space-6)}
   .dashboard-card{min-height:0;padding:var(--space-4);border-radius:var(--radius-md)}
 }
+
+.dashboard-grid{grid-auto-rows:var(--grid-uniform-rows)}

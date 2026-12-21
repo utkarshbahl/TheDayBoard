@@ -775,3 +775,5 @@ html[data-theme="dusk"] .profile-save-message[data-tone="success"] {
 .wallpaper-theme-swatch[data-wallpaper-swatch="sage"]{background:var(--wallpaper-preview-sage)}
 .wallpaper-theme-swatch[data-wallpaper-swatch="blush"]{background:var(--wallpaper-preview-blush)}
 .profile-form-card{grid-template-rows:auto auto auto 1fr}
+
+.wallpaper-theme-grid{grid-auto-rows:var(--grid-uniform-rows)}

@@ -161,6 +161,14 @@ function renderMonth(year, month, dateMap) {
     }
     grid.append(cell);
   }
+  // Pad to six full weeks so every month box is the same height,
+  // whether the month spans five weeks or six.
+  for (let blank = offset + days; blank < 42; blank += 1) {
+    const empty = document.createElement("span");
+    empty.className = "date-day is-empty";
+    empty.setAttribute("aria-hidden", "true");
+    grid.append(empty);
+  }
   article.append(grid);
   return article;
 }

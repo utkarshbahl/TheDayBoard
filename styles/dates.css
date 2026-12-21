@@ -39,7 +39,11 @@ html[data-theme="dusk"] .date-day.is-other{color:var(--ink)}
 .date-tooltip{position:fixed;z-index:90;max-width:min(320px,calc(100vw - 24px));padding:11px 13px;border:1px solid var(--glass-border);border-radius:var(--radius-sm);background:var(--deep);color:var(--on-dark);box-shadow:var(--glass-shadow);font:600 12px/1.5 var(--font-sans);white-space:pre-line;pointer-events:none;transform:translate(-50%,-100%)}
 .date-tooltip.is-below{transform:translate(-50%,0)}
 .date-tooltip[hidden]{display:none!important}
-/* Keep day cells square: month cards in a row must not stretch grid rows. */
-.dates-calendar{align-items:start}
+/* Uniform month boxes: every calendar row is the same height and each
+   month renders six week rows (dates.js pads trailing blanks), so all
+   twelve boxes are exactly the same size. */
+.dates-calendar{grid-auto-rows:var(--grid-uniform-rows);align-items:stretch}
+.dates-summary{grid-auto-rows:var(--grid-uniform-rows)}
+.date-month{height:100%;box-sizing:border-box}
 .date-month-grid{align-content:start;align-items:start}
 .date-day{aspect-ratio:1;height:auto;min-height:0;padding:0}
