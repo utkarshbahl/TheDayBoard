@@ -96,7 +96,7 @@ export const SITE_SECTIONS = [
   {
     id: "games", path: "/games", title: "Games Corner", trackTraffic: true,
     visibilityKey: "games", visibilityControl: true,
-    verticalNavigation: { path: "games.html", label: "Games", iconPath: "M6 9h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.2 2L15 15H9l-1.8 2A3 3 0 0 1 2 15v-2a4 4 0 0 1 4-4ZM7 12h4M9 10v4M16 11h.01M18.5 13.5h.01", featureKey: "games", activePaths: ["games.html"] },
+    navigation: { path: "games.html", label: "Games", iconPath: "M6 9h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.2 2L15 15H9l-1.8 2A3 3 0 0 1 2 15v-2a4 4 0 0 1 4-4ZM7 12h4M9 10v4M16 11h.01M18.5 13.5h.01", orderable: true },
   },
   {
     id: "listen", path: "/listen", title: "Jam", trackTraffic: true,

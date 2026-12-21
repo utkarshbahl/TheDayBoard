@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-gamesrail";
+} from "./site-sections.js?v=20261221-gamestop";
 import {
   getInitials,
   isSafeAvatarUrl,
@@ -1436,7 +1436,7 @@ function scheduleJamReload() {
   jamReloadTimer = setTimeout(() => void loadJamAdmin(true), 600);
 }
 
-const JAM_PROVIDER_LABELS = { youtube: "YouTube", spotify: "Spotify", instagram: "Instagram" };
+const JAM_PROVIDER_LABELS = { youtube: "YouTube", spotify: "Spotify" };
 
 async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");
