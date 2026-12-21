@@ -233,12 +233,12 @@ footer .site-credit{display:none}
 @media (max-width:400px){
   .nav{padding:7px var(--space-2);gap:5px}
   .mobile-home-link{width:38px;height:38px;flex-basis:38px}
-  .campus-trigger .brand-mark{width:70px;height:20px;flex-basis:70px}
+  .campus-trigger .brand-mark{width:var(--logo-nav-size-mobile);height:var(--logo-nav-size-mobile);flex-basis:var(--logo-nav-size-mobile)}
 }
 
-.brand-mark{width:152px;height:36px;flex:0 0 152px;border-radius:var(--radius-sm);background:transparent;object-fit:contain;object-position:center;box-shadow:none}
+.brand-mark{width:var(--logo-nav-size);height:var(--logo-nav-size);flex:0 0 var(--logo-nav-size);border-radius:var(--radius-sm);background:transparent;object-fit:contain;object-position:center;box-shadow:none}
 .brand-copy{display:none}
-@media(max-width:700px){.brand-mark{width:96px;height:24px;flex-basis:96px}.campus-trigger .brand-mark{width:78px;flex-basis:78px}}
+@media(max-width:700px){.brand-mark{width:var(--logo-nav-size-mobile);height:var(--logo-nav-size-mobile);flex-basis:var(--logo-nav-size-mobile)}.campus-trigger .brand-mark{width:var(--logo-nav-size-mobile);height:var(--logo-nav-size-mobile);flex-basis:var(--logo-nav-size-mobile)}}
 
 .dayboard-loader{
   position: fixed;
@@ -484,7 +484,7 @@ html[data-theme="dusk"] .signin-signout:hover {
 
 @media (min-width: 901px) and (max-width: 1200px) { .enhanced-ui .nav-links { gap: clamp(10px, 1.2vw, 15px); } }
 
-@media (min-width: 360px) and (max-width: 400px) { .nav .campus-trigger .brand-mark { width: 70px; height: 20px; flex-basis: 70px; } }
+@media (min-width: 360px) and (max-width: 400px) { .nav .campus-trigger .brand-mark { width: var(--logo-nav-size-mobile); height: var(--logo-nav-size-mobile); flex-basis: var(--logo-nav-size-mobile); } }
 
 /* Keep the creator credit visible in the shared footer. */
 .site-footer-update .creator-credit{display:inline!important;color:var(--muted);font-size:11px;white-space:nowrap}
@@ -501,8 +501,7 @@ html[data-theme="dusk"] .signin-signout:hover {
    tinted strip over it; content is padded below the inset instead. */
 html{background:var(--paper)} /* ui-rules-ignore: matches existing styles.css scale */
 body{padding-top:var(--safe-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)} /* ui-rules-ignore: matches existing styles.css scale */
-/* Z pinned-board lockup: ink wordmark on light, paper wordmark on dusk. */
-html[data-theme=dusk] .brand-mark{content:url("../assets/thedayboard-logo-dark.svg?v=20261221-toggles293");filter:none;box-shadow:none}
+/* Z pinned-board symbol only in top bar, same both themes. */
 
-.brand-mark{border-radius:var(--radius-sm)}
+.brand-mark{border-radius:22%}
 .footer-logo{display:block;width:118px;height:27px;flex:0 0 auto;object-fit:contain} /* ui-rules-ignore: fixed logo aspect, matches brand-mark sizing */
