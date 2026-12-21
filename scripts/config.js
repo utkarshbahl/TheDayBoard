@@ -100,7 +100,13 @@ export const LISTENING = {
   driftCheckMs: 4000,
   clockMs: 500,
   pauseDelayMs: 600,
+  // After (re)loading a video or force-syncing, local player events
+  // are echoes of applying room state, not user intent. A joining
+  // player's PAUSED/PLAYING at ~0 must never be written back to the
+  // room (that reset the song for everyone). Events only count as
+  // intent once the player has settled at the room position/state.
   applyingMs: 800,
+  playerSettleGraceMs: 15 * 1000,
   maxMessages: 50,
   maxChatLength: 300,
   searchProviders: [

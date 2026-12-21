@@ -65,6 +65,19 @@ export function validateDisplayName(raw) {
   return { valid: true, normalized, error: "" };
 }
 
+// Single-label identity chips (Jam members/host/chat/queue, Bus
+// riders, Games presence) show the @username, never the display
+// name. Profile/name fields keep the display name. Stored snapshots
+// that already hold an @handle pass through; anything else without
+// a username falls back to a generic label, not the person's name.
+export function identityLabel(profile, fallback = "Student") {
+  const username = normalizeUsername(profile?.username);
+  if (username) return `@${username}`;
+  const stored = String(profile?.display_name ?? profile?.name ?? "").trim();
+  if (stored.startsWith("@")) return stored;
+  return fallback;
+}
+
 export function getInitials(name, username, email) {
   const source = String(name || "").trim() || String(username || "").trim() || String(email || "").split("@")[0] || "DB";
   const words = source.split(/[\s._-]+/).filter(Boolean);

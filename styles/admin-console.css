@@ -84,7 +84,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   color: var(--on-dark);
   font: 800 13px var(--font-sans);
   cursor: pointer;
-  box-shadow: 0 9px 20px color-mix(in srgb,var(--ink) 18%,transparent);
+  box-shadow:var(--glass-highlight),var(--glass-shadow);
 }
 
 .admin-login .admin-primary-btn {

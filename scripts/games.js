@@ -1,5 +1,6 @@
 import { GAMES, STORAGE_KEYS, TABLES } from "./config.js";
-import { ensureUsername } from "./username-gate.js";
+import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
+import { identityLabel } from "./profile-utils.js?v=20261221-username-labels";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -12,6 +13,7 @@ function getSupabaseClient() {
   return supabaseClientPromise;
 }
 let usernameReady = false;
+let presenceLabel = "Player"; // @username, set once the profile is ensured
 async function recordGameEvent(event) {
   if (!usernameReady) return;
   try {
@@ -40,10 +42,8 @@ async function heartbeatPresence() {
     if (!supabase) return;
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return;
-    const name = session.user.user_metadata?.full_name
-      || session.user.email?.split("@")[0] || "Player";
     await supabase.from(TABLES.gamePresence).upsert({
-      user_id: session.user.id, display_name: name, game: currentGame,
+      user_id: session.user.id, display_name: presenceLabel, game: currentGame,
       last_seen_at: new Date().toISOString(),
     }, { onConflict: "user_id" });
   } catch { /* presence is best-effort */ }
@@ -53,7 +53,9 @@ void (async () => {
   const { data: { session } } = supabase
     ? await supabase.auth.getSession() : { data: { session: null } };
   if (!supabase || !session?.user) { usernameReady = true; return; }
-  usernameReady = await ensureUsername({ supabase, user: session.user });
+  const ensuredProfile = await ensureUsername({ supabase, user: session.user });
+  usernameReady = Boolean(ensuredProfile);
+  presenceLabel = identityLabel(ensuredProfile, "Player");
   if (usernameReady) void heartbeatPresence();
 })();
 setInterval(() => { if (!document.hidden) void heartbeatPresence(); },
@@ -286,15 +288,13 @@ async function loadDefaultPlayerName() {
     if (!supabase) return;
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return;
-    const metadata = session.user.user_metadata ?? {};
-    let name = metadata.full_name || metadata.name || "";
     const { data: profile } = await supabase
       .from(TABLES.userProfiles)
-      .select("display_name, username")
+      .select("username")
       .eq("id", session.user.id)
       .maybeSingle();
-    name = profile?.display_name || (profile?.username ? `@${profile.username}` : "") || name
-      || session.user.email?.split("@")[0] || "";
+    // Default player label is the @username, not the display name.
+    let name = identityLabel(profile, "");
     name = String(name).trim().slice(0, 24);
     if (!name) return;
     const first = $("stopNames").querySelector("input");

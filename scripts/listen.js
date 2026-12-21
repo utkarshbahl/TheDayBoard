@@ -4,8 +4,9 @@
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261221-noig";
-import { ensureUsername } from "./username-gate.js";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261221-jamjoinfix";
+import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
+import { identityLabel } from "./profile-utils.js?v=20261221-username-labels";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -57,13 +58,12 @@ async function init() {
     root.innerHTML = `<section class="listen-card"><h2>Sign in first</h2><p>Rooms are for signed-in students so everyone in the room can queue safely.</p><p><a class="listen-btn listen-btn-primary" href="/signin">Sign in</a></p></section>`;
     return;
   }
-  await ensureUsername({ supabase, user });
-  let displayName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Listener";
+  const ensuredProfile = await ensureUsername({ supabase, user });
   const { data: profile } = await Promise.race([
-    supabase.from(TABLES.userProfiles).select("display_name, username").eq("id", user.id).maybeSingle(),
+    supabase.from(TABLES.userProfiles).select("username").eq("id", user.id).maybeSingle(),
     new Promise((resolve) => setTimeout(() => resolve({ data: null }), LISTENING.joinTimeoutMs))]);
-  if (profile?.display_name) displayName = profile.display_name;
-  else if (profile?.username) displayName = `@${profile.username}`;
+  // Member chips, host line, chat and queue labels show @username.
+  const identityHandle = identityLabel({ username: profile?.username ?? ensuredProfile?.username }, "Listener");
 
   let room = null, queue = [], messages = [], playedHistory = [], skipVotes = [], members = [], channel = null, player = null, playerReady = false;
   let joiningCode = null, creatingRoom = false, enterSeq = 0;
@@ -75,7 +75,18 @@ async function init() {
   const saveRoomCode = (code) => { try { sessionStorage.setItem(STORAGE_KEYS.jamRoom, code); } catch { /* storage unavailable */ } };
   const clearSavedRoomCode = () => { try { sessionStorage.removeItem(STORAGE_KEYS.jamRoom); } catch { /* storage unavailable */ } };
   let endedTrackKey = null, endedHandling = false;
-  let applyingRemote = false, driftTimer = null, clockTimer = null, memberTimer = null;
+  // Playback echo guard: applyingRemoteUntil is a deadline (not a
+  // boolean a stray timeout can clear early), playerSettled means
+  // this device's player has actually reached the room position and
+  // play/pause state, and loadedVideoKey stops member/heartbeat
+  // re-renders from reloading the video that is already playing.
+  let applyingRemoteUntil = 0, playerSettled = false, loadedVideoKey = null;
+  let driftTimer = null, clockTimer = null, memberTimer = null;
+  const markApplyingRemote = (ms = LISTENING.applyingMs) => {
+    applyingRemoteUntil = Math.max(applyingRemoteUntil, Date.now() + ms);
+  };
+  const isApplyingRemote = () => Date.now() < applyingRemoteUntil;
+  const currentVideoKey = () => room?.video_id ? `${room.code}|${room.video_id}` : null;
   let syncNeeded = true, manualSyncKey = null;
   let searchProvider = LISTENING.searchProviders[0].id, searchResults = [], searchTimer = null;
   let searchSeq = 0, searchAbort = null;
@@ -229,7 +240,7 @@ async function init() {
       // the RPC against polling for the created room and enter as
       // soon as either path sees it.
       const rpc = withTimeout(
-        supabase.rpc(LISTENING.createRoomRpc, { p_host_name: displayName }),
+        supabase.rpc(LISTENING.createRoomRpc, { p_host_name: identityHandle }),
         LISTENING.createTimeoutMs);
       const deadline = Date.now() + LISTENING.createTimeoutMs;
       let rpcResult = null, pollInFlight = null;
@@ -331,7 +342,7 @@ async function init() {
   async function heartbeatMember() {
     if (!room) return false;
     const row = {
-      room_code: room.code, user_id: user.id, display_name: displayName,
+      room_code: room.code, user_id: user.id, display_name: identityHandle,
       is_host: isHost(), last_seen_at: new Date().toISOString(),
     };
     let { error } = await withTimeout(supabase.from(TABLES.listeningMembers)
@@ -411,7 +422,7 @@ async function init() {
         () => void refreshMembers())
       .on("presence", { event: "sync" }, () => renderMembers())
       .subscribe(async (status) => {
-        if (status === "SUBSCRIBED") await channel.track({ name: displayName, host: isHost() });
+        if (status === "SUBSCRIBED") await channel.track({ name: identityHandle, host: isHost() });
       });
   }
 
@@ -421,10 +432,13 @@ async function init() {
     const people = Object.values(channel.presenceState()).flat();
     el.innerHTML = people.map((p) =>
       `<span class="listen-member">${esc(p.name)}${p.host ? " · host" : ""}</span>`).join("")
-      || `<span class="listen-member">${esc(displayName)}</span>`;
+      || `<span class="listen-member">${esc(identityHandle)}</span>`;
   }
 
   function renderRoom() {
+    // The player mount is about to be replaced; never keep a player
+    // bound to a detached iframe (host change / rejoin after leave).
+    destroyYouTubePlayer();
     root.innerHTML = `
     <section class="listen-card">
       <div class="listen-room-head">
@@ -529,6 +543,8 @@ async function init() {
   }
 
   function destroyYouTubePlayer() {
+    playerSettled = false;
+    loadedVideoKey = null;
     if (!player) return;
     const oldPlayer = player;
     player = null;
@@ -661,6 +677,19 @@ async function init() {
   }
 
   async function togglePlay() {
+    // If only this device is out of step (e.g. autoplay was blocked
+    // on join, so the room is playing but this player is paused),
+    // the button fixes this device instead of pausing/resetting the
+    // room for everyone. It toggles the room only when this player
+    // already matches the room state.
+    if (room.provider === "youtube" && playerReady && window.YT?.PlayerState) {
+      const state = player.getPlayerState?.();
+      const states = window.YT.PlayerState;
+      const localMatchesRoom = room.is_playing
+        ? state === states.PLAYING || state === states.BUFFERING
+        : state === states.PAUSED || state === states.CUED;
+      if (!localMatchesRoom) { await resyncRoom(); return; }
+    }
     await setState({ is_playing: !room.is_playing, position_seconds: expectedPosition() });
   }
 
@@ -765,7 +794,7 @@ async function init() {
       return;
     }
     const { error } = await supabase.from(TABLES.listeningQueue).insert({
-      room_code: room.code, added_by: user.id, added_by_name: displayName,
+      room_code: room.code, added_by: user.id, added_by_name: identityHandle,
       provider: parsed.provider, video_id: parsed.videoId, track_url: parsed.url,
       track_title: parsed.title ?? null, track_subtitle: parsed.subtitle ?? null,
       track_thumbnail: parsed.thumbnail ?? null,
@@ -989,7 +1018,7 @@ async function init() {
     if (!body || !room) return false;
     const status = root.querySelector("[data-chat-status]");
     const { data, error } = await supabase.from(TABLES.listeningMessages).insert({
-      room_code: room.code, sender_id: user.id, sender_name: displayName, body,
+      room_code: room.code, sender_id: user.id, sender_name: identityHandle, body,
     }).select().single();
     if (error) {
       if (status) status.textContent = "Message could not send. Try again.";
@@ -1019,30 +1048,61 @@ async function init() {
   function createPlayer() {
     if (!window.YT?.Player) { loadYouTubeApi(); return; }
     const mount = document.getElementById("listenPlayer");
-    if (!mount || player) { if (playerReady) loadVideo(); return; }
+    if (!mount) return;
+    if (player) {
+      // Re-renders (member join/heartbeat, skip votes, room updates)
+      // must never reload the video already playing: reloading made
+      // the song restart/buffer for existing listeners whenever
+      // someone joined. Only a genuinely different video loads.
+      if (playerReady && loadedVideoKey !== currentVideoKey()) loadVideo();
+      return;
+    }
     player = new window.YT.Player("listenPlayer", {
       width: "100%", height: "100%",
       playerVars: { controls: 0, modestbranding: 1, rel: 0, playsinline: 1, disablekb: 1 },
       events: {
         onReady: () => { playerReady = true; loadVideo(); startDriftCorrection(); },
         onStateChange: (event) => {
-          if (!applyingRemote && room?.provider === "youtube" && room.track_url && window.YT?.PlayerState) {
-            if (event.data === window.YT.PlayerState.PAUSED) {
+          if (room?.provider === "youtube" && room.track_url && window.YT?.PlayerState) {
+            const states = window.YT.PlayerState;
+            const current = player.getCurrentTime?.() || 0;
+            const atRoomPosition =
+              Math.abs(current - expectedPosition()) <= LISTENING.driftThresholdSeconds;
+            if (event.data === states.PLAYING || event.data === states.PAUSED) {
+              const matchesRoom = event.data === states.PLAYING
+                ? room.is_playing : !room.is_playing;
+              if (matchesRoom) {
+                // Echo/confirmation of room state: never write it
+                // back. Reaching the room position settles us.
+                if (atRoomPosition) { playerSettled = true; applyingRemoteUntil = 0; }
+                return;
+              }
+              // Contradicting event. Only genuine user intent may
+              // change the room: this player must have settled at
+              // the room position/state first, not be inside the
+              // load/sync grace window, and be at the room position
+              // (a joiner paused/playing at ~0, an autoplay block,
+              // or a background stall far behind must not reset or
+              // rewind the song for everyone).
+              if (!playerSettled || isApplyingRemote() || !atRoomPosition) {
+                syncPlayer();
+                return;
+              }
               void setState({
-                is_playing: false,
-                position_seconds: player.getCurrentTime?.() || 0
-              });
-              return;
-            }
-            if (event.data === window.YT.PlayerState.PLAYING) {
-              void setState({
-                is_playing: true,
-                position_seconds: player.getCurrentTime?.() || 0
+                is_playing: event.data === states.PLAYING,
+                position_seconds: current,
               });
               return;
             }
           }
           if (event.data !== window.YT.PlayerState.ENDED || room?.provider !== "youtube") return;
+          // A spurious ENDED while the room position is nowhere near
+          // the end (fresh join/load) must not skip/stop the room.
+          const duration = player.getDuration?.() || room.track_duration_seconds || 0;
+          if (duration && expectedPosition() < duration - LISTENING.driftThresholdSeconds) {
+            syncPlayer(true);
+            return;
+          }
           const key = `${room.code}|${room.video_id}|${room.state_updated_at}`;
           if (endedHandling || endedTrackKey === key) return;
           endedHandling = true; endedTrackKey = key;
@@ -1061,24 +1121,38 @@ async function init() {
 
   function loadVideo() {
     if (!playerReady || room?.provider !== "youtube" || !room.video_id) return;
-    applyingRemote = true;
+    if (loadedVideoKey === currentVideoKey()) return; // already loaded/playing
+    loadedVideoKey = currentVideoKey();
+    playerSettled = false;
+    markApplyingRemote(LISTENING.playerSettleGraceMs);
     if (room.is_playing)
       player.loadVideoById({ videoId: room.video_id, startSeconds: expectedPosition() });
     else
       player.cueVideoById({ videoId: room.video_id, startSeconds: room.position_seconds || 0 });
-    setTimeout(() => { applyingRemote = false; }, LISTENING.applyingMs);
   }
 
   function syncPlayer(force = false) {
     if (!playerReady || room?.provider !== "youtube") { createPlayer(); return; }
-    if (player.getVideoData?.().video_id !== room.video_id) { loadVideo(); return; }
-    applyingRemote = true;
+    if (loadedVideoKey !== currentVideoKey() ||
+        player.getVideoData?.().video_id !== room.video_id) { loadVideo(); return; }
     const duration = player.getDuration?.() || room.track_duration_seconds || 0;
     const target = duration ? Math.min(expectedPosition(), Math.max(0, duration - 1)) : expectedPosition();
     const drift = Math.abs((player.getCurrentTime?.() || 0) - target);
-    if (force || drift > LISTENING.driftThresholdSeconds) player.seekTo(target, true);
+    const states = window.YT?.PlayerState;
+    const state = player.getPlayerState?.();
+    const stateMatches = !states || (room.is_playing
+      ? state === states.PLAYING || state === states.BUFFERING
+      : state === states.PAUSED || state === states.CUED);
+    if (stateMatches && drift <= LISTENING.driftThresholdSeconds) {
+      playerSettled = true;
+      applyingRemoteUntil = 0;
+    }
+    const seeking = force || drift > LISTENING.driftThresholdSeconds;
+    // Only mark echo-grace when actually changing the player, so the
+    // periodic drift check cannot swallow a genuine user pause/play.
+    if (seeking || !stateMatches) markApplyingRemote();
+    if (seeking) player.seekTo(target, true);
     if (room.is_playing) player.playVideo(); else player.pauseVideo();
-    setTimeout(() => { applyingRemote = false; }, LISTENING.applyingMs);
   }
 
   function startDriftCorrection() {
@@ -1094,6 +1168,7 @@ async function init() {
 
   async function leave(message) {
     clearSavedRoomCode();
+    destroyYouTubePlayer();
     clearInterval(driftTimer); clearInterval(clockTimer); clearInterval(memberTimer);
     if (room && !message) {
       // Leaving removes presence; if the host leaves, the next present

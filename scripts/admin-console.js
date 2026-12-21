@@ -11,11 +11,12 @@ import {
 } from "./site-sections.js?v=20261221-cleanurls";
 import {
   getInitials,
+  identityLabel,
   isSafeAvatarUrl,
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js";
+} from "./profile-utils.js?v=20261221-username-labels";
 import "./brand.js?v=20261221-cleanurls";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
@@ -1379,11 +1380,11 @@ async function renderGamesSummary(events) {
     ${trendBars(last7Days(events, (event) => event.created_at))}
     <h3 class="admin-subheading">Top players</h3>
     <div class="admin-chip-row">${adminGameStats.slice(0, 5).map((entry) =>
-      `<span class="access-log-path">${escapeHtml(entry.display_name || entry.username || "Player")} · ${entry.totalPlays} plays</span>`).join("") || "<span>No plays yet.</span>"}</div>
+      `<span class="access-log-path">${escapeHtml(identityLabel(entry, "Player"))} · ${entry.totalPlays} plays</span>`).join("") || "<span>No plays yet.</span>"}</div>
     <h3 class="admin-subheading">Recent players</h3>
     <div class="admin-chip-row">${[...adminGameStats]
       .sort((a, b) => new Date(b.lastPlayed) - new Date(a.lastPlayed)).slice(0, 8)
-      .map((entry) => `<span class="access-log-path">${escapeHtml(entry.display_name || entry.username || "Player")} · ${escapeHtml(entry.lastPlayedLabel)}</span>`).join("") || "<span>No plays yet.</span>"}</div>`;
+      .map((entry) => `<span class="access-log-path">${escapeHtml(identityLabel(entry, "Player"))} · ${escapeHtml(entry.lastPlayedLabel)}</span>`).join("") || "<span>No plays yet.</span>"}</div>`;
   if (live) {
     const { data: presence } = await supabase.from(TABLES.gamePresence)
       .select("user_id, display_name, game, last_seen_at")

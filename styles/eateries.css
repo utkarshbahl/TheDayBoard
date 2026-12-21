@@ -64,7 +64,7 @@
 .eatery-tab.is-active {
   background: var(--card-dark);
   color: var(--on-dark);
-  box-shadow: 0 4px 12px color-mix(in srgb,var(--ink) 16%,transparent);
+  box-shadow:var(--glass-highlight),var(--glass-shadow);
 }
 html[data-theme="dusk"] .eatery-tab.is-active {
   background: var(--accent);

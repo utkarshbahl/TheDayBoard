@@ -2,6 +2,8 @@
 // others can see where the bus is. Location exists only while sharing
 // (one row per rider, deleted on stop, auto-expires) — no history.
 import { TABLES, BUS_LIVE, EXTERNAL_URLS, WEATHER } from "./config.js";
+import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
+import { identityLabel } from "./profile-utils.js?v=20261221-username-labels";
 
 const root = document.getElementById("busLiveShare");
 if (root) { wireDropdown(); void init(); }
@@ -61,11 +63,11 @@ async function init() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) { els.status.textContent = "Sign in to share or see live bus locations."; els.toggle.disabled = true; return; }
 
-  let displayName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Rider";
+  const ensuredProfile = await ensureUsername({ supabase, user });
   const { data: profile } = await supabase.from(TABLES.userProfiles)
-    .select("display_name, username").eq("id", user.id).maybeSingle();
-  if (profile?.display_name) displayName = profile.display_name;
-  else if (profile?.username) displayName = `@${profile.username}`;
+    .select("username").eq("id", user.id).maybeSingle();
+  // Rider labels show @username, not the display name.
+  const identityHandle = identityLabel({ username: profile?.username ?? ensuredProfile?.username }, "Rider");
 
   let watchId = null, expiresAt = 0, lastSent = 0, mapAnchor = null;
 
@@ -103,7 +105,7 @@ async function init() {
     if (now - lastSent < BUS_LIVE.minUpdateMs) return;
     lastSent = now;
     const { error } = await supabase.from(TABLES.busLiveShares).upsert({
-      user_id: user.id, display_name: displayName, route: els.route.value,
+      user_id: user.id, display_name: identityHandle, route: els.route.value,
       latitude: pos.coords.latitude, longitude: pos.coords.longitude,
       accuracy_m: pos.coords.accuracy ?? null,
       updated_at: new Date().toISOString(), expires_at: new Date(expiresAt).toISOString(),

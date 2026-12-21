@@ -573,7 +573,7 @@ select:-webkit-autofill {
   color: var(--ink);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: 0 6px 18px color-mix(in srgb,var(--ink) 16%,transparent);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
 }
 
 html[data-theme="dusk"] .panel button:not(#signOut),
