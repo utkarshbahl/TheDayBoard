@@ -2167,9 +2167,11 @@ html body .admin-role-pill{color:var(--sky-deep)}
 html body .admin-role-pill[data-role="laundry_staff"]{color:var(--muted)}
 html body .placement-status.is-completed{color:var(--sky-deep)}
 html body .split-chip-check:has(input:checked){color:var(--sky-deep)}
-html body .unread-count,html body .dayboard-quick-nav .dayboard-unread-badge{
-  min-width:0;height:auto;color:var(--red);font-weight:800}
-html body .dayboard-quick-nav .dayboard-unread-badge{top:-2px;right:calc(50% - 16px)}
+html body .unread-count{min-width:0;height:auto;color:var(--red);font-weight:800}
+html body .dayboard-quick-nav .dayboard-unread-badge{
+  top:-4px;right:calc(50% - 20px);min-width:19px;height:19px;padding:0 5px;
+  border:2px solid var(--paper);border-radius:var(--radius-pill);background:var(--badge-bg);
+  color:var(--white);font-size:11px;font-weight:800;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 html body .suggestion-chip:hover,html body .suggestion-chip:focus-visible{
   background:transparent;color:var(--sky-deep);outline:none}
 html body .username-status-badge[data-state="available"]{background:transparent}
