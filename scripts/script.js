@@ -37,7 +37,7 @@ function markUnavailable() {
   tokenCard.setAttribute("aria-busy", "false");
 }
 
-onSnapshot(
+const unsubscribe = onSnapshot(
   statusRef,
   (snapshot) => {
     const readyThrough = Number(snapshot.data()?.readyThrough);
@@ -65,8 +65,13 @@ onSnapshot(
   },
 );
 
-setInterval(() => {
+const refreshTimer = setInterval(() => {
   if (latestUpdatedAt) {
     updatedTime.textContent = formatUpdatedTime(latestUpdatedAt);
   }
 }, 60000);
+
+window.addEventListener("pagehide", () => {
+  clearInterval(refreshTimer);
+  unsubscribe();
+}, { once: true });

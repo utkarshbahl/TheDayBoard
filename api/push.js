@@ -60,7 +60,16 @@ function sameOrigin(req) {
     try { if (new URL(origin).host !== req.headers.host) return false; } catch { return false; }
   }
   const site = req.headers["sec-fetch-site"];
+  if (req.method === "POST" && !origin && !site) return false;
   return !site || site === "same-origin" || site === "none";
+}
+
+async function ownsSubscriptionIfBound(endpoint, user) {
+  const rows = await db(`push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}&select=id,user_id`);
+  const existing = rows?.[0];
+  if (!existing) return { exists: false, allowed: true };
+  if (existing.user_id && existing.user_id !== user?.id) return { exists: true, allowed: false };
+  return { exists: true, allowed: true };
 }
 
 function databaseConfigured() {
@@ -225,6 +234,8 @@ module.exports = async function push(req, res) {
       if (action === "unsubscribe") {
         const endpoint = String(body.endpoint || "");
         if (!validEndpoint({ endpoint })) return respond(res, 400, { error: "A valid subscription endpoint is required." });
+        const ownership = await ownsSubscriptionIfBound(endpoint, user);
+        if (!ownership.allowed) return respond(res, 403, { error: "Sign in as the matching account to remove alerts." });
         await db(`push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`, { method: "DELETE" });
         return respond(res, 200, { ok: true });
       }
@@ -269,6 +280,8 @@ module.exports = async function push(req, res) {
     if (action === "update-laundry-token") {
       const endpoint = String(body.endpoint || "");
       if (!validEndpoint({ endpoint })) return respond(res, 400, { error: "A valid subscription endpoint is required." });
+      const ownership = await ownsSubscriptionIfBound(endpoint, user);
+      if (!ownership.allowed) return respond(res, 403, { error: "Sign in as the matching account to update alerts." });
       const parsed = parseLaundryToken(body.laundryToken);
       if (!parsed) return respond(res, 400, { error: "The laundry token is invalid." });
       const { token } = parsed;

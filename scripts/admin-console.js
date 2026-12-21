@@ -1430,6 +1430,13 @@ function createJamPanel() {
     .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningMembers },
       () => scheduleJamReload())
     .subscribe();
+  window.addEventListener("pagehide", () => {
+    clearTimeout(jamReloadTimer);
+    if (jamAdminChannel) {
+      try { supabase.removeChannel(jamAdminChannel); } catch {}
+      jamAdminChannel = null;
+    }
+  }, { once: true });
   return panel;
 }
 

@@ -1,6 +1,26 @@
 import { EXTERNAL_URLS } from "../scripts/config.js";
+
+function sameOrigin(request) {
+  const origin = request.headers.origin;
+  if (origin) {
+    try {
+      if (new URL(origin).host !== request.headers.host) return false;
+    } catch {
+      return false;
+    }
+  }
+  const site = request.headers["sec-fetch-site"];
+  return !site || site === "same-origin" || site === "none";
+}
+
 export default async function handler(request, response) {
-  response.setHeader("Access-Control-Allow-Origin", "*");
+  if (!sameOrigin(request)) {
+    return response.status(403).json({ error: "Cross-origin requests are not allowed" });
+  }
+  if (request.headers.origin) {
+    response.setHeader("Access-Control-Allow-Origin", request.headers.origin);
+    response.setHeader("Vary", "Origin");
+  }
   response.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=3600");
   const username = String(request.query?.username || "").trim();
   if (!/^[\w.-]{1,40}$/.test(username)) return response.status(400).json({ error: "Invalid username" });

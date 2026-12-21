@@ -1,0 +1,543 @@
+/* ==========================================================================
+   TheDayBoard Shared Component System — Apple-Style Tinted Liquid Glass
+   Provides unified card, button, input, modal, nav, table, toast, and
+   loading/empty/error/disabled states across all public & admin pages.
+   Strictly relies on tokens from styles/tokens.css.
+   Blur is restricted to key floating/top-level surfaces only (never stacked).
+   Animations animate transform and opacity only.
+   ========================================================================== */
+
+/* ── Viewport & Safe Overflow Foundation ─────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: clip;
+  scroll-padding-top: var(--scroll-padding-top);
+}
+
+body,
+.staff-page {
+  min-height: 100dvh;
+  overflow-x: clip;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(90% 60% at 8% -10%, color-mix(in srgb, var(--brand-tint) 16%, transparent), transparent 62%),
+    radial-gradient(75% 55% at 96% 8%, color-mix(in srgb, var(--brand-tint) 11%, transparent), transparent 58%),
+    var(--paper);
+}
+
+main {
+  position: relative;
+  min-width: 0;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
+}
+
+/* Prevent horizontal push on grid/flex children */
+main *,
+form *,
+.card *,
+.panel * {
+  min-width: 0;
+}
+
+img,
+svg,
+iframe,
+video {
+  max-width: 100%;
+}
+
+/* ── Shared Surface Tiers (Zero Stacked Blur) ────────────────────────────── */
+
+/* Tier 1: Key Top-Level Liquid Glass Surfaces */
+.glass-card,
+.card,
+.service-card,
+.dashboard-card,
+.quick-access,
+.campus-dashboard,
+.next-bus,
+.bus-live,
+.panel,
+.desk-card,
+.signin-card,
+.section-unavailable,
+.profile-id-card,
+.profile-form-card,
+.profile-coding-card,
+.settings-group,
+.admin-login,
+.analytics-panel,
+.admin-pulse-card,
+.laundry-admin-live-card,
+.laundry-admin-controls-card,
+.page-notices-card,
+.survey-result-card,
+.admin-promote-card,
+.curriculum-admin,
+.curriculum-compare-panel,
+.grade-tracker-panel,
+.academic-help,
+.academic-calendar,
+.messages-layout,
+.split-card,
+.survey-card,
+.eatery-card,
+.listen-card,
+.lf-form-card,
+.lf-report-cta,
+.placement-stat,
+.placement-toolbar,
+.laundry-watcher-card,
+.people-search,
+.course-panel,
+.map-frame {
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  color: var(--ink);
+}
+
+/* Tier 2: Nested Cards / List Rows (Never Stack Blur Inside Tier 1) */
+.glass-card .glass-card,
+.panel .notice-card,
+.panel .landmark-card,
+.panel .menu-day-card,
+.panel .route-group,
+.panel .settings-toggle-card,
+.panel .survey-toggle-card,
+.academic-calendar .date-month,
+.academic-calendar .dates-summary > *,
+.split-card .split-balance-row,
+.split-card .split-expense-row,
+.survey-card .survey-choice,
+.admin-modal-card .admin-pulse-card,
+.lf-item-card,
+.club-card,
+.placement-record,
+.menu-day-card,
+.route-group,
+.notice-card,
+.landmark-card,
+.people-result,
+.cgpa-semester,
+.settings-toggle-card,
+.survey-toggle-card,
+.traffic-stat,
+.users-admin-total,
+.message-bubble {
+  border: var(--border-width) solid var(--glass-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-highlight);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Interactive Card Micro-Motion (GPU Transform Only) */
+.glass-card-interactive,
+.service-card,
+.dashboard-card,
+.club-card,
+.eatery-card,
+.lf-item-card,
+.survey-card,
+.placement-record {
+  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .glass-card-interactive:hover,
+  .service-card:hover,
+  .dashboard-card:hover,
+  .club-card:hover,
+  .eatery-card:hover {
+    transform: translateY(var(--hover-lift));
+  }
+}
+
+.glass-card-interactive:active,
+.service-card:active,
+.dashboard-card:active {
+  transform: scale(var(--card-tap-scale));
+}
+
+/* ── Navigation & Floating Overlays (Nav / Modals / Toasts) ───────────────── */
+.nav {
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  background: var(--nav-glass-fill);
+  box-shadow: var(--glass-highlight), var(--nav-shadow);
+  backdrop-filter: var(--glass-blur-nav);
+  -webkit-backdrop-filter: var(--glass-blur-nav);
+  max-width: calc(100vw - var(--space-8));
+}
+
+.campus-dropdown,
+.admin-section-group > div,
+.cmdk-dialog,
+.admin-modal-card,
+.crop-modal-card,
+.dayboard-message-toast,
+.site-announcement,
+.date-tooltip {
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-overlay-fill);
+  box-shadow: var(--glass-highlight), var(--nav-shadow);
+  backdrop-filter: var(--glass-blur-modal);
+  -webkit-backdrop-filter: var(--glass-blur-modal);
+  color: var(--ink);
+}
+
+/* ── Modals (Scrim + Scroll-Safe Card) ────────────────────────────────────── */
+.modal-backdrop,
+.admin-modal,
+.crop-modal,
+.cmdk-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: var(--scrim);
+  padding: var(--space-4);
+  overflow-y: auto;
+}
+
+.modal-card,
+.admin-modal-card,
+.crop-modal-card {
+  width: min(100%, var(--modal-width));
+  max-height: calc(100dvh - var(--space-8));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ── Shared Buttons & Controls (Minimum 44px Mobile Tap Target) ───────────── */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+button,
+[type="button"],
+[type="submit"] {
+  font-family: var(--font-sans);
+  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out);
+}
+
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.admin-primary-btn,
+.admin-secondary-btn,
+.admin-danger-btn,
+.admin-ghost-link,
+.signin-google,
+.profile-save-btn,
+.survey-submit,
+.survey-publish,
+.lf-submit,
+.lf-report-toggle,
+.map-directions,
+.eatery-menu-link,
+.calendar-link,
+.laundry-watcher-save,
+.listen-btn,
+.game-btn,
+.bus-live-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: var(--space-2-5) var(--space-5);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-primary,
+.admin-primary-btn,
+.signin-google,
+.profile-save-btn,
+.survey-submit,
+.survey-publish,
+.lf-submit,
+.map-directions,
+.eatery-menu-link,
+.calendar-link,
+.laundry-watcher-save,
+.panel button:not(#signOut) {
+  border: var(--border-width) solid color-mix(in srgb, var(--ink) 18%, transparent);
+  background: var(--ink);
+  color: var(--on-dark);
+}
+
+html[data-theme="dusk"] .btn-primary,
+html[data-theme="dusk"] .admin-primary-btn,
+html[data-theme="dusk"] .signin-google,
+html[data-theme="dusk"] .profile-save-btn,
+html[data-theme="dusk"] .survey-submit,
+html[data-theme="dusk"] .survey-publish,
+html[data-theme="dusk"] .lf-submit,
+html[data-theme="dusk"] .map-directions,
+html[data-theme="dusk"] .eatery-menu-link,
+html[data-theme="dusk"] .calendar-link,
+html[data-theme="dusk"] .laundry-watcher-save,
+html[data-theme="dusk"] .panel button:not(#signOut) {
+  background: var(--brand-tint);
+  color: var(--sky-ink);
+  border-color: color-mix(in srgb, var(--brand-tint) 55%, transparent);
+}
+
+.btn-secondary,
+.admin-secondary-btn,
+.admin-ghost-link,
+.lf-report-toggle,
+.listen-btn,
+.game-btn,
+.sign-in-link,
+.theme-toggle,
+.cmdk-trigger,
+.push-notifications-toggle,
+.campus-trigger,
+.menu-toggle,
+.filter-tab,
+.semester-tab,
+.academic-view-tab,
+.users-filter-tab,
+.mess-meal-tab,
+.club-filter,
+.lf-filters button {
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  background: var(--glass-inner);
+  color: var(--ink);
+  box-shadow: var(--glass-highlight);
+}
+
+.btn-danger,
+.admin-danger-btn {
+  border: var(--border-width) solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--red);
+}
+
+button:active:not(:disabled),
+.btn:active:not(:disabled),
+a.btn-primary:active {
+  transform: scale(var(--tap-scale));
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[aria-disabled="true"] {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--space-0-5);
+}
+
+/* ── Shared Inputs, Selects & Textareas (Zero Blur, Zero iOS Zoom) ────────── */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+select,
+textarea {
+  width: 100%;
+  max-width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-2-5) var(--space-4);
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  background: var(--glass-inner);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-input);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--focus-border);
+}
+
+/* ── Shared Data Tables ───────────────────────────────────────────────────── */
+.table-wrap,
+.menu-wrap,
+.curriculum-compare-side,
+.grade-tracker-table-wrap,
+.data-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-highlight);
+}
+
+.data-table,
+.course-table,
+.schedule,
+.menu,
+.grade-tracker-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+}
+
+.data-table th,
+.course-table th,
+.schedule thead th,
+.menu thead th,
+.grade-tracker-table th {
+  background: var(--surface-tint-strong);
+  color: var(--ink);
+  font-weight: var(--weight-extrabold);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ── Uniform Loading, Empty & Error States ────────────────────────────────── */
+[aria-busy="true"]:not(.dayboard-loader),
+.state-loading {
+  opacity: var(--hover-opacity);
+}
+
+.state-empty,
+.empty-state {
+  padding: var(--space-8) var(--space-5);
+  border: var(--border-width) dashed var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-subtle);
+  color: var(--muted);
+  text-align: center;
+  font-size: var(--text-md);
+}
+
+.state-error,
+[data-state="error"] {
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--danger-border);
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--red);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+/* ── Splash Loader Wordmark Fix (Never Overflow Mobile) ───────────────────── */
+.dayboard-loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--paper);
+  opacity: 1;
+  transition: opacity var(--motion-base) var(--ease-out);
+  pointer-events: none;
+}
+
+.dayboard-loader-wordmark,
+.dayboard-loader-word {
+  display: inline-flex;
+  max-width: calc(100vw - var(--space-8));
+  font-family: var(--font-loader);
+  font-weight: var(--weight-extrabold);
+  font-size: clamp(1.75rem, 8vw, 3.2rem);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.05;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+html.dayboard-ready .dayboard-loader,
+html.dayboard-loader-done .dayboard-loader {
+  opacity: 0;
+}
+
+/* ── Mobile Layout, Safe Area & Touch Safety (360px+) ─────────────────────── */
+@media (max-width: 700px) {
+  .wrap {
+    padding-inline: var(--page-pad-mobile);
+  }
+
+  .nav {
+    max-width: calc(100vw - var(--space-4));
+    border-radius: var(--radius-lg);
+  }
+
+  .glass-card,
+  .panel,
+  .admin-login,
+  .signin-card,
+  .desk-card,
+  .profile-id-card,
+  .profile-form-card,
+  .split-card,
+  .survey-card,
+  .lf-form-card {
+    padding: var(--card-pad-mobile);
+    border-radius: var(--radius-md);
+  }
+
+  .nav-actions .sign-in-link,
+  .nav-actions .theme-toggle,
+  .nav-actions .cmdk-trigger,
+  .nav-actions .campus-trigger,
+  .admin-secondary-btn,
+  .admin-ghost-link {
+    min-height: var(--touch-target);
+  }
+
+  .site-footer-update {
+    max-width: 100%;
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+    padding-bottom: calc(var(--dock-height) + var(--space-6) + var(--safe-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

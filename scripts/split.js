@@ -343,8 +343,9 @@ async function migrateLocalLinkedExpenses(existingRows) {
 
 function subscribeShared() {
   if (!supabase || !userId) return;
+  let sharedChannel = null;
   try {
-    supabase
+    sharedChannel = supabase
       .channel("split-shared")
       .on("postgres_changes", { event: "*", schema: "public", table: "split_shared_expenses" }, () => void loadShared())
       .on("postgres_changes", { event: "*", schema: "public", table: "split_shared_settlements" }, () => void loadShared())
@@ -352,9 +353,17 @@ function subscribeShared() {
   } catch (error) {
     console.warn("Shared Split & Spend live updates unavailable.", error);
   }
-  document.addEventListener("visibilitychange", () => {
+  const onVisible = () => {
     if (document.visibilityState === "visible") void loadShared();
-  });
+  };
+  document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener("pagehide", () => {
+    document.removeEventListener("visibilitychange", onVisible);
+    if (sharedChannel) {
+      try { supabase.removeChannel(sharedChannel); } catch {}
+      sharedChannel = null;
+    }
+  }, { once: true });
 }
 
 const allExpenses = () =>

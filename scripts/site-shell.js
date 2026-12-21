@@ -77,7 +77,7 @@
     root.style.setProperty("--paper", cachedBackground(theme));
     root.style.setProperty("--bg-ink", inkForBackground(cachedBackground(theme)));
     root.style.colorScheme = theme === "dusk" ? "dark" : "light";
-    root.classList.add("enhanced-ui");
+    root.classList.remove("enhanced-ui");
     const syncToggle = () => {
       const toggle = document.querySelector(".theme-toggle");
       const label = toggle?.querySelector("[data-theme-toggle-label]");
@@ -158,11 +158,11 @@
         `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
-        `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-bg321">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-bg321">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-bg321">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-bg321">` +
+        `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-glass1">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-glass1">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-glass1">` +
+        `<link rel="stylesheet" href="styles/components.css?v=20261221-glass1">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"conservative"}]})}<\/script>`
     );
     syncThemeColor();
@@ -179,7 +179,7 @@
   // page before any module, so the failsafes live here, not in nav.js
   // (whose import chain can stall on a slow network and leave the loader
   // up forever).
-  const LOADER_MAX_MS = 3500; // mirrors TIMEOUTS.loaderMaxMs in scripts/config.js
+  const LOADER_MAX_MS = 850; // Fast LCP reveal without stalling behind slow network APIs
   const OVERLAY_SELECTOR =
     ".cmdk-modal,.admin-modal,.crop-modal,.campus-menu-bubble";
   const installInteractionGuard = () => {
@@ -233,13 +233,12 @@
       }
       const authReady = root.classList.contains("dayboard-ready") ||
         !root.classList.contains("auth-check-pending");
-      if (authReady && document.readyState !== "loading" && !hasInitialLoading()) {
+      if (authReady && document.readyState !== "loading") {
         if (!loaderSettleTimer) {
           loaderSettleTimer = window.setTimeout(() => {
             loaderSettleTimer = 0;
-            if (!hasInitialLoading()) dismissLoader();
-            else watchLoader();
-          }, 80);
+            dismissLoader();
+          }, 40);
         }
         return;
       }
@@ -255,11 +254,11 @@
     watchLoader();
     loaderObserver = new MutationObserver(() => {
       if (!loaderDone) watchLoader();
-    }).observe(root, {
+    });
+    loaderObserver.observe(root, {
       attributes: true,
       attributeFilter: ["class", "aria-busy", "hidden"],
       childList: true,
-      characterData: true,
       subtree: true,
     });
 
@@ -379,23 +378,17 @@
         if (list) requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
       }
     };
-    let keyboardTimer = 0;
     document.addEventListener("focusin", (e) => {
       if (!isTextField(e.target)) return;
       textFieldFocused = true;
       syncKeyboard();
       requestAnimationFrame(syncKeyboard);
-      window.setTimeout(syncKeyboard, 350);
-      // Keyboard animates in stages on iOS; keep the inset honest
-      // while a field stays focused so the bar never slips behind it.
-      window.clearInterval(keyboardTimer);
-      keyboardTimer = window.setInterval(syncKeyboard, 120);
+      window.setTimeout(syncKeyboard, 300);
     });
     document.addEventListener("focusout", (e) => {
       if (!isTextField(e.target) || isTextField(e.relatedTarget)) return;
       textFieldFocused = false;
-      window.clearInterval(keyboardTimer);
-      window.setTimeout(syncKeyboard, 50);
+      window.setTimeout(syncKeyboard, 60);
     });
     window.visualViewport?.addEventListener("resize", syncKeyboard);
     window.visualViewport?.addEventListener("scroll", syncKeyboard);
