@@ -54,7 +54,8 @@
     root.dataset.theme = theme;
     // Paint the page background before CSS loads so the status-bar /
     // Dynamic Island strip never starts black in dusk (or white in light).
-    root.style.backgroundColor = theme === "dusk" ? "#121315" : "#ecebe7"; // ui-rules-ignore: pre-paint literals matching --paper tokens
+    root.style.backgroundColor = THEME_COLORS[theme];
+    root.style.colorScheme = theme === "dusk" ? "dark" : "light";
     root.classList.add("enhanced-ui");
     const syncToggle = () => {
       const toggle = document.querySelector(".theme-toggle");
@@ -77,8 +78,17 @@
   // both themes, and follow theme toggles live.
   const THEME_COLORS = { light: "#ecebe7", dusk: "#121315" }; // ui-rules-ignore: theme-color literals; match --paper tokens
   const syncThemeColor = () => {
+    const root = document.documentElement;
+    const theme = root.dataset.theme === "dusk" ? "dusk" : "light";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = THEME_COLORS[document.documentElement.dataset.theme] || THEME_COLORS.light;
+    if (meta) meta.content = THEME_COLORS[theme];
+    // color-scheme must name ONLY the active theme: "light dark" lets
+    // iOS Safari tint its top/bottom chrome from the phone's OS scheme,
+    // so a light-mode phone showed white bars around the dusk site.
+    const scheme = document.querySelector('meta[name="color-scheme"]');
+    if (scheme) scheme.content = theme === "dusk" ? "dark" : "light";
+    root.style.backgroundColor = THEME_COLORS[theme];
+    root.style.colorScheme = theme === "dusk" ? "dark" : "light";
   };
 
   const writeHead = () => {
@@ -89,7 +99,7 @@
     }
     document.write(
       `<meta name="theme-color" content="${THEME_COLORS[document.documentElement.dataset.theme] || THEME_COLORS.light}">` +
-        `<meta name="color-scheme" content="light dark">` +
+        `<meta name="color-scheme" content="${document.documentElement.dataset.theme === "dusk" ? "dark" : "light"}">` +
         `<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">` +
         `<link rel="icon" href="${ICON}" type="image/svg+xml">` +
         `<link rel="icon" href="/api/app-icon?size=192" type="image/png" sizes="192x192">` +
@@ -112,11 +122,11 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-keyboard">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-chrome">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261220-deadcss">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-keyboard">` +
         `<link rel="stylesheet" href="styles/material.css?v=20261220-deadcss">` +
-        `<link rel="stylesheet" href="styles/wallpaper.css?v=20261221-perf">` +
+        `<link rel="stylesheet" href="styles/wallpaper.css?v=20261221-noblur">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*.html"},{not:{href_matches:"/(admin|signin|staff|offline).html"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();

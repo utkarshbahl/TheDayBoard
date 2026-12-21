@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><script>/* pre-paint theme: inline on purpose, external script fetch flashed light */try{var t=localStorage.getItem("lnmiit-theme")==="dusk"&&localStorage.getItem("dayboard-theme-enabled")!=="false"?"dusk":"light";document.documentElement.dataset.theme=t;document.documentElement.style.backgroundColor=t==="dusk"?"#121315":"#ecebe7";document.documentElement.style.colorScheme=t==="dusk"?"dark":"light"}catch(e){}</script><style>html{background:#ecebe7;color-scheme:light}html[data-theme="dusk"]{background:#121315;color-scheme:dark}</style>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Coding Leaderboard | TheDayBoard</title>
   <meta name="description" content="Compare Codeforces and LeetCode progress with the campus coding community.">
-  <script src="scripts/site-shell.js?v=20261221-perf" data-shell="head"></script>
+  <script src="scripts/site-shell.js?v=20261221-chrome" data-shell="head"></script>
   
   
   
   <link rel="stylesheet" href="styles/coding-leaderboard.css?v=20261220-audit">
 </head>
-<body><script src="scripts/site-shell.js?v=20261221-perf" data-shell="loader"></script><main>
-  <script src="scripts/site-shell.js?v=20261221-perf" data-shell="nav"></script>
+<body><script src="scripts/site-shell.js?v=20261221-chrome" data-shell="loader"></script><main>
+  <script src="scripts/site-shell.js?v=20261221-chrome" data-shell="nav"></script>
   <section class="coding-page wrap">
     <header class="coding-heading"><p class="section-kicker">CAMPUS CODING</p><h1>Coding leaderboard</h1><p>Compare Codeforces and LeetCode stats.</p></header>
     <section class="coding-board" aria-label="Campus coding leaderboard"><div class="coding-refresh-row"><button id="refreshCodingBoard" type="button">Refresh data</button></div><div class="coding-table-wrap"><table><thead><tr><th>Rank</th><th>Student</th><th>Campus rating</th><th>Codeforces</th><th>CF solved</th><th>LeetCode rating</th><th>LC solved</th></tr></thead><tbody id="codingRows"><tr><td colspan="7">Loading campus profiles…</td></tr></tbody></table></div><p class="coding-footnote" id="codingBoardStatus" role="status"></p></section>
