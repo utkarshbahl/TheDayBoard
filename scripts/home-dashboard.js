@@ -19,6 +19,7 @@ if (dashboard) {
   const dashboardStatus = byId("dashboardStatus");
 
   function showUnavailable(title, detail) {
+    if (!title || !detail) return;
     title.textContent = "Unavailable";
     detail.textContent = navigator.onLine ? "Open this page to check again." : "Connect to refresh live status.";
   }
@@ -38,6 +39,7 @@ if (dashboard) {
   }
 
   function updateMeal(data) {
+    if (!mealTarget || !mealLabel || !mealDetail) return;
     const now = new Date();
     const todayIndex = (now.getDay() + 6) % 7;
     const period = now.getDay() === 0 || now.getDay() === 6 ? "weekend" : "weekday";
@@ -76,6 +78,7 @@ if (dashboard) {
   }
 
   async function loadMeal() {
+    if (!mealTarget) return;
     let data = DEFAULT_MESS_MENU;
     try {
       const cachedMenu = JSON.parse(localStorage.getItem(MESS_CACHE_KEY) || "null");
@@ -102,6 +105,7 @@ if (dashboard) {
   }
 
   function renderBus(schedule) {
+    if (!busTarget || !busDetail) return;
     const entries = [...schedule.weekday, ...schedule.weekend]
       .filter((entry) => entry.from === "LNMIIT" && (entry.to === "Raja Park" || entry.to === "Ajmeri Gate"))
       .map((entry) => {
@@ -129,6 +133,7 @@ if (dashboard) {
   }
 
   async function loadBus() {
+    if (!busTarget || !busDetail) return;
     let schedule = DEFAULT_BUS_SCHEDULE;
     try {
       const cached = JSON.parse(localStorage.getItem(BUS_CACHE_KEY) || "null");
@@ -177,6 +182,7 @@ if (dashboard) {
   }
 
   function renderLaundry(token, saved = false) {
+    if (!tokenTarget || !laundryDetail) return;
     const formattedToken = String(token).padStart(3, "0");
     tokenTarget.textContent = formattedToken;
     let detail = `${saved ? "Saved · " : ""}Ready through token ${formattedToken}`;
@@ -204,6 +210,7 @@ if (dashboard) {
   }
 
   function loadLaundry() {
+    if (!tokenTarget || !laundryDetail) return Promise.resolve();
     return new Promise((resolve) => {
       const initialToken = Number(tokenTarget.textContent.trim());
       let cachedToken = NaN;
@@ -294,6 +301,7 @@ if (dashboard) {
     95: ["↯", "Thunderstorm"], 96: ["↯", "Thunderstorm"], 99: ["↯", "Thunderstorm"],
   };
   function renderWeather(data, saved = false) {
+    if (!byId("weatherIcon")) return;
     const [icon, label] = WEATHER_CONDITIONS[data.code] ?? ["◌", "Weather"];
     byId("weatherIcon").textContent = icon;
     byId("weatherTemp").textContent = `${Math.round(data.temp)}°C`;
@@ -301,6 +309,7 @@ if (dashboard) {
       `${label} · feels ${Math.round(data.feels)}° · ${Math.round(data.humidity)}% · ${Math.round(data.wind)} km/h${saved ? " · saved" : ""}`;
   }
   async function loadWeather() {
+    if (!byId("weatherIcon")) return;
     let cached = null;
     try { cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.weather) || "null"); } catch {}
     if (cached?.data) renderWeather(cached.data, Date.now() - cached.at > WEATHER.cacheMs);
@@ -344,9 +353,9 @@ if (dashboard) {
     const failures = results.filter((result) => result.status === "rejected");
     if (failures.length) {
       failures.forEach((result) => console.warn("A campus dashboard item could not be loaded.", result.reason));
-      dashboardStatus.textContent = "Some live details are unavailable. Open a card to try again.";
+      if (dashboardStatus) dashboardStatus.textContent = "Some live details are unavailable. Open a card to try again.";
     } else if (new URL(location.href).searchParams.get("offline") === "1") {
-      dashboardStatus.textContent = "Offline copy: menus and timetables may be out of date.";
+      if (dashboardStatus) dashboardStatus.textContent = "Offline copy: menus and timetables may be out of date.";
     }
   });
 }

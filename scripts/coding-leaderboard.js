@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { EXTERNAL_URLS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
+import { ensureUsername } from "./username-gate.js?v=20261221-audit309";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");

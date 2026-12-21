@@ -1,8 +1,8 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-jamsearch308";
-import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-username-labels";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-audit309";
+import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-audit309";
 import { TABLES, TIMEOUTS, MESSAGES } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
+import { ensureUsername } from "./username-gate.js?v=20261221-audit309";
 
 const list = document.querySelector("#conversationList");
 if (list) {

@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en">
 <head><script>/* pre-paint theme: inline on purpose, external script fetch flashed light */try{var t=localStorage.getItem("lnmiit-theme")==="dusk"&&localStorage.getItem("dayboard-theme-enabled")!=="false"?"dusk":"light";document.documentElement.dataset.theme=t;document.documentElement.style.backgroundColor=t==="dusk"?"#111316":"#f5f8fa";document.documentElement.style.colorScheme=t==="dusk"?"dark":"light"}catch(e){}</script><style>html{background:#f5f8fa;color-scheme:light}html[data-theme="dusk"]{background:#111316;color-scheme:dark}</style>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261221-jamsearch308"><link rel="icon" href="assets/thedayboard-logo-square.svg?v=20261221-jamsearch308" type="image/svg+xml"><link rel="icon" href="https://www.thedayboard.me/api/app-icon?size=192&amp;v=20261221-jamsearch308" type="image/png" sizes="192x192"><link rel="apple-touch-icon" sizes="180x180" href="https://www.thedayboard.me/api/app-icon?size=180&amp;v=20261221-jamsearch308">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261221-audit309"><link rel="icon" href="assets/thedayboard-logo-square.svg?v=20261221-audit309" type="image/svg+xml"><link rel="icon" href="https://www.thedayboard.me/api/app-icon?size=192&amp;v=20261221-audit309" type="image/png" sizes="192x192"><link rel="apple-touch-icon" sizes="180x180" href="https://www.thedayboard.me/api/app-icon?size=180&amp;v=20261221-audit309">
   <title>Split &amp; Spend | TheDayBoard</title>
   <meta name="description" content="Track spending, split bills with friends, and settle up manually.">
-  <link rel="canonical" href="https://www.thedayboard.me/split"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="Split &amp; Spend | TheDayBoard"><meta property="og:description" content="Track spending, split bills with friends, and settle up manually."><meta property="og:url" content="https://www.thedayboard.me/split"><meta property="og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261221-jamsearch308"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="TheDayBoard logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Split &amp; Spend | TheDayBoard"><meta name="twitter:description" content="Track spending, split bills with friends, and settle up manually."><meta name="twitter:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261221-jamsearch308"><meta name="twitter:image:alt" content="TheDayBoard logo">
-  <script src="scripts/site-shell.js?v=20261221-jamsearch308" data-shell="head"></script>
-  <link rel="stylesheet" href="styles/split.css?v=20261221-jamsearch308">
+  <link rel="canonical" href="https://www.thedayboard.me/split"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="Split &amp; Spend | TheDayBoard"><meta property="og:description" content="Track spending, split bills with friends, and settle up manually."><meta property="og:url" content="https://www.thedayboard.me/split"><meta property="og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261221-audit309"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="TheDayBoard logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Split &amp; Spend | TheDayBoard"><meta name="twitter:description" content="Track spending, split bills with friends, and settle up manually."><meta name="twitter:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261221-audit309"><meta name="twitter:image:alt" content="TheDayBoard logo">
+  <script src="scripts/site-shell.js?v=20261221-audit309" data-shell="head"></script>
+  <link rel="stylesheet" href="styles/split.css?v=20261221-audit309">
 </head>
 <body>
-  <script src="scripts/site-shell.js?v=20261221-jamsearch308" data-shell="loader"></script><main>
-    <script src="scripts/site-shell.js?v=20261221-jamsearch308" data-shell="nav"></script>
+  <script src="scripts/site-shell.js?v=20261221-audit309" data-shell="loader"></script><main>
+    <script src="scripts/site-shell.js?v=20261221-audit309" data-shell="nav"></script>
     <section class="split-page wrap">
       <header class="split-heading">
         <p class="section-kicker">SPLIT &amp; SPEND</p>
@@ -27,7 +27,7 @@
       <div class="split-grid">
         <section class="split-card" aria-labelledby="addExpenseTitle">
           <h2 id="addExpenseTitle">Add expense</h2>
-          <form id="splitExpenseForm">
+          <form onsubmit="return false" id="splitExpenseForm">
             <label>What for?<input id="expenseTitle" maxlength="80" required placeholder="e.g. Zomato dinner"></label>
             <div class="split-form-row">
               <label>Amount (₹)<input id="expenseAmount" type="number" min="1" step="0.01" required placeholder="600"></label>
@@ -60,12 +60,12 @@
 
           <section class="split-card" aria-labelledby="friendsTitle">
             <h2 id="friendsTitle">Friends &amp; groups</h2>
-            <form id="splitFriendForm" class="split-inline-form">
+            <form onsubmit="return false" id="splitFriendForm" class="split-inline-form">
               <input id="friendName" maxlength="40" required placeholder="@username or friend's name" aria-label="Friend's username or name">
               <button type="submit">Add friend</button>
             </form>
             <div id="splitFriendList" class="split-chip-list"></div>
-            <form id="splitGroupForm" class="split-inline-form">
+            <form onsubmit="return false" id="splitGroupForm" class="split-inline-form">
               <input id="groupName" maxlength="40" required placeholder="Group name (e.g. Roommates)" aria-label="Group name">
               <button type="submit">Add group</button>
             </form>
@@ -85,7 +85,7 @@
     </section>
   </main>
   <footer class="wrap site-footer-update" data-site-footer></footer>
-  <script type="module" src="scripts/nav.js?v=20261221-jamsearch308"></script>
-  <script type="module" src="scripts/split.js?v=20261221-jampresence"></script>
+  <script type="module" src="scripts/nav.js?v=20261221-audit309"></script>
+  <script type="module" src="scripts/split.js?v=20261221-audit309"></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 // Jam: synced playback; everyone in the room can add, reorder,
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
-import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS } from "./config.js?v=20261221-jamsearch308";
-import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
-import { identityLabel } from "./profile-utils.js?v=20261221-username-labels";
+import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS } from "./config.js";
+import { ensureUsername } from "./username-gate.js?v=20261221-audit309";
+import { identityLabel } from "./profile-utils.js?v=20261221-audit309";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -876,6 +876,7 @@ async function init() {
     const seq = ++searchSeq;
     searchAbort?.abort();
     searchAbort = new AbortController();
+    const searchTimer = setTimeout(() => searchAbort?.abort(), LISTENING.searchClientTimeoutMs);
     inFlightSearchKey = key;
     setSearchStatus(`Searching ${meta.label}…`);
     try {
@@ -898,11 +899,13 @@ async function init() {
       renderResults();
       setSearchStatus(searchResults.length ? activeSearchMeta().note : "No songs found. Try another search.");
     } catch (error) {
-      if (seq !== searchSeq || error.name === "AbortError") return;
+      if (seq !== searchSeq) return;
+      if (error.name === "AbortError" && inFlightSearchKey !== key) return;
       lastSearchKey = null;
       searchResults = []; renderResults();
       setSearchStatus("Search failed. Check your connection, or paste a link below.");
     } finally {
+      clearTimeout(searchTimer);
       if (inFlightSearchKey === key) inFlightSearchKey = null;
     }
   }

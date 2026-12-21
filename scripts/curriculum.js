@@ -1,4 +1,4 @@
-import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js?v=20261220-curriculum-refresh";
+import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js?v=20261221-audit309";
 import { loadCurriculum } from "./curriculum-runtime.js";
 import { escapeHtml } from "./helpers.js";
 

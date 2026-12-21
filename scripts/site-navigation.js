@@ -1,6 +1,6 @@
-import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js?v=20261221-jamsearch308";
+import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261221-audit309";
 
-import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261221-jamsearch308";
+import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261221-audit309";
 
 const pageFile = () => location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 const isAdmin = document.body.classList.contains("admin-page");
@@ -25,7 +25,8 @@ const menuIcon = (key) => {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", MENU_ICONS[key] || "M5 12h14M13 6l6 6-6 6");
+  const registryIcon = SITE_SECTIONS.find((s) => s.id === key)?.navigation?.iconPath;
+  path.setAttribute("d", MENU_ICONS[key] || registryIcon || "M5 12h14M13 6l6 6-6 6");
   svg.append(path); wrap.append(svg); return wrap;
 };
 

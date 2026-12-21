@@ -2,8 +2,8 @@
 // others can see where the bus is. Location exists only while sharing
 // (one row per rider, deleted on stop, auto-expires) — no history.
 import { TABLES, BUS_LIVE, EXTERNAL_URLS, WEATHER } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
-import { identityLabel } from "./profile-utils.js?v=20261221-username-labels";
+import { ensureUsername } from "./username-gate.js?v=20261221-audit309";
+import { identityLabel } from "./profile-utils.js?v=20261221-audit309";
 
 const root = document.getElementById("busLiveShare");
 if (root) { wireDropdown(); void init(); }
@@ -87,7 +87,7 @@ async function init() {
       const mine = row.user_id === user.id;
       return `<li class="bus-live-rider${stale ? " is-stale" : ""}">
         <span class="bus-live-dot" aria-hidden="true"></span>
-        <span class="bus-live-rider-main"><strong>${escapeHtml(row.display_name)}${mine ? " (you)" : ""}</strong>
+        <span class="bus-live-rider-main"><strong>${escapeHtml(identityLabel({ display_name: row.display_name }, "Rider"))}${mine ? " (you)" : ""}</strong>
         <small>${escapeHtml(row.route)} · updated ${ago}${stale ? " · may have stopped" : ""}</small></span>
         <a class="bus-live-open" href="${EXTERNAL_URLS.googleMapsSearch}${row.latitude},${row.longitude}" target="_blank" rel="noopener">Open in Maps</a>
       </li>`;

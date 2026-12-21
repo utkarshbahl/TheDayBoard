@@ -236,7 +236,7 @@
 
 .profile-mini-greeting {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--text-xl);
   letter-spacing: -.6px;
 }
 
@@ -340,7 +340,7 @@
 
 .avatar-dropzone-copy span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-base);
   line-height: 1.45;
 }
 
@@ -478,7 +478,7 @@
 .field-feedback {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-base);
   line-height: 1.45;
 }
 
@@ -504,7 +504,7 @@
 
 .suggestions-label {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 
@@ -554,7 +554,7 @@
 
 .profile-save-btn:hover:not(:disabled),
 .profile-save-btn:focus-visible:not(:disabled) {
-  filter:;
+  
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -650,7 +650,7 @@
   margin: 0;
   text-align: center;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-base);
 }
 
 .crop-zoom-label {
@@ -756,7 +756,7 @@ html[data-theme="dusk"] .profile-save-message[data-tone="success"] {
   .profile-form-card { gap: var(--space-6); }
   .profile-section { gap: var(--space-4); min-width: 0; }
   .profile-section + .profile-section { padding-top: var(--space-6); }
-  .profile-section h2 { font-size: 18px; line-height: 1.25; overflow-wrap: break-word; }
+  .profile-section h2 { font-size: var(--text-xl); line-height: 1.25; overflow-wrap: break-word; }
   .profile-section-head { flex-wrap: wrap; }
   .profile-field { gap: var(--space-2); min-width: 0; }
   .profile-field-head { gap: var(--space-2); }

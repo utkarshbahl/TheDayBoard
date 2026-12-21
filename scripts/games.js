@@ -1,7 +1,7 @@
 import { GAMES, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
-import { identityLabel } from "./profile-utils.js?v=20261221-username-labels";
+import { ensureUsername } from "./username-gate.js?v=20261221-audit309";
+import { identityLabel } from "./profile-utils.js?v=20261221-audit309";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -10,7 +10,7 @@ function getSupabaseClient() {
     import("./supabase.js").then((module) => module.supabase),
     new Promise((_, reject) => setTimeout(
       () => reject(new Error("profile lookup timed out")), GAMES.profileLookupTimeoutMs)),
-  ]).catch(() => null);
+  ]).catch(() => { supabaseClientPromise = null; return null; });
   return supabaseClientPromise;
 }
 let usernameReady = false;

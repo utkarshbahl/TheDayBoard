@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-jamsearch308";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-jamsearch308";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-audit309";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-audit309";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-jamsearch308";
+} from "./site-sections.js?v=20261221-audit309";
 import {
   getInitials,
   identityLabel,
@@ -16,12 +16,12 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261221-username-labels";
-import "./brand.js?v=20261221-jamsearch308";
-import "./ui-polish.js?v=20261216-cool-theme";
-import "./traffic.js?v=20261217-traffic-refresh";
+} from "./profile-utils.js?v=20261221-audit309";
+import "./brand.js?v=20261221-audit309";
+import "./ui-polish.js?v=20261221-audit309";
+import "./traffic.js?v=20261221-audit309";
 import { TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES } from "./config.js";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-jamsearch308";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-audit309";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);

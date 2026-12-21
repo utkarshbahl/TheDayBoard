@@ -2,12 +2,17 @@ const PAGES = [
   { title: "Home", subtitle: "Campus services and shortcuts", href: "/", kind: "Page" },
   { title: "Laundry Status", subtitle: "Live collection token & My Token Watcher", href: "/laundry", kind: "Service", key: "laundry" },
   { title: "Mess Menu", subtitle: "Today's meal & weekly dining timetable", href: "/mess-menu", kind: "Service", key: "mess" },
-  { title: "Bus Timings", subtitle: "LNMIIT, Raja Park & Ajmeri Gate departures", href: "/bus-timings", kind: "Service", key: "bus" },
+  { title: "Bus Timings", subtitle: "Campus, Raja Park & Ajmeri Gate departures", href: "/bus-timings", kind: "Service", key: "bus" },
   { title: "Academics", subtitle: "Curriculum, grade tracker & SGPA / CGPA", href: "/curriculum", kind: "Academics", key: "curriculum" },
   { title: "Placements", subtitle: "Batch 2027 placement stats & company tracker", href: "/placements", kind: "Service", key: "placements" },
   { title: "Campus Clubs", subtitle: "29 technical, cultural & sports clubs", href: "/clubs", kind: "Community", key: "clubs" },
   { title: "Lost & Found", subtitle: "Report and find lost items on campus", href: "/lost-found", kind: "Community", key: "lost-found" },
   { title: "Split & Spend", subtitle: "Track spending, split bills, settle up manually", href: "/split", kind: "Money", key: "split" },
+  { title: "Academic Dates", subtitle: "Holidays, exams & academic calendar", href: "/dates", kind: "Academics", key: "dates" },
+  { title: "Coding Leaderboard", subtitle: "Coding profiles & campus rankings", href: "/coding-leaderboard", kind: "Community", key: "coding-leaderboard" },
+  { title: "Games Corner", subtitle: "Typing speed, reaction time & Perfect Stop", href: "/games", kind: "Games", key: "games" },
+  { title: "Jam", subtitle: "Group listening rooms, in sync", href: "/listen", kind: "Music", key: "listen" },
+  { title: "People & Messages", subtitle: "Find people and message them", href: "/people", kind: "Messages", key: "people-messages" },
   { title: "My Profile", subtitle: "Personalize photo, display name & @username", href: "/profile", kind: "Account" },
 ];
 

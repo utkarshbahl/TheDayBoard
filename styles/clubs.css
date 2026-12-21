@@ -187,7 +187,7 @@ html[data-theme="dusk"] .club-filter.is-active {
 .club-card p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-base);
   line-height: 1.6;
 }
 
@@ -206,7 +206,7 @@ html[data-theme="dusk"] .club-filter.is-active {
   padding-top: var(--space-5);
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-base);
   line-height: 1.6;
 }
 

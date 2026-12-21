@@ -90,7 +90,7 @@ export const SITE_SECTIONS = [
     quickNavigation: { path: "/profile", label: "Profile", iconPath: "M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
     adminShortcut: { path: "/profile", label: "My Profile" },
   },
-  { id: "messages", path: "/messages", title: "Private messages", trackTraffic: true, visibilityKey: "people-messages" },
+  { id: "messages", path: "/messages", title: "Private messages", trackTraffic: false, visibilityKey: "people-messages" },
   { id: "retired-study", path: "/study", title: "Retired page (historical visits)", trackTraffic: false },
   { id: "auth", title: "Sign-in requirement", visibilityKey: "auth", visibilityControl: true },
 ];
