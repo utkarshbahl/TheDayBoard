@@ -27,7 +27,6 @@
 .split-card form{display:grid;gap:14px}
 .split-card label{display:grid;gap:7px;color:var(--ink);font-size:12px;font-weight:800}
 .split-card input:not([type=checkbox]),.split-card select,.split-card textarea{width:100%;min-height:44px;padding:11px 13px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--glass-fill);color:var(--ink);font:500 14px var(--font-sans)}
-.split-card input[type=checkbox]{width:16px;height:16px;min-height:0;padding:0;accent-color:var(--accent);cursor:pointer;flex:0 0 auto}
 .split-form-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
 .split-friends-field{padding:0;border:0;margin:0;min-width:0}
 .split-friends-field legend{margin-bottom:var(--space-2);color:var(--ink);font-size:12px;font-weight:800}

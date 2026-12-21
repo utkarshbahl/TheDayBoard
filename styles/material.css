@@ -1529,44 +1529,79 @@ body .quick-nav-toggle {
   body .theme-toggle { width: var(--toggle-nav-height-mobile); padding: 0; }
 }
 
-/* Checkbox switches (admin modals, split recurring): pill track + knob */
-body .admin-modal-check input[type="checkbox"],
-body .split-check input[type="checkbox"] {
-  appearance: none;
-  -webkit-appearance: none;
-  position: relative;
-  flex: 0 0 auto;
-  width: var(--toggle-check-width);
-  height: var(--toggle-check-height);
-  margin: 0;
-  border: 1px solid color-mix(in srgb, var(--muted) 42%, transparent);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  cursor: pointer;
-  transition: background-color .18s, border-color .18s;
+/* Central checkbox/toggle system (sitewide audit):
+   - .toggle-input is the hidden state behind a labelled Admin pill button;
+     it must never render as a native square checkbox inside the card.
+   - Every other checkbox is the same pill track + knob switch, from the
+     central --toggle-check-* tokens. No square checkboxes anywhere.
+   - Split friend chips are themselves the pill, so their checkbox is
+     visually hidden and the chip carries the checked state. */
+body .toggle-input{
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  opacity:0!important;
+  pointer-events:none!important;
 }
-body .admin-modal-check input[type="checkbox"]::before,
-body .split-check input[type="checkbox"]::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: var(--toggle-knob-off);
-  width: var(--toggle-knob);
-  height: var(--toggle-knob);
-  border-radius: 50%;
-  background: var(--muted);
-  transform: translateY(-50%);
-  transition: left .18s ease, background-color .18s;
+body.admin-page .settings-toggle-card{ position:relative; }
+html body input[type="checkbox"]:not(.toggle-input):not([hidden]){
+  appearance:none;
+  -webkit-appearance:none;
+  position:relative;
+  flex:0 0 auto;
+  box-sizing:border-box;
+  width:var(--toggle-check-width)!important;
+  height:var(--toggle-check-height)!important;
+  min-width:var(--toggle-check-width);
+  min-height:0!important;
+  margin:0;
+  padding:0!important;
+  border:1px solid color-mix(in srgb,var(--muted) 42%,transparent);
+  border-radius:var(--radius-pill);
+  background:transparent;
+  cursor:pointer;
+  vertical-align:middle;
+  transition:background-color .18s,border-color .18s;
 }
-body .admin-modal-check input[type="checkbox"]:checked,
-body .split-check input[type="checkbox"]:checked {
-  background: var(--md-primary-container);
-  border-color: color-mix(in srgb, var(--accent) 58%, transparent);
+html body input[type="checkbox"]:not(.toggle-input):not([hidden])::before{
+  content:"";
+  position:absolute;
+  top:50%;
+  left:var(--toggle-knob-off);
+  width:var(--toggle-knob);
+  height:var(--toggle-knob);
+  border-radius:50%;
+  background:var(--muted);
+  transform:translateY(-50%);
+  transition:left .18s ease,background-color .18s;
 }
-body .admin-modal-check input[type="checkbox"]:checked::before,
-body .split-check input[type="checkbox"]:checked::before {
-  left: var(--toggle-knob-on);
-  background: var(--accent);
+html body input[type="checkbox"]:not(.toggle-input):not([hidden]):checked{
+  background:var(--md-primary-container);
+  border-color:color-mix(in srgb,var(--accent) 58%,transparent);
+}
+html body input[type="checkbox"]:not(.toggle-input):not([hidden]):checked::before{
+  left:var(--toggle-knob-on);
+  background:var(--accent);
+}
+html body input[type="checkbox"]:not(.toggle-input):not([hidden]):focus-visible{
+  outline:var(--focus-ring-width) solid color-mix(in srgb,var(--accent) 35%,transparent);
+  outline-offset:calc(var(--space-1) / 2);
+}
+html body input[type="checkbox"]:not(.toggle-input):not([hidden]):disabled{
+  opacity:var(--disabled-opacity);
+  cursor:not-allowed;
+}
+html body .split-chip-check{ position:relative; }
+html body .split-chip-check input[type="checkbox"]{
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  min-width:0;
+  opacity:0!important;
+  pointer-events:none!important;
 }
 
 /* Admin pill toggles: outrank legacy switch/tick-box rules in admin-console.css */
