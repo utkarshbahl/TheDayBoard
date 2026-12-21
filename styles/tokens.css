@@ -48,11 +48,11 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 
 /* Doodle wallpaper as-is: one full-screen image, no tile, no blur (dark = uploaded, light = similar) */
-:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-custom298");--wallpaper-size:cover}
-html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-custom298")}
-/* Per-user wallpaper presets: one token set, light + dusk variants. */
-:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261221-custom298") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
-html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261221-custom298") center/cover}
+:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-admincustom299");--wallpaper-size:cover}
+html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-admincustom299")}
+/* Sitewide wallpaper presets (Admin-set): one token set, light + dusk variants. */
+:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261221-admincustom299") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
+html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261221-admincustom299") center/cover}
 html[data-wallpaper="plain"]{--wallpaper-image:none}
 html[data-wallpaper="sky"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
 html[data-wallpaper="sage"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
@@ -63,7 +63,7 @@ html[data-wallpaper="blush"]{--wallpaper-image:linear-gradient(160deg,color-mix(
 :root{--service-title-size:clamp(19px,2.2vw,24px);--service-title-leading:1.15;--service-title-lines:2;--service-desc-size:var(--text-base);--service-desc-leading:1.45;--service-desc-lines:2;--service-desc-gap:6px}
 @media(max-width:700px){:root{--service-title-size:var(--text-xl);--service-desc-size:10.5px;--service-desc-leading:1.35;--service-desc-lines:3}}
 
-/* Per-user customisation: html[data-*] overrides of the SAME central
+/* Sitewide customisation (Admin-set): html[data-*] overrides of the SAME central
    tokens (accent/glass/corners/text/spacing/glow/motion). Defaults are
    the base tokens above, so no attribute = current look. */
 html[data-accent="blue"]{--accent:var(--brand-blue);--sky-deep:var(--brand-blue);--on-glass-accent:var(--brand-blue);--bubble-mine-bg:var(--brand-blue)}

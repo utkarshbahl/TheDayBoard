@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-custom298";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-custom298";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-admincustom299";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-admincustom299";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-custom298";
+} from "./site-sections.js?v=20261221-admincustom299";
 import {
   getInitials,
   identityLabel,
@@ -17,12 +17,14 @@ import {
   validateDisplayName,
   validateUsername,
 } from "./profile-utils.js?v=20261221-username-labels";
-import "./brand.js?v=20261221-custom298";
+import "./brand.js?v=20261221-admincustom299";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
-import { TABLES, EXTERNAL_URLS, LIMITS, LISTENING } from "./config.js";
+import { TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES } from "./config.js";
+import { applyCustomisation, applyWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-admincustom299";
 
 installSiteNavigation();
+void loadSiteCustomisation(supabase);
 
 const byId = (id) => document.getElementById(id);
 // Admin popups: one open/close path for every .admin-modal so background
@@ -65,7 +67,7 @@ const ADMIN_SECTION_GROUPS = [
   { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }, { id: "games", label: "Games Stats" }, { id: "jam", label: "Jam Rooms" }] },
   { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "bus", label: "Bus" }, { id: "lost-found", label: "Lost & Found" }] },
   { label: "Academics", sections: [{ id: "curriculum", label: "Curriculum" }, { id: "dates", label: "Holidays & Dates" }] },
-  { label: "Website", sections: [{ id: "visibility", label: "Pages & Notices" }, { id: "order", label: "Navigation Order" }, { id: "settings", label: "Settings & Health" }] },
+  { label: "Website", sections: [{ id: "visibility", label: "Pages & Notices" }, { id: "customisation", label: "Customisation" }, { id: "order", label: "Navigation Order" }, { id: "settings", label: "Settings & Health" }] },
 ];
 const ADMIN_SECTIONS = ADMIN_SECTION_GROUPS.flatMap((group) => group.sections);
 document.addEventListener("visibilitychange", () => {
@@ -301,6 +303,7 @@ function setSection(section) {
   byId("curriculumAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "curriculum");
   byId("datesAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "dates");
   byId("sectionVisibilityPanel")?.classList.toggle("is-admin-section-hidden", section !== "visibility");
+  byId("customisationAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "customisation");
   byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "order");
   byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "settings");
 
@@ -327,6 +330,7 @@ function setSection(section) {
   if (section === "curriculum") loadCurriculumAdmin();
   if (section === "dates") void loadAcademicDatesAdmin();
   if (section === "visibility") { void loadPageNotices(); FEATURE_PANELS.forEach((config) => void loadFeaturePanel(config.id)); }
+  if (section === "customisation") void loadCustomisationAdmin();
   if (section === "order") void loadOrder();
   if (section === "settings") void loadSettings();
 
@@ -442,10 +446,6 @@ const FEATURE_PANELS = [
   { id: "home", label: "Home Page", blurb: "Home dashboard and first-visit experience.", toggles: [
     ["home_dashboard_enabled", "Campus dashboard", "Show the live meal / bus / laundry dashboard on Home."],
   ]},
-  { id: "wallpaper", label: "Wallpaper & Customisation", blurb: "Per-user wallpaper presets and Make-it-yours choices in Profile.", toggles: [
-    ["wallpaper_themes_enabled", "Wallpaper themes enabled", "Let each user pick a preset wallpaper in Profile. Off returns everyone to Doodle."],
-    ["customisation_enabled", "Customisation enabled", "Let each user play with accent, glass, corners, text, spacing, glow and motion in Profile. Off returns everyone to defaults."],
-  ]},
 ];
 
 function createFeaturePanels() {
@@ -542,24 +542,6 @@ async function loadFeaturePanel(id) {
   if (!config) return;
   const message = byId(`featureMessage-${id}`);
   try {
-    if (id === "wallpaper") {
-      const [{ data: stats }, { data: customStats }] = await Promise.all([
-        supabase.rpc("admin_wallpaper_theme_stats"),
-        supabase.rpc("admin_customisation_stats"),
-      ]);
-      if (message) {
-        const wallpaperLine = Array.isArray(stats) && stats.length
-          ? `Wallpapers: ${stats.map((row) => `${row.wallpaper_theme} ${row.users}`).join(" · ")}`
-          : "No wallpaper choices saved yet.";
-        const defaults = { accent: "default", glass: "balanced", corners: "soft", text: "default", spacing: "default", glow: "default", motion: "full" };
-        const played = (Array.isArray(customStats) ? customStats : [])
-          .filter((row) => defaults[row.setting] !== row.choice);
-        const customLine = played.length
-          ? `Customised: ${played.map((row) => `${row.setting} ${row.choice} ${row.users}`).join(" · ")}`
-          : "Customisation: everyone on defaults.";
-        message.textContent = `${wallpaperLine} ${customLine}`;
-      }
-    }
     const keys = config.toggles.map(([key]) => key);
     if (keys.length) {
       const { data } = await supabase.from(TABLES.siteSettings).select("key, value").in("key", keys);
@@ -578,6 +560,156 @@ async function loadFeaturePanel(id) {
   } catch (error) {
     if (message) message.textContent = error.message;
   }
+}
+
+
+// --- Customisation (sitewide, Admin-set for everyone) -----------------
+let siteCustomisationState = {
+  wallpaperTheme: DEFAULT_WALLPAPER_THEME,
+  customisation: { ...DEFAULT_CUSTOMISATION },
+};
+
+function renderCustomisationAdmin() {
+  const wallpaperGrid = byId("adminWallpaperGrid");
+  if (wallpaperGrid) {
+    wallpaperGrid.replaceChildren(...WALLPAPER_THEMES.map((theme) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "wallpaper-theme-choice";
+      button.dataset.wallpaperChoice = theme.id;
+      button.setAttribute("aria-pressed", String(siteCustomisationState.wallpaperTheme === theme.id));
+      const swatch = document.createElement("span");
+      swatch.className = "wallpaper-theme-swatch";
+      swatch.dataset.wallpaperSwatch = theme.id;
+      const label = document.createElement("span");
+      label.textContent = theme.label;
+      button.append(swatch, label);
+      button.addEventListener("click", () => void chooseSiteWallpaper(theme.id));
+      return button;
+    }));
+  }
+  const groupsHost = byId("adminCustomisationGroups");
+  if (groupsHost) {
+    groupsHost.replaceChildren(...CUSTOMISATION_GROUPS.map((group) => {
+      const wrap = document.createElement("div");
+      wrap.className = "customisation-group";
+      const head = document.createElement("div");
+      head.className = "customisation-group-head";
+      const title = document.createElement("strong");
+      title.textContent = group.label;
+      const hint = document.createElement("small");
+      hint.textContent = group.hint;
+      head.append(title, hint);
+      const options = document.createElement("div");
+      options.className = "customisation-options";
+      options.setAttribute("role", "group");
+      options.setAttribute("aria-label", group.label);
+      for (const option of group.options) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "customisation-choice";
+        button.textContent = option.label;
+        button.setAttribute("aria-pressed", String(siteCustomisationState.customisation[group.id] === option.id));
+        button.addEventListener("click", () => void chooseSiteCustomisation(group.id, option.id));
+        options.append(button);
+      }
+      wrap.append(head, options);
+      return wrap;
+    }));
+  }
+}
+
+async function saveSiteCustomisation(message) {
+  const error = await saveSiteSettingsPairs([
+    { key: SITE_SETTING_KEYS.wallpaperTheme, value: siteCustomisationState.wallpaperTheme },
+    { key: SITE_SETTING_KEYS.customisation, value: JSON.stringify(siteCustomisationState.customisation) },
+  ]);
+  if (message) message.textContent = error
+    ? `Could not save: ${error.message}`
+    : "Saved for everyone. Open pages pick it up on their next load.";
+  return error;
+}
+
+async function chooseSiteWallpaper(themeId) {
+  const previous = siteCustomisationState.wallpaperTheme;
+  siteCustomisationState.wallpaperTheme = applyWallpaperTheme(themeId);
+  renderCustomisationAdmin();
+  if (await saveSiteCustomisation(byId("adminCustomisationMessage"))) {
+    siteCustomisationState.wallpaperTheme = applyWallpaperTheme(previous);
+    renderCustomisationAdmin();
+  }
+}
+
+async function chooseSiteCustomisation(groupId, optionId) {
+  const previous = { ...siteCustomisationState.customisation };
+  siteCustomisationState.customisation = applyCustomisation({ ...previous, [groupId]: optionId });
+  renderCustomisationAdmin();
+  if (await saveSiteCustomisation(byId("adminCustomisationMessage"))) {
+    siteCustomisationState.customisation = applyCustomisation(previous);
+    renderCustomisationAdmin();
+  }
+}
+
+async function loadCustomisationAdmin() {
+  const loaded = await loadSiteCustomisation(supabase);
+  if (loaded) siteCustomisationState = loaded;
+  else {
+    siteCustomisationState = {
+      wallpaperTheme: normalizeWallpaperTheme(document.documentElement.dataset.wallpaper),
+      customisation: normalizeCustomisation(Object.fromEntries(
+        CUSTOMISATION_GROUPS.map((group) => [group.id, document.documentElement.dataset[group.id]]),
+      )),
+    };
+  }
+  renderCustomisationAdmin();
+}
+
+function createCustomisationPanel() {
+  if (byId("customisationAdminPanel")) return;
+  const panel = document.createElement("section");
+  panel.id = "customisationAdminPanel";
+  panel.className = "customisation-admin is-admin-section-hidden";
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">WEBSITE LOOK</p>
+      <h2>Customisation</h2>
+      <p>One look for the entire website, for everyone. Every choice applies instantly here and saves for all visitors, in light and dark mode.</p>
+    </div>
+    <div class="customisation-preview" aria-hidden="true">
+      <span class="customisation-preview-dot"></span>
+      <span class="customisation-preview-text">Aa</span>
+      <span class="customisation-preview-bubble">Sender bubble</span>
+      <span class="customisation-preview-link">Accent link</span>
+    </div>
+    <div class="customisation-group">
+      <div class="customisation-group-head"><strong>Wallpaper theme</strong><small>Preset background for the whole site.</small></div>
+      <div class="wallpaper-theme-grid" id="adminWallpaperGrid" role="group" aria-label="Wallpaper theme"></div>
+    </div>
+    <div id="adminCustomisationGroups"></div>
+    <div class="customisation-actions">
+      <button type="button" id="adminCustomisationReset" class="admin-secondary-btn">Reset to defaults</button>
+      <p id="adminCustomisationMessage" class="settings-admin-message" role="status" aria-live="polite"></p>
+    </div>`;
+  byId("analyticsPanel").append(panel);
+  panel.querySelector("#adminCustomisationReset").addEventListener("click", async () => {
+    const previous = {
+      wallpaperTheme: siteCustomisationState.wallpaperTheme,
+      customisation: { ...siteCustomisationState.customisation },
+    };
+    siteCustomisationState = {
+      wallpaperTheme: applyWallpaperTheme(DEFAULT_WALLPAPER_THEME),
+      customisation: applyCustomisation(DEFAULT_CUSTOMISATION),
+    };
+    renderCustomisationAdmin();
+    if (await saveSiteCustomisation(byId("adminCustomisationMessage"))) {
+      siteCustomisationState = {
+        wallpaperTheme: applyWallpaperTheme(previous.wallpaperTheme),
+        customisation: applyCustomisation(previous.customisation),
+      };
+      renderCustomisationAdmin();
+    }
+  });
+  renderCustomisationAdmin();
 }
 
 function createLostFoundAdminPanel() {
@@ -3017,6 +3149,7 @@ async function initializeAdmin() {
   initializeCurriculumAdmin();
   const visibilityPanel = byId("sectionVisibilityPanel") || createVisibilityPanel();
   createFeaturePanels();
+  createCustomisationPanel();
   createOrderPanel();
   createSettingsPanel();
 

@@ -42,10 +42,10 @@ export const STORAGE_KEYS = {
   // laundry token), so the home page does not re-POST it on every load.
   pushSync: "thedayboard-push-sync-v1",
   swLastUpdateCheck: "thedayboard-sw-update-check-v1",
-  wallpaper: "thedayboard-wallpaper-theme-v1",
-  customisation: "thedayboard-customisation-v1",
+  wallpaper: "thedayboard-site-wallpaper-v1",
+  customisation: "thedayboard-site-customisation-v1",
 };
-// Per-user wallpaper presets (visuals live in styles/tokens.css).
+// Sitewide wallpaper presets (set in Admin -> Customisation) (visuals live in styles/tokens.css).
 export const WALLPAPER_THEMES = [
   { id: "doodle", label: "Doodle" },
   { id: "plain", label: "Plain" },
@@ -54,10 +54,15 @@ export const WALLPAPER_THEMES = [
   { id: "blush", label: "Ink" },
 ];
 export const DEFAULT_WALLPAPER_THEME = "doodle";
-// Per-user customisation (visuals live in styles/tokens.css as
-// html[data-*] token overrides; stored as one jsonb on the profile).
+// site_settings keys holding the Admin-set sitewide customisation.
+export const SITE_SETTING_KEYS = {
+  wallpaperTheme: "site_wallpaper_theme",
+  customisation: "site_customisation",
+};
+// Sitewide customisation (set in Admin -> Customisation; visuals live
+// in styles/tokens.css as html[data-*] token overrides).
 export const CUSTOMISATION_GROUPS = [
-  { id: "accent", label: "Accent", hint: "Links, active tabs and your chat bubbles.", options: [
+  { id: "accent", label: "Accent", hint: "Links, active tabs and sender chat bubbles.", options: [
     { id: "default", label: "Default" }, { id: "blue", label: "Blue" },
     { id: "sky", label: "Sky" }, { id: "mono", label: "Mono" } ] },
   { id: "glass", label: "Glass", hint: "How see-through every card and nav bar is.", options: [

@@ -1,10 +1,12 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-custom298";
-import "./brand.js?v=20261221-custom298";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261221-admincustom299";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-admincustom299";
+import "./brand.js?v=20261221-admincustom299";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261216-registry";
 
 const byId = (id) => document.getElementById(id);
+void loadSiteCustomisation(supabase);
 
 const THEME_KEY = "lnmiit-theme";
 const root = document.documentElement;
