@@ -1,14 +1,11 @@
-const CACHE_NAME = "thedayboard-offline-v259";
+const CACHE_NAME = "thedayboard-offline-v260";
 const OFFLINE_URL = "/offline.html";
+// Core shell only: precaching every page/feature (~780KB) competed with the
+// first page load. Other pages/assets are runtime-cached on first visit
+// (stale-while-revalidate below), so repeat visits stay instant.
 const PRECACHE_URLS = [
   "/",
   "/index.html",
-  "/people.html",
-  "/messages.html",
-  "/coding-leaderboard.html",
-  "/games.html",
-  "/listen.html",
-  "/dates.html",
   OFFLINE_URL,
   "/styles/tokens.css",
   "/styles/styles.css",
@@ -16,49 +13,19 @@ const PRECACHE_URLS = [
   "/styles/wallpaper.css",
   "/styles/home.css",
   "/styles/nav-rail.css",
-  "/styles/people.css",
-  "/styles/coding-leaderboard.css",
-  "/styles/games.css",
-  "/styles/listen.css",
-  "/styles/dates.css",
   "/styles/offline-prompt.css",
   "/assets/thedayboard-logo.svg",
-  "/assets/thedayboard-logo-dark.svg",
-  "/assets/thedayboard-icon.svg",
   "/assets/thedayboard-logo-square.svg",
-  "/api/app-icon?size=192",
-  "/api/app-icon?size=512",
-  "/api/app-icon?size=180",
   "/scripts/offline-prompt.js",
   "/scripts/nav.js",
   "/scripts/site-config.js",
   "/scripts/site-chrome.js",
   "/scripts/theme-bootstrap.js",
   "/scripts/site-shell.js",
-  "/scripts/bus-data.js",
-  "/scripts/bus-runtime.js",
-  "/scripts/mess-menu-data.js",
-  "/split.html",
-  "/styles/split.css",
-  "/scripts/split.js",
-  "/scripts/live-updates.js",
-  "/scripts/push-notifications.js",
-  "/scripts/brand.js",
-  "/scripts/ui-polish.js",
-  "/scripts/section-visibility.js",
   "/scripts/site-sections.js",
   "/scripts/supabase.js",
-  "/scripts/profile-utils.js",
-  "/scripts/command-palette.js",
+  "/scripts/config.js",
   "/scripts/home-dashboard.js",
-  "/scripts/home-search.js",
-  "/scripts/people.js",
-  "/scripts/messages.js",
-  "/scripts/coding-leaderboard.js",
-  "/scripts/games.js",
-  "/scripts/listen.js",
-  "/scripts/dates.js",
-  "/scripts/traffic.js",
 ];
 
 self.addEventListener("install", (event) => {
@@ -112,39 +79,29 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  const isImmutableAsset = url.pathname.startsWith("/assets/");
-  if (isImmutableAsset) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(cacheKey);
-      if (cached) return cached;
-      try {
-        const response = await fetch(request);
-        if (response.ok) await cache.put(cacheKey, response.clone());
-        return response;
-      } catch (error) {
-        const fallback = await cache.match(OFFLINE_URL);
-        if (fallback) return fallback;
-        throw error;
-      }
-    })());
-    return;
-  }
-
-  // Network-first for JS/CSS/JSON so updates arrive immediately while keeping offline support.
+  // Stale-while-revalidate for static assets: serve the cached copy
+  // instantly (no network wait on repeat navigation), refresh it in the
+  // background. A new deploy still lands fresh because CACHE_NAME bumps
+  // and install precaches with cache:"reload".
+  if (url.pathname.startsWith("/api/")) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    try {
-      const response = await fetch(request);
-      if (response.ok) await cache.put(cacheKey, response.clone());
-      return response;
-    } catch (error) {
-      const cached = await cache.match(cacheKey);
-      if (cached) return cached;
-      const fallback = await cache.match(OFFLINE_URL);
-      if (fallback) return fallback;
-      throw error;
+    const cached = await cache.match(cacheKey);
+    const refresh = fetch(request)
+      .then(async (response) => {
+        if (response.ok) await cache.put(cacheKey, response.clone());
+        return response;
+      })
+      .catch(() => null);
+    if (cached) {
+      event.waitUntil(refresh);
+      return cached;
     }
+    const response = await refresh;
+    if (response) return response;
+    const fallback = await cache.match(OFFLINE_URL);
+    if (fallback) return fallback;
+    throw new Error("Offline and not cached: " + url.pathname);
   })());
 });
 
