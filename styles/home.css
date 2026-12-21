@@ -256,20 +256,23 @@
 }
 
 .service-card strong {
-  margin-top: auto;
-  padding-top: var(--space-4);
-  font-size: clamp(19px, 2.2vw, 24px);
+  display: grid;
+  align-content: end;
+  min-height: calc(var(--service-title-size) * var(--service-title-leading) * var(--service-title-lines));
+  margin-top: var(--space-4);
+  font-size: var(--service-title-size);
   letter-spacing: -.9px;
-  line-height: 1.15;
+  line-height: var(--service-title-leading);
 }
 
 .service-card small {
   display: block;
   max-width: 31ch;
-  margin-top: 6px;
+  min-height: calc(var(--service-desc-size) * var(--service-desc-leading) * var(--service-desc-lines));
+  margin-top: var(--service-desc-gap);
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: var(--service-desc-size);
+  line-height: var(--service-desc-leading);
 }
 
 .service-card i {
@@ -403,13 +406,6 @@ html[data-theme="dusk"] .quick-access-heading button:hover {
     min-height: 132px;
     padding: 14px 36px 14px 14px;
     border-radius:var(--radius-md);
-  }
-  .service-card strong {
-    font-size: 18px;
-  }
-  .service-card small {
-    font-size: 10.5px;
-    line-height: 1.35;
   }
   .service-card i {
     right: 11px;

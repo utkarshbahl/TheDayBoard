@@ -9,9 +9,9 @@ export const SITE_CONFIG = {
   name: "TheDayBoard",
   credit: "by Utkarsh & Yuvraj",
   url: window.location.origin,
-  logo: "assets/thedayboard-logo-square.svg?v=20261221-caps295",
-  icon: "assets/thedayboard-logo-square.svg?v=20261221-caps295",
-  footerLogo: "assets/thedayboard-logo-pill.svg?v=20261221-caps295",
+  logo: "assets/thedayboard-logo-square.svg?v=20261221-cards296",
+  icon: "assets/thedayboard-logo-square.svg?v=20261221-cards296",
+  footerLogo: "assets/thedayboard-logo-pill.svg?v=20261221-cards296",
   // Rendered in the footer of every page, in this order.
   footerLinks: [
     { label: "Admin", href: "/admin", className: "admin-access" },
