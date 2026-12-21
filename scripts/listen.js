@@ -4,7 +4,7 @@
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261221-queueagain";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261221-searchtype";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
 import { identityLabel } from "./profile-utils.js?v=20261221-username-labels";
 
@@ -128,7 +128,7 @@ async function init() {
   const currentVideoKey = () => room?.video_id ? `${room.code}|${room.video_id}` : null;
   let syncNeeded = true, manualSyncKey = null;
   let searchProvider = LISTENING.searchProviders[0].id, searchResults = [], searchTimer = null;
-  let searchSeq = 0, searchAbort = null;
+  let searchSeq = 0, searchAbort = null, lastSearchKey = null, inFlightSearchKey = null;
   const searchMeta = () => LISTENING.searchProviders.find((item) => item.id === searchProvider);
   // No Jam await may hang the UI: every network call races a timeout.
   const withTimeout = (promise, ms = LISTENING.joinTimeoutMs) => Promise.race([
@@ -529,7 +529,7 @@ async function init() {
             ${LISTENING.searchProviders.map((item) => `<button type="button" role="tab" class="listen-tab" data-search-tab="${item.id}" aria-selected="${item.id === searchProvider}">${esc(item.label)}</button>`).join("")}
           </div>
           <form class="listen-form" data-search>
-            <input name="query" type="search" autocomplete="off" placeholder="${esc(activeSearchMeta().placeholder)}" aria-label="Search songs">
+            <input name="query" type="search" autocomplete="off" maxlength="${LISTENING.searchMaxLength}" placeholder="${esc(activeSearchMeta().placeholder)}" aria-label="Search songs">
             <button class="listen-btn listen-btn-primary" type="submit">Search</button>
           </form>
           <p class="listen-status" data-search-status role="status">${esc(activeSearchMeta().note)}</p>
@@ -573,8 +573,10 @@ async function init() {
     });
     root.querySelectorAll("[data-search-tab]").forEach((tab) => tab.addEventListener("click", () => {
       searchProvider = tab.dataset.searchTab;
+      clearTimeout(searchTimer);
       searchSeq++;
       searchAbort?.abort();
+      inFlightSearchKey = null; lastSearchKey = null;
       searchResults = [];
       root.querySelectorAll("[data-search-tab]").forEach((item) =>
         item.setAttribute("aria-selected", String(item.dataset.searchTab === searchProvider)));
@@ -586,14 +588,23 @@ async function init() {
     }));
     root.querySelector("[data-search]")?.addEventListener("submit", (e) => {
       e.preventDefault();
+      clearTimeout(searchTimer);
       void runSearch(new FormData(e.target).get("query").toString());
     });
+    // Search as you type (both providers): debounced centrally,
+    // stale in-flight requests cancelled on every keystroke so a
+    // slow earlier response can never overwrite newer results.
     root.querySelector("[data-search] input")?.addEventListener("input", (e) => {
       clearTimeout(searchTimer);
-      const query = e.target.value;
-      if (query.trim().length < LISTENING.searchMinLength) {
-        searchResults = []; renderResults(); setSearchStatus(activeSearchMeta().note); return;
+      const query = e.target.value.trim();
+      searchSeq++;
+      searchAbort?.abort();
+      inFlightSearchKey = null;
+      if (query.length < LISTENING.searchMinLength) {
+        searchResults = []; lastSearchKey = null;
+        renderResults(); setSearchStatus(activeSearchMeta().note); return;
       }
+      setSearchStatus(`Searching ${activeSearchMeta().label}…`);
       searchTimer = setTimeout(() => void runSearch(query), LISTENING.searchDebounceMs);
     });
     root.querySelector("[data-chat]")?.addEventListener("submit", async (e) => {
@@ -853,15 +864,21 @@ async function init() {
   }
 
   async function runSearch(rawQuery) {
-    const query = rawQuery.trim();
+    const query = rawQuery.trim().slice(0, LISTENING.searchMaxLength);
     if (query.length < LISTENING.searchMinLength) return;
+    const meta = searchMeta();
+    const key = `${meta.id}|${query.toLowerCase()}`;
+    if (key === inFlightSearchKey) return;
+    if (key === lastSearchKey && searchResults.length) return;
     const seq = ++searchSeq;
     searchAbort?.abort();
     searchAbort = new AbortController();
-    setSearchStatus(`Searching ${searchMeta().label}…`);
+    inFlightSearchKey = key;
+    setSearchStatus(`Searching ${meta.label}…`);
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const response = await fetch(`${searchMeta().endpoint}?q=${encodeURIComponent(query)}`, {
+      if (seq !== searchSeq) return;
+      const response = await fetch(`${meta.endpoint}?q=${encodeURIComponent(query)}`, {
         headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
         signal: searchAbort.signal,
       });
@@ -874,12 +891,16 @@ async function init() {
         return;
       }
       searchResults = data.results ?? [];
+      lastSearchKey = key;
       renderResults();
       setSearchStatus(searchResults.length ? activeSearchMeta().note : "No songs found. Try another search.");
     } catch (error) {
       if (seq !== searchSeq || error.name === "AbortError") return;
+      lastSearchKey = null;
       searchResults = []; renderResults();
       setSearchStatus("Search failed. Check your connection, or paste a link below.");
+    } finally {
+      if (inFlightSearchKey === key) inFlightSearchKey = null;
     }
   }
 
@@ -1368,7 +1389,7 @@ async function init() {
     subscribeSeq++;
     if (channel) await withTimeout(supabase.removeChannel(channel));
     channel = null; room = null; queue = []; messages = []; playedHistory = []; skipVotes = []; members = []; searchResults = [];
-    clearTimeout(searchTimer); searchAbort?.abort();
+    clearTimeout(searchTimer); searchAbort?.abort(); lastSearchKey = null; inFlightSearchKey = null;
     try { history.replaceState(null, "", "listen"); } catch { /* URL cleanup only */ }
     renderLobby(message ?? "");
     await refreshMyRoom();

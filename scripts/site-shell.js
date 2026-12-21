@@ -121,7 +121,7 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-glowclip">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-frostnav">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261221-contrast">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-contrast">` +
         `<link rel="stylesheet" href="styles/material.css?v=20261221-glowclip">` +

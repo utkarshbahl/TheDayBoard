@@ -122,7 +122,7 @@ export const LISTENING = {
   ],
   searchMinLength: 2,
   searchMaxLength: 100,
-  searchDebounceMs: 450,
+  searchDebounceMs: 300,
   searchMaxResults: 8,
   searchMarket: "IN",
   // YouTube ranking: fetch a wider relevance pool for the campus
@@ -157,7 +157,7 @@ export const LISTENING = {
   searchTimeoutMs: 8000,
   searchCacheMs: 10 * 60 * 1000,
   searchCacheMaxEntries: 100,
-  searchRateLimit: 30,
+  searchRateLimit: 60,
   searchRateWindowMs: 60 * 1000,
   memberHeartbeatMs: 10 * 1000,
   createRoomRpc: "create_listening_room",
