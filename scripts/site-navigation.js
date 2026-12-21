@@ -1,6 +1,6 @@
-import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js?v=20261221-cleanurls";
+import { ADMIN_ALL_TABS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js?v=20261221-batch300";
 
-import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261221-cleanurls";
+import { HEADER_ACTIONS } from "./site-sections.js?v=20261221-batch300";
 
 const pageFile = () => location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 const isAdmin = document.body.classList.contains("admin-page");
@@ -92,15 +92,12 @@ function installNavigationLinks() {
       }
       label.textContent = "Menu";
     }
-    const entries = NAVIGATION_ORDER
-      .filter((entry) => entry[3] !== "vertical")
+    // Admin top bar: every possible tab, hidden sections included.
+    const entries = (isAdmin ? ADMIN_ALL_TABS : NAVIGATION_ORDER.filter((entry) => entry[3] !== "vertical"))
       .map((entry) => createSectionLink(entry, nav.classList.contains("campus-dropdown") ? "campus-nav-link" : "nav-link"));
     entries.forEach((link) => {
-      link.hidden = hiddenSections.has(link.dataset.feature);
+      link.hidden = !isAdmin && hiddenSections.has(link.dataset.feature);
     });
-    if (isAdmin && nav.classList.contains("campus-dropdown")) {
-      entries.push(...ADMIN_SHORTCUTS.map((entry) => createAdminShortcut(entry, nav.classList.contains("campus-dropdown") ? "campus-nav-link" : "nav-link")));
-    }
     nav.replaceChildren(...(label ? [label] : []), ...entries);
     nav.setAttribute("aria-label", isAdmin ? "Site navigation" : "Navigation");
   });
@@ -133,7 +130,8 @@ function installQuickNavigation() {
 function installHeaderActions() {
   const actions = document.querySelector(".nav-actions");
   if (!actions) return;
-  const entries = isAdmin ? ADMIN_ACTIONS : HEADER_ACTIONS;
+  // Admin already has every tab (Staff included) in the top bar.
+  const entries = isAdmin ? [] : HEADER_ACTIONS;
   entries.forEach(({ path, label, className }) => {
     const link = document.createElement("a");
     link.className = className || "nav-link admin-site-action";

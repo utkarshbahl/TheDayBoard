@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-glass299" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-glass299" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-glass299" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-batch300" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-batch300" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-batch300" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -52,8 +52,10 @@
       console.error("Theme preference could not be read.", error);
     }
     root.dataset.theme = theme;
-    // Top bar shows on Home only; CSS hides it everywhere else.
-    root.dataset.topbar = /^(\/|\/index(\.html)?)$/.test(location.pathname) ? "home" : "hidden";
+    // Top bar shows on Home and Admin only; CSS hides it everywhere else.
+    root.dataset.topbar = /^(\/|\/index(\.html)?)$/.test(location.pathname)
+      ? "home"
+      : /^\/admin(\.html)?$/.test(location.pathname) ? "admin" : "hidden";
     // Paint the page background before CSS loads so the status-bar /
     // Dynamic Island strip never starts black in dusk (or white in light).
     root.style.backgroundColor = THEME_COLORS[theme];
@@ -80,7 +82,7 @@
   // bar itself is black-translucent via static metas in every HTML
   // head (iOS reads those at install/launch; JS-injected ones were
   // ignored and left an opaque black bar over the page).
-  const THEME_COLORS = { light: "#d8d6cf", dusk: "#24262a" }; // ui-rules-ignore: theme-color literals; match --paper tokens
+  const THEME_COLORS = { light: "#ded2b8", dusk: "#000000" }; // ui-rules-ignore: theme-color literals; match --paper tokens
   const syncThemeColor = () => {
     const root = document.documentElement;
     const theme = root.dataset.theme === "dusk" ? "dusk" : "light";
@@ -138,10 +140,10 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-glass299">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-glass299">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-glass299">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-glass299">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-batch300">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-batch300">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-batch300">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-batch300">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();

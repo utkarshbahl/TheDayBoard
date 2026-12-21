@@ -1,4 +1,4 @@
-import { PAGE_SECTION_ROUTES as sections } from "./site-sections.js?v=20261221-cleanurls";
+import { PAGE_SECTION_ROUTES as sections } from "./site-sections.js?v=20261221-batch300";
 import { watchTables } from "./live-updates.js";
 
 const CACHE_KEY = "dayboard-section-visibility-v1";
@@ -44,14 +44,19 @@ function applyVisibility(rows) {
     delete document.documentElement.dataset.hiddenSections;
   }
 
-  document.querySelectorAll(".nav-link, .campus-nav-link, .service-card").forEach((link) => {
-    const key = getSectionKey(normalizePath(new URL(link.href, location.href).pathname));
-    link.hidden = Boolean(key && visibility.get(key) === false);
-  });
+  // Inside Admin everything stays visible, hidden sections included:
+  // the top bar carries every tab and the controls must stay reachable.
+  const inAdmin = document.body.classList.contains("admin-page");
+  if (!inAdmin) {
+    document.querySelectorAll(".nav-link, .campus-nav-link, .service-card").forEach((link) => {
+      const key = getSectionKey(normalizePath(new URL(link.href, location.href).pathname));
+      link.hidden = Boolean(key && visibility.get(key) === false);
+    });
 
-  document.querySelectorAll("[data-feature]").forEach((element) => {
-    element.hidden = visibility.get(element.dataset.feature) === false;
-  });
+    document.querySelectorAll("[data-feature]").forEach((element) => {
+      element.hidden = visibility.get(element.dataset.feature) === false;
+    });
+  }
   const currentSection = getSectionKey(currentPath);
   const isPublic = !currentSection || visibility.get(currentSection) !== false;
   const main = document.querySelector("main");

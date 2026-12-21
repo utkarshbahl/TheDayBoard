@@ -128,6 +128,16 @@ export const QUICK_NAVIGATION = SITE_SECTIONS
   })
   .map((section) => section.verticalNavigation ?? section.quickNavigation);
 
+// Every page tab there is, for the Admin top bar: shown whether the
+// section is public or hidden, so admin can always reach everything.
+export const ADMIN_ALL_TABS = SITE_SECTIONS
+  .filter((section) => section.path && section.id !== "messages" && section.id !== "retired-study")
+  .map((section) => [
+    section.path,
+    section.navigation?.label ?? section.verticalNavigation?.label ?? section.quickNavigation?.label ?? section.title,
+    visibilityKeyOf(section),
+  ]);
+
 export const ADMIN_SHORTCUTS = SITE_SECTIONS
   .filter((section) => section.adminShortcut)
   .map(({ adminShortcut }) => adminShortcut);
