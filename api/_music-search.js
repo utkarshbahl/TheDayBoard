@@ -101,21 +101,68 @@ function isoDurationSeconds(value) {
   return d * 86400 + h * 3600 + m * 60 + s;
 }
 
+// Re-rank YouTube candidates so the original/official, most-viewed
+// upload wins over lyrics, slowed/reverb and shorts re-uploads.
+// All weights/terms are central (LISTENING.searchRank in config.js).
+function rankYouTube(query, candidates) {
+  const rank = LISTENING.searchRank;
+  const queryText = query.toLowerCase();
+  const tokens = [...new Set(queryText.split(/[^a-z0-9]+/)
+    .filter((token) => token.length > 1 && !rank.stopWords.includes(token)))];
+  const maxViews = Math.max(1, ...candidates.map((c) => c.views));
+  const viewScale = Math.log10(maxViews + 1);
+  for (const candidate of candidates) {
+    const title = candidate.title.toLowerCase();
+    const channel = candidate.subtitle.toLowerCase();
+    let score = (1 - candidate.relevanceIndex / Math.max(1, candidates.length))
+      * rank.relevanceWeight;
+    score += (Math.log10(candidate.views + 1) / viewScale) * rank.viewWeight;
+    if (tokens.length) {
+      const haystack = `${title} ${channel}`;
+      score += (tokens.filter((token) => haystack.includes(token)).length / tokens.length)
+        * rank.titleMatchWeight;
+    }
+    if (rank.officialTerms.some((term) => title.includes(term))
+      || rank.officialChannelTerms.some((term) => channel.includes(term)))
+      score += rank.officialWeight;
+    if (channel.endsWith(rank.topicChannelSuffix)) score += rank.topicChannelWeight;
+    if (candidate.categoryId === rank.musicCategoryId) score += rank.musicCategoryWeight;
+    let penalty = 0;
+    for (const term of rank.penaltyTerms) {
+      if (title.includes(term) && !queryText.includes(term)) penalty += rank.penaltyWeight;
+    }
+    score -= Math.min(penalty, rank.penaltyCap);
+    if (candidate.durationSeconds != null && candidate.durationSeconds < rank.shortSeconds)
+      score -= rank.shortPenalty;
+    if (candidate.durationSeconds != null && candidate.durationSeconds > rank.longSeconds)
+      score -= rank.longPenalty;
+    candidate.score = score;
+  }
+  return candidates.sort((a, b) => b.score - a.score || a.relevanceIndex - b.relevanceIndex);
+}
+
 async function searchYouTube(query) {
   const key = process.env.YOUTUBE_API_KEY;
   const search = new URLSearchParams({
     part: "snippet", type: "video", q: query,
-    maxResults: String(LISTENING.searchMaxResults),
+    // Wider candidate pool + campus region/language: relevance from
+    // the server's region buried Indian originals under re-uploads.
+    maxResults: String(LISTENING.searchCandidateResults),
+    regionCode: LISTENING.searchMarket,
+    relevanceLanguage: LISTENING.searchRelevanceLanguage,
     safeSearch: "moderate", videoEmbeddable: "true", key,
   });
   const found = await fetchJson(`${EXTERNAL_URLS.youtubeDataApi}/search?${search}`);
-  const ids = (found.items ?? []).map((item) => item.id?.videoId).filter(Boolean);
+  const ids = [...new Set((found.items ?? []).map((item) => item.id?.videoId).filter(Boolean))];
   if (!ids.length) return [];
   const details = new URLSearchParams({
-    part: "snippet,contentDetails,status", id: ids.join(","), key,
+    part: "snippet,contentDetails,status,statistics", id: ids.join(","), key,
   });
   const videos = await fetchJson(`${EXTERNAL_URLS.youtubeDataApi}/videos?${details}`);
-  return (videos.items ?? [])
+  // videos.list does not return items in search order, so restore
+  // each video's relevance position before ranking by views.
+  const relevance = new Map(ids.map((id, index) => [id, index]));
+  const candidates = (videos.items ?? [])
     .filter((video) => video.status?.embeddable !== false)
     .map((video) => ({
       provider: "youtube",
@@ -126,7 +173,13 @@ async function searchYouTube(query) {
       thumbnail: httpsUrl(video.snippet?.thumbnails?.medium?.url
         ?? video.snippet?.thumbnails?.default?.url),
       url: `${EXTERNAL_URLS.youtubeWatch}${encodeURIComponent(video.id)}`,
+      views: Number(video.statistics?.viewCount ?? 0) || 0,
+      categoryId: video.snippet?.categoryId ?? null,
+      relevanceIndex: relevance.get(video.id) ?? ids.length,
     }));
+  return rankYouTube(query, candidates)
+    .slice(0, LISTENING.searchMaxResults)
+    .map(({ views, categoryId, relevanceIndex, score, ...result }) => result);
 }
 
 async function getSpotifyToken() {

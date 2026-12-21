@@ -1953,8 +1953,11 @@ dialog[open],.admin-modal:not([hidden]),.cmdk-modal:not([hidden]){animation:dayb
 @keyframes dayboard-skeleton{50%{opacity:var(--skeleton-opacity)}}
 [aria-busy="true"] .dashboard-card strong,[aria-busy="true"] .dashboard-card .dashboard-detail{animation:dayboard-skeleton var(--skeleton-duration) var(--ease-in-out) infinite}
 [aria-busy="true"]{cursor:progress}
-/* Below-fold blocks skip rendering until near viewport */
-.service-grid,.quick-access,footer.site-footer-update{content-visibility:auto;contain-intrinsic-size:auto var(--below-fold-size)}
+/* Glow must never be clipped: content-visibility/contain paint containment
+   cuts child box-shadows flush at the container edge (bottom-row cards lost
+   their bottom glow), so glow containers stay uncontained and keep at least
+   --glow-clearance of transparent room around glowing children. */
+body .quick-access{margin-bottom:var(--glow-clearance)}
 /* Smooth in-page anchor scrolling only when motion is welcome (below) */
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 /* Reduced motion: everything settles instantly, no transitions/animations */

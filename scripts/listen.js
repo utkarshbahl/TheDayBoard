@@ -4,7 +4,7 @@
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261221-jamfix270";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261221-queueagain";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
 import { identityLabel } from "./profile-utils.js?v=20261221-username-labels";
 
@@ -933,10 +933,14 @@ async function init() {
     await addParsedTrack(parsed, action);
   }
 
-  async function addParsedTrack(parsed, action) {
+  async function addParsedTrack(parsed, action, options = {}) {
     const key = trackKey(parsed);
-    if (action === "queue" && (trackKey(room) === key || queue.some((q) => trackKey(q) === key))) {
-      setStatus("Already in the room — duplicates are skipped."); return;
+    // "Queue again" on the currently playing track must work: queueing
+    // it to play again later is the whole point. Only an existing
+    // queue entry is a duplicate then.
+    if (action === "queue" && ((!options.allowCurrent && trackKey(room) === key)
+      || queue.some((q) => trackKey(q) === key))) {
+      setStatus("Already in the queue — duplicates are skipped."); return false;
     }
     if (action === "play") {
       await setState({ provider: parsed.provider, video_id: parsed.videoId,
@@ -945,7 +949,7 @@ async function init() {
         track_duration_seconds: parsed.durationSeconds ?? null,
         is_playing: true, position_seconds: 0 });
       setStatus("Playing for everyone.");
-      return;
+      return true;
     }
     const { error } = await supabase.from(TABLES.listeningQueue).insert({
       room_code: room.code, added_by: user.id, added_by_name: identityHandle,
@@ -959,6 +963,7 @@ async function init() {
     setStatus(error ? (error.code === "23505" ? "Already in the queue." : "Could not add to the queue.")
       : "Added to the queue.");
     if (!error) void refreshQueue();
+    return !error;
   }
 
   async function touchActivity() {
@@ -1140,11 +1145,19 @@ async function init() {
       <span class="listen-queue-actions">
         <button type="button" class="listen-btn" data-requeue="${item.id}">Queue again</button>
       </span></li>`).join("") || `<li><span>Nothing played yet.</span></li>`;
-    el.querySelectorAll("[data-requeue]").forEach((btn) => btn.addEventListener("click", () => {
-      const item = playedHistory.find((h) => h.id === btn.dataset.requeue);
-      if (item) void addParsedTrack({ provider: item.provider, videoId: item.video_id,
+    el.querySelectorAll("[data-requeue]").forEach((btn) => btn.addEventListener("click", async () => {
+      const item = playedHistory.find((h) => String(h.id) === btn.dataset.requeue);
+      if (!item || btn.disabled) return;
+      btn.disabled = true; btn.textContent = "Queueing…";
+      const ok = await addParsedTrack({ provider: item.provider, videoId: item.video_id,
         url: item.track_url, title: item.track_title, subtitle: item.track_subtitle,
-        thumbnail: item.track_thumbnail, durationSeconds: item.duration_seconds }, "queue");
+        thumbnail: item.track_thumbnail, durationSeconds: item.duration_seconds },
+        "queue", { allowCurrent: true });
+      // Feedback on the button itself: the status line is far above
+      // Recently played, so a silent duplicate looked like a dead button.
+      btn.textContent = ok ? "Queued ✓" : "Already queued";
+      setTimeout(() => { btn.disabled = false; btn.textContent = "Queue again"; },
+        LISTENING.requeueFeedbackMs);
     }));
   }
 

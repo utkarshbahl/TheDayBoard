@@ -125,6 +125,35 @@ export const LISTENING = {
   searchDebounceMs: 450,
   searchMaxResults: 8,
   searchMarket: "IN",
+  // YouTube ranking: fetch a wider relevance pool for the campus
+  // region, then re-rank by views/official signals (below) and
+  // show searchMaxResults. Without this, only 8 US-region results
+  // came back and lyrics/shorts uploads buried the original song.
+  searchCandidateResults: 25,
+  searchRelevanceLanguage: "en",
+  searchRank: {
+    relevanceWeight: 30,
+    viewWeight: 40,
+    titleMatchWeight: 15,
+    officialWeight: 18,
+    topicChannelWeight: 14,
+    musicCategoryWeight: 6,
+    musicCategoryId: "10",
+    officialTerms: ["official music video", "official video", "official audio", "official song", "official"],
+    officialChannelTerms: ["vevo", "official"],
+    topicChannelSuffix: "- topic",
+    // Derivative uploads sink unless the user searched for them.
+    penaltyTerms: ["lyrics", "lyrical", "slowed", "reverb", "sped up", "nightcore",
+      "8d audio", "bass boosted", "remix", "cover", "karaoke", "instrumental",
+      "whatsapp status", "status video", "ringtone", "mashup"],
+    penaltyWeight: 12,
+    penaltyCap: 30,
+    shortSeconds: 90,
+    shortPenalty: 25,
+    longSeconds: 15 * 60,
+    longPenalty: 8,
+    stopWords: ["official", "video", "audio", "song", "music", "full", "hd", "4k", "the"],
+  },
   searchTimeoutMs: 8000,
   searchCacheMs: 10 * 60 * 1000,
   searchCacheMaxEntries: 100,
@@ -132,6 +161,7 @@ export const LISTENING = {
   searchRateWindowMs: 60 * 1000,
   memberHeartbeatMs: 10 * 1000,
   createRoomRpc: "create_listening_room",
+  requeueFeedbackMs: 2000,
   joinTimeoutMs: 10 * 1000,
   createTimeoutMs: 8 * 1000,
   createPollMs: 800,
