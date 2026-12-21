@@ -319,3 +319,20 @@ html body main .conversation-open{border-radius:0;background:transparent;box-sha
 @media(max-width:700px){
   body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--topbar-offset-mobile) - var(--topbar-height-mobile) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom))}
 }
+
+/* Expand to the left and bottom: top bar is hidden off Home, so
+   messages start at the top gap, sit right after the rail, and run
+   to the bottom gap (footer below the fold). Mobile keeps only
+   dock clearance at the bottom. */
+body.people-messages-page .people-page.wrap{padding:var(--msg-gap) var(--msg-gap) var(--msg-gap) calc(var(--rail-offset) + var(--rail-width) + var(--msg-gap))}
+body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--msg-gap) - var(--msg-gap))}
+body.people-messages-page .messages-layout aside{padding:var(--space-3) var(--space-2)}
+@media(max-width:900px){
+  body.people-messages-page .people-page.wrap{padding:var(--msg-gap)}
+  body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom))}
+}
+@media(max-width:700px){
+  body.people-messages-page .people-page.wrap{padding:var(--msg-gap) var(--msg-gap-mobile)}
+  body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom))}
+  html.keyboard-open body.people-messages-page main .messages-layout{top:calc(var(--safe-top) + var(--msg-gap))}
+}
