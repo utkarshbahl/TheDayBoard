@@ -118,6 +118,10 @@
 .message-bubble:not(.is-mine) .message-actions { left: calc(100% + var(--msg-action-gap)); }
 .message-bubble.is-mine .message-actions { right: calc(100% + var(--msg-action-gap)); }
 .message-bubble:hover .message-actions,.message-bubble:focus-within .message-actions,.message-bubble.show-actions .message-actions { opacity: 1; pointer-events: auto; }
+/* Invisible hover bridge across the gap so actions stay reachable. */
+.message-bubble:hover::after,.message-bubble:focus-within::after,.message-bubble.show-actions::after { content: ""; position: absolute; top: 50%; z-index: 2; width: var(--msg-action-bridge); height: var(--msg-action-bridge-height); transform: translateY(-50%); }
+.message-bubble:not(.is-mine):hover::after,.message-bubble:not(.is-mine):focus-within::after,.message-bubble:not(.is-mine).show-actions::after { left: 100%; }
+.message-bubble.is-mine:hover::after,.message-bubble.is-mine:focus-within::after,.message-bubble.is-mine.show-actions::after { right: 100%; }
 .message-actions>button { display: grid; width: var(--msg-action-size); height: var(--msg-action-size); place-items: center; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); cursor: pointer; }
 .message-actions>button+button { border-left: 1px solid var(--msg-action-divider); }
 .message-actions>button svg { width: var(--msg-action-icon); height: var(--msg-action-icon); }

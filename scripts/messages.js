@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-actions286";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-actions287";
 import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-username-labels";
-import { TABLES } from "./config.js";
+import { TABLES, TIMEOUTS } from "./config.js";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
 
 const list = document.querySelector("#conversationList");
@@ -689,6 +689,15 @@ if (list) {
         });
       });
       article.append(actions);
+      let hideActionsTimer = null;
+      const keepActions = () => { clearTimeout(hideActionsTimer); article.classList.add("show-actions"); };
+      const scheduleHideActions = () => { clearTimeout(hideActionsTimer); hideActionsTimer = setTimeout(() => { if (!article.matches(":focus-within")) article.classList.remove("show-actions"); }, TIMEOUTS.messageActionsHideMs); };
+      article.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") keepActions(); });
+      article.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") scheduleHideActions(); });
+      actions.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") keepActions(); });
+      actions.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") scheduleHideActions(); });
+      article.addEventListener("focusin", keepActions);
+      article.addEventListener("focusout", (e) => { if (!article.contains(e.relatedTarget)) scheduleHideActions(); });
       let pressTimer = null;
       article.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") return; pressTimer = setTimeout(() => article.classList.add("show-actions"), 450); });
       ["pointerup","pointercancel","pointerleave"].forEach((ev) => article.addEventListener(ev, () => clearTimeout(pressTimer)));
