@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js";
-import "./brand.js?v=20261224";
+import "./brand.js?v=20261221-cleanurls";
 import "./ui-polish.js?v=20261216-cool-theme";
 import { TABLES, EXTERNAL_URLS } from "./config.js";
 
@@ -94,12 +94,12 @@ const renderProfileSummary = (session, profile) => {
   if (profileHandle) profileHandle.textContent = username ? `@${username}` : "No @username set yet";
   if (editProfileLink) {
     editProfileLink.href = returnPath && returnPath !== "/"
-      ? `profile.html?return=${encodeURIComponent(returnPath)}`
-      : "profile.html";
+      ? `/profile?return=${encodeURIComponent(returnPath)}`
+      : "/profile";
     editProfileLink.textContent = username ? "Personalize profile" : "Create your profile →";
   }
   if (continueSiteLink) {
-    continueSiteLink.href = returnPath === "/" ? "index.html" : returnPath;
+    continueSiteLink.href = returnPath === "/" ? "/" : returnPath;
   }
 };
 
@@ -153,7 +153,7 @@ const updateSession = async (session) => {
   }
   if (hadOAuthReturn && !error && !profile?.username) {
     if (setupRequired) {
-      const setupUrl = new URL("profile.html", window.location.href);
+      const setupUrl = new URL("/profile", window.location.href);
       setupUrl.searchParams.set("setup", "1");
       if (returnPath && returnPath !== "/" && !/^\/profile(?:\.html)?$/i.test(returnPath)) {
         setupUrl.searchParams.set("return", returnPath);
@@ -176,7 +176,7 @@ button?.addEventListener("click", async () => {
   if (["http:", "https:"].includes(window.location.protocol)) {
     const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
     const origin = isLocal ? window.location.origin : AUTH_REDIRECT_ORIGIN;
-    options.redirectTo = `${origin}/signin.html${requestedReturn ? `?return=${encodeURIComponent(returnPath)}` : ""}`;
+    options.redirectTo = `${origin}/signin${requestedReturn ? `?return=${encodeURIComponent(returnPath)}` : ""}`;
   }
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",

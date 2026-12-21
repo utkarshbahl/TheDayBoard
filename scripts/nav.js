@@ -1,10 +1,10 @@
 import "./site-chrome.js?v=1";
 import "./section-visibility.js?v=20261219-live";
-import "./brand.js?v=20261219-live";
+import "./brand.js?v=20261221-cleanurls";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-gamestop";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261220-dockrestore";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-cleanurls";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-cleanurls";
 import {
   clearCachedProfile,
   getInitials,
@@ -29,7 +29,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=6").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261221-cleanurls").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -73,7 +73,7 @@ const personalizeUserInterface = (session, profile = null) => {
 const updateSignInState = (session, profile = null) => {
   document.querySelectorAll(".sign-in-link").forEach((link) => {
     if (!session) {
-      link.setAttribute("href", "signin.html");
+      link.setAttribute("href", "/signin");
       link.textContent = "Sign in";
       link.setAttribute("aria-label", "Sign in");
       link.classList.remove("is-signed-in");
@@ -92,7 +92,7 @@ const updateSignInState = (session, profile = null) => {
     const labelText = displayName || (username ? `@${username}` : "Profile");
     const initials = getInitials(displayName, username, email);
 
-    link.setAttribute("href", "profile.html");
+    link.setAttribute("href", "/profile");
     link.replaceChildren();
 
     const avatar = document.createElement("span");
@@ -134,7 +134,7 @@ const normalizeNavigationOrder = (value) => {
       ? value.split(",")
       : [];
   const savedOrder = values
-    .map((path) => String(path).trim())
+    .map((path) => String(path).trim().replace(/^\//, "").replace(/\.html$/, "")).map((path) => `/${path}`)
     .filter((path, index, paths) => NAV_ORDER_SET.has(path) && paths.indexOf(path) === index);
   const order = [...savedOrder, ...NAV_ORDER.filter((path) => !savedOrder.includes(path))];
   return order.length ? order : null;
@@ -148,7 +148,7 @@ function installHomeCards() {
   grid.replaceChildren(...HOME_PAGE_CARDS.map((entry, index) => {
     const card = document.createElement("a");
     card.className = "service-card";
-    card.href = entry.path.replace(/^\//, "") + ".html";
+    card.href = entry.path;
     card.dataset.feature = entry.visibilityKey;
     card.hidden = hiddenSections.has(entry.visibilityKey);
 
@@ -176,7 +176,7 @@ const applyNavigationOrder = (value) => {
   const grid = document.querySelector('.service-grid[aria-label="Pages"]');
   if (grid) {
     const cards = new Map([...grid.querySelectorAll(":scope > .service-card")].map((card) => [
-      new URL(card.href, location.href).pathname.split("/").pop() || "index.html",
+      new URL(card.href, location.href).pathname.replace(/\.html$/, ""),
       card,
     ]));
     order.forEach((path) => {
@@ -192,7 +192,7 @@ const applyNavigationOrder = (value) => {
   const dashboard = document.querySelector(".campus-dashboard .dashboard-grid");
   if (dashboard) {
     const cards = new Map([...dashboard.querySelectorAll(":scope > .dashboard-card")].map((card) => [
-      new URL(card.href, location.href).pathname.split("/").pop() || "index.html",
+      new URL(card.href, location.href).pathname.replace(/\.html$/, ""),
       card,
     ]));
     order.forEach((path) => {
@@ -331,7 +331,7 @@ const isViewingMessages = () => (
 );
 
 const getConversationUrl = (conversationId) => (
-  conversationId ? `people.html?c=${encodeURIComponent(conversationId)}` : "people.html"
+  conversationId ? `/people?c=${encodeURIComponent(conversationId)}` : "/people"
 );
 
 const getMessagePreview = (messageBody) => {
@@ -360,7 +360,7 @@ const showMessageToast = (conversationId = null, messageBody = "", senderName = 
   const actions = document.createElement("div");
   actions.className = "dayboard-message-toast-actions";
   const open = document.createElement("a");
-  open.href = conversationId ? getConversationUrl(conversationId) : "people.html";
+  open.href = conversationId ? getConversationUrl(conversationId) : "/people";
   open.textContent = "Open";
   actions.append(open);
   const dismiss = document.createElement("button");
@@ -631,7 +631,7 @@ async function initializeAuthentication() {
   const isSignInPage = /^\/signin(?:\.html)?\/?$/i.test(location.pathname);
   if (!isSignInPage && authSettingResult.data?.is_public === false && !session && !sessionResult.error) {
     const returnPath = `${location.pathname}${location.search}`;
-    const signInUrl = new URL("signin.html", location.href);
+    const signInUrl = new URL("/signin", location.href);
     signInUrl.searchParams.set("return", returnPath);
     location.replace(signInUrl.href);
     return;

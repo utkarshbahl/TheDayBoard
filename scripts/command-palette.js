@@ -1,17 +1,17 @@
 const PAGES = [
-  { title: "Home", subtitle: "Campus services and shortcuts", href: "index.html", kind: "Page" },
-  { title: "Laundry Status", subtitle: "Live collection token & My Token Watcher", href: "laundry.html", kind: "Service", key: "laundry" },
-  { title: "Mess Menu", subtitle: "Today's meal & weekly dining timetable", href: "mess-menu.html", kind: "Service", key: "mess" },
-  { title: "Bus Timings", subtitle: "LNMIIT, Raja Park & Ajmeri Gate departures", href: "bus-timings.html", kind: "Service", key: "bus" },
-  { title: "Academics", subtitle: "Curriculum, grade tracker & SGPA / CGPA", href: "curriculum.html", kind: "Academics", key: "curriculum" },
-  { title: "Campus Map", subtitle: "Campus buildings & landmarks", href: "campus-map.html", kind: "Service", key: "campus-map" },
-  { title: "Placements", subtitle: "Batch 2027 placement stats & company tracker", href: "placements.html", kind: "Service", key: "placements" },
-  { title: "Campus Clubs", subtitle: "29 technical, cultural & sports clubs", href: "clubs.html", kind: "Community", key: "clubs" },
-  { title: "Campus Opinions", subtitle: "Polls & anonymous campus surveys", href: "surveys.html", kind: "Community", key: "surveys" },
-  { title: "Eateries", subtitle: "Campus canteens & food spots", href: "eateries.html", kind: "Service", key: "eateries" },
-  { title: "Lost & Found", subtitle: "Report and find lost items on campus", href: "lost-found.html", kind: "Community", key: "lost-found" },
-  { title: "Split & Spend", subtitle: "Track spending, split bills, settle up manually", href: "split.html", kind: "Money", key: "split" },
-  { title: "My Profile", subtitle: "Personalize photo, display name & @username", href: "profile.html", kind: "Account" },
+  { title: "Home", subtitle: "Campus services and shortcuts", href: "/", kind: "Page" },
+  { title: "Laundry Status", subtitle: "Live collection token & My Token Watcher", href: "/laundry", kind: "Service", key: "laundry" },
+  { title: "Mess Menu", subtitle: "Today's meal & weekly dining timetable", href: "/mess-menu", kind: "Service", key: "mess" },
+  { title: "Bus Timings", subtitle: "LNMIIT, Raja Park & Ajmeri Gate departures", href: "/bus-timings", kind: "Service", key: "bus" },
+  { title: "Academics", subtitle: "Curriculum, grade tracker & SGPA / CGPA", href: "/curriculum", kind: "Academics", key: "curriculum" },
+  { title: "Campus Map", subtitle: "Campus buildings & landmarks", href: "/campus-map", kind: "Service", key: "campus-map" },
+  { title: "Placements", subtitle: "Batch 2027 placement stats & company tracker", href: "/placements", kind: "Service", key: "placements" },
+  { title: "Campus Clubs", subtitle: "29 technical, cultural & sports clubs", href: "/clubs", kind: "Community", key: "clubs" },
+  { title: "Campus Opinions", subtitle: "Polls & anonymous campus surveys", href: "/surveys", kind: "Community", key: "surveys" },
+  { title: "Eateries", subtitle: "Campus canteens & food spots", href: "/eateries", kind: "Service", key: "eateries" },
+  { title: "Lost & Found", subtitle: "Report and find lost items on campus", href: "/lost-found", kind: "Community", key: "lost-found" },
+  { title: "Split & Spend", subtitle: "Track spending, split bills, settle up manually", href: "/split", kind: "Money", key: "split" },
+  { title: "My Profile", subtitle: "Personalize photo, display name & @username", href: "/profile", kind: "Account" },
 ];
 
 const CLUB_ITEMS = [
@@ -21,7 +21,7 @@ const CLUB_ITEMS = [
 ].map((name) => ({
   title: `${name} Club`,
   subtitle: "Campus club directory",
-  href: "clubs.html",
+  href: "/clubs",
   kind: "Club",
 }));
 

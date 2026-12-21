@@ -727,7 +727,7 @@ el.googleSignInBtn?.addEventListener("click", async () => {
   const returnQuery = safeReturnPath ? `?return=${encodeURIComponent(safeReturnPath)}` : "";
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${redirectOrigin}/profile.html${returnQuery}` },
+    options: { redirectTo: `${redirectOrigin}/profile${returnQuery}` },
   });
   if (error) {
     el.googleSignInBtn.disabled = false;

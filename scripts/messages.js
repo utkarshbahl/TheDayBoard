@@ -340,7 +340,7 @@ if (list) {
     if (key === "is_archived" && value && conversationFilter?.value !== "archived") {
       saveConversationDraft();
       currentId = ""; body.value = ""; selectedAttachments = []; renderAttachmentChips();
-      setTypingConversation(""); history.replaceState(null, "", "people.html"); syncMobileView(); void renderThread();
+      setTypingConversation(""); history.replaceState(null, "", "/people"); syncMobileView(); void renderThread();
     }
     applyConversationFilters();
   };
@@ -418,7 +418,7 @@ if (list) {
     currentId = "";
     body.value = ""; selectedAttachments = []; renderAttachmentChips();
     setTypingConversation("");
-    history.replaceState(null, "", "people.html");
+    history.replaceState(null, "", "/people");
     syncMobileView();
     void renderThread();
   });
@@ -503,7 +503,7 @@ if (list) {
           currentId = "";
           body.value = ""; selectedAttachments = []; renderAttachmentChips();
           setTypingConversation("");
-          history.replaceState(null, "", "people.html");
+          history.replaceState(null, "", "/people");
           syncMobileView();
         }
         await loadConversations();
@@ -905,7 +905,7 @@ if (list) {
   };
   if (!session) {
     status.textContent = "Sign in to use messages.";
-    const link = document.createElement("a"); link.href = "signin.html?return=people.html"; link.textContent = "Sign in"; status.append(" ", link);
+    const link = document.createElement("a"); link.href = "/signin?return=/people"; link.textContent = "Sign in"; status.append(" ", link);
   } else {
     const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", ["private_messages_enabled", "private_message_retention_days", "private_message_history_page_size", "private_message_attachment_max_bytes", "private_message_attachment_mime_types", "private_message_max_attachments_per_message", "private_message_edit_window_minutes", "private_message_attachment_url_ttl_seconds", "private_message_attachments_enabled", "private_message_replies_enabled", "private_message_editing_enabled", "private_message_deletion_enabled", "private_message_archive_enabled", "private_message_mute_enabled", "private_message_conversation_deletion_enabled", "private_message_inbox_search_enabled"]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));

@@ -54,7 +54,7 @@ async function init() {
     new Promise((resolve) => setTimeout(() => resolve({ data: { user: null } }), LISTENING.joinTimeoutMs))]);
   const user = authResult?.data?.user ?? null;
   if (!user) {
-    root.innerHTML = `<section class="listen-card"><h2>Sign in first</h2><p>Rooms are for signed-in students so everyone in the room can queue safely.</p><p><a class="listen-btn listen-btn-primary" href="signin.html">Sign in</a></p></section>`;
+    root.innerHTML = `<section class="listen-card"><h2>Sign in first</h2><p>Rooms are for signed-in students so everyone in the room can queue safely.</p><p><a class="listen-btn listen-btn-primary" href="/signin">Sign in</a></p></section>`;
     return;
   }
   await ensureUsername({ supabase, user });
@@ -369,7 +369,7 @@ async function init() {
     // in another tab and must still count as in the room.
     memberTimer = setInterval(() => { void heartbeatMember(); void refreshMembers(); },
       LISTENING.memberHeartbeatMs);
-    try { history.replaceState(null, "", `listen?room=${room.code}`); }
+    try { history.replaceState(null, "", `/listen?room=${room.code}`); }
     catch (error) { console.warn("Jam URL update failed", error); }
     void heartbeatMember();
     void Promise.allSettled([refreshQueue(), refreshMessages(), refreshHistory(), refreshSkipVotes(), refreshMembers()]

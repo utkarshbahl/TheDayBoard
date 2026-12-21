@@ -4,7 +4,7 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261221-statusbar">
   <title>People | TheDayBoard</title>
   <meta name="description" content="Find people by their exact username on TheDayBoard.">
-  <script src="scripts/site-shell.js?v=20261221-railglass" data-shell="head"></script>
+  <script src="scripts/site-shell.js?v=20261221-cleanurls" data-shell="head"></script>
   
   
   
@@ -13,14 +13,14 @@
   
   
   
-  <link rel="stylesheet" href="styles/people.css?v=20261221-photo-fast">
+  <link rel="stylesheet" href="styles/people.css?v=20261221-fix265">
   <link rel="stylesheet" href="styles/offline-prompt.css?v=2">
   
   <script defer src="scripts/offline-prompt.js?v=1"></script>
 </head>
 <body class="people-messages-page">
-  <script src="scripts/site-shell.js?v=20261221-railglass" data-shell="loader"></script><main>
-    <script src="scripts/site-shell.js?v=20261221-railglass" data-shell="nav"></script>
+  <script src="scripts/site-shell.js?v=20261221-cleanurls" data-shell="loader"></script><main>
+    <script src="scripts/site-shell.js?v=20261221-cleanurls" data-shell="nav"></script>
     <section class="people-page wrap">
       <section class="people-inbox" aria-labelledby="peopleInboxTitle">
         <div class="messages-layout">
@@ -33,13 +33,13 @@
             <div class="conversation-tools" role="search"><label class="sr-only" for="conversationSearch">Search conversations</label><input id="conversationSearch" type="search" placeholder="Search chats" autocomplete="off"><label class="sr-only" for="conversationFilter">Filter conversations</label><select id="conversationFilter" aria-label="Filter conversations"><option value="all">All chats</option><option value="unread">Unread</option><option value="archived">Archived</option></select></div>
             <div id="conversationList" class="conversation-list"></div>
           </aside>
-          <section class="message-thread"><div class="thread-heading"><button id="threadBack" class="thread-back" type="button" aria-label="Back to conversations">←</button><span id="threadHeading">Choose a conversation</span><div class="thread-actions"><button id="conversationArchive" type="button" disabled>Archive</button><button id="conversationMute" type="button" disabled>Mute</button></div></div><div class="history-controls"><button id="loadOlderMessages" class="load-older" type="button" hidden>Load older messages</button></div><div id="messageList" class="message-list" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation messages"></div><button id="jumpToLatest" class="jump-latest" type="button" hidden>New messages</button><div id="typingIndicator" class="typing-indicator" hidden aria-live="polite"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="typingIndicatorText"></span></div><div id="messageProfilePrompt" class="message-profile-prompt" role="status" hidden>You need a profile with an <strong>@username</strong> to send messages. <a href="profile.html?return=people.html">Create your profile</a></div><div id="attachmentName" class="attachment-list" aria-live="polite"></div><form id="sendMessageForm" class="send-message-form"><label class="sr-only" for="messageBody">Message</label><textarea id="messageBody" rows="1" maxlength="2000" placeholder="Write a message…" disabled></textarea><label class="attachment-button" for="messageAttachment" aria-label="Attach a file" title="Attach a file">＋</label><input id="messageAttachment" type="file" multiple hidden><button type="submit" disabled>Send</button></form><p id="messagesStatus" class="people-status" role="status">Sign in to use messages.</p></section>
+          <section class="message-thread"><div class="thread-heading"><button id="threadBack" class="thread-back" type="button" aria-label="Back to conversations">←</button><span id="threadHeading">Choose a conversation</span><div class="thread-actions"><button id="conversationArchive" type="button" disabled>Archive</button><button id="conversationMute" type="button" disabled>Mute</button></div></div><div class="history-controls"><button id="loadOlderMessages" class="load-older" type="button" hidden>Load older messages</button></div><div id="messageList" class="message-list" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation messages"></div><button id="jumpToLatest" class="jump-latest" type="button" hidden>New messages</button><div id="typingIndicator" class="typing-indicator" hidden aria-live="polite"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="typingIndicatorText"></span></div><div id="messageProfilePrompt" class="message-profile-prompt" role="status" hidden>You need a profile with an <strong>@username</strong> to send messages. <a href="/profile?return=/people">Create your profile</a></div><div id="attachmentName" class="attachment-list" aria-live="polite"></div><form id="sendMessageForm" class="send-message-form"><label class="sr-only" for="messageBody">Message</label><textarea id="messageBody" rows="1" maxlength="2000" placeholder="Write a message…" disabled></textarea><label class="attachment-button" for="messageAttachment" aria-label="Attach a file" title="Attach a file">＋</label><input id="messageAttachment" type="file" multiple hidden><button type="submit" disabled>Send</button></form><p id="messagesStatus" class="people-status" role="status">Sign in to use messages.</p></section>
         </div>
       </section>
     </section>
   </main>
   <footer class="wrap site-footer-update" data-site-footer></footer>
-  <script type="module" src="scripts/nav.js?v=20261220-polish"></script>
-  <script type="module" src="scripts/people.js?v=20261220-auto-username"></script>
-  <script type="module" src="scripts/messages.js?v=20261221-photo-fast"></script>
+  <script type="module" src="scripts/nav.js?v=20261221-cleanurls"></script>
+  <script type="module" src="scripts/people.js?v=20261221-cleanurls"></script>
+  <script type="module" src="scripts/messages.js?v=20261221-cleanurls"></script>
 </body></html>

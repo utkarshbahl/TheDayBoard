@@ -1,11 +1,10 @@
-const CACHE_NAME = "thedayboard-offline-v263";
-const OFFLINE_URL = "/offline.html";
+const CACHE_NAME = "thedayboard-offline-v265";
+const OFFLINE_URL = "/offline";
 // Core shell only: precaching every page/feature (~780KB) competed with the
 // first page load. Other pages/assets are runtime-cached on first visit
 // (stale-while-revalidate below), so repeat visits stay instant.
 const PRECACHE_URLS = [
   "/",
-  "/index.html",
   OFFLINE_URL,
   "/styles/tokens.css",
   "/styles/styles.css",
@@ -30,9 +29,10 @@ const PRECACHE_URLS = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS.map((path) =>
-        new Request(new URL(path, self.location.origin), { cache: "reload" }),
-      )))
+      .then((cache) => Promise.allSettled(PRECACHE_URLS.map(async (path) => {
+        const response = await fetch(new Request(new URL(path, self.location.origin), { cache: "reload" }));
+        if (response.ok && !response.redirected) await cache.put(path, response);
+      })))
       .then(() => self.skipWaiting()),
   );
 });
@@ -53,7 +53,13 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  const cacheKey = new Request(`${url.origin}${url.pathname}`);
+  const cacheKey = new Request(`${url.origin}${url.pathname}${url.searchParams.has("v") ? `?v=${url.searchParams.get("v")}` : ""}`);
+  if (request.mode === "navigate" && url.pathname.endsWith(".html")) {
+    const clean = new URL(url);
+    clean.pathname = url.pathname === "/index.html" ? "/" : url.pathname.slice(0, -5);
+    event.respondWith(Response.redirect(clean.href, 308));
+    return;
+  }
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -62,17 +68,17 @@ self.addEventListener("fetch", (event) => {
       }
       try {
         const response = await fetch(request);
-        if (response.ok) await cache.put(cacheKey, response.clone());
+        if (response.ok && !response.redirected) await cache.put(cacheKey, response.clone());
         return response;
       } catch (error) {
         const cached = await cache.match(cacheKey)
-          // Clean URLs (/listen?room=…) are precached as /listen.html.
+          // Older cached clean pages may be stored under their .html key.
           || (!url.pathname.endsWith(".html")
             ? await cache.match(new Request(`${url.origin}${url.pathname}.html`)) : null);
         if (cached) return cached;
         const fallback = await cache.match(OFFLINE_URL);
         if (fallback) return fallback;
-        throw error;
+        return new Response("<!doctype html><title>TheDayBoard</title><p>Connection hiccup — <a href=\"/\">reload</a></p>", { headers: { "Content-Type": "text/html" } });
       }
     })());
     return;
@@ -88,7 +94,7 @@ self.addEventListener("fetch", (event) => {
     const cached = await cache.match(cacheKey);
     const refresh = fetch(request)
       .then(async (response) => {
-        if (response.ok) await cache.put(cacheKey, response.clone());
+        if (response.ok && !response.redirected) await cache.put(cacheKey, response.clone());
         return response;
       })
       .catch(() => null);
@@ -98,9 +104,8 @@ self.addEventListener("fetch", (event) => {
     }
     const response = await refresh;
     if (response) return response;
-    const fallback = await cache.match(OFFLINE_URL);
-    if (fallback) return fallback;
-    throw new Error("Offline and not cached: " + url.pathname);
+    // Never serve offline HTML for CSS/JS/images — that unstyles pages.
+    return new Response("", { status: 504, statusText: "Offline" });
   })());
 });
 

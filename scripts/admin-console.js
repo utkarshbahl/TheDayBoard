@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { sendPushEvent } from "./push-notifications.js?v=2";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261220-dockrestore";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-cleanurls";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-gamestop";
+} from "./site-sections.js?v=20261221-cleanurls";
 import {
   getInitials,
   isSafeAvatarUrl,
@@ -16,7 +16,7 @@ import {
   validateDisplayName,
   validateUsername,
 } from "./profile-utils.js";
-import "./brand.js?v=20261224";
+import "./brand.js?v=20261221-cleanurls";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
 import { TABLES, EXTERNAL_URLS } from "./config.js";
@@ -2734,7 +2734,7 @@ function renderOrderItems(order) {
 async function loadOrder() {
   const { data } = await supabase.from(TABLES.siteSettings).select("value").eq("key", "nav_order").maybeSingle();
   const allowedPaths = new Set(orderedSections.map(([path]) => path));
-  const saved = [...new Set((data?.value?.split(",") ?? []).map((item) => item.trim()).filter((path) => allowedPaths.has(path)))];
+  const saved = [...new Set((data?.value?.split(",") ?? []).map((item) => `/${item.trim().replace(/^\//, "").replace(/\.html$/, "")}`).filter((path) => allowedPaths.has(path)))];
   const order = [...saved, ...orderedSections.map(([path]) => path).filter((path) => !saved.includes(path))];
   updateSiteNavigationOrder(order);
   renderOrderItems(order);
@@ -2835,7 +2835,7 @@ function createSettingsPanel() {
         <div class="settings-group-heading"><h3>Site-wide announcement</h3><p>Show a dismissible message banner at the top of public pages.</p></div>
         <div class="settings-fields">
           <label for="announcementTextSetting" style="grid-column:1 / -1">Message<input id="announcementTextSetting" name="announcement_text" maxlength="240" placeholder="Optional message for every visitor"></label>
-          <label for="announcementLinkSetting">Link<input id="announcementLinkSetting" name="announcement_link" maxlength="300" placeholder="/surveys.html or https://..."></label>
+          <label for="announcementLinkSetting">Link<input id="announcementLinkSetting" name="announcement_link" maxlength="300" placeholder="/surveys or https://..."></label>
           <label for="announcementExpiresSetting">Expires<input id="announcementExpiresSetting" name="announcement_expires" type="datetime-local"><small id="announcementExpiryStatus" class="announcement-expiry-status">Leave blank to keep it live until you turn it off.</small></label>
           <label class="settings-toggle-card">
             <input id="announcementVisibleSetting" class="toggle-input" name="announcement_visible" type="checkbox">
@@ -3312,7 +3312,7 @@ byId("adminLoginForm").addEventListener("submit", async (event) => {
 
 byId("adminGoogleLogin").addEventListener("click", async (event) => {
   event.currentTarget.disabled = true;
-  const redirectTo = new URL("admin.html", window.location.href).href;
+  const redirectTo = new URL("/admin", window.location.href).href;
   const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
   if (error) {
     event.currentTarget.disabled = false;

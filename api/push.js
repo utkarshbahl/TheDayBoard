@@ -235,7 +235,7 @@ module.exports = async function push(req, res) {
       const sent = await sendToRows(rows, {
         title: senderName,
         body: messages[0].deleted_at ? "You have a new message." : String(messages[0].body || "You have a new message.").slice(0, 200),
-        url: `/people.html?c=${encodeURIComponent(conversation.id)}`,
+        url: `/people?c=${encodeURIComponent(conversation.id)}`,
         tag: `message-${messages[0].id}`,
         type: "message",
       });
@@ -256,7 +256,7 @@ module.exports = async function push(req, res) {
       const sent = await sendToRows(pending, {
         title: "Laundry ready for pickup",
         body: "Your laundry token is ready. Check the live counter on TheDayBoard.",
-        url: "laundry.html",
+        url: "/laundry",
         tag: `laundry-ready-${readyToken}`,
         type: "laundry",
       });

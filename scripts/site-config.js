@@ -14,7 +14,7 @@ export const SITE_CONFIG = {
   icon: "assets/thedayboard-logo-square.svg?v=20261219-bold-sans",
   // Rendered in the footer of every page, in this order.
   footerLinks: [
-    { label: "Admin", href: "admin.html", className: "admin-access" },
+    { label: "Admin", href: "/admin", className: "admin-access" },
   ],
   socials: [
     {

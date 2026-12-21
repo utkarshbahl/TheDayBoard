@@ -66,14 +66,16 @@
             ]
         }
     ],
-    "rewrites": [
+    "redirects": [
         {
-            "source": "/laundry",
-            "destination": "/laundry.html"
+            "source": "/index.html",
+            "destination": "/",
+            "permanent": false
         },
         {
-            "source": "/listen",
-            "destination": "/listen.html"
+            "source": "/:path.html",
+            "destination": "/:path",
+            "permanent": false
         }
     ]
 }

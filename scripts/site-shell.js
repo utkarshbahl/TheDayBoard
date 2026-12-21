@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=1" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=1" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=1" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-cleanurls" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-cleanurls" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-cleanurls" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -121,11 +121,11 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-railglass">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-fix265">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261221-statusbar">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-railglass">` +
         `<link rel="stylesheet" href="styles/material.css?v=20261221-railglass">` +
-        `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*.html"},{not:{href_matches:"/(admin|signin|staff|offline).html"}}]},eagerness:"moderate"}]})}<\/script>`
+        `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
     new MutationObserver(syncThemeColor).observe(document.documentElement, {
@@ -210,7 +210,7 @@
       let url;
       try { url = new URL(link.href, location.href); } catch { return; }
       if (url.origin !== location.origin || url.pathname === location.pathname) return;
-      if (!/\.html$/.test(url.pathname) || /\/(admin|signin|staff|offline)\.html$/.test(url.pathname)) return;
+      if (!/^\/[a-z-]+$/.test(url.pathname) || /^\/(admin|signin|staff|offline)$/.test(url.pathname)) return;
       if (link.target === "_blank" || link.hasAttribute("download")) return;
       const key = url.pathname;
       if (prefetched.has(key)) return;
@@ -333,10 +333,10 @@
     if (variant === "staff") {
       document.write(
         `<nav class="nav wrap">` +
-          `<a class="brand" href="index.html"><img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}" width="664" height="150" fetchpriority="high" decoding="async">` +
+          `<a class="brand" href="/"><img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}" width="664" height="150" fetchpriority="high" decoding="async">` +
           `<span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span>` +
           `<span class="brand-byline" data-site-credit>by Ethers Club</span></span></a>` +
-          `<div class="nav-actions"><a class="staff-link" href="laundry.html">View board <span>-&gt;</span></a>` +
+          `<div class="nav-actions"><a class="staff-link" href="/laundry">View board <span>-&gt;</span></a>` +
           `${themeToggle()}</div></nav>`,
       );
       return;
@@ -345,9 +345,9 @@
     const navClass = variant === "service" ? "nav wrap service-nav" : "nav wrap";
     document.write(
       `<nav class="${navClass}"><div class="nav-start">` +
-        `<a class="mobile-home-link" href="index.html" aria-label="Home" title="Home">` +
+        `<a class="mobile-home-link" href="/" aria-label="Home" title="Home">` +
         `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"></path></svg></a>` +
-        `<a class="brand brand-desktop" href="index.html"><img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}" width="664" height="150" fetchpriority="high" decoding="async">${brandCopy}</a>` +
+        `<a class="brand brand-desktop" href="/"><img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}" width="664" height="150" fetchpriority="high" decoding="async">${brandCopy}</a>` +
         `<details class="campus-menu"><summary class="campus-trigger">` +
         `<img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}" width="664" height="150" fetchpriority="high" decoding="async">${brandCopy}` +
         `<span class="campus-chevron" aria-hidden="true"></span></summary></details>` +

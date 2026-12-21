@@ -1,8 +1,8 @@
-import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js?v=20261221-gamestop";
+import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION } from "./site-sections.js?v=20261221-cleanurls";
 
-import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261221-gamestop";
+import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261221-cleanurls";
 
-const pageFile = () => location.pathname.split("/").pop() || "index.html";
+const pageFile = () => location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 const isAdmin = document.body.classList.contains("admin-page");
 
 

@@ -13,7 +13,7 @@ if (form) {
   if (!session) {
     status.textContent = "Sign in to search.";
     form.querySelector("button").disabled = true;
-    const link = document.createElement("a"); link.href = "signin.html?return=people.html"; link.textContent = "Sign in"; status.append(" ", link);
+    const link = document.createElement("a"); link.href = "/signin?return=/people"; link.textContent = "Sign in"; status.append(" ", link);
   } else {
     await ensureUsername({ supabase, user: session.user });
     status.textContent = "Search by exact username.";
@@ -49,7 +49,7 @@ if (form) {
           conversation = existing.data; createError = existing.error;
         }
         if (createError || !conversation) { status.textContent = `Could not open conversation: ${createError?.message || "Please try again."}`; button.disabled = false; return; }
-        location.href = `people.html?c=${encodeURIComponent(conversation.id)}`;
+        location.href = `/people?c=${encodeURIComponent(conversation.id)}`;
       });
       result.append(avatar, copy, button); result.hidden = false;
       status.textContent = "Profile found.";

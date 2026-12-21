@@ -5,7 +5,7 @@
   <title>Admin Console | TheDayBoard</title>
   <meta name="description" content="Admin console for TheDayBoard.">
   <meta name="robots" content="noindex, nofollow">
-  <script src="scripts/site-shell.js?v=20261221-railglass" data-shell="head" data-minimal></script>
+  <script src="scripts/site-shell.js?v=20261221-cleanurls" data-shell="head" data-minimal></script>
   
   
   
@@ -15,7 +15,7 @@
   
 </head>
 <body class="admin-page">
-  <script src="scripts/site-shell.js?v=20261221-railglass" data-shell="loader"></script><script src="scripts/site-shell.js?v=20261221-railglass" data-shell="nav" data-variant="admin"></script>
+  <script src="scripts/site-shell.js?v=20261221-cleanurls" data-shell="loader"></script><script src="scripts/site-shell.js?v=20261221-cleanurls" data-shell="nav" data-variant="admin"></script>
 
 
 
@@ -41,7 +41,7 @@
           <p id="adminSessionIdentity" class="admin-session-identity">Signed in as administrator</p>
         </div>
         <div class="admin-header-actions">
-          <a class="admin-ghost-link" href="index.html">View live site ↗</a>
+          <a class="admin-ghost-link" href="/">View live site ↗</a>
           <button id="adminSignOut" class="admin-signout" type="button">Sign out</button>
         </div>
       </header>
@@ -185,7 +185,7 @@
 
   <footer class="wrap site-footer-update" data-site-footer></footer>
 
-  <script type="module" src="scripts/site-chrome.js?v=1"></script><script type="module" src="scripts/admin-console.js?v=20261221-adminmodal"></script>
+  <script type="module" src="scripts/site-chrome.js?v=1"></script><script type="module" src="scripts/admin-console.js?v=20261221-cleanurls"></script>
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.update())).catch(() => {});

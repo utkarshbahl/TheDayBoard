@@ -29,7 +29,7 @@ const showAnnouncement = ({ announcement_text, announcement_visible, announcemen
   const expiresAt = announcement_expires ? new Date(announcement_expires).getTime() : null;
   if (expiresAt !== null && Number.isFinite(expiresAt) && expiresAt <= Date.now()) return;
   const link = String(announcement_link || "").trim();
-  const safeLink = /^(https:\/\/|\/(?!\/)|[a-z0-9-]+\.html(?:[?#].*)?$)/i.test(link) ? link : "";
+  const safeLink = /^(https:\/\/|\/(?!\/)|[a-z0-9-]+(?:[?#].*)?$)/i.test(link) ? link : "";
   const dismissId = JSON.stringify([text, announcement_important === "true", safeLink, announcement_expires || ""]);
   try {
     if (sessionStorage.getItem(ANNOUNCEMENT_DISMISS_KEY) === dismissId) return;
