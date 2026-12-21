@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-nav280";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-wall281";
 import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-username-labels";
 import { TABLES } from "./config.js";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
@@ -648,6 +648,7 @@ if (list) {
       const icons = {
         reply: icon('<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>'),
         trash: icon('<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/>'),
+        pencil: icon('<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>'),
       };
       const actionButton = (label, svg, callback, cls="") => { const b=document.createElement("button"); b.type="button"; b.className=cls; b.innerHTML=svg; b.title=label; b.setAttribute("aria-label",label); b.addEventListener("click",(e)=>{e.stopPropagation();callback(b);}); actions.append(b); return b; };
       if (messageFeatures.replies !== false) actionButton("Reply", icons.reply, () => {
@@ -656,6 +657,28 @@ if (list) {
         if (!preview) { preview = document.createElement("div"); preview.className = "reply-draft"; preview.setAttribute("role", "status"); form.before(preview); }
         preview.replaceChildren(document.createTextNode(`Replying to: ${message.body.slice(0, 90)}`));
         const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.addEventListener("click", () => { replyToId = null; preview.remove(); }); preview.append(" ", cancel); body.focus();
+      });
+      const editAgeMs = Date.now() - Date.parse(message.created_at);
+      if (message.sender_id === session.user.id && messageFeatures.editing !== false && !hasImagesOnly && editAgeMs <= messageEditWindowMinutes * 60000) actionButton("Edit message", icons.pencil, () => {
+        if (article.querySelector(".message-edit-form")) return;
+        const editor = document.createElement("form"); editor.className = "message-edit-form";
+        const input = document.createElement("textarea"); input.value = message.body; input.maxLength = 2000; input.rows = 2; input.setAttribute("aria-label", "Edit message");
+        const save = document.createElement("button"); save.type = "submit"; save.textContent = "Save";
+        const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel";
+        cancel.addEventListener("click", () => { editor.remove(); text.hidden = false; });
+        editor.append(input, save, cancel);
+        text.hidden = true; text.after(editor); input.focus(); input.setSelectionRange(input.value.length, input.value.length);
+        editor.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const nextBody = input.value.trim();
+          if (!nextBody) { status.textContent = "Message cannot be empty."; return; }
+          save.disabled = true;
+          const { error } = await supabase.from("direct_messages")
+            .update({ body: nextBody, edited_at: new Date().toISOString() })
+            .eq("id", message.id).eq("sender_id", session.user.id);
+          if (error) { save.disabled = false; status.textContent = `Message could not be edited: ${error.message}`; return; }
+          void renderThread();
+        });
       });
       if (message.sender_id === session.user.id && messageFeatures.deletion !== false) actionButton("Delete message", icons.trash, async () => {
         if (!window.confirm("Delete this message?")) return;

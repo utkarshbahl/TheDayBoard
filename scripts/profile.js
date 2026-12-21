@@ -1,10 +1,12 @@
-import { EXTERNAL_URLS } from "./config.js";
+import { EXTERNAL_URLS, WALLPAPER_THEMES } from "./config.js";
 import { supabase } from "./supabase.js";
 import {
+  applyWallpaperTheme,
   clearCachedProfile,
   getInitials,
   isSafeAvatarUrl,
   normalizeUsername,
+  normalizeWallpaperTheme,
   readCachedProfile,
   suggestUsernames,
   validateDisplayName,
@@ -52,6 +54,9 @@ const el = {
   usernameFeedback: document.querySelector("#usernameFeedback"),
   usernameSuggestions: document.querySelector("#usernameSuggestions"),
   usernameSuggestionsList: document.querySelector("#usernameSuggestionsList"),
+  wallpaperSection: document.querySelector("#wallpaperSection"),
+  wallpaperGrid: document.querySelector("#wallpaperThemeGrid"),
+  wallpaperMessage: document.querySelector("#wallpaperThemeMessage"),
   saveBtn: document.querySelector("#saveProfileBtn"),
   saveMessage: document.querySelector("#profileSaveMessage"),
   cropModal: document.querySelector("#avatarCropModal"),
@@ -82,11 +87,12 @@ if (params.get("setup") === "1" && el.kicker) {
 
 let currentSession = null;
 let googleAvatarUrl = "";
-let savedState = { displayName: "", username: "", avatarUrl: "" };
+let savedState = { displayName: "", username: "", avatarUrl: "", wallpaperTheme: "doodle" };
 let draftState = {
   displayName: "",
   username: "",
   avatarUrl: "",
+  wallpaperTheme: "doodle",
   pendingAvatarBlob: null,
   pendingAvatarDataUrl: "",
 };
@@ -109,11 +115,50 @@ function setAvatarVisual(imgNode, initialsNode, avatarUrl, initials) {
   }
 }
 
+function renderWallpaperThemes() {
+  if (!el.wallpaperGrid) return;
+  el.wallpaperGrid.replaceChildren(...WALLPAPER_THEMES.map((theme) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "wallpaper-theme-choice";
+    button.dataset.wallpaperChoice = theme.id;
+    button.setAttribute("aria-pressed", String(draftState.wallpaperTheme === theme.id));
+    const swatch = document.createElement("span");
+    swatch.className = "wallpaper-theme-swatch";
+    swatch.dataset.wallpaperSwatch = theme.id;
+    const label = document.createElement("span");
+    label.textContent = theme.label;
+    button.append(swatch, label);
+    button.addEventListener("click", () => void chooseWallpaperTheme(theme.id));
+    return button;
+  }));
+}
+
+async function chooseWallpaperTheme(themeId) {
+  draftState.wallpaperTheme = applyWallpaperTheme(themeId);
+  renderWallpaperThemes();
+  refreshPreview();
+  if (!currentSession) return;
+  const { error } = await supabase.from("user_profiles")
+    .update({ wallpaper_theme: draftState.wallpaperTheme })
+    .eq("id", currentSession.user.id);
+  if (error) {
+    el.wallpaperMessage.textContent = "Applied here — save your profile to keep it on other devices.";
+    el.wallpaperMessage.dataset.tone = "error";
+    return;
+  }
+  savedState.wallpaperTheme = draftState.wallpaperTheme;
+  el.wallpaperMessage.textContent = "Wallpaper saved to your profile.";
+  el.wallpaperMessage.dataset.tone = "success";
+  refreshPreview();
+}
+
 function isDirty() {
   return (
     draftState.displayName.trim() !== savedState.displayName ||
     normalizeUsername(draftState.username) !== savedState.username ||
     draftState.avatarUrl !== savedState.avatarUrl ||
+    draftState.wallpaperTheme !== savedState.wallpaperTheme ||
     Boolean(draftState.pendingAvatarBlob)
   );
 }
@@ -489,14 +534,14 @@ async function loadProfileForSession(session) {
   const cached = readCachedProfile(session.user.id);
   let { data: dbProfile, error } = await supabase
     .from("user_profiles")
-    .select("id, email, display_name, username, avatar_url, is_discoverable, updated_at")
+    .select("id, email, display_name, username, avatar_url, wallpaper_theme, is_discoverable, updated_at")
     .eq("id", session.user.id)
     .maybeSingle();
 
   if (error && error.code === "42703") {
     ({ data: dbProfile, error } = await supabase
       .from("user_profiles")
-      .select("id, email, display_name, username, avatar_url, updated_at")
+      .select("id, email, display_name, username, avatar_url, wallpaper_theme, updated_at")
       .eq("id", session.user.id)
       .maybeSingle());
   }
@@ -522,18 +567,24 @@ async function loadProfileForSession(session) {
     displayName: dbProfile?.display_name || "",
     username: dbProfile?.username ? normalizeUsername(dbProfile.username) : "",
     avatarUrl: dbProfile?.avatar_url || "",
+    wallpaperTheme: normalizeWallpaperTheme(dbProfile?.wallpaper_theme || cached?.wallpaper_theme),
   };
 
   draftState = {
     displayName: defaultName,
     username: defaultUsername,
     avatarUrl: defaultAvatar,
+    wallpaperTheme: savedState.wallpaperTheme,
     pendingAvatarBlob: null,
     pendingAvatarDataUrl: "",
   };
 
   el.displayNameInput.value = draftState.displayName;
   el.usernameInput.value = draftState.username;
+  const { data: wallpaperSetting } = await supabase.from("site_settings").select("value").eq("key", "wallpaper_themes_enabled").maybeSingle();
+  if (wallpaperSetting?.value === "false") { if (el.wallpaperSection) el.wallpaperSection.hidden = true; applyWallpaperTheme("doodle"); }
+  else applyWallpaperTheme(draftState.wallpaperTheme);
+  renderWallpaperThemes();
   const { data: codingProfile, error: codingProfileError } = await supabase
     .from("coding_profiles")
     .select("codeforces_handle, leetcode_username")
@@ -641,6 +692,7 @@ async function handleSave(event) {
       display_name: nameCheck.normalized,
       username: handleCheck.normalized,
       avatar_url: finalAvatarUrl || null,
+      wallpaper_theme: normalizeWallpaperTheme(draftState.wallpaperTheme),
     };
 
     let { data, error } = await supabase
@@ -671,11 +723,13 @@ async function handleSave(event) {
       displayName: data.display_name || nameCheck.normalized,
       username: normalizeUsername(data.username || handleCheck.normalized),
       avatarUrl: data.avatar_url || "",
+      wallpaperTheme: normalizeWallpaperTheme(data.wallpaper_theme || draftState.wallpaperTheme),
     };
     draftState = {
       displayName: savedState.displayName,
       username: savedState.username,
       avatarUrl: savedState.avatarUrl,
+      wallpaperTheme: savedState.wallpaperTheme,
       pendingAvatarBlob: null,
       pendingAvatarDataUrl: "",
     };

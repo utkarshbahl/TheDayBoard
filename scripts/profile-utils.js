@@ -1,4 +1,17 @@
+import { DEFAULT_WALLPAPER_THEME, STORAGE_KEYS, WALLPAPER_THEMES } from "./config.js";
+
 const PROFILE_CACHE_KEY = "dayboard-user-profile-v1";
+
+export function normalizeWallpaperTheme(value) {
+  return WALLPAPER_THEMES.some((theme) => theme.id === value) ? value : DEFAULT_WALLPAPER_THEME;
+}
+
+export function applyWallpaperTheme(value) {
+  const theme = normalizeWallpaperTheme(value);
+  document.documentElement.dataset.wallpaper = theme;
+  try { localStorage.setItem(STORAGE_KEYS.wallpaper, theme); } catch {}
+  return theme;
+}
 
 export const RESERVED_USERNAMES = new Set([
   "admin",
@@ -167,6 +180,7 @@ export function writeCachedProfile(userId, profile) {
         display_name: profile.display_name || "",
         username: profile.username || "",
         avatar_url: profile.avatar_url || "",
+        wallpaper_theme: normalizeWallpaperTheme(profile.wallpaper_theme),
         updated_at: profile.updated_at || new Date().toISOString(),
       }),
     );

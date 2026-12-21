@@ -51,3 +51,11 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 :root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-doodle278");--wallpaper-blur:3px;--wallpaper-tile:55vw;--wallpaper-veil:rgba(240,238,232,0)}
 html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-doodle278");--wallpaper-veil:rgba(10,10,12,.05)}
 @media(max-width:900px){:root{--wallpaper-tile:90vw}}
+/* Per-user wallpaper presets: one token set, light + dusk variants. */
+:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261221-doodle278") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--ok) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--red) 24%,var(--paper)),var(--paper))}
+html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261221-doodle278") center/cover}
+html[data-wallpaper="plain"]{--wallpaper-image:none;--wallpaper-blur:0px}
+html[data-wallpaper="sky"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper) 72%);--wallpaper-tile:100vw;--wallpaper-blur:0px}
+html[data-wallpaper="sage"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--ok) 34%,var(--paper)),var(--paper) 72%);--wallpaper-tile:100vw;--wallpaper-blur:0px}
+html[data-wallpaper="blush"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--red) 24%,var(--paper)),var(--paper) 72%);--wallpaper-tile:100vw;--wallpaper-blur:0px}
+:root{--msg-pane-gap:var(--msg-gap);--msg-pane-radius:var(--md-radius-large);--msg-composer-radius:var(--radius-pill);--msg-edit-width:320px;--wallpaper-swatch-height:calc(var(--space-12) + var(--space-4))}

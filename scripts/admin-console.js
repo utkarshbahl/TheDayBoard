@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-nav280";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-nav280";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-wall281";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-wall281";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-nav280";
+} from "./site-sections.js?v=20261221-wall281";
 import {
   getInitials,
   identityLabel,
@@ -17,7 +17,7 @@ import {
   validateDisplayName,
   validateUsername,
 } from "./profile-utils.js?v=20261221-username-labels";
-import "./brand.js?v=20261221-nav280";
+import "./brand.js?v=20261221-wall281";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
 import { TABLES, EXTERNAL_URLS, LISTENING } from "./config.js";
@@ -436,6 +436,9 @@ const FEATURE_PANELS = [
   { id: "home", label: "Home Page", blurb: "Home dashboard and first-visit experience.", toggles: [
     ["home_dashboard_enabled", "Campus dashboard", "Show the live meal / bus / laundry dashboard on Home."],
   ]},
+  { id: "wallpaper", label: "Wallpaper Themes", blurb: "Per-user preset wallpapers chosen in Profile.", toggles: [
+    ["wallpaper_themes_enabled", "Wallpaper themes enabled", "Let each user pick a preset wallpaper in Profile. Off returns everyone to Doodle."],
+  ]},
 ];
 
 function createFeaturePanels() {
@@ -532,6 +535,14 @@ async function loadFeaturePanel(id) {
   if (!config) return;
   const message = byId(`featureMessage-${id}`);
   try {
+    if (id === "wallpaper") {
+      const { data: stats } = await supabase.rpc("admin_wallpaper_theme_stats");
+      if (Array.isArray(stats) && message) {
+        message.textContent = stats.length
+          ? `In use: ${stats.map((row) => `${row.wallpaper_theme} ${row.users}`).join(" · ")}`
+          : "No wallpaper choices saved yet.";
+      }
+    }
     const keys = config.toggles.map(([key]) => key);
     if (keys.length) {
       const { data } = await supabase.from(TABLES.siteSettings).select("key, value").in("key", keys);

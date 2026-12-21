@@ -260,3 +260,23 @@ body.people-messages-page .conversation-item,body.people-messages-page .conversa
   }
   html.keyboard-open #messagesStatus { display: none; }
 }
+
+/* Two-pane tab layout (sidebar card + thread card), central tokens only */
+body.people-messages-page .messages-layout{gap:var(--msg-pane-gap);border:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.people-messages-page .people-sidebar,body.people-messages-page .message-thread{border:var(--border-width) solid var(--glass-border);border-radius:var(--msg-pane-radius);background:var(--glass-fill);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur-sm);-webkit-backdrop-filter:var(--glass-blur-sm)}
+body.people-messages-page .people-sidebar{border-right:var(--border-width) solid var(--glass-border);padding:var(--space-5) var(--space-4)}
+body.people-messages-page .message-thread{padding:var(--space-5)}
+body.people-messages-page .thread-heading{border-bottom:0;padding-bottom:var(--space-3)}
+body.people-messages-page .thread-actions button{border-radius:var(--radius-pill);padding:0 var(--space-4)}
+body.people-messages-page .conversation-item{border-radius:var(--radius-md)}
+body.people-messages-page .people-sidebar .people-search input,body.people-messages-page .conversation-tools input,body.people-messages-page .conversation-tools select{border-radius:var(--radius-pill)}
+body.people-messages-page .people-sidebar .people-search button{border-radius:var(--radius-pill)}
+body.people-messages-page .send-message-form{align-items:center;gap:var(--space-2);padding:var(--space-2);border:var(--border-width) solid var(--line);border-radius:var(--msg-composer-radius);background:var(--glass-fill)}
+body.people-messages-page .send-message-form textarea{border:0;background:transparent;box-shadow:none}
+body.people-messages-page .send-message-form .attachment-button{border-radius:var(--radius-pill)}
+body.people-messages-page .send-message-form button[type="submit"]{border-radius:var(--radius-pill);padding:0 var(--space-5)}
+.message-edit-form{display:grid;gap:var(--space-2);min-width:min(var(--msg-edit-width),70vw)}
+.message-edit-form textarea{width:100%;padding:var(--space-2) var(--space-3);border:var(--border-width) solid var(--line);border-radius:var(--radius-md);background:var(--glass-fill);color:var(--ink);font:var(--text-body)/1.4 var(--font-sans);resize:vertical}
+.message-edit-form button{justify-self:end;padding:var(--space-1) var(--space-3);border:0;border-radius:var(--radius-pill);background:transparent;color:inherit;font:700 var(--text-sm) var(--font-sans);cursor:pointer}
+.message-edit-form button[type="submit"]{background:var(--bubble-mine-bg);color:var(--bubble-mine-ink)}
+@media(max-width:700px){body.people-messages-page .message-thread{padding:var(--space-4)}}

@@ -42,7 +42,17 @@ export const STORAGE_KEYS = {
   // laundry token), so the home page does not re-POST it on every load.
   pushSync: "thedayboard-push-sync-v1",
   swLastUpdateCheck: "thedayboard-sw-update-check-v1",
+  wallpaper: "thedayboard-wallpaper-theme-v1",
 };
+// Per-user wallpaper presets (visuals live in styles/tokens.css).
+export const WALLPAPER_THEMES = [
+  { id: "doodle", label: "Doodle" },
+  { id: "plain", label: "Plain" },
+  { id: "sky", label: "Sky" },
+  { id: "sage", label: "Sage" },
+  { id: "blush", label: "Blush" },
+];
+export const DEFAULT_WALLPAPER_THEME = "doodle";
 // Web push (client side; server limits/TTLs live in api/push.js PUSH).
 // One global opt-in per device covers laundry readiness, direct
 // messages and admin broadcasts. There is no mess/meal push: meal
@@ -227,5 +237,5 @@ export const GAMES = {
 export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000 };
 export const LIMITS = { messagePageSize: 50, searchResults: 20 };
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, STORAGE_KEYS, TIMEOUTS, LIMITS, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, STORAGE_KEYS, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, TIMEOUTS, LIMITS, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }
