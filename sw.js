@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v305";
+const CACHE_NAME = "thedayboard-offline-v306";
 const OFFLINE_URL = "/offline";
 // Core shell only: precaching every page/feature (~780KB) competed with the
 // first page load. Other pages/assets are runtime-cached on first visit
@@ -11,20 +11,20 @@ const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = [
   "/",
   OFFLINE_URL,
-  "/styles/tokens.css?v=20261221-toast305",
-  "/styles/styles.css?v=20261221-toast305",
-  "/styles/material.css?v=20261221-toast305",
+  "/styles/tokens.css?v=20261221-icon306",
+  "/styles/styles.css?v=20261221-icon306",
+  "/styles/material.css?v=20261221-icon306",
   "/styles/home.css?v=20261221-glow360",
-  "/styles/nav-rail.css?v=20261221-toast305",
+  "/styles/nav-rail.css?v=20261221-icon306",
   "/styles/offline-prompt.css?v=20261221-fullwidth",
-  "/assets/thedayboard-logo-square.svg?v=20261221-toast305",
-  "/assets/thedayboard-logo-pill.svg?v=20261221-toast305",
-  "/scripts/offline-prompt.js?v=20261221-toast305",
-  "/scripts/nav.js?v=20261221-toast305",
+  "/assets/thedayboard-logo-square.svg?v=20261221-icon306",
+  "/assets/thedayboard-logo-pill.svg?v=20261221-icon306",
+  "/scripts/offline-prompt.js?v=20261221-icon306",
+  "/scripts/nav.js?v=20261221-icon306",
   "/scripts/site-config.js",
   "/scripts/site-chrome.js?v=1",
-  "/scripts/site-shell.js?v=20261221-toast305",
-  "/scripts/site-sections.js?v=20261221-toast305",
+  "/scripts/site-shell.js?v=20261221-icon306",
+  "/scripts/site-sections.js?v=20261221-icon306",
   "/scripts/supabase.js",
   "/scripts/config.js",
   "/scripts/home-dashboard.js?v=20261220-frosted",
@@ -131,8 +131,8 @@ self.addEventListener("push", (event) => {
     }
     await self.registration.showNotification(title, {
       body,
-      icon: new URL("/api/app-icon?size=192", self.location.origin).href,
-      badge: new URL("/api/app-icon?size=192", self.location.origin).href,
+      icon: new URL("/api/app-icon?size=192&v=20261221-icon306", self.location.origin).href,
+      badge: new URL("/api/app-icon?size=192&v=20261221-icon306", self.location.origin).href,
       tag: String(payload.tag || `dayboard-${payload.type || "update"}`).slice(0, 100),
       data: { url: `${target.pathname}${target.search}${target.hash}` },
     });

@@ -18,6 +18,12 @@ export default function handler(request, response) {
   const png = Buffer.from(ICONS[size], "base64");
   response.setHeader("Content-Type", "image/png");
   response.setHeader("Content-Length", png.length);
-  response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  response.setHeader("Access-Control-Allow-Origin", "*");
+  // Immutable only when the caller pinned a version (?v=...): the old
+  // unversioned URL was cached immutable for a year on phones, so the
+  // new logo never appeared on fresh home-screen installs.
+  response.setHeader("Cache-Control", request.query?.v
+    ? "public, max-age=31536000, immutable"
+    : "public, max-age=0, must-revalidate");
   return response.status(200).send(png);
 }
