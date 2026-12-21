@@ -52,7 +52,6 @@ const pageNoticeMap = {
   "/laundry": "laundry_notice",
   "/bus-timings": "bus_notice",
   "/placements": "placements_notice",
-  "/eateries": "eateries_notice",
 };
 
 const showPageNotice = (settings = {}) => {

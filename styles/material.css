@@ -45,26 +45,20 @@ code, pre, kbd, .section-kicker {
 /* Unified Page Shell & Header Typography */
 .home-page,
 .clubs-page,
-.eateries-page,
 .lostfound-page,
 .placements-page,
-.opinions-page,
 .profile-page,
 .curriculum-page,
-.map-page,
 .service-page {
   padding-top: 38px;
   padding-bottom: 84px;
 }
 
 .clubs-heading h1,
-.eateries-heading h1,
 .other-heading h1,
 .placements-heading h1,
-.opinions-heading h1,
 .profile-header h1,
 .curriculum-page .curriculum-heading h1,
-.map-heading h1,
 .service-heading h1,
 .people-heading h1 {
   font-family: var(--font-sans);
@@ -84,13 +78,10 @@ code, pre, kbd, .section-kicker {
 @media (max-width: 700px) {
   .home-page,
   .clubs-page,
-  .eateries-page,
   .lostfound-page,
   .placements-page,
-  .opinions-page,
   .profile-page,
   .curriculum-page,
-  .map-page,
   .service-page {
     padding-top: 26px;
     padding-bottom: 64px;
@@ -331,15 +322,12 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 .next-bus,
 .bus-live,
 .course-panel,
-.map-frame,
 .menu-day-card,
 .route-group,
 .signin-card,
 .section-unavailable,
 .club-card,
 .clubs-pulse > div,
-.survey-card,
-.survey-choice,
 .profile-id-card,
 .profile-form-card,
 .crop-modal-card,
@@ -348,7 +336,6 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 .laundry-admin-live-card,
 .laundry-admin-controls-card,
 .page-notices-card,
-.survey-result-card,
 .admin-modal-card,
 .admin-promote-card,
 .analytics-panel,
@@ -365,7 +352,6 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 .placement-stat,
 .placement-toolbar,
 .placement-record,
-.eatery-card,
 .people-search,
 .people-result,
 .messages-layout,
@@ -382,7 +368,6 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 }
 
 .dashboard-card,
-.survey-choice,
 .quick-access-link,
 .placement-record,
 .admin-pulse-card,
@@ -401,7 +386,6 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
   .analytics-panel,
   .lf-form-card,
   .lf-item-card,
-  .survey-card,
   .club-card,
   .messages-layout,
   .laundry-watcher-card,
@@ -418,7 +402,6 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 .club-card,
 .placement-record,
 .placement-stat,
-.survey-choice,
 .route-group,
 .offline-page-links a,
 .quick-access-link {
@@ -430,7 +413,6 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 .club-card:hover,
 .placement-record:hover,
 .placement-stat:hover,
-.survey-choice:hover,
 .route-group:hover,
 .offline-page-links a:hover,
 .quick-access-link:hover {
@@ -451,7 +433,6 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 .next-meal-card,
 .staff-section,
 .academic-calendar,
-.eatery-card-featured,
 .sgpa-result,
 .service-card-featured {
   border: 1px solid color-mix(in srgb,var(--white) 16%,transparent);
@@ -467,7 +448,6 @@ html[data-theme="dusk"] .token-card,
 html[data-theme="dusk"] .next-meal-card,
 html[data-theme="dusk"] .staff-section,
 html[data-theme="dusk"] .academic-calendar,
-html[data-theme="dusk"] .eatery-card-featured,
 html[data-theme="dusk"] .sgpa-result,
 html[data-theme="dusk"] .service-card-featured {
   border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--glass-border));
@@ -555,14 +535,10 @@ select:-webkit-autofill {
 .signin-google,
 .profile-save-btn,
 .admin-primary-btn,
-.map-directions,
-.survey-publish,
-.survey-submit,
 .calendar-link,
 .lf-submit,
 .lf-report-toggle,
 .laundry-watcher-save,
-.eatery-menu-link,
 .people-search button,
 .people-result button,
 .send-message-form button,
@@ -580,14 +556,10 @@ html[data-theme="dusk"] .panel button:not(#signOut),
 html[data-theme="dusk"] .signin-google,
 html[data-theme="dusk"] .profile-save-btn,
 html[data-theme="dusk"] .admin-primary-btn,
-html[data-theme="dusk"] .map-directions,
-html[data-theme="dusk"] .survey-publish,
-html[data-theme="dusk"] .survey-submit,
 html[data-theme="dusk"] .calendar-link:not(.calendar-link-secondary),
 html[data-theme="dusk"] .lf-submit,
 html[data-theme="dusk"] .lf-report-toggle,
 html[data-theme="dusk"] .laundry-watcher-save,
-html[data-theme="dusk"] .eatery-menu-link,
 html[data-theme="dusk"] .people-search button,
 html[data-theme="dusk"] .people-result button,
 html[data-theme="dusk"] .send-message-form button,
@@ -596,9 +568,6 @@ html[data-theme="dusk"] .send-message-form button,
 .signin-google:hover,
 .profile-save-btn:hover:not(:disabled),
 .admin-primary-btn:hover,
-.map-directions:hover,
-.survey-publish:hover,
-.survey-submit:hover,
 .calendar-link:hover,
 .lf-submit:hover:not(:disabled),
 .lf-report-toggle:hover,
@@ -614,7 +583,6 @@ html[data-theme="dusk"] .send-message-form button,
 .toggle-button,
 .club-filter,
 .lf-filters button,
-.eatery-tab,
 .academic-view-tab {
   border-color: var(--glass-border-subtle);
   background: var(--glass-fill);
@@ -629,7 +597,6 @@ html[data-theme="dusk"] .send-message-form button,
 .users-filter-tab.is-active,
 .mess-meal-tab.is-active,
 .club-filter.is-active,
-.eatery-tab.is-active,
 .lf-filters button[aria-pressed="true"] {
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);
@@ -643,7 +610,6 @@ html[data-theme="dusk"] .academic-view-tab.is-active,
 html[data-theme="dusk"] .users-filter-tab.is-active,
 html[data-theme="dusk"] .mess-meal-tab.is-active,
 html[data-theme="dusk"] .club-filter.is-active,
-html[data-theme="dusk"] .eatery-tab.is-active,
 html[data-theme="dusk"] .lf-filters button[aria-pressed="true"] {
   background: var(--accent) !important;
   color: var(--active-ink) !important;
@@ -1075,8 +1041,7 @@ footer,
 }
 
 /* Admin Controls & Switches */
-.admin-page .settings-toggle-card,
-.admin-page .survey-toggle-card {
+.admin-page .settings-toggle-card{
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr);
   align-items: center;
@@ -1089,8 +1054,7 @@ footer,
   background: var(--glass-fill);
   box-shadow: var(--glass-highlight);
 }
-.admin-page .settings-toggle-card > .toggle-button,
-.admin-page .survey-toggle-card > .toggle-button {
+.admin-page .settings-toggle-card > .toggle-button{
   position: relative;
   display: block;
   grid-column: 1;
@@ -1109,8 +1073,7 @@ footer,
   line-height: 0;
   box-shadow: none;
 }
-.admin-page .settings-toggle-card > .toggle-button::before,
-.admin-page .survey-toggle-card > .toggle-button::before {
+.admin-page .settings-toggle-card > .toggle-button::before{
   content: "";
   position: absolute;
   top: 50%;
@@ -1125,32 +1088,25 @@ footer,
   transform: translateY(-50%);
   transition: left .18s ease, width .18s ease, height .18s ease, background .18s ease;
 }
-.admin-page .settings-toggle-card > .toggle-button[data-checked="true"],
-.admin-page .survey-toggle-card > .toggle-button[data-checked="true"] {
+.admin-page .settings-toggle-card > .toggle-button[data-checked="true"]{
   border-color: var(--accent);
   background: var(--accent);
   color: transparent;
 }
-.admin-page .settings-toggle-card > .toggle-button[data-checked="true"]::before,
-.admin-page .survey-toggle-card > .toggle-button[data-checked="true"]::before {
+.admin-page .settings-toggle-card > .toggle-button[data-checked="true"]::before{
   left: 25px;
   width: 24px;
   height: 24px;
   background: var(--glass-fill);
 }
-.admin-page .settings-toggle-card > span,
-.admin-page .survey-toggle-card > span { grid-column: 2; grid-row: 1; min-width: 0; }
-.admin-page .settings-toggle-card strong,
-.admin-page .survey-toggle-card strong { color: var(--ink); font-size: 13px; line-height: 1.35; }
-.admin-page .settings-toggle-card small,
-.admin-page .survey-toggle-card small { color: var(--muted); font-size: 12px; line-height: 1.45; }
-html[data-theme="dusk"] .admin-page .settings-toggle-card > .toggle-button[data-checked="true"],
-html[data-theme="dusk"] .admin-page .survey-toggle-card > .toggle-button[data-checked="true"] {
+.admin-page .settings-toggle-card > span{ grid-column: 2; grid-row: 1; min-width: 0; }
+.admin-page .settings-toggle-card strong{ color: var(--ink); font-size: 13px; line-height: 1.35; }
+.admin-page .settings-toggle-card small{ color: var(--muted); font-size: 12px; line-height: 1.45; }
+html[data-theme="dusk"] .admin-page .settings-toggle-card > .toggle-button[data-checked="true"]{
   background: var(--accent) !important;
   border-color: var(--accent) !important;
 }
-html[data-theme="dusk"] .admin-page .settings-toggle-card > .toggle-button[data-checked="false"],
-html[data-theme="dusk"] .admin-page .survey-toggle-card > .toggle-button[data-checked="false"] {
+html[data-theme="dusk"] .admin-page .settings-toggle-card > .toggle-button[data-checked="false"]{
   background: var(--surface-muted) !important;
   border-color: var(--muted) !important;
 }
@@ -1164,7 +1120,6 @@ html[data-theme="dusk"] .admin-page .survey-toggle-card > .toggle-button[data-ch
 }
 .admin-page .settings-admin-message { flex: 1 1 100%; }
 .admin-page .admin-data-actions,
-.admin-page .survey-result-actions,
 .admin-page .admin-modal-actions,
 .admin-page .mess-admin-actions,
 .admin-page .curriculum-admin-actions {
@@ -1178,8 +1133,6 @@ html[data-theme="dusk"] .admin-page .survey-toggle-card > .toggle-button[data-ch
 .admin-page .admin-secondary-btn,
 .admin-page .admin-ghost-link,
 .admin-page .admin-data-actions button,
-.admin-page .survey-result-actions button,
-.admin-page .survey-admin-action,
 .admin-page .admin-modal-actions button,
 .admin-page .admin-section-nav button,
 .admin-page .admin-section-select,
@@ -1216,8 +1169,6 @@ html[data-theme="dusk"] .admin-page .curriculum-admin-actions #curriculumAdminSa
 .admin-page .admin-primary-btn:hover,
 .admin-page .admin-secondary-btn:hover,
 .admin-page .admin-data-actions button:hover,
-.admin-page .survey-result-actions button:hover,
-.admin-page .survey-admin-action:hover,
 .admin-page .admin-modal-actions button:hover,
 .admin-page .mess-admin-actions button:hover,
 .admin-page .curriculum-admin-actions button:hover {
@@ -1225,12 +1176,9 @@ html[data-theme="dusk"] .admin-page .curriculum-admin-actions #curriculumAdminSa
   box-shadow: var(--glass-shadow);
 }
 @media (max-width: 700px) {
-  .admin-page .settings-toggle-card,
-  .admin-page .survey-toggle-card { grid-template-columns: 48px minmax(0, 1fr); padding: 14px; gap: var(--space-2) var(--space-3); }
-  .admin-page .settings-toggle-card > .toggle-button,
-  .admin-page .survey-toggle-card > .toggle-button { width: 48px; min-width: 48px; }
-  .admin-page .settings-toggle-card > .toggle-button[data-checked="true"]::before,
-  .admin-page .survey-toggle-card > .toggle-button[data-checked="true"]::before { left: 21px; }
+  .admin-page .settings-toggle-card{ grid-template-columns: 48px minmax(0, 1fr); padding: 14px; gap: var(--space-2) var(--space-3); }
+  .admin-page .settings-toggle-card > .toggle-button{ width: 48px; min-width: 48px; }
+  .admin-page .settings-toggle-card > .toggle-button[data-checked="true"]::before{ left: 21px; }
   .admin-page .settings-admin-actions { justify-content: flex-start; }
   .admin-page .admin-modal-actions { justify-content: flex-end; }
 }
@@ -1294,7 +1242,6 @@ body .site-footer-update{
 
 /* --- Spacing: stacked surfaces never touch --- */
 .settings-toggle-card + .settings-toggle-card,
-.survey-toggle-card + .survey-toggle-card,
 .feature-admin > * + *,
 .admin-panel-heading + *,
 .settings-group + .settings-group{margin-top:var(--space-3)}
@@ -1313,7 +1260,6 @@ body .lf-form-card,
 body .lf-item-card,
 body .lf-report-cta,
 body .club-card,
-body .eatery-card,
 body .dashboard-card,
 body .desk-card,
 body .admin-pulse-card,
@@ -1321,8 +1267,6 @@ body .admin-modal-card,
 body .crop-modal-card,
 body .profile-form-card,
 body .profile-id-card,
-body .survey-card,
-body .survey-result-card,
 body .page-notices-card,
 body .laundry-admin-controls-card,
 body .laundry-admin-live-card,
@@ -1330,8 +1274,7 @@ body .campus-dropdown,
 body .menu-day-card,
 body .route-group,
 body .notice-card,
-body .settings-toggle-card,
-body .survey-toggle-card{
+body .settings-toggle-card{
   -webkit-backdrop-filter:var(--glass-blur);
   backdrop-filter:var(--glass-blur);
   border-radius:var(--radius-lg,20px);
@@ -1346,7 +1289,6 @@ html[data-theme="dusk"] body .lf-form-card,
 html[data-theme="dusk"] body .lf-item-card,
 html[data-theme="dusk"] body .lf-report-cta,
 html[data-theme="dusk"] body .club-card,
-html[data-theme="dusk"] body .eatery-card,
 html[data-theme="dusk"] body .dashboard-card,
 html[data-theme="dusk"] body .desk-card,
 html[data-theme="dusk"] html[data-theme="dusk"] body .admin-pulse-card,
@@ -1354,8 +1296,6 @@ html[data-theme="dusk"] body .admin-modal-card,
 html[data-theme="dusk"] body .crop-modal-card,
 html[data-theme="dusk"] body .profile-form-card,
 html[data-theme="dusk"] body .profile-id-card,
-html[data-theme="dusk"] body .survey-card,
-html[data-theme="dusk"] body .survey-result-card,
 html[data-theme="dusk"] body .page-notices-card,
 html[data-theme="dusk"] body .laundry-admin-controls-card,
 html[data-theme="dusk"] body .laundry-admin-live-card,
@@ -1363,8 +1303,7 @@ html[data-theme="dusk"] body .campus-dropdown,
 html[data-theme="dusk"] body .menu-day-card,
 html[data-theme="dusk"] body .route-group,
 html[data-theme="dusk"] body .notice-card,
-html[data-theme="dusk"] body .settings-toggle-card,
-html[data-theme="dusk"] body .survey-toggle-card{
+html[data-theme="dusk"] body .settings-toggle-card{
   box-shadow:var(--glass-liquid-highlight),var(--glass-shadow);
 }
 
@@ -1384,7 +1323,7 @@ html,body{overflow-x:clip}
 @media(max-width:700px){
   .wrap{padding-left:18px;padding-right:18px}
   body .nav{gap:10px}
-  .settings-toggle-card,.survey-toggle-card{padding:14px}
+  .settings-toggle-card{padding:14px}
   .admin-panel-heading{flex-wrap:wrap;gap:var(--space-3)}
 }
 
@@ -1542,7 +1481,6 @@ body .toggle-button:disabled { opacity: .55; cursor: wait; }
 
 /* Admin toggle cards: labelled pill (no switch knob / tick box), text left, pill right */
 body.admin-page .settings-toggle-card,
-body.admin-page .survey-toggle-card,
 body .feature-admin .settings-toggle-grid .settings-toggle-card {
   display: flex;
   flex-wrap: wrap;
@@ -1550,14 +1488,12 @@ body .feature-admin .settings-toggle-grid .settings-toggle-card {
   gap: var(--toggle-card-gap);
 }
 body.admin-page .settings-toggle-card > span,
-body.admin-page .survey-toggle-card > span,
 body.admin-page .settings-toggle-card > div {
   order: 1;
   flex: 1 1 var(--toggle-text-basis);
   min-width: min(var(--toggle-text-basis), 100%);
 }
 body.admin-page .settings-toggle-card > .toggle-button,
-body.admin-page .survey-toggle-card > .toggle-button,
 body.admin-page .toggle-button {
   position: static;
   order: 2;
@@ -1571,8 +1507,7 @@ body.admin-page .toggle-button {
   line-height: 1.2;
 }
 body.admin-page .toggle-button::before,
-body.admin-page .settings-toggle-card > .toggle-button::before,
-body.admin-page .survey-toggle-card > .toggle-button::before { content: none; }
+body.admin-page .settings-toggle-card > .toggle-button::before{ content: none; }
 body.admin-page .toggle-button[data-checked="true"]::after { content: "On"; opacity: .72; font-weight: 800; }
 body.admin-page .toggle-button[data-checked="false"]::after { content: "Off"; opacity: .72; font-weight: 800; }
 
@@ -1588,8 +1523,7 @@ body .quick-nav-toggle {
   body .theme-toggle,
   body .push-notifications-toggle,
   body .quick-nav-toggle { min-height: var(--toggle-nav-height-mobile); height: var(--toggle-nav-height-mobile); padding: var(--space-1) var(--space-3); }
-  body.admin-page .settings-toggle-card > .toggle-button,
-  body.admin-page .survey-toggle-card > .toggle-button { margin-left: 0; }
+  body.admin-page .settings-toggle-card > .toggle-button{ margin-left: 0; }
 }
 @media (max-width: 560px) {
   body .theme-toggle { width: var(--toggle-nav-height-mobile); padding: 0; }
@@ -1637,7 +1571,6 @@ body .split-check input[type="checkbox"]:checked::before {
 
 /* Admin pill toggles: outrank legacy switch/tick-box rules in admin-console.css */
 body.admin-page .settings-toggle-card > .toggle-button,
-body.admin-page .survey-toggle-card > .toggle-button,
 body.admin-page .toggle-button {
   display: inline-flex;
   align-items: center;
@@ -1650,30 +1583,25 @@ body.admin-page .toggle-button {
   color: var(--ink);
 }
 body.admin-page .settings-toggle-card > .toggle-button[data-checked="true"],
-body.admin-page .survey-toggle-card > .toggle-button[data-checked="true"],
 body.admin-page .toggle-button[data-checked="true"] {
   background: var(--md-primary-container) !important;
   border-color: color-mix(in srgb, var(--accent) 58%, transparent) !important;
   color: var(--md-on-primary-container) !important;
 }
 body.admin-page .settings-toggle-card > .toggle-button[data-checked="false"],
-body.admin-page .survey-toggle-card > .toggle-button[data-checked="false"],
 body.admin-page .toggle-button[data-checked="false"] {
   background: transparent !important;
   border-color: color-mix(in srgb, var(--muted) 42%, transparent) !important;
   color: var(--muted) !important;
 }
 body.admin-page .settings-toggle-card > .toggle-button[data-checked="true"]:hover,
-body.admin-page .survey-toggle-card > .toggle-button[data-checked="true"]:hover,
-body.admin-page .settings-toggle-card > .toggle-button[data-checked="false"]:hover,
-body.admin-page .survey-toggle-card > .toggle-button[data-checked="false"]:hover {
+body.admin-page .settings-toggle-card > .toggle-button[data-checked="false"]:hover{
   background:transparent;
   border-color: var(--accent) !important;
   color: var(--ink) !important;
 }
 body .settings-toggle-card > .admin-danger-btn { order: 2; margin-left: auto; }
 html[data-theme="dusk"] body.admin-page .settings-toggle-card > .toggle-button[data-checked="true"],
-html[data-theme="dusk"] body.admin-page .survey-toggle-card > .toggle-button[data-checked="true"],
 html[data-theme="dusk"] body.admin-page .toggle-button[data-checked="true"],
 html[data-theme="dusk"] body .visibility-toggle[data-is-public="true"] {
   background: var(--md-primary-container) !important;
@@ -1681,7 +1609,6 @@ html[data-theme="dusk"] body .visibility-toggle[data-is-public="true"] {
   color: var(--md-on-primary-container) !important;
 }
 html[data-theme="dusk"] body.admin-page .settings-toggle-card > .toggle-button[data-checked="false"],
-html[data-theme="dusk"] body.admin-page .survey-toggle-card > .toggle-button[data-checked="false"],
 html[data-theme="dusk"] body.admin-page .toggle-button[data-checked="false"],
 html[data-theme="dusk"] body .visibility-toggle[data-is-public="false"] {
   background: transparent !important;
@@ -1694,9 +1621,7 @@ html[data-theme="dusk"] body .visibility-toggle[data-is-public="false"] {
    Destructive stays red, neutral stays grey. */
 body .admin-primary-btn,
 body .split-primary-btn,
-body .profile-save-btn,
-body .survey-publish,
-body .survey-submit {
+body .profile-save-btn{
   border: 1px solid var(--constructive-border);
   border-radius: var(--radius-pill);
   background: var(--constructive-bg);
@@ -1706,9 +1631,7 @@ body .survey-submit {
 }
 body .admin-primary-btn:hover:not(:disabled),
 body .split-primary-btn:hover:not(:disabled),
-body .profile-save-btn:hover:not(:disabled),
-body .survey-publish:hover:not(:disabled),
-body .survey-submit:hover:not(:disabled) {
+body .profile-save-btn:hover:not(:disabled){
   background: color-mix(in srgb, var(--constructive) 20%, transparent);
   border-color: var(--constructive);
   color: var(--constructive);
@@ -1766,7 +1689,7 @@ body .push-notifications-toggle{max-width:none;overflow:visible;flex:0 0 auto} /
 
 /* Clear liquid glass, wider extent: explicit surfaces only, grey scheme kept.
    Stronger blur/translucency/highlight via tokens; text stays on --ink. */
-.nav,.campus-dropdown,.dayboard-quick-nav,.dashboard-card,.service-card,.notice-card,.panel,.signin-card,.course-panel,.landmark-card,.menu-day-card,.route-group,.map-frame,.campus-trigger,.menu-toggle,.filter-tab,.semester-tab,.footer-linkedin{
+.nav,.campus-dropdown,.dayboard-quick-nav,.dashboard-card,.service-card,.notice-card,.panel,.signin-card,.course-panel,.menu-day-card,.route-group,.campus-trigger,.menu-toggle,.filter-tab,.semester-tab,.footer-linkedin{
   background:var(--glass-fill);
   border-color:var(--glass-border);
   box-shadow:var(--glass-highlight),var(--glass-shadow);
@@ -1784,19 +1707,18 @@ body .nav,body .dayboard-quick-nav{background:var(--nav-glass-fill);background-i
    scaled to the element so content behind actually shows through. */
 body .dayboard-quick-nav{-webkit-backdrop-filter:var(--rail-glass-blur);backdrop-filter:var(--rail-glass-blur)}
 @supports not (backdrop-filter:var(--glass-blur)){
-  .nav,.campus-dropdown,.dayboard-quick-nav,.dashboard-card,.service-card,.notice-card,.panel,.signin-card,.course-panel,.landmark-card,.menu-day-card,.route-group,.map-frame,.campus-trigger,.menu-toggle,.filter-tab,.semester-tab,.footer-linkedin{background:var(--glass-fill)}
+  .nav,.campus-dropdown,.dayboard-quick-nav,.dashboard-card,.service-card,.notice-card,.panel,.signin-card,.course-panel,.menu-day-card,.route-group,.campus-trigger,.menu-toggle,.filter-tab,.semester-tab,.footer-linkedin{background:var(--glass-fill)}
 }
 
 /* Rounder edges everywhere: radius tokens increased in tokens.css;
    these explicit surfaces had hardcoded radii, now token-driven. */
 body .nav,body .dayboard-quick-nav{border-radius:var(--radius-xl)}
-body .service-card,body .signin-card,body .split-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .eatery-card,body .dashboard-card,body .desk-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .survey-card,body .survey-result-card,body .page-notices-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .landmark-card,body .map-frame,body .people-search,body .people-result,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
+body .service-card,body .signin-card,body .split-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .dashboard-card,body .desk-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .page-notices-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .people-search,body .people-result,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
 body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{border-radius:var(--radius-md)}
 
 /* Concentric segmented controls: outer radius = inner pill radius + padding */
 .academic-view-switch{border-radius:var(--radius-pill)!important}
-.academic-view-tab,.eatery-tab{border-radius:var(--radius-pill)!important}
-.eatery-tabs{border-radius:var(--radius-pill)!important}
+.academic-view-tab{border-radius:var(--radius-pill)!important}
 .campus-dropdown{border-radius:calc(var(--radius-md) + 9px)!important}
 .campus-nav-link{border-radius:var(--radius-md)!important}
 
@@ -1805,27 +1727,26 @@ body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),b
    this covers inputs and former dark-slab headers/cards. Semantic
    primary/active/destructive/constructive controls keep solid fills. */
 body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{background:var(--glass-fill);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-body .course-panel-heading,body .menu-day-header,body .route-group-header,body .schedule thead th,body .menu thead th,body .grade-tracker-table th,body .curriculum-compare-side>header,body .token-card,body .next-meal-card,body .sgpa-result,body .staff-section,body .academic-calendar,body .eatery-card-featured,body .service-card-featured,body .notice-card-featured,body .message-bubble.is-mine,body .date-tooltip{background:var(--glass-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-body .admin-modal-card,body .people-search,body .people-result,body .message-bubble,body .conversation-item,body .split-card,body .survey-card,body .club-card,body .eatery-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .course-panel-heading,body .menu-day-header,body .route-group-header,body .schedule thead th,body .menu thead th,body .grade-tracker-table th,body .curriculum-compare-side>header,body .token-card,body .next-meal-card,body .sgpa-result,body .staff-section,body .academic-calendar,body .service-card-featured,body .notice-card-featured,body .message-bubble.is-mine,body .date-tooltip{background:var(--glass-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .admin-modal-card,body .people-search,body .people-result,body .message-bubble,body .conversation-item,body .split-card,body .club-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 
 /* Overlays: clear glass, stronger blur + slight opacity for readable text */
 html body .campus-dropdown,html body .cmdk-dialog,html body .admin-modal-card,html body .crop-modal-card,html body .dayboard-message-toast,html body .dayboard-quick-nav .dayboard-nav-label,html body .date-tooltip,html body .message-actions summary,html body .message-actions button{background:var(--glass-overlay-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur-overlay);backdrop-filter:var(--glass-blur-overlay)}
 /* Unify card blur with nav (was 18px override) */
-html body .dashboard-card,html body .service-card,html body .signin-card,html body .panel,html body .notice-card,html body .menu-day-card,html body .route-group,html body .split-card,html body .club-card,html body .eatery-card,html body .survey-card,html body .settings-toggle-card,html body .survey-toggle-card{-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+html body .dashboard-card,html body .service-card,html body .signin-card,html body .panel,html body .notice-card,html body .menu-day-card,html body .route-group,html body .split-card,html body .club-card,html body .settings-toggle-card{-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 
 /* Nested glass: inner cards inside a glass panel must NOT stack tint+blur
    (that reads as grey). Transparent fill, border + edge highlight only.
    Hover uses black tint in dusk, never grey. */
 html body .academic-calendar .date-month,
 html body .academic-calendar .dates-summary>*,
-html body .panel .notice-card,html body .panel .landmark-card,
+html body .panel .notice-card,
 html body .panel .menu-day-card,html body .panel .route-group,
-html body .panel .settings-toggle-card,html body .panel .survey-toggle-card,
+html body .panel .settings-toggle-card,
 html body .course-panel .course-panel-heading,
 html body .menu-day-card .menu-day-header,
 html body .route-group .route-group-header,
 html body .split-card .split-balance-row,html body .split-card .split-expense-row,
-html body .survey-card .survey-choice,
 html body .people-search .conversation-item,html body .message-bubble,
 html body .admin-modal-card .admin-pulse-card,
 html body .signin-card input,html body .panel input,html body .panel select,html body .panel textarea,
@@ -1833,8 +1754,7 @@ html body .split-card input,html body .split-card select,html body .split-card t
   background:var(--glass-inner);border-color:var(--glass-border);
   box-shadow:var(--glass-highlight);
   -webkit-backdrop-filter:none;backdrop-filter:none}
-html body .people-search .conversation-item:hover,
-html body .survey-card .survey-choice:hover{background:var(--glass-inner-hover)}
+html body .people-search .conversation-item:hover{background:var(--glass-inner-hover)}
 
 /* Concentric nested panels: outer radius = inner radius + padding */
 html body .campus-dashboard{border-radius:calc(var(--radius-md) + 22px)}
@@ -1903,7 +1823,7 @@ html body .dayboard-quick-nav a[aria-current="page"] svg{color:var(--sky-deep)}
 html body .campus-dropdown.in-flow .campus-nav-link[aria-current=page]{background:transparent;color:var(--sky-deep);border-color:transparent}
 .campus-link-icon{color:var(--sky-deep)}
 /* Selected tabs/pills */
-html body .filter-tab.is-active,html body .semester-tab.is-active,html body .filter-tab.active,html body .semester-tab.active,html body .academic-view-tab.is-active,html body .users-filter-tab.is-active,html body .mess-meal-tab.is-active,html body .club-filter.is-active,html body .eatery-tab.is-active{background:var(--sky);color:var(--sky-ink);border-color:transparent;font-weight:800}
+html body .filter-tab.is-active,html body .semester-tab.is-active,html body .filter-tab.active,html body .semester-tab.active,html body .academic-view-tab.is-active,html body .users-filter-tab.is-active,html body .mess-meal-tab.is-active,html body .club-filter.is-active{background:var(--sky);color:var(--sky-ink);border-color:transparent;font-weight:800}
 /* Kicker dot */
 .section-kicker{display:flex;align-items:center;gap:var(--space-2)}
 .section-kicker::before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--sky)}
@@ -1939,7 +1859,7 @@ main{animation:dayboard-page-in var(--motion-page) var(--ease-out) both}
 button,a,summary,[role="button"]{transition:transform var(--motion-fast) var(--ease-out),opacity var(--motion-fast) var(--ease-out)}
 button:active,summary:active,[role="button"]:active{transform:scale(var(--tap-scale))}
 .nav-links a:active,.dayboard-quick-nav a:active,.campus-nav-link:active{transform:scale(var(--tap-scale))}
-.dashboard-card:active,.service-card:active,.club-card:active,.survey-choice:active,.route-group:active{transform:scale(var(--card-tap-scale))}
+.dashboard-card:active,.service-card:active,.club-card:active,.route-group:active{transform:scale(var(--card-tap-scale))}
 @media(hover:hover) and (pointer:fine){
   .dashboard-card,.service-card,.club-card{transition:transform var(--motion-base) var(--ease-out),opacity var(--motion-base) var(--ease-out)}
   .dashboard-card:hover,.service-card:hover,.club-card:hover{transform:translateY(var(--hover-lift))}
@@ -1985,8 +1905,6 @@ html body .calendar-highlights small,
 html body .upcoming-holidays-heading>#upcomingHolidaysSummary,
 html body .upcoming-holidays-list small,
 html body .upcoming-holidays-list .upcoming-holidays-empty,
-html body .eatery-card-featured p,
-html body .eatery-card-featured .menu-placeholder,
 html body .service-card-featured small{color:var(--on-glass-muted)}
 html body .next-meal-card .next-meal-kicker,
 html body .next-meal-card .next-meal-menu-label,
@@ -1998,7 +1916,6 @@ html body .course-panel-heading .section-kicker,
 html body .course-panel-heading .credit-total{color:var(--on-glass-accent)}
 html body .next-meal-card .next-meal-detail,
 html body .sgpa-result strong,
-html body .eatery-card-featured,
 html body .token-card,
 html body .staff-section,
 html body .service-card-featured,

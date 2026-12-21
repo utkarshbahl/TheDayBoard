@@ -29,12 +29,6 @@ export const SITE_SECTIONS = [
     visibilityKey: "bus-live", visibilityControl: true,
   },
   {
-    id: "campus-map", path: "/campus-map", title: "Campus map", trackTraffic: true,
-    visibilityKey: "campus-map", visibilityControl: true,
-    navigation: { path: "/campus-map", label: "Map", iconPath: "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6", orderable: true },
-    homeCard: { title: "Campus Map", description: "Find your way around campus." },
-  },
-  {
     id: "curriculum", path: "/curriculum", title: "Academics", trackTraffic: true,
     visibilityKey: "curriculum", visibilityControl: true,
     navigation: { path: "/curriculum", label: "Academics", iconPath: "M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h14", orderable: true },
@@ -57,18 +51,6 @@ export const SITE_SECTIONS = [
     visibilityKey: "clubs", visibilityControl: true,
     navigation: { path: "/clubs", label: "Clubs", iconPath: "M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-3 3-5 6-5s6 2 6 5M16 4a4 4 0 0 1 0 7M22 21c0-3-2-4-4-5", orderable: true },
     homeCard: { title: "Campus Clubs", description: "Find a community to join." },
-  },
-  {
-    id: "surveys", path: "/surveys", title: "Campus opinions", trackTraffic: true,
-    visibilityKey: "surveys", visibilityControl: true,
-    navigation: { path: "/surveys", label: "Opinions", iconPath: "M4 5h16v11H9l-5 4z", orderable: true },
-    homeCard: { title: "Campus Opinions", description: "Share your feedback." },
-  },
-  {
-    id: "eateries", path: "/eateries", title: "Eateries", trackTraffic: true,
-    visibilityKey: "eateries", visibilityControl: true,
-    navigation: { path: "/eateries", label: "Eateries", iconPath: "M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a3 3 0 0 1 0 6h-2M8 3v3M12 3v3", orderable: true },
-    homeCard: { title: "Eateries", description: "Find menus for campus food spots." },
   },
   {
     id: "split", path: "/split", title: "Split & Spend", trackTraffic: true,

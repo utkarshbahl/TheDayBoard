@@ -1,22 +1,22 @@
 <!doctype html>
 <html lang="en">
 <head><script>/* pre-paint theme: inline on purpose, external script fetch flashed light */try{var t=localStorage.getItem("lnmiit-theme")==="dusk"&&localStorage.getItem("dayboard-theme-enabled")!=="false"?"dusk":"light";document.documentElement.dataset.theme=t;document.documentElement.style.backgroundColor=t==="dusk"?"#24262a":"#d8d6cf";document.documentElement.style.colorScheme=t==="dusk"?"dark":"light"}catch(e){}</script><style>html{background:#d8d6cf;color-scheme:light}html[data-theme="dusk"]{background:#24262a;color-scheme:dark}</style>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261221-improve275">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261221-remove279">
   <title>Admin Console | TheDayBoard</title>
   <meta name="description" content="Admin console for TheDayBoard.">
   <link rel="canonical" href="https://www.thedayboard.me/admin"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="Admin Console | TheDayBoard"><meta property="og:description" content="Admin console for TheDayBoard."><meta property="og:url" content="https://www.thedayboard.me/admin"><meta property="og:image" content="https://www.thedayboard.me/assets/thedayboard-app-512.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="TheDayBoard logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Admin Console | TheDayBoard"><meta name="twitter:description" content="Admin console for TheDayBoard."><meta name="twitter:image" content="https://www.thedayboard.me/assets/thedayboard-app-512.png"><meta name="twitter:image:alt" content="TheDayBoard logo">
   <meta name="robots" content="noindex, nofollow">
-  <script src="scripts/site-shell.js?v=20261221-improve275" data-shell="head" data-minimal></script>
+  <script src="scripts/site-shell.js?v=20261221-remove279" data-shell="head" data-minimal></script>
   
   
   
   
   
-  <link rel="stylesheet" href="styles/admin-console.css?v=20261221-doodle278">
+  <link rel="stylesheet" href="styles/admin-console.css?v=20261221-remove279">
   
 </head>
 <body class="admin-page">
-  <script src="scripts/site-shell.js?v=20261221-improve275" data-shell="loader"></script><script src="scripts/site-shell.js?v=20261221-improve275" data-shell="nav" data-variant="admin"></script>
+  <script src="scripts/site-shell.js?v=20261221-remove279" data-shell="loader"></script><script src="scripts/site-shell.js?v=20261221-remove279" data-shell="nav" data-variant="admin"></script>
 
 
 
@@ -148,45 +148,10 @@
     </div>
   </div>
 
-  <div id="adminSurveyModal" class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="adminSurveyModalTitle" hidden>
-    <div class="admin-modal-card">
-      <div class="admin-modal-head">
-        <div>
-          <p class="section-kicker">EDIT OPINION</p>
-          <h2 id="adminSurveyModalTitle">Update opinion details</h2>
-        </div>
-        <button type="button" id="adminSurveyModalClose" class="admin-secondary-btn">Close</button>
-      </div>
-      <form id="adminSurveyModalForm" class="admin-modal-form">
-        <label>Title
-          <input id="modalSurveyTitle" type="text" maxlength="140" required>
-        </label>
-        <label>Description
-          <textarea id="modalSurveyDescription" maxlength="1000" rows="3"></textarea>
-        </label>
-        <label>New password (optional — leave blank to remove password)
-          <input id="modalSurveyPassword" type="password" maxlength="200" autocomplete="new-password" placeholder="Leave blank for public access">
-        </label>
-        <label class="admin-modal-check">
-          <input id="modalSurveyPublished" type="checkbox" checked>
-          <span>Open for responses</span>
-        </label>
-        <label class="admin-modal-check">
-          <input id="modalSurveyCollectName" type="checkbox">
-          <span>Identify respondents (collect names)</span>
-        </label>
-        <p id="adminSurveyModalMessage" class="admin-modal-message" role="status"></p>
-        <div class="admin-modal-actions">
-          <button type="button" id="adminSurveyModalCancel" class="admin-secondary-btn">Cancel</button>
-          <button type="submit" id="adminSurveyModalSave" class="admin-primary-btn">Save changes</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
   <footer class="wrap site-footer-update" data-site-footer></footer>
 
-  <script type="module" src="scripts/site-chrome.js?v=1"></script><script type="module" src="scripts/admin-console.js?v=20261221-nospotify"></script>
+  <script type="module" src="scripts/site-chrome.js?v=1"></script><script type="module" src="scripts/admin-console.js?v=20261221-remove279"></script>
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.update())).catch(() => {});

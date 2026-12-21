@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-improve275";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-cleanurls";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-remove279";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-remove279";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-cleanurls";
+} from "./site-sections.js?v=20261221-remove279";
 import {
   getInitials,
   identityLabel,
@@ -17,7 +17,7 @@ import {
   validateDisplayName,
   validateUsername,
 } from "./profile-utils.js?v=20261221-username-labels";
-import "./brand.js?v=20261221-cleanurls";
+import "./brand.js?v=20261221-remove279";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
 import { TABLES, EXTERNAL_URLS, LISTENING } from "./config.js";
@@ -49,14 +49,12 @@ document.querySelectorAll(".admin-modal").forEach((modal) => {
   modal.addEventListener("click", (event) => {
     if (event.target !== modal) return;
     if (modal.id === "adminUserModal") closeUserModal();
-    else if (modal.id === "adminSurveyModal") closeSurveyModal();
     else closeAdminModal(modal.id);
   });
 });
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   if (!byId("adminUserModal")?.hidden) closeUserModal();
-  else if (!byId("adminSurveyModal")?.hidden) closeSurveyModal();
 });
 
 let overviewRefreshTimer = null;
@@ -65,7 +63,7 @@ let activeAdminSection = "traffic";
 const ADMIN_SECTION_GROUPS = [
   { label: "Dashboard", sections: [{ id: "traffic", label: "Overview" }] },
   { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }, { id: "games", label: "Games Stats" }, { id: "jam", label: "Jam Rooms" }] },
-  { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "bus", label: "Bus" }, { id: "surveys", label: "Opinions" }, { id: "lost-found", label: "Lost & Found" }] },
+  { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "bus", label: "Bus" }, { id: "lost-found", label: "Lost & Found" }] },
   { label: "Academics", sections: [{ id: "curriculum", label: "Curriculum" }, { id: "dates", label: "Holidays & Dates" }] },
   { label: "Website", sections: [{ id: "visibility", label: "Pages & Notices" }, { id: "order", label: "Navigation Order" }, { id: "settings", label: "Settings & Health" }] },
 ];
@@ -154,11 +152,6 @@ let lastTrafficAnalytics = null;
 let userFilterMode = "all";
 let editingUserId = null;
 
-let adminSurveys = [];
-let selectedAdminSurveyId = null;
-let surveyResultsLoaded = false;
-let editingSurveyId = null;
-let currentSurveyDetails = { questions: [], responses: [], answers: [] };
 
 const themeToggle = byId("adminThemeToggle");
 const themeLabel = themeToggle?.querySelector("[data-theme-toggle-label]");
@@ -297,7 +290,6 @@ function setSection(section) {
   byId("laundryAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "laundry");
   byId("messAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "mess");
   byId("busAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "bus");
-  byId("surveyAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "surveys");
   byId("lostFoundAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "lost-found");
   byId("privateMessagesAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "messages");
   byId("curriculumAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "curriculum");
@@ -324,10 +316,6 @@ function setSection(section) {
   if (section === "laundry") void loadLaundryAdmin();
   if (section === "mess") void loadMessSettings();
   if (section === "bus") void loadBusSettings();
-  if (section === "surveys" && !surveyResultsLoaded) {
-    surveyResultsLoaded = true;
-    void loadSurveyResults();
-  }
   if (section === "lost-found") void loadLostFoundAdmin();
   if (section === "messages") void loadPrivateMessagesAdmin();
   if (section === "curriculum") loadCurriculumAdmin();
@@ -351,7 +339,7 @@ function createDataMonitorPanel() {
   const panel = document.createElement("section");
   panel.id = "dataMonitorPanel";
   panel.className = "data-monitor-panel";
-  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">LIVE DATA INVENTORY</p><h2>Data monitor</h2><p>Traffic, storage, and live records across the site.</p></div><div class="data-monitor-actions"><button type="button" class="admin-secondary-btn" id="exportDataMonitor">Export snapshot</button><button type="button" class="admin-secondary-btn" id="refreshDataMonitor">Refresh data</button></div></div><p id="dataMonitorUpdated" class="data-monitor-updated" aria-live="polite">Not refreshed yet</p><section class="data-monitor-detail"><h3>Traffic by page</h3><p>Anonymous page views and visitors. Visitor counts use temporary session IDs, not student accounts.</p><div id="dataMonitorTrafficSummary" class="data-monitor-traffic-summary"></div><div id="dataMonitorTrend" class="data-monitor-trend"></div><details class="admin-collapsible"><summary>Page views table</summary><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Page</th><th>30-day views</th><th>30-day visitors</th><th>7-day views</th><th>Last visit</th></tr></thead><tbody id="dataMonitorPageRows"><tr><td colspan="5">Loading traffic insights...</td></tr></tbody></table></div></details></section><section class="data-monitor-detail"><h3>File storage</h3><p>Object counts and sizes by Supabase Storage bucket.</p><div id="dataMonitorStorageSummary" class="data-monitor-traffic-summary"></div><details class="admin-collapsible"><summary>Storage by bucket</summary><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Bucket</th><th>Files</th><th>Storage used</th></tr></thead><tbody id="dataMonitorStorageRows"><tr><td colspan="3">Loading storage usage...</td></tr></tbody></table></div></details></section><div class="data-monitor-shortcuts"><button type="button" data-jump-section="users">Users &amp; profiles</button><button type="button" data-jump-section="surveys">Opinions &amp; responses</button><button type="button" data-jump-section="lost-found">Lost &amp; Found</button><button type="button" data-jump-section="visibility">Pages &amp; notices</button><button type="button" data-jump-section="settings">Global settings</button></div>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">LIVE DATA INVENTORY</p><h2>Data monitor</h2><p>Traffic, storage, and live records across the site.</p></div><div class="data-monitor-actions"><button type="button" class="admin-secondary-btn" id="exportDataMonitor">Export snapshot</button><button type="button" class="admin-secondary-btn" id="refreshDataMonitor">Refresh data</button></div></div><p id="dataMonitorUpdated" class="data-monitor-updated" aria-live="polite">Not refreshed yet</p><section class="data-monitor-detail"><h3>Traffic by page</h3><p>Anonymous page views and visitors. Visitor counts use temporary session IDs, not student accounts.</p><div id="dataMonitorTrafficSummary" class="data-monitor-traffic-summary"></div><div id="dataMonitorTrend" class="data-monitor-trend"></div><details class="admin-collapsible"><summary>Page views table</summary><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Page</th><th>30-day views</th><th>30-day visitors</th><th>7-day views</th><th>Last visit</th></tr></thead><tbody id="dataMonitorPageRows"><tr><td colspan="5">Loading traffic insights...</td></tr></tbody></table></div></details></section><section class="data-monitor-detail"><h3>File storage</h3><p>Object counts and sizes by Supabase Storage bucket.</p><div id="dataMonitorStorageSummary" class="data-monitor-traffic-summary"></div><details class="admin-collapsible"><summary>Storage by bucket</summary><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Bucket</th><th>Files</th><th>Storage used</th></tr></thead><tbody id="dataMonitorStorageRows"><tr><td colspan="3">Loading storage usage...</td></tr></tbody></table></div></details></section><div class="data-monitor-shortcuts"><button type="button" data-jump-section="users">Users &amp; profiles</button><button type="button" data-jump-section="lost-found">Lost &amp; Found</button><button type="button" data-jump-section="visibility">Pages &amp; notices</button><button type="button" data-jump-section="settings">Global settings</button></div>`;
   byId("adminOverviewSection").append(panel);
   byId("refreshDataMonitor").addEventListener("click", () => void loadDataMonitor());
   byId("exportDataMonitor").addEventListener("click", () => downloadCsv("dayboard-data-monitor.csv", ["Data source", "Count", "Details", "Available"], dataMonitorExtraRows.map((row) => [row.label, row.value, row.detail, row.ok ? "Yes" : "No"])));
@@ -1918,320 +1906,6 @@ async function saveBusSettings(event) {
   message.textContent = "Bus timings saved.";
 }
 
-// --- Campus Opinions / Surveys ---
-
-function questionEditor(number) {
-  const question = document.createElement("fieldset");
-  question.className = "survey-question-editor";
-  question.innerHTML = `<div class="survey-question-editor-header"><strong>Question ${number}</strong><button type="button" class="remove-survey-question admin-secondary-btn">Remove</button></div><label>Question<input class="survey-question-prompt" type="text" maxlength="500" required></label><label>Answer type<select class="survey-question-type"><option value="mcq">Multiple choice</option><option value="written">Written answer</option></select></label><div class="survey-options"><input type="text" maxlength="200" placeholder="Option 1" required><input type="text" maxlength="200" placeholder="Option 2" required><input type="text" maxlength="200" placeholder="Option 3"><input type="text" maxlength="200" placeholder="Option 4"></div>`;
-  question.querySelector(".survey-question-type").addEventListener("change", (event) => {
-    const options = question.querySelector(".survey-options");
-    const isMcq = event.target.value === "mcq";
-    options.hidden = !isMcq;
-    options.querySelectorAll("input").forEach((input, index) => {
-      input.required = isMcq && index < 2;
-    });
-  });
-  question.querySelector(".remove-survey-question").addEventListener("click", () => {
-    question.remove();
-    renumberQuestions();
-  });
-  return question;
-}
-
-function renumberQuestions() {
-  document.querySelectorAll(".survey-question-editor").forEach((question, index) => {
-    question.querySelector("strong").textContent = `Question ${index + 1}`;
-  });
-}
-
-function createSurveyPanel() {
-  if (byId("surveyAdminPanel")) return byId("surveyAdminPanel");
-  const panel = document.createElement("section");
-  panel.id = "surveyAdminPanel";
-  panel.className = "survey-admin is-admin-section-hidden";
-  panel.innerHTML = `
-    <div class="admin-panel-heading">
-      <p class="section-kicker">FEEDBACK MANAGEMENT</p>
-      <h2>Campus opinions</h2>
-      <p>Create questionnaires, toggle open/closed state, export responses, and review answers.</p>
-    </div>
-    <div class="survey-admin-layout">
-      <section class="survey-builder">
-        <div class="survey-panel-heading">
-          <div><h3>Create an opinion</h3><p>Build a questionnaire with multiple-choice or written questions.</p></div>
-        </div>
-        <form id="surveyEditor">
-          <div class="survey-basic-fields">
-            <label>Title<input id="surveyTitle" type="text" maxlength="140" required></label>
-            <label>Survey password (optional)<input id="surveyPassword" type="password" maxlength="200" autocomplete="new-password" placeholder="Leave blank for public access"></label>
-            <label style="grid-column:1 / -1">Description<textarea id="surveyDescription" maxlength="1000"></textarea></label>
-            <label class="survey-toggle-card">
-              <input id="surveyCollectName" class="toggle-input" type="checkbox">
-              <button class="toggle-button" type="button" data-toggle-for="surveyCollectName">Collect names</button>
-              <span><strong>Identify respondents</strong><small>Leave off to keep answers anonymous.</small></span>
-            </label>
-          </div>
-          <section class="survey-question-section">
-            <div class="survey-panel-heading">
-              <div><h4>Questions</h4><p>Add at least one question.</p></div>
-              <button class="survey-admin-action admin-secondary-btn" id="addSurveyQuestion" type="button">+ Add question</button>
-            </div>
-            <div id="surveyQuestionEditors"></div>
-          </section>
-          <div class="survey-publish-actions">
-            <button class="survey-publish admin-primary-btn" type="submit">Publish opinion</button>
-            <p class="survey-admin-message" role="status"></p>
-          </div>
-        </form>
-      </section>
-      <section class="survey-results">
-        <div class="survey-panel-heading">
-          <div><h3>Responses</h3><p>Choose an opinion to view results, edit details, or export CSV.</p></div>
-        </div>
-        <div id="surveyResults"><p>Loading results...</p></div>
-      </section>
-    </div>
-  `;
-  byId("analyticsPanel").append(panel);
-  bindToggleButtons(panel);
-  const editors = panel.querySelector("#surveyQuestionEditors");
-  editors.append(questionEditor(1));
-  panel.querySelector("#addSurveyQuestion").addEventListener("click", () => editors.append(questionEditor(editors.children.length + 1)));
-  panel.querySelector("#surveyEditor").addEventListener("submit", publishSurvey);
-  wireSurveyModal();
-  return panel;
-}
-
-async function publishSurvey(event) {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const message = form.querySelector(".survey-admin-message");
-  const button = event.submitter || form.querySelector(".survey-publish");
-  if (button.disabled) return;
-  const questionNodes = [...form.querySelectorAll(".survey-question-editor")];
-  const questions = questionNodes.map((node, index) => {
-    const type = node.querySelector(".survey-question-type").value;
-    const options =
-      type === "mcq"
-        ? [...node.querySelectorAll(".survey-options input")].map((input) => input.value.trim()).filter(Boolean)
-        : [];
-    return {
-      position: index + 1,
-      prompt: node.querySelector(".survey-question-prompt").value.trim(),
-      question_type: type,
-      options,
-    };
-  });
-  if (!questions.length || questions.some((q) => !q.prompt || (q.question_type === "mcq" && q.options.length < 2))) {
-    message.textContent = "Every question needs a prompt, and multiple-choice questions need at least two options.";
-    return;
-  }
-  button.disabled = true;
-  message.textContent = "Publishing...";
-  message.classList.remove("is-error");
-  try {
-    const { data: surveyId, error } = await withRequestTimeout(
-      supabase.rpc("publish_survey", {
-        p_title: byId("surveyTitle").value.trim(),
-        p_description: byId("surveyDescription").value.trim(),
-        p_collect_name: byId("surveyCollectName").checked,
-        p_password: byId("surveyPassword").value,
-        p_questions: questions,
-      }),
-    );
-    if (error) throw error;
-    form.reset();
-    syncToggleButtons(form);
-    form.querySelector("#surveyQuestionEditors").replaceChildren(questionEditor(1));
-    message.textContent = "Opinion published.";
-    selectedAdminSurveyId = surveyId;
-    surveyResultsLoaded = true;
-    void loadSurveyResults(true);
-  } catch (error) {
-    console.error("Survey publication failed.", error);
-    message.classList.add("is-error");
-    message.textContent =
-      error?.code === "PGRST202"
-        ? "The Opinions database migration has not been run yet."
-        : error?.message || "The opinion could not be published.";
-  } finally {
-    button.disabled = false;
-  }
-}
-
-async function loadSurveyResults(refresh = false) {
-  const target = byId("surveyResults");
-  if (!target) return;
-  let surveys = adminSurveys;
-  let error = null;
-  if (refresh || !surveys.length) {
-    ({ data: surveys, error } = await supabase
-      .from("surveys")
-      .select("id,title,description,collect_name,is_published,created_at")
-      .order("created_at", { ascending: false }));
-  }
-  if (error || !surveys?.length) {
-    target.innerHTML = "<p>No opinions have been published yet.</p>";
-    return;
-  }
-  adminSurveys = surveys;
-  if (!selectedAdminSurveyId || !surveys.some((item) => item.id === selectedAdminSurveyId)) {
-    selectedAdminSurveyId = surveys[0].id;
-  }
-  const survey = surveys.find((item) => item.id === selectedAdminSurveyId);
-  const [{ data: questions }, { data: responses }] = await Promise.all([
-    supabase.from("survey_questions").select("id,prompt,question_type,options,position").eq("survey_id", survey.id).order("position"),
-    supabase.from("survey_responses").select("id,respondent_name,submitted_at").eq("survey_id", survey.id),
-  ]);
-  const responseIds = (responses ?? []).map((response) => response.id);
-  const { data: answers } = responseIds.length
-    ? await supabase.from("survey_answers").select("response_id,question_id,answer_text").in("response_id", responseIds)
-    : { data: [] };
-
-  currentSurveyDetails = { survey, questions: questions ?? [], responses: responses ?? [], answers: answers ?? [] };
-  const responseById = new Map((responses ?? []).map((response) => [response.id, response]));
-
-  target.innerHTML = `<p><strong>${escapeHtml(survey.title)}</strong> · ${responses?.length ?? 0} response${responses?.length === 1 ? "" : "s"} · ${survey.is_published ? "Open" : "Closed"}</p>${(questions ?? [])
-    .map((question) => {
-      const questionAnswers = (answers ?? []).filter((answer) => answer.question_id === question.id);
-      if (question.question_type === "mcq") {
-        const counts = new Map(question.options.map((option) => [option, 0]));
-        questionAnswers.forEach((answer) => counts.set(answer.answer_text, (counts.get(answer.answer_text) ?? 0) + 1));
-        const max = Math.max(1, ...counts.values());
-        return `<article class="survey-result-card"><h3>${escapeHtml(question.prompt)}</h3>${[...counts]
-          .map(
-            ([option, count]) =>
-              `<div class="survey-bar-row"><span>${escapeHtml(option)}</span><div class="survey-bar"><i style="width:${Math.round((count / max) * 100)}%"></i></div><strong>${count}</strong></div>`,
-          )
-          .join("")}</article>`;
-      }
-      return `<article class="survey-result-card"><h3>${escapeHtml(question.prompt)}</h3>${
-        questionAnswers.length
-          ? questionAnswers
-              .map(
-                (answer) =>
-                  `<p class="survey-written-answer">${survey.collect_name ? `<small>${escapeHtml(responseById.get(answer.response_id)?.respondent_name || "Unnamed")}</small>` : ""}${escapeHtml(answer.answer_text)}</p>`,
-              )
-              .join("")
-          : "<p>No written responses yet.</p>"
-      }</article>`;
-    })
-    .join("")}`;
-
-  target.insertAdjacentHTML(
-    "afterbegin",
-    `<label class="survey-result-picker">View or manage opinion<select id="surveyResultPicker">${surveys
-      .map((item) => `<option value="${item.id}"${item.id === survey.id ? " selected" : ""}>${escapeHtml(item.title)} (${item.is_published ? "open" : "closed"})</option>`)
-      .join("")}</select></label><div class="survey-result-actions"><button type="button" id="editSurvey" class="admin-secondary-btn">Edit details</button><button type="button" id="exportSurveyCsv" class="admin-secondary-btn">Export CSV</button><button type="button" id="deleteSurvey" class="admin-secondary-btn">Delete</button></div>`,
-  );
-  byId("surveyResultPicker").addEventListener("change", (event) => {
-    selectedAdminSurveyId = event.target.value;
-    void loadSurveyResults();
-  });
-  byId("editSurvey").addEventListener("click", openSurveyModal);
-  byId("exportSurveyCsv").addEventListener("click", exportSelectedSurveyCsv);
-  byId("deleteSurvey").addEventListener("click", deleteSelectedSurvey);
-}
-
-function exportSelectedSurveyCsv() {
-  const { survey, questions, responses, answers } = currentSurveyDetails;
-  if (!survey || !responses.length) return;
-  const answerMap = new Map(answers.map((a) => [`${a.response_id}:${a.question_id}`, a.answer_text]));
-  const headers = ["Submitted At", ...(survey.collect_name ? ["Respondent"] : []), ...questions.map((q) => q.prompt)];
-  const rows = responses.map((resp) => [
-    new Date(resp.submitted_at).toISOString(),
-    ...(survey.collect_name ? [resp.respondent_name || "Anonymous"] : []),
-    ...questions.map((q) => answerMap.get(`${resp.id}:${q.id}`) || ""),
-  ]);
-  downloadCsv(`opinion-${survey.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`, headers, rows);
-}
-
-function openSurveyModal() {
-  const survey = adminSurveys.find((item) => item.id === selectedAdminSurveyId);
-  if (!survey) return;
-  editingSurveyId = survey.id;
-  byId("modalSurveyTitle").value = survey.title || "";
-  byId("modalSurveyDescription").value = survey.description || "";
-  byId("modalSurveyPassword").value = "";
-  byId("modalSurveyPublished").checked = Boolean(survey.is_published);
-  byId("modalSurveyCollectName").checked = Boolean(survey.collect_name);
-  byId("adminSurveyModalMessage").textContent = "";
-  openAdminModal("adminSurveyModal");
-}
-
-function closeSurveyModal() {
-  editingSurveyId = null;
-  closeAdminModal("adminSurveyModal");
-}
-
-function wireSurveyModal() {
-  byId("adminSurveyModalClose")?.addEventListener("click", closeSurveyModal);
-  byId("adminSurveyModalCancel")?.addEventListener("click", closeSurveyModal);
-  byId("adminSurveyModalForm")?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!editingSurveyId) return;
-    const msg = byId("adminSurveyModalMessage");
-    const saveBtn = byId("adminSurveyModalSave");
-    const title = byId("modalSurveyTitle").value.trim();
-    if (!title) {
-      msg.textContent = "Opinion title is required.";
-      return;
-    }
-
-    saveBtn.disabled = true;
-    saveBtn.textContent = "Saving...";
-    msg.textContent = "";
-
-    const { error } = await supabase
-      .from("surveys")
-      .update({
-        title,
-        description: byId("modalSurveyDescription").value.trim(),
-        is_published: byId("modalSurveyPublished").checked,
-        collect_name: byId("modalSurveyCollectName").checked,
-      })
-      .eq("id", editingSurveyId);
-
-    if (error) {
-      saveBtn.disabled = false;
-      saveBtn.textContent = "Save changes";
-      msg.textContent = `Could not update opinion: ${error.message}`;
-      return;
-    }
-
-    const password = byId("modalSurveyPassword").value;
-    const { error: passwordError } = await supabase.rpc("set_survey_password", {
-      p_survey_id: editingSurveyId,
-      p_password: password,
-    });
-
-    saveBtn.disabled = false;
-    saveBtn.textContent = "Save changes";
-    if (passwordError) {
-      msg.textContent = "Details saved, but password update failed.";
-      return;
-    }
-
-    closeSurveyModal();
-    void loadSurveyResults(true);
-  });
-}
-
-async function deleteSelectedSurvey() {
-  const survey = adminSurveys.find((item) => item.id === selectedAdminSurveyId);
-  if (!survey || !confirm(`Delete "${survey.title}" and all of its responses? This cannot be undone.`)) return;
-  const { error } = await supabase.from("surveys").delete().eq("id", survey.id);
-  if (error) {
-    alert(`The opinion could not be deleted: ${error.message}`);
-    return;
-  }
-  selectedAdminSurveyId = null;
-  void loadSurveyResults(true);
-}
-
-// --- Pages, Visibility & Service Notices ---
-
 function createPrivateMessagesAdminPanel() {
   if (byId("privateMessagesAdminPanel")) return;
   const panel = document.createElement("section");
@@ -2443,7 +2117,6 @@ function createVisibilityPanel() {
       <div class="page-notices-grid">
         <label>Bus timings notice<input id="busNoticeInput" maxlength="200" placeholder="e.g. Sunday schedule active today"></label>
         <label>Placements notice<input id="placementsNoticeInput" maxlength="200" placeholder="e.g. Batch 2027 tracker updated"></label>
-        <label>Eateries notice<input id="eateriesNoticeInput" maxlength="200" placeholder="e.g. Night canteen open till 2 AM"></label>
         <label>Laundry notice<input id="laundryNoticeNoticeInput" maxlength="200" placeholder="e.g. Token pickup until 8 PM"></label>
       </div>
       <div class="settings-admin-actions">
@@ -2620,12 +2293,11 @@ async function loadPageNotices() {
   const { data, error } = await supabase
     .from(TABLES.siteSettings)
     .select("key,value")
-    .in("key", ["bus_notice", "placements_notice", "eateries_notice", "laundry_notice"]);
+    .in("key", ["bus_notice", "placements_notice", "laundry_notice"]);
   if (error) return;
   const map = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
   byId("busNoticeInput").value = map.bus_notice || "";
   byId("placementsNoticeInput").value = map.placements_notice || "";
-  byId("eateriesNoticeInput").value = map.eateries_notice || "";
   byId("laundryNoticeNoticeInput").value = map.laundry_notice || "";
 }
 
@@ -2636,7 +2308,6 @@ async function savePageNotices(event) {
   const error = await saveSiteSettingsPairs([
     { key: "bus_notice", value: byId("busNoticeInput").value.trim() },
     { key: "placements_notice", value: byId("placementsNoticeInput").value.trim() },
-    { key: "eateries_notice", value: byId("eateriesNoticeInput").value.trim() },
     { key: "laundry_notice", value: byId("laundryNoticeNoticeInput").value.trim() },
   ]);
   msg.textContent = error ? `Could not save notices: ${error.message}` : "Page notices saved.";
@@ -2803,7 +2474,7 @@ function createSettingsPanel() {
         <div class="settings-group-heading"><h3>Site-wide announcement</h3><p>Show a dismissible message banner at the top of public pages.</p></div>
         <div class="settings-fields">
           <label for="announcementTextSetting" style="grid-column:1 / -1">Message<input id="announcementTextSetting" name="announcement_text" maxlength="240" placeholder="Optional message for every visitor"></label>
-          <label for="announcementLinkSetting">Link<input id="announcementLinkSetting" name="announcement_link" maxlength="300" placeholder="/surveys or https://..."></label>
+          <label for="announcementLinkSetting">Link<input id="announcementLinkSetting" name="announcement_link" maxlength="300" placeholder="/laundry or https://..."></label>
           <label for="announcementExpiresSetting">Expires<input id="announcementExpiresSetting" name="announcement_expires" type="datetime-local"><small id="announcementExpiryStatus" class="announcement-expiry-status">Leave blank to keep it live until you turn it off.</small></label>
           <label class="settings-toggle-card">
             <input id="announcementVisibleSetting" class="toggle-input" name="announcement_visible" type="checkbox">
@@ -3150,7 +2821,6 @@ async function runHealthCheck() {
     ["Username RPC", () => supabase.rpc("check_username_available", { candidate: "test_check" })],
     ["Avatars bucket", () => supabase.storage.from("avatars").list("", { limit: 1 })],
     ["Laundry status", () => supabase.from("laundry_status").select("ready_token").limit(1)],
-    ["Surveys", () => supabase.from("surveys").select("id").limit(1)],
     ["Academic dates", () => supabase.from("academic_dates").select("id").limit(1)],
     ["Lost & Found", () => supabase.from("lost_found_items").select("id").limit(1)],
     ["Extended site insights", () => supabase.rpc("admin_get_site_insights", { p_days: 7 })],
@@ -3230,10 +2900,8 @@ async function initializeAdmin() {
   createLaundryPanel();
   createMessPanel();
   createBusPanel();
-  createSurveyPanel();
   createLostFoundAdminPanel();
   addPanelToggle("lostFoundAdminPanel", "lost_found_submissions_enabled", "Submissions open", "When off, users cannot report new lost/found items.");
-  addPanelToggle("surveyAdminPanel", "surveys_responses_enabled", "Responses open", "When off, users cannot submit opinion responses.");
   createPrivateMessagesAdminPanel();
   createDatesAdminPanel();
   initializeCurriculumAdmin();

@@ -855,17 +855,6 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   cursor: not-allowed;
 }
 
-/* Toggle & Settings & Survey & Mess */
-.admin-page .toggle-input {
-  position: absolute;
-  width: 1px !important;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .admin-page .toggle-button {
   display: inline-flex;
   align-items: center;
@@ -904,14 +893,11 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   background: var(--red);
 }
 
-.settings-admin form,
-.survey-admin form {
+.settings-admin form{
   display: block;
 }
 
-.settings-group,
-.survey-builder,
-.survey-results {
+.settings-group{
   min-width: 0;
   padding: 22px;
   border: 1px solid var(--glass-border);
@@ -924,31 +910,26 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   margin-top: var(--space-4);
 }
 
-.settings-group-heading h3,
-.survey-panel-heading h3 {
+.settings-group-heading h3{
   margin: 0;
   font-size: 17px;
 }
 
-.settings-group-heading p,
-.survey-panel-heading p {
+.settings-group-heading p{
   margin: 5px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
 }
 
-.settings-fields,
-.survey-basic-fields {
+.settings-fields{
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 18px;
   margin-top: 14px;
 }
 
-.settings-fields > label:not(.settings-toggle-card),
-.survey-basic-fields > label:not(.survey-toggle-card),
-.survey-question-editor label {
+.settings-fields > label:not(.settings-toggle-card){
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -957,11 +938,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
 }
 
 .settings-fields > label input,
-.settings-fields > label select,
-.survey-admin label input[type="text"],
-.survey-admin label input[type="password"],
-.survey-admin label textarea,
-.survey-admin label select {
+.settings-fields > label select{
   width: 100%;
   min-height: 42px;
   padding: 10px var(--space-3);
@@ -972,13 +949,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   font: 13px/1.35 var(--font-sans);
 }
 
-.survey-admin label textarea {
-  min-height: 86px;
-  resize: vertical;
-}
-
-.settings-toggle-card,
-.survey-toggle-card {
+.settings-toggle-card{
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
@@ -991,14 +962,12 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   cursor: pointer;
 }
 
-.settings-toggle-card strong,
-.survey-toggle-card strong {
+.settings-toggle-card strong{
   display: block;
   font-size: 12px;
 }
 
-.settings-toggle-card small,
-.survey-toggle-card small {
+.settings-toggle-card small{
   display: block;
   margin-top: 3px;
   color: var(--muted);
@@ -1072,144 +1041,6 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
 .health-pill[data-ok="false"] {
   background: var(--danger-bg);
   color: var(--red);
-}
-
-/* Surveys */
-.survey-admin-layout {
-  display: grid;
-  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
-  gap: 18px;
-  align-items: start;
-}
-
-.survey-panel-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: 14px;
-}
-
-.survey-question-section {
-  margin-top: 18px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-}
-
-.survey-question-editor {
-  margin-top: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--glass-border);
-  border-radius:var(--radius-sm);
-  background: var(--glass-fill);
-  display: grid;
-  gap: var(--space-3);
-}
-
-.survey-question-editor-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-
-.survey-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.survey-options input {
-  width: 100%;
-  min-height: 40px;
-  padding: 9px 11px;
-  border: 1px solid var(--line);
-  border-radius:var(--radius-sm);
-  background: var(--surface-muted);
-  color: var(--ink);
-  font: 13px var(--font-sans);
-}
-
-.survey-publish-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: 18px;
-}
-
-.survey-admin-message {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.survey-admin-message.is-error {
-  color: var(--red);
-}
-
-.survey-result-picker {
-  display: grid;
-  gap: 6px;
-  margin-bottom: var(--space-3);
-  font: 800 12px var(--font-sans);
-}
-
-.survey-result-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 10px 0 var(--space-4);
-}
-
-.survey-result-card {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--line);
-}
-
-.survey-result-card h3 {
-  margin: 0;
-  font-size: 14px;
-}
-
-.survey-bar-row {
-  display: grid;
-  grid-template-columns: minmax(90px, .8fr) minmax(0, 2fr) 38px;
-  gap: 10px;
-  align-items: center;
-  margin-top: 10px;
-  font-size: 12px;
-}
-
-.survey-bar {
-  height: 9px;
-  overflow: hidden;
-  border-radius:var(--radius-pill);
-  background: var(--line);
-}
-
-.survey-bar i {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-}
-
-.survey-written-answer {
-  margin: 10px 0 0;
-  padding: 11px;
-  border-radius:var(--radius-sm);
-  background: var(--glass-fill);
-  color: var(--ink);
-  font-size: 12px;
-  white-space: pre-wrap;
-}
-
-.survey-written-answer small {
-  display: block;
-  margin-bottom: var(--space-1);
-  color: var(--muted);
-  font: 10px var(--font-mono);
 }
 
 /* Mess */
@@ -1603,10 +1434,7 @@ html[data-theme="dusk"] .admin-data-actions button,
 html[data-theme="dusk"] .users-filter-tab:not(.is-active),
 html[data-theme="dusk"] .mess-meal-tab:not(.is-active),
 html[data-theme="dusk"] .laundry-step-btn,
-html[data-theme="dusk"] .order-move-btn,
-html[data-theme="dusk"] .survey-admin-action:not(.survey-publish),
-html[data-theme="dusk"] .survey-result-actions button,
-html[data-theme="dusk"] .remove-survey-question {
+html[data-theme="dusk"] .order-move-btn{
   background: var(--glass-fill) !important;
   color: var(--ink) !important;
   border-color: var(--line) !important;
@@ -1644,8 +1472,7 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
   .users-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .laundry-admin-grid,
-  .survey-admin-layout {
+  .laundry-admin-grid{
     grid-template-columns: 1fr;
   }
 }
@@ -1677,11 +1504,9 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
   }
   .traffic-stats,
   .settings-fields,
-  .survey-basic-fields,
   .mess-time-fields,
   .mess-daily-fields,
-  .page-notices-grid,
-  .survey-options {
+  .page-notices-grid{
     grid-template-columns: 1fr;
   }
   .users-admin-row {
