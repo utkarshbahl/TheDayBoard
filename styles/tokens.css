@@ -49,6 +49,6 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 :root{--msg-action-height:18px;--msg-action-hit:36px;--msg-action-pad:0px;--msg-action-pad-x:3px;--msg-action-gap:2px;--msg-action-icon:10px;--msg-action-font:10px;--msg-action-hide-delay:1200ms;--cross-size:32px;--cross-size-sm:20px}
 
 /* Celestial wallpaper (original pattern; vector master renders crisp at 4K+) */
-:root{--wallpaper-image:url("../assets/wallpaper-celestial-light-desktop.svg?v=20261221-expand293");--wallpaper-blur:6px;--wallpaper-veil:rgba(216,214,207,.18)}
-html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-celestial-dark-desktop.svg?v=20261221-expand293");--wallpaper-veil:rgba(36,38,42,.22)}
-@media(max-width:900px){:root{--wallpaper-image:url("../assets/wallpaper-celestial-light-mobile.svg?v=20261221-expand293")}html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-celestial-dark-mobile.svg?v=20261221-expand293")}}
+:root{--wallpaper-image:url("../assets/wallpaper-celestial-light-desktop.svg?v=20261221-zoomout294");--wallpaper-blur:6px;--wallpaper-tile:50vw;--wallpaper-veil:rgba(216,214,207,.18)}
+html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-celestial-dark-desktop.svg?v=20261221-zoomout294");--wallpaper-veil:rgba(36,38,42,.22)}
+@media(max-width:900px){:root{--wallpaper-tile:75vw;--wallpaper-image:url("../assets/wallpaper-celestial-light-mobile.svg?v=20261221-zoomout294")}html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-celestial-dark-mobile.svg?v=20261221-zoomout294")}}
