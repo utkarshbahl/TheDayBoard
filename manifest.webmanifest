@@ -11,25 +11,25 @@
     "theme_color": "#f5f8fa",
     "icons": [
         {
-            "src": "/assets/thedayboard-logo-square.svg?v=20261221-games311",
+            "src": "/assets/thedayboard-logo-square.svg?v=20261221-arcade315",
             "sizes": "any",
             "type": "image/svg+xml",
             "purpose": "any"
         },
         {
-            "src": "https://www.thedayboard.me/api/app-icon?size=192&v=20261221-games311",
+            "src": "https://www.thedayboard.me/api/app-icon?size=192&v=20261221-arcade315",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "https://www.thedayboard.me/api/app-icon?size=512&v=20261221-games311",
+            "src": "https://www.thedayboard.me/api/app-icon?size=512&v=20261221-arcade315",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "https://www.thedayboard.me/api/app-icon?size=512&v=20261221-games311",
+            "src": "https://www.thedayboard.me/api/app-icon?size=512&v=20261221-arcade315",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"

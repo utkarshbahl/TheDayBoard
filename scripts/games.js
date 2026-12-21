@@ -1,7 +1,7 @@
 import { GAMES, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-pinpoint314";
-import { identityLabel } from "./profile-utils.js?v=20261221-pinpoint314";
+import { ensureUsername } from "./username-gate.js?v=20261221-arcade315";
+import { identityLabel } from "./profile-utils.js?v=20261221-arcade315";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -70,7 +70,7 @@ function selectGame(name) {
   if (name !== "reaction") cancelReactionWait();
   if (name !== "stop") cancelStopTimer();
   if (name === "typing" && !typing.finished) focusTyping();
-  if (name === "geo") { renderGeoMap(); if (!geo.actual && !geo.loading) void geoLoadRound(); }
+  if (name !== "snake" && typeof snakeStop === "function") snakeStop();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.querySelectorAll("[data-open-game]").forEach((card) =>
@@ -472,240 +472,320 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-/* ---------- Doodle Duel (draw & guess, pass-and-play) ---------- */
-const scribble = { round: 0, score: 0, streak: 0, word: "", phase: "idle", timer: null, left: 0, strokes: [], drawing: null, used: new Set() };
-function scribbleStats() {
-  $("scribbleRound").textContent = `${Math.min(scribble.round, GAMES.scribbleRounds)}/${GAMES.scribbleRounds}`;
-  $("scribbleScore").textContent = String(scribble.score);
-  $("scribbleStreak").textContent = String(scribble.streak);
-  $("scribbleTime").textContent = scribble.phase === "idle" ? "—" : String(Math.max(0, scribble.left));
-}
-function scribbleTick(done) {
-  clearInterval(scribble.timer);
-  scribble.timer = setInterval(() => {
-    scribble.left -= 1; scribbleStats();
-    if (scribble.left <= 0) { clearInterval(scribble.timer); done(); }
-  }, 1000);
-}
-function drawStrokes(canvas) {
-  const ctx = canvas.getContext("2d");
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--brand-ink").trim() || "#111316";
-  for (const stroke of scribble.strokes) {
-    ctx.beginPath();
-    stroke.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    ctx.stroke();
-  }
-}
-function scribbleWord() {
-  let word;
-  do { word = GAMES.scribbleWords[Math.floor(Math.random() * GAMES.scribbleWords.length)]; }
-  while (scribble.used.has(word) && scribble.used.size < GAMES.scribbleWords.length);
-  scribble.used.add(word); return word;
-}
-function scribbleRoundStart() {
-  scribble.round += 1; scribble.word = scribbleWord(); scribble.strokes = [];
-  scribble.phase = "draw"; scribble.left = GAMES.scribbleDrawSeconds;
-  $("scribbleStart").hidden = true; $("scribbleGuess").hidden = true; $("scribbleDraw").hidden = false;
-  $("scribbleWord").textContent = scribble.word;
-  drawStrokes($("scribbleCanvas")); scribbleStats();
-  $("scribbleStatus").textContent = "Drawer: draw it, no letters or numbers!";
-  scribbleTick(scribblePass);
-}
-function scribblePass() {
-  if (scribble.phase !== "draw") return;
-  scribble.phase = "guess"; scribble.left = GAMES.scribbleGuessSeconds;
-  $("scribbleDraw").hidden = true; $("scribbleGuess").hidden = false;
-  $("scribbleHint").textContent = `(${scribble.word.replace(/[a-z]/gi, "_ ")})`;
-  $("scribbleInput").value = ""; drawStrokes($("scribbleCanvasView")); scribbleStats();
-  $("scribbleStatus").textContent = "Guesser: what did they draw?";
-  $("scribbleInput").focus({ preventScroll: true });
-  scribbleTick(() => scribbleEnd(false, "Time up!"));
-}
-function scribbleEnd(correct, message) {
-  clearInterval(scribble.timer); scribble.phase = "idle";
-  if (correct) {
-    const points = 100 + scribble.left * 10;
-    scribble.score += points; scribble.streak += 1;
-    $("scribbleStatus").textContent = `🎉 Correct — it was “${scribble.word}”! +${points} points.`;
-  } else {
-    scribble.streak = 0;
-    $("scribbleStatus").textContent = `${message} It was “${scribble.word}”.`;
-  }
-  $("scribbleGuess").hidden = true; $("scribbleDraw").hidden = true; $("scribbleStart").hidden = false;
-  scribbleStats();
-  if (scribble.round >= GAMES.scribbleRounds) {
-    void recordGameEvent({ game: "scribble", score: scribble.score, players: 2 });
-    $("scribbleStatus").textContent += ` Game over — ${scribble.score} points!`;
-    $("scribbleBegin").textContent = "Play again";
-    scribble.round = 0; scribble.score = 0; scribble.used.clear();
-  } else $("scribbleBegin").textContent = "Next round — drawer only!";
-}
-$("scribbleBegin").addEventListener("click", scribbleRoundStart);
-$("scribbleDone").addEventListener("click", scribblePass);
-$("scribbleSkip").addEventListener("click", () => { scribble.word = scribbleWord(); scribble.strokes = []; $("scribbleWord").textContent = scribble.word; drawStrokes($("scribbleCanvas")); });
-$("scribbleClear").addEventListener("click", () => { scribble.strokes = []; drawStrokes($("scribbleCanvas")); });
-$("scribbleUndo").addEventListener("click", () => { scribble.strokes.pop(); drawStrokes($("scribbleCanvas")); });
-$("scribbleGiveUp").addEventListener("click", () => scribbleEnd(false, "Given up!"));
-$("scribbleForm").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const guess = $("scribbleInput").value.trim().toLowerCase();
-  if (!guess) return;
-  if (guess === scribble.word.toLowerCase()) scribbleEnd(true);
-  else { $("scribbleStatus").textContent = `Not “${guess}” — keep guessing!`; $("scribbleInput").select(); }
-});
-(() => {
-  const canvas = $("scribbleCanvas");
-  const pos = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height]; };
-  canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); scribble.drawing = [pos(e)]; scribble.strokes.push(scribble.drawing); drawStrokes(canvas); });
-  canvas.addEventListener("pointermove", (e) => { if (!scribble.drawing) return; scribble.drawing.push(pos(e)); drawStrokes(canvas); });
-  const end = () => { scribble.drawing = null; };
-  canvas.addEventListener("pointerup", end); canvas.addEventListener("pointercancel", end);
-})();
-scribbleStats();
+/* ---------- Arcade: Word Duel, Brain Rush, Pair Up, Merge 2048, Sky Snake, Minefield ---------- */
+const shuffle = (list) => { const a=[...list]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const setBest = (key, value, lower=false) => {
+  const best = readBest(key);
+  if (best == null || (lower ? value < best : value > best)) localStorage.setItem(key, String(value));
+  return readBest(key);
+};
+const showBest = (id, key) => { $(id).textContent = readBest(key) ?? "—"; };
 
-/* ---------- Pinpoint (street photo, guess on the map) ---------- */
-const geo = { round: 0, score: 0, actual: null, guess: null, zoom: 2, center: [20, 10], loading: false, done: false, best: readBest(STORAGE_KEYS.gamesGeoBest) };
-function geoStats() {
-  $("geoRound").textContent = geo.round ? `${Math.min(geo.round, GAMES.geoRounds)}/${GAMES.geoRounds}` : "—";
-  $("geoScore").textContent = String(geo.score);
-  $("geoBest").textContent = geo.best ? String(geo.best) : "—";
-}
-function lonLatToWorld([lat, lon], zoom) {
-  const scale = 256 * 2 ** zoom;
-  const x = (lon + 180) / 360 * scale;
-  const sin = Math.sin(lat * Math.PI / 180);
-  const y = (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * scale;
-  return [x, y];
-}
-function worldToLonLat([x, y], zoom) {
-  const scale = 256 * 2 ** zoom;
-  const lon = x / scale * 360 - 180;
-  const n = Math.PI - 2 * Math.PI * y / scale;
-  const lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
-  return [lat, lon];
-}
-let geoRenderQueued=false;
-function renderGeoMap(){if(geoRenderQueued)return;geoRenderQueued=true;requestAnimationFrame(()=>{geoRenderQueued=false;renderGeoMapNow();});}
-function renderGeoMapNow() {
-  const map = $("geoMap"); if (!map || map.clientWidth === 0) return;
-  const [cx, cy] = lonLatToWorld(geo.center, geo.zoom);
-  const left = cx - map.clientWidth / 2, top = cy - map.clientHeight / 2;
-  const tiles = [];
-  const maxTile = 2 ** geo.zoom;
-  for (let tx = Math.floor(left / 256); tx * 256 < left + map.clientWidth; tx += 1) {
-    for (let ty = Math.floor(top / 256); ty * 256 < top + map.clientHeight; ty += 1) {
-      if (ty < 0 || ty >= maxTile) continue;
-      const wrapped = ((tx % maxTile) + maxTile) % maxTile;
-      tiles.push(`<img alt="" draggable="false" decoding="async" src="${GAMES.osmTileUrl.replace("{z}", geo.zoom).replace("{x}", wrapped).replace("{y}", ty)}" style="left:${tx * 256 - left}px;top:${ty * 256 - top}px">`);
+/* Word Duel */
+const word = { secret:"", guesses:[], over:true, mode:"Solo" };
+function wordRender() {
+  $("wordGuessCount").textContent = `${word.guesses.length}/${GAMES.wordGuesses}`;
+  $("wordMode").textContent = word.mode;
+  showBest("wordBest", STORAGE_KEYS.gamesWordBest);
+  const rows = [];
+  for (let r=0;r<GAMES.wordGuesses;r++) {
+    const guess = word.guesses[r] || "";
+    const cells = [];
+    const counts = {};
+    if (guess) for (const ch of word.secret) counts[ch]=(counts[ch]||0)+1;
+    const states = Array(GAMES.wordLength).fill("");
+    if (guess) {
+      for (let i=0;i<GAMES.wordLength;i++) if (guess[i]===word.secret[i]) { states[i]="is-right"; counts[guess[i]]--; }
+      for (let i=0;i<GAMES.wordLength;i++) if (!states[i] && counts[guess[i]]>0) { states[i]="is-near"; counts[guess[i]]--; }
+      for (let i=0;i<GAMES.wordLength;i++) if (!states[i]) states[i]="is-out";
     }
+    for (let i=0;i<GAMES.wordLength;i++) cells.push(`<span class="word-cell ${states[i]}">${guess[i]||""}</span>`);
+    rows.push(`<div class="word-row">${cells.join("")}</div>`);
   }
-  $("geoTiles").innerHTML = tiles.join("");
-  const place = (el, point) => {
-    if (!point) { el.hidden = true; return; }
-    const [x, y] = lonLatToWorld(point, geo.zoom);
-    el.hidden = false; el.style.left = `${x - left}px`; el.style.top = `${y - top}px`;
-  };
-  place($("geoPin"), geo.guess);
-  place($("geoPinActual"), geo.done ? geo.actual : null);
+  $("wordGrid").innerHTML = rows.join("");
 }
-function haversineKm([lat1, lon1], [lat2, lon2]) {
-  const rad = (d) => d * Math.PI / 180;
-  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+function wordStart(secret, mode) {
+  word.secret = secret.toUpperCase(); word.guesses=[]; word.over=false; word.mode=mode;
+  $("wordScore").textContent="0"; $("wordInput").value=""; $("wordSecret").value="";
+  $("wordStatus").textContent = mode==="Duel" ? "Secret set. Pass the phone — guesser, go!" : "New word. Six guesses.";
+  wordRender(); $("wordInput").focus({preventScroll:true});
 }
-let geoFrame=null, geoUsedPlaces=[];
-window.addEventListener("message",(event)=>{
-  if(event.origin!==GAMES.geoEmbedOrigin||event.data?.type!=="onLoad")return;
-  if(geo.actual)$("geoLoading").hidden=true;
+$("wordSolo").addEventListener("click", () => wordStart(GAMES.wordBank[Math.floor(Math.random()*GAMES.wordBank.length)], "Solo"));
+$("wordDuelForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const secret = $("wordSecret").value.trim();
+  if (!/^[a-zA-Z]{5}$/.test(secret)) { $("wordStatus").textContent="Secret must be exactly 5 letters."; return; }
+  wordStart(secret, "Duel");
 });
-function geoPickPlace(){
-  if(geoUsedPlaces.length>=GAMES.geoPlaces.length)geoUsedPlaces=[];
-  let index;
-  do{index=Math.floor(Math.random()*GAMES.geoPlaces.length);}while(geoUsedPlaces.includes(index));
-  geoUsedPlaces.push(index);
-  const[lat,lon]=GAMES.geoPlaces[index];
-  const jitter=()=> (Math.random()*2-1)*GAMES.geoJitterDeg;
-  return [lat+jitter(),lon+jitter()];
-}
-async function geoLoadRound() {
-  if (geo.loading) return;
-  geo.loading = true; geo.guess = null; geo.done = false; geo.actual = null;
-  $("geoLoading").hidden = false;
-  $("geoLoading").textContent = "Finding a street somewhere on Earth…";
-  $("geoGuess").disabled = true; $("geoGuess").textContent = "Drop a pin first";
-  renderGeoMap();
-  const [lat, lon] = geoPickPlace();
-  const params=new URLSearchParams({nm:"false",npz:"false",showRoadLabels:"false",lat:String(lat),long:String(lon),showAnswer:"false",hidden:"false"});
-  const frame=document.createElement("iframe");
-  frame.className="geo-frame"; frame.title="Street view — drag to look around, follow the arrows to move";
-  frame.allow="fullscreen"; frame.referrerPolicy="strict-origin-when-cross-origin";
-  geoFrame?.remove(); geoFrame=frame;
-  $("geoViewer").append(frame);
-  geo.actual=[lat,lon];
-  // Reloading the iframe per round is the documented way to change location;
-  // hide the loader on its onLoad postMessage, with a timed fallback.
-  frame.src=`${GAMES.geoEmbedUrl}?${params}`;
-  setTimeout(()=>{if(geoFrame===frame)$("geoLoading").hidden=true;},GAMES.geoEmbedLoadMs);
-  geo.loading = false;
-  geo.round += 1; geoStats();
-  $("geoStatus").textContent = "Where is this? Move around in street view, then drag the map and drop your pin.";
-}
-$("geoGuess").addEventListener("click", () => {
-  if (geo.done) {
-    if (geo.round >= GAMES.geoRounds) { geo.round = 0; geo.score = 0; $("geoLast").textContent = "—"; }
-    void geoLoadRound(); return;
+$("wordForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (word.over) { $("wordStatus").textContent="Start a new word first."; return; }
+  const guess = $("wordInput").value.trim().toUpperCase();
+  if (!/^[A-Z]{5}$/.test(guess)) { $("wordStatus").textContent="Guesses are exactly 5 letters."; return; }
+  word.guesses.push(guess); $("wordInput").value=""; wordRender();
+  if (guess === word.secret) {
+    word.over=true;
+    const score=(GAMES.wordGuesses-word.guesses.length+1)*100;
+    $("wordScore").textContent=String(score);
+    $("wordStatus").textContent=`🎉 Got it in ${word.guesses.length} — +${score} points!`;
+    showBest("wordBest", STORAGE_KEYS.gamesWordBest); setBest(STORAGE_KEYS.gamesWordBest, score); showBest("wordBest", STORAGE_KEYS.gamesWordBest);
+    void recordGameEvent({game:"word", score, won:true, players: word.mode==="Duel"?2:1});
+  } else if (word.guesses.length >= GAMES.wordGuesses) {
+    word.over=true; $("wordScore").textContent="0";
+    $("wordStatus").textContent=`Out of guesses — it was ${word.secret}.`;
+    void recordGameEvent({game:"word", score:0, won:false, players: word.mode==="Duel"?2:1});
+  } else $("wordStatus").textContent=`${GAMES.wordGuesses-word.guesses.length} guesses left.`;
+});
+wordRender();
+
+/* Brain Rush (trivia) */
+const trivia = { round:0, score:0, streak:0, questions:[], timer:null, left:0, locked:true };
+function triviaStats(){ $("triviaRound").textContent=trivia.round?`${Math.min(trivia.round,GAMES.triviaRounds)}/${GAMES.triviaRounds}`:"—"; $("triviaScore").textContent=String(trivia.score); $("triviaTime").textContent=trivia.locked?"—":String(Math.max(0,trivia.left)); showBest("triviaBest",STORAGE_KEYS.gamesTriviaBest); }
+function triviaNext(){
+  clearInterval(trivia.timer);
+  if (trivia.round >= GAMES.triviaRounds) {
+    trivia.locked=true; triviaStats();
+    $("triviaQuestion").textContent=`Done — ${trivia.score} points!`;
+    $("triviaOptions").replaceChildren();
+    $("triviaStatus").textContent="Press Start to run it back.";
+    setBest(STORAGE_KEYS.gamesTriviaBest, trivia.score); triviaStats();
+    void recordGameEvent({game:"trivia", score:trivia.score});
+    return;
   }
-  if (!geo.guess || !geo.actual) return;
-  geo.done = true;
-  geoFrame?.contentWindow?.postMessage({type:"updateProps",props:{showAnswer:true,showRoadLabels:true}},GAMES.geoEmbedOrigin);
-  const km = haversineKm(geo.guess, geo.actual);
-  const points = Math.round(GAMES.geoMaxScore * Math.exp(-km / GAMES.geoScoreScaleKm));
-  geo.score += points;
-  $("geoLast").textContent = String(points);
-  geo.center = geo.actual; geo.zoom = Math.max(geo.zoom, 4);
-  renderGeoMap(); geoStats();
-  const dist = km < 1 ? `${Math.round(km * 1000)} m` : `${Math.round(km).toLocaleString()} km`;
-  if (geo.round >= GAMES.geoRounds) {
-    if (geo.score > (geo.best ?? 0)) { geo.best = geo.score; localStorage.setItem(STORAGE_KEYS.gamesGeoBest, String(geo.score)); }
-    void recordGameEvent({ game: "geo", score: geo.score });
-    $("geoStatus").textContent = `🎯 ${dist} away — +${points}. Game over: ${geo.score.toLocaleString()} / ${(GAMES.geoRounds * GAMES.geoMaxScore).toLocaleString()}!`;
-    $("geoGuess").textContent = "Play again";
-    geoStats();
+  trivia.round++; trivia.locked=false; trivia.left=GAMES.triviaSeconds;
+  const [question, options, answer] = trivia.questions[trivia.round-1];
+  $("triviaQuestion").textContent=question;
+  $("triviaOptions").replaceChildren(...shuffle(options.map((text,i)=>({text,ok:i===answer}))).map(({text,ok})=>{
+    const b=document.createElement("button"); b.type="button"; b.className="game-btn trivia-option"; b.textContent=text;
+    b.addEventListener("click",()=>triviaAnswer(ok,b)); return b;
+  }));
+  triviaStats();
+  trivia.timer=setInterval(()=>{ trivia.left--; triviaStats(); if(trivia.left<=0) triviaAnswer(false,null,true); },1000);
+}
+function triviaAnswer(ok, button, timeout=false){
+  if (trivia.locked) return;
+  trivia.locked=true; clearInterval(trivia.timer);
+  const [, options, answer] = trivia.questions[trivia.round-1];
+  [...$("triviaOptions").children].forEach((b)=>{ b.disabled=true; if(b.textContent===options[answer]) b.classList.add("is-right"); });
+  if (ok) { const points=100+trivia.left*10; trivia.score+=points; trivia.streak++; if(button)button.classList.add("is-right"); $("triviaStatus").textContent=`✅ Correct +${points} · streak ${trivia.streak}`; }
+  else { trivia.streak=0; if(button)button.classList.add("is-wrong"); $("triviaStatus").textContent=timeout?`⏰ Time up — it was ${options[answer]}.`:`❌ It was ${options[answer]}.`; }
+  triviaStats(); setTimeout(triviaNext, 1100);
+}
+$("triviaStart").addEventListener("click",()=>{ trivia.round=0; trivia.score=0; trivia.streak=0; trivia.questions=shuffle(GAMES.triviaQuestions).slice(0,GAMES.triviaRounds); triviaNext(); });
+triviaStats();
+
+/* Pair Up (memory) */
+const memory = { cards:[], open:[], pairs:0, moves:0, startedAt:null, timer:null, lock:false, done:false };
+function memoryStats(){ $("memoryPairs").textContent=`${memory.pairs}/${GAMES.memoryPairs}`; $("memoryMoves").textContent=String(memory.moves); $("memoryTime").textContent=memory.startedAt?`${Math.floor((Date.now()-memory.startedAt)/1000)}s`:"0s"; showBest("memoryBest",STORAGE_KEYS.gamesMemoryBest); }
+function memoryStart(){
+  clearInterval(memory.timer);
+  Object.assign(memory,{open:[],pairs:0,moves:0,startedAt:null,lock:false,done:false});
+  memory.cards=shuffle(GAMES.memorySymbols.flatMap((s)=>[s,s]));
+  $("memoryGrid").replaceChildren(...memory.cards.map((symbol,i)=>{
+    const b=document.createElement("button"); b.type="button"; b.className="memory-card"; b.textContent="?"; b.dataset.symbol=symbol; b.setAttribute("aria-label",`Card ${i+1}`);
+    b.addEventListener("click",()=>memoryFlip(b)); return b;
+  }));
+  $("memoryStatus").textContent="Tap a card to start."; memoryStats();
+}
+function memoryFlip(card){
+  if (memory.lock||memory.done||card.classList.contains("is-open")||card.classList.contains("is-matched")) return;
+  if (!memory.startedAt){ memory.startedAt=Date.now(); memory.timer=setInterval(memoryStats,500); }
+  card.classList.add("is-open"); card.textContent=card.dataset.symbol; memory.open.push(card);
+  if (memory.open.length<2) return;
+  memory.moves++; const [a,b]=memory.open; memory.open=[];
+  if (a.dataset.symbol===b.dataset.symbol){
+    a.classList.add("is-matched"); b.classList.add("is-matched"); memory.pairs++;
+    $("memoryStatus").textContent=`Pair found — ${memory.pairs}/${GAMES.memoryPairs}.`;
+    if (memory.pairs===GAMES.memoryPairs){
+      memory.done=true; clearInterval(memory.timer);
+      const seconds=Math.max(1,Math.round((Date.now()-memory.startedAt)/1000));
+      const score=Math.max(100, 2000-memory.moves*40-seconds*5);
+      $("memoryStatus").textContent=`🎉 All pairs in ${memory.moves} moves, ${seconds}s — ${score} points!`;
+      setBest(STORAGE_KEYS.gamesMemoryBest, memory.moves, true);
+      void recordGameEvent({game:"memory", score, duration_seconds:seconds, won:true});
+    }
   } else {
-    $("geoStatus").textContent = `🎯 ${dist} away — +${points} points.`;
-    $("geoGuess").textContent = "Next round";
+    memory.lock=true; $("memoryStatus").textContent="Not a pair — remember those.";
+    setTimeout(()=>{ a.classList.remove("is-open"); b.classList.remove("is-open"); a.textContent="?"; b.textContent="?"; memory.lock=false; }, GAMES.memoryFlipBackMs);
   }
+  memoryStats();
+}
+$("memoryStart").addEventListener("click",memoryStart); memoryStart();
+
+/* Merge 2048 */
+const merge = { board:[], score:0, moves:0, over:false, recorded:false };
+function mergeEmpty(){ const cells=[]; merge.board.forEach((v,i)=>{if(!v)cells.push(i);}); return cells; }
+function mergeSpawn(){ const cells=mergeEmpty(); if(!cells.length)return; merge.board[cells[Math.floor(Math.random()*cells.length)]]=Math.random()<0.9?2:4; }
+function mergeRender(){
+  $("mergeBoard").replaceChildren(...merge.board.map((v)=>{ const d=document.createElement("div"); d.className=`merge-tile${v?` merge-v${Math.min(v,2048)}`:""}`; d.textContent=v||""; return d; }));
+  $("mergeScore").textContent=String(merge.score); $("mergeMoves").textContent=String(merge.moves);
+  $("mergeTop").textContent=String(Math.max(...merge.board,0)||"—"); showBest("mergeBest",STORAGE_KEYS.gamesMergeBest);
+}
+function mergeStart(){ merge.board=Array(GAMES.mergeSize*GAMES.mergeSize).fill(0); merge.score=0; merge.moves=0; merge.over=false; merge.recorded=false; mergeSpawn(); mergeSpawn(); $("mergeStatus").textContent="Reach 2048."; mergeRender(); }
+function mergeLine(line){
+  const values=line.filter(Boolean); const out=[];
+  for(let i=0;i<values.length;i++){ if(values[i]===values[i+1]){ out.push(values[i]*2); merge.score+=values[i]*2; i++; } else out.push(values[i]); }
+  while(out.length<GAMES.mergeSize)out.push(0); return out;
+}
+function mergeMove(dir){
+  if (merge.over) return;
+  const n=GAMES.mergeSize, before=merge.board.join(","), next=Array(n*n).fill(0);
+  for(let k=0;k<n;k++){
+    let idx=[];
+    for(let i=0;i<n;i++) idx.push(dir==="left"?k*n+i:dir==="right"?k*n+(n-1-i):dir==="up"?i*n+k:(n-1-i)*n+k);
+    const merged=mergeLine(idx.map((i)=>merge.board[i]));
+    idx.forEach((cell,i)=>{ next[cell]=merged[i]; });
+  }
+  if (next.join(",")===before) return;
+  merge.board=next; merge.moves++; mergeSpawn();
+  setBest(STORAGE_KEYS.gamesMergeBest, merge.score);
+  const top=Math.max(...merge.board);
+  const stuck=!mergeEmpty().length && !merge.board.some((v,i)=> (i%n<n-1&&merge.board[i+1]===v)||(i+n<n*n&&merge.board[i+n]===v));
+  if (top>=GAMES.mergeTarget && !merge.recorded){ merge.recorded=true; $("mergeStatus").textContent=`🏆 2048! Score ${merge.score} — keep going or start again.`; void recordGameEvent({game:"merge",score:merge.score,won:true}); }
+  else if (stuck){ merge.over=true; $("mergeStatus").textContent=`No moves left — final score ${merge.score}.`; if(!merge.recorded) void recordGameEvent({game:"merge",score:merge.score,won:false}); }
+  else $("mergeStatus").textContent="Keep merging.";
+  mergeRender();
+}
+document.querySelectorAll("[data-merge-dir]").forEach((b)=>b.addEventListener("click",()=>mergeMove(b.dataset.mergeDir)));
+$("mergeStart").addEventListener("click",mergeStart); mergeStart();
+
+/* Sky Snake */
+const snake = { body:[], dir:[1,0], nextDir:[1,0], food:[0,0], score:0, timer:null, running:false, paused:false };
+function snakePlaceFood(){ const n=GAMES.snakeCells; do{ snake.food=[Math.floor(Math.random()*n),Math.floor(Math.random()*n)]; }while(snake.body.some(([x,y])=>x===snake.food[0]&&y===snake.food[1])); }
+function snakeDraw(){
+  const canvas=$("snakeCanvas"), ctx=canvas.getContext("2d"), n=GAMES.snakeCells, cell=canvas.width/n;
+  const styles=getComputedStyle(document.documentElement);
+  ctx.fillStyle=styles.getPropertyValue("--glass-fill").trim()||"transparent"; ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle=styles.getPropertyValue("--semantic-danger").trim()||styles.getPropertyValue("--red").trim();
+  ctx.beginPath(); ctx.arc((snake.food[0]+.5)*cell,(snake.food[1]+.5)*cell,cell*.36,0,Math.PI*2); ctx.fill();
+  snake.body.forEach(([x,y],i)=>{ ctx.fillStyle=styles.getPropertyValue(i===0?"--sky-deep":"--sky").trim()||styles.getPropertyValue("--accent").trim(); ctx.beginPath(); ctx.roundRect(x*cell+2,y*cell+2,cell-4,cell-4,cell*.3); ctx.fill(); });
+  $("snakeScore").textContent=String(snake.score); $("snakeLength").textContent=String(snake.body.length);
+  const speed=Math.max(GAMES.snakeMinMs,GAMES.snakeStartMs-snake.score*GAMES.snakeSpeedUpMs);
+  $("snakeSpeed").textContent=`${(GAMES.snakeStartMs/speed).toFixed(1)}×`; showBest("snakeBest",STORAGE_KEYS.gamesSnakeBest);
+}
+function snakeReset(){ const mid=Math.floor(GAMES.snakeCells/2); snake.body=[[mid,mid],[mid-1,mid],[mid-2,mid]]; snake.dir=[1,0]; snake.nextDir=[1,0]; snake.score=0; snakePlaceFood(); snakeDraw(); }
+function snakeStop(){ clearInterval(snake.timer); snake.timer=null; snake.running=false; }
+function snakeLoop(){
+  snakeStop(); snake.running=true;
+  const speed=Math.max(GAMES.snakeMinMs,GAMES.snakeStartMs-snake.score*GAMES.snakeSpeedUpMs);
+  snake.timer=setInterval(snakeStep,speed);
+}
+function snakeStep(){
+  snake.dir=snake.nextDir;
+  const n=GAMES.snakeCells, head=[snake.body[0][0]+snake.dir[0],snake.body[0][1]+snake.dir[1]];
+  const eating=head[0]===snake.food[0]&&head[1]===snake.food[1];
+  const bodyToCheck=eating?snake.body:snake.body.slice(0,-1);
+  if(head[0]<0||head[1]<0||head[0]>=n||head[1]>=n||bodyToCheck.some(([x,y])=>x===head[0]&&y===head[1])){
+    snakeStop(); snake.paused=false; $("snakePause").textContent="Pause";
+    $("snakeStatus").textContent=`💥 Game over — score ${snake.score}. Press Start to retry.`;
+    setBest(STORAGE_KEYS.gamesSnakeBest,snake.score); snakeDraw();
+    void recordGameEvent({game:"snake",score:snake.score}); return;
+  }
+  snake.body.unshift(head);
+  if(eating){ snake.score++; snakePlaceFood(); snakeLoop(); $("snakeStatus").textContent=`Yum — score ${snake.score}.`; }
+  else snake.body.pop();
+  snakeDraw();
+}
+function snakeSteer(dir){
+  const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}, next=dirs[dir];
+  if(!next||(snake.dir[0]===-next[0]&&snake.dir[1]===-next[1]))return;
+  snake.nextDir=next;
+}
+document.querySelectorAll("[data-snake-dir]").forEach((b)=>b.addEventListener("click",()=>snakeSteer(b.dataset.snakeDir)));
+$("snakeStart").addEventListener("click",()=>{ snakeReset(); snake.paused=false; $("snakePause").textContent="Pause"; $("snakeStatus").textContent="Go!"; snakeLoop(); });
+$("snakePause").addEventListener("click",()=>{
+  if(!snake.running&&!snake.paused)return;
+  snake.paused=!snake.paused; $("snakePause").textContent=snake.paused?"Resume":"Pause";
+  if(snake.paused)snakeStop(); else snakeLoop();
 });
-$("geoRestart").addEventListener("click", () => { geo.round = 0; geo.score = 0; $("geoLast").textContent = "—"; geoStats(); void geoLoadRound(); });
-$("geoZoomIn").addEventListener("click", () => { geo.zoom = Math.min(16, geo.zoom + 1); renderGeoMap(); });
-$("geoZoomOut").addEventListener("click", () => { geo.zoom = Math.max(2, geo.zoom - 1); renderGeoMap(); });
-(() => {
-  const map = $("geoMap");
-  let drag = null;
-  map.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; drag = { x: e.clientX, y: e.clientY, moved: false }; map.setPointerCapture(e.pointerId); });
-  map.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
-    if (!drag.moved) return;
-    const [cx, cy] = lonLatToWorld(geo.center, geo.zoom);
-    geo.center = worldToLonLat([cx - dx, cy - dy], geo.zoom);
-    geo.center[0] = Math.max(-80, Math.min(80, geo.center[0]));
-    drag.x = e.clientX; drag.y = e.clientY;
-    renderGeoMap();
+snakeReset();
+
+/* Minefield */
+const mines = { cells:[], revealed:0, flags:0, startedAt:null, timer:null, over:false, flagMode:false, planted:false };
+function minesStats(){ $("minesLeft").textContent=String(GAMES.minesCount-mines.flags); $("minesRevealed").textContent=String(mines.revealed); $("minesTime").textContent=mines.startedAt?`${Math.floor((Date.now()-mines.startedAt)/1000)}s`:"0s"; showBest("minesBest",STORAGE_KEYS.gamesMinesBest); }
+function minesNeighbours(i){ const r=Math.floor(i/GAMES.minesCols),c=i%GAMES.minesCols,out=[]; for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){ if(!dr&&!dc)continue; const nr=r+dr,nc=c+dc; if(nr>=0&&nr<GAMES.minesRows&&nc>=0&&nc<GAMES.minesCols)out.push(nr*GAMES.minesCols+nc); } return out; }
+function minesStart(){
+  clearInterval(mines.timer);
+  Object.assign(mines,{revealed:0,flags:0,startedAt:null,over:false,planted:false});
+  mines.cells=Array.from({length:GAMES.minesRows*GAMES.minesCols},()=>({mine:false,open:false,flag:false,count:0}));
+  $("minesGrid").replaceChildren(...mines.cells.map((cell,i)=>{
+    const b=document.createElement("button"); b.type="button"; b.className="mines-cell"; b.setAttribute("aria-label",`Square ${i+1}`);
+    b.addEventListener("click",()=>minesTap(i)); b.addEventListener("contextmenu",(e)=>{e.preventDefault();minesFlag(i);});
+    return b;
+  }));
+  $("minesStatus").textContent="Tap a square. Turn Flag on to mark suspected mines."; minesStats();
+}
+function minesPlant(safe){
+  const banned=new Set([safe,...minesNeighbours(safe)]);
+  const spots=shuffle(mines.cells.map((_,i)=>i).filter((i)=>!banned.has(i))).slice(0,GAMES.minesCount);
+  spots.forEach((i)=>{mines.cells[i].mine=true;});
+  mines.cells.forEach((cell,i)=>{cell.count=minesNeighbours(i).filter((j)=>mines.cells[j].mine).length;});
+  mines.planted=true;
+}
+function minesPaint(){
+  [...$("minesGrid").children].forEach((b,i)=>{
+    const cell=mines.cells[i];
+    b.classList.toggle("is-open",cell.open); b.classList.toggle("is-flag",cell.flag&&!cell.open);
+    b.classList.toggle("is-mine",cell.open&&cell.mine);
+    b.textContent=cell.open?(cell.mine?"✹":cell.count||""):(cell.flag?"🚩":"");
+    if(cell.open&&cell.count)b.dataset.count=cell.count; else delete b.dataset.count;
   });
-  map.addEventListener("pointerup", (e) => {
-    if (!drag) return;
-    const wasDrag = drag.moved; drag = null;
-    if (wasDrag || geo.done || !geo.actual || e.target.closest("button")) return;
-    const rect = map.getBoundingClientRect();
-    const [cx, cy] = lonLatToWorld(geo.center, geo.zoom);
-    geo.guess = worldToLonLat([cx + (e.clientX - rect.left - rect.width / 2), cy + (e.clientY - rect.top - rect.height / 2)], geo.zoom);
-    $("geoGuess").disabled = false; $("geoGuess").textContent = "Guess!";
-    renderGeoMap();
-  });
-  window.addEventListener("resize", renderGeoMap);
-})();
-geoStats();
+  minesStats();
+}
+function minesFlag(i){
+  if(mines.over||mines.cells[i].open)return;
+  mines.cells[i].flag=!mines.cells[i].flag; mines.flags+=mines.cells[i].flag?1:-1; minesPaint();
+}
+function minesReveal(i){
+  const stack=[i];
+  while(stack.length){
+    const at=stack.pop(), cell=mines.cells[at];
+    if(cell.open||cell.flag)continue;
+    cell.open=true; mines.revealed++;
+    if(!cell.mine&&cell.count===0)stack.push(...minesNeighbours(at));
+  }
+}
+function minesTap(i){
+  if(mines.over)return;
+  if(mines.flagMode){ minesFlag(i); return; }
+  if(mines.cells[i].flag||mines.cells[i].open)return;
+  if(!mines.planted){ minesPlant(i); mines.startedAt=Date.now(); mines.timer=setInterval(minesStats,500); }
+  if(mines.cells[i].mine){
+    mines.over=true; clearInterval(mines.timer);
+    mines.cells.forEach((cell)=>{if(cell.mine)cell.open=true;});
+    minesPaint(); $("minesStatus").textContent="💥 Boom. New board to try again.";
+    void recordGameEvent({game:"mines",score:mines.revealed,won:false}); return;
+  }
+  minesReveal(i); minesPaint();
+  const safeTotal=GAMES.minesRows*GAMES.minesCols-GAMES.minesCount;
+  if(mines.revealed>=safeTotal){
+    mines.over=true; clearInterval(mines.timer);
+    const seconds=Math.max(1,Math.round((Date.now()-mines.startedAt)/1000));
+    const score=Math.max(100,2000-seconds*10);
+    $("minesStatus").textContent=`🎉 Cleared in ${seconds}s — ${score} points!`;
+    setBest(STORAGE_KEYS.gamesMinesBest,seconds,true); minesStats();
+    void recordGameEvent({game:"mines",score,duration_seconds:seconds,won:true});
+  } else $("minesStatus").textContent=`${safeTotal-mines.revealed} safe squares left.`;
+}
+$("minesStart").addEventListener("click",minesStart);
+$("minesFlag").addEventListener("click",()=>{ mines.flagMode=!mines.flagMode; $("minesFlag").textContent=`🚩 Flag: ${mines.flagMode?"on":"off"}`; });
+minesStart();
+
+/* Keyboard + swipe for Merge / Sky Snake */
+document.addEventListener("keydown",(event)=>{
+  const key=event.key.toLowerCase();
+  const dirs={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
+  if(!dirs[key]||/input|textarea|select/i.test(document.activeElement?.tagName||""))return;
+  if(currentGame==="merge"){ event.preventDefault(); mergeMove(dirs[key]); }
+  if(currentGame==="snake"){ event.preventDefault(); snakeSteer(dirs[key]); }
+});
+for (const [id,fn] of [["mergeBoard",mergeMove],["snakeCanvas",snakeSteer]]) {
+  let start=null;
+  $(id).addEventListener("touchstart",(e)=>{start=[e.touches[0].clientX,e.touches[0].clientY];},{passive:true});
+  $(id).addEventListener("touchend",(e)=>{
+    if(!start)return;
+    const dx=e.changedTouches[0].clientX-start[0], dy=e.changedTouches[0].clientY-start[1]; start=null;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+    fn(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
+  },{passive:true});
+}

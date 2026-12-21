@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-pinpoint314";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-pinpoint314";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-arcade315";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-arcade315";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-pinpoint314";
+} from "./site-sections.js?v=20261221-arcade315";
 import {
   getInitials,
   identityLabel,
@@ -16,12 +16,12 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261221-pinpoint314";
-import "./brand.js?v=20261221-pinpoint314";
-import "./ui-polish.js?v=20261221-pinpoint314";
-import "./traffic.js?v=20261221-pinpoint314";
+} from "./profile-utils.js?v=20261221-arcade315";
+import "./brand.js?v=20261221-arcade315";
+import "./ui-polish.js?v=20261221-arcade315";
+import "./traffic.js?v=20261221-arcade315";
 import { TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES } from "./config.js";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-pinpoint314";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-arcade315";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1339,13 +1339,12 @@ function createGamesStatsPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">GAMES CORNER USAGE</p>
       <h2>Games stats</h2>
-      <p>Per-user plays, best scores and last played across Key Rush, Blink Reflex, Blind Stop, Doodle Duel and Pinpoint. Recorded when a signed-in user finishes a game.</p>
+      <p>Per-user plays, best scores and last played across all nine games: Key Rush, Blink Reflex, Blind Stop, Word Duel, Brain Rush, Pair Up, Merge 2048, Sky Snake, Minefield. Recorded when a signed-in user finishes a game.</p>
     </div>
     <div class="admin-data-actions">
       <button type="button" id="refreshGamesStats">Refresh stats</button>
       <button type="button" id="exportGamesStats">Export CSV</button>
     </div>
-    <div class="admin-data-actions"><span>Pinpoint street view: WorldGuessr embed — no key or token needed.</span></div>
     <div id="gamesStatsSummary"></div>
     <div id="gamesLivePlayers"></div>
     <input id="gamesStatsFilter" class="users-admin-filter" type="search" placeholder="Filter by name or @username" aria-label="Filter games stats">
@@ -1390,8 +1389,12 @@ function renderGamesStats() {
       <span class="access-log-path">Key Rush ${entry.typingPlays} · best ${entry.bestWpm ?? "—"} WPM</span>
       <span class="access-log-path">Blink Reflex ${entry.reactionPlays} · best ${entry.bestReaction ?? "—"} ms</span>
       <span class="access-log-path">Blind Stop ${entry.stopPlays} · ${entry.stopWins} wins</span>
-      <span class="access-log-path">Doodle Duel ${entry.scribblePlays} · best ${entry.bestScribble ?? "—"}</span>
-      <span class="access-log-path">Pinpoint ${entry.geoPlays} · best ${entry.bestGeo ?? "—"}</span>
+      <span class="access-log-path">Word Duel ${entry.wordPlays} · best ${entry.bestWord ?? "—"}</span>
+      <span class="access-log-path">Brain Rush ${entry.triviaPlays} · best ${entry.bestTrivia ?? "—"}</span>
+      <span class="access-log-path">Pair Up ${entry.memoryPlays} · best ${entry.bestMemory ?? "—"}</span>
+      <span class="access-log-path">Merge 2048 ${entry.mergePlays} · best ${entry.bestMerge ?? "—"}</span>
+      <span class="access-log-path">Sky Snake ${entry.snakePlays} · best ${entry.bestSnake ?? "—"}</span>
+      <span class="access-log-path">Minefield ${entry.minesPlays} · best ${entry.bestMines ?? "—"}</span>
     `;
     row.append(identity, meta);
     return row;
@@ -1415,7 +1418,7 @@ async function loadGamesStats(refresh = false) {
   for (const event of events ?? []) {
     const entry = byUser.get(event.user_id) ?? {
       user_id: event.user_id, totalPlays: 0, typingPlays: 0, reactionPlays: 0,
-      stopPlays: 0, stopWins: 0, scribblePlays: 0, geoPlays: 0, bestScribble: null, bestGeo: null, bestWpm: null, bestReaction: null, lastPlayed: event.created_at,
+      stopPlays: 0, stopWins: 0, wordPlays: 0, bestWord: null, triviaPlays: 0, bestTrivia: null, memoryPlays: 0, bestMemory: null, mergePlays: 0, bestMerge: null, snakePlays: 0, bestSnake: null, minesPlays: 0, bestMines: null, bestWpm: null, bestReaction: null, lastPlayed: event.created_at,
     };
     entry.totalPlays += 1;
     if (event.created_at > entry.lastPlayed) entry.lastPlayed = event.created_at;
@@ -1431,12 +1434,24 @@ async function loadGamesStats(refresh = false) {
     } else if (event.game === "stop") {
       entry.stopPlays += 1;
       if (event.won) entry.stopWins += 1;
-    } else if (event.game === "scribble") {
-      entry.scribblePlays += 1;
-      if (event.score != null) entry.bestScribble = Math.max(entry.bestScribble ?? 0, Number(event.score));
-    } else if (event.game === "geo") {
-      entry.geoPlays += 1;
-      if (event.score != null) entry.bestGeo = Math.max(entry.bestGeo ?? 0, Number(event.score));
+    } else if (event.game === "word") {
+      entry.wordPlays += 1;
+      if (event.score != null) entry.bestWord = Math.max(entry.bestWord ?? 0, Number(event.score));
+    } else if (event.game === "trivia") {
+      entry.triviaPlays += 1;
+      if (event.score != null) entry.bestTrivia = Math.max(entry.bestTrivia ?? 0, Number(event.score));
+    } else if (event.game === "memory") {
+      entry.memoryPlays += 1;
+      if (event.score != null) entry.bestMemory = Math.max(entry.bestMemory ?? 0, Number(event.score));
+    } else if (event.game === "merge") {
+      entry.mergePlays += 1;
+      if (event.score != null) entry.bestMerge = Math.max(entry.bestMerge ?? 0, Number(event.score));
+    } else if (event.game === "snake") {
+      entry.snakePlays += 1;
+      if (event.score != null) entry.bestSnake = Math.max(entry.bestSnake ?? 0, Number(event.score));
+    } else if (event.game === "mines") {
+      entry.minesPlays += 1;
+      if (event.score != null) entry.bestMines = Math.max(entry.bestMines ?? 0, Number(event.score));
     }
     byUser.set(event.user_id, entry);
   }
@@ -1500,7 +1515,7 @@ async function renderGamesSummary(events) {
   if (!summary) return;
   const today = new Date().toDateString();
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const perGame = { typing: 0, reaction: 0, stop: 0, scribble: 0, geo: 0 };
+  const perGame = { typing: 0, reaction: 0, stop: 0, word: 0, trivia: 0, memory: 0, merge: 0, snake: 0, mines: 0 };
   let bestWpm = null, bestReaction = null, stopWins = 0;
   for (const event of events) {
     if (perGame[event.game] != null) perGame[event.game] += 1;
@@ -1521,8 +1536,12 @@ async function renderGamesSummary(events) {
       ["Key Rush plays", perGame.typing],
       ["Blink Reflex plays", perGame.reaction],
       ["Blind Stop plays", perGame.stop],
-      ["Doodle Duel plays", perGame.scribble],
-      ["Pinpoint plays", perGame.geo],
+      ["Word Duel plays", perGame.word],
+      ["Brain Rush plays", perGame.trivia],
+      ["Pair Up plays", perGame.memory],
+      ["Merge 2048 plays", perGame.merge],
+      ["Sky Snake plays", perGame.snake],
+      ["Minefield plays", perGame.mines],
       ["Best Key Rush", bestWpm == null ? "—" : `${bestWpm} WPM`],
       ["Best Blink Reflex", bestReaction == null ? "—" : `${bestReaction} ms`],
       ["Blind Stop wins", stopWins],
@@ -1543,7 +1562,7 @@ async function renderGamesSummary(events) {
       .order("last_seen_at", { ascending: false });
     live.innerHTML = `<h3 class="admin-subheading">Playing now (${presence?.length ?? 0})</h3>
       <div class="admin-chip-row">${(presence ?? []).map((person) =>
-        `<span class="access-log-path">${escapeHtml(person.display_name)} · ${escapeHtml({typing:"Key Rush",reaction:"Blink Reflex",stop:"Blind Stop",scribble:"Doodle Duel",geo:"Pinpoint",hub:"choosing a game"}[person.game] || "games")}</span>`).join("") || "<span>Nobody in Games right now.</span>"}</div>`;
+        `<span class="access-log-path">${escapeHtml(person.display_name)} · ${escapeHtml({ typing:"Key Rush", reaction:"Blink Reflex", stop:"Blind Stop", word:"Word Duel", trivia:"Brain Rush", memory:"Pair Up", merge:"Merge 2048", snake:"Sky Snake", mines:"Minefield", hub:"choosing a game"}[person.game] || "games")}</span>`).join("") || "<span>Nobody in Games right now.</span>"}</div>`;
   }
 }
 
@@ -1551,11 +1570,11 @@ function exportGamesStats() {
   if (!adminGameStats.length) return;
   downloadCsv(
     "thedayboard-games-stats.csv",
-    ["Display Name", "Username", "Total Plays", "Key Rush Plays", "Best WPM", "Blink Reflex Plays", "Best Reaction ms", "Blind Stop Plays", "Blind Stop Wins", "Doodle Duel Plays", "Best Doodle Duel", "Pinpoint Plays", "Best Pinpoint", "Last Played"],
+    ["Display Name", "Username", "Total Plays", "Key Rush Plays", "Best WPM", "Blink Reflex Plays", "Best Reaction ms", "Blind Stop Plays", "Blind Stop Wins", "Word Duel Plays", "Best Word Duel", "Brain Rush Plays", "Best Brain Rush", "Pair Up Plays", "Best Pair Up", "Merge 2048 Plays", "Best Merge 2048", "Sky Snake Plays", "Best Sky Snake", "Minefield Plays", "Best Minefield", "Last Played"],
     adminGameStats.map((entry) => [
       adminIdentityName(entry), entry.username || "", entry.totalPlays,
       entry.typingPlays, entry.bestWpm ?? "", entry.reactionPlays,
-      entry.bestReaction ?? "", entry.stopPlays, entry.stopWins, entry.scribblePlays, entry.bestScribble ?? "", entry.geoPlays, entry.bestGeo ?? "",
+      entry.bestReaction ?? "", entry.stopPlays, entry.stopWins, entry.wordPlays, entry.bestWord ?? "", entry.triviaPlays, entry.bestTrivia ?? "", entry.memoryPlays, entry.bestMemory ?? "", entry.mergePlays, entry.bestMerge ?? "", entry.snakePlays, entry.bestSnake ?? "", entry.minesPlays, entry.bestMines ?? "",
       new Date(entry.lastPlayed).toISOString(),
     ]),
   );
