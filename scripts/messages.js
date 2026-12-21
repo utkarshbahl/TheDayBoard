@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-batch300";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-chat301";
 import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-username-labels";
 import { TABLES } from "./config.js";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
@@ -99,8 +99,25 @@ if (list) {
     body.disabled = !hasConversation || !canSendMessages;
     if (attachmentInput) attachmentInput.disabled = !hasConversation || !canSendMessages || sendInProgress || messageFeatures.attachments === false;
     const submit = form.querySelector("button[type='submit']");
-    submit.disabled = !hasConversation || !canSendMessages || sendInProgress || (!body.value.trim() && !selectedAttachments.length);
+    const hasDraft = Boolean(body.value.trim() || selectedAttachments.length);
+    submit.disabled = !hasConversation || !canSendMessages || sendInProgress || !hasDraft;
+    submit.hidden = !hasDraft;
+    const mic = form.querySelector("#composerMic");
+    if (mic) { mic.hidden = hasDraft; mic.disabled = !hasConversation || !canSendMessages || sendInProgress; }
   };
+  form.querySelector("#composerMic")?.addEventListener("click", () => {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) { status.textContent = "Voice input is not supported in this browser."; return; }
+    const recognition = new Recognition();
+    recognition.lang = navigator.language || "en-IN";
+    recognition.interimResults = false;
+    recognition.onresult = (event) => {
+      const text = event.results?.[0]?.[0]?.transcript || "";
+      if (text) { body.value = body.value ? `${body.value} ${text}` : text; body.dispatchEvent(new Event("input", { bubbles: true })); }
+    };
+    recognition.onerror = () => { status.textContent = "Voice input could not start."; };
+    try { recognition.start(); status.textContent = "Listening…"; } catch { status.textContent = "Voice input could not start."; }
+  });
   const photoViewer = document.createElement("dialog");
   photoViewer.className = "photo-viewer";
   photoViewer.setAttribute("aria-label", "Photo viewer");
