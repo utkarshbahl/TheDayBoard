@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-central310";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-central310";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-games311";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-games311";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-central310";
+} from "./site-sections.js?v=20261221-games311";
 import {
   getInitials,
   identityLabel,
@@ -16,12 +16,12 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261221-central310";
-import "./brand.js?v=20261221-central310";
-import "./ui-polish.js?v=20261221-central310";
-import "./traffic.js?v=20261221-central310";
+} from "./profile-utils.js?v=20261221-games311";
+import "./brand.js?v=20261221-games311";
+import "./ui-polish.js?v=20261221-games311";
+import "./traffic.js?v=20261221-games311";
 import { TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES } from "./config.js";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-central310";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-games311";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1339,7 +1339,7 @@ function createGamesStatsPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">GAMES CORNER USAGE</p>
       <h2>Games stats</h2>
-      <p>Per-user plays, best scores and last played across Typing Speed, Reaction Time and Perfect Stop. Recorded when a signed-in user finishes a game.</p>
+      <p>Per-user plays, best scores and last played across Key Rush, Blink Reflex, Blind Stop, Doodle Duel and Pinpoint. Recorded when a signed-in user finishes a game.</p>
     </div>
     <div class="admin-data-actions">
       <button type="button" id="refreshGamesStats">Refresh stats</button>
@@ -1386,9 +1386,11 @@ function renderGamesStats() {
     const meta = document.createElement("div");
     meta.className = "games-stats-meta";
     meta.innerHTML = `
-      <span class="access-log-path">Typing ${entry.typingPlays} · best ${entry.bestWpm ?? "—"} WPM</span>
-      <span class="access-log-path">Reaction ${entry.reactionPlays} · best ${entry.bestReaction ?? "—"} ms</span>
-      <span class="access-log-path">Perfect Stop ${entry.stopPlays} · ${entry.stopWins} wins</span>
+      <span class="access-log-path">Key Rush ${entry.typingPlays} · best ${entry.bestWpm ?? "—"} WPM</span>
+      <span class="access-log-path">Blink Reflex ${entry.reactionPlays} · best ${entry.bestReaction ?? "—"} ms</span>
+      <span class="access-log-path">Blind Stop ${entry.stopPlays} · ${entry.stopWins} wins</span>
+      <span class="access-log-path">Doodle Duel ${entry.scribblePlays} · best ${entry.bestScribble ?? "—"}</span>
+      <span class="access-log-path">Pinpoint ${entry.geoPlays} · best ${entry.bestGeo ?? "—"}</span>
     `;
     row.append(identity, meta);
     return row;
@@ -1412,7 +1414,7 @@ async function loadGamesStats(refresh = false) {
   for (const event of events ?? []) {
     const entry = byUser.get(event.user_id) ?? {
       user_id: event.user_id, totalPlays: 0, typingPlays: 0, reactionPlays: 0,
-      stopPlays: 0, stopWins: 0, bestWpm: null, bestReaction: null, lastPlayed: event.created_at,
+      stopPlays: 0, stopWins: 0, scribblePlays: 0, geoPlays: 0, bestScribble: null, bestGeo: null, bestWpm: null, bestReaction: null, lastPlayed: event.created_at,
     };
     entry.totalPlays += 1;
     if (event.created_at > entry.lastPlayed) entry.lastPlayed = event.created_at;
@@ -1428,6 +1430,12 @@ async function loadGamesStats(refresh = false) {
     } else if (event.game === "stop") {
       entry.stopPlays += 1;
       if (event.won) entry.stopWins += 1;
+    } else if (event.game === "scribble") {
+      entry.scribblePlays += 1;
+      if (event.score != null) entry.bestScribble = Math.max(entry.bestScribble ?? 0, Number(event.score));
+    } else if (event.game === "geo") {
+      entry.geoPlays += 1;
+      if (event.score != null) entry.bestGeo = Math.max(entry.bestGeo ?? 0, Number(event.score));
     }
     byUser.set(event.user_id, entry);
   }
@@ -1491,7 +1499,7 @@ async function renderGamesSummary(events) {
   if (!summary) return;
   const today = new Date().toDateString();
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const perGame = { typing: 0, reaction: 0, stop: 0 };
+  const perGame = { typing: 0, reaction: 0, stop: 0, scribble: 0, geo: 0 };
   let bestWpm = null, bestReaction = null, stopWins = 0;
   for (const event of events) {
     if (perGame[event.game] != null) perGame[event.game] += 1;
@@ -1509,12 +1517,14 @@ async function renderGamesSummary(events) {
       ["Plays today", events.filter((e) => new Date(e.created_at).toDateString() === today).length],
       ["Plays (7 days)", events.filter((e) => new Date(e.created_at).getTime() >= weekAgo).length],
       ["Players", new Set(events.map((e) => e.user_id)).size],
-      ["Typing plays", perGame.typing],
-      ["Reaction plays", perGame.reaction],
-      ["Perfect Stop plays", perGame.stop],
-      ["Best typing", bestWpm == null ? "—" : `${bestWpm} WPM`],
-      ["Best reaction", bestReaction == null ? "—" : `${bestReaction} ms`],
-      ["Perfect Stop wins", stopWins],
+      ["Key Rush plays", perGame.typing],
+      ["Blink Reflex plays", perGame.reaction],
+      ["Blind Stop plays", perGame.stop],
+      ["Doodle Duel plays", perGame.scribble],
+      ["Pinpoint plays", perGame.geo],
+      ["Best Key Rush", bestWpm == null ? "—" : `${bestWpm} WPM`],
+      ["Best Blink Reflex", bestReaction == null ? "—" : `${bestReaction} ms`],
+      ["Blind Stop wins", stopWins],
     ])}
     <h3 class="admin-subheading">Plays, last 7 days</h3>
     ${trendBars(last7Days(events, (event) => event.created_at))}
@@ -1532,7 +1542,7 @@ async function renderGamesSummary(events) {
       .order("last_seen_at", { ascending: false });
     live.innerHTML = `<h3 class="admin-subheading">Playing now (${presence?.length ?? 0})</h3>
       <div class="admin-chip-row">${(presence ?? []).map((person) =>
-        `<span class="access-log-path">${escapeHtml(person.display_name)} · ${escapeHtml(person.game || "games")}</span>`).join("") || "<span>Nobody in Games right now.</span>"}</div>`;
+        `<span class="access-log-path">${escapeHtml(person.display_name)} · ${escapeHtml({typing:"Key Rush",reaction:"Blink Reflex",stop:"Blind Stop",scribble:"Doodle Duel",geo:"Pinpoint",hub:"choosing a game"}[person.game] || "games")}</span>`).join("") || "<span>Nobody in Games right now.</span>"}</div>`;
   }
 }
 
@@ -1540,11 +1550,11 @@ function exportGamesStats() {
   if (!adminGameStats.length) return;
   downloadCsv(
     "thedayboard-games-stats.csv",
-    ["Display Name", "Username", "Total Plays", "Typing Plays", "Best WPM", "Reaction Plays", "Best Reaction ms", "Perfect Stop Plays", "Perfect Stop Wins", "Last Played"],
+    ["Display Name", "Username", "Total Plays", "Key Rush Plays", "Best WPM", "Blink Reflex Plays", "Best Reaction ms", "Blind Stop Plays", "Blind Stop Wins", "Doodle Duel Plays", "Best Doodle Duel", "Pinpoint Plays", "Best Pinpoint", "Last Played"],
     adminGameStats.map((entry) => [
       adminIdentityName(entry), entry.username || "", entry.totalPlays,
       entry.typingPlays, entry.bestWpm ?? "", entry.reactionPlays,
-      entry.bestReaction ?? "", entry.stopPlays, entry.stopWins,
+      entry.bestReaction ?? "", entry.stopPlays, entry.stopWins, entry.scribblePlays, entry.bestScribble ?? "", entry.geoPlays, entry.bestGeo ?? "",
       new Date(entry.lastPlayed).toISOString(),
     ]),
   );

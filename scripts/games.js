@@ -1,7 +1,7 @@
 import { GAMES, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-central310";
-import { identityLabel } from "./profile-utils.js?v=20261221-central310";
+import { ensureUsername } from "./username-gate.js?v=20261221-games311";
+import { identityLabel } from "./profile-utils.js?v=20261221-games311";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -32,10 +32,9 @@ const readBest = (key) => {
   return Number.isFinite(value) && value > 0 ? value : null;
 };
 
-/* Tabs */
-const tabs = [...document.querySelectorAll("[data-game-tab]")];
+/* Hub: pick a game first, then play it. */
 const panels = [...document.querySelectorAll("[data-game-panel]")];
-let currentGame = "typing";
+let currentGame = "hub";
 async function heartbeatPresence() {
   if (!usernameReady) return;
   try {
@@ -65,13 +64,18 @@ setInterval(() => { if (!document.hidden) void heartbeatPresence(); },
 function selectGame(name) {
   currentGame = name;
   void heartbeatPresence();
-  tabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.gameTab === name)));
+  $("gamesHub").hidden = name !== "hub";
+  $("gamesBack").hidden = name === "hub";
   panels.forEach((panel) => { panel.hidden = panel.dataset.gamePanel !== name; });
   if (name !== "reaction") cancelReactionWait();
   if (name !== "stop") cancelStopTimer();
   if (name === "typing" && !typing.finished) focusTyping();
+  if (name === "geo") { renderGeoMap(); if (!geo.actual && !geo.loading) void geoLoadRound(); }
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
-tabs.forEach((tab) => tab.addEventListener("click", () => selectGame(tab.dataset.gameTab)));
+document.querySelectorAll("[data-open-game]").forEach((card) =>
+  card.addEventListener("click", () => selectGame(card.dataset.openGame)));
+$("gamesBackBtn").addEventListener("click", () => selectGame("hub"));
 
 /* ---------- Typing speed ---------- */
 const typing = {
@@ -212,7 +216,7 @@ $("typingRestart").addEventListener("click", () => { resetTyping(false); focusTy
 $("typingNew").addEventListener("click", () => { resetTyping(true); focusTyping(); });
 $("typingDuration").addEventListener("change", () => { resetTyping(false); focusTyping(); });
 resetTyping(true);
-if (window.matchMedia("(pointer: fine)").matches) focusTyping();
+
 
 /* ---------- Reaction time ---------- */
 const reaction = { state: "idle", timeout: null, readyAt: 0, results: [] };
@@ -440,7 +444,7 @@ $("stopPlay").addEventListener("click", (event) => {
 /* ---------- Press Space to start / play ---------- */
 document.addEventListener("keydown", (event) => {
   if (event.code !== "Space" || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
-  const active = tabs.find((tab) => tab.getAttribute("aria-selected") === "true")?.dataset.gameTab;
+  const active = currentGame;
   const target = event.target;
   const inField = target.closest?.("select, textarea, input:not(#typingInput)");
   if (active === "typing") {
@@ -467,3 +471,235 @@ document.addEventListener("keydown", (event) => {
     else $("stopAction").click();
   }
 });
+
+/* ---------- Doodle Duel (draw & guess, pass-and-play) ---------- */
+const scribble = { round: 0, score: 0, streak: 0, word: "", phase: "idle", timer: null, left: 0, strokes: [], drawing: null, used: new Set() };
+function scribbleStats() {
+  $("scribbleRound").textContent = `${Math.min(scribble.round, GAMES.scribbleRounds)}/${GAMES.scribbleRounds}`;
+  $("scribbleScore").textContent = String(scribble.score);
+  $("scribbleStreak").textContent = String(scribble.streak);
+  $("scribbleTime").textContent = scribble.phase === "idle" ? "—" : String(Math.max(0, scribble.left));
+}
+function scribbleTick(done) {
+  clearInterval(scribble.timer);
+  scribble.timer = setInterval(() => {
+    scribble.left -= 1; scribbleStats();
+    if (scribble.left <= 0) { clearInterval(scribble.timer); done(); }
+  }, 1000);
+}
+function drawStrokes(canvas) {
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--brand-ink").trim() || "#111316";
+  for (const stroke of scribble.strokes) {
+    ctx.beginPath();
+    stroke.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+  }
+}
+function scribbleWord() {
+  let word;
+  do { word = GAMES.scribbleWords[Math.floor(Math.random() * GAMES.scribbleWords.length)]; }
+  while (scribble.used.has(word) && scribble.used.size < GAMES.scribbleWords.length);
+  scribble.used.add(word); return word;
+}
+function scribbleRoundStart() {
+  scribble.round += 1; scribble.word = scribbleWord(); scribble.strokes = [];
+  scribble.phase = "draw"; scribble.left = GAMES.scribbleDrawSeconds;
+  $("scribbleStart").hidden = true; $("scribbleGuess").hidden = true; $("scribbleDraw").hidden = false;
+  $("scribbleWord").textContent = scribble.word;
+  drawStrokes($("scribbleCanvas")); scribbleStats();
+  $("scribbleStatus").textContent = "Drawer: draw it, no letters or numbers!";
+  scribbleTick(scribblePass);
+}
+function scribblePass() {
+  if (scribble.phase !== "draw") return;
+  scribble.phase = "guess"; scribble.left = GAMES.scribbleGuessSeconds;
+  $("scribbleDraw").hidden = true; $("scribbleGuess").hidden = false;
+  $("scribbleHint").textContent = `(${scribble.word.replace(/[a-z]/gi, "_ ")})`;
+  $("scribbleInput").value = ""; drawStrokes($("scribbleCanvasView")); scribbleStats();
+  $("scribbleStatus").textContent = "Guesser: what did they draw?";
+  $("scribbleInput").focus({ preventScroll: true });
+  scribbleTick(() => scribbleEnd(false, "Time up!"));
+}
+function scribbleEnd(correct, message) {
+  clearInterval(scribble.timer); scribble.phase = "idle";
+  if (correct) {
+    const points = 100 + scribble.left * 10;
+    scribble.score += points; scribble.streak += 1;
+    $("scribbleStatus").textContent = `🎉 Correct — it was “${scribble.word}”! +${points} points.`;
+  } else {
+    scribble.streak = 0;
+    $("scribbleStatus").textContent = `${message} It was “${scribble.word}”.`;
+  }
+  $("scribbleGuess").hidden = true; $("scribbleDraw").hidden = true; $("scribbleStart").hidden = false;
+  scribbleStats();
+  if (scribble.round >= GAMES.scribbleRounds) {
+    void recordGameEvent({ game: "scribble", score: scribble.score, players: 2 });
+    $("scribbleStatus").textContent += ` Game over — ${scribble.score} points!`;
+    $("scribbleBegin").textContent = "Play again";
+    scribble.round = 0; scribble.score = 0; scribble.used.clear();
+  } else $("scribbleBegin").textContent = "Next round — drawer only!";
+}
+$("scribbleBegin").addEventListener("click", scribbleRoundStart);
+$("scribbleDone").addEventListener("click", scribblePass);
+$("scribbleSkip").addEventListener("click", () => { scribble.word = scribbleWord(); scribble.strokes = []; $("scribbleWord").textContent = scribble.word; drawStrokes($("scribbleCanvas")); });
+$("scribbleClear").addEventListener("click", () => { scribble.strokes = []; drawStrokes($("scribbleCanvas")); });
+$("scribbleUndo").addEventListener("click", () => { scribble.strokes.pop(); drawStrokes($("scribbleCanvas")); });
+$("scribbleGiveUp").addEventListener("click", () => scribbleEnd(false, "Given up!"));
+$("scribbleForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const guess = $("scribbleInput").value.trim().toLowerCase();
+  if (!guess) return;
+  if (guess === scribble.word.toLowerCase()) scribbleEnd(true);
+  else { $("scribbleStatus").textContent = `Not “${guess}” — keep guessing!`; $("scribbleInput").select(); }
+});
+(() => {
+  const canvas = $("scribbleCanvas");
+  const pos = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height]; };
+  canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); scribble.drawing = [pos(e)]; scribble.strokes.push(scribble.drawing); drawStrokes(canvas); });
+  canvas.addEventListener("pointermove", (e) => { if (!scribble.drawing) return; scribble.drawing.push(pos(e)); drawStrokes(canvas); });
+  const end = () => { scribble.drawing = null; };
+  canvas.addEventListener("pointerup", end); canvas.addEventListener("pointercancel", end);
+})();
+scribbleStats();
+
+/* ---------- Pinpoint (street photo, guess on the map) ---------- */
+const geo = { round: 0, score: 0, actual: null, guess: null, zoom: 2, center: [20, 10], loading: false, done: false, best: readBest(STORAGE_KEYS.gamesGeoBest) };
+function geoStats() {
+  $("geoRound").textContent = geo.round ? `${Math.min(geo.round, GAMES.geoRounds)}/${GAMES.geoRounds}` : "—";
+  $("geoScore").textContent = String(geo.score);
+  $("geoBest").textContent = geo.best ? String(geo.best) : "—";
+}
+function lonLatToWorld([lat, lon], zoom) {
+  const scale = 256 * 2 ** zoom;
+  const x = (lon + 180) / 360 * scale;
+  const sin = Math.sin(lat * Math.PI / 180);
+  const y = (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * scale;
+  return [x, y];
+}
+function worldToLonLat([x, y], zoom) {
+  const scale = 256 * 2 ** zoom;
+  const lon = x / scale * 360 - 180;
+  const n = Math.PI - 2 * Math.PI * y / scale;
+  const lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  return [lat, lon];
+}
+function renderGeoMap() {
+  const map = $("geoMap"); if (!map || map.clientWidth === 0) return;
+  const [cx, cy] = lonLatToWorld(geo.center, geo.zoom);
+  const left = cx - map.clientWidth / 2, top = cy - map.clientHeight / 2;
+  const tiles = [];
+  const maxTile = 2 ** geo.zoom;
+  for (let tx = Math.floor(left / 256); tx * 256 < left + map.clientWidth; tx += 1) {
+    for (let ty = Math.floor(top / 256); ty * 256 < top + map.clientHeight; ty += 1) {
+      if (ty < 0 || ty >= maxTile) continue;
+      const wrapped = ((tx % maxTile) + maxTile) % maxTile;
+      tiles.push(`<img alt="" draggable="false" src="${GAMES.osmTileUrl.replace("{z}", geo.zoom).replace("{x}", wrapped).replace("{y}", ty)}" style="left:${tx * 256 - left}px;top:${ty * 256 - top}px">`);
+    }
+  }
+  $("geoTiles").innerHTML = tiles.join("");
+  const place = (el, point) => {
+    if (!point) { el.hidden = true; return; }
+    const [x, y] = lonLatToWorld(point, geo.zoom);
+    el.hidden = false; el.style.left = `${x - left}px`; el.style.top = `${y - top}px`;
+  };
+  place($("geoPin"), geo.guess);
+  place($("geoPinActual"), geo.done ? geo.actual : null);
+}
+function haversineKm([lat1, lon1], [lat2, lon2]) {
+  const rad = (d) => d * Math.PI / 180;
+  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+async function geoLoadRound() {
+  if (geo.loading) return;
+  geo.loading = true; geo.guess = null; geo.done = false; geo.actual = null;
+  $("geoImg").hidden = true; $("geoLoading").hidden = false;
+  $("geoLoading").textContent = "Finding a street somewhere on Earth…";
+  $("geoGuess").disabled = true; $("geoGuess").textContent = "Drop a pin first";
+  renderGeoMap();
+  for (let attempt = 0; attempt < 6 && !geo.actual; attempt += 1) {
+    try {
+      const [lat, lon] = GAMES.geoPlaces[Math.floor(Math.random() * GAMES.geoPlaces.length)];
+      const d = 0.06;
+      const url = `${GAMES.panoramaxApi}?bbox=${lon - d},${lat - d},${lon + d},${lat + d}&limit=40`;
+      const response = await fetch(url);
+      if (!response.ok) continue;
+      const data = await response.json();
+      const features = (data.features || []).filter((f) => f.assets?.sd?.href && f.geometry?.coordinates);
+      if (!features.length) continue;
+      const feature = features[Math.floor(Math.random() * features.length)];
+      const [flon, flat] = feature.geometry.coordinates;
+      geo.actual = [flat, flon];
+      const img = $("geoImg");
+      img.onload = () => { img.hidden = false; $("geoLoading").hidden = true; };
+      img.onerror = () => { geo.actual = null; void geoLoadRound(); };
+      img.src = feature.assets.sd.href;
+    } catch { /* try another city */ }
+  }
+  geo.loading = false;
+  if (!geo.actual) {
+    $("geoLoading").textContent = "Could not load a photo — check connection and tap New game.";
+    return;
+  }
+  geo.round += 1; geoStats();
+  $("geoStatus").textContent = "Where is this? Drag the map, zoom in, click to drop your pin.";
+}
+$("geoGuess").addEventListener("click", () => {
+  if (geo.done) {
+    if (geo.round >= GAMES.geoRounds) { geo.round = 0; geo.score = 0; $("geoLast").textContent = "—"; }
+    void geoLoadRound(); return;
+  }
+  if (!geo.guess || !geo.actual) return;
+  geo.done = true;
+  const km = haversineKm(geo.guess, geo.actual);
+  const points = Math.round(GAMES.geoMaxScore * Math.exp(-km / GAMES.geoScoreScaleKm));
+  geo.score += points;
+  $("geoLast").textContent = String(points);
+  geo.center = geo.actual; geo.zoom = Math.max(geo.zoom, 4);
+  renderGeoMap(); geoStats();
+  const dist = km < 1 ? `${Math.round(km * 1000)} m` : `${Math.round(km).toLocaleString()} km`;
+  if (geo.round >= GAMES.geoRounds) {
+    if (geo.score > (geo.best ?? 0)) { geo.best = geo.score; localStorage.setItem(STORAGE_KEYS.gamesGeoBest, String(geo.score)); }
+    void recordGameEvent({ game: "geo", score: geo.score });
+    $("geoStatus").textContent = `🎯 ${dist} away — +${points}. Game over: ${geo.score.toLocaleString()} / ${(GAMES.geoRounds * GAMES.geoMaxScore).toLocaleString()}!`;
+    $("geoGuess").textContent = "Play again";
+    geoStats();
+  } else {
+    $("geoStatus").textContent = `🎯 ${dist} away — +${points} points.`;
+    $("geoGuess").textContent = "Next round";
+  }
+});
+$("geoRestart").addEventListener("click", () => { geo.round = 0; geo.score = 0; $("geoLast").textContent = "—"; geoStats(); void geoLoadRound(); });
+$("geoZoomIn").addEventListener("click", () => { geo.zoom = Math.min(16, geo.zoom + 1); renderGeoMap(); });
+$("geoZoomOut").addEventListener("click", () => { geo.zoom = Math.max(2, geo.zoom - 1); renderGeoMap(); });
+(() => {
+  const map = $("geoMap");
+  let drag = null;
+  map.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; drag = { x: e.clientX, y: e.clientY, moved: false }; map.setPointerCapture(e.pointerId); });
+  map.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+    if (!drag.moved) return;
+    const [cx, cy] = lonLatToWorld(geo.center, geo.zoom);
+    geo.center = worldToLonLat([cx - dx, cy - dy], geo.zoom);
+    geo.center[0] = Math.max(-80, Math.min(80, geo.center[0]));
+    drag.x = e.clientX; drag.y = e.clientY;
+    renderGeoMap();
+  });
+  map.addEventListener("pointerup", (e) => {
+    if (!drag) return;
+    const wasDrag = drag.moved; drag = null;
+    if (wasDrag || geo.done || !geo.actual || e.target.closest("button")) return;
+    const rect = map.getBoundingClientRect();
+    const [cx, cy] = lonLatToWorld(geo.center, geo.zoom);
+    geo.guess = worldToLonLat([cx + (e.clientX - rect.left - rect.width / 2), cy + (e.clientY - rect.top - rect.height / 2)], geo.zoom);
+    $("geoGuess").disabled = false; $("geoGuess").textContent = "Guess!";
+    renderGeoMap();
+  });
+  window.addEventListener("resize", renderGeoMap);
+})();
+geoStats();

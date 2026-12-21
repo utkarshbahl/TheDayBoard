@@ -78,6 +78,7 @@ export const STORAGE_KEYS = {
   splitSpend: "thedayboard-split-spend-v1",
   weather: "thedayboard-lnmiit-weather-v1",
   gamesTypingBest: "thedayboard-games-typing-best-v1",
+  gamesGeoBest: "thedayboard-games-geo-best-v1",
   jamRoom: "thedayboard-jam-room-v1",
   // Last push subscription state synced to the server (endpoint + user +
   // laundry token), so the home page does not re-POST it on every load.
@@ -401,6 +402,12 @@ export const GAMES = {
   profileLookupTimeoutMs: 4000,
   typingTickMs: 250,
   playerNameMax: 24,
+  scribbleRounds: 5, scribbleDrawSeconds: 60, scribbleGuessSeconds: 45,
+  geoRounds: 5, geoMaxScore: 5000, geoScoreScaleKm: 2000,
+  panoramaxApi: "https://api.panoramax.xyz/api/search",
+  osmTileUrl: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  scribbleWords: ["elephant","bicycle","volcano","penguin","lighthouse","guitar","rainbow","castle","octopus","helicopter","pizza","snowman","kangaroo","telescope","waterfall","dragon","submarine","cactus","rocket","butterfly","skateboard","pyramid","jellyfish","campfire","hot air balloon","ice cream","spider web","treasure map","roller coaster","flamingo","mushroom","anchor","kite","robot","pirate ship","sunflower","igloo","peacock","magnet","ladder","tornado","cupcake","giraffe","binoculars","snow globe","windmill","seahorse","backpack","fireworks","chameleon"],
+  geoPlaces: [[48.86,2.35],[51.51,-0.13],[40.71,-74.01],[35.68,139.69],[-33.87,151.21],[19.08,72.88],[28.61,77.21],[13.08,80.27],[52.52,13.40],[41.90,12.50],[40.42,-3.70],[52.37,4.90],[37.77,-122.42],[43.65,-79.38],[-23.55,-46.63],[-34.60,-58.38],[30.04,31.24],[-26.20,28.05],[1.35,103.82],[22.32,114.17],[55.76,37.62],[59.33,18.07],[60.17,24.94],[64.15,-21.94],[36.17,-115.14],[25.20,55.27],[41.01,28.98],[37.98,23.73],[50.08,14.44],[47.50,19.04]],
   // Sentence bank: scripts/games-sentences.js (Games page only).
 };
 export const TIMEOUTS = {

@@ -1,10 +1,10 @@
 import { TABLES, STORAGE_KEYS } from "./config.js";
 import { supabase } from "./supabase.js";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261221-central310";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-central310";
-import "./brand.js?v=20261221-central310";
-import "./ui-polish.js?v=20261221-central310";
-import "./traffic.js?v=20261221-central310";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261221-games311";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-games311";
+import "./brand.js?v=20261221-games311";
+import "./ui-polish.js?v=20261221-games311";
+import "./traffic.js?v=20261221-games311";
 
 const byId = (id) => document.getElementById(id);
 void loadSiteCustomisation(supabase);

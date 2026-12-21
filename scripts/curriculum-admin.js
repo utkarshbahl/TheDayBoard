@@ -1,4 +1,4 @@
-import { curriculumOrder } from "./curriculum-data.js?v=20261221-central310";
+import { curriculumOrder } from "./curriculum-data.js?v=20261221-games311";
 import { getCurriculumLoadError, loadCurriculum, setCurriculumData, validateCurriculumData } from "./curriculum-runtime.js";
 import { supabase } from "./supabase.js";
 import { escapeHtml } from "./helpers.js";

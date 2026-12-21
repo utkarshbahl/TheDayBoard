@@ -50,11 +50,11 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 
 /* Doodle wallpaper as-is: one full-screen image, no tile, no blur (dark = uploaded, light = similar) */
-:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-central310");--wallpaper-size:cover}
-html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-central310")}
+:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-games311");--wallpaper-size:cover}
+html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-games311")}
 /* Sitewide wallpaper presets (Admin-set): one token set, light + dusk variants. */
-:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261221-central310") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
-html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261221-central310") center/cover}
+:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261221-games311") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
+html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261221-games311") center/cover}
 html[data-wallpaper="plain"]{--wallpaper-image:none}
 html[data-wallpaper="sky"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
 html[data-wallpaper="sage"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
@@ -160,7 +160,7 @@ html[data-docklabels="hide"] .dayboard-quick-nav .dayboard-nav-label{display:non
 :root{--size-17:calc(var(--unit) * 17);--size-170:calc(var(--unit) * 170);--size-18:calc(var(--unit) * 18);--size-180:calc(var(--unit) * 180);--size-187:calc(var(--unit) * 187);--size-19:calc(var(--unit) * 19);}
 :root{--size-190:calc(var(--unit) * 190);--size-2:calc(var(--unit) * 2);--size-20:calc(var(--unit) * 20);--size-200:calc(var(--unit) * 200);--size-205:calc(var(--unit) * 205);--size-21:calc(var(--unit) * 21);}
 :root{--size-210:calc(var(--unit) * 210);--size-22:calc(var(--unit) * 22);--size-220:calc(var(--unit) * 220);--size-23:calc(var(--unit) * 23);--size-230:calc(var(--unit) * 230);--size-24:calc(var(--unit) * 24);}
-:root{--size-240:calc(var(--unit) * 240);--size-246:calc(var(--unit) * 246);--size-25:calc(var(--unit) * 25);--size-26:calc(var(--unit) * 26);--size-260:calc(var(--unit) * 260);--size-262:calc(var(--unit) * 262);}
+:root{--size-240:calc(var(--unit) * 240);--size-246:calc(var(--unit) * 246);--size-25:calc(var(--unit) * 25);--size-26:calc(var(--unit) * 26);--size-260:calc(var(--unit) * 260);--size-262:calc(var(--unit) * 262);--size-256:calc(var(--unit) * 256);}
 :root{--size-27:calc(var(--unit) * 27);--size-28:calc(var(--unit) * 28);--size-280:calc(var(--unit) * 280);--size-290:calc(var(--unit) * 290);--size-3:calc(var(--unit) * 3);--size-30:calc(var(--unit) * 30);}
 :root{--size-300:calc(var(--unit) * 300);--size-31:calc(var(--unit) * 31);--size-32:calc(var(--unit) * 32);--size-320:calc(var(--unit) * 320);--size-33:calc(var(--unit) * 33);--size-330:calc(var(--unit) * 330);}
 :root{--size-34:calc(var(--unit) * 34);--size-340:calc(var(--unit) * 340);--size-345:calc(var(--unit) * 345);--size-35:calc(var(--unit) * 35);--size-350:calc(var(--unit) * 350);--size-36:calc(var(--unit) * 36);}
