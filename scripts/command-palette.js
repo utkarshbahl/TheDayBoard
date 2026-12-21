@@ -12,7 +12,7 @@ const PAGES = [
 ];
 
 const CLUB_ITEMS = [
-  "Astronomy", "Cipher", "Cybros", "E-Cell", "Finlogue", "Phoenix", "Qbit", "TEDxLNMIIT",
+  "Astronomy", "Cipher", "Cybros", "E-Cell", "Finlogue", "Phoenix", "Qbit", "TEDx",
   "Aaveg", "Capriccio", "Eminence", "Fundoo", "Imagination", "Insignia", "Rendition", "Sankalp", "Vignette",
   "Badminton", "Basketball", "Carrom", "Chess", "Cricket", "Football", "Kabaddi", "Lawn Tennis", "Squash", "Table Tennis", "Volleyball", "Zenith",
 ].map((name) => ({

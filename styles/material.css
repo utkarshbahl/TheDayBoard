@@ -1968,3 +1968,6 @@ body::before{content:"";position:fixed;inset:calc(var(--wallpaper-blur) * -3);z-
 body .dayboard-loader{background:transparent}
 html{background:var(--paper)}
 body,.staff-page{background:transparent !important}
+
+/* Rail/dock: no oval fill on any state — colour only */
+html body .dayboard-quick-nav a,html body .dayboard-quick-nav a:hover,html body .dayboard-quick-nav a:focus-visible,html body .dayboard-quick-nav a:active,html body .dayboard-quick-nav a[aria-current="page"]{background:transparent;border-color:transparent;box-shadow:none;outline:none}

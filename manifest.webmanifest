@@ -3,7 +3,7 @@
     "short_name": "TheDayBoard",
     "id": "/",
     "lang": "en",
-    "description": "TheDayBoard for LNMIIT students: laundry token, mess menu, bus timings, academics, campus map, clubs, Jam and more.",
+    "description": "TheDayBoard for students: laundry token, mess menu, bus timings, academics, campus map, clubs, Jam and more.",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",

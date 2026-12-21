@@ -323,7 +323,7 @@ if (dashboard) {
       renderWeather(data);
       try { localStorage.setItem(STORAGE_KEYS.weather, JSON.stringify({ at: Date.now(), data })); } catch {}
     } catch (error) {
-      console.warn("LNMIIT weather could not be loaded.", error);
+      console.warn("Campus weather could not be loaded.", error);
       if (!cached?.data) {
         byId("weatherIcon").textContent = "🌡️";
         byId("weatherTemp").textContent = "--°";
