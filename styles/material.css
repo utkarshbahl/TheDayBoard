@@ -2112,11 +2112,11 @@ html body .dayboard-message-toast-dismiss{position:static}
 /* Desktop top bar: condensed to the left (logo + actions), expands
    to full width on hover/focus. Mobile unchanged. */
 @media(min-width:901px){
-  html body .nav{width:var(--topbar-condensed-width);max-width:calc(100% - var(--space-8));margin-left:max(var(--space-8),calc((100% - var(--container)) / 2));margin-right:auto;overflow:hidden;transition:width var(--motion-page) var(--ease-out)}
-  html body .nav:hover,html body .nav:focus-within{width:min(var(--container),calc(100% - var(--space-8)))}
-  html body .nav .nav-links{max-width:0;overflow:hidden;opacity:0;transition:max-width var(--motion-page) var(--ease-out),opacity var(--motion-base) var(--ease-out)}
+  html body .nav,html body:not(.admin-page) main>.nav.wrap{width:fit-content;gap:var(--space-4);max-width:calc(100% - (var(--topbar-offset) * 2));margin-left:var(--topbar-offset);margin-right:auto;padding-left:var(--space-4);padding-right:var(--space-4);overflow:hidden}
+  html body .nav .nav-links{max-width:0;overflow:hidden;opacity:0;white-space:nowrap;transition:max-width var(--motion-page) var(--ease-out),opacity var(--motion-base) var(--ease-out)}
   html body .nav:hover .nav-links,html body .nav:focus-within .nav-links{max-width:var(--topbar-links-width);opacity:1}
-  html body .nav .nav-actions{margin-left:auto;flex:0 0 auto}
+  html body .nav .nav-actions{flex:0 0 auto}
+  html body .nav .nav-start{flex:0 1 auto;justify-content:flex-start;gap:var(--space-4)}
 }
 @media(min-width:901px) and (prefers-reduced-motion:reduce){
   html body .nav,html body .nav .nav-links{transition:none}
