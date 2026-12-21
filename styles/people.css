@@ -366,3 +366,17 @@ html body .reply-draft{border:0;border-radius:var(--composer-radius) var(--compo
   html body .message-bubble p{font-size:var(--chat-font-mobile)}
   html body .send-message-form textarea{font-size:var(--chat-font-mobile)}
 }
+
+/* Text bar always just above the keyboard (mobile chat): layout pins
+   to the visual-viewport inset, composer is the last row, reply bar
+   rides directly above it. */
+@media(max-width:700px){
+  html.keyboard-open body.people-messages-page main .messages-layout{bottom:calc(var(--keyboard-inset) + var(--msg-gap-mobile));z-index:calc(var(--z-nav) + 1)}
+  html.keyboard-open body.people-messages-page .message-thread{display:flex;flex-direction:column;min-height:0}
+  html.keyboard-open body.people-messages-page .message-list{flex:1 1 auto;min-height:0}
+  html.keyboard-open body.people-messages-page .reply-draft,html.keyboard-open body.people-messages-page .send-message-form{flex:0 0 auto;margin-bottom:0}
+}
+@media(max-width:700px){
+  html.keyboard-open body.people-messages-page .message-thread{padding-bottom:0}
+  html.keyboard-open body.people-messages-page #messagesStatus{display:none!important}
+}

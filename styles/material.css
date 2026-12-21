@@ -2292,3 +2292,8 @@ html body .dayboard-quick-nav a[aria-current="page"] svg{color:var(--ink)}
 /* Frost302: top nav + rail/dock one central frost token, both themes.
    html[data-theme] specificity so dusk glass rules cannot diverge. */
 html[data-theme] body .nav,html[data-theme] body .dayboard-quick-nav{background:var(--nav-pill);background-image:none;border:1px solid var(--nav-pill-border);border-radius:var(--radius-pill);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);-webkit-backdrop-filter:var(--nav-frost-blur);backdrop-filter:var(--nav-frost-blur)}
+
+/* No footer on mobile app; desktop keeps it. */
+@media(max-width:900px){
+  body>footer.site-footer-update,body>footer.wrap{display:none!important}
+}

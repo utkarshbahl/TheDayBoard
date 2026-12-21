@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-frost302" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-frost302" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-frost302" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-kbd303" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-kbd303" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-kbd303" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -140,10 +140,10 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-frost302">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-frost302">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-frost302">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-frost302">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-kbd303">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-kbd303">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-kbd303">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-kbd303">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -344,7 +344,13 @@
       const vv = window.visualViewport;
       const visualHeight = vv?.height || window.innerHeight;
       if (!textFieldFocused) maxVisualHeight = Math.max(maxVisualHeight, visualHeight);
-      const inset = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+      // iOS can shrink innerHeight too, under-reporting the inset and
+      // leaving the composer behind the keyboard accessory bar. Take
+      // the larger of layout-based and full-height-based insets.
+      const inset = vv ? Math.max(0, Math.round(Math.max(
+        window.innerHeight - vv.height - vv.offsetTop,
+        maxVisualHeight - vv.height
+      ))) : 0;
       root.style.setProperty("--keyboard-inset", `${inset}px`);
       const open = textFieldFocused &&
         (inset > KEYBOARD_MIN_INSET_PX || visualHeight < maxVisualHeight - KEYBOARD_MIN_INSET_PX);
@@ -355,16 +361,22 @@
         if (list) requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
       }
     };
+    let keyboardTimer = 0;
     document.addEventListener("focusin", (e) => {
       if (!isTextField(e.target)) return;
       textFieldFocused = true;
       syncKeyboard();
       requestAnimationFrame(syncKeyboard);
       window.setTimeout(syncKeyboard, 350);
+      // Keyboard animates in stages on iOS; keep the inset honest
+      // while a field stays focused so the bar never slips behind it.
+      window.clearInterval(keyboardTimer);
+      keyboardTimer = window.setInterval(syncKeyboard, 120);
     });
     document.addEventListener("focusout", (e) => {
       if (!isTextField(e.target) || isTextField(e.relatedTarget)) return;
       textFieldFocused = false;
+      window.clearInterval(keyboardTimer);
       window.setTimeout(syncKeyboard, 50);
     });
     window.visualViewport?.addEventListener("resize", syncKeyboard);
