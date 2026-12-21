@@ -1,9 +1,9 @@
 // Jam: synced playback; everyone in the room can add, reorder,
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
-import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-audit309";
-import { identityLabel } from "./profile-utils.js?v=20261221-audit309";
+import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS } from "./config.js";
+import { ensureUsername } from "./username-gate.js?v=20261221-central310";
+import { identityLabel } from "./profile-utils.js?v=20261221-central310";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -240,7 +240,7 @@ async function init() {
       <section class="listen-card"><h2>Join a room</h2>
         <p>Enter the 6 digit code your friend shared.</p>
         <form class="listen-form" data-join>
-          <input name="code" data-join-code maxlength="6" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="go" placeholder="Room code (6 digits)" aria-label="Room code" value="${esc(code)}" required>
+          <input name="code" data-join-code maxlength="${LISTENING.codeLength}" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="go" placeholder="Room code (6 digits)" aria-label="Room code" value="${esc(code)}" required>
           <button class="listen-btn listen-btn-primary" type="submit" data-join-btn>Join</button>
         </form>
       </section>
@@ -283,7 +283,7 @@ async function init() {
       // the RPC against polling for the created room and enter as
       // soon as either path sees it.
       const rpc = withTimeout(
-        supabase.rpc(LISTENING.createRoomRpc, { p_host_name: identityHandle }),
+        supabase.rpc(RPCS.createListeningRoom, { p_host_name: identityHandle }),
         LISTENING.createTimeoutMs);
       const deadline = Date.now() + LISTENING.createTimeoutMs;
       let rpcResult = null, pollInFlight = null;
@@ -1122,7 +1122,7 @@ async function init() {
     const hostGone = !host ||
       Date.now() - new Date(host.last_seen_at).getTime() > LISTENING.hostTransferStaleMs;
     if (!isHost() && hostGone) {
-      const { data: transferred } = await supabase.rpc("transfer_listening_host",
+      const { data: transferred } = await supabase.rpc(RPCS.transferListeningHost,
         { p_room_code: room.code });
       if (transferred) setStatus("Host left — you are the host now.");
     }

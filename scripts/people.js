@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { TABLES } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-audit309";
+import { TABLES, RPCS, SITE_SETTING_KEYS } from "./config.js";
+import { ensureUsername } from "./username-gate.js?v=20261221-central310";
 
 const form = document.querySelector("#peopleSearchForm");
 if (form) {
@@ -24,11 +24,11 @@ if (form) {
       result.hidden = true;
       status.textContent = "Searching…";
       if (!/^[a-z0-9][a-z0-9._-]{1,22}[a-z0-9]$/.test(username)) { status.textContent = "Enter a valid username with 3–24 characters."; return; }
-      const { data, error } = await supabase.rpc("lookup_profile_by_username", { p_username: username });
+      const { data, error } = await supabase.rpc(RPCS.lookupProfileByUsername, { p_username: username });
       if (error) { status.textContent = `Search failed: ${error.message}`; return; }
       const person = data?.[0];
       if (!person) { status.textContent = `No discoverable profile found for @${username}.`; return; }
-      const setting = await supabase.from(TABLES.siteSettings).select("value").eq("key", "private_messages_enabled").maybeSingle();
+      const setting = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessagesEnabled).maybeSingle();
       result.replaceChildren();
       const avatar = document.createElement("div"); avatar.className = "person-avatar";
       if (person.avatar_url) { const img = document.createElement("img"); img.src = person.avatar_url; img.alt = ""; avatar.append(img); }
@@ -44,9 +44,9 @@ if (form) {
         if (!hasUsername) return;
         button.disabled = true;
         const ids = [session.user.id, person.id].sort();
-        let { data: conversation, error: createError } = await supabase.from("direct_conversations").insert({ user_one: ids[0], user_two: ids[1] }).select("id").maybeSingle();
+        let { data: conversation, error: createError } = await supabase.from(TABLES.directConversations).insert({ user_one: ids[0], user_two: ids[1] }).select("id").maybeSingle();
         if (createError?.code === "23505") {
-          const existing = await supabase.from("direct_conversations").select("id").eq("user_one", ids[0]).eq("user_two", ids[1]).maybeSingle();
+          const existing = await supabase.from(TABLES.directConversations).select("id").eq("user_one", ids[0]).eq("user_two", ids[1]).maybeSingle();
           conversation = existing.data; createError = existing.error;
         }
         if (createError || !conversation) { status.textContent = `Could not open conversation: ${createError?.message || "Please try again."}`; button.disabled = false; return; }

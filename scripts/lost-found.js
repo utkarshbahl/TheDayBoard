@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
-import { TABLES } from "./config.js";
+import { TABLES, BUCKETS, SITE_SETTING_KEYS, LIMITS } from "./config.js";
 
 const form = document.querySelector("#lostFoundForm");
 const status = document.querySelector("#lfFormStatus");
@@ -22,7 +22,7 @@ function renderListings() {
 
 async function loadListings() {
   listings.innerHTML = "<p>Loading listings...</p>";
-  const { data, error } = await supabase.from("lost_found_items").select("id,item_type,title,description,contact,photo_url,created_at").eq("status", "approved").order("created_at", { ascending: false });
+  const { data, error } = await supabase.from(TABLES.lostFoundItems).select("id,item_type,title,description,contact,photo_url,created_at").eq("status", "approved").order("created_at", { ascending: false });
   if (error) {
     listings.innerHTML = "<p class=\"lf-empty\">Listings are temporarily unavailable. Please try again later.</p>";
     console.error("Lost and found listings could not be loaded:", error.message);
@@ -56,14 +56,14 @@ form.addEventListener("submit", async (event) => {
   let photoUrl = null;
   try {
     if (photo?.size) {
-      if (!/^image\/(jpeg|png|webp)$/.test(photo.type) || photo.size > 2 * 1024 * 1024) throw new Error("Choose a JPEG, PNG, or WebP photo up to 2 MB.");
+      if (!/^image\/(jpeg|png|webp)$/.test(photo.type) || photo.size > LIMITS.lostFoundPhotoMaxBytes) throw new Error("Choose a JPEG, PNG, or WebP photo up to 2 MB.");
       const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" })[photo.type];
       const path = `${crypto.randomUUID()}.${ext}`;
-      const { error: uploadError } = await supabase.storage.from("lost-found-photos").upload(path, photo, { contentType: photo.type, upsert: false });
+      const { error: uploadError } = await supabase.storage.from(BUCKETS.lostFoundPhotos).upload(path, photo, { contentType: photo.type, upsert: false });
       if (uploadError) throw uploadError;
-      photoUrl = supabase.storage.from("lost-found-photos").getPublicUrl(path).data.publicUrl;
+      photoUrl = supabase.storage.from(BUCKETS.lostFoundPhotos).getPublicUrl(path).data.publicUrl;
     }
-    const { error } = await supabase.from("lost_found_items").insert({ item_type: values.get("item_type"), title: String(values.get("title")).trim(), description: String(values.get("description")).trim(), contact: String(values.get("contact")).trim(), photo_url: photoUrl });
+    const { error } = await supabase.from(TABLES.lostFoundItems).insert({ item_type: values.get("item_type"), title: String(values.get("title")).trim(), description: String(values.get("description")).trim(), contact: String(values.get("contact")).trim(), photo_url: photoUrl });
     if (error) throw error;
     form.reset();
     status.textContent = "Thanks! Your post is awaiting admin approval and will appear here once approved.";
@@ -75,7 +75,7 @@ form.addEventListener("submit", async (event) => {
 });
 
 void loadListings();
-supabase.from(TABLES.siteSettings).select("value").eq("key", "lost_found_submissions_enabled").maybeSingle()
+supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.lostFoundSubmissionsEnabled).maybeSingle()
   .then(({ data }) => {
     if (data?.value === "false") {
       reportToggle?.remove();
@@ -83,4 +83,4 @@ supabase.from(TABLES.siteSettings).select("value").eq("key", "lost_found_submiss
     }
   })
   .catch(() => {});
-void watchTables(["lost_found_items"], loadListings);
+void watchTables([TABLES.lostFoundItems], loadListings);

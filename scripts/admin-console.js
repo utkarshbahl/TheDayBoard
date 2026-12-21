@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-audit309";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-audit309";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-central310";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-central310";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-audit309";
+} from "./site-sections.js?v=20261221-central310";
 import {
   getInitials,
   identityLabel,
@@ -16,12 +16,12 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261221-audit309";
-import "./brand.js?v=20261221-audit309";
-import "./ui-polish.js?v=20261221-audit309";
-import "./traffic.js?v=20261221-audit309";
-import { TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES } from "./config.js";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-audit309";
+} from "./profile-utils.js?v=20261221-central310";
+import "./brand.js?v=20261221-central310";
+import "./ui-polish.js?v=20261221-central310";
+import "./traffic.js?v=20261221-central310";
+import { TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES } from "./config.js";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-central310";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -103,7 +103,7 @@ function downloadCsv(filename, headers, rows) {
   URL.revokeObjectURL(url);
 }
 
-function withRequestTimeout(request, timeoutMs = 20000) {
+function withRequestTimeout(request, timeoutMs = TIMEOUTS.adminRequestMs) {
   let timeoutId;
   const timeout = new Promise((_, reject) => {
     timeoutId = window.setTimeout(() => reject(new Error("The request timed out. Check your connection and try again.")), timeoutMs);
@@ -175,7 +175,7 @@ function initializeTheme() {
 
   let theme = "light";
   try {
-    const savedTheme = localStorage.getItem("lnmiit-theme");
+    const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
     theme = savedTheme === "dusk" || savedTheme === "light" ? savedTheme : "light";
   } catch (error) {
     console.error("Theme preference could not be read.", error);
@@ -185,7 +185,7 @@ function initializeTheme() {
   themeToggle.addEventListener("click", () => {
     const next = root.dataset.theme === "dusk" ? "light" : "dusk";
     try {
-      localStorage.setItem("lnmiit-theme", next);
+      localStorage.setItem(STORAGE_KEYS.theme, next);
     } catch (error) {
       console.error("Theme preference could not be saved.", error);
     }
@@ -195,7 +195,7 @@ function initializeTheme() {
   supabase
     .from(TABLES.siteSettings)
     .select("value")
-    .eq("key", "theme_enabled")
+    .eq("key", SITE_SETTING_KEYS.themeEnabled)
     .maybeSingle()
     .then(({ data, error }) => {
       if (error) {
@@ -206,7 +206,7 @@ function initializeTheme() {
         applyTheme("light");
         themeToggle.hidden = true;
         try {
-          localStorage.setItem("lnmiit-theme", "light");
+          localStorage.setItem(STORAGE_KEYS.theme, "light");
         } catch (storageError) {
           console.error("Light theme preference could not be saved.", storageError);
         }
@@ -270,7 +270,7 @@ function setSection(section) {
   if (!ADMIN_SECTIONS.some((item) => item.id === section)) section = "traffic";
   activeAdminSection = section;
   try {
-    localStorage.setItem("dayboard-admin-section", section);
+    localStorage.setItem(STORAGE_KEYS.adminSection, section);
   } catch (error) {
     console.error("Admin section preference could not be saved.", error);
   }
@@ -297,7 +297,7 @@ function setSection(section) {
     if (overviewRefreshTimer === null) {
       overviewRefreshTimer = window.setInterval(() => {
         if (document.visibilityState === "visible") void loadAnalytics();
-      }, 30000);
+      }, TIMEOUTS.adminOverviewRefreshMs);
     }
   } else if (overviewRefreshTimer !== null) {
     window.clearInterval(overviewRefreshTimer);
@@ -378,12 +378,12 @@ function createFeaturePanels() {
         event.target.disabled = true;
         message.textContent = "Resetting…";
         const results = await Promise.all([
-          supabase.from("split_shared_expenses").delete().not("id", "is", null),
-          supabase.from("split_shared_settlements").delete().not("id", "is", null),
-          supabase.from("split_expenses").delete().not("owner", "is", null),
+          supabase.from(TABLES.splitSharedExpenses).delete().not("id", "is", null),
+          supabase.from(TABLES.splitSharedSettlements).delete().not("id", "is", null),
+          supabase.from(TABLES.splitExpenses).delete().not("owner", "is", null),
         ]);
         event.target.disabled = false;
-        await saveSiteSettingsPairs([{ key: "split_reset_at", value: new Date().toISOString() }]);
+        await saveSiteSettingsPairs([{ key: SITE_SETTING_KEYS.splitResetAt, value: new Date().toISOString() }]);
         const failed = results.find((result) => result.error);
         message.textContent = failed
           ? `Reset failed: ${failed.error.message} (run supabase-migration-split-admin-reset.sql if you have not yet).`
@@ -569,13 +569,13 @@ async function chooseSiteCustomisation(groupId, optionId) {
 }
 
 async function loadCustomisationAdmin() {
-  const { data: stats, error: statsError } = await supabase.rpc("admin_wallpaper_theme_stats");
+  const { data: stats, error: statsError } = await supabase.rpc(RPCS.adminWallpaperThemeStats);
   wallpaperStats = statsError ? null : (stats ?? []);
   const loaded = await loadSiteCustomisation(supabase);
   if (loaded) siteCustomisationState = loaded;
   else {
     siteCustomisationState = {
-      wallpaperTheme: normalizeWallpaperTheme(localStorage.getItem("thedayboard-site-wallpaper-v1")),
+      wallpaperTheme: normalizeWallpaperTheme(localStorage.getItem(STORAGE_KEYS.wallpaper)),
       customisation: normalizeCustomisation(Object.fromEntries(
         CUSTOMISATION_GROUPS.map((group) => [group.id, document.documentElement.dataset[group.id]]),
       )),
@@ -646,15 +646,15 @@ function createLostFoundAdminPanel() {
     if (deleteButton) {
       if (!confirm("Delete this Lost & Found post permanently? Use this once the item has been found and returned.")) return;
       deleteButton.disabled = true;
-      const { data: item } = await supabase.from("lost_found_items").select("photo_url").eq("id", deleteButton.dataset.lfDelete).maybeSingle();
-      const { error } = await supabase.from("lost_found_items").delete().eq("id", deleteButton.dataset.lfDelete);
+      const { data: item } = await supabase.from(TABLES.lostFoundItems).select("photo_url").eq("id", deleteButton.dataset.lfDelete).maybeSingle();
+      const { error } = await supabase.from(TABLES.lostFoundItems).delete().eq("id", deleteButton.dataset.lfDelete);
       if (error) {
         byId("lostFoundAdminMessage").textContent = error.message;
         deleteButton.disabled = false;
         return;
       }
       const photoPath = item?.photo_url?.split("/lost-found-photos/")[1];
-      if (photoPath) void supabase.storage.from("lost-found-photos").remove([decodeURIComponent(photoPath)]);
+      if (photoPath) void supabase.storage.from(BUCKETS.lostFoundPhotos).remove([decodeURIComponent(photoPath)]);
       byId("lostFoundAdminMessage").textContent = "Post deleted.";
       void loadLostFoundAdmin();
       return;
@@ -662,7 +662,7 @@ function createLostFoundAdminPanel() {
     const button = event.target.closest("[data-lf-action]");
     if (!button) return;
     button.disabled = true;
-    const { error } = await supabase.from("lost_found_items").update({ status: button.dataset.lfAction, reviewed_at: new Date().toISOString() }).eq("id", button.dataset.id);
+    const { error } = await supabase.from(TABLES.lostFoundItems).update({ status: button.dataset.lfAction, reviewed_at: new Date().toISOString() }).eq("id", button.dataset.id);
     if (error) {
       byId("lostFoundAdminMessage").textContent = error.message;
       button.disabled = false;
@@ -677,7 +677,7 @@ async function loadLostFoundAdmin() {
   const list = byId("lostFoundAdminList");
   if (!list) return;
   list.innerHTML = "<p>Loading posts…</p>";
-  const { data, error } = await supabase.from("lost_found_items").select("id,item_type,title,description,contact,photo_url,status,created_at").order("created_at", { ascending: false });
+  const { data, error } = await supabase.from(TABLES.lostFoundItems).select("id,item_type,title,description,contact,photo_url,status,created_at").order("created_at", { ascending: false });
   if (error) {
     list.innerHTML = `<p>Could not load submissions. Run database/migrations/supabase-migration-lost-found.sql in the Supabase SQL Editor. (${escapeHtml(error.message)})</p>`;
     return;
@@ -700,10 +700,10 @@ async function loadOverviewData() {
 
 async function loadPulseSummary() {
   const [laundryResult, usersResult, visibilityResult, settingsResult] = await Promise.allSettled([
-    supabase.from("laundry_status").select("ready_token, updated_at").eq("id", 1).maybeSingle(),
-    supabase.rpc("admin_list_users"),
-    supabase.from("site_section_visibility").select("section_key, is_public"),
-    supabase.from(TABLES.siteSettings).select("key, value").in("key", ["announcement_text", "announcement_visible", "theme_enabled"]),
+    supabase.from(TABLES.laundryStatus).select("ready_token, updated_at").eq("id", 1).maybeSingle(),
+    supabase.rpc(RPCS.adminListUsers),
+    supabase.from(TABLES.sectionVisibility).select("section_key, is_public"),
+    supabase.from(TABLES.siteSettings).select("key, value").in("key", [SITE_SETTING_KEYS.announcementText, SITE_SETTING_KEYS.announcementVisible, SITE_SETTING_KEYS.themeEnabled]),
   ]);
 
   if (laundryResult.status === "fulfilled" && laundryResult.value.data) {
@@ -740,7 +740,7 @@ async function loadAnalytics() {
   if (status) status.textContent = "Updating visit analytics…";
   let result;
   try {
-    result = await supabase.rpc("get_site_traffic_analytics");
+    result = await supabase.rpc(RPCS.getSiteTrafficAnalytics);
   } catch (error) {
     console.error("Traffic analytics could not be refreshed.", error);
     if (status) status.textContent = `Traffic analytics could not be refreshed: ${error.message || "Check your connection and try again."}`;
@@ -776,7 +776,7 @@ async function exportTraffic() {
     // Reuse the analytics already on screen; only query if the
     // overview has not loaded yet.
     const data = lastTrafficAnalytics
-      ?? (await supabase.rpc("get_site_traffic_analytics")).data;
+      ?? (await supabase.rpc(RPCS.getSiteTrafficAnalytics)).data;
     const breakdown = data?.breakdown || {};
     downloadCsv(
       "thedayboard-traffic.csv",
@@ -865,7 +865,7 @@ function createUsersPanel() {
     const role = byId("promoteUserRole").value;
     btn.disabled = true;
     msg.textContent = "Updating role...";
-    const { error } = await supabase.rpc("admin_set_user_role", { p_email: email, p_role: role });
+    const { error } = await supabase.rpc(RPCS.adminSetUserRole, { p_email: email, p_role: role });
     btn.disabled = false;
     if (error) {
       msg.textContent = error.code === "PGRST202"
@@ -968,7 +968,7 @@ async function loadUsers(refresh = false) {
   const total = byId("usersAdminTotal");
   if (!list || !total || (list.dataset.loaded === "true" && !refresh)) return;
   list.innerHTML = "<p>Loading users...</p>";
-  const { data, error } = await supabase.rpc("admin_list_users");
+  const { data, error } = await supabase.rpc(RPCS.adminListUsers);
   if (error) {
     list.innerHTML = `<p>Users could not be loaded: ${escapeHtml(error.message || "Unknown database error")}</p>`;
     console.error("Admin users could not be loaded.", error);
@@ -1053,7 +1053,7 @@ function wireUserModal() {
     if (!window.confirm(`Delete ${user.email || user.display_name || "this user"} and all their data permanently? This cannot be undone.`)) return;
     btn.disabled = true;
     btn.textContent = "Deleting...";
-    const { error } = await supabase.rpc("admin_delete_user", { target_user_id: user.id });
+    const { error } = await supabase.rpc(RPCS.adminDeleteUser, { target_user_id: user.id });
     if (error) {
       btn.disabled = false;
       btn.textContent = "Delete user";
@@ -1092,7 +1092,7 @@ function wireUserModal() {
     saveBtn.textContent = "Saving...";
     msg.textContent = "";
 
-    const { error } = await supabase.rpc("admin_update_user_profile", {
+    const { error } = await supabase.rpc(RPCS.adminUpdateUserProfile, {
       p_user_id: editingUserId,
       p_display_name: cleanName.normalized || null,
       p_username: rawUsername || null,
@@ -1104,7 +1104,7 @@ function wireUserModal() {
     const nextRole = byId("modalUserRole")?.value;
     let roleError = null;
     if (!error && user && nextRole && nextRole !== effectiveRole(user) && user.email) {
-      ({ error: roleError } = await supabase.rpc("admin_set_user_role", {
+      ({ error: roleError } = await supabase.rpc(RPCS.adminSetUserRole, {
         p_email: user.email,
         p_role: nextRole,
       }));
@@ -1161,7 +1161,7 @@ function createAccessLogsPanel() {
     adminAccessLogsFilterTimer = window.setTimeout(() => {
       adminAccessLogsQuery = event.target.value.trim();
       void loadAccessLogs(true);
-    }, 250);
+    }, TIMEOUTS.debounceMs);
   });
   return panel;
 }
@@ -1226,7 +1226,7 @@ function renderAccessLogs() {
 }
 
 async function fetchAccessLogsPage(offset, limit, query = adminAccessLogsQuery) {
-  return supabase.rpc("admin_list_access_logs", {
+  return supabase.rpc(RPCS.adminListAccessLogs, {
     p_limit: limit,
     p_offset: offset,
     p_search: query || null,
@@ -1403,7 +1403,7 @@ async function loadGamesStats(refresh = false) {
     .from(TABLES.gameEvents)
     .select("user_id, game, score, accuracy, duration_seconds, won, players, created_at")
     .order("created_at", { ascending: false })
-    .limit(5000);
+    .limit(LIMITS.adminGameEvents);
   if (error) {
     list.innerHTML = `<p>Games stats could not be loaded: ${escapeHtml(error.message)}</p>`;
     return;
@@ -1436,7 +1436,7 @@ async function loadGamesStats(refresh = false) {
     // user_profiles RLS only exposes the signed-in user's own row, so a
     // direct table read silently leaves every other player unnamed.
     // admin_list_users() is admin-gated and returns every profile.
-    const { data: profiles, error: profilesError } = await supabase.rpc("admin_list_users");
+    const { data: profiles, error: profilesError } = await supabase.rpc(RPCS.adminListUsers);
     if (profilesError) console.error("Games player profiles could not be loaded.", profilesError);
     for (const profile of profiles ?? []) {
       if (!ids.has(profile.id)) continue;
@@ -1519,11 +1519,11 @@ async function renderGamesSummary(events) {
     <h3 class="admin-subheading">Plays, last 7 days</h3>
     ${trendBars(last7Days(events, (event) => event.created_at))}
     <h3 class="admin-subheading">Top players</h3>
-    <div class="admin-chip-row">${adminGameStats.slice(0, 5).map((entry) =>
+    <div class="admin-chip-row">${adminGameStats.slice(0, LIMITS.adminTopGames).map((entry) =>
       `<span class="access-log-path">${escapeHtml(identityLabel(entry, "Player"))} · ${entry.totalPlays} plays</span>`).join("") || "<span>No plays yet.</span>"}</div>
     <h3 class="admin-subheading">Recent players</h3>
     <div class="admin-chip-row">${[...adminGameStats]
-      .sort((a, b) => new Date(b.lastPlayed) - new Date(a.lastPlayed)).slice(0, 8)
+      .sort((a, b) => new Date(b.lastPlayed) - new Date(a.lastPlayed)).slice(0, LIMITS.adminRecentGames)
       .map((entry) => `<span class="access-log-path">${escapeHtml(identityLabel(entry, "Player"))} · ${escapeHtml(entry.lastPlayedLabel)}</span>`).join("") || "<span>No plays yet.</span>"}</div></div></details>`;
   if (live) {
     const { data: presence } = await supabase.from(TABLES.gamePresence)
@@ -1576,7 +1576,7 @@ function createJamPanel() {
   byId("analyticsPanel").append(panel);
   byId("refreshJamAdmin").addEventListener("click", () => void loadJamAdmin(true));
   // Realtime: reload when rooms or membership change.
-  jamAdminChannel = supabase.channel("admin-jam")
+  jamAdminChannel = supabase.channel(CHANNELS.adminJam)
     .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningRooms },
       () => scheduleJamReload())
     .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningMembers },
@@ -1599,8 +1599,8 @@ async function loadJamAdmin(refresh = false) {
   const summary = byId("jamStatsSummary");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
   const [roomsResult, statsResult] = await Promise.all([
-    supabase.rpc("admin_jam_rooms"),
-    supabase.rpc("admin_jam_stats"),
+    supabase.rpc(RPCS.adminJamRooms),
+    supabase.rpc(RPCS.adminJamStats),
   ]);
   if (roomsResult.error || statsResult.error) {
     list.innerHTML = `<p>Jam admin could not load: ${escapeHtml(
@@ -1668,7 +1668,7 @@ async function loadJamAdmin(refresh = false) {
       const code = button.dataset.closeJam;
       if (!confirm(`Close Jam room ${code} for everyone in it?`)) return;
       button.disabled = true;
-      const { error } = await supabase.rpc("admin_close_jam_room", { p_code: code });
+      const { error } = await supabase.rpc(RPCS.adminCloseJamRoom, { p_code: code });
       if (error) { button.disabled = false; alert(`Could not close the room: ${error.message}`); return; }
       void loadJamAdmin(true);
     }));
@@ -1692,12 +1692,12 @@ function createLaundryPanel() {
         <span class="pulse-kicker">SUPABASE READY TOKEN</span>
         <strong id="adminLaundryToken">—</strong>
         <small id="adminLaundryUpdated">Loading...</small>
-        <small id="adminLaundryFirebase" style="margin-top:8px">Public board: checking...</small>
+        <small id="adminLaundryFirebase" style="margin-top:var(--size-8)">Public board: checking...</small>
       </div>
       <form id="laundryAdminForm" class="laundry-admin-controls-card">
         <div>
           <span class="pulse-kicker">QUICK ADJUST</span>
-          <div class="laundry-quick-steps" style="margin-top:8px">
+          <div class="laundry-quick-steps" style="margin-top:var(--size-8)">
             <button type="button" class="laundry-step-btn" data-token-delta="-5">-5</button>
             <button type="button" class="laundry-step-btn" data-token-delta="-1">-1</button>
             <button type="button" class="laundry-step-btn" data-token-delta="1">+1</button>
@@ -1709,9 +1709,9 @@ function createLaundryPanel() {
           <input id="adminLaundryInput" type="number" min="0" step="1" required>
         </label>
         <label>Optional Laundry page notice
-          <input id="adminLaundryNotice" type="text" maxlength="200" placeholder="e.g. Counter closed 2–3 PM for lunch">
+          <input id="adminLaundryNotice" type="text" maxlength="${LIMITS.fieldMax.notice}" placeholder="e.g. Counter closed 2–3 PM for lunch">
         </label>
-        <div class="settings-admin-actions" style="margin-top:4px">
+        <div class="settings-admin-actions" style="margin-top:var(--size-4)">
           <button type="submit" id="adminLaundrySave" class="admin-primary-btn">Update laundry board</button>
           <p id="adminLaundryMessage" class="settings-admin-message" role="status"></p>
         </div>
@@ -1739,8 +1739,8 @@ function createLaundryPanel() {
 async function loadLaundryAdmin() {
   const message = byId("adminLaundryMessage");
   const [{ data, error }, noticeResult] = await Promise.all([
-    supabase.from("laundry_status").select("ready_token, updated_at").eq("id", 1).maybeSingle(),
-    supabase.from(TABLES.siteSettings).select("value").eq("key", "laundry_notice").maybeSingle(),
+    supabase.from(TABLES.laundryStatus).select("ready_token, updated_at").eq("id", 1).maybeSingle(),
+    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.laundryNotice).maybeSingle(),
   ]);
 
   if (error) {
@@ -1785,8 +1785,8 @@ async function saveLaundryAdmin(event) {
   btn.disabled = true;
   msg.textContent = "Saving...";
   const [{ error: tokenError }, noticeError] = await Promise.all([
-    supabase.from("laundry_status").update({ ready_token: nextToken }).eq("id", 1),
-    saveSiteSettingsPairs([{ key: "laundry_notice", value: notice }]),
+    supabase.from(TABLES.laundryStatus).update({ ready_token: nextToken }).eq("id", 1),
+    saveSiteSettingsPairs([{ key: SITE_SETTING_KEYS.laundryNotice, value: notice }]),
   ]);
   btn.disabled = false;
   if (!tokenError) void sendPushEvent(supabase, { action: "laundry" });
@@ -1905,7 +1905,7 @@ async function loadMessSettings() {
   message.textContent = "Loading current mess menu...";
   let result;
   try {
-    result = await supabase.from(TABLES.siteSettings).select("value").eq("key", "mess_menu_data").maybeSingle();
+    result = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.messMenuData).maybeSingle();
   } catch (error) {
     message.textContent = "Mess settings could not be loaded. Check your connection and try again.";
     console.error("Mess settings could not be loaded.", error);
@@ -1959,7 +1959,7 @@ async function saveMessSettings(event) {
   }
   button.disabled = true;
   message.textContent = "Saving mess menu...";
-  const error = await saveSiteSettingsPairs([{ key: "mess_menu_data", value: JSON.stringify(data) }]);
+  const error = await saveSiteSettingsPairs([{ key: SITE_SETTING_KEYS.messMenuData, value: JSON.stringify(data) }]);
   button.disabled = false;
   if (error) {
     message.textContent = `Mess menu could not be saved: ${error.message}`;
@@ -2015,7 +2015,7 @@ async function loadBusSettings() {
   message.textContent = "Loading current bus schedule...";
   let result;
   try {
-    result = await supabase.from(TABLES.siteSettings).select("value").eq("key", "bus_schedule_data").maybeSingle();
+    result = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.busScheduleData).maybeSingle();
   } catch (error) {
     message.textContent = "Bus settings could not be loaded. Check your connection and try again.";
     console.error("Bus settings could not be loaded.", error);
@@ -2059,7 +2059,7 @@ async function saveBusSettings(event) {
   }
   button.disabled = true;
   message.textContent = "Saving bus timings...";
-  const error = await saveSiteSettingsPairs([{ key: "bus_schedule_data", value: JSON.stringify(data) }]);
+  const error = await saveSiteSettingsPairs([{ key: SITE_SETTING_KEYS.busScheduleData, value: JSON.stringify(data) }]);
   button.disabled = false;
   if (error) {
     message.textContent = `Bus timings could not be saved: ${error.message}. Run supabase-migration-bus-schedule.sql in Supabase first.`;
@@ -2086,8 +2086,8 @@ async function loadPrivateMessagesAdmin() {
   const toggle = byId("privateMessagesToggle");
   const message = byId("privateMessagesAdminMessage");
   const [setting, result] = await Promise.all([
-    supabase.from(TABLES.siteSettings).select("value").eq("key", "private_messages_enabled").maybeSingle(),
-    supabase.rpc("admin_list_direct_messages"),
+    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessagesEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminListDirectMessages),
   ]);
   if (setting.error || !setting.data) { state.textContent = "Controls unavailable"; message.textContent = "Run supabase-migration-private-messages.sql in Supabase first."; toggle.disabled = true; return; }
   const enabled = setting.data.value === "true";
@@ -2102,7 +2102,7 @@ async function loadPrivateMessagesAdmin() {
     const copy = document.createElement("div"); const meta = document.createElement("small"); meta.textContent = `${item.sender_name} · ${new Date(item.created_at).toLocaleString()}`;
     const body = document.createElement("p"); body.textContent = item.body; copy.append(meta, body);
     const remove = document.createElement("button"); remove.type = "button"; remove.className = "admin-secondary-btn"; remove.textContent = "Delete";
-    remove.addEventListener("click", async () => { remove.disabled = true; const { error } = await supabase.from("direct_messages").delete().eq("id", item.id); if (error) { message.textContent = `Could not delete message: ${error.message}`; remove.disabled = false; return; } void loadPrivateMessagesAdmin(); });
+    remove.addEventListener("click", async () => { remove.disabled = true; const { error } = await supabase.from(TABLES.directMessages).delete().eq("id", item.id); if (error) { message.textContent = `Could not delete message: ${error.message}`; remove.disabled = false; return; } void loadPrivateMessagesAdmin(); });
     row.append(copy, remove); return row;
   }));
 }
@@ -2110,7 +2110,7 @@ async function loadPrivateMessagesAdmin() {
 async function togglePrivateMessages() {
   const button = byId("privateMessagesToggle"); const enabled = button.dataset.enabled !== "true";
   button.disabled = true;
-  const { error } = await supabase.from(TABLES.siteSettings).update({ value: String(enabled) }).eq("key", "private_messages_enabled");
+  const { error } = await supabase.from(TABLES.siteSettings).update({ value: String(enabled) }).eq("key", SITE_SETTING_KEYS.privateMessagesEnabled);
   button.disabled = false;
   byId("privateMessagesAdminMessage").textContent = error ? `Setting could not be saved: ${error.message}` : `Private messages ${enabled ? "enabled" : "disabled"}.`;
   if (!error) void loadPrivateMessagesAdmin();
@@ -2119,7 +2119,7 @@ async function togglePrivateMessages() {
 async function clearPrivateMessages() {
   if (!confirm("Delete every direct message? This cannot be undone.")) return;
   const button = byId("privateMessagesClear"); button.disabled = true;
-  const { data, error } = await supabase.rpc("admin_clear_direct_messages");
+  const { data, error } = await supabase.rpc(RPCS.adminClearDirectMessages);
   button.disabled = false;
   byId("privateMessagesAdminMessage").textContent = error ? `Messages could not be cleared: ${error.message}` : `Deleted ${data} messages.`;
   if (!error) void loadPrivateMessagesAdmin();
@@ -2140,12 +2140,12 @@ function createDatesAdminPanel() {
       <input id="academicDateId" type="hidden">
       <div class="settings-group-heading"><h3 id="academicDateFormTitle">Add a date</h3><p>Use a single date or a date range for breaks, exams, and other events.</p></div>
       <div class="page-notices-grid">
-        <label>Title<input id="academicDateTitle" maxlength="120" required placeholder="e.g. Republic Day"></label>
+        <label>Title<input id="academicDateTitle" maxlength="${LIMITS.fieldMax.title}" required placeholder="e.g. Republic Day"></label>
         <label>Type<select id="academicDateType"><option value="holiday">Holiday</option><option value="break">Break / vacation</option><option value="exam">Exam</option><option value="registration">Registration</option><option value="academic">Academic date</option><option value="other">Other</option></select></label>
         <label>Start date<input id="academicDateStart" type="date" required></label>
         <label>End date (optional)<input id="academicDateEnd" type="date"></label>
-        <label>Details<input id="academicDateDetails" maxlength="500" placeholder="e.g. Subject to appearance of moon"></label>
-        <label>Source link<input id="academicDateSource" type="url" maxlength="500" placeholder="https://... (optional)"></label>
+        <label>Details<input id="academicDateDetails" maxlength="${LIMITS.fieldMax.details}" placeholder="e.g. Subject to appearance of moon"></label>
+        <label>Source link<input id="academicDateSource" type="url" maxlength="${LIMITS.fieldMax.details}" placeholder="https://... (optional)"></label>
       </div>
       <div class="settings-admin-actions"><button type="submit" class="admin-primary-btn" id="saveAcademicDate">Save date</button><button type="button" class="admin-secondary-btn" id="cancelAcademicDateEdit" hidden>Cancel edit</button><p id="academicDateMessage" class="settings-admin-message" role="status"></p></div>
     </form>
@@ -2195,7 +2195,7 @@ async function saveAcademicDate(event) {
   if (id) payload.id = id;
   byId("saveAcademicDate").disabled = true;
   message.textContent = "Saving…";
-  const { error } = await supabase.from("academic_dates").upsert(payload).select("id").single();
+  const { error } = await supabase.from(TABLES.academicDates).upsert(payload).select("id").single();
   byId("saveAcademicDate").disabled = false;
   if (error) {
     message.textContent = `Could not save date: ${error.message}`;
@@ -2209,7 +2209,7 @@ async function saveAcademicDate(event) {
 async function loadAcademicDatesAdmin() {
   const tbody = byId("academicDateRows");
   if (!tbody) return;
-  const { data, error } = await supabase.from("academic_dates")
+  const { data, error } = await supabase.from(TABLES.academicDates)
     .select("id, title, starts_on, ends_on, date_type, details, source_url")
     .order("starts_on").order("title");
   if (error) {
@@ -2230,7 +2230,7 @@ async function handleAcademicDateAction(event) {
   const rowId = button.dataset.dateId;
   if (button.dataset.dateAction === "delete") {
     if (!window.confirm("Delete this academic date?")) return;
-    const { error } = await supabase.from("academic_dates").delete().eq("id", rowId);
+    const { error } = await supabase.from(TABLES.academicDates).delete().eq("id", rowId);
     if (error) {
       byId("academicDateMessage").textContent = `Could not delete date: ${error.message}`;
       return;
@@ -2238,7 +2238,7 @@ async function handleAcademicDateAction(event) {
     await loadAcademicDatesAdmin();
     return;
   }
-  const { data, error } = await supabase.from("academic_dates").select("*").eq("id", rowId).single();
+  const { data, error } = await supabase.from(TABLES.academicDates).select("*").eq("id", rowId).single();
   if (error) {
     byId("academicDateMessage").textContent = `Could not load date: ${error.message}`;
     return;
@@ -2278,9 +2278,9 @@ function createVisibilityPanel() {
         <p>Show a short banner on individual pages without affecting the rest of the site. Leave blank to hide.</p>
       </div>
       <div class="page-notices-grid">
-        <label>Bus timings notice<input id="busNoticeInput" maxlength="200" placeholder="e.g. Sunday schedule active today"></label>
-        <label>Placements notice<input id="placementsNoticeInput" maxlength="200" placeholder="e.g. Batch 2027 tracker updated"></label>
-        <label>Laundry notice<input id="laundryNoticeNoticeInput" maxlength="200" placeholder="e.g. Token pickup until 8 PM"></label>
+        <label>Bus timings notice<input id="busNoticeInput" maxlength="${LIMITS.fieldMax.notice}" placeholder="e.g. Sunday schedule active today"></label>
+        <label>Placements notice<input id="placementsNoticeInput" maxlength="${LIMITS.fieldMax.notice}" placeholder="e.g. Batch 2027 tracker updated"></label>
+        <label>Laundry notice<input id="laundryNoticeNoticeInput" maxlength="${LIMITS.fieldMax.notice}" placeholder="e.g. Token pickup until 8 PM"></label>
       </div>
       <div class="settings-admin-actions">
         <button type="submit" class="admin-primary-btn">Save page notices</button>
@@ -2300,7 +2300,7 @@ function createVisibilityPanel() {
   byId("showAllSectionsBtn").addEventListener("click", async () => {
     const msg = panel.querySelector(".section-visibility-message");
     const keys = sections.filter(([k]) => k !== "auth").map(([k]) => k);
-    const { error } = await supabase.from("site_section_visibility").update({ is_public: true }).in("section_key", keys);
+    const { error } = await supabase.from(TABLES.sectionVisibility).update({ is_public: true }).in("section_key", keys);
     if (error) {
       msg.textContent = `Could not update sections: ${error.message}`;
       return;
@@ -2314,7 +2314,7 @@ function createVisibilityPanel() {
     if (!window.confirm("Hide every public section from visitors? You can restore them here with Make all sections public.")) return;
     const msg = panel.querySelector(".section-visibility-message");
     const keys = sections.filter(([key]) => key !== "auth").map(([key]) => key);
-    const { error } = await supabase.from("site_section_visibility").update({ is_public: false }).in("section_key", keys);
+    const { error } = await supabase.from(TABLES.sectionVisibility).update({ is_public: false }).in("section_key", keys);
     if (error) {
       msg.textContent = `Could not pause public sections: ${error.message}`;
       return;
@@ -2374,13 +2374,13 @@ function renderVisibility(panel, rows) {
 async function loadVisibility(panel) {
   const defaults = sections.map(([section_key]) => ({ section_key, is_public: true }));
   const { error: seedError } = await supabase
-    .from("site_section_visibility")
+    .from(TABLES.sectionVisibility)
     .upsert(defaults, { onConflict: "section_key", ignoreDuplicates: true });
   if (seedError) throw seedError;
-  const { data, error } = await supabase.from("site_section_visibility").select("section_key, is_public").order("section_key");
+  const { data, error } = await supabase.from(TABLES.sectionVisibility).select("section_key, is_public").order("section_key");
   if (error) throw error;
   renderVisibility(panel, data ?? []);
-  const { data: themeSetting, error: themeError } = await supabase.from(TABLES.siteSettings).select("value").eq("key", "theme_enabled").maybeSingle();
+  const { data: themeSetting, error: themeError } = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.themeEnabled).maybeSingle();
   if (themeError) throw themeError;
   const themeButton = panel.querySelector(".theme-visibility-toggle");
   if (themeButton) {
@@ -2399,7 +2399,7 @@ async function updateThemeAvailability(panel, button) {
   const { data, error } = await supabase
     .from(TABLES.siteSettings)
     .update({ value: String(enabled) })
-    .eq("key", "theme_enabled")
+    .eq("key", SITE_SETTING_KEYS.themeEnabled)
     .select("key,value")
     .maybeSingle();
   button.disabled = false;
@@ -2416,7 +2416,7 @@ async function updateThemeAvailability(panel, button) {
     document.documentElement.dataset.theme = "light";
     themeToggle.hidden = true;
     try {
-      localStorage.setItem("lnmiit-theme", "light");
+      localStorage.setItem(STORAGE_KEYS.theme, "light");
     } catch {}
   } else {
     themeToggle.hidden = false;
@@ -2429,7 +2429,7 @@ async function updateVisibility(panel, button) {
   const nextValue = button.dataset.isPublic !== "true";
   button.disabled = true;
   const { data, error } = await supabase
-    .from("site_section_visibility")
+    .from(TABLES.sectionVisibility)
     .update({ is_public: nextValue })
     .eq("section_key", button.dataset.sectionKey)
     .select("section_key, is_public")
@@ -2456,7 +2456,7 @@ async function loadPageNotices() {
   const { data, error } = await supabase
     .from(TABLES.siteSettings)
     .select("key,value")
-    .in("key", ["bus_notice", "placements_notice", "laundry_notice"]);
+    .in("key", [SITE_SETTING_KEYS.busNotice, SITE_SETTING_KEYS.placementsNotice, SITE_SETTING_KEYS.laundryNotice]);
   if (error) return;
   const map = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
   byId("busNoticeInput").value = map.bus_notice || "";
@@ -2469,9 +2469,9 @@ async function savePageNotices(event) {
   const msg = byId("pageNoticesMessage");
   msg.textContent = "Saving...";
   const error = await saveSiteSettingsPairs([
-    { key: "bus_notice", value: byId("busNoticeInput").value.trim() },
-    { key: "placements_notice", value: byId("placementsNoticeInput").value.trim() },
-    { key: "laundry_notice", value: byId("laundryNoticeNoticeInput").value.trim() },
+    { key: SITE_SETTING_KEYS.busNotice, value: byId("busNoticeInput").value.trim() },
+    { key: SITE_SETTING_KEYS.placementsNotice, value: byId("placementsNoticeInput").value.trim() },
+    { key: SITE_SETTING_KEYS.laundryNotice, value: byId("laundryNoticeNoticeInput").value.trim() },
   ]);
   msg.textContent = error ? `Could not save notices: ${error.message}` : "Page notices saved.";
 }
@@ -2534,7 +2534,7 @@ function renderOrderItems(order) {
 }
 
 async function loadOrder() {
-  const { data } = await supabase.from(TABLES.siteSettings).select("value").eq("key", "nav_order").maybeSingle();
+  const { data } = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.navOrder).maybeSingle();
   const allowedPaths = new Set(orderedSections.map(([path]) => path));
   const saved = [...new Set((data?.value?.split(",") ?? []).map((item) => `/${item.trim().replace(/^\//, "").replace(/\.html$/, "")}`).filter((path) => allowedPaths.has(path)))];
   const order = [...saved, ...orderedSections.map(([path]) => path).filter((path) => !saved.includes(path))];
@@ -2544,7 +2544,7 @@ async function loadOrder() {
 
 async function saveOrder() {
   const value = [...document.querySelectorAll(".section-order-item")].map((item) => item.dataset.path).join(",");
-  const error = await saveSiteSettingsPairs([{ key: "nav_order", value }]);
+  const error = await saveSiteSettingsPairs([{ key: SITE_SETTING_KEYS.navOrder, value }]);
   if (!error) updateSiteNavigationOrder(value.split(","));
   byId("sectionOrderMessage").textContent = error
     ? `Order could not be saved: ${error.message}`
@@ -2584,8 +2584,8 @@ function createSettingsPanel() {
       <section class="settings-group">
         <div class="settings-group-heading"><h3>Site identity</h3><p>Update the name and subtitle shown across TheDayBoard.</p></div>
         <div class="settings-fields">
-          <label for="siteNameSetting">Site name<input id="siteNameSetting" name="site_name" maxlength="80" required></label>
-          <label for="siteCreditSetting">Credit or subtitle<input id="siteCreditSetting" name="site_credit" maxlength="120"></label>
+          <label for="siteNameSetting">Site name<input id="siteNameSetting" name="site_name" maxlength="${LIMITS.fieldMax.name}" required></label>
+          <label for="siteCreditSetting">Credit or subtitle<input id="siteCreditSetting" name="site_credit" maxlength="${LIMITS.fieldMax.title}"></label>
           <label for="defaultThemeSetting">Default theme for new visitors
             <select id="defaultThemeSetting" name="default_theme">
               <option value="light">Light (Warm Paper)</option>
@@ -2619,7 +2619,7 @@ function createSettingsPanel() {
           <label for="messageEditWindowSetting">Message edit window (minutes)<input id="messageEditWindowSetting" type="number" min="1" max="1440" step="1" required></label>
           <label for="messageAttachmentMaxMbSetting">Maximum attachment size (MiB)<input id="messageAttachmentMaxMbSetting" type="number" min="0.1" max="1024" step="0.1" required></label>
           <label for="messageAttachmentCountSetting">Maximum attachments per message<input id="messageAttachmentCountSetting" type="number" min="1" max="20" step="1" required></label>
-          <label for="messageAttachmentTypesSetting" style="grid-column:1 / -1">Allowed attachment MIME types<input id="messageAttachmentTypesSetting" type="text" maxlength="500" required><small>Comma-separated MIME types, for example image/jpeg, image/png, application/pdf.</small></label>
+          <label for="messageAttachmentTypesSetting" style="grid-column:1 / -1">Allowed attachment MIME types<input id="messageAttachmentTypesSetting" type="text" maxlength="${LIMITS.fieldMax.details}" required><small>Comma-separated MIME types, for example image/jpeg, image/png, application/pdf.</small></label>
           <label for="messageAttachmentUrlTtlSetting">Attachment link lifetime (seconds)<input id="messageAttachmentUrlTtlSetting" type="number" min="300" max="604800" step="1" required></label>
           <label class="settings-toggle-card"><input id="messageAttachmentsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageAttachmentsEnabledSetting">Attachments</button><span><strong>Allow message attachments</strong><small>Existing attachments remain viewable when turned off.</small></span></label>
           <label class="settings-toggle-card"><input id="messageRepliesEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageRepliesEnabledSetting">Replies</button><span><strong>Allow replies to messages</strong></span></label>
@@ -2636,8 +2636,8 @@ function createSettingsPanel() {
       <section class="settings-group">
         <div class="settings-group-heading"><h3>Site-wide announcement</h3><p>Show a dismissible message banner at the top of public pages.</p></div>
         <div class="settings-fields">
-          <label for="announcementTextSetting" style="grid-column:1 / -1">Message<input id="announcementTextSetting" name="announcement_text" maxlength="240" placeholder="Optional message for every visitor"></label>
-          <label for="announcementLinkSetting">Link<input id="announcementLinkSetting" name="announcement_link" maxlength="300" placeholder="/laundry or https://..."></label>
+          <label for="announcementTextSetting" style="grid-column:1 / -1">Message<input id="announcementTextSetting" name="announcement_text" maxlength="${LIMITS.fieldMax.announcement}" placeholder="Optional message for every visitor"></label>
+          <label for="announcementLinkSetting">Link<input id="announcementLinkSetting" name="announcement_link" maxlength="${LIMITS.fieldMax.link}" placeholder="/laundry or https://..."></label>
           <label for="announcementExpiresSetting">Expires<input id="announcementExpiresSetting" name="announcement_expires" type="datetime-local"><small id="announcementExpiryStatus" class="announcement-expiry-status">Leave blank to keep it live until you turn it off.</small></label>
           <label class="settings-toggle-card">
             <input id="announcementVisibleSetting" class="toggle-input" name="announcement_visible" type="checkbox">
@@ -2662,10 +2662,10 @@ function createSettingsPanel() {
             <span><strong>Enable push notifications for everyone</strong><small>Turning this off stops new notifications across all devices. Existing subscriptions remain saved.</small></span>
           </label>
         </div>
-        <div class="settings-fields" style="margin-top:14px">
-          <label for="pushBroadcastTitle">Send an update to subscribed devices<input id="pushBroadcastTitle" maxlength="80" placeholder="Update from TheDayBoard"></label>
-          <label for="pushBroadcastUrl">Open this page<input id="pushBroadcastUrl" maxlength="300" value="/"></label>
-          <label for="pushBroadcastMessage" style="grid-column:1 / -1">Notification message<input id="pushBroadcastMessage" maxlength="200" placeholder="Write a short update"></label>
+        <div class="settings-fields" style="margin-top:var(--size-14)">
+          <label for="pushBroadcastTitle">Send an update to subscribed devices<input id="pushBroadcastTitle" maxlength="${LIMITS.fieldMax.name}" placeholder="Update from TheDayBoard"></label>
+          <label for="pushBroadcastUrl">Open this page<input id="pushBroadcastUrl" maxlength="${LIMITS.fieldMax.link}" value="/"></label>
+          <label for="pushBroadcastMessage" style="grid-column:1 / -1">Notification message<input id="pushBroadcastMessage" maxlength="${LIMITS.fieldMax.notice}" placeholder="Write a short update"></label>
           <div class="settings-admin-actions" style="grid-column:1 / -1;margin-top:0"><button type="button" id="sendPushBroadcast" class="admin-secondary-btn">Send push update</button><p id="pushBroadcastStatus" class="settings-admin-message" role="status"></p></div>
         </div>
         <div class="push-subscriber-toolbar">
@@ -2683,7 +2683,7 @@ function createSettingsPanel() {
       </div>
     </form>
 
-    <section class="settings-group" style="margin-top:20px">
+    <section class="settings-group" style="margin-top:var(--size-20)">
       <div class="settings-group-heading">
         <h3>Database &amp; cache diagnostics</h3>
         <p>Verify Supabase tables, RPCs, and Storage buckets powering the site, or clear cached browser settings.</p>
@@ -2733,7 +2733,7 @@ function createSettingsPanel() {
     list.innerHTML = "<p class=\"push-subscribers-empty\">Loading opted-in people…</p>";
     // RPC, not /api/push: listing needs no server secrets and must work
     // on whichever host served Admin (the API route is Vercel-only).
-    const { data: result, error } = await supabase.rpc("admin_list_push_subscriptions");
+    const { data: result, error } = await supabase.rpc(RPCS.adminListPushSubscriptions);
     if (error || !result) {
       status.textContent = error?.message || "Could not load push subscriptions.";
       count.textContent = "—";
@@ -2759,7 +2759,7 @@ function createSettingsPanel() {
     const status = byId("pushSubscribersStatus");
     button.disabled = true;
     status.textContent = "Removing subscriptions…";
-    const { data: result, error } = await supabase.rpc("admin_reset_push_subscriptions");
+    const { data: result, error } = await supabase.rpc(RPCS.adminResetPushSubscriptions);
     button.disabled = false;
     if (error || !result) status.textContent = error?.message || "Could not reset push subscriptions.";
     else {
@@ -2785,7 +2785,7 @@ function createSettingsPanel() {
 
   byId("runHealthCheckBtn")?.addEventListener("click", () => void runHealthCheck());
   byId("clearBrowserCachesBtn")?.addEventListener("click", () => {
-    ["dayboard-site-settings-v1", "dayboard-section-visibility-v1", "dayboard-nav-order-v1", "dayboard-user-profile-v1", "thedayboard-mess-menu-v1", "thedayboard-laundry-ready-token-v1"]
+    [STORAGE_KEYS.siteSettingsCache, STORAGE_KEYS.sectionVisibility, STORAGE_KEYS.navOrder, STORAGE_KEYS.profileCache, STORAGE_KEYS.messMenuCache, STORAGE_KEYS.laundryReadyTokenCache]
       .forEach((key) => {
         try { localStorage.removeItem(key); } catch {}
       });
@@ -2827,32 +2827,32 @@ async function loadSettings() {
     .from(TABLES.siteSettings)
     .select("key,value")
     .in("key", [
-      "site_name",
-      "site_credit",
-      "default_theme",
-      "profile_setup_required",
-      "profile_avatar_uploads_enabled",
-      "private_message_retention_days",
-      "private_message_history_page_size",
-      "private_message_edit_window_minutes",
-      "private_message_attachment_max_bytes",
-      "private_message_attachment_mime_types",
-      "private_message_max_attachments_per_message",
-      "private_message_attachment_url_ttl_seconds",
-      "private_message_attachments_enabled",
-      "private_message_replies_enabled",
-      "private_message_editing_enabled",
-      "private_message_deletion_enabled",
-      "private_message_archive_enabled",
-      "private_message_mute_enabled",
-      "private_message_conversation_deletion_enabled",
-      "private_message_inbox_search_enabled",
-      "push_notifications_enabled",
-      "announcement_text",
-      "announcement_visible",
-      "announcement_important",
-      "announcement_link",
-      "announcement_expires",
+      SITE_SETTING_KEYS.siteName,
+      SITE_SETTING_KEYS.siteCredit,
+      SITE_SETTING_KEYS.defaultTheme,
+      SITE_SETTING_KEYS.profileSetupRequired,
+      SITE_SETTING_KEYS.profileAvatarUploadsEnabled,
+      SITE_SETTING_KEYS.privateMessageRetentionDays,
+      SITE_SETTING_KEYS.privateMessageHistoryPageSize,
+      SITE_SETTING_KEYS.privateMessageEditWindowMinutes,
+      SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes,
+      SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes,
+      SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage,
+      SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds,
+      SITE_SETTING_KEYS.privateMessageAttachmentsEnabled,
+      SITE_SETTING_KEYS.privateMessageRepliesEnabled,
+      SITE_SETTING_KEYS.privateMessageEditingEnabled,
+      SITE_SETTING_KEYS.privateMessageDeletionEnabled,
+      SITE_SETTING_KEYS.privateMessageArchiveEnabled,
+      SITE_SETTING_KEYS.privateMessageMuteEnabled,
+      SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled,
+      SITE_SETTING_KEYS.privateMessageInboxSearchEnabled,
+      SITE_SETTING_KEYS.pushNotificationsEnabled,
+      SITE_SETTING_KEYS.announcementText,
+      SITE_SETTING_KEYS.announcementVisible,
+      SITE_SETTING_KEYS.announcementImportant,
+      SITE_SETTING_KEYS.announcementLink,
+      SITE_SETTING_KEYS.announcementExpires,
     ]);
 
   if (error) {
@@ -2865,13 +2865,13 @@ async function loadSettings() {
   byId("defaultThemeSetting").value = values.default_theme === "dusk" ? "dusk" : "light";
   byId("profileSetupRequiredSetting").checked = values.profile_setup_required !== "false";
   byId("avatarUploadsEnabledSetting").checked = values.profile_avatar_uploads_enabled !== "false";
-  byId("messageRetentionDaysSetting").value = values.private_message_retention_days || "7";
-  byId("messageHistoryPageSizeSetting").value = values.private_message_history_page_size || "50";
-  byId("messageEditWindowSetting").value = values.private_message_edit_window_minutes || "15";
-  byId("messageAttachmentMaxMbSetting").value = (Number(values.private_message_attachment_max_bytes || 10485760) / 1048576).toString();
-  byId("messageAttachmentCountSetting").value = values.private_message_max_attachments_per_message || "5";
-  byId("messageAttachmentTypesSetting").value = values.private_message_attachment_mime_types || "image/jpeg,image/png,image/webp,application/pdf";
-  byId("messageAttachmentUrlTtlSetting").value = values.private_message_attachment_url_ttl_seconds || "3600";
+  byId("messageRetentionDaysSetting").value = values.private_message_retention_days || String(MESSAGES.defaults.retentionDays);
+  byId("messageHistoryPageSizeSetting").value = values.private_message_history_page_size || String(MESSAGES.defaults.historyPageSize);
+  byId("messageEditWindowSetting").value = values.private_message_edit_window_minutes || String(MESSAGES.defaults.editWindowMinutes);
+  byId("messageAttachmentMaxMbSetting").value = (Number(values.private_message_attachment_max_bytes || MESSAGES.defaults.attachmentMaxBytes) / 1048576).toString();
+  byId("messageAttachmentCountSetting").value = values.private_message_max_attachments_per_message || String(MESSAGES.defaults.maxAttachments);
+  byId("messageAttachmentTypesSetting").value = values.private_message_attachment_mime_types || MESSAGES.defaults.attachmentMimeTypes;
+  byId("messageAttachmentUrlTtlSetting").value = values.private_message_attachment_url_ttl_seconds || String(MESSAGES.defaults.attachmentUrlTtlSeconds);
   byId("messageAttachmentsEnabledSetting").checked = values.private_message_attachments_enabled !== "false";
   byId("messageRepliesEnabledSetting").checked = values.private_message_replies_enabled !== "false";
   byId("messageEditingEnabledSetting").checked = values.private_message_editing_enabled !== "false";
@@ -2928,35 +2928,35 @@ async function saveSettings(event) {
     return;
   }
   const updates = [
-    { key: "site_name", value: byId("siteNameSetting").value.trim() },
-    { key: "site_credit", value: byId("siteCreditSetting").value.trim() },
-    { key: "default_theme", value: byId("defaultThemeSetting").value },
-    { key: "profile_setup_required", value: String(byId("profileSetupRequiredSetting").checked) },
-    { key: "profile_avatar_uploads_enabled", value: String(byId("avatarUploadsEnabledSetting").checked) },
-    { key: "private_message_retention_days", value: String(messageSettings.retentionDays) },
-    { key: "private_message_history_page_size", value: String(messageSettings.historyPageSize) },
-    { key: "private_message_edit_window_minutes", value: String(messageSettings.editWindowMinutes) },
-    { key: "private_message_attachment_max_bytes", value: String(messageSettings.attachmentMaxBytes) },
-    { key: "private_message_attachment_mime_types", value: messageSettings.attachmentTypes.join(",") },
-    { key: "private_message_max_attachments_per_message", value: String(messageSettings.attachmentCount) },
-    { key: "private_message_attachment_url_ttl_seconds", value: String(messageSettings.attachmentUrlTtl) },
-    { key: "private_message_attachments_enabled", value: String(byId("messageAttachmentsEnabledSetting").checked) },
-    { key: "private_message_replies_enabled", value: String(byId("messageRepliesEnabledSetting").checked) },
-    { key: "private_message_editing_enabled", value: String(byId("messageEditingEnabledSetting").checked) },
-    { key: "private_message_deletion_enabled", value: String(byId("messageDeletionEnabledSetting").checked) },
-    { key: "private_message_archive_enabled", value: String(byId("messageArchiveEnabledSetting").checked) },
-    { key: "private_message_mute_enabled", value: String(byId("messageMuteEnabledSetting").checked) },
-    { key: "private_message_conversation_deletion_enabled", value: String(byId("messageConversationDeletionEnabledSetting").checked) },
-    { key: "private_message_inbox_search_enabled", value: String(byId("messageInboxSearchEnabledSetting").checked) },
-    { key: "push_notifications_enabled", value: String(byId("pushNotificationsEnabledSetting").checked) },
-    { key: "announcement_text", value: byId("announcementTextSetting").value.trim() },
-    { key: "announcement_link", value: byId("announcementLinkSetting").value.trim() },
+    { key: SITE_SETTING_KEYS.siteName, value: byId("siteNameSetting").value.trim() },
+    { key: SITE_SETTING_KEYS.siteCredit, value: byId("siteCreditSetting").value.trim() },
+    { key: SITE_SETTING_KEYS.defaultTheme, value: byId("defaultThemeSetting").value },
+    { key: SITE_SETTING_KEYS.profileSetupRequired, value: String(byId("profileSetupRequiredSetting").checked) },
+    { key: SITE_SETTING_KEYS.profileAvatarUploadsEnabled, value: String(byId("avatarUploadsEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.privateMessageRetentionDays, value: String(messageSettings.retentionDays) },
+    { key: SITE_SETTING_KEYS.privateMessageHistoryPageSize, value: String(messageSettings.historyPageSize) },
+    { key: SITE_SETTING_KEYS.privateMessageEditWindowMinutes, value: String(messageSettings.editWindowMinutes) },
+    { key: SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, value: String(messageSettings.attachmentMaxBytes) },
+    { key: SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, value: messageSettings.attachmentTypes.join(",") },
+    { key: SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, value: String(messageSettings.attachmentCount) },
+    { key: SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, value: String(messageSettings.attachmentUrlTtl) },
+    { key: SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, value: String(byId("messageAttachmentsEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.privateMessageRepliesEnabled, value: String(byId("messageRepliesEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.privateMessageEditingEnabled, value: String(byId("messageEditingEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.privateMessageDeletionEnabled, value: String(byId("messageDeletionEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.privateMessageArchiveEnabled, value: String(byId("messageArchiveEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.privateMessageMuteEnabled, value: String(byId("messageMuteEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, value: String(byId("messageConversationDeletionEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, value: String(byId("messageInboxSearchEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.pushNotificationsEnabled, value: String(byId("pushNotificationsEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.announcementText, value: byId("announcementTextSetting").value.trim() },
+    { key: SITE_SETTING_KEYS.announcementLink, value: byId("announcementLinkSetting").value.trim() },
     {
-      key: "announcement_expires",
+      key: SITE_SETTING_KEYS.announcementExpires,
       value: expiryDate ? expiryDate.toISOString() : "",
     },
-    { key: "announcement_visible", value: String(byId("announcementVisibleSetting").checked) },
-    { key: "announcement_important", value: String(byId("announcementImportantSetting").checked) },
+    { key: SITE_SETTING_KEYS.announcementVisible, value: String(byId("announcementVisibleSetting").checked) },
+    { key: SITE_SETTING_KEYS.announcementImportant, value: String(byId("announcementImportantSetting").checked) },
   ];
   if (!updates[0].value) {
     message.textContent = "Site name is required.";
@@ -2981,15 +2981,15 @@ async function runHealthCheck() {
   grid.innerHTML = "<p>Checking database...</p>";
   const checks = [
     ["Site settings", () => supabase.from(TABLES.siteSettings).select("key").limit(1)],
-    ["Section visibility", () => supabase.from("site_section_visibility").select("section_key").limit(1)],
-    ["User profiles", () => supabase.from("user_profiles").select("id,username").limit(1)],
-    ["Username RPC", () => supabase.rpc("check_username_available", { candidate: "test_check" })],
-    ["Avatars bucket", () => supabase.storage.from("avatars").list("", { limit: 1 })],
-    ["Laundry status", () => supabase.from("laundry_status").select("ready_token").limit(1)],
-    ["Academic dates", () => supabase.from("academic_dates").select("id").limit(1)],
-    ["Lost & Found", () => supabase.from("lost_found_items").select("id").limit(1)],
-    ["Access logs", () => supabase.rpc("admin_list_access_logs", { p_limit: 1 })],
-    ["Push subscriptions", () => supabase.rpc("admin_list_push_subscriptions")],
+    ["Section visibility", () => supabase.from(TABLES.sectionVisibility).select("section_key").limit(1)],
+    ["User profiles", () => supabase.from(TABLES.userProfiles).select("id,username").limit(1)],
+    ["Username RPC", () => supabase.rpc(RPCS.checkUsernameAvailable, { candidate: "test_check" })],
+    ["Avatars bucket", () => supabase.storage.from(BUCKETS.avatars).list("", { limit: 1 })],
+    ["Laundry status", () => supabase.from(TABLES.laundryStatus).select("ready_token").limit(1)],
+    ["Academic dates", () => supabase.from(TABLES.academicDates).select("id").limit(1)],
+    ["Lost & Found", () => supabase.from(TABLES.lostFoundItems).select("id").limit(1)],
+    ["Access logs", () => supabase.rpc(RPCS.adminListAccessLogs, { p_limit: 1 })],
+    ["Push subscriptions", () => supabase.rpc(RPCS.adminListPushSubscriptions)],
   ];
   const results = await Promise.all(
     checks.map(async ([label, run]) => {
@@ -3032,7 +3032,7 @@ async function initializeAdmin() {
       if (!refreshError) session = data?.session ?? null;
     } catch { session = null; }
     if (!session && attempt === 0) {
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      await new Promise((resolve) => setTimeout(resolve, TIMEOUTS.adminAuthRetryMs));
     }
   }
   session ??= cachedSession;
@@ -3041,7 +3041,7 @@ async function initializeAdmin() {
   if (userError || !freshUser?.user) {
     return showLogin("Your session could not be verified just now. You are still signed in — check your connection and reload this page.");
   }
-  const { data: profile, error } = await supabase.from("user_profiles").select("is_active, display_name, username").eq("id", session.user.id).maybeSingle();
+  const { data: profile, error } = await supabase.from(TABLES.userProfiles).select("is_active, display_name, username").eq("id", session.user.id).maybeSingle();
   const isAdmin = session.user.app_metadata?.role === "admin"
     && freshUser.user.app_metadata?.role === "admin";
   if (isAdmin) currentAdminId = session.user.id;
@@ -3077,7 +3077,7 @@ async function initializeAdmin() {
 
   let savedSection = "traffic";
   try {
-    const storedSection = location.hash.slice(1) || localStorage.getItem("dayboard-admin-section");
+    const storedSection = location.hash.slice(1) || localStorage.getItem(STORAGE_KEYS.adminSection);
     if (storedSection) savedSection = storedSection;
   } catch (storageError) {
     console.error("Admin section preference could not be read.", storageError);

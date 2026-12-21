@@ -1,10 +1,10 @@
 import { DEFAULT_MESS_MENU, isValidMessMenuData, renderMessMenuTable } from "./mess-menu-data.js";
 import { rebuildServiceViews, watchTables } from "./live-updates.js";
-import { TABLES } from "./config.js";
+import { TABLES, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
 
 const table = document.getElementById("messMenuSource");
 const status = document.getElementById("messMenuStatus");
-const CACHE_KEY = "thedayboard-mess-menu-v1";
+const CACHE_KEY = STORAGE_KEYS.messMenuCache;
 let hasSavedMenu = false;
 
 function applySavedMenu(menu) {
@@ -37,7 +37,7 @@ async function loadSavedMessMenu() {
   const { data, error } = await supabase
     .from(TABLES.siteSettings)
     .select("value")
-    .eq("key", "mess_menu_data")
+    .eq("key", SITE_SETTING_KEYS.messMenuData)
     .maybeSingle();
   if (error) {
     showLoadError("Saved mess menu could not be loaded.", error);
@@ -70,9 +70,9 @@ async function loadSavedMessMenu() {
 // first render and re-renders on "mess-menu-updated".
 if (table) renderMessMenuTable(table, DEFAULT_MESS_MENU);
 restoreCachedMenu();
-import("./service-tables.js?v=20261221-audit309");
+import("./service-tables.js?v=20261221-central310");
 loadSavedMessMenu().catch((error) => showLoadError("Saved mess menu request failed.", error));
-void watchTables(["site_settings"], async () => {
+void watchTables([TABLES.siteSettings], async () => {
   await loadSavedMessMenu();
   await rebuildServiceViews();
 });

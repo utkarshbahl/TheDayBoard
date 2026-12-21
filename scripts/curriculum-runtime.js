@@ -1,5 +1,5 @@
-﻿import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js?v=20261221-audit309";
-import { TABLES } from "./config.js";
+﻿import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js?v=20261221-central310";
+import { TABLES, SITE_SETTING_KEYS } from "./config.js";
 
 let curriculumPromise;
 let curriculumLoadError = null;
@@ -38,7 +38,7 @@ export async function loadCurriculum() {
   if (!curriculumPromise) {
     curriculumPromise = (async () => {
       const { supabase } = await import("./supabase.js");
-      const { data, error } = await supabase.from(TABLES.siteSettings).select("value").eq("key", "curriculum_data").maybeSingle();
+      const { data, error } = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.curriculumData).maybeSingle();
       if (error) throw error;
       if (!data?.value) {
         currentCurriculum = defaults;

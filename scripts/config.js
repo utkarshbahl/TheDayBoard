@@ -27,6 +27,47 @@ export const TABLES = {
   listeningSkipVotes: "listening_skip_votes",
   gamePresence: "game_presence",
 };
+// Supabase RPC names, storage buckets and realtime channel names —
+// single source of truth, same rule as TABLES above.
+export const RPCS = {
+  adminClearDirectMessages: "admin_clear_direct_messages",
+  adminCloseJamRoom: "admin_close_jam_room",
+  adminDeleteUser: "admin_delete_user",
+  adminJamRooms: "admin_jam_rooms",
+  adminJamStats: "admin_jam_stats",
+  adminListAccessLogs: "admin_list_access_logs",
+  adminListDirectMessages: "admin_list_direct_messages",
+  adminListPushSubscriptions: "admin_list_push_subscriptions",
+  adminListUsers: "admin_list_users",
+  adminResetPushSubscriptions: "admin_reset_push_subscriptions",
+  adminSetUserRole: "admin_set_user_role",
+  adminUpdateUserProfile: "admin_update_user_profile",
+  adminWallpaperThemeStats: "admin_wallpaper_theme_stats",
+  checkUsernameAvailable: "check_username_available",
+  codingLeaderboardProfiles: "coding_leaderboard_profiles",
+  deleteDirectConversation: "delete_direct_conversation",
+  ensureMyUsername: "ensure_my_username",
+  getSiteTrafficAnalytics: "get_site_traffic_analytics",
+  getUnreadDirectMessageCount: "get_unread_direct_message_count",
+  listDirectConversations: "list_direct_conversations",
+  logUserAccess: "log_user_access",
+  lookupProfileByUsername: "lookup_profile_by_username",
+  markDirectConversationRead: "mark_direct_conversation_read",
+  transferListeningHost: "transfer_listening_host",
+  createListeningRoom: "create_listening_room",
+};
+export const BUCKETS = {
+  avatars: "avatars",
+  directMessageAttachments: "direct-message-attachments",
+  lostFoundPhotos: "lost-found-photos",
+};
+export const CHANNELS = {
+  adminJam: "admin-jam",
+  directMessageReadReceipts: "direct-message-read-receipts",
+  directMessagesLive: "direct-messages-live",
+  peopleUnreadMessageCount: "people-unread-message-count",
+  splitShared: "split-shared",
+};
 export const STORAGE_KEYS = {
   theme: "lnmiit-theme",
   themeEnabled: "dayboard-theme-enabled",
@@ -45,6 +86,22 @@ export const STORAGE_KEYS = {
   wallpaper: "thedayboard-site-wallpaper-v1",
   wallpaperPersonal: "thedayboard-personal-wallpaper-v1",
   customisation: "thedayboard-site-customisation-v1",
+  academicHelpView: "academic-help-view",
+  adminSection: "dayboard-admin-section",
+  announcementDismissed: "dayboard-announcement-dismissed-v2",
+  siteSettingsCache: "dayboard-site-settings-v1",
+  busScheduleCache: "thedayboard-bus-schedule-v1",
+  messMenuCache: "thedayboard-mess-menu-v1",
+  laundryReadyTokenCache: "thedayboard-laundry-ready-token-v1",
+  cgpaGrades: "thedayboard-cgpa-grades-v1",
+  gradeCutoffsCache: "thedayboard-grade-cutoffs-v1",
+  pinnedServices: "dayboard-pinned-services",
+  navOrder: "dayboard-nav-order-v1",
+  lastAccessLog: "dayboard-last-access-log-v1",
+  authRequired: "dayboard-auth-required",
+  campusSessionId: "lnmiit-campus-session-id",
+  profileCache: "dayboard-user-profile-v1",
+  messageDraftPrefix: "dayboard-message-draft-v1",
 };
 // Wallpaper presets: Admin sets the site default; each person may
 // override it in Profile (null = site default). Visuals in tokens.css.
@@ -60,6 +117,46 @@ export const DEFAULT_WALLPAPER_THEME = "doodle";
 export const SITE_SETTING_KEYS = {
   wallpaperTheme: "site_wallpaper_theme",
   customisation: "site_customisation",
+  announcementExpires: "announcement_expires",
+  announcementImportant: "announcement_important",
+  announcementLink: "announcement_link",
+  announcementText: "announcement_text",
+  announcementVisible: "announcement_visible",
+  busNotice: "bus_notice",
+  busScheduleData: "bus_schedule_data",
+  curriculumData: "curriculum_data",
+  defaultTheme: "default_theme",
+  homeDashboardEnabled: "home_dashboard_enabled",
+  laundryNotice: "laundry_notice",
+  lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
+  messMenuData: "mess_menu_data",
+  navOrder: "nav_order",
+  placementsNotice: "placements_notice",
+  privateMessageArchiveEnabled: "private_message_archive_enabled",
+  privateMessageAttachmentMaxBytes: "private_message_attachment_max_bytes",
+  privateMessageAttachmentMimeTypes: "private_message_attachment_mime_types",
+  privateMessageAttachmentUrlTtlSeconds: "private_message_attachment_url_ttl_seconds",
+  privateMessageAttachmentsEnabled: "private_message_attachments_enabled",
+  privateMessageConversationDeletionEnabled: "private_message_conversation_deletion_enabled",
+  privateMessageDeletionEnabled: "private_message_deletion_enabled",
+  privateMessageEditWindowMinutes: "private_message_edit_window_minutes",
+  privateMessageEditingEnabled: "private_message_editing_enabled",
+  privateMessageHistoryPageSize: "private_message_history_page_size",
+  privateMessageInboxSearchEnabled: "private_message_inbox_search_enabled",
+  privateMessageMaxAttachmentsPerMessage: "private_message_max_attachments_per_message",
+  privateMessageMuteEnabled: "private_message_mute_enabled",
+  privateMessageRepliesEnabled: "private_message_replies_enabled",
+  privateMessageRetentionDays: "private_message_retention_days",
+  privateMessagesEnabled: "private_messages_enabled",
+  profileAvatarUploadsEnabled: "profile_avatar_uploads_enabled",
+  profileSetupRequired: "profile_setup_required",
+  pushNotificationsEnabled: "push_notifications_enabled",
+  siteCredit: "site_credit",
+  siteName: "site_name",
+  splitEnabled: "split_enabled",
+  splitResetAt: "split_reset_at",
+  splitSharedEnabled: "split_shared_enabled",
+  themeEnabled: "theme_enabled",
 };
 // Sitewide customisation (set in Admin -> Customisation; visuals live
 // in styles/tokens.css as html[data-*] token overrides).
@@ -150,6 +247,7 @@ export const EXTERNAL_URLS = {
   codeforcesApi: "https://codeforces.com/api/",
   leetcodeProfile: "https://leetcode.com/",
   leetcodeGraphql: "https://leetcode.com/graphql/",
+  leetcodeStatsApi: "/api/leetcode-stats",
   firebaseApp: "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js",
   firebaseFirestore: "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js",
   firestoreLaundryStatus: "https://firestore.googleapis.com/v1/projects/laundry-lnm/databases/(default)/documents/laundry/status",
@@ -173,6 +271,8 @@ export const BUS_LIVE = {
   pollMs: 15 * 1000,
   minUpdateMs: 10 * 1000,
   mapZoom: 14,
+  geoTimeoutMs: 20000,
+  geoMaximumAgeMs: 5000,
 };
 
 // Jam: host-synced playback, rooms auto-expire.
@@ -261,7 +361,6 @@ export const LISTENING = {
   searchCredentialMinLength: 16,
   searchCredentialMaxLength: 128,
   memberHeartbeatMs: 10 * 1000,
-  createRoomRpc: "create_listening_room",
   requeueFeedbackMs: 2000,
   joinTimeoutMs: 10 * 1000,
   createTimeoutMs: 8 * 1000,
@@ -300,13 +399,79 @@ export const GAMES = {
   typingAppendSentences: 8,
   typingLookaheadChars: 700,
   profileLookupTimeoutMs: 4000,
+  typingTickMs: 250,
+  playerNameMax: 24,
   // Sentence bank: scripts/games-sentences.js (Games page only).
 };
-export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000, messageActionsHideMs: 3000, messageToastMs: 8000 };
-export const LIMITS = { messagePageSize: 50, searchResults: 20, accessLogPageSize: 200, accessLogExportBatchSize: 500, messageToastsMax: 3 };
+export const TIMEOUTS = {
+  debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000,
+  messageActionsHideMs: 3000, messageToastMs: 8000,
+  adminOverviewRefreshMs: 30000, adminAuthRetryMs: 800, adminRequestMs: 20000,
+  busScheduleWaitMs: 2500, idleTimeoutMs: 2500, idleFallbackMs: 1200,
+  commandPaletteFocusMs: 20, datesRequestMs: 8000, placementsRequestMs: 15000,
+  leetcodeUpstreamMs: 8000, homeLaundryWaitMs: 9000, shareFeedbackMs: 1400,
+  liveReloadDebounceMs: 400, unreadPollMs: 30000, usernameCheckDebounceMs: 320,
+  splitSyncDebounceMs: 800, laundryUpdatedTickMs: 60000, clockTickMs: 60000,
+  navStaggerMs: 45, navStaggerCapMs: 225,
+};
+export const LIMITS = {
+  messagePageSize: 50, searchResults: 20, accessLogPageSize: 200,
+  accessLogExportBatchSize: 500, messageToastsMax: 3,
+  adminGameEvents: 5000, adminTopGames: 5, adminRecentGames: 8,
+  commandPaletteResults: 8, pinnedServicesMax: 5,
+  splitSharedRows: 200, splitVisibleExpenses: 50,
+  toastPreviewChars: 240, navStaggerSteps: 6, tooltipFlipPx: 115,
+  lostFoundPhotoMaxBytes: 2 * 1024 * 1024,
+  leetcodeCacheSeconds: 900, leetcodeStaleSeconds: 3600,
+  // maxlength for Admin/curriculum form fields (template attributes).
+  fieldMax: { short: 40, credits: 50, name: 80, title: 120, courseName: 160,
+    notice: 200, announcement: 240, link: 300, details: 500 },
+};
 // Chat photos: compress on selection so send + receive are fast; decode-wait
 // cap so photos paint with the messages without ever hanging the thread.
-export const MESSAGES = { photoMaxDimension: 1600, photoCompressAboveBytes: 350 * 1024, photoQuality: 0.82, photoDecodeWaitMs: 1500 };
+export const MESSAGES = {
+  photoMaxDimension: 1600, photoCompressAboveBytes: 350 * 1024,
+  photoQuality: 0.82, photoDecodeWaitMs: 1500,
+  typingOverthinkingMs: 7000, typingIdleMs: 10000, longPressMs: 450,
+  conversationPollMs: 30000, replyPreviewChars: 90, editMaxLength: 2000,
+  composerMaxHeightPx: 160, signedUrlRefreshMarginMs: 60000,
+  // Fallbacks when the private_message_* site settings are unset; Admin
+  // shows these same defaults, so both read from here.
+  defaults: {
+    retentionDays: 7, historyPageSize: 50, historyPageSizeMin: 10,
+    historyPageSizeMax: 200, editWindowMinutes: 15, maxAttachments: 5,
+    maxAttachmentsMax: 20, attachmentMaxBytes: 10 * 1024 * 1024,
+    attachmentMimeTypes: "image/jpeg,image/png,image/webp,application/pdf",
+    attachmentUrlTtlSeconds: 3600, attachmentUrlTtlMinSeconds: 300,
+    attachmentUrlTtlMaxSeconds: 604800,
+  },
+};
+// Firebase client config (public web config, already shipped in the
+// bundle): laundry realtime + grade summaries. One copy, here. The
+// home dashboard previously carried a second laundry apiKey; both
+// verified working against Firestore, this is the laundry-page one.
+export const FIREBASE = {
+  laundry: {
+    apiKey: "AIzaSyCtvIAHZs-8Dx5-5E0tawonsIOCFF9P4uRs",
+    authDomain: "laundry-lnm.firebaseapp.com",
+    projectId: "laundry-lnm",
+    storageBucket: "laundry-lnm.firebasestorage.app",
+    messagingSenderId: "133361113684",
+    appId: "1:133361113684:web:dfec439cc08d55c9edebc1",
+  },
+  grades: {
+    apiKey: "AIzaSyCyN0TSjlH0HIOA5sDVqRGEPpBLym0eTzs",
+    authDomain: "grades-f9f5e.firebaseapp.com",
+    projectId: "grades-f9f5e",
+    storageBucket: "grades-f9f5e.firebasestorage.app",
+    messagingSenderId: "155274999672",
+    appId: "1:155274999672:web:6900a48bbd2b0949b33a8d",
+  },
+};
+export const PROFILE = {
+  usernameMin: 3, usernameMax: 24, displayNameMin: 2, displayNameMax: 40,
+  maxUploadBytes: 5 * 1024 * 1024, cropStagePx: 240, exportAvatarPx: 256,
+};
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, STORAGE_KEYS, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, MESSAGES, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, MESSAGES, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

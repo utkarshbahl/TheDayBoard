@@ -1,11 +1,11 @@
-import { SITE_ORIGIN, TABLES, WALLPAPER_THEMES } from "./config.js";
+import { SITE_ORIGIN, TABLES, WALLPAPER_THEMES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE } from "./config.js";
 import {
   applyPersonalWallpaperTheme,
   cachedPersonalWallpaperTheme,
   cachedSiteWallpaperTheme,
   loadSiteCustomisation,
   normalizePersonalWallpaperTheme,
-} from "./site-customisation.js?v=20261221-audit309";
+} from "./site-customisation.js?v=20261221-central310";
 import { supabase } from "./supabase.js";
 import {
   clearCachedProfile,
@@ -17,11 +17,11 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261221-audit309";
+} from "./profile-utils.js?v=20261221-central310";
 
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
-const CROP_STAGE_SIZE = 240;
-const EXPORT_AVATAR_SIZE = 256;
+const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
+const CROP_STAGE_SIZE = PROFILE.cropStagePx;
+const EXPORT_AVATAR_SIZE = PROFILE.exportAvatarPx;
 
 const el = {
   authGate: document.querySelector("#profileAuthGate"),
@@ -189,7 +189,7 @@ async function checkUsernameAvailability(normalized) {
   const seq = ++usernameCheckSeq;
   setUsernameStatus("checking", "Checking...", `Checking @${normalized}...`);
 
-  const { data, error } = await supabase.rpc("check_username_available", { candidate: normalized });
+  const { data, error } = await supabase.rpc(RPCS.checkUsernameAvailable, { candidate: normalized });
   if (seq !== usernameCheckSeq) return;
 
   if (!error && data && typeof data.available === "boolean") {
@@ -212,7 +212,7 @@ async function checkUsernameAvailability(normalized) {
 
   // Fallback when migration RPC is not yet deployed: check directly if column exists
   const fallback = await supabase
-    .from("user_profiles")
+    .from(TABLES.userProfiles)
     .select("id")
     .ilike("username", normalized)
     .neq("id", currentSession?.user?.id || "")
@@ -277,7 +277,7 @@ function scheduleUsernameCheck(immediate = false) {
   setUsernameStatus("checking", "Checking...", `Checking @${check.normalized}...`);
   usernameCheckTimer = window.setTimeout(() => {
     void checkUsernameAvailability(check.normalized);
-  }, 320);
+  }, TIMEOUTS.usernameCheckDebounceMs);
 }
 
 function validateNameField() {
@@ -463,14 +463,14 @@ async function uploadAvatarIfPending(userId) {
   const ext = blob.type === "image/webp" ? "webp" : "jpg";
   const path = `${userId}/avatar-${Date.now()}.${ext}`;
 
-  const upload = await supabase.storage.from("avatars").upload(path, blob, {
+  const upload = await supabase.storage.from(BUCKETS.avatars).upload(path, blob, {
     upsert: true,
     contentType: blob.type || "image/webp",
     cacheControl: "3600",
   });
 
   if (!upload.error) {
-    const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+    const { data } = supabase.storage.from(BUCKETS.avatars).getPublicUrl(path);
     if (data?.publicUrl) return data.publicUrl;
   }
 
@@ -559,7 +559,7 @@ async function loadProfileForSession(session) {
     "id, email, display_name, username, avatar_url, updated_at",
   ]) {
     ({ data: dbProfile, error } = await supabase
-      .from("user_profiles")
+      .from(TABLES.userProfiles)
       .select(columns)
       .eq("id", session.user.id)
       .maybeSingle());
@@ -600,7 +600,7 @@ async function loadProfileForSession(session) {
   el.displayNameInput.value = draftState.displayName;
   el.usernameInput.value = draftState.username;
   const { data: codingProfile, error: codingProfileError } = await supabase
-    .from("coding_profiles")
+    .from(TABLES.codingProfiles)
     .select("codeforces_handle, leetcode_username")
     .eq("user_id", session.user.id)
     .maybeSingle();
@@ -717,7 +717,7 @@ async function handleSave(event) {
     };
 
     let { data, error } = await supabase
-      .from("user_profiles")
+      .from(TABLES.userProfiles)
       .upsert(payload, { onConflict: "id" })
       .select("id, email, display_name, username, avatar_url, updated_at")
       .single();
@@ -732,7 +732,7 @@ async function handleSave(event) {
       throw error;
     }
 
-    const { error: codingSaveError } = await supabase.from("coding_profiles").upsert({
+    const { error: codingSaveError } = await supabase.from(TABLES.codingProfiles).upsert({
       user_id: currentSession.user.id,
       codeforces_handle: codeforcesHandle || null,
       leetcode_username: leetcodeUsername || null,
@@ -869,7 +869,7 @@ if (window.location.hash.includes("access_token") || window.location.search.incl
 
 const [{ data: { session } }, { data: uploadSetting }] = await Promise.all([
   supabase.auth.getSession(),
-  supabase.from("site_settings").select("value").eq("key", "profile_avatar_uploads_enabled").maybeSingle(),
+  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileAvatarUploadsEnabled).maybeSingle(),
 ]);
 if (uploadSetting?.value === "false" && el.avatarDropzone) {
   el.avatarDropzone.hidden = true;

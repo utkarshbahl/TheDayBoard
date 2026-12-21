@@ -1,15 +1,8 @@
-import { EXTERNAL_URLS } from "./config.js";
+import { EXTERNAL_URLS, TIMEOUTS, FIREBASE } from "./config.js";
 const { initializeApp } = await import(EXTERNAL_URLS.firebaseApp);
 const { doc, getFirestore, onSnapshot } = await import(EXTERNAL_URLS.firebaseFirestore);
 
-const app = initializeApp({
-  apiKey: "AIzaSyCtvIAHZs-8Dx5-5E0tawonsIOCFF9P4uRs",
-  authDomain: "laundry-lnm.firebaseapp.com",
-  projectId: "laundry-lnm",
-  storageBucket: "laundry-lnm.firebasestorage.app",
-  messagingSenderId: "133361113684",
-  appId: "1:133361113684:web:dfec439cc08d55c9edebc1",
-});
+const app = initializeApp(FIREBASE.laundry);
 const statusRef = doc(getFirestore(app), "laundry", "status");
 const readyNumber = document.getElementById("readyNumber");
 const rangeText = document.getElementById("rangeText");
@@ -71,4 +64,4 @@ setInterval(() => {
   if (latestUpdatedAt) {
     updatedTime.textContent = formatUpdatedTime(latestUpdatedAt);
   }
-}, 60000);
+}, TIMEOUTS.laundryUpdatedTickMs);

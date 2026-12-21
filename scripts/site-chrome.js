@@ -5,6 +5,7 @@
 //   <footer class="wrap site-footer-update" data-site-footer></footer>
 // Most pages get this module through scripts/nav.js; pages without the
 // nav (admin, staff) include it directly.
+import { TIMEOUTS } from "./config.js";
 import { SITE_CONFIG } from "./site-config.js";
 
 const renderFooter = (footer) => {
@@ -83,4 +84,4 @@ const updateLiveTime = () => {
 };
 
 updateLiveTime();
-window.setInterval(updateLiveTime, 60_000);
+window.setInterval(updateLiveTime, TIMEOUTS.clockTickMs);

@@ -6,6 +6,7 @@
 // supabase_realtime publication (see
 // database/migrations/supabase-migration-live-updates.sql); until then
 // the visibility reload still applies.
+import { TIMEOUTS } from "./config.js";
 export async function watchTables(tables, reload) {
   let timer = null;
   const scheduleReload = () => {
@@ -17,7 +18,7 @@ export async function watchTables(tables, reload) {
       } catch (error) {
         console.warn("Live reload failed.", error);
       }
-    }, 400);
+    }, TIMEOUTS.liveReloadDebounceMs);
   };
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") scheduleReload();

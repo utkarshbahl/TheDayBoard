@@ -1,3 +1,4 @@
+import { STORAGE_KEYS } from "./config.js";
 const tabs = [...document.querySelectorAll(".academic-view-tab")];
 const views = new Map(tabs.map((tab) => [
   tab.id === "curriculumTab" ? "curriculum"
@@ -21,7 +22,7 @@ const setView = (view, focusTab = false) => {
   });
 
   try {
-    localStorage.setItem("academic-help-view", view);
+    localStorage.setItem(STORAGE_KEYS.academicHelpView, view);
   } catch (_) {}
 };
 
@@ -40,7 +41,7 @@ tabs.forEach((tab) => {
 });
 
 try {
-  setView(localStorage.getItem("academic-help-view") || "curriculum");
+  setView(localStorage.getItem(STORAGE_KEYS.academicHelpView) || "curriculum");
 } catch (_) {
   setView("curriculum");
 }

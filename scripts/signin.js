@@ -1,8 +1,8 @@
 import { supabase } from "./supabase.js";
-import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js?v=20261221-audit309";
-import "./brand.js?v=20261221-audit309";
-import "./ui-polish.js?v=20261221-audit309";
-import { TABLES, SITE_ORIGIN } from "./config.js";
+import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js?v=20261221-central310";
+import "./brand.js?v=20261221-central310";
+import "./ui-polish.js?v=20261221-central310";
+import { TABLES, SITE_ORIGIN, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
 
 const button = document.querySelector("#googleSignIn");
 const message = document.querySelector("#signinMessage");
@@ -20,7 +20,7 @@ const continueSiteLink = document.querySelector("#continueSiteLink");
 const themeToggle = document.querySelector(".theme-toggle");
 const themeLabel = themeToggle?.querySelector("[data-theme-toggle-label]");
 
-const themeKey = "lnmiit-theme";
+const themeKey = STORAGE_KEYS.theme;
 const root = document.documentElement;
 const requestedReturn = new URLSearchParams(window.location.search).get("return");
 const returnUrl = requestedReturn?.startsWith("/") && !requestedReturn.startsWith("//")
@@ -57,7 +57,7 @@ themeToggle?.addEventListener("click", () => {
   applyTheme(nextTheme);
 });
 
-const themeAvailability = await supabase.from(TABLES.siteSettings).select("value").eq("key", "theme_enabled").maybeSingle();
+const themeAvailability = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.themeEnabled).maybeSingle();
 if (themeAvailability.error) console.error("Theme availability could not be loaded.", themeAvailability.error);
 if (themeAvailability.data?.value === "false") {
   applyTheme("light");
@@ -126,14 +126,14 @@ const updateSession = async (session) => {
 
   const [{ data: profile, error }, { data: setupSetting }] = await Promise.all([
     supabase
-      .from("user_profiles")
+      .from(TABLES.userProfiles)
       .select("id, display_name, username, avatar_url, updated_at")
       .eq("id", session.user.id)
       .maybeSingle(),
     supabase
       .from(TABLES.siteSettings)
       .select("value")
-      .eq("key", "profile_setup_required")
+      .eq("key", SITE_SETTING_KEYS.profileSetupRequired)
       .maybeSingle(),
   ]);
 

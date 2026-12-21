@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { EXTERNAL_URLS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-audit309";
+import { EXTERNAL_URLS, RPCS } from "./config.js";
+import { ensureUsername } from "./username-gate.js?v=20261221-central310";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
@@ -10,7 +10,7 @@ const format = (value) => value == null || !Number.isFinite(Number(value)) ? "â€
 
 async function loadProfiles() {
   rows.innerHTML = '<tr><td colspan="7">Loading campus profilesâ€¦</td></tr>';
-  const { data, error } = await supabase.rpc("coding_leaderboard_profiles");
+  const { data, error } = await supabase.rpc(RPCS.codingLeaderboardProfiles);
   if (error) throw error;
   profiles = data || [];
   if (!profiles.length) {
@@ -58,7 +58,7 @@ async function loadStats(people) {
     }
     if (person.leetcode_username) {
       try {
-        const response = await fetch(`/api/leetcode-stats?username=${encodeURIComponent(person.leetcode_username)}`);
+        const response = await fetch(`${EXTERNAL_URLS.leetcodeStatsApi}?username=${encodeURIComponent(person.leetcode_username)}`);
         if (!response.ok) throw new Error("Unavailable");
         const stats = await response.json();
         score.lcRating = stats.rating == null || !Number.isFinite(Number(stats.rating)) ? null : Number(stats.rating);

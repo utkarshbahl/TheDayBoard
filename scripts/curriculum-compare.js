@@ -1,4 +1,5 @@
-import { curriculumOrder } from "./curriculum-data.js?v=20261221-audit309";
+import { STORAGE_KEYS } from "./config.js";
+import { curriculumOrder } from "./curriculum-data.js?v=20261221-central310";
 import { loadCurriculum } from "./curriculum-runtime.js";
 import { escapeHtml } from "./helpers.js";
 
@@ -14,7 +15,7 @@ const results = document.getElementById("curriculumCompareResults");
 async function initializeComparison() {
   const curriculum = await loadCurriculum();
   if (!(button && panel && branchA && semesterA && branchB && semesterB && results)) return;
-  const savedBranch = localStorage.getItem("curriculum-branch");
+  const savedBranch = localStorage.getItem(STORAGE_KEYS.curriculumBranch);
   const initialBranch = savedBranch === "ME" ? "MME" : curriculum[savedBranch] ? savedBranch : "CSE";
   const otherBranch = curriculumOrder[(curriculumOrder.indexOf(initialBranch) + 1) % curriculumOrder.length];
   branchA.innerHTML = curriculumOrder.map((branch) => `<option value="${escapeHtml(branch)}">${escapeHtml(branch)}</option>`).join("");
@@ -31,7 +32,7 @@ async function initializeComparison() {
     select.value = String(semester);
   }
 
-  fillSemesters(semesterA, branchA.value, Number(localStorage.getItem("curriculum-semester") || 0) + 1);
+  fillSemesters(semesterA, branchA.value, Number(localStorage.getItem(STORAGE_KEYS.curriculumSemester) || 0) + 1);
   fillSemesters(semesterB, branchB.value, Number(semesterA.value));
 
   const courseIdentity = (course) => {

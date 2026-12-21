@@ -1,8 +1,8 @@
-import { curriculumOrder } from "./curriculum-data.js?v=20261221-audit309";
+import { curriculumOrder } from "./curriculum-data.js?v=20261221-central310";
 import { getCurriculumLoadError, loadCurriculum, setCurriculumData, validateCurriculumData } from "./curriculum-runtime.js";
 import { supabase } from "./supabase.js";
 import { escapeHtml } from "./helpers.js";
-import { TABLES } from "./config.js";
+import { TABLES, SITE_SETTING_KEYS, LIMITS } from "./config.js";
 
 const byId = (id) => document.getElementById(id);
 
@@ -25,8 +25,8 @@ export function initializeCurriculumAdmin() {
       <label>Semester<select id="curriculumAdminSemester"></select></label>
     </div>
     <div class="curriculum-admin-semester-fields">
-      <label>Displayed semester credits<input id="curriculumAdminTotal" type="text" maxlength="50" placeholder="22 credits"></label>
-      <label>Semester note<textarea id="curriculumAdminNote" rows="2" maxlength="500" placeholder="Optional curriculum note"></textarea></label>
+      <label>Displayed semester credits<input id="curriculumAdminTotal" type="text" maxlength="${LIMITS.fieldMax.credits}" placeholder="22 credits"></label>
+      <label>Semester note<textarea id="curriculumAdminNote" rows="2" maxlength="${LIMITS.fieldMax.details}" placeholder="Optional curriculum note"></textarea></label>
     </div>
     <div class="curriculum-admin-course-heading"><h3>Courses in this semester</h3><button id="curriculumAdminAddCourse" class="admin-secondary-btn" type="button">Add course</button></div>
     <div id="curriculumAdminCourses" class="curriculum-admin-courses"></div>
@@ -79,8 +79,8 @@ function renderCourseRows() {
   const courses = currentSemester()?.courses ?? [];
   byId("curriculumAdminCourses").innerHTML = courses.map((course, index) => `
     <article class="curriculum-admin-course" data-course-index="${index}">
-      <label>Course code<input data-field="code" type="text" maxlength="40" required value="${escapeHtml(course.code)}"></label>
-      <label>Course name<input data-field="course" type="text" maxlength="160" required value="${escapeHtml(course.course)}"></label>
+      <label>Course code<input data-field="code" type="text" maxlength="${LIMITS.fieldMax.short}" required value="${escapeHtml(course.code)}"></label>
+      <label>Course name<input data-field="course" type="text" maxlength="${LIMITS.fieldMax.courseName}" required value="${escapeHtml(course.course)}"></label>
       <label>Credits<input data-field="credits" type="number" min="0.01" step="any" required value="${escapeHtml(course.credits)}"></label>
       <div class="curriculum-admin-course-actions">
         <button type="button" class="admin-secondary-btn" data-action="up" aria-label="Move course up"${index === 0 ? " disabled" : ""}>↑</button>
@@ -152,7 +152,7 @@ async function saveCurriculum() {
   saveButton.disabled = true;
   message.textContent = "Saving curriculum…";
   const { error } = await supabase.from(TABLES.siteSettings).upsert({
-    key: "curriculum_data",
+    key: SITE_SETTING_KEYS.curriculumData,
     value: JSON.stringify(normalized),
   }, { onConflict: "key" });
   saveButton.disabled = false;

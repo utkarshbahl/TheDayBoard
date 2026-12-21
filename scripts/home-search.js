@@ -1,9 +1,10 @@
-import { PAGE_TITLE_BY_PATH } from "./site-sections.js?v=20261221-audit309";
+import { STORAGE_KEYS, TIMEOUTS, LIMITS } from "./config.js";
+import { PAGE_TITLE_BY_PATH } from "./site-sections.js?v=20261221-central310";
 
 const cards = () => [...document.querySelectorAll(".service-grid .service-card")];
 const dashboardCards = () => [...document.querySelectorAll(".campus-dashboard .dashboard-card")];
 const shortcutCards = () => [...cards(), ...dashboardCards()];
-const PINNED_KEY = "dayboard-pinned-services";
+const PINNED_KEY = STORAGE_KEYS.pinnedServices;
 
 const pinIcon = (pinned) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z" ${pinned ? 'fill="currentColor"' : 'fill="none" stroke="currentColor"'} stroke-width="1.7" stroke-linejoin="round"/></svg>`;
 const shareIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 19 5M10 5h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -67,7 +68,7 @@ const enhanceCard = (card) => {
   button.addEventListener("click", (event) => {
     event.preventDefault();
     const pinned = readPinned();
-    const next = pinned.includes(path) ? pinned.filter((item) => item !== path) : [...pinned, path].slice(-5);
+    const next = pinned.includes(path) ? pinned.filter((item) => item !== path) : [...pinned, path].slice(-LIMITS.pinnedServicesMax);
     writePinned(next);
     syncPinButtons();
     renderQuickAccess();
@@ -89,7 +90,7 @@ const enhanceCard = (card) => {
       } else {
         await navigator.clipboard.writeText(url);
         shareButton.textContent = "✓";
-        window.setTimeout(() => { shareButton.innerHTML = shareIcon; }, 1400);
+        window.setTimeout(() => { shareButton.innerHTML = shareIcon; }, TIMEOUTS.shareFeedbackMs);
       }
     } catch (error) {
       if (error?.name !== "AbortError") console.error("Link could not be shared.", error);

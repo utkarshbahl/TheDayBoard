@@ -1,11 +1,11 @@
 import { SITE_CONFIG } from "./site-config.js";
-import { TABLES } from "./config.js";
+import { TABLES, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
 import { getAllSettings } from "./data.js";
 import { watchTables } from "./live-updates.js";
 
 const FALLBACK_NAME = SITE_CONFIG.name;
-const ANNOUNCEMENT_DISMISS_KEY = "dayboard-announcement-dismissed-v2";
-const SITE_SETTINGS_CACHE_KEY = "dayboard-site-settings-v1";
+const ANNOUNCEMENT_DISMISS_KEY = STORAGE_KEYS.announcementDismissed;
+const SITE_SETTINGS_CACHE_KEY = STORAGE_KEYS.siteSettingsCache;
 
 const applyText = (selector, value, fallback) => {
   if (!value || value === fallback) return;
@@ -49,9 +49,9 @@ const showAnnouncement = ({ announcement_text, announcement_visible, announcemen
 };
 
 const pageNoticeMap = {
-  "/laundry": "laundry_notice",
-  "/bus-timings": "bus_notice",
-  "/placements": "placements_notice",
+  "/laundry": SITE_SETTING_KEYS.laundryNotice,
+  "/bus-timings": SITE_SETTING_KEYS.busNotice,
+  "/placements": SITE_SETTING_KEYS.placementsNotice,
 };
 
 const showPageNotice = (settings = {}) => {
@@ -73,7 +73,7 @@ const applyDefaultTheme = (settings = {}) => {
   if (settings.theme_enabled === "false") return;
   if (settings.default_theme !== "dusk" && settings.default_theme !== "light") return;
   try {
-    if (localStorage.getItem("lnmiit-theme")) return;
+    if (localStorage.getItem(STORAGE_KEYS.theme)) return;
   } catch {
     return;
   }

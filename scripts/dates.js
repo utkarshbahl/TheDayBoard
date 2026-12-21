@@ -1,3 +1,4 @@
+import { TABLES, TIMEOUTS, LIMITS } from "./config.js";
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 
@@ -57,7 +58,7 @@ function showDateTooltip(cell) {
   dateTooltip.dataset.cell = cell.dataset.date;
   cell.setAttribute("aria-describedby", dateTooltip.id);
   const rect = cell.getBoundingClientRect();
-  const below = rect.top < 115;
+  const below = rect.top < LIMITS.tooltipFlipPx;
   dateTooltip.classList.toggle("is-below", below);
   const halfWidth = Math.min(dateTooltip.offsetWidth / 2 + 10, innerWidth / 2 - 8);
   dateTooltip.style.left = `${Math.max(halfWidth, Math.min(innerWidth - halfWidth, rect.left + rect.width / 2))}px`;
@@ -209,10 +210,10 @@ async function loadDates() {
   let result;
   try {
     result = await Promise.race([
-      supabase.from("academic_dates")
+      supabase.from(TABLES.academicDates)
         .select("title, starts_on, ends_on, date_type, details")
         .order("starts_on").order("title"),
-      new Promise((resolve) => setTimeout(() => resolve({ data: null, error: new Error("Date request timed out") }), 8000)),
+      new Promise((resolve) => setTimeout(() => resolve({ data: null, error: new Error("Date request timed out") }), TIMEOUTS.datesRequestMs)),
     ]);
   } catch (error) {
     result = { data: null, error };
@@ -229,4 +230,4 @@ async function loadDates() {
 }
 
 await loadDates();
-void watchTables(["academic_dates"], loadDates);
+void watchTables([TABLES.academicDates], loadDates);

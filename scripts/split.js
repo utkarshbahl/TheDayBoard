@@ -7,9 +7,9 @@
 // (supabase-migration-split-shared.sql) so every participant sees
 // them on their own account, with shared settlements to match.
 // Until those migrations are run, everything falls back to local.
-import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261221-audit309";
-import { TABLES, STORAGE_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-audit309";
+import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261221-central310";
+import { TABLES, STORAGE_KEYS, RPCS, CHANNELS, SITE_SETTING_KEYS, TIMEOUTS, LIMITS } from "./config.js";
+import { ensureUsername } from "./username-gate.js?v=20261221-central310";
 
 const STORAGE_KEY = STORAGE_KEYS.splitSpend;
 
@@ -67,10 +67,10 @@ function scheduleSync() {
   clearTimeout(syncTimer);
   syncTimer = setTimeout(async () => {
     const { error } = await supabase
-      .from("split_expenses")
+      .from(TABLES.splitExpenses)
       .upsert({ owner: userId, data, updated_at: new Date(data.updatedAt).toISOString() }, { onConflict: "owner" });
     setSyncStatus(error ? "Saved on this device. Sync unavailable." : "Synced to your account.");
-  }, 800);
+  }, TIMEOUTS.splitSyncDebounceMs);
 }
 
 async function initSync() {
@@ -88,7 +88,7 @@ async function initSync() {
     void refreshFriendProfiles();
     void loadShared();
     const { data: row, error } = await supabase
-      .from("split_expenses")
+      .from(TABLES.splitExpenses)
       .select("data, updated_at")
       .eq("owner", userId)
       .maybeSingle();
@@ -150,7 +150,7 @@ async function refreshFriendProfiles() {
   let changed = false;
   for (const friend of linked) {
     try {
-      const { data: rows } = await supabase.rpc("lookup_profile_by_username", { p_username: friend.username });
+      const { data: rows } = await supabase.rpc(RPCS.lookupProfileByUsername, { p_username: friend.username });
       const person = rows?.[0];
       if (!person) continue;
       const name = person.display_name || `@${person.username}`;
@@ -238,7 +238,7 @@ async function loadSplitSettings() {
     const { data } = await supabase
       .from(TABLES.siteSettings)
       .select("key, value")
-      .in("key", ["split_enabled", "split_shared_enabled", "split_reset_at"]);
+      .in("key", [SITE_SETTING_KEYS.splitEnabled, SITE_SETTING_KEYS.splitSharedEnabled, SITE_SETTING_KEYS.splitResetAt]);
     const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
     splitSettings = {
       enabled: values.split_enabled !== "false",
@@ -266,8 +266,8 @@ async function loadShared() {
   if (!supabase || !userId || !splitSettings.shared) return;
   try {
     const [expensesResult, settlementsResult] = await Promise.all([
-      supabase.from("split_shared_expenses").select("*").order("expense_date", { ascending: false }).limit(200),
-      supabase.from("split_shared_settlements").select("*").order("created_at", { ascending: false }).limit(200),
+      supabase.from(TABLES.splitSharedExpenses).select("*").order("expense_date", { ascending: false }).limit(LIMITS.splitSharedRows),
+      supabase.from(TABLES.splitSharedSettlements).select("*").order("created_at", { ascending: false }).limit(LIMITS.splitSharedRows),
     ]);
     if (expensesResult.error || settlementsResult.error) {
       sharedAvailable = false;
@@ -316,7 +316,7 @@ async function migrateLocalLinkedExpenses(existingRows) {
       );
       if (!alreadyShared) {
         const people = [expense.paidBy, ...expense.splitWith].map(personPayload);
-        const { error } = await supabase.from("split_shared_expenses").insert({
+        const { error } = await supabase.from(TABLES.splitSharedExpenses).insert({
           created_by: userId,
           title: expense.title,
           amount: expense.amount,
@@ -345,9 +345,9 @@ function subscribeShared() {
   if (!supabase || !userId) return;
   try {
     supabase
-      .channel("split-shared")
-      .on("postgres_changes", { event: "*", schema: "public", table: "split_shared_expenses" }, () => void loadShared())
-      .on("postgres_changes", { event: "*", schema: "public", table: "split_shared_settlements" }, () => void loadShared())
+      .channel(CHANNELS.splitShared)
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.splitSharedExpenses }, () => void loadShared())
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.splitSharedSettlements }, () => void loadShared())
       .subscribe();
   } catch (error) {
     console.warn("Shared Split & Spend live updates unavailable.", error);
@@ -499,7 +499,7 @@ function render() {
   const groupName = (id) => data.groups.find((g) => g.id === id)?.name;
   const visible = allExpenses().filter((expense) => !filter.value || expense.groupId === filter.value);
   byId("splitExpenseList").innerHTML = visible.length
-    ? visible.slice(0, 50).map((expense) => `
+    ? visible.slice(0, LIMITS.splitVisibleExpenses).map((expense) => `
       <div class="split-expense-row">
         <div>
           <strong>${escapeHtml(expense.title)}</strong>
@@ -531,7 +531,7 @@ byId("splitExpenseForm").addEventListener("submit", async (event) => {
   const linkedInvolved = isLinked(paidBy) || splitWith.some(isLinked);
   if (linkedInvolved && splitSettings.shared && supabase && userId && !byId("expenseRecurring").checked) {
     const people = [paidBy, ...splitWith].map(personPayload);
-    const { error } = await supabase.from("split_shared_expenses").insert({
+    const { error } = await supabase.from(TABLES.splitSharedExpenses).insert({
       created_by: userId,
       title,
       amount: Math.round(amount * 100) / 100,
@@ -593,7 +593,7 @@ byId("splitFriendForm").addEventListener("submit", async (event) => {
     }
     try {
       if (!supabase) ({ supabase } = await import("./supabase.js"));
-      const { data: rows, error } = await supabase.rpc("lookup_profile_by_username", { p_username: username });
+      const { data: rows, error } = await supabase.rpc(RPCS.lookupProfileByUsername, { p_username: username });
       if (error) throw error;
       const person = rows?.[0];
       if (!person) {
@@ -647,7 +647,7 @@ document.addEventListener("click", async (event) => {
     // Only the person who is owed the money can mark it settled.
     if (value <= 0.005) return;
     if (isLinked(settleId) && supabase && userId) {
-      const { error } = await supabase.from("split_shared_settlements").insert({
+      const { error } = await supabase.from(TABLES.splitSharedSettlements).insert({
         created_by: userId,
         from_user: value > 0 ? settleId : userId,
         to_user: value > 0 ? userId : settleId,
@@ -675,7 +675,7 @@ document.addEventListener("click", async (event) => {
     const sharedExpense = sharedExpenses.find((expense) => expense.id === deleteId);
     if (sharedExpense && supabase && userId) {
       if (sharedExpense.createdBy === userId) {
-        const { error } = await supabase.from("split_shared_expenses").delete().eq("id", deleteId);
+        const { error } = await supabase.from(TABLES.splitSharedExpenses).delete().eq("id", deleteId);
         if (!error) {
           await loadShared();
           return;

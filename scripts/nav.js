@@ -1,23 +1,23 @@
-import "./site-chrome.js?v=20261221-audit309";
-import "./section-visibility.js?v=20261221-audit309";
-import "./brand.js?v=20261221-audit309";
-import "./ui-polish.js?v=20261221-audit309";
-import "./traffic.js?v=20261221-audit309";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-audit309";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-audit309";
+import "./site-chrome.js?v=20261221-central310";
+import "./section-visibility.js?v=20261221-central310";
+import "./brand.js?v=20261221-central310";
+import "./ui-polish.js?v=20261221-central310";
+import "./traffic.js?v=20261221-central310";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-central310";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-central310";
 import {
   clearCachedProfile,
   getInitials,
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261221-audit309";
-import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261221-audit309";
-import { LIMITS, TIMEOUTS } from "./config.js";
+} from "./profile-utils.js?v=20261221-central310";
+import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261221-central310";
+import { LIMITS, TIMEOUTS, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
 
-const THEME_KEY = "lnmiit-theme";
-const THEME_ENABLED_CACHE_KEY = "dayboard-theme-enabled";
-const NAV_ORDER_CACHE_KEY = "dayboard-nav-order-v1";
+const THEME_KEY = STORAGE_KEYS.theme;
+const THEME_ENABLED_CACHE_KEY = STORAGE_KEYS.themeEnabled;
+const NAV_ORDER_CACHE_KEY = STORAGE_KEYS.navOrder;
 const NAV_ORDER = NAVIGATION_ORDER.map(([path]) => path);
 const NAV_ORDER_SET = new Set(NAV_ORDER);
 const root = document.documentElement;
@@ -26,12 +26,12 @@ installSiteNavigation();
 
 // Noncritical modules load at idle so first paint / first tap stay instant.
 const whenIdle = (fn) => {
-  if ("requestIdleCallback" in window) requestIdleCallback(fn, { timeout: 2500 });
-  else setTimeout(fn, 1200);
+  if ("requestIdleCallback" in window) requestIdleCallback(fn, { timeout: TIMEOUTS.idleTimeoutMs });
+  else setTimeout(fn, TIMEOUTS.idleFallbackMs);
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261221-audit309").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261221-central310").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -43,13 +43,13 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261221-audit309").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261221-central310").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261221-audit309").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261221-central310").catch(() => null); });
 
 
 const getUserName = (session, profile = null) => {
@@ -277,7 +277,7 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
   }), { threshold: 0.08 });
   revealTargets.forEach((target, index) => {
     target.dataset.reveal = "";
-    target.style.transitionDelay = `${Math.min(index % 6 * 45, 225)}ms`;
+    target.style.transitionDelay = `${Math.min(index % LIMITS.navStaggerSteps * TIMEOUTS.navStaggerMs, TIMEOUTS.navStaggerCapMs)}ms`;
     revealObserver.observe(target);
   });
 } else revealTargets.forEach((target) => target.classList.add("is-revealed"));
@@ -322,7 +322,7 @@ const refreshPeopleUnreadBadge = async (supabase, session) => {
     setPeopleUnreadBadge(0);
     return;
   }
-  const { data, error } = await supabase.rpc("get_unread_direct_message_count");
+  const { data, error } = await supabase.rpc(RPCS.getUnreadDirectMessageCount);
   if (refreshVersion !== unreadCountRefreshVersion) return;
   if (error) {
     console.error("Unread direct-message count could not be loaded.", error);
@@ -345,7 +345,7 @@ const getConversationUrl = (conversationId) => (
 
 const getMessagePreview = (messageBody) => {
   const preview = String(messageBody ?? "").replace(/\s+/g, " ").trim();
-  return preview.length > 240 ? `${preview.slice(0, 237)}...` : preview;
+  return preview.length > LIMITS.toastPreviewChars ? `${preview.slice(0, LIMITS.toastPreviewChars - 3)}...` : preview;
 };
 
 const showMessageToast = (conversationId = null, messageBody = "", senderName = "Someone") => {
@@ -385,7 +385,7 @@ const showMessageToast = (conversationId = null, messageBody = "", senderName = 
 };
 
 const getMessageSenderName = async (supabase, conversationId) => {
-  const { data, error } = await supabase.rpc("list_direct_conversations");
+  const { data, error } = await supabase.rpc(RPCS.listDirectConversations);
   if (error) {
     console.error("Message sender name could not be loaded.", error);
     return "Someone";
@@ -452,8 +452,8 @@ const watchPeopleUnreadBadge = (supabase, session) => {
   if (!unreadMessageChannel) {
     unreadMessageUserId = session.user.id;
     unreadMessageChannel = supabase
-      .channel("people-unread-message-count")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_messages" }, ({ new: message }) => {
+      .channel(CHANNELS.peopleUnreadMessageCount)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: TABLES.directMessages }, ({ new: message }) => {
         if (message.sender_id !== session.user.id) {
           void refreshPeopleUnreadBadge(supabase, session);
           void notifyIncomingMessage(supabase, message.conversation_id, message.body);
@@ -471,7 +471,7 @@ const watchPeopleUnreadBadge = (supabase, session) => {
   if (unreadMessagePoll === null) {
     unreadMessagePoll = window.setInterval(() => {
       if (document.visibilityState === "visible") void refreshPeopleUnreadBadge(supabase, session);
-    }, 30000);
+    }, TIMEOUTS.unreadPollMs);
   }
 };
 
@@ -492,9 +492,9 @@ async function loadNavigationOrder() {
   const supabase = await supabasePromise;
   if (!supabase) return;
   const { data, error } = await supabase
-    .from("site_settings")
+    .from(TABLES.siteSettings)
     .select("value")
-    .eq("key", "nav_order")
+    .eq("key", SITE_SETTING_KEYS.navOrder)
     .maybeSingle();
   if (error) {
     console.error("Navigation order could not be loaded.", error);
@@ -509,9 +509,9 @@ async function applyThemeAvailability() {
   const supabase = await supabasePromise;
   if (!supabase) return;
   const { data, error } = await supabase
-    .from("site_settings")
+    .from(TABLES.siteSettings)
     .select("value")
-    .eq("key", "theme_enabled")
+    .eq("key", SITE_SETTING_KEYS.themeEnabled)
     .maybeSingle();
   if (error) {
     console.error("Theme availability could not be loaded.", error);
@@ -542,7 +542,7 @@ let activeNavSession = null;
 function logAuthenticatedPageFetch(supabase, session) {
   if (!session?.user?.id) return;
   const path = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
-  const throttleKey = "dayboard-last-access-log-v1";
+  const throttleKey = STORAGE_KEYS.lastAccessLog;
   const now = Date.now();
   try {
     const prev = JSON.parse(sessionStorage.getItem(throttleKey) || "null");
@@ -553,9 +553,9 @@ function logAuthenticatedPageFetch(supabase, session) {
   } catch {}
   let sessionId = null;
   try {
-    sessionId = sessionStorage.getItem("lnmiit-campus-session-id");
+    sessionId = sessionStorage.getItem(STORAGE_KEYS.campusSessionId);
   } catch {}
-  void supabase.rpc("log_user_access", { p_page_path: path, p_session_id: sessionId }).then(({ error }) => {
+  void supabase.rpc(RPCS.logUserAccess, { p_page_path: path, p_session_id: sessionId }).then(({ error }) => {
     if (
       error &&
       !["PGRST202", "PGRST205", "42P01"].includes(error.code) &&
@@ -584,13 +584,13 @@ async function syncUserProfile(supabase, session) {
   personalizeUserInterface(session, cached);
 
   let { data, error } = await supabase
-    .from("user_profiles")
+    .from(TABLES.userProfiles)
     .select("id, display_name, username, avatar_url, wallpaper_theme, updated_at")
     .eq("id", session.user.id)
     .maybeSingle();
   if (error?.code === "42703") {
     ({ data, error } = await supabase
-      .from("user_profiles")
+      .from(TABLES.userProfiles)
       .select("id, display_name, username, avatar_url, updated_at")
       .eq("id", session.user.id)
       .maybeSingle());
@@ -622,7 +622,7 @@ async function initializeAuthentication() {
 
   const [authSettingResult, sessionResult] = await Promise.all([
     supabase
-      .from("site_section_visibility")
+      .from(TABLES.sectionVisibility)
       .select("is_public")
       .eq("section_key", "auth")
       .maybeSingle(),
@@ -636,8 +636,8 @@ async function initializeAuthentication() {
   }
 
   try {
-    if (authSettingResult.data?.is_public === false) localStorage.setItem("dayboard-auth-required", "1");
-    else if (authSettingResult.data) localStorage.removeItem("dayboard-auth-required");
+    if (authSettingResult.data?.is_public === false) localStorage.setItem(STORAGE_KEYS.authRequired, "1");
+    else if (authSettingResult.data) localStorage.removeItem(STORAGE_KEYS.authRequired);
   } catch {}
   let session = sessionResult.data?.session ?? null;
   // A transient getSession failure (offline, token refresh in flight)

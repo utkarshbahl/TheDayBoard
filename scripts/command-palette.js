@@ -1,3 +1,4 @@
+import { TIMEOUTS, LIMITS } from "./config.js";
 const PAGES = [
   { title: "Home", subtitle: "Campus services and shortcuts", href: "/", kind: "Page" },
   { title: "Laundry Status", subtitle: "Live collection token & My Token Watcher", href: "/laundry", kind: "Service", key: "laundry" },
@@ -90,7 +91,7 @@ function updateResults() {
     if (item.key && hiddenSet.has(item.key)) return false;
     if (item.kind === "Club" && hiddenSet.has("clubs")) return false;
     return !q || `${item.title} ${item.subtitle} ${item.kind}`.toLowerCase().includes(q);
-  }).slice(0, 8);
+  }).slice(0, LIMITS.commandPaletteResults);
 
   currentResults = staticMatches;
   activeIndex = 0;
@@ -133,7 +134,7 @@ export function openCommandPalette() {
   modal.hidden = false;
   inputEl.value = "";
   void updateResults();
-  window.setTimeout(() => inputEl.focus(), 20);
+  window.setTimeout(() => inputEl.focus(), TIMEOUTS.commandPaletteFocusMs);
 }
 
 function closePalette() {

@@ -1,11 +1,11 @@
 import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
 import { watchTables } from "./live-updates.js";
-import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS } from "./config.js";
+import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE } from "./config.js";
 
-const MESS_CACHE_KEY = "thedayboard-mess-menu-v1";
-const BUS_CACHE_KEY = "thedayboard-bus-schedule-v1";
-const LAUNDRY_CACHE_KEY = "thedayboard-laundry-ready-token-v1";
+const MESS_CACHE_KEY = STORAGE_KEYS.messMenuCache;
+const BUS_CACHE_KEY = STORAGE_KEYS.busScheduleCache;
+const LAUNDRY_CACHE_KEY = STORAGE_KEYS.laundryReadyTokenCache;
 const dashboard = document.querySelector("#campusDashboard");
 if (dashboard) {
   const byId = (id) => document.getElementById(id);
@@ -88,7 +88,7 @@ if (dashboard) {
     }
     updateMeal(data);
     import("./supabase.js")
-      .then(({ supabase }) => supabase.from(TABLES.siteSettings).select("value").eq("key", "mess_menu_data").maybeSingle())
+      .then(({ supabase }) => supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.messMenuData).maybeSingle())
       .then(({ data: setting, error }) => {
         if (error) throw error;
         if (!setting?.value) return;
@@ -143,7 +143,7 @@ if (dashboard) {
     }
     renderBus(schedule);
     import("./supabase.js")
-      .then(({ supabase }) => supabase.from(TABLES.siteSettings).select("value").eq("key", "bus_schedule_data").maybeSingle())
+      .then(({ supabase }) => supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.busScheduleData).maybeSingle())
       .then(({ data: setting, error }) => {
         if (error) throw error;
         if (!setting?.value) return;
@@ -165,14 +165,7 @@ if (dashboard) {
       import(EXTERNAL_URLS.firebaseFirestore),
     ]);
     const app = appModule.getApps().find((item) => item.name === "thedayboard-home")
-      ?? appModule.initializeApp({
-        apiKey: "AIzaSyCtvIAHZs-8Dx-5E0tawonsIOCFF9P4uRs",
-        authDomain: "laundry-lnm.firebaseapp.com",
-        projectId: "laundry-lnm",
-        storageBucket: "laundry-lnm.firebasestorage.app",
-        messagingSenderId: "133361113684",
-        appId: "1:133361113684:web:dfec439cc08d55c9edebc1",
-      }, "thedayboard-home");
+      ?? appModule.initializeApp(FIREBASE.laundry, "thedayboard-home");
     const snapshot = await firestore.getDoc(firestore.doc(firestore.getFirestore(app), "laundry", "status"));
     const token = Number(snapshot.data()?.readyThrough);
     if (!snapshot.exists() || !Number.isInteger(token) || token < 0) {
@@ -187,7 +180,7 @@ if (dashboard) {
     tokenTarget.textContent = formattedToken;
     let detail = `${saved ? "Saved · " : ""}Ready through token ${formattedToken}`;
     try {
-      const myRaw = localStorage.getItem("dayboard-my-laundry-token-v1");
+      const myRaw = localStorage.getItem(STORAGE_KEYS.laundryToken);
       const myToken = myRaw !== null && myRaw !== "" ? Number(myRaw) : NaN;
       if (Number.isInteger(myToken) && myToken >= 0) {
         const myFmt = String(myToken).padStart(3, "0");
@@ -236,7 +229,7 @@ if (dashboard) {
         if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
         else renderLaundryUnavailable();
         finish();
-      }, 9000);
+      }, TIMEOUTS.homeLaundryWaitMs);
       const observer = new MutationObserver(() => {
         const token = Number(byId("dashboardToken")?.textContent.trim());
         if (Number.isInteger(token) && token >= 0) {
@@ -342,9 +335,9 @@ if (dashboard) {
   }
   void loadWeather();
 
-  void watchTables(["site_settings"], () => Promise.allSettled([loadMeal(), loadBus()]));
+  void watchTables([TABLES.siteSettings], () => Promise.allSettled([loadMeal(), loadBus()]));
   import("./supabase.js").then(({ supabase }) =>
-    supabase.from(TABLES.siteSettings).select("value").eq("key", "home_dashboard_enabled").maybeSingle(),
+    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.homeDashboardEnabled).maybeSingle(),
   ).then(({ data }) => {
     if (data?.value === "false") dashboard.hidden = true;
   }).catch(() => {});

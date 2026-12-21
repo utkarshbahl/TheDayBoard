@@ -1,4 +1,5 @@
-import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js?v=20261221-audit309";
+import { STORAGE_KEYS } from "./config.js";
+import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js?v=20261221-central310";
 import { loadCurriculum } from "./curriculum-runtime.js";
 import { escapeHtml } from "./helpers.js";
 
@@ -12,8 +13,8 @@ const courseNote = document.querySelector("#courseNote");
 
 
 let curriculum = defaults;
-let branch = localStorage.getItem("curriculum-branch") || "CSE";
-let semesterIndex = Number(localStorage.getItem("curriculum-semester") || 0);
+let branch = localStorage.getItem(STORAGE_KEYS.curriculumBranch) || "CSE";
+let semesterIndex = Number(localStorage.getItem(STORAGE_KEYS.curriculumSemester) || 0);
 if (branch === "ME") branch = "MME";
 if (!curriculum[branch]) branch = "CSE";
 
@@ -35,8 +36,8 @@ function renderCurriculum() {
     `<tr><td>${escapeHtml(code)}</td><td>${escapeHtml(course)}</td><td>${escapeHtml(credits)}</td></tr>`,
   ).join("");
   courseNote.textContent = semester.note || "";
-  localStorage.setItem("curriculum-branch", branch);
-  localStorage.setItem("curriculum-semester", String(semesterIndex));
+  localStorage.setItem(STORAGE_KEYS.curriculumBranch, branch);
+  localStorage.setItem(STORAGE_KEYS.curriculumSemester, String(semesterIndex));
 }
 
 branchTabs.addEventListener("click", (event) => {

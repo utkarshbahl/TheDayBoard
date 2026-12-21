@@ -1,7 +1,7 @@
 import { GAMES, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-audit309";
-import { identityLabel } from "./profile-utils.js?v=20261221-audit309";
+import { ensureUsername } from "./username-gate.js?v=20261221-central310";
+import { identityLabel } from "./profile-utils.js?v=20261221-central310";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -194,7 +194,7 @@ $("typingInput").addEventListener("input", () => {
       $("typingTime").textContent = String(left);
       updateTyping(false);
       if (left <= 0) finishTyping();
-    }, 250);
+    }, GAMES.typingTickMs);
   }
   updateTyping();
 });
@@ -277,7 +277,7 @@ function renderStopNames() {
   $("stopNames").replaceChildren(...Array.from({ length: count }, (_, index) => {
     const input = document.createElement("input");
     input.type = "text";
-    input.maxLength = 24;
+    input.maxLength = GAMES.playerNameMax;
     input.value = existing[index] || (index === 0 ? stop.defaultPlayerName : `Player ${index + 1}`);
     input.setAttribute("aria-label", `Player ${index + 1} name`);
     return input;
@@ -296,7 +296,7 @@ async function loadDefaultPlayerName() {
       .maybeSingle();
     // Default player label is the @username, not the display name.
     let name = identityLabel(profile, "");
-    name = String(name).trim().slice(0, 24);
+    name = String(name).trim().slice(0, GAMES.playerNameMax);
     if (!name) return;
     const first = $("stopNames").querySelector("input");
     // Only replace the untouched default; never overwrite a name they typed.

@@ -1,4 +1,4 @@
-import { EXTERNAL_URLS } from "./config.js";
+import { EXTERNAL_URLS, TIMEOUTS } from "./config.js";
 const API = EXTERNAL_URLS.placementsApi;
 const byId = (id) => document.getElementById(id);
 const escapeHtml = (value) => String(value ?? "\u2014").replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
@@ -26,7 +26,7 @@ function renderPlacements() {
 
 async function loadPlacements() {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 15000);
+  const timeout = window.setTimeout(() => controller.abort(), TIMEOUTS.placementsRequestMs);
   try {
     const [statsResponse, placementsResponse] = await Promise.all([fetch(`${API}/statistics`, { signal: controller.signal }), fetch(`${API}/placements`, { signal: controller.signal })]);
     if (!statsResponse.ok || !placementsResponse.ok) throw new Error("The live tracker is unavailable.");

@@ -1,14 +1,15 @@
+import { TABLES, STORAGE_KEYS } from "./config.js";
 import { supabase } from "./supabase.js";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261221-audit309";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-audit309";
-import "./brand.js?v=20261221-audit309";
-import "./ui-polish.js?v=20261221-audit309";
-import "./traffic.js?v=20261221-audit309";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261221-central310";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-central310";
+import "./brand.js?v=20261221-central310";
+import "./ui-polish.js?v=20261221-central310";
+import "./traffic.js?v=20261221-central310";
 
 const byId = (id) => document.getElementById(id);
 void loadSiteCustomisation(supabase);
 
-const THEME_KEY = "lnmiit-theme";
+const THEME_KEY = STORAGE_KEYS.theme;
 const root = document.documentElement;
 const themeToggle = document.querySelector(".theme-toggle");
 const themeLabel = themeToggle?.querySelector("[data-theme-toggle-label]");
@@ -32,7 +33,7 @@ function showUpdatePanel() {
 }
 
 async function loadCurrentToken() {
-  const { data } = await supabase.from("laundry_status").select("ready_token").eq("id", 1).single();
+  const { data } = await supabase.from(TABLES.laundryStatus).select("ready_token").eq("id", 1).single();
   if (data) byId("newNumber").value = data.ready_token;
 }
 
@@ -60,7 +61,7 @@ byId("updateForm").addEventListener("submit", async (event) => {
   const button = event.submitter;
   button.disabled = true;
   button.textContent = "Updating...";
-  const { error } = await supabase.from("laundry_status").update({ ready_token: Number(byId("newNumber").value) }).eq("id", 1);
+  const { error } = await supabase.from(TABLES.laundryStatus).update({ ready_token: Number(byId("newNumber").value) }).eq("id", 1);
   button.disabled = false;
   button.textContent = "Update live board";
   byId("updateMessage").dataset.tone = error ? "error" : "success";

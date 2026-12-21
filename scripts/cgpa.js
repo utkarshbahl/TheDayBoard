@@ -1,9 +1,10 @@
-import { curriculumOrder } from "./curriculum-data.js?v=20261221-audit309";
+import { STORAGE_KEYS } from "./config.js";
+import { curriculumOrder } from "./curriculum-data.js?v=20261221-central310";
 import { loadCurriculum } from "./curriculum-runtime.js";
 import { escapeHtml } from "./helpers.js";
 
 const gradePoints = { A: 10, AB: 9, B: 8, BC: 7, C: 6, CD: 5, D: 4, F: 0 };
-const storageKey = "thedayboard-cgpa-grades-v1";
+const storageKey = STORAGE_KEYS.cgpaGrades;
 const branchSelect = document.getElementById("cgpaBranch");
 const semestersElement = document.getElementById("cgpaSemesters");
 const valueElement = document.getElementById("cgpaValue");
@@ -25,7 +26,7 @@ async function initializeCgpa() {
   branchSelect.innerHTML = curriculumOrder.map((branch) =>
     `<option value="${escapeHtml(branch)}">${escapeHtml(branch)} · ${escapeHtml(curriculum[branch].name)}</option>`,
   ).join("");
-  const storedBranch = localStorage.getItem("curriculum-branch");
+  const storedBranch = localStorage.getItem(STORAGE_KEYS.curriculumBranch);
   const initialBranch = storedBranch === "ME" ? "MME" : storedBranch;
   branchSelect.value = curriculum[initialBranch] ? initialBranch : curriculumOrder[0];
 

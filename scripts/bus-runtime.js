@@ -10,11 +10,11 @@ import {
   renderBusTables,
 } from "./bus-data.js";
 import { rebuildServiceViews, watchTables } from "./live-updates.js";
-import { TABLES } from "./config.js";
+import { TABLES, STORAGE_KEYS, SITE_SETTING_KEYS, TIMEOUTS } from "./config.js";
 
 const weekdayTable = document.getElementById("weekdayScheduleSource");
 const weekendTable = document.getElementById("weekendScheduleSource");
-const CACHE_KEY = "thedayboard-bus-schedule-v1";
+const CACHE_KEY = STORAGE_KEYS.busScheduleCache;
 
 function applySchedule(schedule) {
   renderBusTables(weekdayTable, weekendTable, schedule);
@@ -37,7 +37,7 @@ async function loadSavedSchedule() {
   const { data, error } = await supabase
     .from(TABLES.siteSettings)
     .select("value")
-    .eq("key", "bus_schedule_data")
+    .eq("key", SITE_SETTING_KEYS.busScheduleData)
     .maybeSingle();
   if (error) throw error;
   if (!data?.value) return;
@@ -63,10 +63,10 @@ await Promise.race([
   loadSavedSchedule().catch((error) =>
     console.warn("Saved bus schedule could not be loaded; showing the built-in schedule.", error),
   ),
-  new Promise((resolve) => setTimeout(resolve, 2500)),
+  new Promise((resolve) => setTimeout(resolve, TIMEOUTS.busScheduleWaitMs)),
 ]);
-import("./service-tables.js?v=20261221-audit309");
-void watchTables(["site_settings"], async () => {
+import("./service-tables.js?v=20261221-central310");
+void watchTables([TABLES.siteSettings], async () => {
   await loadSavedSchedule();
   await rebuildServiceViews();
 });

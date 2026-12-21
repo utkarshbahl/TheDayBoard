@@ -1,7 +1,8 @@
-import { PAGE_SECTION_ROUTES as sections } from "./site-sections.js?v=20261221-audit309";
+import { TABLES, STORAGE_KEYS } from "./config.js";
+import { PAGE_SECTION_ROUTES as sections } from "./site-sections.js?v=20261221-central310";
 import { watchTables } from "./live-updates.js";
 
-const CACHE_KEY = "dayboard-section-visibility-v1";
+const CACHE_KEY = STORAGE_KEYS.sectionVisibility;
 
 const normalizePath = (path) => {
   const normalized = path.replace(/\.html$/, "").replace(/\/index$/, "/");
@@ -77,7 +78,7 @@ if (cachedRows) applyVisibility(cachedRows);
 async function initialize() {
   const { supabase } = await import("./supabase.js");
   const { data, error } = await supabase
-    .from("site_section_visibility")
+    .from(TABLES.sectionVisibility)
     .select("section_key, is_public");
   if (error) {
     console.error("Section visibility could not be loaded.", error);
@@ -95,6 +96,6 @@ async function initialize() {
 }
 
 void initialize().catch((error) => console.error("Section visibility could not be loaded.", error));
-void watchTables(["site_section_visibility"], () =>
+void watchTables([TABLES.sectionVisibility], () =>
   initialize().catch((error) => console.error("Section visibility could not be reloaded.", error)),
 );

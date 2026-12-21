@@ -1,4 +1,4 @@
-import { EXTERNAL_URLS } from "./config.js";
+import { EXTERNAL_URLS, STORAGE_KEYS, FIREBASE } from "./config.js";
 const grades = ["A", "AB", "B", "BC", "C", "CD", "D", "F"];
 const subjects = [
   { id: "tce", label: "TCE" },
@@ -8,7 +8,7 @@ const subjects = [
   { id: "be", label: "BE" },
   { id: "be-lab", label: "BE-LAB" },
 ];
-const CACHE_KEY = "thedayboard-grade-cutoffs-v1";
+const CACHE_KEY = STORAGE_KEYS.gradeCutoffsCache;
 const rows = document.getElementById("gradeTrackerRows");
 const status = document.getElementById("gradeTrackerStatus");
 const updated = document.getElementById("gradeTrackerUpdated");
@@ -79,14 +79,7 @@ async function connectToLiveSummaries() {
     import(EXTERNAL_URLS.firebaseFirestore),
   ]);
   const app = appModule.getApps().find((item) => item.name === "thedayboard-grade-readonly")
-    ?? appModule.initializeApp({
-      apiKey: "AIzaSyCyN0TSjlH0HIOA5sDVqRGEPpBLym0eTzs",
-      authDomain: "grades-f9f5e.firebaseapp.com",
-      projectId: "grades-f9f5e",
-      storageBucket: "grades-f9f5e.firebasestorage.app",
-      messagingSenderId: "155274999672",
-      appId: "1:155274999672:web:6900a48bbd2b0949b33a8d",
-    }, "thedayboard-grade-readonly");
+    ?? appModule.initializeApp(FIREBASE.grades, "thedayboard-grade-readonly");
   const database = firestore.getFirestore(app);
   firestore.onSnapshot(
     firestore.collection(database, "summaries"),

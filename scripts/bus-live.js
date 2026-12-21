@@ -2,8 +2,8 @@
 // others can see where the bus is. Location exists only while sharing
 // (one row per rider, deleted on stop, auto-expires) — no history.
 import { TABLES, BUS_LIVE, EXTERNAL_URLS, WEATHER } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-audit309";
-import { identityLabel } from "./profile-utils.js?v=20261221-audit309";
+import { ensureUsername } from "./username-gate.js?v=20261221-central310";
+import { identityLabel } from "./profile-utils.js?v=20261221-central310";
 
 const root = document.getElementById("busLiveShare");
 if (root) { wireDropdown(); void init(); }
@@ -140,7 +140,7 @@ async function init() {
       (err) => { els.status.textContent = err.code === err.PERMISSION_DENIED
         ? "Location permission denied. Allow location for this site to share."
         : "Could not get your location. Try again outdoors."; void stopSharing(els.status.textContent); },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 },
+      { enableHighAccuracy: true, maximumAge: BUS_LIVE.geoMaximumAgeMs, timeout: BUS_LIVE.geoTimeoutMs },
     );
   });
 

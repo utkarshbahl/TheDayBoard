@@ -1,4 +1,5 @@
-const PROFILE_CACHE_KEY = "dayboard-user-profile-v1";
+import { STORAGE_KEYS, PROFILE } from "./config.js";
+const PROFILE_CACHE_KEY = STORAGE_KEYS.profileCache;
 
 export const RESERVED_USERNAMES = new Set([
   "admin",
@@ -36,7 +37,7 @@ export function validateUsername(raw) {
   if (!normalized) {
     return { valid: false, normalized, error: "Choose a unique username." };
   }
-  if (normalized.length < 3 || normalized.length > 24) {
+  if (normalized.length < PROFILE.usernameMin || normalized.length > PROFILE.usernameMax) {
     return { valid: false, normalized, error: "Username must be 3 to 24 characters." };
   }
   if (!/^[a-z0-9][a-z0-9._-]*[a-z0-9]$/.test(normalized) || /[._-]{2}/.test(normalized)) {
@@ -56,10 +57,10 @@ export function validateDisplayName(raw) {
   const normalized = String(raw ?? "")
     .replace(/\s+/g, " ")
     .trim();
-  if (normalized.length < 2) {
+  if (normalized.length < PROFILE.displayNameMin) {
     return { valid: false, normalized, error: "Display name must be at least 2 characters." };
   }
-  if (normalized.length > 40) {
+  if (normalized.length > PROFILE.displayNameMax) {
     return { valid: false, normalized, error: "Display name must be 40 characters or fewer." };
   }
   return { valid: true, normalized, error: "" };

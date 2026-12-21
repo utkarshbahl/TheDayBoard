@@ -1,11 +1,11 @@
 .placements-page {
-  padding-top: 38px;
-  padding-bottom: 84px;
+  padding-top: var(--size-38);
+  padding-bottom: var(--size-84);
 }
 
 .placements-heading {
   width:100%;max-width:none;
-  margin-bottom: 26px;
+  margin-bottom: var(--size-26);
 }
 
 .placements-heading .section-kicker {
@@ -15,34 +15,34 @@
 
 .placements-heading h1 {
   margin: var(--space-2) 0;
-  font-size: clamp(32px, 4.8vw, 50px);
-  letter-spacing: -2.4px;
-  line-height: 1;
+  font-size: var(--text-fluid-32-4-8vw-50);
+  letter-spacing: var(--tracking-n2-4);
+  line-height: var(--leading-1);
 }
 
 .placements-heading > p:not(.section-kicker) {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: var(--text-13);
+  line-height: var(--leading-1-6);
 }
 
 .placements-updated {
-  margin-top: 10px !important;
-  font: 10px var(--font-mono) !important;
+  margin-top: var(--size-10) !important;
+  font: var(--text-10) var(--font-mono) !important;
 }
 
 .placement-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--space-3);
-  margin-top: 30px;
+  margin-top: var(--size-30);
 }
 
 .placement-stat {
-  padding: 18px;
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
+  padding: var(--size-18);
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-16);
   background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
@@ -52,15 +52,15 @@
 .placement-stat span {
   display: block;
   color: var(--muted);
-  font: 10px var(--font-mono);
-  letter-spacing: 1px;
+  font: var(--text-10) var(--font-mono);
+  letter-spacing: var(--tracking-p1);
 }
 
 .placement-stat strong {
   display: block;
-  margin-top: 10px;
-  font: 700 28px/1.1 var(--font-mono);
-  letter-spacing: -1.5px;
+  margin-top: var(--size-10);
+  font: var(--weight-bold) var(--text-28)/var(--leading-1-1) var(--font-mono);
+  letter-spacing: var(--tracking-n1-5);
 }
 
 .placement-toolbar {
@@ -68,10 +68,10 @@
   flex-wrap: wrap;
   align-items: end;
   gap: var(--space-3);
-  margin-top: 28px;
-  padding: 18px;
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
+  margin-top: var(--size-28);
+  padding: var(--size-18);
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-16);
   background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
@@ -80,45 +80,45 @@
 
 .placement-toolbar label {
   display: grid;
-  gap: 6px;
+  gap: var(--size-6);
   color: var(--muted);
-  font: 800 10px var(--font-mono);
-  letter-spacing: .7px;
+  font: var(--weight-extrabold) var(--text-10) var(--font-mono);
+  letter-spacing: var(--tracking-p0-7);
 }
 
 .placement-toolbar input,
 .placement-toolbar select {
-  min-width: 155px;
-  min-height: 40px;
-  padding: 9px var(--space-3);
-  border: 1px solid var(--line);
+  min-width: var(--size-155);
+  min-height: var(--size-40);
+  padding: var(--size-9) var(--space-3);
+  border: var(--border-width) solid var(--line);
   border-radius:var(--radius-sm);
   background: var(--glass-fill);
   color: var(--ink);
-  font: 13px var(--font-sans);
+  font: var(--text-13) var(--font-sans);
 }
 
 .placement-toolbar a {
   margin-left: auto;
   color: var(--ink);
   font-size: var(--text-base);
-  font-weight: 800;
+  font-weight: var(--weight-extrabold);
   text-decoration: none;
 }
 
 .placement-list {
   display: grid;
-  gap: 10px;
+  gap: var(--size-10);
   margin-top: var(--space-4);
 }
 
 .placement-record {
   display: grid;
-  grid-template-columns: minmax(180px, 1.2fr) minmax(150px, 1fr) repeat(3, minmax(85px, .55fr));
-  gap: 15px;
+  grid-template-columns: minmax(var(--size-180), 1.2fr) minmax(var(--size-150), 1fr) repeat(3, minmax(var(--size-85), .55fr));
+  gap: var(--size-15);
   align-items: center;
-  padding: 17px 18px;
-  border: 1px solid var(--glass-border);
+  padding: var(--size-17) var(--size-18);
+  border: var(--border-width) solid var(--glass-border);
   border-radius:var(--radius-md);
   background: var(--glass-fill);
   box-shadow: var(--glass-highlight);
@@ -147,16 +147,16 @@
 }
 
 .placement-field b {
-  font-size: 13px;
+  font-size: var(--text-13);
 }
 
 .placement-status {
   display: inline-flex;
   width: max-content;
-  padding: var(--space-1) 9px;
+  padding: var(--space-1) var(--size-9);
   border-radius:var(--radius-pill);
   background: var(--surface-muted);
-  font: 800 10px var(--font-mono);
+  font: var(--weight-extrabold) var(--text-10) var(--font-mono);
 }
 
 .placement-status.is-completed {
@@ -172,18 +172,18 @@
 
 @media (max-width: 700px) {
   .placements-page {
-    padding-top: 28px;
-    padding-bottom: 60px;
+    padding-top: var(--size-28);
+    padding-bottom: var(--size-60);
   }
   .placement-stats {
     grid-template-columns: repeat(2, 1fr);
-    gap: 9px;
+    gap: var(--size-9);
   }
   .placement-stat {
-    padding: 14px;
+    padding: var(--size-14);
   }
   .placement-stat strong {
-    font-size: 22px;
+    font-size: var(--text-22);
   }
   .placement-toolbar {
     display: grid;
@@ -198,7 +198,7 @@
   .placement-record {
     grid-template-columns: 1fr 1fr;
     gap: var(--space-3);
-    padding: 15px;
+    padding: var(--size-15);
   }
   .placement-company {
     grid-column: 1 / -1;

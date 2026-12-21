@@ -40,8 +40,8 @@
 .listen-lobby{display:grid;gap:var(--space-3)}
 .listen-create summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--toggle-height);cursor:pointer;list-style:none;font-size:var(--text-lg);font-weight:var(--weight-extrabold)}
 .listen-create summary::-webkit-details-marker{display:none}
-.listen-chevron{flex:0 0 auto;width:var(--chevron-size);height:var(--chevron-size);border-right:var(--chevron-width) solid currentColor;border-bottom:var(--chevron-width) solid currentColor;transform:rotate(45deg);transition:transform var(--motion-base) var(--ease-out)}
-.listen-create[open] .listen-chevron{transform:rotate(225deg)}
+.listen-chevron{flex:0 0 auto;width:var(--chevron-size);height:var(--chevron-size);border-right:var(--chevron-width) solid currentColor;border-bottom:var(--chevron-width) solid currentColor;transform:rotate(var(--angle-chevron));transition:transform var(--motion-base) var(--ease-out)}
+.listen-create[open] .listen-chevron{transform:rotate(var(--angle-chevron-open))}
 .listen-create p{margin-top:var(--space-2)}
 .listen-results{display:grid;gap:var(--space-2);margin:var(--space-3) 0 0;padding:0;list-style:none}
 .listen-results:empty{margin:0}
@@ -185,7 +185,7 @@
 .listen-room-chat{display:flex;flex-direction:column;margin-top:var(--space-6);overflow:hidden;border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-md);background:var(--glass-fill);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
 .listen-room-chat[hidden]{display:none}
 .listen-chat-title{margin:0;padding:var(--space-4);border-bottom:var(--border-width) solid var(--glass-border-subtle);font-size:var(--text-md)}
-.listen-chat-messages{display:flex;flex-direction:column;gap:var(--space-2);flex:1;min-height:220px;max-height:360px;margin:0;padding:var(--space-3);overflow-y:auto;list-style:none}
+.listen-chat-messages{display:flex;flex-direction:column;gap:var(--space-2);flex:1;min-height:var(--size-220);max-height:var(--size-360);margin:0;padding:var(--space-3);overflow-y:auto;list-style:none}
 .listen-chat-messages:empty{justify-content:center}
 .listen-chat-messages:empty::before{content:"No messages yet";color:var(--muted);font-size:var(--text-sm);text-align:center}
 .listen-chat-messages li{width:100%;padding:var(--space-3);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-md);background:var(--glass-fill);font-size:var(--text-sm)}
@@ -198,7 +198,7 @@
 .listen-chat-form input{min-width:0;height:var(--toggle-height);padding:var(--space-2) var(--space-3);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font:var(--weight-semibold) var(--text-base) var(--font-sans)}
 .listen-chat-form .listen-btn{height:var(--toggle-height)}
 @media(max-width:900px){
-.listen-chat-messages{min-height:200px;max-height:320px}
+.listen-chat-messages{min-height:var(--size-200);max-height:var(--size-320)}
 }
 
 .listen-player-stage{min-width:0}

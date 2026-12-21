@@ -1,3 +1,4 @@
+import { TABLES } from "./config.js";
 import { supabase } from "./supabase.js";
 
 const list = document.querySelector("#upcomingHolidaysList");
@@ -48,7 +49,7 @@ function renderHolidays(holidays) {
 }
 
 if (list && summary) {
-  supabase.from("academic_dates")
+  supabase.from(TABLES.academicDates)
     .select("title, starts_on, ends_on, details, date_type")
     .eq("date_type", "holiday")
     .order("starts_on")
