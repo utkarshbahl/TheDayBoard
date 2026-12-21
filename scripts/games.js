@@ -187,7 +187,7 @@ $("typingInput").addEventListener("input", () => {
   ensureTypingLookahead(input.value.length);
   if (!typing.startedAt && input.value.length) {
     typing.startedAt = performance.now();
-    $("typingStatus").textContent = "Keep going — blue is right, underlined is wrong.";
+    $("typingStatus").textContent = "Keep going — green is right, red is wrong.";
     const duration = Number($("typingDuration").value);
     typing.timer = setInterval(() => {
       const left = Math.max(0, duration - Math.floor((performance.now() - typing.startedAt) / 1000));
@@ -249,7 +249,7 @@ $("reactionPad").addEventListener("click", () => {
     setReactionPad("result", `${ms} ms`, "Tap to go again.", `Reaction time ${ms} ms.`);
     return;
   }
-  setReactionPad("waiting", "Wait for blue…", "Do not tap yet.", "Waiting…");
+  setReactionPad("waiting", "Wait for green…", "Do not tap yet.", "Waiting…");
   const delay = GAMES.reactionMinDelayMs
     + Math.random() * (GAMES.reactionMaxDelayMs - GAMES.reactionMinDelayMs);
   reaction.timeout = setTimeout(() => {
