@@ -64,7 +64,10 @@ const apiRequest = async (session, body = null) => {
     },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json().catch(() => null);
+  // A non-JSON reply means this host has no push API route (e.g. the
+  // static Cloudflare deploy); never treat that HTML as success.
+  if (!data) throw new Error("Push server is unavailable on this host.");
   if (!response.ok) throw new Error(data.error || "Push notifications are unavailable.");
   return data;
 };
@@ -224,6 +227,8 @@ export async function sendPushEvent(supabase, payload) {
     return await apiRequest(data?.session || null, request);
   } catch (error) {
     console.warn("Push notification could not be sent.", error.message);
-    return null;
+    // Surface the real reason to callers that show it (Admin broadcast);
+    // null stays reserved for "no session / no subscription here".
+    return { error: error.message };
   }
 }

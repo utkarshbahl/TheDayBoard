@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js?v=20261221-username-labels";
-import "./brand.js?v=20261221-nosettingssearch301";
+import "./brand.js?v=20261221-pushlist302";
 import "./ui-polish.js?v=20261216-cool-theme";
 import { TABLES, SITE_ORIGIN } from "./config.js";
 

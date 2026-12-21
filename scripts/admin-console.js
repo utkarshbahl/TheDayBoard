@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-nosettingssearch301";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-nosettingssearch301";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-pushlist302";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-pushlist302";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-nosettingssearch301";
+} from "./site-sections.js?v=20261221-pushlist302";
 import {
   getInitials,
   identityLabel,
@@ -17,11 +17,11 @@ import {
   validateDisplayName,
   validateUsername,
 } from "./profile-utils.js?v=20261221-username-labels";
-import "./brand.js?v=20261221-nosettingssearch301";
+import "./brand.js?v=20261221-pushlist302";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
 import { TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES } from "./config.js";
-import { applyCustomisation, applyWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-nosettingssearch301";
+import { applyCustomisation, applyWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-pushlist302";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -2705,9 +2705,11 @@ function createSettingsPanel() {
     const status = byId("pushSubscribersStatus");
     const count = byId("pushSubscribersCount");
     list.innerHTML = "<p class=\"push-subscribers-empty\">Loading opted-in people…</p>";
-    const result = await sendPushEvent(supabase, { action: "list-subscriptions" });
-    if (!result || result.error) {
-      status.textContent = result?.error || "Could not load push subscriptions.";
+    // RPC, not /api/push: listing needs no server secrets and must work
+    // on whichever host served Admin (the API route is Vercel-only).
+    const { data: result, error } = await supabase.rpc("admin_list_push_subscriptions");
+    if (error || !result) {
+      status.textContent = error?.message || "Could not load push subscriptions.";
       count.textContent = "—";
       list.innerHTML = "<p class=\"push-subscribers-empty\">The subscriber list could not be loaded.</p>";
       return;
@@ -2731,9 +2733,9 @@ function createSettingsPanel() {
     const status = byId("pushSubscribersStatus");
     button.disabled = true;
     status.textContent = "Removing subscriptions…";
-    const result = await sendPushEvent(supabase, { action: "reset-subscriptions" });
+    const { data: result, error } = await supabase.rpc("admin_reset_push_subscriptions");
     button.disabled = false;
-    if (!result || result.error) status.textContent = result?.error || "Could not reset push subscriptions.";
+    if (error || !result) status.textContent = error?.message || "Could not reset push subscriptions.";
     else {
       status.textContent = `Removed ${result.removed} push subscription${result.removed === 1 ? "" : "s"}.`;
       await refreshPushSubscribers();
@@ -2961,6 +2963,7 @@ async function runHealthCheck() {
     ["Academic dates", () => supabase.from("academic_dates").select("id").limit(1)],
     ["Lost & Found", () => supabase.from("lost_found_items").select("id").limit(1)],
     ["Access logs", () => supabase.rpc("admin_list_access_logs", { p_limit: 1 })],
+    ["Push subscriptions", () => supabase.rpc("admin_list_push_subscriptions")],
   ];
   const results = await Promise.all(
     checks.map(async ([label, run]) => {

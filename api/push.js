@@ -4,6 +4,9 @@ const webpush = require("web-push");
 // scripts/config.js). One global opt-in per device covers laundry
 // readiness, direct messages and admin broadcasts, gated by the
 // push_notifications_enabled site setting (Admin > Settings > Push).
+// Admin list/reset of subscriptions live in Supabase RPCs
+// (admin_list/reset_push_subscriptions) so they work on any host;
+// only sending, which needs the VAPID key, lives here.
 // There is deliberately no mess/meal push here: meal reminders need a
 // per-device opt-in plus a scheduler that fires at each meal time
 // (Vercel Hobby cron is daily-only), so a "mess" action would be dead
@@ -286,64 +289,6 @@ module.exports = async function push(req, res) {
         return respond(res, 404, { error: "Enable alerts on this device before tracking a laundry token." });
       }
       return respond(res, 200, { ok: true });
-    }
-
-    if (action === "list-subscriptions" || action === "reset-subscriptions") {
-      if (!user?.id) return respond(res, 401, { error: "Sign in as an admin to manage push subscriptions." });
-      if (user.app_metadata?.role !== "admin") return respond(res, 403, { error: "Admin access is required." });
-      if (action === "reset-subscriptions") {
-        // Count first (paged): a DELETE ... return=representation
-        // response is capped at 1000 rows, so its length undercounts.
-        const existing = await dbAll("push_subscriptions?select=id&order=id.asc");
-        if (existing.length) {
-          await db("push_subscriptions?id=not.is.null", {
-            method: "DELETE",
-            headers: { Prefer: "return=minimal" },
-          });
-        }
-        return respond(res, 200, { ok: true, removed: existing.length });
-      }
-      const subscriptions = await dbAll("push_subscriptions?select=id,user_id,laundry_token,created_at&order=created_at.asc,id.asc");
-      const userIds = [...new Set(subscriptions.map((row) => row.user_id).filter(Boolean))];
-      const profiles = userIds.length
-        ? await db(`user_profiles?id=in.(${encodeURIComponent(userIds.join(","))})&select=id,email,display_name,username`)
-        : [];
-      const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
-      const people = new Map();
-      for (const subscription of subscriptions) {
-        const key = subscription.user_id || "anonymous-devices";
-        const person = people.get(key) || {
-          userId: subscription.user_id,
-          name: "Unlinked device",
-          email: "",
-          username: "",
-          devices: 0,
-          laundryWatchers: 0,
-          lastSubscribedAt: subscription.created_at,
-        };
-        const profile = subscription.user_id && profileById.get(subscription.user_id);
-        if (profile) {
-          person.name = profile.display_name || profile.username || profile.email || "Signed-in user";
-          person.email = profile.email || "";
-          person.username = profile.username || "";
-        }
-        person.devices += 1;
-        if (subscription.laundry_token !== null && subscription.laundry_token !== undefined) {
-          person.laundryWatchers += 1;
-        }
-        if (subscription.created_at > person.lastSubscribedAt) person.lastSubscribedAt = subscription.created_at;
-        people.set(key, person);
-      }
-      // Extra stats for Admin > Push (the panel currently shows people
-      // and total devices; these are ready for it to surface).
-      const stats = {
-        linkedDevices: subscriptions.filter((row) => row.user_id).length,
-        anonymousDevices: subscriptions.filter((row) => !row.user_id).length,
-        laundryWatchers: subscriptions.filter(
-          (row) => row.laundry_token !== null && row.laundry_token !== undefined,
-        ).length,
-      };
-      return respond(res, 200, { ok: true, totalDevices: subscriptions.length, stats, people: [...people.values()] });
     }
 
     if (!(await enabled())) return respond(res, 200, { ok: true, sent: 0, disabled: true });

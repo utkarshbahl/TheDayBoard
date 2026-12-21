@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261221-nosettingssearch301";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-nosettingssearch301";
-import "./brand.js?v=20261221-nosettingssearch301";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261221-pushlist302";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-pushlist302";
+import "./brand.js?v=20261221-pushlist302";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261216-registry";
 
