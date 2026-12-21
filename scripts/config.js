@@ -43,6 +43,7 @@ export const STORAGE_KEYS = {
   pushSync: "thedayboard-push-sync-v1",
   swLastUpdateCheck: "thedayboard-sw-update-check-v1",
   wallpaper: "thedayboard-wallpaper-theme-v1",
+  customisation: "thedayboard-customisation-v1",
 };
 // Per-user wallpaper presets (visuals live in styles/tokens.css).
 export const WALLPAPER_THEMES = [
@@ -53,6 +54,35 @@ export const WALLPAPER_THEMES = [
   { id: "blush", label: "Ink" },
 ];
 export const DEFAULT_WALLPAPER_THEME = "doodle";
+// Per-user customisation (visuals live in styles/tokens.css as
+// html[data-*] token overrides; stored as one jsonb on the profile).
+export const CUSTOMISATION_GROUPS = [
+  { id: "accent", label: "Accent", hint: "Links, active tabs and your chat bubbles.", options: [
+    { id: "default", label: "Default" }, { id: "blue", label: "Blue" },
+    { id: "sky", label: "Sky" }, { id: "mono", label: "Mono" } ] },
+  { id: "glass", label: "Glass", hint: "How see-through every card and nav bar is.", options: [
+    { id: "clear", label: "Clear" }, { id: "balanced", label: "Balanced" },
+    { id: "solid", label: "Solid" } ] },
+  { id: "corners", label: "Corners", hint: "Roundness of cards, buttons and bubbles.", options: [
+    { id: "less", label: "Less round" }, { id: "soft", label: "Soft" },
+    { id: "round", label: "Extra round" } ] },
+  { id: "text", label: "Text size", hint: "Bigger or smaller words across the site.", options: [
+    { id: "compact", label: "Compact" }, { id: "default", label: "Default" },
+    { id: "large", label: "Large" } ] },
+  { id: "spacing", label: "Spacing", hint: "How much room cards and sections get.", options: [
+    { id: "compact", label: "Compact" }, { id: "default", label: "Default" },
+    { id: "comfy", label: "Comfy" } ] },
+  { id: "glow", label: "Glow", hint: "The soft halo around glass surfaces.", options: [
+    { id: "off", label: "Off" }, { id: "soft", label: "Soft" },
+    { id: "default", label: "Default" }, { id: "strong", label: "Strong" } ] },
+  { id: "motion", label: "Motion", hint: "Animation speed, or none at all.", options: [
+    { id: "full", label: "Full" }, { id: "gentle", label: "Gentle" },
+    { id: "off", label: "Off" } ] },
+];
+export const DEFAULT_CUSTOMISATION = Object.freeze({
+  accent: "default", glass: "balanced", corners: "soft", text: "default",
+  spacing: "default", glow: "default", motion: "full",
+});
 // Web push (client side; server limits/TTLs live in api/push.js PUSH).
 // One global opt-in per device covers laundry readiness, direct
 // messages and admin broadcasts. There is no mess/meal push: meal
@@ -243,5 +273,5 @@ export const LIMITS = { messagePageSize: 50, searchResults: 20, accessLogPageSiz
 // cap so photos paint with the messages without ever hanging the thread.
 export const MESSAGES = { photoMaxDimension: 1600, photoCompressAboveBytes: 350 * 1024, photoQuality: 0.82, photoDecodeWaitMs: 1500 };
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, STORAGE_KEYS, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, TIMEOUTS, LIMITS, MESSAGES, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, STORAGE_KEYS, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, MESSAGES, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

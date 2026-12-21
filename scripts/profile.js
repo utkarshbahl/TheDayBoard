@@ -1,18 +1,20 @@
-import { SITE_ORIGIN, WALLPAPER_THEMES } from "./config.js";
+import { CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, SITE_ORIGIN, WALLPAPER_THEMES } from "./config.js";
 import { supabase } from "./supabase.js";
 import {
+  applyCustomisation,
   applyWallpaperTheme,
   clearCachedProfile,
   getInitials,
   isSafeAvatarUrl,
   normalizeUsername,
+  normalizeCustomisation,
   normalizeWallpaperTheme,
   readCachedProfile,
   suggestUsernames,
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261221-username-labels";
+} from "./profile-utils.js?v=20261221-custom298";
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const CROP_STAGE_SIZE = 240;
@@ -56,6 +58,10 @@ const el = {
   wallpaperSection: document.querySelector("#wallpaperSection"),
   wallpaperGrid: document.querySelector("#wallpaperThemeGrid"),
   wallpaperMessage: document.querySelector("#wallpaperThemeMessage"),
+  customisationSection: document.querySelector("#customisationSection"),
+  customisationGroups: document.querySelector("#customisationGroups"),
+  customisationMessage: document.querySelector("#customisationMessage"),
+  customisationReset: document.querySelector("#customisationReset"),
   saveBtn: document.querySelector("#saveProfileBtn"),
   saveMessage: document.querySelector("#profileSaveMessage"),
   cropModal: document.querySelector("#avatarCropModal"),
@@ -86,12 +92,13 @@ if (params.get("setup") === "1" && el.kicker) {
 
 let currentSession = null;
 let googleAvatarUrl = "";
-let savedState = { displayName: "", username: "", avatarUrl: "", wallpaperTheme: "doodle" };
+let savedState = { displayName: "", username: "", avatarUrl: "", wallpaperTheme: "doodle", customisation: { ...DEFAULT_CUSTOMISATION } };
 let draftState = {
   displayName: "",
   username: "",
   avatarUrl: "",
   wallpaperTheme: "doodle",
+  customisation: { ...DEFAULT_CUSTOMISATION },
   pendingAvatarBlob: null,
   pendingAvatarDataUrl: "",
 };
@@ -152,12 +159,73 @@ async function chooseWallpaperTheme(themeId) {
   refreshPreview();
 }
 
+function renderCustomisation() {
+  if (!el.customisationGroups) return;
+  el.customisationGroups.replaceChildren(...CUSTOMISATION_GROUPS.map((group) => {
+    const wrap = document.createElement("div");
+    wrap.className = "customisation-group";
+    const head = document.createElement("div");
+    head.className = "customisation-group-head";
+    const title = document.createElement("strong");
+    title.textContent = group.label;
+    const hint = document.createElement("small");
+    hint.textContent = group.hint;
+    head.append(title, hint);
+    const options = document.createElement("div");
+    options.className = "customisation-options";
+    options.setAttribute("role", "group");
+    options.setAttribute("aria-label", group.label);
+    for (const option of group.options) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "customisation-choice";
+      button.textContent = option.label;
+      button.setAttribute("aria-pressed", String(draftState.customisation[group.id] === option.id));
+      button.addEventListener("click", () => void chooseCustomisation(group.id, option.id));
+      options.append(button);
+    }
+    wrap.append(head, options);
+    return wrap;
+  }));
+}
+
+async function saveCustomisation() {
+  if (!currentSession) return;
+  const { error } = await supabase.from("user_profiles")
+    .update({ customisation: draftState.customisation })
+    .eq("id", currentSession.user.id);
+  if (error) {
+    el.customisationMessage.textContent = "Applied here — save your profile to keep it on other devices.";
+    el.customisationMessage.dataset.tone = "error";
+    return;
+  }
+  savedState.customisation = { ...draftState.customisation };
+  el.customisationMessage.textContent = "Saved to your profile.";
+  el.customisationMessage.dataset.tone = "success";
+  refreshPreview();
+}
+
+async function chooseCustomisation(groupId, optionId) {
+  draftState.customisation = applyCustomisation({ ...draftState.customisation, [groupId]: optionId });
+  renderCustomisation();
+  refreshPreview();
+  await saveCustomisation();
+}
+
+el.customisationReset?.addEventListener("click", () => {
+  draftState.customisation = applyCustomisation(DEFAULT_CUSTOMISATION);
+  renderCustomisation();
+  refreshPreview();
+  void saveCustomisation();
+});
+
 function isDirty() {
   return (
     draftState.displayName.trim() !== savedState.displayName ||
     normalizeUsername(draftState.username) !== savedState.username ||
     draftState.avatarUrl !== savedState.avatarUrl ||
     draftState.wallpaperTheme !== savedState.wallpaperTheme ||
+    JSON.stringify(draftState.customisation) !== JSON.stringify(savedState.customisation) ||
     Boolean(draftState.pendingAvatarBlob)
   );
 }
@@ -533,14 +601,14 @@ async function loadProfileForSession(session) {
   const cached = readCachedProfile(session.user.id);
   let { data: dbProfile, error } = await supabase
     .from("user_profiles")
-    .select("id, email, display_name, username, avatar_url, wallpaper_theme, is_discoverable, updated_at")
+    .select("id, email, display_name, username, avatar_url, wallpaper_theme, customisation, is_discoverable, updated_at")
     .eq("id", session.user.id)
     .maybeSingle();
 
   if (error && error.code === "42703") {
     ({ data: dbProfile, error } = await supabase
       .from("user_profiles")
-      .select("id, email, display_name, username, avatar_url, wallpaper_theme, updated_at")
+      .select("id, email, display_name, username, avatar_url, wallpaper_theme, customisation, updated_at")
       .eq("id", session.user.id)
       .maybeSingle());
   }
@@ -567,6 +635,7 @@ async function loadProfileForSession(session) {
     username: dbProfile?.username ? normalizeUsername(dbProfile.username) : "",
     avatarUrl: dbProfile?.avatar_url || "",
     wallpaperTheme: normalizeWallpaperTheme(dbProfile?.wallpaper_theme || cached?.wallpaper_theme),
+    customisation: normalizeCustomisation(dbProfile?.customisation || cached?.customisation),
   };
 
   draftState = {
@@ -574,16 +643,21 @@ async function loadProfileForSession(session) {
     username: defaultUsername,
     avatarUrl: defaultAvatar,
     wallpaperTheme: savedState.wallpaperTheme,
+    customisation: { ...savedState.customisation },
     pendingAvatarBlob: null,
     pendingAvatarDataUrl: "",
   };
 
   el.displayNameInput.value = draftState.displayName;
   el.usernameInput.value = draftState.username;
-  const { data: wallpaperSetting } = await supabase.from("site_settings").select("value").eq("key", "wallpaper_themes_enabled").maybeSingle();
-  if (wallpaperSetting?.value === "false") { if (el.wallpaperSection) el.wallpaperSection.hidden = true; applyWallpaperTheme("doodle"); }
+  const { data: featureSettings } = await supabase.from("site_settings").select("key, value").in("key", ["wallpaper_themes_enabled", "customisation_enabled"]);
+  const featureSetting = Object.fromEntries((featureSettings ?? []).map((row) => [row.key, row.value]));
+  if (featureSetting.wallpaper_themes_enabled === "false") { if (el.wallpaperSection) el.wallpaperSection.hidden = true; applyWallpaperTheme("doodle"); }
   else applyWallpaperTheme(draftState.wallpaperTheme);
+  if (featureSetting.customisation_enabled === "false") { if (el.customisationSection) el.customisationSection.hidden = true; applyCustomisation(DEFAULT_CUSTOMISATION); }
+  else applyCustomisation(draftState.customisation);
   renderWallpaperThemes();
+  renderCustomisation();
   const { data: codingProfile, error: codingProfileError } = await supabase
     .from("coding_profiles")
     .select("codeforces_handle, leetcode_username")
@@ -692,12 +766,13 @@ async function handleSave(event) {
       username: handleCheck.normalized,
       avatar_url: finalAvatarUrl || null,
       wallpaper_theme: normalizeWallpaperTheme(draftState.wallpaperTheme),
+      customisation: normalizeCustomisation(draftState.customisation),
     };
 
     let { data, error } = await supabase
       .from("user_profiles")
       .upsert(payload, { onConflict: "id" })
-      .select("id, email, display_name, username, avatar_url, updated_at")
+      .select("id, email, display_name, username, avatar_url, wallpaper_theme, customisation, updated_at")
       .single();
 
     if (error) {
@@ -723,12 +798,14 @@ async function handleSave(event) {
       username: normalizeUsername(data.username || handleCheck.normalized),
       avatarUrl: data.avatar_url || "",
       wallpaperTheme: normalizeWallpaperTheme(data.wallpaper_theme || draftState.wallpaperTheme),
+      customisation: normalizeCustomisation(data.customisation || draftState.customisation),
     };
     draftState = {
       displayName: savedState.displayName,
       username: savedState.username,
       avatarUrl: savedState.avatarUrl,
       wallpaperTheme: savedState.wallpaperTheme,
+      customisation: { ...savedState.customisation },
       pendingAvatarBlob: null,
       pendingAvatarDataUrl: "",
     };

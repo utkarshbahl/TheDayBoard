@@ -1,19 +1,19 @@
 <!doctype html>
 <html lang="en">
 <head><script>/* pre-paint theme: inline on purpose, external script fetch flashed light */try{var t=localStorage.getItem("lnmiit-theme")==="dusk"&&localStorage.getItem("dayboard-theme-enabled")!=="false"?"dusk":"light";document.documentElement.dataset.theme=t;document.documentElement.style.backgroundColor=t==="dusk"?"#111316":"#f5f8fa";document.documentElement.style.colorScheme=t==="dusk"?"dark":"light"}catch(e){}</script><style>html{background:#f5f8fa;color-scheme:light}html[data-theme="dusk"]{background:#111316;color-scheme:dark}</style>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261221-semantic297">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261221-custom298">
   <title>Profile | TheDayBoard</title>
   <meta name="description" content="Personalize your profile photo, display name, and unique username on TheDayBoard.">
   <link rel="canonical" href="https://www.thedayboard.me/profile"><meta name="robots" content="noindex, nofollow"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="Profile | TheDayBoard"><meta property="og:description" content="Personalize your profile photo, display name, and unique username on TheDayBoard."><meta property="og:url" content="https://www.thedayboard.me/profile"><meta property="og:image" content="https://www.thedayboard.me/api/app-icon?size=512"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="TheDayBoard logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Profile | TheDayBoard"><meta name="twitter:description" content="Personalize your profile photo, display name, and unique username on TheDayBoard."><meta name="twitter:image" content="https://www.thedayboard.me/api/app-icon?size=512"><meta name="twitter:image:alt" content="TheDayBoard logo">
-  <script src="scripts/site-shell.js?v=20261221-semantic297" data-shell="head"></script>
-  <link rel="stylesheet" href="styles/profile.css?v=20261221-semantic297">
-  <link rel="stylesheet" href="styles/offline-prompt.css?v=20261221-semantic297">
-  <script defer src="scripts/offline-prompt.js?v=20261221-semantic297"></script>
+  <script src="scripts/site-shell.js?v=20261221-custom298" data-shell="head"></script>
+  <link rel="stylesheet" href="styles/profile.css?v=20261221-custom298">
+  <link rel="stylesheet" href="styles/offline-prompt.css?v=20261221-custom298">
+  <script defer src="scripts/offline-prompt.js?v=20261221-custom298"></script>
   
 </head>
 <body>
-  <script src="scripts/site-shell.js?v=20261221-semantic297" data-shell="loader"></script><main>
-    <script src="scripts/site-shell.js?v=20261221-semantic297" data-shell="nav"></script>
+  <script src="scripts/site-shell.js?v=20261221-custom298" data-shell="loader"></script><main>
+    <script src="scripts/site-shell.js?v=20261221-custom298" data-shell="nav"></script>
 
     <section class="profile-page wrap">
       <div id="profileAuthGate" class="profile-gate">
@@ -184,6 +184,22 @@
               <p id="wallpaperThemeMessage" class="field-feedback" role="status" aria-live="polite"></p>
             </section>
 
+            <section class="profile-section" id="customisationSection" aria-labelledby="customisationSectionTitle">
+              <div class="profile-section-head"><h2 id="customisationSectionTitle">Make it yours</h2><span class="profile-section-note">Just for you</span></div>
+              <p class="field-feedback">Play around — every choice applies instantly across the whole site, in light and dark mode.</p>
+              <div class="customisation-preview" aria-hidden="true">
+                <span class="customisation-preview-dot"></span>
+                <span class="customisation-preview-text">Aa</span>
+                <span class="customisation-preview-bubble">Your bubble</span>
+                <span class="customisation-preview-link">Accent link</span>
+              </div>
+              <div id="customisationGroups"></div>
+              <div class="customisation-actions">
+                <button type="button" id="customisationReset" class="profile-secondary-btn">Reset to defaults</button>
+                <p id="customisationMessage" class="field-feedback" role="status" aria-live="polite"></p>
+              </div>
+            </section>
+
             <div class="profile-submit-bar">
               <button id="saveProfileBtn" type="submit" class="profile-save-btn">Save profile</button>
               <p id="profileSaveMessage" class="profile-save-message" role="status" aria-live="polite"></p>
@@ -222,8 +238,8 @@
 
   <footer class="wrap site-footer-update" data-site-footer></footer>
 
-  <script type="module" src="scripts/nav.js?v=20261221-semantic297"></script>
-  <script type="module" src="scripts/profile.js?v=20261221-semantic297"></script>
+  <script type="module" src="scripts/nav.js?v=20261221-custom298"></script>
+  <script type="module" src="scripts/profile.js?v=20261221-custom298"></script>
 
 </body>
 </html>

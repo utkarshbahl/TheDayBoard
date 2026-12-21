@@ -48,11 +48,11 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 
 /* Doodle wallpaper as-is: one full-screen image, no tile, no blur (dark = uploaded, light = similar) */
-:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-semantic297");--wallpaper-size:cover}
-html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-semantic297")}
+:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-custom298");--wallpaper-size:cover}
+html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-custom298")}
 /* Per-user wallpaper presets: one token set, light + dusk variants. */
-:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261221-semantic297") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
-html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261221-semantic297") center/cover}
+:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261221-custom298") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
+html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261221-custom298") center/cover}
 html[data-wallpaper="plain"]{--wallpaper-image:none}
 html[data-wallpaper="sky"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
 html[data-wallpaper="sage"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
@@ -62,3 +62,27 @@ html[data-wallpaper="blush"]{--wallpaper-image:linear-gradient(160deg,color-mix(
 /* Home service cards: reserved title/description lines so every card shares one baseline */
 :root{--service-title-size:clamp(19px,2.2vw,24px);--service-title-leading:1.15;--service-title-lines:2;--service-desc-size:var(--text-base);--service-desc-leading:1.45;--service-desc-lines:2;--service-desc-gap:6px}
 @media(max-width:700px){:root{--service-title-size:var(--text-xl);--service-desc-size:10.5px;--service-desc-leading:1.35;--service-desc-lines:3}}
+
+/* Per-user customisation: html[data-*] overrides of the SAME central
+   tokens (accent/glass/corners/text/spacing/glow/motion). Defaults are
+   the base tokens above, so no attribute = current look. */
+html[data-accent="blue"]{--accent:var(--brand-blue);--sky-deep:var(--brand-blue);--on-glass-accent:var(--brand-blue);--bubble-mine-bg:var(--brand-blue)}
+html[data-accent="sky"]{--accent:color-mix(in srgb,var(--brand-sky) 55%,var(--brand-blue));--sky-deep:color-mix(in srgb,var(--brand-sky) 55%,var(--brand-blue));--on-glass-accent:color-mix(in srgb,var(--brand-sky) 55%,var(--brand-blue));--bubble-mine-bg:color-mix(in srgb,var(--brand-sky) 55%,var(--brand-blue))}
+html[data-accent="mono"]{--accent:var(--brand-ink);--sky-deep:var(--brand-ink);--on-glass-accent:var(--brand-ink);--bubble-mine-bg:var(--brand-ink);--bubble-mine-ink:var(--brand-paper)}
+html[data-theme="dusk"][data-accent="mono"]{--accent:var(--brand-paper);--sky-deep:var(--brand-paper);--on-glass-accent:var(--brand-paper);--bubble-mine-bg:var(--brand-paper);--bubble-mine-ink:var(--brand-ink)}
+html[data-glass="clear"]{--glass-fill:linear-gradient(180deg,rgba(var(--brand-paper-rgb),.58),rgba(var(--brand-paper-rgb),.50));--glass-blur:blur(44px) saturate(1.5)}
+html[data-theme="dusk"][data-glass="clear"]{--glass-fill:linear-gradient(180deg,rgba(var(--brand-ink-rgb),.62),rgba(var(--brand-ink-rgb),.56))}
+html[data-glass="solid"]{--glass-fill:linear-gradient(180deg,rgba(var(--brand-paper-rgb),.96),rgba(var(--brand-paper-rgb),.93));--glass-blur:blur(18px) saturate(1.2)}
+html[data-theme="dusk"][data-glass="solid"]{--glass-fill:linear-gradient(180deg,rgba(var(--brand-ink-rgb),.97),rgba(var(--brand-ink-rgb),.95))}
+html[data-corners="round"]{--radius-sm:18px;--radius-md:26px;--radius-lg:36px;--radius-xl:46px;--md-radius-small:20px;--md-radius-medium:30px;--md-radius-large:40px;--bubble-radius:28px}
+html[data-corners="less"]{--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:20px;--md-radius-small:10px;--md-radius-medium:14px;--md-radius-large:18px;--bubble-radius:16px}
+html[data-text="compact"]{--text-xs:9px;--text-sm:10px;--text-base:11px;--text-md:12px;--text-body:13px;--text-lg:14px;--text-xl:16px;--text-2xl:19px;--text-3xl:24px;--text-hero:48px}
+html[data-text="large"]{--text-xs:11px;--text-sm:12.5px;--text-base:13.5px;--text-md:15px;--text-body:16px;--text-lg:17px;--text-xl:20px;--text-2xl:24px;--text-3xl:32px;--text-hero:64px}
+html[data-spacing="compact"]{--card-pad:var(--space-4);--card-pad-mobile:var(--space-3);--card-gap:var(--space-3);--section-gap:var(--space-6)}
+html[data-spacing="comfy"]{--card-pad:var(--space-8);--card-pad-mobile:var(--space-6);--card-gap:var(--space-8);--section-gap:var(--space-12)}
+html[data-glow="off"]{--glass-shadow:none;--glass-shadow-hover:none;--nav-shadow:none;--nav-glass-shadow:none}
+html[data-glow="soft"]{--glass-glow:color-mix(in srgb,var(--ink) 5%,transparent);--glass-depth:color-mix(in srgb,var(--ink) 6%,transparent)}
+html[data-glow="strong"]{--glass-glow:color-mix(in srgb,var(--ink) 18%,transparent);--glass-depth:color-mix(in srgb,var(--ink) 22%,transparent);--glass-shadow:0 0 14px var(--glass-glow),0 0 44px var(--glass-depth);--nav-shadow:0 0 14px var(--glass-glow),0 0 44px var(--glass-depth)}
+html[data-motion="gentle"]{--transition-fast:.25s;--transition-base:.35s;--transition-slow:.5s;--motion-fast:180ms;--motion-base:300ms;--motion-page:450ms;--hover-lift:-1px;--tap-scale:.99;--page-enter-shift:4px}
+html[data-motion="off"]{--transition-fast:0s;--transition-base:0s;--transition-slow:0s;--motion-fast:0ms;--motion-base:0ms;--motion-page:0ms;--hover-lift:0px;--tap-scale:1;--card-tap-scale:1;--page-enter-shift:0px}
+html[data-motion="off"]{scroll-behavior:auto}

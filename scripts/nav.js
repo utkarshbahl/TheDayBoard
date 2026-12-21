@@ -1,18 +1,19 @@
 import "./site-chrome.js?v=1";
 import "./section-visibility.js?v=20261219-live";
-import "./brand.js?v=20261221-semantic297";
+import "./brand.js?v=20261221-custom298";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-semantic297";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-semantic297";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-custom298";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-custom298";
 import {
   clearCachedProfile,
   getInitials,
   isSafeAvatarUrl,
+  applyCustomisation,
   applyWallpaperTheme,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261221-username-labels";
+} from "./profile-utils.js?v=20261221-custom298";
 
 const THEME_KEY = "lnmiit-theme";
 const THEME_ENABLED_CACHE_KEY = "dayboard-theme-enabled";
@@ -30,7 +31,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261221-semantic297").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261221-custom298").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -42,13 +43,13 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261221-semantic297").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261221-custom298").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261221-semantic297").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261221-custom298").catch(() => null); });
 
 
 const getUserName = (session, profile = null) => {
@@ -570,6 +571,7 @@ async function syncUserProfile(supabase, session) {
   mountPushNotifications(session);
   if (!session) {
     applyWallpaperTheme("doodle");
+    applyCustomisation(null);
     clearCachedProfile();
     updateSignInState(null, null);
     personalizeUserInterface(null, null);
@@ -580,18 +582,21 @@ async function syncUserProfile(supabase, session) {
 
   const cached = readCachedProfile(session.user.id);
   if (cached?.wallpaper_theme) applyWallpaperTheme(cached.wallpaper_theme);
+  if (cached?.customisation) applyCustomisation(cached.customisation);
   updateSignInState(session, cached);
   personalizeUserInterface(session, cached);
 
   const { data, error } = await supabase
     .from("user_profiles")
-    .select("id, display_name, username, avatar_url, wallpaper_theme, updated_at")
+    .select("id, display_name, username, avatar_url, wallpaper_theme, customisation, updated_at")
     .eq("id", session.user.id)
     .maybeSingle();
 
   if (error || !data) return;
-  const { data: wallpaperSetting } = await supabase.from("site_settings").select("value").eq("key", "wallpaper_themes_enabled").maybeSingle();
-  applyWallpaperTheme(wallpaperSetting?.value === "false" ? "doodle" : data.wallpaper_theme);
+  const { data: featureSettings } = await supabase.from("site_settings").select("key, value").in("key", ["wallpaper_themes_enabled", "customisation_enabled"]);
+  const featureSetting = Object.fromEntries((featureSettings ?? []).map((row) => [row.key, row.value]));
+  applyWallpaperTheme(featureSetting.wallpaper_themes_enabled === "false" ? "doodle" : data.wallpaper_theme);
+  applyCustomisation(featureSetting.customisation_enabled === "false" ? null : data.customisation);
   writeCachedProfile(session.user.id, data);
   updateSignInState(session, data);
   personalizeUserInterface(session, data);
@@ -599,6 +604,7 @@ async function syncUserProfile(supabase, session) {
 
 window.addEventListener("dayboard:profile-updated", (event) => {
   if (!activeNavSession || !event.detail) return;
+  if (event.detail.customisation) applyCustomisation(event.detail.customisation);
   updateSignInState(activeNavSession, event.detail);
   personalizeUserInterface(activeNavSession, event.detail);
 });

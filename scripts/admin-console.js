@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-semantic297";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-semantic297";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-custom298";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-custom298";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-semantic297";
+} from "./site-sections.js?v=20261221-custom298";
 import {
   getInitials,
   identityLabel,
@@ -17,7 +17,7 @@ import {
   validateDisplayName,
   validateUsername,
 } from "./profile-utils.js?v=20261221-username-labels";
-import "./brand.js?v=20261221-semantic297";
+import "./brand.js?v=20261221-custom298";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
 import { TABLES, EXTERNAL_URLS, LIMITS, LISTENING } from "./config.js";
@@ -442,8 +442,9 @@ const FEATURE_PANELS = [
   { id: "home", label: "Home Page", blurb: "Home dashboard and first-visit experience.", toggles: [
     ["home_dashboard_enabled", "Campus dashboard", "Show the live meal / bus / laundry dashboard on Home."],
   ]},
-  { id: "wallpaper", label: "Wallpaper Themes", blurb: "Per-user preset wallpapers chosen in Profile.", toggles: [
+  { id: "wallpaper", label: "Wallpaper & Customisation", blurb: "Per-user wallpaper presets and Make-it-yours choices in Profile.", toggles: [
     ["wallpaper_themes_enabled", "Wallpaper themes enabled", "Let each user pick a preset wallpaper in Profile. Off returns everyone to Doodle."],
+    ["customisation_enabled", "Customisation enabled", "Let each user play with accent, glass, corners, text, spacing, glow and motion in Profile. Off returns everyone to defaults."],
   ]},
 ];
 
@@ -542,11 +543,21 @@ async function loadFeaturePanel(id) {
   const message = byId(`featureMessage-${id}`);
   try {
     if (id === "wallpaper") {
-      const { data: stats } = await supabase.rpc("admin_wallpaper_theme_stats");
-      if (Array.isArray(stats) && message) {
-        message.textContent = stats.length
-          ? `In use: ${stats.map((row) => `${row.wallpaper_theme} ${row.users}`).join(" · ")}`
+      const [{ data: stats }, { data: customStats }] = await Promise.all([
+        supabase.rpc("admin_wallpaper_theme_stats"),
+        supabase.rpc("admin_customisation_stats"),
+      ]);
+      if (message) {
+        const wallpaperLine = Array.isArray(stats) && stats.length
+          ? `Wallpapers: ${stats.map((row) => `${row.wallpaper_theme} ${row.users}`).join(" · ")}`
           : "No wallpaper choices saved yet.";
+        const defaults = { accent: "default", glass: "balanced", corners: "soft", text: "default", spacing: "default", glow: "default", motion: "full" };
+        const played = (Array.isArray(customStats) ? customStats : [])
+          .filter((row) => defaults[row.setting] !== row.choice);
+        const customLine = played.length
+          ? `Customised: ${played.map((row) => `${row.setting} ${row.choice} ${row.users}`).join(" · ")}`
+          : "Customisation: everyone on defaults.";
+        message.textContent = `${wallpaperLine} ${customLine}`;
       }
     }
     const keys = config.toggles.map(([key]) => key);

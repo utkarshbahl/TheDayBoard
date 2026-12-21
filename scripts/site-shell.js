@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-semantic297" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-semantic297" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-semantic297" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-custom298" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-custom298" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-custom298" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -23,7 +23,7 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261221-semantic297";
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261221-custom298";
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -65,6 +65,13 @@
     }
     root.dataset.theme = theme;
     try { const w = localStorage.getItem("thedayboard-wallpaper-theme-v1"); if (["doodle","plain","sky","sage","blush"].includes(w)) root.dataset.wallpaper = w; } catch {}
+    // Per-user customisation pre-paint (mirrors CUSTOMISATION_GROUPS in
+    // scripts/config.js; keep in sync) so choices never flash.
+    try {
+      const c = JSON.parse(localStorage.getItem("thedayboard-customisation-v1") || "null");
+      const allowed = { accent:["default","blue","sky","mono"], glass:["clear","balanced","solid"], corners:["less","soft","round"], text:["compact","default","large"], spacing:["compact","default","comfy"], glow:["off","soft","default","strong"], motion:["full","gentle","off"] };
+      if (c && typeof c === "object") for (const k of Object.keys(allowed)) if (allowed[k].includes(c[k])) root.dataset[k] = c[k];
+    } catch {}
     // Paint the page background before CSS loads so the status-bar /
     // Dynamic Island strip never starts black in dusk (or white in light).
     root.style.backgroundColor = THEME_COLORS[theme];
@@ -149,10 +156,10 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-semantic297">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-semantic297">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-semantic297">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-semantic297">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-custom298">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-custom298">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-custom298">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-custom298">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
