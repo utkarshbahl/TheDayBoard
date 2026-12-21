@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-games311" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-games311" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-games311" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-navcaps312" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-navcaps312" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-navcaps312" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -23,7 +23,7 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261221-games311";
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261221-navcaps312";
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -126,7 +126,7 @@
     const SITE_ORIGIN = location.origin;
     const cleanPath = location.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "") || "/";
     const pageUrl = `${SITE_ORIGIN}${cleanPath}`;
-    const shareImage = `${SITE_ORIGIN}/api/app-icon?size=512&v=20261221-games311`;
+    const shareImage = `${SITE_ORIGIN}/api/app-icon?size=512&v=20261221-navcaps312`;
     const escAttr = (value) => String(value).replace(/"/g, "&quot;");
     const pageTitle = escAttr(document.title);
     const pageDescription = escAttr(document.querySelector('meta[name="description"]')?.content || "");
@@ -148,8 +148,8 @@
         `<meta name="color-scheme" content="${document.documentElement.dataset.theme === "dusk" ? "dark" : "light"}">` +
         (document.querySelector('link[rel="apple-touch-icon"]') ? "" :
           `<link rel="icon" href="${ICON}" type="image/svg+xml">` +
-          `<link rel="icon" href="/api/app-icon?size=192&v=20261221-games311" type="image/png" sizes="192x192">` +
-          `<link rel="apple-touch-icon" sizes="180x180" href="/api/app-icon?size=180&v=20261221-games311">`) +
+          `<link rel="icon" href="/api/app-icon?size=192&v=20261221-navcaps312" type="image/png" sizes="192x192">` +
+          `<link rel="apple-touch-icon" sizes="180x180" href="/api/app-icon?size=180&v=20261221-navcaps312">`) +
         seoTags +
         `<meta name="apple-mobile-web-app-title" content="${SITE_NAME}">` +
         `<link rel="preconnect" href="https://fonts.googleapis.com">` +
@@ -157,10 +157,10 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-games311">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-games311">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-games311">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-games311">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-navcaps312">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-navcaps312">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-navcaps312">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-navcaps312">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();

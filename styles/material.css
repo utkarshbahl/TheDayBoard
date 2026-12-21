@@ -2007,8 +2007,8 @@ body,.staff-page{background:var(--brand-clear) !important}
 html body .dayboard-quick-nav a,html body .dayboard-quick-nav a:hover,html body .dayboard-quick-nav a:active,html body .dayboard-quick-nav a[aria-current="page"]{background:var(--brand-clear);border-color:var(--brand-clear);box-shadow:none;outline:none}
 html body .dayboard-quick-nav a:focus-visible{background:var(--brand-clear);outline:var(--focus-ring-width) solid var(--sky-deep);outline-offset:calc(var(--space-1) / -2)}
 
-/* Top nav tabs: all capital (central token) */
-html body .nav-links a{text-transform:var(--nav-tab-transform)}
+/* Nav section names: all capital everywhere (one central token) */
+html body .nav-links a,html body .campus-nav-link,html body .campus-dropdown-label,html body .dayboard-quick-nav .dayboard-nav-label{text-transform:var(--nav-tab-transform)}
 /* Wallpaper preset picker (Profile personal + Admin default; central tokens only) */
 .wallpaper-theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--space-12) * 2),1fr));gap:var(--space-3)}
 .wallpaper-theme-choice{display:grid;gap:var(--space-2);padding:var(--space-2);border:var(--border-width) solid var(--line);border-radius:var(--radius-md);background:var(--glass-fill);color:var(--ink);font:700 var(--text-sm) var(--font-sans);cursor:pointer;text-align:center}
