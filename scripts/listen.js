@@ -66,8 +66,6 @@ async function init() {
   else if (profile?.username) displayName = `@${profile.username}`;
 
   let room = null, queue = [], messages = [], playedHistory = [], skipVotes = [], members = [], channel = null, player = null, playerReady = false;
-  let callChannel = null, localMedia = null, callJoined = false, micEnabled = true, cameraEnabled = true;
-  const callPeers = new Map();
   let joiningCode = null, creatingRoom = false, enterSeq = 0;
   let myRoom = null, myRoomMembers = 0, lobbyTimer = null, lobbyRefreshing = false; // host's one active room, if any
   // Session storage survives internal navigation and refresh in this
@@ -478,18 +476,6 @@ async function init() {
               <button class="listen-btn listen-btn-primary" type="submit">Send</button>
             </form>
           </section>
-          <section class="listen-call-panel" data-call-panel aria-label="Room video call">
-            <h3 class="listen-chat-title">Room call</h3>
-            <div class="listen-call-tiles" data-call-tiles></div>
-            <p class="listen-status listen-call-status" data-call-status role="status">Join the call to share your camera and microphone.</p>
-            <div class="listen-call-controls">
-              <button type="button" class="listen-btn listen-btn-primary" data-call-join>Join call</button>
-              <button type="button" class="listen-btn" data-call-mic hidden>Mute mic</button>
-              <button type="button" class="listen-btn" data-call-camera hidden>Turn camera off</button>
-              <button type="button" class="listen-btn" data-call-leave hidden>Leave call</button>
-            </div>
-            <p class="listen-call-note">Media is sent peer-to-peer, not saved by Jam. Call availability depends on your network.</p>
-          </section>
         </aside>
       </div>
     </section>`;
@@ -502,10 +488,6 @@ async function init() {
     root.querySelector("[data-end]")?.addEventListener("click", () => void endRoom());
     root.querySelector("[data-clear-queue]")?.addEventListener("click", () => void clearQueue());
     root.querySelector("[data-shuffle]")?.addEventListener("click", () => void shuffleQueue());
-    root.querySelector("[data-call-join]")?.addEventListener("click", () => void joinCall());
-    root.querySelector("[data-call-mic]")?.addEventListener("click", () => void toggleCallTrack("audio"));
-    root.querySelector("[data-call-camera]")?.addEventListener("click", () => void toggleCallTrack("video"));
-    root.querySelector("[data-call-leave]")?.addEventListener("click", () => void leaveCall());
     root.querySelector("[data-add]")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const action = e.submitter?.dataset.action ?? "queue";
@@ -542,7 +524,6 @@ async function init() {
       const form = e.target;
       if (await sendMessage(new FormData(form).get("text").toString())) form.reset();
     });
-    renderCallParticipants();
     renderRoomState(); renderQueue(); renderMessages(); renderMembers(); renderHistory();
   }
 
@@ -573,23 +554,12 @@ async function init() {
       return;
     }
     const nowMeta = `<div class="listen-now">${trackMetaHtml(room)}</div>`;
-    const playerActions = `<div class="listen-player-actions"><button type="button" class="listen-player-action" data-player-call hidden>See room</button></div>`;
-    const bindPlayerActions = () => {
-      const callButton = now.querySelector("[data-player-call]");
-      if (callButton) {
-        callButton.onclick = () => root.querySelector("[data-call-panel]")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        callButton.textContent = "See room";
-        callButton.hidden = !callJoined;
-        callButton.setAttribute("aria-pressed", String(callJoined));
-      }
-    };
     if (room.provider === "youtube") {
-      if (!now.querySelector("#listenPlayer")) now.innerHTML = `${nowMeta}<div class="listen-player-stage" data-player-stage><div class="listen-player" data-player-shell><div id="listenPlayer"></div>${playerActions}</div></div>`;
+      if (!now.querySelector("#listenPlayer")) now.innerHTML = `${nowMeta}<div class="listen-player-stage" data-player-stage><div class="listen-player" data-player-shell><div id="listenPlayer"></div></div></div>`;
       else {
         const meta = now.querySelector(".listen-now");
         if (meta) meta.innerHTML = trackMetaHtml(room);
       }
-      bindPlayerActions();
       if (window.YT?.Player) createPlayer();
       else loadYouTubeApi();
       if (playerReady && player?.getVideoData?.().video_id !== room.video_id) loadVideo();
@@ -626,295 +596,6 @@ async function init() {
       if (seek && duration && document.activeElement !== seek)
         seek.value = String(Math.min(100, (expectedPosition() / duration) * 100));
     }, LISTENING.clockMs);
-  }
-
-  function setCallStatus(message) {
-    const status = root.querySelector("[data-call-status]");
-    if (status) status.textContent = message;
-  }
-
-  function renderCallParticipants() {
-    const tiles = root.querySelector("[data-call-tiles]");
-    if (!tiles) return;
-    const participants = [];
-    if (localMedia) participants.push({
-      userId: user.id, name: displayName, stream: localMedia,
-      camera: cameraEnabled, mic: micEnabled, local: true,
-    });
-    for (const [userId, peer] of callPeers) participants.push({
-      userId, name: peer.name, stream: peer.stream,
-      camera: peer.camera !== false, mic: peer.mic !== false, local: false,
-    });
-    tiles.innerHTML = participants.map((participant, index) => `
-      <article class="listen-call-tile${participant.camera ? "" : " is-camera-off"}">
-        <video data-call-video="${index}" autoplay playsinline ${participant.local ? "muted" : ""} ${participant.local && !participant.camera ? "hidden" : ""}></video>
-        <span class="listen-call-placeholder" ${participant.camera ? "hidden" : ""}>${esc(participant.name)} · Camera off</span>
-        <span class="listen-call-name">${esc(participant.name)}${participant.local ? " (you)" : ""} · ${participant.mic ? "Mic on" : "Muted"}</span>
-      </article>`).join("");
-    participants.forEach((participant, index) => {
-      const video = tiles.querySelector(`[data-call-video="${index}"]`);
-      if (video && participant.stream) {
-        video.srcObject = participant.stream;
-        void video.play().catch(() => {});
-      }
-    });
-    const join = root.querySelector("[data-call-join]");
-    const mic = root.querySelector("[data-call-mic]");
-    const camera = root.querySelector("[data-call-camera]");
-    const leave = root.querySelector("[data-call-leave]");
-    const inCall = callJoined;
-    if (join) join.hidden = Boolean(localMedia) || inCall;
-    if (mic) { mic.hidden = !inCall; mic.textContent = micEnabled ? "Mute mic" : "Unmute mic"; }
-    if (camera) { camera.hidden = !inCall; camera.textContent = cameraEnabled ? "Turn camera off" : "Turn camera on"; }
-    if (leave) leave.hidden = !inCall;
-    const callButton = root.querySelector("[data-player-call]");
-    if (callButton) {
-      callButton.textContent = "See room";
-      callButton.hidden = !inCall;
-      callButton.setAttribute("aria-pressed", String(inCall));
-    }
-  }
-
-  async function sendCallSignal(to, type, value) {
-    if (!callChannel) return;
-    try {
-      const status = await callChannel.send({
-        type: "broadcast", event: "call-signal",
-        payload: { from: user.id, to, type, value },
-      });
-      if (status !== "ok") setCallStatus("Call signaling failed. Check your connection and rejoin.");
-    } catch (error) {
-      console.error("Jam call signaling failed", error);
-      setCallStatus("Call signaling failed. Check your connection and rejoin.");
-    }
-  }
-
-  function createCallPeer(peerId, name, initiate) {
-    if (callPeers.has(peerId)) return callPeers.get(peerId);
-    const connection = new RTCPeerConnection({
-      iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-    });
-    const peer = {
-      connection, name, stream: new MediaStream(), pendingCandidates: [],
-      camera: true, mic: true,
-    };
-    callPeers.set(peerId, peer);
-    for (const track of localMedia.getTracks())
-      connection.addTrack(track, localMedia);
-    connection.onicecandidate = (event) => {
-      if (event.candidate) void sendCallSignal(peerId, "candidate", event.candidate.toJSON());
-    };
-    connection.ontrack = (event) => {
-      const incomingTracks = event.streams[0]?.getTracks() ?? [event.track];
-      for (const track of incomingTracks) {
-        if (!peer.stream.getTracks().some((current) => current.id === track.id))
-          peer.stream.addTrack(track);
-      }
-      renderCallParticipants();
-    };
-    connection.onconnectionstatechange = () => {
-      if (connection.connectionState === "failed") {
-        setCallStatus(`Could not connect to ${peer.name}. Check network or camera permissions.`);
-      }
-      renderCallParticipants();
-    };
-    renderCallParticipants();
-    if (initiate) {
-      void (async () => {
-        try {
-          const offer = await connection.createOffer();
-          await connection.setLocalDescription(offer);
-          await sendCallSignal(peerId, "offer", connection.localDescription.toJSON());
-        } catch (error) {
-          console.error("Jam call offer failed", error);
-          setCallStatus(`Could not start a call with ${name}.`);
-        }
-      })();
-    }
-    return peer;
-  }
-
-  async function reconcileCallPeers() {
-    if (!callChannel || !localMedia) return;
-    const presence = Object.values(callChannel.presenceState()).flat();
-    const peers = new Map(presence
-      .filter((person) => person.userId && person.userId !== user.id)
-      .map((person) => [person.userId, person]));
-    for (const [peerId, peer] of callPeers) {
-      if (!peers.has(peerId)) {
-        peer.connection.close();
-        callPeers.delete(peerId);
-      }
-    }
-    for (const [peerId, person] of peers) {
-      const peer = callPeers.get(peerId);
-      if (peer) {
-        peer.name = person.name || "Room member";
-        peer.camera = person.camera !== false;
-        peer.mic = person.microphone !== false;
-      } else {
-        createCallPeer(peerId, person.name || "Room member", user.id.localeCompare(peerId) < 0);
-      }
-    }
-    renderCallParticipants();
-    setCallStatus(callPeers.size
-      ? `${callPeers.size} ${callPeers.size === 1 ? "person" : "people"} in the call.`
-      : "You’re in the call. Waiting for others to join.");
-  }
-
-  async function handleCallSignal(payload) {
-    if (!localMedia || !payload || payload.to !== user.id || !payload.from || payload.from === user.id) return;
-    const person = Object.values(callChannel.presenceState()).flat()
-      .find((entry) => entry.userId === payload.from);
-    if (!person) return;
-    const peer = callPeers.get(payload.from)
-      || createCallPeer(payload.from, person?.name || "Room member", false);
-    try {
-      if (payload.type === "offer" && payload.value?.type === "offer") {
-        await peer.connection.setRemoteDescription(payload.value);
-        for (const candidate of peer.pendingCandidates.splice(0))
-          await peer.connection.addIceCandidate(candidate);
-        const answer = await peer.connection.createAnswer();
-        await peer.connection.setLocalDescription(answer);
-        await sendCallSignal(payload.from, "answer", peer.connection.localDescription.toJSON());
-      } else if (payload.type === "answer" && payload.value?.type === "answer") {
-        await peer.connection.setRemoteDescription(payload.value);
-        for (const candidate of peer.pendingCandidates.splice(0))
-          await peer.connection.addIceCandidate(candidate);
-      } else if (payload.type === "candidate" && payload.value) {
-        if (peer.connection.remoteDescription)
-          await peer.connection.addIceCandidate(payload.value);
-        else peer.pendingCandidates.push(payload.value);
-      }
-    } catch (error) {
-      console.error("Jam call signal failed", error);
-      setCallStatus(`Could not connect to ${peer.name}. Please leave and rejoin the call.`);
-    }
-  }
-
-  async function joinCall() {
-    if (!room || localMedia) return;
-    const code = room.code;
-    if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === "undefined") {
-      setCallStatus("Video calls are not supported by this browser.");
-      return;
-    }
-    if (!await heartbeatMember()) {
-      setCallStatus("Could not verify your room membership. Check your connection and try again.");
-      return;
-    }
-    setCallStatus("Requesting camera and microphone permission…");
-    try {
-      localMedia = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
-    } catch (error) {
-      console.warn("Jam call media permission was not granted", error);
-      setCallStatus(error.name === "NotAllowedError"
-        ? "Allow camera and microphone access in your browser to join the call."
-        : "Could not start your camera and microphone. Check your devices and permissions.");
-      return;
-    }
-    if (!room || room.code !== code) {
-      localMedia.getTracks().forEach((track) => track.stop());
-      localMedia = null;
-      return;
-    }
-    micEnabled = true;
-    cameraEnabled = true;
-    renderCallParticipants();
-    setCallStatus("Connecting to room call…");
-    let finishSubscription;
-    const subscribed = new Promise((resolve) => {
-      const timer = setTimeout(() => resolve(false), LISTENING.joinTimeoutMs);
-      finishSubscription = (value) => { clearTimeout(timer); resolve(value); };
-    });
-    const newChannel = supabase.channel(`jam-call-${code}`, {
-      config: { private: true, presence: { key: user.id } },
-    });
-    callChannel = newChannel;
-    newChannel
-      .on("broadcast", { event: "call-signal" }, ({ payload }) => void handleCallSignal(payload))
-      .on("presence", { event: "sync" }, () => void reconcileCallPeers())
-      .subscribe(async (state) => {
-        if (state === "SUBSCRIBED") {
-          try {
-            if (callChannel !== newChannel) return;
-            await newChannel.track(callPresencePayload());
-            finishSubscription(true);
-          } catch (error) {
-            console.error("Jam call presence failed", error);
-            finishSubscription(false);
-          }
-        } else if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(state)) {
-          finishSubscription(false);
-        }
-      });
-    if (!await subscribed) {
-      await leaveCall();
-      setCallStatus("Could not join the room call. Check your connection and try again.");
-      return;
-    }
-    callJoined = true;
-    renderCallParticipants();
-    await reconcileCallPeers();
-  }
-
-  function callPresencePayload() {
-    return {
-      userId: user.id,
-      name: displayName,
-      camera: cameraEnabled,
-      microphone: micEnabled,
-    };
-  }
-
-  async function updateCallPresence() {
-    if (!callChannel) return false;
-    try {
-      const result = await callChannel.track(callPresencePayload());
-      if (result !== "ok") {
-        setCallStatus("Your call controls changed, but room status could not sync.");
-        return false;
-      }
-      return true;
-    } catch (error) {
-      console.error("Jam call controls failed to sync", error);
-      setCallStatus("Your call controls changed, but room status could not sync.");
-      return false;
-    }
-  }
-
-  async function toggleCallTrack(kind) {
-    if (!localMedia) return;
-    const isAudio = kind === "audio";
-    const track = localMedia.getTracks().find((item) => item.kind === kind);
-    if (!track) return;
-    track.enabled = !track.enabled;
-    if (isAudio) micEnabled = track.enabled;
-    else cameraEnabled = track.enabled;
-    renderCallParticipants();
-    await updateCallPresence();
-  }
-
-  async function leaveCall() {
-    const oldChannel = callChannel;
-    callChannel = null;
-    callJoined = false;
-    for (const peer of callPeers.values()) peer.connection.close();
-    callPeers.clear();
-    if (localMedia) localMedia.getTracks().forEach((track) => track.stop());
-    localMedia = null;
-    micEnabled = true;
-    cameraEnabled = true;
-    renderCallParticipants();
-    setCallStatus("You left the call.");
-    if (oldChannel) {
-      try {
-        await oldChannel.untrack();
-        await oldChannel.unsubscribe();
-      } catch (error) {
-        console.error("Jam call cleanup failed", error);
-      }
-    }
   }
 
   const syncStateKey = () => room ? `${room.code}|${room.track_url}|${room.is_playing}|${room.state_updated_at}` : null;
@@ -1417,7 +1098,6 @@ async function init() {
 
   async function leave(message) {
     clearSavedRoomCode();
-    if (callChannel || localMedia) await leaveCall();
     clearInterval(driftTimer); clearInterval(clockTimer); clearInterval(memberTimer);
     if (room && !message) {
       // Leaving removes presence; if the host leaves, the next present
@@ -1439,7 +1119,6 @@ async function init() {
   // by manual Leave/End above.
   window.addEventListener("pagehide", () => {
     if (room) saveRoomCode(room.code);
-    if (callChannel || localMedia) void leaveCall();
   });
   window.addEventListener("pageshow", (event) => {
     if (!event.persisted) return;
