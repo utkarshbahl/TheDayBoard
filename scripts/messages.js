@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-kbd303";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-stable304";
 import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-username-labels";
 import { TABLES } from "./config.js";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
@@ -27,6 +27,7 @@ if (list) {
   const attachmentName = document.querySelector("#attachmentName");
   let renderedConversationId = null;
   let sendInProgress = false;
+  const recentlySentIds = new Map(); // id -> sent-at ms; a refresh that raced the insert must never delete the just-sent bubble
   let canSendMessages = false;
   const resizeComposer = () => {
     body.style.height = "auto";
@@ -915,6 +916,9 @@ if (list) {
       .map((bubble) => [bubble.dataset.messageId, bubble]));
     existingMessages.forEach((bubble, id) => {
       const timestamp = bubble.querySelector("time")?.dateTime;
+      const justSentAt = recentlySentIds.get(id);
+      if (justSentAt && Date.now() - justSentAt < 60000 && !messageIds.has(id)) return; // fetch raced the insert; keep the bubble, next refresh reconciles
+      if (justSentAt && messageIds.has(id)) recentlySentIds.delete(id);
       if (!messageIds.has(id) && (!oldestLoadedAt || timestamp >= oldestLoadedAt)) {
         bubble.remove();
         existingMessages.delete(id);
@@ -935,9 +939,17 @@ if (list) {
       }
       const pendingBubble = thread.querySelector(".message-bubble[data-pending='true']");
       if (pendingBubble?.classList.contains("is-mine") && pendingBubble.querySelector("p").textContent === message.body) {
-        const promotedBubble = createMessageBubble(message, false, peerLastReadAt);
-        pendingBubble.replaceWith(promotedBubble);
-        existingMessages.set(id, promotedBubble);
+        // Promote the optimistic bubble in place — replacing the node
+        // made the sent message vanish and reappear.
+        pendingBubble.removeAttribute("data-pending");
+        pendingBubble.dataset.messageId = id;
+        const attachmentState = (message.attachments || []).map((file) => file.attachment_path).join(",") || message.attachment_path || "";
+        pendingBubble.dataset.sourceState = `${message.body}|${message.edited_at || ""}|${message.deleted_at || ""}|${attachmentState}`;
+        const pendingTime = pendingBubble.querySelector("time");
+        if (pendingTime) { pendingTime.dateTime = message.created_at; pendingTime.textContent = new Date(message.created_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" }); }
+        setMessageReceipt(pendingBubble, Date.parse(message.created_at) <= peerLastReadAt);
+        recentlySentIds.set(id, Date.now());
+        existingMessages.set(id, pendingBubble);
         addedMessage = true;
         return;
       }
@@ -1121,12 +1133,16 @@ if (list) {
       }
       pendingBubble.removeAttribute("data-pending");
       pendingBubble.dataset.messageId = String(sentMessage.id);
-      pendingBubble.dataset.sourceState = `pending|${messageBody}`;
+      // Exact server source-state format, so the next refresh sees no
+      // change and never replaces (flickers) this bubble.
+      pendingBubble.dataset.sourceState = `${messageBody}|||${uploadedAttachments.map((item) => item.attachment_path).join(",")}`;
+      recentlySentIds.set(String(sentMessage.id), Date.now());
       const sentTime = pendingBubble.querySelector("time");
       sentTime.dateTime = sentMessage.created_at;
       sentTime.textContent = new Date(sentMessage.created_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
       setMessageReceipt(pendingBubble, false);
-      void renderThread();
+      // No renderThread here: the bubble is already correct in place.
+      // A refresh racing the insert was deleting it for a second.
       selectedAttachments = []; renderAttachmentChips();
       discardConversationDraft(conversationId);
       updateComposerState();

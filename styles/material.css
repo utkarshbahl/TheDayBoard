@@ -1809,7 +1809,7 @@ body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),b
    primary/active/destructive/constructive controls keep solid fills. */
 body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{background:var(--glass-fill);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 body .course-panel-heading,body .menu-day-header,body .route-group-header,body .schedule thead th,body .menu thead th,body .grade-tracker-table th,body .curriculum-compare-side>header,body .token-card,body .next-meal-card,body .sgpa-result,body .staff-section,body .academic-calendar,body .eatery-card-featured,body .service-card-featured,body .notice-card-featured,body .message-bubble.is-mine,body .date-tooltip{background:var(--glass-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-body .admin-modal-card,body .people-search,body .people-result,body .message-bubble,body .conversation-item,body .split-card,body .survey-card,body .club-card,body .eatery-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .admin-modal-card,body .people-search,body .people-result,body .message-bubble,body .split-card,body .survey-card,body .club-card,body .eatery-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 
 /* Overlays: clear glass, stronger blur + slight opacity for readable text */
 html body .campus-dropdown,html body .cmdk-dialog,html body .admin-modal-card,html body .crop-modal-card,html body .dayboard-message-toast,html body .dayboard-quick-nav .dayboard-nav-label,html body .date-tooltip,html body .message-actions summary,html body .message-actions button{background:var(--glass-overlay-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur-overlay);backdrop-filter:var(--glass-blur-overlay)}
@@ -1829,14 +1829,13 @@ html body .menu-day-card .menu-day-header,
 html body .route-group .route-group-header,
 html body .split-card .split-balance-row,html body .split-card .split-expense-row,
 html body .survey-card .survey-choice,
-html body .people-search .conversation-item,html body .message-bubble,
+html body .message-bubble,
 html body .admin-modal-card .admin-pulse-card,
 html body .signin-card input,html body .panel input,html body .panel select,html body .panel textarea,
 html body .split-card input,html body .split-card select,html body .split-card textarea{
   background:var(--glass-inner);border-color:var(--glass-border);
   box-shadow:var(--glass-highlight);
   -webkit-backdrop-filter:none;backdrop-filter:none}
-html body .people-search .conversation-item:hover,
 html body .survey-card .survey-choice:hover{background:var(--glass-inner-hover)}
 
 /* Concentric nested panels: outer radius = inner radius + padding */
@@ -2296,4 +2295,28 @@ html[data-theme] body .nav,html[data-theme] body .dayboard-quick-nav{background:
 /* No footer on mobile app; desktop keeps it. */
 @media(max-width:900px){
   body>footer.site-footer-update,body>footer.wrap{display:none!important}
+}
+
+/* Rows/badge stable304: conversation rows are plain list rows — no
+   bubble border, radius, fill, shadow or blur in any state. */
+html body main .conversation-list{gap:0!important}
+html body main .conversation-item,html body main .conversation-item:hover,
+html body main .conversation-item[aria-current="true"],html body main .conversation-open,
+html body main .conversation-open:hover{
+  border:0!important;border-radius:0!important;background:transparent!important;
+  background-image:none!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body main .conversation-item{border-bottom:1px solid var(--line)!important}
+html body main .conversation-item:last-child{border-bottom:0!important}
+/* Unread badge overlays the icon corner; it never takes layout space
+   or stretches the nav link. */
+html body .dayboard-quick-nav{overflow:visible}
+html body .dayboard-quick-nav a{position:relative;overflow:visible}
+html body .dayboard-quick-nav a>svg{flex:0 0 auto}
+html body .dayboard-quick-nav .dayboard-unread-badge{
+  position:absolute!important;top:-4px;right:calc(50% - 20px);z-index:3;
+  display:grid;place-items:center;min-width:19px;height:19px;margin:0;padding:0 5px;
+  box-sizing:border-box;pointer-events:none}
+@media(max-width:900px){
+  html body .dayboard-quick-nav .dayboard-unread-badge{top:0;right:calc(50% - 22px)}
 }
