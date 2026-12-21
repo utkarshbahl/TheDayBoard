@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-improve275" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-improve275" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-improve275" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-redesign" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-redesign" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-redesign" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -78,7 +78,7 @@
   // bar itself is black-translucent via static metas in every HTML
   // head (iOS reads those at install/launch; JS-injected ones were
   // ignored and left an opaque black bar over the page).
-  const THEME_COLORS = { light: "#d8d6cf", dusk: "#24262a" }; // ui-rules-ignore: theme-color literals; match --paper tokens
+  const THEME_COLORS = { light: "#e6e3da", dusk: "#1a1d21" }; // ui-rules-ignore: theme-color literals; match --paper tokens
   const syncThemeColor = () => {
     const root = document.documentElement;
     const theme = root.dataset.theme === "dusk" ? "dusk" : "light";
@@ -135,11 +135,11 @@
         `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
-        `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-premium">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-premium">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-premium">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-premium">` +
+        `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400..800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-redesign">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-redesign">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-redesign">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-redesign">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();

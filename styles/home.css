@@ -481,3 +481,45 @@ html body .campus-dashboard{padding:0;border:0;border-radius:0;background:transp
   html body .campus-dashboard{padding:0;margin-bottom:var(--space-6)}
   .dashboard-card{min-height:0;padding:var(--space-4);border-radius:var(--radius-md)}
 }
+
+/* ===== Editorial home 2026-12-21 ===== */
+html body .home-heading{align-items:flex-start;text-align:left;padding-top:var(--space-12);margin-bottom:var(--space-10)}
+html body .home-heading .section-kicker{justify-content:flex-start}
+html body .home-heading h1{font-family:var(--font-display);font-size:var(--text-hero);line-height:var(--leading-display);letter-spacing:var(--tracking-tight);margin-top:var(--space-4)}
+html body .home-subtitle{margin:var(--space-4) 0 0;font-size:var(--text-xl);color:var(--muted);max-width:34ch}
+html body .home-meta-line{flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-8);padding:var(--space-4) 0;border-top:var(--rule-width) solid var(--hairline);border-bottom:var(--rule-width) solid var(--hairline);width:100%}
+html body .weather-bubble{justify-content:flex-start;text-align:left}
+html body .weather-copy strong{font-family:var(--font-display);color:var(--ink)}
+html body .dashboard-grid{gap:var(--space-4)}
+html body .dashboard-card{padding:var(--space-6);min-height:calc(var(--card-min-height) + var(--space-8))}
+html body .dashboard-label{font-family:var(--font-mono);letter-spacing:var(--tracking-nav)}
+html body .dashboard-card strong{font-family:var(--font-display);font-size:var(--text-2xl);letter-spacing:var(--tracking-tight)}
+html body .dashboard-arrow{color:var(--motif)}
+/* Service index: editorial rows, not a card grid */
+html body .service-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--space-10);border-top:var(--rule-width) solid var(--hairline)}
+html body .service-card{display:grid;grid-template-columns:calc(var(--space-10) + var(--space-2)) 1fr auto;align-items:baseline;column-gap:var(--space-4);padding:var(--space-5) var(--space-2);background:transparent;border:0;border-bottom:var(--rule-width) solid var(--hairline);border-radius:0;box-shadow:none;min-height:0}
+html body .service-card:hover{background:var(--surface-muted);border-color:var(--hairline);box-shadow:none;transform:none}
+html body .service-number{font-family:var(--font-mono);font-size:var(--index-size);color:var(--motif);position:static}
+html body .service-card strong{font-family:var(--font-display);font-size:var(--text-xl);letter-spacing:var(--tracking-tight)}
+html body .service-card small{grid-column:2;color:var(--muted);font-size:var(--text-sm);margin-top:var(--space-1)}
+html body .service-card i{position:static;color:var(--motif);font-style:normal}
+html body .pin-service,html body .share-service{position:static;opacity:.55}
+html body .quick-access-heading{border-top:var(--rule-width) solid var(--hairline);padding-top:var(--space-5)}
+@media(max-width:900px){html body .service-grid{grid-template-columns:1fr}}
+@media(max-width:700px){
+  html body .home-heading{padding-top:var(--space-8);margin-bottom:var(--space-8)}
+  html body .home-heading h1{font-size:clamp(40px,12vw,56px)}
+  html body .home-subtitle{font-size:var(--text-lg)}
+  html body .dashboard-card{padding:var(--space-5)}
+  html body .service-card{padding:var(--space-4) var(--space-1)}
+}
+html body .service-card{position:relative;grid-template-columns:44px 1fr auto;padding-right:calc(var(--space-12) + var(--space-4))}
+html body .pin-service{position:absolute;top:var(--space-5);right:calc(var(--space-10) + var(--space-2))}
+html body .share-service{position:absolute;top:var(--space-5);right:var(--space-8)}
+html body .home-heading .section-kicker::before{content:"+";background:none;width:auto;height:auto;border-radius:0;color:var(--motif)}
+@media(max-width:700px){
+  html body .dashboard-card{display:block}
+  html body .dashboard-card strong{display:block;margin-top:var(--space-3)}
+  html body .dashboard-detail{display:block;margin-top:var(--space-2);text-align:left}
+  html body .dashboard-arrow{float:right}
+}

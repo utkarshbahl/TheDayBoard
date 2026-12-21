@@ -2044,3 +2044,54 @@ html body select:focus-visible{outline:var(--focus-ring-width) solid color-mix(i
 html body select:disabled{opacity:var(--disabled-opacity);cursor:not-allowed}
 html body select option{background:var(--surface-solid);color:var(--ink)}
 @media(max-width:700px){html body select{font-size:var(--text-input)}}
+
+/* ============================================================
+   EDITORIAL REDESIGN 2026-12-21 — premium, restrained, crafted.
+   Signature: day-grid dot motif + mono kickers + hairlines.
+   Flat surfaces, ambient depth, no glow halo, no glass soup.
+   Central tokens only; appended last so it is the final word.
+   ============================================================ */
+html body{background-color:var(--paper);background-image:radial-gradient(var(--dot-grid) 1px,transparent 1px);background-size:var(--dot-size-grid) var(--dot-size-grid);color:var(--ink);font-family:var(--font-sans);line-height:var(--leading-body)}
+html body h1,html body h2,html body h3{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-tight);line-height:1.04}
+html body .section-kicker{font-family:var(--font-mono);font-size:var(--text-xs);letter-spacing:var(--tracking-kicker);text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:var(--space-3)}
+html body .section-kicker::before{content:"+";color:var(--motif);letter-spacing:0;font-size:var(--text-md)}
+/* Nav: one solid pill, spaced mono links */
+html body .nav{background:var(--glass-fill);border:var(--rule-width) solid var(--glass-border);border-radius:var(--radius-pill);box-shadow:var(--glass-highlight),var(--nav-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+html body .nav-links a{font-family:var(--font-mono);font-size:var(--text-sm);letter-spacing:var(--tracking-nav);text-transform:uppercase;color:var(--muted)}
+html body .nav-links a:hover{color:var(--ink)}
+html body .nav-links a[aria-current="page"]{color:var(--motif)}
+html body .campus-dropdown{background:var(--glass-fill);border:var(--rule-width) solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:var(--glass-highlight),var(--glass-shadow)}
+html body .campus-dropdown-label{font-family:var(--font-mono);letter-spacing:var(--tracking-kicker);text-transform:uppercase;color:var(--muted)}
+html body .theme-toggle{background:transparent;border:var(--rule-width) solid var(--glass-border);color:var(--ink);font-family:var(--font-mono);letter-spacing:var(--tracking-nav)}
+html body .sign-in-link{background:var(--btn-bg);color:var(--btn-ink);border-radius:var(--radius-pill)}
+/* Rail / dock: solid, quiet */
+html body .dayboard-quick-nav{background:var(--glass-fill);border:var(--rule-width) solid var(--glass-border);box-shadow:var(--glass-highlight),var(--nav-shadow);-webkit-backdrop-filter:var(--rail-glass-blur);backdrop-filter:var(--rail-glass-blur)}
+html body .dayboard-quick-nav a{color:var(--muted)}
+html body .dayboard-quick-nav a[aria-current="page"]{color:var(--motif)}
+html body .dayboard-nav-label{font-family:var(--font-mono);letter-spacing:.08em;text-transform:uppercase}
+/* Surfaces: flat editorial panels */
+html body .dashboard-card,html body .service-card,html body .club-card,html body .notice-card,html body .dates-selected,html body dialog,html body .admin-modal-card,html body .cmdk-modal{background:var(--glass-fill);border:var(--rule-width) solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:none;backdrop-filter:none}
+html body .dashboard-card:hover,html body .service-card:hover,html body .club-card:hover{border-color:var(--glass-border-hover);box-shadow:var(--glass-highlight),var(--glass-shadow-hover)}
+/* Buttons: ink pill primary, hairline secondary */
+html body button{font-family:var(--font-sans)}
+html body .btn-primary,html body button[type="submit"],html body .primary-btn{background:var(--btn-bg);color:var(--btn-ink);border-radius:var(--radius-pill);border:var(--rule-width) solid transparent}
+html body input,html body textarea,html body select{background:var(--surface-solid);border:var(--rule-width) solid var(--glass-border);border-radius:var(--radius-md);color:var(--ink)}
+html body input:focus-visible,html body textarea:focus-visible,html body select:focus-visible{outline:var(--focus-ring-width) solid color-mix(in srgb,var(--motif) 40%,transparent);outline-offset:2px}
+/* Tables + lists: hairline editorial rows */
+html body table{border-collapse:collapse}
+html body th{font-family:var(--font-mono);font-size:var(--text-xs);letter-spacing:var(--tracking-nav);text-transform:uppercase;color:var(--muted);border-bottom:var(--rule-width) solid var(--hairline);text-align:left}
+html body td{border-bottom:var(--rule-width) solid var(--hairline)}
+/* Footer: hairline + cropped signature wordmark */
+html body .site-footer-update{position:relative;border-top:var(--rule-width) solid var(--hairline);font-family:var(--font-mono);font-size:var(--text-sm);letter-spacing:.06em;color:var(--muted);overflow:hidden;padding-bottom:calc(var(--space-12) * 1.6)}
+html body .site-footer-update::after{content:"TheDayBoard";position:absolute;left:0;bottom:-.32em;font-family:var(--font-display);font-weight:var(--weight-display);font-size:clamp(56px,11vw,150px);letter-spacing:var(--tracking-tight);line-height:1;color:var(--ink);opacity:.07;pointer-events:none;white-space:nowrap}
+/* Loader: quiet wordmark */
+html body .dayboard-loader{background:var(--paper)}
+html body .dayboard-loader-word{font-family:var(--font-display);letter-spacing:var(--tracking-tight);color:var(--ink)}
+@media(max-width:700px){html body .nav-links a{letter-spacing:.08em}html body .site-footer-update{padding-bottom:calc(var(--space-12) * 1.2)}}
+html body .nav .sign-in-link{background:var(--btn-bg);color:var(--btn-ink)}
+html body .section-kicker::before{background:none;width:auto;height:auto;border-radius:0}
+html body main h1{font-size:clamp(32px,4.5vw,52px)}
+html body .home-heading h1{font-size:var(--text-hero)}
+html body .site-footer-update{padding-top:var(--space-6);margin-top:var(--space-12)}
+html body .site-footer-update>*{position:relative;z-index:1}
+html body .site-footer-update::after{opacity:.05;bottom:-.18em}
