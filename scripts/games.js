@@ -1,7 +1,7 @@
 import { GAMES, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-topbar320";
-import { identityLabel } from "./profile-utils.js?v=20261221-topbar320";
+import { ensureUsername } from "./username-gate.js?v=20261221-merge321";
+import { identityLabel } from "./profile-utils.js?v=20261221-merge321";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -134,6 +134,12 @@ function showGameOverlay(game, { icon, title, name, score = "", detail = "",
     }
   }
   el.hidden = false;
+  /* The panel can be taller than the phone screen, so bring the prompt
+     itself into view — otherwise the end screen sits off-screen. */
+  el.querySelector(".game-overlay-card").scrollIntoView({
+    block: "center",
+    behavior: document.documentElement.dataset.motion === "off" ? "auto" : "smooth",
+  });
   main.focus({ preventScroll: true });
 }
 const startActions = {
@@ -720,7 +726,7 @@ function memoryFlip(card){
 $("memoryStart").addEventListener("click",memoryStart); memoryStart();
 
 /* Merge 2048 — persistent tiles so slides/merges/spawns animate */
-const merge = { tiles:[], nextId:1, score:0, moves:0, over:false, recorded:false, animating:false };
+const merge = { tiles:[], nextId:1, score:0, moves:0, over:false, recorded:false, animating:false, generation:0 };
 const mergeEls = new Map();
 function mergeValues(){ const v=Array(GAMES.mergeSize*GAMES.mergeSize).fill(0); merge.tiles.forEach((t)=>{ v[t.row*GAMES.mergeSize+t.col]=t.value; }); return v; }
 function mergeSpawn(isNew=true){
@@ -756,11 +762,16 @@ function mergeRender(){
   showBest("mergeBest",STORAGE_KEYS.gamesMergeBest);
 }
 function mergeStart(){
+  /* Bumping the generation cancels any slide still animating from the
+     previous game, so its timeout can never inject a tile (or a bogus
+     "no moves" verdict) into the fresh board. */
+  merge.generation++;
   merge.tiles=[]; merge.score=0; merge.moves=0; merge.over=false; merge.recorded=false; merge.animating=false;
   mergeSpawn(); mergeSpawn(); $("mergeStatus").textContent="Reach 2048."; mergeRender();
 }
 function mergeMove(dir){
   if(merge.over||merge.animating) return;
+  if(overlayEls.get("merge") && !overlayEls.get("merge").hidden) return;
   const n=GAMES.mergeSize, before=mergeValues().join(",");
   const horizontal=dir==="left"||dir==="right", forward=dir==="right"||dir==="down";
   const pendingMerges=[]; let gained=0;
@@ -784,7 +795,9 @@ function mergeMove(dir){
   merge.score+=gained; merge.moves++; merge.animating=true; mergeRender();
   const reduced=document.documentElement.dataset.motion==="off"||matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait=reduced?0:GAMES.mergeAnimMs;
+  const generation=merge.generation;
   setTimeout(()=>{
+    if(generation!==merge.generation) return;
     pendingMerges.forEach((m)=>{
       merge.tiles=merge.tiles.filter((t)=>!m.sources.includes(t));
       merge.tiles.push({ id:merge.nextId++, value:m.value, row:m.row, col:m.col, isNew:false, isMerged:true });
@@ -793,7 +806,13 @@ function mergeMove(dir){
     merge.animating=false;
     setBest(STORAGE_KEYS.gamesMergeBest, merge.score);
     const values=mergeValues(), top=Math.max(...values);
-    const stuck=!values.includes(0)&&!values.some((v,i)=>(i%n<n-1&&values[i+1]===v)||(i+n<n*n&&values[i+n]===v));
+    /* Lose only on a genuinely full board: every cell filled by its own
+       tile (16 tiles, 16 distinct cells, no empty cell) and no two
+       neighbours equal. An empty cell can never be a loss. */
+    const occupied=new Set(merge.tiles.map((t)=>t.row*n+t.col));
+    const stuck=merge.tiles.length===n*n&&occupied.size===n*n&&!values.includes(0)
+      &&!values.some((v,i)=>(i%n<n-1&&values[i+1]===v)||(i+n<n*n&&values[i+n]===v));
+    mergeRender();
     if(top>=GAMES.mergeTarget&&!merge.recorded){ merge.recorded=true; $("mergeStatus").textContent=`🏆 2048! Score ${merge.score} — keep going or start again.`; void recordGameEvent({game:"merge",score:merge.score,won:true});
       showEndOverlay("merge", { title: "2048! 🏆", score: String(merge.score),
         detail: "You made the 2048 tile.", altLabel: GAMES.overlay.keepGoingLabel, onAlt: () => {} }); }
@@ -801,7 +820,6 @@ function mergeMove(dir){
       showEndOverlay("merge", { title: "No moves left 🧱", score: String(merge.score),
         detail: `Top tile ${top}. The board is full and nothing merges.` }); }
     else $("mergeStatus").textContent="Keep merging.";
-    mergeRender();
   },wait);
 }
 document.querySelectorAll("[data-merge-dir]").forEach((b)=>b.addEventListener("click",()=>mergeMove(b.dataset.mergeDir)));
