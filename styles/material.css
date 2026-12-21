@@ -2127,3 +2127,93 @@ html body main [class*="-table-wrap"] tbody tr:last-child td:last-child{border-b
 html body main .course-panel .course-table-wrap{border-radius:0}
 html body main .course-panel .course-table-wrap thead th:first-child,
 html body main .course-panel .course-table-wrap thead th:last-child{border-radius:0}
+
+/* Small things get no bubble: badges, chips, status/count labels,
+   filter tabs and small secondary actions are plain text/icon only —
+   no background pill, border, shadow or blur of their own, sitewide.
+   Primary buttons, toggles/switches, inputs/selects, nav chrome,
+   cards, the logo pill and message bubbles themselves are untouched.
+   State still reads through text colour/weight alone. */
+html body .admin-username-pill,html body .admin-status-pill,html body .health-pill,
+html body .admin-role-pill,html body .push-subscriber-count,html body .access-log-path,
+html body .lf-item-badge,html body .bus-live-count,html body .laundry-watcher-badge,
+html body .placement-status,html body .profile-sync-pill,html body .username-status-badge,
+html body .signin-badge,html body .cmdk-kind,html body .listen-member,
+html body .bus-live-rider,html body .message-separator span,html body .typing-hint,
+html body .stop-display-hint,html body .attachment-chip,html body .split-chip,
+html body .suggestion-chip,html body .unread-count,
+html body .dayboard-quick-nav .dayboard-unread-badge{
+  padding:0;border:0;border-radius:0;background:transparent;background-image:none;
+  box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body .bus-live-rider{padding:var(--space-1) 0}
+html body .attachment-chip{padding:2px 22px 2px 0}
+html body .split-chip{padding:2px 0}
+html body .listen-members{gap:var(--space-2) var(--space-4)}
+html body .admin-chip-row{gap:var(--space-2) var(--space-4)}
+/* Colours that only worked on a filled pill now carry the state alone */
+html body .admin-role-pill{color:var(--sky-deep)}
+html body .admin-role-pill[data-role="laundry_staff"]{color:var(--muted)}
+html body .placement-status.is-completed{color:var(--sky-deep)}
+html body .split-chip-check:has(input:checked){color:var(--sky-deep)}
+html body .unread-count,html body .dayboard-quick-nav .dayboard-unread-badge{
+  min-width:0;height:auto;color:var(--red);font-weight:800}
+html body .dayboard-quick-nav .dayboard-unread-badge{top:-2px;right:calc(50% - 16px)}
+html body .suggestion-chip:hover,html body .suggestion-chip:focus-visible{
+  background:transparent;color:var(--sky-deep);outline:none}
+html body .username-status-badge[data-state="available"]{background:transparent}
+html body .username-status-badge[data-state="taken"],
+html body .username-status-badge[data-state="invalid"]{background:transparent}
+html body .laundry-watcher-badge[data-ready="true"]{background:transparent}
+html body .admin-status-pill.is-disabled,html body .health-pill[data-ok="false"]{background:transparent}
+html body .health-pill[data-ok="true"]{background:transparent}
+/* Filter/tab rows: plain text tabs, active = colour + weight only */
+html body .filter-tab,html body .semester-tab,html body .club-filter,
+html body .eatery-tab,html body .lf-filters button,html body .lf-choice span,
+html body .academic-view-tab,html body .users-filter-tab,html body .mess-meal-tab,
+html body .admin-subpage-chips button,html body .games-tabs button,
+html body .eatery-tabs,html body .academic-view-switch{
+  border:0;border-radius:0;background:transparent;background-image:none;
+  box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body .filter-tab:hover,html body .semester-tab:hover,html body .club-filter:hover,
+html body .eatery-tab:hover,html body .lf-filters button:hover,
+html body .academic-view-tab:hover,html body .users-filter-tab:hover,
+html body .mess-meal-tab:hover,html body .admin-subpage-chips button:hover,
+html body .games-tabs button:hover{background:transparent;color:var(--ink)}
+html body .filter-tab.is-active,html body .filter-tab.active,
+html body .semester-tab.is-active,html body .semester-tab.active,
+html body .club-filter.is-active,html body .club-filter.active,
+html body .eatery-tab.is-active,html body .eatery-tab.active,
+html body .lf-filters button.is-active,html body .lf-filters button.active,
+html body .academic-view-tab.is-active,html body .academic-view-tab.active,
+html body .users-filter-tab.is-active,html body .users-filter-tab.active,
+html body .mess-meal-tab.is-active,html body .mess-meal-tab.active,
+html body .admin-subpage-chips button.is-active,
+html body .games-tabs button.is-active,html body .games-tabs button.active,
+html body .filter-tab[aria-selected="true"],html body .eatery-tab[aria-selected="true"],
+html body .academic-view-tab[aria-selected="true"],html body .club-filter[aria-pressed="true"],
+html body .lf-filters button[aria-pressed="true"]{
+  background:transparent;color:var(--sky-deep);font-weight:800}
+/* Small secondary actions: plain text/icon, no pill of their own */
+html body .admin-secondary-btn,html body .admin-ghost-link,
+html body .profile-secondary-btn,html body .profile-back-link,
+html body .survey-back,html body .quick-access-heading button,
+html body .laundry-watcher-clear,html body .split-settle-btn,
+html body .message-retry-button,html body .order-move-btn,
+html body .laundry-step-btn,html body .game-btn:not(.game-btn-primary),
+html body .listen-queue-actions .listen-btn,html body .listen-result>.listen-btn,
+html body .listen-history .listen-btn{
+  border:0;border-radius:0;background:transparent;background-image:none;
+  box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body .admin-secondary-btn:hover,html body .profile-secondary-btn:hover,
+html body .split-settle-btn:hover,html body .game-btn:not(.game-btn-primary):hover,
+html body .listen-queue-actions .listen-btn:hover,
+html body .listen-result>.listen-btn:hover{background:transparent;color:var(--sky-deep)}
+html[data-theme="dusk"] body .suggestion-chip,
+html[data-theme="dusk"] body .profile-secondary-btn{background:transparent!important;border-color:transparent!important}
+html[data-theme="dusk"] body .suggestion-chip:hover,
+html[data-theme="dusk"] body .profile-secondary-btn:hover{background:transparent!important;color:var(--sky-deep)!important}
+html body .lf-choice input:checked+span{background:transparent;border-color:transparent;color:var(--sky-deep)}
+html body .games-tabs button[aria-selected="true"]{background:transparent;border-color:transparent;color:var(--sky-deep);font-weight:800}
+html[data-theme="dusk"] body .club-filter.is-active,html[data-theme="dusk"] body .eatery-tab.is-active,
+html[data-theme="dusk"] body .academic-view-tab.is-active,html[data-theme="dusk"] body .filter-tab.is-active,
+html[data-theme="dusk"] body .semester-tab.is-active{background:transparent;color:var(--sky-deep)}
