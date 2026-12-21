@@ -16,12 +16,12 @@
 .conversation-name-line strong { min-width: 0; flex: 1 1 auto; line-height: 1.35; }
 .unread-slot { display: grid; width: 24px; height: 32px; place-items: center; }
 .people-page,.messages-page { padding-top: var(--space-4); padding-bottom: 30px; }
-.people-heading { max-width: 760px; margin: 0 0 30px; }
+.people-heading { width:100%;max-width:none; margin: 0 0 30px; }
 .people-heading .section-kicker { margin-bottom: 13px; }
 .people-heading h1 { margin: 0; font-size: clamp(38px, 5.5vw, 60px); letter-spacing: -2.8px; line-height: 1.02; }
 .people-heading > p:not(.section-kicker) { max-width: 58ch; margin: 11px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .messages-privacy-note { font-size: 11px !important; }
-.people-search { display: grid; gap: 10px; max-width: 720px; padding: 22px; border: 1px solid var(--glass-border); border-radius:var(--radius-lg); background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
+.people-search { display: grid; gap: 10px; width:100%;max-width:none;padding:22px; border: 1px solid var(--glass-border); border-radius:var(--radius-lg); background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
 .people-search label { color: var(--ink); font-size: 12px; font-weight: 800; }
 .people-search > div { display: flex; min-width: 0; align-items: center; gap: 10px; }
 .people-search > div > span { flex: 0 0 auto; color: var(--muted); font: 700 15px var(--font-mono); }
@@ -51,7 +51,7 @@
 .people-sidebar .people-result button { min-height: 32px; padding: 0 9px; border-radius:var(--radius-sm); font-size: 10px; }
 .conversation-list-title { margin-top: var(--space-4); margin-bottom: var(--space-2); }
 .people-status { min-height: 19px; margin: 13px 2px; color: var(--muted); font-size: 12px; }
-.people-result { display: flex; max-width: 720px; min-height: 90px; align-items: center; gap: 15px; margin-top: 18px; padding: 17px; border: 1px solid var(--glass-border); border-radius: 17px; background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
+.people-result { display: flex; width:100%;max-width:none; min-height: 90px; align-items: center; gap: 15px; margin-top: 18px; padding: 17px; border: 1px solid var(--glass-border); border-radius: 17px; background: var(--glass); box-shadow: var(--glass-highlight),var(--glass-shadow); }
 .people-result[hidden] { display: none !important; }
 .person-avatar { display: grid; width: 56px; height: 56px; flex: 0 0 56px; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-muted); color: var(--ink); font: 800 15px var(--font-mono); }
 .person-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -156,11 +156,11 @@
 .attachment-chip-remove:hover { transform: none; background: var(--surface); color: var(--red); }
 .attachment-chip-remove:disabled { opacity: .45; cursor: wait; }
 .message-status-label { margin-left: auto; opacity: .8; font-size: 10px; }
-.message-bubble time { display: block; min-width: 0; opacity: .7; font: 9px var(--font-mono); }
-.message-receipt { display: inline-flex; min-width: 14px; align-items: center; justify-content: center; gap: 3px; color: var(--bubble-mine-ink); font: 800 9px/1.2 var(--font-sans); }
+.message-bubble time { display: block; min-width: 0; opacity: .85; font: 9px var(--font-mono); }
+.message-receipt { display: inline-flex; min-width: 14px; align-items: center; justify-content: center; gap: 3px; color: var(--bubble-mine-ink); font: 800 11px/1.2 var(--font-sans); letter-spacing: .01em; }
 .message-receipt svg { width: 14px; height: 14px; flex: 0 0 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .message-receipt.is-read { color: var(--bubble-mine-ink); opacity: 1; }
-.message-receipt.is-sent { color: var(--bubble-mine-ink); opacity: .55; }
+.message-receipt.is-sent { color: var(--bubble-mine-ink); opacity: .92; }
 .message-receipt .receipt-pupil { fill: currentColor; stroke: currentColor; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
 .message-receipt .receipt-spark { transition: opacity .2s ease; }
 .message-receipt.is-sent .receipt-pupil { animation: receipt-search .8s ease-in-out infinite alternate; }

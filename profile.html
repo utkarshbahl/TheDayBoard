@@ -4,15 +4,15 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261221-statusbar">
   <title>Profile | TheDayBoard</title>
   <meta name="description" content="Personalize your profile photo, display name, and unique username on TheDayBoard.">
-  <script src="scripts/site-shell.js?v=20261221-glow360" data-shell="head"></script>
-  <link rel="stylesheet" href="styles/profile.css?v=20261221-nodelete">
-  <link rel="stylesheet" href="styles/offline-prompt.css?v=2">
+  <script src="scripts/site-shell.js?v=20261221-fullwidth" data-shell="head"></script>
+  <link rel="stylesheet" href="styles/profile.css?v=20261221-profileheight">
+  <link rel="stylesheet" href="styles/offline-prompt.css?v=20261221-fullwidth">
   <script defer src="scripts/offline-prompt.js?v=1"></script>
   
 </head>
 <body>
-  <script src="scripts/site-shell.js?v=20261221-glow360" data-shell="loader"></script><main>
-    <script src="scripts/site-shell.js?v=20261221-glow360" data-shell="nav"></script>
+  <script src="scripts/site-shell.js?v=20261221-fullwidth" data-shell="loader"></script><main>
+    <script src="scripts/site-shell.js?v=20261221-fullwidth" data-shell="nav"></script>
 
     <section class="profile-page wrap">
       <div id="profileAuthGate" class="profile-gate">
@@ -63,7 +63,7 @@
         </header>
 
         <div class="profile-layout">
-          <aside class="profile-preview-col" aria-label="Live profile preview">
+          <aside class="profile-preview-col" aria-label="Profile summary and coding profiles">
             <div class="profile-id-card">
               <div class="profile-id-top">
                 <span class="profile-id-tag">DAYBOARD PROFILE</span>
@@ -103,6 +103,22 @@
                 <button id="profileSignOut" type="button" class="profile-secondary-btn profile-signout-btn">Sign out</button>
               </div>
             </div>
+
+            <section class="profile-section profile-coding-card" aria-labelledby="codingProfilesTitle">
+              <div class="profile-section-head">
+                <h2 id="codingProfilesTitle">Coding profiles</h2>
+                <span class="profile-section-note">Optional</span>
+              </div>
+              <p class="field-feedback">Enter a handle or paste a public profile link. Saved handles appear on the campus leaderboard.</p>
+              <div class="profile-field">
+                <label for="codeforcesHandleInput">Codeforces handle or profile link</label>
+                <input id="codeforcesHandleInput" form="profileForm" type="text" maxlength="160" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="codeforces.com/profile/tourist">
+              </div>
+              <div class="profile-field">
+                <label for="leetcodeUsernameInput">LeetCode username or profile link</label>
+                <input id="leetcodeUsernameInput" form="profileForm" type="text" maxlength="160" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="leetcode.com/u/leetcoder/">
+              </div>
+            </section>
           </aside>
 
           <form id="profileForm" class="profile-form-card" novalidate>
@@ -158,27 +174,6 @@
                   <div id="usernameSuggestionsList" class="suggestions-list"></div>
                 </div>
               </div>
-
-              <label class="profile-privacy-check">
-                <input id="discoverableToggle" type="checkbox" checked>
-                <span>Allow students to find and message me by my exact <code>@username</code></span>
-              </label>
-            </section>
-
-            <section class="profile-section" aria-labelledby="codingProfilesTitle">
-              <div class="profile-section-head">
-                <h2 id="codingProfilesTitle">Coding profiles</h2>
-                <span class="profile-section-note">Optional</span>
-              </div>
-              <p class="field-feedback">Enter a handle or paste a public profile link. Saved handles appear on the campus leaderboard.</p>
-              <div class="profile-field">
-                <label for="codeforcesHandleInput">Codeforces handle or profile link</label>
-                <input id="codeforcesHandleInput" type="text" maxlength="160" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="codeforces.com/profile/tourist">
-              </div>
-              <div class="profile-field">
-                <label for="leetcodeUsernameInput">LeetCode username or profile link</label>
-                <input id="leetcodeUsernameInput" type="text" maxlength="160" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="leetcode.com/u/leetcoder/">
-              </div>
             </section>
 
             <div class="profile-submit-bar">
@@ -220,7 +215,7 @@
   <footer class="wrap site-footer-update" data-site-footer></footer>
 
   <script type="module" src="scripts/nav.js?v=20261221-cleanurls"></script>
-  <script type="module" src="scripts/profile.js?v=20261221-cleanurls"></script>
+  <script type="module" src="scripts/profile.js?v=20261221-profileheight"></script>
 
 </body>
 </html>

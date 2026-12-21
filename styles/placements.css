@@ -4,7 +4,7 @@
 }
 
 .placements-heading {
-  max-width: 680px;
+  width:100%;max-width:none;
   margin-bottom: 26px;
 }
 

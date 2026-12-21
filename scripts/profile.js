@@ -52,7 +52,6 @@ const el = {
   usernameFeedback: document.querySelector("#usernameFeedback"),
   usernameSuggestions: document.querySelector("#usernameSuggestions"),
   usernameSuggestionsList: document.querySelector("#usernameSuggestionsList"),
-  discoverableToggle: document.querySelector("#discoverableToggle"),
   saveBtn: document.querySelector("#saveProfileBtn"),
   saveMessage: document.querySelector("#profileSaveMessage"),
   cropModal: document.querySelector("#avatarCropModal"),
@@ -525,10 +524,6 @@ async function loadProfileForSession(session) {
     avatarUrl: dbProfile?.avatar_url || "",
   };
 
-  if (el.discoverableToggle) {
-    el.discoverableToggle.checked = dbProfile?.is_discoverable !== false;
-  }
-
   draftState = {
     displayName: defaultName,
     username: defaultUsername,
@@ -646,7 +641,6 @@ async function handleSave(event) {
       display_name: nameCheck.normalized,
       username: handleCheck.normalized,
       avatar_url: finalAvatarUrl || null,
-      is_discoverable: el.discoverableToggle ? el.discoverableToggle.checked : true,
     };
 
     let { data, error } = await supabase
@@ -654,15 +648,6 @@ async function handleSave(event) {
       .upsert(payload, { onConflict: "id" })
       .select("id, email, display_name, username, avatar_url, updated_at")
       .single();
-
-    if (error && error.code === "42703") {
-      delete payload.is_discoverable;
-      ({ data, error } = await supabase
-        .from("user_profiles")
-        .upsert(payload, { onConflict: "id" })
-        .select("id, email, display_name, username, avatar_url, updated_at")
-        .single());
-    }
 
     if (error) {
       if (error.code === "23505") {

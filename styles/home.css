@@ -41,7 +41,7 @@
   -webkit-backdrop-filter: var(--glass-blur);
 }
 .campus-dashboard.wrap {
-  width: min(calc(100% - 64px), 1160px);
+  width: min(calc(100% - 64px), var(--container));
 }
 
 .dashboard-heading {
@@ -348,7 +348,7 @@ html[data-theme="dusk"] .quick-access-heading button:hover {
     margin-bottom: var(--space-5);
   }
   .campus-dashboard.wrap {
-    width: min(calc(100% - 36px), 1160px);
+    width: min(calc(100% - 36px), var(--container));
   }
   .dashboard-heading {
     flex-direction: column;

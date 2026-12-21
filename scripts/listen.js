@@ -437,8 +437,7 @@ async function init() {
           ${isHost() ? `<button type="button" class="listen-btn" data-end>End room</button>` : ""}
         </div>
       </div>
-      <div class="listen-room-layout">
-        <div class="listen-room-main">
+      <div class="listen-room-main">
           <div data-now></div>
           <button type="button" class="listen-btn listen-sync" data-sync hidden>${esc(LISTENING.syncLabel)}</button>
           <div class="listen-controls listen-playback" data-controls></div>
@@ -465,8 +464,6 @@ async function init() {
           <ul class="listen-queue" data-queue></ul>
           <h3 class="listen-section-title" data-history-title>Recently played</h3>
           <ul class="listen-queue" data-history></ul>
-        </div>
-        <aside class="listen-room-sidebar">
           <section class="listen-room-chat" aria-label="Room chat">
             <h3 class="listen-chat-title">Room chat</h3>
             <ul class="listen-chat-messages" data-messages></ul>
@@ -476,7 +473,6 @@ async function init() {
               <button class="listen-btn listen-btn-primary" type="submit">Send</button>
             </form>
           </section>
-        </aside>
       </div>
     </section>`;
     root.querySelector("[data-copy]")?.addEventListener("click", async (e) => {

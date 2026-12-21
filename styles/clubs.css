@@ -4,7 +4,7 @@
 }
 
 .clubs-heading {
-  max-width: 720px;
+  width:100%;max-width:none;
 }
 
 .clubs-heading h1 {

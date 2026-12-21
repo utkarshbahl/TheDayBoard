@@ -5,7 +5,7 @@
 }
 
 .eateries-heading {
-  max-width: 680px;
+  width:100%;max-width:none;
   margin-bottom: var(--space-6);
 }
 

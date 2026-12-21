@@ -1,5 +1,5 @@
 .split-page{padding-top:var(--space-12);padding-bottom:76px}
-.split-heading{max-width:760px;margin-bottom:var(--space-6)}
+.split-heading{width:100%;max-width:none;margin-bottom:var(--space-6)}
 .split-heading h1{margin:0;font-size:clamp(38px,6vw,66px);letter-spacing:-3px;line-height:1}
 .split-heading>p:last-child{margin:var(--space-3) 0 0;color:var(--muted);font-size:14px;line-height:1.6}
 .split-sync-status{color:var(--accent);font-weight:700}

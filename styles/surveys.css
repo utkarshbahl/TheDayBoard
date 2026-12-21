@@ -4,7 +4,7 @@
 }
 
 .opinions-heading {
-  max-width: 650px;
+  width:100%;max-width:none;
 }
 
 .opinions-heading h1 {
