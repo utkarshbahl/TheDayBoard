@@ -49,6 +49,6 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 :root{--msg-action-height:18px;--msg-action-hit:36px;--msg-action-pad:0px;--msg-action-pad-x:3px;--msg-action-gap:2px;--msg-action-icon:10px;--msg-action-font:10px;--msg-action-hide-delay:1200ms;--cross-size:32px;--cross-size-sm:20px}
 
 /* Doodle space wallpaper: uploaded dark pattern + generated light version, mirrored tile so repeats are seamless */
-:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-doodle296");--wallpaper-blur:1.5px;--badge-bg:#d92323;--wallpaper-tile:55vw;--wallpaper-veil:rgba(240,238,232,0)}
-html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-doodle296");--wallpaper-veil:rgba(10,10,12,.05)}
+:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-blur297");--wallpaper-blur:3px;--badge-bg:#d92323;--wallpaper-tile:55vw;--wallpaper-veil:rgba(240,238,232,0)}
+html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-blur297");--wallpaper-veil:rgba(10,10,12,.05)}
 @media(max-width:900px){:root{--wallpaper-tile:90vw}}
