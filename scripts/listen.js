@@ -146,6 +146,13 @@ async function init() {
     const pos = Math.max(0, (Number(room.position_seconds) || 0) + elapsed);
     return room.track_duration_seconds ? Math.min(pos, room.track_duration_seconds) : pos;
   };
+  // Duration for rendering the playbar: the live player's when it is
+  // on this track, else the stored track duration. Rendering must
+  // never fall back to 0 just because the player has not reported a
+  // duration yet — that flashed the playbar back to 0:00.
+  const knownDuration = () =>
+    (playerReady && player?.getVideoData?.().video_id === room?.video_id
+      ? player.getDuration?.() : 0) || room?.track_duration_seconds || 0;
 
   async function refreshMyRoom() {
     const { data, error } = await withTimeout(supabase.from(TABLES.listeningRooms)
@@ -515,7 +522,6 @@ async function init() {
       </div>
       <div class="listen-room-main">
           <div data-now></div>
-          <button type="button" class="listen-btn listen-sync" data-sync hidden>${esc(LISTENING.syncLabel)}</button>
           <div class="listen-controls listen-playback" data-controls></div>
           <p class="listen-status" data-status role="status"></p>
           <h3 class="listen-section-title">Play something</h3>
@@ -555,7 +561,6 @@ async function init() {
       try { await navigator.clipboard.writeText(`${EXTERNAL_URLS.siteOrigin}/listen?room=${room.code}`); e.target.textContent = "Copied"; }
       catch { setStatus("Copy the room code instead: " + room.code); }
     });
-    root.querySelector("[data-sync]")?.addEventListener("click", (e) => void resyncRoom(e.currentTarget));
     root.querySelector("[data-leave]")?.addEventListener("click", () => void leave());
     root.querySelector("[data-end]")?.addEventListener("click", () => void endRoom());
     root.querySelector("[data-clear-queue]")?.addEventListener("click", () => void clearQueue());
@@ -688,25 +693,42 @@ async function init() {
         <p>Open it in your own app, then press play when the timer starts. Audio cannot be streamed from ${esc(providerLabel[room.provider])} to other people.</p>
         <a class="listen-btn listen-btn-primary" href="${esc(room.track_url)}" target="_blank" rel="noopener">Open in ${esc(providerLabel[room.provider])}</a></div>`;
     }
+    // Structural signature only. is_playing is deliberately NOT in
+    // it: pause/play used to rebuild the whole controls DOM, and the
+    // fresh seek input started at value 0 with an empty duration, so
+    // the playbar flashed back to 0:00 for a second on every toggle.
+    // Play/pause flips update the label/status in place instead.
     const nextControlsSignature = [room.code, room.track_url, room.provider,
-      room.is_playing, queue.length, skipVotes.length,
+      queue.length, skipVotes.length,
       skipVotes.some((v) => v.user_id === user.id), votesNeeded()].join("|");
     if (controlsSignature === nextControlsSignature && controls.children.length) {
       updatePlaybackControls();
       updateSyncVisibility();
       return;
     }
+    // Seed the rebuilt playbar at the current position, never 0.
+    // If no duration is known yet and this is the same track, carry
+    // the previous seek/duration rendering over untouched.
+    const sameTrack = controlsSignature?.split("|")[1] === room.track_url;
+    const duration = knownDuration();
+    const seekValue = duration
+      ? Math.min(100, (expectedPosition() / duration) * 100)
+      : sameTrack ? Number(controls.querySelector("[data-seek]")?.value || 0) : 0;
+    const durationText = duration ? fmt(duration)
+      : sameTrack ? controls.querySelector("[data-duration]")?.textContent || "" : "";
     controlsSignature = nextControlsSignature;
     controls.innerHTML = `
       <button type="button" class="listen-btn listen-btn-primary" data-toggle>${toggleLabel()}</button>
       <button type="button" class="listen-btn" data-next ${queue.length ? "" : "disabled"}>Next</button>
+      <button type="button" class="listen-btn listen-sync" data-sync hidden>${esc(LISTENING.syncLabel)}</button>
       <button type="button" class="listen-btn" data-vote-skip aria-pressed="${skipVotes.some((v) => v.user_id === user.id)}">Vote skip ${skipVotes.length}/${votesNeeded()}</button>
       <span class="listen-time" data-clock>${fmt(expectedPosition())}</span>
-      ${room.provider === "youtube" ? `<input type="range" min="0" max="100" value="0" data-seek aria-label="Seek">` : ""}
-      <span class="listen-time" data-duration></span>
+      ${room.provider === "youtube" ? `<input type="range" min="0" max="100" value="${seekValue}" data-seek aria-label="Seek">` : ""}
+      <span class="listen-time" data-duration>${esc(durationText)}</span>
       <span class="listen-status listen-status-flush" data-playback-status>${esc(playbackStatusLabel())}</span>`;
     controls.querySelector("[data-toggle]")?.addEventListener("click", () => void togglePlay());
     controls.querySelector("[data-next]")?.addEventListener("click", () => void playNext());
+    controls.querySelector("[data-sync]")?.addEventListener("click", (e) => void resyncRoom(e.currentTarget));
     controls.querySelector("[data-vote-skip]")?.addEventListener("click", () => void voteSkip());
     controls.querySelector("[data-seek]")?.addEventListener("change", (e) => {
       const duration = player?.getDuration?.() || 0;
@@ -720,9 +742,11 @@ async function init() {
       const clock = root.querySelector("[data-clock]");
       if (clock) clock.textContent = fmt(expectedPosition());
       const seek = root.querySelector("[data-seek]");
-      const duration = player?.getDuration?.() || 0;
+      const duration = knownDuration();
       const dur = root.querySelector("[data-duration]");
-      if (dur) dur.textContent = duration ? fmt(duration) : "";
+      // Never blank the duration or zero the seek on a tick where
+      // the player momentarily reports no duration.
+      if (dur && duration) dur.textContent = fmt(duration);
       if (seek && duration && document.activeElement !== seek)
         seek.value = String(Math.min(100, (expectedPosition() / duration) * 100));
     }, LISTENING.clockMs);
