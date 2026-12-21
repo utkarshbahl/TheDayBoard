@@ -26,6 +26,17 @@ html[data-theme="dusk"] .staff-page {
   }
 }
 
+/* Celestial wallpaper: fixed layer behind everything, slight blur.
+   Oversized by the blur radius so edges never show a soft fringe. */
+body{position:relative;z-index:0}
+body::before{
+  content:"";position:fixed;inset:calc(var(--wallpaper-blur) * -3);z-index:-1;
+  background:linear-gradient(var(--wallpaper-veil),var(--wallpaper-veil)),var(--wallpaper-image) center/cover no-repeat var(--paper);
+  filter:blur(var(--wallpaper-blur)) saturate(.94);
+  pointer-events:none;
+}
+.dayboard-loader{background:transparent}
+
 ::selection {
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);
@@ -701,7 +712,7 @@ footer,
 }
 
 .admin-access:hover { color: var(--accent); }
-.dayboard-loader { background: var(--paper); }
+.dayboard-loader { background: transparent; }
 .dayboard-loader-word { color: var(--ink); font-family: var(--font-loader); }
 
 /* Centralized Section Unavailable Card (from section-visibility.js) */
