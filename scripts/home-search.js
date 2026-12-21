@@ -1,5 +1,5 @@
 import { STORAGE_KEYS, TIMEOUTS, LIMITS } from "./config.js";
-import { PAGE_TITLE_BY_PATH } from "./site-sections.js?v=20261221-palette322";
+import { PAGE_TITLE_BY_PATH } from "./site-sections.js?v=20261221-polish323";
 
 const cards = () => [...document.querySelectorAll(".service-grid .service-card")];
 const dashboardCards = () => [...document.querySelectorAll(".campus-dashboard .dashboard-card")];

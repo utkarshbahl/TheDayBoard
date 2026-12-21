@@ -1,8 +1,8 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-palette322";
-import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-palette322";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-polish323";
+import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-polish323";
 import { TABLES, TIMEOUTS, MESSAGES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-palette322";
+import { ensureUsername } from "./username-gate.js?v=20261221-polish323";
 
 const list = document.querySelector("#conversationList");
 if (list) {
