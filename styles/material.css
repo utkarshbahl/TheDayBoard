@@ -2360,3 +2360,16 @@ html body .course-note{background:transparent;border:0;box-shadow:none}
   html.enhanced-ui body .nav-actions{flex:0 0 auto}
 }
 @media(min-width:901px){html.enhanced-ui body .nav-start{flex:1 1 auto;min-width:0}}
+
+/* Loader is a plain full-bleed screen, never a glass card: the glass
+   sweeps above gave it radius/shadow/backdrop, so on black dusk it
+   flashed as a blank rounded box for ~1s on every navigation. */
+body .dayboard-loader,html[data-theme="dusk"] body .dayboard-loader{
+  inset:0;height:100lvh;border:0;border-radius:0;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;background:var(--paper);
+}
+.dayboard-loader-word{color:var(--ink);opacity:1;visibility:visible}
+/* Reveal must never pass through a blank/black frame: page-in is
+   transform-only now, no opacity:0 start under the fading loader. */
+@keyframes dayboard-page-in{from{transform:translateY(var(--page-enter-shift))}to{transform:none}}
+::view-transition-old(root),::view-transition-new(root){animation:none}
