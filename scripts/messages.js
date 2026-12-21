@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-actions289";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-photofast290";
 import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-username-labels";
-import { TABLES, TIMEOUTS } from "./config.js";
+import { TABLES, TIMEOUTS, MESSAGES } from "./config.js";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
 
 const list = document.querySelector("#conversationList");
@@ -52,8 +52,15 @@ if (list) {
   let messageFeatures = {};
   const attachmentDrafts = new Map();
   const signedAttachmentUrls = new Map();
-  const preloadedImages = new Set();
-  const preloadImage = (url) => { if (!url || preloadedImages.has(url)) return; preloadedImages.add(url); const img = new Image(); img.decoding = "async"; img.src = url; };
+  const preloadedImages = new Map();
+  const preloadImage = (url, priority = false) => {
+    if (!url) return Promise.resolve();
+    if (!preloadedImages.has(url)) {
+      const img = new Image(); img.decoding = "async"; if (priority) img.fetchPriority = "high"; img.src = url;
+      preloadedImages.set(url, img.decode().catch(() => {}));
+    }
+    return preloadedImages.get(url);
+  };
   const primeAttachmentUrls = async (messages) => {
     const files = messages.flatMap((m) => m.attachments || []);
     const now = Date.now();
@@ -62,7 +69,11 @@ if (list) {
       const { data } = await supabase.storage.from("direct-message-attachments").createSignedUrls(missing, attachmentUrlTtlSeconds);
       (data || []).forEach((item, i) => { if (item?.signedUrl) signedAttachmentUrls.set(item.path || missing[i], { url: item.signedUrl, expiresAt: now + attachmentUrlTtlSeconds * 1000 }); });
     }
-    files.forEach((f) => { if (f.attachment_type?.startsWith("image/")) preloadImage(signedAttachmentUrls.get(f.attachment_path)?.url); });
+    // Decode before the thread paints so photos arrive WITH the messages,
+    // capped so a slow photo never holds the whole conversation hostage.
+    const imageFiles = files.filter((f) => f.attachment_type?.startsWith("image/"));
+    const decodes = imageFiles.map((f, i) => preloadImage(signedAttachmentUrls.get(f.attachment_path)?.url, i >= imageFiles.length - 8));
+    await Promise.race([Promise.allSettled(decodes), new Promise((resolve) => setTimeout(resolve, MESSAGES.photoDecodeWaitMs))]);
   };
   const draftStorageKey = (conversationId) => `dayboard-message-draft-v1:${session?.user?.id || ""}:${conversationId}`;
   const saveConversationDraft = (conversationId = currentId) => {
@@ -380,20 +391,38 @@ if (list) {
       chip.append(remove); attachmentName.append(chip);
     });
   };
-  const addSelectedFiles = (incoming) => {
+  const compressPhoto = async (file) => {
+    if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, MESSAGES.photoMaxDimension / Math.max(bitmap.width, bitmap.height));
+      if (scale === 1 && file.size <= MESSAGES.photoCompressAboveBytes) { bitmap.close(); return file; }
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", MESSAGES.photoQuality));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg", lastModified: file.lastModified });
+    } catch { return file; }
+  };
+  const addSelectedFiles = async (incoming) => {
     const uniqueIncoming = incoming.filter((file) => !selectedAttachments.some((item) => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified));
     const availableSlots = Math.max(0, maxAttachmentCount - selectedAttachments.length);
     if (uniqueIncoming.length > availableSlots) status.textContent = `You can attach up to ${maxAttachmentCount} files to one message.`;
-    selectedAttachments.push(...uniqueIncoming.slice(0, availableSlots));
+    const accepted = uniqueIncoming.slice(0, availableSlots);
+    if (accepted.some((file) => file.type.startsWith("image/"))) status.textContent = "Preparing photo…";
+    selectedAttachments.push(...await Promise.all(accepted.map(compressPhoto)));
+    if (status.textContent === "Preparing photo…") status.textContent = "";
     renderAttachmentChips();
     updateComposerState();
     return uniqueIncoming.length <= availableSlots;
   };
   attachmentInput?.addEventListener("change", () => {
-    addSelectedFiles([...(attachmentInput.files || [])]);
+    void addSelectedFiles([...(attachmentInput.files || [])]);
     attachmentInput.value = "";
   });
-  body.addEventListener("paste", (event) => {
+  body.addEventListener("paste", async (event) => {
     const clipboardItems = [...(event.clipboardData?.items || [])];
     const pastedImages = clipboardItems
       .filter((item) => item.kind === "file" && item.type.startsWith("image/"))
@@ -411,7 +440,7 @@ if (list) {
       status.textContent = "Photo attachments are currently unavailable.";
       return;
     }
-    if (addSelectedFiles(pastedImages)) status.textContent = "Photo added. Send your message when you’re ready.";
+    if (await addSelectedFiles(pastedImages)) status.textContent = "Photo added. Send your message when you’re ready.";
   });
   back?.addEventListener("click", () => {
     saveConversationDraft();
@@ -636,9 +665,10 @@ if (list) {
         attachment.href = url;
         if (isImage && !attachment.querySelector("img")) { const image = document.createElement("img"); image.src = url; image.alt = file.attachment_name || "Attached photo"; image.loading = "eager"; image.decoding = "async"; image.fetchPriority = "high"; image.addEventListener("load", () => attachment.querySelector(".message-photo-placeholder")?.remove(), { once: true }); attachment.prepend(image); }
       };
+      if (file.previewUrl) applyUrl(file.previewUrl);
       const cached = signedAttachmentUrls.get(file.attachment_path);
-      if (cached?.expiresAt > Date.now() + 60000) applyUrl(cached.url);
-      else void supabase.storage.from("direct-message-attachments").createSignedUrl(file.attachment_path, attachmentUrlTtlSeconds).then(({ data }) => { if (data?.signedUrl) signedAttachmentUrls.set(file.attachment_path, { url: data.signedUrl, expiresAt: Date.now() + attachmentUrlTtlSeconds * 1000 }); applyUrl(data?.signedUrl); });
+      if (!file.previewUrl && cached?.expiresAt > Date.now() + 60000) applyUrl(cached.url);
+      else if (!file.previewUrl) void supabase.storage.from("direct-message-attachments").createSignedUrl(file.attachment_path, attachmentUrlTtlSeconds).then(({ data }) => { if (data?.signedUrl) signedAttachmentUrls.set(file.attachment_path, { url: data.signedUrl, expiresAt: Date.now() + attachmentUrlTtlSeconds * 1000 }); applyUrl(data?.signedUrl); });
       article.append(attachment);
     });
     article.append(meta);
@@ -709,6 +739,20 @@ if (list) {
       setMessageReceipt(article, Date.parse(message.created_at) <= peerLastReadAt);
     }
     return article;
+  };
+  const carryPhotoPreviews = (oldBubble, newBubble) => {
+    const oldImages = [...oldBubble.querySelectorAll(".message-attachment.is-image-attachment img")];
+    const newImages = [...newBubble.querySelectorAll(".message-attachment.is-image-attachment img")];
+    newImages.forEach((image, i) => {
+      const preview = oldImages[i]?.src;
+      if (!preview?.startsWith("blob:") || image.src === preview) return;
+      const signed = image.src;
+      image.src = preview;
+      const swap = new Image();
+      swap.onload = () => { if (image.isConnected) image.src = signed; URL.revokeObjectURL(preview); };
+      swap.onerror = () => URL.revokeObjectURL(preview);
+      swap.src = signed;
+    });
   };
   const loadMessageAttachments = async (messages) => {
     if (!messages.length) return;
@@ -913,6 +957,7 @@ if (list) {
         if (existing.dataset.sourceState !== sourceState) {
           const replacement = createMessageBubble(message, false, peerLastReadAt);
           if (existing.classList.contains("show-actions")) replacement.classList.add("show-actions");
+          carryPhotoPreviews(existing, replacement);
           existing.replaceWith(replacement); existingMessages.set(id, replacement);
         }
         return;
@@ -920,6 +965,7 @@ if (list) {
       const pendingBubble = thread.querySelector(".message-bubble[data-pending='true']");
       if (pendingBubble?.classList.contains("is-mine") && pendingBubble.querySelector("p").textContent === message.body) {
         const promotedBubble = createMessageBubble(message, false, peerLastReadAt);
+        carryPhotoPreviews(pendingBubble, promotedBubble);
         pendingBubble.replaceWith(promotedBubble);
         existingMessages.set(id, promotedBubble);
         addedMessage = true;
@@ -984,6 +1030,7 @@ if (list) {
         request.setRequestHeader("cache-control", "3600");
         request.setRequestHeader("x-upsert", "false");
         request.upload.addEventListener("progress", (progress) => {
+          if (typeof index === "function") { index(progress.loaded, progress.total); return; }
           const percent = progress.lengthComputable ? ` · ${Math.round(progress.loaded / progress.total * 100)}%` : "";
           status.textContent = `Uploading attachment ${index + 1} of ${total}${percent}`;
         });
@@ -1029,25 +1076,17 @@ if (list) {
       if (filesToSend.some((file) => !allowedAttachmentTypes.has(file.type) || !maxAttachmentBytes || file.size > maxAttachmentBytes)) {
         status.textContent = "One or more files have a type or size that is not allowed."; sendInProgress = false; updateComposerState(); return;
       }
-      for (const [index, file] of filesToSend.entries()) {
-        status.textContent = filesToSend.length ? `Uploading attachment ${index + 1} of ${filesToSend.length}…` : "Sending message…";
-        const attachmentPath = `${conversationId}/${session.user.id}/${crypto.randomUUID()}`;
-        const { error: uploadError } = await uploadAttachmentWithProgress(attachmentPath, file, index, filesToSend.length);
-        if (uploadError) {
-          if (uploadedAttachments.length) await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
-          sendInProgress = false; updateComposerState();
-          showRetryButton(`Attachment could not be uploaded: ${uploadError.message}`);
-          return;
-        }
-        uploadedAttachments.push({ attachment_path: attachmentPath, attachment_name: file.name, attachment_type: file.type, attachment_size: file.size });
-      }
-      const messageBody = value || (uploadedAttachments.length === 1 ? uploadedAttachments[0].attachment_name : `${uploadedAttachments.length} attachments`);
-      status.textContent = "Sending message…";
+      const messageBody = value || (filesToSend.length === 1 ? filesToSend[0].name : `${filesToSend.length} attachments`);
+      // Instant bubble with local photo previews BEFORE any upload starts.
       pendingBubble = createMessageBubble({
         sender_id: session.user.id,
         body: messageBody,
         created_at: new Date().toISOString(),
-        attachments: uploadedAttachments,
+        attachments: filesToSend.map((file) => ({
+          attachment_name: file.name,
+          attachment_type: file.type,
+          previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : null,
+        })),
       }, true);
       appendMessageWithDate(thread, {
         created_at: pendingBubble.querySelector("time").dateTime,
@@ -1056,6 +1095,34 @@ if (list) {
       body.value = "";
       resizeComposer();
       clearTypingDraft();
+      selectedAttachments = []; renderAttachmentChips();
+      // Upload all attachments in parallel with aggregate progress.
+      const totalBytes = filesToSend.reduce((sum, file) => sum + file.size, 0);
+      const loadedBytes = filesToSend.map(() => 0);
+      status.textContent = filesToSend.length ? "Uploading photo…" : "Sending message…";
+      const uploadResults = await Promise.all(filesToSend.map(async (file, index) => {
+        const attachmentPath = `${conversationId}/${session.user.id}/${crypto.randomUUID()}`;
+        const { error: uploadError } = await uploadAttachmentWithProgress(attachmentPath, file, (loaded) => {
+          loadedBytes[index] = loaded;
+          const percent = totalBytes ? Math.round(loadedBytes.reduce((a, b) => a + b, 0) / totalBytes * 100) : 100;
+          status.textContent = `Uploading photo… ${percent}%`;
+        }, filesToSend.length);
+        return { file, attachmentPath, uploadError };
+      }));
+      uploadedAttachments = uploadResults.filter((r) => !r.uploadError)
+        .map((r) => ({ attachment_path: r.attachmentPath, attachment_name: r.file.name, attachment_type: r.file.type, attachment_size: r.file.size }));
+      const failedUpload = uploadResults.find((r) => r.uploadError);
+      if (failedUpload) {
+        if (uploadedAttachments.length) await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
+        uploadedAttachments = [];
+        pendingBubble.remove(); pendingBubble = null;
+        if (!body.value) { body.value = value; resizeComposer(); }
+        selectedAttachments = filesToSend; renderAttachmentChips();
+        sendInProgress = false; updateComposerState();
+        showRetryButton(`Attachment could not be uploaded: ${failedUpload.uploadError.message}`);
+        return;
+      }
+      status.textContent = "Sending message…";
       const { data: sentMessage, error } = await supabase
         .from("direct_messages")
         .insert({
@@ -1092,6 +1159,7 @@ if (list) {
       if (error) {
         pendingBubble.remove();
         if (uploadedAttachments.length) await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
+        selectedAttachments = filesToSend; renderAttachmentChips();
         if (!body.value) {
           body.value = value;
           resizeComposer();

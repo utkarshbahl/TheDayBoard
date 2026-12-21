@@ -239,6 +239,9 @@ export const GAMES = {
 };
 export const TIMEOUTS = { debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000, messageActionsHideMs: 3000 };
 export const LIMITS = { messagePageSize: 50, searchResults: 20 };
+// Chat photos: compress on selection so send + receive are fast; decode-wait
+// cap so photos paint with the messages without ever hanging the thread.
+export const MESSAGES = { photoMaxDimension: 1600, photoCompressAboveBytes: 350 * 1024, photoQuality: 0.82, photoDecodeWaitMs: 1500 };
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, STORAGE_KEYS, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, TIMEOUTS, LIMITS, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, STORAGE_KEYS, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, TIMEOUTS, LIMITS, MESSAGES, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }
