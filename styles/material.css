@@ -318,7 +318,7 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
     width: calc(100% - 36px);
     margin: 10px auto;
     padding: 11px var(--space-3);
-    border-radius: 16px;
+    border-radius:var(--radius-lg);
     font-size: 12px;
   }
 }
@@ -478,7 +478,7 @@ html[data-theme="dusk"] .service-card-featured {
   -webkit-backdrop-filter: var(--glass-blur);
 }
 
-.token-card { border-radius: 28px; }
+.token-card { border-radius:var(--radius-xl); }
 .token-card .token-label { color: var(--muted); }
 html[data-theme="dusk"] .token-card .token-label { color: var(--accent); opacity: 1; }
 html[data-theme="dusk"] .token-card .shine { background:transparent; }
@@ -1334,7 +1334,7 @@ body .settings-toggle-card,
 body .survey-toggle-card{
   -webkit-backdrop-filter:var(--glass-blur);
   backdrop-filter:var(--glass-blur);
-  border-radius:var(--radius-lg,20px);
+  border-radius:var(--radius-lg);
   box-shadow:var(--glass-liquid-highlight),var(--glass-shadow);
 }
 html[data-theme="dusk"] body .nav,
@@ -1374,7 +1374,7 @@ body input:not([type=checkbox]):not([type=radio]):not([type=file]),
 body select,body textarea{
   -webkit-backdrop-filter:var(--glass-blur);
   backdrop-filter:var(--glass-blur);
-  border-radius:var(--radius-md,14px);
+  border-radius:var(--radius-md);
 }
 body :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 img,svg,video{max-width:100%}
@@ -2095,3 +2095,20 @@ html body .home-heading h1{font-size:var(--text-hero)}
 html body .site-footer-update{padding-top:var(--space-6);margin-top:var(--space-12)}
 html body .site-footer-update>*{position:relative;z-index:1}
 html body .site-footer-update::after{opacity:.05;bottom:-.18em}
+
+/* Curved corners everywhere 2026-12-21: every card/panel/stat/record
+   on every page (Placements, Academics included) uses the central
+   radius tokens. Appended last = final word over page CSS. */
+html body main [class*="-card"]:not([class*="-heading"]):not([class*="-category"]):not([class*="-focus"]):not([class*="-featured"]),
+html body main [class*="-panel"]:not([class*="-heading"]),
+html body main .placement-stat,html body main .placement-toolbar,html body main .placement-record,html body main .placement-empty,
+html body main .cgpa-semester,html body main .cgpa-semester-direct,html body main .academic-view-switch,
+html body main .grade-tracker-table-wrap,html body main .course-table-wrap,html body main .curriculum-compare-side,
+html body main .dates-selected,html body main .academic-calendar,html body main .map-frame,
+html body main .route-group,html body main .menu-day-card,html body main .people-search,html body main .people-result,
+html body main .messages-layout,html body main .campus-dropdown,html body dialog,html body .admin-modal-card,html body .cmdk-modal{border-radius:var(--radius-lg)}
+html body main .cgpa-course,html body main .curriculum-compare-list li,html body main .split-balance-row,html body main .split-expense-row,
+html body main .date-month,html body main .calendar-highlights>div,html body main .admin-stat-card{border-radius:var(--radius-md)}
+html body main .cgpa-semester,html body main .curriculum-compare-side,html body main .grade-tracker-table-wrap,
+html body main .course-table-wrap,html body main .map-frame,html body main .academic-calendar{overflow:hidden}
+html body main img{border-radius:var(--radius-md)}

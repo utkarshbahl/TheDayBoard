@@ -1010,7 +1010,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   grid-column: 1 / -1;
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius:var(--radius-lg);
   background: var(--glass-fill);
   font-size: 13px;
   box-shadow: var(--glass-shadow);
@@ -1258,7 +1258,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   margin: -20px -20px 0;
   padding: 13px var(--space-5);
   border-bottom: 1px solid var(--line);
-  border-radius: 13px 13px 0 0;
+  border-radius:var(--radius-md) var(--radius-md) 0 0;
   background: var(--surface-muted);
 }
 
@@ -1766,7 +1766,7 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
 .bus-admin-field small{color:var(--muted);font-weight:600}
 .bus-admin-field textarea{
   width:100%;min-height:340px;padding:14px var(--space-4);resize:vertical;
-  border:1px solid var(--line);border-radius:var(--radius-md,14px);
+  border:1px solid var(--line);border-radius:var(--radius-md);
   background:var(--glass-fill);color:var(--ink);
   font:13px/1.7 var(--font-mono);white-space:pre;
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);

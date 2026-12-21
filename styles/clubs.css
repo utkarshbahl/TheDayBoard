@@ -35,7 +35,7 @@
   margin: 0;
   padding: 18px;
   border: 1px solid var(--glass-border);
-  border-radius: 16px;
+  border-radius:var(--radius-lg);
   background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
@@ -156,7 +156,7 @@ html[data-theme="dusk"] .club-filter.is-active {
   flex-direction: column;
   padding: var(--space-5);
   border: 1px solid var(--glass-border);
-  border-radius: 16px;
+  border-radius:var(--radius-lg);
   background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
