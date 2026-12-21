@@ -109,7 +109,7 @@
 .message-unread-separator { color: var(--accent); }
 .message-unread-separator::before,.message-unread-separator::after { background: color-mix(in srgb,var(--accent) 45%,var(--line)); }
 .message-unread-separator span { font-weight: 800; border-color: color-mix(in srgb,var(--accent) 35%,transparent); }
-.message-bubble { position: relative; width: fit-content; min-width: min(190px,50%); max-width: min(calc(88% - 40px),680px); align-self: flex-start; padding: var(--bubble-pad-y) var(--bubble-pad-x); border: 0; border-radius: var(--bubble-radius); background: var(--bubble-theirs-bg); color: var(--bubble-theirs-ink); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.message-bubble { position: relative; width: fit-content; min-width: var(--bubble-min-width); max-width: min(calc(88% - 40px),680px); align-self: flex-start; padding: var(--bubble-pad-y) var(--bubble-pad-x); border: 0; border-radius: var(--bubble-radius); background: var(--bubble-theirs-bg); color: var(--bubble-theirs-ink); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .message-bubble.is-mine { align-self: flex-end; border-radius: var(--bubble-radius); background: var(--bubble-mine-bg); color: var(--bubble-mine-ink); }
 .message-bubble.has-image-only { width: fit-content; min-width: 0; }
 .message-bubble p { margin: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.4; white-space: pre-wrap; }
@@ -216,7 +216,7 @@
   .conversation-open { min-height: 52px; align-content: center; gap: var(--space-1); }
   .conversation-open strong { font-size: 13px; }
   .conversation-open small { max-width: 100%; font-size: 11px; }
-  .message-bubble { min-width: min(150px,50%); max-width: calc(92% - 40px); }
+  .message-bubble { min-width: var(--bubble-min-width); max-width: calc(92% - 40px); }
   .send-message-form textarea { min-height: 42px; padding: 9px var(--space-3); font-size: 16px; }
   .send-message-form button { min-height: 48px; }
 }

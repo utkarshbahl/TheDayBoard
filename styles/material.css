@@ -2115,11 +2115,11 @@ html body main img{border-radius:var(--radius-md)}
    Aurora depth + glass + gradient accent, curved everywhere.
    Central tokens only; appended last = final word.
    ============================================================ */
-html body{background-color:var(--paper);background-image:var(--bg-aurora),radial-gradient(var(--dot-grid) 1px,transparent 1px);background-size:auto,auto,auto,var(--dot-size-grid) var(--dot-size-grid);background-attachment:fixed,fixed,fixed,fixed}
+html body{background-color:var(--paper);background-image:var(--bg-aurora),radial-gradient(var(--dot-grid) 1px,transparent 1px);background-size:auto,auto,auto,var(--dot-size-grid) var(--dot-size-grid);background-repeat:no-repeat,no-repeat,no-repeat,repeat}
 html body .dayboard-loader{background-color:var(--paper);background-image:var(--bg-aurora)}
 /* Glass chrome */
 html body .nav,html body .dayboard-quick-nav{background:var(--glass-fill);border:var(--rule-width) solid var(--glass-border);box-shadow:var(--glass-highlight),var(--glow-ring,var(--glass-shadow));-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-html body .nav-links a{border-radius:var(--radius-pill);padding:var(--space-2) var(--space-3);transition:color var(--motion-base) var(--ease-out),background-color var(--motion-base) var(--ease-out)}
+html body .nav-links a{border-radius:var(--radius-pill);padding:var(--space-2);transition:color var(--motion-base) var(--ease-out),background-color var(--motion-base) var(--ease-out)}
 html body .nav-links a:hover{background:var(--accent-grad-soft,var(--accent-soft));color:var(--ink)}
 html body .nav-links a[aria-current="page"]{background:var(--accent-grad-soft,var(--accent-soft));color:var(--motif)}
 html body .dayboard-quick-nav a{border-radius:var(--radius-md);transition:color var(--motion-base) var(--ease-out),background-color var(--motion-base) var(--ease-out)}
@@ -2147,3 +2147,23 @@ html body .filter-tab.is-active,html body .semester-tab.is-active,html body .aca
 html body .site-footer-update{border-top:var(--rule-width) solid var(--hairline)}
 html body .site-footer-update::after{content:none}
 @media(prefers-reduced-motion:reduce){html body main a[class*="-card"]:hover,html body .dashboard-card:hover,html body .service-card:hover,html body .club-card:hover{transform:none}}
+html body .nav-links{gap:var(--space-1)}
+html body .nav-links a{padding:var(--space-2) var(--space-1)}
+html body .nav{box-sizing:border-box;max-width:100%}
+html body .nav-links{flex:1 1 auto;min-width:0;justify-content:center}
+html body .nav-links a{white-space:nowrap}
+html body .nav-actions{flex:none}
+html body .nav{gap:var(--space-3);padding-left:var(--space-4);padding-right:var(--space-4)}
+html body .nav-start{flex:1 1 auto;min-width:0}
+/* Compact bubbles/cards: no unnecessary space, central tokens only */
+html body .dashboard-card,html body .service-card,html body .game-card,html body .lf-form-card,html body .profile-form-card,html body .profile-id-card,html body .profile-coding-card,html body .signin-card,html body .split-card,html body .grade-tracker-panel,html body .curriculum-admin,html body .panel,html body .academic-calendar,html body .coding-connect,html body .admin-modal-card{padding:var(--card-pad)}
+html body .dashboard-card{min-height:var(--card-min-height)}
+html body .service-card{padding-right:calc(var(--space-10) + var(--space-4))}
+html body .next-meal-copy,html body .next-meal-menu,html body .course-panel-heading{padding:var(--card-pad)}
+html body .service-grid,html body .dashboard-grid,html body .notice-board,html body .listen-grid,html body .split-grid{gap:var(--card-gap)}
+html body .message-bubble{min-width:var(--bubble-min-width);padding:var(--bubble-pad-y) var(--bubble-pad-x)}
+@media(max-width:700px){
+html body .dashboard-card,html body .service-card,html body .game-card,html body .lf-form-card,html body .profile-form-card,html body .profile-id-card,html body .profile-coding-card,html body .signin-card,html body .split-card,html body .grade-tracker-panel,html body .curriculum-admin,html body .panel,html body .academic-calendar,html body .coding-connect,html body .admin-modal-card,html body .next-meal-copy,html body .next-meal-menu,html body .course-panel-heading{padding:var(--card-pad-mobile)}
+html body .service-card{padding-right:calc(var(--space-10) + var(--space-2))}
+html body .dashboard-card{min-height:0}
+}
