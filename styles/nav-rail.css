@@ -35,7 +35,7 @@
   transition: color .16s ease, background-color .16s ease, transform .16s ease;
 }
 .dayboard-quick-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.dayboard-quick-nav a:hover,.dayboard-quick-nav a:focus-visible { background: var(--glass); color: var(--ink); outline: none; box-shadow: none; text-decoration: none; }
+.dayboard-quick-nav a:hover,.dayboard-quick-nav a:focus-visible { background: var(--glass-fill); color: var(--ink); outline: none; box-shadow: none; text-decoration: none; }
 .dayboard-quick-nav a::before,.dayboard-quick-nav a::after { content: none; display: none; }
 .dayboard-quick-nav a[aria-current="page"] { background:transparent; border-color: transparent; box-shadow: none; color: var(--sky-deep); outline: none; text-decoration: none; }
 .dayboard-quick-nav a[aria-current="page"] svg { color: var(--sky-deep); }
@@ -76,7 +76,7 @@
   padding: 14px var(--space-10) 13px 15px;
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
-  background: var(--glass-strong);
+  background: var(--glass-fill);
   color: var(--ink);
   box-shadow: var(--glass-highlight),var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
@@ -142,7 +142,7 @@
   transform: translate(-5px,-50%);
   border: 1px solid var(--quick-nav-edge);
   border-radius: var(--radius-pill);
-  background: var(--glass);
+  background: var(--glass-fill);
   box-shadow: var(--glass-highlight),var(--nav-glass-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -177,7 +177,7 @@
     transform: translateX(-50%);
     border: 1px solid var(--glass-border);
     border-radius:var(--radius-xl);
-    background: var(--nav-glass);
+    background: var(--nav-glass-fill);
     box-shadow: var(--glass-liquid-highlight),var(--nav-glass-shadow);
     backdrop-filter: var(--rail-glass-blur);
     -webkit-backdrop-filter: var(--rail-glass-blur);

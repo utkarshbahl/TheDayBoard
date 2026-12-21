@@ -36,7 +36,7 @@
   padding: 18px;
   border: 1px solid var(--glass-border);
   border-radius: 16px;
-  background: var(--glass);
+  background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -81,7 +81,7 @@
   padding: var(--space-2) 15px;
   border: 1px solid var(--glass-border);
   border-radius:var(--radius-pill);
-  background: var(--glass);
+  background: var(--glass-fill);
   color: var(--ink);
   font: 700 12px var(--font-sans);
   cursor: pointer;
@@ -157,7 +157,7 @@ html[data-theme="dusk"] .club-filter.is-active {
   padding: var(--space-5);
   border: 1px solid var(--glass-border);
   border-radius: 16px;
-  background: var(--glass);
+  background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);

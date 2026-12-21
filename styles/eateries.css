@@ -35,7 +35,7 @@
   padding: 6px;
   border: 1px solid var(--glass-border);
   border-radius:var(--radius-pill);
-  background: var(--glass);
+  background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -86,7 +86,7 @@ html[data-theme="dusk"] .eatery-tab.is-active {
   padding: 26px;
   border: 1px solid var(--glass-border);
   border-radius:var(--radius-lg);
-  background: var(--glass);
+  background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);

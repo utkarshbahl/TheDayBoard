@@ -101,7 +101,7 @@ code, pre, kbd, .section-kicker {
 .nav {
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-xl);
-  background: var(--glass);
+  background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -111,7 +111,7 @@ code, pre, kbd, .section-kicker {
 .campus-dropdown {
   border: 1px solid var(--glass-border);
   border-radius: var(--md-radius-medium);
-  background: var(--glass-strong);
+  background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--nav-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -180,7 +180,7 @@ code, pre, kbd, .section-kicker {
   height: 40px;
   padding: 0 var(--space-3);
   border: 1px solid var(--glass-border);
-  background: var(--glass-strong);
+  background: var(--glass-fill);
   color: var(--ink);
   font: 700 10px var(--font-mono);
   letter-spacing: .5px;
@@ -273,7 +273,7 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
   padding: var(--space-3) 14px var(--space-3) var(--space-4);
   border: 1px solid var(--glass-border);
   border-radius: var(--md-radius-medium);
-  background: var(--glass-strong);
+  background: var(--glass-fill);
   color: var(--ink);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
@@ -284,7 +284,7 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 
 .site-announcement.is-important {
   border-color: color-mix(in srgb, var(--accent) 42%, var(--glass-border));
-  background: var(--glass);
+  background: var(--glass-fill);
   color: var(--md-on-primary-container);
 }
 
@@ -307,7 +307,7 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
   height: 32px;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: var(--surface);
+  background: var(--glass-fill);
   color: var(--ink);
   font: 700 18px/1 var(--font-sans);
   cursor: pointer;
@@ -375,7 +375,7 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 .notice-card {
   border: 1px solid var(--glass-border);
   border-radius: var(--md-radius-large);
-  background: var(--glass);
+  background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -435,7 +435,7 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 .offline-page-links a:hover,
 .quick-access-link:hover {
   transform: translateY(-2px);
-  border-color: var(--accent);
+  border-color: var(--glass-border-hover);
   box-shadow: var(--glass-highlight), var(--glass-shadow-hover);
 }
 
@@ -456,7 +456,7 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 .service-card-featured {
   border: 1px solid color-mix(in srgb,var(--white) 16%,transparent);
   border-radius: var(--md-radius-large);
-  background: var(--glass);
+  background: var(--glass-fill);
   color: var(--ink);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -471,7 +471,7 @@ html[data-theme="dusk"] .eatery-card-featured,
 html[data-theme="dusk"] .sgpa-result,
 html[data-theme="dusk"] .service-card-featured {
   border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--glass-border));
-  background: var(--glass);
+  background: var(--glass-fill);
   color: var(--ink);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
@@ -569,7 +569,7 @@ select:-webkit-autofill {
 .admin-modal-actions .admin-primary-btn {
   border-radius: var(--radius-pill);
   border: 1px solid transparent;
-  background: var(--glass);
+  background: var(--glass-fill);
   color: var(--ink);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -617,7 +617,7 @@ html[data-theme="dusk"] .send-message-form button,
 .eatery-tab,
 .academic-view-tab {
   border-color: var(--glass-border-subtle);
-  background: var(--glass-strong);
+  background: var(--glass-fill);
   color: var(--ink);
 }
 
@@ -663,7 +663,7 @@ html[data-theme="dusk"] .lf-filters button[aria-pressed="true"] {
   overflow-x: auto;
   border: 1px solid var(--glass-border);
   border-radius: var(--md-radius-medium);
-  background: var(--glass);
+  background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur-sm);
   -webkit-backdrop-filter: var(--glass-blur-sm);
@@ -678,7 +678,7 @@ table td, table th { border-color: var(--line); }
 .course-panel-heading,
 .menu-day-header,
 .route-group-header {
-  background: var(--glass);
+  background: var(--glass-fill);
   color: var(--ink);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -762,7 +762,7 @@ footer,
 .bus-live-count { border: 1px solid var(--glass-border-subtle); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-3); font-size: 13px; color: var(--muted); white-space: nowrap; }
 .bus-live-controls { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: end; margin-top: var(--space-4); }
 .bus-live-route { display: grid; gap: var(--space-1); font-size: 13px; color: var(--muted); flex: 1 1 220px; }
-.bus-live-route select { min-height: 44px; border-radius: var(--radius-pill); border: 1px solid var(--glass-border-subtle); background: var(--glass); color: var(--ink); padding: 0 var(--space-4); font-size: 16px; backdrop-filter: var(--glass-blur-sm); -webkit-backdrop-filter: var(--glass-blur-sm); }
+.bus-live-route select { min-height: 44px; border-radius: var(--radius-pill); border: 1px solid var(--glass-border-subtle); background: var(--glass-fill); color: var(--ink); padding: 0 var(--space-4); font-size: 16px; backdrop-filter: var(--glass-blur-sm); -webkit-backdrop-filter: var(--glass-blur-sm); }
 .bus-live-share { min-height: 44px; border-radius: var(--radius-pill); border: 1px solid var(--ok-border); background: var(--ok-bg); color: var(--ok); padding: 0 var(--space-5); font-weight: 700; cursor: pointer; }
 .bus-live-share.is-sharing { border-color: var(--danger-border); background: var(--danger-bg); color: var(--red); }
 .bus-live-share:disabled { opacity: .5; cursor: default; }
@@ -770,7 +770,7 @@ footer,
 .bus-live-map { margin-top: var(--space-3); border-radius: var(--radius-lg); overflow: hidden; }
 .bus-live-map iframe { width: 100%; height: 320px; border: 0; display: block; }
 .bus-live-list { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-2); }
-.bus-live-rider { display: flex; align-items: center; gap: var(--space-3); border: 1px solid var(--glass-border-subtle); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); background: var(--glass); backdrop-filter: var(--glass-blur-sm); -webkit-backdrop-filter: var(--glass-blur-sm); }
+.bus-live-rider { display: flex; align-items: center; gap: var(--space-3); border: 1px solid var(--glass-border-subtle); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); background: var(--glass-fill); backdrop-filter: var(--glass-blur-sm); -webkit-backdrop-filter: var(--glass-blur-sm); }
 .bus-live-rider.is-stale { opacity: .45; }
 .bus-live-dot { width: 10px; height: 10px; border-radius: var(--radius-pill); background: var(--ok); flex: none; }
 .bus-live-rider.is-stale .bus-live-dot { background: var(--muted); }
@@ -788,7 +788,7 @@ footer,
 .schedule td, .schedule th { padding: 13px 18px; border-bottom: 1px solid var(--line); }
 .schedule td { font-size: 14px; }
 .schedule tbody tr:last-child td { border-bottom: 0; }
-.schedule tbody tr:nth-child(2n) { background: var(--glass); }
+.schedule tbody tr:nth-child(2n) { background: var(--glass-fill); }
 .route { font-weight: 800; }
 
 @media (max-width: 700px) {
@@ -801,7 +801,7 @@ footer,
 .meal-note {
   border: 1px solid var(--glass-border);
   border-radius: var(--md-radius-small);
-  background: var(--glass);
+  background: var(--glass-fill);
   backdrop-filter: var(--glass-blur-sm);
   -webkit-backdrop-filter: var(--glass-blur-sm);
   padding: 14px 17px;
@@ -949,7 +949,7 @@ footer,
 .laundry-watcher-clear {
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
-  background: var(--glass-strong);
+  background: var(--glass-fill);
   color: var(--muted);
 }
 .laundry-progress-track {
@@ -985,7 +985,7 @@ footer,
 .cmdk-dialog {
   width: min(100%, 560px);
   overflow: hidden;
-  background: var(--glass-strong);
+  background: var(--glass-fill);
   color: var(--ink);
 }
 .cmdk-input-row {
@@ -1086,7 +1086,7 @@ footer,
   padding: var(--space-4) 18px;
   border: 1px solid var(--glass-border);
   border-radius: var(--md-radius-medium);
-  background: var(--glass);
+  background: var(--glass-fill);
   box-shadow: var(--glass-highlight);
 }
 .admin-page .settings-toggle-card > .toggle-button,
@@ -1136,7 +1136,7 @@ footer,
   left: 25px;
   width: 24px;
   height: 24px;
-  background: var(--surface);
+  background: var(--glass-fill);
 }
 .admin-page .settings-toggle-card > span,
 .admin-page .survey-toggle-card > span { grid-column: 2; grid-row: 1; min-width: 0; }
@@ -1189,7 +1189,7 @@ html[data-theme="dusk"] .admin-page .survey-toggle-card > .toggle-button[data-ch
   padding: 9px var(--space-4);
   border: 1px solid var(--glass-border-subtle);
   border-radius: var(--radius-pill);
-  background: var(--glass-strong);
+  background: var(--glass-fill);
   color: var(--ink);
   box-shadow: var(--glass-highlight);
   font: 700 13px/1.2 var(--font-sans);
@@ -1200,7 +1200,7 @@ html[data-theme="dusk"] .admin-page .survey-toggle-card > .toggle-button[data-ch
 .admin-page .admin-modal-actions .admin-primary-btn,
 .admin-page .curriculum-admin-actions #curriculumAdminSave {
   border-color: var(--card-dark);
-  background: var(--glass);
+  background: var(--glass-fill);
   color: var(--ink);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -1448,7 +1448,7 @@ body button:disabled,body input:disabled,body select:disabled,body textarea:disa
 body{padding-bottom:env(safe-area-inset-bottom)}
 p,li,td,th,h1,h2,h3{overflow-wrap:break-word}
 a{overflow-wrap:anywhere}
-.service-grid,.dashboard-grid,.notice-board{gap:var(--space-4)}
+.service-grid,.dashboard-grid,.notice-board{gap:var(--card-gap)}
 
 /* Phase 7.4 tablet fixes (signed-in 1024px verification) */
 @media (min-width: 901px) and (max-width: 1200px) {
@@ -1767,7 +1767,7 @@ body .push-notifications-toggle{max-width:none;overflow:visible;flex:0 0 auto} /
 /* Clear liquid glass, wider extent: explicit surfaces only, grey scheme kept.
    Stronger blur/translucency/highlight via tokens; text stays on --ink. */
 .nav,.campus-dropdown,.dayboard-quick-nav,.dashboard-card,.service-card,.notice-card,.panel,.signin-card,.course-panel,.landmark-card,.menu-day-card,.route-group,.map-frame,.campus-trigger,.menu-toggle,.filter-tab,.semester-tab,.footer-linkedin{
-  background:var(--glass);
+  background:var(--glass-fill);
   border-color:var(--glass-border);
   box-shadow:var(--glass-highlight),var(--glass-shadow);
   -webkit-backdrop-filter:var(--glass-blur);
@@ -1776,7 +1776,7 @@ body .push-notifications-toggle{max-width:none;overflow:visible;flex:0 0 auto} /
 .dashboard-card:hover,.service-card:hover,.notice-card:hover{box-shadow:var(--glass-highlight),var(--glass-shadow-hover)}
 
 /* Rail, dock and top bar: identical glass colour in both themes */
-body .nav,body .dayboard-quick-nav{background:var(--nav-glass);background-image:none;border-color:var(--glass-border);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .nav,body .dayboard-quick-nav{background:var(--nav-glass-fill);background-image:none;border-color:var(--glass-border);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 /* Rail/dock are ~62px wide: the top bar's blur(64px) averages their
    whole backdrop into one flat colour, so identical computed glass
    rendered opaque white (light) / black (dusk) while the wide top bar
@@ -1784,7 +1784,7 @@ body .nav,body .dayboard-quick-nav{background:var(--nav-glass);background-image:
    scaled to the element so content behind actually shows through. */
 body .dayboard-quick-nav{-webkit-backdrop-filter:var(--rail-glass-blur);backdrop-filter:var(--rail-glass-blur)}
 @supports not (backdrop-filter:var(--glass-blur)){
-  .nav,.campus-dropdown,.dayboard-quick-nav,.dashboard-card,.service-card,.notice-card,.panel,.signin-card,.course-panel,.landmark-card,.menu-day-card,.route-group,.map-frame,.campus-trigger,.menu-toggle,.filter-tab,.semester-tab,.footer-linkedin{background:var(--surface)}
+  .nav,.campus-dropdown,.dayboard-quick-nav,.dashboard-card,.service-card,.notice-card,.panel,.signin-card,.course-panel,.landmark-card,.menu-day-card,.route-group,.map-frame,.campus-trigger,.menu-toggle,.filter-tab,.semester-tab,.footer-linkedin{background:var(--glass-fill)}
 }
 
 /* Rounder edges everywhere: radius tokens increased in tokens.css;
@@ -1804,12 +1804,12 @@ body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),b
    Surface tokens in tokens.css now resolve to the same clear glass;
    this covers inputs and former dark-slab headers/cards. Semantic
    primary/active/destructive/constructive controls keep solid fills. */
-body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-body .course-panel-heading,body .menu-day-header,body .route-group-header,body .schedule thead th,body .menu thead th,body .grade-tracker-table th,body .curriculum-compare-side>header,body .token-card,body .next-meal-card,body .sgpa-result,body .staff-section,body .academic-calendar,body .eatery-card-featured,body .service-card-featured,body .notice-card-featured,body .message-bubble.is-mine,body .date-tooltip{background:var(--glass);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-body .admin-modal-card,body .people-search,body .people-result,body .message-bubble,body .conversation-item,body .split-card,body .survey-card,body .club-card,body .eatery-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{background:var(--glass-fill);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .course-panel-heading,body .menu-day-header,body .route-group-header,body .schedule thead th,body .menu thead th,body .grade-tracker-table th,body .curriculum-compare-side>header,body .token-card,body .next-meal-card,body .sgpa-result,body .staff-section,body .academic-calendar,body .eatery-card-featured,body .service-card-featured,body .notice-card-featured,body .message-bubble.is-mine,body .date-tooltip{background:var(--glass-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .admin-modal-card,body .people-search,body .people-result,body .message-bubble,body .conversation-item,body .split-card,body .survey-card,body .club-card,body .eatery-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 
 /* Overlays: clear glass, stronger blur + slight opacity for readable text */
-html body .campus-dropdown,html body .cmdk-dialog,html body .admin-modal-card,html body .crop-modal-card,html body .dayboard-message-toast,html body .dayboard-quick-nav .dayboard-nav-label,html body .date-tooltip,html body .message-actions summary,html body .message-actions button{background:var(--glass-overlay);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur-overlay);backdrop-filter:var(--glass-blur-overlay)}
+html body .campus-dropdown,html body .cmdk-dialog,html body .admin-modal-card,html body .crop-modal-card,html body .dayboard-message-toast,html body .dayboard-quick-nav .dayboard-nav-label,html body .date-tooltip,html body .message-actions summary,html body .message-actions button{background:var(--glass-overlay-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur-overlay);backdrop-filter:var(--glass-blur-overlay)}
 /* Unify card blur with nav (was 18px override) */
 html body .dashboard-card,html body .service-card,html body .signin-card,html body .panel,html body .notice-card,html body .menu-day-card,html body .route-group,html body .split-card,html body .club-card,html body .eatery-card,html body .survey-card,html body .settings-toggle-card,html body .survey-toggle-card{-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 
@@ -1854,7 +1854,7 @@ html body .split-card .split-balance-row,html body .split-card .split-expense-ro
 .campus-menu-bubble[hidden]{display:none}
 html body .campus-dropdown.in-flow{position:static;width:100%;max-height:none;overflow:visible;
  display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);padding:14px;
- background:var(--glass);border:1px solid var(--glass-border);
+ background:var(--glass-fill);border:1px solid var(--glass-border);
  border-radius:calc(var(--radius-md) + 14px)!important;
  box-shadow:var(--glass-highlight),var(--glass-shadow);
  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
@@ -1876,17 +1876,17 @@ html body .campus-dropdown.in-flow .campus-nav-link[aria-current=page]{backgroun
    (fill, border, radius, highlight+shadow, blur, transition) from the
    one central token set, in both themes. Radius token caps at half the
    rail width / dock height, so their pill shape is unchanged. */
-html body .nav,html body .dayboard-quick-nav{background:var(--nav-glass);background-image:none;border:1px solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);transition:border-color .25s ease,background-color .25s ease}
+html body .nav,html body .dayboard-quick-nav{background:var(--nav-glass-fill);background-image:none;border:1px solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);transition:border-color .25s ease,background-color .25s ease}
 html body .dayboard-quick-nav{backdrop-filter:var(--rail-glass-blur);-webkit-backdrop-filter:var(--rail-glass-blur)}
 html body .dayboard-quick-nav:hover{border-color:var(--line)}
 /* Dusk liquid block above outranks the parity rule; restate identical stack */
-html[data-theme="dusk"] body .nav,html[data-theme="dusk"] body .dayboard-quick-nav{background:var(--nav-glass);background-image:none;border:1px solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+html[data-theme="dusk"] body .nav,html[data-theme="dusk"] body .dayboard-quick-nav{background:var(--nav-glass-fill);background-image:none;border:1px solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
 html[data-theme="dusk"] body .dayboard-quick-nav{backdrop-filter:var(--rail-glass-blur);-webkit-backdrop-filter:var(--rail-glass-blur)}
-html body .campus-dropdown,html body .campus-trigger,html body .theme-toggle{background:var(--glass);background-image:none;border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+html body .campus-dropdown,html body .campus-trigger,html body .theme-toggle{background:var(--glass-fill);background-image:none;border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
 
-/* Messaging: sender sky-blue glass, receiver clear neutral glass */
-html body .message-bubble{background:var(--bubble-theirs-bg);color:var(--bubble-theirs-ink);border-color:var(--bubble-theirs-border);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
-html body .message-bubble.is-mine{background:var(--bubble-mine-bg);color:var(--bubble-mine-ink);border-color:var(--bubble-mine-border);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+/* Messaging bubbles: solid sender blue / receiver grey, large uniform radius */
+html body .message-bubble{background:var(--bubble-theirs-bg);color:var(--bubble-theirs-ink);border:0;border-radius:var(--bubble-radius);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html body .message-bubble.is-mine{background:var(--bubble-mine-bg);color:var(--bubble-mine-ink)}
 
 /* Sky-blue accents (logo colour #bfe6f7), subtle: dots, active text,
    icons, selected pills. Clear glass stays zero-tint. */
@@ -2004,11 +2004,11 @@ html body .staff-section,
 html body .service-card-featured,
 html body .notice-card-featured{color:var(--on-glass)}
 html body .next-meal-copy{border-color:var(--glass-line)}
-html body .calendar-link-secondary{color:var(--on-glass);border-color:var(--glass-line);background:var(--glass)}
+html body .calendar-link-secondary{color:var(--on-glass);border-color:var(--glass-line);background:var(--glass-fill)}
 html body .calendar-link-secondary:hover,html body .calendar-link-secondary:focus-visible{color:var(--on-glass);border-color:var(--on-glass-accent)}
 html body .upcoming-holidays{border-top-color:var(--glass-line)}
 html body .upcoming-holidays-list li,html body .calendar-highlights>div{border-color:var(--glass-line)}
-html body .dates-selected{background:var(--glass);color:var(--on-glass);border:1px solid var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+html body .dates-selected{background:var(--glass-fill);color:var(--on-glass);border:1px solid var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 html body .dates-selected>strong,html body .dates-selected a{color:var(--on-glass-accent)}
 html body .dates-selected small{color:var(--on-glass-muted)}
 /* Solid accent/ink controls: paired ink token both themes */

@@ -1440,10 +1440,8 @@ function scheduleJamReload() {
   jamReloadTimer = setTimeout(() => void loadJamAdmin(true), LISTENING.adminReloadMs);
 }
 
-// Provider labels come from the central Jam config so Admin can
-// never drift from the search tabs users see.
-const JAM_PROVIDER_LABELS = Object.fromEntries(
-  LISTENING.searchProviders.map((item) => [item.id, item.label]));
+// Jam is YouTube-only; label comes from the central Jam config.
+const JAM_PROVIDER_LABEL = LISTENING.search.label;
 
 async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");
@@ -1459,8 +1457,6 @@ async function loadJamAdmin(refresh = false) {
     return;
   }
   const stats = statsResult.data ?? {};
-  const platformTotal = (stats.platform_split ?? [])
-    .reduce((sum, row) => sum + Number(row.tracks || 0), 0);
   summary.innerHTML = `
     <details class="admin-collapsible"><summary>Jam stats summary</summary><div>
     ${statCards([
@@ -1477,12 +1473,9 @@ async function loadJamAdmin(refresh = false) {
       ["Skip votes", stats.skip_votes ?? 0],
       ["Host transfers", stats.host_transfers ?? 0],
     ])}
-    <h3 class="admin-subheading">Platform split</h3>
-    <div class="admin-chip-row">${(stats.platform_split ?? []).map((row) =>
-      `<span class="access-log-path">${escapeHtml(JAM_PROVIDER_LABELS[row.provider] ?? row.provider)} · ${row.tracks} tracks${platformTotal ? ` (${Math.round((row.tracks / platformTotal) * 100)}%)` : ""}</span>`).join("") || "<span>No tracks yet.</span>"}</div>
     <h3 class="admin-subheading">Top tracks</h3>
     <div class="admin-chip-row">${(stats.top_tracks ?? []).map((row) =>
-      `<span class="access-log-path">${escapeHtml(JAM_PROVIDER_LABELS[row.provider] ?? row.provider ?? "")} · ${escapeHtml(row.track_title || row.track_url)} · ${row.plays}×</span>`).join("") || "<span>No tracks yet.</span>"}</div>
+      `<span class="access-log-path">${escapeHtml(JAM_PROVIDER_LABEL)} · ${escapeHtml(row.track_title || row.track_url)} · ${row.plays}×</span>`).join("") || "<span>No tracks yet.</span>"}</div>
     <h3 class="admin-subheading">Top hosts</h3>
     <div class="admin-chip-row">${(stats.top_hosts ?? []).map((row) =>
       `<span class="access-log-path">${escapeHtml(row.host_name)} · ${row.rooms} rooms</span>`).join("") || "<span>No rooms yet.</span>"}</div>
@@ -1502,7 +1495,7 @@ async function loadJamAdmin(refresh = false) {
         <div class="admin-user-headline">
           <strong>Room ${escapeHtml(room.code)}</strong>
           <span class="admin-username-pill">Host: ${escapeHtml(room.host_name)}</span>
-          <span class="access-log-path">${room.is_playing ? "Playing" : "Paused"}${room.provider ? ` · ${escapeHtml(JAM_PROVIDER_LABELS[room.provider] ?? room.provider)}` : ""}</span>
+          <span class="access-log-path">${room.is_playing ? "Playing" : "Paused"}${room.provider ? ` · ${escapeHtml(JAM_PROVIDER_LABEL)}` : ""}</span>
         </div>
         <small>${room.track_url ? escapeHtml(room.track_title || room.track_url) : "Nothing playing yet"}
           · ${room.queued_tracks} queued · ${room.messages} messages

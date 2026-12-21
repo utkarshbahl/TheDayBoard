@@ -35,7 +35,7 @@
   padding: 22px;
   border: 1px solid var(--glass-border);
   border-radius:var(--radius-lg);
-  background: var(--glass);
+  background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -84,7 +84,7 @@
   padding: 17px;
   border: 1px solid var(--glass-border);
   border-radius:var(--radius-md);
-  background: var(--glass-strong);
+  background: var(--glass-fill);
   color: var(--ink);
   text-decoration: none;
   box-shadow: var(--glass-highlight);
@@ -95,7 +95,7 @@
 
 .dashboard-card:hover,
 .dashboard-card:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--glass-border-hover);
   box-shadow: var(--glass-highlight), var(--glass-shadow-hover);
   transform: translateY(-2px);
   outline: none;
@@ -152,7 +152,7 @@
   padding: 18px var(--space-5);
   border: 1px solid var(--glass-border);
   border-radius: 16px;
-  background: var(--glass);
+  background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -173,7 +173,7 @@
   padding: 5px 11px;
   border: 1px solid var(--line);
   border-radius:var(--radius-pill);
-  background: var(--surface);
+  background: var(--glass-fill);
   color: var(--muted);
   font: 700 11px var(--font-sans);
   cursor: pointer;
@@ -196,7 +196,7 @@
   padding: var(--space-3) 14px;
   border: 1px solid var(--glass-border);
   border-radius:var(--radius-sm);
-  background: var(--glass-strong);
+  background: var(--glass-fill);
   color: var(--ink);
   text-decoration: none;
   font-size: 13px;
@@ -228,7 +228,7 @@
   padding: 18px 52px var(--space-4) 18px;
   border: 1px solid var(--glass-border);
   border-radius: 16px;
-  background: var(--glass);
+  background: var(--glass-fill);
   color: var(--ink);
   text-decoration: none;
   box-shadow: var(--glass-highlight), var(--glass-shadow);
@@ -243,7 +243,7 @@
 
 .service-card:hover,
 .service-card:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--glass-border-hover);
   box-shadow: var(--glass-highlight), var(--glass-shadow-hover);
   transform: translateY(-3px);
   outline: none;
@@ -317,7 +317,7 @@
 }
 
 html[data-theme="dusk"] .quick-access-heading button {
-  background: var(--surface) !important;
+  background: var(--glass-fill) !important;
   color: var(--muted) !important;
   border-color: var(--line) !important;
 }
