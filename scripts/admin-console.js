@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-admincustom299";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-admincustom299";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-nodatamonitor300";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-nodatamonitor300";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-admincustom299";
+} from "./site-sections.js?v=20261221-nodatamonitor300";
 import {
   getInitials,
   identityLabel,
@@ -17,11 +17,11 @@ import {
   validateDisplayName,
   validateUsername,
 } from "./profile-utils.js?v=20261221-username-labels";
-import "./brand.js?v=20261221-admincustom299";
+import "./brand.js?v=20261221-nodatamonitor300";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
 import { TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES } from "./config.js";
-import { applyCustomisation, applyWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-admincustom299";
+import { applyCustomisation, applyWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-nodatamonitor300";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -155,7 +155,6 @@ let adminAccessLogsQuery = "";
 let adminAccessLogsLoading = false;
 let adminAccessLogsRequest = 0;
 let adminAccessLogsFilterTimer = null;
-let dataMonitorExtraRows = [];
 let lastTrafficAnalytics = null;
 let userFilterMode = "all";
 let editingUserId = null;
@@ -343,96 +342,6 @@ function setSection(section) {
   if (location.hash !== `#${section}`) history.replaceState(null, "", `#${section}`);
   window.scrollTo({ top: 0, behavior: "instant" });
 }
-
-function createDataMonitorPanel() {
-  if (byId("dataMonitorPanel")) return;
-  const panel = document.createElement("section");
-  panel.id = "dataMonitorPanel";
-  panel.className = "data-monitor-panel";
-  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">LIVE DATA INVENTORY</p><h2>Data monitor</h2><p>Traffic, storage, and live records across the site.</p></div><div class="data-monitor-actions"><button type="button" class="admin-secondary-btn" id="exportDataMonitor">Export snapshot</button><button type="button" class="admin-secondary-btn" id="refreshDataMonitor">Refresh data</button></div></div><p id="dataMonitorUpdated" class="data-monitor-updated" aria-live="polite">Not refreshed yet</p><section class="data-monitor-detail"><h3>Traffic by page</h3><p>Anonymous page views and visitors. Visitor counts use temporary session IDs, not student accounts.</p><div id="dataMonitorTrafficSummary" class="data-monitor-traffic-summary"></div><div id="dataMonitorTrend" class="data-monitor-trend"></div><details class="admin-collapsible"><summary>Page views table</summary><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Page</th><th>30-day views</th><th>30-day visitors</th><th>7-day views</th><th>Last visit</th></tr></thead><tbody id="dataMonitorPageRows"><tr><td colspan="5">Loading traffic insights...</td></tr></tbody></table></div></details></section><section class="data-monitor-detail"><h3>File storage</h3><p>Object counts and sizes by Supabase Storage bucket.</p><div id="dataMonitorStorageSummary" class="data-monitor-traffic-summary"></div><details class="admin-collapsible"><summary>Storage by bucket</summary><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Bucket</th><th>Files</th><th>Storage used</th></tr></thead><tbody id="dataMonitorStorageRows"><tr><td colspan="3">Loading storage usage...</td></tr></tbody></table></div></details></section><div class="data-monitor-shortcuts"><button type="button" data-jump-section="users">Users &amp; profiles</button><button type="button" data-jump-section="lost-found">Lost &amp; Found</button><button type="button" data-jump-section="visibility">Pages &amp; notices</button><button type="button" data-jump-section="settings">Global settings</button></div>`;
-  byId("adminOverviewSection").append(panel);
-  byId("refreshDataMonitor").addEventListener("click", () => void loadDataMonitor());
-  byId("exportDataMonitor").addEventListener("click", () => downloadCsv("dayboard-data-monitor.csv", ["Data source", "Count", "Details", "Available"], dataMonitorExtraRows.map((row) => [row.label, row.value, row.detail, row.ok ? "Yes" : "No"])));
-  panel.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-jump-section]");
-    if (button) setSection(button.dataset.jumpSection);
-  });
-}
-
-async function loadDataMonitor() {
-  if (!byId("dataMonitorPanel")) return;
-  // Only the extended-insights RPC feeds what this panel renders
-  // (traffic + storage). The old per-table count snapshot was never
-  // displayed -- it only fed the CSV export -- while duplicating
-  // admin_list_users / section-visibility queries the pulse already
-  // runs and fetching the external placements API on every overview
-  // load, so those queries are gone; export uses the rendered rows.
-  const ok = await loadExtendedInsights();
-  byId("dataMonitorUpdated").textContent = ok
-    ? `Last checked ${new Date().toLocaleString()}`
-    : "Extended insights unavailable — see below.";
-}
-
-function formatDataSize(bytes) {
-  const size = Number(bytes) || 0;
-  if (size < 1024) return `${size} B`;
-  if (size < 1024 ** 2) return `${(size / 1024).toFixed(1)} KB`;
-  if (size < 1024 ** 3) return `${(size / 1024 ** 2).toFixed(1)} MB`;
-  return `${(size / 1024 ** 3).toFixed(2)} GB`;
-}
-
-async function loadExtendedInsights() {
-  const { data, error } = await supabase.rpc("admin_get_site_insights", { p_days: 30 });
-  if (error || !data) {
-    const unavailable = `<tr><td colspan="5">Extended insights unavailable. Run database/migrations/supabase-migration-admin-insights.sql in Supabase SQL Editor. ${escapeHtml(error?.message || "")}</td></tr>`;
-    byId("dataMonitorPageRows").innerHTML = unavailable;
-    byId("dataMonitorTrend").innerHTML = "";
-    byId("dataMonitorTrafficSummary").innerHTML = "";
-    byId("dataMonitorStorageSummary").innerHTML = "";
-    byId("dataMonitorStorageRows").innerHTML = `<tr><td colspan="3">${escapeHtml(error?.message || "Run the admin insights migration.")}</td></tr>`;
-    dataMonitorExtraRows = [];
-    return false;
-  }
-  const traffic = data.traffic ?? {};
-  const metrics = data.metrics ?? {};
-  const profiles = metrics.profiles ?? {};
-  byId("dataMonitorTrafficSummary").innerHTML = [
-    ["30-DAY VISITORS", traffic.visitors_window], ["30-DAY PAGE VIEWS", traffic.page_views_window],
-    ["7-DAY VISITORS", traffic.visitors_7d], ["ALL-TIME VISITORS", traffic.visitors_all],
-    ["STUDENT PROFILES", profiles.total], ["NEW PROFILES (30 DAYS)", profiles.new_30d],
-  ].map(([label, value]) => `<article><small>${label}</small><strong>${Number(value ?? 0).toLocaleString()}</strong></article>`).join("");
-  const days = traffic.daily ?? [];
-  const maxVisitors = Math.max(1, ...days.map((day) => Number(day.visitors) || 0));
-  byId("dataMonitorTrend").innerHTML = days.map((day) => `<div class="data-monitor-day" title="${escapeHtml(day.date)}: ${Number(day.visitors).toLocaleString()} visitors, ${Number(day.page_views).toLocaleString()} views"><span style="--bar-height:${Math.max(3, (Number(day.visitors) / maxVisitors) * 100)}%"></span><small>${escapeHtml(String(day.date).slice(5))}</small></div>`).join("");
-  const measuredPages = new Map((traffic.pages ?? []).map((page) => [page.page_path, page]));
-  const pages = Object.entries(pageNames).map(([page_path, title]) => ({
-    page_path,
-    ...(measuredPages.get(page_path) ?? {}),
-    page_title: title,
-  }));
-  for (const page of traffic.pages ?? []) {
-    if (!pageNames[page.page_path]) pages.push(page);
-  }
-  byId("dataMonitorPageRows").innerHTML = pages.map((page) => `<tr><td>${escapeHtml(page.page_title || pageNames[page.page_path] || page.page_path)}</td><td>${Number(page.views_window ?? 0).toLocaleString()}</td><td>${Number(page.visitors_window ?? 0).toLocaleString()}</td><td>${Number(page.views_7d ?? 0).toLocaleString()}</td><td>${page.last_seen ? escapeHtml(new Date(page.last_seen).toLocaleString()) : "-"}</td></tr>`).join("");
-  const buckets = data.storage_buckets ?? [];
-  const objectCount = buckets.reduce((sum, bucket) => sum + Number(bucket.objects ?? 0), 0);
-  const storageBytes = buckets.reduce((sum, bucket) => sum + Number(bucket.bytes ?? 0), 0);
-  byId("dataMonitorStorageSummary").innerHTML = [["TOTAL FILES", objectCount], ["STORAGE USED", formatDataSize(storageBytes)]].map(([label, value]) => `<article><small>${label}</small><strong>${typeof value === "number" ? value.toLocaleString() : escapeHtml(value)}</strong></article>`).join("");
-  byId("dataMonitorStorageRows").innerHTML = buckets.length ? buckets.map((bucket) => `<tr><td>${escapeHtml(bucket.bucket)}</td><td>${Number(bucket.objects ?? 0).toLocaleString()}</td><td>${formatDataSize(bucket.bytes)}</td></tr>`).join("") : '<tr><td colspan="3">No storage objects found.</td></tr>';
-  const metricRows = Object.entries(metrics).flatMap(([key, value]) => Object.entries(value ?? {}).map(([name, metricValue]) => ({
-    label: `Metric: ${key} / ${name}`,
-    value: metricValue ?? "",
-    detail: "Database insight",
-    ok: true,
-  })));
-  dataMonitorExtraRows = [
-    ...metricRows,
-    ...pages.map((page) => ({ label: `Page: ${pageNames[page.page_path] || page.page_path}`, value: page.views_window ?? 0, detail: `${page.visitors_window ?? 0} visitors / ${page.views_7d ?? 0} views in the last 7 days`, ok: true })),
-    ...buckets.map((bucket) => ({ label: `Storage: ${bucket.bucket}`, value: bucket.objects ?? 0, detail: `${formatDataSize(bucket.bytes)} used`, ok: true })),
-  ];
-  return true;
-}
-
 
 // --- Feature toggles (rendered inside Pages & Notices) ----------------
 // Split & Spend / Home Page toggles stored in site_settings and
@@ -771,7 +680,7 @@ async function loadOverviewData() {
   if (overviewRefreshPending) return;
   overviewRefreshPending = true;
   try {
-    await Promise.allSettled([loadAnalytics(), loadPulseSummary(), loadDataMonitor()]);
+    await Promise.allSettled([loadAnalytics(), loadPulseSummary()]);
   } finally {
     overviewRefreshPending = false;
   }
@@ -2230,7 +2139,7 @@ function createDatesAdminPanel() {
     </form>
     <details class="admin-collapsible"><summary>Published dates</summary>
     <div class="admin-data-actions"><button type="button" id="refreshAcademicDates">Refresh list</button></div>
-    <div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Date</th><th>Type</th><th>Title</th><th>Details</th><th>Actions</th></tr></thead><tbody id="academicDateRows"><tr><td colspan="5">Loading dates…</td></tr></tbody></table></div></details>
+    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Date</th><th>Type</th><th>Title</th><th>Details</th><th>Actions</th></tr></thead><tbody id="academicDateRows"><tr><td colspan="5">Loading dates…</td></tr></tbody></table></div></details>
   `;
   byId("analyticsPanel").append(panel);
   byId("academicDateForm").addEventListener("submit", saveAcademicDate);
@@ -3065,7 +2974,6 @@ async function runHealthCheck() {
     ["Laundry status", () => supabase.from("laundry_status").select("ready_token").limit(1)],
     ["Academic dates", () => supabase.from("academic_dates").select("id").limit(1)],
     ["Lost & Found", () => supabase.from("lost_found_items").select("id").limit(1)],
-    ["Extended site insights", () => supabase.rpc("admin_get_site_insights", { p_days: 7 })],
     ["Access logs", () => supabase.rpc("admin_list_access_logs", { p_limit: 1 })],
   ];
   const results = await Promise.all(
@@ -3134,7 +3042,6 @@ async function initializeAdmin() {
 
   showAdmin();
   createSectionNav();
-  createDataMonitorPanel();
   createUsersPanel();
   createAccessLogsPanel();
   createGamesStatsPanel();

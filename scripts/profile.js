@@ -10,7 +10,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261221-admincustom299";
+} from "./profile-utils.js?v=20261221-nodatamonitor300";
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const CROP_STAGE_SIZE = 240;
