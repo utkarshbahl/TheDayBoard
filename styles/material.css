@@ -2240,3 +2240,21 @@ html body .dayboard-quick-nav a,html body .dayboard-quick-nav a:hover,html body 
   box-shadow:none;outline:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 html body .dayboard-quick-nav a:hover,html body .dayboard-quick-nav a:focus-visible{color:var(--ink)}
 html body .dayboard-quick-nav a[aria-current="page"]{color:var(--sky-deep)}
+
+/* Neutral focus sitewide: no blue/sky border on tap or click.
+   One subtle ink ring for keyboard focus; fields just deepen their
+   own border. Nav icon links keep no oval at all. */
+html body :focus{outline:none!important}
+html body :focus-visible{outline:var(--focus-ring-width) solid var(--focus-ring)!important;outline-offset:2px!important}
+html body input:focus,html body textarea:focus,html body select:focus,
+html body input:focus-visible,html body textarea:focus-visible,html body select:focus-visible{
+  border-color:var(--focus-border)!important;outline:none!important;
+  box-shadow:0 0 0 var(--focus-ring-width) var(--focus-ring)!important}
+html body :focus-within{--focus-within-border:var(--focus-border)}
+html body .typing-stage:focus-within,html body .split-chip-check:focus-within,
+html body .send-message-form:focus-within,html body .people-search:focus-within{
+  border-color:var(--focus-border)!important;outline:none!important;
+  box-shadow:0 0 0 var(--focus-ring-width) var(--focus-ring)!important}
+html body .dayboard-quick-nav a:focus,html body .dayboard-quick-nav a:focus-visible,
+html body .nav-links a:focus-visible,html body .campus-dropdown .campus-nav-link:focus-visible{
+  outline:none!important;box-shadow:none!important}
