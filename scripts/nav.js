@@ -1,10 +1,10 @@
 import "./site-chrome.js?v=1";
 import "./section-visibility.js?v=20261219-live";
-import "./brand.js?v=20261221-flash313";
+import "./brand.js?v=20261221-dock314";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-flash313";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-flash313";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261221-dock314";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-dock314";
 import {
   clearCachedProfile,
   getInitials,
@@ -29,7 +29,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261221-flash313").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261221-dock314").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -41,13 +41,13 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261221-flash313").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261221-dock314").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261221-flash313").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261221-dock314").catch(() => null); });
 
 
 const getUserName = (session, profile = null) => {
@@ -84,6 +84,7 @@ const updateSignInState = (session, profile = null) => {
       link.textContent = "Sign in";
       link.setAttribute("aria-label", "Sign in");
       link.classList.remove("is-signed-in");
+      document.querySelectorAll('.dayboard-quick-nav [data-feature="profile"]').forEach((quick) => { quick.querySelector(".dayboard-nav-avatar")?.remove(); quick.classList.remove("has-avatar"); });
       link.removeAttribute("title");
       return;
     }
@@ -115,6 +116,18 @@ const updateSignInState = (session, profile = null) => {
     }
 
     link.append(avatar);
+    document.querySelectorAll('.dayboard-quick-nav [data-feature="profile"]').forEach((quick) => {
+      quick.querySelector(".dayboard-nav-avatar")?.remove();
+      quick.classList.remove("has-avatar");
+      if (avatarUrl && isSafeAvatarUrl(avatarUrl)) {
+        const photo = document.createElement("img");
+        photo.className = "dayboard-nav-avatar";
+        photo.src = avatarUrl;
+        photo.alt = "";
+        quick.prepend(photo);
+        quick.classList.add("has-avatar");
+      }
+    });
     const titleLabel = username ? `${labelText} (@${username})` : email;
     link.setAttribute("aria-label", `Profile for ${titleLabel}`);
     link.title = `Edit profile (${titleLabel})`;

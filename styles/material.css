@@ -2373,3 +2373,12 @@ body .dayboard-loader,html[data-theme="dusk"] body .dayboard-loader{
    transform-only now, no opacity:0 start under the fading loader. */
 @keyframes dayboard-page-in{from{transform:translateY(var(--page-enter-shift))}to{transform:none}}
 ::view-transition-old(root),::view-transition-new(root){animation:none}
+
+/* Instagram-style dock/rail: translucent pill, light-grey active oval, filled icon, photo avatar */
+html body .dayboard-quick-nav a{color:var(--nav-icon)}
+html body .dayboard-quick-nav a[aria-current="page"]{background:var(--nav-pill-active);color:var(--nav-icon)}
+html body .dayboard-quick-nav a[aria-current="page"] svg{color:var(--nav-icon);fill:currentColor;stroke-width:2.1}
+html body .dayboard-quick-nav .dayboard-nav-avatar{width:var(--nav-avatar-size);height:var(--nav-avatar-size);border-radius:50%;object-fit:cover;display:block;flex:0 0 auto}
+html body .dayboard-quick-nav a.has-avatar>svg{display:none}
+html body .dayboard-quick-nav a.has-avatar[aria-current="page"] .dayboard-nav-avatar{box-shadow:0 0 0 2px var(--nav-icon)}
+html body .dayboard-quick-nav .dayboard-unread-badge{background:var(--badge-bg);border-color:transparent;min-width:20px;height:20px}
