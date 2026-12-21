@@ -70,7 +70,7 @@ async function loadSavedMessMenu() {
 // first render and re-renders on "mess-menu-updated".
 if (table) renderMessMenuTable(table, DEFAULT_MESS_MENU);
 restoreCachedMenu();
-import("./service-tables.js?v=20261221-generic318");
+import("./service-tables.js?v=20261221-topbar319");
 loadSavedMessMenu().catch((error) => showLoadError("Saved mess menu request failed.", error));
 void watchTables(["site_settings"], async () => {
   await loadSavedMessMenu();
