@@ -14,7 +14,6 @@ const statusRef = doc(getFirestore(app), "laundry", "status");
 const readyNumber = document.getElementById("readyNumber");
 const rangeText = document.getElementById("rangeText");
 const updatedTime = document.getElementById("updatedTime");
-const dashboardToken = document.getElementById("dashboardToken");
 const tokenCard = document.getElementById("tokenCard");
 let latestUpdatedAt;
 
@@ -56,7 +55,6 @@ onSnapshot(
     readyNumber.textContent = token;
     rangeText.textContent = `${token} or lower`;
     updatedTime.textContent = formatUpdatedTime(latestUpdatedAt);
-    dashboardToken.textContent = token;
     tokenCard.setAttribute("aria-busy", "false");
   },
   (error) => {
