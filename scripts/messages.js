@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-uniform285";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-actions286";
 import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-username-labels";
 import { TABLES } from "./config.js";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
@@ -658,6 +658,14 @@ if (list) {
         preview.replaceChildren(document.createTextNode(`Replying to: ${message.body.slice(0, 90)}`));
         const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.addEventListener("click", () => { replyToId = null; preview.remove(); }); preview.append(" ", cancel); body.focus();
       });
+      if (message.sender_id === session.user.id && messageFeatures.deletion !== false) actionButton("Delete message", icons.trash, async () => {
+        if (!window.confirm("Delete this message?")) return;
+        const { data: savedAttachments } = await supabase.from("direct_message_attachments").select("attachment_path").eq("message_id", message.id);
+        const attachmentPaths = [...(savedAttachments || []).map((item) => item.attachment_path), ...(message.attachment_path ? [message.attachment_path] : [])];
+        if (attachmentPaths.length) { const { error: attachmentError } = await supabase.storage.from("direct-message-attachments").remove(attachmentPaths); if (attachmentError) { status.textContent = `Attachment could not be removed: ${attachmentError.message}`; return; } }
+        const { error } = await supabase.from("direct_messages").update({ body: "Message deleted", deleted_at: new Date().toISOString() }).eq("id", message.id);
+        if (error) status.textContent = `Message could not be deleted: ${error.message}`; else void renderThread();
+      }, "is-delete");
       const editAgeMs = Date.now() - Date.parse(message.created_at);
       if (message.sender_id === session.user.id && messageFeatures.editing !== false && !hasImagesOnly && editAgeMs <= messageEditWindowMinutes * 60000) actionButton("Edit message", icons.pencil, () => {
         if (article.querySelector(".message-edit-form")) return;
@@ -680,14 +688,6 @@ if (list) {
           void renderThread();
         });
       });
-      if (message.sender_id === session.user.id && messageFeatures.deletion !== false) actionButton("Delete message", icons.trash, async () => {
-        if (!window.confirm("Delete this message?")) return;
-        const { data: savedAttachments } = await supabase.from("direct_message_attachments").select("attachment_path").eq("message_id", message.id);
-        const attachmentPaths = [...(savedAttachments || []).map((item) => item.attachment_path), ...(message.attachment_path ? [message.attachment_path] : [])];
-        if (attachmentPaths.length) { const { error: attachmentError } = await supabase.storage.from("direct-message-attachments").remove(attachmentPaths); if (attachmentError) { status.textContent = `Attachment could not be removed: ${attachmentError.message}`; return; } }
-        const { error } = await supabase.from("direct_messages").update({ body: "Message deleted", deleted_at: new Date().toISOString() }).eq("id", message.id);
-        if (error) status.textContent = `Message could not be deleted: ${error.message}`; else void renderThread();
-      }, "is-delete");
       article.append(actions);
       let pressTimer = null;
       article.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") return; pressTimer = setTimeout(() => article.classList.add("show-actions"), 450); });
