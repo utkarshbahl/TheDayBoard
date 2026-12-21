@@ -11,9 +11,10 @@ if (form) {
   const auth = await supabase.auth.getSession();
   session = auth.data?.session ?? null;
   if (!session) {
-    status.textContent = "Sign in to search.";
+    // No sign-in prompt here: nav guard sends signed-out visitors
+    // to /signin; this state is only a transient session check.
+    status.textContent = "Loading…";
     form.querySelector("button").disabled = true;
-    const link = document.createElement("a"); link.href = "/signin?return=/people"; link.textContent = "Sign in"; status.append(" ", link);
   } else {
     await ensureUsername({ supabase, user: session.user });
     status.textContent = "Search by exact username.";

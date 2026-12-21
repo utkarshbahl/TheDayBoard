@@ -4,7 +4,7 @@
 // Spotify audio is DRM-protected and cannot be streamed to other
 // people, so those links open in each listener's own app
 // with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261221-jamjoinfix";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261221-jamfix270";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
 import { identityLabel } from "./profile-utils.js?v=20261221-username-labels";
 
@@ -49,13 +49,46 @@ const trackKey = (t) => t ? `${t.provider ?? ""}|${t.video_id || t.videoId || ""
 
 async function init() {
   let supabase;
-  try { ({ supabase } = await import("./supabase.js?v=20261220-jam-lobbysync")); }
+  // IMPORTANT: import the exact same unversioned module as nav.js.
+  // A "?v=" copy creates a SECOND Supabase auth client sharing the
+  // same stored session; both auto-refresh the rotating refresh
+  // token and can invalidate each other, suddenly signing the user
+  // out ("Sign in first") mid-room.
+  try { ({ supabase } = await import("./supabase.js")); }
   catch { root.innerHTML = `<section class="listen-card"><p class="listen-status">Jam could not load. Check your connection.</p></section>`; return; }
-  const authResult = await Promise.race([supabase.auth.getUser(),
-    new Promise((resolve) => setTimeout(() => resolve({ data: { user: null } }), LISTENING.joinTimeoutMs))]);
-  const user = authResult?.data?.user ?? null;
+  // Session-first auth: getSession() reads the persisted session
+  // (refreshing if expired) instead of a network getUser() whose
+  // timeout/error used to be treated as "signed out". Transient
+  // failures retry, then show a retry state — never "Sign in
+  // first" for a signed-in user on a slow/flaky connection.
+  const authCall = (fn) => Promise.race([
+    Promise.resolve().then(fn).catch((error) => ({ data: null, error })),
+    new Promise((resolve) => setTimeout(
+      () => resolve({ data: null, error: new Error("timeout") }), LISTENING.joinTimeoutMs)),
+  ]);
+  let user = null, authDefinitiveSignedOut = false;
+  for (let attempt = 0; attempt < LISTENING.authRetryAttempts && !user; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, LISTENING.authRetryMs));
+    const sessionResult = await authCall(() => supabase.auth.getSession());
+    user = sessionResult?.data?.session?.user ?? null;
+    if (user) break;
+    if (!sessionResult?.error) { authDefinitiveSignedOut = true; break; }
+    const refreshed = await authCall(() => supabase.auth.refreshSession());
+    user = refreshed?.data?.session?.user ?? null;
+    const refreshError = refreshed?.error?.message ?? "";
+    if (!user && /invalid|refresh token|not found/i.test(refreshError)) {
+      authDefinitiveSignedOut = true; break;
+    }
+  }
   if (!user) {
-    root.innerHTML = `<section class="listen-card"><h2>Sign in first</h2><p>Rooms are for signed-in students so everyone in the room can queue safely.</p><p><a class="listen-btn listen-btn-primary" href="/signin">Sign in</a></p></section>`;
+    if (authDefinitiveSignedOut) {
+      const signInUrl = new URL("/signin", location.href);
+      signInUrl.searchParams.set("return", `${location.pathname}${location.search}`);
+      location.replace(signInUrl.href);
+      return;
+    }
+    root.innerHTML = `<section class="listen-card"><h2>Checking your session…</h2><p>Your session could not be verified just now. You have not been signed out.</p><p><button type="button" class="listen-btn listen-btn-primary" data-auth-retry>Try again</button></p></section>`;
+    root.querySelector("[data-auth-retry]")?.addEventListener("click", () => void init());
     return;
   }
   const ensuredProfile = await ensureUsername({ supabase, user });
@@ -64,6 +97,9 @@ async function init() {
     new Promise((resolve) => setTimeout(() => resolve({ data: null }), LISTENING.joinTimeoutMs))]);
   // Member chips, host line, chat and queue labels show @username.
   const identityHandle = identityLabel({ username: profile?.username ?? ensuredProfile?.username }, "Listener");
+  // Stored labels from old clients may still hold display names;
+  // only @handles may render, anything else is generic.
+  const safeLabel = (value) => typeof value === "string" && value.startsWith("@") ? value : "Listener";
 
   let room = null, queue = [], messages = [], playedHistory = [], skipVotes = [], members = [], channel = null, player = null, playerReady = false;
   let joiningCode = null, creatingRoom = false, enterSeq = 0;
@@ -82,6 +118,9 @@ async function init() {
   // re-renders from reloading the video that is already playing.
   let applyingRemoteUntil = 0, playerSettled = false, loadedVideoKey = null;
   let driftTimer = null, clockTimer = null, memberTimer = null;
+  let subscribeSeq = 0, youtubeApiRequested = false;
+  let lastSeekAt = 0, lastPlayCommandAt = 0, lastCommandRoomPlaying = null;
+  let controlsSignature = null, nowMetaSignature = null;
   const markApplyingRemote = (ms = LISTENING.applyingMs) => {
     applyingRemoteUntil = Math.max(applyingRemoteUntil, Date.now() + ms);
   };
@@ -102,8 +141,9 @@ async function init() {
   const activeSearchMeta = () => searchMeta();
   const expectedPosition = () => {
     if (!room) return 0;
-    const pos = room.position_seconds +
-      (room.is_playing ? (Date.now() - new Date(room.state_updated_at).getTime()) / 1000 : 0);
+    const elapsed = room.is_playing
+      ? Math.max(0, (Date.now() - new Date(room.state_updated_at).getTime()) / 1000) : 0;
+    const pos = Math.max(0, (Number(room.position_seconds) || 0) + elapsed);
     return room.track_duration_seconds ? Math.min(pos, room.track_duration_seconds) : pos;
   };
 
@@ -393,11 +433,13 @@ async function init() {
   }
 
   async function subscribe() {
+    const seq = ++subscribeSeq;
     const old = channel; channel = null;
-    if (old) await withTimeout(old.unsubscribe());
-    if (!room) return;
-    channel = supabase.channel(`listening-${room.code}-${enterSeq}`, { config: { presence: { key: user.id } } });
-    channel
+    if (old) await withTimeout(supabase.removeChannel(old));
+    if (!room || seq !== subscribeSeq) return;
+    const ch = supabase.channel(`listening-${room.code}-${enterSeq}`, { config: { presence: { key: user.id } } });
+    channel = ch;
+    ch
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningRooms, filter: `code=eq.${room.code}` },
         (payload) => {
           if (payload.eventType === "DELETE") {
@@ -405,10 +447,19 @@ async function init() {
             return;
           }
           const hostChanged = room && payload.new.host_id !== room.host_id;
+          // Activity touches only extend expires_at; they must not
+          // re-render controls or poke the player. Only genuine
+          // playback changes sync, only meta changes re-render.
+          const playbackChanged = !room || ["provider", "video_id", "track_url",
+            "is_playing", "position_seconds", "state_updated_at"]
+            .some((key) => payload.new[key] !== room[key]);
+          const metaChanged = !room || ["host_name", "track_title",
+            "track_subtitle", "track_thumbnail"]
+            .some((key) => payload.new[key] !== room[key]);
           room = payload.new;
           if (hostChanged) { renderRoom(); void heartbeatMember(); }
-          else { renderRoomState(); }
-          syncPlayer();
+          else if (playbackChanged || metaChanged) { renderRoomState(); }
+          if (playbackChanged) syncPlayer();
         })
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningQueue, filter: `room_code=eq.${room.code}` },
         () => void refreshQueue())
@@ -422,17 +473,28 @@ async function init() {
         () => void refreshMembers())
       .on("presence", { event: "sync" }, () => renderMembers())
       .subscribe(async (status) => {
-        if (status === "SUBSCRIBED") await channel.track({ name: identityHandle, host: isHost() });
+        if (status === "SUBSCRIBED" && seq === subscribeSeq && channel === ch)
+          await ch.track({ name: identityHandle, host: isHost() });
       });
   }
 
+  const presentMembers = () => members.filter(
+    (m) => Date.now() - new Date(m.last_seen_at).getTime() < LISTENING.memberStaleMs);
+  const votesNeeded = () => Math.max(1, Math.floor(presentMembers().length / 2) + 1);
+
   function renderMembers() {
     const el = root.querySelector("[data-members]");
-    if (!el || !channel) return;
-    const people = Object.values(channel.presenceState()).flat();
-    el.innerHTML = people.map((p) =>
-      `<span class="listen-member">${esc(p.name)}${p.host ? " · host" : ""}</span>`).join("")
-      || `<span class="listen-member">${esc(identityHandle)}</span>`;
+    if (!el || !room) return;
+    // One presence source for chips, member count and the vote-skip
+    // denominator: DB heartbeats filtered by memberStaleMs. Realtime
+    // presence dropped leavers instantly while the vote still
+    // counted them for 3 minutes (chips showed 1, Vote skip 0/2).
+    const seen = new Set();
+    const people = presentMembers().filter((m) => !seen.has(m.user_id) && seen.add(m.user_id));
+    if (!people.some((m) => m.user_id === user.id))
+      people.unshift({ user_id: user.id, display_name: identityHandle, is_host: isHost() });
+    el.innerHTML = people.map((m) =>
+      `<span class="listen-member">${esc(safeLabel(m.display_name))}${m.user_id === room.host_id ? " · host" : ""}</span>`).join("");
   }
 
   function renderRoom() {
@@ -443,7 +505,7 @@ async function init() {
     <section class="listen-card">
       <div class="listen-room-head">
         <div><p class="section-kicker">ROOM CODE</p><div class="listen-code">${esc(room.code)}</div>
-        <p class="listen-status">Host: ${esc(room.host_name)}${isHost() ? " (you)" : ""} · Share the code or this page link. Auto-closes after 60 minutes of inactivity.</p>
+        <p class="listen-status">Host: ${esc(safeLabel(room.host_name))}${isHost() ? " (you)" : ""} · Share the code or this page link. Auto-closes after 60 minutes of inactivity.</p>
         <div class="listen-members" data-members></div></div>
         <div class="listen-controls listen-controls-flush listen-room-actions">
           <button type="button" class="listen-btn" data-copy>Copy invite link</button>
@@ -545,6 +607,7 @@ async function init() {
   function destroyYouTubePlayer() {
     playerSettled = false;
     loadedVideoKey = null;
+    lastSeekAt = 0; lastPlayCommandAt = 0; lastCommandRoomPlaying = null;
     if (!player) return;
     const oldPlayer = player;
     player = null;
@@ -553,12 +616,51 @@ async function init() {
     catch (error) { console.warn("Jam player cleanup failed", error); }
   }
 
+  // This device's actual playback. The room can be playing while
+  // this player is paused/cued/unstarted (autoplay blocked on join,
+  // background stall, spurious end) — the toggle must then say Play
+  // and the status must admit it, not claim Pause/Playing over a
+  // still video. Buffering counts as playing (intent to play), so
+  // the label does not flicker while a synced track loads.
+  function localPlayback() {
+    if (!room?.track_url || room.provider !== "youtube")
+      return { playing: Boolean(room?.is_playing), matchesRoom: true };
+    if (!playerReady || !window.YT?.PlayerState ||
+        player?.getVideoData?.().video_id !== room.video_id)
+      return { playing: false, matchesRoom: !room.is_playing };
+    const state = player.getPlayerState?.();
+    const states = window.YT.PlayerState;
+    const playing = state === states.PLAYING || state === states.BUFFERING;
+    return { playing, matchesRoom: playing === Boolean(room.is_playing) };
+  }
+  const toggleLabel = () =>
+    localPlayback().playing ? LISTENING.pauseLabel : LISTENING.playLabel;
+  function playbackStatusLabel() {
+    const local = localPlayback();
+    const base = !local.matchesRoom
+      ? (local.playing ? LISTENING.localPlayingLabel : LISTENING.localPausedLabel)
+      : (room.is_playing ? LISTENING.playingLabel : LISTENING.pausedLabel);
+    return `${base} · ${providerLabel[room.provider] ?? ""}`;
+  }
+  // Cheap in-place label refresh (player events + clock tick):
+  // rebuilding the controls DOM for a label flip would drop seek
+  // focus and read as glitching.
+  function updatePlaybackControls() {
+    if (!room?.track_url) return;
+    const btn = root.querySelector("[data-toggle]");
+    if (btn && btn.textContent !== toggleLabel()) btn.textContent = toggleLabel();
+    const status = root.querySelector("[data-playback-status]");
+    if (status && status.textContent !== playbackStatusLabel())
+      status.textContent = playbackStatusLabel();
+  }
+
   function renderRoomState() {
     const now = root.querySelector("[data-now]");
     const controls = root.querySelector("[data-controls]");
     if (!now || !controls || !room) return;
     if (room.provider !== "youtube") destroyYouTubePlayer();
     if (!room.track_url) {
+      controlsSignature = null; nowMetaSignature = null;
       destroyYouTubePlayer();
       now.innerHTML = `<div class="listen-player"><div class="listen-player-empty">${esc(LISTENING.emptyText)}</div></div>`;
       controls.innerHTML = "";
@@ -567,10 +669,16 @@ async function init() {
     }
     const nowMeta = `<div class="listen-now">${trackMetaHtml(room)}</div>`;
     if (room.provider === "youtube") {
-      if (!now.querySelector("#listenPlayer")) now.innerHTML = `${nowMeta}<div class="listen-player-stage" data-player-stage><div class="listen-player" data-player-shell><div id="listenPlayer"></div></div></div>`;
-      else {
+      if (!now.querySelector("#listenPlayer")) {
+        now.innerHTML = `${nowMeta}<div class="listen-player-stage" data-player-stage><div class="listen-player" data-player-shell><div id="listenPlayer"></div></div></div>`;
+        nowMetaSignature = trackKey(room);
+      } else if (nowMetaSignature !== trackKey(room)) {
+        // Only replace meta (and its thumbnail) when the track
+        // actually changed; heartbeat re-renders replacing the
+        // <img> every time read as constant glitching.
         const meta = now.querySelector(".listen-now");
         if (meta) meta.innerHTML = trackMetaHtml(room);
+        nowMetaSignature = trackKey(room);
       }
       if (window.YT?.Player) createPlayer();
       else loadYouTubeApi();
@@ -580,14 +688,23 @@ async function init() {
         <p>Open it in your own app, then press play when the timer starts. Audio cannot be streamed from ${esc(providerLabel[room.provider])} to other people.</p>
         <a class="listen-btn listen-btn-primary" href="${esc(room.track_url)}" target="_blank" rel="noopener">Open in ${esc(providerLabel[room.provider])}</a></div>`;
     }
+    const nextControlsSignature = [room.code, room.track_url, room.provider,
+      room.is_playing, queue.length, skipVotes.length,
+      skipVotes.some((v) => v.user_id === user.id), votesNeeded()].join("|");
+    if (controlsSignature === nextControlsSignature && controls.children.length) {
+      updatePlaybackControls();
+      updateSyncVisibility();
+      return;
+    }
+    controlsSignature = nextControlsSignature;
     controls.innerHTML = `
-      <button type="button" class="listen-btn listen-btn-primary" data-toggle>${room.is_playing ? "Pause" : "Play"}</button>
+      <button type="button" class="listen-btn listen-btn-primary" data-toggle>${toggleLabel()}</button>
       <button type="button" class="listen-btn" data-next ${queue.length ? "" : "disabled"}>Next</button>
       <button type="button" class="listen-btn" data-vote-skip aria-pressed="${skipVotes.some((v) => v.user_id === user.id)}">Vote skip ${skipVotes.length}/${votesNeeded()}</button>
       <span class="listen-time" data-clock>${fmt(expectedPosition())}</span>
       ${room.provider === "youtube" ? `<input type="range" min="0" max="100" value="0" data-seek aria-label="Seek">` : ""}
       <span class="listen-time" data-duration></span>
-      <span class="listen-status listen-status-flush">${room.is_playing ? "Playing" : "Paused"} · ${esc(providerLabel[room.provider] ?? "")}</span>`;
+      <span class="listen-status listen-status-flush" data-playback-status>${esc(playbackStatusLabel())}</span>`;
     controls.querySelector("[data-toggle]")?.addEventListener("click", () => void togglePlay());
     controls.querySelector("[data-next]")?.addEventListener("click", () => void playNext());
     controls.querySelector("[data-vote-skip]")?.addEventListener("click", () => void voteSkip());
@@ -598,6 +715,7 @@ async function init() {
     updateSyncVisibility();
     clearInterval(clockTimer);
     clockTimer = setInterval(() => {
+      updatePlaybackControls();
       updateSyncVisibility();
       const clock = root.querySelector("[data-clock]");
       if (clock) clock.textContent = fmt(expectedPosition());
@@ -652,12 +770,12 @@ async function init() {
       if (!room || room.code !== code) return; // left/switched meanwhile
       room = data;
       renderRoomState();
-      syncPlayer(true);
+      syncPlayer(Boolean(button));
       manualSyncKey = syncStateKey();
       if (button) setStatus(LISTENING.syncedLabel);
     } catch {
-      // Fall back to forcing the last known room state locally.
-      syncPlayer(true);
+      // Fall back to the last known room state locally.
+      syncPlayer(Boolean(button));
       if (button) setStatus(LISTENING.syncFailedLabel);
     } finally {
       const btn = root.querySelector("[data-sync]");
@@ -678,19 +796,31 @@ async function init() {
 
   async function togglePlay() {
     // If only this device is out of step (e.g. autoplay was blocked
-    // on join, so the room is playing but this player is paused),
-    // the button fixes this device instead of pausing/resetting the
-    // room for everyone. It toggles the room only when this player
-    // already matches the room state.
-    if (room.provider === "youtube" && playerReady && window.YT?.PlayerState) {
-      const state = player.getPlayerState?.();
-      const states = window.YT.PlayerState;
-      const localMatchesRoom = room.is_playing
-        ? state === states.PLAYING || state === states.BUFFERING
-        : state === states.PAUSED || state === states.CUED;
-      if (!localMatchesRoom) { await resyncRoom(); return; }
+    // on join, so the room is playing but this player is paused —
+    // the button says Play), the tap fixes this device instead of
+    // pausing/resetting the room for everyone. It toggles the room
+    // only when this player already matches the room state.
+    if (room.provider === "youtube" && !localPlayback().matchesRoom) {
+      // Resume/pause locally FIRST, synchronously inside the tap:
+      // awaiting a network re-fetch before playVideo() loses the
+      // user gesture, so iOS/Safari keeps blocking autoplay and
+      // the video stays paused under a Pause label.
+      if (playerReady) syncPlayer(true);
+      else { createPlayer(); loadVideo(); }
+      updatePlaybackControls();
+      // Then confirm against the freshest room state in the
+      // background (non-forced: an already-synced player is not
+      // poked again). Never writes room state.
+      await resyncRoom();
+      updatePlaybackControls();
+      return;
     }
-    await setState({ is_playing: !room.is_playing, position_seconds: expectedPosition() });
+    const localTime = room.provider === "youtube" && playerReady &&
+      player?.getVideoData?.().video_id === room.video_id
+      ? player.getCurrentTime?.() : null;
+    await setState({ is_playing: !room.is_playing,
+      position_seconds: localTime > 0 ? localTime : expectedPosition() });
+    updatePlaybackControls();
   }
 
   function setSearchStatus(text) {
@@ -864,7 +994,7 @@ async function init() {
     const el = root.querySelector("[data-queue]");
     if (!el) return;
     el.innerHTML = queue.map((item, index) => `<li>
-      <span class="listen-queue-main">${trackMetaHtml(item, `${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""} · added by ${esc(item.added_by_name)}`)}</span>
+      <span class="listen-queue-main">${trackMetaHtml(item, `${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""} · added by ${esc(safeLabel(item.added_by_name))}`)}</span>
       <span class="listen-queue-actions">
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="-1" ${index === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="1" ${index === queue.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
@@ -905,10 +1035,6 @@ async function init() {
   }
 
 
-  const presentMembers = () => members.filter(
-    (m) => Date.now() - new Date(m.last_seen_at).getTime() < LISTENING.memberStaleMs);
-  const votesNeeded = () => Math.max(1, Math.floor(presentMembers().length / 2) + 1);
-
   async function refreshMembers() {
     if (!room) return;
     const { data } = await withTimeout(supabase.from(TABLES.listeningMembers)
@@ -923,6 +1049,7 @@ async function init() {
         { p_room_code: room.code });
       if (transferred) setStatus("Host left — you are the host now.");
     }
+    renderMembers();
     renderRoomState();
   }
 
@@ -1008,7 +1135,7 @@ async function init() {
   function renderMessages() {
     const el = root.querySelector("[data-messages]");
     if (!el) return;
-    el.innerHTML = messages.map((m) => `<li><span><strong>${esc(m.sender_name)}</strong>
+    el.innerHTML = messages.map((m) => `<li><span><strong>${esc(safeLabel(m.sender_name))}</strong>
       <small>${esc(m.body)}</small></span></li>`).join("");
     el.scrollTop = el.scrollHeight;
   }
@@ -1036,6 +1163,8 @@ async function init() {
   // --- YouTube IFrame API (official embed; modestbranding, rel=0) ---
   function loadYouTubeApi() {
     if (window.YT?.Player) { createPlayer(); return; }
+    if (youtubeApiRequested) return; // re-renders must not re-chain callbacks
+    youtubeApiRequested = true;
     const previous = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => { previous?.(); createPlayer(); };
     if (!document.querySelector(`script[src="${EXTERNAL_URLS.youtubeIframeApi}"]`)) {
@@ -1061,8 +1190,9 @@ async function init() {
       width: "100%", height: "100%",
       playerVars: { controls: 0, modestbranding: 1, rel: 0, playsinline: 1, disablekb: 1 },
       events: {
-        onReady: () => { playerReady = true; loadVideo(); startDriftCorrection(); },
+        onReady: () => { playerReady = true; loadVideo(); startDriftCorrection(); updatePlaybackControls(); },
         onStateChange: (event) => {
+          updatePlaybackControls();
           if (room?.provider === "youtube" && room.track_url && window.YT?.PlayerState) {
             const states = window.YT.PlayerState;
             const current = player.getCurrentTime?.() || 0;
@@ -1099,8 +1229,8 @@ async function init() {
           // A spurious ENDED while the room position is nowhere near
           // the end (fresh join/load) must not skip/stop the room.
           const duration = player.getDuration?.() || room.track_duration_seconds || 0;
-          if (duration && expectedPosition() < duration - LISTENING.driftThresholdSeconds) {
-            syncPlayer(true);
+          if (!duration || expectedPosition() < duration - LISTENING.driftThresholdSeconds) {
+            syncPlayer();
             return;
           }
           const key = `${room.code}|${room.video_id}|${room.state_updated_at}`;
@@ -1146,13 +1276,35 @@ async function init() {
     if (stateMatches && drift <= LISTENING.driftThresholdSeconds) {
       playerSettled = true;
       applyingRemoteUntil = 0;
+      if (!force) return; // already synced: do not poke the player
     }
-    const seeking = force || drift > LISTENING.driftThresholdSeconds;
+    // Let buffering/loading finish. Seeking a buffering player
+    // restarts its buffer; doing that on every 4s drift tick made
+    // solo playback load/stop repeatedly, then stall completely.
+    const buffering = states && (state === states.BUFFERING || state === -1);
+    if (buffering && !force) return;
+    const nowMs = Date.now();
+    const seeking = force || (drift > LISTENING.driftThresholdSeconds &&
+      nowMs - lastSeekAt >= LISTENING.seekCooldownMs);
+    const commandNeeded = force || !stateMatches;
+    // Cooldown only stops repeating the SAME command (autoplay-block
+    // play spam). A genuine room play/pause flip must apply at once,
+    // or the local video keeps playing under a paused room (and the
+    // toggle label, which follows the local player, stays Pause).
+    const commandAllowed = force ||
+      room.is_playing !== lastCommandRoomPlaying ||
+      nowMs - lastPlayCommandAt >= LISTENING.playCommandCooldownMs;
+    if (!seeking && !(commandNeeded && commandAllowed)) return;
     // Only mark echo-grace when actually changing the player, so the
     // periodic drift check cannot swallow a genuine user pause/play.
-    if (seeking || !stateMatches) markApplyingRemote();
-    if (seeking) player.seekTo(target, true);
-    if (room.is_playing) player.playVideo(); else player.pauseVideo();
+    markApplyingRemote();
+    if (seeking) { lastSeekAt = nowMs; player.seekTo(target, true); }
+    if (commandNeeded && commandAllowed) {
+      lastPlayCommandAt = nowMs;
+      lastCommandRoomPlaying = room.is_playing;
+      if (room.is_playing) player.playVideo(); else player.pauseVideo();
+    }
+    updatePlaybackControls();
   }
 
   function startDriftCorrection() {
@@ -1176,7 +1328,8 @@ async function init() {
       await withTimeout(supabase.from(TABLES.listeningMembers).delete()
         .eq("room_code", room.code).eq("user_id", user.id));
     }
-    if (channel) await withTimeout(channel.unsubscribe());
+    subscribeSeq++;
+    if (channel) await withTimeout(supabase.removeChannel(channel));
     channel = null; room = null; queue = []; messages = []; playedHistory = []; skipVotes = []; members = []; searchResults = [];
     clearTimeout(searchTimer); searchAbort?.abort();
     try { history.replaceState(null, "", "listen"); } catch { /* URL cleanup only */ }
@@ -1193,7 +1346,7 @@ async function init() {
   });
   window.addEventListener("pageshow", (event) => {
     if (!event.persisted) return;
-    if (room) { void heartbeatMember(); void refreshMembers(); void subscribe(); syncPlayer(true); }
+    if (room) { void heartbeatMember(); void refreshMembers(); void subscribe(); syncPlayer(); }
     else if (savedRoomCode()) void joinRoom(savedRoomCode());
     else void refreshLobby();
   });

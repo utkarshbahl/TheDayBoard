@@ -61,7 +61,7 @@ async function init() {
   catch { els.status.textContent = "Live share could not load. Check your connection."; return; }
 
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) { els.status.textContent = "Sign in to share or see live bus locations."; els.toggle.disabled = true; return; }
+  if (!user) { els.status.textContent = "Live locations unavailable right now."; els.toggle.disabled = true; return; }
 
   const ensuredProfile = await ensureUsername({ supabase, user });
   const { data: profile } = await supabase.from(TABLES.userProfiles)

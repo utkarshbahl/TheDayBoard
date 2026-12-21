@@ -107,6 +107,13 @@ export const LISTENING = {
   // intent once the player has settled at the room position/state.
   applyingMs: 800,
   playerSettleGraceMs: 15 * 1000,
+  // Anti-glitch: never seek/play-spam a buffering or autoplay-blocked
+  // player. Repeated seekTo() while buffering restarts the buffer,
+  // so playback loads/stops repeatedly and can stall completely.
+  seekCooldownMs: 10 * 1000,
+  playCommandCooldownMs: 10 * 1000,
+  authRetryAttempts: 3,
+  authRetryMs: 1200,
   maxMessages: 50,
   maxChatLength: 300,
   searchProviders: [
@@ -123,7 +130,7 @@ export const LISTENING = {
   searchCacheMaxEntries: 100,
   searchRateLimit: 30,
   searchRateWindowMs: 60 * 1000,
-  memberHeartbeatMs: 30 * 1000,
+  memberHeartbeatMs: 10 * 1000,
   createRoomRpc: "create_listening_room",
   joinTimeoutMs: 10 * 1000,
   createTimeoutMs: 8 * 1000,
@@ -133,7 +140,19 @@ export const LISTENING = {
   syncingLabel: "Syncing…",
   syncedLabel: "Synced with the room.",
   syncFailedLabel: "Could not sync. Try again.",
-  memberStaleMs: 3 * 60 * 1000,
+  // Toggle/status reflect this device's actual player, not just the
+  // room: autoplay can be blocked locally while the room is playing,
+  // and a "Pause" button over a paused video reads as broken.
+  playLabel: "Play",
+  pauseLabel: "Pause",
+  playingLabel: "Playing",
+  pausedLabel: "Paused",
+  localPausedLabel: "Paused on this device",
+  localPlayingLabel: "Playing on this device",
+  // A member who left/closed the tab stops heartbeating; count
+  // them gone after ~3 missed beats so chips + vote-skip
+  // denominator drop within seconds, not minutes.
+  memberStaleMs: 35 * 1000,
   hostTransferStaleMs: 5 * 60 * 1000,
   maxHistory: 20,
 };

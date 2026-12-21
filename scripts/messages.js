@@ -904,8 +904,7 @@ if (list) {
     else if (addedMessage && jumpButton) jumpButton.hidden = false;
   };
   if (!session) {
-    status.textContent = "Sign in to use messages.";
-    const link = document.createElement("a"); link.href = "/signin?return=/people"; link.textContent = "Sign in"; status.append(" ", link);
+    status.textContent = "Loading…"; // nav guard handles signed-out -> /signin
   } else {
     const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", ["private_messages_enabled", "private_message_retention_days", "private_message_history_page_size", "private_message_attachment_max_bytes", "private_message_attachment_mime_types", "private_message_max_attachments_per_message", "private_message_edit_window_minutes", "private_message_attachment_url_ttl_seconds", "private_message_attachments_enabled", "private_message_replies_enabled", "private_message_editing_enabled", "private_message_deletion_enabled", "private_message_archive_enabled", "private_message_mute_enabled", "private_message_conversation_deletion_enabled", "private_message_inbox_search_enabled"]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
@@ -938,7 +937,7 @@ if (list) {
     const uploadAttachmentWithProgress = async (path, file, index, total) => {
       const authResult = await supabase.auth.getSession();
       const activeSession = authResult.data?.session;
-      if (!activeSession) return { error: { message: "Your sign-in expired. Sign in and try again." } };
+      if (!activeSession) return { error: { message: "Your session expired. Reload and try again." } };
       session = activeSession;
       const objectPath = path.split("/").map(encodeURIComponent).join("/");
       return new Promise((resolve) => {

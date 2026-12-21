@@ -79,7 +79,7 @@ async function initSync() {
     const { data: sessionData } = await supabase.auth.getSession();
     userId = sessionData?.session?.user?.id ?? null;
     if (!userId) {
-      setSyncStatus("Saved on this device. Sign in to sync across devices.");
+      setSyncStatus("Saved on this device.");
       return;
     }
     void loadSplitSettings();
