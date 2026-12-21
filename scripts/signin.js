@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js?v=20261221-polish323";
-import "./brand.js?v=20261221-polish323";
-import "./ui-polish.js?v=20261221-polish323";
+import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js?v=20261221-gamesstats324";
+import "./brand.js?v=20261221-gamesstats324";
+import "./ui-polish.js?v=20261221-gamesstats324";
 import { TABLES, SITE_ORIGIN, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
 
 const button = document.querySelector("#googleSignIn");

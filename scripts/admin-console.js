@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-polish323";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-polish323";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-gamesstats324";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-gamesstats324";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-polish323";
+} from "./site-sections.js?v=20261221-gamesstats324";
 import {
   getInitials,
   identityLabel,
@@ -16,12 +16,12 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261221-polish323";
-import "./brand.js?v=20261221-polish323";
-import "./ui-polish.js?v=20261221-polish323";
-import "./traffic.js?v=20261221-polish323";
+} from "./profile-utils.js?v=20261221-gamesstats324";
+import "./brand.js?v=20261221-gamesstats324";
+import "./ui-polish.js?v=20261221-gamesstats324";
+import "./traffic.js?v=20261221-gamesstats324";
 import { TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES } from "./config.js";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-polish323";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-gamesstats324";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1369,7 +1369,7 @@ function renderGamesStats() {
   }
   list.replaceChildren(...filtered.map((entry) => {
     const row = document.createElement("div");
-    row.className = "access-log-row";
+    row.className = "access-log-row games-stats-row";
     const identity = document.createElement("div");
     identity.className = "admin-user-identity";
     identity.append(renderAvatarElement(entry.avatar_url, getInitials(entry.display_name, entry.username, "")));
