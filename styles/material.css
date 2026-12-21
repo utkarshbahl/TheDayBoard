@@ -2022,3 +2022,10 @@ html body .nav-links a,html body .campus-nav-link,html body .campus-nav-link>spa
 .wallpaper-theme-swatch[data-wallpaper-swatch="blush"]{background:var(--wallpaper-preview-blush)}
 .wallpaper-theme-grid{grid-auto-rows:var(--grid-uniform-rows)}
 
+
+/* Central card border + glow registry: EVERY card surface consumes the same
+   --glass-border / --glass-highlight / --glass-shadow tokens, so Admin
+   Customisation (Glow off/soft/default/strong, Borders) controls all of them.
+   New card classes must be added here, never given their own shadow. */
+html body .hub-card,html body .game-card,html body .memory-card,html body .date-break-card,html body .admin-stat-card,html body .profile-coding-card,html body .coding-connect,html body .coding-table-wrap,html body .academic-view-switch,html body .cgpa-semester{border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow)}
+html body .hub-card:hover,html body .hub-card:focus-visible{box-shadow:var(--glass-highlight),var(--glass-shadow-hover)}
