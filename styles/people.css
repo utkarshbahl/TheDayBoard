@@ -127,6 +127,8 @@
 .message-attachment.is-image-attachment { color: transparent; line-height: 0; }
 .message-bubble.has-image-only .message-attachment.is-image-attachment { display: inline-flex; width: fit-content; max-width: 100%; margin-top: 0; }
 .message-attachment.is-image-attachment img { margin-bottom: 0; }
+.message-photo-placeholder { display: block; width: min(320px, 70vw); aspect-ratio: 4 / 3; border-radius: var(--radius-sm); background: var(--surface-muted); }
+.message-attachment.is-image-attachment:has(img) .message-photo-placeholder { display: none; }
 .photo-viewer { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: max(var(--space-3),env(safe-area-inset-top)) max(var(--space-3),env(safe-area-inset-right)) max(var(--space-3),env(safe-area-inset-bottom)) max(var(--space-3),env(safe-area-inset-left)); border: 0; background: var(--viewer-bg); color: var(--viewer-ink); }
 .photo-viewer::backdrop { background: rgba(0,0,0,.96); }
 .photo-viewer[open] { display: grid; grid-template-rows: 48px minmax(0,1fr); }

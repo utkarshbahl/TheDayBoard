@@ -51,6 +51,19 @@ if (list) {
   let maxAttachmentCount = 5;
   let messageFeatures = {};
   const attachmentDrafts = new Map();
+  const signedAttachmentUrls = new Map();
+  const preloadedImages = new Set();
+  const preloadImage = (url) => { if (!url || preloadedImages.has(url)) return; preloadedImages.add(url); const img = new Image(); img.decoding = "async"; img.src = url; };
+  const primeAttachmentUrls = async (messages) => {
+    const files = messages.flatMap((m) => m.attachments || []);
+    const now = Date.now();
+    const missing = [...new Set(files.map((f) => f.attachment_path).filter((path) => path && !(signedAttachmentUrls.get(path)?.expiresAt > now + 60000)))];
+    if (missing.length) {
+      const { data } = await supabase.storage.from("direct-message-attachments").createSignedUrls(missing, attachmentUrlTtlSeconds);
+      (data || []).forEach((item, i) => { if (item?.signedUrl) signedAttachmentUrls.set(item.path || missing[i], { url: item.signedUrl, expiresAt: now + attachmentUrlTtlSeconds * 1000 }); });
+    }
+    files.forEach((f) => { if (f.attachment_type?.startsWith("image/")) preloadImage(signedAttachmentUrls.get(f.attachment_path)?.url); });
+  };
   const draftStorageKey = (conversationId) => `dayboard-message-draft-v1:${session?.user?.id || ""}:${conversationId}`;
   const saveConversationDraft = (conversationId = currentId) => {
     if (!conversationId || !session) return;
@@ -454,9 +467,11 @@ if (list) {
       avatar.setAttribute("aria-hidden", "true");
       const initials = getInitials(conversation.display_name, conversation.username);
       if (isSafeAvatarUrl(conversation.avatar_url)) {
+        preloadImage(conversation.avatar_url);
         const image = document.createElement("img");
         image.src = conversation.avatar_url;
         image.alt = "";
+        image.loading = "eager"; image.decoding = "async"; image.fetchPriority = "high";
         image.addEventListener("error", () => { avatar.textContent = initials; });
         avatar.append(image);
       } else {
@@ -615,11 +630,15 @@ if (list) {
         if (!image || !attachment.href || attachment.getAttribute("aria-disabled") === "true") return;
         event.preventDefault(); openPhotoViewer(image);
       });
-      void supabase.storage.from("direct-message-attachments").createSignedUrl(file.attachment_path, attachmentUrlTtlSeconds).then(({ data }) => {
-        if (!data?.signedUrl) { attachment.removeAttribute("href"); attachment.setAttribute("aria-disabled", "true"); return; }
-        attachment.href = data.signedUrl;
-        if (isImage) { const image = document.createElement("img"); image.src = data.signedUrl; image.alt = file.attachment_name || "Attached photo"; image.loading = "lazy"; attachment.prepend(image); }
-      });
+      if (isImage) { const ph = document.createElement("span"); ph.className = "message-photo-placeholder"; ph.setAttribute("aria-hidden", "true"); attachment.append(ph); }
+      const applyUrl = (url) => {
+        if (!url) { attachment.removeAttribute("href"); attachment.setAttribute("aria-disabled", "true"); return; }
+        attachment.href = url;
+        if (isImage && !attachment.querySelector("img")) { const image = document.createElement("img"); image.src = url; image.alt = file.attachment_name || "Attached photo"; image.loading = "eager"; image.decoding = "async"; image.fetchPriority = "high"; image.addEventListener("load", () => attachment.querySelector(".message-photo-placeholder")?.remove(), { once: true }); attachment.prepend(image); }
+      };
+      const cached = signedAttachmentUrls.get(file.attachment_path);
+      if (cached?.expiresAt > Date.now() + 60000) applyUrl(cached.url);
+      else void supabase.storage.from("direct-message-attachments").createSignedUrl(file.attachment_path, attachmentUrlTtlSeconds).then(({ data }) => { if (data?.signedUrl) signedAttachmentUrls.set(file.attachment_path, { url: data.signedUrl, expiresAt: Date.now() + attachmentUrlTtlSeconds * 1000 }); applyUrl(data?.signedUrl); });
       article.append(attachment);
     });
     article.append(meta);
@@ -675,6 +694,7 @@ if (list) {
       }] : [];
       message.attachments = [...legacyAttachment, ...linked.filter((file) => file.attachment_path !== message.attachment_path)];
     });
+    await primeAttachmentUrls(messages);
   };
   const loadReplyContexts = async (messages) => {
     const ids = [...new Set(messages.map((message) => message.reply_to_id).filter(Boolean))];
@@ -735,8 +755,7 @@ if (list) {
     if (error) { status.textContent = `Could not load older messages: ${error.message}`; return; }
     if (currentId !== conversationId) return;
     const older = (data || []).reverse();
-    await loadMessageAttachments(older);
-    await loadReplyContexts(older);
+    await Promise.all([loadMessageAttachments(older), loadReplyContexts(older)]);
     hasOlderMessages = older.length === messagePageSize;
     syncOlderButtonVisibility();
     if (!older.length) return;
@@ -793,8 +812,7 @@ if (list) {
     }
     if (currentId !== conversationId) return;
     const messageRows = messagesResult.data ?? [];
-    await loadMessageAttachments(messageRows);
-    await loadReplyContexts(messageRows);
+    await Promise.all([loadMessageAttachments(messageRows), loadReplyContexts(messageRows)]);
     const messages = messageRows.reverse();
     hasOlderMessages = messages.length === messagePageSize;
     if (!isSameConversation) { oldestLoadedAt = messages[0]?.created_at || null; oldestLoadedId = messages[0]?.id || null; }
