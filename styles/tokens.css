@@ -35,7 +35,7 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 :root{--constructive:var(--ok);--constructive-bg:var(--ok-bg);--constructive-border:var(--ok-border)}
 
 /* Nav + messaging layout dimensions (single source; nav bars themselves unchanged) */
-:root{--safe-top:env(safe-area-inset-top,0px);--topbar-height:64px;--topbar-offset:12px;--topbar-height-mobile:50px;--topbar-offset-mobile:8px;--topbar-inset-mobile:var(--page-pad-mobile);--topbar-sticky-top:calc(var(--safe-top) + var(--topbar-offset));--rail-width:62px;--rail-offset:18px;--dock-height:60px;--dock-offset:10px;--dock-width:358px;--msg-gap:12px;--msg-gap-mobile:8px;--msg-list-width:340px;--msg-list-width-tablet:300px}
+:root{--safe-top:env(safe-area-inset-top,0px);--topbar-height:64px;--topbar-offset:12px;--topbar-height-mobile:50px;--topbar-offset-mobile:8px;--topbar-inset-mobile:var(--page-pad-mobile);--topbar-sticky-top:calc(var(--safe-top) + var(--topbar-offset));--rail-width:62px;--rail-offset:18px;--dock-height:60px;--dock-offset:10px;--dock-width:358px;--msg-gap:12px;--msg-gap-mobile:8px;--msg-list-width:340px;--msg-list-width-tablet:300px;--keyboard-inset:0px}
 @media(max-width:700px){:root{--topbar-sticky-top:calc(var(--safe-top) + var(--topbar-offset-mobile))}}
 @media(max-width:480px){:root{--topbar-inset-mobile:var(--space-4)}}
 

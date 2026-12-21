@@ -213,3 +213,12 @@
   }
 }
 
+
+/* Keyboard open (html.keyboard-open from site-shell visualViewport
+   tracking): dock and footer get out of the way instead of floating
+   above the keyboard. */
+@media (max-width: 900px) {
+  html.keyboard-open .dayboard-quick-nav,
+  html.keyboard-open body > footer { display: none; }
+  html.keyboard-open body { padding-bottom: 0; }
+}

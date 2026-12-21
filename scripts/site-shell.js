@@ -112,9 +112,9 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261220-dockrestore">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-keyboard">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261220-deadcss">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261220-nobluebar">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-keyboard">` +
         `<link rel="stylesheet" href="styles/material.css?v=20261220-deadcss">` +
         `<link rel="stylesheet" href="styles/wallpaper.css?v=20261220-wallblur">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*.html"},{not:{href_matches:"/(admin|signin|staff|offline).html"}}]},eagerness:"moderate"}]})}<\/script>`
@@ -247,6 +247,53 @@
     // can interrupt Supabase token rotation and get the session revoked,
     // suddenly logging the user out. The next natural navigation picks
     // up the new worker.
+    // Mobile keyboard: iOS overlays the keyboard without shrinking the
+    // layout viewport, so the fixed dock/footer floated above it and the
+    // message composer sat mid-screen with a huge gap below. Track the
+    // visual viewport centrally: --keyboard-inset is how much of the
+    // layout viewport the keyboard covers, and html.keyboard-open lets
+    // CSS hide the dock/footer and pin composers above the keyboard.
+    const KEYBOARD_MIN_INSET_PX = 80;
+    const TEXT_INPUT_TYPES = new Set(["text", "search", "email", "tel", "url", "password", "number"]);
+    const isTextField = (el) => Boolean(el) && (el.tagName === "TEXTAREA" || el.isContentEditable ||
+      (el.tagName === "INPUT" && TEXT_INPUT_TYPES.has((el.type || "text").toLowerCase())));
+    let textFieldFocused = false;
+    let maxVisualHeight = window.visualViewport?.height || window.innerHeight;
+    const syncKeyboard = () => {
+      const vv = window.visualViewport;
+      const visualHeight = vv?.height || window.innerHeight;
+      if (!textFieldFocused) maxVisualHeight = Math.max(maxVisualHeight, visualHeight);
+      const inset = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+      root.style.setProperty("--keyboard-inset", `${inset}px`);
+      const open = textFieldFocused &&
+        (inset > KEYBOARD_MIN_INSET_PX || visualHeight < maxVisualHeight - KEYBOARD_MIN_INSET_PX);
+      const wasOpen = root.classList.contains("keyboard-open");
+      root.classList.toggle("keyboard-open", open);
+      if (open && !wasOpen) {
+        const list = document.querySelector(".message-list");
+        if (list) requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
+      }
+    };
+    document.addEventListener("focusin", (e) => {
+      if (!isTextField(e.target)) return;
+      textFieldFocused = true;
+      syncKeyboard();
+      requestAnimationFrame(syncKeyboard);
+      window.setTimeout(syncKeyboard, 350);
+    });
+    document.addEventListener("focusout", (e) => {
+      if (!isTextField(e.target) || isTextField(e.relatedTarget)) return;
+      textFieldFocused = false;
+      window.setTimeout(syncKeyboard, 50);
+    });
+    window.visualViewport?.addEventListener("resize", syncKeyboard);
+    window.visualViewport?.addEventListener("scroll", syncKeyboard);
+    window.addEventListener("resize", syncKeyboard);
+    window.addEventListener("orientationchange", () => {
+      maxVisualHeight = window.innerHeight;
+      window.setTimeout(syncKeyboard, 350);
+    });
+
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) return;
       if (root.classList.contains("dayboard-ready")) {

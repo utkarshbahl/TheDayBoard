@@ -238,3 +238,21 @@ body.people-messages-page .conversation-item,body.people-messages-page .conversa
   body.people-messages-page .messages-layout,body.people-messages-page .messages-layout.is-mobile-thread { height: calc(100dvh - var(--safe-top) - var(--topbar-offset-mobile) - var(--topbar-height-mobile) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom)); min-height: 0; grid-template-columns: minmax(0,1fr); }
   body.people-messages-page .messages-layout.is-mobile-thread .message-thread { padding-bottom: var(--msg-gap); }
 }
+
+/* Keyboard open on mobile: pin the whole thread between the top bar and
+   the keyboard (visualViewport inset from site-shell), so the composer
+   sits directly above the keyboard with no gap and no footer/dock. */
+@media (max-width:700px) {
+  html.keyboard-open body.people-messages-page .messages-layout {
+    position: fixed;
+    z-index: var(--z-nav);
+    top: calc(var(--safe-top) + var(--topbar-offset-mobile) + var(--topbar-height-mobile) + var(--msg-gap));
+    right: var(--msg-gap-mobile);
+    bottom: calc(var(--keyboard-inset) + var(--msg-gap));
+    left: var(--msg-gap-mobile);
+    width: auto;
+    height: auto;
+    min-height: 0;
+  }
+  html.keyboard-open #messagesStatus { display: none; }
+}
