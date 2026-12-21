@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-dock308";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-photo309";
 import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-username-labels";
 import { TABLES } from "./config.js";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
@@ -56,6 +56,24 @@ if (list) {
   const signedAttachmentUrls = new Map();
   const preloadedImages = new Set();
   const preloadImage = (url) => { if (!url || preloadedImages.has(url)) return; preloadedImages.add(url); const img = new Image(); img.decoding = "async"; img.src = url; };
+  const pendingCompressions = new Set();
+  const compressImageFile = async (file) => {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 350 * 1024) return file;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close?.();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg", lastModified: Date.now() });
+    } catch { return file; }
+  };
   const primeAttachmentUrls = async (messages) => {
     const files = messages.flatMap((m) => m.attachments || []);
     const now = Date.now();
@@ -387,7 +405,15 @@ if (list) {
     const uniqueIncoming = incoming.filter((file) => !selectedAttachments.some((item) => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified));
     const availableSlots = Math.max(0, maxAttachmentCount - selectedAttachments.length);
     if (uniqueIncoming.length > availableSlots) status.textContent = `You can attach up to ${maxAttachmentCount} files to one message.`;
-    selectedAttachments.push(...uniqueIncoming.slice(0, availableSlots));
+    const added = uniqueIncoming.slice(0, availableSlots);
+    selectedAttachments.push(...added);
+    added.forEach((file) => {
+      const job = compressImageFile(file).then((compressed) => {
+        const at = selectedAttachments.indexOf(file);
+        if (at >= 0 && compressed !== file) { selectedAttachments[at] = compressed; renderAttachmentChips(); }
+      }).finally(() => pendingCompressions.delete(job));
+      pendingCompressions.add(job);
+    });
     renderAttachmentChips();
     updateComposerState();
     return uniqueIncoming.length <= availableSlots;
@@ -633,15 +659,20 @@ if (list) {
         if (!image || !attachment.href || attachment.getAttribute("aria-disabled") === "true") return;
         event.preventDefault(); openPhotoViewer(image);
       });
-      if (isImage) { const ph = document.createElement("span"); ph.className = "message-photo-placeholder"; ph.setAttribute("aria-hidden", "true"); attachment.append(ph); }
+      if (isImage && file.preview_url) {
+        const image = document.createElement("img"); image.src = file.preview_url; image.alt = file.attachment_name || "Attached photo"; image.loading = "eager"; image.decoding = "async"; attachment.href = file.preview_url; attachment.append(image);
+      } else if (isImage) { const ph = document.createElement("span"); ph.className = "message-photo-placeholder"; ph.setAttribute("aria-hidden", "true"); attachment.append(ph); }
       const applyUrl = (url) => {
-        if (!url) { attachment.removeAttribute("href"); attachment.setAttribute("aria-disabled", "true"); return; }
+        if (!url) { if (!file.preview_url) { attachment.removeAttribute("href"); attachment.setAttribute("aria-disabled", "true"); } return; }
         attachment.href = url;
-        if (isImage && !attachment.querySelector("img")) { const image = document.createElement("img"); image.src = url; image.alt = file.attachment_name || "Attached photo"; image.loading = "eager"; image.decoding = "async"; image.fetchPriority = "high"; image.addEventListener("load", () => attachment.querySelector(".message-photo-placeholder")?.remove(), { once: true }); attachment.prepend(image); }
+        if (!isImage) return;
+        const existing = attachment.querySelector("img");
+        if (!existing) { const image = document.createElement("img"); image.src = url; image.alt = file.attachment_name || "Attached photo"; image.loading = "eager"; image.decoding = "async"; image.fetchPriority = "high"; image.addEventListener("load", () => attachment.querySelector(".message-photo-placeholder")?.remove(), { once: true }); attachment.prepend(image); }
+        else if (existing.src !== url) { const swap = new Image(); swap.onload = () => { existing.src = url; }; swap.src = url; }
       };
-      const cached = signedAttachmentUrls.get(file.attachment_path);
+      const cached = file.attachment_path ? signedAttachmentUrls.get(file.attachment_path) : null;
       if (cached?.expiresAt > Date.now() + 60000) applyUrl(cached.url);
-      else void supabase.storage.from("direct-message-attachments").createSignedUrl(file.attachment_path, attachmentUrlTtlSeconds).then(({ data }) => { if (data?.signedUrl) signedAttachmentUrls.set(file.attachment_path, { url: data.signedUrl, expiresAt: Date.now() + attachmentUrlTtlSeconds * 1000 }); applyUrl(data?.signedUrl); });
+      else if (file.attachment_path) void supabase.storage.from("direct-message-attachments").createSignedUrl(file.attachment_path, attachmentUrlTtlSeconds).then(({ data }) => { if (data?.signedUrl) signedAttachmentUrls.set(file.attachment_path, { url: data.signedUrl, expiresAt: Date.now() + attachmentUrlTtlSeconds * 1000 }); applyUrl(data?.signedUrl); });
       article.append(attachment);
     });
     article.append(meta);
@@ -925,15 +956,12 @@ if (list) {
       if (pendingBubble?.classList.contains("is-mine") && pendingBubble.querySelector("p").textContent === message.body) {
         // Promote the optimistic bubble in place — replacing the node
         // made the sent message vanish and reappear.
-        pendingBubble.removeAttribute("data-pending");
-        pendingBubble.dataset.messageId = id;
-        const attachmentState = (message.attachments || []).map((file) => file.attachment_path).join(",") || message.attachment_path || "";
-        pendingBubble.dataset.sourceState = `${message.body}|${message.edited_at || ""}|${message.deleted_at || ""}|${attachmentState}`;
-        const pendingTime = pendingBubble.querySelector("time");
-        if (pendingTime) { pendingTime.dateTime = message.created_at; pendingTime.textContent = new Date(message.created_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" }); }
-        setMessageReceipt(pendingBubble, Date.parse(message.created_at) <= peerLastReadAt);
+        const preview = pendingBubble.querySelector(".is-image-attachment img")?.src;
+        if (preview?.startsWith("blob:") && message.attachments?.[0]) message.attachments[0].preview_url = preview;
+        const realBubble = createMessageBubble(message, false, peerLastReadAt);
+        pendingBubble.replaceWith(realBubble);
         recentlySentIds.set(id, Date.now());
-        existingMessages.set(id, pendingBubble);
+        existingMessages.set(id, realBubble);
         addedMessage = true;
         return;
       }
@@ -1031,6 +1059,7 @@ if (list) {
       sendInProgress = true;
       updateComposerState();
       const conversationId = currentId;
+      await Promise.all([...pendingCompressions]);
       const filesToSend = [...selectedAttachments];
       if (filesToSend.length > maxAttachmentCount) {
         status.textContent = `Choose up to ${maxAttachmentCount} attachments per message.`; sendInProgress = false; updateComposerState(); return;
@@ -1041,33 +1070,38 @@ if (list) {
       if (filesToSend.some((file) => !allowedAttachmentTypes.has(file.type) || !maxAttachmentBytes || file.size > maxAttachmentBytes)) {
         status.textContent = "One or more files have a type or size that is not allowed."; sendInProgress = false; updateComposerState(); return;
       }
-      for (const [index, file] of filesToSend.entries()) {
-        status.textContent = filesToSend.length ? `Uploading attachment ${index + 1} of ${filesToSend.length}…` : "Sending message…";
-        const attachmentPath = `${conversationId}/${session.user.id}/${crypto.randomUUID()}`;
-        const { error: uploadError } = await uploadAttachmentWithProgress(attachmentPath, file, index, filesToSend.length);
-        if (uploadError) {
-          if (uploadedAttachments.length) await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
-          sendInProgress = false; updateComposerState();
-          showRetryButton(`Attachment could not be uploaded: ${uploadError.message}`);
-          return;
-        }
-        uploadedAttachments.push({ attachment_path: attachmentPath, attachment_name: file.name, attachment_type: file.type, attachment_size: file.size });
-      }
-      const messageBody = value || (uploadedAttachments.length === 1 ? uploadedAttachments[0].attachment_name : `${uploadedAttachments.length} attachments`);
-      status.textContent = "Sending message…";
+      const previewUrls = filesToSend.map((file) => file.type.startsWith("image/") ? URL.createObjectURL(file) : null);
+      const messageBody = value || (filesToSend.length === 1 ? filesToSend[0].name : `${filesToSend.length} attachments`);
+      // Instant bubble with the local photo preview — never a blank
+      // blue box while the upload runs.
       pendingBubble = createMessageBubble({
         sender_id: session.user.id,
         body: messageBody,
         created_at: new Date().toISOString(),
-        attachments: uploadedAttachments,
+        attachments: filesToSend.map((file, i) => ({ attachment_name: file.name, attachment_type: file.type, preview_url: previewUrls[i] })),
       }, true);
-      appendMessageWithDate(thread, {
-        created_at: pendingBubble.querySelector("time").dateTime,
-      }, pendingBubble);
+      appendMessageWithDate(thread, { created_at: pendingBubble.querySelector("time").dateTime }, pendingBubble);
       thread.scrollTop = thread.scrollHeight;
       body.value = "";
       resizeComposer();
       clearTypingDraft();
+      status.textContent = filesToSend.length ? "Sending photo…" : "Sending message…";
+      const uploads = await Promise.all(filesToSend.map(async (file, index) => {
+        const attachmentPath = `${conversationId}/${session.user.id}/${crypto.randomUUID()}`;
+        const { error: uploadError } = await uploadAttachmentWithProgress(attachmentPath, file, index, filesToSend.length);
+        return { file, index, attachmentPath, uploadError };
+      }));
+      const failed = uploads.find((item) => item.uploadError);
+      uploadedAttachments = uploads.filter((item) => !item.uploadError)
+        .map((item) => ({ attachment_path: item.attachmentPath, attachment_name: item.file.name, attachment_type: item.file.type, attachment_size: item.file.size, preview_url: previewUrls[item.index] }));
+      if (failed) {
+        pendingBubble.remove(); pendingBubble = null;
+        if (uploadedAttachments.length) await supabase.storage.from("direct-message-attachments").remove(uploadedAttachments.map((item) => item.attachment_path));
+        if (!body.value) { body.value = value; resizeComposer(); }
+        sendInProgress = false; updateComposerState(); saveConversationDraft(conversationId);
+        showRetryButton(`Attachment could not be uploaded: ${failed.uploadError.message}`);
+        return;
+      }
       const { data: sentMessage, error } = await supabase
         .from("direct_messages")
         .insert({
@@ -1086,7 +1120,7 @@ if (list) {
         .single();
       if (!error && uploadedAttachments.length) {
         status.textContent = "Finishing attachment…";
-        const attachmentRows = uploadedAttachments.slice(1).map((item) => ({ ...item, message_id: sentMessage.id, uploaded_by: session.user.id }));
+        const attachmentRows = uploadedAttachments.slice(1).map(({ preview_url, ...item }) => ({ ...item, message_id: sentMessage.id, uploaded_by: session.user.id }));
         if (attachmentRows.length) {
           const { error: attachmentError } = await supabase.from("direct_message_attachments").insert(attachmentRows);
           if (attachmentError) {
@@ -1115,16 +1149,17 @@ if (list) {
         console.error("Direct message could not be sent.", error);
         return;
       }
-      pendingBubble.removeAttribute("data-pending");
-      pendingBubble.dataset.messageId = String(sentMessage.id);
-      // Exact server source-state format, so the next refresh sees no
-      // change and never replaces (flickers) this bubble.
-      pendingBubble.dataset.sourceState = `${messageBody}|||${uploadedAttachments.map((item) => item.attachment_path).join(",")}`;
       recentlySentIds.set(String(sentMessage.id), Date.now());
-      const sentTime = pendingBubble.querySelector("time");
-      sentTime.dateTime = sentMessage.created_at;
-      sentTime.textContent = new Date(sentMessage.created_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
-      setMessageReceipt(pendingBubble, false);
+      // Rebuild as a real bubble (pending ones have no actions, so
+      // Edit never appeared on just-sent messages). Local photo
+      // preview rides along, so nothing flickers or goes blank.
+      const realBubble = createMessageBubble({
+        id: sentMessage.id, sender_id: session.user.id, body: messageBody,
+        created_at: sentMessage.created_at, reply_to_id: replyToId,
+        attachments: uploadedAttachments,
+      }, false, Number.NaN);
+      pendingBubble.replaceWith(realBubble);
+      pendingBubble = realBubble;
       // No renderThread here: the bubble is already correct in place.
       // A refresh racing the insert was deleting it for a second.
       selectedAttachments = []; renderAttachmentChips();

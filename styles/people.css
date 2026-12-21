@@ -389,3 +389,28 @@ html body .message-bubble:hover .message-meta,html body .message-bubble:focus-wi
 html body .message-bubble .message-meta time{color:inherit;opacity:1}
 html body .message-bubble .message-meta .message-receipt{color:inherit;font-size:10px}
 @media(prefers-reduced-motion:reduce){html body .message-bubble .message-meta{transition:none}}
+
+/* Photo messages: no blue frame/blank box — the photo itself is the
+   bubble. Tap actions (Reply/Edit/Delete) sit below the bubble on
+   touch, big enough to see and tap, with room reserved so nothing
+   overlaps. Mobile chat top: no wasted space above the heading. */
+html body .message-bubble.has-image-only{padding:0;background:transparent}
+html body .message-bubble.has-image-only .message-attachment img{border-radius:var(--bubble-radius)}
+@media(hover:none){
+  html body .message-bubble.show-actions{margin-bottom:30px}
+  html body .message-bubble.show-actions .message-actions{top:calc(100% + 4px);right:2px;left:auto;gap:18px;transform:none}
+  html body .message-bubble:not(.is-mine).show-actions .message-actions{right:auto;left:2px}
+  html body .message-actions>button{height:26px;font-size:13px;color:var(--muted)}
+  html body .message-actions>button.is-delete{color:var(--red)}
+  html body .message-bubble.show-actions .message-meta{top:calc(100% + 8px)}
+  html body .message-bubble.is-mine.show-actions .message-meta{right:auto;left:2px}
+}
+@media(max-width:700px){
+  body.people-messages-page .people-page.wrap{padding-top:0}
+  body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom))}
+  body.people-messages-page .message-thread{padding:2px 10px 8px}
+  body.people-messages-page .thread-heading{min-height:34px;padding:0 0 6px}
+  html body .message-list{padding-top:8px}
+  html.keyboard-open body.people-messages-page main .messages-layout{top:calc(var(--safe-top) + 2px)}
+}
+@media(hover:none){html body .message-bubble:not(.is-mine).show-actions .message-meta{left:auto;right:2px}}
