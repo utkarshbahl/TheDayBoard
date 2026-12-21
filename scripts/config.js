@@ -438,7 +438,7 @@ export const GAMES = {
   ],
   memoryPairs: 8, memorySymbols: ["★","♥","◆","●","▲","■","✿","☀"],
   memoryFlipBackMs: 700,
-  mergeSize: 4, mergeTarget: 2048,
+  mergeSize: 4, mergeTarget: 2048, mergeAnimMs: 170, mergeSpawnFourChance: 0.1,
   snakeCells: 20, snakeStartMs: 170, snakeMinMs: 80, snakeSpeedUpMs: 4,
   minesRows: 9, minesCols: 9, minesCount: 10,
   // Sentence bank: scripts/games-sentences.js (Games page only).

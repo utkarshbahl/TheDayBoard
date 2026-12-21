@@ -50,11 +50,11 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 
 /* Doodle wallpaper as-is: one full-screen image, no tile, no blur (dark = uploaded, light = similar) */
-:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-glow317");--wallpaper-size:cover}
-html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-glow317")}
+:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261221-merge318");--wallpaper-size:cover}
+html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261221-merge318")}
 /* Sitewide wallpaper presets (Admin-set): one token set, light + dusk variants. */
-:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261221-glow317") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
-html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261221-glow317") center/cover}
+:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261221-merge318") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
+html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261221-merge318") center/cover}
 html[data-wallpaper="plain"]{--wallpaper-image:none}
 html[data-wallpaper="sky"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
 html[data-wallpaper="sage"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
@@ -256,3 +256,8 @@ html[data-motion="off"]{--duration-150:0ms;--duration-160:0ms;--duration-220:0ms
 :root{--tint-red-18:color-mix(in srgb,var(--red) 18%,var(--brand-clear));--tint-red-40-line:color-mix(in srgb,var(--red) 40%,var(--line));--tint-red-45-line:color-mix(in srgb,var(--red) 45%,var(--line));}
 :root{--tint-white-14:color-mix(in srgb,var(--white) 14%,var(--brand-clear));--tint-white-15:color-mix(in srgb,var(--white) 15%,var(--brand-clear));--tint-white-16:color-mix(in srgb,var(--white) 16%,var(--brand-clear));}
 :root{--tint-white-24:color-mix(in srgb,var(--white) 24%,var(--brand-clear));--tint-white-45:color-mix(in srgb,var(--white) 45%,var(--brand-clear));}
+
+/* Merge 2048 tile colours (meaningful game colours) + games motion */
+:root{--merge-2-bg:#bfe6f7;--merge-2-ink:#111316;--merge-4-bg:#7cc7ee;--merge-4-ink:#111316;--merge-8-bg:#ffd166;--merge-8-ink:#111316;--merge-16-bg:#ff9f45;--merge-16-ink:#111316;--merge-32-bg:#ff6b5e;--merge-32-ink:#f5f8fa;--merge-64-bg:#e5484d;--merge-64-ink:#f5f8fa;--merge-128-bg:#3dd68c;--merge-128-ink:#111316;--merge-256-bg:#14b8a6;--merge-256-ink:#111316;--merge-512-bg:#007aff;--merge-512-ink:#f5f8fa;--merge-1024-bg:#7c5cff;--merge-1024-ink:#f5f8fa;--merge-2048-bg:#111316;--merge-2048-ink:#ffd166;--game-merge-duration:170ms;--game-pop-duration:220ms;--game-rise-duration:320ms;--game-stagger:45ms}
+html[data-motion="gentle"]{--game-merge-duration:260ms;--game-pop-duration:320ms;--game-rise-duration:450ms;--game-stagger:70ms}
+html[data-motion="off"]{--game-merge-duration:0ms;--game-pop-duration:0ms;--game-rise-duration:0ms;--game-stagger:0ms}

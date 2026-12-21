@@ -1,7 +1,7 @@
 import { GAMES, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-glow317";
-import { identityLabel } from "./profile-utils.js?v=20261221-glow317";
+import { ensureUsername } from "./username-gate.js?v=20261221-merge318";
+import { identityLabel } from "./profile-utils.js?v=20261221-merge318";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -612,39 +612,86 @@ function memoryFlip(card){
 }
 $("memoryStart").addEventListener("click",memoryStart); memoryStart();
 
-/* Merge 2048 */
-const merge = { board:[], score:0, moves:0, over:false, recorded:false };
-function mergeEmpty(){ const cells=[]; merge.board.forEach((v,i)=>{if(!v)cells.push(i);}); return cells; }
-function mergeSpawn(){ const cells=mergeEmpty(); if(!cells.length)return; merge.board[cells[Math.floor(Math.random()*cells.length)]]=Math.random()<0.9?2:4; }
-function mergeRender(){
-  $("mergeBoard").replaceChildren(...merge.board.map((v)=>{ const d=document.createElement("div"); d.className=`merge-tile${v?` merge-v${Math.min(v,2048)}`:""}`; d.textContent=v||""; return d; }));
-  $("mergeScore").textContent=String(merge.score); $("mergeMoves").textContent=String(merge.moves);
-  $("mergeTop").textContent=String(Math.max(...merge.board,0)||"—"); showBest("mergeBest",STORAGE_KEYS.gamesMergeBest);
+/* Merge 2048 — persistent tiles so slides/merges/spawns animate */
+const merge = { tiles:[], nextId:1, score:0, moves:0, over:false, recorded:false, animating:false };
+const mergeEls = new Map();
+function mergeValues(){ const v=Array(GAMES.mergeSize*GAMES.mergeSize).fill(0); merge.tiles.forEach((t)=>{ v[t.row*GAMES.mergeSize+t.col]=t.value; }); return v; }
+function mergeSpawn(isNew=true){
+  const taken=new Set(merge.tiles.map((t)=>t.row*GAMES.mergeSize+t.col));
+  const cells=[]; for(let i=0;i<GAMES.mergeSize*GAMES.mergeSize;i++) if(!taken.has(i)) cells.push(i);
+  if(!cells.length) return null;
+  const cell=cells[Math.floor(Math.random()*cells.length)];
+  const tile={ id:merge.nextId++, value:Math.random()<GAMES.mergeSpawnFourChance?4:2,
+    row:Math.floor(cell/GAMES.mergeSize), col:cell%GAMES.mergeSize, isNew, isMerged:false };
+  merge.tiles.push(tile); return tile;
 }
-function mergeStart(){ merge.board=Array(GAMES.mergeSize*GAMES.mergeSize).fill(0); merge.score=0; merge.moves=0; merge.over=false; merge.recorded=false; mergeSpawn(); mergeSpawn(); $("mergeStatus").textContent="Reach 2048."; mergeRender(); }
-function mergeLine(line){
-  const values=line.filter(Boolean); const out=[];
-  for(let i=0;i<values.length;i++){ if(values[i]===values[i+1]){ out.push(values[i]*2); merge.score+=values[i]*2; i++; } else out.push(values[i]); }
-  while(out.length<GAMES.mergeSize)out.push(0); return out;
+function mergeRender(){
+  const board=$("mergeBoard");
+  if(!board.querySelector(".merge-cells")){
+    const cells=document.createElement("div"); cells.className="merge-cells"; cells.setAttribute("aria-hidden","true");
+    for(let i=0;i<GAMES.mergeSize*GAMES.mergeSize;i++){ const c=document.createElement("div"); c.className="merge-cell"; cells.append(c); }
+    const layer=document.createElement("div"); layer.className="merge-tiles";
+    board.replaceChildren(cells,layer);
+  }
+  const layer=board.querySelector(".merge-tiles"), live=new Set();
+  merge.tiles.forEach((t)=>{
+    live.add(t.id);
+    let el=mergeEls.get(t.id);
+    if(!el){ el=document.createElement("div"); mergeEls.set(t.id,el); layer.append(el); }
+    el.className=`merge-tile merge-v${Math.min(t.value,2048)}${t.isNew?" is-new":""}${t.isMerged?" is-merged":""}`;
+    el.textContent=String(t.value);
+    el.style.setProperty("--col",t.col); el.style.setProperty("--row",t.row);
+    el.style.zIndex=t.isMerged?3:2;
+  });
+  mergeEls.forEach((el,id)=>{ if(!live.has(id)){ el.remove(); mergeEls.delete(id); } });
+  $("mergeScore").textContent=String(merge.score); $("mergeMoves").textContent=String(merge.moves);
+  $("mergeTop").textContent=String(Math.max(0,...merge.tiles.map((t)=>t.value))||"—");
+  showBest("mergeBest",STORAGE_KEYS.gamesMergeBest);
+}
+function mergeStart(){
+  merge.tiles=[]; merge.score=0; merge.moves=0; merge.over=false; merge.recorded=false; merge.animating=false;
+  mergeSpawn(); mergeSpawn(); $("mergeStatus").textContent="Reach 2048."; mergeRender();
 }
 function mergeMove(dir){
-  if (merge.over) return;
-  const n=GAMES.mergeSize, before=merge.board.join(","), next=Array(n*n).fill(0);
-  for(let k=0;k<n;k++){
-    let idx=[];
-    for(let i=0;i<n;i++) idx.push(dir==="left"?k*n+i:dir==="right"?k*n+(n-1-i):dir==="up"?i*n+k:(n-1-i)*n+k);
-    const merged=mergeLine(idx.map((i)=>merge.board[i]));
-    idx.forEach((cell,i)=>{ next[cell]=merged[i]; });
+  if(merge.over||merge.animating) return;
+  const n=GAMES.mergeSize, before=mergeValues().join(",");
+  const horizontal=dir==="left"||dir==="right", forward=dir==="right"||dir==="down";
+  const pendingMerges=[]; let gained=0;
+  for(let line=0;line<n;line++){
+    const tiles=merge.tiles.filter((t)=>(horizontal?t.row:t.col)===line)
+      .sort((a,b)=>{ const x=horizontal?a.col:a.row, y=horizontal?b.col:b.row; return forward?y-x:x-y; });
+    let slot=forward?n-1:0; const step=forward?-1:1;
+    for(let i=0;i<tiles.length;i++){
+      const t=tiles[i], next=tiles[i+1];
+      if(next&&next.value===t.value){
+        [t,next].forEach((x)=>{ if(horizontal)x.col=slot; else x.row=slot; });
+        pendingMerges.push({ sources:[t,next], value:t.value*2,
+          row:horizontal?line:slot, col:horizontal?slot:line });
+        gained+=t.value*2; i++;
+      } else { if(horizontal)t.col=slot; else t.row=slot; }
+      slot+=step;
+    }
   }
-  if (next.join(",")===before) return;
-  merge.board=next; merge.moves++; mergeSpawn();
-  setBest(STORAGE_KEYS.gamesMergeBest, merge.score);
-  const top=Math.max(...merge.board);
-  const stuck=!mergeEmpty().length && !merge.board.some((v,i)=> (i%n<n-1&&merge.board[i+1]===v)||(i+n<n*n&&merge.board[i+n]===v));
-  if (top>=GAMES.mergeTarget && !merge.recorded){ merge.recorded=true; $("mergeStatus").textContent=`🏆 2048! Score ${merge.score} — keep going or start again.`; void recordGameEvent({game:"merge",score:merge.score,won:true}); }
-  else if (stuck){ merge.over=true; $("mergeStatus").textContent=`No moves left — final score ${merge.score}.`; if(!merge.recorded) void recordGameEvent({game:"merge",score:merge.score,won:false}); }
-  else $("mergeStatus").textContent="Keep merging.";
-  mergeRender();
+  if(!pendingMerges.length && mergeValues().join(",")===before) return;
+  merge.tiles.forEach((t)=>{ t.isNew=false; t.isMerged=false; });
+  merge.score+=gained; merge.moves++; merge.animating=true; mergeRender();
+  const reduced=document.documentElement.dataset.motion==="off"||matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait=reduced?0:GAMES.mergeAnimMs;
+  setTimeout(()=>{
+    pendingMerges.forEach((m)=>{
+      merge.tiles=merge.tiles.filter((t)=>!m.sources.includes(t));
+      merge.tiles.push({ id:merge.nextId++, value:m.value, row:m.row, col:m.col, isNew:false, isMerged:true });
+    });
+    mergeSpawn();
+    merge.animating=false;
+    setBest(STORAGE_KEYS.gamesMergeBest, merge.score);
+    const values=mergeValues(), top=Math.max(...values);
+    const stuck=!values.includes(0)&&!values.some((v,i)=>(i%n<n-1&&values[i+1]===v)||(i+n<n*n&&values[i+n]===v));
+    if(top>=GAMES.mergeTarget&&!merge.recorded){ merge.recorded=true; $("mergeStatus").textContent=`🏆 2048! Score ${merge.score} — keep going or start again.`; void recordGameEvent({game:"merge",score:merge.score,won:true}); }
+    else if(stuck){ merge.over=true; $("mergeStatus").textContent=`No moves left — final score ${merge.score}.`; if(!merge.recorded) void recordGameEvent({game:"merge",score:merge.score,won:false}); }
+    else $("mergeStatus").textContent="Keep merging.";
+    mergeRender();
+  },wait);
 }
 document.querySelectorAll("[data-merge-dir]").forEach((b)=>b.addEventListener("click",()=>mergeMove(b.dataset.mergeDir)));
 $("mergeStart").addEventListener("click",mergeStart); mergeStart();
