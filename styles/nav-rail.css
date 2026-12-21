@@ -78,7 +78,7 @@
   border-radius: var(--radius-lg);
   background: var(--glass-strong);
   color: var(--ink);
-  box-shadow: var(--glass-highlight),0 14px 36px color-mix(in srgb,var(--ink) 20%,transparent);
+  box-shadow: var(--glass-highlight),var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   pointer-events: auto;
@@ -143,7 +143,7 @@
   border: 1px solid var(--quick-nav-edge);
   border-radius: var(--radius-pill);
   background: var(--glass);
-  box-shadow: 0 10px 24px color-mix(in srgb,var(--ink) 14%,transparent),inset 0 1px 0 color-mix(in srgb,var(--white) 12%,transparent);
+  box-shadow: var(--glass-highlight),var(--nav-glass-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   color: var(--ink);

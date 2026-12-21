@@ -166,7 +166,7 @@ html[data-theme="dusk"] .club-filter.is-active {
 
 .club-card:hover {
   border-color: var(--accent);
-  box-shadow: var(--glass-highlight), 0 16px 32px color-mix(in srgb,var(--ink) 14%,transparent);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-hover);
   transform: translateY(-3px);
 }
 

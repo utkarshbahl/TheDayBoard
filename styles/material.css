@@ -460,7 +460,7 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
   color: var(--ink);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: inset 0 1px 0 color-mix(in srgb,var(--white) 14%,transparent), var(--glass-shadow);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
 }
 
 html[data-theme="dusk"] .token-card,
@@ -473,7 +473,7 @@ html[data-theme="dusk"] .service-card-featured {
   border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--glass-border));
   background: var(--glass);
   color: var(--ink);
-  box-shadow: inset 0 1px 0 color-mix(in srgb,var(--white) 10%,transparent), var(--glass-shadow);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
 }
@@ -2017,3 +2017,8 @@ html body .dates-selected small{color:var(--on-glass-muted)}
 html body .calendar-link:not(.calendar-link-secondary){color:var(--active-ink)}
 html body .coding-connect button{background:var(--card-dark);color:var(--on-dark)}
 html[data-theme="dusk"] body .coding-connect button{background:var(--accent);color:var(--active-ink)}
+
+/* Bus toggles: schedule first, tight stack, live share compact */
+.bus-toggle-stack{display:grid;gap:var(--space-2);margin-top:var(--space-6)}
+.bus-toggle-stack .menu-view-controls{padding:0}
+body .menu-toggle--compact{min-height:var(--toggle-height-sm);padding:var(--toggle-pad-y-sm) var(--toggle-pad-x-sm);font-size:var(--text-sm)}

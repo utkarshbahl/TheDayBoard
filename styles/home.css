@@ -96,7 +96,7 @@
 .dashboard-card:hover,
 .dashboard-card:focus-visible {
   border-color: var(--accent);
-  box-shadow: var(--glass-highlight), 0 14px 28px color-mix(in srgb,var(--ink) 12%,transparent);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-hover);
   transform: translateY(-2px);
   outline: none;
 }
@@ -244,7 +244,7 @@
 .service-card:hover,
 .service-card:focus-visible {
   border-color: var(--accent);
-  box-shadow: var(--glass-highlight), 0 18px 36px color-mix(in srgb,var(--ink) 14%,transparent);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-hover);
   transform: translateY(-3px);
   outline: none;
 }
