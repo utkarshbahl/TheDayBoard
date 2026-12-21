@@ -1,7 +1,9 @@
 {
     "name": "TheDayBoard",
     "short_name": "TheDayBoard",
-    "description": "Useful student tools and updates for everyday campus life.",
+    "id": "/",
+    "lang": "en",
+    "description": "TheDayBoard for LNMIIT students: laundry token, mess menu, bus timings, academics, campus map, clubs, Jam and more.",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",

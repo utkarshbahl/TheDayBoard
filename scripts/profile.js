@@ -10,7 +10,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js";
+} from "./profile-utils.js?v=20261221-username-labels";
 
 const AUTH_REDIRECT_ORIGIN = EXTERNAL_URLS.siteOrigin;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;

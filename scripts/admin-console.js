@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=2";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-improve275";
 import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-cleanurls";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
@@ -20,7 +20,7 @@ import {
 import "./brand.js?v=20261221-cleanurls";
 import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
-import { TABLES, EXTERNAL_URLS } from "./config.js";
+import { TABLES, EXTERNAL_URLS, LISTENING } from "./config.js";
 
 installSiteNavigation();
 
@@ -76,6 +76,22 @@ document.addEventListener("visibilitychange", () => {
 const escapeHtml = (value) =>
   String(value ?? "").replace(/[&<>'"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[ch]);
 const csvCell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+
+// Admin identity rows: display name first, @username when the name is
+// blank (or an email fallback from admin_list_users), never a bare
+// "Unnamed user" while a handle exists.
+function adminIdentityName(entry) {
+  const name = String(entry?.display_name || "").trim();
+  if (name && !name.includes("@")) return name;
+  const username = normalizeUsername(entry?.username);
+  if (username) return `@${username}`;
+  return name || "Unnamed user";
+}
+function adminUsernamePill(entry) {
+  const username = normalizeUsername(entry?.username);
+  if (!username || adminIdentityName(entry) === `@${username}`) return "";
+  return `<span class="admin-username-pill">@${escapeHtml(username)}</span>`;
+}
 
 function downloadCsv(filename, headers, rows) {
   const csv = [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
@@ -133,8 +149,8 @@ function syncToggleButtons(root = document) {
 let adminUsers = [];
 let currentAdminId = null;
 let adminAccessLogs = [];
-let dataMonitorSnapshot = [];
 let dataMonitorExtraRows = [];
+let lastTrafficAnalytics = null;
 let userFilterMode = "all";
 let editingUserId = null;
 
@@ -335,10 +351,10 @@ function createDataMonitorPanel() {
   const panel = document.createElement("section");
   panel.id = "dataMonitorPanel";
   panel.className = "data-monitor-panel";
-  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">LIVE DATA INVENTORY</p><h2>Data monitor</h2><p>Traffic, storage, and live records across the site.</p></div><div class="data-monitor-actions"><button type="button" class="admin-secondary-btn" id="exportDataMonitor">Export snapshot</button><button type="button" class="admin-secondary-btn" id="refreshDataMonitor">Refresh data</button></div></div><p id="dataMonitorUpdated" class="data-monitor-updated" aria-live="polite">Not refreshed yet</p><section class="data-monitor-detail"><h3>Traffic by page</h3><p>Anonymous page views and visitors. Visitor counts use temporary session IDs, not student accounts.</p><div id="dataMonitorTrafficSummary" class="data-monitor-traffic-summary"></div><div id="dataMonitorTrend" class="data-monitor-trend"></div><details class="admin-collapsible"><summary>Page views table</summary><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Page</th><th>30-day views</th><th>30-day visitors</th><th>7-day views</th><th>Last visit</th></tr></thead><tbody id="dataMonitorPageRows"><tr><td colspan="5">Loading traffic insights...</td></tr></tbody></table></div></details></section><section class="data-monitor-detail"><h3>File storage</h3><p>Object counts and sizes by Supabase Storage bucket.</p><div id="dataMonitorStorageSummary" class="data-monitor-traffic-summary"></div><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Bucket</th><th>Files</th><th>Storage used</th></tr></thead><tbody id="dataMonitorStorageRows"><tr><td colspan="3">Loading storage usage...</td></tr></tbody></table></div></section><div class="data-monitor-shortcuts"><button type="button" data-jump-section="users">Users &amp; profiles</button><button type="button" data-jump-section="surveys">Opinions &amp; responses</button><button type="button" data-jump-section="lost-found">Lost &amp; Found</button><button type="button" data-jump-section="visibility">Pages &amp; notices</button><button type="button" data-jump-section="settings">Global settings</button></div>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">LIVE DATA INVENTORY</p><h2>Data monitor</h2><p>Traffic, storage, and live records across the site.</p></div><div class="data-monitor-actions"><button type="button" class="admin-secondary-btn" id="exportDataMonitor">Export snapshot</button><button type="button" class="admin-secondary-btn" id="refreshDataMonitor">Refresh data</button></div></div><p id="dataMonitorUpdated" class="data-monitor-updated" aria-live="polite">Not refreshed yet</p><section class="data-monitor-detail"><h3>Traffic by page</h3><p>Anonymous page views and visitors. Visitor counts use temporary session IDs, not student accounts.</p><div id="dataMonitorTrafficSummary" class="data-monitor-traffic-summary"></div><div id="dataMonitorTrend" class="data-monitor-trend"></div><details class="admin-collapsible"><summary>Page views table</summary><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Page</th><th>30-day views</th><th>30-day visitors</th><th>7-day views</th><th>Last visit</th></tr></thead><tbody id="dataMonitorPageRows"><tr><td colspan="5">Loading traffic insights...</td></tr></tbody></table></div></details></section><section class="data-monitor-detail"><h3>File storage</h3><p>Object counts and sizes by Supabase Storage bucket.</p><div id="dataMonitorStorageSummary" class="data-monitor-traffic-summary"></div><details class="admin-collapsible"><summary>Storage by bucket</summary><div class="data-monitor-table-wrap"><table class="data-monitor-table"><thead><tr><th>Bucket</th><th>Files</th><th>Storage used</th></tr></thead><tbody id="dataMonitorStorageRows"><tr><td colspan="3">Loading storage usage...</td></tr></tbody></table></div></details></section><div class="data-monitor-shortcuts"><button type="button" data-jump-section="users">Users &amp; profiles</button><button type="button" data-jump-section="surveys">Opinions &amp; responses</button><button type="button" data-jump-section="lost-found">Lost &amp; Found</button><button type="button" data-jump-section="visibility">Pages &amp; notices</button><button type="button" data-jump-section="settings">Global settings</button></div>`;
   byId("adminOverviewSection").append(panel);
   byId("refreshDataMonitor").addEventListener("click", () => void loadDataMonitor());
-  byId("exportDataMonitor").addEventListener("click", () => downloadCsv("dayboard-data-monitor.csv", ["Data source", "Count", "Details", "Available"], [...dataMonitorSnapshot, ...dataMonitorExtraRows].map((row) => [row.label, row.value, row.detail, row.ok ? "Yes" : "No"])));
+  byId("exportDataMonitor").addEventListener("click", () => downloadCsv("dayboard-data-monitor.csv", ["Data source", "Count", "Details", "Available"], dataMonitorExtraRows.map((row) => [row.label, row.value, row.detail, row.ok ? "Yes" : "No"])));
   panel.addEventListener("click", (event) => {
     const button = event.target.closest("[data-jump-section]");
     if (button) setSection(button.dataset.jumpSection);
@@ -347,53 +363,16 @@ function createDataMonitorPanel() {
 
 async function loadDataMonitor() {
   if (!byId("dataMonitorPanel")) return;
-  const count = async (query) => {
-    const result = await query;
-    if (result.error) throw result.error;
-    return result.count ?? 0;
-  };
-  const sources = [
-    ["Student profiles", async () => {
-      const { data, error } = await supabase.rpc("admin_list_users");
-      if (error) throw error;
-      return { value: (data ?? []).length, detail: "Accounts available to admin" };
-    }],
-    ["Surveys", async () => ({ value: await count(supabase.from("surveys").select("id", { count: "exact", head: true })), detail: "Questionnaires in the system" })],
-    ["Survey responses", async () => ({ value: await count(supabase.from("survey_responses").select("id", { count: "exact", head: true })), detail: "Submitted responses" })],
-    ["Lost & Found", async () => {
-      const [pending, approved] = await Promise.all([
-        count(supabase.from("lost_found_items").select("id", { count: "exact", head: true }).eq("status", "pending")),
-        count(supabase.from("lost_found_items").select("id", { count: "exact", head: true }).eq("status", "approved")),
-      ]);
-      return { value: pending, detail: `${approved} approved posts / pending review` };
-    }],
-    ["Page controls", async () => {
-      const { data, error } = await supabase.from("site_section_visibility").select("section_key,is_public");
-      if (error) throw error;
-      const rows = data ?? [];
-      return { value: rows.filter((row) => row.is_public).length, detail: `${rows.filter((row) => !row.is_public).length} hidden / ${rows.length} managed sections public` };
-    }],
-    ["Site settings", async () => ({ value: await count(supabase.from(TABLES.siteSettings).select("key", { count: "exact", head: true })), detail: "Global configuration values" })],
-    ["Academic dates", async () => ({ value: await count(supabase.from("academic_dates").select("id", { count: "exact", head: true })), detail: "Holidays, breaks, and calendar events" })],
-    ["Placement tracker", async () => {
-      const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 12000);
-      try {
-        const response = await fetch(`${EXTERNAL_URLS.placementsApi}/statistics`, { signal: controller.signal, cache: "no-store" });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const payload = await response.json();
-        if (!payload.success) throw new Error("The tracker returned an invalid response.");
-        return { value: payload.data?.totalUniqueCompanies ?? 0, detail: "Companies in live placement tracker" };
-      } finally { window.clearTimeout(timeout); }
-    }],
-  ];
-  const results = await Promise.all(sources.map(async ([label, run]) => {
-    try { return { label, ...(await withRequestTimeout(run(), 20000)), ok: true }; }
-    catch (error) { return { label, value: "Unavailable", detail: error.message || "Check the table setup and admin permissions.", ok: false }; }
-  }));
-  dataMonitorSnapshot = results;
-  await loadExtendedInsights();
-  byId("dataMonitorUpdated").textContent = `Last checked ${new Date().toLocaleString()}`;
+  // Only the extended-insights RPC feeds what this panel renders
+  // (traffic + storage). The old per-table count snapshot was never
+  // displayed -- it only fed the CSV export -- while duplicating
+  // admin_list_users / section-visibility queries the pulse already
+  // runs and fetching the external placements API on every overview
+  // load, so those queries are gone; export uses the rendered rows.
+  const ok = await loadExtendedInsights();
+  byId("dataMonitorUpdated").textContent = ok
+    ? `Last checked ${new Date().toLocaleString()}`
+    : "Extended insights unavailable — see below.";
 }
 
 function formatDataSize(bytes) {
@@ -411,20 +390,18 @@ async function loadExtendedInsights() {
     byId("dataMonitorPageRows").innerHTML = unavailable;
     byId("dataMonitorTrend").innerHTML = "";
     byId("dataMonitorTrafficSummary").innerHTML = "";
+    byId("dataMonitorStorageSummary").innerHTML = "";
     byId("dataMonitorStorageRows").innerHTML = `<tr><td colspan="3">${escapeHtml(error?.message || "Run the admin insights migration.")}</td></tr>`;
-    return;
+    dataMonitorExtraRows = [];
+    return false;
   }
   const traffic = data.traffic ?? {};
   const metrics = data.metrics ?? {};
-  const profiles = metrics.profiles;
-  const profileCard = dataMonitorSnapshot.find((row) => row.label === "Student profiles");
-  if (profiles && profileCard) {
-    profileCard.value = Number(profiles.total ?? 0).toLocaleString();
-    profileCard.detail = `${Number(profiles.active ?? 0).toLocaleString()} active / ${Number(profiles.suspended ?? 0).toLocaleString()} suspended / ${Number(profiles.new_30d ?? 0).toLocaleString()} new in 30 days`;
-  }
+  const profiles = metrics.profiles ?? {};
   byId("dataMonitorTrafficSummary").innerHTML = [
     ["30-DAY VISITORS", traffic.visitors_window], ["30-DAY PAGE VIEWS", traffic.page_views_window],
     ["7-DAY VISITORS", traffic.visitors_7d], ["ALL-TIME VISITORS", traffic.visitors_all],
+    ["STUDENT PROFILES", profiles.total], ["NEW PROFILES (30 DAYS)", profiles.new_30d],
   ].map(([label, value]) => `<article><small>${label}</small><strong>${Number(value ?? 0).toLocaleString()}</strong></article>`).join("");
   const days = traffic.daily ?? [];
   const maxVisitors = Math.max(1, ...days.map((day) => Number(day.visitors) || 0));
@@ -455,6 +432,7 @@ async function loadExtendedInsights() {
     ...pages.map((page) => ({ label: `Page: ${pageNames[page.page_path] || page.page_path}`, value: page.views_window ?? 0, detail: `${page.visitors_window ?? 0} visitors / ${page.views_7d ?? 0} views in the last 7 days`, ok: true })),
     ...buckets.map((bucket) => ({ label: `Storage: ${bucket.bucket}`, value: bucket.objects ?? 0, detail: `${formatDataSize(bucket.bytes)} used`, ok: true })),
   ];
+  return true;
 }
 
 
@@ -705,6 +683,7 @@ async function loadAnalytics() {
     if (status) status.textContent = `Traffic analytics could not be refreshed: ${error.message}`;
     return;
   }
+  lastTrafficAnalytics = data;
   byId("todayViews").textContent = data.today ?? 0;
   byId("weekViews").textContent = data.week ?? 0;
   byId("allViews").textContent = data.all ?? 0;
@@ -725,7 +704,10 @@ async function loadAnalytics() {
 
 async function exportTraffic() {
   try {
-    const { data } = await supabase.rpc("get_site_traffic_analytics");
+    // Reuse the analytics already on screen; only query if the
+    // overview has not loaded yet.
+    const data = lastTrafficAnalytics
+      ?? (await supabase.rpc("get_site_traffic_analytics")).data;
     const breakdown = data?.breakdown || {};
     downloadCsv(
       "thedayboard-traffic.csv",
@@ -890,8 +872,8 @@ function renderUsers() {
       const role = effective !== "user" ? effective : "";
       copy.innerHTML = `
         <div class="admin-user-headline">
-          <strong>${escapeHtml(user.display_name || "Unnamed user")}</strong>
-          ${user.username ? `<span class="admin-username-pill">@${escapeHtml(user.username)}</span>` : ""}
+          <strong>${escapeHtml(adminIdentityName(user))}</strong>
+          ${adminUsernamePill(user)}
           ${role ? `<span class="admin-role-pill" data-role="${escapeHtml(role)}">${escapeHtml(role === "admin" ? "ADMIN" : "STAFF")}</span>` : ""}
           <span class="admin-status-pill${active ? "" : " is-disabled"}">${active ? "Active" : "Disabled"}</span>
         </div>
@@ -939,7 +921,7 @@ function exportUsers() {
     "thedayboard-users.csv",
     ["Display Name", "Username", "Email", "Has Photo", "Status", "Signed Up"],
     adminUsers.map((user) => [
-      user.display_name || "Unnamed user",
+      adminIdentityName(user),
       user.username ? `@${user.username}` : "",
       user.email || "",
       user.avatar_url ? "Yes" : "No",
@@ -1134,8 +1116,8 @@ function renderAccessLogs() {
       copy.className = "admin-user-copy";
       copy.innerHTML = `
         <div class="admin-user-headline">
-          <strong>${escapeHtml(entry.display_name || "Unnamed user")}</strong>
-          ${entry.username ? `<span class="admin-username-pill">@${escapeHtml(entry.username)}</span>` : ""}
+          <strong>${escapeHtml(adminIdentityName(entry))}</strong>
+          ${adminUsernamePill(entry)}
         </div>
         <small>${escapeHtml(entry.email || "No email")}</small>
       `;
@@ -1244,8 +1226,8 @@ function renderGamesStats() {
     copy.className = "admin-user-copy";
     copy.innerHTML = `
       <div class="admin-user-headline">
-        <strong>${escapeHtml(entry.display_name || "Unnamed user")}</strong>
-          ${entry.username ? `<span class="admin-username-pill">@${escapeHtml(entry.username)}</span>` : ""}
+        <strong>${escapeHtml(adminIdentityName(entry))}</strong>
+          ${adminUsernamePill(entry)}
       </div>
       <small>${entry.totalPlays} plays · last played ${escapeHtml(entry.lastPlayedLabel)}</small>
     `;
@@ -1298,15 +1280,21 @@ async function loadGamesStats(refresh = false) {
     }
     byUser.set(event.user_id, entry);
   }
-  const ids = [...byUser.keys()];
-  if (ids.length) {
-    const { data: profiles } = await supabase
-      .from(TABLES.userProfiles)
-      .select("id, display_name, username, avatar_url")
-      .in("id", ids);
+  const ids = new Set(byUser.keys());
+  if (ids.size) {
+    // user_profiles RLS only exposes the signed-in user's own row, so a
+    // direct table read silently leaves every other player unnamed.
+    // admin_list_users() is admin-gated and returns every profile.
+    const { data: profiles, error: profilesError } = await supabase.rpc("admin_list_users");
+    if (profilesError) console.error("Games player profiles could not be loaded.", profilesError);
     for (const profile of profiles ?? []) {
+      if (!ids.has(profile.id)) continue;
       const entry = byUser.get(profile.id);
-      if (entry) Object.assign(entry, profile);
+      if (entry) Object.assign(entry, {
+        display_name: profile.display_name,
+        username: profile.username,
+        avatar_url: profile.avatar_url,
+      });
     }
   }
   adminGameStats = [...byUser.values()]
@@ -1364,6 +1352,7 @@ async function renderGamesSummary(events) {
     if (event.game === "stop" && event.won) stopWins += 1;
   }
   summary.innerHTML = `
+    <details class="admin-collapsible"><summary>Games stats summary</summary><div>
     ${statCards([
       ["Total plays", events.length],
       ["Plays today", events.filter((e) => new Date(e.created_at).toDateString() === today).length],
@@ -1384,7 +1373,7 @@ async function renderGamesSummary(events) {
     <h3 class="admin-subheading">Recent players</h3>
     <div class="admin-chip-row">${[...adminGameStats]
       .sort((a, b) => new Date(b.lastPlayed) - new Date(a.lastPlayed)).slice(0, 8)
-      .map((entry) => `<span class="access-log-path">${escapeHtml(identityLabel(entry, "Player"))} · ${escapeHtml(entry.lastPlayedLabel)}</span>`).join("") || "<span>No plays yet.</span>"}</div>`;
+      .map((entry) => `<span class="access-log-path">${escapeHtml(identityLabel(entry, "Player"))} · ${escapeHtml(entry.lastPlayedLabel)}</span>`).join("") || "<span>No plays yet.</span>"}</div></div></details>`;
   if (live) {
     const { data: presence } = await supabase.from(TABLES.gamePresence)
       .select("user_id, display_name, game, last_seen_at")
@@ -1402,7 +1391,7 @@ function exportGamesStats() {
     "thedayboard-games-stats.csv",
     ["Display Name", "Username", "Total Plays", "Typing Plays", "Best WPM", "Reaction Plays", "Best Reaction ms", "Perfect Stop Plays", "Perfect Stop Wins", "Last Played"],
     adminGameStats.map((entry) => [
-      entry.display_name || "", entry.username || "", entry.totalPlays,
+      adminIdentityName(entry), entry.username || "", entry.totalPlays,
       entry.typingPlays, entry.bestWpm ?? "", entry.reactionPlays,
       entry.bestReaction ?? "", entry.stopPlays, entry.stopWins,
       new Date(entry.lastPlayed).toISOString(),
@@ -1448,10 +1437,13 @@ function createJamPanel() {
 function scheduleJamReload() {
   if (activeAdminSection !== "jam") return;
   clearTimeout(jamReloadTimer);
-  jamReloadTimer = setTimeout(() => void loadJamAdmin(true), 600);
+  jamReloadTimer = setTimeout(() => void loadJamAdmin(true), LISTENING.adminReloadMs);
 }
 
-const JAM_PROVIDER_LABELS = { youtube: "YouTube", spotify: "Spotify" };
+// Provider labels come from the central Jam config so Admin can
+// never drift from the search tabs users see.
+const JAM_PROVIDER_LABELS = Object.fromEntries(
+  LISTENING.searchProviders.map((item) => [item.id, item.label]));
 
 async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");
@@ -1470,6 +1462,7 @@ async function loadJamAdmin(refresh = false) {
   const platformTotal = (stats.platform_split ?? [])
     .reduce((sum, row) => sum + Number(row.tracks || 0), 0);
   summary.innerHTML = `
+    <details class="admin-collapsible"><summary>Jam stats summary</summary><div>
     ${statCards([
       ["Active rooms", stats.active_rooms ?? 0],
       ["Rooms created", stats.total_rooms ?? 0],
@@ -1497,7 +1490,7 @@ async function loadJamAdmin(refresh = false) {
     ${trendBars(last7Days(
       (stats.trend_7d ?? []).flatMap((row) =>
         Array.from({ length: Number(row.rooms || 0) }, () => ({ day: row.day }))),
-      (event) => event.day))}`;
+      (event) => event.day))}</div></details>`;
   const rooms = roomsResult.data ?? [];
   list.innerHTML = rooms.length ? "" : "<p>No active Jam rooms right now.</p>";
   list.replaceChildren(...rooms.map((room) => {
@@ -2918,7 +2911,7 @@ function createSettingsPanel() {
       list.innerHTML = "<p class=\"push-subscribers-empty\">The subscriber list could not be loaded.</p>";
       return;
     }
-    status.textContent = `${result.people.length} people on ${result.totalDevices} device${result.totalDevices === 1 ? "" : "s"}.`;
+    status.textContent = `${result.people.length} people on ${result.totalDevices} device${result.totalDevices === 1 ? "" : "s"}${result.stats ? ` · ${result.stats.linkedDevices} linked · ${result.stats.anonymousDevices} anonymous · ${result.stats.laundryWatchers} laundry watcher${result.stats.laundryWatchers === 1 ? "" : "s"}` : ""}.`;
     count.textContent = String(result.people.length);
     list.innerHTML = result.people.length ? result.people.map((person) => {
       const name = escapeHtml(person.name);

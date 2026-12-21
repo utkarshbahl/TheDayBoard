@@ -1,7 +1,8 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=2";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-improve275";
+import { PUSH, STORAGE_KEYS } from "./config.js";
 
-const MY_TOKEN_KEY = "dayboard-my-laundry-token-v1";
+const MY_TOKEN_KEY = STORAGE_KEYS.laundryToken;
 
 const hero = document.querySelector(".hero");
 const readyNumberEl = document.getElementById("readyNumber");
@@ -17,7 +18,7 @@ if (hero && readyNumberEl) {
     </div>
     <button type="button" id="myTokenSetup" class="laundry-watcher-save">Set token reminder</button>
     <form id="myTokenForm" class="laundry-watcher-form" autocomplete="off" hidden>
-      <input id="myTokenInput" type="number" min="0" inputmode="numeric" placeholder="Enter your token (e.g. 142)" aria-label="Your laundry token number">
+      <input id="myTokenInput" type="number" min="0" max="${PUSH.maxLaundryToken}" inputmode="numeric" placeholder="Enter your token (e.g. 142)" aria-label="Your laundry token number">
       <button type="submit" class="laundry-watcher-save">Track token</button>
       <button type="button" id="myTokenClear" class="laundry-watcher-clear" hidden>Clear</button>
     </form>
@@ -25,6 +26,7 @@ if (hero && readyNumberEl) {
       <div id="myTokenProgressFill" class="laundry-progress-fill" style="width:0%"></div>
     </div>
     <p id="myTokenStatus" class="laundry-watcher-status">Save your slip token number to see how many tokens away you are.</p>
+    <p id="myTokenAlertsHint" class="laundry-watcher-status" hidden>Alerts are off on this device, so no push will arrive. Enable alerts on the <a href="/">home page</a> to get notified when your token is ready.</p>
   `;
   hero.append(card);
 
@@ -36,13 +38,14 @@ if (hero && readyNumberEl) {
   const track = card.querySelector("#myTokenProgress");
   const fill = card.querySelector("#myTokenProgressFill");
   const statusEl = card.querySelector("#myTokenStatus");
+  const alertsHint = card.querySelector("#myTokenAlertsHint");
 
   function getSavedToken() {
     try {
       const raw = localStorage.getItem(MY_TOKEN_KEY);
       if (raw === null || raw === "") return null;
       const n = Number(raw);
-      return Number.isInteger(n) && n >= 0 ? n : null;
+      return Number.isInteger(n) && n >= 0 && n <= PUSH.maxLaundryToken ? n : null;
     } catch {
       return null;
     }
@@ -97,13 +100,16 @@ if (hero && readyNumberEl) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const val = Number(input.value);
-    if (!Number.isInteger(val) || val < 0) return;
+    if (!Number.isInteger(val) || val < 0 || val > PUSH.maxLaundryToken) return;
     try {
       localStorage.setItem(MY_TOKEN_KEY, String(val));
     } catch {}
     refreshWatcher();
     form.hidden = true;
-    void sendPushEvent(supabase, { action: "update-laundry-token", laundryToken: val });
+    // sendPushEvent resolves null when this device has no push
+    // subscription; surface that instead of implying a push is coming.
+    void sendPushEvent(supabase, { action: "update-laundry-token", laundryToken: val })
+      .then((result) => { alertsHint.hidden = Boolean(result?.ok); });
   });
 
   clearBtn.addEventListener("click", () => {
@@ -113,6 +119,7 @@ if (hero && readyNumberEl) {
     input.value = "";
     refreshWatcher();
     form.hidden = true;
+    alertsHint.hidden = true;
     void sendPushEvent(supabase, { action: "update-laundry-token", laundryToken: null });
   });
 
@@ -122,4 +129,12 @@ if (hero && readyNumberEl) {
     subtree: true,
   });
   refreshWatcher();
+  if (getSavedToken() !== null && "serviceWorker" in navigator && "PushManager" in window) {
+    void navigator.serviceWorker.getRegistration()
+      .then((registration) => registration?.pushManager.getSubscription())
+      .then((subscription) => { alertsHint.hidden = Boolean(subscription); })
+      .catch(() => {});
+  } else if (getSavedToken() !== null) {
+    alertsHint.hidden = false;
+  }
 }

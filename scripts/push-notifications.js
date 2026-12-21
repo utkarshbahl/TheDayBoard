@@ -1,14 +1,28 @@
-const API_URL = "/api/push";
+import { PUSH, STORAGE_KEYS } from "./config.js";
+
 const CONTROL_CLASS = "push-notifications-toggle";
 let workerReadyPromise = null;
 
 const getPushWorker = () => {
   if (!workerReadyPromise) {
-    workerReadyPromise = navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" })
+    workerReadyPromise = navigator.serviceWorker.register(PUSH.serviceWorkerUrl, { scope: "/", updateViaCache: "none" })
       .then(() => navigator.serviceWorker.ready)
       .catch((error) => { workerReadyPromise = null; throw error; });
   }
   return workerReadyPromise;
+};
+
+// The worker registers after load (offline-prompt.js), so a plain
+// getRegistration() can race it and miss an existing subscription.
+// If permission was already granted, registering here is safe and
+// finds the subscription instead of offering to "enable" (which then
+// toggled it off).
+const getExistingSubscription = async () => {
+  let registration = await navigator.serviceWorker.getRegistration();
+  if (!registration && Notification.permission === "granted") {
+    registration = await getPushWorker().catch(() => null);
+  }
+  return registration ? registration.pushManager.getSubscription() : null;
 };
 
 const decodeKey = (value) => {
@@ -19,13 +33,30 @@ const decodeKey = (value) => {
 
 const readLaundryToken = () => {
   try {
-    const value = Number(localStorage.getItem("dayboard-my-laundry-token-v1"));
-    return Number.isInteger(value) && value >= 0 ? value : null;
+    const value = Number(localStorage.getItem(STORAGE_KEYS.laundryToken));
+    return Number.isInteger(value) && value >= 0 && value <= PUSH.maxLaundryToken ? value : null;
   } catch { return null; }
 };
 
+// Remember what was last synced so refresh() does not re-POST the same
+// subscription (and re-run the laundry lookup) on every home load.
+const readSyncState = () => {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.pushSync) || "null"); } catch { return null; }
+};
+const writeSyncState = (state) => {
+  try {
+    if (state) localStorage.setItem(STORAGE_KEYS.pushSync, JSON.stringify(state));
+    else localStorage.removeItem(STORAGE_KEYS.pushSync);
+  } catch {}
+};
+const syncStateFor = (session, subscription) => ({
+  endpoint: subscription.endpoint,
+  userId: session?.user?.id || null,
+  laundryToken: readLaundryToken(),
+});
+
 const apiRequest = async (session, body = null) => {
-  const response = await fetch(API_URL, {
+  const response = await fetch(PUSH.apiUrl, {
     method: body ? "POST" : "GET",
     headers: {
       ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
@@ -38,128 +69,161 @@ const apiRequest = async (session, body = null) => {
   return data;
 };
 
-const ensureStyles = () => {};
+const syncSubscription = async (session, subscription) => {
+  const state = syncStateFor(session, subscription);
+  const previous = readSyncState();
+  if (previous
+    && previous.endpoint === state.endpoint
+    && previous.userId === state.userId
+    && previous.laundryToken === state.laundryToken) return;
+  await apiRequest(session, {
+    action: "subscribe",
+    subscription: subscription.toJSON(),
+    laundryToken: state.laundryToken,
+  });
+  writeSyncState(state);
+};
 
 export function mountPushNotifications(session) {
   document.querySelectorAll(`.${CONTROL_CLASS}`).forEach((button) => button.remove());
-  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
   // Alerts button lives in the home hero meta line, not in the top bar.
   const host = document.querySelector(".home-meta-line");
   if (!host) return;
-  const hosts = [host];
-  ensureStyles();
 
-  hosts.forEach((host) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = CONTROL_CLASS;
-    button.textContent = "Loading alerts...";
-    button.setAttribute("aria-label", "Manage push notifications");
-    host.append(button); // below the weather line
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = CONTROL_CLASS;
+  button.setAttribute("aria-label", "Manage push notifications");
+  host.append(button); // below the weather line
 
-    let config = null;
-    let subscription = null;
-    let busy = false;
+  // iOS Safari only exposes PushManager inside an installed PWA; say so
+  // instead of silently showing no button at all.
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    const isIos = /iP(hone|ad|od)/.test(navigator.userAgent)
+      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (!isIos) { button.remove(); return; }
+    button.textContent = "Add app for alerts";
+    button.title = "Add TheDayBoard to your Home Screen, then enable alerts from the installed app.";
+    button.disabled = true;
+    return;
+  }
 
-    const refresh = async () => {
-      try {
-        config = await apiRequest(session);
-        const registration = await navigator.serviceWorker.getRegistration();
-        subscription = registration ? await registration.pushManager.getSubscription() : null;
-        if (!config.enabled) {
-          button.textContent = subscription ? "Alerts paused" : "Alerts off";
-          button.title = subscription
-            ? "The administrator paused push. Tap to turn off notifications on this device."
-            : "Push notifications are turned off by the site administrator.";
-          button.disabled = !subscription;
-          return;
-        }
-        if (subscription) {
-          if (session?.access_token && config.available) {
-            await apiRequest(session, {
-              action: "subscribe",
-              subscription: subscription.toJSON(),
-              laundryToken: readLaundryToken(),
-            });
-          }
-          button.textContent = "Alerts on";
-          button.title = "Turn off push notifications on this device.";
-          return;
-        }
-        if (Notification.permission === "denied") {
-          button.textContent = "Alerts blocked";
-          button.title = "Allow notifications for TheDayBoard in your browser settings.";
-          button.disabled = true;
-          return;
-        }
-        if (!config.available || !config.publicKey) throw new Error("Push notifications are not configured on the server.");
-        button.textContent = "Enable alerts";
-        button.title = "Enable push notifications on this device.";
-      } catch (error) {
-        button.textContent = "Alerts unavailable";
-        button.title = error.message;
-        button.disabled = true;
+  button.textContent = "Loading alerts...";
+  let config = null;
+  let subscription = null;
+  let busy = false;
+
+  const refresh = async () => {
+    try {
+      config = await apiRequest(session);
+      subscription = await getExistingSubscription();
+      if (!config.enabled) {
+        button.textContent = subscription ? "Alerts paused" : "Alerts off";
+        button.title = subscription
+          ? "The administrator paused push. Tap to turn off notifications on this device."
+          : "Push notifications are turned off by the site administrator.";
+        button.disabled = !subscription;
+        return;
       }
-    };
-
-    button.addEventListener("click", async () => {
-      if (busy) return;
-      busy = true;
-      button.disabled = true;
-      try {
-        if (!config) config = await apiRequest(session);
-        let registration = await navigator.serviceWorker.getRegistration();
-        subscription = registration ? await registration.pushManager.getSubscription() : null;
-        if (subscription) {
-          const endpoint = subscription.endpoint;
-          await apiRequest(session, { action: "unsubscribe", endpoint });
-          await subscription.unsubscribe();
-          subscription = null;
-        } else {
-          if (!config.enabled) throw new Error("Push notifications are turned off by the site administrator.");
-          registration = await getPushWorker();
-          const permission = await Notification.requestPermission();
-          if (permission !== "granted") throw new Error("Notification permission was not granted.");
-          const newSubscription = await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: decodeKey(config.publicKey),
-          });
-          try {
-            await apiRequest(session, { action: "subscribe", subscription: newSubscription.toJSON(), laundryToken: readLaundryToken() });
-            subscription = newSubscription;
-          } catch (error) {
-            await newSubscription.unsubscribe();
-            throw error;
-          }
+      if (subscription) {
+        if (session?.access_token && config.available) {
+          await syncSubscription(session, subscription);
         }
-        button.textContent = subscription ? "Alerts on" : "Enable alerts";
-      } catch (error) {
-        button.title = error.message;
-        button.textContent = "Try again";
-      } finally {
-        busy = false;
+        button.textContent = "Alerts on";
+        button.title = "Turn off push notifications on this device.";
         button.disabled = false;
+        return;
       }
-    });
+      if (Notification.permission === "denied") {
+        button.textContent = "Alerts blocked";
+        button.title = "Allow notifications for TheDayBoard in your browser settings.";
+        button.disabled = true;
+        return;
+      }
+      if (!config.available || !config.publicKey) throw new Error("Push notifications are not configured on the server.");
+      button.textContent = "Enable alerts";
+      button.title = "Enable push notifications on this device.";
+      button.disabled = false;
+    } catch (error) {
+      button.textContent = "Alerts unavailable";
+      button.title = error.message;
+      button.disabled = true;
+    }
+  };
 
-    void refresh();
+  button.addEventListener("click", async () => {
+    if (busy) return;
+    busy = true;
+    button.disabled = true;
+    try {
+      if (!config) config = await apiRequest(session);
+      subscription = await getExistingSubscription();
+      if (subscription) {
+        const endpoint = subscription.endpoint;
+        await apiRequest(session, { action: "unsubscribe", endpoint });
+        await subscription.unsubscribe();
+        subscription = null;
+        writeSyncState(null);
+      } else {
+        if (!config.enabled) throw new Error("Push notifications are turned off by the site administrator.");
+        if (!config.available || !config.publicKey) throw new Error("Push notifications are not configured on the server.");
+        const registration = await getPushWorker();
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") throw new Error("Notification permission was not granted.");
+        const newSubscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: decodeKey(config.publicKey),
+        });
+        try {
+          await apiRequest(session, { action: "subscribe", subscription: newSubscription.toJSON(), laundryToken: readLaundryToken() });
+          subscription = newSubscription;
+          writeSyncState(syncStateFor(session, subscription));
+        } catch (error) {
+          await newSubscription.unsubscribe();
+          throw error;
+        }
+      }
+      // Re-derive label/disabled from the real state (paused, blocked,
+      // unavailable) instead of assuming enable/disable succeeded.
+      await refresh();
+    } catch (error) {
+      button.title = error.message;
+      button.textContent = "Try again";
+      button.disabled = false;
+    } finally {
+      busy = false;
+    }
   });
+
+  void refresh();
 }
 
 export async function sendPushEvent(supabase, payload) {
   try {
     const { data, error } = await supabase.auth.getSession();
-    if (error) return;
-    if (!data?.session && payload.action !== "update-laundry-token") return;
+    if (error) return null;
+    if (!data?.session && payload.action !== "update-laundry-token") return null;
     let request = payload;
     if (payload.action === "update-laundry-token") {
-      const registration = await navigator.serviceWorker.getRegistration();
-      const subscription = registration ? await registration.pushManager.getSubscription() : null;
-      if (!subscription) return;
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) return null;
+      const subscription = await getExistingSubscription();
+      // No subscription on this device: the token is only watched
+      // locally. Return null so callers can tell the user to enable
+      // alerts instead of silently promising a push.
+      if (!subscription) return null;
       request = { ...payload, endpoint: subscription.endpoint };
+      const result = await apiRequest(data?.session || null, request);
+      // Server token changed; keep the sync cache honest so the next
+      // home refresh does not overwrite it with a stale value.
+      const previous = readSyncState();
+      if (previous?.endpoint === subscription.endpoint) {
+        writeSyncState({ ...previous, laundryToken: payload.laundryToken ?? null });
+      }
+      return result;
     }
     return await apiRequest(data?.session || null, request);
   } catch (error) {
     console.warn("Push notification could not be sent.", error.message);
+    return null;
   }
 }

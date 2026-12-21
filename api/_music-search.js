@@ -4,17 +4,44 @@
 // the provider quotas cannot be drained by anonymous traffic.
 import { EXTERNAL_URLS, LISTENING } from "../scripts/config.js";
 
+// Env var names per provider. Values are read through envValue() so
+// a value pasted into Vercel with surrounding quotes or stray
+// whitespace still works instead of failing upstream as a bare 502.
 const PROVIDERS = {
-  youtube: { label: "YouTube", configured: () => Boolean(process.env.YOUTUBE_API_KEY) },
-  spotify: {
-    label: "Spotify",
-    configured: () => Boolean(process.env.SPOTIFY_CLIENT_ID && process.env.SPOTIFY_CLIENT_SECRET),
-  },
+  youtube: { label: "YouTube", envVars: ["YOUTUBE_API_KEY"] },
+  spotify: { label: "Spotify", envVars: ["SPOTIFY_CLIENT_ID", "SPOTIFY_CLIENT_SECRET"] },
 };
+
+function envValue(name) {
+  let value = String(process.env[name] ?? "").trim();
+  if (value.length >= 2 &&
+      ((value.startsWith('"') && value.endsWith('"')) ||
+       (value.startsWith("'") && value.endsWith("'"))))
+    value = value.slice(1, -1).trim();
+  return value;
+}
+
+// Presence + shape check without ever logging a value: returns the
+// names that are missing or malformed (whitespace inside, or a
+// length no real provider credential has — e.g. a truncated paste
+// or the wrong dashboard field copied in).
+function credentialProblems(provider) {
+  const missing = [], malformed = [];
+  for (const name of PROVIDERS[provider].envVars) {
+    const value = envValue(name);
+    if (!value) missing.push(name);
+    else if (/\s/.test(value) ||
+        value.length < LISTENING.searchCredentialMinLength ||
+        value.length > LISTENING.searchCredentialMaxLength)
+      malformed.push(name);
+  }
+  return { missing, malformed };
+}
 
 const cache = new Map();
 const rateBuckets = new Map();
 let spotifyToken = null;
+let spotifyTokenRequest = null;
 
 function respond(response, status, body) {
   response.statusCode = status;
@@ -34,6 +61,17 @@ function sameOrigin(request) {
   return !site || site === "same-origin" || site === "none";
 }
 
+// Only a short machine-readable upstream code is kept (Spotify:
+// invalid_client / invalid_grant; YouTube: quotaExceeded, keyInvalid,
+// ...). Raw bodies/messages are never logged or returned: they can
+// echo request details and are not needed to diagnose the failure.
+function upstreamCode(data) {
+  const raw = typeof data?.error === "string" ? data.error
+    : data?.error?.errors?.[0]?.reason ?? data?.error?.status ?? null;
+  const code = String(raw ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 48);
+  return code || null;
+}
+
 async function fetchJson(url, options = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), LISTENING.searchTimeoutMs);
@@ -43,9 +81,13 @@ async function fetchJson(url, options = {}) {
     if (!upstream.ok) {
       const error = new Error(`Upstream search failed (${upstream.status}).`);
       error.status = upstream.status;
+      error.upstreamCode = upstreamCode(data);
       throw error;
     }
     return data;
+  } catch (error) {
+    if (error?.name === "AbortError") error.code = "timeout";
+    throw error;
   } finally {
     clearTimeout(timer);
   }
@@ -54,9 +96,9 @@ async function fetchJson(url, options = {}) {
 async function requireUser(request) {
   const token = String(request.headers.authorization || "").match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return null;
-  const anonKey = process.env.SUPABASE_ANON_KEY;
+  const anonKey = envValue("SUPABASE_ANON_KEY");
   if (!anonKey) return null;
-  const supabaseUrl = process.env.SUPABASE_URL || EXTERNAL_URLS.supabaseUrl;
+  const supabaseUrl = envValue("SUPABASE_URL") || EXTERNAL_URLS.supabaseUrl;
   try {
     const data = await fetchJson(`${supabaseUrl}/auth/v1/user`, {
       headers: { apikey: anonKey, Authorization: `Bearer ${token}` },
@@ -68,6 +110,7 @@ async function requireUser(request) {
 }
 
 function rateLimited(key) {
+  if (rateBuckets.size > LISTENING.searchRateMaxBuckets) rateBuckets.clear();
   const now = Date.now();
   const bucket = (rateBuckets.get(key) ?? []).filter((t) => now - t < LISTENING.searchRateWindowMs);
   bucket.push(now);
@@ -142,7 +185,7 @@ function rankYouTube(query, candidates) {
 }
 
 async function searchYouTube(query) {
-  const key = process.env.YOUTUBE_API_KEY;
+  const key = envValue("YOUTUBE_API_KEY");
   const search = new URLSearchParams({
     part: "snippet", type: "video", q: query,
     // Wider candidate pool + campus region/language: relevance from
@@ -183,35 +226,75 @@ async function searchYouTube(query) {
 }
 
 async function getSpotifyToken() {
-  if (spotifyToken && spotifyToken.expiresAt > Date.now()) return spotifyToken.value;
-  const basic = Buffer.from(
-    `${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`).toString("base64");
-  const data = await fetchJson(EXTERNAL_URLS.spotifyAccountsApi, {
-    method: "POST",
-    headers: {
-      Authorization: `Basic ${basic}`,
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: new URLSearchParams({ grant_type: "client_credentials" }),
-  });
-  spotifyToken = {
-    value: data.access_token,
-    // Refresh a minute early so a search never rides an expiring token.
-    expiresAt: Date.now() + Math.max(0, (data.expires_in ?? 3600) - 60) * 1000,
-  };
-  return spotifyToken.value;
+  const clientId = envValue("SPOTIFY_CLIENT_ID");
+  // Cache is keyed to the client id it was minted for, so a warm
+  // instance never reuses a token from a previous credential pair.
+  if (spotifyToken && spotifyToken.forId === clientId &&
+      spotifyToken.expiresAt > Date.now()) return spotifyToken.value;
+  // Concurrent searches share one token request instead of racing
+  // several (search-as-you-type makes bursts normal).
+  spotifyTokenRequest ??= (async () => {
+    const basic = Buffer.from(
+      `${clientId}:${envValue("SPOTIFY_CLIENT_SECRET")}`).toString("base64");
+    let data;
+    try {
+      data = await fetchJson(EXTERNAL_URLS.spotifyAccountsApi, {
+        method: "POST",
+        headers: {
+          Authorization: `Basic ${basic}`,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({ grant_type: "client_credentials" }),
+      });
+    } catch (error) {
+      error.stage = "token";
+      throw error;
+    }
+    if (!data?.access_token) {
+      const error = new Error("Spotify token response had no access_token.");
+      error.stage = "token";
+      error.upstreamCode = "no_access_token";
+      throw error;
+    }
+    spotifyToken = {
+      value: data.access_token,
+      forId: clientId,
+      // Refresh early so a search never rides an expiring token.
+      expiresAt: Date.now() + Math.max(0,
+        (Number(data.expires_in) || 3600) * 1000 - LISTENING.searchTokenEarlyRefreshMs),
+    };
+    return spotifyToken.value;
+  })().finally(() => { spotifyTokenRequest = null; });
+  return spotifyTokenRequest;
 }
 
 async function searchSpotify(query) {
-  const token = await getSpotifyToken();
   const search = new URLSearchParams({
     q: query, type: "track",
     limit: String(LISTENING.searchMaxResults),
     market: LISTENING.searchMarket,
   });
-  const data = await fetchJson(`${EXTERNAL_URLS.spotifyApi}/search?${search}`, {
-    headers: { Authorization: `Bearer ${token}` },
+  const run = async () => fetchJson(`${EXTERNAL_URLS.spotifyApi}/search?${search}`, {
+    headers: { Authorization: `Bearer ${await getSpotifyToken()}` },
   });
+  let data;
+  try {
+    data = await run();
+  } catch (error) {
+    // A cached token can be revoked/expire early: drop it and retry
+    // exactly once with a fresh one instead of failing the search.
+    if (error.status !== 401 || error.stage === "token") {
+      error.stage ??= "search";
+      throw error;
+    }
+    spotifyToken = null;
+    try {
+      data = await run();
+    } catch (retryError) {
+      retryError.stage ??= "search";
+      throw retryError;
+    }
+  }
   return (data.tracks?.items ?? []).map((track) => ({
     provider: "spotify",
     id: track.id,
@@ -235,11 +318,26 @@ export function musicSearchHandler(provider) {
       return respond(response, 405, { error: "Method not allowed." });
     }
     const meta = PROVIDERS[provider];
-    if (!meta.configured()) {
+    const problems = credentialProblems(provider);
+    if (problems.missing.length || problems.malformed.length) {
+      // Names only, never values: this log line is the diagnosis.
+      console.error(`Jam ${provider} search misconfigured:`,
+        problems.missing.length ? `missing ${problems.missing.join(", ")}` : "",
+        problems.malformed.length ? `malformed ${problems.malformed.join(", ")}` : "");
       return respond(response, 503, {
-        code: "not_configured",
+        code: problems.missing.length ? "not_configured" : "misconfigured",
         provider,
-        error: `${meta.label} search is not set up yet. Paste a link below instead.`,
+        error: problems.missing.length
+          ? `${meta.label} search is not set up yet. Paste a link below instead.`
+          : `${meta.label} search is misconfigured on the server. Paste a link below instead.`,
+      });
+    }
+    if (!envValue("SUPABASE_ANON_KEY")) {
+      console.error(`Jam ${provider} search misconfigured: missing SUPABASE_ANON_KEY`);
+      return respond(response, 503, {
+        code: "misconfigured",
+        provider,
+        error: `${meta.label} search is misconfigured on the server. Paste a link below instead.`,
       });
     }
     const query = String(request.query?.q || "").trim().slice(0, LISTENING.searchMaxLength);
@@ -261,8 +359,39 @@ export function musicSearchHandler(provider) {
       storeCache(cacheKey, results);
       return respond(response, 200, { provider, results });
     } catch (error) {
-      console.error(`Jam ${provider} search failed.`, error.status ?? error.name);
+      // One structured log line (stage/status/upstream code only —
+      // never the query, headers or any credential) and a distinct
+      // client code per failure class, so "Spotify returns 502" is
+      // diagnosable from the response alone.
+      console.error(`Jam ${provider} search failed:`,
+        `stage=${error.stage ?? "search"}`,
+        `status=${error.status ?? "none"}`,
+        `upstream=${error.upstreamCode ?? error.code ?? error.name ?? "unknown"}`);
+      const credentialsRejected =
+        error.upstreamCode === "invalid_client" ||
+        error.upstreamCode === "keyInvalid" ||
+        (error.stage === "token" && (error.status === 400 || error.status === 401));
+      if (credentialsRejected)
+        return respond(response, 503, {
+          code: "credentials_rejected",
+          provider,
+          error: `${meta.label} search is misconfigured on the server. Paste a link below instead.`,
+        });
+      if (error.code === "timeout")
+        return respond(response, 504, {
+          code: "upstream_timeout",
+          provider,
+          error: `${meta.label} search timed out. Try again, or paste a link below.`,
+        });
+      if (error.status === 429)
+        return respond(response, 429, {
+          code: "upstream_rate_limited",
+          provider,
+          error: `${meta.label} search is rate-limited right now. Wait a minute, or paste a link below.`,
+        });
       return respond(response, 502, {
+        code: "upstream_error",
+        provider,
         error: `${meta.label} search is unavailable right now. Paste a link below instead.`,
       });
     }

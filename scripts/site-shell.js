@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-fullwidth" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-fullwidth" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-fullwidth" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-improve275" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-improve275" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-improve275" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -99,22 +99,37 @@
     if (viewport && !viewport.content.includes("viewport-fit")) {
       viewport.content += ",viewport-fit=cover";
     }
+    // SEO/share tags are static in every HTML head (crawlers such as
+    // WhatsApp do not run JS, so JS-injected OG tags never previewed).
+    // This is only a fallback for a future page that forgets them: it
+    // fills in whichever tags are missing and never duplicates one.
+    const SITE_ORIGIN = "https://www.thedayboard.me";
+    const cleanPath = location.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "") || "/";
+    const pageUrl = `${SITE_ORIGIN}${cleanPath}`;
+    const shareImage = `${SITE_ORIGIN}/assets/thedayboard-app-512.png`;
+    const escAttr = (value) => String(value).replace(/"/g, "&quot;");
+    const pageTitle = escAttr(document.title);
+    const pageDescription = escAttr(document.querySelector('meta[name="description"]')?.content || "");
+    const seoTags = [
+      ['link[rel="canonical"]', `<link rel="canonical" href="${pageUrl}">`],
+      ['meta[property="og:type"]', `<meta property="og:type" content="website">`],
+      ['meta[property="og:site_name"]', `<meta property="og:site_name" content="${SITE_NAME}">`],
+      ['meta[property="og:title"]', `<meta property="og:title" content="${pageTitle}">`],
+      ['meta[property="og:description"]', `<meta property="og:description" content="${pageDescription}">`],
+      ['meta[property="og:url"]', `<meta property="og:url" content="${pageUrl}">`],
+      ['meta[property="og:image"]', `<meta property="og:image" content="${shareImage}">`],
+      ['meta[name="twitter:card"]', `<meta name="twitter:card" content="summary">`],
+      ['meta[name="twitter:title"]', `<meta name="twitter:title" content="${pageTitle}">`],
+      ['meta[name="twitter:description"]', `<meta name="twitter:description" content="${pageDescription}">`],
+      ['meta[name="twitter:image"]', `<meta name="twitter:image" content="${shareImage}">`],
+    ].filter(([selector]) => !document.querySelector(selector)).map(([, tag]) => tag).join("");
     document.write(
       `<meta name="theme-color" content="${THEME_COLORS[document.documentElement.dataset.theme] || THEME_COLORS.light}">` +
         `<meta name="color-scheme" content="${document.documentElement.dataset.theme === "dusk" ? "dark" : "light"}">` +
         `<link rel="icon" href="${ICON}" type="image/svg+xml">` +
         `<link rel="icon" href="/api/app-icon?size=192" type="image/png" sizes="192x192">` +
         `<link rel="apple-touch-icon" sizes="180x180" href="/api/app-icon?size=180">` +
-        `<meta property="og:type" content="website">` +
-        `<meta property="og:site_name" content="${SITE_NAME}">` +
-        `<meta property="og:title" content="${document.title.replace(/"/g, "&quot;")}">` +
-        `<meta property="og:description" content="${(document.querySelector('meta[name="description"]')?.content || "").replace(/"/g, "&quot;")}">` +
-        `<meta property="og:url" content="https://thedayboard.vercel.app${location.pathname}">` +
-        `<meta name="twitter:card" content="summary">` +
-        `<meta name="twitter:title" content="${document.title.replace(/"/g, "&quot;")}">` +
-        `<meta name="twitter:description" content="${(document.querySelector('meta[name="description"]')?.content || "").replace(/"/g, "&quot;")}">` +
-        `<meta property="og:image" content="https://thedayboard.vercel.app/assets/thedayboard-logo.svg">` +
-        `<meta name="twitter:image" content="https://thedayboard.vercel.app/assets/thedayboard-logo.svg">` +
+        seoTags +
         `<meta name="apple-mobile-web-app-title" content="${SITE_NAME}">` +
         `<link rel="preconnect" href="https://fonts.googleapis.com">` +
         `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +

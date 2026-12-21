@@ -1,29 +1,33 @@
-const CACHE_NAME = "thedayboard-offline-v274";
+const CACHE_NAME = "thedayboard-offline-v275";
 const OFFLINE_URL = "/offline";
 // Core shell only: precaching every page/feature (~780KB) competed with the
 // first page load. Other pages/assets are runtime-cached on first visit
 // (stale-while-revalidate below), so repeat visits stay instant.
+// Entries must carry the exact ?v= the pages/shell request: the fetch
+// handler keys the cache by pathname + ?v=, so unversioned entries
+// never matched a real request and were pure install-time waste.
+// When bumping a ?v= in site-shell.js/index.html/nav.js, update the
+// matching entry here in the same commit.
 const PRECACHE_URLS = [
   "/",
   OFFLINE_URL,
-  "/styles/tokens.css",
-  "/styles/styles.css",
-  "/styles/material.css",
-  "/styles/home.css",
-  "/styles/nav-rail.css",
-  "/styles/offline-prompt.css",
-  "/assets/thedayboard-logo.svg",
-  "/assets/thedayboard-logo-square.svg",
-  "/scripts/offline-prompt.js",
-  "/scripts/nav.js",
+  "/styles/tokens.css?v=20261221-duskgrey",
+  "/styles/styles.css?v=20261221-contrast",
+  "/styles/material.css?v=20261221-glowclip",
+  "/styles/home.css?v=20261221-glow360",
+  "/styles/nav-rail.css?v=20261221-contrast",
+  "/styles/offline-prompt.css?v=20261221-fullwidth",
+  "/assets/thedayboard-logo.svg?v=20261219-bold-sans",
+  "/assets/thedayboard-logo-square.svg?v=20261219-bold-sans",
+  "/scripts/offline-prompt.js?v=20261221-improve275",
+  "/scripts/nav.js?v=20261221-improve275",
   "/scripts/site-config.js",
-  "/scripts/site-chrome.js",
-  "/scripts/theme-bootstrap.js",
-  "/scripts/site-shell.js",
-  "/scripts/site-sections.js",
+  "/scripts/site-chrome.js?v=1",
+  "/scripts/site-shell.js?v=20261221-improve275",
+  "/scripts/site-sections.js?v=20261221-cleanurls",
   "/scripts/supabase.js",
   "/scripts/config.js",
-  "/scripts/home-dashboard.js",
+  "/scripts/home-dashboard.js?v=20261220-frosted",
 ];
 
 self.addEventListener("install", (event) => {
@@ -88,10 +92,14 @@ self.addEventListener("fetch", (event) => {
   // instantly (no network wait on repeat navigation), refresh it in the
   // background. A new deploy still lands fresh because CACHE_NAME bumps
   // and install precaches with cache:"reload".
+  // Versioned (?v=) assets are immutable by URL (see vercel.json), so a
+  // cached copy needs no background refresh at all — that re-downloaded
+  // every CSS/JS file on every repeat visit for nothing.
   if (url.pathname.startsWith("/api/")) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(cacheKey);
+    if (cached && url.searchParams.has("v")) return cached;
     const refresh = fetch(request)
       .then(async (response) => {
         if (response.ok && !response.redirected) await cache.put(cacheKey, response.clone());

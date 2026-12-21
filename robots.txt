@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /staff
+Disallow: /offline
+Disallow: /profile
+Disallow: /messages
+Disallow: /api/
+
+Sitemap: https://www.thedayboard.me/sitemap.xml

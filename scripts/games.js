@@ -1,4 +1,5 @@
 import { GAMES, STORAGE_KEYS, TABLES } from "./config.js";
+import { TYPING_SENTENCES } from "./games-sentences.js";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
 import { identityLabel } from "./profile-utils.js?v=20261221-username-labels";
 
@@ -78,7 +79,7 @@ const typing = {
   timer: null, finished: false, best: readBest(STORAGE_KEYS.gamesTypingBest),
 };
 function nextTypingSentence() {
-  const bank = GAMES.typingSentences;
+  const bank = TYPING_SENTENCES;
   let sentence = bank[Math.floor(Math.random() * bank.length)];
   while (bank.length > 1 && sentence === typing.lastSentence) {
     sentence = bank[Math.floor(Math.random() * bank.length)];

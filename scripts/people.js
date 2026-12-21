@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { TABLES } from "./config.js";
-import { ensureUsername } from "./username-gate.js";
+import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
 
 const form = document.querySelector("#peopleSearchForm");
 if (form) {

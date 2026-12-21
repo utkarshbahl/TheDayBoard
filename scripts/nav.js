@@ -11,7 +11,7 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js";
+} from "./profile-utils.js?v=20261221-username-labels";
 
 const THEME_KEY = "lnmiit-theme";
 const THEME_ENABLED_CACHE_KEY = "dayboard-theme-enabled";
@@ -38,9 +38,16 @@ document.addEventListener("keydown", (event) => {
 }, { passive: true });
 let pushModulePromise = null;
 const mountPushNotifications = (session) => {
-  pushModulePromise ??= import("./push-notifications.js?v=4").catch(() => null);
+  // The alerts button only lives on the home page; do not download the
+  // push module on every other page just to find no host for it.
+  if (!document.querySelector(".home-meta-line")) return;
+  pushModulePromise ??= import("./push-notifications.js?v=20261221-improve275").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
+// Some pages do not include offline-prompt.js, so the service worker
+// (offline support + push) never registered there. Load it at idle
+// from here instead; it is idempotent on pages that include it directly.
+whenIdle(() => { void import("./offline-prompt.js?v=20261221-improve275").catch(() => null); });
 
 
 const getUserName = (session, profile = null) => {

@@ -1,10 +1,7 @@
 // Jam: synced playback; everyone in the room can add, reorder,
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
-// Spotify audio is DRM-protected and cannot be streamed to other
-// people, so those links open in each listener's own app
-// with a shared synced timer instead.
-import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261221-searchtype";
+import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS } from "./config.js?v=20261221-improve275";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
 import { identityLabel } from "./profile-utils.js?v=20261221-username-labels";
 
@@ -30,15 +27,14 @@ function parseLink(raw) {
     if (/^[A-Za-z0-9_-]{6,32}$/.test(id))
       return { provider: "youtube", videoId: id, url: raw.trim() };
   }
-  if (host === "open.spotify.com") return { provider: "spotify", videoId: null, url: raw.trim() };
   return null;
 }
-const providerLabel = { youtube: "YouTube", spotify: "Spotify" };
+const providerLabel = LISTENING.search.label;
 const trackTitle = (t) => t?.track_title || t?.title
-  || `${providerLabel[t?.provider] ?? "YouTube"} song`;
-const trackSubtitle = (t) => t?.track_subtitle || t?.subtitle || providerLabel[t?.provider] || "";
+  || `${providerLabel} song`;
+const trackSubtitle = (t) => t?.track_subtitle || t?.subtitle || providerLabel;
 const trackThumb = (t) => t?.track_thumbnail || t?.thumbnail ||
-  (t?.provider === "youtube" && (t.video_id || t.videoId)
+  ((t.video_id || t.videoId)
     ? `${EXTERNAL_URLS.youtubeThumbnail}${t.video_id || t.videoId}/hqdefault.jpg` : "");
 const trackMetaHtml = (t, extra = "") => `
   ${trackThumb(t) ? `<img class="listen-thumb" src="${esc(trackThumb(t))}" alt="" loading="lazy">` : `<span class="listen-thumb listen-thumb-empty" aria-hidden="true"></span>`}
@@ -120,16 +116,16 @@ async function init() {
   let driftTimer = null, clockTimer = null, memberTimer = null;
   let subscribeSeq = 0, youtubeApiRequested = false;
   let lastSeekAt = 0, lastPlayCommandAt = 0, lastCommandRoomPlaying = null;
+  let lastLoadAttemptKey = null, lastLoadAttemptAt = 0;
   let controlsSignature = null, nowMetaSignature = null;
   const markApplyingRemote = (ms = LISTENING.applyingMs) => {
     applyingRemoteUntil = Math.max(applyingRemoteUntil, Date.now() + ms);
   };
   const isApplyingRemote = () => Date.now() < applyingRemoteUntil;
   const currentVideoKey = () => room?.video_id ? `${room.code}|${room.video_id}` : null;
-  let syncNeeded = true, manualSyncKey = null;
-  let searchProvider = LISTENING.searchProviders[0].id, searchResults = [], searchTimer = null;
+  let syncNeeded = true;
+  let searchResults = [], searchTimer = null;
   let searchSeq = 0, searchAbort = null, lastSearchKey = null, inFlightSearchKey = null;
-  const searchMeta = () => LISTENING.searchProviders.find((item) => item.id === searchProvider);
   // No Jam await may hang the UI: every network call races a timeout.
   const withTimeout = (promise, ms = LISTENING.joinTimeoutMs) => Promise.race([
     Promise.resolve(promise),
@@ -138,7 +134,7 @@ async function init() {
   ]);
 
   const isHost = () => room && room.host_id === user.id;
-  const activeSearchMeta = () => searchMeta();
+  const activeSearchMeta = () => LISTENING.search;
   const expectedPosition = () => {
     if (!room) return 0;
     const elapsed = room.is_playing
@@ -404,8 +400,14 @@ async function init() {
   }
 
   async function enterRoom(data) {
-    syncNeeded = true; manualSyncKey = null;
+    syncNeeded = true;
     clearInterval(lobbyTimer); lobbyTimer = null;
+    // Never render the previous room's queue/chat/members in this
+    // one (stale Next could even play the old room's queue here).
+    queue = []; messages = []; playedHistory = []; skipVotes = []; members = [];
+    searchResults = []; lastSearchKey = null; inFlightSearchKey = null;
+    controlsSignature = null; nowMetaSignature = null;
+    endedTrackKey = null; endedHandling = false;
     room = data;
     enterSeq++;
     // Render first, before anything that can throw or hang: a
@@ -450,7 +452,12 @@ async function init() {
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningRooms, filter: `code=eq.${room.code}` },
         (payload) => {
           if (payload.eventType === "DELETE") {
-            if (payload.old?.code && payload.old.code === room?.code) void leave("The host ended the room.");
+            // The channel filter is this room's code, so any DELETE
+            // here is this room ending. payload.old may carry only
+            // the primary key (or nothing) depending on replica
+            // identity — gating on it left members stuck in a dead
+            // room when old was empty.
+            void leave("The host ended the room.");
             return;
           }
           const hostChanged = room && payload.new.host_id !== room.host_id;
@@ -525,9 +532,6 @@ async function init() {
           <div class="listen-controls listen-playback" data-controls></div>
           <p class="listen-status" data-status role="status"></p>
           <h3 class="listen-section-title">Play something</h3>
-          <div class="listen-tabs" role="tablist" aria-label="Search provider">
-            ${LISTENING.searchProviders.map((item) => `<button type="button" role="tab" class="listen-tab" data-search-tab="${item.id}" aria-selected="${item.id === searchProvider}">${esc(item.label)}</button>`).join("")}
-          </div>
           <form class="listen-form" data-search>
             <input name="query" type="search" autocomplete="off" maxlength="${LISTENING.searchMaxLength}" placeholder="${esc(activeSearchMeta().placeholder)}" aria-label="Search songs">
             <button class="listen-btn listen-btn-primary" type="submit">Search</button>
@@ -571,27 +575,7 @@ async function init() {
       void addTrack(new FormData(e.target).get("link").toString(), action);
       e.target.reset();
     });
-    root.querySelectorAll("[data-search-tab]").forEach((tab) => tab.addEventListener("click", () => {
-      searchProvider = tab.dataset.searchTab;
-      clearTimeout(searchTimer);
-      searchSeq++;
-      searchAbort?.abort();
-      inFlightSearchKey = null; lastSearchKey = null;
-      searchResults = [];
-      root.querySelectorAll("[data-search-tab]").forEach((item) =>
-        item.setAttribute("aria-selected", String(item.dataset.searchTab === searchProvider)));
-      const input = root.querySelector("[data-search] input");
-      input.placeholder = activeSearchMeta().placeholder;
-      setSearchStatus(activeSearchMeta().note);
-      renderResults();
-      if (input.value.trim().length >= LISTENING.searchMinLength) void runSearch(input.value);
-    }));
-    root.querySelector("[data-search]")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      clearTimeout(searchTimer);
-      void runSearch(new FormData(e.target).get("query").toString());
-    });
-    // Search as you type (both providers): debounced centrally,
+    // Search as you type: debounced centrally,
     // stale in-flight requests cancelled on every keystroke so a
     // slow earlier response can never overwrite newer results.
     root.querySelector("[data-search] input")?.addEventListener("input", (e) => {
@@ -639,7 +623,7 @@ async function init() {
   // still video. Buffering counts as playing (intent to play), so
   // the label does not flicker while a synced track loads.
   function localPlayback() {
-    if (!room?.track_url || room.provider !== "youtube")
+    if (!room?.track_url)
       return { playing: Boolean(room?.is_playing), matchesRoom: true };
     if (!playerReady || !window.YT?.PlayerState ||
         player?.getVideoData?.().video_id !== room.video_id)
@@ -656,7 +640,7 @@ async function init() {
     const base = !local.matchesRoom
       ? (local.playing ? LISTENING.localPlayingLabel : LISTENING.localPausedLabel)
       : (room.is_playing ? LISTENING.playingLabel : LISTENING.pausedLabel);
-    return `${base} · ${providerLabel[room.provider] ?? ""}`;
+    return `${base} · ${providerLabel}`;
   }
   // Cheap in-place label refresh (player events + clock tick):
   // rebuilding the controls DOM for a label flip would drop seek
@@ -674,7 +658,6 @@ async function init() {
     const now = root.querySelector("[data-now]");
     const controls = root.querySelector("[data-controls]");
     if (!now || !controls || !room) return;
-    if (room.provider !== "youtube") destroyYouTubePlayer();
     if (!room.track_url) {
       controlsSignature = null; nowMetaSignature = null;
       destroyYouTubePlayer();
@@ -684,26 +667,20 @@ async function init() {
       return;
     }
     const nowMeta = `<div class="listen-now">${trackMetaHtml(room)}</div>`;
-    if (room.provider === "youtube") {
-      if (!now.querySelector("#listenPlayer")) {
-        now.innerHTML = `${nowMeta}<div class="listen-player-stage" data-player-stage><div class="listen-player" data-player-shell><div id="listenPlayer"></div></div></div>`;
-        nowMetaSignature = trackKey(room);
-      } else if (nowMetaSignature !== trackKey(room)) {
-        // Only replace meta (and its thumbnail) when the track
-        // actually changed; heartbeat re-renders replacing the
-        // <img> every time read as constant glitching.
-        const meta = now.querySelector(".listen-now");
-        if (meta) meta.innerHTML = trackMetaHtml(room);
-        nowMetaSignature = trackKey(room);
-      }
-      if (window.YT?.Player) createPlayer();
-      else loadYouTubeApi();
-      if (playerReady && player?.getVideoData?.().video_id !== room.video_id) loadVideo();
-    } else {
-      now.innerHTML = `<div class="listen-note"><div class="listen-now">${trackMetaHtml(room)}</div>
-        <p>Open it in your own app, then press play when the timer starts. Audio cannot be streamed from ${esc(providerLabel[room.provider])} to other people.</p>
-        <a class="listen-btn listen-btn-primary" href="${esc(room.track_url)}" target="_blank" rel="noopener">Open in ${esc(providerLabel[room.provider])}</a></div>`;
+    if (!now.querySelector("#listenPlayer")) {
+      now.innerHTML = `${nowMeta}<div class="listen-player-stage" data-player-stage><div class="listen-player" data-player-shell><div id="listenPlayer"></div></div></div>`;
+      nowMetaSignature = trackKey(room);
+    } else if (nowMetaSignature !== trackKey(room)) {
+      // Only replace meta (and its thumbnail) when the track
+      // actually changed; heartbeat re-renders replacing the
+      // <img> every time read as constant glitching.
+      const meta = now.querySelector(".listen-now");
+      if (meta) meta.innerHTML = trackMetaHtml(room);
+      nowMetaSignature = trackKey(room);
     }
+    if (window.YT?.Player) createPlayer();
+    else loadYouTubeApi();
+    if (playerReady && player?.getVideoData?.().video_id !== room.video_id) loadVideo();
     // Structural signature only. is_playing is deliberately NOT in
     // it: pause/play used to rebuild the whole controls DOM, and the
     // fresh seek input started at value 0 with an empty duration, so
@@ -734,7 +711,7 @@ async function init() {
       <button type="button" class="listen-btn listen-sync" data-sync hidden>${esc(LISTENING.syncLabel)}</button>
       <button type="button" class="listen-btn" data-vote-skip aria-pressed="${skipVotes.some((v) => v.user_id === user.id)}">Vote skip ${skipVotes.length}/${votesNeeded()}</button>
       <span class="listen-time" data-clock>${fmt(expectedPosition())}</span>
-      ${room.provider === "youtube" ? `<input type="range" min="0" max="100" value="${seekValue}" data-seek aria-label="Seek">` : ""}
+      <input type="range" min="0" max="100" value="${seekValue}" data-seek aria-label="Seek">
       <span class="listen-time" data-duration>${esc(durationText)}</span>
       <span class="listen-status listen-status-flush" data-playback-status>${esc(playbackStatusLabel())}</span>`;
     controls.querySelector("[data-toggle]")?.addEventListener("click", () => void togglePlay());
@@ -742,7 +719,7 @@ async function init() {
     controls.querySelector("[data-sync]")?.addEventListener("click", (e) => void resyncRoom(e.currentTarget));
     controls.querySelector("[data-vote-skip]")?.addEventListener("click", () => void voteSkip());
     controls.querySelector("[data-seek]")?.addEventListener("change", (e) => {
-      const duration = player?.getDuration?.() || 0;
+      const duration = knownDuration();
       if (duration) void setState({ position_seconds: (Number(e.target.value) / 100) * duration });
     });
     updateSyncVisibility();
@@ -763,17 +740,12 @@ async function init() {
     }, LISTENING.clockMs);
   }
 
-  const syncStateKey = () => room ? `${room.code}|${room.track_url}|${room.is_playing}|${room.state_updated_at}` : null;
-
   // Sync button only shows when actually out of sync: drift beyond
-  // the threshold, play/pause mismatch, wrong/unready player, or
-  // (non-YouTube) room state changed since the last manual sync.
+  // the threshold, play/pause mismatch, or wrong/unready player.
   function updateSyncVisibility() {
     const btn = root.querySelector("[data-sync]");
     if (!room?.track_url) { syncNeeded = false; if (btn) btn.hidden = true; return; }
-    if (room.provider !== "youtube") {
-      syncNeeded = manualSyncKey !== syncStateKey();
-    } else if (!playerReady || !window.YT?.PlayerState ||
+    if (!playerReady || !window.YT?.PlayerState ||
         player?.getVideoData?.().video_id !== room.video_id) {
       syncNeeded = true;
     } else {
@@ -806,7 +778,6 @@ async function init() {
       room = data;
       renderRoomState();
       syncPlayer(Boolean(button));
-      manualSyncKey = syncStateKey();
       if (button) setStatus(LISTENING.syncedLabel);
     } catch {
       // Fall back to the last known room state locally.
@@ -821,12 +792,29 @@ async function init() {
 
 
   async function setState(patch) {
+    if (!room) return false;
+    const code = room.code;
     const next = { ...patch, state_updated_at: new Date().toISOString(),
       expires_at: new Date(Date.now() + LISTENING.roomExpiryMs).toISOString() };
     const { data, error } = await supabase.from(TABLES.listeningRooms)
-      .update(next).eq("code", room.code).select().single();
-    if (error) { setStatus("Could not update the room. Try again."); return; }
-    room = data; renderRoomState(); syncPlayer();
+      .update(next).eq("code", code).select().single();
+    if (room?.code !== code) return false; // left/switched meanwhile
+    if (error) { setStatus("Could not update the room. Try again."); return false; }
+    room = data; renderRoomState();
+    // A restart/new track at 0 must seek+play now, not wait out the
+    // anti-spam seek cooldown (same-track replay stalled at the end).
+    syncPlayer(patch.position_seconds === 0);
+    return true;
+  }
+
+  // Skip votes are keyed by track_url and the DB trigger only clears
+  // them when track_url changes, so replaying the same song (Queue
+  // again -> Next, Play now on the current song) kept the old votes
+  // and could instantly vote-skip the replay. Clear on every play.
+  async function clearSkipVotes() {
+    if (!room) return;
+    skipVotes = [];
+    await supabase.from(TABLES.listeningSkipVotes).delete().eq("room_code", room.code);
   }
 
   async function togglePlay() {
@@ -835,7 +823,7 @@ async function init() {
     // the button says Play), the tap fixes this device instead of
     // pausing/resetting the room for everyone. It toggles the room
     // only when this player already matches the room state.
-    if (room.provider === "youtube" && !localPlayback().matchesRoom) {
+    if (!localPlayback().matchesRoom) {
       // Resume/pause locally FIRST, synchronously inside the tap:
       // awaiting a network re-fetch before playVideo() loses the
       // user gesture, so iOS/Safari keeps blocking autoplay and
@@ -850,7 +838,7 @@ async function init() {
       updatePlaybackControls();
       return;
     }
-    const localTime = room.provider === "youtube" && playerReady &&
+    const localTime = playerReady &&
       player?.getVideoData?.().video_id === room.video_id
       ? player.getCurrentTime?.() : null;
     await setState({ is_playing: !room.is_playing,
@@ -866,8 +854,8 @@ async function init() {
   async function runSearch(rawQuery) {
     const query = rawQuery.trim().slice(0, LISTENING.searchMaxLength);
     if (query.length < LISTENING.searchMinLength) return;
-    const meta = searchMeta();
-    const key = `${meta.id}|${query.toLowerCase()}`;
+    const meta = LISTENING.search;
+    const key = query.toLowerCase();
     if (key === inFlightSearchKey) return;
     if (key === lastSearchKey && searchResults.length) return;
     const seq = ++searchSeq;
@@ -887,7 +875,7 @@ async function init() {
       if (!response.ok) {
         searchResults = []; renderResults();
         setSearchStatus(data?.error ?? "Search failed. Paste a link below instead.");
-        if (data?.code === "not_configured") root.querySelector("[data-paste]")?.setAttribute("open", "");
+        if (response.status === 503) root.querySelector("[data-paste]")?.setAttribute("open", "");
         return;
       }
       searchResults = data.results ?? [];
@@ -908,14 +896,13 @@ async function init() {
     const el = root.querySelector("[data-results]");
     if (!el) return;
     el.innerHTML = searchResults.map((result, index) => {
-      const playNow = result.provider === "youtube";
       return `<li class="listen-result">
         <span class="listen-result-main">
           ${result.thumbnail ? `<img class="listen-thumb" src="${esc(result.thumbnail)}" alt="" loading="lazy">` : `<span class="listen-thumb listen-thumb-empty" aria-hidden="true"></span>`}
           <span class="listen-result-text"><strong>${esc(result.title)}</strong>
           <small>${esc(result.subtitle)}${result.durationSeconds ? ` · ${fmt(result.durationSeconds)}` : ""}</small></span>
         </span>
-        ${playNow ? `<button type="button" class="listen-btn listen-btn-primary" data-result="${index}">Play now</button>` : ""}
+        <button type="button" class="listen-btn listen-btn-primary" data-result="${index}">Play now</button>
         <button type="button" class="listen-btn" data-result-queue="${index}">Queue</button>
       </li>`;
     }).join("");
@@ -923,14 +910,14 @@ async function init() {
       const result = searchResults[Number(btn.dataset.result)];
       if (!result) return;
       void addParsedTrack(
-        { provider: result.provider, videoId: result.provider === "youtube" ? result.id : null, url: result.url,
+        { provider: "youtube", videoId: result.id, url: result.url,
           title: result.title, subtitle: result.subtitle, thumbnail: result.thumbnail, durationSeconds: result.durationSeconds ?? null },
-        result.provider === "youtube" ? "play" : "queue");
+        "play");
     }));
     el.querySelectorAll("[data-result-queue]").forEach((btn) => btn.addEventListener("click", () => {
       const result = searchResults[Number(btn.dataset.resultQueue)];
-      if (result) void addParsedTrack({ provider: result.provider,
-        videoId: result.provider === "youtube" ? result.id : null, url: result.url,
+      if (result) void addParsedTrack({ provider: "youtube",
+        videoId: result.id, url: result.url,
         title: result.title, subtitle: result.subtitle, thumbnail: result.thumbnail, durationSeconds: result.durationSeconds ?? null }, "queue");
     }));
   }
@@ -938,16 +925,17 @@ async function init() {
   async function addTrack(raw, action) {
     const parsed = parseLink(raw);
     if (!parsed) {
-      setStatus("Paste a valid YouTube or Spotify link.");
+      setStatus("Paste a valid YouTube link.");
       return;
     }
     try {
-      const endpoint = parsed.provider === "youtube" ? EXTERNAL_URLS.youtubeOembed : EXTERNAL_URLS.spotifyOembed;
-      const response = await fetch(`${endpoint}${encodeURIComponent(parsed.url)}`);
+      const endpoint = EXTERNAL_URLS.youtubeOembed;
+      const response = await fetch(`${endpoint}${encodeURIComponent(parsed.url)}`,
+        { signal: AbortSignal.timeout(LISTENING.oembedTimeoutMs) });
       if (response.ok) {
         const meta = await response.json();
         parsed.title = meta.title ?? null;
-        parsed.subtitle = meta.author_name ?? providerLabel[parsed.provider];
+        parsed.subtitle = meta.author_name ?? providerLabel;
         parsed.thumbnail = meta.thumbnail_url ?? null;
       }
     } catch { /* fallback title/thumbnail still render */ }
@@ -964,6 +952,7 @@ async function init() {
       setStatus("Already in the queue — duplicates are skipped."); return false;
     }
     if (action === "play") {
+      await clearSkipVotes();
       await setState({ provider: parsed.provider, video_id: parsed.videoId,
         track_url: parsed.url, track_title: parsed.title ?? null,
         track_subtitle: parsed.subtitle ?? null, track_thumbnail: parsed.thumbnail ?? null,
@@ -1001,8 +990,15 @@ async function init() {
       setStatus("Queue is empty.");
       return;
     }
-    const { error } = await supabase.from(TABLES.listeningQueue).delete().eq("id", item.id);
+    // Claim the row: delete().select() returns it only for the one
+    // client that actually removed it. Two clients hitting Next (or
+    // both seeing ENDED) used to delete two different queue items
+    // and double-skip.
+    const { data: claimed, error } = await supabase.from(TABLES.listeningQueue)
+      .delete().eq("id", item.id).select();
     if (error) { setStatus("Could not skip. Try again."); return; }
+    if (!claimed?.length) { void refreshQueue(); return; }
+    await clearSkipVotes();
     await setState({ provider: item.provider, video_id: item.video_id,
       track_url: item.track_url, track_title: item.track_title ?? null,
       track_subtitle: item.track_subtitle ?? null, track_thumbnail: item.track_thumbnail ?? null,
@@ -1021,11 +1017,19 @@ async function init() {
     void refreshQueue();
   }
 
+  // Refreshers capture the room code and keep the previous data on
+  // error/timeout: wiping to [] on a slow fetch emptied the queue
+  // (Next/ENDED then stopped instead of advancing), dropped every
+  // member chip, shrank the vote-skip denominator and made the host
+  // look gone, triggering spurious host-transfer attempts. A late
+  // response for a room already left must not repopulate state.
   async function refreshQueue() {
     if (!room) return;
-    const { data } = await withTimeout(supabase.from(TABLES.listeningQueue)
-      .select("*").eq("room_code", room.code).order("sort_order").order("created_at"));
-    queue = data ?? []; renderQueue();
+    const code = room.code;
+    const { data, error } = await withTimeout(supabase.from(TABLES.listeningQueue)
+      .select("*").eq("room_code", code).order("sort_order").order("created_at"));
+    if (error || !data || room?.code !== code) return;
+    queue = data; renderQueue();
   }
 
   function renderQueue() {
@@ -1054,8 +1058,11 @@ async function init() {
     el.querySelectorAll("[data-play-queued]").forEach((btn) => btn.addEventListener("click", async () => {
       const item = queue.find((q) => q.id === btn.dataset.playQueued);
       if (!item) return;
-      const { error } = await supabase.from(TABLES.listeningQueue).delete().eq("id", item.id);
+      const { data: claimed, error } = await supabase.from(TABLES.listeningQueue)
+        .delete().eq("id", item.id).select();
       if (error) { setStatus("Could not play that item. Try again."); return; }
+      if (!claimed?.length) { void refreshQueue(); return; }
+      await clearSkipVotes();
       await setState({ provider: item.provider, video_id: item.video_id,
         track_url: item.track_url, track_title: item.track_title ?? null,
         track_subtitle: item.track_subtitle ?? null, track_thumbnail: item.track_thumbnail ?? null,
@@ -1087,9 +1094,11 @@ async function init() {
 
   async function refreshMembers() {
     if (!room) return;
-    const { data } = await withTimeout(supabase.from(TABLES.listeningMembers)
-      .select("*").eq("room_code", room.code).order("joined_at"));
-    members = data ?? [];
+    const code = room.code;
+    const { data, error } = await withTimeout(supabase.from(TABLES.listeningMembers)
+      .select("*").eq("room_code", code).order("joined_at"));
+    if (error || !data || room?.code !== code) return;
+    members = data;
     // Host gone long enough: longest-present member claims the room.
     const host = members.find((m) => m.user_id === room.host_id);
     const hostGone = !host ||
@@ -1105,10 +1114,12 @@ async function init() {
 
   async function refreshSkipVotes() {
     if (!room) return;
-    const { data } = await withTimeout(supabase.from(TABLES.listeningSkipVotes)
-      .select("*").eq("room_code", room.code)
+    const code = room.code;
+    const { data, error } = await withTimeout(supabase.from(TABLES.listeningSkipVotes)
+      .select("*").eq("room_code", code)
       .eq("track_url", room.track_url ?? ""));
-    skipVotes = data ?? [];
+    if (error || !data || room?.code !== code) return;
+    skipVotes = data;
     renderRoomState();
     if (room.track_url && skipVotes.length >= votesNeeded() && presentMembers().length > 1)
       void skipByVote();
@@ -1118,9 +1129,11 @@ async function init() {
   async function skipByVote() {
     if (voteSkipBusy || !room?.track_url) return;
     voteSkipBusy = true;
+    const votedTrack = room.track_url;
     try {
       await supabase.from(TABLES.listeningSkipVotes).delete().eq("room_code", room.code);
       skipVotes = [];
+      if (room?.track_url !== votedTrack) return; // already advanced
       if (queue.length) await playNext();
       else await setState({ is_playing: false, position_seconds: 0 });
       setStatus("Skipped by vote.");
@@ -1152,10 +1165,12 @@ async function init() {
 
   async function refreshHistory() {
     if (!room) return;
-    const { data } = await withTimeout(supabase.from(TABLES.listeningHistory)
-      .select("*").eq("room_code", room.code)
+    const code = room.code;
+    const { data, error } = await withTimeout(supabase.from(TABLES.listeningHistory)
+      .select("*").eq("room_code", code)
       .order("played_at", { ascending: false }).limit(LISTENING.maxHistory));
-    playedHistory = data ?? []; renderHistory();
+    if (error || !data || room?.code !== code) return;
+    playedHistory = data; renderHistory();
   }
 
   function renderHistory() {
@@ -1184,10 +1199,12 @@ async function init() {
 
   async function refreshMessages() {
     if (!room) return;
-    const { data } = await withTimeout(supabase.from(TABLES.listeningMessages)
-      .select("*").eq("room_code", room.code).order("created_at", { ascending: false })
+    const code = room.code;
+    const { data, error } = await withTimeout(supabase.from(TABLES.listeningMessages)
+      .select("*").eq("room_code", code).order("created_at", { ascending: false })
       .limit(LISTENING.maxMessages));
-    messages = (data ?? []).reverse(); renderMessages();
+    if (error || !data || room?.code !== code) return;
+    messages = [...data].reverse(); renderMessages();
   }
 
   function renderMessages() {
@@ -1249,9 +1266,20 @@ async function init() {
       playerVars: { controls: 0, modestbranding: 1, rel: 0, playsinline: 1, disablekb: 1 },
       events: {
         onReady: () => { playerReady = true; loadVideo(); startDriftCorrection(); updatePlaybackControls(); },
+        onError: () => {
+          // Embed-restricted/removed video: without this the player
+          // sat unstarted forever (loadedVideoKey claimed it was
+          // loaded, sync treated state -1 as buffering). Clearing
+          // the marker lets drift/manual sync retry, gated by
+          // playerErrorRetryMs in loadVideo so it cannot loop fast.
+          loadedVideoKey = null;
+          playerSettled = false;
+          setStatus("This video cannot play here (restricted or removed). Skip to the next song.");
+          updatePlaybackControls();
+        },
         onStateChange: (event) => {
           updatePlaybackControls();
-          if (room?.provider === "youtube" && room.track_url && window.YT?.PlayerState) {
+          if (room.track_url && window.YT?.PlayerState) {
             const states = window.YT.PlayerState;
             const current = player.getCurrentTime?.() || 0;
             const atRoomPosition =
@@ -1283,7 +1311,7 @@ async function init() {
               return;
             }
           }
-          if (event.data !== window.YT.PlayerState.ENDED || room?.provider !== "youtube") return;
+          if (event.data !== window.YT.PlayerState.ENDED) return;
           // A spurious ENDED while the room position is nowhere near
           // the end (fresh join/load) must not skip/stop the room.
           const duration = player.getDuration?.() || room.track_duration_seconds || 0;
@@ -1295,11 +1323,15 @@ async function init() {
           if (endedHandling || endedTrackKey === key) return;
           endedHandling = true; endedTrackKey = key;
           player.pauseVideo();
+          const endedKey = key;
           void (async () => {
             try {
               if (queue.length) await playNext();
-              // Empty queue: stop paused at 0, never replay.
-              else await setState({ is_playing: false, position_seconds: 0 });
+              // Empty queue: stop paused at 0, never replay — but
+              // only if nobody already started another track, or
+              // this slow ENDED would pause their new song at 0.
+              else if (`${room?.code}|${room?.video_id}|${room?.state_updated_at}` === endedKey)
+                await setState({ is_playing: false, position_seconds: 0 });
             } finally { endedHandling = false; }
           })();
         },
@@ -1307,9 +1339,13 @@ async function init() {
     });
   }
 
-  function loadVideo() {
-    if (!playerReady || room?.provider !== "youtube" || !room.video_id) return;
+  function loadVideo(force = false) {
+    if (!playerReady || !room.video_id) return;
     if (loadedVideoKey === currentVideoKey()) return; // already loaded/playing
+    if (!force && lastLoadAttemptKey === currentVideoKey() &&
+        Date.now() - lastLoadAttemptAt < LISTENING.playerErrorRetryMs) return;
+    lastLoadAttemptKey = currentVideoKey();
+    lastLoadAttemptAt = Date.now();
     loadedVideoKey = currentVideoKey();
     playerSettled = false;
     markApplyingRemote(LISTENING.playerSettleGraceMs);
@@ -1320,9 +1356,9 @@ async function init() {
   }
 
   function syncPlayer(force = false) {
-    if (!playerReady || room?.provider !== "youtube") { createPlayer(); return; }
+    if (!playerReady) { createPlayer(); return; }
     if (loadedVideoKey !== currentVideoKey() ||
-        player.getVideoData?.().video_id !== room.video_id) { loadVideo(); return; }
+        player.getVideoData?.().video_id !== room.video_id) { loadVideo(force); return; }
     const duration = player.getDuration?.() || room.track_duration_seconds || 0;
     const target = duration ? Math.min(expectedPosition(), Math.max(0, duration - 1)) : expectedPosition();
     const drift = Math.abs((player.getCurrentTime?.() || 0) - target);
@@ -1340,17 +1376,26 @@ async function init() {
     // restarts its buffer; doing that on every 4s drift tick made
     // solo playback load/stop repeatedly, then stall completely.
     const buffering = states && (state === states.BUFFERING || state === -1);
-    if (buffering && !force) return;
+    // Pausing a buffering player is safe (only seeking restarts the
+    // buffer): if the room paused, pause now instead of letting the
+    // buffered video start playing seconds later under a paused room.
+    if (buffering && !force && room.is_playing) return;
     const nowMs = Date.now();
-    const seeking = force || (drift > LISTENING.driftThresholdSeconds &&
-      nowMs - lastSeekAt >= LISTENING.seekCooldownMs);
+    const largeDrift = drift > LISTENING.largeDriftSeconds;
+    // Force (manual Sync / restart at 0) seeks even while buffering:
+    // it is one explicit user action, not drift-tick spam.
+    const seeking = force || (!buffering && drift > LISTENING.driftThresholdSeconds &&
+      (largeDrift || nowMs - lastSeekAt >= LISTENING.seekCooldownMs));
     const commandNeeded = force || !stateMatches;
     // Cooldown only stops repeating the SAME command (autoplay-block
     // play spam). A genuine room play/pause flip must apply at once,
     // or the local video keeps playing under a paused room (and the
     // toggle label, which follows the local player, stays Pause).
+    // ENDED/CUED under a playing room (restart/replay) also applies
+    // at once, or the replay stalls until the cooldown expires.
     const commandAllowed = force ||
       room.is_playing !== lastCommandRoomPlaying ||
+      (states && (state === states.ENDED || state === states.CUED)) ||
       nowMs - lastPlayCommandAt >= LISTENING.playCommandCooldownMs;
     if (!seeking && !(commandNeeded && commandAllowed)) return;
     // Only mark echo-grace when actually changing the player, so the
@@ -1389,7 +1434,8 @@ async function init() {
     subscribeSeq++;
     if (channel) await withTimeout(supabase.removeChannel(channel));
     channel = null; room = null; queue = []; messages = []; playedHistory = []; skipVotes = []; members = []; searchResults = [];
-    clearTimeout(searchTimer); searchAbort?.abort(); lastSearchKey = null; inFlightSearchKey = null;
+    controlsSignature = null; nowMetaSignature = null;
+    clearTimeout(searchTimer); searchSeq++; searchAbort?.abort(); lastSearchKey = null; inFlightSearchKey = null;
     try { history.replaceState(null, "", "listen"); } catch { /* URL cleanup only */ }
     renderLobby(message ?? "");
     await refreshMyRoom();

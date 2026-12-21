@@ -1,4 +1,4 @@
-import { PAGE_SECTION_ROUTES as sections } from "./site-sections.js";
+import { PAGE_SECTION_ROUTES as sections } from "./site-sections.js?v=20261221-cleanurls";
 import { watchTables } from "./live-updates.js";
 
 const CACHE_KEY = "dayboard-section-visibility-v1";

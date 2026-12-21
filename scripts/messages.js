@@ -1,8 +1,8 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=1";
-import { getInitials, isSafeAvatarUrl } from "./profile-utils.js";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-improve275";
+import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-username-labels";
 import { TABLES } from "./config.js";
-import { ensureUsername } from "./username-gate.js";
+import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
 
 const list = document.querySelector("#conversationList");
 if (list) {
