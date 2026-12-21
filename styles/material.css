@@ -1962,9 +1962,8 @@ html body select:disabled{opacity:var(--disabled-opacity);cursor:not-allowed}
 html body select option{background:var(--surface-solid);color:var(--ink)}
 @media(max-width:700px){html body select{font-size:var(--text-input)}}
 
-/* Doodle wallpaper: fixed layer behind everything, slight blur, zoomed-out
-   repeating tile instead of one giant cropped copy. */
-body::before{content:"";position:fixed;inset:calc(var(--wallpaper-blur) * -3);z-index:-1;pointer-events:none;background:linear-gradient(var(--wallpaper-veil),var(--wallpaper-veil)),var(--wallpaper-image) center/var(--wallpaper-tile) auto repeat var(--paper);filter:blur(var(--wallpaper-blur)) saturate(.94)}
+/* Doodle wallpaper as-is: single fixed full-screen image, no tile, no blur. */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--wallpaper-image) center/var(--wallpaper-size) no-repeat var(--paper)}
 body .dayboard-loader{background:transparent}
 html{background:var(--paper)}
 body,.staff-page{background:transparent !important}
