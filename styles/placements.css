@@ -42,7 +42,7 @@
 .placement-stat {
   padding: 18px;
   border: 1px solid var(--glass-border);
-  border-radius:var(--radius-lg);
+  border-radius: 16px;
   background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
@@ -71,7 +71,7 @@
   margin-top: 28px;
   padding: 18px;
   border: 1px solid var(--glass-border);
-  border-radius:var(--radius-lg);
+  border-radius: 16px;
   background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);

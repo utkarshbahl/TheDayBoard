@@ -318,7 +318,7 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
     width: calc(100% - 36px);
     margin: 10px auto;
     padding: 11px var(--space-3);
-    border-radius:var(--radius-lg);
+    border-radius: 16px;
     font-size: 12px;
   }
 }
@@ -478,7 +478,7 @@ html[data-theme="dusk"] .service-card-featured {
   -webkit-backdrop-filter: var(--glass-blur);
 }
 
-.token-card { border-radius:var(--radius-xl); }
+.token-card { border-radius: 28px; }
 .token-card .token-label { color: var(--muted); }
 html[data-theme="dusk"] .token-card .token-label { color: var(--accent); opacity: 1; }
 html[data-theme="dusk"] .token-card .shine { background:transparent; }
@@ -1334,7 +1334,7 @@ body .settings-toggle-card,
 body .survey-toggle-card{
   -webkit-backdrop-filter:var(--glass-blur);
   backdrop-filter:var(--glass-blur);
-  border-radius:var(--radius-lg);
+  border-radius:var(--radius-lg,20px);
   box-shadow:var(--glass-liquid-highlight),var(--glass-shadow);
 }
 html[data-theme="dusk"] body .nav,
@@ -1374,7 +1374,7 @@ body input:not([type=checkbox]):not([type=radio]):not([type=file]),
 body select,body textarea{
   -webkit-backdrop-filter:var(--glass-blur);
   backdrop-filter:var(--glass-blur);
-  border-radius:var(--radius-md);
+  border-radius:var(--radius-md,14px);
 }
 body :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 img,svg,video{max-width:100%}
@@ -2045,9 +2045,8 @@ html body select:disabled{opacity:var(--disabled-opacity);cursor:not-allowed}
 html body select option{background:var(--surface-solid);color:var(--ink)}
 @media(max-width:700px){html body select{font-size:var(--text-input)}}
 
-/* Curved corners everywhere 2026-12-21: every card/panel/stat/record
-   on every page (Placements, Academics included) uses the central
-   radius tokens. Appended last = final word over page CSS. */
+/* Old site restored 2026-12-21: curved corners everywhere + compact
+   bubbles/cards via central tokens. No watermark, Manrope logo font. */
 html body main [class*="-card"]:not([class*="-heading"]):not([class*="-category"]):not([class*="-focus"]):not([class*="-featured"]),
 html body main [class*="-panel"]:not([class*="-heading"]),
 html body main .placement-stat,html body main .placement-toolbar,html body main .placement-record,html body main .placement-empty,
@@ -2060,36 +2059,12 @@ html body main .cgpa-course,html body main .curriculum-compare-list li,html body
 html body main .date-month,html body main .calendar-highlights>div,html body main .admin-stat-card{border-radius:var(--radius-md)}
 html body main .cgpa-semester,html body main .curriculum-compare-side,html body main .grade-tracker-table-wrap,
 html body main .course-table-wrap,html body main .map-frame,html body main .academic-calendar{overflow:hidden}
-html body main img{border-radius:var(--radius-md)}
-
-html body .nav-links{gap:var(--space-1)}
-html body .nav-links a{padding:var(--space-2) var(--space-1)}
-html body .nav{box-sizing:border-box;max-width:100%}
-html body .nav-links{flex:1 1 auto;min-width:0;justify-content:center}
-html body .nav-links a{white-space:nowrap}
-html body .nav-actions{flex:none}
-html body .nav{gap:var(--space-3);padding-left:var(--space-4);padding-right:var(--space-4)}
-html body .nav-start{flex:1 1 auto;min-width:0}
-/* Compact bubbles/cards: no unnecessary space, central tokens only */
 html body .dashboard-card,html body .service-card,html body .game-card,html body .lf-form-card,html body .profile-form-card,html body .profile-id-card,html body .profile-coding-card,html body .signin-card,html body .split-card,html body .grade-tracker-panel,html body .curriculum-admin,html body .panel,html body .academic-calendar,html body .coding-connect,html body .admin-modal-card{padding:var(--card-pad)}
 html body .dashboard-card{min-height:var(--card-min-height)}
-html body .service-card{padding-right:calc(var(--space-10) + var(--space-4))}
-html body .next-meal-copy,html body .next-meal-menu,html body .course-panel-heading{padding:var(--card-pad)}
 html body .service-grid,html body .dashboard-grid,html body .notice-board,html body .listen-grid,html body .split-grid{gap:var(--card-gap)}
 html body .message-bubble{min-width:var(--bubble-min-width);padding:var(--bubble-pad-y) var(--bubble-pad-x)}
+html body .site-footer-update::after{content:none}
 @media(max-width:700px){
-html body .dashboard-card,html body .service-card,html body .game-card,html body .lf-form-card,html body .profile-form-card,html body .profile-id-card,html body .profile-coding-card,html body .signin-card,html body .split-card,html body .grade-tracker-panel,html body .curriculum-admin,html body .panel,html body .academic-calendar,html body .coding-connect,html body .admin-modal-card,html body .next-meal-copy,html body .next-meal-menu,html body .course-panel-heading{padding:var(--card-pad-mobile)}
-html body .service-card{padding-right:calc(var(--space-10) + var(--space-2))}
+html body .dashboard-card,html body .service-card,html body .game-card,html body .lf-form-card,html body .profile-form-card,html body .profile-id-card,html body .profile-coding-card,html body .signin-card,html body .split-card,html body .grade-tracker-panel,html body .curriculum-admin,html body .panel,html body .academic-calendar,html body .coding-connect,html body .admin-modal-card{padding:var(--card-pad-mobile)}
 html body .dashboard-card{min-height:0}
 }
-
-/* Restored: logo font everywhere, no watermark, curved */
-html body{background-color:var(--paper);background-image:none;color:var(--ink);font-family:var(--font-brand)}
-html body h1,html body h2,html body h3,html body button,html body input,html body textarea,html body select,html body .nav-links a,html body .section-kicker,html body th,html body .site-footer-update,html body .dayboard-nav-label,html body .theme-toggle{font-family:var(--font-brand)}
-html body .nav-links a,html body .section-kicker,html body .dayboard-nav-label{text-transform:none;letter-spacing:normal}
-html body .home-heading h1{background:none;color:var(--ink)}
-html body .section-kicker::before{content:"";width:var(--space-2);height:var(--space-2);border-radius:var(--radius-pill);background:var(--sky);flex:none}
-html body .nav-links a[aria-current="page"],html body .dayboard-quick-nav a[aria-current="page"]{color:var(--motif);background:transparent}
-html body .site-footer-update::after{content:none}
-html body .dayboard-loader{background:var(--paper);background-image:none}
-@media(max-width:1400px){html body .nav{gap:var(--space-2);padding-left:var(--space-3);padding-right:var(--space-3)}html body .nav-links a{padding:var(--space-2) var(--space-1);font-size:var(--text-sm)}}

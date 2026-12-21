@@ -151,7 +151,7 @@
   margin-bottom: var(--space-6);
   padding: 18px var(--space-5);
   border: 1px solid var(--glass-border);
-  border-radius:var(--radius-lg);
+  border-radius: 16px;
   background: var(--glass-fill);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   backdrop-filter: var(--glass-blur);
@@ -227,7 +227,7 @@
   flex-direction: column;
   padding: 18px 52px var(--space-4) 18px;
   border: 1px solid var(--glass-border);
-  border-radius:var(--radius-lg);
+  border-radius: 16px;
   background: var(--glass-fill);
   color: var(--ink);
   text-decoration: none;
@@ -344,7 +344,7 @@ html[data-theme="dusk"] .quick-access-heading button:hover {
   }
   .campus-dashboard {
     padding: var(--space-4);
-    border-radius:var(--radius-lg);
+    border-radius: 16px;
     margin-bottom: var(--space-5);
   }
   .campus-dashboard.wrap {
@@ -480,40 +480,4 @@ html body .campus-dashboard{padding:0;border:0;border-radius:0;background:transp
   .home-subtitle{font-size:var(--text-md)}
   html body .campus-dashboard{padding:0;margin-bottom:var(--space-6)}
   .dashboard-card{min-height:0;padding:var(--space-4);border-radius:var(--radius-md)}
-}
-
-html body .service-card{position:relative;grid-template-columns:44px 1fr auto;padding-right:calc(var(--space-12) + var(--space-4))}
-html body .pin-service{position:absolute;top:var(--card-pad);right:calc(var(--space-10) + var(--space-2))}
-html body .share-service{position:absolute;top:var(--card-pad);right:var(--space-8)}
-@media(max-width:700px){
-  html body .dashboard-card{display:block}
-  html body .dashboard-card strong{display:block;margin-top:var(--space-3)}
-  html body .dashboard-detail{display:block;margin-top:var(--space-2);text-align:left}
-  html body .dashboard-arrow{float:right}
-}
-
-/* Curved service panels (was square editorial rows) */
-html body .service-grid{gap:var(--space-3);border-top:0}
-html body .service-card{background:var(--glass-fill);border:var(--rule-width) solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:var(--glass-highlight),var(--glass-shadow);padding:var(--card-pad);padding-right:calc(var(--space-10) + var(--space-4))}
-html body .service-card:hover{background:var(--glass-fill);border-color:var(--glass-border-hover);box-shadow:var(--glass-highlight),var(--glass-shadow-hover)}
-@media(max-width:700px){html body .service-card{padding:var(--card-pad-mobile);padding-right:calc(var(--space-10) + var(--space-2))}}
-
-/* Center alignment restored: hero, weather, dashboard cards */
-html body .home-heading{align-items:center;text-align:center}
-html body .home-heading>div{display:flex;flex-direction:column;align-items:center;width:100%}
-html body .home-heading .section-kicker{justify-content:center}
-html body .home-subtitle{margin:var(--space-4) auto 0;text-align:center}
-html body .home-meta-line{flex-direction:column;align-items:center;justify-content:center;text-align:center}
-html body .weather-bubble{justify-content:center;text-align:center;margin-inline:auto;padding:var(--space-2) var(--space-4)}
-html body .weather-copy{justify-content:center;text-align:center}
-html body .dashboard-status{text-align:center}
-html body .dashboard-card{align-items:center;text-align:center}
-html body .dashboard-label{justify-content:center;text-align:center}
-html body .dashboard-card strong{padding-right:0;text-align:center}
-html body .dashboard-detail{padding-right:0;text-align:center}
-@media(max-width:700px){
-  html body .home-heading{align-items:center;text-align:center}
-  html body .dashboard-card{text-align:center}
-  html body .dashboard-detail{text-align:center}
-  html body .dashboard-arrow{float:none}
 }
