@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-profile306" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-profile306" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-profile306" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-nav307" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-nav307" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-nav307" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -140,11 +140,11 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-profile306">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-profile306">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-profile306">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-profile306">` +
-        `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-nav307">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-nav307">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-nav307">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-nav307">` +
+        `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"conservative"}]})}<\/script>`
     );
     syncThemeColor();
     new MutationObserver(syncThemeColor).observe(document.documentElement, {
@@ -160,7 +160,7 @@
   // page before any module, so the failsafes live here, not in nav.js
   // (whose import chain can stall on a slow network and leave the loader
   // up forever).
-  const LOADER_MAX_MS = 6000; // mirrors TIMEOUTS.loaderMaxMs in scripts/config.js
+  const LOADER_MAX_MS = 3500; // mirrors TIMEOUTS.loaderMaxMs in scripts/config.js
   const OVERLAY_SELECTOR =
     ".cmdk-modal,.admin-modal,.crop-modal,.campus-menu-bubble";
   const installInteractionGuard = () => {
@@ -297,7 +297,6 @@
     const intentTarget = (event) => event.target.closest?.("a[href]");
     document.addEventListener("pointerover", (e) => prefetchLink(intentTarget(e)), { passive: true });
     document.addEventListener("focusin", (e) => prefetchLink(intentTarget(e)));
-    document.addEventListener("touchstart", (e) => prefetchLink(intentTarget(e)), { passive: true });
     // Images decode off the main thread; below-fold images load lazily.
     const optimiseImages = () => {
       document.querySelectorAll("img:not([data-img-optimised])").forEach((img) => {

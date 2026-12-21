@@ -1,4 +1,4 @@
-import { TRAFFIC_PAGE_PATHS } from "./site-sections.js?v=20261221-profile306";
+import { TRAFFIC_PAGE_PATHS } from "./site-sections.js?v=20261221-nav307";
 
 const pagePath = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 

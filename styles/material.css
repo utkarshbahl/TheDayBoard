@@ -1933,7 +1933,6 @@ a,button,summary,[role="button"],input,select,textarea,label{touch-action:manipu
 @keyframes dayboard-page-in{from{opacity:0;transform:translateY(var(--page-enter-shift))}to{opacity:1;transform:none}}
 main{animation:dayboard-page-in var(--motion-page) var(--ease-out) both}
 /* Cross-document page transitions where supported (progressive enhancement) */
-@view-transition{navigation:auto}
 ::view-transition-old(root){animation:dayboard-page-out var(--motion-base) var(--ease-in-out) both}
 ::view-transition-new(root){animation:dayboard-page-in var(--motion-page) var(--ease-out) both}
 @keyframes dayboard-page-out{to{opacity:0;transform:translateY(calc(var(--page-enter-shift) * -1))}}
