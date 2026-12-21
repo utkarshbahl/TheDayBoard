@@ -336,3 +336,11 @@ body.people-messages-page .messages-layout aside{padding:var(--space-3) var(--sp
   body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom))}
   html.keyboard-open body.people-messages-page main .messages-layout{top:calc(var(--safe-top) + var(--msg-gap))}
 }
+
+/* Inline edit own message: plain text controls, no bubble */
+.message-edit{display:grid;gap:var(--space-2);min-width:min(280px,62vw)}
+.message-edit textarea{width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;resize:vertical;outline:none}
+.message-edit-row{display:flex;justify-content:flex-end;gap:var(--space-4)}
+.message-edit-row button{padding:0;border:0;background:transparent;color:inherit;font:700 var(--msg-action-font) var(--font-sans);cursor:pointer}
+.message-edit-row button:hover{text-decoration:underline}
+.message-edit-row button:disabled{opacity:var(--disabled-opacity);cursor:default;text-decoration:none}

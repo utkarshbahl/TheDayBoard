@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-focus298";
+import { sendPushEvent } from "./push-notifications.js?v=20261221-glass299";
 import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261221-username-labels";
 import { TABLES } from "./config.js";
 import { ensureUsername } from "./username-gate.js?v=20261221-username-labels";
@@ -649,6 +649,7 @@ if (list) {
       const icons = {
         reply: icon('<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>'),
         trash: icon('<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/>'),
+        pencil: icon('<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>'),
       };
       const actionButton = (label, svg, callback, cls="") => { const b=document.createElement("button"); b.type="button"; b.className=cls; b.innerHTML=svg; const text=document.createElement("span"); text.textContent=label.replace(" message",""); b.append(text); b.title=label; b.setAttribute("aria-label",label); b.addEventListener("click",(e)=>{e.stopPropagation();article.classList.remove("show-actions");callback(b);}); actions.append(b); return b; };
       if (messageFeatures.replies !== false) actionButton("Reply", icons.reply, () => {
@@ -657,6 +658,32 @@ if (list) {
         if (!preview) { preview = document.createElement("div"); preview.className = "reply-draft"; preview.setAttribute("role", "status"); form.before(preview); }
         preview.replaceChildren(document.createTextNode(`Replying to: ${message.body.slice(0, 90)}`));
         const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.addEventListener("click", () => { replyToId = null; preview.remove(); }); preview.append(" ", cancel); body.focus();
+      });
+      const withinEditWindow = Date.now() - Date.parse(message.created_at) < messageEditWindowMinutes * 60000;
+      if (message.sender_id === session.user.id && messageFeatures.editing !== false && withinEditWindow && !hasImagesOnly) actionButton("Edit message", icons.pencil, () => {
+        if (article.querySelector(".message-edit")) return;
+        const form = document.createElement("form"); form.className = "message-edit";
+        const input = document.createElement("textarea"); input.value = message.body; input.maxLength = 2000; input.rows = Math.min(6, Math.max(1, message.body.split("\n").length)); input.setAttribute("aria-label", "Edit message");
+        const row = document.createElement("div"); row.className = "message-edit-row";
+        const save = document.createElement("button"); save.type = "submit"; save.textContent = "Save";
+        const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel";
+        const close = () => { form.remove(); text.hidden = false; };
+        cancel.addEventListener("click", close);
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); }
+          if (event.key === "Escape") close();
+        });
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const next = input.value.trim();
+          if (!next || next === message.body) { close(); return; }
+          save.disabled = true; cancel.disabled = true;
+          const { error } = await supabase.from("direct_messages").update({ body: next }).eq("id", message.id);
+          if (error) { status.textContent = `Message could not be edited: ${error.message}`; save.disabled = false; cancel.disabled = false; return; }
+          void renderThread();
+        });
+        row.append(save, cancel); form.append(input, row);
+        text.hidden = true; text.after(form); input.focus(); input.setSelectionRange(input.value.length, input.value.length);
       });
       if (message.sender_id === session.user.id && messageFeatures.deletion !== false) actionButton("Delete message", icons.trash, async () => {
         if (!window.confirm("Delete this message?")) return;
