@@ -49,8 +49,8 @@ export const WALLPAPER_THEMES = [
   { id: "doodle", label: "Doodle" },
   { id: "plain", label: "Plain" },
   { id: "sky", label: "Sky" },
-  { id: "sage", label: "Sage" },
-  { id: "blush", label: "Blush" },
+  { id: "sage", label: "Blue" },
+  { id: "blush", label: "Ink" },
 ];
 export const DEFAULT_WALLPAPER_THEME = "doodle";
 // Web push (client side; server limits/TTLs live in api/push.js PUSH).

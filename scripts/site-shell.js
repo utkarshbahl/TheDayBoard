@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-photofast290" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-photofast290" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-photofast290" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-logo291" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-logo291" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-logo291" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -23,8 +23,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const LOGO = "assets/thedayboard-logo.svg?v=20261219-bold-sans";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261219-bold-sans";
+  const LOGO = "assets/thedayboard-logo.svg?v=20261221-logo291";
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261221-logo291";
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -92,7 +92,7 @@
   // bar itself is black-translucent via static metas in every HTML
   // head (iOS reads those at install/launch; JS-injected ones were
   // ignored and left an opaque black bar over the page).
-  const THEME_COLORS = { light: "#d8d6cf", dusk: "#24262a" }; // ui-rules-ignore: theme-color literals; match --paper tokens
+  const THEME_COLORS = { light: "#f5f8fa", dusk: "#111316" }; // ui-rules-ignore: theme-color literals; match --paper tokens
   const syncThemeColor = () => {
     const root = document.documentElement;
     const theme = root.dataset.theme === "dusk" ? "dusk" : "light";
@@ -120,7 +120,7 @@
     const SITE_ORIGIN = location.origin;
     const cleanPath = location.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "") || "/";
     const pageUrl = `${SITE_ORIGIN}${cleanPath}`;
-    const shareImage = `${SITE_ORIGIN}/assets/thedayboard-app-512.png`;
+    const shareImage = `${SITE_ORIGIN}/api/app-icon?size=512`;
     const escAttr = (value) => String(value).replace(/"/g, "&quot;");
     const pageTitle = escAttr(document.title);
     const pageDescription = escAttr(document.querySelector('meta[name="description"]')?.content || "");
@@ -150,10 +150,10 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-photofast290">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-photofast290">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-photofast290">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-photofast290">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-logo291">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-logo291">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-logo291">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-logo291">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -363,7 +363,7 @@
       .join("");
     document.write(
       `<div class="dayboard-loader" role="status" aria-label="Loading ${SITE_NAME}">` +
-        `<span class="dayboard-loader-word" aria-hidden="true">${letters}</span></div>`,
+        `<img class="dayboard-loader-logo" src="${ICON}" alt="" aria-hidden="true"><span class="dayboard-loader-word" aria-hidden="true">${letters}</span></div>`,
     );
   };
 
@@ -378,7 +378,7 @@
     if (variant === "staff") {
       document.write(
         `<nav class="nav wrap">` +
-          `<a class="brand" href="/"><img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}" width="664" height="150" fetchpriority="high" decoding="async">` +
+          `<a class="brand" href="/"><img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}" width="760" height="180" fetchpriority="high" decoding="async">` +
           `<span class="brand-copy"><span class="brand-name" data-site-name>The<b>DayBoard</b></span>` +
           `<span class="brand-byline" data-site-credit>by Ethers Club</span></span></a>` +
           `<div class="nav-actions"><a class="staff-link" href="/laundry">View board <span>-&gt;</span></a>` +
@@ -392,9 +392,9 @@
       `<nav class="${navClass}"><div class="nav-start">` +
         `<a class="mobile-home-link" href="/" aria-label="Home" title="Home">` +
         `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"></path></svg></a>` +
-        `<a class="brand brand-desktop" href="/"><img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}" width="664" height="150" fetchpriority="high" decoding="async">${brandCopy}</a>` +
+        `<a class="brand brand-desktop" href="/"><img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}" width="760" height="180" fetchpriority="high" decoding="async">${brandCopy}</a>` +
         `<details class="campus-menu"><summary class="campus-trigger">` +
-        `<img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}" width="664" height="150" fetchpriority="high" decoding="async">${brandCopy}` +
+        `<img class="brand-mark" src="${LOGO}" alt="${SITE_NAME}" width="760" height="180" fetchpriority="high" decoding="async">${brandCopy}` +
         `<span class="campus-chevron" aria-hidden="true"></span></summary></details>` +
         `<div class="nav-links" aria-label="Navigation"></div></div>` +
         `<div class="nav-actions">${themeToggle(isAdmin ? 'id="adminThemeToggle" ' : "")}</div></nav>` +

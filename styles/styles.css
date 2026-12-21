@@ -195,7 +195,7 @@ body{min-height:100dvh;background-image:none;background-attachment:fixed}
 .service-grid{gap:var(--space-5)}.home-heading{padding-top:var(--space-5)}
 footer{margin-top:28px;border-top:1px solid var(--glass-border)}
 footer .site-credit{display:none}
-.footer-linkedin{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--glass-fill);color:var(--ink);box-shadow:var(--glass-highlight);transition:transform .18s ease,background-color .18s ease,color .18s ease}.footer-linkedin svg{width:16px;height:16px;fill:currentColor}.footer-linkedin:hover,.footer-linkedin:focus-visible{background:var(--linkedin);color:var(--white);transform:translateY(-2px);outline:none}.footer-linkedin:focus-visible{box-shadow:0 0 0 3px rgba(0,0,0,.18)}
+.footer-linkedin{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--glass-fill);color:var(--ink);box-shadow:var(--glass-highlight);transition:transform .18s ease,background-color .18s ease,color .18s ease}.footer-linkedin svg{width:16px;height:16px;fill:currentColor}.footer-linkedin:hover,.footer-linkedin:focus-visible{background:var(--linkedin);color:var(--white);transform:translateY(-2px);outline:none}.footer-linkedin:focus-visible{box-shadow:0 0 0 3px var(--glass-depth)}
 @media(max-width:700px){.service-grid{gap:13px}.service-card{border-radius:var(--radius-sm)}.home-heading h1{letter-spacing:-2.5px}footer{height:auto;min-height:76px;padding-top:var(--space-4);padding-bottom:18px;flex-wrap:wrap;gap:10px var(--space-4);font-size:10px}.signin-card{padding:var(--space-6) 18px;border-radius:var(--radius-sm)}}
 @media(prefers-reduced-motion:reduce){.service-card{transition:none}.service-card:hover{transform:none}}
 
@@ -236,7 +236,7 @@ footer .site-credit{display:none}
   .campus-trigger .brand-mark{width:70px;height:20px;flex-basis:70px}
 }
 
-.brand-mark{width:148px;height:36px;flex:0 0 148px;border-radius:var(--radius-sm);background:transparent;object-fit:contain;object-position:center;box-shadow:none}
+.brand-mark{width:152px;height:36px;flex:0 0 152px;border-radius:var(--radius-sm);background:transparent;object-fit:contain;object-position:center;box-shadow:none}
 .brand-copy{display:none}
 @media(max-width:700px){.brand-mark{width:96px;height:24px;flex-basis:96px}.campus-trigger .brand-mark{width:78px;flex-basis:78px}}
 
@@ -501,9 +501,8 @@ html[data-theme="dusk"] .signin-signout:hover {
    tinted strip over it; content is padded below the inset instead. */
 html{background:var(--paper)} /* ui-rules-ignore: matches existing styles.css scale */
 body{padding-top:var(--safe-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)} /* ui-rules-ignore: matches existing styles.css scale */
-/* Transparent wordmark: black on light, inverted to white on dusk. */
-html[data-theme=dusk] .brand-mark{filter:none;box-shadow:none}
+/* Z pinned-board lockup: ink wordmark on light, paper wordmark on dusk. */
+html[data-theme=dusk] .brand-mark,html[data-theme=dusk] .footer-logo{content:url("../assets/thedayboard-logo-dark.svg?v=20261221-logo291");filter:none;box-shadow:none}
 
-/* Bold-sans sky-blue wordmark: intentional pill in both themes. */
-.brand-mark{border-radius:var(--radius-pill)}
-.footer-logo{display:block;width:110px;height:25px;flex:0 0 auto;object-fit:contain} /* ui-rules-ignore: fixed logo aspect, matches brand-mark sizing */
+.brand-mark{border-radius:var(--radius-sm)}
+.footer-logo{display:block;width:118px;height:28px;flex:0 0 auto;object-fit:contain} /* ui-rules-ignore: fixed logo aspect, matches brand-mark sizing */

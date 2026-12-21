@@ -7,8 +7,8 @@
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
-    "background_color": "#d8d6cf",
-    "theme_color": "#d8d6cf",
+    "background_color": "#111316",
+    "theme_color": "#f5f8fa",
     "icons": [
         {
             "src": "/assets/thedayboard-logo-square.svg",

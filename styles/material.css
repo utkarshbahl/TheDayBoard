@@ -943,7 +943,7 @@ footer,
   display: grid;
   place-items: start center;
   padding: min(12vh, 90px) var(--space-4) var(--space-6);
-  background: rgba(0, 0, 0, .38);
+  background: var(--scrim);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
 }
@@ -1616,9 +1616,9 @@ html[data-theme="dusk"] body .visibility-toggle[data-is-public="false"] {
   color: var(--muted) !important;
 }
 
-/* Constructive actions: green pill matching destructive red pill.
+/* Constructive actions: blue pill matching destructive pill.
    Save/Approve/Enable/Publish/Confirm/Add primaries + toggle On state.
-   Destructive stays red, neutral stays grey. */
+   Destructive stays blue, neutral stays ink. */
 body .admin-primary-btn,
 body .split-primary-btn,
 body .profile-save-btn{
@@ -1808,7 +1808,7 @@ html body .campus-dropdown,html body .campus-trigger,html body .theme-toggle{bac
 html body .message-bubble{background:var(--bubble-theirs-bg);color:var(--bubble-theirs-ink);border:0;border-radius:var(--bubble-radius);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 html body .message-bubble.is-mine{background:var(--bubble-mine-bg);color:var(--bubble-mine-ink)}
 
-/* Sky-blue accents (logo colour #bfe6f7), subtle: dots, active text,
+/* Sky-blue accents (logo colour var(--sky)), subtle: dots, active text,
    icons, selected pills. Clear glass stays zero-tint. */
 html body :focus-visible{outline:2px solid var(--sky-deep);outline-offset:2px}
 html body a:hover{color:var(--sky-deep)}

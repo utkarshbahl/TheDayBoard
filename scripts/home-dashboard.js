@@ -282,23 +282,23 @@ if (dashboard) {
 
   // Weather bubble — always LNMIIT Jamdoli (config coords), Open-Meteo.
   const WEATHER_CONDITIONS = {
-    0: ["☀️", "Clear"], 1: ["🌤️", "Mostly clear"], 2: ["⛅", "Partly cloudy"],
-    3: ["☁️", "Overcast"], 45: ["🌫️", "Fog"], 48: ["🌫️", "Fog"],
-    51: ["🌦️", "Light drizzle"], 53: ["🌦️", "Drizzle"], 55: ["🌦️", "Drizzle"],
-    56: ["🌧️", "Freezing drizzle"], 57: ["🌧️", "Freezing drizzle"],
-    61: ["🌧️", "Light rain"], 63: ["🌧️", "Rain"], 65: ["🌧️", "Heavy rain"],
-    66: ["🌧️", "Freezing rain"], 67: ["🌧️", "Freezing rain"],
-    71: ["🌨️", "Light snow"], 73: ["🌨️", "Snow"], 75: ["🌨️", "Heavy snow"],
-    77: ["🌨️", "Snow grains"], 80: ["🌦️", "Light showers"], 81: ["🌦️", "Showers"],
-    82: ["🌧️", "Heavy showers"], 85: ["🌨️", "Snow showers"], 86: ["🌨️", "Snow showers"],
-    95: ["⛈️", "Thunderstorm"], 96: ["⛈️", "Thunderstorm"], 99: ["⛈️", "Thunderstorm"],
+    0: ["○", "Clear"], 1: ["◐", "Mostly clear"], 2: ["◑", "Partly cloudy"],
+    3: ["●", "Overcast"], 45: ["≋", "Fog"], 48: ["≋", "Fog"],
+    51: ["◒", "Light drizzle"], 53: ["◒", "Drizzle"], 55: ["◒", "Drizzle"],
+    56: ["◓", "Freezing drizzle"], 57: ["◓", "Freezing drizzle"],
+    61: ["◓", "Light rain"], 63: ["◓", "Rain"], 65: ["◓", "Heavy rain"],
+    66: ["◓", "Freezing rain"], 67: ["◓", "Freezing rain"],
+    71: ["✳", "Light snow"], 73: ["✳", "Snow"], 75: ["✳", "Heavy snow"],
+    77: ["✳", "Snow grains"], 80: ["◒", "Light showers"], 81: ["◒", "Showers"],
+    82: ["◓", "Heavy showers"], 85: ["✳", "Snow showers"], 86: ["✳", "Snow showers"],
+    95: ["↯", "Thunderstorm"], 96: ["↯", "Thunderstorm"], 99: ["↯", "Thunderstorm"],
   };
   function renderWeather(data, saved = false) {
-    const [icon, label] = WEATHER_CONDITIONS[data.code] ?? ["🌡️", "Weather"];
+    const [icon, label] = WEATHER_CONDITIONS[data.code] ?? ["◌", "Weather"];
     byId("weatherIcon").textContent = icon;
     byId("weatherTemp").textContent = `${Math.round(data.temp)}°C`;
     byId("weatherDetail").textContent =
-      `${label} · feels ${Math.round(data.feels)}° · 💧${Math.round(data.humidity)}% · 💨${Math.round(data.wind)} km/h${saved ? " · saved" : ""}`;
+      `${label} · feels ${Math.round(data.feels)}° · ${Math.round(data.humidity)}% · ${Math.round(data.wind)} km/h${saved ? " · saved" : ""}`;
   }
   async function loadWeather() {
     let cached = null;
@@ -325,7 +325,7 @@ if (dashboard) {
     } catch (error) {
       console.warn("Campus weather could not be loaded.", error);
       if (!cached?.data) {
-        byId("weatherIcon").textContent = "🌡️";
+        byId("weatherIcon").textContent = "◌";
         byId("weatherTemp").textContent = "--°";
         byId("weatherDetail").textContent = "Weather unavailable";
       }

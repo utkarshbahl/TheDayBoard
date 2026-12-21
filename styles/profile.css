@@ -586,7 +586,7 @@
   display: grid;
   place-items: center;
   padding: var(--space-5);
-  background: rgba(0, 0, 0, .42);
+  background: var(--scrim);
   backdrop-filter: var(--glass-blur);
 }
 
@@ -642,7 +642,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  box-shadow: 0 0 0 999px rgba(0, 0, 0, .42), inset 0 0 0 2px color-mix(in srgb,var(--white) 75%,transparent);
+  box-shadow: 0 0 0 999px var(--scrim), inset 0 0 0 2px color-mix(in srgb,var(--white) 75%,transparent);
   pointer-events: none;
 }
 

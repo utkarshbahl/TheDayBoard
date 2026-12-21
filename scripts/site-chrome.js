@@ -30,8 +30,8 @@ const renderFooter = (footer) => {
   footerLogo.className = "footer-logo";
   footerLogo.src = SITE_CONFIG.logo;
   footerLogo.alt = SITE_CONFIG.name;
-  footerLogo.width = 110;
-  footerLogo.height = 25;
+  footerLogo.width = 118;
+  footerLogo.height = 28;
 
   footer.append(footerLogo, siteCredit, creatorCredit, lastUpdated);
 

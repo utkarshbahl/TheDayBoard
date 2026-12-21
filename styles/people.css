@@ -136,12 +136,12 @@
 .message-photo-placeholder { display: block; width: min(320px, 70vw); aspect-ratio: 4 / 3; border-radius: var(--radius-sm); background: var(--surface-muted); }
 .message-attachment.is-image-attachment:has(img) .message-photo-placeholder { display: none; }
 .photo-viewer { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: max(var(--space-3),env(safe-area-inset-top)) max(var(--space-3),env(safe-area-inset-right)) max(var(--space-3),env(safe-area-inset-bottom)) max(var(--space-3),env(safe-area-inset-left)); border: 0; background: var(--viewer-bg); color: var(--viewer-ink); }
-.photo-viewer::backdrop { background: rgba(0,0,0,.96); }
+.photo-viewer::backdrop { background: var(--viewer-bg); }
 .photo-viewer[open] { display: grid; grid-template-rows: 48px minmax(0,1fr); }
 .photo-viewer-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .photo-viewer-count { color: var(--viewer-muted); font: 600 12px var(--font-mono); }
-.photo-viewer button { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid color-mix(in srgb,var(--white) 24%,transparent); border-radius: 50%; background: rgba(30,30,30,.8); color: var(--white); font: 700 24px/1 var(--font-sans); cursor: pointer; }
-.photo-viewer button:hover { background: rgba(70,70,70,.9); }
+.photo-viewer button { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid color-mix(in srgb,var(--white) 24%,transparent); border-radius: 50%; background: color-mix(in srgb,var(--brand-ink) 82%,transparent); color: var(--white); font: 700 24px/1 var(--font-sans); cursor: pointer; }
+.photo-viewer button:hover { background: color-mix(in srgb,var(--brand-ink) 68%,var(--brand-paper)); }
 .photo-viewer-stage { display: grid; min-height: 0; place-items: center; overflow: hidden; }
 .photo-viewer-stage img { display: block; max-width: 100%; max-height: calc(100dvh - 84px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); object-fit: contain; touch-action: none; user-select: none; -webkit-user-drag: none; }
 .photo-viewer-nav { position: absolute; top: 50%; z-index: 1; transform: translateY(-50%); }
