@@ -46,8 +46,4 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 :root{--border-width:1px;--focus-ring-width:3px;--weight-semibold:600;--weight-bold:700;--weight-extrabold:800;--tracking-tight:-.04em;--tracking-code:.18em;--disabled-opacity:.55;--text-input:16px;--chevron-size:9px;--chevron-width:2px;--grid-card-min:280px;--admin-stat-columns:5;--form-field-basis:180px;--range-basis:160px;--player-ratio:16/9;--search-thumb-width:96px;--search-thumb-height:54px;--search-thumb-width-mobile:76px;--search-thumb-height-mobile:44px;--typing-lines:2;--typing-leading:1.8;--z-dock:40}
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
-
-/* Mobile app UI (<=900px only; desktop untouched) */
-:root{--app-bg:#f6f6f7;--app-surface:#ffffff;--app-pill:#ececee;--app-ink:#111111;--app-control:48px;--app-sheet:100%;--app-sheet-glass:#f6f6f7;--app-sheet-scrim:rgba(246,246,247,.18);--app-sheet-blur:blur(36px) saturate(1.8);--app-swipe-edge:24px;--app-swipe-distance:56px}
 :root{--msg-action-height:34px;--msg-action-hit:44px;--msg-action-pad:3px;--msg-action-pad-x:10px;--msg-action-gap:6px;--msg-action-icon:14px;--msg-action-font:12px;--msg-action-hide-delay:1200ms;--cross-size:32px;--cross-size-sm:20px}
-html[data-theme="dusk"]{--app-bg:#000000;--app-surface:#171717;--app-pill:#232323;--app-ink:#ffffff;--app-sheet-glass:#000000;--app-sheet-scrim:rgba(0,0,0,.22)}

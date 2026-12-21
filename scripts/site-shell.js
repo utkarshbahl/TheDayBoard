@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261221-cross285" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261221-cross285" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261221-cross285" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261221-restore286" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261221-restore286" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261221-restore286" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -136,10 +136,10 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-cross285">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261221-cross285">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-cross285">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261221-cross285">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261221-restore286">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261221-restore286">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261221-restore286">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261221-restore286">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -424,8 +424,7 @@
         `<div class="nav-actions">${themeToggle(isAdmin ? 'id="adminThemeToggle" ' : "")}</div></nav>` +
         `<div class="campus-menu-bubble wrap" hidden>` +
         `<nav class="campus-dropdown in-flow" aria-label="${isAdmin ? "Admin navigation" : "Navigation"}">` +
-        `<span class="campus-dropdown-label">${isAdmin ? "Shortcuts" : "Menu"}</span>` +
-        `<button class="campus-menu-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></nav></div>`,
+        `<span class="campus-dropdown-label">${isAdmin ? "Shortcuts" : "Menu"}</span></nav></div>`,
     );
   };
 
@@ -436,46 +435,8 @@
     const menu = document.querySelector(".campus-menu");
     const bubble = document.querySelector(".campus-menu-bubble");
     if (menu && bubble) {
-      const bubbleHome = { parent: bubble.parentNode, next: bubble.nextSibling };
-      menu.addEventListener("toggle", () => {
-        bubble.hidden = !menu.open;
-        // Mobile menu covers the entire page: lift the bubble out of
-        // <main> (its transform/stacking context traps it under the
-        // fixed footer/dock) while open, restore it on close.
-        if (menu.open && window.innerWidth <= 900) document.body.append(bubble);
-        else if (!menu.open && bubble.parentNode === document.body) {
-          bubbleHome.parent.insertBefore(bubble, bubbleHome.next);
-        }
-      });
-      bubble.addEventListener("click", (e) => { if (e.target.closest("a,.campus-menu-close")) menu.open = false; });
-      // Mobile side-swipe: swipe right from the left edge opens the
-      // menu sheet, swipe left anywhere on the open sheet closes it.
-      // Thresholds come from the central --app-swipe-* tokens.
-      const swipeToken = (name, fallback) => {
-        const value = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
-        return Number.isFinite(value) ? value : fallback;
-      };
-      let swipeStart = null;
-      document.addEventListener("touchstart", (e) => {
-        if (window.innerWidth > 900 || e.touches.length !== 1) { swipeStart = null; return; }
-        const t = e.touches[0];
-        const edge = swipeToken("--app-swipe-edge", 24);
-        swipeStart = (menu.open || t.clientX <= edge)
-          ? { x: t.clientX, y: t.clientY, open: menu.open }
-          : null;
-      }, { passive: true });
-      document.addEventListener("touchend", (e) => {
-        if (!swipeStart || e.changedTouches.length !== 1) { swipeStart = null; return; }
-        const t = e.changedTouches[0];
-        const dx = t.clientX - swipeStart.x;
-        const dy = t.clientY - swipeStart.y;
-        const distance = swipeToken("--app-swipe-distance", 56);
-        if (Math.abs(dx) >= distance && Math.abs(dx) > Math.abs(dy) * 1.5) {
-          if (!swipeStart.open && dx > 0) menu.open = true;
-          else if (swipeStart.open && dx < 0) menu.open = false;
-        }
-        swipeStart = null;
-      }, { passive: true });
+      menu.addEventListener("toggle", () => { bubble.hidden = !menu.open; });
+      bubble.addEventListener("click", (e) => { if (e.target.closest("a")) menu.open = false; });
     }
   }
 })();
