@@ -2069,24 +2069,17 @@ html body .dashboard-card,html body .service-card,html body .game-card,html body
 html body .dashboard-card{min-height:0}
 }
 
-/* Fixed footer, everywhere: the page is a viewport-height shell.
-   Header/nav and footer keep their exact place; only <main> scrolls,
-   so opening a dropdown/collapsible expands inside the scroll area
-   and can never slide the footer down or under the dock. Body bottom
-   padding (mobile, above) still reserves the dock clearance below
-   the footer, exactly where it sat on short pages. */
-html,body{height:100dvh}
-body{min-height:0;overflow:hidden}
-body>main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding-top:var(--scroll-padding-top)}
-.campus-dropdown{max-height:calc(100dvh - var(--footer-height) - var(--space-12))}
-body>footer.site-footer-update{flex:0 0 auto;height:var(--footer-height);margin-top:0;position:relative;z-index:var(--z-nav);background:var(--paper)}
+/* Footer is normal page flow again: it sits after the content at the
+   bottom of the page and scrolls with it — never fixed/stuck on
+   screen. The page itself scrolls. */
+html,body{height:auto}
+body{min-height:100dvh;overflow:visible}
+body>main{overflow:visible}
+.campus-dropdown{max-height:calc(100dvh - var(--topbar-height) - var(--space-12))}
+body>footer.site-footer-update{height:auto;position:static;background:transparent}
 @media(max-width:900px){
-  body>footer.site-footer-update{height:var(--footer-height-mobile);margin-top:0}
-  .campus-dropdown{max-height:calc(100dvh - var(--footer-height-mobile) - var(--dock-height) - var(--dock-offset) - var(--space-12))}
+  .campus-dropdown{max-height:calc(100dvh - var(--topbar-height-mobile) - var(--dock-height) - var(--dock-offset) - var(--space-12))}
 }
-/* Full-height sections now fill the scroll area, not the viewport,
-   so they never force a pointless scroll past the fixed footer. */
-body>main>.signin-page,body>main>.desk{min-height:100%}
 
 /* Cross (×) buttons everywhere: no oval/circle background, border or
    shadow — just the cross, centred. Square hit area kept, but the
@@ -2115,3 +2108,29 @@ html body .dayboard-message-toast{align-items:center;padding:var(--space-3) var(
 html body .dayboard-message-toast-actions{align-self:center}
 html body .dayboard-message-toast-actions a{display:inline-flex;align-items:center;min-height:0;line-height:1}
 html body .dayboard-message-toast-dismiss{position:static}
+
+/* Desktop top bar: condensed to the left (logo + actions), expands
+   to full width on hover/focus. Mobile unchanged. */
+@media(min-width:901px){
+  html body .nav{width:var(--topbar-condensed-width);max-width:calc(100% - var(--space-8));margin-left:max(var(--space-8),calc((100% - var(--container)) / 2));margin-right:auto;overflow:hidden;transition:width var(--motion-page) var(--ease-out)}
+  html body .nav:hover,html body .nav:focus-within{width:min(var(--container),calc(100% - var(--space-8)))}
+  html body .nav .nav-links{max-width:0;overflow:hidden;opacity:0;transition:max-width var(--motion-page) var(--ease-out),opacity var(--motion-base) var(--ease-out)}
+  html body .nav:hover .nav-links,html body .nav:focus-within .nav-links{max-width:var(--topbar-links-width);opacity:1}
+  html body .nav .nav-actions{margin-left:auto;flex:0 0 auto}
+}
+@media(min-width:901px) and (prefers-reduced-motion:reduce){
+  html body .nav,html body .nav .nav-links{transition:none}
+}
+
+/* Table corners, sitewide: header/footer cells carry the wrap radius
+   so no square cell background pokes past a curved corner, and a
+   table nested inside a panel sits flush (square) against it instead
+   of showing a curved notch at the join. */
+html body main [class*="-table-wrap"]{border-radius:var(--radius-lg);overflow-x:auto;overflow-y:hidden}
+html body main [class*="-table-wrap"] thead th:first-child{border-top-left-radius:var(--radius-lg)}
+html body main [class*="-table-wrap"] thead th:last-child{border-top-right-radius:var(--radius-lg)}
+html body main [class*="-table-wrap"] tbody tr:last-child td:first-child{border-bottom-left-radius:var(--radius-lg)}
+html body main [class*="-table-wrap"] tbody tr:last-child td:last-child{border-bottom-right-radius:var(--radius-lg)}
+html body main .course-panel .course-table-wrap{border-radius:0}
+html body main .course-panel .course-table-wrap thead th:first-child,
+html body main .course-panel .course-table-wrap thead th:last-child{border-radius:0}

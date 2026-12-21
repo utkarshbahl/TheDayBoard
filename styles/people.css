@@ -290,10 +290,10 @@ html body main .messages-layout aside{background:transparent}
    between top bar and fixed footer, so fill it edge to edge (rail
    clearance only on desktop) instead of subtracting footer/topbar
    heights a second time. Still flat — no outer bubble. */
-body.people-messages-page>main{display:flex;flex-direction:column;overflow:hidden}
+body.people-messages-page>main{display:block;overflow:visible}
 body.people-messages-page>main>.nav,body.people-messages-page>main>.campus-dropdown{flex:0 0 auto}
-body.people-messages-page .people-page.wrap{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;padding:var(--msg-gap) var(--msg-gap) var(--msg-gap) calc(var(--rail-offset) + var(--rail-width) + var(--msg-gap))}
-body.people-messages-page .people-inbox{height:100%;min-height:0}
+body.people-messages-page .people-page.wrap{width:100%;max-width:none;margin:0;padding:var(--msg-gap) var(--msg-gap) var(--msg-gap) calc(var(--rail-offset) + var(--rail-width) + var(--msg-gap))}
+body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--topbar-offset) - var(--topbar-height) - var(--msg-gap) - var(--msg-gap));min-height:0}
 body.people-messages-page main .messages-layout{width:100%;height:100%;min-height:0;max-height:none}
 @media(max-width:900px){
   body.people-messages-page .people-page.wrap{padding:var(--msg-gap)}
@@ -303,4 +303,18 @@ body.people-messages-page main .messages-layout{width:100%;height:100%;min-heigh
   body.people-messages-page .people-page.wrap{padding:var(--msg-gap) var(--msg-gap-mobile)}
   body.people-messages-page main .messages-layout,body.people-messages-page main .messages-layout.is-mobile-thread{height:100%;grid-template-columns:minmax(0,1fr)}
   html.keyboard-open body.people-messages-page main .messages-layout{height:auto}
+}
+
+/* Conversation rows are flat list rows — no separate bubbles. Only a
+   hairline between rows; hover/active is a flat tint, square edges. */
+html body main .conversation-list{gap:0}
+html body main .conversation-item{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body main .conversation-item:last-child{border-bottom:0}
+html body main .conversation-item:hover,html body main .conversation-item[aria-current="true"]{background:var(--glass-inner-hover)}
+html body main .conversation-open{border-radius:0;background:transparent;box-shadow:none}
+@media(max-width:900px){
+  body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--topbar-offset) - var(--topbar-height) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom))}
+}
+@media(max-width:700px){
+  body.people-messages-page .people-inbox{height:calc(100dvh - var(--safe-top) - var(--topbar-offset-mobile) - var(--topbar-height-mobile) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom))}
 }
