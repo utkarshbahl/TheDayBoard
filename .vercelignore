@@ -1,6 +1,6 @@
 *.md
 database/
-.github/
-ui-rules.config.json
 .env*
 !.env.example
+.cursor/
+.windsurfrules

@@ -18,7 +18,6 @@ import {
   validateUsername,
 } from "./profile-utils.js?v=20261221-username-labels";
 import "./brand.js?v=20261221-bg321";
-import "./ui-polish.js?v=20261216-cool-theme";
 import "./traffic.js?v=20261217-traffic-refresh";
 import { TABLES, EXTERNAL_URLS, LISTENING } from "./config.js";
 

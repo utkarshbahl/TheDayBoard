@@ -4,3 +4,10 @@ npm-debug.log*
 .vercel
 .env*
 !.env.example
+
+# Local AI editor/agent instructions (never commit to public repo)
+.cursor/
+.windsurfrules
+CLAUDE.md
+AGENTS.md
+cursor-background.js
