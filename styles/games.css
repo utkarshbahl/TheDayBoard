@@ -89,7 +89,7 @@
 .word-row{display:grid;grid-template-columns:repeat(5,var(--size-56));gap:var(--space-2)}
 .word-cell{display:grid;place-items:center;height:var(--size-56);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-lg);background:var(--glass-fill);font:800 var(--text-xl) var(--font-sans);text-transform:uppercase}
 .word-cell.is-right{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok)}
-.word-cell.is-near{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.word-cell.is-near{background:color-mix(in srgb,var(--brand-blue) 14%,var(--brand-clear));border-color:var(--brand-blue);color:var(--brand-blue)}
 .word-cell.is-out{opacity:var(--opacity-55)}
 .word-form{justify-content:center}.word-form input{flex:0 1 var(--size-220);text-align:center;text-transform:uppercase;letter-spacing:var(--tracking-0-06em)}
 .trivia-question{margin:0 0 var(--space-5);font-size:var(--text-xl);font-weight:var(--weight-extrabold);text-align:center}
@@ -143,47 +143,36 @@
 .mines-cell.is-open{background:var(--accent-soft);cursor:default}
 .mines-cell.is-mine{background:var(--danger-bg);color:var(--red)}
 .mines-cell[data-count="1"]{color:var(--accent)}.mines-cell[data-count="2"]{color:var(--ok)}
-.mines-cell[data-count="3"]{color:var(--red)}.mines-cell[data-count="4"]{color:var(--warn)}
+.mines-cell[data-count="3"]{color:var(--red)}.mines-cell[data-count="4"]{color:var(--ink)}
 @media(max-width:700px){.games-hub{grid-template-columns:1fr 1fr}.hub-card{padding:var(--space-4)}.word-row{grid-template-columns:repeat(5,var(--size-52))}.word-cell{height:var(--size-52)}.trivia-options{grid-template-columns:1fr}.merge-tile{font-size:var(--text-lg)}}
 
 /* Central game overlay: start / end / blast over the blurred game */
 .game-card{position:relative;overflow:hidden}
-.game-overlay{position:absolute;inset:0;z-index:var(--z-dropdown);display:grid;place-items:center;padding:var(--space-5);background:var(--game-overlay-scrim);backdrop-filter:var(--game-overlay-blur);-webkit-backdrop-filter:var(--game-overlay-blur);animation:game-overlay-in var(--game-overlay-duration) var(--ease-out)}
+.game-overlay{position:absolute;inset:0;z-index:var(--z-dropdown);box-sizing:border-box;width:100%;height:100%;max-width:100%;max-height:100%;overflow:hidden;border-radius:inherit;display:grid;place-items:center;padding:var(--space-5);background:var(--game-overlay-scrim);backdrop-filter:var(--game-overlay-blur);-webkit-backdrop-filter:var(--game-overlay-blur);animation:game-overlay-in var(--game-overlay-duration) var(--ease-out)}
 .game-overlay[hidden]{display:none}
-.game-overlay-card{display:grid;justify-items:center;gap:var(--space-3);max-width:var(--size-480);width:100%;box-sizing:border-box;padding:var(--space-6);border-radius:var(--radius-xl);background:var(--game-overlay-card);color:var(--game-overlay-ink);text-align:center;box-shadow:var(--glass-shadow-hover);animation:game-pop var(--game-overlay-duration) var(--ease-out)}
-.game-overlay-icon{display:grid;place-items:center;width:var(--game-overlay-icon);height:var(--game-overlay-icon);border-radius:var(--radius-pill);background:var(--game-accent,var(--sky));color:var(--game-on-accent);font-size:var(--text-3xl);font-weight:var(--weight-extrabold)}
+.game-overlay-card{display:grid;justify-items:center;gap:var(--space-3);max-width:min(100%,var(--size-480));max-height:100%;overflow:auto;width:100%;box-sizing:border-box;padding:var(--space-4);border:0;border-radius:0;background:var(--brand-clear);color:var(--game-overlay-ink);text-align:center;box-shadow:none;animation:game-pop var(--game-overlay-duration) var(--ease-out)}
+.game-overlay-icon{display:grid;place-items:center;width:var(--game-overlay-icon);height:var(--game-overlay-icon);border-radius:var(--radius-pill);background:var(--brand-sky);color:var(--brand-ink);font-size:var(--text-3xl);font-weight:var(--weight-extrabold)}
 .game-overlay-card h3{margin:0;font-size:var(--text-2xl)}
-.game-overlay-name{margin:0;color:var(--game-accent,var(--accent));font-weight:var(--weight-extrabold);font-size:var(--text-lg);overflow-wrap:anywhere}
+.game-overlay-name{margin:0;color:var(--brand-sky);font-weight:var(--weight-extrabold);font-size:var(--text-lg);overflow-wrap:anywhere}
 .game-overlay-score{margin:0;font:800 var(--text-3xl) var(--font-mono)}
 .game-overlay-detail{margin:0;color:var(--game-overlay-muted);font-size:var(--text-base)}
 .game-overlay-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-3);margin-top:var(--space-2)}
-.game-overlay-main{background:var(--game-accent,var(--sky));border-color:var(--game-accent,var(--sky));color:var(--game-on-accent)}
+.game-overlay-main{background:var(--brand-sky);border-color:var(--brand-sky);color:var(--brand-ink)}
 .game-burst{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.game-burst i{position:absolute;top:50%;left:50%;width:var(--game-burst-size);height:var(--game-burst-size);border-radius:var(--radius-sm);background:var(--burst-color,var(--game-accent));animation:game-burst-fly var(--game-burst-duration) var(--ease-out) forwards}
+.game-burst i{position:absolute;top:50%;left:50%;width:var(--game-burst-size);height:var(--game-burst-size);border-radius:var(--radius-sm);background:var(--burst-color,var(--brand-sky));animation:game-burst-fly var(--game-burst-duration) var(--ease-out) forwards}
 @keyframes game-overlay-in{from{opacity:0}}
 @keyframes game-burst-fly{to{transform:translate(var(--burst-x),var(--burst-y)) rotate(var(--burst-r));opacity:0}}
 @media(prefers-reduced-motion:reduce){.game-overlay,.game-overlay-card,.game-burst i{animation:none}}
-[data-open-game="typing"],[data-game-panel="typing"]{--game-accent:var(--game-typing)}
-[data-open-game="reaction"],[data-game-panel="reaction"]{--game-accent:var(--game-reaction)}
-[data-open-game="stop"],[data-game-panel="stop"]{--game-accent:var(--game-stop)}
-[data-open-game="word"],[data-game-panel="word"]{--game-accent:var(--game-word)}
-[data-open-game="trivia"],[data-game-panel="trivia"]{--game-accent:var(--game-trivia)}
-[data-open-game="memory"],[data-game-panel="memory"]{--game-accent:var(--game-memory)}
-[data-open-game="merge"],[data-game-panel="merge"]{--game-accent:var(--game-merge)}
-[data-open-game="snake"],[data-game-panel="snake"]{--game-accent:var(--game-snake)}
-[data-open-game="mines"],[data-game-panel="mines"]{--game-accent:var(--game-mines)}
-.hub-icon{background:var(--game-accent,var(--sky));color:var(--game-on-accent)}
-.hub-tag,.hub-play{color:var(--game-accent,var(--accent))}
-.game-card{border-top:calc(var(--border-width)*4) solid var(--game-accent,var(--glass-border))}
-.game-stats span{color:var(--game-accent,var(--accent))}
-.game-card .game-btn-primary{background:var(--game-accent,var(--sky));border-color:var(--game-accent,var(--sky));color:var(--game-on-accent)}
+.hub-icon{background:var(--brand-sky);color:var(--brand-ink)}
+.hub-tag,.hub-play{color:var(--sky-deep)}
+.game-card{border-top:var(--border-width) solid var(--glass-border)}
+.game-stats span{color:var(--accent)}
+.game-card .game-btn-primary{background:var(--brand-sky);border-color:var(--brand-sky);color:var(--brand-ink)}
 .word-cell.is-right{background:var(--ok);border-color:var(--ok);color:var(--game-on-accent)}
-.word-cell.is-near{background:var(--warn);border-color:var(--warn);color:var(--game-on-accent)}
+.word-cell.is-near{background:var(--brand-blue);border-color:var(--brand-blue);color:var(--brand-paper)}
 .word-cell.is-out{background:var(--glass-fill);color:var(--muted)}
-.trivia-option{border-left:calc(var(--border-width)*5) solid var(--trivia-a)}
-.trivia-option:nth-child(2){border-left-color:var(--trivia-b)}
-.trivia-option:nth-child(3){border-left-color:var(--trivia-c)}
-.trivia-option:nth-child(4){border-left-color:var(--trivia-d)}
+.trivia-option{border-left:calc(var(--border-width)*5) solid var(--brand-sky)}
+.trivia-option:nth-child(even){border-left-color:var(--brand-blue)}
 .trivia-option.is-right{background:var(--ok);border-color:var(--ok);color:var(--game-on-accent)}
 .trivia-option.is-wrong{background:var(--red);border-color:var(--red);color:var(--game-on-accent)}
 .memory-card[data-symbol-index="0"]{--memory-color:var(--memory-0)}.memory-card[data-symbol-index="1"]{--memory-color:var(--memory-1)}
@@ -193,7 +182,7 @@
 .memory-card.is-open,.memory-card.is-matched{color:var(--memory-color,var(--accent));border-color:var(--memory-color,var(--sky));background:var(--glass-fill)}
 .mines-cell.is-open{background:var(--glass-fill)}
 .mines-cell.is-mine{background:var(--red);color:var(--game-on-accent)}
-.mines-cell.is-flag{background:var(--warn-bg);border-color:var(--warn)}
+.mines-cell.is-flag{background:color-mix(in srgb,var(--brand-blue) 16%,var(--brand-clear));border-color:var(--brand-blue)}
 .mines-cell[data-count="1"]{color:var(--mines-1)}.mines-cell[data-count="2"]{color:var(--mines-2)}
 .mines-cell[data-count="3"]{color:var(--mines-3)}.mines-cell[data-count="4"]{color:var(--mines-4)}
 .mines-cell[data-count="5"]{color:var(--mines-5)}.mines-cell[data-count="6"]{color:var(--mines-6)}
@@ -202,6 +191,6 @@
 .reaction-pad[data-state="waiting"] span{color:var(--game-on-accent)}
 .reaction-pad[data-state="ready"]{background:var(--ok);border-color:var(--ok);color:var(--game-on-accent)}
 .reaction-pad[data-state="ready"] strong,.reaction-pad[data-state="ready"] span{color:var(--game-on-accent)}
-.stop-display{border-color:var(--game-stop);color:var(--game-stop)}
+.stop-display{border-color:var(--sky-deep);color:var(--accent)}
 .stop-display[data-phase="running"]{border-color:var(--red);color:var(--red)}
 .stop-display[data-phase="result"]{border-color:var(--ok);color:var(--ok)}

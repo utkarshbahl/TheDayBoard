@@ -1,7 +1,7 @@
 import { GAMES, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261221-merge321";
-import { identityLabel } from "./profile-utils.js?v=20261221-merge321";
+import { ensureUsername } from "./username-gate.js?v=20261221-palette322";
+import { identityLabel } from "./profile-utils.js?v=20261221-palette322";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -120,8 +120,7 @@ function showGameOverlay(game, { icon, title, name, score = "", detail = "",
   const burstEl = el.querySelector(".game-burst");
   burstEl.replaceChildren();
   if (burst && document.documentElement.dataset.motion !== "off") {
-    const colors = ["--game-typing","--game-reaction","--game-stop","--game-word",
-      "--game-trivia","--game-memory","--game-merge","--game-snake"];
+    const colors = ["--brand-sky","--brand-blue","--semantic-danger","--semantic-success","--brand-paper"];
     for (let i = 0; i < GAMES.overlay.burstPieces; i++) {
       const piece = document.createElement("i");
       const angle = (i / GAMES.overlay.burstPieces) * Math.PI * 2;
