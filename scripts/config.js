@@ -137,8 +137,12 @@ export const WEATHER = {
 };
 // The site's own origin is never hardcoded: auth redirects and
 // invite links must return to whichever host served the page
-// (custom domain, Vercel, Cloudflare, localhost).
-export const SITE_ORIGIN = window.location.origin;
+// (custom domain, Vercel, Cloudflare, localhost). This module is
+// also imported by serverless routes (api/_music-search.js,
+// api/leetcode-stats.js), where there is no window — an unguarded
+// read crashed those functions at import time, so search failed
+// with a bare 500 on every host. Server code never uses the origin.
+export const SITE_ORIGIN = typeof window !== "undefined" ? window.location.origin : "";
 // External service URLs — single source of truth. Feature scripts
 // import from here instead of repeating literals.
 export const EXTERNAL_URLS = {
