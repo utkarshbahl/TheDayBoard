@@ -233,7 +233,7 @@ function setReactionPad(state, title, text, status) {
 }
 function cancelReactionWait() {
   clearTimeout(reaction.timeout);
-  if (reaction.state === "waiting") setReactionPad("idle", "Tap to start", "Then wait for blue…");
+  if (reaction.state === "waiting") setReactionPad("idle", "Tap to start", "Then wait for green…");
 }
 $("reactionPad").addEventListener("click", () => {
   if (reaction.state === "waiting") {
@@ -261,7 +261,7 @@ $("reactionReset").addEventListener("click", () => {
   cancelReactionWait();
   reaction.results = [];
   renderReaction();
-  setReactionPad("idle", "Tap to start", "Then wait for blue…", "Scores reset.");
+  setReactionPad("idle", "Tap to start", "Then wait for green…", "Scores reset.");
 });
 renderReaction();
 

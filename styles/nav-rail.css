@@ -52,8 +52,8 @@
   padding: 0 var(--space-1);
   border: 2px solid var(--surface);
   border-radius:var(--radius-pill);
-  background: var(--info);
-  color: var(--white);
+  background: var(--badge-bg);
+  color: var(--badge-ink);
   font: 800 9px/1 var(--font-mono);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
