@@ -1,11 +1,11 @@
 // Jam: synced playback; everyone in the room can add, reorder,
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
-import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-group362";
-import { identityLabel } from "./profile-utils.js?v=20261222-group362";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261222-group362";
-import { fetchAllRows } from "./helpers.js?v=20261222-group362";
+import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
+import { ensureUsername } from "./username-gate.js?v=20261222-upgrades363";
+import { identityLabel } from "./profile-utils.js?v=20261222-upgrades363";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261222-upgrades363";
+import { fetchAllRows } from "./helpers.js?v=20261222-upgrades363";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -117,7 +117,7 @@ async function init() {
       const snapshot = {};
       for (const field of ["code", "host_id", "provider", "video_id", "track_url",
         "track_title", "track_subtitle", "track_thumbnail", "track_duration_seconds",
-        "is_playing", "position_seconds", "state_updated_at", "expires_at"])
+        "is_playing", "position_seconds", "state_updated_at", "expires_at", "is_public"])
         snapshot[field] = room[field] ?? null;
       sessionStorage.setItem(STORAGE_KEYS.jamRoomState,
         JSON.stringify({ code: room.code, savedAt: Date.now(), room: snapshot }));
@@ -179,6 +179,536 @@ async function init() {
   const knownDuration = () =>
     (playerReady && player?.getVideoData?.().video_id === room?.video_id
       ? player.getDuration?.() : 0) || room?.track_duration_seconds || 0;
+
+  // --- Jam Live Rooms + synced lyrics ---------------------------------
+  // Copy/URLs/timings: LISTENING.liveRooms / LISTENING.lyrics in
+  // config.js. Admin toggles live in site_settings; a missing setting
+  // row (pre-migration) means ENABLED, and a missing RPC surfaces an
+  // honest unavailable/failed state instead of hiding the feature.
+  const LIVE = LISTENING.liveRooms ?? {};
+  const LYRICS = LISTENING.lyrics ?? {};
+  let liveRoomsEnabled = true, lyricsEnabled = true;
+  let publicRooms = [], publicRoomsState = "loading", publicRoomsSignature = null;
+  let publicRoomsInFlight = false, settingsInFlight = false;
+  let createVisibility = "private", createVisibilityChosen = false;
+  let visibilityBusy = false, visibilityTarget = null;
+  const hostHandle = (value) => {
+    const raw = String(value ?? "").trim().replace(/^@+/, "");
+    return /^[A-Za-z0-9._-]{1,40}$/.test(raw) ? `@${raw}` : "Listener";
+  };
+
+  async function refreshFeatureSettings() {
+    const keys = [SITE_SETTING_KEYS.jamLiveRoomsEnabled,
+      SITE_SETTING_KEYS.jamLyricsEnabled].filter(Boolean);
+    if (!keys.length || settingsInFlight) return false;
+    settingsInFlight = true;
+    try {
+      const { data, error } = await withTimeout(supabase.from(TABLES.siteSettings)
+        .select("key, value").in("key", keys));
+      if (error || !data) return false; // keep last known / enabled fallback
+      const values = new Map(data.map((row) => [row.key, String(row.value)]));
+      const nextLive = values.get(SITE_SETTING_KEYS.jamLiveRoomsEnabled) !== "false";
+      const nextLyrics = values.get(SITE_SETTING_KEYS.jamLyricsEnabled) !== "false";
+      const changed = nextLive !== liveRoomsEnabled || nextLyrics !== lyricsEnabled;
+      liveRoomsEnabled = nextLive;
+      lyricsEnabled = nextLyrics;
+      return changed;
+    } finally { settingsInFlight = false; }
+  }
+
+  async function refreshPublicRooms() {
+    if (!liveRoomsEnabled || room || publicRoomsInFlight || document.hidden) return;
+    if (!RPCS.listPublicJamRooms) {
+      publicRoomsState = "unavailable";
+      renderLiveRooms(true);
+      return;
+    }
+    publicRoomsInFlight = true;
+    try {
+      const { data, error } = await withTimeout(supabase.rpc(RPCS.listPublicJamRooms));
+      if (room) return; // joined a room while the list was loading
+      if (error) {
+        // Keep a previously loaded list on a transient failure; only
+        // claim unavailable when there is nothing honest to show.
+        if (!publicRooms.length) {
+          publicRoomsState = "unavailable";
+          renderLiveRooms(true);
+        }
+        return;
+      }
+      const rows = Array.isArray(data) ? data
+        : (Array.isArray(data?.rooms) ? data.rooms : []);
+      const seen = new Set();
+      const now = Date.now();
+      publicRooms = rows
+        .filter((row) => row && /^\d+$/.test(String(row.code ?? ""))
+          && !seen.has(String(row.code)) && seen.add(String(row.code)))
+        .filter((row) => !row.expires_at
+          || new Date(row.expires_at).getTime() > now)
+        .filter((row) => String(row.code) !== String(myRoom?.code ?? ""))
+        .sort((a, b) => (Boolean(b.is_playing) - Boolean(a.is_playing))
+          || ((Number(b.member_count) || 0) - (Number(a.member_count) || 0)));
+      publicRoomsState = "ready";
+      renderLiveRooms();
+    } finally { publicRoomsInFlight = false; }
+  }
+
+  function renderLiveRooms(force = false) {
+    const el = root.querySelector("[data-live-rooms]");
+    if (!el) return;
+    if (!liveRoomsEnabled) { el.hidden = true; return; }
+    el.hidden = false;
+    const signature = JSON.stringify([publicRoomsState, joiningCode,
+      publicRooms.map((row) => [row.code, row.host_username, row.track_title,
+        row.track_subtitle, row.track_thumbnail, row.is_playing, row.member_count])]);
+    if (!force && signature === publicRoomsSignature && el.children.length) return;
+    publicRoomsSignature = signature;
+    let body;
+    if (publicRoomsState === "loading")
+      body = `<p class="listen-status listen-status-flush" role="status">Loading…</p>`;
+    else if (publicRoomsState === "unavailable")
+      body = `<p class="listen-status listen-status-flush" role="status">${esc(LIVE.unavailableText ?? LIVE.emptyText ?? "")}</p>`;
+    else if (!publicRooms.length)
+      body = `<p class="listen-status listen-status-flush">${esc(LIVE.emptyText ?? "")}</p>`;
+    else
+      body = `<ul class="listen-live-list">${publicRooms.map((row) => {
+        const host = hostHandle(row.host_username);
+        const title = row.track_title || host;
+        const meta = [host,
+          `${Math.max(0, Number(row.member_count) || 0)} ${LIVE.membersLabel ?? ""}`.trim(),
+          row.is_playing ? LIVE.playingLabel : LIVE.pausedLabel,
+          row.track_subtitle].filter(Boolean).join(" · ");
+        const joining = joiningCode === String(row.code);
+        return `<li class="listen-live-room">
+          <span class="listen-live-main">
+            ${row.track_thumbnail
+              ? `<img class="listen-thumb" src="${esc(row.track_thumbnail)}" alt="" loading="lazy">`
+              : `<span class="listen-thumb listen-thumb-empty" aria-hidden="true"></span>`}
+            <span class="listen-result-text"><strong>${esc(title)}</strong>
+            <small>${esc(meta)}</small></span>
+          </span>
+          <button type="button" class="listen-btn listen-btn-primary" data-live-join="${esc(row.code)}"
+            aria-label="${esc(`${LIVE.joinLabel ?? ""} ${host}`)}" ${joiningCode ? "disabled" : ""}>${esc(joining ? "Joining…" : (LIVE.joinLabel ?? ""))}</button>
+        </li>`;
+      }).join("")}</ul>`;
+    el.innerHTML = `<div class="listen-live-head"><h2>${esc(LIVE.title ?? "")}</h2><span class="listen-live-dot" aria-hidden="true"></span></div>${body}`;
+    el.querySelectorAll("[data-live-join]").forEach((btn) =>
+      btn.addEventListener("click", () => void joinRoom(btn.dataset.liveJoin)));
+  }
+
+  function renderVisibility() {
+    const isPublic = visibilityBusy ? Boolean(visibilityTarget)
+      : Boolean(room?.is_public);
+    const label = root.querySelector("[data-visibility-label]");
+    if (label)
+      label.textContent = liveRoomsEnabled && room
+        ? ` · ${isPublic ? (LIVE.publicLabel ?? "") : (LIVE.privateLabel ?? "")}` : "";
+    const btn = root.querySelector("[data-visibility]");
+    if (btn) {
+      btn.hidden = !liveRoomsEnabled || !isHost();
+      btn.disabled = visibilityBusy;
+      btn.setAttribute("aria-pressed", String(isPublic));
+      btn.textContent = isPublic ? (LIVE.makePrivateLabel ?? "")
+        : (LIVE.makePublicLabel ?? "");
+    }
+  }
+  const rpcMissing = (error) => Boolean(error)
+    && (error.code === "PGRST202" || error.code === "42883"
+      || /could not find the function|function .* does not exist|schema cache/i
+        .test(error.message ?? ""));
+  async function directVisibilityUpdate(code, next) {
+    const { data, error } = await withTimeout(supabase.from(TABLES.listeningRooms)
+      .update({ is_public: next }).eq("code", code).eq("host_id", user.id)
+      .select("is_public").maybeSingle());
+    return !error && Boolean(data) && Boolean(data.is_public) === next;
+  }
+  // Host-only Public/Private toggle: optimistic, reverted with an
+  // honest status if the server refuses. A direct table update is
+  // only a fallback for a genuinely missing RPC (pre-migration) —
+  // never a way around a server-side refusal.
+  async function setRoomVisibility(next) {
+    if (!room || !isHost() || visibilityBusy) return false;
+    const code = room.code;
+    const previous = Boolean(room.is_public);
+    if (previous === next) { renderVisibility(); return true; }
+    visibilityBusy = true;
+    visibilityTarget = next;
+    room = { ...room, is_public: next };
+    renderVisibility();
+    let ok = false;
+    try {
+      if (RPCS.setJamRoomVisibility) {
+        const { data, error } = await withTimeout(supabase.rpc(
+          RPCS.setJamRoomVisibility, { p_code: code, p_is_public: next }));
+        if (!error && data !== false) ok = true;
+        else if (error && rpcMissing(error))
+          ok = await directVisibilityUpdate(code, next);
+      } else ok = await directVisibilityUpdate(code, next);
+    } catch { ok = false; }
+    visibilityBusy = false;
+    visibilityTarget = null;
+    if (room?.code !== code) return ok;
+    room = { ...room, is_public: ok ? next : previous };
+    saveRoomSnapshot();
+    renderVisibility();
+    setStatus(ok
+      ? (LIVE.visibilitySavedText
+        ?? (next ? (LIVE.publicLabel ?? "") : (LIVE.privateLabel ?? "")))
+      : (LIVE.visibilityFailedText ?? "Could not change room visibility."));
+    return ok;
+  }
+  // Create-form privacy choice: applied once the new room exists.
+  // Only an explicit tap counts, so a room returned by the server
+  // (created on another device) is never silently flipped.
+  async function enterCreatedRoom(data) {
+    await enterRoom(data);
+    if (createVisibilityChosen && liveRoomsEnabled && room?.code === data.code
+        && Boolean(room.is_public) !== (createVisibility === "public"))
+      await setRoomVisibility(createVisibility === "public");
+    createVisibilityChosen = false;
+  }
+
+  // --- Synced lyrics / karaoke (LRCLIB: no key, CORS-open) ----------
+  let lyricsOpen = false, lyricsSeq = 0, lyricsAbort = null;
+  let lyricsState = { key: "", status: "idle", lines: [], plain: [],
+    artist: "", track: "", activeIndex: -1 };
+  const lyricsCache = new Map();
+  const lyricsRecorded = new Set();
+  let lyricsScrollPauseUntil = 0;
+  const lyricsTrackKey = () => room?.track_url
+    ? `${trackKey(room)}|${trackTitle(room)}|${trackSubtitle(room)}` : "";
+  const cleanChannel = (value) => String(value ?? "")
+    .replace(/\s*-\s*topic$/i, "").replace(/vevo$/i, "")
+    .replace(/\s+official$/i, "").trim();
+  const LYRICS_NOISE = /\b(official|video|audio|lyrics?|lyrical|visualiser|visualizer|full song|music video|hd|4k|remaster(?:ed)?|explicit|clean version|m\/?v|teaser|trailer|whatsapp status|status video|slowed|reverb|sped up|nightcore|8d audio|bass boosted|karaoke|instrumental|cover|remix)\b/i;
+  function cleanTrackName(value) {
+    let text = String(value ?? "")
+      .replace(/\[[^\]]*\]|\([^)]*\)/g,
+        (match) => LYRICS_NOISE.test(match)
+          || /^\W*(from|feat\.?|ft\.?|with)\b/i.test(match)
+          || /\b(movie|film|album|soundtrack|motion picture)\b/i.test(match)
+          ? " " : match);
+    text = text.split("|")[0]; // "Song | Film | Singers" -> Song
+    text = text.replace(/\s+[-–—]\s+.*$/,
+      (match) => LYRICS_NOISE.test(match) ? "" : match);
+    text = text.replace(/\b(feat\.?|ft\.?|featuring)\b.*$/i, "");
+    return text.replace(/\s+/g, " ")
+      .replace(/^[\s\-–—|:]+|[\s\-–—|:]+$/g, "").trim();
+  }
+  function lyricsGuesses() {
+    const rawTitle = String(room?.track_title ?? "").trim();
+    const channel = cleanChannel(room?.track_subtitle);
+    const guesses = [];
+    const add = (artist, track, album = "") => {
+      const cleanArtist = LYRICS_NOISE.test(String(artist ?? ""))
+        ? "" : cleanChannel(artist);
+      const cleanTrack = cleanTrackName(track);
+      if (cleanTrack && !guesses.some((guess) =>
+        guess.artist.toLowerCase() === cleanArtist.toLowerCase()
+        && guess.track.toLowerCase() === cleanTrack.toLowerCase()))
+        guesses.push({ artist: cleanArtist, track: cleanTrack,
+          album: cleanTrackName(album) });
+    };
+    const dashParts = rawTitle.split(/\s+[-–—]\s+/)
+      .map((part) => part.trim()).filter(Boolean);
+    const pipeParts = rawTitle.split("|")
+      .map((part) => part.trim()).filter(Boolean);
+    if (dashParts.length > 1) {
+      add(dashParts[0], dashParts.slice(1).join(" - ")); // Artist - Song
+      add(channel, dashParts.slice(1).join(" - "));
+      add(dashParts[dashParts.length - 1],
+        dashParts.slice(0, -1).join(" - ")); // Song - Artist
+    }
+    if (pipeParts.length > 1) {
+      add(channel, pipeParts[0], pipeParts[1]);
+      add(pipeParts[pipeParts.length - 1], pipeParts[0], pipeParts[1]);
+    }
+    add(channel, rawTitle);
+    add("", rawTitle);
+    return guesses;
+  }
+  const normText = (value) => String(value ?? "").toLowerCase()
+    .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  function textScore(want, got) {
+    const a = new Set(normText(want).split(" ").filter(Boolean));
+    const b = new Set(normText(got).split(" ").filter(Boolean));
+    if (!a.size || !b.size) return 0;
+    let hit = 0;
+    a.forEach((token) => { if (b.has(token)) hit++; });
+    const ratio = hit / Math.max(a.size, b.size);
+    // "Kesariya" inside "Kesariya (From Brahmastra)" is the same song:
+    // full containment of a multi-token name counts as a strong match.
+    return hit === Math.min(a.size, b.size) && Math.min(a.size, b.size) >= 2
+      ? Math.max(ratio, 0.8) : ratio;
+  }
+  function scoreLyricsCandidate(item, guess, duration) {
+    const titleScore = Math.max(textScore(guess.track, item.trackName),
+      textScore(cleanTrackName(room?.track_title), item.trackName));
+    const artistScore = guess.artist
+      ? Math.max(textScore(guess.artist, item.artistName),
+          textScore(cleanChannel(room?.track_subtitle), item.artistName))
+      : 0;
+    let score = titleScore * 60 + artistScore * 25;
+    if (item.syncedLyrics) score += 12;
+    else if (item.plainLyrics) score += 4;
+    if (duration && item.duration) {
+      const diff = Math.abs(duration - Number(item.duration));
+      score += diff <= 3 ? 10 : diff <= 10 ? 6 : diff <= 30 ? 0 : -18;
+    }
+    if (item.instrumental) score += 2;
+    return { score, titleScore, artistScore };
+  }
+  async function fetchLyricsJson(url, signal) {
+    const response = await fetch(url,
+      { signal, headers: { Accept: "application/json" } });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`lyrics ${response.status}`);
+    return response.json();
+  }
+  async function findLyrics(signal) {
+    const duration = Math.round(knownDuration()
+      || room?.track_duration_seconds || 0) || null;
+    const guesses = lyricsGuesses();
+    let best = null, sawResponse = false, lastError = null;
+    const consider = (item, guess) => {
+      if (!item || (!item.syncedLyrics && !item.plainLyrics
+          && !item.instrumental)) return;
+      // Score against every parse of the YouTube title, not just the
+      // guess that produced this query ("Song - Artist" parses both ways).
+      const scored = [guess, ...guesses]
+        .map((candidate) => scoreLyricsCandidate(item, candidate, duration))
+        .sort((a, b) => b.score - a.score)[0];
+      // Never show another song's lyrics: demand a real title match.
+      if (scored.titleScore < 0.45
+          && !(scored.titleScore >= 0.34 && scored.artistScore >= 0.5)) return;
+      if (!best || scored.score > best.score) best = { item, ...scored };
+    };
+    const tryJson = async (url) => {
+      try {
+        const value = await fetchLyricsJson(url, signal);
+        sawResponse = true;
+        return value;
+      } catch (error) {
+        if (error.name === "AbortError") throw error;
+        lastError = error;
+        return undefined;
+      }
+    };
+    // Search first: it returns full lyrics and tolerates the messy
+    // YouTube title; /api/get needs an exact album+duration signature.
+    const searches = [];
+    guesses.filter((guess) => guess.artist).slice(0, 2).forEach((guess) =>
+      searches.push(new URLSearchParams({ track_name: guess.track,
+        artist_name: guess.artist })));
+    guesses.slice(0, 3).forEach((guess) => searches.push(new URLSearchParams(
+      { q: guess.artist ? `${guess.artist} ${guess.track}` : guess.track })));
+    if (guesses[0])
+      searches.push(new URLSearchParams({ q: guesses[0].track }));
+    const seenSearches = new Set();
+    for (const params of searches) {
+      const searchKey = params.toString();
+      if (seenSearches.has(searchKey)) continue;
+      seenSearches.add(searchKey);
+      const items = await tryJson(`${LYRICS.searchApiUrl}?${params}`);
+      if (Array.isArray(items))
+        items.slice(0, 20).forEach((item) => consider(item, guesses[0]));
+      if (best?.item.syncedLyrics && best.score >= 80) break;
+    }
+    if (best?.item.syncedLyrics && best.score >= 80) return best.item;
+    // Exact-signature lookup as a second chance (album hint from a
+    // pipe title when present, duration from the room/player).
+    if (duration) {
+      for (const guess of guesses.filter((guess) => guess.artist).slice(0, 3)) {
+        const params = new URLSearchParams({ artist_name: guess.artist,
+          track_name: guess.track, album_name: guess.album ?? "",
+          duration: String(duration) });
+        const item = await tryJson(`${LYRICS.getApiUrl}?${params}`);
+        if (item) consider(item, guess);
+        if (best?.item.syncedLyrics && best.score >= 85) break;
+      }
+    }
+    if (!best && lastError && !sawResponse) throw lastError;
+    return best?.item ?? null;
+  }
+  function parseSyncedLyrics(text) {
+    const lines = [];
+    let offset = 0;
+    for (const raw of String(text ?? "").split(/\r?\n/)) {
+      const offsetMatch = raw.match(/^\[offset:\s*([+-]?\d+)\]/i);
+      if (offsetMatch) { offset = Number(offsetMatch[1]) / 1000; continue; }
+      const stamps = [...raw.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+      if (!stamps.length) continue;
+      const lyric = raw.replace(/\[[^\]]*\]/g, "").trim();
+      for (const stamp of stamps)
+        lines.push({ time: Math.max(0,
+          Number(stamp[1]) * 60 + Number(stamp[2]) + offset), text: lyric });
+    }
+    lines.sort((a, b) => a.time - b.time);
+    return lines
+      .filter((line, index) => index === 0
+        || line.time !== lines[index - 1].time
+        || line.text !== lines[index - 1].text)
+      .filter((line, index, all) => line.text
+        || index === all.length - 1 || all[index + 1].text);
+  }
+  function parsePlainLyrics(text) {
+    const out = [];
+    for (const raw of String(text ?? "").split(/\r?\n/)) {
+      const line = raw.trim();
+      if (line || (out.length && out[out.length - 1])) out.push(line);
+    }
+    while (out.length && !out[out.length - 1]) out.pop();
+    return out;
+  }
+  function lyricsResultFromItem(item) {
+    if (!item)
+      return { status: "notfound", lines: [], plain: [], artist: "", track: "" };
+    const base = { artist: item.artistName ?? "", track: item.trackName ?? "" };
+    const lines = parseSyncedLyrics(item.syncedLyrics);
+    const plain = parsePlainLyrics(item.plainLyrics);
+    if (lines.length >= 2) return { ...base, status: "synced", lines, plain };
+    if (plain.length) return { ...base, status: "plain", lines: [], plain };
+    if (item.instrumental)
+      return { ...base, status: "instrumental", lines: [], plain: [] };
+    return { ...base, status: "notfound", lines: [], plain: [] };
+  }
+  function cacheLyrics(key, result) {
+    lyricsCache.delete(key);
+    lyricsCache.set(key, result);
+    const max = LYRICS.cacheMaxEntries ?? 50;
+    while (lyricsCache.size > max)
+      lyricsCache.delete(lyricsCache.keys().next().value);
+  }
+  function recordLyricsUse(key, found) {
+    if (!key || lyricsRecorded.has(key) || !RPCS.recordJamLyricsUse) return;
+    lyricsRecorded.add(key); // once per track, however often reopened
+    void withTimeout(supabase.rpc(RPCS.recordJamLyricsUse,
+      { p_found: Boolean(found) })).catch(() => {});
+  }
+  async function loadLyrics(key) {
+    const seq = ++lyricsSeq;
+    lyricsAbort?.abort(); // stale track fetch never lands
+    const controller = new AbortController();
+    lyricsAbort = controller;
+    const timer = setTimeout(() => controller.abort(),
+      LYRICS.timeoutMs ?? LISTENING.searchClientTimeoutMs);
+    lyricsScrollPauseUntil = 0;
+    lyricsState = { key, status: "loading", lines: [], plain: [],
+      artist: "", track: "", activeIndex: -1 };
+    renderLyrics();
+    try {
+      const item = await findLyrics(controller.signal);
+      if (seq !== lyricsSeq || lyricsTrackKey() !== key) return;
+      const result = lyricsResultFromItem(item);
+      cacheLyrics(key, result);
+      lyricsState = { key, ...result, activeIndex: -1 };
+      recordLyricsUse(key, result.status !== "notfound");
+    } catch {
+      if (seq !== lyricsSeq || lyricsTrackKey() !== key) return;
+      // Timeout/network is unavailable, not "not found": not cached
+      // or recorded, so reopening the panel retries honestly.
+      lyricsState = { key, status: "unavailable", lines: [], plain: [],
+        artist: "", track: "", activeIndex: -1 };
+    } finally {
+      clearTimeout(timer);
+      if (seq === lyricsSeq) renderLyrics();
+    }
+  }
+  const lyricsSourceHtml = (state) =>
+    `<p class="listen-lyrics-source">${esc(LYRICS.sourceText ?? "")}${state.artist || state.track ? ` · ${esc([state.artist, state.track].filter(Boolean).join(" — "))}` : ""}</p>`;
+  function renderLyrics() {
+    const body = root.querySelector("[data-lyrics-body]");
+    if (!body) return;
+    const state = lyricsState;
+    if (state.status === "loading" || state.status === "idle")
+      body.innerHTML = `<p class="listen-lyrics-note" role="status">${esc(LYRICS.loadingText ?? "")}</p>`;
+    else if (state.status === "notfound")
+      body.innerHTML = `<p class="listen-lyrics-note" role="status">${esc(LYRICS.notFoundText ?? "")}</p>`;
+    else if (state.status === "unavailable")
+      body.innerHTML = `<p class="listen-lyrics-note" role="status">${esc(LYRICS.unavailableText ?? LYRICS.notFoundText ?? "")}</p>`;
+    else if (state.status === "instrumental")
+      body.innerHTML = `<p class="listen-lyrics-note">${esc(LYRICS.instrumentalText ?? LYRICS.plainText ?? "")}</p>${lyricsSourceHtml(state)}`;
+    else if (state.status === "plain")
+      body.innerHTML = `<p class="listen-lyrics-note">${esc(LYRICS.plainText ?? "")}</p><div class="listen-lyrics-lines" data-lyrics-lines>${state.plain.map((line) => `<p class="listen-lyrics-line">${esc(line) || "&nbsp;"}</p>`).join("")}</div>${lyricsSourceHtml(state)}`;
+    else
+      body.innerHTML = `<div class="listen-lyrics-lines" data-lyrics-lines>${state.lines.map((line, index) => `<p class="listen-lyrics-line" data-lyrics-line="${index}">${esc(line.text) || "&nbsp;"}</p>`).join("")}</div>${lyricsSourceHtml(state)}`;
+    const linesEl = body.querySelector("[data-lyrics-lines]");
+    const pauseScroll = () => {
+      lyricsScrollPauseUntil = Date.now() + (LYRICS.timeoutMs ?? 0);
+    };
+    linesEl?.addEventListener("wheel", pauseScroll, { passive: true });
+    linesEl?.addEventListener("touchmove", pauseScroll, { passive: true });
+    if (state.status === "synced") updateLyricsHighlight(true);
+  }
+  function updateLyricsHighlight(force = false) {
+    if (!lyricsOpen || lyricsState.status !== "synced"
+        || lyricsState.key !== lyricsTrackKey()) return;
+    const position = expectedPosition()
+      + (Number(LYRICS.lineOffsetSeconds) || 0);
+    const lines = lyricsState.lines;
+    let low = 0, high = lines.length - 1, active = -1;
+    while (low <= high) {
+      const mid = (low + high) >> 1;
+      if (lines[mid].time <= position) { active = mid; low = mid + 1; }
+      else high = mid - 1;
+    }
+    if (active === lyricsState.activeIndex && !force) return;
+    lyricsState.activeIndex = active;
+    const container = root.querySelector("[data-lyrics-lines]");
+    if (!container) return;
+    container.querySelectorAll("[data-lyrics-line]").forEach((el, index) => {
+      el.classList.toggle("listen-lyrics-active", index === active);
+      if (index === active) el.setAttribute("aria-current", "true");
+      else el.removeAttribute("aria-current");
+    });
+    if (active < 0 || Date.now() < lyricsScrollPauseUntil) return;
+    const el = container.children[active];
+    if (!el) return;
+    const top = el.offsetTop - container.clientHeight / 2
+      + el.clientHeight / 2;
+    const reduceMotion = window.matchMedia
+      ?.("(prefers-reduced-motion: reduce)").matches;
+    container.scrollTo({ top: Math.max(0, top),
+      behavior: reduceMotion ? "auto" : "smooth" });
+  }
+  function syncLyricsPanel({ retry = false } = {}) {
+    const panel = root.querySelector("[data-lyrics]");
+    if (!panel) return;
+    const key = lyricsTrackKey();
+    panel.hidden = !lyricsEnabled || !key;
+    if (panel.hidden) {
+      if (lyricsState.key && lyricsState.key !== key) {
+        lyricsSeq++;
+        lyricsAbort?.abort();
+      }
+      return;
+    }
+    const toggle = panel.querySelector("[data-lyrics-toggle]");
+    if (toggle) {
+      toggle.textContent = lyricsOpen ? (LYRICS.hideLabel ?? "")
+        : (LYRICS.showLabel ?? "");
+      toggle.setAttribute("aria-expanded", String(lyricsOpen));
+    }
+    const body = panel.querySelector("[data-lyrics-body]");
+    if (body) body.hidden = !lyricsOpen;
+    if (!lyricsOpen) return; // fetch/record only when actually viewed
+    if (lyricsState.key === key && lyricsState.status !== "idle"
+        && !(retry && lyricsState.status === "unavailable")) {
+      if (lyricsState.status === "synced") updateLyricsHighlight(true);
+      return;
+    }
+    if (lyricsCache.has(key)) {
+      const result = lyricsCache.get(key);
+      cacheLyrics(key, result); // LRU touch
+      lyricsState = { key, ...result, activeIndex: -1 };
+      recordLyricsUse(key, result.status !== "notfound");
+      renderLyrics();
+      return;
+    }
+    void loadLyrics(key);
+  }
+
 
   function markAudible() {
     audibleConfirmed = true;
@@ -284,7 +814,7 @@ async function init() {
         </div>
         <div class="listen-my-room-meta">
           <p>${esc(track)}</p>
-          <p>${myRoomMembers} in room · ${esc(expiryText(myRoom))}</p>
+          <p>${myRoomMembers} in room${liveRoomsEnabled ? ` · ${esc(myRoom.is_public ? (LIVE.publicLabel ?? "") : (LIVE.privateLabel ?? ""))}` : ""} · ${esc(expiryText(myRoom))}</p>
           <p>You can create a new room after this one ends or expires.</p>
         </div>
         <div class="listen-my-room-actions">
@@ -295,7 +825,7 @@ async function init() {
   }
 
   const myRoomSignature = () => myRoom
-    ? [myRoom.code, myRoomMembers, myRoom.track_url, myRoom.is_playing,
+    ? [myRoom.code, myRoomMembers, myRoom.track_url, myRoom.track_title, myRoom.is_playing, myRoom.is_public,
        Math.round((new Date(myRoom.expires_at) - Date.now()) / 60000)].join("|")
     : "";
   // A room created on another device (same account) must appear here
@@ -307,20 +837,30 @@ async function init() {
     lobbyRefreshing = true;
     try {
       const before = myRoomSignature();
+      const beforeSettings = `${liveRoomsEnabled}|${lyricsEnabled}`;
       const typed = root.querySelector("[data-join-code]")?.value ?? "";
-      const status = root.querySelector(".listen-status")?.textContent ?? "";
+      const status = root.querySelector(".listen-lobby + .listen-status")?.textContent ?? "";
       const createOpen = root.querySelector(".listen-create")?.open ?? false;
-      await refreshMyRoom();
-      if (room || myRoomSignature() === before) return;
-      renderLobby(status, { code: typed });
+      await Promise.all([refreshMyRoom(), refreshFeatureSettings(),
+        refreshPublicRooms()]);
+      if (room) return;
+      if (myRoomSignature() === before
+          && `${liveRoomsEnabled}|${lyricsEnabled}` === beforeSettings) {
+        renderLiveRooms(); // in place: typed code / Create stay untouched
+        return;
+      }
+      renderLobby(status, { code: typed, skipLiveFetch: true });
+      // Settings may have just switched Live Rooms on during the
+      // parallel refresh above, before the section existed.
+      if (liveRoomsEnabled) void refreshPublicRooms();
       const details = root.querySelector(".listen-create");
       if (details && createOpen) details.open = true;
     } finally { lobbyRefreshing = false; }
   }
 
-  function renderLobby(status = "", { autoJoin = false, code = "" } = {}) {
+  function renderLobby(status = "", { autoJoin = false, code = "", skipLiveFetch = false } = {}) {
     clearInterval(lobbyTimer);
-    lobbyTimer = setInterval(() => void refreshLobby(), LISTENING.lobbyRefreshMs);
+    lobbyTimer = setInterval(() => void refreshLobby(), LIVE.refreshMs ?? LISTENING.lobbyRefreshMs);
     // Expired rooms are hidden by RLS; do not delete from the client
     // (a skewed device clock could match live host rooms).
     root.innerHTML = `
@@ -330,6 +870,11 @@ async function init() {
         <summary><span>Create a room</span><span class="listen-chevron" aria-hidden="true"></span></summary>
         <p>You become the host. Everyone in the room can add, reorder, remove, play, pause, seek and skip. A random 6 digit room code is generated for you to share. Rooms auto-close after 60 minutes of inactivity.</p>
         <form class="listen-form" data-create>
+          ${liveRoomsEnabled ? `<div class="listen-visibility-choice" role="group" aria-label="${esc(LIVE.title ?? "")}">
+            <button class="listen-btn" type="button" data-create-visibility="private" aria-pressed="${createVisibility === "private"}">${esc(LIVE.privateLabel ?? "")}</button>
+            <button class="listen-btn" type="button" data-create-visibility="public" aria-pressed="${createVisibility === "public"}">${esc(LIVE.publicLabel ?? "")}</button>
+          </div>
+          <p class="listen-status listen-visibility-note">${esc(LIVE.privateLabel ?? "")} rooms need the code. ${esc(LIVE.publicLabel ?? "")} rooms appear in ${esc(LIVE.title ?? "")} for anyone to join.</p>` : ""}
           <button class="listen-btn listen-btn-primary" type="submit" data-create-btn>Create room</button>
         </form>
       </details>`}
@@ -340,11 +885,21 @@ async function init() {
           <button class="listen-btn listen-btn-primary" type="submit" data-join-btn>Join</button>
         </form>
       </section>
+      ${liveRoomsEnabled ? `<section class="listen-card listen-live" data-live-rooms aria-label="${esc(LIVE.title ?? "")}"></section>` : ""}
       <div data-multi-speaker></div>
     </div>
     <p class="listen-status" role="status">${esc(status)}</p>
     `;
     root.querySelector("[data-create]")?.addEventListener("submit", (e) => { e.preventDefault(); void createRoom(); });
+    root.querySelectorAll("[data-create-visibility]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        createVisibility = btn.dataset.createVisibility;
+        createVisibilityChosen = true;
+        root.querySelectorAll("[data-create-visibility]").forEach((other) =>
+          other.setAttribute("aria-pressed", String(other === btn)));
+      }));
+    renderLiveRooms(true);
+    if (!skipLiveFetch) void refreshPublicRooms();
     root.querySelector("[data-enter-my-room]")?.addEventListener("click", () => { if (myRoom) void enterRoom(myRoom); });
     root.querySelector("[data-end-my-room]")?.addEventListener("click", () => void endMyRoom());
     const joinInput = root.querySelector("[data-join-code]");
@@ -401,14 +956,14 @@ async function init() {
           pollInFlight,
           new Promise((resolve) => setTimeout(resolve, LISTENING.createPollMs)),
         ]);
-        if (myRoom && seq === enterSeq && !room) { await enterRoom(myRoom); return; }
+        if (myRoom && seq === enterSeq && !room) { await enterCreatedRoom(myRoom); return; }
         if (rpcResult) break;
       }
       if (room || seq !== enterSeq) return;
       const { data, error } = rpcResult ?? await rpc;
       if (data && !error) {
         myRoom = data;
-        await enterRoom(data);
+        await enterCreatedRoom(data);
         return;
       }
       // RPC timed out / errored: the room may still exist. Check
@@ -419,7 +974,7 @@ async function init() {
         new Promise((resolve) => setTimeout(resolve, LISTENING.createPollMs * 3)),
       ]);
       if (room || seq !== enterSeq) return;
-      if (myRoom) { await enterRoom(myRoom); return; }
+      if (myRoom) { await enterCreatedRoom(myRoom); return; }
       renderLobby(error?.message === "timeout"
         ? "Creating timed out. Check your connection and try again."
         : `Could not create a room (${error?.message ?? "no room returned"}). Try again.`);
@@ -457,6 +1012,10 @@ async function init() {
     const input = root.querySelector("[data-join-code]");
     if (btn) { btn.disabled = true; btn.textContent = "Joining…"; }
     if (input) input.disabled = true;
+    root.querySelectorAll("[data-live-join]").forEach((liveBtn) => {
+      liveBtn.disabled = true;
+      if (liveBtn.dataset.liveJoin === code) liveBtn.textContent = "Joining…";
+    });
     if (myRoom?.code === code) { joiningCode = null; await enterRoom(myRoom); return; }
     try {
       const { data, error } = await withTimeout(supabase.from(TABLES.listeningRooms)
@@ -507,6 +1066,12 @@ async function init() {
     controlsSignature = null; nowMetaSignature = null;
     endedTrackKey = null; endedHandling = false;
     room = data;
+    if (lyricsState.key && lyricsState.key !== lyricsTrackKey()) {
+      lyricsSeq++;
+      lyricsAbort?.abort();
+      lyricsState = { key: "", status: "idle", lines: [], plain: [],
+        artist: "", track: "", activeIndex: -1 };
+    }
     enterSeq++;
     // Render first, before anything that can throw or hang: a
     // shadowed `history` local once made replaceState throw here,
@@ -523,6 +1088,10 @@ async function init() {
     }
     saveRoomCode(room.code);
     saveRoomSnapshot();
+    void refreshFeatureSettings().then(() => {
+      renderVisibility();
+      syncLyricsPanel();
+    });
     clearInterval(memberTimer);
     // Heartbeat even when hidden: the host may be looking at Admin
     // in another tab and must still count as in the room.
@@ -570,12 +1139,13 @@ async function init() {
             "is_playing", "position_seconds", "state_updated_at"]
             .some((key) => payload.new[key] !== room[key]);
           const metaChanged = !room || ["host_name", "track_title",
-            "track_subtitle", "track_thumbnail"]
+            "track_subtitle", "track_thumbnail", "is_public"]
             .some((key) => payload.new[key] !== room[key]);
           room = payload.new;
           saveRoomSnapshot();
           if (hostChanged) { renderRoom(); void heartbeatMember(); }
           else if (playbackChanged || metaChanged) { renderRoomState(); }
+          renderVisibility();
           if (playbackChanged) syncPlayer();
         })
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningQueue, filter: `room_code=eq.${room.code}` },
@@ -622,11 +1192,12 @@ async function init() {
     <section class="listen-card">
       <div class="listen-room-head">
         <div><p class="section-kicker">ROOM CODE</p><div class="listen-code">${esc(room.code)}</div>
-        <p class="listen-status">Host: ${esc(safeLabel(room.host_name))}${isHost() ? " (you)" : ""} · Share the code or this page link. Auto-closes after 60 minutes of inactivity.</p>
+        <p class="listen-status">Host: ${esc(safeLabel(room.host_name))}${isHost() ? " (you)" : ""}<span data-visibility-label></span> · Share the code or this page link. Auto-closes after 60 minutes of inactivity.</p>
         <div class="listen-members" data-members></div></div>
         <div class="listen-controls listen-controls-flush listen-room-actions">
           <button type="button" class="listen-btn" data-copy>Copy invite link</button>
           <button type="button" class="listen-btn" data-leave>Leave</button>
+          ${isHost() && liveRoomsEnabled ? `<button type="button" class="listen-btn" data-visibility aria-pressed="${Boolean(room.is_public)}">${esc(room.is_public ? (LIVE.makePrivateLabel ?? "") : (LIVE.makePublicLabel ?? ""))}</button>` : ""}
           ${isHost() ? `<button type="button" class="listen-btn" data-end>End room</button>` : ""}
         </div>
       </div>
@@ -634,6 +1205,13 @@ async function init() {
           <div data-now></div>
           <div class="listen-controls listen-playback" data-controls></div>
           <p class="listen-status" data-status role="status"></p>
+          <section class="listen-lyrics" data-lyrics aria-label="${esc(LYRICS.title ?? "")}" ${lyricsEnabled && room.track_url ? "" : "hidden"}>
+            <div class="listen-lyrics-head">
+              <h3 class="listen-section-title listen-lyrics-title">${esc(LYRICS.title ?? "")}</h3>
+              <button type="button" class="listen-btn" data-lyrics-toggle aria-expanded="${lyricsOpen}">${esc(lyricsOpen ? (LYRICS.hideLabel ?? "") : (LYRICS.showLabel ?? ""))}</button>
+            </div>
+            <div class="listen-lyrics-body" data-lyrics-body ${lyricsOpen ? "" : "hidden"}></div>
+          </section>
           <h3 class="listen-section-title">Play something</h3>
           <form class="listen-form" data-search>
             <input name="query" type="search" autocomplete="off" maxlength="${LISTENING.searchMaxLength}" placeholder="${esc(activeSearchMeta().placeholder)}" aria-label="Search songs">
@@ -669,6 +1247,13 @@ async function init() {
       catch { setStatus("Copy the room code instead: " + room.code); }
     });
     root.querySelector("[data-leave]")?.addEventListener("click", () => void leave());
+    root.querySelector("[data-visibility]")?.addEventListener("click",
+      () => void setRoomVisibility(!room.is_public));
+    root.querySelector("[data-lyrics-toggle]")?.addEventListener("click", () => {
+      lyricsOpen = !lyricsOpen;
+      lyricsScrollPauseUntil = 0;
+      syncLyricsPanel({ retry: lyricsOpen });
+    });
     root.querySelector("[data-end]")?.addEventListener("click", () => void endRoom());
     root.querySelector("[data-clear-queue]")?.addEventListener("click", () => void clearQueue());
     root.querySelector("[data-shuffle]")?.addEventListener("click", () => void shuffleQueue());
@@ -714,7 +1299,7 @@ async function init() {
       const form = e.target;
       if (await sendMessage(new FormData(form).get("text").toString())) form.reset();
     });
-    renderRoomState(); renderQueue(); renderMessages(); renderMembers(); renderHistory();
+    renderVisibility(); renderRoomState(); renderQueue(); renderMessages(); renderMembers(); renderHistory();
   }
 
   function setStatus(text) {
@@ -779,6 +1364,8 @@ async function init() {
     const now = root.querySelector("[data-now]");
     const controls = root.querySelector("[data-controls]");
     if (!now || !controls || !room) return;
+    syncLyricsPanel();
+    renderVisibility();
     if (!room.track_url) {
       controlsSignature = null; nowMetaSignature = null;
       destroyYouTubePlayer();
@@ -848,6 +1435,7 @@ async function init() {
     clockTimer = setInterval(() => {
       updatePlaybackControls();
       updateSyncVisibility();
+      updateLyricsHighlight();
       const clock = root.querySelector("[data-clock]");
       if (clock) clock.textContent = fmt(expectedPosition());
       const seek = root.querySelector("[data-seek]");
@@ -1583,6 +2171,12 @@ async function init() {
   }
 
   async function leave(message) {
+    lyricsSeq++;
+    lyricsAbort?.abort();
+    lyricsState = { key: "", status: "idle", lines: [], plain: [],
+      artist: "", track: "", activeIndex: -1 };
+    visibilityBusy = false;
+    visibilityTarget = null;
     clearSavedRoomCode();
     destroyYouTubePlayer();
     clearInterval(driftTimer); clearInterval(clockTimer); clearInterval(memberTimer);
@@ -1627,6 +2221,6 @@ async function init() {
   });
   window.addEventListener("focus", () => { if (!room) void refreshLobby(); });
 
-  await refreshMyRoom();
+  await Promise.all([refreshMyRoom(), refreshFeatureSettings()]);
   renderLobby("", { autoJoin: true });
 }

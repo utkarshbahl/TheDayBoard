@@ -65,7 +65,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Lost & Found", description: "Report and find lost items on campus." },
   },
   {
-    id: "people", path: "/people", title: "People & Messages", about: "Find people by name or @username and message them privately.", trackTraffic: true,
+    id: "people", path: "/people", title: "People & Messages", about: "Find people by name or @username, message privately, send voice notes, and voice/video call.", trackTraffic: true,
     visibilityKey: "people-messages", visibilityControl: true,
     quickNavigation: { path: "/people", label: "Messages", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", featureKey: "people-messages", activePaths: ["/people", "/messages"] },
   },
@@ -76,7 +76,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Coding Leaderboard", description: "Connect coding profiles and compare campus progress." },
   },
   {
-    id: "games", path: "/games", title: "Games Corner", about: "Nine quick games — typing, reaction, trivia, memory, 2048, snake and more.", trackTraffic: true,
+    id: "games", path: "/games", title: "Games Corner", about: "Nine quick games, solo or live multiplayer challenges against a friend.", trackTraffic: true,
     visibilityKey: "games", visibilityControl: true,
     navigation: { path: "/games", label: "Games", iconPath: "M6 9h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.2 2L15 15H9l-1.8 2A3 3 0 0 1 2 15v-2a4 4 0 0 1 4-4ZM7 12h4M9 10v4M16 11h.01M18.5 13.5h.01", orderable: true },
   },
@@ -86,7 +86,7 @@ export const SITE_SECTIONS = [
     navigation: { path: "/about", label: "About", iconPath: "M12 11v6M12 7h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z", orderable: true },
   },
   {
-    id: "listen", path: "/listen", title: "Jam", about: "Jam rooms — play music together, synced for everyone in the room, with queue and chat.", trackTraffic: true,
+    id: "listen", path: "/listen", title: "Jam", about: "Jam rooms — discover public live rooms or play music together synced, with queue, chat and karaoke lyrics.", trackTraffic: true,
     visibilityKey: "listen", visibilityControl: true,
     verticalNavigation: { path: "/listen", label: "Jam", iconPath: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z", featureKey: "listen", activePaths: ["/listen"] },
   },

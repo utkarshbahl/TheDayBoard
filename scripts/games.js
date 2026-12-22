@@ -1,9 +1,50 @@
-import { GAMES, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
+import { CHANNELS, GAMES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-group362";
-import { identityLabel } from "./profile-utils.js?v=20261222-group362";
+import { ensureUsername } from "./username-gate.js?v=20261222-upgrades363";
+import { identityLabel } from "./profile-utils.js?v=20261222-upgrades363";
 
 const $ = (id) => document.getElementById(id);
+/* ---------- Live multiplayer challenges: shared config + seeded fairness ----------
+   Central values come from GAMES.multiplayer in config.js; the fallbacks
+   below only keep the page working until/without that block landing. */
+const MP = GAMES.multiplayer;
+const mpLabel = (key, fallback = "") => MP[key] ?? MP.labels[key] ?? fallback;
+function mpDurationMs(game) {
+  const ms = Number(MP.durationsMs?.[game] ?? MP.gameDurationsMs?.[game] ?? MP.timeoutMs);
+  if (Number.isFinite(ms) && ms > 0) return ms;
+  const seconds = Number(MP.durations?.[game]); // plain "durations" reads as seconds
+  if (Number.isFinite(seconds) && seconds > 0) return seconds * 1000;
+  return MP.durationsMs[game];
+}
+/* One seeded RNG per challenge (seed = challenge id) so both players get
+   the same typing passage order, trivia questions/options, secret word,
+   memory layout, reaction delay, merge spawns, snake food and mine plant
+   (mines also depend on the first tap, which keeps its safe-square rule). */
+let mpSeedRng = null;
+let mpSeedGame = null;
+function mpRng(game) {
+  return mpSeedRng && mpSeedGame === game ? mpSeedRng : Math.random;
+}
+function mpSeedFor(challenge) {
+  let hash = 2166136261;
+  for (const char of String(challenge?.id || "")) {
+    hash ^= char.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  let state = hash >>> 0;
+  mpSeedRng = () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  mpSeedGame = challenge?.game || null;
+}
+function mpClearSeed(game) {
+  if (!game || mpSeedGame === game) { mpSeedRng = null; mpSeedGame = null; }
+}
+
 let supabaseClientPromise = null;
 function getSupabaseClient() {
   supabaseClientPromise ??= Promise.race([
@@ -92,14 +133,16 @@ window.addEventListener("resize", () => {
 });
 
 function selectGame(name) {
+  if (typeof mpBlocksNavigation === "function" && mpBlocksNavigation(name)) return;
   currentGame = name;
   void heartbeatPresence();
   $("gamesHub").hidden = name !== "hub";
   $("gamesBack").hidden = name === "hub";
+  if (typeof mpSyncPanelVisibility === "function") mpSyncPanelVisibility();
   panels.forEach((panel) => { panel.hidden = panel.dataset.gamePanel !== name; });
   if (name !== "reaction") cancelReactionWait();
   if (name !== "stop") cancelStopTimer();
-  if (name !== "hub") showStartOverlay(name);
+  if (name !== "hub" && !(typeof mpIsBusy === "function" && mpIsBusy(name))) showStartOverlay(name);
   if (name !== "snake" && typeof snakeStop === "function") snakeStop();
   if (name === "hub") window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -189,6 +232,7 @@ function showStartOverlay(game) {
 }
 function showEndOverlay(game, { title, score, detail, name, burst = true,
     altLabel = "", onAlt = null }) {
+  if (typeof mpSuppressEndOverlay === "function" && mpSuppressEndOverlay(game)) return;
   const meta = GAMES.meta[game] || {};
   showGameOverlay(game, { icon: meta.endIcon || meta.icon, title, name, score,
     detail, actionLabel: GAMES.overlay.againLabel,
@@ -205,9 +249,10 @@ const typing = {
 };
 function nextTypingSentence() {
   const bank = TYPING_SENTENCES;
-  let sentence = bank[Math.floor(Math.random() * bank.length)];
+  const rng = mpRng("typing");
+  let sentence = bank[Math.floor(rng() * bank.length)];
   while (bank.length > 1 && sentence === typing.lastSentence) {
-    sentence = bank[Math.floor(Math.random() * bank.length)];
+    sentence = bank[Math.floor(rng() * bank.length)];
   }
   typing.lastSentence = sentence;
   return sentence;
@@ -288,6 +333,7 @@ function finishTyping() {
     duration_seconds: Number($("typingDuration").value),
   });
   $("typingStatus").textContent = `Done — ${wpm} WPM at ${accuracy}% accuracy. Restart to go again.`;
+  if (typeof mpFinish === "function") mpFinish("typing", wpm);
   showEndOverlay("typing", { title: "Time up!", score: `${wpm} WPM`,
     detail: `${accuracy}% accuracy${typing.best === wpm ? " · new best!" : ""}` });
 }
@@ -366,6 +412,7 @@ $("reactionPad").addEventListener("click", () => {
   if (reaction.state === "waiting") {
     clearTimeout(reaction.timeout);
     setReactionPad("foul", "Too soon!", "Tap to try again.", "Foul — you tapped before green.");
+    if (typeof mpFinish === "function") mpFinish("reaction", Number(MP.reactionFoulMs) || 9999);
     showEndOverlay("reaction", { title: "Too soon! 💥", score: "Foul",
       detail: "You tapped before green. Wait for the green pad, then tap." });
     return;
@@ -376,13 +423,14 @@ $("reactionPad").addEventListener("click", () => {
     void recordGameEvent({ game: "reaction", score: ms });
     renderReaction();
     setReactionPad("result", `${ms} ms`, "Tap to go again.", `Reaction time ${ms} ms.`);
+    if (typeof mpFinish === "function") mpFinish("reaction", ms);
     showEndOverlay("reaction", { title: "Nice reflex!", score: `${ms} ms`,
       detail: `Best ${Math.min(...reaction.results)} ms · ${reaction.results.length} attempts` });
     return;
   }
   setReactionPad("waiting", "Wait for green…", "Do not tap yet.", "Waiting…");
   const delay = GAMES.reactionMinDelayMs
-    + Math.random() * (GAMES.reactionMaxDelayMs - GAMES.reactionMinDelayMs);
+    + mpRng("reaction")() * (GAMES.reactionMaxDelayMs - GAMES.reactionMinDelayMs);
   reaction.timeout = setTimeout(() => {
     reaction.readyAt = performance.now();
     setReactionPad("ready", "Tap!", "Now!", "Green — tap!");
@@ -580,6 +628,11 @@ document.addEventListener("keydown", (event) => {
   const active = currentGame;
   const target = event.target;
   const inField = target.closest?.("select, textarea, input:not(#typingInput)");
+  if ((active === "typing" || active === "reaction")
+      && typeof mpIsBusy === "function" && mpIsBusy(active)
+      && mpState.phase === "countdown") {
+    event.preventDefault(); return;
+  }
   if (active === "typing") {
     // Space starts (focuses) or restarts; once typing, Space types normally.
     if (typing.finished) {
@@ -606,7 +659,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 /* ---------- Arcade: Word Duel, Brain Rush, Pair Up, Merge 2048, Sky Snake, Minefield ---------- */
-const shuffle = (list) => { const a=[...list]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const shuffle = (list, rng = Math.random) => { const a=[...list]; for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 const setBest = (key, value, lower=false) => {
   const best = readBest(key);
   if (best == null || (lower ? value < best : value > best)) localStorage.setItem(key, String(value));
@@ -643,7 +696,8 @@ function wordStart(secret, mode) {
   $("wordStatus").textContent = mode==="Duel" ? "Secret set. Pass the phone — guesser, go!" : "New word. Six guesses.";
   wordRender(); $("wordInput").focus({preventScroll:true});
 }
-$("wordSolo").addEventListener("click", () => wordStart(GAMES.wordBank[Math.floor(Math.random()*GAMES.wordBank.length)], "Solo"));
+const wordBank = GAMES.wordBank.filter((w) => w.length === GAMES.wordLength);
+$("wordSolo").addEventListener("click", () => wordStart(wordBank[Math.floor(mpRng("word")()*wordBank.length)], "Solo"));
 $("wordDuelForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const secret = $("wordSecret").value.trim();
@@ -663,12 +717,14 @@ $("wordForm").addEventListener("submit", (e) => {
     $("wordStatus").textContent=`🎉 Got it in ${word.guesses.length} — +${score} points!`;
     showBest("wordBest", STORAGE_KEYS.gamesWordBest); setBest(STORAGE_KEYS.gamesWordBest, score); showBest("wordBest", STORAGE_KEYS.gamesWordBest);
     void recordGameEvent({game:"word", score, won:true, players: word.mode==="Duel"?2:1});
+    if (typeof mpFinish === "function") mpFinish("word", score);
     showEndOverlay("word", { title: "You got it! 🎉", score: `+${score}`,
       detail: `${word.secret} in ${word.guesses.length} ${word.guesses.length===1?"guess":"guesses"}.` });
   } else if (word.guesses.length >= GAMES.wordGuesses) {
     word.over=true; $("wordScore").textContent="0";
     $("wordStatus").textContent=`Out of guesses — it was ${word.secret}.`;
     void recordGameEvent({game:"word", score:0, won:false, players: word.mode==="Duel"?2:1});
+    if (typeof mpFinish === "function") mpFinish("word", 0);
     showEndOverlay("word", { title: "Out of guesses 💀", score: word.secret,
       detail: "That was the word. Six fresh tries next round." });
   } else $("wordStatus").textContent=`${GAMES.wordGuesses-word.guesses.length} guesses left.`;
@@ -680,6 +736,7 @@ const trivia = { round:0, score:0, streak:0, questions:[], timer:null, left:0, l
 function triviaStats(){ $("triviaRound").textContent=trivia.round?`${Math.min(trivia.round,GAMES.triviaRounds)}/${GAMES.triviaRounds}`:"—"; $("triviaScore").textContent=String(trivia.score); $("triviaTime").textContent=trivia.locked?"—":String(Math.max(0,trivia.left)); showBest("triviaBest",STORAGE_KEYS.gamesTriviaBest); }
 function triviaNext(){
   clearInterval(trivia.timer);
+  if (typeof mpState !== "undefined" && mpState.holdTriviaNext) return;
   if (trivia.round >= GAMES.triviaRounds) {
     trivia.locked=true; triviaStats();
     $("triviaQuestion").textContent=`Done — ${trivia.score} points!`;
@@ -687,6 +744,7 @@ function triviaNext(){
     $("triviaStatus").textContent="Press Start to run it back.";
     setBest(STORAGE_KEYS.gamesTriviaBest, trivia.score); triviaStats();
     void recordGameEvent({game:"trivia", score:trivia.score});
+    if (typeof mpFinish === "function") mpFinish("trivia", trivia.score);
     showEndOverlay("trivia", { title: "Quiz done! 🧠", score: `${trivia.score} pts`,
       detail: `Best ${readBest(STORAGE_KEYS.gamesTriviaBest) ?? trivia.score} pts across ${GAMES.triviaRounds} questions.` });
     return;
@@ -694,7 +752,7 @@ function triviaNext(){
   trivia.round++; trivia.locked=false; trivia.left=GAMES.triviaSeconds;
   const [question, options, answer] = trivia.questions[trivia.round-1];
   $("triviaQuestion").textContent=question;
-  $("triviaOptions").replaceChildren(...shuffle(options.map((text,i)=>({text,ok:i===answer}))).map(({text,ok})=>{
+  $("triviaOptions").replaceChildren(...shuffle(options.map((text,i)=>({text,ok:i===answer})), mpRng("trivia")).map(({text,ok})=>{
     const b=document.createElement("button"); b.type="button"; b.className="game-btn trivia-option"; b.textContent=text;
     b.addEventListener("click",()=>triviaAnswer(ok,b)); return b;
   }));
@@ -710,7 +768,7 @@ function triviaAnswer(ok, button, timeout=false){
   else { trivia.streak=0; if(button)button.classList.add("is-wrong"); $("triviaStatus").textContent=timeout?`⏰ Time up — it was ${options[answer]}.`:`❌ It was ${options[answer]}.`; }
   triviaStats(); setTimeout(triviaNext, 1100);
 }
-$("triviaStart").addEventListener("click",()=>{ trivia.round=0; trivia.score=0; trivia.streak=0; trivia.questions=shuffle(GAMES.triviaQuestions).slice(0,GAMES.triviaRounds); triviaNext(); });
+$("triviaStart").addEventListener("click",()=>{ trivia.round=0; trivia.score=0; trivia.streak=0; trivia.questions=shuffle(GAMES.triviaQuestions, mpRng("trivia")).slice(0,GAMES.triviaRounds); triviaNext(); });
 triviaStats();
 
 /* Pair Up (memory) */
@@ -719,7 +777,7 @@ function memoryStats(){ $("memoryPairs").textContent=`${memory.pairs}/${GAMES.me
 function memoryStart(){
   clearInterval(memory.timer);
   Object.assign(memory,{open:[],pairs:0,moves:0,startedAt:null,lock:false,done:false});
-  memory.cards=shuffle(GAMES.memorySymbols.flatMap((s)=>[s,s]));
+  memory.cards=shuffle(GAMES.memorySymbols.flatMap((s)=>[s,s]), mpRng("memory"));
   $("memoryGrid").replaceChildren(...memory.cards.map((symbol,i)=>{
     const b=document.createElement("button"); b.type="button"; b.className="memory-card"; b.textContent="?"; b.dataset.symbol=symbol; b.dataset.symbolIndex=GAMES.memorySymbols.indexOf(symbol); b.setAttribute("aria-label",`Card ${i+1}`);
     b.addEventListener("click",()=>memoryFlip(b)); return b;
@@ -742,6 +800,7 @@ function memoryFlip(card){
       $("memoryStatus").textContent=`🎉 All pairs in ${memory.moves} moves, ${seconds}s — ${score} points!`;
       setBest(STORAGE_KEYS.gamesMemoryBest, memory.moves, true);
       void recordGameEvent({game:"memory", score, duration_seconds:seconds, won:true});
+      if (typeof mpFinish === "function") mpFinish("memory", score);
       showEndOverlay("memory", { title: "All pairs! ✨", score: `${score} pts`,
         detail: `${memory.moves} moves in ${seconds}s.` });
     }
@@ -761,8 +820,9 @@ function mergeSpawn(isNew=true){
   const taken=new Set(merge.tiles.map((t)=>t.row*GAMES.mergeSize+t.col));
   const cells=[]; for(let i=0;i<GAMES.mergeSize*GAMES.mergeSize;i++) if(!taken.has(i)) cells.push(i);
   if(!cells.length) return null;
-  const cell=cells[Math.floor(Math.random()*cells.length)];
-  const tile={ id:merge.nextId++, value:Math.random()<GAMES.mergeSpawnFourChance?4:2,
+  const rng=mpRng("merge");
+  const cell=cells[Math.floor(rng()*cells.length)];
+  const tile={ id:merge.nextId++, value:rng()<GAMES.mergeSpawnFourChance?4:2,
     row:Math.floor(cell/GAMES.mergeSize), col:cell%GAMES.mergeSize, isNew, isMerged:false };
   merge.tiles.push(tile); return tile;
 }
@@ -845,6 +905,7 @@ function mergeMove(dir){
       showEndOverlay("merge", { title: "2048! 🏆", score: String(merge.score),
         detail: "You made the 2048 tile.", altLabel: GAMES.overlay.keepGoingLabel, onAlt: () => {} }); }
     else if(stuck){ merge.over=true; $("mergeStatus").textContent=`No moves left — final score ${merge.score}.`; if(!merge.recorded) void recordGameEvent({game:"merge",score:merge.score,won:false});
+      if (typeof mpFinish === "function") mpFinish("merge", merge.score);
       showEndOverlay("merge", { title: "No moves left 🧱", score: String(merge.score),
         detail: `Top tile ${top}. The board is full and nothing merges.` }); }
     else $("mergeStatus").textContent="Keep merging.";
@@ -855,7 +916,7 @@ $("mergeStart").addEventListener("click",mergeStart); mergeStart();
 
 /* Sky Snake */
 const snake = { body:[], dir:[1,0], nextDir:[1,0], food:[0,0], score:0, timer:null, running:false, paused:false };
-function snakePlaceFood(){ const n=GAMES.snakeCells; const taken=new Set(snake.body.map(([x,y])=>y*n+x)); const free=[]; for(let i=0;i<n*n;i++) if(!taken.has(i)) free.push(i); if(!free.length){ snake.food=[-1,-1]; return; } const pick=free[Math.floor(Math.random()*free.length)]; snake.food=[pick%n,Math.floor(pick/n)]; }
+function snakePlaceFood(){ const n=GAMES.snakeCells; const taken=new Set(snake.body.map(([x,y])=>y*n+x)); const free=[]; for(let i=0;i<n*n;i++) if(!taken.has(i)) free.push(i); if(!free.length){ snake.food=[-1,-1]; return; } const pick=free[Math.floor(mpRng("snake")()*free.length)]; snake.food=[pick%n,Math.floor(pick/n)]; }
 function snakeDraw(){
   const canvas=$("snakeCanvas"), ctx=canvas.getContext("2d"), n=GAMES.snakeCells, cell=canvas.width/n;
   const styles=getComputedStyle(document.documentElement);
@@ -887,6 +948,7 @@ function snakeStep(){
     $("snakeStatus").textContent=`💥 Game over — score ${snake.score}. Press Start to retry.`;
     setBest(STORAGE_KEYS.gamesSnakeBest,snake.score); snakeDraw();
     void recordGameEvent({game:"snake",score:snake.score});
+    if (typeof mpFinish === "function") mpFinish("snake", snake.score);
     showEndOverlay("snake", { title: "Crash! 💥", score: String(snake.score),
       detail: `Length ${snake.body.length}. Eat red food, avoid walls and yourself.` });
     return;
@@ -927,7 +989,7 @@ function minesStart(){
 }
 function minesPlant(safe){
   const banned=new Set([safe,...minesNeighbours(safe)]);
-  const spots=shuffle(mines.cells.map((_,i)=>i).filter((i)=>!banned.has(i))).slice(0,GAMES.minesCount);
+  const spots=shuffle(mines.cells.map((_,i)=>i).filter((i)=>!banned.has(i)), mpRng("mines")).slice(0,GAMES.minesCount);
   spots.forEach((i)=>{mines.cells[i].mine=true;});
   mines.cells.forEach((cell,i)=>{cell.count=minesNeighbours(i).filter((j)=>mines.cells[j].mine).length;});
   mines.planted=true;
@@ -968,6 +1030,7 @@ function minesTap(i){
     mines.cells.forEach((cell)=>{if(cell.mine)cell.open=true;});
     minesPaint(); $("minesStatus").textContent="💥 Boom. New board to try again.";
     void recordGameEvent({game:"mines",score:mines.revealed,won:false});
+    if (typeof mpFinish === "function") mpFinish("mines", mines.revealed);
     showEndOverlay("mines", { title: "BOOM! 💥", score: `${mines.revealed} revealed`,
       detail: "That square was a mine. Numbers count neighbouring mines — flag the suspects." });
     return;
@@ -981,6 +1044,7 @@ function minesTap(i){
     $("minesStatus").textContent=`🎉 Cleared in ${seconds}s — ${score} points!`;
     setBest(STORAGE_KEYS.gamesMinesBest,seconds,true); minesStats();
     void recordGameEvent({game:"mines",score,duration_seconds:seconds,won:true});
+    if (typeof mpFinish === "function") mpFinish("mines", score);
     showEndOverlay("mines", { title: "Field cleared! 🎉", score: `${score} pts`,
       detail: `Every safe square revealed in ${seconds}s.` });
   } else $("minesStatus").textContent=`${safeTotal-mines.revealed} safe squares left.`;
@@ -1007,3 +1071,744 @@ for (const [id,fn] of [["mergeBoard",mergeMove],["snakeCanvas",snakeSteer]]) {
     fn(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
   },{passive:true});
 }
+
+/* ---------- Live multiplayer challenges (hub panel + synced play) ----------
+   Server contract (parent-owned config/SQL): create/respond/submit/list
+   RPCs + game_challenges realtime. Scores are the games' own scores
+   (WPM, ms for reaction where lower wins, points elsewhere); partial
+   scores on timeout are deliberately below any completed-game score
+   for memory/mines/word so finishing always beats running out of time. */
+const mpState = {
+  enabled: false, signedIn: false, userId: null, supabase: null,
+  challenges: [], current: null, phase: "idle", // countdown|playing|waiting|done
+  startsAt: 0, deadlineAt: 0, starting: false, submitting: false,
+  pendingScore: null, submitError: "", notice: "", suppressOverlayGame: null,
+  submittedIds: new Set(), localScores: new Map(), busyIds: new Set(),
+  dismissedId: null, invite: null, dismissedInviteId: null, submittedAt: 0,
+  holdTriviaNext: false, lastCountdownSecond: null,
+  channel: null, pollTimer: null, refreshTimer: null,
+  refreshing: false, refreshQueued: false,
+};
+const mpRpcName = (key) => RPCS[key];
+const mpTableName = () => TABLES.gameChallenges;
+const mpAt = (username) => {
+  const name = String(username || "").trim().replace(/^@+/, "");
+  return name ? `@${name}` : "@player";
+};
+const mpGameName = (game) => GAMES.meta?.[game]?.name || game;
+const mpIsChallenger = (c) => c?.challenger_id === mpState.userId;
+const mpOtherUsername = (c) => mpIsChallenger(c) ? c.opponent_username : c.challenger_username;
+const mpMyScore = (c) => {
+  if (!c) return null;
+  if (mpState.localScores.has(c.id)) return mpState.localScores.get(c.id);
+  const score = mpIsChallenger(c) ? c.challenger_score : c.opponent_score;
+  return score == null ? null : Number(score);
+};
+const mpOtherScore = (c) => {
+  if (!c) return null;
+  const score = mpIsChallenger(c) ? c.opponent_score : c.challenger_score;
+  return score == null ? null : Number(score);
+};
+function mpFmtScore(game, score) {
+  if (score == null || !Number.isFinite(Number(score))) return "—";
+  if (game === "reaction" && Number(score) >= (Number(MP.reactionFoulMs) || 9999)) {
+    return mpLabel("foul", "Foul");
+  }
+  const unit = GAMES.meta?.[game]?.unit || "";
+  return unit ? `${score} ${unit}` : String(score);
+}
+function mpTimeLeft(ms) {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  return seconds >= 60 ? `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, "0")}s` : `${seconds}s`;
+}
+function mpParseChallenge(data) {
+  let value = data;
+  if (typeof value === "string") { try { value = JSON.parse(value); } catch { return null; } }
+  if (Array.isArray(value)) value = value[0];
+  if (value && typeof value === "object" && value.challenge) value = value.challenge;
+  return value && typeof value === "object" && value.id ? value : null;
+}
+function mpParseList(data) {
+  let value = data;
+  if (typeof value === "string") { try { value = JSON.parse(value); } catch { return []; } }
+  if (value && !Array.isArray(value) && Array.isArray(value.challenges)) value = value.challenges;
+  return Array.isArray(value) ? value.filter((c) => c && c.id) : [];
+}
+function mpMergeChallenge(challenge) {
+  if (!challenge?.id) return;
+  const index = mpState.challenges.findIndex((c) => c.id === challenge.id);
+  if (index >= 0) mpState.challenges[index] = { ...mpState.challenges[index], ...challenge };
+  else mpState.challenges.unshift(challenge);
+  if (mpState.current?.id === challenge.id) {
+    mpState.current = { ...mpState.current, ...challenge };
+  }
+}
+function mpSetStatus(message, isError = false) {
+  const el = $("mpStatus");
+  if (!el) return;
+  el.textContent = message || "";
+  el.classList.toggle("is-error", Boolean(isError));
+}
+function mpSyncPanelVisibility() {
+  const panel = $("mpPanel");
+  if (panel) panel.hidden = !(mpState.enabled && mpState.signedIn && currentGame === "hub");
+}
+function mpIsPlaying(game) {
+  return mpState.phase === "playing" && mpState.current?.game === game;
+}
+function mpIsBusy(game) {
+  return Boolean(mpState.current && mpState.current.game === game
+    && ["countdown", "playing", "waiting"].includes(mpState.phase)
+    && mpState.current.status === "active");
+}
+function mpBlocksNavigation(name) {
+  return ["countdown", "playing"].includes(mpState.phase)
+    && mpState.current && name !== mpState.current.game;
+}
+function mpSuppressEndOverlay(game) {
+  if (mpState.suppressOverlayGame === game) {
+    mpState.suppressOverlayGame = null;
+    return true;
+  }
+  return mpIsPlaying(game); // e.g. Merge 2048 tile: keep playing the challenge
+}
+function mpResult(c) {
+  if (!c || c.status !== "completed") return null;
+  if (c.winner_id) return c.winner_id === mpState.userId ? "win" : "lose";
+  const mine = mpMyScore(c), other = mpOtherScore(c);
+  if (mine == null || other == null || mine === other) return "draw";
+  const lowerBetter = Boolean(GAMES.meta?.[c.game]?.lowerBetter);
+  return (lowerBetter ? mine < other : mine > other) ? "win" : "lose";
+}
+function mpExpiresAt(c) {
+  if (c?.expires_at) return Date.parse(c.expires_at);
+  if (c?.created_at) return Date.parse(c.created_at) + (Number(MP.inviteExpiryMs) || 0);
+  return NaN;
+}
+function mpStatusText(c) {
+  const now = Date.now();
+  if (c.status === "pending") {
+    const left = mpExpiresAt(c) - now;
+    const base = mpIsChallenger(c) ? MP.waitingLabel : mpLabel("incoming", "Incoming challenge");
+    return Number.isFinite(left) && left > 0
+      ? `${base} · ${mpLabel("expiresIn", "expires in")} ${mpTimeLeft(left)}` : base;
+  }
+  if (c.status === "active") {
+    const mine = mpMyScore(c), other = mpOtherScore(c);
+    const scores = `${(MP.yourScoreLabel || mpLabel("you", "You"))} ${mpFmtScore(c.game, mine)} · ${mpAt(mpOtherUsername(c))} ${mpFmtScore(c.game, other)}`;
+    return mine == null ? `${mpLabel("activeStatus", "Live")} · ${scores}`
+      : `${(MP.submittedText || mpLabel("waitingOpponent", "Waiting for your opponent…"))} · ${scores}`;
+  }
+  if (c.status === "completed") {
+    const result = mpResult(c);
+    const label = result === "win" ? MP.resultWinLabel
+      : result === "lose" ? MP.resultLoseLabel : MP.resultDrawLabel;
+    return `${label} · ${(MP.yourScoreLabel || mpLabel("you", "You"))} ${mpFmtScore(c.game, mpMyScore(c))} · ${mpAt(mpOtherUsername(c))} ${mpFmtScore(c.game, mpOtherScore(c))}`;
+  }
+  return mpLabel(c.status, c.status);
+}
+function mpRenderLists() {
+  const wrap = $("mpLists");
+  if (!wrap) return;
+  const now = Date.now();
+  const effective = mpState.challenges.map((c) => (
+    c.status === "pending" && mpExpiresAt(c) <= now
+      ? { ...c, status: "expired" } : c));
+  const groups = [
+    [MP.incomingLabel, effective.filter((c) => c.status === "pending" && !mpIsChallenger(c))],
+    [mpLabel("active", "Live now"), effective.filter((c) => c.status === "active")],
+    [MP.outgoingLabel || mpLabel("outgoing", "Sent challenges"), effective.filter((c) => c.status === "pending" && mpIsChallenger(c))],
+    [mpLabel("recent", "Recent results"),
+      effective.filter((c) => ["completed", "declined", "expired", "cancelled"].includes(c.status))
+        .slice(0, Number(MP.recentLimit) || 5)],
+  ].filter(([, rows]) => rows.length);
+  wrap.replaceChildren();
+  if (!groups.length) {
+    const empty = document.createElement("p");
+    empty.className = "mp-empty";
+    empty.textContent = mpLabel("empty", "No challenges yet — send one above.");
+    wrap.append(empty);
+    return;
+  }
+  for (const [title, rows] of groups) {
+    const group = document.createElement("div");
+    group.className = "mp-group";
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    group.append(heading);
+    for (const c of rows) {
+      const row = document.createElement("div");
+      row.className = "mp-row";
+      const main = document.createElement("div");
+      main.className = "mp-row-main";
+      const strong = document.createElement("strong");
+      strong.textContent = `${mpGameName(c.game)} ${mpLabel("vs", "vs")} ${mpAt(mpOtherUsername(c))}`;
+      const span = document.createElement("span");
+      span.textContent = mpStatusText(c);
+      main.append(strong, span);
+      row.append(main);
+      const actions = document.createElement("div");
+      actions.className = "mp-row-actions";
+      const addButton = (label, action, className = "") => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `game-btn ${className}`.trim();
+        button.textContent = label;
+        button.dataset.mpAction = action;
+        button.dataset.mpId = c.id;
+        button.disabled = mpState.busyIds.has(c.id);
+        actions.append(button);
+      };
+      if (c.status === "pending" && !mpIsChallenger(c)) {
+        addButton(MP.acceptLabel, "accept", "mp-accept");
+        addButton(MP.declineLabel, "decline", "mp-decline");
+      } else if (c.status === "pending" && mpIsChallenger(c)) {
+        addButton(MP.cancelLabel || mpLabel("cancel", "Cancel"), "cancel", "mp-cancel");
+      } else if (c.status === "active") {
+        addButton(mpLabel("open", "Open"), "open");
+      }
+      if (actions.children.length) row.append(actions);
+      group.append(row);
+    }
+    wrap.append(group);
+  }
+}
+function mpRenderLive() {
+  const live = $("mpLive");
+  if (!live) return;
+  const c = mpState.current;
+  const invite = mpState.invite;
+  if ((!c || mpState.phase === "idle" || mpState.dismissedId === c.id)
+      && invite && currentGame !== "hub" && mpState.dismissedInviteId !== invite.id) {
+    live.hidden = false;
+    delete live.dataset.result;
+    $("mpLiveTitle").textContent = `${MP.incomingLabel}: ${mpGameName(invite.game)} ${mpLabel("vs", "vs")} ${mpAt(mpOtherUsername(invite))}`;
+    $("mpLiveStatus").textContent = mpStatusText(invite);
+    $("mpLiveScores").replaceChildren();
+    $("mpLiveFinish").hidden = true;
+    $("mpRetrySubmit").hidden = true;
+    $("mpLiveAccept").hidden = false;
+    $("mpLiveAccept").textContent = MP.acceptLabel;
+    $("mpLiveDecline").hidden = false;
+    $("mpLiveDecline").textContent = MP.declineLabel;
+    $("mpLiveDismiss").hidden = false;
+    $("mpLiveDismiss").textContent = mpLabel("dismiss", "Dismiss");
+    return;
+  }
+  $("mpLiveAccept").hidden = true;
+  $("mpLiveDecline").hidden = true;
+  if (!c || mpState.phase === "idle" || mpState.dismissedId === c.id) {
+    live.hidden = true;
+    return;
+  }
+  live.hidden = false;
+  const now = Date.now();
+  $("mpLiveTitle").textContent = `${mpGameName(c.game)} ${mpLabel("vs", "vs")} ${mpAt(mpOtherUsername(c))}`;
+  let status = mpState.notice || "";
+  if (c.status === "completed") status = mpStatusText(c);
+  else if (["declined", "expired", "cancelled"].includes(c.status)) status = mpLabel(c.status, c.status);
+  else if (mpState.phase === "countdown") {
+    status = `${MP.startingLabel} ${mpTimeLeft(mpState.startsAt - now)}`;
+  } else if (mpState.phase === "playing") {
+    status = `${MP.liveLabel || mpLabel("playing", "Live")} · ${mpLabel("endsIn", "ends in")} ${mpTimeLeft(mpState.deadlineAt - now)}`;
+    if (mpOtherScore(c) != null) status += ` · ${mpAt(mpOtherUsername(c))} ${mpFmtScore(c.game, mpOtherScore(c))}`;
+  } else if (mpState.phase === "waiting") {
+    status = mpState.submitError
+      ? `${(MP.unavailableText || mpLabel("unavailable", "Challenges are unavailable right now."))} ${mpState.submitError}`
+      : (MP.submittedText || mpLabel("waitingOpponent", "Score in — waiting for your opponent…"));
+    if (!mpState.submitError && mpState.submittedAt
+        && now - mpState.submittedAt > (Number(MP.scoreWaitMs) || Infinity)) {
+      status += ` ${mpLabel("scoreWait", "Still waiting — the result lands here as soon as they finish.")}`;
+    }
+  } else if (mpState.phase === "done") status = mpStatusText(c);
+  $("mpLiveStatus").textContent = status;
+  const scores = $("mpLiveScores");
+  scores.replaceChildren(...[
+    [(MP.yourScoreLabel || mpLabel("you", "You")), mpMyScore(c)],
+    [mpAt(mpOtherUsername(c)), mpOtherScore(c)],
+  ].map(([label, score]) => {
+    const box = document.createElement("div");
+    box.className = "mp-score";
+    const small = document.createElement("small");
+    small.textContent = label;
+    const strong = document.createElement("strong");
+    strong.textContent = mpFmtScore(c.game, score);
+    box.append(small, strong);
+    return box;
+  }));
+  $("mpLiveFinish").hidden = mpState.phase !== "playing";
+  $("mpLiveFinish").textContent = MP.finishLabel || mpLabel("finish", "Finish and submit score");
+  $("mpRetrySubmit").hidden = !(mpState.pendingScore && mpState.submitError);
+  $("mpRetrySubmit").textContent = mpLabel("retryScore", "Retry score");
+  $("mpLiveDismiss").hidden = ["countdown", "playing"].includes(mpState.phase);
+  $("mpLiveDismiss").textContent = mpLabel("dismiss", "Dismiss");
+  const result = mpResult(c);
+  if (result) live.dataset.result = result; else delete live.dataset.result;
+}
+function mpRenderAll() {
+  mpSyncPanelVisibility();
+  mpRenderLists();
+  mpRenderLive();
+}
+function mpSetBackEnabled() {
+  const back = $("gamesBackBtn");
+  if (back) back.disabled = ["countdown", "playing"].includes(mpState.phase);
+}
+function mpStopGame(game) {
+  if (game === "typing") {
+    clearInterval(typing.timer);
+    typing.finished = true;
+    $("typingInput").disabled = true;
+    $("typingDuration").disabled = false;
+  } else if (game === "reaction") cancelReactionWait();
+  else if (game === "trivia") { trivia.locked = true; clearInterval(trivia.timer); mpState.holdTriviaNext = true; }
+  else if (game === "memory") { memory.done = true; memory.lock = true; clearInterval(memory.timer); }
+  else if (game === "merge") { merge.over = true; merge.animating = false; merge.generation++; }
+  else if (game === "snake") { snakeStop(); snake.paused = false; $("snakePause").textContent = "Pause"; }
+  else if (game === "mines") { mines.over = true; clearInterval(mines.timer); }
+  else if (game === "word") word.over = true;
+}
+function mpCurrentScore(game) {
+  if (game === "typing") return typing.startedAt ? typingStats().wpm : 0;
+  if (game === "reaction") {
+    return reaction.results.length ? reaction.results[reaction.results.length - 1]
+      : Number(MP.reactionFoulMs) || 9999;
+  }
+  if (game === "trivia") return trivia.score;
+  if (game === "memory") return memory.pairs * 10;
+  if (game === "merge") return merge.score;
+  if (game === "snake") return snake.score;
+  if (game === "mines") return mines.revealed;
+  if (game === "word") {
+    const best = word.guesses.reduce((top, guess) => Math.max(top,
+      [...guess].filter((char, i) => char === word.secret[i]).length), 0);
+    return best * 10;
+  }
+  return 0;
+}
+function mpFinish(game, score) {
+  if (!mpIsPlaying(game)) return false;
+  const challenge = mpState.current;
+  mpState.suppressOverlayGame = game;
+  mpState.phase = "waiting";
+  mpState.notice = "";
+  const value = Math.max(0, Math.round(Number(score) || 0));
+  mpState.pendingScore = { id: challenge.id, game, score: value };
+  mpState.submittedAt = Date.now();
+  mpState.localScores.set(challenge.id, value);
+  mpClearSeed(game);
+  if (game === "typing") $("typingDuration").disabled = false;
+  mpSetBackEnabled();
+  mpRenderAll();
+  void mpSubmitPending();
+  return true;
+}
+function mpTimeout() {
+  mpFinishNow(mpLabel("timeUp", "Time up — submitting your current score."));
+}
+function mpFinishNow(notice = "") {
+  if (mpState.phase !== "playing" || !mpState.current) return;
+  const game = mpState.current.game;
+  mpState.notice = notice;
+  if (game === "typing" && typing.startedAt && !typing.finished) {
+    finishTyping(); // captures WPM through the normal finish path
+    return;
+  }
+  const score = mpCurrentScore(game);
+  mpStopGame(game);
+  mpFinish(game, score);
+}
+async function mpSubmitPending() {
+  const pending = mpState.pendingScore;
+  if (!pending || mpState.submitting || !mpState.supabase) return;
+  mpState.submitting = true;
+  mpState.submitError = "";
+  try {
+    const { data, error } = await mpState.supabase.rpc(
+      mpRpcName("submitGameChallengeScore"),
+      { p_challenge_id: pending.id, p_score: pending.score });
+    if (error) throw error;
+    mpState.submittedIds.add(pending.id);
+    if (mpState.pendingScore?.id === pending.id) mpState.pendingScore = null;
+    const returned = mpParseChallenge(data);
+    if (returned) {
+      mpMergeChallenge(returned);
+      if (returned.status !== "active") mpHandleTerminal(returned);
+    }
+  } catch (error) {
+    mpState.submitError = error?.message || String(error || "");
+  } finally {
+    mpState.submitting = false;
+    mpRenderAll();
+    void mpRefresh();
+  }
+}
+function mpHandleTerminal(challenge) {
+  if (!challenge || mpState.current?.id !== challenge.id) return;
+  const wasBusy = ["countdown", "playing"].includes(mpState.phase);
+  mpState.current = { ...mpState.current, ...challenge };
+  mpState.phase = "done";
+  mpState.notice = "";
+  mpClearSeed(challenge.game);
+  if (wasBusy) mpStopGame(challenge.game);
+  if (challenge.game === "typing") $("typingDuration").disabled = false;
+  mpSetBackEnabled();
+  mpRenderAll();
+}
+function mpStartChallengeGame() {
+  const challenge = mpState.current;
+  if (!challenge || mpState.phase !== "countdown") return;
+  const game = challenge.game;
+  mpState.phase = "playing";
+  mpState.notice = "";
+  mpSeedFor(challenge);
+  mpState.starting = true;
+  try {
+    hideGameOverlay(game);
+    if (game === "typing") {
+      const select = $("typingDuration");
+      const wanted = String(Number(MP.typingDurationSeconds) || 30);
+      if ([...select.options].some((option) => option.value === wanted)) select.value = wanted;
+      select.disabled = true;
+      resetTyping(true);
+      centreGameStage(game);
+      focusTyping();
+    } else if (game === "reaction") {
+      reaction.results = [];
+      renderReaction();
+      cancelReactionWait();
+      setReactionPad("idle", "Tap to start", "Then wait for green…");
+      $("reactionPad").click();
+      centreGameStage(game);
+    } else if (game === "word") {
+      const secret = wordBank[Math.floor(mpRng("word")() * wordBank.length)];
+      wordStart(secret, mpLabel("activeStatus", "Live"));
+      centreGameStage(game);
+    } else if (game === "trivia") { $("triviaStart").click(); centreGameStage(game); }
+    else if (game === "memory") { memoryStart(); centreGameStage(game); }
+    else if (game === "merge") { mergeStart(); centreGameStage(game); }
+    else if (game === "snake") { $("snakeStart").click(); centreGameStage(game); }
+    else if (game === "mines") {
+      mines.flagMode = false;
+      $("minesFlag").textContent = "🚩 Flag: off";
+      minesStart();
+      centreGameStage(game);
+    }
+  } finally {
+    mpState.starting = false;
+  }
+  mpSetBackEnabled();
+  mpRenderAll();
+}
+const MP_SUPPORTED_GAMES = new Set(["typing", "reaction", "trivia", "memory", "merge", "snake", "mines", "word"]);
+function mpAdoptActive(challenge) {
+  if (!challenge || challenge.status !== "active" || !MP_SUPPORTED_GAMES.has(challenge.game)) return;
+  if (mpState.current?.id === challenge.id
+      && ["countdown", "playing", "waiting"].includes(mpState.phase)) {
+    mpState.current = { ...mpState.current, ...challenge };
+    mpRenderAll();
+    return;
+  }
+  if (["countdown", "playing"].includes(mpState.phase)) return; // one at a time
+  mpState.current = challenge;
+  if (mpState.dismissedId !== challenge.id) mpState.dismissedId = null;
+  mpState.notice = "";
+  mpState.submitError = "";
+  mpState.startsAt = challenge.starts_at ? Date.parse(challenge.starts_at)
+    : Date.now() + (Number(MP.startDelayMs) || 0);
+  mpState.deadlineAt = mpState.startsAt + mpDurationMs(challenge.game);
+  if (mpMyScore(challenge) != null || mpState.submittedIds.has(challenge.id)) {
+    mpState.phase = "waiting";
+    mpSetBackEnabled();
+    mpRenderAll();
+    return;
+  }
+  if (Date.now() > mpState.deadlineAt) {
+    // Joined after the window closed (reload / late open): best-effort 0.
+    mpState.phase = "waiting";
+    const value = challenge.game === "reaction" ? Number(MP.reactionFoulMs) || 9999 : 0;
+    mpState.pendingScore = { id: challenge.id, game: challenge.game, score: value };
+    mpState.submittedAt = Date.now();
+    mpState.localScores.set(challenge.id, value);
+    mpSetBackEnabled();
+    mpRenderAll();
+    void mpSubmitPending();
+    return;
+  }
+  mpState.phase = "countdown";
+  selectGame(challenge.game);
+  hideGameOverlay(challenge.game);
+  mpSetBackEnabled();
+  mpRenderAll();
+  if (Date.now() >= mpState.startsAt) mpStartChallengeGame();
+}
+async function mpCheckSetting() {
+  let enabled = true; // fallback: enabled when unset/unreadable
+  try {
+    const key = SITE_SETTING_KEYS.gamesMultiplayerEnabled;
+    const { data, error } = await mpState.supabase.from(TABLES.siteSettings)
+      .select("value").eq("key", key).maybeSingle();
+    if (!error && data) {
+      enabled = !(data.value === false || data.value === "false" || data.value === "0");
+    }
+  } catch { /* keep fallback */ }
+  mpState.enabled = enabled;
+  mpSyncPanelVisibility();
+  return enabled;
+}
+async function mpRefresh() {
+  if (!mpState.signedIn || !mpState.supabase) return;
+  if (mpState.refreshing) { mpState.refreshQueued = true; return; }
+  mpState.refreshing = true;
+  try {
+    const enabled = await mpCheckSetting();
+    const hasCurrent = Boolean(mpState.current
+      && ["countdown", "playing", "waiting"].includes(mpState.phase));
+    if (!enabled && !hasCurrent) { mpRenderAll(); return; }
+    const { data, error } = await mpState.supabase.rpc(
+      mpRpcName("listGameChallenges"));
+    if (error) throw error;
+    mpState.challenges = mpParseList(data)
+      .sort((a, b) => Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0));
+    if (mpState.current) {
+      const fresh = mpState.challenges.find((c) => c.id === mpState.current.id);
+      if (fresh) {
+        mpState.current = { ...mpState.current, ...fresh };
+        if (fresh.status !== "active"
+            && ["countdown", "playing", "waiting"].includes(mpState.phase)) {
+          mpHandleTerminal(fresh);
+        }
+      }
+    }
+    mpState.invite = mpState.challenges.find((c) => c.status === "pending"
+      && !mpIsChallenger(c) && mpExpiresAt(c) > Date.now()) || null;
+    if (!["countdown", "playing"].includes(mpState.phase)) {
+      const actives = mpState.challenges.filter((c) => c.status === "active")
+        .sort((a, b) => Date.parse(a.starts_at || 0) - Date.parse(b.starts_at || 0));
+      const next = actives.find((c) => mpMyScore(c) == null && !mpState.submittedIds.has(c.id))
+        || actives.find((c) => mpState.dismissedId !== c.id);
+      if (next) mpAdoptActive(next);
+    }
+    mpRenderAll();
+  } catch (error) {
+    if (currentGame === "hub") {
+      mpSetStatus(`${(MP.unavailableText || mpLabel("unavailable", "Challenges are unavailable right now."))} ${error?.message || ""}`.trim(), true);
+    }
+  } finally {
+    mpState.refreshing = false;
+    if (mpState.refreshQueued) {
+      mpState.refreshQueued = false;
+      void mpRefresh();
+    }
+  }
+}
+function mpScheduleRefresh() {
+  clearTimeout(mpState.refreshTimer);
+  mpState.refreshTimer = setTimeout(() => void mpRefresh(), 250);
+}
+async function mpRespond(challenge, accept) {
+  if (!challenge || mpState.busyIds.has(challenge.id)) return;
+  if (accept && !mpState.enabled) {
+    mpSetStatus((MP.unavailableText || mpLabel("unavailable", "Challenges are unavailable right now.")), true);
+    return;
+  }
+  mpState.busyIds.add(challenge.id);
+  mpRenderLists();
+  try {
+    const { data, error } = await mpState.supabase.rpc(
+      mpRpcName("respondGameChallenge"),
+      { p_challenge_id: challenge.id, p_accept: accept });
+    if (error) throw error;
+    const returned = mpParseChallenge(data);
+    if (returned) mpMergeChallenge(returned);
+    mpSetStatus(accept ? mpLabel("accepted", "Accepted — get ready!") : "");
+    await mpRefresh();
+    const fresh = mpState.challenges.find((c) => c.id === challenge.id) || returned;
+    if (accept && fresh?.status === "active") mpAdoptActive(fresh);
+  } catch (error) {
+    mpSetStatus(error?.message || (MP.unavailableText || mpLabel("unavailable", "Challenges are unavailable right now.")), true);
+  } finally {
+    mpState.busyIds.delete(challenge.id);
+    mpRenderAll();
+  }
+}
+function mpRenderPanelChrome() {
+  $("mpTitle").textContent = MP.title;
+  $("mpIntro").textContent = MP.intro;
+  $("mpGameLabel").textContent = mpLabel("game", "Game");
+  $("mpUsernameLabel").textContent = mpLabel("opponent", "Opponent");
+  $("mpUsername").placeholder = MP.usernamePlaceholder;
+  $("mpChallengeBtn").textContent = MP.challengeLabel;
+  const select = $("mpGameSelect");
+  const games = MP.games.filter((game) => GAMES.meta?.[game] && MP_SUPPORTED_GAMES.has(game));
+  select.replaceChildren(...games.map((game) => {
+    const option = document.createElement("option");
+    option.value = game;
+    option.textContent = mpGameName(game);
+    return option;
+  }));
+}
+$("mpForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!mpState.enabled || !mpState.supabase) return;
+  const username = $("mpUsername").value.trim().replace(/^@+/, "");
+  const game = $("mpGameSelect").value;
+  if (!username) { mpSetStatus(mpLabel("enterUsername", "Enter your opponent's @username."), true); return; }
+  if (presenceLabel.replace(/^@+/, "").toLowerCase() === username.toLowerCase()) {
+    mpSetStatus(mpLabel("selfChallenge", "You cannot challenge yourself."), true);
+    return;
+  }
+  const button = $("mpChallengeBtn");
+  button.disabled = true;
+  mpSetStatus("");
+  try {
+    const { data, error } = await mpState.supabase.rpc(
+      mpRpcName("createGameChallenge"),
+      { p_opponent_username: username, p_game: game });
+    if (error) throw error;
+    const returned = mpParseChallenge(data);
+    if (returned) mpMergeChallenge(returned);
+    $("mpUsername").value = "";
+    mpSetStatus(`${MP.sentText || mpLabel("sent", "Challenge sent.")} ${MP.waitingLabel}`);
+    await mpRefresh();
+  } catch (error) {
+    mpSetStatus(`${MP.failedText || ""} ${error?.message || ""}`.trim()
+      || (MP.unavailableText || mpLabel("unavailable", "Challenges are unavailable right now.")), true);
+  } finally {
+    button.disabled = false;
+    mpRenderAll();
+  }
+});
+$("mpLists")?.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-mp-action]");
+  if (!button) return;
+  const challenge = mpState.challenges.find((c) => c.id === button.dataset.mpId);
+  if (!challenge) return;
+  if (button.dataset.mpAction === "accept") void mpRespond(challenge, true);
+  else if (button.dataset.mpAction === "decline" || button.dataset.mpAction === "cancel") {
+    void mpRespond(challenge, false);
+  } else if (button.dataset.mpAction === "open") {
+    if (["countdown", "playing"].includes(mpState.phase)
+        && mpState.current?.id !== challenge.id) {
+      mpSetStatus(mpLabel("playing", "Finish your live challenge first."), true);
+      return;
+    }
+    mpState.dismissedId = null;
+    if (mpMyScore(challenge) != null) {
+      mpState.current = challenge;
+      mpState.phase = "waiting";
+      selectGame(challenge.game);
+      hideGameOverlay(challenge.game);
+      mpRenderAll();
+    } else mpAdoptActive(challenge);
+  }
+});
+$("mpLiveFinish")?.addEventListener("click", () => mpFinishNow());
+$("mpLiveAccept")?.addEventListener("click", () => {
+  if (mpState.invite) void mpRespond(mpState.invite, true);
+});
+$("mpLiveDecline")?.addEventListener("click", () => {
+  if (mpState.invite) void mpRespond(mpState.invite, false);
+});
+$("mpRetrySubmit")?.addEventListener("click", () => void mpSubmitPending());
+$("mpLiveDismiss")?.addEventListener("click", () => {
+  if ((!mpState.current || mpState.phase === "idle") && mpState.invite) {
+    mpState.dismissedInviteId = mpState.invite.id;
+    mpRenderLive();
+    return;
+  }
+  if (!mpState.current) return;
+  mpState.dismissedId = mpState.current.id;
+  mpState.phase = "idle";
+  mpState.current = null;
+  mpState.notice = "";
+  mpSetBackEnabled();
+  mpRenderAll();
+});
+/* While a challenge owns a game, its restart/setup controls are locked so
+   a run cannot be reset mid-challenge; play controls stay live. */
+const MP_BLOCKED_CONTROLS = new Set(["typingRestart", "typingNew", "reactionReset",
+  "wordSolo", "triviaStart", "memoryStart", "mergeStart", "snakeStart",
+  "snakePause", "minesStart", "gamesBackBtn"]);
+document.addEventListener("click", (event) => {
+  if (event.target.closest("#triviaStart")) mpState.holdTriviaNext = false;
+  if (mpState.starting || !["countdown", "playing"].includes(mpState.phase)) return;
+  const blocked = event.target.closest("[data-open-game], .game-overlay-main, .game-overlay-alt, .game-overlay-home")
+    || (event.target.closest("button") && MP_BLOCKED_CONTROLS.has(event.target.closest("button").id))
+    || event.target.closest("#wordDuelForm button");
+  if (!blocked) return;
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
+document.addEventListener("change", (event) => {
+  if (["countdown", "playing"].includes(mpState.phase) && event.target.id === "typingDuration") {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}, true);
+document.addEventListener("submit", (event) => {
+  if (["countdown", "playing"].includes(mpState.phase) && event.target.id === "wordDuelForm") {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}, true);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) void mpRefresh();
+});
+setInterval(() => {
+  if (!mpState.current) return;
+  if (mpState.phase === "countdown" && Date.now() >= mpState.startsAt) mpStartChallengeGame();
+  else if (mpState.phase === "playing" && Date.now() >= mpState.deadlineAt) mpTimeout();
+  else if (["countdown", "playing"].includes(mpState.phase)) {
+    const remaining = mpState.phase === "countdown"
+      ? mpState.startsAt - Date.now() : mpState.deadlineAt - Date.now();
+    const second = Math.ceil(remaining / 1000);
+    if (second !== mpState.lastCountdownSecond) {
+      mpState.lastCountdownSecond = second;
+      mpRenderLive();
+    }
+  }
+}, 250);
+async function mpInit() {
+  mpRenderPanelChrome();
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return; // signed out: panel stays hidden, solo untouched
+    mpState.supabase = supabase;
+    mpState.userId = session.user.id;
+    mpState.signedIn = true;
+    await mpRefresh();
+    try {
+      const base = CHANNELS?.gameChallengesLive || "game-challenges-live";
+      mpState.channel = supabase.channel(`${base}:${mpState.userId}`)
+        .on("postgres_changes",
+          { event: "*", schema: "public", table: mpTableName() },
+          (payload) => {
+            const row = payload?.new?.id ? payload.new : payload?.old;
+            if (row && row.challenger_id && row.opponent_id
+                && row.challenger_id !== mpState.userId
+                && row.opponent_id !== mpState.userId) return;
+            if (payload?.new?.id) mpMergeChallenge(payload.new);
+            if (mpState.current && payload?.new?.id === mpState.current.id
+                && payload.new.status !== "active"
+                && ["countdown", "playing", "waiting"].includes(mpState.phase)) {
+              mpHandleTerminal(payload.new);
+            }
+            mpRenderAll();
+            mpScheduleRefresh();
+          })
+        .subscribe();
+    } catch { /* polling fallback below covers realtime failure */ }
+    const refreshMs = Math.max(1000, Number(MP.refreshMs) || 4000);
+    mpState.pollTimer = setInterval(() => {
+      if (!document.hidden || ["countdown", "playing", "waiting"].includes(mpState.phase)) {
+        void mpRefresh();
+      }
+    }, refreshMs);
+  } catch {
+    // Challenges are additive: never break solo games over them.
+  }
+}
+void mpInit();

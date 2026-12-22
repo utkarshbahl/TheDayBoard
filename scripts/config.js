@@ -33,6 +33,7 @@ export const TABLES = {
   listeningHistory: "listening_history",
   listeningSkipVotes: "listening_skip_votes",
   gamePresence: "game_presence",
+  gameChallenges: "game_challenges",
   userPresence: "user_presence",
 };
 // Supabase RPC names, storage buckets and realtime channel names —
@@ -82,6 +83,14 @@ export const RPCS = {
   markDirectConversationRead: "mark_direct_conversation_read",
   transferListeningHost: "transfer_listening_host",
   createListeningRoom: "create_listening_room",
+  listPublicJamRooms: "list_public_jam_rooms",
+  setJamRoomVisibility: "set_jam_room_visibility",
+  recordJamLyricsUse: "record_jam_lyrics_use",
+  createGameChallenge: "create_game_challenge",
+  respondGameChallenge: "respond_game_challenge",
+  submitGameChallengeScore: "submit_game_challenge_score",
+  listGameChallenges: "list_game_challenges",
+  adminUpgradeStats: "admin_upgrade_stats",
 };
 export const BUCKETS = {
   avatars: "avatars",
@@ -99,6 +108,8 @@ export const CHANNELS = {
   adminPresenceLive: "admin-presence-live",
   peopleUnreadMessageCount: "people-unread-message-count",
   splitShared: "split-shared",
+  gameChallengesLive: "game-challenges-live",
+  jamLiveRooms: "jam-live-rooms",
 };
 // Account roles live in auth app_metadata (server-set only). The laundry
 // staff desk admits exactly these roles; RLS on laundry_status enforces
@@ -249,6 +260,9 @@ export const SITE_SETTING_KEYS = {
   homeDashboardEnabled: "home_dashboard_enabled",
   jamMiniPlayerEnabled: "jam_mini_player_enabled",
   jamMultiSpeakerEnabled: "jam_multi_speaker_enabled",
+  jamLiveRoomsEnabled: "jam_live_rooms_enabled",
+  jamLyricsEnabled: "jam_lyrics_enabled",
+  gamesMultiplayerEnabled: "games_multiplayer_enabled",
   laundryNotice: "laundry_notice",
   lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
   messMenuData: "mess_menu_data",
@@ -273,6 +287,8 @@ export const SITE_SETTING_KEYS = {
   privateMessageInboxSearchEnabled: "private_message_inbox_search_enabled",
   privateMessageMaxAttachmentsPerMessage: "private_message_max_attachments_per_message",
   privateMessageMuteEnabled: "private_message_mute_enabled",
+  privateMessageVoiceNotesEnabled: "private_message_voice_notes_enabled",
+  privateMessageVoiceNoteMaxSeconds: "private_message_voice_note_max_seconds",
   privateMessageRepliesEnabled: "private_message_replies_enabled",
   privateMessageRetentionDays: "private_message_retention_days",
   privateMessagesEnabled: "private_messages_enabled",
@@ -681,6 +697,22 @@ export const LISTENING = {
     maxDelayMs: 500,
     defaultVolume: 1,
   },
+  liveRooms: {
+    title: "Live now", emptyText: "No public rooms right now. Create one and make it public.",
+    joinLabel: "Join", publicLabel: "Public", privateLabel: "Private",
+    makePublicLabel: "Make public", makePrivateLabel: "Make private",
+    refreshMs: 5000, membersLabel: "in room", playingLabel: "Playing", pausedLabel: "Paused",
+    hostLabel: "Host", unavailableText: "Live rooms are currently unavailable.",
+    visibilitySavedText: "Room visibility saved.", visibilityFailedText: "Could not change room visibility.",
+  },
+  lyrics: {
+    title: "Lyrics", showLabel: "Show lyrics", hideLabel: "Hide lyrics",
+    loadingText: "Finding lyrics…", notFoundText: "Lyrics not found for this song yet.",
+    plainText: "Plain lyrics (no timing for this song).", sourceText: "Lyrics via LRCLIB",
+    searchApiUrl: "https://lrclib.net/api/search", getApiUrl: "https://lrclib.net/api/get",
+    timeoutMs: 8000, cacheMaxEntries: 50, lineOffsetSeconds: 0,
+    unavailableText: "Lyrics are currently unavailable.", instrumentalText: "Instrumental track.",
+  },
   hostTransferStaleMs: 5 * 60 * 1000,
 };
 
@@ -736,6 +768,36 @@ export const GAMES = {
   // Central start/end overlay copy for every game (one system, all games).
   overlay: { readyLabel: "Ready", playLabel: "Play", againLabel: "Play again",
     allGamesLabel: "All games", keepGoingLabel: "Keep going", burstPieces: 26 },
+  multiplayer: {
+    title: "Challenge a friend", intro: "Pick a game, enter their @username, and play live at the same time.",
+    usernamePlaceholder: "@username", challengeLabel: "Challenge", incomingLabel: "Incoming challenges",
+    outgoingLabel: "Your challenges", acceptLabel: "Accept", declineLabel: "Decline", cancelLabel: "Cancel",
+    waitingLabel: "Waiting for them to accept…", startingLabel: "Starting in", resultWinLabel: "You win!",
+    resultLoseLabel: "You lose", resultDrawLabel: "Draw", refreshMs: 5000,
+    inviteExpiryMs: 5 * 60 * 1000, startDelayMs: 5000, scoreWaitMs: 3 * 60 * 1000,
+    games: ["typing", "reaction", "trivia", "memory", "merge", "snake", "mines", "word"],
+    unavailableText: "Multiplayer challenges are currently unavailable.",
+    sentText: "Challenge sent.", failedText: "Challenge could not be sent. Check the @username.",
+    opponentScoreLabel: "Opponent", yourScoreLabel: "You", liveLabel: "Live challenge",
+    finishLabel: "Finish and submit score", submittedText: "Score submitted. Waiting for opponent…",
+    typingDurationSeconds: 30, reactionFoulMs: 9999, recentLimit: 5,
+    durationsMs: { typing: 35000, reaction: 20000, trivia: 180000, memory: 120000,
+      merge: 120000, snake: 120000, mines: 180000, word: 180000 },
+    labels: { game: "Game", opponent: "Opponent", outgoing: "Sent challenges",
+      active: "Live now", recent: "Recent results", cancel: "Cancel", open: "Open",
+      empty: "No challenges yet — send one above.", you: "You", vs: "vs", foul: "Foul",
+      waitingOpponent: "Score in — waiting for your opponent…",
+      playing: "Live — your score submits when you finish or time runs out.",
+      submitted: "Score submitted.", retryScore: "Retry score", dismiss: "Dismiss",
+      pending: "Pending", declined: "Declined", expired: "Expired", cancelled: "Cancelled",
+      completed: "Completed", activeStatus: "Live", startsIn: "starts in", endsIn: "ends in",
+      expiresIn: "expires in", sent: "Challenge sent — waiting for them to accept.",
+      accepted: "Accepted — get ready!", unavailable: "Challenges are unavailable right now.",
+      enterUsername: "Enter your opponent's @username.", selfChallenge: "You cannot challenge yourself.",
+      timeUp: "Time up — submitting your current score.", score: "score",
+      incoming: "Incoming challenge",
+      scoreWait: "Still waiting — the result lands here as soon as they finish." },
+  },
   meta: {
     typing: { name: "Key Rush", unit: "WPM", icon: "⌨", tagline: "Type the endless passage. Green is right, red is wrong.", start: "Start typing", endIcon: "⚑" },
     reaction: { name: "Blink Reflex", unit: "ms", lowerBetter: true, icon: "ϟ", tagline: "Wait for green, then tap as fast as you can. Early is a foul.", start: "Start", endIcon: "ϟ" },
@@ -796,6 +858,17 @@ export const MESSAGES = {
   typingOverthinkingMs: 7000, typingIdleMs: 10000, longPressMs: 450,
   conversationPollMs: 30000, replyPreviewChars: 90, editMaxLength: 2000,
   composerMaxHeightPx: 160, signedUrlRefreshMarginMs: 60000,
+  voiceNotes: {
+    maxSeconds: 120, minSeconds: 1,
+    mimeTypes: ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/ogg"],
+    labels: {
+      record: "Record voice note", stop: "Stop", cancel: "Cancel", send: "Send voice note",
+      recording: "Recording", permission: "Allow microphone access to record a voice note.",
+      unsupported: "Voice notes are not supported in this browser.", tooShort: "Voice note was too short.",
+      play: "Play voice note", pause: "Pause voice note", voiceNote: "Voice note",
+      unavailable: "Voice notes are currently unavailable.", failed: "Voice note could not be sent.",
+    },
+  },
   // Fallbacks when the private_message_* site settings are unset; Admin
   // shows these same defaults, so both read from here.
   defaults: {

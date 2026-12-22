@@ -305,3 +305,46 @@ body.people-messages-page .send-message-form button[type="submit"]{border-radius
 .presence-dot{flex:none;width:var(--size-7);height:var(--size-7);border-radius:var(--radius-pill);background:var(--muted)}
 .presence-status.is-online{color:var(--success)}
 .presence-status.is-online .presence-dot{background:var(--success)}
+
+/* Voice notes (Messages): recorder bar + bubble player, central tokens only */
+.send-message-form .voice-note-button{display:grid;width:var(--size-40);height:var(--size-40);min-height:var(--size-40);flex:0 0 var(--size-40);place-items:center;padding:0;border:var(--border-width) solid var(--line);border-radius:var(--radius-sm);background:var(--surface-muted);color:var(--ink);cursor:pointer}
+.send-message-form .voice-note-button:focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}
+.send-message-form .voice-note-button:disabled{opacity:var(--opacity-50);cursor:not-allowed;transform:none}
+.send-message-form .voice-note-button[hidden]{display:none}
+body.people-messages-page .send-message-form .voice-note-button{border-radius:var(--radius-pill)}
+.voice-note-bar{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-2);padding:calc(var(--size-7) * var(--spacing-scale)) calc(var(--size-10) * var(--spacing-scale));border-left:var(--border-width-2) solid var(--sky);border-radius:var(--radius-sm);background:var(--surface-muted);color:var(--muted);font-size:var(--text-sm)}
+.voice-note-bar[hidden]{display:none}
+.voice-note-dot{display:none;width:var(--size-7);height:var(--size-7);flex:0 0 auto;border-radius:var(--radius-pill);background:var(--red)}
+.voice-note-bar.is-recording .voice-note-dot{display:block;animation:voice-note-pulse var(--duration-1100) var(--ease-in-out-kw) infinite}
+@keyframes voice-note-pulse{0%,100%{opacity:1}50%{opacity:var(--opacity-45)}}
+.voice-note-state{font-weight:var(--weight-extrabold);color:var(--ink);white-space:nowrap}
+.voice-note-timer{font:var(--weight-bold) var(--text-sm) var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.voice-note-preview{min-width:0;flex:1}
+.voice-note-preview[hidden]{display:none}
+.voice-note-bar>button{flex:0 0 auto;padding:var(--space-1) var(--space-2);border:0;border-radius:var(--radius-pill);background:var(--brand-clear);color:var(--accent);font:var(--weight-extrabold) var(--text-11) var(--font-sans);cursor:pointer;white-space:nowrap}
+.voice-note-bar>button:hover{transform:none}
+.voice-note-bar>button:focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}
+.voice-note-bar>button:disabled{opacity:var(--opacity-50);cursor:wait}
+.voice-note-bar>button[hidden]{display:none}
+.voice-note-bar>button.voice-note-send{background:var(--bubble-mine-bg);color:var(--bubble-mine-ink);padding:var(--space-1) var(--space-3)}
+.message-bubble.has-voice-only{width:min(var(--size-300),calc(88% - var(--size-40)))}
+.message-voice-note{display:flex;width:100%;min-width:0;align-items:center;gap:var(--space-2);margin-top:var(--space-2)}
+.message-bubble.has-voice-only .message-voice-note{margin-top:0}
+.voice-note-preview .message-voice-note{width:100%;min-width:0;margin-top:0;color:var(--ink)}
+.voice-play{display:grid;width:var(--size-36);height:var(--size-36);min-height:var(--size-36);flex:0 0 var(--size-36);place-items:center;padding:0;border:0;border-radius:var(--radius-pill);background:var(--surface-muted);color:var(--accent);cursor:pointer}
+.message-bubble.is-mine .voice-play{background:var(--tint-bubble-mine-ink-18);color:var(--bubble-mine-ink)}
+.voice-play:hover{transform:none}
+.voice-play:focus-visible{outline:var(--border-width-2) solid currentColor;outline-offset:var(--size-2)}
+.voice-play:disabled{opacity:var(--opacity-50);cursor:wait}
+.voice-progress{min-width:0;flex:1;accent-color:currentColor;cursor:pointer}
+.voice-progress:disabled{opacity:var(--opacity-50);cursor:wait}
+.voice-time{flex:0 0 auto;font:var(--weight-bold) var(--text-xs) var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap;opacity:var(--opacity-85)}
+.voice-audio{display:none}
+@media(max-width:700px){
+  .voice-note-bar{gap:var(--space-1);padding:var(--space-2)}
+  .voice-note-state{display:none}
+  .message-bubble.has-voice-only{width:min(var(--size-300),calc(92% - var(--size-40)))}
+}
+@media (prefers-reduced-motion:reduce){
+  .voice-note-bar.is-recording .voice-note-dot{animation:none}
+}

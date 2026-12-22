@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261222-group362";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-group362";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-group362";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261222-upgrades363";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-upgrades363";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-upgrades363";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-group362";
+} from "./site-sections.js?v=20261222-upgrades363";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-group362";
-import "./brand.js?v=20261222-group362";
-import "./ui-polish.js?v=20261222-group362";
-import "./traffic.js?v=20261222-group362";
+} from "./profile-utils.js?v=20261222-upgrades363";
+import "./brand.js?v=20261222-upgrades363";
+import "./ui-polish.js?v=20261222-upgrades363";
+import "./traffic.js?v=20261222-upgrades363";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-group362";
-import { fetchAllRows } from "./helpers.js?v=20261222-group362";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-group362";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-upgrades363";
+import { fetchAllRows } from "./helpers.js?v=20261222-upgrades363";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-upgrades363";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1518,6 +1518,9 @@ function createGamesStatsPanel() {
       <button type="button" id="refreshGamesStats">Refresh stats</button>
       <button type="button" id="exportGamesStats">Export CSV</button>
     </div>
+    <label class="settings-toggle-card"><input id="gamesMultiplayerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesMultiplayerSetting">Multiplayer</button><span><strong>Live multiplayer challenges</strong><small>Challenge another @username and play the same game at the same time.</small></span></label>
+    <p class="listen-status" id="gamesMultiplayerStatus" role="status"></p>
+    <div id="gamesMultiplayerStats"></div>
     <div id="gamesStatsSummary"></div>
     <div id="gamesLivePlayers"></div>
     <input id="gamesStatsFilter" class="users-admin-filter" type="search" placeholder="Filter by game, name or @username" aria-label="Filter games stats">
@@ -1527,6 +1530,15 @@ function createGamesStatsPanel() {
   byId("refreshGamesStats").addEventListener("click", () => void loadGamesStats(true));
   byId("exportGamesStats").addEventListener("click", exportGamesStats);
   byId("gamesStatsFilter").addEventListener("input", renderGamesStats);
+  bindToggleButtons(panel);
+  byId("gamesMultiplayerSetting").addEventListener("change", async (event) => {
+    const status = byId("gamesMultiplayerStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.gamesMultiplayerEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error ? "Multiplayer setting could not save. Try again."
+      : event.target.checked ? "Multiplayer challenges on." : "Multiplayer challenges off.";
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   return panel;
 }
 
@@ -1601,10 +1613,28 @@ async function loadGamesStats(refresh = false) {
   list.innerHTML = "<p>Loading games stats...</p>";
   // Lifetime aggregates, not raw events: totals/leaderboards stay
   // unchanged even if old game detail is ever cleaned.
-  const [aggregateResult, lifetimeResult] = await Promise.all([
+  const [aggregateResult, lifetimeResult, multiplayerSetting, upgradeStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminGamePlayerStats).range(from, to)),
     supabase.rpc(RPCS.adminLifetimeStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.gamesMultiplayerEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminUpgradeStats),
   ]);
+  const multiplayerToggle = byId("gamesMultiplayerSetting");
+  if (multiplayerToggle && !multiplayerSetting.error) {
+    multiplayerToggle.checked = multiplayerSetting.data?.value !== "false";
+    syncToggleButtons(byId("gamesStatsPanel"));
+  }
+  const multiplayerStats = byId("gamesMultiplayerStats");
+  if (multiplayerStats) {
+    const stats = upgradeStats.data ?? {};
+    multiplayerStats.innerHTML = upgradeStats.error ? "" : statCards([
+      ["Challenges", stats.challenges ?? 0], ["Challenges today", stats.challengesToday ?? 0],
+      ["Pending now", stats.challengesPending ?? 0], ["Live now", stats.challengesActive ?? 0],
+      ["Completed", stats.challengesCompleted ?? 0], ["Accepted", stats.challengesAccepted ?? 0],
+      ["Declined", stats.challengesDeclined ?? 0],
+    ]);
+  }
   if (aggregateResult.error) {
     list.innerHTML = `<p>Games stats could not be loaded: ${escapeHtml(aggregateResult.error.message)}</p>`;
     return;
@@ -1753,6 +1783,10 @@ function createJamPanel() {
     <p class="listen-status" id="jamMiniPlayerStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamMultiSpeakerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamMultiSpeakerSetting">Surround</button><span><strong>Jam Surround</strong><small>Same audio on every Bluetooth/aux/built-in output of one device, below Create/Join. YouTube song via tab audio, local file, EQ included.</small></span></label>
     <p class="listen-status" id="jamMultiSpeakerStatus" role="status"></p>
+    <label class="settings-toggle-card"><input id="jamLiveRoomsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamLiveRoomsSetting">Live rooms</button><span><strong>Jam Live Rooms</strong><small>Hosts can make a room public so anyone signed in can discover and join it.</small></span></label>
+    <p class="listen-status" id="jamLiveRoomsStatus" role="status"></p>
+    <label class="settings-toggle-card"><input id="jamLyricsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamLyricsSetting">Lyrics</button><span><strong>Jam synced lyrics / karaoke</strong><small>Free LRCLIB lyrics highlighted in time with the room song.</small></span></label>
+    <p class="listen-status" id="jamLyricsStatus" role="status"></p>
     <div class="admin-data-actions">
       <button type="button" id="refreshJamAdmin">Refresh</button>
     </div>
@@ -1780,6 +1814,18 @@ function createJamPanel() {
       : event.target.checked ? "Surround on." : "Surround off.";
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
+  for (const [id, statusId, key, label] of [
+    ["jamLiveRoomsSetting", "jamLiveRoomsStatus", SITE_SETTING_KEYS.jamLiveRoomsEnabled, "Live rooms"],
+    ["jamLyricsSetting", "jamLyricsStatus", SITE_SETTING_KEYS.jamLyricsEnabled, "Lyrics"],
+  ]) {
+    byId(id).addEventListener("change", async (event) => {
+      const status = byId(statusId);
+      const error = await saveSiteSettingsPairs([{ key, value: String(event.target.checked) }]);
+      if (status) status.textContent = error ? `${label} setting could not save. Try again.`
+        : event.target.checked ? `${label} on.` : `${label} off.`;
+      if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+    });
+  }
   // Realtime: reload when rooms or membership change.
   jamAdminChannel = supabase.channel(CHANNELS.adminJam)
     .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningRooms },
@@ -1803,7 +1849,7 @@ async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");
   const summary = byId("jamStatsSummary");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
-  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult] = await Promise.all([
+  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, liveRoomsResult, lyricsResult, upgradeStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminJamRooms).range(from, to)),
     supabase.rpc(RPCS.adminJamStats),
     supabase.from(TABLES.siteSettings).select("value")
@@ -1811,7 +1857,17 @@ async function loadJamAdmin(refresh = false) {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.jamMultiSpeakerEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminJamMultiSpeakerStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.jamLiveRoomsEnabled).maybeSingle(),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.jamLyricsEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminUpgradeStats),
   ]);
+  for (const [id, result] of [["jamLiveRoomsSetting", liveRoomsResult], ["jamLyricsSetting", lyricsResult]]) {
+    const toggle = byId(id);
+    if (toggle && !result.error) toggle.checked = result.data?.value !== "false";
+  }
+  syncToggleButtons(byId("jamAdminPanel"));
   const multiToggle = byId("jamMultiSpeakerSetting");
   if (multiToggle && !multiResult.error) {
     multiToggle.checked = multiResult.data?.value !== "false";
@@ -1847,6 +1903,11 @@ async function loadJamAdmin(refresh = false) {
       ["Surround file", multiStatsResult.data?.fileUses ?? 0],
       ["Surround tab audio", multiStatsResult.data?.tabUses ?? 0],
       ["Surround outputs", multiStatsResult.data?.outputsTotal ?? 0],
+      ["Public rooms now", upgradeStats.data?.publicRoomsNow ?? 0],
+      ["Rooms made public", upgradeStats.data?.roomsMadePublic ?? 0],
+      ["Lyrics uses", upgradeStats.data?.lyricsUses ?? 0],
+      ["Lyrics found", upgradeStats.data?.lyricsFound ?? 0],
+      ["Lyrics not found", upgradeStats.data?.lyricsNotFound ?? 0],
     ])}
     <h3 class="admin-subheading">Top tracks</h3>
     <div class="admin-chip-row">${(stats.top_tracks ?? []).map((row) =>
@@ -1871,6 +1932,7 @@ async function loadJamAdmin(refresh = false) {
           <strong>Room ${escapeHtml(room.code)}</strong>
           <span class="admin-username-pill">Host: ${escapeHtml(room.host_name)}</span>
           <span class="access-log-path">${room.is_playing ? "Playing" : "Paused"}${room.provider ? ` · ${escapeHtml(JAM_PROVIDER_LABEL)}` : ""}</span>
+          <span class="access-log-path">${room.is_public ? "Public" : "Private"}</span>
         </div>
         <small>${room.track_url ? escapeHtml(room.track_title || room.track_url) : "Nothing playing yet"}
           · ${room.queued_tracks} queued · ${room.messages} messages
@@ -2299,7 +2361,7 @@ function createPrivateMessagesAdminPanel() {
   const panel = document.createElement("section");
   panel.id = "privateMessagesAdminPanel";
   panel.className = "private-messages-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callScreenShareToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callRingtoneToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callLogToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callTurnToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="groupCallsToggle">Loading…</button></div><div id="messageCallStats"></div><div id="messageLifetimeStats"></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><div class="private-messages-admin-list" id="privateMessagesAdminList"></div><button type="button" class="admin-secondary-btn" id="privateMessagesLoadMore" hidden></button>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callScreenShareToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callRingtoneToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callLogToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callTurnToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="groupCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="voiceNotesToggle">Loading…</button></div><div id="voiceNoteStats"></div><div id="messageCallStats"></div><div id="messageLifetimeStats"></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><div class="private-messages-admin-list" id="privateMessagesAdminList"></div><button type="button" class="admin-secondary-btn" id="privateMessagesLoadMore" hidden></button>`;
   byId("analyticsPanel").append(panel);
   byId("privateMessagesToggle").addEventListener("click", togglePrivateMessages);
   byId("privateMessagesClear").addEventListener("click", clearPrivateMessages);
@@ -2310,6 +2372,7 @@ function createPrivateMessagesAdminPanel() {
   byId("callLogToggle").addEventListener("click", () => void toggleCallFeature("callLogToggle", SITE_SETTING_KEYS.privateMessageCallLogEnabled, "Call log in chat"));
   byId("callTurnToggle").addEventListener("click", () => void toggleCallFeature("callTurnToggle", SITE_SETTING_KEYS.privateMessageCallTurnEnabled, "Free TURN relay for calls"));
   byId("groupCallsToggle").addEventListener("click", () => void toggleCallFeature("groupCallsToggle", SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, "Group calls"));
+  byId("voiceNotesToggle").addEventListener("click", () => void toggleCallFeature("voiceNotesToggle", SITE_SETTING_KEYS.privateMessageVoiceNotesEnabled, "Voice notes"));
   const loadMoreMessages = byId("privateMessagesLoadMore");
   loadMoreMessages.textContent = "Load more messages";
   loadMoreMessages.addEventListener("click", () => void loadMoreAdminMessages());
@@ -2319,7 +2382,7 @@ async function loadPrivateMessagesAdmin() {
   const state = byId("privateMessagesState");
   const toggle = byId("privateMessagesToggle");
   const message = byId("privateMessagesAdminMessage");
-  const [setting, result, callsSetting, callStats, screenShareSetting, ringtoneSetting, callLogSetting, callTurnSetting, groupCallsSetting, lifetimeStats] = await Promise.all([
+  const [setting, result, callsSetting, callStats, screenShareSetting, ringtoneSetting, callLogSetting, callTurnSetting, groupCallsSetting, lifetimeStats, voiceNotesSetting, upgradeStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessagesEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminListDirectMessages, { p_limit: LIMITS.fetchPageSize, p_offset: 0 }),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallsEnabled).maybeSingle(),
@@ -2330,6 +2393,8 @@ async function loadPrivateMessagesAdmin() {
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallTurnEnabled).maybeSingle(),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageGroupCallsEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminLifetimeStats),
+    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageVoiceNotesEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminUpgradeStats),
   ]);
   for (const [id, row, label] of [["callScreenShareToggle", screenShareSetting, "screen share"], ["callRingtoneToggle", ringtoneSetting, "ringtone"], ["callLogToggle", callLogSetting, "call log"], ["callTurnToggle", callTurnSetting, "TURN relay"], ["groupCallsToggle", groupCallsSetting, "group calls"]]) {
     const button = byId(id);
@@ -2338,6 +2403,22 @@ async function loadPrivateMessagesAdmin() {
     button.textContent = featureEnabled ? `Disable ${label}` : `Enable ${label}`;
     button.dataset.enabled = String(featureEnabled);
     button.disabled = Boolean(row.error);
+  }
+  const voiceToggle = byId("voiceNotesToggle");
+  if (voiceToggle) {
+    const voiceEnabled = voiceNotesSetting.data?.value !== "false";
+    voiceToggle.textContent = voiceEnabled ? "Disable voice notes" : "Enable voice notes";
+    voiceToggle.dataset.enabled = String(voiceEnabled);
+    voiceToggle.disabled = Boolean(voiceNotesSetting.error);
+  }
+  const voiceStats = byId("voiceNoteStats");
+  if (voiceStats) {
+    const stats = upgradeStats.data ?? {};
+    voiceStats.innerHTML = upgradeStats.error ? "" : statCards([
+      ["Voice notes", stats.voiceNotes ?? 0], ["Voice notes today", stats.voiceNotesToday ?? 0],
+      ["Voice minutes", Math.round((stats.voiceNoteSeconds ?? 0) / 60)],
+      ["Voice storage MB", ((stats.voiceNoteBytes ?? 0) / 1048576).toFixed(1)],
+    ]);
   }
   const callsToggle = byId("messageCallsToggle");
   if (callsToggle) {
@@ -2941,6 +3022,7 @@ function createSettingsPanel() {
           <label for="messageAttachmentCountSetting">Maximum attachments per message<input id="messageAttachmentCountSetting" type="number" min="1" max="20" step="1" required></label>
           <label for="messageAttachmentTypesSetting" class="admin-span-all">Allowed attachment MIME types<input id="messageAttachmentTypesSetting" type="text" maxlength="${LIMITS.fieldMax.details}" required><small>Comma-separated MIME types, for example image/jpeg, image/png, application/pdf.</small></label>
           <label for="messageAttachmentUrlTtlSetting">Attachment link lifetime (seconds)<input id="messageAttachmentUrlTtlSetting" type="number" min="300" max="604800" step="1" required></label>
+          <label for="messageVoiceNoteMaxSecondsSetting">Voice note maximum (seconds)<input id="messageVoiceNoteMaxSecondsSetting" type="number" min="5" max="600" step="1" required><small>Recording stops automatically at this length.</small></label>
           <label class="settings-toggle-card"><input id="messageAttachmentsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageAttachmentsEnabledSetting">Attachments</button><span><strong>Allow message attachments</strong><small>Existing attachments remain viewable when turned off.</small></span></label>
           <label class="settings-toggle-card"><input id="messageRepliesEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageRepliesEnabledSetting">Replies</button><span><strong>Allow replies to messages</strong></span></label>
           <label class="settings-toggle-card"><input id="messageEditingEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageEditingEnabledSetting">Editing</button><span><strong>Allow message editing</strong></span></label>
@@ -3257,6 +3339,7 @@ async function loadSettings() {
       SITE_SETTING_KEYS.privateMessageMuteEnabled,
       SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled,
       SITE_SETTING_KEYS.privateMessageInboxSearchEnabled,
+      SITE_SETTING_KEYS.privateMessageVoiceNoteMaxSeconds,
       SITE_SETTING_KEYS.pushNotificationsEnabled,
       SITE_SETTING_KEYS.announcementText,
       SITE_SETTING_KEYS.announcementVisible,
@@ -3291,6 +3374,7 @@ async function loadSettings() {
   byId("messageMuteEnabledSetting").checked = values.private_message_mute_enabled !== "false";
   byId("messageConversationDeletionEnabledSetting").checked = values.private_message_conversation_deletion_enabled !== "false";
   byId("messageInboxSearchEnabledSetting").checked = values.private_message_inbox_search_enabled !== "false";
+  byId("messageVoiceNoteMaxSecondsSetting").value = values.private_message_voice_note_max_seconds || String(MESSAGES.voiceNotes.maxSeconds);
   byId("pushNotificationsEnabledSetting").checked = values.push_notifications_enabled !== "false";
   byId("androidApkUrlSetting").value = values.android_apk_url || "";
   byId("announcementTextSetting").value = values.announcement_text || "";
@@ -3328,6 +3412,7 @@ async function saveSettings(event) {
     attachmentCount: Number(byId("messageAttachmentCountSetting").value),
     attachmentUrlTtl: Number(byId("messageAttachmentUrlTtlSetting").value),
     attachmentTypes: byId("messageAttachmentTypesSetting").value.split(",").map((type) => type.trim()).filter(Boolean),
+    voiceNoteMaxSeconds: Number(byId("messageVoiceNoteMaxSecondsSetting").value),
   };
   if (!Number.isInteger(messageSettings.retentionDays) || messageSettings.retentionDays < 1 || messageSettings.retentionDays > 3650
     || !Number.isInteger(messageSettings.historyPageSize) || messageSettings.historyPageSize < 10
@@ -3335,6 +3420,7 @@ async function saveSettings(event) {
     || !Number.isFinite(messageSettings.attachmentMaxBytes) || messageSettings.attachmentMaxBytes < 104858
     || !Number.isInteger(messageSettings.attachmentCount) || messageSettings.attachmentCount < 1 || messageSettings.attachmentCount > 20
     || !Number.isInteger(messageSettings.attachmentUrlTtl) || messageSettings.attachmentUrlTtl < 300 || messageSettings.attachmentUrlTtl > 604800
+    || !Number.isInteger(messageSettings.voiceNoteMaxSeconds) || messageSettings.voiceNoteMaxSeconds < 5 || messageSettings.voiceNoteMaxSeconds > 600
     || !messageSettings.attachmentTypes.length || messageSettings.attachmentTypes.some((type) => !/^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/i.test(type))) {
     message.textContent = "Check the messaging limits and enter valid MIME types before saving.";
     return;
@@ -3361,6 +3447,7 @@ async function saveSettings(event) {
     { key: SITE_SETTING_KEYS.privateMessageMuteEnabled, value: String(byId("messageMuteEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, value: String(byId("messageConversationDeletionEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, value: String(byId("messageInboxSearchEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.privateMessageVoiceNoteMaxSeconds, value: String(messageSettings.voiceNoteMaxSeconds) },
     { key: SITE_SETTING_KEYS.pushNotificationsEnabled, value: String(byId("pushNotificationsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.androidApkUrl, value: byId("androidApkUrlSetting").value.trim() },
     { key: SITE_SETTING_KEYS.announcementText, value: byId("announcementTextSetting").value.trim() },
