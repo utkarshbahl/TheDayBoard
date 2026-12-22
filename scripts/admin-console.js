@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-counts338";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-counts338";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-calls339";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-calls339";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-counts338";
+} from "./site-sections.js?v=20261222-calls339";
 import {
   getInitials,
   identityLabel,
@@ -16,12 +16,12 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-counts338";
-import "./brand.js?v=20261222-counts338";
-import "./ui-polish.js?v=20261222-counts338";
-import "./traffic.js?v=20261222-counts338";
-import { APP_DOWNLOAD, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, THEME, resolveInitialTheme } from "./config.js";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-counts338";
+} from "./profile-utils.js?v=20261222-calls339";
+import "./brand.js?v=20261222-calls339";
+import "./ui-polish.js?v=20261222-calls339";
+import "./traffic.js?v=20261222-calls339";
+import { APP_DOWNLOAD, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, THEME, resolveInitialTheme } from "./config.js";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-calls339";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -2141,21 +2141,37 @@ function createPrivateMessagesAdminPanel() {
   const panel = document.createElement("section");
   panel.id = "privateMessagesAdminPanel";
   panel.className = "private-messages-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><details class="admin-collapsible"><summary>Private messages list</summary><div class="private-messages-admin-list" id="privateMessagesAdminList"></div></details>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button></div><div id="messageCallStats" class="admin-stat-grid"></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><details class="admin-collapsible"><summary>Private messages list</summary><div class="private-messages-admin-list" id="privateMessagesAdminList"></div></details>`;
   byId("analyticsPanel").append(panel);
   byId("privateMessagesToggle").addEventListener("click", togglePrivateMessages);
   byId("privateMessagesClear").addEventListener("click", clearPrivateMessages);
   byId("privateMessagesRefresh").addEventListener("click", () => void loadPrivateMessagesAdmin());
+  byId("messageCallsToggle").addEventListener("click", toggleMessageCalls);
 }
 
 async function loadPrivateMessagesAdmin() {
   const state = byId("privateMessagesState");
   const toggle = byId("privateMessagesToggle");
   const message = byId("privateMessagesAdminMessage");
-  const [setting, result] = await Promise.all([
+  const [setting, result, callsSetting, callStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessagesEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminListDirectMessages),
+    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallsEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminDirectCallStats),
   ]);
+  const callsToggle = byId("messageCallsToggle");
+  if (callsToggle) {
+    const callsEnabled = callsSetting.data?.value !== "false";
+    callsToggle.textContent = callsEnabled ? "Disable calls" : "Enable calls";
+    callsToggle.dataset.enabled = String(callsEnabled);
+    callsToggle.disabled = Boolean(callsSetting.error);
+  }
+  const callStatsHost = byId("messageCallStats");
+  if (callStatsHost) {
+    callStatsHost.innerHTML = callStats.error || !callStats.data
+      ? ""
+      : statCards(CALLS.adminStats.map(([key, label]) => [label, callStats.data[key] ?? 0]));
+  }
   if (setting.error || !setting.data) { state.textContent = "Controls unavailable"; message.textContent = "Run supabase-migration-private-messages.sql in Supabase first."; toggle.disabled = true; return; }
   const enabled = setting.data.value === "true";
   state.textContent = enabled ? "Private messages are enabled" : "Private messages are disabled";
@@ -2180,6 +2196,16 @@ async function togglePrivateMessages() {
   const { error } = await supabase.from(TABLES.siteSettings).update({ value: String(enabled) }).eq("key", SITE_SETTING_KEYS.privateMessagesEnabled);
   button.disabled = false;
   byId("privateMessagesAdminMessage").textContent = error ? `Setting could not be saved: ${error.message}` : `Private messages ${enabled ? "enabled" : "disabled"}.`;
+  if (!error) void loadPrivateMessagesAdmin();
+}
+
+async function toggleMessageCalls() {
+  const button = byId("messageCallsToggle"); const enabled = button.dataset.enabled !== "true";
+  button.disabled = true;
+  const { error } = await supabase.from(TABLES.siteSettings)
+    .upsert({ key: SITE_SETTING_KEYS.privateMessageCallsEnabled, value: String(enabled) }, { onConflict: "key" });
+  button.disabled = false;
+  byId("privateMessagesAdminMessage").textContent = error ? `Setting could not be saved: ${error.message}` : `Voice/video calls ${enabled ? "enabled" : "disabled"}.`;
   if (!error) void loadPrivateMessagesAdmin();
 }
 

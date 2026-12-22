@@ -1,8 +1,9 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-counts338";
-import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-counts338";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-calls339";
+import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-calls339";
 import { TABLES, TIMEOUTS, MESSAGES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-counts338";
+import { ensureUsername } from "./username-gate.js?v=20261222-calls339";
+import { initMessageCalls } from "./message-calls.js?v=20261222-calls339";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -50,6 +51,7 @@ if (list) {
   let attachmentUrlTtlSeconds = MESSAGES.defaults.attachmentUrlTtlSeconds;
   let maxAttachmentCount = MESSAGES.defaults.maxAttachments;
   let messageFeatures = {};
+  let messageCalls = null;
   const attachmentDrafts = new Map();
   const signedAttachmentUrls = new Map();
   const preloadedImages = new Map();
@@ -565,6 +567,7 @@ if (list) {
         archiveButton.textContent = preference.is_archived ? "Unarchive" : "Archive";
         muteButton.textContent = preference.is_muted ? "Unmute" : "Mute";
         setTypingConversation(currentId);
+        messageCalls?.setConversation(conversation);
         history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`);
         syncMobileView();
         void markConversationRead(currentId);
@@ -586,6 +589,7 @@ if (list) {
     archiveButton.textContent = activePreference.is_archived ? "Unarchive" : "Archive";
     muteButton.textContent = activePreference.is_muted ? "Unmute" : "Mute";
     setTypingConversation(currentId);
+    messageCalls?.setConversation(conversations.find((item) => item.conversation_id === currentId) || null);
     syncMobileView();
     if (!currentId) { body.value = ""; selectedAttachments = []; renderAttachmentChips(); }
     if (refreshThread) void renderThread();
@@ -991,7 +995,7 @@ if (list) {
   if (!session) {
     status.textContent = "Loading…"; // nav guard handles signed-out -> /signin
   } else {
-    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled]);
+    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
     const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
     messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || MESSAGES.defaults.retentionDays);
@@ -1007,6 +1011,7 @@ if (list) {
       mute: messageSettings.private_message_mute_enabled !== "false",
       conversationDeletion: messageSettings.private_message_conversation_deletion_enabled !== "false",
       inboxSearch: messageSettings.private_message_inbox_search_enabled !== "false",
+      calls: messageSettings.private_message_calls_enabled !== "false" && messageSettings.private_messages_enabled !== "false",
     };
     attachmentUrlTtlSeconds = Math.max(MESSAGES.defaults.attachmentUrlTtlMinSeconds, Math.min(MESSAGES.defaults.attachmentUrlTtlMaxSeconds, Number(messageSettings.private_message_attachment_url_ttl_seconds) || MESSAGES.defaults.attachmentUrlTtlSeconds));
     const maxAttachmentBytes = Number(messageSettings.private_message_attachment_max_bytes) || MESSAGES.defaults.attachmentMaxBytes;
@@ -1051,6 +1056,9 @@ if (list) {
       });
     };
     syncFeatureControls();
+    messageCalls = initMessageCalls({ supabase, session, statusEl: status });
+    messageCalls.setEnabled(messageFeatures.calls);
+    messageCalls.setConversation(conversations.find((item) => item.conversation_id === currentId) || null);
     canSendMessages = await ensureUsername({ supabase, user: session.user });
     profilePrompt.hidden = true;
     updateComposerState();

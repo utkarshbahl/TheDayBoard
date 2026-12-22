@@ -9,6 +9,8 @@ export const TABLES = {
   directConversations: "direct_conversations",
   directMessageAttachments: "direct_message_attachments",
   directConversationPreferences: "direct_conversation_preferences",
+  directCalls: "direct_calls",
+  directCallSignals: "direct_call_signals",
   lostFoundItems: "lost_found_items",
   academicDates: "academic_dates",
   laundryStatus: "laundry_status",
@@ -37,6 +39,7 @@ export const RPCS = {
   adminJamStats: "admin_jam_stats",
   adminListAccessLogs: "admin_list_access_logs",
   adminListDirectMessages: "admin_list_direct_messages",
+  adminDirectCallStats: "admin_direct_call_stats",
   adminListPushSubscriptions: "admin_list_push_subscriptions",
   adminListUsers: "admin_list_users",
   adminResetPushSubscriptions: "admin_reset_push_subscriptions",
@@ -67,6 +70,7 @@ export const CHANNELS = {
   adminJam: "admin-jam",
   directMessageReadReceipts: "direct-message-read-receipts",
   directMessagesLive: "direct-messages-live",
+  directCallsLive: "direct-calls-live",
   peopleUnreadMessageCount: "people-unread-message-count",
   splitShared: "split-shared",
 };
@@ -171,6 +175,7 @@ export const SITE_SETTING_KEYS = {
   navOrder: "nav_order",
   placementsNotice: "placements_notice",
   privateMessageArchiveEnabled: "private_message_archive_enabled",
+  privateMessageCallsEnabled: "private_message_calls_enabled",
   privateMessageAttachmentMaxBytes: "private_message_attachment_max_bytes",
   privateMessageAttachmentMimeTypes: "private_message_attachment_mime_types",
   privateMessageAttachmentUrlTtlSeconds: "private_message_attachment_url_ttl_seconds",
@@ -209,6 +214,8 @@ export const APP_DOWNLOAD = {
     ["pushDevices", "Alerts devices"],
     ["activeJamRooms", "Jam rooms live"],
     ["messagesToday", "Messages today"],
+    ["callsToday", "Calls today"],
+    ["callsLive", "Calls live"],
     ["gamesPlaysToday", "Game plays today"],
     ["lostFoundOpen", "Lost & Found open"],
     ["busLiveNow", "Bus Live sharing"],
@@ -593,6 +600,51 @@ export const MESSAGES = {
     attachmentUrlTtlMaxSeconds: 604800,
   },
 };
+// Voice/video calls in Messages (WebRTC peer-to-peer; Supabase rows
+// carry offer/answer + ICE candidates only, media never touches the
+// server). STUN only: no TURN relay is configured, so calls between
+// some strict NATs may fail to connect and end as "failed".
+export const CALLS = {
+  ringTimeoutMs: 45000,
+  connectTimeoutMs: 30000,
+  iceServers: [
+    { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
+  ],
+  media: {
+    audio: { echoCancellation: true, noiseSuppression: true },
+    video: { facingMode: "user" },
+  },
+  labels: {
+    voice: "Voice call",
+    video: "Video call",
+    calling: "Calling",
+    incomingVoice: "Incoming voice call",
+    incomingVideo: "Incoming video call",
+    connecting: "Connecting…",
+    accept: "Accept",
+    decline: "Decline",
+    cancel: "Cancel",
+    end: "End call",
+    mute: "Mute",
+    unmute: "Unmute",
+    cameraOff: "Camera off",
+    cameraOn: "Camera on",
+    you: "You",
+    unavailable: "Calls are currently unavailable.",
+    busy: "One of you is already in a call.",
+    noAnswer: "No answer.",
+    declined: "Call declined.",
+    ended: "Call ended.",
+    failed: "Call could not connect. Check your network and try again.",
+    permission: "Allow microphone/camera access to make calls.",
+    unsupported: "Calls are not supported in this browser.",
+  },
+  adminStats: [
+    ["total", "Calls total"], ["today", "Calls today"], ["live", "Calls live"],
+    ["voice", "Voice calls"], ["video", "Video calls"], ["answered", "Answered"],
+    ["missedOrDeclined", "Missed / declined"], ["avgSeconds", "Avg seconds"],
+  ],
+};
 // Firebase client config (public web config, already shipped in the
 // bundle): laundry realtime + grade summaries. One copy, here. The
 // home dashboard previously carried a second laundry apiKey; both
@@ -620,5 +672,5 @@ export const PROFILE = {
   maxUploadBytes: 5 * 1024 * 1024, cropStagePx: 240, exportAvatarPx: 256,
 };
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, MESSAGES, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, MESSAGES, CALLS, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }
