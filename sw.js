@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v328";
+const CACHE_NAME = "thedayboard-offline-v329";
 const OFFLINE_URL = "/offline";
 // Core shell only: precaching every page/feature (~780KB) competed with the
 // first page load. Other pages/assets are runtime-cached on first visit
@@ -11,23 +11,23 @@ const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = [
   "/",
   OFFLINE_URL,
-  "/styles/tokens.css?v=20261222-jambar328",
-  "/styles/styles.css?v=20261222-jambar328",
-  "/styles/material.css?v=20261222-jambar328",
-  "/styles/home.css?v=20261222-jambar328",
-  "/styles/nav-rail.css?v=20261222-jambar328",
-  "/styles/offline-prompt.css?v=20261222-jambar328",
-  "/assets/thedayboard-logo-square.svg?v=20261222-jambar328",
-  "/assets/thedayboard-logo-pill.svg?v=20261222-jambar328",
-  "/scripts/offline-prompt.js?v=20261222-jambar328",
-  "/scripts/nav.js?v=20261222-jambar328",
+  "/styles/tokens.css?v=20261222-jamresume329",
+  "/styles/styles.css?v=20261222-jamresume329",
+  "/styles/material.css?v=20261222-jamresume329",
+  "/styles/home.css?v=20261222-jamresume329",
+  "/styles/nav-rail.css?v=20261222-jamresume329",
+  "/styles/offline-prompt.css?v=20261222-jamresume329",
+  "/assets/thedayboard-logo-square.svg?v=20261222-jamresume329",
+  "/assets/thedayboard-logo-pill.svg?v=20261222-jamresume329",
+  "/scripts/offline-prompt.js?v=20261222-jamresume329",
+  "/scripts/nav.js?v=20261222-jamresume329",
   "/scripts/site-config.js",
-  "/scripts/site-chrome.js?v=20261222-jambar328",
-  "/scripts/site-shell.js?v=20261222-jambar328",
-  "/scripts/site-sections.js?v=20261222-jambar328",
+  "/scripts/site-chrome.js?v=20261222-jamresume329",
+  "/scripts/site-shell.js?v=20261222-jamresume329",
+  "/scripts/site-sections.js?v=20261222-jamresume329",
   "/scripts/supabase.js",
   "/scripts/config.js",
-  "/scripts/home-dashboard.js?v=20261222-jambar328",
+  "/scripts/home-dashboard.js?v=20261222-jamresume329",
 ];
 
 self.addEventListener("install", (event) => {
@@ -131,8 +131,8 @@ self.addEventListener("push", (event) => {
     }
     await self.registration.showNotification(title, {
       body,
-      icon: new URL("/api/app-icon?size=192&v=20261222-jambar328", self.location.origin).href,
-      badge: new URL("/api/app-icon?size=192&v=20261222-jambar328", self.location.origin).href,
+      icon: new URL("/api/app-icon?size=192&v=20261222-jamresume329", self.location.origin).href,
+      badge: new URL("/api/app-icon?size=192&v=20261222-jamresume329", self.location.origin).href,
       tag: String(payload.tag || `dayboard-${payload.type || "update"}`).slice(0, 100),
       data: { url: `${target.pathname}${target.search}${target.hash}` },
     });

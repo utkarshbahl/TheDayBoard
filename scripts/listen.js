@@ -2,8 +2,8 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-jambar328";
-import { identityLabel } from "./profile-utils.js?v=20261222-jambar328";
+import { ensureUsername } from "./username-gate.js?v=20261222-jamresume329";
+import { identityLabel } from "./profile-utils.js?v=20261222-jamresume329";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -132,6 +132,19 @@ async function init() {
   let subscribeSeq = 0, youtubeApiRequested = false;
   let lastSeekAt = 0, lastPlayCommandAt = 0, lastCommandRoomPlaying = null;
   let lastLoadAttemptKey = null, lastLoadAttemptAt = 0;
+  // Autoplay resume (mobile): returning to Jam reloads the page, so
+  // this iframe starts with no user gesture and iOS blocks unmuted
+  // autoplay. Play muted first, try to unmute, and let the first
+  // tap anywhere restore sound. Until sound is confirmed, a local
+  // pause is the browser blocking autoplay — never room intent.
+  let gestureSeen = false, audibleConfirmed = false;
+  let mutedResume = false, unmuteBlocked = false, unmuteCheckTimer = null;
+  let lastRecoveryAt = 0;
+  const coarsePointer = () =>
+    Boolean(window.matchMedia?.(LISTENING.autoplay.touchPointerQuery).matches);
+  const playerMuted = () => {
+    try { return Boolean(player?.isMuted?.()); } catch { return false; }
+  };
   let controlsSignature = null, nowMetaSignature = null;
   const markApplyingRemote = (ms = LISTENING.applyingMs) => {
     applyingRemoteUntil = Math.max(applyingRemoteUntil, Date.now() + ms);
@@ -164,6 +177,72 @@ async function init() {
   const knownDuration = () =>
     (playerReady && player?.getVideoData?.().video_id === room?.video_id
       ? player.getDuration?.() : 0) || room?.track_duration_seconds || 0;
+
+  function markAudible() {
+    audibleConfirmed = true;
+    mutedResume = false;
+    clearTimeout(unmuteCheckTimer);
+    updatePlaybackControls();
+    updateSyncVisibility();
+  }
+  function tryUnmute() {
+    if (!playerReady || !room?.is_playing || unmuteBlocked) return;
+    try {
+      player.unMute();
+      player.setVolume(LISTENING.autoplay.resumeVolume);
+    } catch { /* player not ready for volume yet */ }
+    clearTimeout(unmuteCheckTimer);
+    unmuteCheckTimer = setTimeout(() => {
+      if (!room?.is_playing || !playerReady) return;
+      const states = window.YT?.PlayerState;
+      const state = player.getPlayerState?.();
+      if (!states || (state !== states.PLAYING && state !== states.BUFFERING)) return;
+      if (playerMuted()) { mutedResume = true; updatePlaybackControls(); }
+      else markAudible();
+    }, LISTENING.autoplay.unmuteCheckMs);
+  }
+  function prepareAudio(force = false, mutedFirst = false) {
+    if (!playerReady) return;
+    if (!mutedFirst && (force || gestureSeen || audibleConfirmed)) {
+      try {
+        player.unMute();
+        player.setVolume(LISTENING.autoplay.resumeVolume);
+      } catch { /* player not ready for volume yet */ }
+      if (room?.is_playing) mutedResume = false;
+      return;
+    }
+    if (coarsePointer() && room?.is_playing) {
+      try { player.mute(); } catch { /* player not ready yet */ }
+      mutedResume = true;
+    }
+  }
+  // Runs synchronously inside the first tap/keypress on this page:
+  // that gesture is what iOS needs to allow sound again.
+  function resumeAudibleInGesture() {
+    if (!room?.is_playing || !room?.track_url || audibleConfirmed) return;
+    if (!playerReady) { createPlayer(); return; }
+    markApplyingRemote();
+    prepareAudio(true);
+    const duration = knownDuration();
+    const target = duration
+      ? Math.min(expectedPosition(), Math.max(0, duration - 1)) : expectedPosition();
+    if (Math.abs((player.getCurrentTime?.() || 0) - target) >
+        LISTENING.driftThresholdSeconds)
+      player.seekTo(target, true);
+    player.playVideo();
+    tryUnmute();
+    updatePlaybackControls();
+  }
+  const onFirstGesture = (event) => {
+    gestureSeen = true;
+    // Room controls handle their own tap in their click handler;
+    // resuming here too would make Play-then-Pause in one tap.
+    if (event.target?.closest?.("[data-toggle],[data-sync],[data-next],[data-vote-skip]"))
+      return;
+    resumeAudibleInGesture();
+  };
+  document.addEventListener("pointerdown", onFirstGesture, { capture: true, passive: true });
+  document.addEventListener("keydown", onFirstGesture, { capture: true });
 
   async function refreshMyRoom() {
     const { data, error } = await withTimeout(supabase.from(TABLES.listeningRooms)
@@ -662,7 +741,10 @@ async function init() {
       return { playing: false, matchesRoom: !room.is_playing };
     const state = player.getPlayerState?.();
     const states = window.YT.PlayerState;
-    const playing = state === states.PLAYING || state === states.BUFFERING;
+    // Muted autoplay resume is not really playing for this device:
+    // the toggle must say Play (tap = restore sound), not Pause.
+    const playing = (state === states.PLAYING || state === states.BUFFERING) &&
+      !mutedResume;
     return { playing, matchesRoom: playing === Boolean(room.is_playing) };
   }
   const toggleLabel = () =>
@@ -789,7 +871,8 @@ async function init() {
       const duration = player.getDuration?.() || room.track_duration_seconds || 0;
       const target = duration ? Math.min(expectedPosition(), Math.max(0, duration - 1)) : expectedPosition();
       const drift = Math.abs((player.getCurrentTime?.() || 0) - target);
-      syncNeeded = !stateMatches || drift > LISTENING.driftThresholdSeconds;
+      syncNeeded = !stateMatches || drift > LISTENING.driftThresholdSeconds ||
+        (mutedResume && room.is_playing);
     }
     if (btn && !btn.disabled) btn.hidden = !syncNeeded;
   }
@@ -1320,6 +1403,37 @@ async function init() {
             const current = player.getCurrentTime?.() || 0;
             const atRoomPosition =
               Math.abs(current - expectedPosition()) <= LISTENING.driftThresholdSeconds;
+            if (event.data === states.PLAYING && room.is_playing) {
+              if (!playerMuted()) markAudible();
+              else {
+                mutedResume = true;
+                if (!gestureSeen) tryUnmute();
+                updatePlaybackControls();
+              }
+              if (atRoomPosition) { playerSettled = true; applyingRemoteUntil = 0; }
+              return;
+            }
+            if (event.data === states.PAUSED && room.is_playing &&
+                !audibleConfirmed) {
+              // Browser blocked autoplay/unmute on this page. That
+              // is not user intent: never pause the room for it.
+              // Resume muted in sync instead (cooldown-gated so a
+              // stubborn player cannot event-loop).
+              if (!gestureSeen && mutedResume) unmuteBlocked = true;
+              if (coarsePointer()) mutedResume = true;
+              const nowMs = Date.now();
+              if (nowMs - lastRecoveryAt >= LISTENING.autoplay.recoveryCooldownMs) {
+                lastRecoveryAt = nowMs;
+                lastPlayCommandAt = nowMs;
+                lastCommandRoomPlaying = true;
+                markApplyingRemote();
+                prepareAudio(false, true);
+                if (!atRoomPosition) player.seekTo(expectedPosition(), true);
+                player.playVideo();
+              }
+              updatePlaybackControls();
+              return;
+            }
             if (event.data === states.PLAYING || event.data === states.PAUSED) {
               const matchesRoom = event.data === states.PLAYING
                 ? room.is_playing : !room.is_playing;
@@ -1385,8 +1499,10 @@ async function init() {
     loadedVideoKey = currentVideoKey();
     playerSettled = false;
     markApplyingRemote(LISTENING.playerSettleGraceMs);
-    if (room.is_playing)
+    if (room.is_playing) {
+      prepareAudio(force);
       player.loadVideoById({ videoId: room.video_id, startSeconds: expectedPosition() });
+    }
     else
       player.cueVideoById({ videoId: room.video_id, startSeconds: room.position_seconds || 0 });
   }
@@ -1406,6 +1522,7 @@ async function init() {
     if (stateMatches && drift <= LISTENING.driftThresholdSeconds) {
       playerSettled = true;
       applyingRemoteUntil = 0;
+      if (mutedResume && room.is_playing && !gestureSeen) tryUnmute();
       if (!force) return; // already synced: do not poke the player
     }
     // Let buffering/loading finish. Seeking a buffering player
@@ -1441,7 +1558,8 @@ async function init() {
     if (commandNeeded && commandAllowed) {
       lastPlayCommandAt = nowMs;
       lastCommandRoomPlaying = room.is_playing;
-      if (room.is_playing) player.playVideo(); else player.pauseVideo();
+      if (room.is_playing) { prepareAudio(force); player.playVideo(); }
+      else player.pauseVideo();
     }
     updatePlaybackControls();
   }
@@ -1492,7 +1610,12 @@ async function init() {
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
-    if (room) { void heartbeatMember(); void refreshMembers(); if (room.track_url) void resyncRoom(); }
+    if (room) {
+      void heartbeatMember(); void refreshMembers();
+      // Back in the app: resume if the browser paused us while away.
+      if (room.is_playing && room.track_url && !localPlayback().playing) syncPlayer();
+      if (room.track_url) void resyncRoom();
+    }
     else void refreshLobby();
   });
   window.addEventListener("focus", () => { if (!room) void refreshLobby(); });

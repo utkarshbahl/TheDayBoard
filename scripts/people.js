@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { TABLES, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-jambar328";
+import { ensureUsername } from "./username-gate.js?v=20261222-jamresume329";
 
 const form = document.querySelector("#peopleSearchForm");
 if (form) {

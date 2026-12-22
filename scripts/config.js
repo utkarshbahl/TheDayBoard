@@ -391,6 +391,19 @@ export const LISTENING = {
   // them gone after ~3 missed beats so chips + vote-skip
   // denominator drop within seconds, not minutes.
   memberStaleMs: 35 * 1000,
+  // Mobile autoplay: switching sections is a full page load, so the
+  // new YouTube iframe has no user gesture on that page and iOS
+  // blocks unmuted autoplay (the song sits paused). Resume muted
+  // first (allowed inline), try to unmute, and if the browser
+  // refuses, the first tap anywhere on the page restores sound
+  // synchronously inside that tap. A local autoplay pause must
+  // never be written back as a room pause.
+  autoplay: {
+    touchPointerQuery: "(pointer: coarse)",
+    resumeVolume: 100,
+    unmuteCheckMs: 700,
+    recoveryCooldownMs: 1000,
+  },
   // Handy bar shown on other sections while in a room (right-side
   // vertical bar centred like the left rail on desktop, above the
   // dock on mobile).

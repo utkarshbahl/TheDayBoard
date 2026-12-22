@@ -271,7 +271,21 @@
   background: var(--sky);
   color: var(--sky-ink);
 }
-.jam-bar-art iframe,
+/* Zoom the 16:9 video to cover the circular art: a square iframe
+   letterboxes it with black bars, so size the iframe to the video
+   ratio, centre it, and let the circle crop the sides. Thumbnails
+   carry baked-in bars, so zoom those past them the same way. */
+.jam-bar-art iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--jam-art-video-width);
+  max-width: none;
+  height: var(--jam-art-size);
+  border: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
 .jam-bar-art img {
   position: absolute;
   inset: 0;
@@ -279,6 +293,7 @@
   height: 100%;
   border: 0;
   object-fit: cover;
+  transform: scale(var(--jam-art-thumb-zoom));
   pointer-events: none;
 }
 .jam-bar-art-icon {
