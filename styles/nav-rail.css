@@ -64,13 +64,16 @@
   bottom: var(--toast-inset);
   z-index: var(--z-toast);
   display: grid;
-  width: min(var(--toast-width),calc(100vw - (2 * var(--toast-inset))));
+  justify-items: end;
+  width: fit-content;
+  max-width: min(var(--toast-width),calc(100vw - (2 * var(--toast-inset))));
   gap: var(--space-2);
   pointer-events: none;
 }
-/* One centred row: copy | Open | dismiss all share the toast centre line.
+/* Compact fit-content row: copy | dismiss share the toast centre line.
    The Open link stretches over the whole toast (see ::after), so pressing
-   anywhere on the popup opens the message; dismiss sits above that layer. */
+   anywhere on the popup opens the message; dismiss sits above that layer.
+   No fixed width: a short message must not leave a long empty run to ×. */
 .dayboard-message-toast {
   position: relative;
   display: flex;
@@ -88,7 +91,8 @@
   cursor: pointer;
   animation: dayboard-message-toast-in var(--motion-base) var(--ease-out) both;
 }
-.dayboard-message-toast-copy { display: grid; min-width: 0; flex: 1 1 auto; gap: var(--space-1); }
+.dayboard-message-toast:focus-within { outline: var(--border-width-2) solid var(--accent); outline-offset: var(--size-2); }
+.dayboard-message-toast-copy { display: grid; min-width: 0; flex: 0 1 auto; gap: var(--space-1); }
 .dayboard-message-toast-copy strong { font-size: var(--toast-title-size); line-height: var(--toast-body-leading); }
 .dayboard-message-toast-copy span {
   display: -webkit-box;

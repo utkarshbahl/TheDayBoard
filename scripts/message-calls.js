@@ -1,5 +1,5 @@
 import { TABLES, CHANNELS, CALLS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-surround346";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-calllog347";
 
 // Voice/video calls, global across the whole signed-in website:
 // nav.js mounts this on every page so an incoming call rings wherever
@@ -93,6 +93,11 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   let outgoingCandidates = [];
   let ringTimer = null;
   let connectTimer = null;
+  let iceRestartTimer = null;
+  let iceRestartAttempts = 0;
+  let iceRestartInFlight = false;
+  let awaitingRestartRemote = false;
+  let lastIceRestartAt = 0;
   let startedAt = null;
   let durationTimer = null;
   let finishing = false;
@@ -268,9 +273,14 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   const cleanupMedia = () => {
     if (ringTimer) window.clearTimeout(ringTimer);
     if (connectTimer) window.clearTimeout(connectTimer);
+    if (iceRestartTimer) window.clearTimeout(iceRestartTimer);
     if (durationTimer) window.clearInterval(durationTimer);
     if (qualityTimer) window.clearInterval(qualityTimer);
-    ringTimer = connectTimer = durationTimer = qualityTimer = null;
+    ringTimer = connectTimer = iceRestartTimer = durationTimer = qualityTimer = null;
+    iceRestartAttempts = 0;
+    iceRestartInFlight = false;
+    awaitingRestartRemote = false;
+    lastIceRestartAt = 0;
     stopRingtone();
     screenStream?.getTracks().forEach((track) => track.stop());
     screenStream = null;
@@ -286,6 +296,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       peerConnection.onicecandidate = null;
       peerConnection.ontrack = null;
       peerConnection.onconnectionstatechange = null;
+      peerConnection.oniceconnectionstatechange = null;
       peerConnection.close();
       peerConnection = null;
     }
@@ -344,7 +355,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
 
   const applyCandidate = async (payload) => {
     if (!peerConnection) return;
-    if (!peerConnection.remoteDescription) {
+    if (!peerConnection.remoteDescription || awaitingRestartRemote) {
       pendingCandidates.push(payload);
       return;
     }
@@ -353,6 +364,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   };
 
   const flushCandidates = async () => {
+    awaitingRestartRemote = false;
     const queued = pendingCandidates;
     pendingCandidates = [];
     for (const payload of queued) {
@@ -361,8 +373,132 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     }
   };
 
+  const sendFeatureSignal = async (payload) => {
+    if (!call?.id) return;
+    const { error } = await supabase.from(TABLES.directCallSignals).insert({
+      call_id: call.id,
+      sender_id: session.user.id,
+      kind: "feature",
+      payload,
+    });
+    if (error) console.error("Call signal could not be sent.", error);
+  };
+
+  // ICE restart: a call stuck on "Connecting…" (strict NAT, network
+  // switch, dead candidate pair) renegotiates fresh candidates —
+  // including the TURN relay — instead of sitting there until the
+  // connect timeout. Only the caller offers, so there is no glare;
+  // the callee asks the caller to restart. Bounded attempts, then
+  // the call honestly ends as failed.
+  const doIceRestart = async () => {
+    if (!call || call.status !== "accepted" || !peerConnection || finishing) return;
+    if (peerConnection.connectionState === "connected") return;
+    if (iceRestartAttempts >= CALLS.iceRestartMaxAttempts) {
+      await finishCall("failed", labels.failed);
+      return;
+    }
+    iceRestartAttempts += 1;
+    iceRestartInFlight = true;
+    awaitingRestartRemote = true;
+    els.state.textContent = startedAt ? els.state.textContent : labels.reconnecting;
+    try {
+      const offer = await peerConnection.createOffer({ iceRestart: true });
+      await peerConnection.setLocalDescription(offer);
+      await sendFeatureSignal({ feature: "ice-restart-offer", offer: { type: offer.type, sdp: offer.sdp } });
+    } catch (error) {
+      console.error("Call ICE restart could not be offered.", error);
+      iceRestartInFlight = false;
+      awaitingRestartRemote = false;
+    }
+  };
+  const requestIceRestart = () => {
+    if (!call || call.status !== "accepted" || finishing) return;
+    // ICE + connection "failed" usually fire together for one failure.
+    if (Date.now() - lastIceRestartAt < CALLS.iceRestartGraceMs) return;
+    lastIceRestartAt = Date.now();
+    if (peerConnection?.connectionState === "connected") return;
+    if (call.caller_id === session.user.id) {
+      void doIceRestart();
+    } else if (iceRestartAttempts < CALLS.iceRestartMaxAttempts) {
+      iceRestartAttempts += 1;
+      els.state.textContent = startedAt ? els.state.textContent : labels.reconnecting;
+      void sendFeatureSignal({ feature: "ice-restart-request" });
+    } else {
+      void finishCall("failed", labels.failed);
+    }
+  };
+  const scheduleIceWatchdog = (delayMs = CALLS.iceRestartAfterMs) => {
+    if (connectTimer) window.clearTimeout(connectTimer);
+    connectTimer = window.setTimeout(() => {
+      if (!call || call.status !== "accepted" || finishing) return;
+      if (peerConnection?.connectionState === "connected") return;
+      if (iceRestartAttempts >= CALLS.iceRestartMaxAttempts) {
+        void finishCall("failed", labels.failed);
+        return;
+      }
+      requestIceRestart();
+      scheduleIceWatchdog();
+    }, delayMs);
+  };
+  const handleFeatureSignal = async (payload) => {
+    if (!payload?.feature || !call || !peerConnection) return;
+    if (payload.feature === "camera") {
+      setRemoteCameraOff(payload.enabled === false);
+      return;
+    }
+    if (payload.feature === "ice-restart-request") {
+      if (call.caller_id === session.user.id) await doIceRestart();
+      return;
+    }
+    if (payload.feature === "ice-restart-offer" && payload.offer) {
+      awaitingRestartRemote = true;
+      try {
+        await peerConnection.setRemoteDescription(payload.offer);
+        await flushCandidates();
+        const answer = await peerConnection.createAnswer();
+        await peerConnection.setLocalDescription(answer);
+        await sendFeatureSignal({ feature: "ice-restart-answer", answer: { type: answer.type, sdp: answer.sdp } });
+      } catch (error) {
+        console.error("Call ICE restart offer could not be answered.", error);
+        awaitingRestartRemote = false;
+      }
+      return;
+    }
+    if (payload.feature === "ice-restart-answer" && payload.answer) {
+      try {
+        await peerConnection.setRemoteDescription(payload.answer);
+        iceRestartInFlight = false;
+        await flushCandidates();
+      } catch (error) {
+        console.error("Call ICE restart answer could not be applied.", error);
+        iceRestartInFlight = false;
+        awaitingRestartRemote = false;
+      }
+    }
+  };
+  const handleSignal = async (signal) => {
+    if (signal.kind === "candidate") await applyCandidate(signal.payload);
+    else if (signal.kind === "feature") await handleFeatureSignal(signal.payload);
+  };
+
+  const iceServersForCall = () => {
+    if (features.turnRelay) return CALLS.iceServers;
+    return CALLS.iceServers
+      .map((server) => ({
+        ...server,
+        urls: (Array.isArray(server.urls) ? server.urls : [server.urls])
+          .filter((url) => !url.startsWith("turn:") && !url.startsWith("turns:")),
+      }))
+      .filter((server) => server.urls.length);
+  };
+
   const createPeerConnection = () => {
-    const pc = new RTCPeerConnection({ iceServers: CALLS.iceServers });
+    const pc = new RTCPeerConnection({
+      iceServers: iceServersForCall(),
+      iceCandidatePoolSize: CALLS.iceCandidatePoolSize,
+      bundlePolicy: "max-bundle",
+      rtcpMuxPolicy: "require",
+    });
     peerConnection = pc;
     remoteStream = new MediaStream();
     els.remoteAudio.srcObject = remoteStream;
@@ -386,7 +522,12 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       if (!call || pc !== peerConnection) return;
       if (pc.connectionState === "connected") {
         if (connectTimer) window.clearTimeout(connectTimer);
+        if (iceRestartTimer) window.clearTimeout(iceRestartTimer);
         connectTimer = null;
+        iceRestartTimer = null;
+        iceRestartAttempts = 0;
+        iceRestartInFlight = false;
+        awaitingRestartRemote = false;
         if (!startedAt) {
           startedAt = Date.now();
           tickDuration();
@@ -395,9 +536,24 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
           qualityTimer = window.setInterval(() => void pollQuality(), CALLS.qualityPollMs);
         }
       } else if (pc.connectionState === "failed") {
-        void finishCall("failed", labels.failed);
+        requestIceRestart();
+        scheduleIceWatchdog();
       } else if (pc.connectionState === "disconnected") {
-        els.state.textContent = labels.connecting;
+        if (!startedAt) els.state.textContent = labels.reconnecting;
+        if (iceRestartTimer) window.clearTimeout(iceRestartTimer);
+        iceRestartTimer = window.setTimeout(() => {
+          if (pc === peerConnection && pc.connectionState !== "connected") {
+            requestIceRestart();
+            scheduleIceWatchdog();
+          }
+        }, CALLS.iceRestartGraceMs);
+      }
+    };
+    pc.oniceconnectionstatechange = () => {
+      if (!call || pc !== peerConnection) return;
+      if (pc.iceConnectionState === "failed") {
+        requestIceRestart();
+        scheduleIceWatchdog();
       }
     };
     return pc;
@@ -453,14 +609,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     }
   };
 
-  const armConnectTimeout = () => {
-    if (connectTimer) window.clearTimeout(connectTimer);
-    connectTimer = window.setTimeout(() => {
-      if (call && peerConnection?.connectionState !== "connected") {
-        void finishCall("failed", labels.failed);
-      }
-    }, CALLS.connectTimeoutMs);
-  };
+  const armConnectTimeout = () => scheduleIceWatchdog();
 
   const startCall = async (kind) => {
     if (!enabled || !conversation?.peer_id || call) return;
@@ -502,7 +651,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
         .eq("call_id", call.id)
         .neq("sender_id", session.user.id)
         .order("id", { ascending: true });
-      for (const signal of signals || []) { if (signal.kind === "candidate") await applyCandidate(signal.payload); else if (signal.payload?.feature === "camera") setRemoteCameraOff(signal.payload.enabled === false); }
+      for (const signal of signals || []) await handleSignal(signal);
       ringTimer = window.setTimeout(() => {
         if (call?.status === "ringing") void finishCall("missed", labels.noAnswer);
       }, CALLS.ringTimeoutMs);
@@ -549,7 +698,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
         .eq("call_id", incoming.id)
         .neq("sender_id", session.user.id)
         .order("id", { ascending: true });
-      for (const signal of signals || []) { if (signal.kind === "candidate") await applyCandidate(signal.payload); else if (signal.payload?.feature === "camera") setRemoteCameraOff(signal.payload.enabled === false); }
+      for (const signal of signals || []) await handleSignal(signal);
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
       const { error } = await updateCallStatus("accepted", {
@@ -618,7 +767,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
           .eq("call_id", row.id)
           .neq("sender_id", session.user.id)
           .order("id", { ascending: true });
-        for (const signal of signals || []) { if (signal.kind === "candidate") await applyCandidate(signal.payload); else if (signal.payload?.feature === "camera") setRemoteCameraOff(signal.payload.enabled === false); }
+        for (const signal of signals || []) await handleSignal(signal);
         armConnectTimeout();
       } catch (error) {
         console.error("Call answer could not be applied.", error);
@@ -654,10 +803,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     els.camera.textContent = track.enabled ? labels.cameraOff : labels.cameraOn;
     els.camera.setAttribute("aria-pressed", String(!track.enabled));
     els.localVideo.hidden = !track.enabled;
-    if (call?.id) void supabase.from(TABLES.directCallSignals).insert({
-      call_id: call.id, sender_id: session.user.id, kind: "feature",
-      payload: { feature: "camera", enabled: track.enabled },
-    });
+    if (call?.id) void sendFeatureSignal({ feature: "camera", enabled: track.enabled });
   });
 
 
@@ -743,10 +889,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       syncFlipVisibility();
       track.addEventListener("ended", () => void stopScreenShare(), { once: true });
       // Admin usage stat only; no screen content ever touches the server.
-      void supabase.from(TABLES.directCallSignals).insert({
-        call_id: call.id, sender_id: session.user.id, kind: "feature",
-        payload: { feature: "screen_share" },
-      });
+      void sendFeatureSignal({ feature: "screen_share" });
     } catch (error) {
       cameraTrackBeforeShare = null;
       if (error?.name !== "NotAllowedError") setStatus(labels.screenShareFailed);
@@ -777,11 +920,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: TABLES.directCalls }, ({ new: row }) => void handleCallRow(row))
     .on("postgres_changes", { event: "INSERT", schema: "public", table: TABLES.directCallSignals }, ({ new: signal }) => {
       if (call && signal.call_id === call.id && signal.sender_id !== session.user.id) {
-        if (signal.kind === "feature" && signal.payload?.feature === "camera") {
-          setRemoteCameraOff(signal.payload.enabled === false);
-        } else if (signal.kind === "candidate") {
-          void applyCandidate(signal.payload);
-        }
+        void handleSignal(signal);
       }
     })
     .subscribe((channelStatus) => {
@@ -798,12 +937,14 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       SITE_SETTING_KEYS.privateMessageCallsEnabled,
       SITE_SETTING_KEYS.privateMessageCallScreenShareEnabled,
       SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled,
+      SITE_SETTING_KEYS.privateMessageCallTurnEnabled,
     ]);
     const settings = Object.fromEntries((data || []).map((row) => [row.key, row.value]));
     if (settings[SITE_SETTING_KEYS.privateMessagesEnabled] === "false"
       || settings[SITE_SETTING_KEYS.privateMessageCallsEnabled] === "false") enabled = false;
     features.screenShare = settings[SITE_SETTING_KEYS.privateMessageCallScreenShareEnabled] !== "false";
     features.ringtone = settings[SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled] !== "false";
+    features.turnRelay = settings[SITE_SETTING_KEYS.privateMessageCallTurnEnabled] !== "false";
     if (!features.ringtone) stopRingtone();
     syncButtons();
   })();

@@ -73,6 +73,7 @@ export const CHANNELS = {
   directMessageReadReceipts: "direct-message-read-receipts",
   directMessagesLive: "direct-messages-live",
   directCallsLive: "direct-calls-live",
+  directCallLogsLive: "direct-call-logs-live",
   peopleUnreadMessageCount: "people-unread-message-count",
   splitShared: "split-shared",
 };
@@ -182,6 +183,8 @@ export const SITE_SETTING_KEYS = {
   privateMessageCallsEnabled: "private_message_calls_enabled",
   privateMessageCallScreenShareEnabled: "private_message_call_screen_share_enabled",
   privateMessageCallRingtoneEnabled: "private_message_call_ringtone_enabled",
+  privateMessageCallLogEnabled: "private_message_call_log_enabled",
+  privateMessageCallTurnEnabled: "private_message_call_turn_enabled",
   privateMessageAttachmentMaxBytes: "private_message_attachment_max_bytes",
   privateMessageAttachmentMimeTypes: "private_message_attachment_mime_types",
   privateMessageAttachmentUrlTtlSeconds: "private_message_attachment_url_ttl_seconds",
@@ -675,25 +678,44 @@ export const MESSAGES = {
     attachmentUrlTtlMaxSeconds: 604800,
   },
 };
-// Voice/video calls in Messages (WebRTC peer-to-peer; Supabase rows
-// carry offer/answer + ICE candidates only, media never touches the
-// server). STUN only: no TURN relay is configured, so calls between
-// some strict NATs may fail to connect and end as "failed".
+// Voice/video calls in Messages (WebRTC; Supabase rows carry
+// offer/answer + ICE candidates only). Media is peer-to-peer when a
+// direct path exists. The free public Open Relay TURN entries below
+// are only a fallback for strict NAT/firewall pairs: shared public
+// credentials, no SLA, and the provider can rate-limit/revoke them,
+// so Admin can switch the relay off. A private TURN account would
+// replace those entries; no paid service is assumed here.
 export const CALLS = {
   ringTimeoutMs: 45000,
   connectTimeoutMs: 30000,
+  iceCandidatePoolSize: 4,
+  iceRestartAfterMs: 8000,
+  iceRestartGraceMs: 5000,
+  iceRestartMaxAttempts: 2,
+  logPageSize: 50,
+  terminalStatuses: ["declined", "cancelled", "missed", "ended", "failed"],
   qualityPollMs: 3000,
   qualityWeakRttMs: 400,
   qualityWeakLossRatio: 0.08,
   ringtone: { frequencyHz: 880, beepMs: 700, gapMs: 1300, gain: 0.04, vibratePattern: [350, 250, 350] },
-  featureDefaults: { screenShare: true, ringtone: true },
+  featureDefaults: { screenShare: true, ringtone: true, turnRelay: true },
   // Flip camera only where a front/rear pair can actually exist: a
   // coarse-pointer (touch) device reporting both facing modes, or —
   // where capabilities are unavailable — more than one camera. A
   // laptop's single webcam (or extra USB cams) never shows it.
   flipCamera: { coarsePointerQuery: "(pointer: coarse)", facingModes: ["user", "environment"] },
   iceServers: [
-    { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
+    { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302", "stun:stun.cloudflare.com:3478"] },
+    {
+      urls: [
+        "turn:openrelay.metered.ca:80",
+        "turn:openrelay.metered.ca:443",
+        "turn:openrelay.metered.ca:443?transport=tcp",
+        "turns:openrelay.metered.ca:443?transport=tcp",
+      ],
+      username: "openrelayproject",
+      credential: "openrelayproject",
+    },
   ],
   media: {
     audio: { echoCancellation: true, noiseSuppression: true },
@@ -736,12 +758,29 @@ export const CALLS = {
     permissionBlocked: "Microphone/camera is blocked for this site. Allow it in your browser site settings, then try again.",
     noDevice: "No microphone/camera found on this device.",
     unsupported: "Calls are not supported in this browser.",
+    reconnecting: "Reconnecting…",
+  },
+  logLabels: {
+    incomingVoice: "Incoming voice call",
+    incomingVideo: "Incoming video call",
+    outgoingVoice: "Outgoing voice call",
+    outgoingVideo: "Outgoing video call",
+    missedVoice: "Missed voice call",
+    missedVideo: "Missed video call",
+    declinedVoice: "Voice call declined",
+    declinedVideo: "Video call declined",
+    cancelledVoice: "Cancelled voice call",
+    cancelledVideo: "Cancelled video call",
+    noAnswerVoice: "Voice call · No answer",
+    noAnswerVideo: "Video call · No answer",
+    failedVoice: "Voice call could not connect",
+    failedVideo: "Video call could not connect",
   },
   adminStats: [
     ["total", "Calls total"], ["today", "Calls today"], ["live", "Calls live"],
     ["voice", "Voice calls"], ["video", "Video calls"], ["answered", "Answered"],
     ["missedOrDeclined", "Missed / declined"], ["avgSeconds", "Avg seconds"],
-    ["screenShares", "Screen shares"],
+    ["screenShares", "Screen shares"], ["callLogs", "Call logs in chat"],
   ],
 };
 // Firebase client config (public web config, already shipped in the

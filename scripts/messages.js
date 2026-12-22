@@ -1,9 +1,9 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-surround346";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-surround346";
-import { TABLES, TIMEOUTS, MESSAGES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-surround346";
-import { initMessageCalls } from "./message-calls.js?v=20261222-surround346";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-calllog347";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-calllog347";
+import { TABLES, TIMEOUTS, MESSAGES, CALLS, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
+import { ensureUsername } from "./username-gate.js?v=20261222-calllog347";
+import { initMessageCalls } from "./message-calls.js?v=20261222-calllog347";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -838,12 +838,82 @@ if (list) {
     return createMessageSeparator("message-date-separator", label);
   };
   const appendMessageWithDate = (container, message, bubble) => {
-    const lastMessage = [...container.querySelectorAll(".message-bubble")].pop();
-    const lastTimestamp = lastMessage?.querySelector("time")?.dateTime;
+    const lastItem = [...container.querySelectorAll(".message-bubble,.message-call-log")].pop();
+    const lastTimestamp = lastItem?.querySelector("time")?.dateTime;
     if (!lastTimestamp || getMessageDateKey(lastTimestamp) !== getMessageDateKey(message.created_at)) {
       container.append(createDateSeparator(message.created_at));
     }
     container.append(bubble);
+  };
+  // Call history lives in the chat timeline itself: answered calls
+  // with duration, plus missed/declined/cancelled/failed, for both
+  // people. Rows come from direct_calls (participant-only RLS), so
+  // no extra message row is written when a call ends.
+  const callLogTimestamp = (call) => call.ended_at || call.created_at;
+  const formatCallDuration = (call) => {
+    if (!call.answered_at || !call.ended_at) return "";
+    const seconds = Math.max(0, Math.round((Date.parse(call.ended_at) - Date.parse(call.answered_at)) / 1000));
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const rest = String(seconds % 60).padStart(2, "0");
+    return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`;
+  };
+  const createCallLog = (call) => {
+    const outgoing = call.caller_id === session.user.id;
+    const kind = call.kind === "video" ? "Video" : "Voice";
+    const labels = CALLS.logLabels;
+    let label;
+    if (call.status === "ended" && call.answered_at) {
+      label = labels[`${outgoing ? "outgoing" : "incoming"}${kind}`];
+      const duration = formatCallDuration(call);
+      if (duration) label = `${label} · ${duration}`;
+    } else if (call.status === "declined") {
+      label = labels[`declined${kind}`];
+    } else if (call.status === "cancelled") {
+      label = outgoing ? labels[`cancelled${kind}`] : labels[`missed${kind}`];
+    } else if (call.status === "missed") {
+      label = outgoing ? labels[`noAnswer${kind}`] : labels[`missed${kind}`];
+    } else {
+      label = labels[`failed${kind}`];
+    }
+    const article = document.createElement("article");
+    article.className = "message-call-log";
+    article.dataset.callId = String(call.id);
+    article.dataset.status = call.status;
+    const text = document.createElement("strong");
+    text.textContent = label;
+    const time = document.createElement("time");
+    time.dateTime = callLogTimestamp(call);
+    time.textContent = new Date(time.dateTime).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
+    article.append(text, time);
+    return article;
+  };
+  const syncCallLogs = (calls) => {
+    let added = false;
+    const existing = new Set([...thread.querySelectorAll(".message-call-log")].map((node) => node.dataset.callId));
+    [...calls].sort((a, b) => Date.parse(callLogTimestamp(a)) - Date.parse(callLogTimestamp(b))).forEach((call) => {
+      if (existing.has(String(call.id))) return;
+      const node = createCallLog(call);
+      const timestamp = Date.parse(callLogTimestamp(call));
+      const timeline = [...thread.querySelectorAll(".message-bubble[data-message-id],.message-call-log")];
+      const next = timeline.find((item) => Date.parse(item.querySelector("time")?.dateTime) > timestamp);
+      const previous = [...timeline].reverse().find((item) => Date.parse(item.querySelector("time")?.dateTime) <= timestamp);
+      const needsSeparator = !previous
+        || getMessageDateKey(previous.querySelector("time").dateTime) !== getMessageDateKey(callLogTimestamp(call));
+      if (next) {
+        const beforeNext = next.previousElementSibling;
+        const nextAlreadySeparated = beforeNext?.classList.contains("message-date-separator")
+          && getMessageDateKey(callLogTimestamp(call)) === getMessageDateKey(next.querySelector("time").dateTime);
+        if (needsSeparator && !nextAlreadySeparated) next.before(createDateSeparator(callLogTimestamp(call)));
+        next.before(node);
+      } else {
+        if (needsSeparator) thread.append(createDateSeparator(callLogTimestamp(call)));
+        thread.append(node);
+      }
+      existing.add(String(call.id));
+      added = true;
+    });
+    return added;
   };
   const loadOlderMessages = async () => {
     if (!currentId || !hasOlderMessages || loadingOlder || !oldestLoadedAt) return;
@@ -907,18 +977,37 @@ if (list) {
     const isSameConversation = renderedConversationId === conversationId;
     const wasAtBottom = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 48;
     const cutoff = new Date(Date.now() - messageRetentionDays * 86400000).toISOString();
-    const [messagesResult, conversationResult] = await Promise.all([
+    const [messagesResult, conversationResult, callsResult] = await Promise.all([
       supabase.from(TABLES.directMessages).select("id,sender_id,body,created_at,edited_at,deleted_at,reply_to_id,attachment_path,attachment_name,attachment_type,attachment_size").eq("conversation_id", conversationId).gte("created_at", cutoff).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(messagePageSize),
       supabase.from(TABLES.directConversations).select("user_one,user_two,last_read_one_at,last_read_two_at").eq("id", conversationId).maybeSingle(),
+      messageFeatures.callLog === false
+        ? Promise.resolve({ data: [], error: null })
+        : supabase.from(TABLES.directCalls)
+          .select("id,caller_id,callee_id,kind,status,created_at,answered_at,ended_at")
+          .eq("conversation_id", conversationId)
+          .in("status", CALLS.terminalStatuses)
+          .gte("created_at", cutoff)
+          .order("created_at", { ascending: false })
+          .limit(CALLS.logPageSize),
     ]);
     if (messagesResult.error) { status.textContent = `Could not load messages: ${messagesResult.error.message}`; return; }
     if (conversationResult.error) {
       console.error("Could not load the conversation read receipt.", conversationResult.error);
     }
+    if (callsResult.error) {
+      console.error("Could not load call history.", callsResult.error);
+    }
     if (currentId !== conversationId) return;
     const messageRows = messagesResult.data ?? [];
     await Promise.all([loadMessageAttachments(messageRows), loadReplyContexts(messageRows)]);
     const messages = messageRows.reverse();
+    // Only call logs inside the loaded message window: an older call
+    // above a full page of newer messages would look out of context.
+    const callLogs = (callsResult.data || [])
+      .filter((call) => messages.length < messagePageSize
+        || !messages[0]
+        || Date.parse(callLogTimestamp(call)) >= Date.parse(messages[0].created_at))
+      .sort((a, b) => Date.parse(callLogTimestamp(a)) - Date.parse(callLogTimestamp(b)));
     hasOlderMessages = messages.length === messagePageSize;
     if (!isSameConversation) { oldestLoadedAt = messages[0]?.created_at || null; oldestLoadedId = messages[0]?.id || null; }
     syncOlderButtonVisibility();
@@ -935,16 +1024,24 @@ if (list) {
       const unreadBoundaryId = unreadMessages.length ? String(unreadMessages[0].id) : null;
       const nodes = [];
       let previousDateKey = null;
-      messages.forEach((message) => {
-        const dateKey = getMessageDateKey(message.created_at);
+      const timeline = [
+        ...messages.map((message) => ({ at: message.created_at, message })),
+        ...callLogs.map((call) => ({ at: callLogTimestamp(call), call })),
+      ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+      timeline.forEach((item) => {
+        const dateKey = getMessageDateKey(item.at);
         if (dateKey !== previousDateKey) {
-          nodes.push(createDateSeparator(message.created_at));
+          nodes.push(createDateSeparator(item.at));
           previousDateKey = dateKey;
         }
-        if (String(message.id) === unreadBoundaryId) {
+        if (item.call) {
+          nodes.push(createCallLog(item.call));
+          return;
+        }
+        if (String(item.message.id) === unreadBoundaryId) {
           nodes.push(createMessageSeparator("message-unread-separator", "Unread messages"));
         }
-        nodes.push(createMessageBubble(message, false, peerLastReadAt));
+        nodes.push(createMessageBubble(item.message, false, peerLastReadAt));
       });
       [...thread.querySelectorAll(".message-bubble[data-pending='true']")].forEach((pendingBubble) => {
         const pendingTime = pendingBubble.querySelector("time")?.dateTime;
@@ -1008,13 +1105,14 @@ if (list) {
       const bubble = existingMessages.get(String(message.id));
       if (bubble) setMessageReceipt(bubble, Date.parse(message.created_at) <= peerLastReadAt);
     });
-    if (addedMessage && wasAtBottom) thread.scrollTop = thread.scrollHeight;
-    else if (addedMessage && jumpButton) jumpButton.hidden = false;
+    const addedCallLog = syncCallLogs(callLogs);
+    if ((addedMessage || addedCallLog) && wasAtBottom) thread.scrollTop = thread.scrollHeight;
+    else if ((addedMessage || addedCallLog) && jumpButton) jumpButton.hidden = false;
   };
   if (!session) {
     status.textContent = "Loading…"; // nav guard handles signed-out -> /signin
   } else {
-    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled]);
+    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
     const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
     messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || MESSAGES.defaults.retentionDays);
@@ -1031,6 +1129,7 @@ if (list) {
       conversationDeletion: messageSettings.private_message_conversation_deletion_enabled !== "false",
       inboxSearch: messageSettings.private_message_inbox_search_enabled !== "false",
       calls: messageSettings.private_message_calls_enabled !== "false" && messageSettings.private_messages_enabled !== "false",
+      callLog: messageSettings.private_message_call_log_enabled !== "false",
     };
     attachmentUrlTtlSeconds = Math.max(MESSAGES.defaults.attachmentUrlTtlMinSeconds, Math.min(MESSAGES.defaults.attachmentUrlTtlMaxSeconds, Number(messageSettings.private_message_attachment_url_ttl_seconds) || MESSAGES.defaults.attachmentUrlTtlSeconds));
     const maxAttachmentBytes = Number(messageSettings.private_message_attachment_max_bytes) || MESSAGES.defaults.attachmentMaxBytes;
@@ -1293,11 +1392,24 @@ if (list) {
           console.error(`Read receipt live updates are unavailable (${channelStatus}); periodic refresh remains enabled.`);
         }
       });
+    const callLogChannel = supabase
+      .channel(`${CHANNELS.directCallLogsLive}:${session.user.id}`)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: TABLES.directCalls }, ({ new: call }) => {
+        if (call.conversation_id === currentId && CALLS.terminalStatuses.includes(call.status)) {
+          void renderThread();
+        }
+      })
+      .subscribe((channelStatus) => {
+        if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {
+          console.error(`Call history live updates are unavailable (${channelStatus}); reopening the chat refreshes it.`);
+        }
+      });
     window.addEventListener("pagehide", () => {
       clearTypingDraft();
       if (typingChannel) void supabase.removeChannel(typingChannel);
       void supabase.removeChannel(messageChannel);
       void supabase.removeChannel(readReceiptChannel);
+      void supabase.removeChannel(callLogChannel);
     }, { once: true });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible") {

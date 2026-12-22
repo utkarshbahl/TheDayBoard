@@ -113,6 +113,10 @@
 .message-unread-separator { color: var(--accent); }
 .message-unread-separator::before,.message-unread-separator::after { background: var(--tint-accent-45-line); }
 .message-unread-separator span { font-weight: var(--weight-extrabold); border-color: var(--tint-accent-35); }
+.message-call-log { display: flex; width: fit-content; max-width: 100%; align-items: center; align-self: center; gap: var(--call-log-gap); margin: var(--size-6) 0; padding: var(--call-log-pad-y) var(--call-log-pad-x); border: var(--border-width) solid var(--glass-border-subtle); border-radius: var(--call-log-radius); background: var(--glass-fill); color: var(--muted); font-size: var(--call-log-size); font-weight: var(--weight-bold); text-align: center; }
+.message-call-log strong { color: var(--ink); font-weight: var(--weight-extrabold); overflow-wrap: anywhere; }
+.message-call-log time { flex: 0 0 auto; opacity: var(--opacity-85); font: var(--call-log-time-size) var(--font-mono); white-space: nowrap; }
+.message-call-log[data-status="missed"] strong,.message-call-log[data-status="declined"] strong,.message-call-log[data-status="failed"] strong { color: var(--red); }
 .message-bubble { position: relative; width: fit-content; min-width: 0; max-width: min(calc(88% - var(--size-40)),var(--size-680)); align-self: flex-start; padding: var(--bubble-pad-y) var(--bubble-pad-x); border: 0; border-radius: var(--bubble-radius); background: var(--bubble-theirs-bg); color: var(--bubble-theirs-ink); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .message-bubble.is-mine { align-self: flex-end; border-radius: var(--bubble-radius); background: var(--bubble-mine-bg); color: var(--bubble-mine-ink); }
 .message-bubble.has-image-only { width: fit-content; min-width: 0; }
