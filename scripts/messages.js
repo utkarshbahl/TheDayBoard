@@ -1,9 +1,9 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-callbtn341";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-callbtn341";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-threadset342";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-threadset342";
 import { TABLES, TIMEOUTS, MESSAGES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-callbtn341";
-import { initMessageCalls } from "./message-calls.js?v=20261222-callbtn341";
+import { ensureUsername } from "./username-gate.js?v=20261222-threadset342";
+import { initMessageCalls } from "./message-calls.js?v=20261222-threadset342";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -21,6 +21,8 @@ if (list) {
   const conversationFilter = document.querySelector("#conversationFilter");
   const archiveButton = document.querySelector("#conversationArchive");
   const muteButton = document.querySelector("#conversationMute");
+  const settingsButton = document.querySelector("#threadSettings");
+  const settingsMenu = document.querySelector("#threadSettingsMenu");
   const olderButton = document.querySelector("#loadOlderMessages");
   const jumpButton = document.querySelector("#jumpToLatest");
   const attachmentInput = document.querySelector("#messageAttachment");
@@ -334,6 +336,7 @@ if (list) {
     if (searchTools) searchTools.hidden = messageFeatures.inboxSearch === false;
     if (archiveButton) archiveButton.hidden = messageFeatures.archive === false;
     if (muteButton) muteButton.hidden = messageFeatures.mute === false;
+    if (settingsButton) settingsButton.hidden = messageFeatures.archive === false && messageFeatures.mute === false;
     list.querySelectorAll(".conversation-delete").forEach((button) => { button.hidden = messageFeatures.conversationDeletion === false; });
     const attachLabel = document.querySelector(".attachment-button");
     if (attachLabel) attachLabel.hidden = messageFeatures.attachments === false;
@@ -357,8 +360,23 @@ if (list) {
     }
     applyConversationFilters();
   };
-  archiveButton?.addEventListener("click", () => updateConversationPreference("is_archived", !conversationPreferences.get(currentId)?.is_archived));
-  muteButton?.addEventListener("click", () => updateConversationPreference("is_muted", !conversationPreferences.get(currentId)?.is_muted));
+  const closeSettingsMenu = () => {
+    if (settingsMenu) settingsMenu.hidden = true;
+    settingsButton?.setAttribute("aria-expanded", "false");
+  };
+  settingsButton?.addEventListener("click", () => {
+    if (!settingsMenu) return;
+    settingsMenu.hidden = !settingsMenu.hidden;
+    settingsButton.setAttribute("aria-expanded", String(!settingsMenu.hidden));
+  });
+  document.addEventListener("click", (event) => {
+    if (settingsMenu && !settingsMenu.hidden && !event.target.closest(".thread-settings")) closeSettingsMenu();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeSettingsMenu();
+  });
+  archiveButton?.addEventListener("click", () => { closeSettingsMenu(); void updateConversationPreference("is_archived", !conversationPreferences.get(currentId)?.is_archived); });
+  muteButton?.addEventListener("click", () => { closeSettingsMenu(); void updateConversationPreference("is_muted", !conversationPreferences.get(currentId)?.is_muted); });
   olderButton?.addEventListener("click", () => void loadOlderMessages());
   jumpButton?.addEventListener("click", () => thread.scrollTo({ top: thread.scrollHeight, behavior: "smooth" }));
   thread.addEventListener("scroll", () => {
@@ -563,7 +581,7 @@ if (list) {
         currentId = conversation.conversation_id;
         restoreConversationDraft(currentId);
         const preference = conversationPreferences.get(currentId) || {};
-        archiveButton.disabled = false; muteButton.disabled = false;
+        archiveButton.disabled = false; muteButton.disabled = false; if (settingsButton) settingsButton.disabled = false;
         archiveButton.textContent = preference.is_archived ? "Unarchive" : "Archive";
         muteButton.textContent = preference.is_muted ? "Unmute" : "Mute";
         setTypingConversation(currentId);
@@ -585,7 +603,7 @@ if (list) {
     applyConversationFilters();
     if (currentId && !conversations.some((c) => c.conversation_id === currentId)) currentId = "";
     const activePreference = conversationPreferences.get(currentId) || {};
-    archiveButton.disabled = !currentId; muteButton.disabled = !currentId;
+    archiveButton.disabled = !currentId; muteButton.disabled = !currentId; if (settingsButton) settingsButton.disabled = !currentId;
     archiveButton.textContent = activePreference.is_archived ? "Unarchive" : "Archive";
     muteButton.textContent = activePreference.is_muted ? "Unmute" : "Mute";
     setTypingConversation(currentId);
@@ -881,6 +899,7 @@ if (list) {
       renderedConversationId = null;
       if (archiveButton) archiveButton.disabled = true;
       if (muteButton) muteButton.disabled = true;
+      if (settingsButton) settingsButton.disabled = true;
       if (olderButton) olderButton.hidden = true;
       return;
     }

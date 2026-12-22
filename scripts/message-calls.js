@@ -1,5 +1,5 @@
 import { TABLES, CHANNELS, CALLS, RPCS } from "./config.js";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-callbtn341";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-threadset342";
 
 // Voice/video calls inside a Messages conversation.
 // Media is WebRTC peer-to-peer; Supabase carries only signaling:

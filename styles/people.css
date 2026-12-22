@@ -78,11 +78,15 @@
 .conversation-delete:disabled { opacity: var(--opacity-50); cursor: wait; }
 .empty-conversations { margin: var(--space-2); color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-1-6); }
 .message-thread { display: grid; min-width: 0; min-height: 0; grid-template-rows: auto auto minmax(0,1fr) auto auto auto; overflow: hidden; padding: var(--size-18); }
-.thread-heading { overflow: hidden; padding: var(--size-1) 0 var(--size-14); border-bottom: var(--border-width) solid var(--line); font-size: var(--text-13); font-weight: var(--weight-extrabold); text-overflow: ellipsis; white-space: nowrap; }
+.thread-heading { overflow: visible; padding: var(--size-1) 0 var(--size-14); border-bottom: var(--border-width) solid var(--line); font-size: var(--text-13); font-weight: var(--weight-extrabold); text-overflow: ellipsis; white-space: nowrap; }
 .thread-actions { display: flex; gap: var(--size-6); margin-left: auto; }
 #threadHeading { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
 .thread-actions button,.load-older,.jump-latest { min-height: var(--size-34); padding: 0 var(--size-10); border: var(--border-width) solid var(--line); border-radius:var(--radius-sm); background: var(--glass-fill); color: var(--ink); font: var(--weight-bold) var(--text-10) var(--font-sans); cursor: pointer; }
 .thread-actions button:disabled { opacity: var(--opacity-50); cursor: not-allowed; }
+.thread-settings { position: relative; }
+.thread-settings-menu { position: absolute; z-index: var(--z-raise-2); top: calc(100% + var(--size-6)); right: 0; display: grid; gap: var(--size-4); min-width: var(--size-140); padding: var(--size-6); border: var(--border-width) solid var(--line); border-radius: var(--radius-md); background: var(--glass-fill); box-shadow: var(--glass-shadow); }
+.thread-settings-menu[hidden] { display: none; }
+.thread-settings-menu button { width: 100%; text-align: left; }
 .load-older { justify-self: center; margin: var(--space-2) 0 0; }
 .history-controls { display: flex; min-height: 0; justify-content: center; }
 .jump-latest { position: absolute; z-index: var(--z-raise-2); right: var(--size-28); bottom: var(--size-112); box-shadow: var(--glass-shadow); }
