@@ -1,5 +1,23 @@
 import { supabase } from "./supabase.js";
 import { APP_DOWNLOAD, SITE_SETTING_KEYS, TABLES } from "./config.js";
+import { SITE_SECTIONS } from "./site-sections.js";
+
+
+// Every section explained inside the one About bubble, straight from the
+// central registry so a new section only needs its `about` line there.
+const sectionsHost = document.getElementById("aboutSections");
+for (const section of SITE_SECTIONS) {
+  if (!section.about || !section.path) continue;
+  const row = document.createElement("a");
+  row.className = "about-section-row";
+  row.href = section.path;
+  const name = document.createElement("strong");
+  name.textContent = section.navigation?.label ?? section.verticalNavigation?.label ?? section.quickNavigation?.label ?? section.title;
+  const text = document.createElement("span");
+  text.textContent = section.about;
+  row.append(name, text);
+  sectionsHost.append(row);
+}
 
 const button = document.getElementById("androidApkButton");
 document.getElementById("androidApkNote").textContent = APP_DOWNLOAD.androidNote;

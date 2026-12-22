@@ -13,3 +13,11 @@
 .about-steps{padding-left:var(--space-5)}
 .about-card p+p,.about-steps+p{margin-top:var(--space-3)}
 @media(max-width:700px){.about-page{padding-top:var(--size-28);padding-bottom:var(--size-60)}.about-grid{grid-template-columns:1fr}}
+.about-sections-card{margin-top:var(--size-30)}
+.about-sections{display:grid;gap:var(--space-1)}
+.about-section-row{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-1);padding:var(--space-3) 0;border-top:var(--border-width) solid var(--glass-border);color:inherit;text-decoration:none}
+.about-section-row:first-child{border-top:0}
+.about-section-row strong{font-size:var(--text-base);letter-spacing:var(--tracking-n0-8)}
+.about-section-row span{color:var(--muted);font-size:var(--text-base);line-height:var(--leading-1-6)}
+.about-section-row:hover strong,.about-section-row:focus-visible strong{color:var(--accent)}
+@media(min-width:701px){.about-section-row{grid-template-columns:var(--size-180) minmax(0,1fr);gap:var(--space-5)}}
