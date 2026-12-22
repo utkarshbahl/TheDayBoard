@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-mines361";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-mines361";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-group362";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-group362";
 import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261222-mines361";
-import { ensureUsername } from "./username-gate.js?v=20261222-mines361";
-import { initMessageCalls } from "./message-calls.js?v=20261222-mines361";
-import { fetchAllRows } from "./helpers.js?v=20261222-mines361";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261222-group362";
+import { ensureUsername } from "./username-gate.js?v=20261222-group362";
+import { initMessageCalls } from "./message-calls.js?v=20261222-group362";
+import { fetchAllRows } from "./helpers.js?v=20261222-group362";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -23,6 +23,8 @@ if (list) {
   const conversationFilter = document.querySelector("#conversationFilter");
   const archiveButton = document.querySelector("#conversationArchive");
   const muteButton = document.querySelector("#conversationMute");
+  const groupVoiceButton = document.querySelector("#groupVoiceCall");
+  const groupVideoButton = document.querySelector("#groupVideoCall");
   const settingsButton = document.querySelector("#threadSettings");
   const settingsMenu = document.querySelector("#threadSettingsMenu");
   const olderButton = document.querySelector("#loadOlderMessages");
@@ -338,7 +340,10 @@ if (list) {
     if (searchTools) searchTools.hidden = messageFeatures.inboxSearch === false;
     if (archiveButton) archiveButton.hidden = messageFeatures.archive === false;
     if (muteButton) muteButton.hidden = messageFeatures.mute === false;
-    if (settingsButton) settingsButton.hidden = messageFeatures.archive === false && messageFeatures.mute === false;
+    if (groupVoiceButton) groupVoiceButton.hidden = messageFeatures.groupCalls === false;
+    if (groupVideoButton) groupVideoButton.hidden = messageFeatures.groupCalls === false;
+    if (settingsButton) settingsButton.hidden = messageFeatures.archive === false
+      && messageFeatures.mute === false && messageFeatures.groupCalls === false;
     list.querySelectorAll(".conversation-delete").forEach((button) => { button.hidden = messageFeatures.conversationDeletion === false; });
     const attachLabel = document.querySelector(".attachment-button");
     if (attachLabel) attachLabel.hidden = messageFeatures.attachments === false;
@@ -380,6 +385,8 @@ if (list) {
   });
   archiveButton?.addEventListener("click", () => { closeSettingsMenu(); void updateConversationPreference("is_archived", !conversationPreferences.get(currentId)?.is_archived); });
   muteButton?.addEventListener("click", () => { closeSettingsMenu(); void updateConversationPreference("is_muted", !conversationPreferences.get(currentId)?.is_muted); });
+  groupVoiceButton?.addEventListener("click", closeSettingsMenu);
+  groupVideoButton?.addEventListener("click", closeSettingsMenu);
   olderButton?.addEventListener("click", () => void loadOlderMessages());
   jumpButton?.addEventListener("click", () => thread.scrollTo({ top: thread.scrollHeight, behavior: "smooth" }));
   thread.addEventListener("scroll", () => {
@@ -902,6 +909,29 @@ if (list) {
     return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`;
   };
   const createCallLog = (call) => {
+    if (call.group) {
+      const kind = call.kind === "video" ? "Video" : "Voice";
+      const labels = CALLS.logLabels;
+      let label;
+      if (call.status === "declined") label = labels[`groupDeclined${kind}`];
+      else if (call.status === "missed" || (call.status === "ringing" && call.group_status === "cancelled")) label = labels[`groupMissed${kind}`];
+      else if (call.status === "failed" || call.group_status === "failed") label = labels[`groupFailed${kind}`];
+      else label = labels[`group${kind}`];
+      if (call.participant_peak > 1) label = `${label} · ${call.participant_peak} ${CALLS.labels.groupPeople}`;
+      const duration = formatCallDuration(call);
+      if (duration) label = `${label} · ${duration}`;
+      const article = document.createElement("article");
+      article.className = "message-call-log";
+      article.dataset.callId = String(call.id);
+      article.dataset.status = call.status;
+      const text = document.createElement("strong");
+      text.textContent = label;
+      const time = document.createElement("time");
+      time.dateTime = callLogTimestamp(call);
+      time.textContent = new Date(time.dateTime).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
+      article.append(text, time);
+      return article;
+    }
     const outgoing = call.caller_id === session.user.id;
     const kind = call.kind === "video" ? "Video" : "Voice";
     const labels = CALLS.logLabels;
@@ -958,6 +988,52 @@ if (list) {
     });
     return added;
   };
+  const fetchGroupCallLogs = async (conversationId, peerId) => {
+    if (messageFeatures.callLog === false) return [];
+    const { data, error } = await fetchAllRows((from, to) => supabase
+      .from(TABLES.groupCallParticipants)
+      .select("group_call_id,user_id,invited_by,log_conversation_id,status,created_at,joined_at,left_at,updated_at,group_calls(id,host_id,kind,status,participant_peak,origin_conversation_id,created_at,started_at,ended_at)")
+      .eq("user_id", session.user.id)
+      .order("updated_at", { ascending: false })
+      .range(from, to));
+    if (error) {
+      console.error("Could not load group call history.", error);
+      return [];
+    }
+    return (data || []).flatMap((participant) => {
+      const groupCall = Array.isArray(participant.group_calls)
+        ? participant.group_calls[0]
+        : participant.group_calls;
+      if (!groupCall) return [];
+      const mapped = participant.log_conversation_id === conversationId
+        || (!participant.log_conversation_id
+          && (groupCall.host_id === peerId || participant.invited_by === peerId));
+      const finished = ["declined", "missed", "left", "failed"].includes(participant.status)
+        || ["cancelled", "ended", "failed"].includes(groupCall.status);
+      if (!mapped || !finished) return [];
+      return [{
+        id: `group:${groupCall.id}`,
+        group: true,
+        kind: groupCall.kind,
+        status: participant.status,
+        group_status: groupCall.status,
+        participant_peak: groupCall.participant_peak,
+        created_at: groupCall.created_at,
+        answered_at: participant.joined_at || groupCall.started_at,
+        ended_at: participant.left_at || groupCall.ended_at || participant.updated_at,
+        origin_conversation_id: groupCall.origin_conversation_id,
+        host_id: groupCall.host_id,
+        started_at: groupCall.started_at,
+      }];
+    });
+  };
+  const withoutConvertedDirectLogs = (calls, groupLogs, conversationId) => calls.filter((call) => {
+    if (call.group) return true;
+    return !groupLogs.some((groupLog) => groupLog.origin_conversation_id === conversationId
+      && groupLog.started_at
+      && Date.parse(groupLog.started_at) >= Date.parse(call.created_at)
+      && Date.parse(groupLog.started_at) <= Date.parse(callLogTimestamp(call)) + 5000);
+  });
   const loadOlderMessages = async () => {
     if (!currentId || !hasOlderMessages || loadingOlder || !oldestLoadedAt) return;
     loadingOlder = true; olderButton.disabled = true; olderButton.textContent = "Loading older messages…";
@@ -994,7 +1070,12 @@ if (list) {
         .gte("created_at", older[0].created_at)
         .order("created_at", { ascending: true })
         .range(from, to));
-      if (olderCalls?.length) syncCallLogs(olderCalls);
+      const olderGroupCalls = (await fetchGroupCallLogs(
+        conversationId,
+        conversations.find((item) => item.conversation_id === conversationId)?.peer_id,
+      )).filter((call) => Date.parse(callLogTimestamp(call)) >= Date.parse(older[0].created_at));
+      const combinedOlderCalls = [...withoutConvertedDirectLogs(olderCalls || [], olderGroupCalls, conversationId), ...olderGroupCalls];
+      if (combinedOlderCalls.length) syncCallLogs(combinedOlderCalls);
     }
     oldestLoadedAt = older[0].created_at;
     oldestLoadedId = older[0].id;
@@ -1050,13 +1131,14 @@ if (list) {
     if (callsResult.error) {
       console.error("Could not load call history.", callsResult.error);
     }
+    const groupCallLogs = await fetchGroupCallLogs(conversationId, conversation.peer_id);
     if (currentId !== conversationId) return;
     const messageRows = messagesResult.data ?? [];
     await Promise.all([loadMessageAttachments(messageRows), loadReplyContexts(messageRows)]);
     const messages = messageRows.reverse();
     // Only call logs inside the loaded message window: an older call
     // above a full page of newer messages would look out of context.
-    const callLogs = (callsResult.data || [])
+    const callLogs = [...withoutConvertedDirectLogs(callsResult.data || [], groupCallLogs, conversationId), ...groupCallLogs]
       .filter((call) => messages.length < messagePageSize
         || !messages[0]
         || Date.parse(callLogTimestamp(call)) >= Date.parse(messages[0].created_at))
@@ -1165,7 +1247,7 @@ if (list) {
   if (!session) {
     status.textContent = "Loading…"; // nav guard handles signed-out -> /signin
   } else {
-    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled]);
+    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
     const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
     messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || MESSAGES.defaults.retentionDays);
@@ -1182,6 +1264,9 @@ if (list) {
       conversationDeletion: messageSettings.private_message_conversation_deletion_enabled !== "false",
       inboxSearch: messageSettings.private_message_inbox_search_enabled !== "false",
       calls: messageSettings.private_message_calls_enabled !== "false" && messageSettings.private_messages_enabled !== "false",
+      groupCalls: messageSettings.private_message_calls_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false"
+        && messageSettings.private_message_group_calls_enabled !== "false",
       callLog: messageSettings.private_message_call_log_enabled !== "false",
     };
     attachmentUrlTtlSeconds = Math.max(MESSAGES.defaults.attachmentUrlTtlMinSeconds, Math.min(MESSAGES.defaults.attachmentUrlTtlMaxSeconds, Number(messageSettings.private_message_attachment_url_ttl_seconds) || MESSAGES.defaults.attachmentUrlTtlSeconds));
@@ -1455,6 +1540,12 @@ if (list) {
         if (call.conversation_id === currentId && CALLS.terminalStatuses.includes(call.status)) {
           void renderThread();
         }
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: TABLES.groupCallParticipants }, ({ new: participant }) => {
+        if (participant.user_id === session.user.id && currentId) void renderThread();
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: TABLES.groupCalls }, () => {
+        if (currentId) void renderThread();
       })
       .subscribe((channelStatus) => {
         if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {

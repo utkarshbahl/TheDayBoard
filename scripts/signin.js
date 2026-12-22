@@ -1,8 +1,10 @@
 import { supabase } from "./supabase.js";
-import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js?v=20261222-mines361";
-import "./brand.js?v=20261222-mines361";
-import "./ui-polish.js?v=20261222-mines361";
+import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js?v=20261222-group362";
+import "./brand.js?v=20261222-group362";
+import "./ui-polish.js?v=20261222-group362";
 import { TABLES, SITE_ORIGIN, STORAGE_KEYS, SITE_SETTING_KEYS, resolveInitialTheme } from "./config.js";
+import { initGoogleOneTap, recordSigninStat, rememberLastGoogleAccount, signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261222-group362";
+import { ensureUsername } from "./username-gate.js?v=20261222-group362";
 
 const button = document.querySelector("#googleSignIn");
 const message = document.querySelector("#signinMessage");
@@ -53,15 +55,16 @@ themeToggle?.addEventListener("click", () => {
   applyTheme(nextTheme);
 });
 
-const themeAvailability = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.themeEnabled).maybeSingle();
-if (themeAvailability.error) console.error("Theme availability could not be loaded.", themeAvailability.error);
-if (themeAvailability.data?.value === "false") {
-  applyTheme("light");
-  themeToggle?.setAttribute("hidden", "");
-  try { localStorage.setItem(themeKey, "light"); } catch (error) { console.error("Light theme preference could not be saved.", error); }
-}
+const applyThemeAvailability = (themeAvailability) => {
+  if (themeAvailability.error) console.error("Theme availability could not be loaded.", themeAvailability.error);
+  if (themeAvailability.data?.value === "false") {
+    applyTheme("light");
+    themeToggle?.setAttribute("hidden", "");
+    try { localStorage.setItem(themeKey, "light"); } catch (error) { console.error("Light theme preference could not be saved.", error); }
+  }
+};
 
-const hadOAuthReturn = window.location.hash.includes("access_token") || window.location.search.includes("code=");
+let hadOAuthReturn = window.location.hash.includes("access_token") || window.location.search.includes("code=");
 if (hadOAuthReturn) {
   history.replaceState(null, "", `${window.location.pathname}${requestedReturn ? `?return=${encodeURIComponent(returnPath)}` : ""}`);
 }
@@ -117,10 +120,15 @@ const updateSession = async (session) => {
   if (privacyNote) privacyNote.hidden = true;
   if (profilePreview) profilePreview.hidden = false;
   if (actionsStack) actionsStack.hidden = false;
+  rememberLastGoogleAccount(session);
   sessionText.textContent = `Signed in as ${session.user.email || "your Google account"}.`;
   renderProfileSummary(session, null);
 
-  const [{ data: profile, error }, { data: setupSetting }] = await Promise.all([
+  // Profile creation/username assignment, profile read and setup
+  // setting all run together; the DB trigger normally created the
+  // profile already, ensureUsername is the fast guarantee.
+  const [ensuredProfile, profileResult, setupResult] = await Promise.all([
+    ensureUsername({ supabase, user: session.user }),
     supabase
       .from(TABLES.userProfiles)
       .select("id, display_name, username, avatar_url, updated_at")
@@ -132,6 +140,11 @@ const updateSession = async (session) => {
       .eq("key", SITE_SETTING_KEYS.profileSetupRequired)
       .maybeSingle(),
   ]);
+  const profile = profileResult.data?.username
+    ? profileResult.data
+    : (ensuredProfile && typeof ensuredProfile === "object" ? ensuredProfile : profileResult.data);
+  const error = profileResult.error;
+  const setupSetting = setupResult.data;
 
   if (!error && profile) {
     writeCachedProfile(session.user.id, profile);
@@ -139,27 +152,53 @@ const updateSession = async (session) => {
   }
 
   const setupRequired = setupSetting?.value !== "false";
-  // Invite links (e.g. /listen?room=433775) bounce signed-out users
-  // here with ?return=… — after OAuth, go straight back so the room
-  // auto-joins instead of stranding them on the sign-in page.
-  if (hadOAuthReturn && !error && profile?.username && returnPath && returnPath !== "/") {
-    window.location.replace(returnPath);
+  const shouldSkipSignIn = hadOAuthReturn || Boolean(requestedReturn);
+  // Invite links bounce signed-out users here with ?return=… — with a
+  // session already present, skip sign-in instantly and go straight
+  // back. Plain /signin still shows the signed-in card so switching
+  // accounts / signing out remains possible.
+  if (shouldSkipSignIn && !error && profile?.username) {
+    window.location.replace(returnPath || "/");
     return;
   }
-  if (hadOAuthReturn && !error && !profile?.username) {
-    if (setupRequired) {
-      const setupUrl = new URL("/profile", window.location.href);
-      setupUrl.searchParams.set("setup", "1");
-      if (returnPath && returnPath !== "/" && !/^\/profile(?:\.html)?$/i.test(returnPath)) {
-        setupUrl.searchParams.set("return", returnPath);
-      }
-      window.location.replace(setupUrl.href);
+  if (shouldSkipSignIn && !error && !profile?.username && setupRequired) {
+    const setupUrl = new URL("/profile", window.location.href);
+    setupUrl.searchParams.set("setup", "1");
+    if (returnPath && returnPath !== "/" && !/^\/profile(?:\.html)?$/i.test(returnPath)) {
+      setupUrl.searchParams.set("return", returnPath);
     }
+    window.location.replace(setupUrl.href);
+    return;
+  }
+  if (shouldSkipSignIn && !error && !profile?.username && !setupRequired) {
+    window.location.replace(returnPath || "/");
   }
 };
 
-const { data: { session } } = await supabase.auth.getSession();
+const [themeAvailability, sessionResult, oneTapSetting] = await Promise.all([
+  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.themeEnabled).maybeSingle(),
+  supabase.auth.getSession(),
+  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.googleOneTapEnabled).maybeSingle(),
+]);
+applyThemeAvailability(themeAvailability);
+const session = sessionResult.data?.session ?? null;
+if (session && hadOAuthReturn) recordSigninStat(supabase, "oauth", "success");
 await updateSession(session);
+let oneTapStarted = false;
+const maybeStartOneTap = () => {
+  if (oneTapStarted || oneTapSetting.data?.value === "false") return;
+  oneTapStarted = true;
+  void initGoogleOneTap({
+    supabase,
+    onSuccess: async (nextSession) => {
+      hadOAuthReturn = true;
+      await updateSession(nextSession);
+      if (!requestedReturn) window.location.replace(returnPath || "/");
+    },
+    onError: () => { message.textContent = ""; },
+  });
+};
+if (!session) maybeStartOneTap();
 supabase.auth.onAuthStateChange((_event, nextSession) => {
   void updateSession(nextSession);
 });
@@ -167,14 +206,10 @@ supabase.auth.onAuthStateChange((_event, nextSession) => {
 button?.addEventListener("click", async () => {
   button.disabled = true;
   message.textContent = "";
-  const options = {};
-  if (["http:", "https:"].includes(window.location.protocol)) {
-    options.redirectTo = `${SITE_ORIGIN}/signin${requestedReturn ? `?return=${encodeURIComponent(returnPath)}` : ""}`;
-  }
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options,
-  });
+  const redirectTo = ["http:", "https:"].includes(window.location.protocol)
+    ? `${SITE_ORIGIN}/signin${requestedReturn ? `?return=${encodeURIComponent(returnPath)}` : ""}`
+    : null;
+  const { error } = await startGoogleOAuth(supabase, redirectTo);
   if (error) {
     button.disabled = false;
     message.textContent = error.message || "Google sign-in could not be started.";
@@ -182,7 +217,7 @@ button?.addEventListener("click", async () => {
 });
 
 signOut?.addEventListener("click", async () => {
-  const { error } = await supabase.auth.signOut();
+  const { error } = await signOutGoogle(supabase);
   if (error) {
     message.textContent = error.message || "Sign out could not be completed.";
     return;

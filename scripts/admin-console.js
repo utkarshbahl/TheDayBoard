@@ -1,6 +1,7 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-mines361";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-mines361";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261222-group362";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-group362";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-group362";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-mines361";
+} from "./site-sections.js?v=20261222-group362";
 import {
   getInitials,
   identityLabel,
@@ -16,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-mines361";
-import "./brand.js?v=20261222-mines361";
-import "./ui-polish.js?v=20261222-mines361";
-import "./traffic.js?v=20261222-mines361";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, THEME, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-mines361";
-import { fetchAllRows } from "./helpers.js?v=20261222-mines361";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-mines361";
+} from "./profile-utils.js?v=20261222-group362";
+import "./brand.js?v=20261222-group362";
+import "./ui-polish.js?v=20261222-group362";
+import "./traffic.js?v=20261222-group362";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-group362";
+import { fetchAllRows } from "./helpers.js?v=20261222-group362";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-group362";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -284,11 +285,11 @@ const ADMIN_SECTION_LOADERS = {
   features: () => FEATURE_PANELS.forEach((config) => void loadFeaturePanel(config.id)),
   customisation: () => loadCustomisationAdmin(),
   order: () => loadOrder(),
-  identity: () => loadSettings(),
+  identity: () => { void loadSettings(); void loadSigninAdmin(); },
   "profile-rules": () => loadSettings(),
   announcement: () => loadSettings(),
   push: () => loadSettings(),
-  health: () => loadSettings(),
+  health: () => { void loadSettings(); void loadRetentionAdmin(); },
 };
 // Shared status/action rows follow the admin into whichever split
 // section they are using, so feedback is never hidden in another panel.
@@ -391,12 +392,14 @@ function splitMixedAdminPanels() {
     const calls = makeSplitPanel(messages, "callAdminPanel", "MESSAGES", "Calls & stats", "Voice/video call switches and call usage.");
     const callControls = document.createElement("div");
     callControls.className = "private-messages-admin-controls";
-    ["messageCallsToggle", "callScreenShareToggle", "callRingtoneToggle", "callLogToggle", "callTurnToggle"]
+    ["messageCallsToggle", "groupCallsToggle", "callScreenShareToggle", "callRingtoneToggle", "callLogToggle", "callTurnToggle"]
       .forEach((id) => { const button = byId(id); if (button) callControls.append(button); });
     calls.append(callControls);
     const callStats = byId("messageCallStats");
     if (callStats) calls.append(callStats);
     const listPanel = makeSplitPanel(messages, "messageListAdminPanel", "MESSAGES", "Message list", "Recent private messages. Remove messages that break the rules.");
+    const lifetimeBlock = byId("messageLifetimeStats");
+    if (lifetimeBlock) listPanel.append(lifetimeBlock);
     const listBlock = byId("privateMessagesAdminList");
     if (listBlock) listPanel.append(listBlock);
     const loadMore = byId("privateMessagesLoadMore");
@@ -906,6 +909,7 @@ async function loadAnalytics() {
   byId("todayViews").textContent = data.today ?? 0;
   byId("weekViews").textContent = data.week ?? 0;
   byId("allViews").textContent = data.all ?? 0;
+  if (byId("lifetimePageViews")) byId("lifetimePageViews").textContent = data.lifetimePageViews ?? 0;
   const breakdown = data.breakdown ?? {};
   const maxViews = Math.max(1, ...Object.keys(pageNames).map((path) => Number(breakdown[path] ?? 0)));
   byId("trafficBreakdown").replaceChildren(
@@ -918,7 +922,7 @@ async function loadAnalytics() {
       return row;
     }),
   );
-  if (status) status.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}. Totals are unique visits; the page list shows views.`;
+  if (status) status.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}. Totals are unique visits and lifetime page views are preserved forever; the page list shows last-7-days views.`;
 }
 
 async function exportTraffic() {
@@ -1595,54 +1599,40 @@ async function loadGamesStats(refresh = false) {
   const list = byId("gamesStatsList");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
   list.innerHTML = "<p>Loading games stats...</p>";
-  const { data: events, error } = await fetchAllRows((from, to) => supabase
-    .from(TABLES.gameEvents)
-    .select("user_id, game, score, accuracy, duration_seconds, won, players, created_at")
-    .order("created_at", { ascending: false })
-    .range(from, to));
-  if (error) {
-    list.innerHTML = `<p>Games stats could not be loaded: ${escapeHtml(error.message)}</p>`;
+  // Lifetime aggregates, not raw events: totals/leaderboards stay
+  // unchanged even if old game detail is ever cleaned.
+  const [aggregateResult, lifetimeResult] = await Promise.all([
+    fetchAllRows((from, to) => supabase.rpc(RPCS.adminGamePlayerStats).range(from, to)),
+    supabase.rpc(RPCS.adminLifetimeStats),
+  ]);
+  if (aggregateResult.error) {
+    list.innerHTML = `<p>Games stats could not be loaded: ${escapeHtml(aggregateResult.error.message)}</p>`;
     return;
   }
   const byUser = new Map();
-  for (const event of events ?? []) {
-    const meta = GAMES.meta[event.game];
+  for (const row of aggregateResult.data ?? []) {
+    const meta = GAMES.meta[row.game];
     if (!meta) continue;
-    const entry = byUser.get(event.user_id) ?? {
-      user_id: event.user_id, totalPlays: 0, lastPlayed: event.created_at, games: {},
+    const entry = byUser.get(row.user_id) ?? {
+      user_id: row.user_id,
+      display_name: row.display_name,
+      username: row.username,
+      avatar_url: row.avatar_url,
+      totalPlays: 0,
+      lastPlayed: row.last_played_at,
+      games: {},
     };
-    const stat = entry.games[event.game] ?? { plays: 0, best: null, wins: 0, lastPlayed: event.created_at };
-    entry.totalPlays += 1;
-    stat.plays += 1;
-    if (event.created_at > entry.lastPlayed) entry.lastPlayed = event.created_at;
-    if (event.created_at > stat.lastPlayed) stat.lastPlayed = event.created_at;
-    if (event.won) stat.wins += 1;
-    if (meta.winsBest) {
-      stat.best = stat.wins;
-    } else if (event.score != null) {
-      const score = Number(event.score);
-      stat.best = stat.best == null ? score
-        : meta.lowerBetter ? Math.min(stat.best, score) : Math.max(stat.best, score);
-    }
-    entry.games[event.game] = stat;
-    byUser.set(event.user_id, entry);
-  }
-  const ids = new Set(byUser.keys());
-  if (ids.size) {
-    // user_profiles RLS only exposes the signed-in user's own row, so a
-    // direct table read silently leaves every other player unnamed.
-    // admin_list_users() is admin-gated and returns every profile.
-    const { data: profiles, error: profilesError } = await fetchAllRows((from, to) => supabase.rpc(RPCS.adminListUsers).range(from, to));
-    if (profilesError) console.error("Games player profiles could not be loaded.", profilesError);
-    for (const profile of profiles ?? []) {
-      if (!ids.has(profile.id)) continue;
-      const entry = byUser.get(profile.id);
-      if (entry) Object.assign(entry, {
-        display_name: profile.display_name,
-        username: profile.username,
-        avatar_url: profile.avatar_url,
-      });
-    }
+    const plays = Number(row.plays) || 0;
+    const wins = Number(row.wins) || 0;
+    entry.totalPlays += plays;
+    if (row.last_played_at > entry.lastPlayed) entry.lastPlayed = row.last_played_at;
+    entry.games[row.game] = {
+      plays,
+      wins,
+      best: meta.winsBest ? wins : (meta.lowerBetter ? row.min_score : row.max_score),
+      lastPlayed: row.last_played_at,
+    };
+    byUser.set(row.user_id, entry);
   }
   const label = (value) => new Date(value).toLocaleString("en-IN", {
     day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
@@ -1656,7 +1646,7 @@ async function loadGamesStats(refresh = false) {
   }));
   list.dataset.loaded = "true";
   renderGamesStats();
-  void renderGamesSummary(events ?? []);
+  void renderGamesSummary(lifetimeResult.data?.games ?? {});
 }
 
 function statCards(cards) {
@@ -1683,33 +1673,35 @@ function last7Days(events, dateOf) {
   return days;
 }
 
-async function renderGamesSummary(events) {
+async function renderGamesSummary(gamesSummary) {
   const summary = byId("gamesStatsSummary");
   const live = byId("gamesLivePlayers");
   if (!summary) return;
-  const today = new Date().toDateString();
-  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const perGame = gamesSummary.perGame ?? {};
   const perGameCards = gameMetaEntries().flatMap(([gameId, meta]) => {
     const board = gameLeaderboard(gameId, meta);
-    const plays = board.reduce((sum, entry) => sum + entry.games[gameId].plays, 0);
     const leader = board[0];
     return [
-      [`${meta.name} plays`, plays],
+      [`${meta.name} plays`, perGame[gameId] ?? board.reduce((sum, entry) => sum + entry.games[gameId].plays, 0)],
       [`Best ${meta.name}`, leader
         ? `${gameBestLabel(meta, leader.games[gameId])} · ${identityLabel(leader, "Player")}` : "—"],
     ];
   });
+  const trend = (gamesSummary.trend7d ?? []).map((row) => ({
+    label: new Date(`${row.day}T00:00:00`).toLocaleDateString("en-IN", { weekday: "narrow" }),
+    count: Number(row.count) || 0,
+  }));
   summary.innerHTML = `
     <details class="admin-collapsible"><summary>Summary</summary><div>
     ${statCards([
-      ["Total plays", events.length],
-      ["Plays today", events.filter((e) => new Date(e.created_at).toDateString() === today).length],
-      ["Plays (7 days)", events.filter((e) => new Date(e.created_at).getTime() >= weekAgo).length],
-      ["Players", new Set(events.map((e) => e.user_id)).size],
+      ["Total plays", gamesSummary.total ?? 0],
+      ["Plays today", gamesSummary.today ?? 0],
+      ["Plays (7 days)", gamesSummary.week ?? 0],
+      ["Players", gamesSummary.players ?? 0],
       ...perGameCards,
     ])}
     <h3 class="admin-subheading">Plays, last 7 days</h3>
-    ${trendBars(last7Days(events, (event) => event.created_at))}
+    ${trendBars(trend)}
     </div></details>`;
   if (live) {
     const { data: presence } = await supabase.from(TABLES.gamePresence)
@@ -2307,7 +2299,7 @@ function createPrivateMessagesAdminPanel() {
   const panel = document.createElement("section");
   panel.id = "privateMessagesAdminPanel";
   panel.className = "private-messages-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callScreenShareToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callRingtoneToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callLogToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callTurnToggle">Loading…</button></div><div id="messageCallStats"></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><div class="private-messages-admin-list" id="privateMessagesAdminList"></div><button type="button" class="admin-secondary-btn" id="privateMessagesLoadMore" hidden></button>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callScreenShareToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callRingtoneToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callLogToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callTurnToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="groupCallsToggle">Loading…</button></div><div id="messageCallStats"></div><div id="messageLifetimeStats"></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><div class="private-messages-admin-list" id="privateMessagesAdminList"></div><button type="button" class="admin-secondary-btn" id="privateMessagesLoadMore" hidden></button>`;
   byId("analyticsPanel").append(panel);
   byId("privateMessagesToggle").addEventListener("click", togglePrivateMessages);
   byId("privateMessagesClear").addEventListener("click", clearPrivateMessages);
@@ -2317,6 +2309,7 @@ function createPrivateMessagesAdminPanel() {
   byId("callRingtoneToggle").addEventListener("click", () => void toggleCallFeature("callRingtoneToggle", SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled, "Incoming call ringtone"));
   byId("callLogToggle").addEventListener("click", () => void toggleCallFeature("callLogToggle", SITE_SETTING_KEYS.privateMessageCallLogEnabled, "Call log in chat"));
   byId("callTurnToggle").addEventListener("click", () => void toggleCallFeature("callTurnToggle", SITE_SETTING_KEYS.privateMessageCallTurnEnabled, "Free TURN relay for calls"));
+  byId("groupCallsToggle").addEventListener("click", () => void toggleCallFeature("groupCallsToggle", SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, "Group calls"));
   const loadMoreMessages = byId("privateMessagesLoadMore");
   loadMoreMessages.textContent = "Load more messages";
   loadMoreMessages.addEventListener("click", () => void loadMoreAdminMessages());
@@ -2326,7 +2319,7 @@ async function loadPrivateMessagesAdmin() {
   const state = byId("privateMessagesState");
   const toggle = byId("privateMessagesToggle");
   const message = byId("privateMessagesAdminMessage");
-  const [setting, result, callsSetting, callStats, screenShareSetting, ringtoneSetting, callLogSetting, callTurnSetting] = await Promise.all([
+  const [setting, result, callsSetting, callStats, screenShareSetting, ringtoneSetting, callLogSetting, callTurnSetting, groupCallsSetting, lifetimeStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessagesEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminListDirectMessages, { p_limit: LIMITS.fetchPageSize, p_offset: 0 }),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallsEnabled).maybeSingle(),
@@ -2335,8 +2328,10 @@ async function loadPrivateMessagesAdmin() {
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled).maybeSingle(),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallLogEnabled).maybeSingle(),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallTurnEnabled).maybeSingle(),
+    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageGroupCallsEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminLifetimeStats),
   ]);
-  for (const [id, row, label] of [["callScreenShareToggle", screenShareSetting, "screen share"], ["callRingtoneToggle", ringtoneSetting, "ringtone"], ["callLogToggle", callLogSetting, "call log"], ["callTurnToggle", callTurnSetting, "TURN relay"]]) {
+  for (const [id, row, label] of [["callScreenShareToggle", screenShareSetting, "screen share"], ["callRingtoneToggle", ringtoneSetting, "ringtone"], ["callLogToggle", callLogSetting, "call log"], ["callTurnToggle", callTurnSetting, "TURN relay"], ["groupCallsToggle", groupCallsSetting, "group calls"]]) {
     const button = byId(id);
     if (!button) continue;
     const featureEnabled = row.data?.value !== "false";
@@ -2350,6 +2345,16 @@ async function loadPrivateMessagesAdmin() {
     callsToggle.textContent = callsEnabled ? "Disable calls" : "Enable calls";
     callsToggle.dataset.enabled = String(callsEnabled);
     callsToggle.disabled = Boolean(callsSetting.error);
+  }
+  const lifetimeHost = byId("messageLifetimeStats");
+  if (lifetimeHost) {
+    const counters = lifetimeStats.data?.counters ?? {};
+    lifetimeHost.innerHTML = lifetimeStats.error ? "" : statCards([
+      ["Lifetime messages", counters.messages ?? 0],
+      ["Lifetime conversations", counters.conversations ?? 0],
+      ["Lifetime direct calls", counters.calls ?? 0],
+      ["Lifetime group calls", counters.group_calls ?? 0],
+    ]);
   }
   const callStatsHost = byId("messageCallStats");
   if (callStatsHost) {
@@ -2907,6 +2912,8 @@ function createSettingsPanel() {
               <option value="dusk">Dark (Dusk)</option>
             </select>
           </label>
+          <label class="settings-toggle-card"><input id="googleOneTapEnabledSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="googleOneTapEnabledSetting">${AUTH.labels.adminTitle}</button><span><strong>${AUTH.labels.adminTitle}</strong><small>${AUTH.labels.adminDetail}</small></span></label>
+          <div id="signinAdminStats" class="admin-span-all"></div>
         </div>
       </section>
 
@@ -2995,6 +3002,21 @@ function createSettingsPanel() {
     </form>
 
     <section class="settings-group admin-stack-lg">
+      <div class="retention-admin">
+        <div class="admin-panel-heading"><p class="section-kicker">RETENTION</p><h2>${RETENTION.labels.title}</h2><p>${RETENTION.labels.blurb}</p></div>
+        <div class="settings-fields">
+          <label class="settings-toggle-card"><input id="retentionEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="retentionEnabledSetting">${RETENTION.labels.enabled}</button><span><strong>${RETENTION.labels.enabled}</strong><small>${RETENTION.labels.enabledDetail}</small></span></label>
+          <label for="retentionDaysSetting">${RETENTION.labels.days}<input id="retentionDaysSetting" type="number" min="${RETENTION.minDays}" max="${RETENTION.maxDays}" step="1" value="${RETENTION.defaultDays}"><small>${RETENTION.labels.daysDetail}</small></label>
+        </div>
+        <div class="admin-data-actions">
+          <button type="button" id="saveRetentionSettings">${RETENTION.labels.save}</button>
+          <button type="button" id="runRetentionCleanup">${RETENTION.labels.runNow}</button>
+        </div>
+        <p id="retentionAdminStatus" class="settings-admin-message" role="status"></p>
+        <div id="retentionAdminStats"></div>
+        <div id="retentionAdminCategories"></div>
+        <div id="retentionLifetimeStats"></div>
+      </div>
       <div class="admin-data-actions">
         <button type="button" id="runHealthCheckBtn">Run health check</button>
         <button type="button" id="clearBrowserCachesBtn">Clear local caches</button>
@@ -3083,6 +3105,8 @@ function createSettingsPanel() {
   });
 
   byId("runHealthCheckBtn")?.addEventListener("click", () => void runHealthCheck());
+  byId("saveRetentionSettings")?.addEventListener("click", () => void saveRetentionSettings());
+  byId("runRetentionCleanup")?.addEventListener("click", () => void runRetentionCleanupNow());
   byId("clearBrowserCachesBtn")?.addEventListener("click", () => {
     [STORAGE_KEYS.siteSettingsCache, STORAGE_KEYS.sectionVisibility, STORAGE_KEYS.navOrder, STORAGE_KEYS.profileCache, STORAGE_KEYS.messMenuCache, STORAGE_KEYS.laundryReadyTokenCache]
       .forEach((key) => {
@@ -3117,6 +3141,93 @@ function updateAnnouncementPreview() {
   preview.hidden = false;
   preview.className = `announcement-live-preview${important ? " is-important" : ""}`;
   preview.innerHTML = `<strong>${important ? "IMPORTANT UPDATE" : "CAMPUS UPDATE"}:</strong> ${escapeHtml(text)}${link ? ` <u>Open details</u>` : ""}`;
+}
+
+async function loadRetentionAdmin() {
+  const host = byId("retentionAdminStats");
+  if (!host) return;
+  const { data, error } = await supabase.rpc(RPCS.adminRetentionStats);
+  const status = byId("retentionAdminStatus");
+  if (error || !data) {
+    if (status) status.textContent = RETENTION.labels.loadFailed;
+    return;
+  }
+  byId("retentionEnabledSetting").checked = data.enabled !== false;
+  byId("retentionDaysSetting").value = data.days ?? RETENTION.defaultDays;
+  syncToggleButtons(byId("healthAdminPanel") || document.body);
+  const last = data.lastRun || null;
+  const triggerLabel = last?.trigger === "manual"
+    ? RETENTION.labels.triggerManual
+    : last?.trigger === "skipped"
+      ? RETENTION.labels.triggerSkipped
+      : RETENTION.labels.triggerScheduled;
+  host.innerHTML = statCards([
+    [RETENTION.labels.lastRun, last?.finished_at ? `${new Date(last.finished_at).toLocaleString()} · ${triggerLabel}` : RETENTION.labels.neverRun],
+    [RETENTION.labels.rowsCleaned, last?.rows_cleaned ?? 0],
+    [RETENTION.labels.totalRowsCleaned, data.totalRowsCleaned ?? 0],
+    [RETENTION.labels.schedule, data.schedule || RETENTION.scheduleLabel],
+    [RETENTION.labels.period, `${data.days ?? RETENTION.defaultDays} ${RETENTION.labels.daysUnit}`],
+  ]);
+  const categories = byId("retentionAdminCategories");
+  if (categories) {
+    const details = last?.details ?? {};
+    categories.innerHTML = `<h3 class="admin-subheading">${escapeHtml(RETENTION.labels.categoriesTitle)}</h3>`
+      + statCards(RETENTION.categories.map(([key, label]) => [label, details[key] ?? 0]));
+  }
+  const lifetime = byId("retentionLifetimeStats");
+  if (lifetime) {
+    const counters = data.lifetime ?? {};
+    lifetime.innerHTML = `<h3 class="admin-subheading">${escapeHtml(RETENTION.labels.lifetimeTitle)}</h3>`
+      + statCards(RETENTION.lifetimeStats.map(([key, label]) => [label, counters[key] ?? 0]));
+  }
+}
+
+async function saveRetentionSettings() {
+  const button = byId("saveRetentionSettings");
+  const status = byId("retentionAdminStatus");
+  const days = Number(byId("retentionDaysSetting").value);
+  if (!Number.isInteger(days) || days < RETENTION.minDays || days > RETENTION.maxDays) {
+    status.textContent = RETENTION.labels.invalidDays;
+    return;
+  }
+  button.disabled = true;
+  const error = await saveSiteSettingsPairs([
+    { key: SITE_SETTING_KEYS.operationalRetentionEnabled, value: String(byId("retentionEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.operationalRetentionDays, value: String(days) },
+  ]);
+  button.disabled = false;
+  status.textContent = error ? `Setting could not be saved: ${error.message}` : RETENTION.labels.saved;
+  if (!error) void loadRetentionAdmin();
+}
+
+async function runRetentionCleanupNow() {
+  const button = byId("runRetentionCleanup");
+  const status = byId("retentionAdminStatus");
+  button.disabled = true;
+  status.textContent = RETENTION.labels.running;
+  const { data, error } = await supabase.rpc(RPCS.adminRunRetentionCleanup);
+  button.disabled = false;
+  if (error) {
+    status.textContent = `Cleanup could not run: ${error.message}`;
+    return;
+  }
+  status.textContent = `${RETENTION.labels.rowsCleaned}: ${data?.rows_cleaned ?? 0}.`;
+  void loadRetentionAdmin();
+}
+
+async function loadSigninAdmin() {
+  const host = byId("signinAdminStats");
+  if (!host) return;
+  const [setting, stats] = await Promise.all([
+    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.googleOneTapEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminSigninStats),
+  ]);
+  const toggle = byId("googleOneTapEnabledSetting");
+  if (toggle && !setting.error) toggle.checked = setting.data?.value !== "false";
+  syncToggleButtons(byId("settingsAdminPanel") || document.body);
+  const counters = stats.data ?? {};
+  host.innerHTML = stats.error ? "" : `<h3 class="admin-subheading">${escapeHtml(AUTH.labels.adminStatsTitle)}</h3>`
+    + statCards(AUTH.adminStats.map(([key, label]) => [label, counters[key] ?? 0]));
 }
 
 async function loadSettings() {
@@ -3232,6 +3343,7 @@ async function saveSettings(event) {
     { key: SITE_SETTING_KEYS.siteName, value: byId("siteNameSetting").value.trim() },
     { key: SITE_SETTING_KEYS.siteCredit, value: byId("siteCreditSetting").value.trim() },
     { key: SITE_SETTING_KEYS.defaultTheme, value: byId("defaultThemeSetting").value },
+    { key: SITE_SETTING_KEYS.googleOneTapEnabled, value: String(byId("googleOneTapEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.profileSetupRequired, value: String(byId("profileSetupRequiredSetting").checked) },
     { key: SITE_SETTING_KEYS.profileAvatarUploadsEnabled, value: String(byId("avatarUploadsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageRetentionDays, value: String(messageSettings.retentionDays) },
@@ -3419,14 +3531,14 @@ byId("adminLoginForm").addEventListener("submit", async (event) => {
 byId("adminGoogleLogin").addEventListener("click", async (event) => {
   event.currentTarget.disabled = true;
   const redirectTo = new URL("/admin", window.location.href).href;
-  const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
+  const { error } = await startGoogleOAuth(supabase, redirectTo);
   if (error) {
     event.currentTarget.disabled = false;
     byId("adminMessage").textContent = error.message || "Google sign-in could not be started.";
   }
 });
 
-byId("adminSignOut").addEventListener("click", () => supabase.auth.signOut());
+byId("adminSignOut").addEventListener("click", () => void signOutGoogle(supabase));
 
 initializeTheme();
 void initializeAdmin();

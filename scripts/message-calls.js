@@ -1,5 +1,5 @@
 import { TABLES, CHANNELS, CALLS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-mines361";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-group362";
 
 // Voice/video calls, global across the whole signed-in website:
 // nav.js mounts this on every page so an incoming call rings wherever
@@ -41,6 +41,20 @@ function ensureOverlay() {
     <h2 id="callTitle"></h2><p id="callState" role="status"></p>
     <p id="callCameraState" class="call-camera-state" role="status" hidden></p>
     <p id="callQuality" class="call-quality" role="status" hidden></p>
+    <div id="callGroupGrid" class="call-group-grid" hidden></div>
+    <div id="callInvitePanel" class="call-invite-panel" hidden>
+      <h3 id="callInviteTitle"></h3>
+      <form id="callInviteSearch" class="call-invite-search">
+        <input id="callInviteUsername" type="search" autocomplete="off">
+        <button id="callInviteAdd" type="submit"></button>
+      </form>
+      <div id="callInviteList" class="call-invite-list"></div>
+      <p id="callInviteStatus" class="call-invite-status" role="status"></p>
+      <div class="call-invite-actions">
+        <button id="callInviteCancel" type="button"></button>
+        <button id="callInviteConfirm" type="button" class="call-accept"></button>
+      </div>
+    </div>
     <video id="callLocalVideo" class="call-local-video is-mirrored" autoplay playsinline muted hidden></video>
     <div class="call-controls">
       <button id="callMute" type="button" aria-pressed="false"></button>
@@ -49,6 +63,7 @@ function ensureOverlay() {
       <button id="callSpeaker" type="button" aria-pressed="false"></button>
       <button id="callShare" type="button" aria-pressed="false"></button>
       <button id="callMinimise" type="button" aria-pressed="false"></button>
+      <button id="callAddPeople" type="button"></button>
       <button id="callAccept" type="button" class="call-accept"></button>
       <button id="callDecline" type="button" class="call-decline"></button>
       <button id="callEnd" type="button" class="call-end"></button>
@@ -62,6 +77,8 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   let resolvePeer = initialResolvePeer || null;
   const voiceButton = document.querySelector("#voiceCall");
   const videoButton = document.querySelector("#videoCall");
+  const groupVoiceButton = document.querySelector("#groupVoiceCall");
+  const groupVideoButton = document.querySelector("#groupVideoCall");
   const overlay = ensureOverlay();
   const els = {
     title: overlay.querySelector("#callTitle"),
@@ -79,6 +96,17 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     speaker: overlay.querySelector("#callSpeaker"),
     share: overlay.querySelector("#callShare"),
     minimise: overlay.querySelector("#callMinimise"),
+    addPeople: overlay.querySelector("#callAddPeople"),
+    groupGrid: overlay.querySelector("#callGroupGrid"),
+    invitePanel: overlay.querySelector("#callInvitePanel"),
+    inviteTitle: overlay.querySelector("#callInviteTitle"),
+    inviteSearch: overlay.querySelector("#callInviteSearch"),
+    inviteUsername: overlay.querySelector("#callInviteUsername"),
+    inviteAdd: overlay.querySelector("#callInviteAdd"),
+    inviteList: overlay.querySelector("#callInviteList"),
+    inviteStatus: overlay.querySelector("#callInviteStatus"),
+    inviteCancel: overlay.querySelector("#callInviteCancel"),
+    inviteConfirm: overlay.querySelector("#callInviteConfirm"),
     quality: overlay.querySelector("#callQuality"),
     cameraState: overlay.querySelector("#callCameraState"),
   };
@@ -86,6 +114,8 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   let enabled = true;
   let conversation = null;
   let call = null; // active direct_calls row (ringing or accepted)
+  let group = null; // active group call + participant/peer maps
+  let invitePicker = null;
   let peerConnection = null;
   let localStream = null;
   let remoteStream = null;
@@ -121,9 +151,12 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   const setStatus = (text) => { if (statusEl) statusEl.textContent = text; };
 
   const syncButtons = () => {
-    const ready = enabled && Boolean(conversation?.peer_id) && !call;
+    const ready = enabled && Boolean(conversation?.peer_id) && !call && !group;
     if (voiceButton) { voiceButton.disabled = !ready; voiceButton.hidden = !enabled; }
     if (videoButton) { videoButton.disabled = !ready; videoButton.hidden = !enabled; }
+    const groupReady = ready && features.groupCalls;
+    if (groupVoiceButton) { groupVoiceButton.disabled = !groupReady; groupVoiceButton.hidden = !enabled || !features.groupCalls; }
+    if (groupVideoButton) { groupVideoButton.disabled = !groupReady; groupVideoButton.hidden = !enabled || !features.groupCalls; }
   };
 
   // Flip camera is a phone thing: show it only on a touch device
@@ -131,7 +164,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   // camera, so the button never appears there.
   const syncFlipVisibility = () => {
     els.flip.hidden = !canFlipCamera || overlayMode === "incoming"
-      || call?.kind !== "video" || Boolean(screenStream);
+      || (call?.kind || group?.row?.kind) !== "video" || Boolean(screenStream);
   };
   const refreshFlipCamera = async () => {
     try {
@@ -154,6 +187,9 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
 
   const showOverlay = (peer, stateText, mode) => {
     overlayMode = mode;
+    overlay.classList.remove("is-group-call", "is-invite-picker");
+    els.groupGrid.hidden = true;
+    els.invitePanel.hidden = true;
     overlay.classList.toggle("is-video-call", call?.kind === "video");
     els.title.textContent = peerName(peer);
     els.state.textContent = stateText;
@@ -179,6 +215,8 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       || !navigator.mediaDevices?.getDisplayMedia;
     els.speaker.hidden = mode === "incoming" || typeof els.remoteAudio.setSinkId !== "function";
     els.minimise.hidden = mode === "incoming";
+    els.addPeople.hidden = mode !== "active" || !features.groupCalls || Boolean(group);
+    els.addPeople.textContent = labels.addPeople;
     els.quality.hidden = mode !== "active";
     els.mute.textContent = labels.mute;
     els.camera.textContent = labels.cameraOff;
@@ -201,7 +239,9 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   const hideOverlay = () => {
     overlay.hidden = true;
     overlayMode = null;
-    overlay.classList.remove("is-minimised", "is-video-call", "is-portrait-video", "is-landscape-video");
+    overlay.classList.remove("is-minimised", "is-video-call", "is-portrait-video", "is-landscape-video", "is-group-call", "is-invite-picker");
+    els.groupGrid.hidden = true;
+    els.invitePanel.hidden = true;
     els.quality.hidden = true;
     els.cameraState.hidden = true;
     els.remoteVideo.hidden = true;
@@ -246,10 +286,15 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   };
 
   const pollQuality = async () => {
-    if (!peerConnection || !startedAt) return;
+    const connections = [
+      ...(peerConnection ? [peerConnection] : []),
+      ...(group ? [...group.peers.values()].map((peer) => peer.pc) : []),
+    ];
+    if (!connections.length || !startedAt) return;
     try {
-      const stats = await peerConnection.getStats();
       let rtt = null; let lost = 0; let received = 0;
+      for (const connection of connections) {
+      const stats = await connection.getStats();
       stats.forEach((report) => {
         if (report.type === "candidate-pair" && report.state === "succeeded" && report.currentRoundTripTime != null) {
           rtt = report.currentRoundTripTime * 1000;
@@ -259,6 +304,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
           received += report.packetsReceived || 0;
         }
       });
+      }
       const lossRatio = received + lost ? lost / (received + lost) : 0;
       const weak = (rtt != null && rtt > CALLS.qualityWeakRttMs) || lossRatio > CALLS.qualityWeakLossRatio;
       if (weak !== lastQuality) {
@@ -270,27 +316,52 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     } catch { /* stats unavailable: keep last label */ }
   };
 
-  const cleanupMedia = () => {
+  const cleanupGroupPeers = () => {
+    if (!group) return;
+    if (group.ringTimer) window.clearTimeout(group.ringTimer);
+    if (group.expiryTimer) window.clearTimeout(group.expiryTimer);
+    group.peers.forEach((peer) => {
+      if (peer.watchdogTimer) window.clearTimeout(peer.watchdogTimer);
+      if (peer.restartTimer) window.clearTimeout(peer.restartTimer);
+      peer.pc.onicecandidate = null;
+      peer.pc.ontrack = null;
+      peer.pc.onconnectionstatechange = null;
+      peer.pc.oniceconnectionstatechange = null;
+      peer.pc.close();
+      if (peer.tileVideo) peer.tileVideo.srcObject = null;
+    });
+    group.peers.clear();
+    els.groupGrid.replaceChildren();
+  };
+
+  const cleanupMedia = ({ preserveLocal = false, preserveGroup = false } = {}) => {
     if (ringTimer) window.clearTimeout(ringTimer);
     if (connectTimer) window.clearTimeout(connectTimer);
     if (iceRestartTimer) window.clearTimeout(iceRestartTimer);
-    if (durationTimer) window.clearInterval(durationTimer);
-    if (qualityTimer) window.clearInterval(qualityTimer);
-    ringTimer = connectTimer = iceRestartTimer = durationTimer = qualityTimer = null;
+    if (!preserveGroup) {
+      if (durationTimer) window.clearInterval(durationTimer);
+      if (qualityTimer) window.clearInterval(qualityTimer);
+      durationTimer = qualityTimer = null;
+      startedAt = null;
+    }
+    ringTimer = connectTimer = iceRestartTimer = null;
     iceRestartAttempts = 0;
     iceRestartInFlight = false;
     awaitingRestartRemote = false;
     lastIceRestartAt = 0;
     stopRingtone();
-    screenStream?.getTracks().forEach((track) => track.stop());
-    screenStream = null;
-    cameraTrackBeforeShare = null;
+    if (!preserveLocal) {
+      screenStream?.getTracks().forEach((track) => track.stop());
+      screenStream = null;
+      cameraTrackBeforeShare = null;
+    }
     lastQuality = null;
-    startedAt = null;
     pendingCandidates = [];
     outgoingCandidates = [];
-    localStream?.getTracks().forEach((track) => track.stop());
-    localStream = null;
+    if (!preserveLocal) {
+      localStream?.getTracks().forEach((track) => track.stop());
+      localStream = null;
+    }
     remoteStream = null;
     if (peerConnection) {
       peerConnection.onicecandidate = null;
@@ -301,8 +372,13 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       peerConnection = null;
     }
     els.remoteVideo.srcObject = null;
-    els.localVideo.srcObject = null;
+    if (!preserveLocal) els.localVideo.srcObject = null;
     els.remoteAudio.srcObject = null;
+    if (!preserveGroup) {
+      cleanupGroupPeers();
+      group = null;
+      invitePicker = null;
+    }
   };
 
   // Local teardown only; the DB status write happens in finishCall /
@@ -310,6 +386,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   const teardown = (message) => {
     cleanupMedia();
     call = null;
+    group = null;
     finishing = false;
     accepting = false;
     hideOverlay();
@@ -599,7 +676,15 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
 
   const attachLocal = (stream, kind) => {
     localStream = stream;
-    stream.getTracks().forEach((track) => peerConnection.addTrack(track, stream));
+    if (peerConnection) stream.getTracks().forEach((track) => peerConnection.addTrack(track, stream));
+    if (group) {
+      group.peers.forEach((peer) => {
+        stream.getTracks().forEach((track) => {
+          if (!peer.pc.getSenders().some((sender) => sender.track === track)) peer.pc.addTrack(track, stream);
+        });
+      });
+      renderGroupGrid();
+    }
     if (kind === "video") {
       els.localVideo.srcObject = stream;
       els.localVideo.classList.toggle("is-mirrored", facingMode === "user");
@@ -612,7 +697,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   const armConnectTimeout = () => scheduleIceWatchdog();
 
   const startCall = async (kind) => {
-    if (!enabled || !conversation?.peer_id || call) return;
+    if (!enabled || !conversation?.peer_id || call || group) return;
     const peer = conversation;
     let stream;
     try {
@@ -717,6 +802,31 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   const handleCallRow = async (row) => {
     if (!row) return;
     const mine = row.caller_id === session.user.id;
+    if (group && row.id === group.convertingDirectCallId
+      && ["declined", "cancelled", "missed", "ended", "failed"].includes(row.status)) {
+      // The direct leg ending is expected during conversion; the
+      // group overlay and local media must stay up.
+      if (call?.id === row.id) {
+        call = null;
+        if (peerConnection) {
+          peerConnection.onicecandidate = null;
+          peerConnection.ontrack = null;
+          peerConnection.onconnectionstatechange = null;
+          peerConnection.oniceconnectionstatechange = null;
+          peerConnection.close();
+          peerConnection = null;
+        }
+        remoteStream = null;
+        els.remoteVideo.srcObject = null;
+        els.remoteAudio.srcObject = null;
+      }
+      syncGroupOverlay();
+      return;
+    }
+    if (group && !mine && row.callee_id === session.user.id && row.status === "ringing") {
+      await supabase.from(TABLES.directCalls).update({ status: "declined" }).eq("id", row.id);
+      return;
+    }
     if (!call) {
       // Incoming ringing call for me.
       if (!mine && row.callee_id === session.user.id && row.status === "ringing") {
@@ -735,6 +845,9 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
             || data?.find((item) => item.peer_id === row.caller_id)
             || peer;
         }
+        invitePicker = null;
+        els.invitePanel.hidden = true;
+        overlay.classList.remove("is-invite-picker");
         call = { ...row, peer: peer || {} };
         showOverlay(call.peer, row.kind === "video" ? labels.incomingVideo : labels.incomingVoice, "incoming");
         startRingtone();
@@ -756,8 +869,11 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       call = { ...call, ...row, peer: call.peer };
       if (ringTimer) window.clearTimeout(ringTimer);
       ringTimer = null;
+      overlayMode = "active";
       els.state.textContent = labels.connecting;
       els.end.textContent = labels.end;
+      els.addPeople.hidden = !features.groupCalls;
+      els.addPeople.textContent = labels.addPeople;
       try {
         await peerConnection.setRemoteDescription(row.answer);
         await flushCandidates();
@@ -776,6 +892,44 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       return;
     }
     if (["declined", "cancelled", "missed", "ended", "failed"].includes(row.status)) {
+      // Conversion race: the host may end the direct leg before the
+      // group participant event reaches this page. If an accepted
+      // group invite from the same peer/conversation exists, move
+      // into the group instead of tearing local media down.
+      if (row.status === "ended" && call.status === "accepted" && !group) {
+        const { data: myParticipants } = await supabase
+          .from(TABLES.groupCallParticipants)
+          .select("group_call_id,user_id,status,created_at,updated_at")
+          .eq("user_id", session.user.id)
+          .eq("status", "accepted")
+          .order("updated_at", { ascending: false });
+        for (const participant of myParticipants || []) {
+          const { data: groupRow } = await supabase
+            .from(TABLES.groupCalls).select("*").eq("id", participant.group_call_id).maybeSingle();
+          if (groupRow && groupRow.origin_conversation_id === call.conversation_id
+            && groupRow.host_id === call.peer?.peer_id
+            && ["ringing", "active"].includes(groupRow.status)) {
+            await handleIncomingGroup(participant);
+            if (group) {
+              group.convertingDirectCallId = row.id;
+              call = null;
+              if (peerConnection) {
+                peerConnection.onicecandidate = null;
+                peerConnection.ontrack = null;
+                peerConnection.onconnectionstatechange = null;
+                peerConnection.oniceconnectionstatechange = null;
+                peerConnection.close();
+                peerConnection = null;
+              }
+              remoteStream = null;
+              els.remoteVideo.srcObject = null;
+              els.remoteAudio.srcObject = null;
+              syncGroupOverlay();
+              return;
+            }
+          }
+        }
+      }
       const message = row.status === "declined" ? labels.declined
         : row.status === "failed" ? labels.failed
         : row.status === "missed" ? labels.noAnswer
@@ -784,11 +938,920 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     }
   };
 
+  // --- Group calls (mesh, up to CALLS.group.maxParticipants) ---
+  // Every accepted participant connects directly to every other
+  // accepted participant. The lower user id offers to the higher one,
+  // so pairs never glare. Supabase rows carry only recipient-specific
+  // offer/answer/candidate/feature signals; media stays peer-to-peer.
+  const activeKind = () => group?.row?.kind || call?.kind || null;
+  const groupLiveParticipants = () => group
+    ? [...group.participants.values()].filter((person) => ["ringing", "accepted"].includes(person.status))
+    : [];
+  const groupAcceptedParticipants = () => group
+    ? [...group.participants.values()].filter((person) => person.status === "accepted")
+    : [];
+  const participantStateLabel = (person) => {
+    if (person.user_id === session.user.id) return labels.youState;
+    if (group?.peers.get(person.user_id)?.failed) return labels.failedState;
+    return {
+      ringing: labels.ringing,
+      accepted: labels.joined,
+      declined: labels.declinedState,
+      missed: labels.missedState,
+      left: labels.leftState,
+      failed: labels.failedState,
+    }[person.status] || person.status;
+  };
+  const makeAvatar = (person, className) => {
+    const avatar = document.createElement("div");
+    avatar.className = className;
+    avatar.setAttribute("aria-hidden", "true");
+    if (isSafeAvatarUrl(person?.avatar_url)) {
+      const image = document.createElement("img");
+      image.src = person.avatar_url;
+      image.alt = "";
+      avatar.append(image);
+    } else {
+      avatar.textContent = getInitials(null, person?.username);
+    }
+    return avatar;
+  };
+
+  const renderGroupGrid = () => {
+    if (!group) return;
+    const people = [...group.participants.values()].sort((a, b) => {
+      if (a.user_id === session.user.id) return -1;
+      if (b.user_id === session.user.id) return 1;
+      return String(a.username || a.user_id).localeCompare(String(b.username || b.user_id));
+    });
+    els.groupGrid.dataset.count = String(Math.max(1, people.length));
+    const tiles = people.map((person) => {
+      const isSelf = person.user_id === session.user.id;
+      const peer = isSelf ? null : group.peers.get(person.user_id);
+      let tile = isSelf ? group.localTile : peer?.tile;
+      if (!tile) {
+        tile = document.createElement("article");
+        tile.className = "call-group-tile";
+        const video = document.createElement("video");
+        video.className = "call-group-tile-video";
+        video.autoplay = true;
+        video.playsInline = true;
+        video.muted = isSelf;
+        const audio = document.createElement("audio");
+        audio.autoplay = true;
+        const avatar = makeAvatar(person, "call-group-tile-avatar");
+        const meta = document.createElement("div");
+        meta.className = "call-group-tile-meta";
+        const name = document.createElement("strong");
+        const state = document.createElement("span");
+        meta.append(name, state);
+        tile.append(video, audio, avatar, meta);
+        tile._video = video;
+        tile._audio = audio;
+        tile._avatar = avatar;
+        tile._name = name;
+        tile._state = state;
+        if (isSelf) group.localTile = tile;
+        else if (peer) { peer.tile = tile; peer.tileVideo = video; peer.tileAudio = audio; }
+        else tile.dataset.userId = person.user_id;
+      }
+      if (!isSelf && peer && peer.tile !== tile) {
+        peer.tile = tile;
+        peer.tileVideo = tile._video;
+        peer.tileAudio = tile._audio;
+      }
+      const stream = isSelf ? localStream : peer?.stream;
+      if (tile._video.srcObject !== (stream || null)) tile._video.srcObject = stream || null;
+      if (!isSelf && tile._audio.srcObject !== (stream || null)) tile._audio.srcObject = stream || null;
+      const cameraOff = isSelf
+        ? localStream?.getVideoTracks()[0]?.enabled === false
+        : Boolean(peer?.cameraOff);
+      const showVideo = group.row.kind === "video" && stream?.getVideoTracks().length && !cameraOff
+        && person.status === "accepted";
+      tile._video.hidden = !showVideo;
+      tile._avatar.hidden = Boolean(showVideo);
+      tile._video.classList.toggle("is-mirrored", isSelf && facingMode === "user" && !screenStream);
+      tile._name.textContent = isSelf ? labels.you : peerName(person);
+      tile._state.textContent = cameraOff && group.row.kind === "video" && person.status === "accepted"
+        ? labels.cameraOffState
+        : participantStateLabel(person);
+      tile.classList.toggle("is-self", isSelf);
+      tile.classList.toggle("is-ringing", person.status === "ringing");
+      tile.classList.toggle("is-terminal", ["declined", "missed", "left", "failed"].includes(person.status));
+      if (showVideo) void tile._video.play().catch(() => {});
+      if (!isSelf && stream) void tile._audio.play().catch(() => {});
+      return tile;
+    });
+    els.groupGrid.replaceChildren(...tiles);
+  };
+
+  const syncGroupOverlay = () => {
+    if (!group) return;
+    const incoming = group.myStatus === "ringing";
+    overlayMode = incoming ? "incoming" : (groupAcceptedParticipants().length >= 2 ? "active" : "outgoing");
+    overlay.classList.add("is-group-call");
+    overlay.classList.remove("is-invite-picker", "is-video-call", "is-portrait-video", "is-landscape-video");
+    els.groupGrid.hidden = false;
+    els.invitePanel.hidden = true;
+    els.remoteVideo.hidden = true;
+    els.localVideo.hidden = true;
+    els.avatar.hidden = true;
+    els.cameraState.hidden = true;
+    const liveCount = groupLiveParticipants().length;
+    els.title.textContent = `${group.row.kind === "video" ? labels.groupVideo : labels.groupVoice} · ${liveCount} ${liveCount === 1 ? labels.groupPerson : labels.groupPeople}`;
+    if (incoming) {
+      els.state.textContent = group.row.kind === "video" ? labels.incomingGroupVideo : labels.incomingGroupVoice;
+    } else if (!startedAt) {
+      els.state.textContent = groupAcceptedParticipants().length >= 2 ? labels.connecting : labels.groupWaiting;
+    }
+    els.accept.hidden = !incoming;
+    els.decline.hidden = !incoming;
+    els.accept.disabled = false;
+    els.decline.disabled = false;
+    els.end.hidden = incoming;
+    els.end.textContent = labels.leave;
+    els.mute.hidden = incoming;
+    els.camera.hidden = incoming || group.row.kind !== "video";
+    els.share.hidden = incoming || group.row.kind !== "video" || !features.screenShare
+      || !navigator.mediaDevices?.getDisplayMedia;
+    els.speaker.hidden = incoming || typeof els.remoteAudio.setSinkId !== "function";
+    els.minimise.hidden = incoming;
+    els.addPeople.hidden = incoming || !features.groupCalls;
+    els.addPeople.disabled = liveCount >= CALLS.group.maxParticipants;
+    els.addPeople.textContent = labels.addPeople;
+    els.quality.hidden = !startedAt;
+    els.mute.textContent = localStream?.getAudioTracks()[0]?.enabled === false ? labels.unmute : labels.mute;
+    els.camera.textContent = localStream?.getVideoTracks()[0]?.enabled === false ? labels.cameraOn : labels.cameraOff;
+    els.flip.textContent = labels.flipCamera;
+    els.share.textContent = screenStream ? labels.stopSharing : labels.shareScreen;
+    els.speaker.textContent = speakerOn ? labels.earpiece : labels.speaker;
+    els.minimise.textContent = overlay.classList.contains("is-minimised") ? labels.expand : labels.minimise;
+    els.accept.textContent = labels.accept;
+    els.decline.textContent = labels.decline;
+    syncFlipVisibility();
+    renderGroupGrid();
+    overlay.hidden = false;
+    syncButtons();
+  };
+
+  const startGroupDuration = () => {
+    if (!group || startedAt || group.myStatus !== "accepted") return;
+    if (groupAcceptedParticipants().length < 2 && !group.row.started_at) return;
+    startedAt = group.row.started_at ? Date.parse(group.row.started_at) : Date.now();
+    if (!Number.isFinite(startedAt) || startedAt > Date.now()) startedAt = Date.now();
+    tickDuration();
+    if (durationTimer) window.clearInterval(durationTimer);
+    durationTimer = window.setInterval(tickDuration, 1000);
+    void pollQuality();
+    if (qualityTimer) window.clearInterval(qualityTimer);
+    qualityTimer = window.setInterval(() => void pollQuality(), CALLS.qualityPollMs);
+    els.quality.hidden = false;
+  };
+
+  const sendGroupSignal = async (recipientId, kind, payload) => {
+    if (!group?.row?.id || recipientId === session.user.id) return;
+    const { error } = await supabase.from(TABLES.groupCallSignals).insert({
+      group_call_id: group.row.id,
+      sender_id: session.user.id,
+      recipient_id: recipientId,
+      kind,
+      payload,
+    });
+    if (error) console.error("Group call signal could not be sent.", error);
+  };
+  const sendGroupFeature = async (payload, recipientId = null) => {
+    if (!group) return;
+    const recipients = recipientId
+      ? [recipientId]
+      : groupAcceptedParticipants().map((person) => person.user_id).filter((id) => id !== session.user.id);
+    await Promise.all(recipients.map((id) => sendGroupSignal(id, "feature", payload)));
+  };
+
+  const closeGroupPeer = (userId) => {
+    const peer = group?.peers.get(userId);
+    if (!peer) return;
+    if (peer.watchdogTimer) window.clearTimeout(peer.watchdogTimer);
+    if (peer.restartTimer) window.clearTimeout(peer.restartTimer);
+    peer.pc.onicecandidate = null;
+    peer.pc.ontrack = null;
+    peer.pc.onconnectionstatechange = null;
+    peer.pc.oniceconnectionstatechange = null;
+    peer.pc.close();
+    if (peer.tileVideo) peer.tileVideo.srcObject = null;
+    if (peer.tileAudio) peer.tileAudio.srcObject = null;
+    group.peers.delete(userId);
+  };
+
+  const groupPeerFailed = (userId) => {
+    const peer = group?.peers.get(userId);
+    if (!peer) return;
+    peer.failed = true;
+    renderGroupGrid();
+    const acceptedOthers = groupAcceptedParticipants().filter((person) => person.user_id !== session.user.id);
+    if (acceptedOthers.length <= 1) {
+      void leaveGroupCall("failed", labels.failed);
+    } else {
+      setStatus(labels.failed);
+    }
+  };
+  const doGroupIceRestart = async (userId) => {
+    const peer = group?.peers.get(userId);
+    if (!peer || peer.failed || peer.pc.connectionState === "connected") return;
+    if (peer.restartAttempts >= CALLS.iceRestartMaxAttempts) { groupPeerFailed(userId); return; }
+    peer.restartAttempts += 1;
+    peer.awaitingRemote = true;
+    try {
+      const offer = await peer.pc.createOffer({ iceRestart: true });
+      await peer.pc.setLocalDescription(offer);
+      await sendGroupSignal(userId, "feature", {
+        feature: "ice-restart-offer",
+        offer: { type: offer.type, sdp: offer.sdp },
+      });
+    } catch (error) {
+      console.error("Group call ICE restart could not be offered.", error);
+      peer.awaitingRemote = false;
+    }
+  };
+  const requestGroupIceRestart = (userId) => {
+    const peer = group?.peers.get(userId);
+    if (!peer || peer.failed || peer.pc.connectionState === "connected") return;
+    if (Date.now() - peer.lastRestartAt < CALLS.iceRestartGraceMs) return;
+    peer.lastRestartAt = Date.now();
+    if (session.user.id < userId) {
+      void doGroupIceRestart(userId);
+    } else if (peer.restartAttempts < CALLS.iceRestartMaxAttempts) {
+      peer.restartAttempts += 1;
+      void sendGroupSignal(userId, "feature", { feature: "ice-restart-request" });
+    } else {
+      groupPeerFailed(userId);
+    }
+  };
+  const scheduleGroupWatchdog = (userId, delayMs = CALLS.iceRestartAfterMs) => {
+    const peer = group?.peers.get(userId);
+    if (!peer) return;
+    if (peer.watchdogTimer) window.clearTimeout(peer.watchdogTimer);
+    peer.watchdogTimer = window.setTimeout(() => {
+      const current = group?.peers.get(userId);
+      if (!current || current.failed || current.pc.connectionState === "connected") return;
+      if (current.restartAttempts >= CALLS.iceRestartMaxAttempts) { groupPeerFailed(userId); return; }
+      requestGroupIceRestart(userId);
+      scheduleGroupWatchdog(userId);
+    }, delayMs);
+  };
+
+  const flushGroupCandidates = async (peer) => {
+    peer.awaitingRemote = false;
+    const queued = peer.pendingCandidates;
+    peer.pendingCandidates = [];
+    for (const payload of queued) {
+      try { await peer.pc.addIceCandidate(payload); }
+      catch (error) { console.error("Group call candidate could not be applied.", error); }
+    }
+  };
+
+  const maybeOfferGroupPeer = async (userId) => {
+    const peer = group?.peers.get(userId);
+    if (!peer || peer.failed || session.user.id > userId) return;
+    if (peer.pc.signalingState !== "stable" || peer.pc.remoteDescription) return;
+    try {
+      const offer = await peer.pc.createOffer();
+      await peer.pc.setLocalDescription(offer);
+      await sendGroupSignal(userId, "offer", { type: offer.type, sdp: offer.sdp });
+    } catch (error) {
+      console.error("Group call offer could not be sent.", error);
+    }
+  };
+
+  const ensureGroupPeer = (userId) => {
+    if (!group || userId === session.user.id || group.myStatus !== "accepted") return null;
+    const person = group.participants.get(userId);
+    if (person?.status !== "accepted") return null;
+    let peer = group.peers.get(userId);
+    if (peer) return peer;
+    const pc = new RTCPeerConnection({
+      iceServers: iceServersForCall(),
+      iceCandidatePoolSize: CALLS.iceCandidatePoolSize,
+      bundlePolicy: "max-bundle",
+      rtcpMuxPolicy: "require",
+    });
+    peer = {
+      pc,
+      stream: new MediaStream(),
+      pendingCandidates: [],
+      seenSignalIds: new Set(),
+      restartAttempts: 0,
+      lastRestartAt: 0,
+      awaitingRemote: false,
+      cameraOff: false,
+      failed: false,
+      watchdogTimer: null,
+      restartTimer: null,
+      tile: null,
+      tileVideo: null,
+      tileAudio: null,
+    };
+    group.peers.set(userId, peer);
+    if (localStream) {
+      localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
+    }
+    pc.onicecandidate = (event) => {
+      if (event.candidate) void sendGroupSignal(userId, "candidate", event.candidate.toJSON());
+    };
+    pc.ontrack = (event) => {
+      event.streams[0]?.getTracks().forEach((track) => {
+        if (!peer.stream.getTracks().includes(track)) peer.stream.addTrack(track);
+      });
+      if (event.track && !peer.stream.getTracks().includes(event.track)) peer.stream.addTrack(event.track);
+      if (event.track?.kind === "video") {
+        event.track.addEventListener("mute", () => { peer.cameraOff = true; renderGroupGrid(); });
+        event.track.addEventListener("unmute", () => { peer.cameraOff = false; renderGroupGrid(); });
+        peer.cameraOff = event.track.muted;
+      }
+      renderGroupGrid();
+    };
+    pc.onconnectionstatechange = () => {
+      if (!group || group.peers.get(userId) !== peer) return;
+      if (pc.connectionState === "connected") {
+        if (peer.watchdogTimer) window.clearTimeout(peer.watchdogTimer);
+        if (peer.restartTimer) window.clearTimeout(peer.restartTimer);
+        peer.restartAttempts = 0;
+        peer.awaitingRemote = false;
+        peer.failed = false;
+        startGroupDuration();
+        renderGroupGrid();
+      } else if (pc.connectionState === "failed") {
+        requestGroupIceRestart(userId);
+        scheduleGroupWatchdog(userId);
+      } else if (pc.connectionState === "disconnected") {
+        if (peer.restartTimer) window.clearTimeout(peer.restartTimer);
+        peer.restartTimer = window.setTimeout(() => {
+          if (group?.peers.get(userId) === peer && pc.connectionState !== "connected") {
+            requestGroupIceRestart(userId);
+            scheduleGroupWatchdog(userId);
+          }
+        }, CALLS.iceRestartGraceMs);
+      }
+    };
+    pc.oniceconnectionstatechange = () => {
+      if (group?.peers.get(userId) === peer && pc.iceConnectionState === "failed") {
+        requestGroupIceRestart(userId);
+        scheduleGroupWatchdog(userId);
+      }
+    };
+    scheduleGroupWatchdog(userId);
+    renderGroupGrid();
+    void maybeOfferGroupPeer(userId);
+    return peer;
+  };
+
+  const handleGroupSignal = async (signal) => {
+    if (!group || signal.group_call_id !== group.row.id || signal.recipient_id !== session.user.id) return;
+    if (group.myStatus !== "accepted") return;
+    const peer = ensureGroupPeer(signal.sender_id);
+    if (!peer || peer.seenSignalIds.has(signal.id)) return;
+    peer.seenSignalIds.add(signal.id);
+    try {
+      if (signal.kind === "offer") {
+        peer.awaitingRemote = true;
+        await peer.pc.setRemoteDescription(signal.payload);
+        await flushGroupCandidates(peer);
+        const answer = await peer.pc.createAnswer();
+        await peer.pc.setLocalDescription(answer);
+        await sendGroupSignal(signal.sender_id, "answer", { type: answer.type, sdp: answer.sdp });
+      } else if (signal.kind === "answer") {
+        await peer.pc.setRemoteDescription(signal.payload);
+        await flushGroupCandidates(peer);
+      } else if (signal.kind === "candidate") {
+        if (!peer.pc.remoteDescription || peer.awaitingRemote) peer.pendingCandidates.push(signal.payload);
+        else await peer.pc.addIceCandidate(signal.payload);
+      } else if (signal.kind === "feature") {
+        const payload = signal.payload || {};
+        if (payload.feature === "camera") {
+          peer.cameraOff = payload.enabled === false;
+          renderGroupGrid();
+        } else if (payload.feature === "ice-restart-request") {
+          if (session.user.id < signal.sender_id) await doGroupIceRestart(signal.sender_id);
+        } else if (payload.feature === "ice-restart-offer" && payload.offer) {
+          peer.awaitingRemote = true;
+          await peer.pc.setRemoteDescription(payload.offer);
+          await flushGroupCandidates(peer);
+          const answer = await peer.pc.createAnswer();
+          await peer.pc.setLocalDescription(answer);
+          await sendGroupSignal(signal.sender_id, "feature", {
+            feature: "ice-restart-answer",
+            answer: { type: answer.type, sdp: answer.sdp },
+          });
+        } else if (payload.feature === "ice-restart-answer" && payload.answer) {
+          await peer.pc.setRemoteDescription(payload.answer);
+          await flushGroupCandidates(peer);
+        }
+      }
+    } catch (error) {
+      peer.awaitingRemote = false;
+      console.error("Group call signal could not be applied.", error);
+    }
+  };
+
+  const fetchGroupSignals = async () => {
+    if (!group || group.myStatus !== "accepted") return;
+    const { data, error } = await supabase
+      .from(TABLES.groupCallSignals)
+      .select("id,group_call_id,sender_id,recipient_id,kind,payload,created_at")
+      .eq("group_call_id", group.row.id)
+      .eq("recipient_id", session.user.id)
+      .order("id", { ascending: true });
+    if (error) { console.error("Group call signals could not be loaded.", error); return; }
+    for (const signal of data || []) await handleGroupSignal(signal);
+  };
+
+  const scheduleGroupExpiry = () => {
+    if (!group || group.myStatus !== "accepted") return;
+    if (group.expiryTimer) window.clearTimeout(group.expiryTimer);
+    group.expiryTimer = window.setTimeout(async () => {
+      if (!group) return;
+      await supabase.rpc(RPCS.cleanupGroupCalls);
+      await refreshGroupParticipants();
+      if (groupLiveParticipants().some((person) => person.status === "ringing")) scheduleGroupExpiry();
+    }, CALLS.ringTimeoutMs + 1000);
+  };
+
+  const setupGroup = (row, myStatus, participants = []) => {
+    group = {
+      row,
+      myStatus,
+      participants: new Map(participants.map((person) => [person.user_id, person])),
+      peers: new Map(),
+      localTile: null,
+      ringTimer: null,
+      expiryTimer: null,
+      refreshTimer: null,
+      convertingDirectCallId: null,
+    };
+    if (!group.participants.has(session.user.id)) {
+      group.participants.set(session.user.id, {
+        user_id: session.user.id,
+        username: session.user.user_metadata?.username || null,
+        display_name: null,
+        avatar_url: session.user.user_metadata?.avatar_url || null,
+        status: myStatus,
+      });
+    }
+    syncGroupOverlay();
+    scheduleGroupExpiry();
+    return group;
+  };
+
+  const refreshGroupParticipants = async () => {
+    if (!group) return;
+    const groupId = group.row.id;
+    const [{ data: profiles, error }, { data: row }] = await Promise.all([
+      supabase.rpc(RPCS.groupCallParticipantProfiles, { p_group_call_id: groupId }),
+      supabase.from(TABLES.groupCalls).select("*").eq("id", groupId).maybeSingle(),
+    ]);
+    if (!group || group.row.id !== groupId) return;
+    if (error) { console.error("Group call participants could not be loaded.", error); return; }
+    if (row) group.row = row;
+    group.participants = new Map((profiles || []).map((person) => [person.user_id, person]));
+    const mine = group.participants.get(session.user.id);
+    if (mine) group.myStatus = mine.status;
+    // Keep tiles stable across refreshes.
+    group.peers.forEach((peer, userId) => {
+      const person = group.participants.get(userId);
+      if (!person || person.status !== "accepted") closeGroupPeer(userId);
+    });
+    if (group.myStatus === "accepted") {
+      groupAcceptedParticipants().forEach((person) => ensureGroupPeer(person.user_id));
+      void fetchGroupSignals();
+      startGroupDuration();
+    }
+    if (["cancelled", "ended", "failed"].includes(group.row.status)) {
+      teardown(group.row.status === "failed" ? labels.failed : labels.ended);
+      return;
+    }
+    if (["declined", "missed", "left", "failed"].includes(group.myStatus)) {
+      teardown(group.myStatus === "failed" ? labels.failed : labels.ended);
+      return;
+    }
+    syncGroupOverlay();
+  };
+  const scheduleGroupRefresh = () => {
+    if (!group || group.refreshTimer) return;
+    group.refreshTimer = window.setTimeout(() => {
+      if (group) group.refreshTimer = null;
+      void refreshGroupParticipants();
+    }, 120);
+  };
+
+  const teardownGroup = (message) => {
+    const convertingId = group?.convertingDirectCallId;
+    cleanupMedia();
+    call = null;
+    group = null;
+    invitePicker = null;
+    finishing = false;
+    accepting = false;
+    hideOverlay();
+    syncButtons();
+    if (message) setStatus(message);
+    void convertingId;
+  };
+
+  const leaveGroupCall = async (status = "left", message = labels.ended) => {
+    if (!group || finishing) return;
+    finishing = true;
+    const groupId = group.row.id;
+    const responseStatus = group.myStatus === "ringing"
+      ? (status === "failed" ? "missed" : "declined")
+      : status;
+    stopRingtone();
+    try {
+      await supabase.rpc(RPCS.respondGroupCall, {
+        p_group_call_id: groupId,
+        p_status: responseStatus,
+      });
+    } catch (error) {
+      console.error("Group call could not be left cleanly.", error);
+    }
+    finishing = false;
+    teardownGroup(message);
+  };
+
+  const acceptGroupCall = async () => {
+    if (!group || accepting || group.myStatus !== "ringing") return;
+    accepting = true;
+    stopRingtone();
+    els.accept.disabled = true;
+    els.decline.disabled = true;
+    if (group.ringTimer) window.clearTimeout(group.ringTimer);
+    const incoming = group;
+    let stream;
+    try {
+      stream = await getMedia(incoming.row.kind);
+    } catch (error) {
+      setStatus(error?.message || labels.failed);
+      accepting = false;
+      await leaveGroupCall("failed", "");
+      return;
+    }
+    if (!group || group !== incoming) {
+      stream.getTracks().forEach((track) => track.stop());
+      accepting = false;
+      return;
+    }
+    try {
+      const { data, error } = await supabase.rpc(RPCS.respondGroupCall, {
+        p_group_call_id: incoming.row.id,
+        p_status: "accepted",
+      });
+      if (error) throw error;
+      if (data?.group_call) group.row = data.group_call;
+      group.myStatus = "accepted";
+      const mine = group.participants.get(session.user.id);
+      if (mine) mine.status = "accepted";
+      attachLocal(stream, incoming.row.kind);
+      syncGroupOverlay();
+      scheduleGroupExpiry();
+      await refreshGroupParticipants();
+      accepting = false;
+    } catch (error) {
+      console.error("Group call could not be answered.", error);
+      stream.getTracks().forEach((track) => track.stop());
+      accepting = false;
+      teardownGroup(error?.message?.includes("already in a call") ? labels.busy : labels.failed);
+    }
+  };
+
+  const handleIncomingGroup = async (participantRow) => {
+    if (!participantRow || participantRow.user_id !== session.user.id) return;
+    if (group?.row?.id === participantRow.group_call_id) { scheduleGroupRefresh(); return; }
+    const { data: row, error } = await supabase
+      .from(TABLES.groupCalls)
+      .select("*")
+      .eq("id", participantRow.group_call_id)
+      .maybeSingle();
+    if (error || !row || ["cancelled", "ended", "failed"].includes(row.status)) return;
+    const converting = participantRow.status === "accepted" && call?.status === "accepted"
+      && call.conversation_id === row.origin_conversation_id
+      && call.peer?.peer_id === row.host_id;
+    if (participantRow.status === "accepted" && !converting) return;
+    if (participantRow.status === "ringing" && (call || group || !enabled || !features.groupCalls)) {
+      await supabase.rpc(RPCS.respondGroupCall, {
+        p_group_call_id: row.id,
+        p_status: "declined",
+      });
+      return;
+    }
+    setupGroup(row, participantRow.status, []);
+    if (converting) {
+      group.convertingDirectCallId = call.id;
+      if (localStream) attachLocal(localStream, row.kind);
+      syncGroupOverlay();
+      await refreshGroupParticipants();
+      return;
+    }
+    await refreshGroupParticipants();
+    if (!group || group.row.id !== row.id) return;
+    syncGroupOverlay();
+    startRingtone();
+    const invitedAt = Date.parse(participantRow.updated_at || participantRow.created_at || "");
+    const remaining = Number.isFinite(invitedAt)
+      ? Math.max(0, CALLS.ringTimeoutMs - (Date.now() - invitedAt))
+      : CALLS.ringTimeoutMs;
+    group.ringTimer = window.setTimeout(() => {
+      if (group?.row?.id === row.id && group.myStatus === "ringing") {
+        void leaveGroupCall("missed", labels.noAnswer);
+      }
+    }, remaining);
+  };
+
+  const normalizeCandidate = (person) => ({
+    user_id: person.user_id || person.peer_id || person.id,
+    username: person.username || null,
+    display_name: person.display_name || null,
+    avatar_url: person.avatar_url || null,
+    conversation_id: person.conversation_id || null,
+  });
+
+  const renderInvitePicker = () => {
+    if (!invitePicker) return;
+    overlay.classList.add("is-invite-picker");
+    overlay.classList.remove("is-group-call", "is-video-call");
+    els.groupGrid.hidden = true;
+    els.invitePanel.hidden = false;
+    els.remoteVideo.hidden = true;
+    els.localVideo.hidden = true;
+    els.avatar.hidden = true;
+    els.quality.hidden = true;
+    els.cameraState.hidden = true;
+    els.title.textContent = invitePicker.mode === "invite" ? labels.invitePeople : labels.choosePeople;
+    const selectedCount = invitePicker.selected.size;
+    const capacity = invitePicker.mode === "invite"
+      ? CALLS.group.maxParticipants - groupLiveParticipants().length
+      : CALLS.group.maxParticipants - 1;
+    els.state.textContent = `${selectedCount} / ${capacity} ${labels.groupPeople}`;
+    els.inviteTitle.textContent = invitePicker.kind === "video" ? labels.groupVideo : labels.groupVoice;
+    els.inviteUsername.placeholder = labels.searchUsername;
+    els.inviteUsername.setAttribute("aria-label", labels.searchUsername);
+    els.inviteAdd.textContent = labels.addByUsername;
+    els.inviteCancel.textContent = labels.cancelInvite;
+    els.inviteConfirm.textContent = invitePicker.mode === "invite" ? labels.sendInvites : labels.startGroupCall;
+    const minSelected = invitePicker.mode === "invite" ? 1 : CALLS.group.minInviteesToStart;
+    els.inviteConfirm.disabled = selectedCount < minSelected || selectedCount > capacity;
+    const candidates = [...invitePicker.candidates.values()]
+      .sort((a, b) => String(a.username || "").localeCompare(String(b.username || "")));
+    if (!candidates.length) {
+      const empty = document.createElement("p");
+      empty.className = "call-invite-empty";
+      empty.textContent = labels.noInviteCandidates;
+      els.inviteList.replaceChildren(empty);
+    } else {
+      els.inviteList.replaceChildren(...candidates.map((person) => {
+        const row = document.createElement("label");
+        row.className = "call-invite-person";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = invitePicker.selected.has(person.user_id);
+        checkbox.disabled = invitePicker.fixed.has(person.user_id);
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            if (invitePicker.selected.size >= capacity) {
+              checkbox.checked = false;
+              els.inviteStatus.textContent = labels.groupFull;
+              return;
+            }
+            invitePicker.selected.add(person.user_id);
+          } else {
+            invitePicker.selected.delete(person.user_id);
+          }
+          els.inviteStatus.textContent = "";
+          renderInvitePicker();
+        });
+        const avatar = makeAvatar(person, "call-invite-avatar");
+        const copy = document.createElement("span");
+        copy.className = "call-invite-copy";
+        const name = document.createElement("strong");
+        name.textContent = peerName(person);
+        const detail = document.createElement("small");
+        detail.textContent = invitePicker.fixed.has(person.user_id) ? labels.joined : "";
+        copy.append(name, detail);
+        row.append(checkbox, avatar, copy);
+        return row;
+      }));
+    }
+    overlay.hidden = false;
+  };
+
+  const openInvitePicker = async ({ mode, kind, fixedPerson = null }) => {
+    if (!features.groupCalls || !enabled) { setStatus(labels.groupUnavailable); return; }
+    invitePicker = {
+      mode,
+      kind,
+      candidates: new Map(),
+      selected: new Set(),
+      fixed: new Set(),
+      originConversationId: conversation?.conversation_id || call?.conversation_id || group?.row?.origin_conversation_id || null,
+    };
+    if (fixedPerson) {
+      const fixed = normalizeCandidate(fixedPerson);
+      invitePicker.candidates.set(fixed.user_id, fixed);
+      invitePicker.selected.add(fixed.user_id);
+      invitePicker.fixed.add(fixed.user_id);
+    }
+    els.inviteStatus.textContent = "";
+    els.inviteUsername.value = "";
+    renderInvitePicker();
+    const { data, error } = await supabase.rpc(RPCS.listDirectConversations);
+    if (!invitePicker || invitePicker.mode !== mode) return;
+    if (error) {
+      els.inviteStatus.textContent = error.message || labels.failed;
+      return;
+    }
+    const excluded = new Set([session.user.id]);
+    if (mode === "invite" && group) {
+      groupLiveParticipants().forEach((person) => excluded.add(person.user_id));
+    }
+    (data || []).forEach((item) => {
+      const person = normalizeCandidate(item);
+      if (!person.user_id || excluded.has(person.user_id)) return;
+      if (!invitePicker.candidates.has(person.user_id)) invitePicker.candidates.set(person.user_id, person);
+      if (mode === "start" && conversation?.peer_id === person.user_id) {
+        invitePicker.selected.add(person.user_id);
+      }
+    });
+    renderInvitePicker();
+  };
+
+  const closeInvitePicker = () => {
+    const mode = invitePicker?.mode;
+    invitePicker = null;
+    els.invitePanel.hidden = true;
+    overlay.classList.remove("is-invite-picker");
+    if (group) {
+      syncGroupOverlay();
+    } else if (mode === "convert" && call) {
+      showOverlay(call.peer, startedAt ? els.state.textContent : labels.connecting, "active");
+      if (startedAt) tickDuration();
+    } else {
+      hideOverlay();
+    }
+  };
+
+  const confirmInvitePicker = async () => {
+    if (!invitePicker) return;
+    const picker = invitePicker;
+    const inviteeIds = [...picker.selected];
+    els.inviteConfirm.disabled = true;
+    els.inviteCancel.disabled = true;
+    try {
+      if (picker.mode === "invite") {
+        if (!group) throw new Error(labels.groupUnavailable);
+        const { data, error } = await supabase.rpc(RPCS.inviteGroupCall, {
+          p_group_call_id: group.row.id,
+          p_invitee_ids: inviteeIds,
+        });
+        if (error) throw error;
+        if (data?.group_call) group.row = data.group_call;
+        invitePicker = null;
+        els.invitePanel.hidden = true;
+        overlay.classList.remove("is-invite-picker");
+        await refreshGroupParticipants();
+        scheduleGroupExpiry();
+        setStatus(data?.skipped_ids?.length ? labels.someBusy : labels.invitesSent);
+        return;
+      }
+      let stream = localStream;
+      if (picker.mode === "start") {
+        stream = await getMedia(picker.kind);
+      }
+      const { data, error } = await supabase.rpc(RPCS.createGroupCall, {
+        p_kind: picker.kind,
+        p_origin_conversation_id: picker.originConversationId,
+        p_invitee_ids: inviteeIds,
+      });
+      if (error) {
+        if (picker.mode === "start") stream?.getTracks().forEach((track) => track.stop());
+        throw error;
+      }
+      const row = data.group_call;
+      const participants = [
+        {
+          user_id: session.user.id,
+          username: session.user.user_metadata?.username || null,
+          display_name: null,
+          avatar_url: session.user.user_metadata?.avatar_url || null,
+          status: "accepted",
+        },
+        ...inviteeIds
+          .filter((id) => (data.invited_ids || []).includes(id))
+          .map((id) => ({
+            ...picker.candidates.get(id),
+            user_id: id,
+            status: picker.mode === "convert" && id === call?.peer?.peer_id ? "accepted" : "ringing",
+          })),
+      ];
+      invitePicker = null;
+      els.invitePanel.hidden = true;
+      overlay.classList.remove("is-invite-picker");
+      setupGroup(row, "accepted", participants);
+      if (picker.mode === "convert" && call) {
+        group.convertingDirectCallId = call.id;
+        attachLocal(localStream, picker.kind);
+      } else {
+        attachLocal(stream, picker.kind);
+      }
+      syncGroupOverlay();
+      scheduleGroupExpiry();
+      await refreshGroupParticipants();
+      if (data.skipped_ids?.length) setStatus(labels.someBusy);
+      if (picker.mode === "convert" && call && group) {
+        const directId = call.id;
+        window.setTimeout(async () => {
+          if (!group || group.convertingDirectCallId !== directId) return;
+          const direct = call;
+          call = null;
+          if (peerConnection) {
+            peerConnection.onicecandidate = null;
+            peerConnection.ontrack = null;
+            peerConnection.onconnectionstatechange = null;
+            peerConnection.oniceconnectionstatechange = null;
+            peerConnection.close();
+            peerConnection = null;
+          }
+          remoteStream = null;
+          els.remoteVideo.srcObject = null;
+          els.remoteAudio.srcObject = null;
+          if (direct?.id) {
+            await supabase.from(TABLES.directCalls).update({ status: "ended" }).eq("id", direct.id);
+          }
+          syncButtons();
+        }, CALLS.group.conversionDelayMs || 1500);
+      }
+    } catch (error) {
+      console.error("Group call could not be started.", error);
+      els.inviteStatus.textContent = error?.message?.includes("already in a call")
+        ? labels.everyoneBusy
+        : (error?.message || labels.failed);
+    } finally {
+      els.inviteConfirm.disabled = false;
+      els.inviteCancel.disabled = false;
+      if (invitePicker) renderInvitePicker();
+    }
+  };
+
+  groupVoiceButton?.addEventListener("click", () => {
+    document.querySelector("#threadSettingsMenu")?.setAttribute("hidden", "");
+    void openInvitePicker({ mode: "start", kind: "voice" });
+  });
+  groupVideoButton?.addEventListener("click", () => {
+    document.querySelector("#threadSettingsMenu")?.setAttribute("hidden", "");
+    void openInvitePicker({ mode: "start", kind: "video" });
+  });
+  els.addPeople.addEventListener("click", () => {
+    if (group) void openInvitePicker({ mode: "invite", kind: group.row.kind });
+    else if (call?.status === "accepted") {
+      void openInvitePicker({ mode: "convert", kind: call.kind, fixedPerson: call.peer });
+    }
+  });
+  els.inviteCancel.addEventListener("click", closeInvitePicker);
+  els.inviteConfirm.addEventListener("click", () => void confirmInvitePicker());
+  els.inviteSearch.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!invitePicker) return;
+    const username = els.inviteUsername.value.trim().replace(/^@+/, "").toLowerCase();
+    if (!username) return;
+    els.inviteAdd.disabled = true;
+    try {
+      const { data, error } = await supabase.rpc(RPCS.lookupProfileByUsername, { p_username: username });
+      if (error) throw error;
+      const found = data?.[0];
+      if (!found) { els.inviteStatus.textContent = labels.usernameNotFound; return; }
+      const person = normalizeCandidate(found);
+      if (person.user_id === session.user.id) { els.inviteStatus.textContent = labels.cannotInviteSelf; return; }
+      if (group && groupLiveParticipants().some((item) => item.user_id === person.user_id)) {
+        els.inviteStatus.textContent = labels.alreadyInCall;
+        return;
+      }
+      if (invitePicker.selected.has(person.user_id)) {
+        els.inviteStatus.textContent = labels.alreadySelected;
+        return;
+      }
+      invitePicker.candidates.set(person.user_id, person);
+      invitePicker.selected.add(person.user_id);
+      els.inviteUsername.value = "";
+      els.inviteStatus.textContent = "";
+      renderInvitePicker();
+    } catch (error) {
+      els.inviteStatus.textContent = error?.message || labels.failed;
+    } finally {
+      els.inviteAdd.disabled = false;
+    }
+  });
+
   voiceButton?.addEventListener("click", () => void startCall("voice"));
   videoButton?.addEventListener("click", () => void startCall("video"));
-  els.accept.addEventListener("click", () => void acceptCall());
-  els.decline.addEventListener("click", () => void finishCall("declined", ""));
-  els.end.addEventListener("click", () => void finishCall("ended", labels.ended));
+  els.accept.addEventListener("click", () => void (group ? acceptGroupCall() : acceptCall()));
+  els.decline.addEventListener("click", () => void (group ? leaveGroupCall("declined", "") : finishCall("declined", "")));
+  els.end.addEventListener("click", () => void (group ? leaveGroupCall("left", labels.ended) : finishCall("ended", labels.ended)));
   els.mute.addEventListener("click", () => {
     const track = localStream?.getAudioTracks()[0];
     if (!track) return;
@@ -804,22 +1867,28 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     els.camera.setAttribute("aria-pressed", String(!track.enabled));
     els.localVideo.hidden = !track.enabled;
     if (call?.id) void sendFeatureSignal({ feature: "camera", enabled: track.enabled });
+    if (group) { void sendGroupFeature({ feature: "camera", enabled: track.enabled }); renderGroupGrid(); }
   });
 
 
   const replaceVideoTrack = async (track) => {
-    const sender = peerConnection?.getSenders().find((item) => item.track?.kind === "video");
-    if (!sender || !track) return false;
-    await sender.replaceTrack(track);
+    if (!track) return false;
+    const senders = [
+      ...(peerConnection ? peerConnection.getSenders() : []),
+      ...(group ? [...group.peers.values()].flatMap((peer) => peer.pc.getSenders()) : []),
+    ].filter((item) => item.track?.kind === "video");
+    if (!senders.length) return false;
+    await Promise.all(senders.map((sender) => sender.replaceTrack(track)));
     const old = localStream?.getVideoTracks()[0];
     if (old && old !== track) localStream.removeTrack(old);
     if (localStream && !localStream.getVideoTracks().includes(track)) localStream.addTrack(track);
     els.localVideo.srcObject = localStream;
     els.localVideo.hidden = !track.enabled;
+    if (group) renderGroupGrid();
     return true;
   };
   els.flip.addEventListener("click", async () => {
-    if (!call || call.kind !== "video" || screenStream) return;
+    if (!(call || group) || activeKind() !== "video" || screenStream) return;
     const nextFacing = facingMode === "user" ? "environment" : "user";
     els.flip.disabled = true;
     try {
@@ -852,6 +1921,12 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       const target = speakerOn ? "" : (speaker?.deviceId || outputs[0]?.deviceId || "");
       await els.remoteAudio.setSinkId(target);
       await els.remoteVideo.setSinkId?.(target).catch(() => {});
+      if (group) {
+        await Promise.all([...group.peers.values()].map(async (peer) => {
+          await peer.tileAudio?.setSinkId?.(target).catch(() => {});
+          await peer.tileVideo?.setSinkId?.(target).catch(() => {});
+        }));
+      }
       speakerOn = !speakerOn;
       els.speaker.textContent = speakerOn ? labels.earpiece : labels.speaker;
       els.speaker.setAttribute("aria-pressed", String(speakerOn));
@@ -863,7 +1938,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     const shared = screenStream;
     screenStream = null;
     shared.getTracks().forEach((track) => track.stop());
-    if (cameraTrackBeforeShare && call) {
+    if (cameraTrackBeforeShare && (call || group)) {
       await replaceVideoTrack(cameraTrackBeforeShare).catch(() => {});
       els.localVideo.classList.toggle("is-mirrored", facingMode === "user");
     }
@@ -873,7 +1948,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     syncFlipVisibility();
   };
   els.share.addEventListener("click", async () => {
-    if (!call || call.kind !== "video" || !features.screenShare) return;
+    if (!(call || group) || activeKind() !== "video" || !features.screenShare) return;
     if (screenStream) { await stopScreenShare(); return; }
     els.share.disabled = true;
     try {
@@ -889,7 +1964,8 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       syncFlipVisibility();
       track.addEventListener("ended", () => void stopScreenShare(), { once: true });
       // Admin usage stat only; no screen content ever touches the server.
-      void sendFeatureSignal({ feature: "screen_share" });
+      if (call?.id) void sendFeatureSignal({ feature: "screen_share" });
+      if (group) void sendGroupFeature({ feature: "screen_share" });
     } catch (error) {
       cameraTrackBeforeShare = null;
       if (error?.name !== "NotAllowedError") setStatus(labels.screenShareFailed);
@@ -929,15 +2005,38 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       }
     });
 
+  const groupChannel = supabase
+    .channel(`${CHANNELS.groupCallsLive}:${session.user.id}`)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: TABLES.groupCallParticipants }, ({ new: participant }) => {
+      if (participant.user_id === session.user.id) void handleIncomingGroup(participant);
+      else if (group?.row?.id === participant.group_call_id) scheduleGroupRefresh();
+    })
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: TABLES.groupCallParticipants }, ({ new: participant }) => {
+      if (participant.user_id === session.user.id && !group) void handleIncomingGroup(participant);
+      else if (group?.row?.id === participant.group_call_id) scheduleGroupRefresh();
+    })
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: TABLES.groupCalls }, ({ new: row }) => {
+      if (group?.row?.id === row.id) scheduleGroupRefresh();
+    })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: TABLES.groupCallSignals }, ({ new: signal }) => {
+      if (signal.recipient_id === session.user.id) void handleGroupSignal(signal);
+    })
+    .subscribe((channelStatus) => {
+      if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {
+        console.error(`Group call signaling is unavailable (${channelStatus}).`);
+      }
+    });
+
   // Admin feature switches (calls / screen share / ringtone), read on
   // every page so a disabled feature never rings anywhere.
-  void (async () => {
+  const settingsReady = (async () => {
     const { data } = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [
       SITE_SETTING_KEYS.privateMessagesEnabled,
       SITE_SETTING_KEYS.privateMessageCallsEnabled,
       SITE_SETTING_KEYS.privateMessageCallScreenShareEnabled,
       SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled,
       SITE_SETTING_KEYS.privateMessageCallTurnEnabled,
+      SITE_SETTING_KEYS.privateMessageGroupCallsEnabled,
     ]);
     const settings = Object.fromEntries((data || []).map((row) => [row.key, row.value]));
     if (settings[SITE_SETTING_KEYS.privateMessagesEnabled] === "false"
@@ -945,12 +2044,26 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     features.screenShare = settings[SITE_SETTING_KEYS.privateMessageCallScreenShareEnabled] !== "false";
     features.ringtone = settings[SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled] !== "false";
     features.turnRelay = settings[SITE_SETTING_KEYS.privateMessageCallTurnEnabled] !== "false";
+    features.groupCalls = settings[SITE_SETTING_KEYS.privateMessageGroupCallsEnabled] !== "false";
     if (!features.ringtone) stopRingtone();
     syncButtons();
   })();
 
   // A call that started ringing before this page finished loading.
   void (async () => {
+    await settingsReady;
+    const { data: groupParticipant } = await supabase
+      .from(TABLES.groupCallParticipants)
+      .select("group_call_id,user_id,status,created_at,updated_at")
+      .eq("user_id", session.user.id)
+      .eq("status", "ringing")
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (groupParticipant) {
+      await handleIncomingGroup(groupParticipant);
+      if (group) return;
+    }
     const { data } = await supabase
       .from(TABLES.directCalls)
       .select("id,conversation_id,caller_id,callee_id,kind,status,offer,answer,created_at")
@@ -971,8 +2084,15 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
         : "ended";
       void supabase.from(TABLES.directCalls).update({ status }).eq("id", call.id);
     }
+    if (group) {
+      void supabase.rpc(RPCS.respondGroupCall, {
+        p_group_call_id: group.row.id,
+        p_status: group.myStatus === "ringing" ? "declined" : "left",
+      });
+    }
     cleanupMedia();
     void supabase.removeChannel(channel);
+    void supabase.removeChannel(groupChannel);
   }, { once: true });
 
   syncButtons();

@@ -5,8 +5,9 @@ import {
   cachedSiteWallpaperTheme,
   loadSiteCustomisation,
   normalizePersonalWallpaperTheme,
-} from "./site-customisation.js?v=20261222-mines361";
+} from "./site-customisation.js?v=20261222-group362";
 import { supabase } from "./supabase.js";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261222-group362";
 import {
   clearCachedProfile,
   getInitials,
@@ -17,7 +18,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261222-mines361";
+} from "./profile-utils.js?v=20261222-group362";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;
@@ -783,10 +784,7 @@ el.googleSignInBtn?.addEventListener("click", async () => {
   el.googleSignInBtn.disabled = true;
   el.gateMessage.textContent = "";
   const returnQuery = safeReturnPath ? `?return=${encodeURIComponent(safeReturnPath)}` : "";
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: `${SITE_ORIGIN}/profile${returnQuery}` },
-  });
+  const { error } = await startGoogleOAuth(supabase, `${SITE_ORIGIN}/profile${returnQuery}`);
   if (error) {
     el.googleSignInBtn.disabled = false;
     el.gateMessage.textContent = error.message || "Google sign-in could not be started.";
@@ -794,7 +792,7 @@ el.googleSignInBtn?.addEventListener("click", async () => {
 });
 
 el.signOutBtn?.addEventListener("click", async () => {
-  const { error } = await supabase.auth.signOut();
+  const { error } = await signOutGoogle(supabase);
   if (error) {
     el.saveMessage.textContent = error.message || "Sign out failed.";
     el.saveMessage.dataset.tone = "error";
