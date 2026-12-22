@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261222-callvoice364";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-callvoice364";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-callvoice364";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261222-surround365";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-surround365";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-surround365";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-callvoice364";
+} from "./site-sections.js?v=20261222-surround365";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-callvoice364";
-import "./brand.js?v=20261222-callvoice364";
-import "./ui-polish.js?v=20261222-callvoice364";
-import "./traffic.js?v=20261222-callvoice364";
+} from "./profile-utils.js?v=20261222-surround365";
+import "./brand.js?v=20261222-surround365";
+import "./ui-polish.js?v=20261222-surround365";
+import "./traffic.js?v=20261222-surround365";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-callvoice364";
-import { fetchAllRows } from "./helpers.js?v=20261222-callvoice364";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-callvoice364";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-surround365";
+import { fetchAllRows } from "./helpers.js?v=20261222-surround365";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-surround365";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1781,7 +1781,7 @@ function createJamPanel() {
     </div>
     <label class="settings-toggle-card"><input id="jamMiniPlayerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamMiniPlayerSetting">Handy bar</button><span><strong>Jam handy bar on other sections</strong><small>Right-side vertical controls while in a room; music keeps playing outside Jam.</small></span></label>
     <p class="listen-status" id="jamMiniPlayerStatus" role="status"></p>
-    <label class="settings-toggle-card"><input id="jamMultiSpeakerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamMultiSpeakerSetting">Surround</button><span><strong>Jam Surround</strong><small>Same audio on every Bluetooth/aux/built-in output of one device, below Create/Join. YouTube song via tab audio, local file, EQ included.</small></span></label>
+    <label class="settings-toggle-card"><input id="jamMultiSpeakerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamMultiSpeakerSetting">Surround</button><span><strong>Jam Surround</strong><small>Embedded YouTube search/player below Create/Join, with advanced all-speaker playback and EQ.</small></span></label>
     <p class="listen-status" id="jamMultiSpeakerStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamLiveRoomsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamLiveRoomsSetting">Live rooms</button><span><strong>Jam Live Rooms</strong><small>Hosts can make a room public so anyone signed in can discover and join it.</small></span></label>
     <p class="listen-status" id="jamLiveRoomsStatus" role="status"></p>
@@ -1900,6 +1900,7 @@ async function loadJamAdmin(refresh = false) {
       ["Skip votes", stats.skip_votes ?? 0],
       ["Host transfers", stats.host_transfers ?? 0],
       ["Surround uses", multiStatsResult.data?.uses ?? 0],
+      ["Surround YouTube", multiStatsResult.data?.youtubeUses ?? 0],
       ["Surround file", multiStatsResult.data?.fileUses ?? 0],
       ["Surround tab audio", multiStatsResult.data?.tabUses ?? 0],
       ["Surround outputs", multiStatsResult.data?.outputsTotal ?? 0],

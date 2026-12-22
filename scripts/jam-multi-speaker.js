@@ -1,10 +1,9 @@
-// Jam multi-speaker: same audio on every output of this device at
-// once (Bluetooth + aux + built-in). A YouTube iframe is cross-origin,
-// so its audio cannot be captured or routed per-speaker from a web
-// page (setSinkId exists only on media elements). The real routes:
-//  1. a local audio file, copied to each selected output, and
-//  2. capturing another tab's audio (Chrome/Edge desktop) and
-//     copying that stream to each selected output.
+// Surround: search and play YouTube embedded here by default. A
+// YouTube iframe is cross-origin, so its audio cannot be routed
+// per-speaker directly (setSinkId exists only on media elements).
+// Advanced all-speaker routes are a local audio file, or capturing
+// this tab's audio (Chrome/Edge desktop) and copying that stream to
+// each selected output.
 // Each output gets its own WebAudio chain: delay -> 5-band EQ ->
 // volume -> MediaStreamDestination -> <audio setSinkId(device)>.
 import { EXTERNAL_URLS, LISTENING, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES, RPCS } from "./config.js";
@@ -34,6 +33,12 @@ const state = {
   outputs: new Map(), // deviceId -> {audio, gain, delay, filters}
   playing: false,
   youtubeQuery: "",
+  youtubeResults: [],
+  youtubeVideo: null,
+  youtubeStatus: "",
+  youtubeSearchSeq: 0,
+  youtubeSearchTimer: null,
+  advancedOpen: false,
   status: "",
   supabase: null,
   container: null,
@@ -92,16 +97,89 @@ function youtubeVideoId(text) {
   return "";
 }
 
-function openYoutubeSong() {
-  const query = state.youtubeQuery.trim();
-  if (!query) { state.status = MS.youtubeEmptyText; render(); return; }
-  const id = youtubeVideoId(query);
-  const url = id
-    ? EXTERNAL_URLS.youtubeWatch + encodeURIComponent(id)
-    : EXTERNAL_URLS.youtubeSearchResults + encodeURIComponent(query);
-  const tab = window.open(url, "_blank", "noopener");
-  state.status = tab ? MS.youtubeOpenedText : MS.youtubeBlockedText;
+function formatDuration(seconds) {
+  const total = Math.max(0, Math.round(Number(seconds) || 0));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function playYoutube(video) {
+  if (!video?.id) return;
+  state.youtubeVideo = video;
+  state.youtubeResults = [];
+  state.youtubeStatus = "";
+  state.status = "";
+  void recordUse("youtube", 1);
   render();
+}
+
+function bindYoutubeResults(box) {
+  box.querySelectorAll("[data-multi-youtube-result]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const result = state.youtubeResults[Number(btn.dataset.multiYoutubeResult)];
+      if (result) playYoutube(result);
+    }));
+}
+
+function paintYoutubeResults() {
+  const box = state.container;
+  if (!box) return;
+  const list = box.querySelector("[data-multi-youtube-results]");
+  const status = box.querySelector("[data-multi-youtube-status]");
+  if (status) status.textContent = state.youtubeStatus;
+  if (!list) return;
+  list.innerHTML = state.youtubeResults.map((result, index) => `
+    <li class="listen-result">
+      <span class="listen-result-main">
+        ${result.thumbnail ? `<img class="listen-thumb" src="${esc(result.thumbnail)}" alt="" loading="lazy">` : `<span class="listen-thumb listen-thumb-empty" aria-hidden="true"></span>`}
+        <span class="listen-result-text"><strong>${esc(result.title)}</strong>
+        <small>${esc(result.subtitle)}${result.durationSeconds ? ` · ${formatDuration(result.durationSeconds)}` : ""}</small></span>
+      </span>
+      <button type="button" class="listen-btn listen-btn-primary" data-multi-youtube-result="${index}">${esc(MS.youtubePlayLabel)}</button>
+    </li>`).join("");
+  bindYoutubeResults(box);
+}
+
+async function searchYoutube(rawQuery) {
+  const query = String(rawQuery || "").trim().slice(0, LISTENING.searchMaxLength);
+  if (query.length < LISTENING.searchMinLength) {
+    state.youtubeResults = [];
+    state.youtubeStatus = "";
+    paintYoutubeResults();
+    return;
+  }
+  const seq = ++state.youtubeSearchSeq;
+  state.youtubeStatus = MS.youtubeSearchingText;
+  paintYoutubeResults();
+  try {
+    const { data: { session } } = await state.supabase.auth.getSession();
+    const response = await fetch(`${LISTENING.search.endpoint}?q=${encodeURIComponent(query)}`, {
+      headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
+      signal: AbortSignal.timeout(LISTENING.searchClientTimeoutMs),
+    });
+    const data = await response.json().catch(() => null);
+    if (seq !== state.youtubeSearchSeq) return;
+    if (!response.ok) throw new Error(data?.error || MS.youtubeSearchFailedText);
+    state.youtubeResults = data.results ?? [];
+    state.youtubeStatus = state.youtubeResults.length ? "" : MS.youtubeNoResultsText;
+  } catch {
+    if (seq !== state.youtubeSearchSeq) return;
+    state.youtubeResults = [];
+    state.youtubeStatus = MS.youtubeSearchFailedText;
+  }
+  paintYoutubeResults();
+}
+
+function ensureYoutubePlayer(box) {
+  const mount = box.querySelector("[data-multi-player]");
+  if (!mount || !state.youtubeVideo) return;
+  if (mount.dataset.videoId === state.youtubeVideo.id && mount.querySelector("iframe")) return;
+  mount.dataset.videoId = state.youtubeVideo.id;
+  const frame = document.createElement("iframe");
+  frame.src = `${EXTERNAL_URLS.youtubeEmbed}${encodeURIComponent(state.youtubeVideo.id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
+  frame.title = state.youtubeVideo.title || MS.youtubeTitle;
+  frame.allow = "autoplay; encrypted-media; picture-in-picture";
+  frame.allowFullscreen = true;
+  mount.replaceChildren(frame);
 }
 
 async function refreshDevices({ askNames = false } = {}) {
@@ -319,47 +397,61 @@ function render() {
   const box = state.container;
   if (!box) return;
   if (state.enabled === false) { box.innerHTML = ""; return; }
-  const open = box.querySelector(".listen-multi")?.open ?? state.playing;
+  const open = box.querySelector(".listen-multi")?.open ?? (state.playing || Boolean(state.youtubeVideo));
+  const oldPlayer = box.querySelector("[data-multi-player]");
+  const advancedOpen = state.advancedOpen || state.playing;
   box.innerHTML = `<details class="listen-card listen-multi" ${open ? "open" : ""}>
     <summary><span>${esc(MS.title)}</span><span class="listen-chevron" aria-hidden="true"></span></summary>
     <p>${esc(MS.intro)}</p>
-    <p>${esc(MS.youtubeNote)}</p>
-    ${supported() ? `
-    <div class="listen-form">
-      <button type="button" class="listen-btn listen-btn-primary" data-multi-show>${esc(state.devices.length ? MS.refreshLabel : MS.showSpeakersLabel)}</button>
-      ${typeof navigator.mediaDevices.selectAudioOutput === "function"
-        ? `<button type="button" class="listen-btn" data-multi-add>${esc(MS.addSpeakerLabel)}</button>` : ""}
-    </div>
-    <p class="listen-status listen-status-flush">${esc(MS.permissionNote)}</p>
-    <div class="listen-multi-devices">${state.devices.length
-      ? state.devices.map(deviceRow).join("")
-      : `<p class="listen-status listen-status-flush">${esc(MS.noSpeakersText)}</p>`}</div>
-    <h3 class="listen-multi-eq-title">${esc(MS.youtubeTitle)}</h3>
     <form class="listen-form" data-multi-youtube-form>
       <input type="text" data-multi-youtube value="${esc(state.youtubeQuery)}" placeholder="${esc(MS.youtubePlaceholder)}" aria-label="${esc(MS.youtubeTitle)}" autocomplete="off">
-      <button type="submit" class="listen-btn listen-btn-primary">${esc(MS.youtubeOpenLabel)}</button>
+      <button type="submit" class="listen-btn listen-btn-primary">${esc(MS.youtubeSearchLabel)}</button>
     </form>
-    <ol class="listen-multi-steps">${MS.youtubeSteps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>
-    <div class="listen-form">
-      <label class="listen-btn" for="multiSpeakerFile">${esc(MS.fileLabel)}</label>
-      <input id="multiSpeakerFile" type="file" accept="audio/*" data-multi-file hidden>
-      <label class="listen-multi-check"><input type="checkbox" data-multi-loop ${state.loop ? "checked" : ""}> ${esc(MS.loopLabel)}</label>
-      ${captureSupported() ? `<button type="button" class="listen-btn" data-multi-tab>${esc(MS.tabLabel)}</button>` : ""}
-      ${state.playing ? `<button type="button" class="listen-btn" data-multi-stop>${esc(MS.stopLabel)}</button>` : ""}
-    </div>
-    ${captureSupported() ? `<p class="listen-status listen-status-flush">${esc(MS.tabNote)}</p>` : ""}
-    <h3 class="listen-multi-eq-title">${esc(MS.eqTitle)}</h3>
-    <div class="listen-multi-presets">${MS.eqPresets.map((p) =>
-      `<button type="button" class="listen-btn" data-multi-preset="${esc(p.id)}" aria-pressed="${state.preset === p.id}">${esc(p.label)}</button>`).join("")}</div>
-    <div class="listen-multi-eq">${MS.eqBands.map((band, i) => `
-      <label class="listen-multi-band"><span>${esc(band.label)}</span>
-        <input type="range" min="${MS.eqMinDb}" max="${MS.eqMaxDb}" step="1" value="${state.eqGains[i]}" data-multi-eq="${i}" aria-label="EQ ${esc(band.label)}">
-        <small data-multi-eq-value>${state.eqGains[i]} dB</small></label>`).join("")}</div>
-    <label class="listen-multi-slider listen-multi-master"><span>${esc(MS.masterVolumeLabel)}</span>
-      <input type="range" min="0" max="1" step="0.01" value="${state.masterVolume}" data-multi-master aria-label="${esc(MS.masterVolumeLabel)}"></label>
-    ` : `<p class="listen-status listen-status-flush">${esc(MS.unsupportedText)}</p>`}
+    <p class="listen-status listen-status-flush" data-multi-youtube-status role="status">${esc(state.youtubeStatus)}</p>
+    <ul class="listen-results" data-multi-youtube-results></ul>
+    ${state.youtubeVideo ? `
+      <div class="listen-player listen-multi-player" data-multi-player data-video-id="${esc(state.youtubeVideo.id)}"></div>
+      <p class="listen-status listen-status-flush"><strong>${esc(state.youtubeVideo.title || MS.youtubeTitle)}</strong>${state.youtubeVideo.subtitle ? ` · ${esc(state.youtubeVideo.subtitle)}` : ""}</p>` : ""}
+    <p class="listen-status listen-status-flush">${esc(MS.youtubeNote)}</p>
+    <details class="listen-multi-advanced" data-multi-advanced ${advancedOpen ? "open" : ""}>
+      <summary>${esc(MS.advancedTitle)}</summary>
+      <p class="listen-status listen-status-flush">${esc(MS.advancedNote)}</p>
+      ${supported() ? `
+      <div class="listen-form">
+        <button type="button" class="listen-btn listen-btn-primary" data-multi-show>${esc(state.devices.length ? MS.refreshLabel : MS.showSpeakersLabel)}</button>
+        ${typeof navigator.mediaDevices.selectAudioOutput === "function"
+          ? `<button type="button" class="listen-btn" data-multi-add>${esc(MS.addSpeakerLabel)}</button>` : ""}
+      </div>
+      <p class="listen-status listen-status-flush">${esc(MS.permissionNote)}</p>
+      <div class="listen-multi-devices">${state.devices.length
+        ? state.devices.map(deviceRow).join("")
+        : `<p class="listen-status listen-status-flush">${esc(MS.noSpeakersText)}</p>`}</div>
+      <div class="listen-form">
+        <label class="listen-btn" for="multiSpeakerFile">${esc(MS.fileLabel)}</label>
+        <input id="multiSpeakerFile" type="file" accept="audio/*" data-multi-file hidden>
+        <label class="listen-multi-check"><input type="checkbox" data-multi-loop ${state.loop ? "checked" : ""}> ${esc(MS.loopLabel)}</label>
+        ${captureSupported() ? `<button type="button" class="listen-btn" data-multi-tab>${esc(MS.tabLabel)}</button>` : ""}
+        ${state.playing ? `<button type="button" class="listen-btn" data-multi-stop>${esc(MS.stopLabel)}</button>` : ""}
+      </div>
+      <h3 class="listen-multi-eq-title">${esc(MS.eqTitle)}</h3>
+      <div class="listen-multi-presets">${MS.eqPresets.map((preset) =>
+        `<button type="button" class="listen-btn" data-multi-preset="${esc(preset.id)}" aria-pressed="${state.preset === preset.id}">${esc(preset.label)}</button>`).join("")}</div>
+      <div class="listen-multi-eq">${MS.eqBands.map((band, i) => `
+        <label class="listen-multi-band"><span>${esc(band.label)}</span>
+          <input type="range" min="${MS.eqMinDb}" max="${MS.eqMaxDb}" step="1" value="${state.eqGains[i]}" data-multi-eq="${i}" aria-label="EQ ${esc(band.label)}">
+          <small data-multi-eq-value>${state.eqGains[i]} dB</small></label>`).join("")}</div>
+      <label class="listen-multi-slider listen-multi-master"><span>${esc(MS.masterVolumeLabel)}</span>
+        <input type="range" min="0" max="1" step="0.01" value="${state.masterVolume}" data-multi-master aria-label="${esc(MS.masterVolumeLabel)}"></label>
+      ` : `<p class="listen-status listen-status-flush">${esc(MS.unsupportedText)}</p>`}
+    </details>
     <p class="listen-status" role="status">${esc(state.status)}</p>
   </details>`;
+  const mount = box.querySelector("[data-multi-player]");
+  if (mount && oldPlayer?.dataset.videoId === mount.dataset.videoId && oldPlayer.querySelector("iframe")) {
+    mount.replaceWith(oldPlayer);
+  }
+  ensureYoutubePlayer(box);
+  paintYoutubeResults();
   bind(box);
 }
 
@@ -411,12 +503,29 @@ function bind(box) {
       const label = input.closest(".listen-multi-slider")?.querySelector("[data-multi-delay-value]");
       if (label) label.textContent = `${prefs.delayMs}${MS.delayUnit}`;
     }));
+  box.querySelector("[data-multi-advanced]")?.addEventListener("toggle", (e) => {
+    state.advancedOpen = e.target.open;
+  });
   box.querySelector("[data-multi-youtube]")?.addEventListener("input", (e) => {
     state.youtubeQuery = e.target.value;
+    window.clearTimeout(state.youtubeSearchTimer);
+    if (youtubeVideoId(state.youtubeQuery)) {
+      state.youtubeResults = [];
+      state.youtubeStatus = "";
+      paintYoutubeResults();
+      return;
+    }
+    state.youtubeSearchTimer = window.setTimeout(
+      () => void searchYoutube(state.youtubeQuery), LISTENING.searchDebounceMs);
   });
   box.querySelector("[data-multi-youtube-form]")?.addEventListener("submit", (e) => {
     e.preventDefault();
-    openYoutubeSong();
+    window.clearTimeout(state.youtubeSearchTimer);
+    const query = state.youtubeQuery.trim();
+    if (!query) { state.youtubeStatus = MS.youtubeEmptyText; paintYoutubeResults(); return; }
+    const id = youtubeVideoId(query);
+    if (id) playYoutube({ id, title: MS.youtubeTitle, subtitle: "" });
+    else void searchYoutube(query);
   });
   box.querySelector("[data-multi-file]")?.addEventListener("change", (e) => {
     state.file = e.target.files?.[0] ?? null;

@@ -234,7 +234,9 @@
 .listen-multi-band input[type="range"]{flex:1}
 .listen-multi-master{margin-top:var(--space-3)}
 .listen-multi-master input[type="range"]{flex:1}
-.listen-multi-steps{margin:var(--space-3) 0 0;padding-left:var(--space-5);display:grid;gap:var(--space-1);color:var(--muted);font-size:var(--text-sm)}
+.listen-multi-player{margin-top:var(--space-3)}
+.listen-multi-advanced{margin-top:var(--space-4);padding-top:var(--space-3);border-top:var(--border-width) solid var(--glass-border-subtle)}
+.listen-multi-advanced>summary{cursor:pointer;font-weight:var(--weight-extrabold);color:var(--ink)}
 
 /* Jam Live Rooms: public-room discovery in the lobby (tokens only,
    same glass/rows as queue + search results, light + dusk). */
