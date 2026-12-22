@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v329";
+const CACHE_NAME = "thedayboard-offline-v330";
 const OFFLINE_URL = "/offline";
 // Core shell only: precaching every page/feature (~780KB) competed with the
 // first page load. Other pages/assets are runtime-cached on first visit
@@ -11,33 +11,57 @@ const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = [
   "/",
   OFFLINE_URL,
-  "/styles/tokens.css?v=20261222-jamresume329",
-  "/styles/styles.css?v=20261222-jamresume329",
-  "/styles/material.css?v=20261222-jamresume329",
-  "/styles/home.css?v=20261222-jamresume329",
-  "/styles/nav-rail.css?v=20261222-jamresume329",
-  "/styles/offline-prompt.css?v=20261222-jamresume329",
-  "/assets/thedayboard-logo-square.svg?v=20261222-jamresume329",
-  "/assets/thedayboard-logo-pill.svg?v=20261222-jamresume329",
-  "/scripts/offline-prompt.js?v=20261222-jamresume329",
-  "/scripts/nav.js?v=20261222-jamresume329",
+  "/styles/tokens.css?v=20261222-backend330",
+  "/styles/styles.css?v=20261222-backend330",
+  "/styles/material.css?v=20261222-backend330",
+  "/styles/home.css?v=20261222-backend330",
+  "/styles/nav-rail.css?v=20261222-backend330",
+  "/styles/offline-prompt.css?v=20261222-backend330",
+  "/assets/thedayboard-logo-square.svg?v=20261222-backend330",
+  "/assets/thedayboard-logo-pill.svg?v=20261222-backend330",
+  "/scripts/offline-prompt.js?v=20261222-backend330",
+  "/scripts/nav.js?v=20261222-backend330",
   "/scripts/site-config.js",
-  "/scripts/site-chrome.js?v=20261222-jamresume329",
-  "/scripts/site-shell.js?v=20261222-jamresume329",
-  "/scripts/site-sections.js?v=20261222-jamresume329",
+  "/scripts/site-chrome.js?v=20261222-backend330",
+  "/scripts/site-shell.js?v=20261222-backend330",
+  "/scripts/site-sections.js?v=20261222-backend330",
   "/scripts/supabase.js",
   "/scripts/config.js",
-  "/scripts/home-dashboard.js?v=20261222-jamresume329",
+  "/scripts/home-dashboard.js?v=20261222-backend330",
+  "/scripts/section-visibility.js?v=20261222-backend330",
+  "/scripts/brand.js?v=20261222-backend330",
+  "/scripts/ui-polish.js?v=20261222-backend330",
+  "/scripts/traffic.js?v=20261222-backend330",
+  "/scripts/site-navigation.js?v=20261222-backend330",
+  "/scripts/profile-utils.js?v=20261222-backend330",
+  "/scripts/site-customisation.js?v=20261222-backend330",
+  "/scripts/home-search.js?v=20261222-backend330",
+  "/scripts/username-gate.js?v=20261222-backend330",
+  "/scripts/helpers.js",
+  "/scripts/data.js",
+  "/scripts/data.js?v=20261222-backend330",
+  "/scripts/live-updates.js",
+  "/assets/wallpaper-doodle-light.svg?v=20261222-backend330",
+  "/assets/wallpaper-doodle-dark.svg?v=20261222-backend330",
+  "/manifest.webmanifest",
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => Promise.allSettled(PRECACHE_URLS.map(async (path) => {
-        const response = await fetch(new Request(new URL(path, self.location.origin), { cache: "reload" }));
-        if (response.ok && !response.redirected) await cache.put(path, response);
-      })))
-      .then(() => self.skipWaiting()),
+      .then(async (cache) => {
+        const results = await Promise.allSettled(PRECACHE_URLS.map(async (path) => {
+          const response = await fetch(new Request(new URL(path, self.location.origin), { cache: "reload" }));
+          if (!response.ok || response.redirected) throw new Error(`Precache failed: ${path}`);
+          await cache.put(path, response);
+          return path;
+        }));
+        // Core shell must be cached before taking over; otherwise keep
+        // the old worker/cache instead of destroying the offline copy.
+        const cached = new Set(results.filter((r) => r.status === "fulfilled").map((r) => r.value));
+        if (!cached.has("/") || !cached.has(OFFLINE_URL)) throw new Error("Core precache failed");
+        await self.skipWaiting();
+      }),
   );
 });
 
@@ -71,9 +95,25 @@ self.addEventListener("fetch", (event) => {
         return await cache.match(cacheKey) || await cache.match(OFFLINE_URL);
       }
       try {
-        const response = await fetch(request);
-        if (response.ok && !response.redirected) await cache.put(cacheKey, response.clone());
-        return response;
+        // Slow network: serve the cached page after a short wait and
+        // refresh it in the background instead of hanging on fetch.
+        const network = fetch(request).then(async (response) => {
+          if (response.ok && !response.redirected) {
+            try { await cache.put(cacheKey, response.clone()); } catch {}
+          }
+          return response;
+        });
+        const cachedFirst = await cache.match(cacheKey);
+        if (cachedFirst) {
+          const winner = await Promise.race([
+            network.then((r) => ({ response: r })).catch(() => null),
+            new Promise((resolve) => setTimeout(() => resolve(null), 3000)),
+          ]);
+          if (winner?.response) return winner.response;
+          event.waitUntil(network.catch(() => {}));
+          return cachedFirst;
+        }
+        return await network;
       } catch (error) {
         const cached = await cache.match(cacheKey)
           // Older cached clean pages may be stored under their .html key.
@@ -102,13 +142,23 @@ self.addEventListener("fetch", (event) => {
     if (cached && url.searchParams.has("v")) return cached;
     const refresh = fetch(request)
       .then(async (response) => {
-        if (response.ok && !response.redirected) await cache.put(cacheKey, response.clone());
+        if (response.ok && !response.redirected) {
+          try { await cache.put(cacheKey, response.clone()); } catch {}
+        }
         return response;
       })
       .catch(() => null);
-    if (cached) {
+    // Unversioned JS/CSS is network-first so a new entry script never
+    // pairs with a stale config module after a deploy; cache is the
+    // offline fallback only.
+    const unversionedCode = !url.searchParams.has("v") && /\.(?:js|css)$/.test(url.pathname);
+    if (cached && !unversionedCode) {
       event.waitUntil(refresh);
       return cached;
+    }
+    if (cached && unversionedCode) {
+      const fresh = await refresh;
+      return fresh || cached;
     }
     const response = await refresh;
     if (response) return response;
@@ -131,8 +181,8 @@ self.addEventListener("push", (event) => {
     }
     await self.registration.showNotification(title, {
       body,
-      icon: new URL("/api/app-icon?size=192&v=20261222-jamresume329", self.location.origin).href,
-      badge: new URL("/api/app-icon?size=192&v=20261222-jamresume329", self.location.origin).href,
+      icon: new URL("/api/app-icon?size=192&v=20261222-backend330", self.location.origin).href,
+      badge: new URL("/api/app-icon?size=192&v=20261222-backend330", self.location.origin).href,
       tag: String(payload.tag || `dayboard-${payload.type || "update"}`).slice(0, 100),
       data: { url: `${target.pathname}${target.search}${target.hash}` },
     });
@@ -148,8 +198,10 @@ self.addEventListener("notificationclick", (event) => {
     const appClients = clients.filter((client) => new URL(client.url).origin === self.location.origin);
     const existing = appClients.find((client) => client.focused) || appClients[0];
     if (existing) {
-      const navigated = await existing.navigate(target.href);
-      await (navigated || existing).focus();
+      try {
+        const navigated = await existing.navigate(target.href);
+        await (navigated || existing).focus();
+      } catch { await self.clients.openWindow(target.href); }
       return;
     }
     await self.clients.openWindow(target.href);

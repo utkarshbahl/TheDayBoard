@@ -7,7 +7,7 @@
 // All copy, tables, keys and timings come from scripts/config.js;
 // all visuals come from the central nav glass tokens.
 import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS, SITE_SETTING_KEYS, RPCS } from "./config.js";
-import { identityLabel } from "./profile-utils.js?v=20261222-jamresume329";
+import { identityLabel } from "./profile-utils.js?v=20261222-backend330";
 
 const M = LISTENING.mini;
 const esc = (v) => String(v ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -615,8 +615,7 @@ export async function mountJamMini() {
     subscribe();
     memberTimer = setInterval(() => { void heartbeat(); void refreshMembers(); },
       LISTENING.memberHeartbeatMs);
-    void heartbeat();
-    void Promise.allSettled([refreshQueue(), refreshMembers()]);
+    void heartbeat().then(() => Promise.allSettled([refreshQueue(), refreshMembers()]));
     if (room.track_url) void refreshRoom();
     // Identity is only for presence labels: never block playback on it.
     void withTimeout(supabase.from(TABLES.userProfiles)

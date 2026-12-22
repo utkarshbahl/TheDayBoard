@@ -105,7 +105,12 @@ async function requireUser(request) {
 }
 
 function rateLimited(key) {
-  if (rateBuckets.size > LISTENING.searchRateMaxBuckets) rateBuckets.clear();
+  if (rateBuckets.size > LISTENING.searchRateMaxBuckets) {
+    const cutoff = Date.now() - LISTENING.searchRateWindowMs;
+    for (const [bucketKey, times] of rateBuckets) {
+      if (!times.some((t) => t > cutoff)) rateBuckets.delete(bucketKey);
+    }
+  }
   const now = Date.now();
   const bucket = (rateBuckets.get(key) ?? []).filter((t) => now - t < LISTENING.searchRateWindowMs);
   bucket.push(now);
@@ -259,12 +264,11 @@ export function musicSearchHandler() {
     const user = await requireUser(request);
     if (!user)
       return respond(response, 401, { error: "Sign in again to search songs." });
-    if (rateLimited(user.id))
-      return respond(response, 429, { error: "Too many searches. Wait a minute and try again." });
-
     const cacheKey = query.toLowerCase();
     const hit = cached(cacheKey);
     if (hit) return respond(response, 200, { provider: "youtube", results: hit });
+    if (rateLimited(user.id))
+      return respond(response, 429, { error: "Too many searches. Wait a minute and try again." });
 
     try {
       const results = await searchYouTube(query);
@@ -279,6 +283,12 @@ export function musicSearchHandler() {
         `stage=${error.stage ?? "search"}`,
         `status=${error.status ?? "none"}`,
         `upstream=${error.upstreamCode ?? error.code ?? error.name ?? "unknown"}`);
+      if (["quotaExceeded", "dailyLimitExceeded", "rateLimitExceeded"].includes(error.upstreamCode))
+        return respond(response, 503, {
+          code: "quota_exceeded",
+          provider: "youtube",
+          error: `${meta.label} search has hit its daily limit. Paste a link below instead.`,
+        });
       const credentialsRejected = error.upstreamCode === "keyInvalid";
       if (credentialsRejected)
         return respond(response, 503, {

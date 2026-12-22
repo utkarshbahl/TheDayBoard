@@ -5,7 +5,7 @@ import {
   cachedSiteWallpaperTheme,
   loadSiteCustomisation,
   normalizePersonalWallpaperTheme,
-} from "./site-customisation.js?v=20261222-jamresume329";
+} from "./site-customisation.js?v=20261222-backend330";
 import { supabase } from "./supabase.js";
 import {
   clearCachedProfile,
@@ -17,7 +17,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261222-jamresume329";
+} from "./profile-utils.js?v=20261222-backend330";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;
@@ -72,13 +72,15 @@ const el = {
 
 const params = new URLSearchParams(window.location.search);
 const requestedReturn = params.get("return");
-const safeReturnPath =
-  requestedReturn &&
-  requestedReturn.startsWith("/") &&
-  !requestedReturn.startsWith("//") &&
-  !/^\/profile(?:\.html)?(?:$|\?)/i.test(requestedReturn)
-    ? requestedReturn
-    : "";
+const safeReturnPath = (() => {
+  if (!requestedReturn || /[\\\u0000-\u001f]/.test(requestedReturn)) return "";
+  try {
+    const parsed = new URL(requestedReturn, location.origin);
+    if (parsed.origin !== location.origin) return "";
+    const path = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    return /^\/profile(?:\.html)?(?:$|\?)/i.test(path) ? "" : path;
+  } catch { return ""; }
+})();
 
 if (safeReturnPath && el.backLink) {
   el.backLink.href = safeReturnPath;

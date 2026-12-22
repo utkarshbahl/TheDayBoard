@@ -21,13 +21,9 @@ if (!window.__dayboardOfflinePrompt) {
     // scripts/config.js (classic script: cannot import it).
     const UPDATE_CHECK_MS = 5 * 60 * 1000;
     const UPDATE_CHECK_KEY = "thedayboard-sw-update-check-v1";
-    const hadController = Boolean(navigator.serviceWorker.controller);
-    let reloading = false;
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (!hadController || reloading) return;
-      reloading = true;
-      location.reload();
-    });
+    // No forced reload on worker update: it can interrupt Supabase
+    // token rotation, Jam playback and message composing. The next
+    // natural navigation picks up the new worker.
 
     const register = () => {
       navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" })

@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-jamresume329";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-jamresume329";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-backend330";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-backend330";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-jamresume329";
+} from "./site-sections.js?v=20261222-backend330";
 import {
   getInitials,
   identityLabel,
@@ -16,12 +16,12 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-jamresume329";
-import "./brand.js?v=20261222-jamresume329";
-import "./ui-polish.js?v=20261222-jamresume329";
-import "./traffic.js?v=20261222-jamresume329";
+} from "./profile-utils.js?v=20261222-backend330";
+import "./brand.js?v=20261222-backend330";
+import "./ui-polish.js?v=20261222-backend330";
+import "./traffic.js?v=20261222-backend330";
 import { GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES } from "./config.js";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-jamresume329";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-backend330";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -75,7 +75,7 @@ document.addEventListener("visibilitychange", () => {
 });
 const escapeHtml = (value) =>
   String(value ?? "").replace(/[&<>'"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[ch]);
-const csvCell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+const csvCell = (value) => { const text = String(value ?? ""); const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text; return `"${safe.replace(/"/g, '""')}"`; };
 
 // Admin identity rows: display name first, @username when the name is
 // blank (or an email fallback from admin_list_users), never a bare
@@ -116,9 +116,10 @@ async function saveSiteSettingsPairs(pairs) {
   if (!upsertResult.error) return null;
   // Fallback for environments where site_settings INSERT policy hasn't been added yet
   const updates = await Promise.all(
-    pairs.map((entry) => supabase.from(TABLES.siteSettings).update({ value: entry.value }).eq("key", entry.key)),
+    pairs.map((entry) => supabase.from(TABLES.siteSettings).update({ value: entry.value }).eq("key", entry.key).select("key")),
   );
-  return updates.find((result) => result.error)?.error ?? null;
+  const failed = updates.find((result) => result.error || !result.data?.length);
+  return failed?.error ?? (failed ? new Error("A setting could not be saved. Check admin access and try again.") : null);
 }
 
 function bindToggleButtons(root = document) {
@@ -1847,11 +1848,12 @@ async function saveLaundryAdmin(event) {
 
   btn.disabled = true;
   msg.textContent = "Saving...";
-  const [{ error: tokenError }, noticeError] = await Promise.all([
-    supabase.from(TABLES.laundryStatus).update({ ready_token: nextToken }).eq("id", 1),
+  const [tokenResult, noticeError] = await Promise.all([
+    supabase.from(TABLES.laundryStatus).update({ ready_token: nextToken }).eq("id", 1).select("id"),
     saveSiteSettingsPairs([{ key: SITE_SETTING_KEYS.laundryNotice, value: notice }]),
   ]);
   btn.disabled = false;
+  const tokenError = tokenResult.error || (!tokenResult.data?.length ? new Error("No laundry row was updated. Check admin access.") : null);
   if (!tokenError) void sendPushEvent(supabase, { action: "laundry" });
 
   if (tokenError) {

@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-jamresume329";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-backend330";
 import { PUSH, STORAGE_KEYS } from "./config.js";
 
 const MY_TOKEN_KEY = STORAGE_KEYS.laundryToken;
@@ -99,6 +99,7 @@ if (hero && readyNumberEl) {
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (input.value.trim() === "") return;
     const val = Number(input.value);
     if (!Number.isInteger(val) || val < 0 || val > PUSH.maxLaundryToken) return;
     try {

@@ -47,7 +47,7 @@ const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "sb_publishable_7ZGpC
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY;
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY;
-const PUSH_SUBJECT = process.env.VAPID_SUBJECT || "mailto:admin@thedayboard.in";
+const PUSH_SUBJECT = process.env.VAPID_SUBJECT || "mailto:admin@thedayboard.me";
 
 function respond(res, status, body) {
   res.statusCode = status;
@@ -76,6 +76,7 @@ function pushConfigured() {
 
 async function db(path, options = {}) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    signal: AbortSignal.timeout(10000),
     ...options,
     headers: {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -112,8 +113,14 @@ async function getUser(req) {
   if (!token) return null;
   const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(10000),
   });
-  if (!response.ok) return null;
+  if (response.status === 401 || response.status === 403) {
+    const error = new Error("Invalid session."); error.status = 401; throw error;
+  }
+  if (!response.ok) {
+    const error = new Error("Auth unavailable."); error.status = 503; throw error;
+  }
   return response.json();
 }
 
@@ -134,14 +141,41 @@ function validEndpoint(subscription) {
   } catch { return false; }
 }
 
+function keyBytes(value) {
+  if (typeof value !== "string" || !value || value.length > PUSH.maxKeyLength) return -1;
+  try { return Buffer.from(value, "base64url").length; } catch { return -1; }
+}
+
 function validSubscription(subscription) {
+  // Exact Web Push key sizes: p256dh is a 65-byte uncompressed point,
+  // auth is a 16-byte secret. Anything else can never deliver.
   return validEndpoint(subscription)
-    && typeof subscription.keys?.p256dh === "string"
-    && subscription.keys.p256dh.length > 0
-    && subscription.keys.p256dh.length <= PUSH.maxKeyLength
-    && typeof subscription.keys?.auth === "string"
-    && subscription.keys.auth.length > 0
-    && subscription.keys.auth.length <= PUSH.maxKeyLength;
+    && keyBytes(subscription.keys?.p256dh) === 65
+    && keyBytes(subscription.keys?.auth) === 16;
+}
+
+function cleanSubscription(subscription) {
+  return {
+    endpoint: subscription.endpoint,
+    keys: { p256dh: subscription.keys.p256dh, auth: subscription.keys.auth },
+  };
+}
+
+// Best-effort per-instance abuse brake for the anonymous endpoints.
+const rateBuckets = new Map();
+function rateLimited(req, action, limit) {
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
+  const key = `${action}:${ip}`;
+  const now = Date.now();
+  const bucket = (rateBuckets.get(key) ?? []).filter((t) => now - t < 60000);
+  bucket.push(now);
+  rateBuckets.set(key, bucket);
+  if (rateBuckets.size > 5000) {
+    for (const [bucketKey, times] of rateBuckets) {
+      if (!times.some((t) => now - t < 60000)) rateBuckets.delete(bucketKey);
+    }
+  }
+  return bucket.length > limit;
 }
 
 // Returns { token } with token null for "not provided", or null overall
@@ -189,7 +223,10 @@ async function sendToRows(rows, notification) {
       if (result.status === "fulfilled") delivered.push(result.value);
     }
   }
-  if (expired.length) await db(`push_subscriptions?id=in.(${expired.join(",")})`, { method: "DELETE" });
+  if (expired.length) {
+    try { await db(`push_subscriptions?id=in.(${expired.join(",")})`, { method: "DELETE" }); }
+    catch (error) { console.error("Expired push subscription prune failed.", error.message); }
+  }
   return delivered;
 }
 
@@ -208,7 +245,8 @@ module.exports = async function push(req, res) {
       const pushEnabled = await enabled();
       return respond(res, 200, { enabled: pushEnabled, available: pushConfigured(), publicKey: VAPID_PUBLIC_KEY || null });
     } catch (error) {
-      return respond(res, 503, { error: error.message });
+      console.error("Push status check failed.", error.message);
+      return respond(res, 503, { error: "Push notifications are temporarily unavailable." });
     }
   }
   if (req.method !== "POST") {
@@ -225,6 +263,7 @@ module.exports = async function push(req, res) {
     const action = String(body.action || "");
 
     if (action === "subscribe" || action === "unsubscribe") {
+      if (rateLimited(req, action, 30)) return respond(res, 429, { error: "Too many requests. Wait a minute and try again." });
       if (action === "unsubscribe") {
         const endpoint = String(body.endpoint || "");
         if (!validEndpoint({ endpoint })) return respond(res, 400, { error: "A valid subscription endpoint is required." });
@@ -251,7 +290,7 @@ module.exports = async function push(req, res) {
         headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
         body: JSON.stringify({
           endpoint: subscription.endpoint,
-          subscription,
+          subscription: cleanSubscription(subscription),
           ...(user?.id ? { user_id: user.id } : {}),
           ...(token !== null
             ? {
@@ -270,6 +309,7 @@ module.exports = async function push(req, res) {
     }
 
     if (action === "update-laundry-token") {
+      if (rateLimited(req, action, 30)) return respond(res, 429, { error: "Too many requests. Wait a minute and try again." });
       const endpoint = String(body.endpoint || "");
       if (!validEndpoint({ endpoint })) return respond(res, 400, { error: "A valid subscription endpoint is required." });
       const parsed = parseLaundryToken(body.laundryToken);
@@ -311,10 +351,19 @@ module.exports = async function push(req, res) {
       const conversation = conversations?.[0];
       if (!conversation || ![conversation.user_one, conversation.user_two].includes(user.id)) return respond(res, 403, { error: "You cannot notify this conversation." });
       const recipient = conversation.user_one === user.id ? conversation.user_two : conversation.user_one;
+      const prefs = await db(`direct_conversation_preferences?conversation_id=eq.${conversation.id}&user_id=eq.${recipient}&select=is_muted,is_archived`);
+      if (prefs?.[0]?.is_muted || prefs?.[0]?.is_archived) return respond(res, 200, { ok: true, sent: 0, muted: true });
+      // One-time claim: replaying this action must not re-push.
+      const claimed = await db(`direct_messages?id=eq.${message.id}&push_claimed_at=is.null`, {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ push_claimed_at: new Date().toISOString() }),
+      });
+      if (!claimed?.length) return respond(res, 200, { ok: true, sent: 0, duplicate: true });
       const rows = await subscriptionsForUsers([recipient]);
       const delivered = await sendToRows(rows, {
         title: senderName,
-        body: String(message.body || "You have a new message.").slice(0, PUSH.maxBodyLength),
+        body: String(message.body && message.body !== "Message deleted" ? message.body : "You have a new message.").slice(0, PUSH.maxBodyLength),
         url: `/people?c=${encodeURIComponent(conversation.id)}`,
         tag: `message-${message.id}`,
         type: "message",
@@ -387,6 +436,8 @@ module.exports = async function push(req, res) {
 
     return respond(res, 400, { error: "Unknown push notification action." });
   } catch (error) {
+    if (error.status === 401) return respond(res, 401, { error: "Sign in again to use notifications." });
+    if (error.status === 503) return respond(res, 503, { error: "Notifications are temporarily unavailable." });
     console.error("Push notification request failed.", error);
     return respond(res, 500, { error: "The notification could not be processed." });
   }

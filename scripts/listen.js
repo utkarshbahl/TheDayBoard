@@ -2,8 +2,8 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-jamresume329";
-import { identityLabel } from "./profile-utils.js?v=20261222-jamresume329";
+import { ensureUsername } from "./username-gate.js?v=20261222-backend330";
+import { identityLabel } from "./profile-utils.js?v=20261222-backend330";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -526,9 +526,12 @@ async function init() {
       LISTENING.memberHeartbeatMs);
     try { history.replaceState(null, "", `/listen?room=${room.code}`); }
     catch (error) { console.warn("Jam URL update failed", error); }
-    void heartbeatMember();
-    void Promise.allSettled([refreshQueue(), refreshMessages(), refreshHistory(), refreshSkipVotes(), refreshMembers()]
-      .map((task) => withTimeout(task)));
+    // Membership row first: queue/chat/history/votes are member-only
+    // server-side, so refreshing before the heartbeat lands would
+    // read empty and stay empty until the next realtime event.
+    void heartbeatMember().then(() => Promise.allSettled(
+      [refreshQueue(), refreshMessages(), refreshHistory(), refreshSkipVotes(), refreshMembers()]
+        .map((task) => withTimeout(task))));
     void subscribe().catch((e) => console.warn("Jam subscribe failed", e));
     try { loadYouTubeApi(); } catch (e) { console.warn("Jam player failed", e); }
     // Joining a room that is already playing: fetch the freshest

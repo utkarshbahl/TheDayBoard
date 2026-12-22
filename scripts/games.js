@@ -1,7 +1,7 @@
 import { GAMES, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-jamresume329";
-import { identityLabel } from "./profile-utils.js?v=20261222-jamresume329";
+import { ensureUsername } from "./username-gate.js?v=20261222-backend330";
+import { identityLabel } from "./profile-utils.js?v=20261222-backend330";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -826,7 +826,7 @@ $("mergeStart").addEventListener("click",mergeStart); mergeStart();
 
 /* Sky Snake */
 const snake = { body:[], dir:[1,0], nextDir:[1,0], food:[0,0], score:0, timer:null, running:false, paused:false };
-function snakePlaceFood(){ const n=GAMES.snakeCells; do{ snake.food=[Math.floor(Math.random()*n),Math.floor(Math.random()*n)]; }while(snake.body.some(([x,y])=>x===snake.food[0]&&y===snake.food[1])); }
+function snakePlaceFood(){ const n=GAMES.snakeCells; const taken=new Set(snake.body.map(([x,y])=>y*n+x)); const free=[]; for(let i=0;i<n*n;i++) if(!taken.has(i)) free.push(i); if(!free.length){ snake.food=[-1,-1]; return; } const pick=free[Math.floor(Math.random()*free.length)]; snake.food=[pick%n,Math.floor(pick/n)]; }
 function snakeDraw(){
   const canvas=$("snakeCanvas"), ctx=canvas.getContext("2d"), n=GAMES.snakeCells, cell=canvas.width/n;
   const styles=getComputedStyle(document.documentElement);
@@ -915,6 +915,7 @@ function minesPaint(){
 }
 function minesFlag(i){
   if(mines.over||mines.cells[i].open)return;
+  if(!mines.cells[i].flag&&mines.flags>=GAMES.minesCount)return;
   mines.cells[i].flag=!mines.cells[i].flag; mines.flags+=mines.cells[i].flag?1:-1; minesPaint();
 }
 function minesReveal(i){

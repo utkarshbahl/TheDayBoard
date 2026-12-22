@@ -7,9 +7,9 @@
 // (supabase-migration-split-shared.sql) so every participant sees
 // them on their own account, with shared settlements to match.
 // Until those migrations are run, everything falls back to local.
-import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261222-jamresume329";
+import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261222-backend330";
 import { TABLES, STORAGE_KEYS, RPCS, CHANNELS, SITE_SETTING_KEYS, TIMEOUTS, LIMITS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-jamresume329";
+import { ensureUsername } from "./username-gate.js?v=20261222-backend330";
 
 const STORAGE_KEY = STORAGE_KEYS.splitSpend;
 
@@ -48,6 +48,7 @@ let sharedAvailable = false;
 let splitSettings = { enabled: true, shared: true };
 
 function saveLocal() {
+  if (userId) data.ownerId = userId;
   data.updatedAt = Date.now();
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -63,7 +64,7 @@ function setSyncStatus(text) {
 }
 
 function scheduleSync() {
-  if (!supabase || !userId) return;
+  if (!supabase || !userId || (data.ownerId && data.ownerId !== userId)) return;
   clearTimeout(syncTimer);
   syncTimer = setTimeout(async () => {
     const { error } = await supabase
@@ -82,6 +83,11 @@ async function initSync() {
       setSyncStatus("Saved on this device.");
       return;
     }
+    // Local Split data is per-account: never load or sync another
+    // account's blob after an account switch on this device. A legacy
+    // blob with no owner is adopted by the first signed-in account.
+    if (data.ownerId && data.ownerId !== userId) { data = emptyData(); render(); }
+    else if (!data.ownerId && (data.updatedAt || 0) > 0) data.ownerId = userId;
     void loadSplitSettings();
     void ensureUsername({ supabase, user: sessionData.session.user });
     void loadOwnProfile();
@@ -97,7 +103,7 @@ async function initSync() {
       return;
     }
     const remote = row?.data;
-    if (remote && Array.isArray(remote.expenses) && (remote.updatedAt || 0) > (data.updatedAt || 0)) {
+    if (remote && Array.isArray(remote.expenses) && (!remote.ownerId || remote.ownerId === userId) && (remote.updatedAt || 0) > (data.updatedAt || 0)) {
       data = { ...emptyData(), ...remote };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       render();
@@ -121,7 +127,7 @@ function avatarHtml(person, small = false) {
   return `<span class="${cls}" aria-hidden="true">${escapeHtml(getInitials(person?.name, person?.username))}</span>`;
 }
 const friendLabel = (friend) =>
-  friend.username ? `${friend.name} <small>@${escapeHtml(friend.username)}</small>` : escapeHtml(friend.name);
+  friend.username ? `${escapeHtml(friend.name)} <small>@${escapeHtml(friend.username)}</small>` : escapeHtml(friend.name);
 
 async function loadOwnProfile() {
   const slot = byId("splitOwnProfile");

@@ -356,7 +356,7 @@ export const LISTENING = {
     longPenalty: 8,
     stopWords: ["official", "video", "audio", "song", "music", "full", "hd", "4k", "the"],
   },
-  searchTimeoutMs: 8000,
+  searchTimeoutMs: 4000,
   searchClientTimeoutMs: 15000,
   searchCacheMs: 10 * 60 * 1000,
   searchCacheMaxEntries: 100,

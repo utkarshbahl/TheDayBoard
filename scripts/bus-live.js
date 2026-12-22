@@ -2,8 +2,8 @@
 // others can see where the bus is. Location exists only while sharing
 // (one row per rider, deleted on stop, auto-expires) — no history.
 import { TABLES, BUS_LIVE, EXTERNAL_URLS, WEATHER } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-jamresume329";
-import { identityLabel } from "./profile-utils.js?v=20261222-jamresume329";
+import { ensureUsername } from "./username-gate.js?v=20261222-backend330";
+import { identityLabel } from "./profile-utils.js?v=20261222-backend330";
 
 const root = document.getElementById("busLiveShare");
 if (root) { wireDropdown(); void init(); }
@@ -69,7 +69,7 @@ async function init() {
   // Rider labels show @username, not the display name.
   const identityHandle = identityLabel({ username: profile?.username ?? ensuredProfile?.username }, "Rider");
 
-  let watchId = null, expiresAt = 0, lastSent = 0, mapAnchor = null;
+  let watchId = null, expiresAt = 0, lastSent = 0, mapAnchor = null, shareGen = 0, sendChain = Promise.resolve();
 
   async function refresh() {
     const { data, error } = await supabase.from(TABLES.busLiveShares)
@@ -101,8 +101,10 @@ async function init() {
   }
 
   async function sendPosition(pos) {
+    const gen = shareGen;
     const now = Date.now();
     if (now - lastSent < BUS_LIVE.minUpdateMs) return;
+    if (now > expiresAt) { void stopSharing("Sharing ended automatically after 90 minutes."); return; }
     lastSent = now;
     const { error } = await supabase.from(TABLES.busLiveShares).upsert({
       user_id: user.id, display_name: identityHandle, route: els.route.value,
@@ -110,25 +112,35 @@ async function init() {
       accuracy_m: pos.coords.accuracy ?? null,
       updated_at: new Date().toISOString(), expires_at: new Date(expiresAt).toISOString(),
     });
+    if (gen !== shareGen) {
+      // Stopped while this upsert was in flight: it may have recreated
+      // the row after the stop delete, so delete again.
+      await supabase.from(TABLES.busLiveShares).delete().eq("user_id", user.id);
+      return;
+    }
     if (error) { els.status.textContent = "Could not send your location. Retrying…"; return; }
     els.status.textContent = `Sharing live until ${new Date(expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}. Keep this tab open.`;
     void refresh();
   }
 
   async function stopSharing(message) {
+    shareGen++;
     if (watchId !== null) navigator.geolocation.clearWatch(watchId);
     watchId = null;
     els.toggle.textContent = "Share my bus location";
     els.toggle.classList.remove("is-sharing");
     els.route.disabled = false;
-    await supabase.from(TABLES.busLiveShares).delete().eq("user_id", user.id);
-    els.status.textContent = message ?? "Stopped sharing. Your location is deleted.";
+    const { error } = await supabase.from(TABLES.busLiveShares).delete().eq("user_id", user.id);
+    els.status.textContent = error
+      ? "Stopped sharing on this device, but the live row could not be deleted. It auto-expires."
+      : (message ?? "Stopped sharing. Your location is deleted.");
     void refresh();
   }
 
   els.toggle.addEventListener("click", () => {
     if (watchId !== null) { void stopSharing(); return; }
     if (!navigator.geolocation) { els.status.textContent = "Location is not available on this device."; return; }
+    shareGen++;
     expiresAt = Date.now() + BUS_LIVE.expiryMs;
     lastSent = 0;
     els.toggle.textContent = "Stop sharing";

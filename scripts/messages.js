@@ -1,8 +1,8 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-jamresume329";
-import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-jamresume329";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-backend330";
+import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-backend330";
 import { TABLES, TIMEOUTS, MESSAGES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-jamresume329";
+import { ensureUsername } from "./username-gate.js?v=20261222-backend330";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -692,9 +692,13 @@ if (list) {
         if (!window.confirm("Delete this message?")) return;
         const { data: savedAttachments } = await supabase.from(TABLES.directMessageAttachments).select("attachment_path").eq("message_id", message.id);
         const attachmentPaths = [...(savedAttachments || []).map((item) => item.attachment_path), ...(message.attachment_path ? [message.attachment_path] : [])];
-        if (attachmentPaths.length) { const { error: attachmentError } = await supabase.storage.from(BUCKETS.directMessageAttachments).remove(attachmentPaths); if (attachmentError) { status.textContent = `Attachment could not be removed: ${attachmentError.message}`; return; } }
-        const { error } = await supabase.from(TABLES.directMessages).update({ body: "Message deleted", deleted_at: new Date().toISOString() }).eq("id", message.id);
-        if (error) status.textContent = `Message could not be deleted: ${error.message}`; else void renderThread();
+        // Mark deleted first and verify a row changed; only then remove
+        // storage files, so a failed/zero-row update never leaves a
+        // live message with its photos gone.
+        const { data: deletedRows, error } = await supabase.from(TABLES.directMessages).update({ body: "Message deleted", deleted_at: new Date().toISOString() }).eq("id", message.id).select("id");
+        if (error || !deletedRows?.length) { status.textContent = `Message could not be deleted${error ? `: ${error.message}` : ". Please try again."}`; return; }
+        if (attachmentPaths.length) await supabase.storage.from(BUCKETS.directMessageAttachments).remove(attachmentPaths);
+        void renderThread();
       }, "is-delete");
       const editAgeMs = Date.now() - Date.parse(message.created_at);
       if (message.sender_id === session.user.id && messageFeatures.editing !== false && !hasImagesOnly && editAgeMs <= messageEditWindowMinutes * 60000) actionButton("Edit message", icons.pencil, () => {
@@ -711,10 +715,10 @@ if (list) {
           const nextBody = input.value.trim();
           if (!nextBody) { status.textContent = "Message cannot be empty."; return; }
           save.disabled = true;
-          const { error } = await supabase.from(TABLES.directMessages)
+          const { data: editedRows, error } = await supabase.from(TABLES.directMessages)
             .update({ body: nextBody, edited_at: new Date().toISOString() })
-            .eq("id", message.id).eq("sender_id", session.user.id);
-          if (error) { save.disabled = false; status.textContent = `Message could not be edited: ${error.message}`; return; }
+            .eq("id", message.id).eq("sender_id", session.user.id).select("id");
+          if (error || !editedRows?.length) { save.disabled = false; status.textContent = error ? `Message could not be edited: ${error.message}` : "The edit window for this message has closed."; return; }
           void renderThread();
         });
       });

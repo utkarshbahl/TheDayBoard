@@ -33,7 +33,9 @@ const decodeKey = (value) => {
 
 const readLaundryToken = () => {
   try {
-    const value = Number(localStorage.getItem(STORAGE_KEYS.laundryToken));
+    const raw = localStorage.getItem(STORAGE_KEYS.laundryToken);
+    if (raw === null || raw.trim() === "") return null;
+    const value = Number(raw);
     return Number.isInteger(value) && value >= 0 && value <= PUSH.maxLaundryToken ? value : null;
   } catch { return null; }
 };
