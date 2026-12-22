@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-registry366";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-registry366";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-reactions367";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-reactions367";
 import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261222-registry366";
-import { ensureUsername } from "./username-gate.js?v=20261222-registry366";
-import { initMessageCalls } from "./message-calls.js?v=20261222-registry366";
-import { fetchAllRows } from "./helpers.js?v=20261222-registry366";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261222-reactions367";
+import { ensureUsername } from "./username-gate.js?v=20261222-reactions367";
+import { initMessageCalls } from "./message-calls.js?v=20261222-reactions367";
+import { fetchAllRows } from "./helpers.js?v=20261222-reactions367";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -29,6 +29,7 @@ if (list) {
   const settingsMenu = document.querySelector("#threadSettingsMenu");
   const olderButton = document.querySelector("#loadOlderMessages");
   const jumpButton = document.querySelector("#jumpToLatest");
+  const pinnedBar = document.querySelector("#pinnedBar");
   const attachmentInput = document.querySelector("#messageAttachment");
   const attachmentName = document.querySelector("#attachmentName");
   let renderedConversationId = null;
@@ -58,6 +59,10 @@ if (list) {
   let maxAttachmentCount = MESSAGES.defaults.maxAttachments;
   let messageFeatures = {};
   let messageCalls = null;
+  // Reactions keyed by message id; pins for the open conversation
+  // only. Both refresh from realtime events for the other person.
+  let messageReactions = new Map();
+  let pinnedMessages = [];
   const attachmentDrafts = new Map();
   const signedAttachmentUrls = new Map();
   const preloadedImages = new Map();
@@ -666,12 +671,184 @@ if (list) {
     receipt.title = description;
     receipt.setAttribute("aria-label", description);
   };
+  const reactionSignature = (messageId) => (messageReactions.get(String(messageId)) || [])
+    .map((reaction) => `${reaction.user_id}:${reaction.emoji}`).sort().join(",");
+  const isMessagePinned = (messageId) => pinnedMessages.some((pin) => String(pin.message_id) === String(messageId));
+  const bubbleSourceState = (message) => {
+    const attachmentState = (message.attachments || []).map((file) => file.attachment_path).join(",") || message.attachment_path || "";
+    return `${message.body}|${message.edited_at || ""}|${message.deleted_at || ""}|${attachmentState}|${reactionSignature(message.id)}|${isMessagePinned(message.id) ? "pinned" : ""}`;
+  };
+  const peerLabel = () => identityLabel(conversations.find((item) => item.conversation_id === currentId));
+  const renderReactionRow = (article, message) => {
+    let row = article.querySelector(".message-reactions");
+    const reactions = message.deleted_at ? [] : (messageReactions.get(String(message.id)) || []);
+    if (!reactions.length) { row?.remove(); return; }
+    if (!row) {
+      row = document.createElement("div");
+      row.className = "message-reactions";
+      article.querySelector(".message-meta")?.after(row);
+    }
+    row.replaceChildren(...MESSAGES.reactionEmojis.flatMap((emoji) => {
+      const group = reactions.filter((reaction) => reaction.emoji === emoji);
+      if (!group.length) return [];
+      const mine = group.some((reaction) => reaction.user_id === session.user.id);
+      const who = group.map((reaction) => (reaction.user_id === session.user.id ? MESSAGES.labels.pinnedByYou : peerLabel())).join(", ");
+      const item = document.createElement(messageFeatures.reactions === false ? "span" : "button");
+      if (item.tagName === "BUTTON") item.type = "button";
+      item.className = `message-reaction${mine ? " is-mine" : ""}`;
+      item.textContent = group.length > 1 ? `${emoji} ${group.length}` : emoji;
+      item.title = `${emoji} · ${who}`;
+      item.setAttribute("aria-label", mine
+        ? `${MESSAGES.labels.removeReaction} ${emoji}`
+        : `${MESSAGES.labels.reactWith} ${emoji}`);
+      if (item.tagName === "BUTTON") {
+        item.setAttribute("aria-pressed", String(mine));
+        item.addEventListener("click", (event) => { event.stopPropagation(); void toggleReaction(message, emoji, article); });
+      }
+      return [item];
+    }));
+  };
+  const toggleReaction = async (message, emoji, article) => {
+    if (messageFeatures.reactions === false || message.deleted_at) return;
+    const key = String(message.id);
+    const previous = messageReactions.get(key) || [];
+    const own = previous.find((reaction) => reaction.user_id === session.user.id);
+    const removing = own?.emoji === emoji;
+    const next = removing
+      ? previous.filter((reaction) => reaction.user_id !== session.user.id)
+      : [...previous.filter((reaction) => reaction.user_id !== session.user.id),
+        { message_id: message.id, user_id: session.user.id, emoji }];
+    messageReactions.set(key, next);
+    renderReactionRow(article, message);
+    const { error } = removing
+      ? await supabase.from(TABLES.directMessageReactions).delete()
+        .eq("message_id", message.id).eq("user_id", session.user.id)
+      : await supabase.from(TABLES.directMessageReactions).upsert(
+        { message_id: message.id, user_id: session.user.id, emoji, updated_at: new Date().toISOString() },
+        { onConflict: "message_id,user_id" },
+      );
+    if (error) {
+      messageReactions.set(key, previous);
+      renderReactionRow(article, message);
+      status.textContent = MESSAGES.labels.reactionFailed;
+      return;
+    }
+    article.dataset.sourceState = bubbleSourceState(message);
+  };
+  const loadMessageReactions = async (messages) => {
+    const ids = messages.map((message) => message.id).filter((id) => id !== undefined);
+    if (!ids.length) return;
+    const { data, error } = await supabase.from(TABLES.directMessageReactions)
+      .select("message_id,user_id,emoji").in("message_id", ids);
+    if (error) { console.error("Message reactions could not be loaded.", error); return; }
+    ids.forEach((id) => messageReactions.set(String(id), []));
+    (data || []).forEach((reaction) => {
+      const key = String(reaction.message_id);
+      messageReactions.set(key, [...(messageReactions.get(key) || []), reaction]);
+    });
+  };
+  const loadPinnedMessages = async (conversationId) => {
+    if (!conversationId) { pinnedMessages = []; return; }
+    const { data: pins, error } = await supabase.from(TABLES.directMessagePins)
+      .select("conversation_id,message_id,pinned_by,created_at")
+      .eq("conversation_id", conversationId).order("created_at", { ascending: true });
+    if (error) { console.error("Pinned messages could not be loaded.", error); return; }
+    if (conversationId !== currentId) return;
+    if (!pins?.length) { pinnedMessages = []; return; }
+    const { data: pinnedRows, error: messageError } = await supabase.from(TABLES.directMessages)
+      .select("id,sender_id,body,created_at,deleted_at")
+      .in("id", pins.map((pin) => pin.message_id));
+    if (messageError) { console.error("Pinned message text could not be loaded.", messageError); return; }
+    if (conversationId !== currentId) return;
+    const byId = new Map((pinnedRows || []).map((row) => [String(row.id), row]));
+    pinnedMessages = pins
+      .map((pin) => ({ ...pin, message: byId.get(String(pin.message_id)) }))
+      .filter((pin) => pin.message && !pin.message.deleted_at);
+  };
+  const syncPinButtons = () => {
+    thread.querySelectorAll("[data-pin-message-id]").forEach((button) => {
+      const pinned = isMessagePinned(button.dataset.pinMessageId);
+      const label = pinned ? MESSAGES.labels.unpin : MESSAGES.labels.pin;
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      button.setAttribute("aria-pressed", String(pinned));
+      button.classList.toggle("is-active", pinned);
+    });
+  };
+  const jumpToPinnedMessage = async (messageId) => {
+    let bubble = thread.querySelector(`[data-message-id="${messageId}"]`);
+    let attempts = 0;
+    while (!bubble && hasOlderMessages && attempts < MESSAGES.pinnedJumpLoadAttempts) {
+      attempts += 1;
+      await loadOlderMessages();
+      bubble = thread.querySelector(`[data-message-id="${messageId}"]`);
+    }
+    if (!bubble) { status.textContent = MESSAGES.labels.pinnedNotLoaded; return; }
+    bubble.scrollIntoView({ block: "center", behavior: "smooth" });
+    bubble.classList.add("is-pinned-flash");
+    window.setTimeout(() => bubble.classList.remove("is-pinned-flash"), MESSAGES.pinnedFlashMs);
+  };
+  const renderPinnedBar = () => {
+    syncPinButtons();
+    if (!pinnedBar) return;
+    pinnedBar.hidden = !currentId || !pinnedMessages.length;
+    if (pinnedBar.hidden) { pinnedBar.replaceChildren(); return; }
+    const label = document.createElement("span");
+    label.className = "pinned-bar-label";
+    label.textContent = MESSAGES.labels.pinned;
+    pinnedBar.replaceChildren(label, ...pinnedMessages.map((pin) => {
+      const item = document.createElement("span");
+      item.className = "pinned-item";
+      const jump = document.createElement("button");
+      jump.type = "button";
+      jump.className = "pinned-jump";
+      const sender = document.createElement("strong");
+      sender.textContent = pin.message.sender_id === session.user.id ? MESSAGES.labels.pinnedByYou : peerLabel();
+      const text = document.createElement("span");
+      text.textContent = pin.message.body;
+      jump.append(sender, text);
+      jump.addEventListener("click", () => void jumpToPinnedMessage(pin.message_id));
+      const unpin = document.createElement("button");
+      unpin.type = "button";
+      unpin.className = "pinned-unpin";
+      unpin.textContent = "×";
+      unpin.title = MESSAGES.labels.unpin;
+      unpin.setAttribute("aria-label", MESSAGES.labels.unpin);
+      unpin.addEventListener("click", () => void togglePin(pin.message));
+      item.append(jump, unpin);
+      return item;
+    }));
+  };
+  const togglePin = async (message) => {
+    if (!currentId || message.deleted_at) return;
+    const pinned = isMessagePinned(message.id);
+    if (!pinned && messageFeatures.pinned === false) return;
+    if (!pinned && pinnedMessages.length >= MESSAGES.pinnedMaxPerConversation) {
+      status.textContent = MESSAGES.labels.pinLimit;
+      return;
+    }
+    const { error } = pinned
+      ? await supabase.from(TABLES.directMessagePins).delete()
+        .eq("conversation_id", currentId).eq("message_id", message.id)
+      : await supabase.from(TABLES.directMessagePins).insert({
+        conversation_id: currentId, message_id: message.id, pinned_by: session.user.id,
+      });
+    if (error) {
+      status.textContent = /Only 3 messages/.test(error.message)
+        ? MESSAGES.labels.pinLimit
+        : pinned ? MESSAGES.labels.unpinFailed : MESSAGES.labels.pinFailed;
+      return;
+    }
+    await loadPinnedMessages(currentId);
+    renderPinnedBar();
+    const bubble = thread.querySelector(`[data-message-id="${message.id}"]`);
+    if (bubble) bubble.dataset.sourceState = bubbleSourceState(message);
+  };
   const createMessageBubble = (message, pending = false, peerLastReadAt = Number.NaN) => {
     const article = document.createElement("article");
     article.className = `message-bubble${message.sender_id === session.user.id ? " is-mine" : ""}`;
     if (message.id !== undefined) article.dataset.messageId = String(message.id);
-    const attachmentState = (message.attachments || []).map((file) => file.attachment_path).join(",") || message.attachment_path || "";
-    article.dataset.sourceState = `${message.body}|${message.edited_at || ""}|${message.deleted_at || ""}|${attachmentState}`;
+    article.dataset.sourceState = bubbleSourceState(message);
     if (pending) article.dataset.pending = "true";
     const text = document.createElement("p");
     text.textContent = message.deleted_at ? "This message was deleted." : message.body;
@@ -733,6 +910,7 @@ if (list) {
       article.append(attachment);
     });
     article.append(meta);
+    if (message.id !== undefined && !pending) renderReactionRow(article, message);
     if (message.id !== undefined && !message.deleted_at && !pending) {
       const actions = document.createElement("div"); actions.className = "message-actions"; actions.setAttribute("role","toolbar"); actions.setAttribute("aria-label","Message actions");
       const icon = (paths) => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
@@ -740,8 +918,75 @@ if (list) {
         reply: icon('<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>'),
         trash: icon('<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/>'),
         pencil: icon('<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>'),
+        smile: icon('<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>'),
+        pin: icon('<path d="M12 17v5"/><path d="M9 10.8a2 2 0 0 1-1.1 1.8L5 14h14l-2.9-1.4A2 2 0 0 1 15 10.8V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/>'),
       };
-      const actionButton = (label, svg, callback, cls="") => { const b=document.createElement("button"); b.type="button"; b.className=cls; b.innerHTML=svg; b.title=label; b.setAttribute("aria-label",label); b.addEventListener("click",(e)=>{e.stopPropagation();callback(b);}); actions.append(b); return b; };
+      let hideActionsTimer = null;
+      // One pill at a time: sweeping the mouse/tapping down the chat
+      // used to leave Reply/Delete/Edit hanging on every message.
+      const keepActions = () => {
+        clearTimeout(hideActionsTimer);
+        thread.querySelectorAll(".message-bubble.show-actions").forEach((other) => {
+          if (other !== article) other.classList.remove("show-actions", "show-reaction-picker");
+        });
+        article.classList.add("show-actions");
+      };
+      const scheduleHideActions = (force = false) => { clearTimeout(hideActionsTimer); hideActionsTimer = setTimeout(() => { if (article.matches(":focus-within") || (!force && article.matches(":hover"))) { scheduleHideActions(force); return; } article.classList.remove("show-actions", "show-reaction-picker"); }, force ? TIMEOUTS.messageActionsTouchHideMs : TIMEOUTS.messageActionsHideMs); };
+      const actionButton = (label, svg, callback, cls="") => { const b=document.createElement("button"); b.type="button"; b.className=cls; b.innerHTML=svg; b.title=label; b.setAttribute("aria-label",label); b.addEventListener("click",(e)=>{e.stopPropagation();callback(b,e);}); actions.append(b); return b; };
+      if (messageFeatures.reactions !== false) {
+        let picker = null;
+        const reactButton = actionButton(MESSAGES.labels.react, icons.smile, (_button, event) => {
+          if (!picker) {
+            picker = document.createElement("div");
+            picker.className = "reaction-picker";
+            picker.setAttribute("role", "toolbar");
+            picker.setAttribute("aria-label", MESSAGES.labels.react);
+            picker.replaceChildren(...MESSAGES.reactionEmojis.map((emoji) => {
+              const choice = document.createElement("button");
+              choice.type = "button";
+              choice.textContent = emoji;
+              choice.title = `${MESSAGES.labels.reactWith} ${emoji}`;
+              choice.setAttribute("aria-label", `${MESSAGES.labels.reactWith} ${emoji}`);
+              choice.addEventListener("click", (event) => {
+                event.stopPropagation();
+                article.classList.remove("show-reaction-picker");
+                reactButton.setAttribute("aria-expanded", "false");
+                void toggleReaction(message, emoji, article);
+                scheduleHideActions(true);
+              });
+              return choice;
+            }));
+            picker.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") keepActions(); });
+            picker.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") keepActions(); });
+            picker.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !article.contains(e.relatedTarget)) scheduleHideActions(); });
+            article.append(picker);
+          }
+          const own = (messageReactions.get(String(message.id)) || [])
+            .find((reaction) => reaction.user_id === session.user.id);
+          picker.querySelectorAll("button").forEach((choice) => {
+            choice.setAttribute("aria-pressed", String(choice.textContent === own?.emoji));
+          });
+          const opening = !article.classList.contains("show-reaction-picker");
+          article.classList.toggle("show-reaction-picker", opening);
+          reactButton.setAttribute("aria-expanded", String(opening));
+          keepActions();
+          // Touch gets the longer window to reach an emoji; a mouse
+          // keeps the picker while hovering (non-force hide check).
+          scheduleHideActions(event?.pointerType !== "mouse");
+        });
+        reactButton.setAttribute("aria-haspopup", "true");
+        reactButton.setAttribute("aria-expanded", "false");
+      }
+      if (messageFeatures.pinned !== false) {
+        const pinButton = actionButton(
+          isMessagePinned(message.id) ? MESSAGES.labels.unpin : MESSAGES.labels.pin,
+          icons.pin,
+          () => { void togglePin(message); scheduleHideActions(true); },
+        );
+        pinButton.dataset.pinMessageId = String(message.id);
+        pinButton.setAttribute("aria-pressed", String(isMessagePinned(message.id)));
+        pinButton.classList.toggle("is-active", isMessagePinned(message.id));
+      }
       if (messageFeatures.replies !== false) actionButton("Reply", icons.reply, () => {
         replyToId = message.id;
         let preview = form.parentElement.querySelector(".reply-draft");
@@ -787,17 +1032,6 @@ if (list) {
         });
       });
       article.append(actions);
-      let hideActionsTimer = null;
-      // One pill at a time: sweeping the mouse/tapping down the chat
-      // used to leave Reply/Delete/Edit hanging on every message.
-      const keepActions = () => {
-        clearTimeout(hideActionsTimer);
-        thread.querySelectorAll(".message-bubble.show-actions").forEach((other) => {
-          if (other !== article) other.classList.remove("show-actions");
-        });
-        article.classList.add("show-actions");
-      };
-      const scheduleHideActions = (force = false) => { clearTimeout(hideActionsTimer); hideActionsTimer = setTimeout(() => { if (article.matches(":focus-within") || (!force && article.matches(":hover"))) { scheduleHideActions(force); return; } article.classList.remove("show-actions"); }, force ? TIMEOUTS.messageActionsTouchHideMs : TIMEOUTS.messageActionsHideMs); };
       article.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") keepActions(); });
       article.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") keepActions(); });
       article.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !article.contains(e.relatedTarget)) scheduleHideActions(); });
@@ -810,7 +1044,8 @@ if (list) {
       let longPressed = false;
       article.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") return; longPressed = false; pressTimer = setTimeout(() => { longPressed = true; keepActions(); scheduleHideActions(true); }, MESSAGES.longPressMs); });
       ["pointerup","pointercancel","pointerleave"].forEach((ev) => article.addEventListener(ev, () => clearTimeout(pressTimer)));
-      article.addEventListener("click", (e) => { if (longPressed) { longPressed = false; return; } if (window.matchMedia("(hover: none)").matches && !e.target.closest("button,a")) { if (article.classList.contains("show-actions")) article.classList.remove("show-actions"); else { keepActions(); scheduleHideActions(true); } } });
+      article.addEventListener("click", (e) => { if (longPressed) { longPressed = false; return; } if (window.matchMedia("(hover: none)").matches && !e.target.closest("button,a")) { if (article.classList.contains("show-actions")) article.classList.remove("show-actions", "show-reaction-picker"); else { keepActions(); scheduleHideActions(true); } } });
+      article.addEventListener("keydown", (e) => { if (e.key === "Escape") article.classList.remove("show-reaction-picker"); });
     }
     if (message.sender_id === session.user.id && !pending) {
       setMessageReceipt(article, Date.parse(message.created_at) <= peerLastReadAt);
@@ -1049,7 +1284,7 @@ if (list) {
     if (error) { status.textContent = `Could not load older messages: ${error.message}`; return; }
     if (currentId !== conversationId) return;
     const older = (data || []).reverse();
-    await Promise.all([loadMessageAttachments(older), loadReplyContexts(older)]);
+    await Promise.all([loadMessageAttachments(older), loadReplyContexts(older), loadMessageReactions(older)]);
     hasOlderMessages = older.length === messagePageSize;
     syncOlderButtonVisibility();
     if (!older.length) return;
@@ -1091,6 +1326,8 @@ if (list) {
       : "Choose a conversation";
     updateComposerState();
     if (!conversation) {
+      pinnedMessages = [];
+      renderPinnedBar();
       thread.replaceChildren();
       const emptyState = document.createElement("div"); emptyState.className = "empty-thread-state";
       const marker = document.createElement("span"); marker.className = "empty-thread-marker"; marker.setAttribute("aria-hidden", "true"); marker.textContent = "✦";
@@ -1135,7 +1372,9 @@ if (list) {
     const groupCallLogs = await fetchGroupCallLogs(conversationId, conversation.peer_id);
     if (currentId !== conversationId) return;
     const messageRows = messagesResult.data ?? [];
-    await Promise.all([loadMessageAttachments(messageRows), loadReplyContexts(messageRows)]);
+    await Promise.all([loadMessageAttachments(messageRows), loadReplyContexts(messageRows),
+      loadMessageReactions(messageRows), loadPinnedMessages(conversationId)]);
+    if (currentId !== conversationId) return;
     const messages = messageRows.reverse();
     // Only call logs inside the loaded message window: an older call
     // above a full page of newer messages would look out of context.
@@ -1191,6 +1430,7 @@ if (list) {
       });
       thread.replaceChildren(...nodes);
       renderedConversationId = conversationId;
+      renderPinnedBar();
       thread.scrollTop = thread.scrollHeight;
       syncOlderButtonVisibility();
       if (jumpButton) jumpButton.hidden = true;
@@ -1212,8 +1452,7 @@ if (list) {
       const id = String(message.id);
       if (existingMessages.has(id)) {
         const existing = existingMessages.get(id);
-        const attachmentState = (message.attachments || []).map((file) => file.attachment_path).join(",") || message.attachment_path || "";
-        const sourceState = `${message.body}|${message.edited_at || ""}|${message.deleted_at || ""}|${attachmentState}`;
+        const sourceState = bubbleSourceState(message);
         if (existing.dataset.sourceState !== sourceState) {
           const replacement = createMessageBubble(message, false, peerLastReadAt);
           if (existing.classList.contains("show-actions")) replacement.classList.add("show-actions");
@@ -1242,13 +1481,14 @@ if (list) {
       if (bubble) setMessageReceipt(bubble, Date.parse(message.created_at) <= peerLastReadAt);
     });
     const addedCallLog = syncCallLogs(callLogs);
+    renderPinnedBar();
     if ((addedMessage || addedCallLog) && wasAtBottom) thread.scrollTop = thread.scrollHeight;
     else if ((addedMessage || addedCallLog) && jumpButton) jumpButton.hidden = false;
   };
   if (!session) {
     status.textContent = "Loading…"; // nav guard handles signed-out -> /signin
   } else {
-    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled]);
+    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled, SITE_SETTING_KEYS.privateMessageReactionsEnabled, SITE_SETTING_KEYS.privateMessagePinnedEnabled]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
     const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
     messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || MESSAGES.defaults.retentionDays);
@@ -1269,6 +1509,8 @@ if (list) {
         && messageSettings.private_messages_enabled !== "false"
         && messageSettings.private_message_group_calls_enabled !== "false",
       callLog: messageSettings.private_message_call_log_enabled !== "false",
+      reactions: messageSettings.private_message_reactions_enabled !== "false",
+      pinned: messageSettings.private_message_pinned_enabled !== "false",
     };
     attachmentUrlTtlSeconds = Math.max(MESSAGES.defaults.attachmentUrlTtlMinSeconds, Math.min(MESSAGES.defaults.attachmentUrlTtlMaxSeconds, Number(messageSettings.private_message_attachment_url_ttl_seconds) || MESSAGES.defaults.attachmentUrlTtlSeconds));
     const maxAttachmentBytes = Number(messageSettings.private_message_attachment_max_bytes) || MESSAGES.defaults.attachmentMaxBytes;
@@ -1506,7 +1748,7 @@ if (list) {
           if (bubble) {
             const { data } = await supabase.from(TABLES.directMessages).select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at,reply_to_id,attachment_path,attachment_name,attachment_type,attachment_size").eq("id", message.id).maybeSingle();
             if (data && currentId === data.conversation_id) {
-              await loadMessageAttachments([data]); await loadReplyContexts([data]);
+              await loadMessageAttachments([data]); await loadReplyContexts([data]); await loadMessageReactions([data]);
               const replacement = createMessageBubble(data);
               if (bubble.classList.contains("show-actions")) replacement.classList.add("show-actions");
               bubble.replaceWith(replacement);
@@ -1515,6 +1757,28 @@ if (list) {
           void renderThread();
         }
         else void loadConversations(false);
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.directMessageReactions }, async ({ new: next, old: previous }) => {
+        const messageId = next?.message_id ?? previous?.message_id;
+        const bubble = messageId !== undefined
+          ? thread.querySelector(`[data-message-id="${messageId}"]`) : null;
+        if (!bubble || document.visibilityState !== "visible") return;
+        const { data } = await supabase.from(TABLES.directMessages)
+          .select("id,sender_id,body,created_at,edited_at,deleted_at,reply_to_id,attachment_path,attachment_name,attachment_type,attachment_size")
+          .eq("id", messageId).maybeSingle();
+        if (!data || !bubble.isConnected) return;
+        await loadMessageAttachments([data]); await loadReplyContexts([data]); await loadMessageReactions([data]);
+        if (!bubble.isConnected) return;
+        const replacement = createMessageBubble(data);
+        if (bubble.classList.contains("show-actions")) replacement.classList.add("show-actions");
+        carryPhotoPreviews(bubble, replacement);
+        bubble.replaceWith(replacement);
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.directMessagePins }, async ({ new: next, old: previous }) => {
+        const conversationId = next?.conversation_id ?? previous?.conversation_id;
+        if (conversationId !== currentId) return;
+        await loadPinnedMessages(currentId);
+        renderPinnedBar();
       })
       .subscribe((channelStatus) => {
         if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {
