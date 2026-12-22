@@ -650,6 +650,7 @@ export const TIMEOUTS = {
 export const CODING = {
   statsCacheMs: 15 * 60 * 1000,
   codeforcesStatusGapMs: 2100,
+  solvedCacheMs: 6 * 60 * 60 * 1000,
   requestTimeoutMs: 8000,
 };
 export const LIMITS = {
@@ -660,7 +661,7 @@ export const LIMITS = {
   splitSharedRows: 200, splitVisibleExpenses: 50,
   toastPreviewChars: 240, navStaggerSteps: 6, tooltipFlipPx: 115,
   lostFoundPhotoMaxBytes: 2 * 1024 * 1024,
-  leetcodeCacheSeconds: 900, leetcodeStaleSeconds: 3600,
+  leetcodeCacheSeconds: 900, leetcodeBatchMax: 100, leetcodeStaleSeconds: 3600,
   // maxlength for Admin/curriculum form fields (template attributes).
   fieldMax: { short: 40, credits: 50, name: 80, title: 120, courseName: 160,
     notice: 200, announcement: 240, link: 300, details: 500 },
