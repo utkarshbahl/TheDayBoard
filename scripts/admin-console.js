@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261221-gameswise325";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261221-gameswise325";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-jambar326";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-jambar326";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261221-gameswise325";
+} from "./site-sections.js?v=20261222-jambar326";
 import {
   getInitials,
   identityLabel,
@@ -16,12 +16,12 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261221-gameswise325";
-import "./brand.js?v=20261221-gameswise325";
-import "./ui-polish.js?v=20261221-gameswise325";
-import "./traffic.js?v=20261221-gameswise325";
+} from "./profile-utils.js?v=20261222-jambar326";
+import "./brand.js?v=20261222-jambar326";
+import "./ui-polish.js?v=20261222-jambar326";
+import "./traffic.js?v=20261222-jambar326";
 import { GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES } from "./config.js";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261221-gameswise325";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-jambar326";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1611,6 +1611,8 @@ function createJamPanel() {
       <h2>Jam rooms</h2>
       <p>Every active room and everyone in it, live. Close a room to end it for all listeners. Jam visibility is in Pages &amp; Notices.</p>
     </div>
+    <label class="settings-toggle-card"><input id="jamMiniPlayerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamMiniPlayerSetting">Handy bar</button><span><strong>Jam handy bar on other sections</strong><small>Right-side vertical controls while in a room; music keeps playing outside Jam.</small></span></label>
+    <p class="listen-status" id="jamMiniPlayerStatus" role="status"></p>
     <div class="admin-data-actions">
       <button type="button" id="refreshJamAdmin">Refresh</button>
     </div>
@@ -1619,6 +1621,16 @@ function createJamPanel() {
   `;
   byId("analyticsPanel").append(panel);
   byId("refreshJamAdmin").addEventListener("click", () => void loadJamAdmin(true));
+  bindToggleButtons(panel);
+  byId("jamMiniPlayerSetting").addEventListener("change", async (event) => {
+    const status = byId("jamMiniPlayerStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.jamMiniPlayerEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? "Handy bar setting could not save. Try again."
+      : event.target.checked ? "Handy bar on." : "Handy bar off.";
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   // Realtime: reload when rooms or membership change.
   jamAdminChannel = supabase.channel(CHANNELS.adminJam)
     .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningRooms },
@@ -1642,10 +1654,17 @@ async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");
   const summary = byId("jamStatsSummary");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
-  const [roomsResult, statsResult] = await Promise.all([
+  const [roomsResult, statsResult, miniResult] = await Promise.all([
     supabase.rpc(RPCS.adminJamRooms),
     supabase.rpc(RPCS.adminJamStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.jamMiniPlayerEnabled).maybeSingle(),
   ]);
+  const miniToggle = byId("jamMiniPlayerSetting");
+  if (miniToggle && !miniResult.error) {
+    miniToggle.checked = miniResult.data?.value !== "false";
+    syncToggleButtons(byId("jamAdminPanel"));
+  }
   if (roomsResult.error || statsResult.error) {
     list.innerHTML = `<p>Jam admin could not load: ${escapeHtml(
       (roomsResult.error || statsResult.error).message)}</p>`;

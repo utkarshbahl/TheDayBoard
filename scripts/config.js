@@ -133,6 +133,7 @@ export const SITE_SETTING_KEYS = {
   curriculumData: "curriculum_data",
   defaultTheme: "default_theme",
   homeDashboardEnabled: "home_dashboard_enabled",
+  jamMiniPlayerEnabled: "jam_mini_player_enabled",
   laundryNotice: "laundry_notice",
   lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
   messMenuData: "mess_menu_data",
@@ -389,6 +390,21 @@ export const LISTENING = {
   // them gone after ~3 missed beats so chips + vote-skip
   // denominator drop within seconds, not minutes.
   memberStaleMs: 35 * 1000,
+  // Handy bar shown on other sections while in a room (right-side
+  // full vertical bar on desktop, above the dock on mobile).
+  mini: {
+    ariaLabel: "Jam controls",
+    emptyTitle: "Jam room",
+    emptyStatus: "Nothing playing yet",
+    tapPlayLabel: "Tap play on this device",
+    nextLabel: "Next",
+    openLabel: "Open room",
+    leaveLabel: "Leave",
+    roomLabel: "Room",
+    listenersLabel: "in room",
+    seekLabel: "Seek",
+    seekStepSeconds: 10,
+  },
   hostTransferStaleMs: 5 * 60 * 1000,
   maxHistory: 20,
 };

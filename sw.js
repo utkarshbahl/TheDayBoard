@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v325";
+const CACHE_NAME = "thedayboard-offline-v326";
 const OFFLINE_URL = "/offline";
 // Core shell only: precaching every page/feature (~780KB) competed with the
 // first page load. Other pages/assets are runtime-cached on first visit
@@ -11,23 +11,23 @@ const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = [
   "/",
   OFFLINE_URL,
-  "/styles/tokens.css?v=20261221-gameswise325",
-  "/styles/styles.css?v=20261221-gameswise325",
-  "/styles/material.css?v=20261221-gameswise325",
-  "/styles/home.css?v=20261221-gameswise325",
-  "/styles/nav-rail.css?v=20261221-gameswise325",
-  "/styles/offline-prompt.css?v=20261221-gameswise325",
-  "/assets/thedayboard-logo-square.svg?v=20261221-gameswise325",
-  "/assets/thedayboard-logo-pill.svg?v=20261221-gameswise325",
-  "/scripts/offline-prompt.js?v=20261221-gameswise325",
-  "/scripts/nav.js?v=20261221-gameswise325",
+  "/styles/tokens.css?v=20261222-jambar326",
+  "/styles/styles.css?v=20261222-jambar326",
+  "/styles/material.css?v=20261222-jambar326",
+  "/styles/home.css?v=20261222-jambar326",
+  "/styles/nav-rail.css?v=20261222-jambar326",
+  "/styles/offline-prompt.css?v=20261222-jambar326",
+  "/assets/thedayboard-logo-square.svg?v=20261222-jambar326",
+  "/assets/thedayboard-logo-pill.svg?v=20261222-jambar326",
+  "/scripts/offline-prompt.js?v=20261222-jambar326",
+  "/scripts/nav.js?v=20261222-jambar326",
   "/scripts/site-config.js",
-  "/scripts/site-chrome.js?v=20261221-gameswise325",
-  "/scripts/site-shell.js?v=20261221-gameswise325",
-  "/scripts/site-sections.js?v=20261221-gameswise325",
+  "/scripts/site-chrome.js?v=20261222-jambar326",
+  "/scripts/site-shell.js?v=20261222-jambar326",
+  "/scripts/site-sections.js?v=20261222-jambar326",
   "/scripts/supabase.js",
   "/scripts/config.js",
-  "/scripts/home-dashboard.js?v=20261221-gameswise325",
+  "/scripts/home-dashboard.js?v=20261222-jambar326",
 ];
 
 self.addEventListener("install", (event) => {
@@ -131,8 +131,8 @@ self.addEventListener("push", (event) => {
     }
     await self.registration.showNotification(title, {
       body,
-      icon: new URL("/api/app-icon?size=192&v=20261221-gameswise325", self.location.origin).href,
-      badge: new URL("/api/app-icon?size=192&v=20261221-gameswise325", self.location.origin).href,
+      icon: new URL("/api/app-icon?size=192&v=20261222-jambar326", self.location.origin).href,
+      badge: new URL("/api/app-icon?size=192&v=20261222-jambar326", self.location.origin).href,
       tag: String(payload.tag || `dayboard-${payload.type || "update"}`).slice(0, 100),
       data: { url: `${target.pathname}${target.search}${target.hash}` },
     });
