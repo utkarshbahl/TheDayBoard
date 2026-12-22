@@ -120,6 +120,9 @@
 .message-bubble { position: relative; width: fit-content; min-width: 0; max-width: min(calc(88% - var(--size-40)),var(--size-680)); align-self: flex-start; padding: var(--bubble-pad-y) var(--bubble-pad-x); border: 0; border-radius: var(--bubble-radius); background: var(--bubble-theirs-bg); color: var(--bubble-theirs-ink); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .message-bubble.is-mine { align-self: flex-end; border-radius: var(--bubble-radius); background: var(--bubble-mine-bg); color: var(--bubble-mine-ink); }
 .message-bubble.has-image-only { width: fit-content; min-width: 0; }
+/* Image bubbles hug the image: without this cap the bubble sizes to the
+   photo's natural width, then the photo shrinks inside it (wasted blue). */
+.message-bubble:has(> .message-attachment.is-image-attachment) { max-width: min(calc(88% - var(--size-40)),var(--message-image-bubble-max-width)); }
 .message-bubble p { margin: 0; overflow-wrap: anywhere; font-size: var(--text-14); line-height: var(--leading-1-4); white-space: pre-wrap; }
 .message-meta { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--size-3); }
 .message-actions { position: absolute; top: 50%; z-index: var(--z-raise-3); display: flex; gap: 0; padding: 0; overflow: hidden; border: var(--border-width) solid var(--glass-border-subtle); border-radius: var(--radius-pill); background: var(--glass-overlay-fill); box-shadow: var(--glass-highlight),var(--glass-shadow); backdrop-filter: var(--glass-blur-overlay); -webkit-backdrop-filter: var(--glass-blur-overlay); transform: translateY(-50%); opacity: 0; pointer-events: none; transition: opacity var(--motion-fast) var(--ease-default); }
@@ -137,9 +140,10 @@
 .message-actions>button.is-delete { color: var(--red); }
 .message-action-options { position: absolute; top: calc(100% + var(--space-1)); left: 0; display: flex; width: max-content; max-width: min(var(--size-260),calc(100vw - var(--size-80))); flex-wrap: wrap; align-items: center; gap: var(--size-3); padding: var(--size-5); border: var(--border-width) solid var(--glass-border); border-radius:var(--radius-sm); background: var(--glass-fill); box-shadow: var(--glass-highlight), var(--glass-shadow); backdrop-filter: var(--glass-blur-sm); -webkit-backdrop-filter: var(--glass-blur-sm); }
 .message-attachment { display: block; margin-top: var(--space-2); overflow-wrap: anywhere; color: var(--accent); }
-.message-attachment img { display: block; max-width: min(100%,var(--size-420)); max-height: var(--size-340); margin-bottom: var(--size-6); border-radius:var(--radius-sm); object-fit: contain; }
+.message-attachment img { display: block; max-width: min(100%,var(--message-image-max-width)); max-height: var(--message-image-max-height); margin-bottom: var(--size-6); border-radius:var(--radius-sm); object-fit: contain; }
 .message-attachment.is-image-attachment { color: var(--brand-clear); line-height: 0; }
-.message-bubble.has-image-only .message-attachment.is-image-attachment { display: inline-flex; width: fit-content; max-width: 100%; margin-top: 0; }
+.message-bubble .message-attachment.is-image-attachment { display: inline-flex; width: fit-content; max-width: 100%; }
+.message-bubble.has-image-only .message-attachment.is-image-attachment { margin-top: 0; }
 .message-attachment.is-image-attachment img { margin-bottom: 0; }
 .message-photo-placeholder { display: block; width: min(var(--size-320), 70vw); aspect-ratio: var(--ratio-photo); border-radius: var(--radius-sm); background: var(--surface-muted); }
 .message-attachment.is-image-attachment:has(img) .message-photo-placeholder { display: none; }
@@ -159,7 +163,7 @@
 .message-retry-button { padding: var(--size-3) var(--size-9); border: var(--border-width) solid var(--line); border-radius:var(--radius-pill); background: var(--glass-fill); color: var(--accent); font: var(--weight-extrabold) var(--text-10) var(--font-sans); cursor: pointer; }
 .message-bubble.is-mine .message-reply { border-left-color: var(--bubble-mine-ink); background: var(--tint-bubble-mine-ink-18); }
 .message-bubble.is-mine .message-attachment { color: var(--bubble-mine-ink); }
-.message-reply { max-width: 50ch; overflow: hidden; margin: 0 0 var(--space-2); padding: var(--size-6) var(--size-9); border-left: var(--border-width-2) solid var(--sky); border-radius:var(--radius-sm); background: var(--glass-fill); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
+.message-reply { box-sizing: border-box; max-width: min(100%,var(--message-reply-max-width)); overflow: hidden; margin: 0 0 var(--space-2); padding: var(--size-6) var(--size-9); border-left: var(--border-width-2) solid var(--sky); border-radius:var(--radius-sm); background: var(--glass-fill); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
 .send-message-form .attachment-button { display: grid; width: var(--size-40); height: var(--size-40); flex: 0 0 var(--size-40); place-items: center; border: var(--border-width) solid var(--line); border-radius:var(--radius-sm); background: var(--surface-muted); color: var(--ink); font-size: var(--text-22); cursor: pointer; }
 .send-message-form .attachment-button:focus-visible { outline: var(--border-width-2) solid var(--accent); outline-offset: var(--size-2); }
 .attachment-list { display: flex; width: 100%; min-width: 0; max-width: 100%; max-height: var(--size-116); flex-wrap: wrap; gap: var(--size-7); overflow-y: auto; }
@@ -231,6 +235,7 @@
   .conversation-open strong { font-size: var(--text-13); }
   .conversation-open small { max-width: 100%; font-size: var(--text-sm); }
   .message-bubble { min-width: min(var(--size-150),50%); max-width: calc(92% - var(--size-40)); }
+  .message-bubble:has(> .message-attachment.is-image-attachment) { min-width: 0; max-width: min(calc(92% - var(--size-40)),var(--message-image-bubble-max-width)); }
   .send-message-form textarea { min-height: var(--size-42); padding: var(--size-9) var(--space-3); font-size: var(--text-16); }
   .send-message-form button { min-height: var(--size-48); }
 }

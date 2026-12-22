@@ -2,8 +2,8 @@
 // others can see where the bus is. Location exists only while sharing
 // (one row per rider, deleted on stop, auto-expires) — no history.
 import { TABLES, BUS_LIVE, EXTERNAL_URLS, WEATHER } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-actions348";
-import { identityLabel } from "./profile-utils.js?v=20261222-actions348";
+import { ensureUsername } from "./username-gate.js?v=20261222-compact349";
+import { identityLabel } from "./profile-utils.js?v=20261222-compact349";
 
 const root = document.getElementById("busLiveShare");
 if (root) { wireDropdown(); void init(); }
