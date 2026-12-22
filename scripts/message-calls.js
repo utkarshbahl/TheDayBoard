@@ -1,5 +1,5 @@
 import { TABLES, CHANNELS, CALLS, RPCS } from "./config.js";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-callid340";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-callbtn341";
 
 // Voice/video calls inside a Messages conversation.
 // Media is WebRTC peer-to-peer; Supabase carries only signaling:
@@ -40,6 +40,7 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
   let startedAt = null;
   let durationTimer = null;
   let finishing = false;
+  let accepting = false;
 
   // Single-label identity: the call overlay shows @username, never the
   // display name. Username is auto-assigned to everyone, so the generic
@@ -69,6 +70,8 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
     }
     els.accept.hidden = mode !== "incoming";
     els.decline.hidden = mode !== "incoming";
+    els.accept.disabled = false;
+    els.decline.disabled = false;
     els.end.hidden = mode === "incoming";
     els.end.textContent = mode === "outgoing" ? labels.cancel : labels.end;
     els.mute.hidden = mode === "incoming";
@@ -121,6 +124,7 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
     cleanupMedia();
     call = null;
     finishing = false;
+    accepting = false;
     hideOverlay();
     syncButtons();
     if (message) setStatus(message);
@@ -128,11 +132,14 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
 
   const updateCallStatus = async (status, extra = {}) => {
     if (!call) return { error: null };
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from(TABLES.directCalls)
       .update({ status, ...extra })
       .eq("id", call.id)
       .select("id");
+    if (!error && !data?.length) {
+      return { error: new Error(labels.failed) };
+    }
     return { error };
   };
 
@@ -321,14 +328,27 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
   };
 
   const acceptCall = async () => {
-    if (!call || call.status !== "ringing" || call.callee_id !== session.user.id) return;
+    if (!call || accepting || call.status !== "ringing" || call.callee_id !== session.user.id) return;
+    accepting = true;
+    els.accept.disabled = true;
+    els.decline.disabled = true;
+    if (ringTimer) window.clearTimeout(ringTimer);
+    ringTimer = null;
     const incoming = call;
     let stream;
     try {
       stream = await getMedia(incoming.kind);
     } catch (error) {
+      // Mic/camera blocked or missing is a failed call, not a decline:
+      // the caller must not be told the person refused.
       setStatus(error?.message || labels.failed);
-      await finishCall("declined", "");
+      await finishCall("failed", "");
+      return;
+    }
+    if (!call || call.id !== incoming.id) {
+      // Caller hung up while the permission prompt was open.
+      stream.getTracks().forEach((track) => track.stop());
+      accepting = false;
       return;
     }
     const pc = createPeerConnection();
@@ -351,6 +371,7 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
       });
       if (error) throw error;
       call = { ...incoming, status: "accepted" };
+      accepting = false;
       armConnectTimeout();
     } catch (error) {
       console.error("Call could not be answered.", error);
