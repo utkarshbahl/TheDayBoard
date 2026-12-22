@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-reactions367";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-reactions367";
+import { sendPushEvent } from "./push-notifications.js?v=20261223-codingrank368";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261223-codingrank368";
 import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261222-reactions367";
-import { ensureUsername } from "./username-gate.js?v=20261222-reactions367";
-import { initMessageCalls } from "./message-calls.js?v=20261222-reactions367";
-import { fetchAllRows } from "./helpers.js?v=20261222-reactions367";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261223-codingrank368";
+import { ensureUsername } from "./username-gate.js?v=20261223-codingrank368";
+import { initMessageCalls } from "./message-calls.js?v=20261223-codingrank368";
+import { fetchAllRows } from "./helpers.js?v=20261223-codingrank368";
 
 const list = document.querySelector("#conversationList");
 if (list) {
