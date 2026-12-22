@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-alerts337";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-alerts337";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-counts338";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-counts338";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-alerts337";
+} from "./site-sections.js?v=20261222-counts338";
 import {
   getInitials,
   identityLabel,
@@ -16,12 +16,12 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-alerts337";
-import "./brand.js?v=20261222-alerts337";
-import "./ui-polish.js?v=20261222-alerts337";
-import "./traffic.js?v=20261222-alerts337";
-import { GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, THEME, resolveInitialTheme } from "./config.js";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-alerts337";
+} from "./profile-utils.js?v=20261222-counts338";
+import "./brand.js?v=20261222-counts338";
+import "./ui-polish.js?v=20261222-counts338";
+import "./traffic.js?v=20261222-counts338";
+import { APP_DOWNLOAD, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, THEME, resolveInitialTheme } from "./config.js";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-counts338";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -693,12 +693,21 @@ async function loadOverviewData() {
 }
 
 async function loadPulseSummary() {
-  const [laundryResult, usersResult, visibilityResult, settingsResult] = await Promise.allSettled([
+  const [laundryResult, usersResult, visibilityResult, settingsResult, countsResult] = await Promise.allSettled([
     supabase.from(TABLES.laundryStatus).select("ready_token, updated_at").eq("id", 1).maybeSingle(),
     supabase.rpc(RPCS.adminListUsers),
     supabase.from(TABLES.sectionVisibility).select("section_key, is_public"),
     supabase.from(TABLES.siteSettings).select("key, value").in("key", [SITE_SETTING_KEYS.announcementText, SITE_SETTING_KEYS.announcementVisible, SITE_SETTING_KEYS.themeEnabled]),
+    supabase.rpc(RPCS.adminSiteCounts),
   ]);
+
+  if (countsResult.status === "fulfilled" && !countsResult.value.error && countsResult.value.data) {
+    const counts = countsResult.value.data;
+    const host = byId("adminSiteCounts");
+    if (host) host.innerHTML = statCards(APP_DOWNLOAD.adminCounts.map(([key, label]) => [label, counts[key] ?? 0]));
+    const apkCount = byId("androidDownloadCount");
+    if (apkCount) apkCount.textContent = `${APP_DOWNLOAD.downloadCountLabel}: ${counts.androidDownloads ?? counts.appDownloads ?? 0}`;
+  }
 
   if (laundryResult.status === "fulfilled" && laundryResult.value.data) {
     const token = String(laundryResult.value.data.ready_token ?? 0).padStart(3, "0");
@@ -2644,7 +2653,7 @@ function createSettingsPanel() {
         <div class="settings-fields">
           <label for="siteNameSetting">Site name<input id="siteNameSetting" name="site_name" maxlength="${LIMITS.fieldMax.name}" required></label>
           <label for="siteCreditSetting">Credit or subtitle<input id="siteCreditSetting" name="site_credit" maxlength="${LIMITS.fieldMax.title}"></label>
-          <label for="androidApkUrlSetting">Android APK download URL<input id="androidApkUrlSetting" name="android_apk_url" maxlength="${LIMITS.fieldMax.link}" placeholder="https://.../thedayboard.apk"><small>Shown on About. Leave blank until the APK is hosted — About then says Coming soon.</small></label>
+          <label for="androidApkUrlSetting">Android APK download URL<input id="androidApkUrlSetting" name="android_apk_url" maxlength="${LIMITS.fieldMax.link}" placeholder="https://.../thedayboard.apk"><small>Shown on About. Blank uses the built-in APK download. <span id="androidDownloadCount"></span></small></label>
           <label for="defaultThemeSetting">Default theme for new visitors
             <select id="defaultThemeSetting" name="default_theme">
               <option value="light">Light (Warm Paper)</option>
