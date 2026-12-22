@@ -1,9 +1,9 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-calllog347";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-calllog347";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-actions348";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-actions348";
 import { TABLES, TIMEOUTS, MESSAGES, CALLS, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-calllog347";
-import { initMessageCalls } from "./message-calls.js?v=20261222-calllog347";
+import { ensureUsername } from "./username-gate.js?v=20261222-actions348";
+import { initMessageCalls } from "./message-calls.js?v=20261222-actions348";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -746,8 +746,16 @@ if (list) {
       });
       article.append(actions);
       let hideActionsTimer = null;
-      const keepActions = () => { clearTimeout(hideActionsTimer); article.classList.add("show-actions"); };
-      const scheduleHideActions = () => { clearTimeout(hideActionsTimer); hideActionsTimer = setTimeout(() => { if (article.matches(":hover") || article.matches(":focus-within")) { scheduleHideActions(); return; } article.classList.remove("show-actions"); }, TIMEOUTS.messageActionsHideMs); };
+      // One pill at a time: sweeping the mouse/tapping down the chat
+      // used to leave Reply/Delete/Edit hanging on every message.
+      const keepActions = () => {
+        clearTimeout(hideActionsTimer);
+        thread.querySelectorAll(".message-bubble.show-actions").forEach((other) => {
+          if (other !== article) other.classList.remove("show-actions");
+        });
+        article.classList.add("show-actions");
+      };
+      const scheduleHideActions = (force = false) => { clearTimeout(hideActionsTimer); hideActionsTimer = setTimeout(() => { if (article.matches(":focus-within") || (!force && article.matches(":hover"))) { scheduleHideActions(force); return; } article.classList.remove("show-actions"); }, force ? TIMEOUTS.messageActionsTouchHideMs : TIMEOUTS.messageActionsHideMs); };
       article.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") keepActions(); });
       article.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") keepActions(); });
       article.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !article.contains(e.relatedTarget)) scheduleHideActions(); });
@@ -757,9 +765,10 @@ if (list) {
       article.addEventListener("focusin", keepActions);
       article.addEventListener("focusout", (e) => { if (!article.contains(e.relatedTarget)) scheduleHideActions(); });
       let pressTimer = null;
-      article.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") return; pressTimer = setTimeout(() => article.classList.add("show-actions"), MESSAGES.longPressMs); });
+      let longPressed = false;
+      article.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") return; longPressed = false; pressTimer = setTimeout(() => { longPressed = true; keepActions(); scheduleHideActions(true); }, MESSAGES.longPressMs); });
       ["pointerup","pointercancel","pointerleave"].forEach((ev) => article.addEventListener(ev, () => clearTimeout(pressTimer)));
-      article.addEventListener("click", (e) => { if (window.matchMedia("(hover: none)").matches && !e.target.closest("button,a")) article.classList.toggle("show-actions"); });
+      article.addEventListener("click", (e) => { if (longPressed) { longPressed = false; return; } if (window.matchMedia("(hover: none)").matches && !e.target.closest("button,a")) { if (article.classList.contains("show-actions")) article.classList.remove("show-actions"); else { keepActions(); scheduleHideActions(true); } } });
     }
     if (message.sender_id === session.user.id && !pending) {
       setMessageReceipt(article, Date.parse(message.created_at) <= peerLastReadAt);

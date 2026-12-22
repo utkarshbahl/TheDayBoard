@@ -637,7 +637,7 @@ export const GAMES = {
 };
 export const TIMEOUTS = {
   debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000,
-  messageActionsHideMs: 3000, messageToastMs: 8000,
+  messageActionsHideMs: 900, messageActionsTouchHideMs: 2500, messageToastMs: 8000,
   adminOverviewRefreshMs: 30000, adminAuthRetryMs: 800, adminRequestMs: 20000,
   busScheduleWaitMs: 2500, idleTimeoutMs: 2500, idleFallbackMs: 1200,
   commandPaletteFocusMs: 20, datesRequestMs: 8000, placementsRequestMs: 15000,
