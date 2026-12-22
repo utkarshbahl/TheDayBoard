@@ -287,8 +287,6 @@ export const SITE_SETTING_KEYS = {
   privateMessageInboxSearchEnabled: "private_message_inbox_search_enabled",
   privateMessageMaxAttachmentsPerMessage: "private_message_max_attachments_per_message",
   privateMessageMuteEnabled: "private_message_mute_enabled",
-  privateMessageVoiceNotesEnabled: "private_message_voice_notes_enabled",
-  privateMessageVoiceNoteMaxSeconds: "private_message_voice_note_max_seconds",
   privateMessageRepliesEnabled: "private_message_replies_enabled",
   privateMessageRetentionDays: "private_message_retention_days",
   privateMessagesEnabled: "private_messages_enabled",
@@ -858,17 +856,6 @@ export const MESSAGES = {
   typingOverthinkingMs: 7000, typingIdleMs: 10000, longPressMs: 450,
   conversationPollMs: 30000, replyPreviewChars: 90, editMaxLength: 2000,
   composerMaxHeightPx: 160, signedUrlRefreshMarginMs: 60000,
-  voiceNotes: {
-    maxSeconds: 120, minSeconds: 1,
-    mimeTypes: ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/ogg"],
-    labels: {
-      record: "Record voice note", stop: "Stop", cancel: "Cancel", send: "Send voice note",
-      recording: "Recording", permission: "Allow microphone access to record a voice note.",
-      unsupported: "Voice notes are not supported in this browser.", tooShort: "Voice note was too short.",
-      play: "Play voice note", pause: "Pause voice note", voiceNote: "Voice note",
-      unavailable: "Voice notes are currently unavailable.", failed: "Voice note could not be sent.",
-    },
-  },
   // Fallbacks when the private_message_* site settings are unset; Admin
   // shows these same defaults, so both read from here.
   defaults: {

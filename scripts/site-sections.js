@@ -65,7 +65,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Lost & Found", description: "Report and find lost items on campus." },
   },
   {
-    id: "people", path: "/people", title: "People & Messages", about: "Find people by name or @username, message privately, send voice notes, and voice/video call.", trackTraffic: true,
+    id: "people", path: "/people", title: "People & Messages", about: "Find people by name or @username, message privately and voice/video call.", trackTraffic: true,
     visibilityKey: "people-messages", visibilityControl: true,
     quickNavigation: { path: "/people", label: "Messages", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", featureKey: "people-messages", activePaths: ["/people", "/messages"] },
   },

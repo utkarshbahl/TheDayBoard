@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-upgrades363";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-upgrades363";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-callvoice364";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-callvoice364";
 import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261222-upgrades363";
-import { ensureUsername } from "./username-gate.js?v=20261222-upgrades363";
-import { initMessageCalls } from "./message-calls.js?v=20261222-upgrades363";
-import { fetchAllRows } from "./helpers.js?v=20261222-upgrades363";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261222-callvoice364";
+import { ensureUsername } from "./username-gate.js?v=20261222-callvoice364";
+import { initMessageCalls } from "./message-calls.js?v=20261222-callvoice364";
+import { fetchAllRows } from "./helpers.js?v=20261222-callvoice364";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -31,14 +31,6 @@ if (list) {
   const jumpButton = document.querySelector("#jumpToLatest");
   const attachmentInput = document.querySelector("#messageAttachment");
   const attachmentName = document.querySelector("#attachmentName");
-  const voiceButton = document.querySelector("#voiceNoteButton");
-  const voiceBar = document.querySelector("#voiceNoteBar");
-  const voiceStateLabel = document.querySelector("#voiceNoteState");
-  const voiceTimerLabel = document.querySelector("#voiceNoteTimer");
-  const voicePreviewSlot = document.querySelector("#voiceNotePreview");
-  const voiceStopButton = document.querySelector("#voiceNoteStop");
-  const voiceCancelButton = document.querySelector("#voiceNoteCancel");
-  const voiceSendButton = document.querySelector("#voiceNoteSend");
   let renderedConversationId = null;
   let sendInProgress = false;
   let canSendMessages = false;
@@ -65,24 +57,6 @@ if (list) {
   let attachmentUrlTtlSeconds = MESSAGES.defaults.attachmentUrlTtlSeconds;
   let maxAttachmentCount = MESSAGES.defaults.maxAttachments;
   let messageFeatures = {};
-  const voiceConfig = MESSAGES.voiceNotes || {
-    maxSeconds: 120, minSeconds: 1,
-    mimeTypes: ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/ogg"],
-    labels: { record: "Record voice note", stop: "Stop", cancel: "Cancel", send: "Send voice note", recording: "Recording", permission: "Allow microphone access to record a voice note.", unsupported: "Voice notes are not supported in this browser.", tooShort: "Voice note was too short.", play: "Play voice note", pause: "Pause voice note", voiceNote: "Voice note", unavailable: "Voice notes are currently unavailable.", failed: "Voice note could not be sent." },
-  };
-  const voiceLabels = voiceConfig.labels;
-  let voiceNotesEnabled = true;
-  let voiceNoteMaxSeconds = voiceConfig.maxSeconds;
-  let voiceRecorder = null;
-  let voiceStream = null;
-  let voiceChunks = [];
-  let voiceStartedAt = 0;
-  let voiceTimerId = null;
-  let voiceDiscard = false;
-  let voicePreview = null;
-  let voiceConversationId = null;
-  let voiceNoteSender = null;
-  const sentVoicePreviewUrls = [];
   let messageCalls = null;
   const attachmentDrafts = new Map();
   const signedAttachmentUrls = new Map();
@@ -144,11 +118,6 @@ if (list) {
     if (attachmentInput) attachmentInput.disabled = !hasConversation || !canSendMessages || sendInProgress || messageFeatures.attachments === false;
     const submit = form.querySelector("button[type='submit']");
     submit.disabled = !hasConversation || !canSendMessages || sendInProgress || (!body.value.trim() && !selectedAttachments.length);
-    if (voiceButton) {
-      voiceButton.hidden = !voiceNotesEnabled;
-      voiceButton.disabled = !hasConversation || !canSendMessages || sendInProgress || !voiceNotesEnabled || Boolean(voiceRecorder) || Boolean(voicePreview);
-    }
-    [voiceStopButton, voiceCancelButton, voiceSendButton].forEach((button) => { if (button) button.disabled = sendInProgress; });
   };
   const photoViewer = document.createElement("dialog");
   photoViewer.className = "photo-viewer";
@@ -378,7 +347,6 @@ if (list) {
     list.querySelectorAll(".conversation-delete").forEach((button) => { button.hidden = messageFeatures.conversationDeletion === false; });
     const attachLabel = document.querySelector(".attachment-button");
     if (attachLabel) attachLabel.hidden = messageFeatures.attachments === false;
-    if (voiceButton) voiceButton.hidden = !voiceNotesEnabled;
   };
   conversationSearch?.addEventListener("input", applyConversationFilters);
   conversationFilter?.addEventListener("change", applyConversationFilters);
@@ -393,7 +361,6 @@ if (list) {
     archiveButton.textContent = preference.is_archived ? "Unarchive" : "Archive";
     muteButton.textContent = preference.is_muted ? "Unmute" : "Mute";
     if (key === "is_archived" && value && conversationFilter?.value !== "archived") {
-      cancelVoiceNote();
       saveConversationDraft();
       currentId = ""; body.value = ""; selectedAttachments = []; renderAttachmentChips();
       setTypingConversation(""); history.replaceState(null, "", "/people"); syncMobileView(); void renderThread();
@@ -506,7 +473,6 @@ if (list) {
     if (await addSelectedFiles(pastedImages)) status.textContent = "Photo added. Send your message when you’re ready.";
   });
   back?.addEventListener("click", () => {
-    cancelVoiceNote();
     saveConversationDraft();
     currentId = "";
     body.value = ""; selectedAttachments = []; renderAttachmentChips();
@@ -616,8 +582,7 @@ if (list) {
         discardConversationDraft(conversation.conversation_id);
         window.dispatchEvent(new Event("dayboard:unread-messages-changed"));
         if (currentId === conversation.conversation_id) {
-          cancelVoiceNote();
-          currentId = "";
+              currentId = "";
           body.value = ""; selectedAttachments = []; renderAttachmentChips();
           setTypingConversation("");
           history.replaceState(null, "", "/people");
@@ -649,8 +614,7 @@ if (list) {
       open.setAttribute("aria-current", String(conversation.conversation_id === currentId));
       open.append(nameLine, preview);
       open.addEventListener("click", () => {
-        cancelVoiceNote();
-        saveConversationDraft();
+          saveConversationDraft();
         const unreadCountAtOpen = Number(conversation.unread_count) || 0;
         currentId = conversation.conversation_id;
         restoreConversationDraft(currentId);
@@ -702,240 +666,6 @@ if (list) {
     receipt.title = description;
     receipt.setAttribute("aria-label", description);
   };
-  // Voice notes: record in the composer, preview, then send through the
-  // same storage bucket + attachment rows as photos (duration_seconds on
-  // the attachment row; body stays the plain "Voice note" label so the
-  // conversation list and reply quotes read sensibly).
-  const formatVoiceDuration = (seconds) => {
-    const total = Math.max(0, Math.round(Number(seconds) || 0));
-    const minutes = Math.floor(total / 60);
-    return `${minutes}:${String(total % 60).padStart(2, "0")}`;
-  };
-  const voicePlayIcon = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
-  const voicePauseIcon = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
-  const createVoicePlayer = (durationSeconds) => {
-    const wrap = document.createElement("div");
-    wrap.className = "message-voice-note";
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "voice-play";
-    toggle.innerHTML = voicePlayIcon;
-    toggle.title = voiceLabels.play;
-    toggle.setAttribute("aria-label", voiceLabels.play);
-    toggle.disabled = true;
-    const progress = document.createElement("input");
-    progress.type = "range";
-    progress.className = "voice-progress";
-    progress.min = "0"; progress.max = "1000"; progress.value = "0"; progress.step = "1";
-    progress.setAttribute("aria-label", `${voiceLabels.voiceNote} progress`);
-    progress.disabled = true;
-    const time = document.createElement("span");
-    time.className = "voice-time";
-    const audio = document.createElement("audio");
-    audio.className = "voice-audio";
-    audio.preload = "metadata";
-    // MediaRecorder WebM often reports an infinite duration; the stored
-    // duration_seconds is the honest total and drives progress/seek.
-    let totalSeconds = Number(durationSeconds) > 0 ? Number(durationSeconds) : 0;
-    let scrubbing = false;
-    const paintTime = () => {
-      const current = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
-      time.textContent = totalSeconds
-        ? `${formatVoiceDuration(current)} / ${formatVoiceDuration(totalSeconds)}`
-        : formatVoiceDuration(current);
-      if (!scrubbing && totalSeconds) progress.value = String(Math.round(Math.min(current, totalSeconds) / totalSeconds * 1000));
-    };
-    const paintToggle = () => {
-      const playing = !audio.paused && !audio.ended;
-      toggle.innerHTML = playing ? voicePauseIcon : voicePlayIcon;
-      toggle.title = playing ? voiceLabels.pause : voiceLabels.play;
-      toggle.setAttribute("aria-label", playing ? voiceLabels.pause : voiceLabels.play);
-    };
-    toggle.addEventListener("click", () => {
-      if (audio.paused || audio.ended) {
-        document.querySelectorAll("audio.voice-audio").forEach((other) => { if (other !== audio) other.pause(); });
-        void audio.play().catch(() => { status.textContent = voiceLabels.failed; });
-      } else {
-        audio.pause();
-      }
-    });
-    progress.addEventListener("input", () => {
-      scrubbing = true;
-      if (totalSeconds) time.textContent = `${formatVoiceDuration(Number(progress.value) / 1000 * totalSeconds)} / ${formatVoiceDuration(totalSeconds)}`;
-    });
-    progress.addEventListener("change", () => {
-      scrubbing = false;
-      if (totalSeconds && audio.src) {
-        try { audio.currentTime = Number(progress.value) / 1000 * totalSeconds; } catch { /* Seek before metadata; playback still works. */ }
-      }
-      paintTime();
-    });
-    audio.addEventListener("loadedmetadata", () => {
-      if (!totalSeconds && Number.isFinite(audio.duration) && audio.duration > 0) totalSeconds = audio.duration;
-      paintTime();
-    });
-    audio.addEventListener("timeupdate", paintTime);
-    audio.addEventListener("play", paintToggle);
-    audio.addEventListener("pause", paintToggle);
-    audio.addEventListener("ended", () => { paintToggle(); progress.value = "0"; paintTime(); });
-    audio.addEventListener("error", () => { if (audio.src) { toggle.disabled = true; progress.disabled = true; } });
-    paintTime();
-    wrap.append(toggle, progress, time, audio);
-    return {
-      element: wrap,
-      setSource: (url) => {
-        if (!url) { toggle.disabled = true; progress.disabled = true; return; }
-        if (audio.src !== url) audio.src = url;
-        toggle.disabled = false;
-        progress.disabled = false;
-      },
-    };
-  };
-  const syncVoiceBar = () => {
-    if (!voiceBar) return;
-    const recording = Boolean(voiceRecorder);
-    voiceBar.hidden = !recording && !voicePreview;
-    if (voiceBar.hidden) { voicePreviewSlot?.replaceChildren(); return; }
-    voiceBar.classList.toggle("is-recording", recording);
-    voiceStateLabel.textContent = recording ? voiceLabels.recording : voiceLabels.voiceNote;
-    if (voiceStopButton) voiceStopButton.hidden = !recording;
-    if (voiceSendButton) voiceSendButton.hidden = recording;
-    if (!recording && voicePreview) {
-      voiceTimerLabel.textContent = formatVoiceDuration(voicePreview.durationSeconds);
-      if (voicePreviewSlot && voicePreviewSlot.firstChild !== voicePreview.player.element) {
-        voicePreviewSlot.replaceChildren(voicePreview.player.element);
-      }
-    }
-    if (voicePreviewSlot) voicePreviewSlot.hidden = recording;
-    updateComposerState();
-  };
-  const stopVoiceTracks = () => {
-    voiceStream?.getTracks().forEach((track) => track.stop());
-    voiceStream = null;
-  };
-  const clearVoiceTimer = () => {
-    if (voiceTimerId !== null) window.clearInterval(voiceTimerId);
-    voiceTimerId = null;
-  };
-  const cancelVoiceNote = () => {
-    if (voiceRecorder) {
-      voiceDiscard = true;
-      try { voiceRecorder.stop(); } catch { stopVoiceTracks(); voiceRecorder = null; clearVoiceTimer(); }
-    }
-    if (voicePreview) { URL.revokeObjectURL(voicePreview.url); voicePreview = null; }
-    voiceConversationId = null;
-    syncVoiceBar();
-    updateComposerState();
-  };
-  const finishVoiceRecording = () => {
-    clearVoiceTimer();
-    stopVoiceTracks();
-    const recorder = voiceRecorder;
-    voiceRecorder = null;
-    const durationSeconds = Math.min(voiceNoteMaxSeconds, (performance.now() - voiceStartedAt) / 1000);
-    if (voiceDiscard) { voiceDiscard = false; voiceChunks = []; syncVoiceBar(); updateComposerState(); return; }
-    const mimeType = (recorder?.mimeType || voiceChunks[0]?.type || "audio/webm").split(";")[0];
-    const blob = new Blob(voiceChunks, { type: mimeType });
-    voiceChunks = [];
-    if (durationSeconds < voiceConfig.minSeconds || !blob.size) {
-      status.textContent = voiceLabels.tooShort;
-      voiceConversationId = null;
-      syncVoiceBar();
-      updateComposerState();
-      return;
-    }
-    const url = URL.createObjectURL(blob);
-    const player = createVoicePlayer(durationSeconds);
-    player.setSource(url);
-    voicePreview = { blob, url, mimeType, durationSeconds, player };
-    status.textContent = "";
-    syncVoiceBar();
-    updateComposerState();
-    voiceSendButton?.focus();
-  };
-  const stopVoiceRecording = () => {
-    if (!voiceRecorder || voiceRecorder.state === "inactive") return;
-    try { voiceRecorder.stop(); } catch { finishVoiceRecording(); }
-  };
-  const startVoiceRecording = async () => {
-    if (!voiceNotesEnabled) { status.textContent = voiceLabels.unavailable; return; }
-    if (!currentId || !canSendMessages || sendInProgress || voiceRecorder || voicePreview) return;
-    if (!navigator.mediaDevices?.getUserMedia || typeof window.MediaRecorder !== "function") {
-      status.textContent = voiceLabels.unsupported;
-      return;
-    }
-    let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (error) {
-      status.textContent = error?.name === "NotAllowedError" || error?.name === "SecurityError"
-        ? voiceLabels.permission
-        : voiceLabels.unsupported;
-      return;
-    }
-    // The conversation may have changed while the permission prompt was up.
-    if (!currentId || voiceRecorder || voicePreview) { stream.getTracks().forEach((track) => track.stop()); return; }
-    const mimeType = voiceConfig.mimeTypes.find((type) => window.MediaRecorder.isTypeSupported?.(type));
-    let recorder;
-    try {
-      recorder = mimeType ? new window.MediaRecorder(stream, { mimeType }) : new window.MediaRecorder(stream);
-    } catch {
-      stream.getTracks().forEach((track) => track.stop());
-      status.textContent = voiceLabels.unsupported;
-      return;
-    }
-    voiceStream = stream;
-    voiceRecorder = recorder;
-    voiceChunks = [];
-    voiceDiscard = false;
-    voiceConversationId = currentId;
-    voiceStartedAt = performance.now();
-    recorder.addEventListener("dataavailable", (event) => { if (event.data?.size) voiceChunks.push(event.data); });
-    recorder.addEventListener("stop", finishVoiceRecording, { once: true });
-    recorder.addEventListener("error", () => { voiceDiscard = true; status.textContent = voiceLabels.failed; stopVoiceRecording(); });
-    status.textContent = "";
-    voiceTimerLabel.textContent = formatVoiceDuration(0);
-    syncVoiceBar();
-    updateComposerState();
-    voiceStopButton?.focus();
-    try {
-      recorder.start();
-    } catch {
-      voiceDiscard = true;
-      finishVoiceRecording();
-      status.textContent = voiceLabels.unsupported;
-      return;
-    }
-    clearVoiceTimer();
-    voiceTimerId = window.setInterval(() => {
-      const elapsed = (performance.now() - voiceStartedAt) / 1000;
-      voiceTimerLabel.textContent = formatVoiceDuration(Math.min(elapsed, voiceNoteMaxSeconds));
-      if (elapsed >= voiceNoteMaxSeconds) stopVoiceRecording();
-    }, 250);
-  };
-  if (voiceButton) {
-    voiceButton.title = voiceLabels.record;
-    voiceButton.setAttribute("aria-label", voiceLabels.record);
-    voiceButton.addEventListener("click", () => void startVoiceRecording());
-  }
-  if (voiceStopButton) { voiceStopButton.textContent = voiceLabels.stop; voiceStopButton.addEventListener("click", stopVoiceRecording); }
-  if (voiceCancelButton) { voiceCancelButton.textContent = voiceLabels.cancel; voiceCancelButton.addEventListener("click", () => { cancelVoiceNote(); voiceButton?.focus(); }); }
-  if (voiceSendButton) {
-    voiceSendButton.textContent = voiceLabels.send;
-    voiceSendButton.addEventListener("click", () => {
-      if (voiceNoteSender) void voiceNoteSender();
-      else status.textContent = voiceLabels.unavailable;
-    });
-  }
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && (voiceRecorder || voicePreview) && !sendInProgress) cancelVoiceNote();
-  });
-  window.addEventListener("pagehide", () => {
-    if (voiceRecorder) { voiceDiscard = true; try { voiceRecorder.stop(); } catch { /* Page is going away. */ } }
-    stopVoiceTracks();
-    if (voicePreview) URL.revokeObjectURL(voicePreview.url);
-    sentVoicePreviewUrls.forEach((url) => URL.revokeObjectURL(url));
-  });
   const createMessageBubble = (message, pending = false, peerLastReadAt = Number.NaN) => {
     const article = document.createElement("article");
     article.className = `message-bubble${message.sender_id === session.user.id ? " is-mine" : ""}`;
@@ -977,25 +707,7 @@ if (list) {
       text.hidden = true;
       article.classList.add("has-image-only");
     }
-    const hasVoiceOnly = messageAttachments.length > 0
-      && messageAttachments.every((file) => file.attachment_type?.startsWith("audio/"))
-      && message.body === voiceLabels.voiceNote;
-    if (hasVoiceOnly && !message.deleted_at) {
-      text.hidden = true;
-      article.classList.add("has-voice-only");
-    }
     if (!message.deleted_at) messageAttachments.forEach((file) => {
-      if (file.attachment_type?.startsWith("audio/")) {
-        const player = createVoicePlayer(file.duration_seconds);
-        if (file.previewUrl) player.setSource(file.previewUrl);
-        else {
-          const cachedAudio = signedAttachmentUrls.get(file.attachment_path);
-          if (cachedAudio?.expiresAt > Date.now() + MESSAGES.signedUrlRefreshMarginMs) player.setSource(cachedAudio.url);
-          else void supabase.storage.from(BUCKETS.directMessageAttachments).createSignedUrl(file.attachment_path, attachmentUrlTtlSeconds).then(({ data }) => { if (data?.signedUrl) signedAttachmentUrls.set(file.attachment_path, { url: data.signedUrl, expiresAt: Date.now() + attachmentUrlTtlSeconds * 1000 }); player.setSource(data?.signedUrl); });
-        }
-        article.append(player.element);
-        return;
-      }
       const isImage = file.attachment_type?.startsWith("image/");
       const attachment = document.createElement("a"); attachment.className = "message-attachment";
       if (isImage) attachment.classList.add("is-image-attachment");
@@ -1034,10 +746,7 @@ if (list) {
         replyToId = message.id;
         let preview = form.parentElement.querySelector(".reply-draft");
         if (!preview) { preview = document.createElement("div"); preview.className = "reply-draft"; preview.setAttribute("role", "status"); form.before(preview); }
-        const voiceAttachment = (message.attachments || []).find((file) => file.attachment_type?.startsWith("audio/"));
-        const replyLabel = voiceAttachment
-          ? `${voiceLabels.voiceNote}${voiceAttachment.duration_seconds ? ` · ${formatVoiceDuration(voiceAttachment.duration_seconds)}` : ""}`
-          : message.body.slice(0, MESSAGES.replyPreviewChars);
+        const replyLabel = message.body.slice(0, MESSAGES.replyPreviewChars);
         preview.replaceChildren(document.createTextNode(`Replying to: ${replyLabel}`));
         const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.addEventListener("click", () => { replyToId = null; preview.remove(); }); preview.append(" ", cancel); body.focus();
       });
@@ -1056,7 +765,7 @@ if (list) {
         void loadConversations(false);
       }, "is-delete");
       const editAgeMs = Date.now() - Date.parse(message.created_at);
-      if (message.sender_id === session.user.id && messageFeatures.editing !== false && !hasImagesOnly && !hasVoiceOnly && editAgeMs <= messageEditWindowMinutes * 60000) actionButton("Edit message", icons.pencil, () => {
+      if (message.sender_id === session.user.id && messageFeatures.editing !== false && !hasImagesOnly && editAgeMs <= messageEditWindowMinutes * 60000) actionButton("Edit message", icons.pencil, () => {
         if (article.querySelector(".message-edit-form")) return;
         const editor = document.createElement("form"); editor.className = "message-edit-form";
         const input = document.createElement("textarea"); input.value = message.body; input.maxLength = MESSAGES.editMaxLength; input.rows = 2; input.setAttribute("aria-label", "Edit message");
@@ -1124,15 +833,9 @@ if (list) {
   };
   const loadMessageAttachments = async (messages) => {
     if (!messages.length) return;
-    let { data, error } = await supabase.from(TABLES.directMessageAttachments)
-      .select("message_id,attachment_path,attachment_name,attachment_type,attachment_size,duration_seconds")
+    const { data, error } = await supabase.from(TABLES.directMessageAttachments)
+      .select("message_id,attachment_path,attachment_name,attachment_type,attachment_size")
       .in("message_id", messages.map((message) => message.id));
-    if (error && /duration_seconds/.test(error.message || "")) {
-      // Pre-migration database: photos must keep loading without the column.
-      ({ data, error } = await supabase.from(TABLES.directMessageAttachments)
-        .select("message_id,attachment_path,attachment_name,attachment_type,attachment_size")
-        .in("message_id", messages.map((message) => message.id)));
-    }
     if (error) console.error("Additional message attachments could not be loaded.", error);
     const grouped = new Map();
     (data || []).forEach((file) => grouped.set(String(file.message_id), [...(grouped.get(String(file.message_id)) || []), file]));
@@ -1143,7 +846,6 @@ if (list) {
         attachment_name: message.attachment_name,
         attachment_type: message.attachment_type,
         attachment_size: message.attachment_size,
-        duration_seconds: message.duration_seconds ?? null,
       }] : [];
       message.attachments = [...legacyAttachment, ...linked.filter((file) => file.attachment_path !== message.attachment_path)];
     });
@@ -1546,7 +1248,7 @@ if (list) {
   if (!session) {
     status.textContent = "Loading…"; // nav guard handles signed-out -> /signin
   } else {
-    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled, SITE_SETTING_KEYS.privateMessageVoiceNotesEnabled, SITE_SETTING_KEYS.privateMessageVoiceNoteMaxSeconds]);
+    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
     const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
     messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || MESSAGES.defaults.retentionDays);
@@ -1568,12 +1270,6 @@ if (list) {
         && messageSettings.private_message_group_calls_enabled !== "false",
       callLog: messageSettings.private_message_call_log_enabled !== "false",
     };
-    // Voice notes: enabled / config max until Admin settings exist.
-    voiceNotesEnabled = messageSettings[SITE_SETTING_KEYS.privateMessageVoiceNotesEnabled] !== "false"
-      && messageSettings.private_messages_enabled !== "false";
-    voiceNoteMaxSeconds = Math.max(voiceConfig.minSeconds,
-      Number(messageSettings[SITE_SETTING_KEYS.privateMessageVoiceNoteMaxSeconds]) || voiceConfig.maxSeconds);
-    messageFeatures.voiceNotes = voiceNotesEnabled;
     attachmentUrlTtlSeconds = Math.max(MESSAGES.defaults.attachmentUrlTtlMinSeconds, Math.min(MESSAGES.defaults.attachmentUrlTtlMaxSeconds, Number(messageSettings.private_message_attachment_url_ttl_seconds) || MESSAGES.defaults.attachmentUrlTtlSeconds));
     const maxAttachmentBytes = Number(messageSettings.private_message_attachment_max_bytes) || MESSAGES.defaults.attachmentMaxBytes;
     const allowedAttachmentTypes = new Set((messageSettings.private_message_attachment_mime_types || MESSAGES.defaults.attachmentMimeTypes).split(",").map((item) => item.trim()).filter(Boolean));
@@ -1632,113 +1328,6 @@ if (list) {
     updateComposerState();
     if (enabledResult.data?.value === "false") { status.textContent = "Private messages are currently unavailable."; form.hidden = true; }
     else status.textContent = "";
-    voiceNoteSender = async () => {
-      if (!voicePreview || sendInProgress) return;
-      if (!voiceNotesEnabled) { status.textContent = voiceLabels.unavailable; return; }
-      const conversationId = voiceConversationId || currentId;
-      if (!conversationId || conversationId !== currentId) { cancelVoiceNote(); return; }
-      if (!canSendMessages) { profilePrompt.hidden = false; return; }
-      const preview = voicePreview;
-      if (maxAttachmentBytes && preview.blob.size > maxAttachmentBytes) {
-        status.textContent = "Voice note is too large to send.";
-        return;
-      }
-      const extension = { "audio/webm": "webm", "audio/mp4": "m4a", "audio/ogg": "ogg" }[preview.mimeType] || "webm";
-      const file = new File([preview.blob], `voice-note.${extension}`, { type: preview.mimeType, lastModified: Date.now() });
-      const durationSeconds = Math.round(preview.durationSeconds * 10) / 10;
-      const replyId = replyToId;
-      sendInProgress = true;
-      updateComposerState();
-      const pendingBubble = createMessageBubble({
-        sender_id: session.user.id,
-        body: voiceLabels.voiceNote,
-        created_at: new Date().toISOString(),
-        attachments: [{
-          attachment_name: file.name,
-          attachment_type: file.type,
-          duration_seconds: durationSeconds,
-          previewUrl: preview.url,
-        }],
-      }, true);
-      appendMessageWithDate(thread, { created_at: pendingBubble.querySelector("time").dateTime }, pendingBubble);
-      thread.scrollTop = thread.scrollHeight;
-      const attachmentPath = `${conversationId}/${session.user.id}/${crypto.randomUUID()}`;
-      let sentMessage = null;
-      const failVoiceSend = async (message) => {
-        pendingBubble.remove();
-        await supabase.storage.from(BUCKETS.directMessageAttachments).remove([attachmentPath]);
-        if (sentMessage) {
-          await supabase.from(TABLES.directMessages)
-            .update({ body: "Message deleted", deleted_at: new Date().toISOString() })
-            .eq("id", sentMessage.id);
-        }
-        sendInProgress = false;
-        syncVoiceBar();
-        updateComposerState();
-        status.textContent = message;
-        void renderThread();
-      };
-      try {
-        status.textContent = `Uploading ${voiceLabels.voiceNote.toLocaleLowerCase()}…`;
-        const { error: uploadError } = await uploadAttachmentWithProgress(attachmentPath, file, (loaded, total) => {
-          const percent = total ? Math.round(loaded / total * 100) : 100;
-          status.textContent = `Uploading ${voiceLabels.voiceNote.toLocaleLowerCase()}… ${percent}%`;
-        }, 1);
-        if (uploadError) { await failVoiceSend(`${voiceLabels.failed} ${uploadError.message}`); return; }
-        status.textContent = "Sending message…";
-        const insertResult = await supabase
-          .from(TABLES.directMessages)
-          .insert({
-            conversation_id: conversationId,
-            sender_id: session.user.id,
-            body: voiceLabels.voiceNote,
-            reply_to_id: replyId,
-          })
-          .select("id,created_at")
-          .single();
-        if (insertResult.error) { await failVoiceSend(`${voiceLabels.failed} ${insertResult.error.message}`); return; }
-        sentMessage = insertResult.data;
-        // The attachment row (not the legacy message columns) carries
-        // duration_seconds; delete/reply/signed-URL flows already read it.
-        const attachmentRow = {
-          message_id: sentMessage.id,
-          uploaded_by: session.user.id,
-          attachment_path: attachmentPath,
-          attachment_name: file.name,
-          attachment_type: file.type,
-          attachment_size: file.size,
-          duration_seconds: durationSeconds,
-        };
-        let { error: attachmentError } = await supabase.from(TABLES.directMessageAttachments).insert(attachmentRow);
-        if (attachmentError && /duration_seconds/.test(attachmentError.message || "")) {
-          const { duration_seconds: _duration, ...rowWithoutDuration } = attachmentRow;
-          ({ error: attachmentError } = await supabase.from(TABLES.directMessageAttachments).insert(rowWithoutDuration));
-        }
-        if (attachmentError) { await failVoiceSend(`${voiceLabels.failed} ${attachmentError.message}`); return; }
-      } catch (error) {
-        await failVoiceSend(`${voiceLabels.failed} ${error?.message || "Please try again."}`);
-        return;
-      }
-      sendInProgress = false;
-      sentVoicePreviewUrls.push(preview.url);
-      voicePreview = null;
-      voiceConversationId = null;
-      syncVoiceBar();
-      pendingBubble.removeAttribute("data-pending");
-      pendingBubble.dataset.messageId = String(sentMessage.id);
-      pendingBubble.dataset.sourceState = `pending|${voiceLabels.voiceNote}`;
-      const sentTime = pendingBubble.querySelector("time");
-      sentTime.dateTime = sentMessage.created_at;
-      sentTime.textContent = new Date(sentMessage.created_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
-      setMessageReceipt(pendingBubble, false);
-      replyToId = null;
-      form.parentElement.querySelector(".reply-draft")?.remove();
-      updateComposerState();
-      status.textContent = "Message sent.";
-      void sendPushEvent(supabase, { action: "message", messageId: sentMessage.id });
-      void renderThread();
-      void loadConversations(false);
-    };
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (sendInProgress) return;

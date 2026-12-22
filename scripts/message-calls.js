@@ -1,5 +1,5 @@
 import { TABLES, CHANNELS, CALLS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-upgrades363";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-callvoice364";
 
 // Voice/video calls, global across the whole signed-in website:
 // nav.js mounts this on every page so an incoming call rings wherever
@@ -119,6 +119,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   let peerConnection = null;
   let localStream = null;
   let remoteStream = null;
+  let remoteCameraOff = false;
   let pendingCandidates = [];
   let outgoingCandidates = [];
   let ringTimer = null;
@@ -185,6 +186,40 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   };
   navigator.mediaDevices?.addEventListener?.("devicechange", () => void refreshFlipCamera());
 
+  // The invite picker temporarily hides the direct-call video elements.
+  // Closing it must restore them from the live tracks: opening/cancelling
+  // Add people never stops or replaces either stream, so visibility and
+  // playback are re-derived here instead of trusting the picker state.
+  const restoreDirectCallVideo = () => {
+    if (group || call?.kind !== "video") return;
+    const localTrack = localStream?.getVideoTracks()[0] || null;
+    if (localStream && els.localVideo.srcObject !== localStream) {
+      els.localVideo.srcObject = localStream;
+    }
+    els.localVideo.classList.toggle("is-mirrored", facingMode === "user" && !screenStream);
+    els.localVideo.hidden = !localTrack?.enabled;
+
+    const remoteTrack = remoteStream?.getVideoTracks()[0] || null;
+    if (remoteStream) {
+      if (els.remoteVideo.srcObject !== remoteStream) els.remoteVideo.srcObject = remoteStream;
+      if (els.remoteAudio.srcObject !== remoteStream) els.remoteAudio.srcObject = remoteStream;
+    }
+    const cameraOff = remoteCameraOff || Boolean(remoteTrack && (remoteTrack.muted || !remoteTrack.enabled));
+    const showRemote = Boolean(remoteTrack && !cameraOff);
+    els.remoteVideo.hidden = !showRemote;
+    els.avatar.hidden = showRemote;
+    els.cameraState.textContent = labels.cameraOffState;
+    els.cameraState.hidden = !cameraOff;
+
+    // Mobile browsers can pause a video while it is display:none. Replay
+    // after the overlay is visible again; tracks themselves are untouched.
+    window.requestAnimationFrame(() => {
+      if (!els.localVideo.hidden) void els.localVideo.play().catch(() => {});
+      if (!els.remoteVideo.hidden) void els.remoteVideo.play().catch(() => {});
+      if (remoteStream) void els.remoteAudio.play().catch(() => {});
+    });
+  };
+
   const showOverlay = (peer, stateText, mode) => {
     overlayMode = mode;
     overlay.classList.remove("is-group-call", "is-invite-picker");
@@ -218,19 +253,21 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     els.addPeople.hidden = mode !== "active" || !features.groupCalls || Boolean(group);
     els.addPeople.textContent = labels.addPeople;
     els.quality.hidden = mode !== "active";
-    els.mute.textContent = labels.mute;
-    els.camera.textContent = labels.cameraOff;
+    els.mute.textContent = localStream?.getAudioTracks()[0]?.enabled === false ? labels.unmute : labels.mute;
+    els.camera.textContent = localStream?.getVideoTracks()[0]?.enabled === false ? labels.cameraOn : labels.cameraOff;
     els.flip.textContent = labels.flipCamera;
     els.share.textContent = screenStream ? labels.stopSharing : labels.shareScreen;
     els.speaker.textContent = speakerOn ? labels.earpiece : labels.speaker;
     els.minimise.textContent = overlay.classList.contains("is-minimised") ? labels.expand : labels.minimise;
     els.accept.textContent = labels.accept;
     els.decline.textContent = labels.decline;
+    restoreDirectCallVideo();
     overlay.hidden = false;
   };
 
   const setRemoteCameraOff = (off) => {
-    if (call?.kind !== "video") return;
+    remoteCameraOff = Boolean(off);
+    if (call?.kind !== "video" || invitePicker) return;
     els.cameraState.textContent = labels.cameraOffState;
     els.cameraState.hidden = !off;
     els.avatar.hidden = !off;
@@ -363,6 +400,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       localStream = null;
     }
     remoteStream = null;
+    remoteCameraOff = false;
     if (peerConnection) {
       peerConnection.onicecandidate = null;
       peerConnection.ontrack = null;
@@ -578,6 +616,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     });
     peerConnection = pc;
     remoteStream = new MediaStream();
+    remoteCameraOff = false;
     els.remoteAudio.srcObject = remoteStream;
     els.remoteVideo.srcObject = remoteStream;
     pc.onicecandidate = (event) => { void sendCandidate(event.candidate); };
@@ -588,10 +627,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
         event.track.addEventListener("unmute", () => setRemoteCameraOff(false));
         if (event.track.muted) setRemoteCameraOff(true);
       }
-      if (call?.kind === "video") {
-        els.remoteVideo.hidden = false;
-        els.avatar.hidden = true;
-      }
+      if (call?.kind === "video" && !invitePicker) restoreDirectCallVideo();
       void els.remoteAudio.play().catch(() => {});
       void els.remoteVideo.play().catch(() => {});
     };
@@ -1688,8 +1724,10 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     overlay.classList.remove("is-invite-picker");
     if (group) {
       syncGroupOverlay();
+      renderGroupGrid();
     } else if (mode === "convert" && call) {
       showOverlay(call.peer, startedAt ? els.state.textContent : labels.connecting, "active");
+      restoreDirectCallVideo();
       if (startedAt) tickDuration();
     } else {
       hideOverlay();
