@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-staff336";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-alerts337";
 import { PUSH, STORAGE_KEYS } from "./config.js";
 
 const MY_TOKEN_KEY = STORAGE_KEYS.laundryToken;
@@ -133,7 +133,12 @@ if (hero && readyNumberEl) {
   if (getSavedToken() !== null && "serviceWorker" in navigator && "PushManager" in window) {
     void navigator.serviceWorker.getRegistration()
       .then((registration) => registration?.pushManager.getSubscription())
-      .then((subscription) => { alertsHint.hidden = Boolean(subscription); })
+      .then((subscription) => {
+        // A stale subscription with denied/default permission delivers
+        // nothing; only granted permission + subscription hides the hint.
+        alertsHint.hidden = Boolean(subscription)
+          && "Notification" in window && Notification.permission === "granted";
+      })
       .catch(() => {});
   } else if (getSavedToken() !== null) {
     alertsHint.hidden = false;

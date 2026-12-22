@@ -17,6 +17,20 @@ const getPushWorker = () => {
 // If permission was already granted, registering here is safe and
 // finds the subscription instead of offering to "enable" (which then
 // toggled it off).
+const notificationPermission = () =>
+  ("Notification" in window ? Notification.permission : "denied");
+
+// A subscription object can outlive the permission that created it
+// (permission revoked/denied in browser settings, or reset to default).
+// It will never deliver, so drop it locally and on the server instead
+// of letting it masquerade as "Alerts on".
+const discardStaleSubscription = async (session, subscription) => {
+  if (!subscription) return;
+  try { await apiRequest(session, { action: "unsubscribe", endpoint: subscription.endpoint }); } catch {}
+  try { await subscription.unsubscribe(); } catch {}
+  writeSyncState(null);
+};
+
 const getExistingSubscription = async () => {
   let registration = await navigator.serviceWorker.getRegistration();
   if (!registration && Notification.permission === "granted") {
@@ -107,54 +121,88 @@ export function mountPushNotifications(session) {
     const isIos = /iP(hone|ad|od)/.test(navigator.userAgent)
       || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     if (!isIos) { button.remove(); return; }
-    button.textContent = "Add app for alerts";
+    button.textContent = PUSH.labels.addApp;
     button.title = "Add TheDayBoard to your Home Screen, then enable alerts from the installed app.";
     button.disabled = true;
     return;
   }
 
-  button.textContent = "Loading alerts...";
+  button.textContent = PUSH.labels.loading;
   let config = null;
   let subscription = null;
   let busy = false;
+
+  const setState = (label, title, disabled, pressed = false) => {
+    button.textContent = label;
+    button.title = title;
+    button.disabled = disabled;
+    button.setAttribute("aria-pressed", String(pressed));
+  };
+  let lastPermission = notificationPermission();
 
   const refresh = async () => {
     try {
       config = await apiRequest(session);
       subscription = await getExistingSubscription();
+      const permission = notificationPermission();
+      lastPermission = permission;
+      // Permission first: without "granted" nothing can arrive, whatever
+      // subscription object is still lying around.
+      if (permission === "denied") {
+        await discardStaleSubscription(session, subscription);
+        subscription = null;
+        setState(PUSH.labels.blocked,
+          "Notifications are blocked for TheDayBoard. Allow them in your browser or device settings, then reopen the app.",
+          true);
+        return;
+      }
+      if (permission !== "granted" && subscription) {
+        await discardStaleSubscription(session, subscription);
+        subscription = null;
+      }
       if (!config.enabled) {
-        button.textContent = subscription ? "Alerts paused" : "Alerts off";
-        button.title = subscription
-          ? "The administrator paused push. Tap to turn off notifications on this device."
-          : "Push notifications are turned off by the site administrator.";
-        button.disabled = !subscription;
+        setState(subscription ? PUSH.labels.paused : PUSH.labels.off,
+          subscription
+            ? "The administrator paused push. Tap to turn off notifications on this device."
+            : "Push notifications are turned off by the site administrator.",
+          !subscription);
         return;
       }
       if (subscription) {
         if (session?.access_token && config.available) {
           await syncSubscription(session, subscription);
         }
-        button.textContent = "Alerts on";
-        button.title = "Turn off push notifications on this device.";
-        button.disabled = false;
-        return;
-      }
-      if (Notification.permission === "denied") {
-        button.textContent = "Alerts blocked";
-        button.title = "Allow notifications for TheDayBoard in your browser settings.";
-        button.disabled = true;
+        setState(PUSH.labels.on, "Turn off push notifications on this device.", false, true);
         return;
       }
       if (!config.available || !config.publicKey) throw new Error("Push notifications are not configured on the server.");
-      button.textContent = "Enable alerts";
-      button.title = "Enable push notifications on this device.";
-      button.disabled = false;
+      setState(PUSH.labels.enable, "Enable push notifications on this device.", false);
     } catch (error) {
-      button.textContent = "Alerts unavailable";
-      button.title = error.message;
-      button.disabled = true;
+      // A denied permission is a known state, not "unavailable".
+      if (notificationPermission() === "denied") {
+        setState(PUSH.labels.blocked,
+          "Notifications are blocked for TheDayBoard. Allow them in your browser or device settings, then reopen the app.",
+          true);
+        return;
+      }
+      setState(PUSH.labels.unavailable, error.message, true);
     }
   };
+
+  // Permission can change in browser/device settings while the page is
+  // open; re-derive the label instead of staying stale until reload.
+  try {
+    navigator.permissions?.query({ name: "notifications" })
+      .then((status) => { status.onchange = () => { if (!busy) void refresh(); }; })
+      .catch(() => {});
+  } catch {}
+  const refreshIfPermissionChanged = () => {
+    if (!busy && notificationPermission() !== lastPermission) void refresh();
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshIfPermissionChanged();
+  });
+  window.addEventListener("focus", refreshIfPermissionChanged);
 
   button.addEventListener("click", async () => {
     if (busy) return;
@@ -163,6 +211,10 @@ export function mountPushNotifications(session) {
     try {
       if (!config) config = await apiRequest(session);
       subscription = await getExistingSubscription();
+      if (subscription && notificationPermission() !== "granted") {
+        await discardStaleSubscription(session, subscription);
+        subscription = null;
+      }
       if (subscription) {
         const endpoint = subscription.endpoint;
         await apiRequest(session, { action: "unsubscribe", endpoint });
@@ -174,6 +226,7 @@ export function mountPushNotifications(session) {
         if (!config.available || !config.publicKey) throw new Error("Push notifications are not configured on the server.");
         const registration = await getPushWorker();
         const permission = await Notification.requestPermission();
+        lastPermission = permission;
         if (permission !== "granted") throw new Error("Notification permission was not granted.");
         const newSubscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
@@ -192,9 +245,14 @@ export function mountPushNotifications(session) {
       // unavailable) instead of assuming enable/disable succeeded.
       await refresh();
     } catch (error) {
-      button.title = error.message;
-      button.textContent = "Try again";
-      button.disabled = false;
+      if (notificationPermission() === "denied") {
+        await refresh();
+      } else {
+        button.title = error.message;
+        button.textContent = PUSH.labels.retry;
+        button.disabled = false;
+        button.setAttribute("aria-pressed", "false");
+      }
     } finally {
       busy = false;
     }
@@ -211,6 +269,9 @@ export async function sendPushEvent(supabase, payload) {
     let request = payload;
     if (payload.action === "update-laundry-token") {
       if (!("serviceWorker" in navigator) || !("PushManager" in window)) return null;
+      // Denied/default permission delivers nothing even if a stale
+      // subscription object exists; report no-alerts honestly.
+      if (notificationPermission() !== "granted") return null;
       const subscription = await getExistingSubscription();
       // No subscription on this device: the token is only watched
       // locally. Return null so callers can tell the user to enable

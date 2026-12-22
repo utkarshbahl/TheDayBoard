@@ -265,6 +265,20 @@ export const PUSH = {
   apiUrl: "/api/push",
   serviceWorkerUrl: "/sw.js",
   maxLaundryToken: 999999,
+  // Honest alerts-button states: "on" requires BOTH a live subscription
+  // AND granted notification permission. A leftover subscription with
+  // permission denied/default is stale and must never read as on.
+  labels: {
+    on: "Alerts on",
+    blocked: "Alerts blocked",
+    enable: "Enable alerts",
+    paused: "Alerts paused",
+    off: "Alerts off",
+    loading: "Loading alerts...",
+    unavailable: "Alerts unavailable",
+    retry: "Try again",
+    addApp: "Add app for alerts",
+  },
   // Minimum gap between service-worker update checks triggered by the
   // tab returning to the foreground (load-time check is not throttled).
   swUpdateCheckMs: 5 * 60 * 1000,
