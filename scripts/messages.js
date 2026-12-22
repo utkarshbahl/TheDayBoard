@@ -1,9 +1,9 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-multispeaker345";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-multispeaker345";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-surround346";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-surround346";
 import { TABLES, TIMEOUTS, MESSAGES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-multispeaker345";
-import { initMessageCalls } from "./message-calls.js?v=20261222-multispeaker345";
+import { ensureUsername } from "./username-gate.js?v=20261222-surround346";
+import { initMessageCalls } from "./message-calls.js?v=20261222-surround346";
 
 const list = document.querySelector("#conversationList");
 if (list) {

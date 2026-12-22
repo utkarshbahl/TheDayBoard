@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-multispeaker345";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-multispeaker345";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-surround346";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-surround346";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-multispeaker345";
+} from "./site-sections.js?v=20261222-surround346";
 import {
   getInitials,
   identityLabel,
@@ -16,12 +16,12 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-multispeaker345";
-import "./brand.js?v=20261222-multispeaker345";
-import "./ui-polish.js?v=20261222-multispeaker345";
-import "./traffic.js?v=20261222-multispeaker345";
+} from "./profile-utils.js?v=20261222-surround346";
+import "./brand.js?v=20261222-surround346";
+import "./ui-polish.js?v=20261222-surround346";
+import "./traffic.js?v=20261222-surround346";
 import { APP_DOWNLOAD, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, THEME, resolveInitialTheme } from "./config.js";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-multispeaker345";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-surround346";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1616,7 +1616,7 @@ function createJamPanel() {
     </div>
     <label class="settings-toggle-card"><input id="jamMiniPlayerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamMiniPlayerSetting">Handy bar</button><span><strong>Jam handy bar on other sections</strong><small>Right-side vertical controls while in a room; music keeps playing outside Jam.</small></span></label>
     <p class="listen-status" id="jamMiniPlayerStatus" role="status"></p>
-    <label class="settings-toggle-card"><input id="jamMultiSpeakerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamMultiSpeakerSetting">Multi-speaker</button><span><strong>Jam multi-speaker</strong><small>Same audio on every Bluetooth/aux/built-in output of one device, below Create/Join. Local file or tab-audio capture; EQ included.</small></span></label>
+    <label class="settings-toggle-card"><input id="jamMultiSpeakerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamMultiSpeakerSetting">Surround</button><span><strong>Jam Surround</strong><small>Same audio on every Bluetooth/aux/built-in output of one device, below Create/Join. YouTube song via tab audio, local file, EQ included.</small></span></label>
     <p class="listen-status" id="jamMultiSpeakerStatus" role="status"></p>
     <div class="admin-data-actions">
       <button type="button" id="refreshJamAdmin">Refresh</button>
@@ -1641,8 +1641,8 @@ function createJamPanel() {
     const error = await saveSiteSettingsPairs([
       { key: SITE_SETTING_KEYS.jamMultiSpeakerEnabled, value: String(event.target.checked) }]);
     if (status) status.textContent = error
-      ? "Multi-speaker setting could not save. Try again."
-      : event.target.checked ? "Multi-speaker on." : "Multi-speaker off.";
+      ? "Surround setting could not save. Try again."
+      : event.target.checked ? "Surround on." : "Surround off.";
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   // Realtime: reload when rooms or membership change.
@@ -1708,10 +1708,10 @@ async function loadJamAdmin(refresh = false) {
       ["Chat messages", stats.chat_messages ?? 0],
       ["Skip votes", stats.skip_votes ?? 0],
       ["Host transfers", stats.host_transfers ?? 0],
-      ["Multi-speaker uses", multiStatsResult.data?.uses ?? 0],
-      ["Multi-speaker file", multiStatsResult.data?.fileUses ?? 0],
-      ["Multi-speaker tab audio", multiStatsResult.data?.tabUses ?? 0],
-      ["Multi-speaker outputs", multiStatsResult.data?.outputsTotal ?? 0],
+      ["Surround uses", multiStatsResult.data?.uses ?? 0],
+      ["Surround file", multiStatsResult.data?.fileUses ?? 0],
+      ["Surround tab audio", multiStatsResult.data?.tabUses ?? 0],
+      ["Surround outputs", multiStatsResult.data?.outputsTotal ?? 0],
     ])}
     <h3 class="admin-subheading">Top tracks</h3>
     <div class="admin-chip-row">${(stats.top_tracks ?? []).map((row) =>

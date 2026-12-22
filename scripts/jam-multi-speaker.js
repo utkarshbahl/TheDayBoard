@@ -7,7 +7,7 @@
 //     copying that stream to each selected output.
 // Each output gets its own WebAudio chain: delay -> 5-band EQ ->
 // volume -> MediaStreamDestination -> <audio setSinkId(device)>.
-import { LISTENING, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES, RPCS } from "./config.js";
+import { EXTERNAL_URLS, LISTENING, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES, RPCS } from "./config.js";
 
 const MS = LISTENING.multiSpeaker;
 const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) =>
@@ -33,6 +33,7 @@ const state = {
   captureStream: null,
   outputs: new Map(), // deviceId -> {audio, gain, delay, filters}
   playing: false,
+  youtubeQuery: "",
   status: "",
   supabase: null,
   container: null,
@@ -70,6 +71,39 @@ async function checkEnabled(supabase) {
   return state.enabled;
 }
 
+function normalizeLabel(label) {
+  let text = String(label || "").trim();
+  for (const prefix of MS.aliasPrefixes)
+    if (text.toLowerCase().startsWith(prefix.toLowerCase())) text = text.slice(prefix.length).trim();
+  return text;
+}
+
+function youtubeVideoId(text) {
+  const value = String(text || "").trim();
+  if (/^[\w-]{11}$/.test(value)) return value;
+  try {
+    const url = new URL(value);
+    if (!/(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(url.hostname)) return "";
+    if (url.hostname.endsWith("youtu.be")) return url.pathname.split("/").filter(Boolean)[0] || "";
+    if (url.searchParams.get("v")) return url.searchParams.get("v");
+    const parts = url.pathname.split("/").filter(Boolean);
+    if (["shorts", "embed", "live"].includes(parts[0])) return parts[1] || "";
+  } catch {}
+  return "";
+}
+
+function openYoutubeSong() {
+  const query = state.youtubeQuery.trim();
+  if (!query) { state.status = MS.youtubeEmptyText; render(); return; }
+  const id = youtubeVideoId(query);
+  const url = id
+    ? EXTERNAL_URLS.youtubeWatch + encodeURIComponent(id)
+    : EXTERNAL_URLS.youtubeSearchResults + encodeURIComponent(query);
+  const tab = window.open(url, "_blank", "noopener");
+  state.status = tab ? MS.youtubeOpenedText : MS.youtubeBlockedText;
+  render();
+}
+
 async function refreshDevices({ askNames = false } = {}) {
   if (!supported()) return;
   if (askNames) {
@@ -82,14 +116,21 @@ async function refreshDevices({ askNames = false } = {}) {
   }
   const all = await navigator.mediaDevices.enumerateDevices().catch(() => []);
   const outputs = all.filter((d) => d.kind === "audiooutput");
-  const seen = new Set();
-  state.devices = outputs.filter((d) => {
-    if (seen.has(d.deviceId)) return false;
-    seen.add(d.deviceId);
-    return true;
-  }).map((d, i) => ({
+  // Windows/Chrome lists one physical speaker up to three times:
+  // "Default - X", "Communications - X" and plain "X" are aliases of
+  // the same device. Keep one row per real speaker (prefer the plain
+  // entry), or it would be ticked and played multiple times.
+  const bySpeaker = new Map();
+  for (const d of outputs) {
+    const label = normalizeLabel(d.label);
+    const key = `${label.toLowerCase()}|${d.groupId || ""}`;
+    const existing = bySpeaker.get(key);
+    if (!existing || (MS.aliasIds.includes(existing.deviceId) && !MS.aliasIds.includes(d.deviceId)))
+      bySpeaker.set(key, { deviceId: d.deviceId, label, groupId: d.groupId || "" });
+  }
+  state.devices = [...bySpeaker.values()].map((d, i) => ({
     deviceId: d.deviceId,
-    label: d.label || (d.deviceId === "default" ? MS.defaultLabel : `${MS.speakerFallback} ${i + 1}`),
+    label: d.label || (MS.aliasIds.includes(d.deviceId) ? MS.defaultLabel : `${MS.speakerFallback} ${i + 1}`),
   }));
   // Keep selections that still exist; first sight selects everything
   // the OS exposes so "all speakers" is one tap away.
@@ -293,6 +334,12 @@ function render() {
     <div class="listen-multi-devices">${state.devices.length
       ? state.devices.map(deviceRow).join("")
       : `<p class="listen-status listen-status-flush">${esc(MS.noSpeakersText)}</p>`}</div>
+    <h3 class="listen-multi-eq-title">${esc(MS.youtubeTitle)}</h3>
+    <form class="listen-form" data-multi-youtube-form>
+      <input type="text" data-multi-youtube value="${esc(state.youtubeQuery)}" placeholder="${esc(MS.youtubePlaceholder)}" aria-label="${esc(MS.youtubeTitle)}" autocomplete="off">
+      <button type="submit" class="listen-btn listen-btn-primary">${esc(MS.youtubeOpenLabel)}</button>
+    </form>
+    <ol class="listen-multi-steps">${MS.youtubeSteps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>
     <div class="listen-form">
       <label class="listen-btn" for="multiSpeakerFile">${esc(MS.fileLabel)}</label>
       <input id="multiSpeakerFile" type="file" accept="audio/*" data-multi-file hidden>
@@ -324,9 +371,16 @@ function bind(box) {
   box.querySelector("[data-multi-add]")?.addEventListener("click", async () => {
     try {
       const info = await navigator.mediaDevices.selectAudioOutput();
-      if (info?.deviceId && !state.devices.some((d) => d.deviceId === info.deviceId))
-        state.devices.push({ deviceId: info.deviceId, label: info.label || MS.speakerFallback });
-      if (info?.deviceId) state.selected.add(info.deviceId);
+      if (info?.deviceId) {
+        const label = normalizeLabel(info.label) || MS.speakerFallback;
+        const existing = state.devices.find((d) => d.deviceId === info.deviceId
+          || d.label.toLowerCase() === label.toLowerCase());
+        if (existing) state.selected.add(existing.deviceId);
+        else {
+          state.devices.push({ deviceId: info.deviceId, label });
+          state.selected.add(info.deviceId);
+        }
+      }
     } catch {}
     render();
   });
@@ -357,6 +411,13 @@ function bind(box) {
       const label = input.closest(".listen-multi-slider")?.querySelector("[data-multi-delay-value]");
       if (label) label.textContent = `${prefs.delayMs}${MS.delayUnit}`;
     }));
+  box.querySelector("[data-multi-youtube]")?.addEventListener("input", (e) => {
+    state.youtubeQuery = e.target.value;
+  });
+  box.querySelector("[data-multi-youtube-form]")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    openYoutubeSong();
+  });
   box.querySelector("[data-multi-file]")?.addEventListener("change", (e) => {
     state.file = e.target.files?.[0] ?? null;
     if (state.file) void playFile();
