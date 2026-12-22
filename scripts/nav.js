@@ -1,10 +1,10 @@
-import "./site-chrome.js?v=20261222-stat355";
-import "./section-visibility.js?v=20261222-stat355";
-import "./brand.js?v=20261222-stat355";
-import "./ui-polish.js?v=20261222-stat355";
-import "./traffic.js?v=20261222-stat355";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261222-stat355";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-stat355";
+import "./site-chrome.js?v=20261222-inbox356";
+import "./section-visibility.js?v=20261222-inbox356";
+import "./brand.js?v=20261222-inbox356";
+import "./ui-polish.js?v=20261222-inbox356";
+import "./traffic.js?v=20261222-inbox356";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261222-inbox356";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-inbox356";
 import {
   clearCachedProfile,
   getInitials,
@@ -12,10 +12,10 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261222-stat355";
-import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261222-stat355";
+} from "./profile-utils.js?v=20261222-inbox356";
+import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261222-inbox356";
 import { LIMITS, TIMEOUTS, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261222-stat355";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261222-inbox356";
 
 const THEME_KEY = STORAGE_KEYS.theme;
 const THEME_ENABLED_CACHE_KEY = STORAGE_KEYS.themeEnabled;
@@ -33,7 +33,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261222-stat355").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261222-inbox356").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -46,7 +46,7 @@ let globalCallsUserId = null;
 const mountGlobalCalls = (supabase, session) => {
   if (!session?.user?.id || globalCallsUserId === session.user.id) return;
   globalCallsUserId = session.user.id;
-  void import("./message-calls.js?v=20261222-stat355")
+  void import("./message-calls.js?v=20261222-inbox356")
     .then((mod) => mod.initGlobalCalls({ supabase, session }))
     .catch(() => { globalCallsUserId = null; });
 };
@@ -55,19 +55,19 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261222-stat355").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261222-inbox356").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261222-stat355").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261222-inbox356").catch(() => null); });
 // Jam handy bar: only download it when this tab is in a room and the
 // current page is not the Jam page itself (which has full controls).
 try {
   if (sessionStorage.getItem(STORAGE_KEYS.jamRoom) &&
       !/^\/(listen|signin)(?:\.html)?\/?$/i.test(location.pathname)) {
-    void import("./jam-mini.js?v=20261222-stat355")
+    void import("./jam-mini.js?v=20261222-inbox356")
       .then((mod) => mod.mountJamMini()).catch(() => null);
   }
 } catch { /* storage unavailable: no handy bar */ }

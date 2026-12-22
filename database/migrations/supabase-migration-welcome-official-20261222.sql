@@ -415,6 +415,9 @@ begin
     join public.user_profiles p
       on p.id = case when c.user_one = official then c.user_two else c.user_one end
     where official in (c.user_one, c.user_two)
+      and exists (select 1 from public.direct_messages m
+                  where m.conversation_id = c.id and m.sender_id <> official
+                    and m.deleted_at is null)
     order by coalesce((select max(m.created_at) from public.direct_messages m where m.conversation_id = c.id), c.created_at) desc;
 end;
 $$;

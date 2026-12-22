@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-stat355";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-stat355";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-inbox356";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-inbox356";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-stat355";
+} from "./site-sections.js?v=20261222-inbox356";
 import {
   getInitials,
   identityLabel,
@@ -16,13 +16,13 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-stat355";
-import "./brand.js?v=20261222-stat355";
-import "./ui-polish.js?v=20261222-stat355";
-import "./traffic.js?v=20261222-stat355";
+} from "./profile-utils.js?v=20261222-inbox356";
+import "./brand.js?v=20261222-inbox356";
+import "./ui-polish.js?v=20261222-inbox356";
+import "./traffic.js?v=20261222-inbox356";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, THEME, resolveInitialTheme } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-stat355";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-stat355";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-inbox356";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-inbox356";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -2285,9 +2285,13 @@ async function loadPrivateMessagesAdmin() {
 }
 
 
-function renderOfficialChats(rows) {
+function renderOfficialChats(allRows) {
   const host = byId("officialChats");
   if (!host) return;
+  // Welcome-only conversations are not inbox spam: only chats where the
+  // user actually replied (read or unread) belong in the Admin inbox.
+  const rows = (allRows ?? []).filter((row) =>
+    Number(row.reply_count) > 0 || Number(row.unread_replies) > 0);
   if (!rows.length) {
     host.innerHTML = `<p class="analytics-subtitle">${escapeHtml(MESSAGES.welcome.labels.inboxEmpty)}</p>`;
     return;
