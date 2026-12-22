@@ -1,12 +1,12 @@
-import { TABLES, CHANNELS, CALLS } from "./config.js";
-import { getInitials, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-calls339";
+import { TABLES, CHANNELS, CALLS, RPCS } from "./config.js";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-callid340";
 
 // Voice/video calls inside a Messages conversation.
 // Media is WebRTC peer-to-peer; Supabase carries only signaling:
 // offer/answer on the direct_calls row, ICE candidates as
 // direct_call_signals rows, both delivered by Realtime (RLS keeps
 // every row visible to the two participants only).
-export function initMessageCalls({ supabase, session, statusEl }) {
+export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
   const voiceButton = document.querySelector("#voiceCall");
   const videoButton = document.querySelector("#videoCall");
   const overlay = document.querySelector("#callOverlay");
@@ -41,7 +41,10 @@ export function initMessageCalls({ supabase, session, statusEl }) {
   let durationTimer = null;
   let finishing = false;
 
-  const peerName = (peer) => peer?.display_name || (peer?.username ? `@${peer.username}` : "Student");
+  // Single-label identity: the call overlay shows @username, never the
+  // display name. Username is auto-assigned to everyone, so the generic
+  // fallback only covers a profile that has not loaded at all.
+  const peerName = (peer) => identityLabel(peer);
   const setStatus = (text) => { if (statusEl) statusEl.textContent = text; };
 
   const syncButtons = () => {
@@ -62,7 +65,7 @@ export function initMessageCalls({ supabase, session, statusEl }) {
       image.alt = "";
       els.avatar.append(image);
     } else {
-      els.avatar.textContent = getInitials(peer?.display_name, peer?.username);
+      els.avatar.textContent = getInitials(null, peer?.username);
     }
     els.accept.hidden = mode !== "incoming";
     els.decline.hidden = mode !== "incoming";
@@ -214,10 +217,38 @@ export function initMessageCalls({ supabase, session, statusEl }) {
     if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === "undefined") {
       throw new Error(labels.unsupported);
     }
-    return navigator.mediaDevices.getUserMedia({
-      audio: CALLS.media.audio,
-      video: kind === "video" ? CALLS.media.video : false,
-    });
+    // If the browser already recorded a block for this site it will not
+    // prompt again — say so plainly instead of failing silently. When
+    // permission is still "prompt", getUserMedia below is what raises
+    // the Allow prompt, so it must run straight from the tap/click.
+    try {
+      const names = kind === "video" ? ["microphone", "camera"] : ["microphone"];
+      for (const name of names) {
+        const state = await navigator.permissions?.query({ name });
+        if (state?.state === "denied") throw new Error(labels.permissionBlocked);
+      }
+    } catch (error) {
+      if (error?.message === labels.permissionBlocked) throw error;
+      // Permissions API unavailable for mic/camera here; fall through
+      // and let getUserMedia prompt as usual.
+    }
+    setStatus(labels.permission);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: CALLS.media.audio,
+        video: kind === "video" ? CALLS.media.video : false,
+      });
+      setStatus("");
+      return stream;
+    } catch (error) {
+      if (error?.name === "NotAllowedError" || error?.name === "SecurityError") {
+        throw new Error(labels.permissionBlocked);
+      }
+      if (error?.name === "NotFoundError" || error?.name === "OverconstrainedError") {
+        throw new Error(labels.noDevice);
+      }
+      throw error;
+    }
   };
 
   const attachLocal = (stream, kind) => {
@@ -246,7 +277,7 @@ export function initMessageCalls({ supabase, session, statusEl }) {
     try {
       stream = await getMedia(kind);
     } catch (error) {
-      setStatus(error?.name === "NotAllowedError" ? labels.permission : (error?.message || labels.failed));
+      setStatus(error?.message || labels.failed);
       return;
     }
     const pc = createPeerConnection();
@@ -296,7 +327,7 @@ export function initMessageCalls({ supabase, session, statusEl }) {
     try {
       stream = await getMedia(incoming.kind);
     } catch (error) {
-      setStatus(error?.name === "NotAllowedError" ? labels.permission : (error?.message || labels.failed));
+      setStatus(error?.message || labels.failed);
       await finishCall("declined", "");
       return;
     }
@@ -337,12 +368,18 @@ export function initMessageCalls({ supabase, session, statusEl }) {
           await supabase.from(TABLES.directCalls).update({ status: "declined" }).eq("id", row.id);
           return;
         }
-        const { data: profile } = await supabase
-          .from(TABLES.userProfiles)
-          .select("id,display_name,username,avatar_url")
-          .eq("id", row.caller_id)
-          .maybeSingle();
-        call = { ...row, peer: profile || { display_name: "Student" } };
+        // user_profiles is own-row-only under RLS, so the caller can
+        // never be read from it. The conversation list already carries
+        // the peer @username/avatar; fall back to that same RPC when
+        // the list has not loaded the conversation yet.
+        let peer = resolvePeer?.(row) || null;
+        if (!peer?.username) {
+          const { data } = await supabase.rpc(RPCS.listDirectConversations);
+          peer = data?.find((item) => item.conversation_id === row.conversation_id)
+            || data?.find((item) => item.peer_id === row.caller_id)
+            || peer;
+        }
+        call = { ...row, peer: peer || {} };
         showOverlay(call.peer, row.kind === "video" ? labels.incomingVideo : labels.incomingVoice, "incoming");
         syncButtons();
         ringTimer = window.setTimeout(() => {

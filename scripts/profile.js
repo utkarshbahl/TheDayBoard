@@ -5,7 +5,7 @@ import {
   cachedSiteWallpaperTheme,
   loadSiteCustomisation,
   normalizePersonalWallpaperTheme,
-} from "./site-customisation.js?v=20261222-calls339";
+} from "./site-customisation.js?v=20261222-callid340";
 import { supabase } from "./supabase.js";
 import {
   clearCachedProfile,
@@ -17,7 +17,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261222-calls339";
+} from "./profile-utils.js?v=20261222-callid340";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;

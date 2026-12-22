@@ -637,6 +637,8 @@ export const CALLS = {
     ended: "Call ended.",
     failed: "Call could not connect. Check your network and try again.",
     permission: "Allow microphone/camera access to make calls.",
+    permissionBlocked: "Microphone/camera is blocked for this site. Allow it in your browser site settings, then try again.",
+    noDevice: "No microphone/camera found on this device.",
     unsupported: "Calls are not supported in this browser.",
   },
   adminStats: [
