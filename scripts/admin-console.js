@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-about334";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-about334";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-theme335";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-theme335";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-about334";
+} from "./site-sections.js?v=20261222-theme335";
 import {
   getInitials,
   identityLabel,
@@ -16,12 +16,12 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-about334";
-import "./brand.js?v=20261222-about334";
-import "./ui-polish.js?v=20261222-about334";
-import "./traffic.js?v=20261222-about334";
-import { GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES } from "./config.js";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-about334";
+} from "./profile-utils.js?v=20261222-theme335";
+import "./brand.js?v=20261222-theme335";
+import "./ui-polish.js?v=20261222-theme335";
+import "./traffic.js?v=20261222-theme335";
+import { GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, THEME, resolveInitialTheme } from "./config.js";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-theme335";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -174,14 +174,7 @@ function initializeTheme() {
     themeLabel.textContent = isDusk ? "Dark" : "Light";
   };
 
-  let theme = "light";
-  try {
-    const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
-    theme = savedTheme === "dusk" || savedTheme === "light" ? savedTheme : "light";
-  } catch (error) {
-    console.error("Theme preference could not be read.", error);
-  }
-  applyTheme(theme);
+  applyTheme(resolveInitialTheme());
 
   themeToggle.addEventListener("click", () => {
     const next = root.dataset.theme === "dusk" ? "light" : "dusk";
@@ -2929,7 +2922,7 @@ async function loadSettings() {
   const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
   nameInput.value = values.site_name || "TheDayBoard";
   byId("siteCreditSetting").value = values.site_credit || "";
-  byId("defaultThemeSetting").value = values.default_theme === "dusk" ? "dusk" : "light";
+  byId("defaultThemeSetting").value = values.default_theme === "light" ? "light" : THEME.default;
   byId("profileSetupRequiredSetting").checked = values.profile_setup_required !== "false";
   byId("avatarUploadsEnabledSetting").checked = values.profile_avatar_uploads_enabled !== "false";
   byId("messageRetentionDaysSetting").value = values.private_message_retention_days || String(MESSAGES.defaults.retentionDays);

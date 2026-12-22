@@ -68,6 +68,25 @@ export const CHANNELS = {
   peopleUnreadMessageCount: "people-unread-message-count",
   splitShared: "split-shared",
 };
+// Central theme resolution — the ONLY order anywhere (pre-paint inline
+// snippets and the classic site-shell mirror this; keep in sync):
+// theme disabled -> light; saved user choice; cached Admin default_theme;
+// THEME.default. Default matches the Admin-seeded default_theme (dusk) so a
+// first-ever visit paints dark immediately instead of light-then-flip.
+export const THEME = { default: "dusk", light: "light", dusk: "dusk" };
+export const resolveInitialTheme = () => {
+  try {
+    if (localStorage.getItem(STORAGE_KEYS.themeEnabled) === "false") return THEME.light;
+    const saved = localStorage.getItem(STORAGE_KEYS.theme);
+    if (saved === THEME.dusk || saved === THEME.light) return saved;
+    const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.siteSettingsCache) || "null");
+    if (cached?.theme_enabled === "false") return THEME.light;
+    if (cached?.default_theme === THEME.dusk || cached?.default_theme === THEME.light) {
+      return cached.default_theme;
+    }
+  } catch {}
+  return THEME.default;
+};
 export const STORAGE_KEYS = {
   theme: "lnmiit-theme",
   themeEnabled: "dayboard-theme-enabled",

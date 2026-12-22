@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261222-about334" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261222-about334" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261222-about334" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261222-theme335" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261222-theme335" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261222-theme335" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -23,7 +23,7 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261222-about334";
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261222-theme335";
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -41,12 +41,21 @@
         location.replace(url.href);
       }
     } catch {}
-    let theme = "light";
+    // Mirrors resolveInitialTheme() in scripts/config.js (classic script
+    // cannot import it): saved choice, else cached Admin default, else
+    // central default dusk. Never reset to light and flip later.
+    let theme = "dusk";
     try {
-      theme = localStorage.getItem("lnmiit-theme") === "dusk" ? "dusk" : "light";
-      if (localStorage.getItem("dayboard-theme-enabled") === "false") {
+      const savedTheme = localStorage.getItem("lnmiit-theme");
+      let cachedSettings = null;
+      try { cachedSettings = JSON.parse(localStorage.getItem("dayboard-site-settings-v1") || "null"); } catch {}
+      if (localStorage.getItem("dayboard-theme-enabled") === "false" || cachedSettings?.theme_enabled === "false") {
         theme = "light";
         root.dataset.themeEnabled = "false";
+      } else if (savedTheme === "dusk" || savedTheme === "light") {
+        theme = savedTheme;
+      } else if (cachedSettings?.default_theme === "dusk" || cachedSettings?.default_theme === "light") {
+        theme = cachedSettings.default_theme;
       }
       const cachedSections = minimal
         ? null
@@ -126,7 +135,7 @@
     const SITE_ORIGIN = location.origin;
     const cleanPath = location.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "") || "/";
     const pageUrl = `${SITE_ORIGIN}${cleanPath}`;
-    const shareImage = `${SITE_ORIGIN}/api/app-icon?size=512&v=20261222-about334`;
+    const shareImage = `${SITE_ORIGIN}/api/app-icon?size=512&v=20261222-theme335`;
     const escAttr = (value) => String(value).replace(/"/g, "&quot;");
     const pageTitle = escAttr(document.title);
     const pageDescription = escAttr(document.querySelector('meta[name="description"]')?.content || "");
@@ -141,7 +150,7 @@
         jamPreload =
           `<link rel="preconnect" href="https://www.youtube.com">` +
           `<link rel="preconnect" href="https://i.ytimg.com">` +
-          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261222-about334">` +
+          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261222-theme335">` +
           `<script async src="https://www.youtube.com/iframe_api"><\/script>`;
       }
     } catch {}
@@ -163,8 +172,8 @@
         `<meta name="color-scheme" content="${document.documentElement.dataset.theme === "dusk" ? "dark" : "light"}">` +
         (document.querySelector('link[rel="apple-touch-icon"]') ? "" :
           `<link rel="icon" href="${ICON}" type="image/svg+xml">` +
-          `<link rel="icon" href="/api/app-icon?size=192&v=20261222-about334" type="image/png" sizes="192x192">` +
-          `<link rel="apple-touch-icon" sizes="180x180" href="/api/app-icon?size=180&v=20261222-about334">`) +
+          `<link rel="icon" href="/api/app-icon?size=192&v=20261222-theme335" type="image/png" sizes="192x192">` +
+          `<link rel="apple-touch-icon" sizes="180x180" href="/api/app-icon?size=180&v=20261222-theme335">`) +
         seoTags + jamPreload +
         `<meta name="apple-mobile-web-app-title" content="${SITE_NAME}">` +
         `<link rel="preconnect" href="https://fonts.googleapis.com">` +
@@ -172,10 +181,10 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261222-about334">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261222-about334">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261222-about334">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261222-about334">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261222-theme335">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261222-theme335">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261222-theme335">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261222-theme335">` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();

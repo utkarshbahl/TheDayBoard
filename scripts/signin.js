@@ -1,8 +1,8 @@
 import { supabase } from "./supabase.js";
-import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js?v=20261222-about334";
-import "./brand.js?v=20261222-about334";
-import "./ui-polish.js?v=20261222-about334";
-import { TABLES, SITE_ORIGIN, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
+import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js?v=20261222-theme335";
+import "./brand.js?v=20261222-theme335";
+import "./ui-polish.js?v=20261222-theme335";
+import { TABLES, SITE_ORIGIN, STORAGE_KEYS, SITE_SETTING_KEYS, resolveInitialTheme } from "./config.js";
 
 const button = document.querySelector("#googleSignIn");
 const message = document.querySelector("#signinMessage");
@@ -31,13 +31,9 @@ const returnPath = returnUrl
   && !/^\/signin(?:\.html)?\/?$/i.test(returnUrl.pathname)
   ? `${returnUrl.pathname}${returnUrl.search}${returnUrl.hash}`
   : "/";
-let currentTheme = "light";
-try {
-  const savedTheme = localStorage.getItem(themeKey);
-  currentTheme = savedTheme === "dusk" || savedTheme === "light" ? savedTheme : "light";
-} catch (error) {
-  console.error("Theme preference could not be read.", error);
-}
+// Central resolution only — resetting to light here overshadowed the
+// pre-paint/Admin default and caused the light/dark flash on sign-in.
+let currentTheme = resolveInitialTheme();
 
 const applyTheme = (theme) => {
   currentTheme = theme;

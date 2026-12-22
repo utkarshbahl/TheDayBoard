@@ -70,14 +70,16 @@ const showPageNotice = (settings = {}) => {
 };
 
 const applyDefaultTheme = (settings = {}) => {
-  if (settings.theme_enabled === "false") return;
-  if (settings.default_theme !== "dusk" && settings.default_theme !== "light") return;
+  if (settings[SITE_SETTING_KEYS.themeEnabled] === "false") return;
+  const defaultTheme = settings[SITE_SETTING_KEYS.defaultTheme];
+  if (defaultTheme !== "dusk" && defaultTheme !== "light") return;
   try {
     if (localStorage.getItem(STORAGE_KEYS.theme)) return;
   } catch {
     return;
   }
-  const dusk = settings.default_theme === "dusk";
+  const dusk = defaultTheme === "dusk";
+  if (document.documentElement.dataset.theme === defaultTheme) return;
   document.documentElement.dataset.theme = dusk ? "dusk" : "light";
   document.querySelectorAll(".theme-toggle").forEach((toggle) => {
     toggle.setAttribute("aria-pressed", String(dusk));
