@@ -2,8 +2,8 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-titles327";
-import { identityLabel } from "./profile-utils.js?v=20261222-titles327";
+import { ensureUsername } from "./username-gate.js?v=20261222-jambar328";
+import { identityLabel } from "./profile-utils.js?v=20261222-jambar328";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -105,7 +105,22 @@ async function init() {
   // Leave/End (or the room ending) clears it sooner.
   const savedRoomCode = () => { try { return sessionStorage.getItem(STORAGE_KEYS.jamRoom); } catch { return null; } };
   const saveRoomCode = (code) => { try { sessionStorage.setItem(STORAGE_KEYS.jamRoom, code); } catch { /* storage unavailable */ } };
-  const clearSavedRoomCode = () => { try { sessionStorage.removeItem(STORAGE_KEYS.jamRoom); } catch { /* storage unavailable */ } };
+  const clearSavedRoomCode = () => { try { sessionStorage.removeItem(STORAGE_KEYS.jamRoom); sessionStorage.removeItem(STORAGE_KEYS.jamRoomState); } catch { /* storage unavailable */ } };
+  // Cache the last known room state for this tab so the handy bar on
+  // other sections can resume playback instantly on navigation,
+  // before it re-fetches and reconciles the room row.
+  const saveRoomSnapshot = () => {
+    if (!room?.code) return;
+    try {
+      const snapshot = {};
+      for (const field of ["code", "host_id", "provider", "video_id", "track_url",
+        "track_title", "track_subtitle", "track_thumbnail", "track_duration_seconds",
+        "is_playing", "position_seconds", "state_updated_at", "expires_at"])
+        snapshot[field] = room[field] ?? null;
+      sessionStorage.setItem(STORAGE_KEYS.jamRoomState,
+        JSON.stringify({ code: room.code, savedAt: Date.now(), room: snapshot }));
+    } catch { /* storage unavailable */ }
+  };
   let endedTrackKey = null, endedHandling = false;
   // Playback echo guard: applyingRemoteUntil is a deadline (not a
   // boolean a stray timeout can clear early), playerSettled means
@@ -424,6 +439,7 @@ async function init() {
       root.querySelector("[data-leave]")?.addEventListener("click", () => void leave());
     }
     saveRoomCode(room.code);
+    saveRoomSnapshot();
     clearInterval(memberTimer);
     // Heartbeat even when hidden: the host may be looking at Admin
     // in another tab and must still count as in the room.
@@ -471,6 +487,7 @@ async function init() {
             "track_subtitle", "track_thumbnail"]
             .some((key) => payload.new[key] !== room[key]);
           room = payload.new;
+          saveRoomSnapshot();
           if (hostChanged) { renderRoom(); void heartbeatMember(); }
           else if (playbackChanged || metaChanged) { renderRoomState(); }
           if (playbackChanged) syncPlayer();
@@ -791,6 +808,7 @@ async function init() {
       if (error || !data) throw error ?? new Error("room not found");
       if (!room || room.code !== code) return; // left/switched meanwhile
       room = data;
+      saveRoomSnapshot();
       renderRoomState();
       syncPlayer(Boolean(button));
       if (button) setStatus(LISTENING.syncedLabel);
@@ -815,7 +833,7 @@ async function init() {
       .update(next).eq("code", code).select().single();
     if (room?.code !== code) return false; // left/switched meanwhile
     if (error) { setStatus("Could not update the room. Try again."); return false; }
-    room = data; renderRoomState();
+    room = data; saveRoomSnapshot(); renderRoomState();
     // A restart/new track at 0 must seek+play now, not wait out the
     // anti-spam seek cooldown (same-track replay stalled at the end).
     syncPlayer(patch.position_seconds === 0);
@@ -1464,7 +1482,7 @@ async function init() {
   // only re-saves the code for auto-rejoin; presence is removed only
   // by manual Leave/End above.
   window.addEventListener("pagehide", () => {
-    if (room) saveRoomCode(room.code);
+    if (room) { saveRoomCode(room.code); saveRoomSnapshot(); }
   });
   window.addEventListener("pageshow", (event) => {
     if (!event.persisted) return;

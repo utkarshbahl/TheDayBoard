@@ -85,6 +85,7 @@ export const STORAGE_KEYS = {
   gamesSnakeBest: "thedayboard-games-snake-best-v1",
   gamesMinesBest: "thedayboard-games-mines-best-v1",
   jamRoom: "thedayboard-jam-room-v1",
+  jamRoomState: "thedayboard-jam-room-state-v1",
   // Last push subscription state synced to the server (endpoint + user +
   // laundry token), so the home page does not re-POST it on every load.
   pushSync: "thedayboard-push-sync-v1",
@@ -391,19 +392,17 @@ export const LISTENING = {
   // denominator drop within seconds, not minutes.
   memberStaleMs: 35 * 1000,
   // Handy bar shown on other sections while in a room (right-side
-  // full vertical bar on desktop, above the dock on mobile).
+  // vertical bar centred like the left rail on desktop, above the
+  // dock on mobile).
   mini: {
     ariaLabel: "Jam controls",
-    emptyTitle: "Jam room",
-    emptyStatus: "Nothing playing yet",
-    tapPlayLabel: "Tap play on this device",
     nextLabel: "Next",
     openLabel: "Open room",
     leaveLabel: "Leave",
-    roomLabel: "Room",
-    listenersLabel: "in room",
-    seekLabel: "Seek",
-    seekStepSeconds: 10,
+    // Last known room state is cached for the tab so playback can
+    // resume on the next section immediately, before the room row
+    // is re-fetched and reconciled.
+    snapshotMaxAgeMs: 10 * 60 * 1000,
   },
   hostTransferStaleMs: 5 * 60 * 1000,
   maxHistory: 20,

@@ -236,18 +236,19 @@
   html.keyboard-open body { padding-bottom: 0; }
 }
 
-/* Jam handy bar: full vertical bar on the right (desktop), using the
-   exact nav glass tokens as the left rail/top bar. On mobile it is a
-   horizontal bar above the dock. */
+/* Jam handy bar: vertical bar on the right (desktop), centred on
+   screen exactly like the left rail and using the same nav glass
+   tokens. On mobile it is a horizontal bar above the dock. */
 .jam-bar {
   position: fixed;
   z-index: var(--z-dock);
-  top: var(--jam-bar-top);
+  top: 50%;
   right: var(--jam-bar-offset);
-  bottom: var(--jam-bar-bottom);
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
   gap: var(--jam-bar-gap);
   width: var(--jam-bar-width);
   padding: var(--jam-bar-pad);
@@ -288,73 +289,11 @@
 }
 .jam-bar-art.has-track .jam-bar-art-icon { display: none; }
 .jam-bar-art-icon svg { width: var(--jam-icon-size); height: var(--jam-icon-size); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.jam-bar-copy {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-1);
-  min-height: 0;
-  text-align: center;
-}
-.jam-bar-copy strong {
-  max-height: var(--jam-title-max);
-  overflow: hidden;
-  font-size: var(--text-base);
-  font-weight: var(--weight-extrabold);
-  line-height: var(--leading-1-25);
-  writing-mode: vertical-rl;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.jam-bar-copy small {
-  color: var(--muted);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-1-25);
-  text-transform: var(--nav-tab-transform);
-}
-.jam-bar-progress {
-  position: relative;
-  flex: 1 1 auto;
-  width: var(--jam-progress-track);
-  min-height: var(--space-8);
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--jam-progress-bg);
-  cursor: pointer;
-}
-.jam-bar-progress span {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: var(--jam-progress, 0%);
-  border-radius: var(--radius-pill);
-  background: var(--jam-progress-fill);
-}
-.jam-bar-progress:focus-visible { outline: var(--border-width-2) solid var(--sky-deep); outline-offset: var(--space-1); }
-.jam-bar-time {
-  color: var(--muted);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  writing-mode: vertical-rl;
-  white-space: nowrap;
-}
 .jam-bar-controls,
 .jam-bar-foot {
   display: grid;
   justify-items: center;
   gap: var(--jam-bar-gap);
-}
-.jam-bar-foot { margin-top: auto; }
-.jam-bar-meta {
-  color: var(--muted);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-extrabold);
-  font-variant-numeric: tabular-nums;
-  text-transform: var(--nav-tab-transform);
-  white-space: nowrap;
 }
 .jam-bar-btn {
   position: relative;
@@ -407,11 +346,17 @@
 }
 .jam-bar-btn:hover .jam-bar-label,
 .jam-bar-btn:focus-visible .jam-bar-label { transform: translate(0, -50%); opacity: 1; visibility: visible; }
+/* Dynamic space reservation: layouts consume these tokens, so they
+   adapt when the bar appears/disappears with no hardcoded offsets. */
+body.jam-bar-active {
+  --jam-bar-space: calc(var(--jam-bar-offset) + var(--jam-bar-width));
+  --jam-bar-mobile-space: calc(var(--jam-mobile-height) + var(--space-2));
+}
 @media (min-width: 901px) {
   body.jam-bar-active main > .wrap,
   body.jam-bar-active main.wrap,
   body.jam-bar-active > footer.wrap {
-    padding-right: calc(var(--jam-bar-width) + (2 * var(--jam-bar-offset)));
+    padding-right: calc(var(--jam-bar-space) + var(--jam-bar-offset));
   }
 }
 @media (max-width: 900px) {
@@ -421,33 +366,15 @@
     bottom: var(--jam-mobile-bottom);
     left: var(--space-4);
     flex-direction: row;
+    justify-content: space-between;
+    transform: none;
     width: auto;
     height: var(--jam-mobile-height);
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-xl);
   }
   .jam-bar-art { width: var(--size-44); height: var(--size-44); }
-  .jam-bar-copy { flex: 1 1 auto; justify-items: start; min-width: 0; text-align: left; }
-  .jam-bar-copy strong {
-    max-width: 100%;
-    max-height: none;
-    writing-mode: horizontal-tb;
-  }
-  .jam-bar-copy small { white-space: nowrap; }
-  .jam-bar-progress {
-    position: absolute;
-    top: 0;
-    right: var(--space-4);
-    left: var(--space-4);
-    width: auto;
-    height: var(--jam-progress-track);
-    min-height: 0;
-  }
-  .jam-bar-progress span { width: var(--jam-progress, 0%); height: 100%; }
-  .jam-bar-time,
-  .jam-bar-meta { display: none; }
   .jam-bar-controls { display: flex; gap: var(--size-3); }
-  .jam-bar-foot { margin-top: 0; }
   .jam-bar-label { display: none; }
   html.keyboard-open .jam-bar { display: none; }
 }

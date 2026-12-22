@@ -1,18 +1,39 @@
 // Jam handy bar: when a room is saved for this tab, leaving /listen
-// for another section keeps the listener in the room. This module
-// rejoins that room on every other page, keeps presence heartbeat
-// and synced YouTube playback alive, and renders the full-height
-// right-side glass bar (desktop) / above-dock bar (mobile).
+// for another section keeps the listener in the room. Playback
+// resumes immediately from the tab's cached room state while the
+// room row is re-fetched in parallel and reconciled, so switching
+// sections does not pause the song. Renders the right-side glass
+// bar centred like the left rail (desktop) / above-dock (mobile).
 // All copy, tables, keys and timings come from scripts/config.js;
 // all visuals come from the central nav glass tokens.
 import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS, SITE_SETTING_KEYS, RPCS } from "./config.js";
-import { identityLabel } from "./profile-utils.js?v=20261222-titles327";
+import { identityLabel } from "./profile-utils.js?v=20261222-jambar328";
 
 const M = LISTENING.mini;
 const esc = (v) => String(v ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const savedCode = () => { try { return sessionStorage.getItem(STORAGE_KEYS.jamRoom); } catch { return null; } };
-const clearSaved = () => { try { sessionStorage.removeItem(STORAGE_KEYS.jamRoom); } catch { /* storage unavailable */ } };
+const clearSaved = () => { try { sessionStorage.removeItem(STORAGE_KEYS.jamRoom); sessionStorage.removeItem(STORAGE_KEYS.jamRoomState); } catch { /* storage unavailable */ } };
+const SNAPSHOT_FIELDS = ["code", "host_id", "provider", "video_id", "track_url",
+  "track_title", "track_subtitle", "track_thumbnail", "track_duration_seconds",
+  "is_playing", "position_seconds", "state_updated_at", "expires_at"];
+const savedSnapshot = () => {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.jamRoomState) || "null");
+    if (!s || s.code !== savedCode() || !s.room) return null;
+    if (Date.now() - s.savedAt > LISTENING.mini.snapshotMaxAgeMs) return null;
+    if (s.room.expires_at && new Date(s.room.expires_at).getTime() < Date.now()) return null;
+    return s.room;
+  } catch { return null; }
+};
+const saveSnapshot = (room) => {
+  if (!room?.code) return;
+  try {
+    const snapshot = {};
+    for (const field of SNAPSHOT_FIELDS) snapshot[field] = room[field] ?? null;
+    sessionStorage.setItem(STORAGE_KEYS.jamRoomState,
+      JSON.stringify({ code: room.code, savedAt: Date.now(), room: snapshot }));
+  } catch { /* storage unavailable */ }
+};
 
 const ICONS = {
   play: "M8 5v14l11-7z",
@@ -30,32 +51,22 @@ export async function mountJamMini() {
   if (!code || document.querySelector(".jam-bar")) return;
   if (/^\/(listen|signin)(?:\.html)?\/?$/i.test(location.pathname)) return;
 
-  let supabase;
-  try { ({ supabase } = await import("./supabase.js")); }
-  catch { return; }
+  // Start everything at once: the Supabase client, the cached room
+  // state (instant playback) and, in verify() below, the session /
+  // admin setting / fresh room row in parallel. Nothing waits on
+  // anything else before the player can start.
+  let supabase = null;
+  const supabasePromise = import("./supabase.js")
+    .then((mod) => { supabase = mod.supabase; return supabase; })
+    .catch(() => null);
   const withTimeout = (promise, ms = LISTENING.joinTimeoutMs) => Promise.race([
     Promise.resolve(promise).catch((error) => ({ data: null, error })),
     new Promise((resolve) => setTimeout(() => resolve({ data: null, error: new Error("timeout") }), ms)),
   ]);
-  const { data: sessionData } = await withTimeout(supabase.auth.getSession());
-  const user = sessionData?.session?.user ?? null;
-  if (!user) return; // transient or signed out: never clear the room here
-
-  // Admin can turn the handy bar off sitewide (Admin -> Jam Rooms).
-  const setting = await withTimeout(supabase.from(TABLES.siteSettings)
-    .select("value").eq("key", SITE_SETTING_KEYS.jamMiniPlayerEnabled).maybeSingle());
-  if (setting.data?.value === "false") return;
-
-  const roomResult = await withTimeout(supabase.from(TABLES.listeningRooms)
-    .select("*").eq("code", code).gt("expires_at", new Date().toISOString()).maybeSingle());
-  if (roomResult.error) return; // transient: keep saved code for next page
-  if (!roomResult.data) { clearSaved(); return; }
-
-  const { data: profile } = await withTimeout(supabase.from(TABLES.userProfiles)
-    .select("username").eq("id", user.id).maybeSingle());
-  const identityHandle = identityLabel({ username: profile?.username }, "Listener");
-
-  let room = roomResult.data;
+  let user = null;
+  let identityHandle = "Listener";
+  let verified = false;
+  let room = savedSnapshot();
   let queue = [], members = [], channel = null;
   let player = null, playerReady = false, loadedVideoKey = null;
   let playerSettled = false, applyingRemoteUntil = 0;
@@ -64,7 +75,7 @@ export async function mountJamMini() {
   let endedKey = null, endedHandling = false, leaving = false;
   let youtubeApiRequested = false;
 
-  const isHost = () => room && room.host_id === user.id;
+  const isHost = () => Boolean(room && user && room.host_id === user.id);
   const currentVideoKey = () => room?.video_id ? `${room.code}|${room.video_id}` : null;
   const markApplying = (ms = LISTENING.applyingMs) => {
     applyingRemoteUntil = Math.max(applyingRemoteUntil, Date.now() + ms);
@@ -79,47 +90,46 @@ export async function mountJamMini() {
   const knownDuration = () =>
     (playerReady && player?.getVideoData?.().video_id === room?.video_id
       ? player.getDuration?.() : 0) || room?.track_duration_seconds || 0;
-  const trackTitle = () => room?.track_title || M.emptyTitle;
   const trackThumb = () => room?.track_thumbnail ||
     (room?.video_id ? `${EXTERNAL_URLS.youtubeThumbnail}${room.video_id}/hqdefault.jpg` : "");
 
   // --- Bar DOM (built once; updates are in place so the player
   // iframe inside is never detached by a re-render) ---
-  const bar = document.createElement("aside");
-  bar.className = "jam-bar";
-  bar.setAttribute("aria-label", M.ariaLabel);
-  bar.innerHTML = `
+  let bar = null;
+  let memberTimer = null, driftTimer = null, clockTimer = null;
+  function buildBar() {
+    if (bar || !room) return;
+    bar = document.createElement("aside");
+    bar.className = "jam-bar";
+    bar.setAttribute("aria-label", M.ariaLabel);
+    bar.innerHTML = `
     <div class="jam-bar-art" data-jam-art>
       <div id="jamBarPlayer"></div>
       <img data-jam-thumb alt="" hidden>
       <span class="jam-bar-art-icon" aria-hidden="true">${icon("open")}</span>
     </div>
-    <div class="jam-bar-copy">
-      <strong data-jam-title></strong>
-      <small data-jam-status role="status"></small>
-    </div>
-    <div class="jam-bar-progress" data-jam-progress role="slider" tabindex="0"
-      aria-label="${esc(M.seekLabel)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <span data-jam-progress-fill></span>
-    </div>
-    <span class="jam-bar-time" data-jam-time></span>
     <div class="jam-bar-controls">
       <button type="button" class="jam-bar-btn jam-bar-btn-primary" data-jam-toggle></button>
       <button type="button" class="jam-bar-btn" data-jam-next>${icon("next")}<span class="jam-bar-label">${esc(M.nextLabel)}</span></button>
       <button type="button" class="jam-bar-btn" data-jam-sync hidden>${icon("sync")}<span class="jam-bar-label">${esc(LISTENING.syncLabel)}</span></button>
-      <a class="jam-bar-btn" data-jam-open href="/listen?room=${esc(room.code)}">${icon("open")}<span class="jam-bar-label">${esc(M.openLabel)}</span></a>
+      <a class="jam-bar-btn" data-jam-open href="/listen?room=${esc(room.code)}" aria-label="${esc(M.openLabel)}">${icon("open")}<span class="jam-bar-label">${esc(M.openLabel)}</span></a>
     </div>
     <div class="jam-bar-foot">
-      <span class="jam-bar-meta" data-jam-meta></span>
-      <button type="button" class="jam-bar-btn jam-bar-btn-leave" data-jam-leave>${icon("leave")}<span class="jam-bar-label">${esc(M.leaveLabel)}</span></button>
+      <button type="button" class="jam-bar-btn jam-bar-btn-leave" data-jam-leave aria-label="${esc(M.leaveLabel)}">${icon("leave")}<span class="jam-bar-label">${esc(M.leaveLabel)}</span></button>
     </div>`;
-  document.body.append(bar);
-  document.body.classList.add("jam-bar-active");
-
-  const el = (sel) => bar.querySelector(sel);
-  const presentCount = () => Math.max(1, members.filter(
-    (m) => Date.now() - new Date(m.last_seen_at).getTime() < LISTENING.memberStaleMs).length);
-
+    document.body.append(bar);
+    document.body.classList.add("jam-bar-active");
+    el("[data-jam-toggle]").addEventListener("click", () => void togglePlay());
+    el("[data-jam-next]").addEventListener("click", () => void playNext());
+    el("[data-jam-sync]").addEventListener("click", () => { void refreshRoom(); syncPlayer(true); });
+    el("[data-jam-leave]").addEventListener("click", () => void leave(true));
+    driftTimer = setInterval(() => { if (!document.hidden) syncPlayer(); },
+      LISTENING.driftCheckMs);
+    clockTimer = setInterval(render, LISTENING.clockMs);
+    render();
+    loadYouTubeApi();
+  }
+  const el = (sel) => bar?.querySelector(sel);
   function localPlayback() {
     if (!room?.track_url) return { playing: Boolean(room?.is_playing), matchesRoom: true };
     if (!playerReady || !window.YT?.PlayerState ||
@@ -145,15 +155,8 @@ export async function mountJamMini() {
   }
 
   function render() {
-    if (!room) return;
+    if (!room || !bar) return;
     const local = localPlayback();
-    el("[data-jam-title]").textContent = trackTitle();
-    el("[data-jam-title]").title = trackTitle();
-    el("[data-jam-status]").textContent = !room.track_url
-      ? M.emptyStatus
-      : !local.matchesRoom
-        ? (local.playing ? LISTENING.localPlayingLabel : M.tapPlayLabel)
-        : (room.is_playing ? LISTENING.playingLabel : LISTENING.pausedLabel);
     const thumb = el("[data-jam-thumb]");
     const src = trackThumb();
     // The live iframe is the art while a track is loaded; the still
@@ -171,31 +174,20 @@ export async function mountJamMini() {
     toggle.setAttribute("aria-label", local.playing ? LISTENING.pauseLabel : LISTENING.playLabel);
     toggle.disabled = !room.track_url;
     const next = el("[data-jam-next]");
-    next.disabled = !queue.length;
+    next.disabled = !verified || !queue.length;
     next.setAttribute("aria-label", M.nextLabel);
     el("[data-jam-sync]").hidden = !syncNeeded();
-    el("[data-jam-meta]").textContent = `${room.code} · ${presentCount()}`;
-    el("[data-jam-meta]").title = `${M.roomLabel} ${room.code} · ${presentCount()} ${M.listenersLabel}`;
-    renderProgress();
-  }
-  function renderProgress() {
-    const duration = knownDuration();
-    const pct = duration ? Math.min(100, (expectedPosition() / duration) * 100) : 0;
-    el("[data-jam-progress-fill]").style.setProperty("--jam-progress", `${pct}%`);
-    el("[data-jam-progress]").setAttribute("aria-valuenow", String(Math.round(pct)));
-    el("[data-jam-time]").textContent = room?.track_url
-      ? `${fmt(expectedPosition())}${duration ? ` / ${fmt(duration)}` : ""}` : "";
   }
 
   async function heartbeat() {
-    if (!room || leaving) return;
+    if (!room || leaving || !verified || !user || !supabase) return;
     await withTimeout(supabase.from(TABLES.listeningMembers).upsert({
       room_code: room.code, user_id: user.id, display_name: identityHandle,
       is_host: isHost(), last_seen_at: new Date().toISOString(),
     }, { onConflict: "room_code,user_id" }));
   }
   async function refreshQueue() {
-    if (!room) return;
+    if (!room || !supabase) return;
     const forCode = room.code;
     const { data, error } = await withTimeout(supabase.from(TABLES.listeningQueue)
       .select("*").eq("room_code", forCode).order("sort_order").order("created_at"));
@@ -203,7 +195,7 @@ export async function mountJamMini() {
     queue = data; render();
   }
   async function refreshMembers() {
-    if (!room) return;
+    if (!room || !supabase) return;
     const forCode = room.code;
     const { data, error } = await withTimeout(supabase.from(TABLES.listeningMembers)
       .select("*").eq("room_code", forCode).order("joined_at"));
@@ -214,38 +206,38 @@ export async function mountJamMini() {
     const host = members.find((m) => m.user_id === room.host_id);
     const hostGone = !host ||
       Date.now() - new Date(host.last_seen_at).getTime() > LISTENING.hostTransferStaleMs;
-    if (!isHost() && hostGone)
+    if (user && !isHost() && hostGone)
       await withTimeout(supabase.rpc(RPCS.transferListeningHost, { p_room_code: room.code }));
     render();
   }
   async function refreshRoom() {
-    if (!room) return;
+    if (!room || !supabase) return;
     const forCode = room.code;
     const { data, error } = await withTimeout(supabase.from(TABLES.listeningRooms)
       .select("*").eq("code", forCode).gt("expires_at", new Date().toISOString()).maybeSingle());
     if (error || room?.code !== forCode) return;
     if (!data) { void leave(false); return; }
-    room = data; render(); syncPlayer();
+    room = data; saveSnapshot(room); render(); syncPlayer();
   }
 
   async function setState(patch) {
-    if (!room) return false;
+    if (!room || !verified || !supabase) return false;
     const forCode = room.code;
     const { data, error } = await supabase.from(TABLES.listeningRooms)
       .update({ ...patch, state_updated_at: new Date().toISOString(),
         expires_at: new Date(Date.now() + LISTENING.roomExpiryMs).toISOString() })
       .eq("code", forCode).select().single();
     if (room?.code !== forCode || error) { render(); return false; }
-    room = data; render(); syncPlayer(patch.position_seconds === 0);
+    room = data; saveSnapshot(room); render(); syncPlayer(patch.position_seconds === 0);
     return true;
   }
   async function clearSkipVotes() {
-    if (!room) return;
+    if (!room || !supabase) return;
     await supabase.from(TABLES.listeningSkipVotes).delete().eq("room_code", room.code);
   }
   async function playNext() {
     const item = queue[0] ?? null;
-    if (!item || !room) return;
+    if (!item || !room || !verified || !supabase) return;
     // Claim the row so two clients cannot double-skip.
     const { data: claimed, error } = await supabase.from(TABLES.listeningQueue)
       .delete().eq("id", item.id).select();
@@ -260,6 +252,15 @@ export async function mountJamMini() {
   }
   async function togglePlay() {
     if (!room?.track_url) return;
+    if (!verified) {
+      // Room row still reconciling: toggle only this device.
+      if (playerReady) {
+        if (localPlayback().playing) player.pauseVideo();
+        else { syncPlayer(true); }
+      } else { createPlayer(); loadVideo(true); }
+      render();
+      return;
+    }
     // Only this device out of step (autoplay blocked after navigating):
     // fix this device inside the tap, never pause the room for everyone.
     if (!localPlayback().matchesRoom) {
@@ -276,19 +277,19 @@ export async function mountJamMini() {
     render();
   }
 
-  async function leave(removePresence = true) {
+  async function leave(removePresence = true, clearCode = true) {
     if (leaving) return;
     leaving = true;
-    clearSaved();
+    if (clearCode) clearSaved();
     clearInterval(memberTimer); clearInterval(driftTimer); clearInterval(clockTimer);
-    if (room && removePresence)
+    if (room && removePresence && user && supabase)
       await withTimeout(supabase.from(TABLES.listeningMembers).delete()
         .eq("room_code", room.code).eq("user_id", user.id));
-    if (channel) await withTimeout(supabase.removeChannel(channel));
+    if (channel && supabase) await withTimeout(supabase.removeChannel(channel));
     channel = null;
     try { player?.destroy(); } catch { /* already gone */ }
-    player = null; playerReady = false; room = null;
-    bar.remove();
+    player = null; playerReady = false; room = null; verified = false;
+    bar?.remove(); bar = null;
     document.body.classList.remove("jam-bar-active");
   }
 
@@ -409,73 +410,84 @@ export async function mountJamMini() {
     render();
   }
 
-  el("[data-jam-toggle]").addEventListener("click", () => void togglePlay());
-  el("[data-jam-next]").addEventListener("click", () => void playNext());
-  el("[data-jam-sync]").addEventListener("click", () => { void refreshRoom(); syncPlayer(true); });
-  el("[data-jam-leave]").addEventListener("click", () => void leave(true));
-  const seekToFraction = (fraction) => {
-    const duration = knownDuration();
-    if (duration && room?.track_url)
-      void setState({ position_seconds: Math.min(1, Math.max(0, fraction)) * duration });
-  };
-  el("[data-jam-progress]").addEventListener("click", (event) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const vertical = rect.height > rect.width;
-    seekToFraction(vertical
-      ? (event.clientY - rect.top) / rect.height
-      : (event.clientX - rect.left) / rect.width);
-  });
-  el("[data-jam-progress]").addEventListener("keydown", (event) => {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowDown" &&
-        event.key !== "ArrowLeft" && event.key !== "ArrowUp") return;
-    event.preventDefault();
-    const duration = knownDuration();
-    if (!duration) return;
-    const step = LISTENING.mini.seekStepSeconds *
-      ((event.key === "ArrowRight" || event.key === "ArrowDown") ? 1 : -1);
-    void setState({ position_seconds: Math.min(duration, Math.max(0, expectedPosition() + step)) });
-  });
+  function subscribe() {
+    if (!supabase || !user || !room || channel) return;
+    channel = supabase.channel(`listening-mini-${room.code}`, { config: { presence: { key: user.id } } });
+    channel
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningRooms, filter: `code=eq.${room.code}` },
+        (payload) => {
+          if (payload.eventType === "DELETE") { void leave(false); return; }
+          const playbackChanged = !room || ["provider", "video_id", "track_url",
+            "is_playing", "position_seconds", "state_updated_at"]
+            .some((key) => payload.new[key] !== room[key]);
+          room = payload.new;
+          saveSnapshot(room);
+          render();
+          if (playbackChanged) syncPlayer();
+        })
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningQueue, filter: `room_code=eq.${room.code}` },
+        () => void refreshQueue())
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningMembers, filter: `room_code=eq.${room.code}` },
+        () => void refreshMembers())
+      .subscribe(async (status) => {
+        if (status === "SUBSCRIBED" && channel) await channel.track({ name: identityHandle, host: isHost() });
+      });
+  }
 
-  channel = supabase.channel(`listening-mini-${room.code}`, { config: { presence: { key: user.id } } });
-  channel
-    .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningRooms, filter: `code=eq.${room.code}` },
-      (payload) => {
-        if (payload.eventType === "DELETE") { void leave(false); return; }
-        const playbackChanged = !room || ["provider", "video_id", "track_url",
-          "is_playing", "position_seconds", "state_updated_at"]
-          .some((key) => payload.new[key] !== room[key]);
-        room = payload.new;
-        render();
-        if (playbackChanged) syncPlayer();
-      })
-    .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningQueue, filter: `room_code=eq.${room.code}` },
-      () => void refreshQueue())
-    .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningMembers, filter: `room_code=eq.${room.code}` },
-      () => void refreshMembers())
-    .subscribe(async (status) => {
-      if (status === "SUBSCRIBED") await channel.track({ name: identityHandle, host: isHost() });
-    });
-
-  const memberTimer = setInterval(() => { void heartbeat(); void refreshMembers(); },
-    LISTENING.memberHeartbeatMs);
-  const driftTimer = setInterval(() => { if (!document.hidden) syncPlayer(); },
-    LISTENING.driftCheckMs);
-  const clockTimer = setInterval(() => { renderProgress(); render(); }, LISTENING.clockMs);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden || !room) return;
+    if (document.hidden || !room || !verified) return;
     void heartbeat(); void refreshMembers(); void refreshRoom();
   });
   window.addEventListener("pagehide", () => {
-    // Internal navigation keeps the saved room (that is the point);
-    // presence is removed only by the Leave button above.
+    // Internal navigation keeps the saved room + state (that is the
+    // point); presence is removed only by the Leave button above.
     if (room && !leaving) {
       try { sessionStorage.setItem(STORAGE_KEYS.jamRoom, room.code); } catch { /* storage unavailable */ }
+      saveSnapshot(room);
     }
   });
 
-  render();
-  void heartbeat();
-  void Promise.allSettled([refreshQueue(), refreshMembers()]);
-  loadYouTubeApi();
-  if (room.track_url) void refreshRoom();
+  // Instant resume from the cached state, then reconcile.
+  if (room) buildBar();
+  void (async () => {
+    await supabasePromise;
+    if (!supabase || leaving) return; // transient: cached playback continues
+    const [sessionResult, setting, roomResult] = await Promise.all([
+      withTimeout(supabase.auth.getSession()),
+      withTimeout(supabase.from(TABLES.siteSettings)
+        .select("value").eq("key", SITE_SETTING_KEYS.jamMiniPlayerEnabled).maybeSingle()),
+      withTimeout(supabase.from(TABLES.listeningRooms)
+        .select("*").eq("code", code).gt("expires_at", new Date().toISOString()).maybeSingle()),
+    ]);
+    if (leaving) return;
+    user = sessionResult.data?.session?.user ?? null;
+    if (setting.data?.value === "false") { void leave(false, false); return; }
+    if (!user) {
+      // Definitive sign-out stops playback but keeps the saved room
+      // for the sign-in return; a transient error keeps playing.
+      if (!sessionResult.error) void leave(false, false);
+      return;
+    }
+    if (roomResult.error) return; // transient: keep cached playback
+    if (!roomResult.data) { void leave(false); return; }
+    room = roomResult.data;
+    verified = true;
+    saveSnapshot(room);
+    buildBar();
+    render();
+    syncPlayer();
+    subscribe();
+    memberTimer = setInterval(() => { void heartbeat(); void refreshMembers(); },
+      LISTENING.memberHeartbeatMs);
+    void heartbeat();
+    void Promise.allSettled([refreshQueue(), refreshMembers()]);
+    if (room.track_url) void refreshRoom();
+    // Identity is only for presence labels: never block playback on it.
+    void withTimeout(supabase.from(TABLES.userProfiles)
+      .select("username").eq("id", user.id).maybeSingle())
+      .then(({ data: profile }) => {
+        identityHandle = identityLabel({ username: profile?.username }, "Listener");
+        void heartbeat();
+      });
+  })();
 }

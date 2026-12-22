@@ -235,17 +235,17 @@
 /* Messaging fills every space between the nav bars (bars untouched):
    token gap from top bar, left rail and viewport edges on desktop;
    dock clearance on tablet/mobile. Footer sits below the fold. */
-body.people-messages-page .people-page.wrap { width: auto; max-width: none; margin: 0; padding: var(--msg-gap) var(--msg-gap) var(--msg-gap) calc(var(--rail-offset) + var(--rail-width) + var(--msg-gap)); }
+body.people-messages-page .people-page.wrap { width: auto; max-width: none; margin: 0; padding: var(--msg-gap) calc(var(--msg-gap) + var(--jam-bar-space)) var(--msg-gap) calc(var(--rail-offset) + var(--rail-width) + var(--msg-gap)); }
 body.people-messages-page .messages-layout { height: calc(100dvh - var(--safe-top) - var(--topbar-offset) - var(--topbar-height) - var(--msg-gap) - var(--msg-gap)); min-height: 0; grid-template-columns: minmax(var(--size-280),var(--msg-list-width)) minmax(0,1fr); border-radius: var(--md-radius-large); } /* ui-rules-ignore: list pane minimum, width from token */
 body.people-messages-page .message-thread { min-height: 0; }
 body.people-messages-page .conversation-item,body.people-messages-page .conversation-tools input,body.people-messages-page .conversation-tools select,body.people-messages-page .people-sidebar .people-search input,body.people-messages-page .people-sidebar .people-search button,body.people-messages-page .thread-actions button,body.people-messages-page .send-message-form textarea,body.people-messages-page .send-message-form button,body.people-messages-page .send-message-form .attachment-button { border-radius: var(--radius-md); }
 @media (max-width:900px) {
   body.people-messages-page .people-page.wrap { padding-left: var(--msg-gap); }
-  body.people-messages-page .messages-layout { height: calc(100dvh - var(--safe-top) - var(--topbar-offset) - var(--topbar-height) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom)); grid-template-columns: minmax(var(--size-240),var(--msg-list-width-tablet)) minmax(0,1fr); } /* ui-rules-ignore: list pane minimum, width from token */
+  body.people-messages-page .messages-layout { height: calc(100dvh - var(--safe-top) - var(--topbar-offset) - var(--topbar-height) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - var(--jam-bar-mobile-space) - env(safe-area-inset-bottom)); grid-template-columns: minmax(var(--size-240),var(--msg-list-width-tablet)) minmax(0,1fr); } /* ui-rules-ignore: list pane minimum, width from token */
 }
 @media (max-width:700px) {
   body.people-messages-page .people-page.wrap { width: auto; padding: var(--msg-gap) var(--msg-gap-mobile) 0; }
-  body.people-messages-page .messages-layout,body.people-messages-page .messages-layout.is-mobile-thread { height: calc(100dvh - var(--safe-top) - var(--topbar-offset-mobile) - var(--topbar-height-mobile) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - env(safe-area-inset-bottom)); min-height: 0; grid-template-columns: minmax(0,1fr); }
+  body.people-messages-page .messages-layout,body.people-messages-page .messages-layout.is-mobile-thread { height: calc(100dvh - var(--safe-top) - var(--topbar-offset-mobile) - var(--topbar-height-mobile) - var(--msg-gap) - var(--dock-offset) - var(--dock-height) - var(--msg-gap) - var(--jam-bar-mobile-space) - env(safe-area-inset-bottom)); min-height: 0; grid-template-columns: minmax(0,1fr); }
   body.people-messages-page .messages-layout.is-mobile-thread .message-thread { padding-bottom: var(--msg-gap); }
 }
 
