@@ -2031,3 +2031,36 @@ html body .nav-links a,html body .campus-nav-link,html body .campus-nav-link>spa
    New card classes must be added here, never given their own shadow. */
 html body .hub-card,html body .game-card,html body .memory-card,html body .date-break-card,html body .admin-stat-card,html body .profile-coding-card,html body .coding-connect,html body .coding-table-wrap,html body .academic-view-switch,html body .cgpa-semester{border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow)}
 html body .hub-card:hover,html body .hub-card:focus-visible{box-shadow:var(--glass-highlight),var(--glass-shadow-hover)}
+
+/* Voice/video call overlay: global, central tokens only. */
+.call-overlay{position:fixed;inset:0;z-index:var(--z-modal);display:grid;place-items:center;padding:var(--space-4);background:var(--glass-overlay-fill);backdrop-filter:var(--glass-blur-overlay);-webkit-backdrop-filter:var(--glass-blur-overlay)}
+.call-overlay[hidden]{display:none}
+.call-card{position:relative;display:grid;justify-items:center;gap:var(--space-3);width:min(100%,var(--size-420));max-height:100%;overflow:hidden;padding:var(--space-6) var(--space-5);border:var(--border-width) solid var(--glass-border);border-radius:var(--msg-pane-radius);background:var(--glass-fill);box-shadow:var(--glass-highlight),var(--glass-shadow);text-align:center}
+.call-card h2{margin:0;font-size:var(--text-lg);color:var(--ink)}
+.call-card p{margin:0;color:var(--muted);font-size:var(--text-sm);font-weight:var(--weight-bold);font-variant-numeric:tabular-nums}
+.call-avatar{display:grid;width:var(--size-96);height:var(--size-96);place-items:center;overflow:hidden;border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-round);background:var(--sky);color:var(--sky-ink);font-size:var(--text-lg);font-weight:var(--weight-extrabold)}
+.call-avatar img{width:100%;height:100%;object-fit:cover}
+.call-remote-video{width:100%;aspect-ratio:var(--player-ratio);border-radius:var(--radius-md);background:var(--brand-ink);object-fit:cover}
+.call-local-video{position:absolute;right:var(--space-4);bottom:var(--size-96);width:var(--size-96);aspect-ratio:var(--player-ratio);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-md);background:var(--brand-ink);object-fit:cover}
+.call-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
+.call-controls button{min-height:var(--size-38);padding:0 var(--space-4);border:var(--border-width) solid var(--line);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font:var(--weight-bold) var(--text-xs) var(--font-sans);cursor:pointer}
+.call-controls button:focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}
+.call-controls .call-accept{border-color:var(--brand-clear);background:var(--ok);color:var(--brand-paper)}
+.call-controls .call-decline,.call-controls .call-end{border-color:var(--tint-red-45-line);color:var(--red)}
+
+/* Global call overlay (every signed-in page): bigger video that adapts
+   to the remote track aspect — landscape wide, portrait tall. */
+.call-overlay{--call-video-ratio:var(--player-ratio)}
+.call-overlay.is-landscape-video .call-card{width:min(100%,var(--size-780))}
+.call-overlay.is-portrait-video .call-card{width:min(100%,var(--size-420))}
+.call-remote-video{aspect-ratio:var(--call-video-ratio);max-height:calc(100dvh - var(--size-220));object-fit:contain}
+.call-overlay.is-portrait-video .call-remote-video{width:auto;max-width:100%;height:min(calc(100dvh - var(--size-220)),var(--size-650))}
+.call-local-video.is-mirrored{transform:scaleX(-1)}
+.call-quality{font-size:var(--text-xs)}
+.call-quality.is-weak{color:var(--red)}
+.call-overlay.is-minimised{inset:auto var(--space-4) calc(var(--dock-height, var(--size-68)) + var(--space-4)) auto;padding:0;background:var(--brand-clear);backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
+.call-overlay.is-minimised .call-card{width:auto;max-width:calc(100vw - var(--space-8));padding:var(--space-3) var(--space-4);border-radius:var(--radius-pill);pointer-events:auto}
+.call-overlay.is-minimised .call-avatar,.call-overlay.is-minimised .call-remote-video,.call-overlay.is-minimised .call-local-video,.call-overlay.is-minimised .call-quality,.call-overlay.is-minimised #callMute,.call-overlay.is-minimised #callCamera,.call-overlay.is-minimised #callFlip,.call-overlay.is-minimised #callSpeaker,.call-overlay.is-minimised #callShare{display:none}
+.call-overlay.is-minimised .call-card h2{font-size:var(--text-sm)}
+.call-camera-state{color:var(--muted);font-size:var(--text-xs);font-weight:var(--weight-bold)}
+.call-overlay.is-minimised .call-camera-state{display:none}

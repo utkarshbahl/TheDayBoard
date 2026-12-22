@@ -1,7 +1,7 @@
 import { GAMES, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-threadset342";
-import { identityLabel } from "./profile-utils.js?v=20261222-threadset342";
+import { ensureUsername } from "./username-gate.js?v=20261222-globalcall343";
+import { identityLabel } from "./profile-utils.js?v=20261222-globalcall343";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;

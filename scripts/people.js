@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { TABLES, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { isSafeAvatarUrl } from "./profile-utils.js?v=20261222-threadset342";
-import { ensureUsername } from "./username-gate.js?v=20261222-threadset342";
+import { isSafeAvatarUrl } from "./profile-utils.js?v=20261222-globalcall343";
+import { ensureUsername } from "./username-gate.js?v=20261222-globalcall343";
 
 const form = document.querySelector("#peopleSearchForm");
 if (form) {

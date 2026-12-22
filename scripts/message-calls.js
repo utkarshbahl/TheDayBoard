@@ -1,18 +1,68 @@
-import { TABLES, CHANNELS, CALLS, RPCS } from "./config.js";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-threadset342";
+import { TABLES, CHANNELS, CALLS, RPCS, SITE_SETTING_KEYS } from "./config.js";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-globalcall343";
 
-// Voice/video calls inside a Messages conversation.
+// Voice/video calls, global across the whole signed-in website:
+// nav.js mounts this on every page so an incoming call rings wherever
+// the person is, not only on People/Messages. Messages additionally
+// attaches its Voice/Video buttons + open conversation to the same
+// singleton, so there is never a second overlay or signaling channel.
 // Media is WebRTC peer-to-peer; Supabase carries only signaling:
 // offer/answer on the direct_calls row, ICE candidates as
 // direct_call_signals rows, both delivered by Realtime (RLS keeps
 // every row visible to the two participants only).
-export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
+let sharedCalls = null;
+
+export function initGlobalCalls(args) {
+  if (!args?.session?.user?.id) return { setConversation() {}, setEnabled() {} };
+  if (sharedCalls?.userId === args.session.user.id) {
+    sharedCalls.attach(args);
+    return sharedCalls.api;
+  }
+  sharedCalls = createCalls(args);
+  return sharedCalls.api;
+}
+// Messages entry point: same global singleton, plus thread buttons.
+export const initMessageCalls = initGlobalCalls;
+
+function ensureOverlay() {
+  let overlay = document.querySelector("#callOverlay");
+  if (overlay) return overlay;
+  overlay = document.createElement("div");
+  overlay.id = "callOverlay";
+  overlay.className = "call-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "callTitle");
+  overlay.hidden = true;
+  overlay.innerHTML = `<div class="call-card">
+    <video id="callRemoteVideo" class="call-remote-video" autoplay playsinline hidden></video>
+    <audio id="callRemoteAudio" autoplay></audio>
+    <div id="callAvatar" class="call-avatar" aria-hidden="true"></div>
+    <h2 id="callTitle"></h2><p id="callState" role="status"></p>
+    <p id="callCameraState" class="call-camera-state" role="status" hidden></p>
+    <p id="callQuality" class="call-quality" role="status" hidden></p>
+    <video id="callLocalVideo" class="call-local-video is-mirrored" autoplay playsinline muted hidden></video>
+    <div class="call-controls">
+      <button id="callMute" type="button" aria-pressed="false"></button>
+      <button id="callCamera" type="button" aria-pressed="false"></button>
+      <button id="callFlip" type="button"></button>
+      <button id="callSpeaker" type="button" aria-pressed="false"></button>
+      <button id="callShare" type="button" aria-pressed="false"></button>
+      <button id="callMinimise" type="button" aria-pressed="false"></button>
+      <button id="callAccept" type="button" class="call-accept"></button>
+      <button id="callDecline" type="button" class="call-decline"></button>
+      <button id="callEnd" type="button" class="call-end"></button>
+    </div></div>`;
+  document.body.append(overlay);
+  return overlay;
+}
+
+function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer: initialResolvePeer }) {
+  let statusEl = initialStatusEl || null;
+  let resolvePeer = initialResolvePeer || null;
   const voiceButton = document.querySelector("#voiceCall");
   const videoButton = document.querySelector("#videoCall");
-  const overlay = document.querySelector("#callOverlay");
-  if (!voiceButton || !videoButton || !overlay || !session) {
-    return { setConversation() {}, setEnabled() {} };
-  }
+  const overlay = ensureOverlay();
   const els = {
     title: overlay.querySelector("#callTitle"),
     state: overlay.querySelector("#callState"),
@@ -25,6 +75,12 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
     end: overlay.querySelector("#callEnd"),
     mute: overlay.querySelector("#callMute"),
     camera: overlay.querySelector("#callCamera"),
+    flip: overlay.querySelector("#callFlip"),
+    speaker: overlay.querySelector("#callSpeaker"),
+    share: overlay.querySelector("#callShare"),
+    minimise: overlay.querySelector("#callMinimise"),
+    quality: overlay.querySelector("#callQuality"),
+    cameraState: overlay.querySelector("#callCameraState"),
   };
   const labels = CALLS.labels;
   let enabled = true;
@@ -41,6 +97,15 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
   let durationTimer = null;
   let finishing = false;
   let accepting = false;
+  const features = { ...CALLS.featureDefaults };
+  let facingMode = "user";
+  let screenStream = null;
+  let cameraTrackBeforeShare = null;
+  let speakerOn = false;
+  let ringtoneTimer = null;
+  let ringtoneContext = null;
+  let qualityTimer = null;
+  let lastQuality = null;
 
   // Single-label identity: the call overlay shows @username, never the
   // display name. Username is auto-assigned to everyone, so the generic
@@ -50,10 +115,8 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
 
   const syncButtons = () => {
     const ready = enabled && Boolean(conversation?.peer_id) && !call;
-    voiceButton.disabled = !ready;
-    videoButton.disabled = !ready;
-    voiceButton.hidden = !enabled;
-    videoButton.hidden = !enabled;
+    if (voiceButton) { voiceButton.disabled = !ready; voiceButton.hidden = !enabled; }
+    if (videoButton) { videoButton.disabled = !ready; videoButton.hidden = !enabled; }
   };
 
   const showOverlay = (peer, stateText, mode) => {
@@ -76,13 +139,35 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
     els.end.textContent = mode === "outgoing" ? labels.cancel : labels.end;
     els.mute.hidden = mode === "incoming";
     els.camera.hidden = mode === "incoming" || call?.kind !== "video";
+    els.flip.hidden = mode === "incoming" || call?.kind !== "video" || Boolean(screenStream);
+    els.share.hidden = mode === "incoming" || call?.kind !== "video" || !features.screenShare
+      || !navigator.mediaDevices?.getDisplayMedia;
+    els.speaker.hidden = mode === "incoming" || typeof els.remoteAudio.setSinkId !== "function";
+    els.minimise.hidden = mode === "incoming";
+    els.quality.hidden = mode !== "active";
     els.mute.textContent = labels.mute;
     els.camera.textContent = labels.cameraOff;
+    els.flip.textContent = labels.flipCamera;
+    els.share.textContent = screenStream ? labels.stopSharing : labels.shareScreen;
+    els.speaker.textContent = speakerOn ? labels.earpiece : labels.speaker;
+    els.minimise.textContent = overlay.classList.contains("is-minimised") ? labels.expand : labels.minimise;
+    els.accept.textContent = labels.accept;
+    els.decline.textContent = labels.decline;
     overlay.hidden = false;
   };
 
+  const setRemoteCameraOff = (off) => {
+    if (call?.kind !== "video") return;
+    els.cameraState.textContent = labels.cameraOffState;
+    els.cameraState.hidden = !off;
+    els.avatar.hidden = !off;
+    els.remoteVideo.hidden = off;
+  };
   const hideOverlay = () => {
     overlay.hidden = true;
+    overlay.classList.remove("is-minimised");
+    els.quality.hidden = true;
+    els.cameraState.hidden = true;
     els.remoteVideo.hidden = true;
     els.localVideo.hidden = true;
     els.avatar.hidden = false;
@@ -95,11 +180,71 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
     els.state.textContent = `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
   };
 
+
+  const stopRingtone = () => {
+    if (ringtoneTimer) window.clearInterval(ringtoneTimer);
+    ringtoneTimer = null;
+    try { navigator.vibrate?.(0); } catch {}
+    void ringtoneContext?.close().catch(() => {});
+    ringtoneContext = null;
+  };
+  const startRingtone = () => {
+    if (!features.ringtone || ringtoneTimer) return;
+    try { navigator.vibrate?.(CALLS.ringtone.vibratePattern); } catch {}
+    const beep = () => {
+      try {
+        ringtoneContext ??= new (window.AudioContext || window.webkitAudioContext)();
+        void ringtoneContext.resume().catch(() => {});
+        const oscillator = ringtoneContext.createOscillator();
+        const gain = ringtoneContext.createGain();
+        oscillator.frequency.value = CALLS.ringtone.frequencyHz;
+        gain.gain.value = CALLS.ringtone.gain;
+        oscillator.connect(gain).connect(ringtoneContext.destination);
+        oscillator.start();
+        oscillator.stop(ringtoneContext.currentTime + CALLS.ringtone.beepMs / 1000);
+      } catch { /* autoplay policy: overlay + vibration still ring */ }
+      try { navigator.vibrate?.(CALLS.ringtone.vibratePattern); } catch {}
+    };
+    beep();
+    ringtoneTimer = window.setInterval(beep, CALLS.ringtone.beepMs + CALLS.ringtone.gapMs);
+  };
+
+  const pollQuality = async () => {
+    if (!peerConnection || !startedAt) return;
+    try {
+      const stats = await peerConnection.getStats();
+      let rtt = null; let lost = 0; let received = 0;
+      stats.forEach((report) => {
+        if (report.type === "candidate-pair" && report.state === "succeeded" && report.currentRoundTripTime != null) {
+          rtt = report.currentRoundTripTime * 1000;
+        }
+        if (report.type === "inbound-rtp") {
+          lost += report.packetsLost || 0;
+          received += report.packetsReceived || 0;
+        }
+      });
+      const lossRatio = received + lost ? lost / (received + lost) : 0;
+      const weak = (rtt != null && rtt > CALLS.qualityWeakRttMs) || lossRatio > CALLS.qualityWeakLossRatio;
+      if (weak !== lastQuality) {
+        lastQuality = weak;
+        els.quality.textContent = weak ? labels.qualityWeak : labels.qualityGood;
+        els.quality.classList.toggle("is-weak", weak);
+      }
+      els.quality.hidden = false;
+    } catch { /* stats unavailable: keep last label */ }
+  };
+
   const cleanupMedia = () => {
     if (ringTimer) window.clearTimeout(ringTimer);
     if (connectTimer) window.clearTimeout(connectTimer);
     if (durationTimer) window.clearInterval(durationTimer);
-    ringTimer = connectTimer = durationTimer = null;
+    if (qualityTimer) window.clearInterval(qualityTimer);
+    ringTimer = connectTimer = durationTimer = qualityTimer = null;
+    stopRingtone();
+    screenStream?.getTracks().forEach((track) => track.stop());
+    screenStream = null;
+    cameraTrackBeforeShare = null;
+    lastQuality = null;
     startedAt = null;
     pendingCandidates = [];
     outgoingCandidates = [];
@@ -194,6 +339,11 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
     pc.onicecandidate = (event) => { void sendCandidate(event.candidate); };
     pc.ontrack = (event) => {
       event.streams[0]?.getTracks().forEach((track) => remoteStream.addTrack(track));
+      if (event.track?.kind === "video") {
+        event.track.addEventListener("mute", () => setRemoteCameraOff(true));
+        event.track.addEventListener("unmute", () => setRemoteCameraOff(false));
+        if (event.track.muted) setRemoteCameraOff(true);
+      }
       if (call?.kind === "video") {
         els.remoteVideo.hidden = false;
         els.avatar.hidden = true;
@@ -210,6 +360,8 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
           startedAt = Date.now();
           tickDuration();
           durationTimer = window.setInterval(tickDuration, 1000);
+          void pollQuality();
+          qualityTimer = window.setInterval(() => void pollQuality(), CALLS.qualityPollMs);
         }
       } else if (pc.connectionState === "failed") {
         void finishCall("failed", labels.failed);
@@ -243,7 +395,7 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: CALLS.media.audio,
-        video: kind === "video" ? CALLS.media.video : false,
+        video: kind === "video" ? { ...CALLS.media.video, facingMode } : false,
       });
       setStatus("");
       return stream;
@@ -263,6 +415,7 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
     stream.getTracks().forEach((track) => peerConnection.addTrack(track, stream));
     if (kind === "video") {
       els.localVideo.srcObject = stream;
+      els.localVideo.classList.toggle("is-mirrored", facingMode === "user");
       els.localVideo.hidden = false;
       void els.localVideo.play().catch(() => {});
     }
@@ -313,11 +466,11 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
       for (const candidate of buffered) await sendCandidate(candidate);
       const { data: signals } = await supabase
         .from(TABLES.directCallSignals)
-        .select("sender_id,payload")
+        .select("sender_id,kind,payload")
         .eq("call_id", call.id)
         .neq("sender_id", session.user.id)
         .order("id", { ascending: true });
-      for (const signal of signals || []) await applyCandidate(signal.payload);
+      for (const signal of signals || []) { if (signal.kind === "candidate") await applyCandidate(signal.payload); else if (signal.payload?.feature === "camera") setRemoteCameraOff(signal.payload.enabled === false); }
       ringTimer = window.setTimeout(() => {
         if (call?.status === "ringing") void finishCall("missed", labels.noAnswer);
       }, CALLS.ringTimeoutMs);
@@ -330,6 +483,7 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
   const acceptCall = async () => {
     if (!call || accepting || call.status !== "ringing" || call.callee_id !== session.user.id) return;
     accepting = true;
+    stopRingtone();
     els.accept.disabled = true;
     els.decline.disabled = true;
     if (ringTimer) window.clearTimeout(ringTimer);
@@ -359,11 +513,11 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
       await flushCandidates();
       const { data: signals } = await supabase
         .from(TABLES.directCallSignals)
-        .select("sender_id,payload")
+        .select("sender_id,kind,payload")
         .eq("call_id", incoming.id)
         .neq("sender_id", session.user.id)
         .order("id", { ascending: true });
-      for (const signal of signals || []) await applyCandidate(signal.payload);
+      for (const signal of signals || []) { if (signal.kind === "candidate") await applyCandidate(signal.payload); else if (signal.payload?.feature === "camera") setRemoteCameraOff(signal.payload.enabled === false); }
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
       const { error } = await updateCallStatus("accepted", {
@@ -402,6 +556,7 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
         }
         call = { ...row, peer: peer || {} };
         showOverlay(call.peer, row.kind === "video" ? labels.incomingVideo : labels.incomingVoice, "incoming");
+        startRingtone();
         syncButtons();
         ringTimer = window.setTimeout(() => {
           if (call?.id === row.id && call.status === "ringing") teardown(labels.noAnswer);
@@ -427,11 +582,11 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
         await flushCandidates();
         const { data: signals } = await supabase
           .from(TABLES.directCallSignals)
-          .select("sender_id,payload")
+          .select("sender_id,kind,payload")
           .eq("call_id", row.id)
           .neq("sender_id", session.user.id)
           .order("id", { ascending: true });
-        for (const signal of signals || []) await applyCandidate(signal.payload);
+        for (const signal of signals || []) { if (signal.kind === "candidate") await applyCandidate(signal.payload); else if (signal.payload?.feature === "camera") setRemoteCameraOff(signal.payload.enabled === false); }
         armConnectTimeout();
       } catch (error) {
         console.error("Call answer could not be applied.", error);
@@ -448,8 +603,8 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
     }
   };
 
-  voiceButton.addEventListener("click", () => void startCall("voice"));
-  videoButton.addEventListener("click", () => void startCall("video"));
+  voiceButton?.addEventListener("click", () => void startCall("voice"));
+  videoButton?.addEventListener("click", () => void startCall("video"));
   els.accept.addEventListener("click", () => void acceptCall());
   els.decline.addEventListener("click", () => void finishCall("declined", ""));
   els.end.addEventListener("click", () => void finishCall("ended", labels.ended));
@@ -467,7 +622,117 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
     els.camera.textContent = track.enabled ? labels.cameraOff : labels.cameraOn;
     els.camera.setAttribute("aria-pressed", String(!track.enabled));
     els.localVideo.hidden = !track.enabled;
+    if (call?.id) void supabase.from(TABLES.directCallSignals).insert({
+      call_id: call.id, sender_id: session.user.id, kind: "feature",
+      payload: { feature: "camera", enabled: track.enabled },
+    });
   });
+
+
+  const replaceVideoTrack = async (track) => {
+    const sender = peerConnection?.getSenders().find((item) => item.track?.kind === "video");
+    if (!sender || !track) return false;
+    await sender.replaceTrack(track);
+    const old = localStream?.getVideoTracks()[0];
+    if (old && old !== track) localStream.removeTrack(old);
+    if (localStream && !localStream.getVideoTracks().includes(track)) localStream.addTrack(track);
+    els.localVideo.srcObject = localStream;
+    els.localVideo.hidden = !track.enabled;
+    return true;
+  };
+  els.flip.addEventListener("click", async () => {
+    if (!call || call.kind !== "video" || screenStream) return;
+    const nextFacing = facingMode === "user" ? "environment" : "user";
+    els.flip.disabled = true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { ...CALLS.media.video, facingMode: { exact: nextFacing } },
+      });
+      const track = stream.getVideoTracks()[0];
+      const wasEnabled = localStream?.getVideoTracks()[0]?.enabled !== false;
+      track.enabled = wasEnabled;
+      const old = localStream?.getVideoTracks()[0];
+      if (!await replaceVideoTrack(track)) throw new Error(labels.failed);
+      old?.stop();
+      facingMode = nextFacing;
+      els.localVideo.classList.toggle("is-mirrored", facingMode === "user");
+    } catch (error) {
+      setStatus(error?.message || labels.noDevice);
+    } finally { els.flip.disabled = false; }
+  });
+  els.speaker.addEventListener("click", async () => {
+    if (typeof els.remoteAudio.setSinkId !== "function") return;
+    els.speaker.disabled = true;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const outputs = devices.filter((device) => device.kind === "audiooutput");
+      const speaker = outputs.find((device) => /speaker/i.test(device.label));
+      const target = speakerOn ? "" : (speaker?.deviceId || outputs[0]?.deviceId || "");
+      await els.remoteAudio.setSinkId(target);
+      await els.remoteVideo.setSinkId?.(target).catch(() => {});
+      speakerOn = !speakerOn;
+      els.speaker.textContent = speakerOn ? labels.earpiece : labels.speaker;
+      els.speaker.setAttribute("aria-pressed", String(speakerOn));
+    } catch { setStatus(labels.unsupported); }
+    finally { els.speaker.disabled = false; }
+  });
+  const stopScreenShare = async () => {
+    if (!screenStream) return;
+    const shared = screenStream;
+    screenStream = null;
+    shared.getTracks().forEach((track) => track.stop());
+    if (cameraTrackBeforeShare && call) {
+      await replaceVideoTrack(cameraTrackBeforeShare).catch(() => {});
+      els.localVideo.classList.toggle("is-mirrored", facingMode === "user");
+    }
+    cameraTrackBeforeShare = null;
+    els.share.textContent = labels.shareScreen;
+    els.share.setAttribute("aria-pressed", "false");
+    els.flip.hidden = call?.kind !== "video";
+  };
+  els.share.addEventListener("click", async () => {
+    if (!call || call.kind !== "video" || !features.screenShare) return;
+    if (screenStream) { await stopScreenShare(); return; }
+    els.share.disabled = true;
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+      const track = stream.getVideoTracks()[0];
+      cameraTrackBeforeShare = localStream?.getVideoTracks()[0] || null;
+      if (!await replaceVideoTrack(track)) throw new Error(labels.screenShareFailed);
+      screenStream = stream;
+      els.localVideo.classList.remove("is-mirrored");
+      els.localVideo.hidden = false;
+      els.share.textContent = labels.stopSharing;
+      els.share.setAttribute("aria-pressed", "true");
+      els.flip.hidden = true;
+      track.addEventListener("ended", () => void stopScreenShare(), { once: true });
+      // Admin usage stat only; no screen content ever touches the server.
+      void supabase.from(TABLES.directCallSignals).insert({
+        call_id: call.id, sender_id: session.user.id, kind: "feature",
+        payload: { feature: "screen_share" },
+      });
+    } catch (error) {
+      cameraTrackBeforeShare = null;
+      if (error?.name !== "NotAllowedError") setStatus(labels.screenShareFailed);
+    } finally { els.share.disabled = false; }
+  });
+  els.minimise.addEventListener("click", () => {
+    const minimised = overlay.classList.toggle("is-minimised");
+    els.minimise.textContent = minimised ? labels.expand : labels.minimise;
+    els.minimise.setAttribute("aria-pressed", String(minimised));
+  });
+  // Adaptive video size: card + remote frame follow the actual remote
+  // track aspect (portrait phone vs landscape desktop/screen share).
+  const syncVideoAspect = () => {
+    const width = els.remoteVideo.videoWidth;
+    const height = els.remoteVideo.videoHeight;
+    if (!width || !height) return;
+    overlay.style.setProperty("--call-video-ratio", `${width} / ${height}`);
+    overlay.classList.toggle("is-portrait-video", height > width);
+    overlay.classList.toggle("is-landscape-video", width >= height);
+  };
+  els.remoteVideo.addEventListener("loadedmetadata", syncVideoAspect);
+  els.remoteVideo.addEventListener("resize", syncVideoAspect);
 
   const channel = supabase
     .channel(`${CHANNELS.directCallsLive}:${session.user.id}`)
@@ -475,7 +740,11 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: TABLES.directCalls }, ({ new: row }) => void handleCallRow(row))
     .on("postgres_changes", { event: "INSERT", schema: "public", table: TABLES.directCallSignals }, ({ new: signal }) => {
       if (call && signal.call_id === call.id && signal.sender_id !== session.user.id) {
-        void applyCandidate(signal.payload);
+        if (signal.kind === "feature" && signal.payload?.feature === "camera") {
+          setRemoteCameraOff(signal.payload.enabled === false);
+        } else if (signal.kind === "candidate") {
+          void applyCandidate(signal.payload);
+        }
       }
     })
     .subscribe((channelStatus) => {
@@ -483,6 +752,24 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
         console.error(`Call signaling is unavailable (${channelStatus}).`);
       }
     });
+
+  // Admin feature switches (calls / screen share / ringtone), read on
+  // every page so a disabled feature never rings anywhere.
+  void (async () => {
+    const { data } = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [
+      SITE_SETTING_KEYS.privateMessagesEnabled,
+      SITE_SETTING_KEYS.privateMessageCallsEnabled,
+      SITE_SETTING_KEYS.privateMessageCallScreenShareEnabled,
+      SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled,
+    ]);
+    const settings = Object.fromEntries((data || []).map((row) => [row.key, row.value]));
+    if (settings[SITE_SETTING_KEYS.privateMessagesEnabled] === "false"
+      || settings[SITE_SETTING_KEYS.privateMessageCallsEnabled] === "false") enabled = false;
+    features.screenShare = settings[SITE_SETTING_KEYS.privateMessageCallScreenShareEnabled] !== "false";
+    features.ringtone = settings[SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled] !== "false";
+    if (!features.ringtone) stopRingtone();
+    syncButtons();
+  })();
 
   // A call that started ringing before this page finished loading.
   void (async () => {
@@ -511,13 +798,22 @@ export function initMessageCalls({ supabase, session, statusEl, resolvePeer }) {
   }, { once: true });
 
   syncButtons();
-  return {
+  const api = {
     setConversation(next) {
       conversation = next || null;
       syncButtons();
     },
     setEnabled(next) {
       enabled = next !== false;
+      syncButtons();
+    },
+  };
+  return {
+    userId: session.user.id,
+    api,
+    attach(next) {
+      if (next.statusEl) statusEl = next.statusEl;
+      if (next.resolvePeer) resolvePeer = next.resolvePeer;
       syncButtons();
     },
   };
