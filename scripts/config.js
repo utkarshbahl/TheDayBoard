@@ -29,7 +29,6 @@ export const TABLES = {
   listeningSkipVotes: "listening_skip_votes",
   gamePresence: "game_presence",
   userPresence: "user_presence",
-  welcomeMessages: "welcome_messages",
 };
 // Supabase RPC names, storage buckets and realtime channel names —
 // single source of truth, same rule as TABLES above.
@@ -52,14 +51,6 @@ export const RPCS = {
   adminOnlineUsers: "admin_online_users",
   touchUserPresence: "touch_user_presence",
   leaveUserPresence: "leave_user_presence",
-  ensureWelcomeMessage: "ensure_welcome_message",
-  adminWelcomeStats: "admin_welcome_stats",
-  adminSendWelcomeToMissing: "admin_send_welcome_to_missing",
-  adminOfficialConversations: "admin_official_conversations",
-  adminOfficialMessages: "admin_official_messages",
-  adminSendOfficialMessage: "admin_send_official_message",
-  adminMarkOfficialConversationRead: "admin_mark_official_conversation_read",
-  deleteOfficialMessage: "delete_official_message",
   adminSetUserRole: "admin_set_user_role",
   adminUpdateUserProfile: "admin_update_user_profile",
   adminWallpaperThemeStats: "admin_wallpaper_theme_stats",
@@ -111,7 +102,6 @@ export const ADMIN_SECTION_GROUPS = [
   { label: "Messages", sections: [
     { id: "messages", label: "Message Controls", panelId: "privateMessagesAdminPanel" },
     { id: "calls", label: "Calls & Stats", panelId: "callAdminPanel" },
-    { id: "official", label: "TheDayBoard Account", panelId: "officialAdminPanel" },
     { id: "message-list", label: "Message List", panelId: "messageListAdminPanel" },
     { id: "message-rules", label: "Message Rules", panelId: "messageRulesAdminPanel" },
   ] },
@@ -265,8 +255,6 @@ export const SITE_SETTING_KEYS = {
   privateMessageMuteEnabled: "private_message_mute_enabled",
   privateMessageRepliesEnabled: "private_message_replies_enabled",
   privateMessageRetentionDays: "private_message_retention_days",
-  privateMessageWelcomeEnabled: "private_message_welcome_enabled",
-  privateMessageWelcomeText: "private_message_welcome_text",
   privateMessagesEnabled: "private_messages_enabled",
   profileAvatarUploadsEnabled: "profile_avatar_uploads_enabled",
   profileSetupRequired: "profile_setup_required",
@@ -751,41 +739,6 @@ export const MESSAGES = {
   composerMaxHeightPx: 160, signedUrlRefreshMarginMs: 60000,
   // Fallbacks when the private_message_* site settings are unset; Admin
   // shows these same defaults, so both read from here.
-  // Official TheDayBoard account: one welcome DM per person (new and
-  // existing), logo avatar, replies land in Admin -> Private Messages
-  // where any admin can answer as TheDayBoard.
-  welcome: {
-    username: "thedayboard",
-    displayName: "TheDayBoard",
-    avatarUrl: "https://www.thedayboard.me/assets/thedayboard-logo-square.svg",
-    defaultText: "Welcome to TheDayBoard! Everything on campus, right now — Jam rooms, games, messages, laundry, mess and bus in one place. Check the About section to see what each part does, and reply here if you need help.",
-    labels: {
-      title: "TheDayBoard account",
-      toggleOn: "Disable welcome message",
-      toggleOff: "Enable welcome message",
-      textLabel: "Welcome message text",
-      saveText: "Save welcome text",
-      sendMissing: "Send to missing users",
-      inboxTitle: "TheDayBoard replies",
-      inboxEmpty: "No replies to TheDayBoard yet. Welcome-only chats stay hidden.",
-      replyPlaceholder: "Reply as TheDayBoard…",
-      replySend: "Send as TheDayBoard",
-      replies: "replies",
-      unread: "unread",
-      deleteMessage: "Delete",
-      deleteConfirm: "Delete this TheDayBoard message? It will disappear completely, with no deletion mark.",
-      deleteFailed: "Message could not be deleted",
-      deleted: "Message deleted. No deletion mark is shown.",
-      loadMoreMessages: "Load more messages",
-    },
-    adminStats: [
-      ["welcomeSent", "Welcome sent"],
-      ["welcomeMissing", "Welcome missing"],
-      ["officialConversations", "Official chats"],
-      ["officialReplies", "Replies received"],
-      ["officialUnreadReplies", "Unread replies"],
-    ],
-  },
   defaults: {
     retentionDays: 7, historyPageSize: 50, historyPageSizeMin: 10,
     editWindowMinutes: 15, maxAttachments: 5,

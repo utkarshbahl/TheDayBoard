@@ -340,19 +340,6 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
 }
 
 /* Traffic */
-.analytics-topline {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: var(--space-4);
-}
-
-.analytics-topline h2 {
-  margin: 0;
-  font-size: var(--text-24);
-  letter-spacing: var(--tracking-n0-8);
-}
-
 .analytics-subtitle {
   margin: var(--space-2) 0 var(--space-5);
   color: var(--muted);
@@ -1579,8 +1566,7 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
   .analytics-panel {
     padding: var(--space-5);
   }
-  .admin-console-header,
-  .analytics-topline {
+  .admin-console-header {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -1651,11 +1637,6 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
 .private-messages-admin-controls button{min-height:var(--size-38);padding:var(--space-2) var(--size-13);border:var(--border-width) solid var(--line);border-radius:var(--radius-sm);background:var(--glass-fill);color:var(--ink);font:var(--weight-extrabold) var(--text-10) var(--font-sans);cursor:pointer}
 .private-messages-admin-controls button:disabled{opacity:var(--opacity-55);cursor:wait}.private-messages-admin-controls #privateMessagesClear{border-color:var(--tint-red-45-line);color:var(--red)}
 .private-messages-admin-list{display:grid;gap:var(--space-2);margin-top:var(--size-14)}.private-messages-admin-row{display:flex;align-items:center;justify-content:space-between;gap:var(--size-14);padding:var(--size-13) var(--size-15);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-sm);background:var(--glass-fill)}
-.official-admin{display:grid;gap:var(--space-3);margin-top:var(--size-18)}
-.official-admin-field{display:grid;gap:var(--space-2);font-size:var(--text-13);font-weight:var(--weight-bold)}
-.official-admin-field textarea{width:100%;padding:var(--size-9) var(--size-11);border:var(--border-width) solid var(--line);border-radius:var(--radius-sm);background:var(--glass-fill);color:var(--ink);font:var(--text-13) var(--font-sans);resize:vertical}
-.official-admin-field textarea:focus{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-1)}
-.official-admin>button{justify-self:start}
 .private-messages-admin-row>div{min-width:0}.private-messages-admin-row small{color:var(--muted);font:var(--text-10) var(--font-mono)}.private-messages-admin-row p{margin:var(--size-5) 0 0;font-size:var(--text-base);overflow-wrap:anywhere;white-space:pre-wrap}.private-messages-admin-row button{flex:0 0 auto}
 .push-subscriber-toolbar{display:flex;align-items:center;gap:var(--size-9);flex-wrap:wrap;margin-top:var(--size-18);padding:var(--space-3);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-sm);background:var(--glass-fill)}
 .push-subscriber-toolbar button{min-height:var(--size-38);padding:var(--space-2) var(--size-13);border:var(--border-width) solid var(--line);border-radius:var(--radius-sm);background:var(--glass-fill);color:var(--ink);font:var(--weight-extrabold) var(--text-10) var(--font-sans);cursor:pointer;transition:transform var(--duration-160) var(--ease-default),border-color var(--duration-160) var(--ease-default)}
@@ -1766,7 +1747,7 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
 /* Admin heading rhythm (central spacing; prevents stacked sections touching) */
 .admin-page .section-kicker{margin:0 0 var(--space-2);line-height:var(--leading-1-35)}
 .admin-page .admin-panel-heading{margin-bottom:var(--space-5)}
-.admin-page .admin-panel-heading h2,.admin-page .analytics-topline h2,.admin-page .admin-console-header h1{line-height:var(--page-title-leading)}
+.admin-page .admin-panel-heading h2,.admin-page .admin-console-header h1{line-height:var(--page-title-leading)}
 .admin-page .admin-subheading{margin:var(--space-6) 0 var(--space-3);line-height:var(--leading-1-25)}
 
 .admin-stat-grid{grid-auto-rows:var(--grid-uniform-rows)}

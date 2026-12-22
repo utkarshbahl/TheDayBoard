@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-officialdelete357";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-officialdelete357";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-adminheadings358";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-adminheadings358";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-officialdelete357";
+} from "./site-sections.js?v=20261222-adminheadings358";
 import {
   getInitials,
   identityLabel,
@@ -16,14 +16,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-officialdelete357";
-import "./brand.js?v=20261222-officialdelete357";
-import "./ui-polish.js?v=20261222-officialdelete357";
-import "./traffic.js?v=20261222-officialdelete357";
+} from "./profile-utils.js?v=20261222-adminheadings358";
+import "./brand.js?v=20261222-adminheadings358";
+import "./ui-polish.js?v=20261222-adminheadings358";
+import "./traffic.js?v=20261222-adminheadings358";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, THEME, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-officialdelete357";
-import { fetchAllRows } from "./helpers.js?v=20261222-officialdelete357";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-officialdelete357";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-adminheadings358";
+import { fetchAllRows } from "./helpers.js?v=20261222-adminheadings358";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-adminheadings358";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -64,7 +64,6 @@ document.addEventListener("keydown", (event) => {
 let overviewRefreshTimer = null;
 let overviewRefreshPending = false;
 let adminPresenceChannel = null;
-let selectedOfficialConversationId = null;
 let adminPresenceRefreshTimer = null;
 let activeAdminSection = "traffic";
 const ADMIN_SECTIONS = ADMIN_SECTION_GROUPS.flatMap((group) => group.sections);
@@ -268,7 +267,6 @@ const ADMIN_SECTION_LOADERS = {
   logs: () => loadAccessLogs(true),
   messages: () => loadPrivateMessagesAdmin(),
   calls: () => loadPrivateMessagesAdmin(),
-  official: () => loadPrivateMessagesAdmin(),
   "message-list": () => loadPrivateMessagesAdmin(),
   "message-rules": () => loadSettings(),
   jam: () => loadJamAdmin(true),
@@ -295,7 +293,7 @@ const ADMIN_SECTION_LOADERS = {
 // Shared status/action rows follow the admin into whichever split
 // section they are using, so feedback is never hidden in another panel.
 const ADMIN_SHARED_ROWS = [
-  { elementId: "privateMessagesAdminMessage", sections: ["messages", "calls", "official", "message-list"] },
+  { elementId: "privateMessagesAdminMessage", sections: ["messages", "calls", "message-list"] },
   { elementId: "settingsAdminActions", sections: ["identity", "profile-rules", "message-rules", "announcement", "push"] },
 ];
 
@@ -364,7 +362,7 @@ function splitMixedAdminPanels() {
   // Overview (pulse/counts/online) vs Traffic (visits).
   const overview = byId("adminOverviewSection");
   if (overview && !byId("adminTrafficSection")) {
-    const traffic = makeSplitPanel(overview, "adminTrafficSection", "SITE VISITS", "Traffic", "Visit counts and page views. No student identities are collected.");
+    const traffic = makeSplitPanel(overview, "adminTrafficSection", "SITE VISITS", "Traffic", "Visit counts and page views. Each open visit is counted once; no student identities are collected.");
     const online = byId("adminOnlineUsers");
     [...overview.children].slice([...overview.children].indexOf(online) + 1)
       .forEach((node) => traffic.append(node));
@@ -387,7 +385,7 @@ function splitMixedAdminPanels() {
     if (summary) stats.append(summary);
     retitlePanel(jam, "JAM", "Jam rooms", "Every active room and everyone in it, live. Close a room to end it for all listeners.");
   }
-  // Messages: Controls / Calls & Stats / TheDayBoard / List.
+  // Messages: Controls / Calls & Stats / List.
   const messages = byId("privateMessagesAdminPanel");
   if (messages) {
     const calls = makeSplitPanel(messages, "callAdminPanel", "MESSAGES", "Calls & stats", "Voice/video call switches and call usage.");
@@ -398,9 +396,6 @@ function splitMixedAdminPanels() {
     calls.append(callControls);
     const callStats = byId("messageCallStats");
     if (callStats) calls.append(callStats);
-    const official = makeSplitPanel(messages, "officialAdminPanel", "MESSAGES", "TheDayBoard account", "Welcome message, replies, and replying as TheDayBoard. Delete removes a message completely, with no deletion mark.");
-    const officialBlock = messages.querySelector(".official-admin");
-    if (officialBlock) official.append(officialBlock);
     const listPanel = makeSplitPanel(messages, "messageListAdminPanel", "MESSAGES", "Message list", "Recent private messages. Remove messages that break the rules.");
     const listBlock = byId("privateMessagesAdminList");
     if (listBlock) listPanel.append(listBlock);
@@ -426,9 +421,9 @@ function splitMixedAdminPanels() {
     const targets = [
       null,
       ["profileRulesAdminPanel", "WEBSITE", "Profile rules", "How students create and customise their profile."],
-      ["messageRulesAdminPanel", "MESSAGES", "Message rules", "Chat history, editing, attachments and message tools."],
+      ["messageRulesAdminPanel", "MESSAGES", "Message rules", "Chat history, editing, attachments and message tools. The master private-messages switch is in Message Controls."],
       ["announcementAdminPanel", "WEBSITE", "Announcement", "Dismissible banner at the top of public pages."],
-      ["pushAdminPanel", "WEBSITE", "Push notifications", "Web push switch, broadcast, and opted-in devices."],
+      ["pushAdminPanel", "WEBSITE", "Push notifications", "Web push switch, broadcast, and opted-in devices. Each person must opt in on their device."],
       ["healthAdminPanel", "WEBSITE", "System health", "Database, RPC and storage diagnostics, plus local cache clearing."],
     ];
     groups.forEach((group, index) => {
@@ -962,10 +957,6 @@ function createUsersPanel() {
       <article class="users-admin-total"><small>DISABLED</small><span id="usersAdminDisabled">-</span></article>
     </div>
     <section class="admin-promote-card" aria-label="Promote user by Gmail">
-      <div class="settings-group-heading">
-        <h3>Promote or assign role by Gmail</h3>
-        <p>Promote any registered Google account to Admin or Laundry Staff (takes effect on their next token refresh or sign-in).</p>
-      </div>
       <form id="promoteUserForm" class="admin-promote-form">
         <input id="promoteUserEmail" type="email" placeholder="student@gmail.com" required aria-label="User email address">
         <select id="promoteUserRole" aria-label="Role to assign">
@@ -1709,7 +1700,7 @@ async function renderGamesSummary(events) {
     ];
   });
   summary.innerHTML = `
-    <details class="admin-collapsible"><summary>Games stats summary</summary><div>
+    <details class="admin-collapsible"><summary>Summary</summary><div>
     ${statCards([
       ["Total plays", events.length],
       ["Plays today", events.filter((e) => new Date(e.created_at).toDateString() === today).length],
@@ -1846,7 +1837,7 @@ async function loadJamAdmin(refresh = false) {
   }
   const stats = statsResult.data ?? {};
   summary.innerHTML = `
-    <details class="admin-collapsible"><summary>Jam stats summary</summary><div>
+    <details class="admin-collapsible"><summary>Summary</summary><div>
     ${statCards([
       ["Active rooms", stats.active_rooms ?? 0],
       ["Rooms created", stats.total_rooms ?? 0],
@@ -2316,7 +2307,7 @@ function createPrivateMessagesAdminPanel() {
   const panel = document.createElement("section");
   panel.id = "privateMessagesAdminPanel";
   panel.className = "private-messages-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callScreenShareToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callRingtoneToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callLogToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callTurnToggle">Loading…</button></div><div id="messageCallStats"></div><div class="official-admin"><h3 class="admin-subheading">${MESSAGES.welcome.labels.title} (@${MESSAGES.welcome.username})</h3><div id="welcomeStats"></div><div class="private-messages-admin-controls"><button type="button" class="admin-secondary-btn" id="welcomeToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="welcomeSendMissing">${MESSAGES.welcome.labels.sendMissing}</button></div><label class="official-admin-field"><span>${MESSAGES.welcome.labels.textLabel}</span><textarea id="welcomeText" rows="3" maxlength="2000"></textarea></label><button type="button" class="admin-secondary-btn" id="welcomeSaveText">${MESSAGES.welcome.labels.saveText}</button><h3 class="admin-subheading">${MESSAGES.welcome.labels.inboxTitle}</h3><div id="officialChats" class="private-messages-admin-list"></div><div id="officialThread" class="private-messages-admin-list"></div><label class="official-admin-field"><span>${MESSAGES.welcome.labels.replySend}</span><textarea id="officialReplyText" rows="2" maxlength="2000" placeholder="${MESSAGES.welcome.labels.replyPlaceholder}"></textarea></label><button type="button" class="admin-secondary-btn" id="officialReplySend">${MESSAGES.welcome.labels.replySend}</button></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><div class="private-messages-admin-list" id="privateMessagesAdminList"></div><button type="button" class="admin-secondary-btn" id="privateMessagesLoadMore" hidden></button>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callScreenShareToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callRingtoneToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callLogToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callTurnToggle">Loading…</button></div><div id="messageCallStats"></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><div class="private-messages-admin-list" id="privateMessagesAdminList"></div><button type="button" class="admin-secondary-btn" id="privateMessagesLoadMore" hidden></button>`;
   byId("analyticsPanel").append(panel);
   byId("privateMessagesToggle").addEventListener("click", togglePrivateMessages);
   byId("privateMessagesClear").addEventListener("click", clearPrivateMessages);
@@ -2326,12 +2317,8 @@ function createPrivateMessagesAdminPanel() {
   byId("callRingtoneToggle").addEventListener("click", () => void toggleCallFeature("callRingtoneToggle", SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled, "Incoming call ringtone"));
   byId("callLogToggle").addEventListener("click", () => void toggleCallFeature("callLogToggle", SITE_SETTING_KEYS.privateMessageCallLogEnabled, "Call log in chat"));
   byId("callTurnToggle").addEventListener("click", () => void toggleCallFeature("callTurnToggle", SITE_SETTING_KEYS.privateMessageCallTurnEnabled, "Free TURN relay for calls"));
-  byId("welcomeToggle").addEventListener("click", () => void toggleWelcomeMessage());
-  byId("welcomeSaveText").addEventListener("click", () => void saveWelcomeText());
-  byId("welcomeSendMissing").addEventListener("click", () => void sendWelcomeToMissing());
-  byId("officialReplySend").addEventListener("click", () => void sendOfficialReply());
   const loadMoreMessages = byId("privateMessagesLoadMore");
-  loadMoreMessages.textContent = MESSAGES.welcome.labels.loadMoreMessages;
+  loadMoreMessages.textContent = "Load more messages";
   loadMoreMessages.addEventListener("click", () => void loadMoreAdminMessages());
 }
 
@@ -2339,7 +2326,7 @@ async function loadPrivateMessagesAdmin() {
   const state = byId("privateMessagesState");
   const toggle = byId("privateMessagesToggle");
   const message = byId("privateMessagesAdminMessage");
-  const [setting, result, callsSetting, callStats, screenShareSetting, ringtoneSetting, callLogSetting, callTurnSetting, welcomeSetting, welcomeTextSetting, welcomeStats, officialChats] = await Promise.all([
+  const [setting, result, callsSetting, callStats, screenShareSetting, ringtoneSetting, callLogSetting, callTurnSetting] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessagesEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminListDirectMessages, { p_limit: LIMITS.fetchPageSize, p_offset: 0 }),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallsEnabled).maybeSingle(),
@@ -2348,10 +2335,6 @@ async function loadPrivateMessagesAdmin() {
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled).maybeSingle(),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallLogEnabled).maybeSingle(),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallTurnEnabled).maybeSingle(),
-    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageWelcomeEnabled).maybeSingle(),
-    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageWelcomeText).maybeSingle(),
-    supabase.rpc(RPCS.adminWelcomeStats),
-    fetchAllRows((from, to) => supabase.rpc(RPCS.adminOfficialConversations).range(from, to)),
   ]);
   for (const [id, row, label] of [["callScreenShareToggle", screenShareSetting, "screen share"], ["callRingtoneToggle", ringtoneSetting, "ringtone"], ["callLogToggle", callLogSetting, "call log"], ["callTurnToggle", callTurnSetting, "TURN relay"]]) {
     const button = byId(id);
@@ -2374,24 +2357,6 @@ async function loadPrivateMessagesAdmin() {
       ? ""
       : statCards(CALLS.adminStats.map(([key, label]) => [label, callStats.data[key] ?? 0]));
   }
-  const welcomeToggle = byId("welcomeToggle");
-  if (welcomeToggle) {
-    const welcomeEnabled = welcomeSetting.data?.value !== "false";
-    welcomeToggle.textContent = welcomeEnabled ? MESSAGES.welcome.labels.toggleOn : MESSAGES.welcome.labels.toggleOff;
-    welcomeToggle.dataset.enabled = String(welcomeEnabled);
-    welcomeToggle.disabled = Boolean(welcomeSetting.error);
-  }
-  const welcomeText = byId("welcomeText");
-  if (welcomeText && document.activeElement !== welcomeText) {
-    welcomeText.value = welcomeTextSetting.data?.value || MESSAGES.welcome.defaultText;
-  }
-  const welcomeStatsHost = byId("welcomeStats");
-  if (welcomeStatsHost) {
-    welcomeStatsHost.innerHTML = welcomeStats.error || !welcomeStats.data
-      ? ""
-      : statCards(MESSAGES.welcome.adminStats.map(([key, label]) => [label, welcomeStats.data[key] ?? 0]));
-  }
-  renderOfficialChats(officialChats.error ? [] : (officialChats.data ?? []));
   if (setting.error || !setting.data) { state.textContent = "Controls unavailable"; message.textContent = "Run supabase-migration-private-messages.sql in Supabase first."; toggle.disabled = true; return; }
   const enabled = setting.data.value === "true";
   state.textContent = enabled ? "Private messages are enabled" : "Private messages are disabled";
@@ -2463,150 +2428,6 @@ async function loadMoreAdminMessages() {
   adminMessageRows = [...adminMessageRows, ...(data ?? [])];
   adminMessageTotal = Number(data?.[0]?.total_count ?? adminMessageTotal);
   renderAdminMessageGroups();
-}
-
-function renderOfficialChats(allRows) {
-  const host = byId("officialChats");
-  if (!host) return;
-  // Welcome-only conversations are not inbox spam: only chats where the
-  // user actually replied (read or unread) belong in the Admin inbox.
-  const rows = (allRows ?? []).filter((row) =>
-    Number(row.reply_count) > 0 || Number(row.unread_replies) > 0);
-  if (!rows.length) {
-    host.innerHTML = `<p class="analytics-subtitle">${escapeHtml(MESSAGES.welcome.labels.inboxEmpty)}</p>`;
-    return;
-  }
-  host.replaceChildren(...rows.map((row) => {
-    const item = document.createElement("article");
-    item.className = "private-messages-admin-row";
-    const copy = document.createElement("div");
-    const meta = document.createElement("small");
-    const when = row.last_message_at ? new Date(row.last_message_at).toLocaleString() : "";
-    meta.textContent = `@${row.username || "user"} · ${row.reply_count ?? 0} ${MESSAGES.welcome.labels.replies}`
-      + (Number(row.unread_replies) > 0 ? ` · ${row.unread_replies} ${MESSAGES.welcome.labels.unread}` : "")
-      + (when ? ` · ${when}` : "");
-    const body = document.createElement("p");
-    body.textContent = row.last_message || "";
-    copy.append(meta, body);
-    const open = document.createElement("button");
-    open.type = "button";
-    open.className = "admin-secondary-btn";
-    open.textContent = row.conversation_id === selectedOfficialConversationId ? "Open" : "View";
-    open.addEventListener("click", () => void loadOfficialThread(row.conversation_id));
-    item.append(copy, open);
-    return item;
-  }));
-}
-
-async function loadOfficialThread(conversationId) {
-  selectedOfficialConversationId = conversationId;
-  const host = byId("officialThread");
-  const message = byId("privateMessagesAdminMessage");
-  const rows = [];
-  let error = null;
-  for (let offset = 0; ; offset += LIMITS.fetchPageSize) {
-    const page = await supabase.rpc(RPCS.adminOfficialMessages, {
-      p_conversation_id: conversationId,
-      p_limit: LIMITS.fetchPageSize,
-      p_offset: offset,
-    });
-    if (page.error) { error = page.error; break; }
-    rows.push(...(page.data ?? []));
-    if (!page.data || page.data.length < LIMITS.fetchPageSize) break;
-  }
-  const data = rows;
-  if (error) { if (message) message.textContent = `Official chat could not be loaded: ${error.message}`; return; }
-  if (host) {
-    host.replaceChildren(...(data ?? []).map((row) => {
-      const item = document.createElement("article");
-      item.className = "private-messages-admin-row";
-      const copy = document.createElement("div");
-      const meta = document.createElement("small");
-      meta.textContent = `${row.is_official ? MESSAGES.welcome.displayName : `@${row.username || "user"}`} · ${new Date(row.created_at).toLocaleString()}`;
-      const body = document.createElement("p");
-      body.textContent = row.deleted_at ? "Message deleted" : row.body;
-      copy.append(meta, body);
-      item.append(copy);
-      if (row.is_official && !row.deleted_at) {
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "admin-secondary-btn";
-        remove.textContent = MESSAGES.welcome.labels.deleteMessage;
-        remove.addEventListener("click", async () => {
-          if (!window.confirm(MESSAGES.welcome.labels.deleteConfirm)) return;
-          remove.disabled = true;
-          const { data: deleted, error } = await supabase.rpc(RPCS.deleteOfficialMessage, { p_message_id: row.id });
-          if (error || deleted !== true) {
-            if (message) message.textContent = `${MESSAGES.welcome.labels.deleteFailed}${error ? `: ${error.message}` : "."}`;
-            remove.disabled = false;
-            return;
-          }
-          if (message) message.textContent = MESSAGES.welcome.labels.deleted;
-          await loadOfficialThread(conversationId);
-        });
-        item.append(remove);
-      }
-      return item;
-    }));
-  }
-  await supabase.rpc(RPCS.adminMarkOfficialConversationRead, { p_conversation_id: conversationId });
-  void loadPrivateMessagesAdmin();
-}
-
-async function toggleWelcomeMessage() {
-  const button = byId("welcomeToggle");
-  const enabled = button.dataset.enabled !== "true";
-  button.disabled = true;
-  const { error } = await supabase.from(TABLES.siteSettings)
-    .upsert({ key: SITE_SETTING_KEYS.privateMessageWelcomeEnabled, value: String(enabled) }, { onConflict: "key" });
-  button.disabled = false;
-  byId("privateMessagesAdminMessage").textContent = error
-    ? `Setting could not be saved: ${error.message}`
-    : `Welcome message ${enabled ? "enabled" : "disabled"}.`;
-  if (!error) void loadPrivateMessagesAdmin();
-}
-
-async function saveWelcomeText() {
-  const button = byId("welcomeSaveText");
-  const text = byId("welcomeText").value.trim();
-  if (!text) { byId("privateMessagesAdminMessage").textContent = "Welcome text cannot be empty."; return; }
-  button.disabled = true;
-  const { error } = await supabase.from(TABLES.siteSettings)
-    .upsert({ key: SITE_SETTING_KEYS.privateMessageWelcomeText, value: text }, { onConflict: "key" });
-  button.disabled = false;
-  byId("privateMessagesAdminMessage").textContent = error
-    ? `Welcome text could not be saved: ${error.message}`
-    : "Welcome text saved. It applies to users who have not received it yet.";
-  if (!error) void loadPrivateMessagesAdmin();
-}
-
-async function sendWelcomeToMissing() {
-  const button = byId("welcomeSendMissing");
-  button.disabled = true;
-  const { data, error } = await supabase.rpc(RPCS.adminSendWelcomeToMissing);
-  button.disabled = false;
-  byId("privateMessagesAdminMessage").textContent = error
-    ? `Welcome messages could not be sent: ${error.message}`
-    : `Welcome message sent to ${data ?? 0} user${data === 1 ? "" : "s"}.`;
-  if (!error) void loadPrivateMessagesAdmin();
-}
-
-async function sendOfficialReply() {
-  const message = byId("privateMessagesAdminMessage");
-  const text = byId("officialReplyText").value.trim();
-  if (!selectedOfficialConversationId) { message.textContent = "Open a TheDayBoard chat first."; return; }
-  if (!text) { message.textContent = "Write a reply first."; return; }
-  const button = byId("officialReplySend");
-  button.disabled = true;
-  const { error } = await supabase.rpc(RPCS.adminSendOfficialMessage, {
-    p_conversation_id: selectedOfficialConversationId,
-    p_body: text,
-  });
-  button.disabled = false;
-  if (error) { message.textContent = `Reply could not be sent: ${error.message}`; return; }
-  byId("officialReplyText").value = "";
-  message.textContent = `Sent as ${MESSAGES.welcome.displayName}.`;
-  await loadOfficialThread(selectedOfficialConversationId);
 }
 
 async function togglePrivateMessages() {
@@ -2795,10 +2616,6 @@ function createVisibilityPanel() {
     <div class="section-visibility-list"></div>
     <p class="section-visibility-message" role="status"></p>
     <form id="pageNoticesForm" class="page-notices-card">
-      <div class="settings-group-heading">
-        <h3>Per-page service notices</h3>
-        <p>Show a short banner on individual pages without affecting the rest of the site. Leave blank to hide.</p>
-      </div>
       <div class="page-notices-grid">
         <label>Bus timings notice<input id="busNoticeInput" maxlength="${LIMITS.fieldMax.notice}" placeholder="e.g. Sunday schedule active today"></label>
         <label>Placements notice<input id="placementsNoticeInput" maxlength="${LIMITS.fieldMax.notice}" placeholder="e.g. Batch 2027 tracker updated"></label>
@@ -3080,7 +2897,6 @@ function createSettingsPanel() {
     </div>
     <form id="siteSettingsForm">
       <section class="settings-group">
-        <div class="settings-group-heading"><h3>Site identity</h3><p>Update the name and subtitle shown across TheDayBoard.</p></div>
         <div class="settings-fields">
           <label for="siteNameSetting">Site name<input id="siteNameSetting" name="site_name" maxlength="${LIMITS.fieldMax.name}" required></label>
           <label for="siteCreditSetting">Credit or subtitle<input id="siteCreditSetting" name="site_credit" maxlength="${LIMITS.fieldMax.title}"></label>
@@ -3095,7 +2911,6 @@ function createSettingsPanel() {
       </section>
 
       <section class="settings-group">
-        <div class="settings-group-heading"><h3>Profile personalization rules</h3><p>Control how students create and customize their DayBoard profile.</p></div>
         <div class="settings-fields">
           <label class="settings-toggle-card">
             <input id="profileSetupRequiredSetting" class="toggle-input" type="checkbox">
@@ -3111,7 +2926,6 @@ function createSettingsPanel() {
       </section>
 
       <section class="settings-group">
-        <div class="settings-group-heading"><h3>Private message controls</h3><p>Set chat history, editing, attachment limits, and the message tools available to students. The master private-messages switch remains in the Messages admin section.</p></div>
         <div class="settings-fields">
           <label for="messageRetentionDaysSetting">Message retention (days)<input id="messageRetentionDaysSetting" type="number" min="1" max="3650" step="1" required><small>Older messages are removed by the scheduled retention cleanup.</small></label>
           <label for="messageHistoryPageSizeSetting">Messages loaded per page<input id="messageHistoryPageSizeSetting" type="number" min="10" step="1" required></label>
@@ -3133,7 +2947,6 @@ function createSettingsPanel() {
 
 
       <section class="settings-group">
-        <div class="settings-group-heading"><h3>Site-wide announcement</h3><p>Show a dismissible message banner at the top of public pages.</p></div>
         <div class="settings-fields">
           <label for="announcementTextSetting" style="grid-column:1 / -1">Message<input id="announcementTextSetting" name="announcement_text" maxlength="${LIMITS.fieldMax.announcement}" placeholder="Optional message for every visitor"></label>
           <label for="announcementLinkSetting">Link<input id="announcementLinkSetting" name="announcement_link" maxlength="${LIMITS.fieldMax.link}" placeholder="/laundry or https://..."></label>
@@ -3153,7 +2966,6 @@ function createSettingsPanel() {
       </section>
 
       <section class="settings-group">
-        <div class="settings-group-heading"><h3>Push notifications</h3><p>Control web push for laundry readiness, direct messages, and future notification features. Each person must opt in on their device.</p></div>
         <div class="settings-fields">
           <label class="settings-toggle-card">
             <input id="pushNotificationsEnabledSetting" class="toggle-input" type="checkbox">
@@ -3183,10 +2995,6 @@ function createSettingsPanel() {
     </form>
 
     <section class="settings-group" style="margin-top:var(--size-20)">
-      <div class="settings-group-heading">
-        <h3>Database &amp; cache diagnostics</h3>
-        <p>Verify Supabase tables, RPCs, and Storage buckets powering the site, or clear cached browser settings.</p>
-      </div>
       <div class="admin-data-actions">
         <button type="button" id="runHealthCheckBtn">Run health check</button>
         <button type="button" id="clearBrowserCachesBtn">Clear local caches</button>
