@@ -1,7 +1,7 @@
 import { GAMES, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-gamecentre360";
-import { identityLabel } from "./profile-utils.js?v=20261222-gamecentre360";
+import { ensureUsername } from "./username-gate.js?v=20261222-mines361";
+import { identityLabel } from "./profile-utils.js?v=20261222-mines361";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -939,6 +939,8 @@ function minesPaint(){
     b.classList.toggle("is-mine",cell.open&&cell.mine);
     b.textContent=cell.open?(cell.mine?"✹":cell.count||""):(cell.flag?"🚩":"");
     if(cell.open&&cell.count)b.dataset.count=cell.count; else delete b.dataset.count;
+    b.setAttribute("aria-disabled",String(cell.open));
+    b.setAttribute("aria-label",`Square ${i+1}${cell.open?(cell.mine?", mine":", revealed"):cell.flag?", flagged":""}`);
   });
   minesStats();
 }

@@ -141,8 +141,9 @@
 .arcade-pad .game-btn{height:var(--size-52);font-size:var(--text-lg)}
 .snake-canvas{display:block;width:min(100%,var(--size-520),var(--game-stage-max-height));height:auto;aspect-ratio:1;border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-xl);background:var(--glass-fill);touch-action:none}
 .mines-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:var(--space-1);width:min(100%,var(--size-480),var(--game-stage-max-height))}
-.mines-cell{aspect-ratio:1;min-height:0;border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-sm);background:var(--glass-fill);color:var(--ink);font:800 var(--text-md) var(--font-mono);cursor:pointer;padding:0}
-.mines-cell.is-open{background:var(--accent-soft);cursor:default}
+.mines-cell{aspect-ratio:1;min-height:0;border:var(--border-width) solid var(--mines-closed-border);border-radius:var(--radius-sm);background:var(--mines-closed-bg);color:var(--ink);font:800 var(--text-md) var(--font-mono);cursor:pointer;padding:0}
+.mines-cell:not(.is-open):hover{border-color:var(--mines-closed-hover-border)}
+.mines-cell.is-open{background:var(--mines-open-bg);border-color:var(--mines-open-border);cursor:default}
 .mines-cell.is-mine{background:var(--danger-bg);color:var(--red)}
 .mines-cell[data-count="1"]{color:var(--accent)}.mines-cell[data-count="2"]{color:var(--ok)}
 .mines-cell[data-count="3"]{color:var(--red)}.mines-cell[data-count="4"]{color:var(--ink)}
@@ -151,7 +152,7 @@
 /* Central game overlay: start / end / blast over the blurred game */
 .game-card{position:relative;overflow:hidden}
 .game-overlay{position:absolute;inset:0;z-index:var(--z-dropdown);box-sizing:border-box;width:100%;height:100%;max-width:100%;max-height:100%;overflow:hidden;border-radius:inherit;display:grid;place-items:center;padding:var(--space-5);background:var(--game-overlay-scrim);backdrop-filter:var(--game-overlay-blur);-webkit-backdrop-filter:var(--game-overlay-blur);animation:game-overlay-in var(--game-overlay-duration) var(--ease-out)}
-.game-overlay[hidden]{display:none}
+.game-overlay[hidden]{display:none;pointer-events:none}
 .game-overlay-card{display:grid;justify-items:center;gap:var(--space-3);max-width:min(100%,var(--size-480));max-height:100%;overflow:auto;width:100%;box-sizing:border-box;padding:var(--space-4);border:0;border-radius:0;background:var(--brand-clear);color:var(--game-overlay-ink);text-align:center;box-shadow:none;animation:game-pop var(--game-overlay-duration) var(--ease-out)}
 .game-overlay-icon{display:grid;place-items:center;width:var(--game-overlay-icon);height:var(--game-overlay-icon);border-radius:var(--radius-pill);background:var(--brand-sky);color:var(--brand-ink);font-size:var(--text-3xl);font-weight:var(--weight-extrabold)}
 .game-overlay-card h3{margin:0;font-size:var(--text-2xl)}
@@ -182,7 +183,6 @@
 .memory-card[data-symbol-index="4"]{--memory-color:var(--memory-4)}.memory-card[data-symbol-index="5"]{--memory-color:var(--memory-5)}
 .memory-card[data-symbol-index="6"]{--memory-color:var(--memory-6)}.memory-card[data-symbol-index="7"]{--memory-color:var(--memory-7)}
 .memory-card.is-open,.memory-card.is-matched{color:var(--memory-color,var(--accent));border-color:var(--memory-color,var(--sky));background:var(--glass-fill)}
-.mines-cell.is-open{background:var(--glass-fill)}
 .mines-cell.is-mine{background:var(--red);color:var(--game-on-accent)}
 .mines-cell.is-flag{background:color-mix(in srgb,var(--brand-blue) 16%,var(--brand-clear));border-color:var(--brand-blue)}
 .mines-cell[data-count="1"]{color:var(--mines-1)}.mines-cell[data-count="2"]{color:var(--mines-2)}
