@@ -1,4 +1,5 @@
 import { TABLES, TIMEOUTS, LIMITS } from "./config.js";
+import { fetchAllRows } from "./helpers.js?v=20261222-officialdelete357";
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 
@@ -210,9 +211,9 @@ async function loadDates() {
   let result;
   try {
     result = await Promise.race([
-      supabase.from(TABLES.academicDates)
+      fetchAllRows((from, to) => supabase.from(TABLES.academicDates)
         .select("title, starts_on, ends_on, date_type, details")
-        .order("starts_on").order("title"),
+        .order("starts_on").order("title").range(from, to)),
       new Promise((resolve) => setTimeout(() => resolve({ data: null, error: new Error("Date request timed out") }), TIMEOUTS.datesRequestMs)),
     ]);
   } catch (error) {

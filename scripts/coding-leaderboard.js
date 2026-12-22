@@ -1,6 +1,7 @@
 import { supabase } from "./supabase.js";
 import { CODING, EXTERNAL_URLS, RPCS, STORAGE_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-inbox356";
+import { ensureUsername } from "./username-gate.js?v=20261222-officialdelete357";
+import { fetchAllRows } from "./helpers.js?v=20261222-officialdelete357";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
@@ -10,7 +11,7 @@ const format = (value) => value == null || !Number.isFinite(Number(value)) ? "â€
 
 async function loadProfiles(force = false) {
   rows.innerHTML = '<tr><td colspan="7">Loading campus profilesâ€¦</td></tr>';
-  const { data, error } = await supabase.rpc(RPCS.codingLeaderboardProfiles);
+  const { data, error } = await fetchAllRows((from, to) => supabase.rpc(RPCS.codingLeaderboardProfiles).range(from, to));
   if (error) throw error;
   profiles = data || [];
   if (!profiles.length) {

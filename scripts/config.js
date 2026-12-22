@@ -59,6 +59,7 @@ export const RPCS = {
   adminOfficialMessages: "admin_official_messages",
   adminSendOfficialMessage: "admin_send_official_message",
   adminMarkOfficialConversationRead: "admin_mark_official_conversation_read",
+  deleteOfficialMessage: "delete_official_message",
   adminSetUserRole: "admin_set_user_role",
   adminUpdateUserProfile: "admin_update_user_profile",
   adminWallpaperThemeStats: "admin_wallpaper_theme_stats",
@@ -94,6 +95,56 @@ export const CHANNELS = {
 // Account roles live in auth app_metadata (server-set only). The laundry
 // staff desk admits exactly these roles; RLS on laundry_status enforces
 // the same list for the actual update.
+// Admin console sections: one type of control per section, grouped
+// for the section dropdowns. panelId is the DOM panel that section
+// shows; aliases keep old saved/hash section names working.
+export const ADMIN_SECTION_GROUPS = [
+  { label: "Dashboard", sections: [
+    { id: "traffic", label: "Overview", panelId: "adminOverviewSection" },
+    { id: "traffic-stats", label: "Traffic", panelId: "adminTrafficSection" },
+  ] },
+  { label: "People", sections: [
+    { id: "users", label: "Users", panelId: "usersAdminPanel" },
+    { id: "roles", label: "Roles", panelId: "rolesAdminPanel" },
+    { id: "logs", label: "Access Logs", panelId: "accessLogsPanel" },
+  ] },
+  { label: "Messages", sections: [
+    { id: "messages", label: "Message Controls", panelId: "privateMessagesAdminPanel" },
+    { id: "calls", label: "Calls & Stats", panelId: "callAdminPanel" },
+    { id: "official", label: "TheDayBoard Account", panelId: "officialAdminPanel" },
+    { id: "message-list", label: "Message List", panelId: "messageListAdminPanel" },
+    { id: "message-rules", label: "Message Rules", panelId: "messageRulesAdminPanel" },
+  ] },
+  { label: "Social", sections: [
+    { id: "jam", label: "Jam Rooms", panelId: "jamAdminPanel" },
+    { id: "jam-controls", label: "Jam Controls", panelId: "jamControlsAdminPanel" },
+    { id: "jam-stats", label: "Jam Stats", panelId: "jamStatsAdminPanel" },
+    { id: "games", label: "Games Stats", panelId: "gamesStatsPanel" },
+  ] },
+  { label: "Campus", sections: [
+    { id: "laundry", label: "Laundry", panelId: "laundryAdminPanel" },
+    { id: "mess", label: "Mess", panelId: "messAdminPanel" },
+    { id: "bus", label: "Bus", panelId: "busAdminPanel" },
+    { id: "lost-found", label: "Lost & Found", panelId: "lostFoundAdminPanel" },
+  ] },
+  { label: "Academics", sections: [
+    { id: "curriculum", label: "Curriculum", panelId: "curriculumAdminPanel" },
+    { id: "dates", label: "Holidays & Dates", panelId: "datesAdminPanel" },
+  ] },
+  { label: "Website", sections: [
+    { id: "visibility", label: "Page Access", panelId: "sectionVisibilityPanel" },
+    { id: "notices", label: "Page Notices", panelId: "noticesAdminPanel" },
+    { id: "features", label: "Feature Toggles", panelId: "featuresAdminPanel" },
+    { id: "customisation", label: "Customisation", panelId: "customisationAdminPanel" },
+    { id: "order", label: "Navigation Order", panelId: "orderAdminPanel" },
+    { id: "identity", label: "Site Identity", panelId: "settingsAdminPanel" },
+    { id: "profile-rules", label: "Profile Rules", panelId: "profileRulesAdminPanel" },
+    { id: "announcement", label: "Announcement", panelId: "announcementAdminPanel" },
+    { id: "push", label: "Push Notifications", panelId: "pushAdminPanel" },
+    { id: "health", label: "System Health", panelId: "healthAdminPanel" },
+  ] },
+];
+export const ADMIN_SECTION_ALIASES = { monitor: "traffic", settings: "identity" };
 export const ROLES = {
   admin: "admin",
   laundryStaff: "laundry_staff",
@@ -419,7 +470,6 @@ export const LISTENING = {
   adminReloadMs: 600,
   authRetryAttempts: 3,
   authRetryMs: 1200,
-  maxMessages: 50,
   maxChatLength: 300,
   // YouTube is the only Jam provider (Spotify removed 2026-12-21).
   search: { label: "YouTube", endpoint: "/api/youtube-search", placeholder: "Search songs on YouTube", note: "Tap a result to play it here, synced for everyone." },
@@ -587,7 +637,6 @@ export const LISTENING = {
     defaultVolume: 1,
   },
   hostTransferStaleMs: 5 * 60 * 1000,
-  maxHistory: 20,
 };
 
 // Games Corner settings.
@@ -680,11 +729,11 @@ export const CODING = {
   requestTimeoutMs: 8000,
 };
 export const LIMITS = {
-  messagePageSize: 50, searchResults: 20, accessLogPageSize: 200,
+  // Fetch page size only: lists page through EVERY row (fetchAllRows /
+  // Load more), nothing is capped for display.
+  fetchPageSize: 500, accessLogPageSize: 200,
   accessLogExportBatchSize: 500, messageToastsMax: 3,
-  adminGameEvents: 5000, adminTopGames: 5, adminRecentGames: 8,
-  commandPaletteResults: 8, pinnedServicesMax: 5,
-  splitSharedRows: 200, splitVisibleExpenses: 50,
+  pinnedServicesMax: 5,
   toastPreviewChars: 240, navStaggerSteps: 6, tooltipFlipPx: 115,
   lostFoundPhotoMaxBytes: 2 * 1024 * 1024,
   leetcodeCacheSeconds: 900, leetcodeBatchMax: 100, leetcodeStaleSeconds: 3600,
@@ -723,6 +772,11 @@ export const MESSAGES = {
       replySend: "Send as TheDayBoard",
       replies: "replies",
       unread: "unread",
+      deleteMessage: "Delete",
+      deleteConfirm: "Delete this TheDayBoard message? It will disappear completely, with no deletion mark.",
+      deleteFailed: "Message could not be deleted",
+      deleted: "Message deleted. No deletion mark is shown.",
+      loadMoreMessages: "Load more messages",
     },
     adminStats: [
       ["welcomeSent", "Welcome sent"],
@@ -734,7 +788,7 @@ export const MESSAGES = {
   },
   defaults: {
     retentionDays: 7, historyPageSize: 50, historyPageSizeMin: 10,
-    historyPageSizeMax: 200, editWindowMinutes: 15, maxAttachments: 5,
+    editWindowMinutes: 15, maxAttachments: 5,
     maxAttachmentsMax: 20, attachmentMaxBytes: 10 * 1024 * 1024,
     attachmentMimeTypes: "image/jpeg,image/png,image/webp,application/pdf",
     attachmentUrlTtlSeconds: 3600, attachmentUrlTtlMinSeconds: 300,
@@ -755,7 +809,6 @@ export const CALLS = {
   iceRestartAfterMs: 8000,
   iceRestartGraceMs: 5000,
   iceRestartMaxAttempts: 2,
-  logPageSize: 50,
   terminalStatuses: ["declined", "cancelled", "missed", "ended", "failed"],
   qualityPollMs: 3000,
   qualityWeakRttMs: 400,

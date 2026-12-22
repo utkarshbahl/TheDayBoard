@@ -2,9 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-inbox356";
-import { identityLabel } from "./profile-utils.js?v=20261222-inbox356";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261222-inbox356";
+import { ensureUsername } from "./username-gate.js?v=20261222-officialdelete357";
+import { identityLabel } from "./profile-utils.js?v=20261222-officialdelete357";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261222-officialdelete357";
+import { fetchAllRows } from "./helpers.js?v=20261222-officialdelete357";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -580,7 +581,7 @@ async function init() {
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningQueue, filter: `room_code=eq.${room.code}` },
         () => void refreshQueue())
       .on("postgres_changes", { event: "INSERT", schema: "public", table: TABLES.listeningMessages, filter: `room_code=eq.${room.code}` },
-        (payload) => { if (!messages.some((m) => m.id === payload.new.id)) messages = [...messages.slice(-LISTENING.maxMessages + 1), payload.new]; renderMessages(); })
+        (payload) => { if (!messages.some((m) => m.id === payload.new.id)) messages = [...messages, payload.new]; renderMessages(); })
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningHistory, filter: `room_code=eq.${room.code}` },
         () => void refreshHistory())
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningSkipVotes, filter: `room_code=eq.${room.code}` },
@@ -1291,9 +1292,9 @@ async function init() {
   async function refreshHistory() {
     if (!room) return;
     const code = room.code;
-    const { data, error } = await withTimeout(supabase.from(TABLES.listeningHistory)
+    const { data, error } = await withTimeout(fetchAllRows((from, to) => supabase.from(TABLES.listeningHistory)
       .select("*").eq("room_code", code)
-      .order("played_at", { ascending: false }).limit(LISTENING.maxHistory));
+      .order("played_at", { ascending: false }).range(from, to)));
     if (error || !data || room?.code !== code) return;
     playedHistory = data; renderHistory();
   }
@@ -1325,9 +1326,9 @@ async function init() {
   async function refreshMessages() {
     if (!room) return;
     const code = room.code;
-    const { data, error } = await withTimeout(supabase.from(TABLES.listeningMessages)
+    const { data, error } = await withTimeout(fetchAllRows((from, to) => supabase.from(TABLES.listeningMessages)
       .select("*").eq("room_code", code).order("created_at", { ascending: false })
-      .limit(LISTENING.maxMessages));
+      .range(from, to)));
     if (error || !data || room?.code !== code) return;
     messages = [...data].reverse(); renderMessages();
   }
@@ -1354,7 +1355,7 @@ async function init() {
     if (status) status.textContent = "";
     void touchActivity();
     if (data && !messages.some((m) => m.id === data.id)) {
-      messages = [...messages.slice(-LISTENING.maxMessages + 1), data];
+      messages = [...messages, data];
       renderMessages();
     }
     return true;

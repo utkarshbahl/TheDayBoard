@@ -1,6 +1,7 @@
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 import { TABLES, BUCKETS, SITE_SETTING_KEYS, LIMITS } from "./config.js";
+import { fetchAllRows } from "./helpers.js?v=20261222-officialdelete357";
 
 const form = document.querySelector("#lostFoundForm");
 const status = document.querySelector("#lfFormStatus");
@@ -22,7 +23,7 @@ function renderListings() {
 
 async function loadListings() {
   listings.innerHTML = "<p>Loading listings...</p>";
-  const { data, error } = await supabase.from(TABLES.lostFoundItems).select("id,item_type,title,description,contact,photo_url,created_at").eq("status", "approved").order("created_at", { ascending: false });
+  const { data, error } = await fetchAllRows((from, to) => supabase.from(TABLES.lostFoundItems).select("id,item_type,title,description,contact,photo_url,created_at").eq("status", "approved").order("created_at", { ascending: false }).range(from, to));
   if (error) {
     listings.innerHTML = "<p class=\"lf-empty\">Listings are temporarily unavailable. Please try again later.</p>";
     console.error("Lost and found listings could not be loaded:", error.message);

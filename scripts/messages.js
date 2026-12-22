@@ -1,10 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-inbox356";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-inbox356";
-import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261222-inbox356";
-import { ensureUsername } from "./username-gate.js?v=20261222-inbox356";
-import { initMessageCalls } from "./message-calls.js?v=20261222-inbox356";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-officialdelete357";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-officialdelete357";
+import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, ROLES } from "./config.js";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261222-officialdelete357";
+import { ensureUsername } from "./username-gate.js?v=20261222-officialdelete357";
+import { initMessageCalls } from "./message-calls.js?v=20261222-officialdelete357";
+import { fetchAllRows } from "./helpers.js?v=20261222-officialdelete357";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -40,6 +41,11 @@ if (list) {
   let session = (await supabase.auth.getSession()).data?.session ?? null;
   let currentId = new URLSearchParams(location.search).get("c");
   let conversations = [];
+  // Official @thedayboard chat: deletions there are hard deletes with
+  // no "This message was deleted" tombstone (delete_official_message
+  // RPC enforces who may delete what; this only shapes the UI).
+  const isOfficialConversation = (conversationId = currentId) =>
+    conversations.find((item) => item.conversation_id === conversationId)?.username === MESSAGES.welcome.username;
   let conversationPreferences = new Map();
   let selectedAttachments = [];
   let attachmentPreviewUrls = [];
@@ -526,10 +532,10 @@ if (list) {
     });
   };
   const loadConversations = async (refreshThread = true) => {
-    const { data, error } = await supabase.rpc(RPCS.listDirectConversations);
+    const { data, error } = await fetchAllRows((from, to) => supabase.rpc(RPCS.listDirectConversations).range(from, to));
     if (error) { status.textContent = `Messages are unavailable: ${error.message}`; return; }
     conversations = data ?? [];
-    const preferenceResult = await supabase.from(TABLES.directConversationPreferences).select("conversation_id,is_archived,is_muted").eq("user_id", session.user.id);
+    const preferenceResult = await fetchAllRows((from, to) => supabase.from(TABLES.directConversationPreferences).select("conversation_id,is_archived,is_muted").eq("user_id", session.user.id).range(from, to));
     if (!preferenceResult.error) conversationPreferences = new Map((preferenceResult.data || []).map((item) => [item.conversation_id, item]));
     list.replaceChildren();
     conversations.forEach((conversation) => {
@@ -742,17 +748,27 @@ if (list) {
         preview.replaceChildren(document.createTextNode(`Replying to: ${message.body.slice(0, MESSAGES.replyPreviewChars)}`));
         const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.addEventListener("click", () => { replyToId = null; preview.remove(); }); preview.append(" ", cancel); body.focus();
       });
-      if (message.sender_id === session.user.id && messageFeatures.deletion !== false) actionButton("Delete message", icons.trash, async () => {
-        if (!window.confirm("Delete this message?")) return;
+      const officialChat = isOfficialConversation();
+      const canDeleteMessage = messageFeatures.deletion !== false && (message.sender_id === session.user.id
+        || (officialChat && session.user.app_metadata?.role === ROLES.admin));
+      if (canDeleteMessage) actionButton("Delete message", icons.trash, async () => {
+        if (!window.confirm(officialChat ? MESSAGES.welcome.labels.deleteConfirm : "Delete this message?")) return;
         const { data: savedAttachments } = await supabase.from(TABLES.directMessageAttachments).select("attachment_path").eq("message_id", message.id);
         const attachmentPaths = [...(savedAttachments || []).map((item) => item.attachment_path), ...(message.attachment_path ? [message.attachment_path] : [])];
-        // Mark deleted first and verify a row changed; only then remove
-        // storage files, so a failed/zero-row update never leaves a
-        // live message with its photos gone.
-        const { data: deletedRows, error } = await supabase.from(TABLES.directMessages).update({ body: "Message deleted", deleted_at: new Date().toISOString() }).eq("id", message.id).select("id");
-        if (error || !deletedRows?.length) { status.textContent = `Message could not be deleted${error ? `: ${error.message}` : ". Please try again."}`; return; }
+        // Delete first and verify it landed; only then remove storage
+        // files, so a failed delete never leaves a live message with
+        // its photos gone.
+        if (officialChat) {
+          // Hard delete: the row goes away entirely, no tombstone.
+          const { data: deleted, error } = await supabase.rpc(RPCS.deleteOfficialMessage, { p_message_id: message.id });
+          if (error || deleted !== true) { status.textContent = `${MESSAGES.welcome.labels.deleteFailed}${error ? `: ${error.message}` : ". Please try again."}`; return; }
+        } else {
+          const { data: deletedRows, error } = await supabase.from(TABLES.directMessages).update({ body: "Message deleted", deleted_at: new Date().toISOString() }).eq("id", message.id).select("id");
+          if (error || !deletedRows?.length) { status.textContent = `Message could not be deleted${error ? `: ${error.message}` : ". Please try again."}`; return; }
+        }
         if (attachmentPaths.length) await supabase.storage.from(BUCKETS.directMessageAttachments).remove(attachmentPaths);
         void renderThread();
+        void loadConversations(false);
       }, "is-delete");
       const editAgeMs = Date.now() - Date.parse(message.created_at);
       if (message.sender_id === session.user.id && messageFeatures.editing !== false && !hasImagesOnly && editAgeMs <= messageEditWindowMinutes * 60000) actionButton("Edit message", icons.pencil, () => {
@@ -984,6 +1000,16 @@ if (list) {
       nodes.push(createMessageBubble(message));
     });
     thread.prepend(...nodes);
+    if (messageFeatures.callLog !== false) {
+      const { data: olderCalls } = await fetchAllRows((from, to) => supabase.from(TABLES.directCalls)
+        .select("id,caller_id,callee_id,kind,status,created_at,answered_at,ended_at")
+        .eq("conversation_id", conversationId)
+        .in("status", CALLS.terminalStatuses)
+        .gte("created_at", older[0].created_at)
+        .order("created_at", { ascending: true })
+        .range(from, to));
+      if (olderCalls?.length) syncCallLogs(olderCalls);
+    }
     oldestLoadedAt = older[0].created_at;
     oldestLoadedId = older[0].id;
     thread.scrollTop += thread.scrollHeight - oldHeight;
@@ -1023,13 +1049,13 @@ if (list) {
       supabase.from(TABLES.directConversations).select("user_one,user_two,last_read_one_at,last_read_two_at").eq("id", conversationId).maybeSingle(),
       messageFeatures.callLog === false
         ? Promise.resolve({ data: [], error: null })
-        : supabase.from(TABLES.directCalls)
+        : fetchAllRows((from, to) => supabase.from(TABLES.directCalls)
           .select("id,caller_id,callee_id,kind,status,created_at,answered_at,ended_at")
           .eq("conversation_id", conversationId)
           .in("status", CALLS.terminalStatuses)
           .gte("created_at", cutoff)
           .order("created_at", { ascending: false })
-          .limit(CALLS.logPageSize),
+          .range(from, to)),
     ]);
     if (messagesResult.error) { status.textContent = `Could not load messages: ${messagesResult.error.message}`; return; }
     if (conversationResult.error) {
@@ -1157,7 +1183,7 @@ if (list) {
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
     const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
     messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || MESSAGES.defaults.retentionDays);
-    messagePageSize = Math.max(MESSAGES.defaults.historyPageSizeMin, Math.min(MESSAGES.defaults.historyPageSizeMax, Number(messageSettings.private_message_history_page_size) || MESSAGES.defaults.historyPageSize));
+    messagePageSize = Math.max(MESSAGES.defaults.historyPageSizeMin, Number(messageSettings.private_message_history_page_size) || MESSAGES.defaults.historyPageSize);
     messageEditWindowMinutes = Math.max(1, Number(messageSettings.private_message_edit_window_minutes) || MESSAGES.defaults.editWindowMinutes);
     maxAttachmentCount = Math.max(1, Math.min(MESSAGES.defaults.maxAttachmentsMax, Number(messageSettings.private_message_max_attachments_per_message) || MESSAGES.defaults.maxAttachments));
     messageFeatures = {
@@ -1324,7 +1350,8 @@ if (list) {
           const { error: attachmentError } = await supabase.from(TABLES.directMessageAttachments).insert(attachmentRows);
           if (attachmentError) {
             await supabase.storage.from(BUCKETS.directMessageAttachments).remove(uploadedAttachments.map((item) => item.attachment_path));
-            await supabase.from(TABLES.directMessages).update({ body: "Message deleted", deleted_at: new Date().toISOString() }).eq("id", sentMessage.id);
+            if (isOfficialConversation(conversationId)) await supabase.rpc(RPCS.deleteOfficialMessage, { p_message_id: sentMessage.id });
+            else await supabase.from(TABLES.directMessages).update({ body: "Message deleted", deleted_at: new Date().toISOString() }).eq("id", sentMessage.id);
             if (!body.value) { body.value = value; resizeComposer(); saveConversationDraft(conversationId); }
             sendInProgress = false; updateComposerState();
             showRetryButton(`Attachments could not be linked to the message: ${attachmentError.message}`);
@@ -1397,6 +1424,10 @@ if (list) {
         } else {
           void loadConversations(false);
         }
+      })
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: TABLES.directMessages }, ({ old: message }) => {
+        if (message.conversation_id === currentId) void renderThread();
+        void loadConversations(false);
       })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: TABLES.directMessages }, async ({ new: message }) => {
         if (message.conversation_id === currentId && document.visibilityState === "visible") {

@@ -181,6 +181,8 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   z-index: var(--z-sticky);
   display: grid;
   min-width: var(--size-190);
+  max-height: var(--size-420);
+  overflow-y: auto;
   gap: var(--size-5);
   padding: var(--size-7);
   border: var(--border-width) solid var(--glass-border);
@@ -1711,9 +1713,6 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
   .admin-section-group > .admin-section-group-items { min-width: calc(var(--space-4) * 11); }
 }
 @media (prefers-reduced-motion: reduce) { .admin-section-group > summary::after { transition: none; } }
-.admin-subpage-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
-.admin-subpage-chips button { padding: var(--space-3) var(--space-4); border: var(--border-width) solid var(--glass-border); border-radius: var(--radius-pill); background: var(--glass-fill); color: var(--ink); font: 700 var(--text-sm) var(--font-sans); cursor: pointer; }
-.admin-subpage-chips button.is-active { background: var(--card-dark); border-color: var(--card-dark); color: var(--on-dark); }
 
 .admin-collapsible{margin-top:var(--space-4)}
 .admin-collapsible>summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--toggle-height);padding:var(--space-2) var(--space-4);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font:800 var(--text-base) var(--font-sans);cursor:pointer;list-style:none;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}

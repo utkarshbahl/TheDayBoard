@@ -7,9 +7,10 @@
 // (supabase-migration-split-shared.sql) so every participant sees
 // them on their own account, with shared settlements to match.
 // Until those migrations are run, everything falls back to local.
-import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261222-inbox356";
-import { TABLES, STORAGE_KEYS, RPCS, CHANNELS, SITE_SETTING_KEYS, TIMEOUTS, LIMITS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-inbox356";
+import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261222-officialdelete357";
+import { TABLES, STORAGE_KEYS, RPCS, CHANNELS, SITE_SETTING_KEYS, TIMEOUTS } from "./config.js";
+import { fetchAllRows } from "./helpers.js?v=20261222-officialdelete357";
+import { ensureUsername } from "./username-gate.js?v=20261222-officialdelete357";
 
 const STORAGE_KEY = STORAGE_KEYS.splitSpend;
 
@@ -272,8 +273,8 @@ async function loadShared() {
   if (!supabase || !userId || !splitSettings.shared) return;
   try {
     const [expensesResult, settlementsResult] = await Promise.all([
-      supabase.from(TABLES.splitSharedExpenses).select("*").order("expense_date", { ascending: false }).limit(LIMITS.splitSharedRows),
-      supabase.from(TABLES.splitSharedSettlements).select("*").order("created_at", { ascending: false }).limit(LIMITS.splitSharedRows),
+      fetchAllRows((from, to) => supabase.from(TABLES.splitSharedExpenses).select("*").order("expense_date", { ascending: false }).range(from, to)),
+      fetchAllRows((from, to) => supabase.from(TABLES.splitSharedSettlements).select("*").order("created_at", { ascending: false }).range(from, to)),
     ]);
     if (expensesResult.error || settlementsResult.error) {
       sharedAvailable = false;
@@ -505,7 +506,7 @@ function render() {
   const groupName = (id) => data.groups.find((g) => g.id === id)?.name;
   const visible = allExpenses().filter((expense) => !filter.value || expense.groupId === filter.value);
   byId("splitExpenseList").innerHTML = visible.length
-    ? visible.slice(0, LIMITS.splitVisibleExpenses).map((expense) => `
+    ? visible.map((expense) => `
       <div class="split-expense-row">
         <div>
           <strong>${escapeHtml(expense.title)}</strong>

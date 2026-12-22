@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-inbox356";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-inbox356";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-officialdelete357";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-officialdelete357";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-inbox356";
+} from "./site-sections.js?v=20261222-officialdelete357";
 import {
   getInitials,
   identityLabel,
@@ -16,13 +16,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-inbox356";
-import "./brand.js?v=20261222-inbox356";
-import "./ui-polish.js?v=20261222-inbox356";
-import "./traffic.js?v=20261222-inbox356";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, THEME, resolveInitialTheme } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-inbox356";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-inbox356";
+} from "./profile-utils.js?v=20261222-officialdelete357";
+import "./brand.js?v=20261222-officialdelete357";
+import "./ui-polish.js?v=20261222-officialdelete357";
+import "./traffic.js?v=20261222-officialdelete357";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, THEME, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-officialdelete357";
+import { fetchAllRows } from "./helpers.js?v=20261222-officialdelete357";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-officialdelete357";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -66,16 +67,9 @@ let adminPresenceChannel = null;
 let selectedOfficialConversationId = null;
 let adminPresenceRefreshTimer = null;
 let activeAdminSection = "traffic";
-const ADMIN_SECTION_GROUPS = [
-  { label: "Dashboard", sections: [{ id: "traffic", label: "Overview" }] },
-  { label: "People", sections: [{ id: "users", label: "Users & Profiles" }, { id: "messages", label: "Private Messages" }, { id: "logs", label: "Access Logs" }, { id: "games", label: "Games Stats" }, { id: "jam", label: "Jam Rooms" }] },
-  { label: "Campus", sections: [{ id: "laundry", label: "Laundry" }, { id: "mess", label: "Mess" }, { id: "bus", label: "Bus" }, { id: "lost-found", label: "Lost & Found" }] },
-  { label: "Academics", sections: [{ id: "curriculum", label: "Curriculum" }, { id: "dates", label: "Holidays & Dates" }] },
-  { label: "Website", sections: [{ id: "visibility", label: "Pages & Notices" }, { id: "customisation", label: "Customisation" }, { id: "order", label: "Navigation Order" }, { id: "settings", label: "Settings & Health" }] },
-];
 const ADMIN_SECTIONS = ADMIN_SECTION_GROUPS.flatMap((group) => group.sections);
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && activeAdminSection === "traffic") void loadOverviewData();
+  if (document.visibilityState === "visible" && (activeAdminSection === "traffic" || activeAdminSection === "traffic-stats")) void loadOverviewData();
 });
 const escapeHtml = (value) =>
   String(value ?? "").replace(/[&<>'"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[ch]);
@@ -263,9 +257,53 @@ function createSectionNav() {
   });
 }
 
+// One loader per section type; split sections that share a data
+// source (Messages family, Settings family, Jam family) reuse the
+// same loader, which fills every sub-panel by element id.
+const ADMIN_SECTION_LOADERS = {
+  traffic: () => loadOverviewData(),
+  "traffic-stats": () => loadOverviewData(),
+  users: () => loadUsers(true),
+  roles: () => loadUsers(true),
+  logs: () => loadAccessLogs(true),
+  messages: () => loadPrivateMessagesAdmin(),
+  calls: () => loadPrivateMessagesAdmin(),
+  official: () => loadPrivateMessagesAdmin(),
+  "message-list": () => loadPrivateMessagesAdmin(),
+  "message-rules": () => loadSettings(),
+  jam: () => loadJamAdmin(true),
+  "jam-controls": () => loadJamAdmin(true),
+  "jam-stats": () => loadJamAdmin(true),
+  games: () => loadGamesStats(true),
+  laundry: () => loadLaundryAdmin(),
+  mess: () => loadMessSettings(),
+  bus: () => loadBusSettings(),
+  "lost-found": () => loadLostFoundAdmin(),
+  curriculum: () => loadCurriculumAdmin(),
+  dates: () => loadAcademicDatesAdmin(),
+  visibility: () => { void loadVisibility(byId("sectionVisibilityPanel")); },
+  notices: () => loadPageNotices(),
+  features: () => FEATURE_PANELS.forEach((config) => void loadFeaturePanel(config.id)),
+  customisation: () => loadCustomisationAdmin(),
+  order: () => loadOrder(),
+  identity: () => loadSettings(),
+  "profile-rules": () => loadSettings(),
+  announcement: () => loadSettings(),
+  push: () => loadSettings(),
+  health: () => loadSettings(),
+};
+// Shared status/action rows follow the admin into whichever split
+// section they are using, so feedback is never hidden in another panel.
+const ADMIN_SHARED_ROWS = [
+  { elementId: "privateMessagesAdminMessage", sections: ["messages", "calls", "official", "message-list"] },
+  { elementId: "settingsAdminActions", sections: ["identity", "profile-rules", "message-rules", "announcement", "push"] },
+];
+
 function setSection(section) {
-  if (section === "monitor") section = "traffic";
-  if (!ADMIN_SECTIONS.some((item) => item.id === section)) section = "traffic";
+  section = ADMIN_SECTION_ALIASES[section] ?? section;
+  const target = ADMIN_SECTIONS.find((item) => item.id === section)
+    ?? ADMIN_SECTIONS.find((item) => item.id === "traffic");
+  section = target.id;
   activeAdminSection = section;
   try {
     localStorage.setItem(STORAGE_KEYS.adminSection, section);
@@ -273,25 +311,17 @@ function setSection(section) {
     console.error("Admin section preference could not be saved.", error);
   }
 
-  byId("adminOverviewSection")?.classList.toggle("is-admin-section-hidden", section !== "traffic");
-  byId("usersAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "users");
-  byId("accessLogsPanel")?.classList.toggle("is-admin-section-hidden", section !== "logs");
-  byId("gamesStatsPanel")?.classList.toggle("is-admin-section-hidden", section !== "games");
-  byId("jamAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "jam");
-  byId("laundryAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "laundry");
-  byId("messAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "mess");
-  byId("busAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "bus");
-  byId("lostFoundAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "lost-found");
-  byId("privateMessagesAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "messages");
-  byId("curriculumAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "curriculum");
-  byId("datesAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "dates");
-  byId("sectionVisibilityPanel")?.classList.toggle("is-admin-section-hidden", section !== "visibility");
-  byId("customisationAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "customisation");
-  byId("orderAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "order");
-  byId("settingsAdminPanel")?.classList.toggle("is-admin-section-hidden", section !== "settings");
+  ADMIN_SECTIONS.forEach((item) => {
+    byId(item.panelId)?.classList.toggle("is-admin-section-hidden", item.id !== section);
+  });
+  ADMIN_SHARED_ROWS.forEach(({ elementId, sections }) => {
+    const row = byId(elementId);
+    if (row && sections.includes(section)) byId(target.panelId)?.append(row);
+  });
+  const clearAnnouncement = byId("clearAnnouncementBtn");
+  if (clearAnnouncement) clearAnnouncement.hidden = section !== "announcement";
 
-  if (section === "traffic") {
-    void loadOverviewData();
+  if (section === "traffic" || section === "traffic-stats") {
     if (overviewRefreshTimer === null) {
       overviewRefreshTimer = window.setInterval(() => {
         if (document.visibilityState === "visible") void loadOverviewData();
@@ -301,21 +331,7 @@ function setSection(section) {
     window.clearInterval(overviewRefreshTimer);
     overviewRefreshTimer = null;
   }
-  if (section === "users") void loadUsers(true);
-  if (section === "logs") void loadAccessLogs(true);
-  if (section === "games") void loadGamesStats(true);
-  if (section === "jam") void loadJamAdmin(true);
-  if (section === "laundry") void loadLaundryAdmin();
-  if (section === "mess") void loadMessSettings();
-  if (section === "bus") void loadBusSettings();
-  if (section === "lost-found") void loadLostFoundAdmin();
-  if (section === "messages") void loadPrivateMessagesAdmin();
-  if (section === "curriculum") loadCurriculumAdmin();
-  if (section === "dates") void loadAcademicDatesAdmin();
-  if (section === "visibility") { void loadPageNotices(); FEATURE_PANELS.forEach((config) => void loadFeaturePanel(config.id)); }
-  if (section === "customisation") void loadCustomisationAdmin();
-  if (section === "order") void loadOrder();
-  if (section === "settings") void loadSettings();
+  void ADMIN_SECTION_LOADERS[section]?.();
 
   document.querySelectorAll("[data-section]").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.section === section);
@@ -325,6 +341,114 @@ function setSection(section) {
   });
   if (location.hash !== `#${section}`) history.replaceState(null, "", `#${section}`);
   window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+// Split mixed panels into one-type-per-section panels. Nodes are
+// moved, not rebuilt, so every existing binding and loader (which
+// fills elements by id) keeps working unchanged.
+function makeSplitPanel(sourcePanel, id, kicker, title, blurb) {
+  if (byId(id)) return byId(id);
+  const panel = document.createElement("section");
+  panel.id = id;
+  panel.className = `${sourcePanel.className.replace("is-admin-section-hidden", "").trim()} is-admin-section-hidden`;
+  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">${kicker}</p><h2>${title}</h2><p>${blurb}</p></div>`;
+  sourcePanel.after(panel);
+  return panel;
+}
+function retitlePanel(panel, kicker, title, blurb) {
+  const heading = panel?.querySelector(".admin-panel-heading");
+  if (!heading) return;
+  heading.innerHTML = `<p class="section-kicker">${kicker}</p><h2>${title}</h2><p>${blurb}</p>`;
+}
+function splitMixedAdminPanels() {
+  // Overview (pulse/counts/online) vs Traffic (visits).
+  const overview = byId("adminOverviewSection");
+  if (overview && !byId("adminTrafficSection")) {
+    const traffic = makeSplitPanel(overview, "adminTrafficSection", "SITE VISITS", "Traffic", "Visit counts and page views. No student identities are collected.");
+    const online = byId("adminOnlineUsers");
+    [...overview.children].slice([...overview.children].indexOf(online) + 1)
+      .forEach((node) => traffic.append(node));
+  }
+  // Users (list) vs Roles (assign by Gmail).
+  const users = byId("usersAdminPanel");
+  if (users) {
+    const roles = makeSplitPanel(users, "rolesAdminPanel", "PEOPLE", "Roles", "Promote or demote registered accounts. Changes apply on their next sign-in or token refresh.");
+    const promote = users.querySelector(".admin-promote-card");
+    if (promote) roles.append(promote);
+    retitlePanel(users, "PEOPLE", "Users", "Registered accounts, @usernames, photos and account status.");
+  }
+  // Jam Rooms (live) vs Jam Controls (toggles) vs Jam Stats.
+  const jam = byId("jamAdminPanel");
+  if (jam) {
+    const controls = makeSplitPanel(jam, "jamControlsAdminPanel", "JAM", "Jam controls", "Handy bar and Surround switches for Jam.");
+    jam.querySelectorAll(".settings-toggle-card, .listen-status").forEach((node) => controls.append(node));
+    const stats = makeSplitPanel(jam, "jamStatsAdminPanel", "JAM", "Jam stats", "Rooms, listeners, tracks and chat activity.");
+    const summary = byId("jamStatsSummary");
+    if (summary) stats.append(summary);
+    retitlePanel(jam, "JAM", "Jam rooms", "Every active room and everyone in it, live. Close a room to end it for all listeners.");
+  }
+  // Messages: Controls / Calls & Stats / TheDayBoard / List.
+  const messages = byId("privateMessagesAdminPanel");
+  if (messages) {
+    const calls = makeSplitPanel(messages, "callAdminPanel", "MESSAGES", "Calls & stats", "Voice/video call switches and call usage.");
+    const callControls = document.createElement("div");
+    callControls.className = "private-messages-admin-controls";
+    ["messageCallsToggle", "callScreenShareToggle", "callRingtoneToggle", "callLogToggle", "callTurnToggle"]
+      .forEach((id) => { const button = byId(id); if (button) callControls.append(button); });
+    calls.append(callControls);
+    const callStats = byId("messageCallStats");
+    if (callStats) calls.append(callStats);
+    const official = makeSplitPanel(messages, "officialAdminPanel", "MESSAGES", "TheDayBoard account", "Welcome message, replies, and replying as TheDayBoard. Delete removes a message completely, with no deletion mark.");
+    const officialBlock = messages.querySelector(".official-admin");
+    if (officialBlock) official.append(officialBlock);
+    const listPanel = makeSplitPanel(messages, "messageListAdminPanel", "MESSAGES", "Message list", "Recent private messages. Remove messages that break the rules.");
+    const listBlock = byId("privateMessagesAdminList");
+    if (listBlock) listPanel.append(listBlock);
+    const loadMore = byId("privateMessagesLoadMore");
+    if (loadMore) listPanel.append(loadMore);
+    retitlePanel(messages, "MESSAGES", "Message controls", "Master switch for direct messages.");
+  }
+  // Page Access vs Page Notices vs Feature Toggles.
+  const visibility = byId("sectionVisibilityPanel");
+  if (visibility) {
+    const notices = makeSplitPanel(visibility, "noticesAdminPanel", "WEBSITE", "Page notices", "Short banner on individual pages. Leave blank to hide.");
+    const noticesForm = byId("pageNoticesForm");
+    if (noticesForm) notices.append(noticesForm);
+    const features = makeSplitPanel(visibility, "featuresAdminPanel", "WEBSITE", "Feature toggles", "Turn whole features on or off for everyone.");
+    visibility.querySelectorAll(".feature-admin").forEach((node) => features.append(node));
+    retitlePanel(visibility, "WEBSITE", "Page access", "Public access and sign-in requirement per section, plus Light/Dark availability.");
+  }
+  // Settings groups each become their own section; Identity keeps
+  // the form, Save actions follow the admin (see ADMIN_SHARED_ROWS).
+  const settings = byId("settingsAdminPanel");
+  if (settings) {
+    const groups = [...settings.querySelectorAll(".settings-group")];
+    const targets = [
+      null,
+      ["profileRulesAdminPanel", "WEBSITE", "Profile rules", "How students create and customise their profile."],
+      ["messageRulesAdminPanel", "MESSAGES", "Message rules", "Chat history, editing, attachments and message tools."],
+      ["announcementAdminPanel", "WEBSITE", "Announcement", "Dismissible banner at the top of public pages."],
+      ["pushAdminPanel", "WEBSITE", "Push notifications", "Web push switch, broadcast, and opted-in devices."],
+      ["healthAdminPanel", "WEBSITE", "System health", "Database, RPC and storage diagnostics, plus local cache clearing."],
+    ];
+    groups.forEach((group, index) => {
+      const target = targets[index];
+      if (!target) return;
+      const panel = makeSplitPanel(settings, target[0], target[1], target[2], target[3]);
+      group.hidden = false;
+      panel.append(group);
+    });
+    const actions = settings.querySelector("#siteSettingsForm > .settings-admin-actions");
+    if (actions) {
+      actions.id = "settingsAdminActions";
+      const save = actions.querySelector("button[type='submit']");
+      if (save) {
+        save.type = "button";
+        save.addEventListener("click", (event) => void saveSettings(event));
+      }
+    }
+    retitlePanel(settings, "WEBSITE", "Site identity", "Site name, credit, APK download and default theme.");
+  }
 }
 
 // --- Feature toggles (rendered inside Pages & Notices) ----------------
@@ -389,7 +513,6 @@ function createFeaturePanels() {
       });
     }
     const visibilityHost = byId("sectionVisibilityPanel");
-    if (visibilityHost && visibilityHost.dataset.subpage && visibilityHost.dataset.subpage !== "features") panel.hidden = true;
     (visibilityHost || byId("analyticsPanel")).append(panel);
     bindToggleButtons(panel);
     panel.querySelectorAll("[data-feature-setting]").forEach((button) => {
@@ -675,7 +798,7 @@ async function loadLostFoundAdmin() {
   const list = byId("lostFoundAdminList");
   if (!list) return;
   list.innerHTML = "<p>Loading posts…</p>";
-  const { data, error } = await supabase.from(TABLES.lostFoundItems).select("id,item_type,title,description,contact,photo_url,status,created_at").order("created_at", { ascending: false });
+  const { data, error } = await fetchAllRows((from, to) => supabase.from(TABLES.lostFoundItems).select("id,item_type,title,description,contact,photo_url,status,created_at").order("created_at", { ascending: false }).range(from, to));
   if (error) {
     list.innerHTML = `<p>Could not load submissions. Run database/migrations/supabase-migration-lost-found.sql in the Supabase SQL Editor. (${escapeHtml(error.message)})</p>`;
     return;
@@ -711,11 +834,11 @@ function watchAdminPresence() {
 async function loadPulseSummary() {
   const [laundryResult, usersResult, visibilityResult, settingsResult, countsResult, onlineResult] = await Promise.allSettled([
     supabase.from(TABLES.laundryStatus).select("ready_token, updated_at").eq("id", 1).maybeSingle(),
-    supabase.rpc(RPCS.adminListUsers),
+    fetchAllRows((from, to) => supabase.rpc(RPCS.adminListUsers).range(from, to)),
     supabase.from(TABLES.sectionVisibility).select("section_key, is_public"),
     supabase.from(TABLES.siteSettings).select("key, value").in("key", [SITE_SETTING_KEYS.announcementText, SITE_SETTING_KEYS.announcementVisible, SITE_SETTING_KEYS.themeEnabled]),
     supabase.rpc(RPCS.adminSiteCounts),
-    supabase.rpc(RPCS.adminOnlineUsers),
+    fetchAllRows((from, to) => supabase.rpc(RPCS.adminOnlineUsers).range(from, to)),
   ]);
 
   if (countsResult.status === "fulfilled" && !countsResult.value.error && countsResult.value.data) {
@@ -1000,7 +1123,7 @@ async function loadUsers(refresh = false) {
   const total = byId("usersAdminTotal");
   if (!list || !total || (list.dataset.loaded === "true" && !refresh)) return;
   list.innerHTML = "<p>Loading users...</p>";
-  const { data, error } = await supabase.rpc(RPCS.adminListUsers);
+  const { data, error } = await fetchAllRows((from, to) => supabase.rpc(RPCS.adminListUsers).range(from, to));
   if (error) {
     list.innerHTML = `<p>Users could not be loaded: ${escapeHtml(error.message || "Unknown database error")}</p>`;
     console.error("Admin users could not be loaded.", error);
@@ -1481,11 +1604,11 @@ async function loadGamesStats(refresh = false) {
   const list = byId("gamesStatsList");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
   list.innerHTML = "<p>Loading games stats...</p>";
-  const { data: events, error } = await supabase
+  const { data: events, error } = await fetchAllRows((from, to) => supabase
     .from(TABLES.gameEvents)
     .select("user_id, game, score, accuracy, duration_seconds, won, players, created_at")
     .order("created_at", { ascending: false })
-    .limit(LIMITS.adminGameEvents);
+    .range(from, to));
   if (error) {
     list.innerHTML = `<p>Games stats could not be loaded: ${escapeHtml(error.message)}</p>`;
     return;
@@ -1518,7 +1641,7 @@ async function loadGamesStats(refresh = false) {
     // user_profiles RLS only exposes the signed-in user's own row, so a
     // direct table read silently leaves every other player unnamed.
     // admin_list_users() is admin-gated and returns every profile.
-    const { data: profiles, error: profilesError } = await supabase.rpc(RPCS.adminListUsers);
+    const { data: profiles, error: profilesError } = await fetchAllRows((from, to) => supabase.rpc(RPCS.adminListUsers).range(from, to));
     if (profilesError) console.error("Games player profiles could not be loaded.", profilesError);
     for (const profile of profiles ?? []) {
       if (!ids.has(profile.id)) continue;
@@ -1698,7 +1821,7 @@ async function loadJamAdmin(refresh = false) {
   const summary = byId("jamStatsSummary");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
   const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult] = await Promise.all([
-    supabase.rpc(RPCS.adminJamRooms),
+    fetchAllRows((from, to) => supabase.rpc(RPCS.adminJamRooms).range(from, to)),
     supabase.rpc(RPCS.adminJamStats),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.jamMiniPlayerEnabled).maybeSingle(),
@@ -2193,7 +2316,7 @@ function createPrivateMessagesAdminPanel() {
   const panel = document.createElement("section");
   panel.id = "privateMessagesAdminPanel";
   panel.className = "private-messages-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callScreenShareToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callRingtoneToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callLogToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callTurnToggle">Loading…</button></div><div id="messageCallStats"></div><div class="official-admin"><h3 class="admin-subheading">${MESSAGES.welcome.labels.title} (@${MESSAGES.welcome.username})</h3><div id="welcomeStats"></div><div class="private-messages-admin-controls"><button type="button" class="admin-secondary-btn" id="welcomeToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="welcomeSendMissing">${MESSAGES.welcome.labels.sendMissing}</button></div><label class="official-admin-field"><span>${MESSAGES.welcome.labels.textLabel}</span><textarea id="welcomeText" rows="3" maxlength="2000"></textarea></label><button type="button" class="admin-secondary-btn" id="welcomeSaveText">${MESSAGES.welcome.labels.saveText}</button><h3 class="admin-subheading">${MESSAGES.welcome.labels.inboxTitle}</h3><div id="officialChats" class="private-messages-admin-list"></div><div id="officialThread" class="private-messages-admin-list"></div><label class="official-admin-field"><span>${MESSAGES.welcome.labels.replySend}</span><textarea id="officialReplyText" rows="2" maxlength="2000" placeholder="${MESSAGES.welcome.labels.replyPlaceholder}"></textarea></label><button type="button" class="admin-secondary-btn" id="officialReplySend">${MESSAGES.welcome.labels.replySend}</button></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><details class="admin-collapsible"><summary>Private messages list</summary><div class="private-messages-admin-list" id="privateMessagesAdminList"></div></details>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callScreenShareToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callRingtoneToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callLogToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callTurnToggle">Loading…</button></div><div id="messageCallStats"></div><div class="official-admin"><h3 class="admin-subheading">${MESSAGES.welcome.labels.title} (@${MESSAGES.welcome.username})</h3><div id="welcomeStats"></div><div class="private-messages-admin-controls"><button type="button" class="admin-secondary-btn" id="welcomeToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="welcomeSendMissing">${MESSAGES.welcome.labels.sendMissing}</button></div><label class="official-admin-field"><span>${MESSAGES.welcome.labels.textLabel}</span><textarea id="welcomeText" rows="3" maxlength="2000"></textarea></label><button type="button" class="admin-secondary-btn" id="welcomeSaveText">${MESSAGES.welcome.labels.saveText}</button><h3 class="admin-subheading">${MESSAGES.welcome.labels.inboxTitle}</h3><div id="officialChats" class="private-messages-admin-list"></div><div id="officialThread" class="private-messages-admin-list"></div><label class="official-admin-field"><span>${MESSAGES.welcome.labels.replySend}</span><textarea id="officialReplyText" rows="2" maxlength="2000" placeholder="${MESSAGES.welcome.labels.replyPlaceholder}"></textarea></label><button type="button" class="admin-secondary-btn" id="officialReplySend">${MESSAGES.welcome.labels.replySend}</button></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><div class="private-messages-admin-list" id="privateMessagesAdminList"></div><button type="button" class="admin-secondary-btn" id="privateMessagesLoadMore" hidden></button>`;
   byId("analyticsPanel").append(panel);
   byId("privateMessagesToggle").addEventListener("click", togglePrivateMessages);
   byId("privateMessagesClear").addEventListener("click", clearPrivateMessages);
@@ -2207,6 +2330,9 @@ function createPrivateMessagesAdminPanel() {
   byId("welcomeSaveText").addEventListener("click", () => void saveWelcomeText());
   byId("welcomeSendMissing").addEventListener("click", () => void sendWelcomeToMissing());
   byId("officialReplySend").addEventListener("click", () => void sendOfficialReply());
+  const loadMoreMessages = byId("privateMessagesLoadMore");
+  loadMoreMessages.textContent = MESSAGES.welcome.labels.loadMoreMessages;
+  loadMoreMessages.addEventListener("click", () => void loadMoreAdminMessages());
 }
 
 async function loadPrivateMessagesAdmin() {
@@ -2215,7 +2341,7 @@ async function loadPrivateMessagesAdmin() {
   const message = byId("privateMessagesAdminMessage");
   const [setting, result, callsSetting, callStats, screenShareSetting, ringtoneSetting, callLogSetting, callTurnSetting, welcomeSetting, welcomeTextSetting, welcomeStats, officialChats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessagesEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminListDirectMessages),
+    supabase.rpc(RPCS.adminListDirectMessages, { p_limit: LIMITS.fetchPageSize, p_offset: 0 }),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallsEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminDirectCallStats),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallScreenShareEnabled).maybeSingle(),
@@ -2225,7 +2351,7 @@ async function loadPrivateMessagesAdmin() {
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageWelcomeEnabled).maybeSingle(),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageWelcomeText).maybeSingle(),
     supabase.rpc(RPCS.adminWelcomeStats),
-    supabase.rpc(RPCS.adminOfficialConversations),
+    fetchAllRows((from, to) => supabase.rpc(RPCS.adminOfficialConversations).range(from, to)),
   ]);
   for (const [id, row, label] of [["callScreenShareToggle", screenShareSetting, "screen share"], ["callRingtoneToggle", ringtoneSetting, "ringtone"], ["callLogToggle", callLogSetting, "call log"], ["callTurnToggle", callTurnSetting, "TURN relay"]]) {
     const button = byId(id);
@@ -2271,19 +2397,73 @@ async function loadPrivateMessagesAdmin() {
   state.textContent = enabled ? "Private messages are enabled" : "Private messages are disabled";
   toggle.textContent = enabled ? "Disable messaging" : "Enable messaging";
   toggle.dataset.enabled = String(enabled); toggle.disabled = false;
-  if (result.error) { message.textContent = `Recent messages could not be loaded: ${result.error.message}`; return; }
-  const rows = result.data ?? [];
-  message.textContent = `${rows.length} recent messages shown (up to 200).`;
-  byId("privateMessagesAdminList").replaceChildren(...rows.map((item) => {
-    const row = document.createElement("article"); row.className = "private-messages-admin-row";
-    const copy = document.createElement("div"); const meta = document.createElement("small"); meta.textContent = `${item.sender_name} · ${new Date(item.created_at).toLocaleString()}`;
-    const body = document.createElement("p"); body.textContent = item.body; copy.append(meta, body);
-    const remove = document.createElement("button"); remove.type = "button"; remove.className = "admin-secondary-btn"; remove.textContent = "Delete";
-    remove.addEventListener("click", async () => { remove.disabled = true; const { error } = await supabase.from(TABLES.directMessages).delete().eq("id", item.id); if (error) { message.textContent = `Could not delete message: ${error.message}`; remove.disabled = false; return; } void loadPrivateMessagesAdmin(); });
-    row.append(copy, remove); return row;
-  }));
+  if (result.error) { message.textContent = `Messages could not be loaded: ${result.error.message}`; return; }
+  adminMessageRows = result.data ?? [];
+  adminMessageTotal = Number(adminMessageRows[0]?.total_count ?? adminMessageRows.length);
+  renderAdminMessageGroups();
 }
 
+
+let adminMessageRows = [];
+let adminMessageTotal = 0;
+// Messages sorted who-to-who: one dropdown per conversation,
+// newest conversation first, messages oldest-to-newest inside.
+function renderAdminMessageGroups() {
+  const host = byId("privateMessagesAdminList");
+  const message = byId("privateMessagesAdminMessage");
+  if (!host) return;
+  const groups = new Map();
+  adminMessageRows.forEach((item) => {
+    if (!groups.has(item.conversation_id)) {
+      groups.set(item.conversation_id, {
+        pair: [item.sender_name, item.recipient_name].sort().join(" ↔ "),
+        latest: item.created_at,
+        rows: [],
+      });
+    }
+    const group = groups.get(item.conversation_id);
+    group.rows.push(item);
+    if (item.created_at > group.latest) group.latest = item.created_at;
+  });
+  const sorted = [...groups.values()].sort((a, b) => b.latest.localeCompare(a.latest));
+  host.replaceChildren(...sorted.map((group) => {
+    const details = document.createElement("details");
+    details.className = "admin-collapsible admin-conversation-group";
+    const summary = document.createElement("summary");
+    summary.textContent = `${group.pair} · ${group.rows.length} message${group.rows.length === 1 ? "" : "s"} · ${new Date(group.latest).toLocaleString()}`;
+    details.append(summary);
+    [...group.rows].reverse().forEach((item) => {
+      const row = document.createElement("article"); row.className = "private-messages-admin-row";
+      const copy = document.createElement("div"); const meta = document.createElement("small");
+      meta.textContent = `${item.sender_name} → ${item.recipient_name} · ${new Date(item.created_at).toLocaleString()}`;
+      const body = document.createElement("p"); body.textContent = item.body; copy.append(meta, body);
+      const remove = document.createElement("button"); remove.type = "button"; remove.className = "admin-secondary-btn"; remove.textContent = "Delete";
+      remove.addEventListener("click", async () => { remove.disabled = true; const { error } = await supabase.from(TABLES.directMessages).delete().eq("id", item.id); if (error) { if (message) message.textContent = `Could not delete message: ${error.message}`; remove.disabled = false; return; } void loadPrivateMessagesAdmin(); });
+      row.append(copy, remove); details.append(row);
+    });
+    return details;
+  }));
+  if (message) message.textContent = `Showing ${adminMessageRows.length} of ${adminMessageTotal} messages in ${sorted.length} conversations.`;
+  const loadMore = byId("privateMessagesLoadMore");
+  if (loadMore) loadMore.hidden = adminMessageRows.length >= adminMessageTotal;
+}
+async function loadMoreAdminMessages() {
+  const button = byId("privateMessagesLoadMore");
+  if (button) button.disabled = true;
+  const { data, error } = await supabase.rpc(RPCS.adminListDirectMessages, {
+    p_limit: LIMITS.fetchPageSize,
+    p_offset: adminMessageRows.length,
+  });
+  if (button) button.disabled = false;
+  if (error) {
+    const message = byId("privateMessagesAdminMessage");
+    if (message) message.textContent = `More messages could not be loaded: ${error.message}`;
+    return;
+  }
+  adminMessageRows = [...adminMessageRows, ...(data ?? [])];
+  adminMessageTotal = Number(data?.[0]?.total_count ?? adminMessageTotal);
+  renderAdminMessageGroups();
+}
 
 function renderOfficialChats(allRows) {
   const host = byId("officialChats");
@@ -2322,7 +2502,19 @@ async function loadOfficialThread(conversationId) {
   selectedOfficialConversationId = conversationId;
   const host = byId("officialThread");
   const message = byId("privateMessagesAdminMessage");
-  const { data, error } = await supabase.rpc(RPCS.adminOfficialMessages, { p_conversation_id: conversationId });
+  const rows = [];
+  let error = null;
+  for (let offset = 0; ; offset += LIMITS.fetchPageSize) {
+    const page = await supabase.rpc(RPCS.adminOfficialMessages, {
+      p_conversation_id: conversationId,
+      p_limit: LIMITS.fetchPageSize,
+      p_offset: offset,
+    });
+    if (page.error) { error = page.error; break; }
+    rows.push(...(page.data ?? []));
+    if (!page.data || page.data.length < LIMITS.fetchPageSize) break;
+  }
+  const data = rows;
   if (error) { if (message) message.textContent = `Official chat could not be loaded: ${error.message}`; return; }
   if (host) {
     host.replaceChildren(...(data ?? []).map((row) => {
@@ -2335,6 +2527,25 @@ async function loadOfficialThread(conversationId) {
       body.textContent = row.deleted_at ? "Message deleted" : row.body;
       copy.append(meta, body);
       item.append(copy);
+      if (row.is_official && !row.deleted_at) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "admin-secondary-btn";
+        remove.textContent = MESSAGES.welcome.labels.deleteMessage;
+        remove.addEventListener("click", async () => {
+          if (!window.confirm(MESSAGES.welcome.labels.deleteConfirm)) return;
+          remove.disabled = true;
+          const { data: deleted, error } = await supabase.rpc(RPCS.deleteOfficialMessage, { p_message_id: row.id });
+          if (error || deleted !== true) {
+            if (message) message.textContent = `${MESSAGES.welcome.labels.deleteFailed}${error ? `: ${error.message}` : "."}`;
+            remove.disabled = false;
+            return;
+          }
+          if (message) message.textContent = MESSAGES.welcome.labels.deleted;
+          await loadOfficialThread(conversationId);
+        });
+        item.append(remove);
+      }
       return item;
     }));
   }
@@ -2520,9 +2731,9 @@ async function saveAcademicDate(event) {
 async function loadAcademicDatesAdmin() {
   const tbody = byId("academicDateRows");
   if (!tbody) return;
-  const { data, error } = await supabase.from(TABLES.academicDates)
+  const { data, error } = await fetchAllRows((from, to) => supabase.from(TABLES.academicDates)
     .select("id, title, starts_on, ends_on, date_type, details, source_url")
-    .order("starts_on").order("title");
+    .order("starts_on").order("title").range(from, to));
   if (error) {
     tbody.innerHTML = `<tr><td colspan="5">Could not load dates: ${escapeHtml(error.message)}</td></tr>`;
     return;
@@ -2636,14 +2847,6 @@ function createVisibilityPanel() {
   });
 
   byId("pageNoticesForm").addEventListener("submit", savePageNotices);
-  addSubpageChips(panel, [["pages","Page access"],["notices","Page notices"],["features","Split & Home"]], (page) => {
-    panel.querySelector(".admin-data-actions").hidden = page !== "pages";
-    panel.querySelector(".section-visibility-list").hidden = page !== "pages";
-    panel.querySelector(".section-visibility-message").hidden = page !== "pages";
-    byId("pageNoticesForm").hidden = page !== "notices";
-    panel.querySelectorAll(".feature-admin").forEach((el) => { el.hidden = page !== "features"; });
-    panel.dataset.subpage = page;
-  });
   return panel;
 }
 
@@ -2865,22 +3068,6 @@ async function saveOrder() {
 // --- Settings, Profiles Policy & System Health ---
 
 
-// Sub-page chips: show one group at a time inside long panels.
-function addSubpageChips(panel, items, apply) {
-  if (!panel || panel.querySelector(".admin-subpage-chips")) return;
-  const chips = document.createElement("div");
-  chips.className = "admin-subpage-chips";
-  chips.innerHTML = items.map(([id, label], i) => `<button type="button" data-subpage="${id}" class="${i === 0 ? "is-active" : ""}">${label}</button>`).join("");
-  panel.querySelector(".admin-panel-heading")?.after(chips);
-  chips.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-subpage]");
-    if (!button) return;
-    chips.querySelectorAll("[data-subpage]").forEach((b) => b.classList.toggle("is-active", b === button));
-    apply(button.dataset.subpage);
-  });
-  apply(items[0][0]);
-}
-
 function createSettingsPanel() {
   const panel = document.createElement("section");
   panel.id = "settingsAdminPanel";
@@ -2927,7 +3114,7 @@ function createSettingsPanel() {
         <div class="settings-group-heading"><h3>Private message controls</h3><p>Set chat history, editing, attachment limits, and the message tools available to students. The master private-messages switch remains in the Messages admin section.</p></div>
         <div class="settings-fields">
           <label for="messageRetentionDaysSetting">Message retention (days)<input id="messageRetentionDaysSetting" type="number" min="1" max="3650" step="1" required><small>Older messages are removed by the scheduled retention cleanup.</small></label>
-          <label for="messageHistoryPageSizeSetting">Messages loaded per page<input id="messageHistoryPageSizeSetting" type="number" min="10" max="200" step="1" required></label>
+          <label for="messageHistoryPageSizeSetting">Messages loaded per page<input id="messageHistoryPageSizeSetting" type="number" min="10" step="1" required></label>
           <label for="messageEditWindowSetting">Message edit window (minutes)<input id="messageEditWindowSetting" type="number" min="1" max="1440" step="1" required></label>
           <label for="messageAttachmentMaxMbSetting">Maximum attachment size (MiB)<input id="messageAttachmentMaxMbSetting" type="number" min="0.1" max="1024" step="0.1" required></label>
           <label for="messageAttachmentCountSetting">Maximum attachments per message<input id="messageAttachmentCountSetting" type="number" min="1" max="20" step="1" required></label>
@@ -3008,14 +3195,6 @@ function createSettingsPanel() {
     </section>
   `;
   byId("analyticsPanel").append(panel);
-  const settingsGroups = [...panel.querySelectorAll(".settings-group")];
-  const settingsPages = [["identity","Site identity"],["profiles","Profiles"],["messages","Message controls"],["announcement","Announcement"],["push","Push"],["health","Health"]];
-  settingsGroups.forEach((group, i) => { group.dataset.settingsPage = settingsPages[i]?.[0] || ""; });
-  addSubpageChips(panel, settingsPages, (page) => {
-    settingsGroups.forEach((group) => { group.hidden = group.dataset.settingsPage !== page; });
-    const actions = panel.querySelector(".settings-admin-actions");
-    if (actions) actions.hidden = page === "health";
-  });
   byId("siteSettingsForm").addEventListener("submit", saveSettings);
   bindToggleButtons(panel);
   byId("sendPushBroadcast")?.addEventListener("click", async (event) => {
@@ -3045,7 +3224,7 @@ function createSettingsPanel() {
     list.innerHTML = "<p class=\"push-subscribers-empty\">Loading opted-in people…</p>";
     // RPC, not /api/push: listing needs no server secrets and must work
     // on whichever host served Admin (the API route is Vercel-only).
-    const { data: result, error } = await supabase.rpc(RPCS.adminListPushSubscriptions);
+    const { data: result, error } = await fetchAllRows((from, to) => supabase.rpc(RPCS.adminListPushSubscriptions).range(from, to));
     if (error || !result) {
       status.textContent = error?.message || "Could not load push subscriptions.";
       count.textContent = "—";
@@ -3232,7 +3411,7 @@ async function saveSettings(event) {
     attachmentTypes: byId("messageAttachmentTypesSetting").value.split(",").map((type) => type.trim()).filter(Boolean),
   };
   if (!Number.isInteger(messageSettings.retentionDays) || messageSettings.retentionDays < 1 || messageSettings.retentionDays > 3650
-    || !Number.isInteger(messageSettings.historyPageSize) || messageSettings.historyPageSize < 10 || messageSettings.historyPageSize > 200
+    || !Number.isInteger(messageSettings.historyPageSize) || messageSettings.historyPageSize < 10
     || !Number.isInteger(messageSettings.editWindowMinutes) || messageSettings.editWindowMinutes < 1 || messageSettings.editWindowMinutes > 1440
     || !Number.isFinite(messageSettings.attachmentMaxBytes) || messageSettings.attachmentMaxBytes < 104858
     || !Number.isInteger(messageSettings.attachmentCount) || messageSettings.attachmentCount < 1 || messageSettings.attachmentCount > 20
@@ -3304,7 +3483,7 @@ async function runHealthCheck() {
     ["Academic dates", () => supabase.from(TABLES.academicDates).select("id").limit(1)],
     ["Lost & Found", () => supabase.from(TABLES.lostFoundItems).select("id").limit(1)],
     ["Access logs", () => supabase.rpc(RPCS.adminListAccessLogs, { p_limit: 1 })],
-    ["Push subscriptions", () => supabase.rpc(RPCS.adminListPushSubscriptions)],
+    ["Push subscriptions", () => fetchAllRows((from, to) => supabase.rpc(RPCS.adminListPushSubscriptions).range(from, to))],
   ];
   const results = await Promise.all(
     checks.map(async ([label, run]) => {
@@ -3390,6 +3569,7 @@ async function initializeAdmin() {
   createCustomisationPanel();
   createOrderPanel();
   createSettingsPanel();
+  splitMixedAdminPanels();
 
   let savedSection = "traffic";
   try {
