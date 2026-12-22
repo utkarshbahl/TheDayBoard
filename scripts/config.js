@@ -48,6 +48,8 @@ export const RPCS = {
   adminResetPushSubscriptions: "admin_reset_push_subscriptions",
   adminAppDownloadStats: "admin_app_download_stats",
   adminSiteCounts: "admin_site_counts",
+  adminOnlineUsers: "admin_online_users",
+  touchUserPresence: "touch_user_presence",
   adminSetUserRole: "admin_set_user_role",
   adminUpdateUserProfile: "admin_update_user_profile",
   adminWallpaperThemeStats: "admin_wallpaper_theme_stats",
@@ -650,10 +652,10 @@ export const TIMEOUTS = {
   navStaggerMs: 45, navStaggerCapMs: 225,
 };
 export const PRESENCE = {
-  heartbeatMs: 30 * 1000,
-  onlineWindowMs: 90 * 1000,
-  refreshMs: 30 * 1000,
-  labels: { online: "Online", offline: "Offline" },
+  heartbeatMs: 20 * 1000,
+  onlineWindowMs: 120 * 1000,
+  refreshMs: 15 * 1000,
+  labels: { online: "Online", offline: "Offline", onlineList: "Online now", onlineEmpty: "Nobody online right now." },
 };
 export const CODING = {
   statsCacheMs: 15 * 60 * 1000,

@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-coding352";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-coding352";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-presence353";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-presence353";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-coding352";
+} from "./site-sections.js?v=20261222-presence353";
 import {
   getInitials,
   identityLabel,
@@ -16,12 +16,13 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-coding352";
-import "./brand.js?v=20261222-coding352";
-import "./ui-polish.js?v=20261222-coding352";
-import "./traffic.js?v=20261222-coding352";
-import { APP_DOWNLOAD, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, THEME, resolveInitialTheme } from "./config.js";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-coding352";
+} from "./profile-utils.js?v=20261222-presence353";
+import "./brand.js?v=20261222-presence353";
+import "./ui-polish.js?v=20261222-presence353";
+import "./traffic.js?v=20261222-presence353";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, THEME, resolveInitialTheme } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261222-presence353";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-presence353";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -693,12 +694,13 @@ async function loadOverviewData() {
 }
 
 async function loadPulseSummary() {
-  const [laundryResult, usersResult, visibilityResult, settingsResult, countsResult] = await Promise.allSettled([
+  const [laundryResult, usersResult, visibilityResult, settingsResult, countsResult, onlineResult] = await Promise.allSettled([
     supabase.from(TABLES.laundryStatus).select("ready_token, updated_at").eq("id", 1).maybeSingle(),
     supabase.rpc(RPCS.adminListUsers),
     supabase.from(TABLES.sectionVisibility).select("section_key, is_public"),
     supabase.from(TABLES.siteSettings).select("key, value").in("key", [SITE_SETTING_KEYS.announcementText, SITE_SETTING_KEYS.announcementVisible, SITE_SETTING_KEYS.themeEnabled]),
     supabase.rpc(RPCS.adminSiteCounts),
+    supabase.rpc(RPCS.adminOnlineUsers),
   ]);
 
   if (countsResult.status === "fulfilled" && !countsResult.value.error && countsResult.value.data) {
@@ -707,6 +709,18 @@ async function loadPulseSummary() {
     if (host) host.innerHTML = statCards(APP_DOWNLOAD.adminCounts.map(([key, label]) => [label, counts[key] ?? 0]));
     const apkCount = byId("androidDownloadCount");
     if (apkCount) apkCount.textContent = `${APP_DOWNLOAD.downloadCountLabel}: ${counts.androidDownloads ?? counts.appDownloads ?? 0}`;
+  }
+
+  if (onlineResult.status === "fulfilled" && !onlineResult.value.error) {
+    const host = byId("adminOnlineUsers");
+    const onlineUsers = onlineResult.value.data ?? [];
+    if (host) {
+      host.innerHTML = `<h3 class="admin-subheading">${escapeHtml(PRESENCE.labels.onlineList)} (${onlineUsers.length})</h3>` +
+        (onlineUsers.length
+          ? `<div class="admin-chip-row">${onlineUsers.map((person) =>
+              `<span class="access-log-path">${person.username ? `@${escapeHtml(person.username)}` : escapeHtml(person.display_name || "Student")}</span>`).join("")}</div>`
+          : `<p class="analytics-subtitle">${escapeHtml(PRESENCE.labels.onlineEmpty)}</p>`);
+    }
   }
 
   if (laundryResult.status === "fulfilled" && laundryResult.value.data) {
@@ -3241,6 +3255,7 @@ async function initializeAdmin() {
 }
 
 supabase.auth.onAuthStateChange((event, session) => {
+  if (session) startPresenceHeartbeat(supabase, session); else stopPresenceHeartbeat();
   if (session && (event === "INITIAL_SESSION" || event === "SIGNED_IN")) void initializeAdmin();
   if (!session && event === "SIGNED_OUT") showLogin();
 });

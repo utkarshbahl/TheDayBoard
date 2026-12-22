@@ -1,10 +1,11 @@
 import { TABLES, STORAGE_KEYS, ROLES } from "./config.js";
 import { supabase } from "./supabase.js";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261222-coding352";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-coding352";
-import "./brand.js?v=20261222-coding352";
-import "./ui-polish.js?v=20261222-coding352";
-import "./traffic.js?v=20261222-coding352";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261222-presence353";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261222-presence353";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-presence353";
+import "./brand.js?v=20261222-presence353";
+import "./ui-polish.js?v=20261222-presence353";
+import "./traffic.js?v=20261222-presence353";
 
 const byId = (id) => document.getElementById(id);
 void loadSiteCustomisation(supabase);
@@ -135,7 +136,8 @@ byId("signOut").addEventListener("click", async () => {
   location.reload();
 });
 
-supabase.auth.onAuthStateChange((event) => {
+supabase.auth.onAuthStateChange((event, session) => {
+  if (session) startPresenceHeartbeat(supabase, session); else stopPresenceHeartbeat();
   if (event === "SIGNED_OUT") showLoginPanel();
 });
 

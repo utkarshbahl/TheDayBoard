@@ -1,10 +1,10 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-coding352";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-coding352";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-presence353";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-presence353";
 import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isOnlineAt } from "./presence.js?v=20261222-coding352";
-import { ensureUsername } from "./username-gate.js?v=20261222-coding352";
-import { initMessageCalls } from "./message-calls.js?v=20261222-coding352";
+import { fetchPresence, isOnlineAt } from "./presence.js?v=20261222-presence353";
+import { ensureUsername } from "./username-gate.js?v=20261222-presence353";
+import { initMessageCalls } from "./message-calls.js?v=20261222-presence353";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -501,13 +501,22 @@ if (list) {
     }
     void loadConversations(false);
   };
+  // Last known presence per peer, so a conversation-list rebuild (30s
+  // poll) paints the real status immediately instead of resetting every
+  // row to Offline until the next presence refresh.
+  const presenceCache = new Map();
+  const applyPresence = (element, lastSeenAt) => {
+    const online = isOnlineAt(lastSeenAt);
+    element.classList.toggle("is-online", online);
+    element.classList.toggle("is-offline", !online);
+    element.innerHTML = `<span class="presence-dot" aria-hidden="true"></span>${online ? PRESENCE.labels.online : PRESENCE.labels.offline}`;
+  };
   const refreshPresence = async () => {
     const presence = await fetchPresence(supabase, conversations.map((item) => item.peer_id));
+    if (!presence) return;
+    presence.forEach((lastSeenAt, peerId) => presenceCache.set(peerId, lastSeenAt));
     list.querySelectorAll(".presence-status").forEach((element) => {
-      const online = isOnlineAt(presence.get(element.dataset.peerId));
-      element.classList.toggle("is-online", online);
-      element.classList.toggle("is-offline", !online);
-      element.innerHTML = `<span class="presence-dot" aria-hidden="true"></span>${online ? PRESENCE.labels.online : PRESENCE.labels.offline}`;
+      applyPresence(element, presenceCache.get(element.dataset.peerId));
     });
   };
   const loadConversations = async (refreshThread = true) => {
@@ -572,7 +581,7 @@ if (list) {
       const presenceStatus = document.createElement("span");
       presenceStatus.className = "presence-status is-offline";
       presenceStatus.dataset.peerId = conversation.peer_id || "";
-      presenceStatus.innerHTML = `<span class="presence-dot" aria-hidden="true"></span>${PRESENCE.labels.offline}`;
+      applyPresence(presenceStatus, presenceCache.get(conversation.peer_id));
       const nameLine = document.createElement("span"); nameLine.className = "conversation-name-line";
       nameLine.append(name, presenceStatus);
       const unreadCount = Number(conversation.unread_count) || 0;
@@ -626,6 +635,7 @@ if (list) {
     syncMobileView();
     if (!currentId) { body.value = ""; selectedAttachments = []; renderAttachmentChips(); }
     if (refreshThread) void renderThread();
+    void refreshPresence();
   };
   const setMessageReceipt = (bubble, isRead) => {
     if (!bubble.classList.contains("is-mine") || bubble.dataset.pending === "true") return;
