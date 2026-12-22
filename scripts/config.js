@@ -322,7 +322,7 @@ export const CUSTOMISATION_GROUPS = [
   { id: "width", section: "Shape & layout", label: "Content width", hint: "How wide pages stretch on big screens.", options: [
     { id: "narrow", label: "Narrow" }, { id: "default", label: "Default" },
     { id: "wide", label: "Wide" } ] },
-  { id: "spacing", section: "Shape & layout", label: "Spacing", hint: "How much room cards and sections get.", options: [
+  { id: "spacing", section: "Shape & layout", label: "Spacing", hint: "Every gap, margin and padding on the site, together.", options: [
     { id: "compact", label: "Compact" }, { id: "default", label: "Default" },
     { id: "comfy", label: "Comfy" } ] },
   { id: "text", section: "Shape & layout", label: "Text size", hint: "Bigger or smaller words across the site.", options: [
@@ -723,6 +723,7 @@ export const LIMITS = {
   accessLogExportBatchSize: 500, messageToastsMax: 3,
   pinnedServicesMax: 5,
   toastPreviewChars: 240, navStaggerSteps: 6, tooltipFlipPx: 115,
+  tooltipGapPx: 8, tooltipEdgePx: 8, tooltipHalfPadPx: 10,
   lostFoundPhotoMaxBytes: 2 * 1024 * 1024,
   leetcodeCacheSeconds: 900, leetcodeBatchMax: 100, leetcodeStaleSeconds: 3600,
   // maxlength for Admin/curriculum form fields (template attributes).

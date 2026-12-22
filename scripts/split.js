@@ -7,10 +7,10 @@
 // (supabase-migration-split-shared.sql) so every participant sees
 // them on their own account, with shared settlements to match.
 // Until those migrations are run, everything falls back to local.
-import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261222-adminheadings358";
+import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261222-spacing359";
 import { TABLES, STORAGE_KEYS, RPCS, CHANNELS, SITE_SETTING_KEYS, TIMEOUTS } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261222-adminheadings358";
-import { ensureUsername } from "./username-gate.js?v=20261222-adminheadings358";
+import { fetchAllRows } from "./helpers.js?v=20261222-spacing359";
+import { ensureUsername } from "./username-gate.js?v=20261222-spacing359";
 
 const STORAGE_KEY = STORAGE_KEYS.splitSpend;
 

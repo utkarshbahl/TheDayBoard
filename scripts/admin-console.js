@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-adminheadings358";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-adminheadings358";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-spacing359";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-spacing359";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-adminheadings358";
+} from "./site-sections.js?v=20261222-spacing359";
 import {
   getInitials,
   identityLabel,
@@ -16,14 +16,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-adminheadings358";
-import "./brand.js?v=20261222-adminheadings358";
-import "./ui-polish.js?v=20261222-adminheadings358";
-import "./traffic.js?v=20261222-adminheadings358";
+} from "./profile-utils.js?v=20261222-spacing359";
+import "./brand.js?v=20261222-spacing359";
+import "./ui-polish.js?v=20261222-spacing359";
+import "./traffic.js?v=20261222-spacing359";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, THEME, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-adminheadings358";
-import { fetchAllRows } from "./helpers.js?v=20261222-adminheadings358";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-adminheadings358";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-spacing359";
+import { fetchAllRows } from "./helpers.js?v=20261222-spacing359";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-spacing359";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -975,7 +975,7 @@ function createUsersPanel() {
         <button type="button" class="users-filter-tab" data-user-filter="missing-handle">No @username</button>
         <button type="button" class="users-filter-tab" data-user-filter="disabled">Disabled</button>
       </div>
-      <div class="admin-data-actions" style="margin:0">
+      <div class="admin-data-actions admin-flush">
         <button type="button" id="refreshUsers">Refresh</button>
         <button type="button" id="exportUsers">Export CSV</button>
       </div>
@@ -1924,12 +1924,12 @@ function createLaundryPanel() {
         <span class="pulse-kicker">SUPABASE READY TOKEN</span>
         <strong id="adminLaundryToken">—</strong>
         <small id="adminLaundryUpdated">Loading...</small>
-        <small id="adminLaundryFirebase" style="margin-top:var(--size-8)">Public board: checking...</small>
+        <small id="adminLaundryFirebase" class="admin-stack-sm">Public board: checking...</small>
       </div>
       <form id="laundryAdminForm" class="laundry-admin-controls-card">
         <div>
           <span class="pulse-kicker">QUICK ADJUST</span>
-          <div class="laundry-quick-steps" style="margin-top:var(--size-8)">
+          <div class="laundry-quick-steps admin-stack-sm">
             <button type="button" class="laundry-step-btn" data-token-delta="-5">-5</button>
             <button type="button" class="laundry-step-btn" data-token-delta="-1">-1</button>
             <button type="button" class="laundry-step-btn" data-token-delta="1">+1</button>
@@ -1943,7 +1943,7 @@ function createLaundryPanel() {
         <label>Optional Laundry page notice
           <input id="adminLaundryNotice" type="text" maxlength="${LIMITS.fieldMax.notice}" placeholder="e.g. Counter closed 2–3 PM for lunch">
         </label>
-        <div class="settings-admin-actions" style="margin-top:var(--size-4)">
+        <div class="settings-admin-actions admin-stack-xs">
           <button type="submit" id="adminLaundrySave" class="admin-primary-btn">Update laundry board</button>
           <p id="adminLaundryMessage" class="settings-admin-message" role="status"></p>
         </div>
@@ -2932,7 +2932,7 @@ function createSettingsPanel() {
           <label for="messageEditWindowSetting">Message edit window (minutes)<input id="messageEditWindowSetting" type="number" min="1" max="1440" step="1" required></label>
           <label for="messageAttachmentMaxMbSetting">Maximum attachment size (MiB)<input id="messageAttachmentMaxMbSetting" type="number" min="0.1" max="1024" step="0.1" required></label>
           <label for="messageAttachmentCountSetting">Maximum attachments per message<input id="messageAttachmentCountSetting" type="number" min="1" max="20" step="1" required></label>
-          <label for="messageAttachmentTypesSetting" style="grid-column:1 / -1">Allowed attachment MIME types<input id="messageAttachmentTypesSetting" type="text" maxlength="${LIMITS.fieldMax.details}" required><small>Comma-separated MIME types, for example image/jpeg, image/png, application/pdf.</small></label>
+          <label for="messageAttachmentTypesSetting" class="admin-span-all">Allowed attachment MIME types<input id="messageAttachmentTypesSetting" type="text" maxlength="${LIMITS.fieldMax.details}" required><small>Comma-separated MIME types, for example image/jpeg, image/png, application/pdf.</small></label>
           <label for="messageAttachmentUrlTtlSetting">Attachment link lifetime (seconds)<input id="messageAttachmentUrlTtlSetting" type="number" min="300" max="604800" step="1" required></label>
           <label class="settings-toggle-card"><input id="messageAttachmentsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageAttachmentsEnabledSetting">Attachments</button><span><strong>Allow message attachments</strong><small>Existing attachments remain viewable when turned off.</small></span></label>
           <label class="settings-toggle-card"><input id="messageRepliesEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageRepliesEnabledSetting">Replies</button><span><strong>Allow replies to messages</strong></span></label>
@@ -2948,7 +2948,7 @@ function createSettingsPanel() {
 
       <section class="settings-group">
         <div class="settings-fields">
-          <label for="announcementTextSetting" style="grid-column:1 / -1">Message<input id="announcementTextSetting" name="announcement_text" maxlength="${LIMITS.fieldMax.announcement}" placeholder="Optional message for every visitor"></label>
+          <label for="announcementTextSetting" class="admin-span-all">Message<input id="announcementTextSetting" name="announcement_text" maxlength="${LIMITS.fieldMax.announcement}" placeholder="Optional message for every visitor"></label>
           <label for="announcementLinkSetting">Link<input id="announcementLinkSetting" name="announcement_link" maxlength="${LIMITS.fieldMax.link}" placeholder="/laundry or https://..."></label>
           <label for="announcementExpiresSetting">Expires<input id="announcementExpiresSetting" name="announcement_expires" type="datetime-local"><small id="announcementExpiryStatus" class="announcement-expiry-status">Leave blank to keep it live until you turn it off.</small></label>
           <label class="settings-toggle-card">
@@ -2973,11 +2973,11 @@ function createSettingsPanel() {
             <span><strong>Enable push notifications for everyone</strong><small>Turning this off stops new notifications across all devices. Existing subscriptions remain saved.</small></span>
           </label>
         </div>
-        <div class="settings-fields" style="margin-top:var(--size-14)">
+        <div class="settings-fields admin-stack">
           <label for="pushBroadcastTitle">Send an update to subscribed devices<input id="pushBroadcastTitle" maxlength="${LIMITS.fieldMax.name}" placeholder="Update from TheDayBoard"></label>
           <label for="pushBroadcastUrl">Open this page<input id="pushBroadcastUrl" maxlength="${LIMITS.fieldMax.link}" value="/"></label>
-          <label for="pushBroadcastMessage" style="grid-column:1 / -1">Notification message<input id="pushBroadcastMessage" maxlength="${LIMITS.fieldMax.notice}" placeholder="Write a short update"></label>
-          <div class="settings-admin-actions" style="grid-column:1 / -1;margin-top:0"><button type="button" id="sendPushBroadcast" class="admin-secondary-btn">Send push update</button><p id="pushBroadcastStatus" class="settings-admin-message" role="status"></p></div>
+          <label for="pushBroadcastMessage" class="admin-span-all">Notification message<input id="pushBroadcastMessage" maxlength="${LIMITS.fieldMax.notice}" placeholder="Write a short update"></label>
+          <div class="settings-admin-actions admin-span-all admin-flush-top"><button type="button" id="sendPushBroadcast" class="admin-secondary-btn">Send push update</button><p id="pushBroadcastStatus" class="settings-admin-message" role="status"></p></div>
         </div>
         <div class="push-subscriber-toolbar">
           <button type="button" id="refreshPushSubscribers" class="admin-secondary-btn">Refresh opted-in people</button>
@@ -2994,7 +2994,7 @@ function createSettingsPanel() {
       </div>
     </form>
 
-    <section class="settings-group" style="margin-top:var(--size-20)">
+    <section class="settings-group admin-stack-lg">
       <div class="admin-data-actions">
         <button type="button" id="runHealthCheckBtn">Run health check</button>
         <button type="button" id="clearBrowserCachesBtn">Clear local caches</button>

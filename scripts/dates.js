@@ -1,5 +1,5 @@
 import { TABLES, TIMEOUTS, LIMITS } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261222-adminheadings358";
+import { fetchAllRows } from "./helpers.js?v=20261222-spacing359";
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 
@@ -61,9 +61,9 @@ function showDateTooltip(cell) {
   const rect = cell.getBoundingClientRect();
   const below = rect.top < LIMITS.tooltipFlipPx;
   dateTooltip.classList.toggle("is-below", below);
-  const halfWidth = Math.min(dateTooltip.offsetWidth / 2 + 10, innerWidth / 2 - 8);
+  const halfWidth = Math.min(dateTooltip.offsetWidth / 2 + LIMITS.tooltipHalfPadPx, innerWidth / 2 - LIMITS.tooltipEdgePx);
   dateTooltip.style.left = `${Math.max(halfWidth, Math.min(innerWidth - halfWidth, rect.left + rect.width / 2))}px`;
-  dateTooltip.style.top = `${below ? rect.bottom + 8 : rect.top - 8}px`;
+  dateTooltip.style.top = `${below ? rect.bottom + LIMITS.tooltipGapPx : rect.top - LIMITS.tooltipGapPx}px`;
 }
 
 function hideDateTooltip() {

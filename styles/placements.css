@@ -1,46 +1,46 @@
 .placements-page {
-  padding-top: var(--size-38);
-  padding-bottom: var(--size-84);
+  padding-top:calc(var(--size-38) * var(--spacing-scale));
+  padding-bottom:calc(var(--size-84) * var(--spacing-scale));
 }
 
 .placements-heading {
   width:100%;max-width:none;
-  margin-bottom: var(--size-26);
+  margin-bottom:calc(var(--size-26) * var(--spacing-scale));
 }
 
 .placements-heading .section-kicker {
-  margin-bottom: var(--space-2);
+  margin-bottom:var(--space-2);
   font-size: var(--text-xs);
 }
 
 .placements-heading h1 {
-  margin: var(--space-2) 0;
+  margin:var(--space-2) 0;
   font-size:var(--page-title-size);
   letter-spacing:var(--page-title-tracking);
   line-height:var(--page-title-leading);
 }
 
 .placements-heading > p:not(.section-kicker) {
-  margin: 0;
+  margin:0;
   color: var(--muted);
   font-size:var(--page-subtitle-size);
   line-height:var(--page-subtitle-leading);
 }
 
 .placements-updated {
-  margin-top: var(--size-10) !important;
+  margin-top:calc(var(--size-10) * var(--spacing-scale)) !important;
   font: var(--text-10) var(--font-mono) !important;
 }
 
 .placement-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-3);
-  margin-top: var(--size-30);
+  gap:var(--space-3);
+  margin-top:calc(var(--size-30) * var(--spacing-scale));
 }
 
 .placement-stat {
-  padding: var(--size-18);
+  padding:calc(var(--size-18) * var(--spacing-scale));
   border: var(--border-width) solid var(--glass-border);
   border-radius: var(--radius-16);
   background: var(--glass-fill);
@@ -58,7 +58,7 @@
 
 .placement-stat strong {
   display: block;
-  margin-top: var(--size-10);
+  margin-top:calc(var(--size-10) * var(--spacing-scale));
   font: var(--weight-bold) var(--text-28)/var(--leading-1-1) var(--font-mono);
   letter-spacing: var(--tracking-n1-5);
 }
@@ -67,9 +67,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: var(--space-3);
-  margin-top: var(--size-28);
-  padding: var(--size-18);
+  gap:var(--space-3);
+  margin-top:calc(var(--size-28) * var(--spacing-scale));
+  padding:calc(var(--size-18) * var(--spacing-scale));
   border: var(--border-width) solid var(--glass-border);
   border-radius: var(--radius-16);
   background: var(--glass-fill);
@@ -80,7 +80,7 @@
 
 .placement-toolbar label {
   display: grid;
-  gap: var(--size-6);
+  gap:calc(var(--size-6) * var(--spacing-scale));
   color: var(--muted);
   font: var(--weight-extrabold) var(--text-10) var(--font-mono);
   letter-spacing: var(--tracking-p0-7);
@@ -90,7 +90,7 @@
 .placement-toolbar select {
   min-width: var(--size-155);
   min-height: var(--size-40);
-  padding: var(--size-9) var(--space-3);
+  padding:calc(var(--size-9) * var(--spacing-scale)) var(--space-3);
   border: var(--border-width) solid var(--line);
   border-radius:var(--radius-sm);
   background: var(--glass-fill);
@@ -99,7 +99,7 @@
 }
 
 .placement-toolbar a {
-  margin-left: auto;
+  margin-left:auto;
   color: var(--ink);
   font-size: var(--text-base);
   font-weight: var(--weight-extrabold);
@@ -108,16 +108,16 @@
 
 .placement-list {
   display: grid;
-  gap: var(--size-10);
-  margin-top: var(--space-4);
+  gap:calc(var(--size-10) * var(--spacing-scale));
+  margin-top:var(--space-4);
 }
 
 .placement-record {
   display: grid;
   grid-template-columns: minmax(var(--size-180), 1.2fr) minmax(var(--size-150), 1fr) repeat(3, minmax(var(--size-85), .55fr));
-  gap: var(--size-15);
+  gap:calc(var(--size-15) * var(--spacing-scale));
   align-items: center;
-  padding: var(--size-17) var(--size-18);
+  padding:calc(var(--size-17) * var(--spacing-scale)) calc(var(--size-18) * var(--spacing-scale));
   border: var(--border-width) solid var(--glass-border);
   border-radius:var(--radius-md);
   background: var(--glass-fill);
@@ -128,7 +128,7 @@
 
 .placement-company {
   display: grid;
-  gap: var(--space-1);
+  gap:var(--space-1);
 }
 
 .placement-company strong {
@@ -143,7 +143,7 @@
 
 .placement-field {
   display: grid;
-  gap: var(--space-1);
+  gap:var(--space-1);
 }
 
 .placement-field b {
@@ -153,7 +153,7 @@
 .placement-status {
   display: inline-flex;
   width: max-content;
-  padding: var(--space-1) var(--size-9);
+  padding:var(--space-1) calc(var(--size-9) * var(--spacing-scale));
   border-radius:var(--radius-pill);
   background: var(--surface-muted);
   font: var(--weight-extrabold) var(--text-10) var(--font-mono);
@@ -165,22 +165,22 @@
 }
 
 .placement-empty {
-  padding: var(--space-8);
+  padding:var(--space-8);
   text-align: center;
   color: var(--muted);
 }
 
 @media (max-width: 700px) {
   .placements-page {
-    padding-top: var(--size-28);
-    padding-bottom: var(--size-60);
+    padding-top:calc(var(--size-28) * var(--spacing-scale));
+    padding-bottom:calc(var(--size-60) * var(--spacing-scale));
   }
   .placement-stats {
     grid-template-columns: repeat(2, 1fr);
-    gap: var(--size-9);
+    gap:calc(var(--size-9) * var(--spacing-scale));
   }
   .placement-stat {
-    padding: var(--size-14);
+    padding:calc(var(--size-14) * var(--spacing-scale));
   }
   .placement-stat strong {
     font-size: var(--text-22);
@@ -193,12 +193,12 @@
     width: 100%;
   }
   .placement-toolbar a {
-    margin: var(--space-1) 0 0;
+    margin:var(--space-1) 0 0;
   }
   .placement-record {
     grid-template-columns: 1fr 1fr;
-    gap: var(--space-3);
-    padding: var(--size-15);
+    gap:var(--space-3);
+    padding:calc(var(--size-15) * var(--spacing-scale));
   }
   .placement-company {
     grid-column: 1 / -1;
