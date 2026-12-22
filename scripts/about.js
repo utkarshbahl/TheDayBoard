@@ -9,12 +9,16 @@ button.textContent = APP_DOWNLOAD.androidComingSoon;
 
 try {
   const { data } = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.androidApkUrl).maybeSingle();
-  const url = String(data?.value || "").trim();
-  // Only a real hosted APK set in Admin enables the button — never fake it.
+  const url = String(data?.value || "").trim() || APP_DOWNLOAD.androidUrl;
   if (/^https:\/\/\S+$/i.test(url) || /^\/\S+$/.test(url)) {
     button.href = url;
     button.removeAttribute("aria-disabled");
     button.classList.remove("is-disabled");
     button.textContent = APP_DOWNLOAD.androidReady;
   }
-} catch { /* Coming soon stays */ }
+} catch {
+  button.href = APP_DOWNLOAD.androidUrl;
+  button.removeAttribute("aria-disabled");
+  button.classList.remove("is-disabled");
+  button.textContent = APP_DOWNLOAD.androidReady;
+}

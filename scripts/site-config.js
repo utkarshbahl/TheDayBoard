@@ -9,16 +9,16 @@ export const SITE_CONFIG = {
   name: "TheDayBoard",
   credit: "by Utkarsh & Yuvraj",
   url: typeof window !== "undefined" ? window.location.origin : "",
-  logo: "assets/thedayboard-logo-square.svg?v=20261222-about332",
-  icon: "assets/thedayboard-logo-square.svg?v=20261222-about332",
-  footerLogo: "assets/thedayboard-logo-pill.svg?v=20261222-about332",
+  logo: "assets/thedayboard-logo-square.svg?v=20261222-app333",
+  icon: "assets/thedayboard-logo-square.svg?v=20261222-app333",
+  footerLogo: "assets/thedayboard-logo-pill.svg?v=20261222-app333",
   // PWA/home-screen PNG icon. The version query is load-bearing: the
   // unversioned URL was cached immutable for a year on phones, so a new
   // logo at the same URL never showed on fresh installs. Bump the
   // version whenever the artwork changes. Static heads + manifest carry
   // the same versioned URL (absolute to the main domain, so installs
   // from the Cloudflare mirror, which has no /api routes, still work).
-  appIconVersion: "20261222-about332",
+  appIconVersion: "20261222-app333",
   // Rendered in the footer of every page, in this order.
   footerLinks: [
     { label: "Admin", href: "/admin", className: "admin-access" },

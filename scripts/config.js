@@ -167,14 +167,15 @@ export const SITE_SETTING_KEYS = {
   splitSharedEnabled: "split_shared_enabled",
   themeEnabled: "theme_enabled",
 };
-// About page app-download copy. The Android APK URL itself is an
-// Admin site setting (android_apk_url); empty = Coming soon, never fake.
+// About page app-download copy. Android APK is hosted by this site
+// (api/android-app.js); Admin android_apk_url can override the URL.
 export const APP_DOWNLOAD = {
+  androidUrl: "/api/android-app",
   androidComingSoon: "Coming soon",
   androidReady: "Download APK",
   androidNote: "The Android app runs the live website, so it updates as soon as the website does. Push notifications work after you allow them in the app.",
   iphoneSteps: ["Open this site in Safari.", "Tap Share.", "Tap Add to Home Screen, then Add."],
-  iphoneNote: "The iPhone app runs the live website and updates automatically. Allow notifications when asked for push alerts.",
+  iphoneNote: "The iPhone app runs the live website and updates automatically. Allow notifications when asked for push alerts. A native iPhone package also exists, but installing it needs a Mac with Xcode and Apple signing, so Add to Home Screen is the no-cost way.",
 };
 // Sitewide customisation (set in Admin -> Customisation; visuals live
 // in styles/tokens.css as html[data-*] token overrides).

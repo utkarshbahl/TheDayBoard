@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "me.thedayboard.www.twa",
+        "sha256_cert_fingerprints": ["08:6E:98:37:B1:11:A3:E6:AE:1E:56:A6:11:97:6B:03:29:DA:84:47:20:36:39:F9:F7:2E:31:B8:A8:6E:41:85"]
+      }
+    }]
