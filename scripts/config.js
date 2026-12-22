@@ -123,6 +123,7 @@ export const STORAGE_KEYS = {
   jamRoom: "thedayboard-jam-room-v1",
   jamMultiSpeaker: "thedayboard-jam-multi-speaker-v1",
   jamRoomState: "thedayboard-jam-room-state-v1",
+  codingStatsCache: "thedayboard-coding-stats-v1",
   // Last push subscription state synced to the server (endpoint + user +
   // laundry token), so the home page does not re-POST it on every load.
   pushSync: "thedayboard-push-sync-v1",
@@ -646,6 +647,11 @@ export const TIMEOUTS = {
   splitSyncDebounceMs: 800, laundryUpdatedTickMs: 60000, clockTickMs: 60000,
   navStaggerMs: 45, navStaggerCapMs: 225,
 };
+export const CODING = {
+  statsCacheMs: 15 * 60 * 1000,
+  codeforcesStatusGapMs: 2100,
+  requestTimeoutMs: 8000,
+};
 export const LIMITS = {
   messagePageSize: 50, searchResults: 20, accessLogPageSize: 200,
   accessLogExportBatchSize: 500, messageToastsMax: 3,
@@ -810,5 +816,5 @@ export const PROFILE = {
   maxUploadBytes: 5 * 1024 * 1024, cropStagePx: 240, exportAvatarPx: 256,
 };
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, MESSAGES, CALLS, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

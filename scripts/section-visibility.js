@@ -1,5 +1,5 @@
 import { TABLES, STORAGE_KEYS } from "./config.js";
-import { PAGE_SECTION_ROUTES as sections } from "./site-sections.js?v=20261222-compact349";
+import { PAGE_SECTION_ROUTES as sections } from "./site-sections.js?v=20261222-coding350";
 import { watchTables } from "./live-updates.js";
 
 const CACHE_KEY = STORAGE_KEYS.sectionVisibility;
