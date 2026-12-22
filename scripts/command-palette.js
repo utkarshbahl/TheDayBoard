@@ -14,6 +14,7 @@ const PAGES = [
   { title: "Games Corner", subtitle: "Typing speed, reaction time & Perfect Stop", href: "/games", kind: "Games", key: "games" },
   { title: "Jam", subtitle: "Group listening rooms, in sync", href: "/listen", kind: "Music", key: "listen" },
   { title: "People & Messages", subtitle: "Find people and message them", href: "/people", kind: "Messages", key: "people-messages" },
+  { title: "About", subtitle: "About TheDayBoard & get the app", href: "/about", kind: "Page", key: "about" },
   { title: "My Profile", subtitle: "Personalize photo, display name & @username", href: "/profile", kind: "Account" },
 ];
 

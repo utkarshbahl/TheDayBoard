@@ -129,6 +129,7 @@ export const SITE_SETTING_KEYS = {
   announcementLink: "announcement_link",
   announcementText: "announcement_text",
   announcementVisible: "announcement_visible",
+  androidApkUrl: "android_apk_url",
   busNotice: "bus_notice",
   busScheduleData: "bus_schedule_data",
   curriculumData: "curriculum_data",
@@ -165,6 +166,15 @@ export const SITE_SETTING_KEYS = {
   splitResetAt: "split_reset_at",
   splitSharedEnabled: "split_shared_enabled",
   themeEnabled: "theme_enabled",
+};
+// About page app-download copy. The Android APK URL itself is an
+// Admin site setting (android_apk_url); empty = Coming soon, never fake.
+export const APP_DOWNLOAD = {
+  androidComingSoon: "Coming soon",
+  androidReady: "Download APK",
+  androidNote: "The Android app runs the live website, so it updates as soon as the website does. Push notifications work after you allow them in the app.",
+  iphoneSteps: ["Open this site in Safari.", "Tap Share.", "Tap Add to Home Screen, then Add."],
+  iphoneNote: "The iPhone app runs the live website and updates automatically. Allow notifications when asked for push alerts.",
 };
 // Sitewide customisation (set in Admin -> Customisation; visuals live
 // in styles/tokens.css as html[data-*] token overrides).

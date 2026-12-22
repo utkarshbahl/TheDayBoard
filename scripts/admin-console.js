@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-backend330";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-backend330";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-about331";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-about331";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-backend330";
+} from "./site-sections.js?v=20261222-about331";
 import {
   getInitials,
   identityLabel,
@@ -16,12 +16,12 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-backend330";
-import "./brand.js?v=20261222-backend330";
-import "./ui-polish.js?v=20261222-backend330";
-import "./traffic.js?v=20261222-backend330";
+} from "./profile-utils.js?v=20261222-about331";
+import "./brand.js?v=20261222-about331";
+import "./ui-polish.js?v=20261222-about331";
+import "./traffic.js?v=20261222-about331";
 import { GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES } from "./config.js";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-backend330";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-about331";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -2651,6 +2651,7 @@ function createSettingsPanel() {
         <div class="settings-fields">
           <label for="siteNameSetting">Site name<input id="siteNameSetting" name="site_name" maxlength="${LIMITS.fieldMax.name}" required></label>
           <label for="siteCreditSetting">Credit or subtitle<input id="siteCreditSetting" name="site_credit" maxlength="${LIMITS.fieldMax.title}"></label>
+          <label for="androidApkUrlSetting">Android APK download URL<input id="androidApkUrlSetting" name="android_apk_url" maxlength="${LIMITS.fieldMax.link}" placeholder="https://.../thedayboard.apk"><small>Shown on About. Leave blank until the APK is hosted — About then says Coming soon.</small></label>
           <label for="defaultThemeSetting">Default theme for new visitors
             <select id="defaultThemeSetting" name="default_theme">
               <option value="light">Light (Warm Paper)</option>
@@ -2918,6 +2919,7 @@ async function loadSettings() {
       SITE_SETTING_KEYS.announcementImportant,
       SITE_SETTING_KEYS.announcementLink,
       SITE_SETTING_KEYS.announcementExpires,
+      SITE_SETTING_KEYS.androidApkUrl,
     ]);
 
   if (error) {
@@ -2946,6 +2948,7 @@ async function loadSettings() {
   byId("messageConversationDeletionEnabledSetting").checked = values.private_message_conversation_deletion_enabled !== "false";
   byId("messageInboxSearchEnabledSetting").checked = values.private_message_inbox_search_enabled !== "false";
   byId("pushNotificationsEnabledSetting").checked = values.push_notifications_enabled !== "false";
+  byId("androidApkUrlSetting").value = values.android_apk_url || "";
   byId("announcementTextSetting").value = values.announcement_text || "";
   byId("announcementLinkSetting").value = values.announcement_link || "";
   if (values.announcement_expires) {
@@ -3014,6 +3017,7 @@ async function saveSettings(event) {
     { key: SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, value: String(byId("messageConversationDeletionEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, value: String(byId("messageInboxSearchEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.pushNotificationsEnabled, value: String(byId("pushNotificationsEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.androidApkUrl, value: byId("androidApkUrlSetting").value.trim() },
     { key: SITE_SETTING_KEYS.announcementText, value: byId("announcementTextSetting").value.trim() },
     { key: SITE_SETTING_KEYS.announcementLink, value: byId("announcementLinkSetting").value.trim() },
     {
