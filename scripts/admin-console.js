@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-presence354";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-presence354";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-stat355";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-stat355";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-presence354";
+} from "./site-sections.js?v=20261222-stat355";
 import {
   getInitials,
   identityLabel,
@@ -16,13 +16,13 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-presence354";
-import "./brand.js?v=20261222-presence354";
-import "./ui-polish.js?v=20261222-presence354";
-import "./traffic.js?v=20261222-presence354";
+} from "./profile-utils.js?v=20261222-stat355";
+import "./brand.js?v=20261222-stat355";
+import "./ui-polish.js?v=20261222-stat355";
+import "./traffic.js?v=20261222-stat355";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, THEME, resolveInitialTheme } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-presence354";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-presence354";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-stat355";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-stat355";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -2193,7 +2193,7 @@ function createPrivateMessagesAdminPanel() {
   const panel = document.createElement("section");
   panel.id = "privateMessagesAdminPanel";
   panel.className = "private-messages-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callScreenShareToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callRingtoneToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callLogToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callTurnToggle">Loading…</button></div><div id="messageCallStats" class="admin-stat-grid"></div><div class="official-admin"><h3 class="admin-subheading">${MESSAGES.welcome.labels.title} (@${MESSAGES.welcome.username})</h3><div id="welcomeStats" class="admin-stat-grid"></div><div class="private-messages-admin-controls"><button type="button" class="admin-secondary-btn" id="welcomeToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="welcomeSendMissing">${MESSAGES.welcome.labels.sendMissing}</button></div><label class="official-admin-field"><span>${MESSAGES.welcome.labels.textLabel}</span><textarea id="welcomeText" rows="3" maxlength="2000"></textarea></label><button type="button" class="admin-secondary-btn" id="welcomeSaveText">${MESSAGES.welcome.labels.saveText}</button><h3 class="admin-subheading">${MESSAGES.welcome.labels.inboxTitle}</h3><div id="officialChats" class="private-messages-admin-list"></div><div id="officialThread" class="private-messages-admin-list"></div><label class="official-admin-field"><span>${MESSAGES.welcome.labels.replySend}</span><textarea id="officialReplyText" rows="2" maxlength="2000" placeholder="${MESSAGES.welcome.labels.replyPlaceholder}"></textarea></label><button type="button" class="admin-secondary-btn" id="officialReplySend">${MESSAGES.welcome.labels.replySend}</button></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><details class="admin-collapsible"><summary>Private messages list</summary><div class="private-messages-admin-list" id="privateMessagesAdminList"></div></details>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callScreenShareToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callRingtoneToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callLogToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callTurnToggle">Loading…</button></div><div id="messageCallStats"></div><div class="official-admin"><h3 class="admin-subheading">${MESSAGES.welcome.labels.title} (@${MESSAGES.welcome.username})</h3><div id="welcomeStats"></div><div class="private-messages-admin-controls"><button type="button" class="admin-secondary-btn" id="welcomeToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="welcomeSendMissing">${MESSAGES.welcome.labels.sendMissing}</button></div><label class="official-admin-field"><span>${MESSAGES.welcome.labels.textLabel}</span><textarea id="welcomeText" rows="3" maxlength="2000"></textarea></label><button type="button" class="admin-secondary-btn" id="welcomeSaveText">${MESSAGES.welcome.labels.saveText}</button><h3 class="admin-subheading">${MESSAGES.welcome.labels.inboxTitle}</h3><div id="officialChats" class="private-messages-admin-list"></div><div id="officialThread" class="private-messages-admin-list"></div><label class="official-admin-field"><span>${MESSAGES.welcome.labels.replySend}</span><textarea id="officialReplyText" rows="2" maxlength="2000" placeholder="${MESSAGES.welcome.labels.replyPlaceholder}"></textarea></label><button type="button" class="admin-secondary-btn" id="officialReplySend">${MESSAGES.welcome.labels.replySend}</button></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><details class="admin-collapsible"><summary>Private messages list</summary><div class="private-messages-admin-list" id="privateMessagesAdminList"></div></details>`;
   byId("analyticsPanel").append(panel);
   byId("privateMessagesToggle").addEventListener("click", togglePrivateMessages);
   byId("privateMessagesClear").addEventListener("click", clearPrivateMessages);
