@@ -2,8 +2,9 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-callwide344";
-import { identityLabel } from "./profile-utils.js?v=20261222-callwide344";
+import { ensureUsername } from "./username-gate.js?v=20261222-multispeaker345";
+import { identityLabel } from "./profile-utils.js?v=20261222-multispeaker345";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261222-multispeaker345";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -338,6 +339,7 @@ async function init() {
           <button class="listen-btn listen-btn-primary" type="submit" data-join-btn>Join</button>
         </form>
       </section>
+      <div data-multi-speaker></div>
     </div>
     <p class="listen-status" role="status">${esc(status)}</p>
     `;
@@ -348,6 +350,7 @@ async function init() {
     joinInput.addEventListener("input", () => {
       joinInput.value = joinInput.value.replace(/\D/g, "").slice(0, LISTENING.codeLength);
     });
+    void mountMultiSpeaker(root.querySelector("[data-multi-speaker]"), supabase);
     root.querySelector("[data-join]").addEventListener("submit", (e) => {
       e.preventDefault();
       void joinRoom(joinInput.value);
