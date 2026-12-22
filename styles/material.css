@@ -1888,7 +1888,7 @@ html body .weather-icon{color:var(--sky-deep)}
 /* ===== Polish: speed feel, smoothness, micro-interactions =====
    Clear glass / zero tint / soft borders / subtle sky are unchanged.
    Animations use transform + opacity only (60fps, no layout thrash). */
-html{scroll-padding-top:var(--scroll-padding-top);scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{scroll-padding-top:var(--scroll-padding-top);scroll-padding-bottom:var(--scroll-padding-bottom);scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font-size:var(--text-body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-kerning:normal;overscroll-behavior-y:none;-webkit-tap-highlight-color:var(--brand-clear)}
 h1,h2,h3{text-wrap:balance}
 p,li{text-wrap:pretty}

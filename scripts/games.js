@@ -1,7 +1,7 @@
 import { GAMES, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-spacing359";
-import { identityLabel } from "./profile-utils.js?v=20261222-spacing359";
+import { ensureUsername } from "./username-gate.js?v=20261222-gamecentre360";
+import { identityLabel } from "./profile-utils.js?v=20261222-gamecentre360";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -61,6 +61,36 @@ void (async () => {
 setInterval(() => { if (!document.hidden) void heartbeatPresence(); },
   GAMES.presenceHeartbeatMs);
 
+/* The main play surface of the open game stays at the centre of the
+   screen (desktop + mobile): on open, on start/end, and on resize. */
+function centreGameStage(game) {
+  const panel = document.querySelector(`[data-game-panel="${game}"]`);
+  const stage = panel && [...panel.querySelectorAll(GAMES.stageSelector)]
+    .find((el) => !el.closest("[hidden]"));
+  if (!stage) return;
+  stage.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+  /* On a short screen the start/end prompt over the stage can clip under
+     the top bar or dock; nudge just enough to keep it fully visible. */
+  const card = panel.querySelector(".game-overlay:not([hidden]) .game-overlay-card");
+  if (!card) return;
+  const rootStyle = getComputedStyle(document.documentElement);
+  const topLimit = parseFloat(rootStyle.scrollPaddingTop) || 0;
+  const bottomLimit = window.innerHeight - (parseFloat(rootStyle.scrollPaddingBottom) || 0);
+  const rect = card.getBoundingClientRect();
+  const delta = rect.top < topLimit ? rect.top - topLimit
+    : rect.bottom > bottomLimit ? rect.bottom - bottomLimit : 0;
+  if (delta) window.scrollTo({ top: window.scrollY + delta, behavior: "instant" });
+}
+let stageRecenterTimer = null;
+window.addEventListener("resize", () => {
+  if (currentGame === "hub") return;
+  const active = document.activeElement;
+  if (active && /INPUT|TEXTAREA|SELECT/.test(active.tagName)) return;
+  clearTimeout(stageRecenterTimer);
+  stageRecenterTimer = setTimeout(
+    () => centreGameStage(currentGame), GAMES.stageRecenterMs);
+});
+
 function selectGame(name) {
   currentGame = name;
   void heartbeatPresence();
@@ -71,7 +101,7 @@ function selectGame(name) {
   if (name !== "stop") cancelStopTimer();
   if (name !== "hub") showStartOverlay(name);
   if (name !== "snake" && typeof snakeStop === "function") snakeStop();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (name === "hub") window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 /* ---------- Central start / end / blast overlay (every game) ---------- */
@@ -110,10 +140,10 @@ function showGameOverlay(game, { icon, title, name, score = "", detail = "",
   el.querySelector(".game-overlay-detail").textContent = detail;
   const main = el.querySelector(".game-overlay-main");
   main.textContent = actionLabel;
-  main.onclick = () => { hideGameOverlay(game); onAction?.(); };
+  main.onclick = () => { hideGameOverlay(game); onAction?.(); centreGameStage(game); };
   const alt = el.querySelector(".game-overlay-alt");
   alt.hidden = !altLabel; alt.textContent = altLabel;
-  alt.onclick = () => { hideGameOverlay(game); onAlt?.(); };
+  alt.onclick = () => { hideGameOverlay(game); onAlt?.(); centreGameStage(game); };
   const home = el.querySelector(".game-overlay-home");
   home.textContent = GAMES.overlay.allGamesLabel;
   home.onclick = () => selectGame("hub");
@@ -133,12 +163,9 @@ function showGameOverlay(game, { icon, title, name, score = "", detail = "",
     }
   }
   el.hidden = false;
-  /* The panel can be taller than the phone screen, so bring the prompt
-     itself into view — otherwise the end screen sits off-screen. */
-  el.querySelector(".game-overlay-card").scrollIntoView({
-    block: "center",
-    behavior: document.documentElement.dataset.motion === "off" ? "auto" : "smooth",
-  });
+  /* Centre the main game on screen; the prompt sits over it, so the
+     start/end screen is centred too even on a short phone screen. */
+  centreGameStage(game);
   main.focus({ preventScroll: true });
 }
 const startActions = {
@@ -468,6 +495,7 @@ $("stopStartGame").addEventListener("click", () => {
   $("stopSetup").hidden = true;
   $("stopPlay").hidden = false;
   showStopTurn();
+  centreGameStage(currentGame);
 });
 $("stopQuit").addEventListener("click", () => {
   cancelAnimationFrame(stop.raf);
@@ -476,6 +504,7 @@ $("stopQuit").addEventListener("click", () => {
   $("stopPlay").hidden = true;
   $("stopSetup").hidden = false;
   renderStopBoard();
+  centreGameStage(currentGame);
 });
 function handleStopAction() {
   if (stop.phase === "again") {

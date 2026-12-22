@@ -629,6 +629,7 @@ export const LISTENING = {
 
 // Games Corner settings.
 export const GAMES = {
+  stageSelector: ".game-stage", stageRecenterMs: 150,
   presenceHeartbeatMs: 30 * 1000,
   presenceStaleMs: 90 * 1000,
   reactionMinDelayMs: 1200,
