@@ -11,25 +11,25 @@
     "theme_color": "#111316",
     "icons": [
         {
-            "src": "/assets/thedayboard-logo-square.svg?v=20261222-theme335",
+            "src": "/assets/thedayboard-logo-square.svg?v=20261222-staff336",
             "sizes": "any",
             "type": "image/svg+xml",
             "purpose": "any"
         },
         {
-            "src": "https://www.thedayboard.me/api/app-icon?size=192&v=20261222-theme335",
+            "src": "https://www.thedayboard.me/api/app-icon?size=192&v=20261222-staff336",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "https://www.thedayboard.me/api/app-icon?size=512&v=20261222-theme335",
+            "src": "https://www.thedayboard.me/api/app-icon?size=512&v=20261222-staff336",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "https://www.thedayboard.me/api/app-icon?size=512&v=20261222-theme335",
+            "src": "https://www.thedayboard.me/api/app-icon?size=512&v=20261222-staff336",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"

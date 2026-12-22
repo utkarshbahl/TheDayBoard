@@ -1,10 +1,10 @@
-import { TABLES, STORAGE_KEYS } from "./config.js";
+import { TABLES, STORAGE_KEYS, ROLES } from "./config.js";
 import { supabase } from "./supabase.js";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261222-theme335";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-theme335";
-import "./brand.js?v=20261222-theme335";
-import "./ui-polish.js?v=20261222-theme335";
-import "./traffic.js?v=20261222-theme335";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261222-staff336";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-staff336";
+import "./brand.js?v=20261222-staff336";
+import "./ui-polish.js?v=20261222-staff336";
+import "./traffic.js?v=20261222-staff336";
 
 const byId = (id) => document.getElementById(id);
 void loadSiteCustomisation(supabase);
@@ -32,6 +32,51 @@ function showUpdatePanel() {
   byId("newNumber").focus();
 }
 
+function showLoginPanel(message = "") {
+  byId("updatePanel").classList.add("hidden");
+  byId("loginPanel").classList.remove("hidden");
+  const loginMessage = byId("loginMessage");
+  loginMessage.dataset.tone = message ? "error" : "";
+  loginMessage.textContent = message;
+}
+
+// The desk is staff-only: a signed-in session alone is NOT enough.
+// Verify the role against a fresh token + fresh user record (same
+// pattern as the Admin page) so a revoked role loses access now,
+// not whenever the cached JWT expires. Never sign the user out
+// here: not being staff must not log them out of the whole site.
+async function verifyStaffAccess() {
+  const { data: { session: cachedSession } } = await supabase.auth.getSession();
+  if (!cachedSession) return { ok: false, reason: "signed-out" };
+  let session = null;
+  try {
+    const { data, error } = await supabase.auth.refreshSession();
+    if (!error) session = data?.session ?? null;
+  } catch { session = null; }
+  session ??= cachedSession;
+  const { data: freshUser, error: userError } = await supabase.auth.getUser()
+    .catch(() => ({ data: null, error: true }));
+  if (userError || !freshUser?.user) return { ok: false, reason: "unverified" };
+  const ok = ROLES.staffDesk.includes(session.user.app_metadata?.role)
+    && ROLES.staffDesk.includes(freshUser.user.app_metadata?.role);
+  return { ok, reason: ok ? "" : "not-staff" };
+}
+
+const DENIED_MESSAGE = "This account is not authorised for the laundry desk. You are still signed in to the website.";
+const UNVERIFIED_MESSAGE = "Your session could not be verified just now. You are still signed in — check your connection and reload this page.";
+
+async function enterDeskIfStaff() {
+  const { ok, reason } = await verifyStaffAccess();
+  if (!ok) {
+    showLoginPanel(reason === "not-staff" ? DENIED_MESSAGE
+      : reason === "unverified" ? UNVERIFIED_MESSAGE : "");
+    return false;
+  }
+  showUpdatePanel();
+  loadCurrentToken();
+  return true;
+}
+
 async function loadCurrentToken() {
   const { data } = await supabase.from(TABLES.laundryStatus).select("ready_token").eq("id", 1).single();
   if (data) byId("newNumber").value = data.ready_token;
@@ -49,11 +94,10 @@ byId("loginForm").addEventListener("submit", async (event) => {
   button.disabled = false;
   button.textContent = "Sign in";
   if (error) {
-    byId("loginMessage").textContent = "Check the email and password, then try again.";
+    showLoginPanel("Check the email and password, then try again.");
     return;
   }
-  showUpdatePanel();
-  loadCurrentToken();
+  await enterDeskIfStaff();
 });
 
 byId("updateForm").addEventListener("submit", async (event) => {
@@ -61,12 +105,29 @@ byId("updateForm").addEventListener("submit", async (event) => {
   const button = event.submitter;
   button.disabled = true;
   button.textContent = "Updating...";
-  const { error } = await supabase.from(TABLES.laundryStatus).update({ ready_token: Number(byId("newNumber").value) }).eq("id", 1);
+  // Re-verify on every update: a role revoked while this panel sat
+  // open must stop working immediately.
+  const { ok, reason } = await verifyStaffAccess();
+  if (!ok) {
+    button.disabled = false;
+    button.textContent = "Update live board";
+    showLoginPanel(reason === "unverified" ? UNVERIFIED_MESSAGE : DENIED_MESSAGE);
+    return;
+  }
+  // .select() so an RLS-blocked update (zero rows, no error) can
+  // never be reported as success.
+  const { data, error } = await supabase.from(TABLES.laundryStatus)
+    .update({ ready_token: Number(byId("newNumber").value) })
+    .eq("id", 1)
+    .select("ready_token");
   button.disabled = false;
   button.textContent = "Update live board";
-  byId("updateMessage").dataset.tone = error ? "error" : "success";
-  byId("updateMessage").textContent = error ? `Could not update: ${error.message}` : "Done! Students can see the new number.";
-  if (!error) void sendPushEvent(supabase, { action: "laundry" });
+  const updated = !error && Array.isArray(data) && data.length > 0;
+  byId("updateMessage").dataset.tone = updated ? "success" : "error";
+  byId("updateMessage").textContent = updated
+    ? "Done! Students can see the new number."
+    : `Could not update: ${error?.message || "this account is not authorised for the laundry desk."}`;
+  if (updated) void sendPushEvent(supabase, { action: "laundry" });
 });
 
 byId("signOut").addEventListener("click", async () => {
@@ -74,8 +135,8 @@ byId("signOut").addEventListener("click", async () => {
   location.reload();
 });
 
-const { data: { session } } = await supabase.auth.getSession();
-if (session) {
-  showUpdatePanel();
-  loadCurrentToken();
-}
+supabase.auth.onAuthStateChange((event) => {
+  if (event === "SIGNED_OUT") showLoginPanel();
+});
+
+await enterDeskIfStaff();

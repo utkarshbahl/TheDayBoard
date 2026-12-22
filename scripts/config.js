@@ -68,6 +68,14 @@ export const CHANNELS = {
   peopleUnreadMessageCount: "people-unread-message-count",
   splitShared: "split-shared",
 };
+// Account roles live in auth app_metadata (server-set only). The laundry
+// staff desk admits exactly these roles; RLS on laundry_status enforces
+// the same list for the actual update.
+export const ROLES = {
+  admin: "admin",
+  laundryStaff: "laundry_staff",
+  staffDesk: ["admin", "laundry_staff"],
+};
 // Central theme resolution — the ONLY order anywhere (pre-paint inline
 // snippets and the classic site-shell mirror this; keep in sync):
 // theme disabled -> light; saved user choice; cached Admin default_theme;
