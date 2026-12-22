@@ -614,6 +614,11 @@ export const CALLS = {
   qualityWeakLossRatio: 0.08,
   ringtone: { frequencyHz: 880, beepMs: 700, gapMs: 1300, gain: 0.04, vibratePattern: [350, 250, 350] },
   featureDefaults: { screenShare: true, ringtone: true },
+  // Flip camera only where a front/rear pair can actually exist: a
+  // coarse-pointer (touch) device reporting both facing modes, or —
+  // where capabilities are unavailable — more than one camera. A
+  // laptop's single webcam (or extra USB cams) never shows it.
+  flipCamera: { coarsePointerQuery: "(pointer: coarse)", facingModes: ["user", "environment"] },
   iceServers: [
     { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
   ],

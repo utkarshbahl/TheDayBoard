@@ -1,5 +1,5 @@
 import { TABLES, CHANNELS, CALLS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-globalcall343";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-callwide344";
 
 // Voice/video calls, global across the whole signed-in website:
 // nav.js mounts this on every page so an incoming call rings wherever
@@ -99,6 +99,8 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   let accepting = false;
   const features = { ...CALLS.featureDefaults };
   let facingMode = "user";
+  let canFlipCamera = false;
+  let overlayMode = null;
   let screenStream = null;
   let cameraTrackBeforeShare = null;
   let speakerOn = false;
@@ -119,7 +121,35 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     if (videoButton) { videoButton.disabled = !ready; videoButton.hidden = !enabled; }
   };
 
+  // Flip camera is a phone thing: show it only on a touch device
+  // that really has a front/rear pair. A laptop webcam has no rear
+  // camera, so the button never appears there.
+  const syncFlipVisibility = () => {
+    els.flip.hidden = !canFlipCamera || overlayMode === "incoming"
+      || call?.kind !== "video" || Boolean(screenStream);
+  };
+  const refreshFlipCamera = async () => {
+    try {
+      if (!window.matchMedia(CALLS.flipCamera.coarsePointerQuery).matches) {
+        canFlipCamera = false;
+      } else {
+        const track = localStream?.getVideoTracks()[0];
+        const modes = track?.getCapabilities?.().facingMode;
+        if (Array.isArray(modes) && modes.length) {
+          canFlipCamera = CALLS.flipCamera.facingModes.every((mode) => modes.includes(mode));
+        } else {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          canFlipCamera = devices.filter((device) => device.kind === "videoinput").length > 1;
+        }
+      }
+    } catch { canFlipCamera = false; }
+    syncFlipVisibility();
+  };
+  navigator.mediaDevices?.addEventListener?.("devicechange", () => void refreshFlipCamera());
+
   const showOverlay = (peer, stateText, mode) => {
+    overlayMode = mode;
+    overlay.classList.toggle("is-video-call", call?.kind === "video");
     els.title.textContent = peerName(peer);
     els.state.textContent = stateText;
     els.avatar.replaceChildren();
@@ -139,7 +169,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     els.end.textContent = mode === "outgoing" ? labels.cancel : labels.end;
     els.mute.hidden = mode === "incoming";
     els.camera.hidden = mode === "incoming" || call?.kind !== "video";
-    els.flip.hidden = mode === "incoming" || call?.kind !== "video" || Boolean(screenStream);
+    syncFlipVisibility();
     els.share.hidden = mode === "incoming" || call?.kind !== "video" || !features.screenShare
       || !navigator.mediaDevices?.getDisplayMedia;
     els.speaker.hidden = mode === "incoming" || typeof els.remoteAudio.setSinkId !== "function";
@@ -165,7 +195,8 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   };
   const hideOverlay = () => {
     overlay.hidden = true;
-    overlay.classList.remove("is-minimised");
+    overlayMode = null;
+    overlay.classList.remove("is-minimised", "is-video-call", "is-portrait-video", "is-landscape-video");
     els.quality.hidden = true;
     els.cameraState.hidden = true;
     els.remoteVideo.hidden = true;
@@ -418,6 +449,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       els.localVideo.classList.toggle("is-mirrored", facingMode === "user");
       els.localVideo.hidden = false;
       void els.localVideo.play().catch(() => {});
+      void refreshFlipCamera();
     }
   };
 
@@ -657,6 +689,10 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       facingMode = nextFacing;
       els.localVideo.classList.toggle("is-mirrored", facingMode === "user");
     } catch (error) {
+      if (error?.name === "OverconstrainedError" || error?.name === "NotFoundError") {
+        canFlipCamera = false;
+        syncFlipVisibility();
+      }
       setStatus(error?.message || labels.noDevice);
     } finally { els.flip.disabled = false; }
   });
@@ -688,7 +724,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     cameraTrackBeforeShare = null;
     els.share.textContent = labels.shareScreen;
     els.share.setAttribute("aria-pressed", "false");
-    els.flip.hidden = call?.kind !== "video";
+    syncFlipVisibility();
   };
   els.share.addEventListener("click", async () => {
     if (!call || call.kind !== "video" || !features.screenShare) return;
@@ -704,7 +740,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       els.localVideo.hidden = false;
       els.share.textContent = labels.stopSharing;
       els.share.setAttribute("aria-pressed", "true");
-      els.flip.hidden = true;
+      syncFlipVisibility();
       track.addEventListener("ended", () => void stopScreenShare(), { once: true });
       // Admin usage stat only; no screen content ever touches the server.
       void supabase.from(TABLES.directCallSignals).insert({
@@ -728,6 +764,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     const height = els.remoteVideo.videoHeight;
     if (!width || !height) return;
     overlay.style.setProperty("--call-video-ratio", `${width} / ${height}`);
+    overlay.style.setProperty("--call-video-ratio-value", String(width / height));
     overlay.classList.toggle("is-portrait-video", height > width);
     overlay.classList.toggle("is-landscape-video", width >= height);
   };
