@@ -1,36 +1,7 @@
-const clubs = [
-  ["tech", "Astronomy", "Astronomy and space science", "Observations, outreach, and curiosity about the universe."],
-  ["tech", "Cipher", "Cryptology and cyber security", "Security learning, awareness, and technical problem-solving."],
-  ["tech", "Cybros", "Competitive programming", "Coding practice, contests, and collaborative problem-solving."],
-  ["tech", "E-Cell", "Entrepreneurship", "Startup thinking, founder conversations, and enterprise initiatives."],
-  ["tech", "Finlogue", "Finance and fintech", "Financial literacy, markets, and technology-driven finance."],
-  ["tech", "Phoenix", "Robotics", "Robotics projects, design, and hands-on engineering."],
-  ["tech", "Qbit", "Quantum computing", "Quantum concepts, algorithms, and emerging computation."],
-  ["tech", "TEDx", "Ideas and public dialogue", "Independent talks and conversations around ideas worth spreading."],
-  ["cultural", "Aaveg", "Street theatre", "Performance-led social awareness and campus expression."],
-  ["cultural", "Capriccio", "Music", "Vocal and instrumental music, performances, and practice."],
-  ["cultural", "Eminence", "Fashion", "Fashion, styling, and stage presentation."],
-  ["cultural", "Fundoo", "Festival community", "Celebrating festivals and building a sense of community."],
-  ["cultural", "Imagination", "Photography and cinematography", "Visual storytelling, photography, and film-making."],
-  ["cultural", "Insignia", "Dance", "Dance practice, choreography, and stage performances."],
-  ["cultural", "Rendition", "Theatre", "Theatre, mime, monologues, and live performance."],
-  ["cultural", "Sankalp", "Social welfare", "Community service and social-impact initiatives."],
-  ["cultural", "Vignette", "Art and design", "Art, illustration, design, and creative workshops."],
-  ["sports", "Badminton", "Racquet sport", "Practice sessions and inter-college competition."],
-  ["sports", "Basketball", "Team sport", "Training, tournaments, and campus competition."],
-  ["sports", "Carrom", "Indoor sport", "Precision, strategy, and friendly competition."],
-  ["sports", "Chess", "Mind sport", "Chess practice, strategy, and competitive play."],
-  ["sports", "Cricket", "Team sport", "Campus cricket, training, and tournaments."],
-  ["sports", "Football", "Team sport", "Training, fixtures, and inter-college play."],
-  ["sports", "Kabaddi", "Team sport", "Practice and competitive kabaddi."],
-  ["sports", "Lawn Tennis", "Racquet sport", "Coaching, practice, and match play."],
-  ["sports", "Squash", "Racquet sport", "A campus community for regular squash practice."],
-  ["sports", "Table Tennis", "Indoor sport", "Practice, tournaments, and competitive play."],
-  ["sports", "Volleyball", "Team sport", "Team training and inter-college tournaments."],
-  ["sports", "Zenith", "Fitness", "Fitness routines, wellness activities, and active living."],
-];
+import { CLUBS } from "./config.js";
+const clubs = CLUBS.items;
+const labels = CLUBS.labels;
 
-const labels = { tech: "Science & technology", cultural: "Cultural", sports: "Sports" };
 const directory = document.querySelector("#clubDirectory");
 const count = document.querySelector(".club-count");
 const filters = document.querySelectorAll(".club-filter");

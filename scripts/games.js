@@ -1,7 +1,7 @@
 import { CHANNELS, GAMES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-surround365";
-import { identityLabel } from "./profile-utils.js?v=20261222-surround365";
+import { ensureUsername } from "./username-gate.js?v=20261222-registry366";
+import { identityLabel } from "./profile-utils.js?v=20261222-registry366";
 
 const $ = (id) => document.getElementById(id);
 /* ---------- Live multiplayer challenges: shared config + seeded fairness ----------
@@ -75,6 +75,19 @@ const readBest = (key) => {
 
 /* Hub: pick a game first, then play it. */
 const panels = [...document.querySelectorAll("[data-game-panel]")];
+const gamesHub = $("gamesHub");
+if (gamesHub) gamesHub.replaceChildren(...Object.entries(GAMES.meta)
+  .filter(([game]) => panels.some((panel) => panel.dataset.gamePanel === game))
+  .map(([game, meta]) => {
+    const card = document.createElement("button");
+    card.type = "button"; card.className = "hub-card"; card.dataset.openGame = game;
+    const icon = document.createElement("span"); icon.className = "hub-icon"; icon.textContent = meta.icon;
+    const title = document.createElement("strong"); title.textContent = meta.name;
+    const text = document.createElement("small"); text.textContent = meta.hubText ?? meta.tagline;
+    const tag = document.createElement("span"); tag.className = "hub-tag"; tag.textContent = meta.hubTag ?? "";
+    const play = document.createElement("span"); play.className = "hub-play"; play.textContent = "Play →";
+    card.append(icon, title, text, tag, play); return card;
+  }));
 let currentGame = "hub";
 async function heartbeatPresence() {
   if (!usernameReady) return;
@@ -1220,7 +1233,7 @@ function mpRenderLists() {
     [MP.outgoingLabel || mpLabel("outgoing", "Sent challenges"), effective.filter((c) => c.status === "pending" && mpIsChallenger(c))],
     [mpLabel("recent", "Recent results"),
       effective.filter((c) => ["completed", "declined", "expired", "cancelled"].includes(c.status))
-        .slice(0, Number(MP.recentLimit) || 5)],
+],
   ].filter(([, rows]) => rows.length);
   wrap.replaceChildren();
   if (!groups.length) {
@@ -1500,7 +1513,7 @@ function mpStartChallengeGame() {
   mpSetBackEnabled();
   mpRenderAll();
 }
-const MP_SUPPORTED_GAMES = new Set(["typing", "reaction", "trivia", "memory", "merge", "snake", "mines", "word"]);
+const MP_SUPPORTED_GAMES = new Set(MP.games);
 function mpAdoptActive(challenge) {
   if (!challenge || challenge.status !== "active" || !MP_SUPPORTED_GAMES.has(challenge.game)) return;
   if (mpState.current?.id === challenge.id

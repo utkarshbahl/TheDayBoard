@@ -11,6 +11,7 @@ for (const section of SITE_SECTIONS) {
   const row = document.createElement("a");
   row.className = "about-section-row";
   row.href = section.path;
+  if (section.visibilityKey) row.dataset.feature = section.visibilityKey;
   const name = document.createElement("strong");
   name.textContent = section.navigation?.label ?? section.verticalNavigation?.label ?? section.quickNavigation?.label ?? section.title;
   const text = document.createElement("span");

@@ -1,5 +1,5 @@
 import { TABLES, STORAGE_KEYS } from "./config.js";
-import { PAGE_SECTION_ROUTES as sections } from "./site-sections.js?v=20261222-surround365";
+import { PAGE_SECTION_ROUTES as sections } from "./site-sections.js?v=20261222-registry366";
 import { watchTables } from "./live-updates.js";
 
 const CACHE_KEY = STORAGE_KEYS.sectionVisibility;
@@ -45,7 +45,7 @@ function applyVisibility(rows) {
     delete document.documentElement.dataset.hiddenSections;
   }
 
-  document.querySelectorAll(".nav-link, .campus-nav-link, .service-card").forEach((link) => {
+  document.querySelectorAll(".nav-link, .campus-nav-link, .service-card, .dashboard-card, .quick-access-link, .about-section-row").forEach((link) => {
     const key = getSectionKey(normalizePath(new URL(link.href, location.href).pathname));
     link.hidden = Boolean(key && visibility.get(key) === false);
   });
