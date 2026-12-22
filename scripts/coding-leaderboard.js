@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { CODING, EXTERNAL_URLS, RPCS, STORAGE_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-coding351";
+import { ensureUsername } from "./username-gate.js?v=20261222-coding352";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
@@ -17,7 +17,7 @@ async function loadProfiles(force = false) {
     rows.innerHTML = '<tr><td colspan="7">No coding profiles yet. Be the first to connect yours.</td></tr>';
     return;
   }
-  rows.innerHTML = profiles.map((p) => `<tr data-user="${escapeHTML(p.user_id)}"><td>—</td><td class="coding-student"><span class="coding-student-copy"><strong>${escapeHTML(p.display_name || (p.username ? `@${p.username}` : "Student"))}</strong>${p.display_name && p.username ? `<small>@${escapeHTML(p.username)}</small>` : ""}</span><button class="coding-detail-toggle" type="button" aria-expanded="false" aria-label="Show coding details for ${escapeHTML(p.display_name || p.username || "student")}">Details</button></td><td class="campus-rating">\u2014</td><td>${p.codeforces_handle ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.codeforcesProfile}${encodeURIComponent(p.codeforces_handle)}">${escapeHTML(p.codeforces_handle)}</a>` : "—"}<small class="cf-rating">Loading…</small></td><td class="cf-solved">—</td><td>${p.leetcode_username ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.leetcodeProfile}${encodeURIComponent(p.leetcode_username)}/">${escapeHTML(p.leetcode_username)}</a>` : "—"}<small class="lc-rating">Loading…</small></td><td class="lc-solved">—</td></tr>`).join("");
+  rows.innerHTML = profiles.map((p) => `<tr data-user="${escapeHTML(p.user_id)}"><td>—</td><td class="coding-student"><span class="coding-student-copy${p.username ? " has-username" : ""}"><strong>${escapeHTML(p.display_name || (p.username ? `@${p.username}` : "Student"))}</strong>${p.display_name && p.username ? `<small>@${escapeHTML(p.username)}</small>` : ""}</span><button class="coding-detail-toggle" type="button" aria-expanded="false" aria-label="Show coding details for ${escapeHTML(p.display_name || p.username || "student")}">Details</button></td><td class="campus-rating">\u2014</td><td>${p.codeforces_handle ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.codeforcesProfile}${encodeURIComponent(p.codeforces_handle)}">${escapeHTML(p.codeforces_handle)}</a>` : "—"}<small class="cf-rating">Loading…</small></td><td class="cf-solved">—</td><td>${p.leetcode_username ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.leetcodeProfile}${encodeURIComponent(p.leetcode_username)}/">${escapeHTML(p.leetcode_username)}</a>` : "—"}<small class="lc-rating">Loading…</small></td><td class="lc-solved">—</td></tr>`).join("");
   boardStatus.textContent = `Showing ${profiles.length} discoverable student profile${profiles.length === 1 ? "" : "s"}.`;
   void loadStats(profiles, force);
 }

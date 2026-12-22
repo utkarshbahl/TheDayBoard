@@ -1,9 +1,10 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-coding351";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-coding351";
-import { TABLES, TIMEOUTS, MESSAGES, CALLS, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261222-coding351";
-import { initMessageCalls } from "./message-calls.js?v=20261222-coding351";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-coding352";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-coding352";
+import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
+import { fetchPresence, isOnlineAt } from "./presence.js?v=20261222-coding352";
+import { ensureUsername } from "./username-gate.js?v=20261222-coding352";
+import { initMessageCalls } from "./message-calls.js?v=20261222-coding352";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -359,6 +360,7 @@ if (list) {
       setTypingConversation(""); history.replaceState(null, "", "/people"); syncMobileView(); void renderThread();
     }
     applyConversationFilters();
+    void refreshPresence();
   };
   const closeSettingsMenu = () => {
     if (settingsMenu) settingsMenu.hidden = true;
@@ -499,6 +501,15 @@ if (list) {
     }
     void loadConversations(false);
   };
+  const refreshPresence = async () => {
+    const presence = await fetchPresence(supabase, conversations.map((item) => item.peer_id));
+    list.querySelectorAll(".presence-status").forEach((element) => {
+      const online = isOnlineAt(presence.get(element.dataset.peerId));
+      element.classList.toggle("is-online", online);
+      element.classList.toggle("is-offline", !online);
+      element.innerHTML = `<span class="presence-dot" aria-hidden="true"></span>${online ? PRESENCE.labels.online : PRESENCE.labels.offline}`;
+    });
+  };
   const loadConversations = async (refreshThread = true) => {
     const { data, error } = await supabase.rpc(RPCS.listDirectConversations);
     if (error) { status.textContent = `Messages are unavailable: ${error.message}`; return; }
@@ -558,8 +569,12 @@ if (list) {
         await loadConversations();
       });
       const name = document.createElement("strong"); name.textContent = displayName;
+      const presenceStatus = document.createElement("span");
+      presenceStatus.className = "presence-status is-offline";
+      presenceStatus.dataset.peerId = conversation.peer_id || "";
+      presenceStatus.innerHTML = `<span class="presence-dot" aria-hidden="true"></span>${PRESENCE.labels.offline}`;
       const nameLine = document.createElement("span"); nameLine.className = "conversation-name-line";
-      nameLine.append(name);
+      nameLine.append(name, presenceStatus);
       const unreadCount = Number(conversation.unread_count) || 0;
       const unreadSlot = document.createElement("span"); unreadSlot.className = "unread-slot";
       if (unreadCount > 0) {
@@ -1438,5 +1453,6 @@ if (list) {
       requestAnimationFrame(() => document.querySelector(".people-inbox")?.scrollIntoView({ block: "start", behavior: "smooth" }));
     }
     window.setInterval(() => { if (document.visibilityState === "visible") void loadConversations(); }, MESSAGES.conversationPollMs);
+    window.setInterval(() => { if (document.visibilityState === "visible") void refreshPresence(); }, PRESENCE.refreshMs);
   }
 }

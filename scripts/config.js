@@ -28,6 +28,7 @@ export const TABLES = {
   listeningHistory: "listening_history",
   listeningSkipVotes: "listening_skip_votes",
   gamePresence: "game_presence",
+  userPresence: "user_presence",
 };
 // Supabase RPC names, storage buckets and realtime channel names —
 // single source of truth, same rule as TABLES above.
@@ -221,6 +222,7 @@ export const APP_DOWNLOAD = {
   // Admin Overview counts (admin_site_counts RPC keys -> labels).
   adminCounts: [
     ["appDownloads", "App downloads"],
+    ["onlineNow", "Online now"],
     ["pushDevices", "Alerts devices"],
     ["activeJamRooms", "Jam rooms live"],
     ["messagesToday", "Messages today"],
@@ -646,6 +648,12 @@ export const TIMEOUTS = {
   liveReloadDebounceMs: 400, unreadPollMs: 30000, usernameCheckDebounceMs: 320,
   splitSyncDebounceMs: 800, laundryUpdatedTickMs: 60000, clockTickMs: 60000,
   navStaggerMs: 45, navStaggerCapMs: 225,
+};
+export const PRESENCE = {
+  heartbeatMs: 30 * 1000,
+  onlineWindowMs: 90 * 1000,
+  refreshMs: 30 * 1000,
+  labels: { online: "Online", offline: "Offline" },
 };
 export const CODING = {
   statsCacheMs: 15 * 60 * 1000,
