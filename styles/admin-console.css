@@ -34,9 +34,9 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
 
 .admin-login h1 {
   margin: 0;
-  font-size: var(--text-fluid-32-5vw-48);
-  letter-spacing: var(--tracking-n2);
-  line-height: var(--leading-1);
+  font-size:var(--card-title-size);
+  letter-spacing:var(--page-title-tracking);
+  line-height:var(--page-title-leading);
 }
 
 .admin-help {
@@ -252,9 +252,9 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
 
 .admin-console-header h1 {
   margin: 0;
-  font-size: var(--text-fluid-28-4vw-42);
-  letter-spacing: var(--tracking-n1-8);
-  line-height: var(--leading-1-05);
+  font-size:var(--card-title-size);
+  letter-spacing:var(--page-title-tracking);
+  line-height:var(--page-title-leading);
 }
 
 .admin-session-identity {
@@ -436,15 +436,15 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
 
 .admin-panel-heading h2 {
   margin: 0;
-  font-size: var(--text-fluid-24-3vw-30);
+  font-size: var(--panel-title-size);
   letter-spacing: var(--tracking-n1);
 }
 
 .admin-panel-heading p:last-child {
   margin: var(--size-6) 0 0;
   color: var(--muted);
-  font-size: var(--text-13);
-  line-height: var(--leading-1-55);
+  font-size:var(--page-subtitle-size);
+  line-height:var(--page-subtitle-leading);
 }
 
 .admin-data-actions {
@@ -1761,7 +1761,7 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
 /* Admin heading rhythm (central spacing; prevents stacked sections touching) */
 .admin-page .section-kicker{margin:0 0 var(--space-2);line-height:var(--leading-1-35)}
 .admin-page .admin-panel-heading{margin-bottom:var(--space-5)}
-.admin-page .admin-panel-heading h2,.admin-page .analytics-topline h2,.admin-page .admin-console-header h1{line-height:var(--leading-1-08)}
+.admin-page .admin-panel-heading h2,.admin-page .analytics-topline h2,.admin-page .admin-console-header h1{line-height:var(--page-title-leading)}
 .admin-page .admin-subheading{margin:var(--space-6) 0 var(--space-3);line-height:var(--leading-1-25)}
 
 .admin-stat-grid{grid-auto-rows:var(--grid-uniform-rows)}

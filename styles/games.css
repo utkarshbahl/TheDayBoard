@@ -1,7 +1,7 @@
 .games-page{padding-top:var(--space-6);padding-bottom:var(--space-10)}
 .games-heading{margin-bottom:var(--space-6)}
-.games-heading h1{margin:var(--space-2) 0;font-size:var(--text-3xl);letter-spacing:var(--tracking-n0-04em)}
-.games-heading p:last-child{color:var(--muted);font-size:var(--text-md)}
+.games-heading h1{margin:var(--space-2) 0;font-size:var(--page-title-size);letter-spacing:var(--page-title-tracking)}
+.games-heading p:last-child{color:var(--muted);font-size:var(--page-subtitle-size)}
 .games-dot{display:inline-block;width:var(--space-2);height:var(--space-2);margin-right:var(--space-2);border-radius:var(--radius-pill);background:var(--sky);vertical-align:middle}
 .games-tabs{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-bottom:var(--space-6)}
 .games-tabs button,.game-btn{box-sizing:border-box;height:var(--toggle-height);min-height:var(--toggle-height);display:inline-flex;align-items:center;justify-content:center;line-height:var(--leading-1);padding:var(--toggle-pad-y) var(--toggle-pad-x);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font:800 var(--text-base) var(--font-sans);cursor:pointer;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}

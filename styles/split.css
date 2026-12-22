@@ -1,7 +1,7 @@
 .split-page{padding-top:var(--space-12);padding-bottom:var(--size-76)}
 .split-heading{width:100%;max-width:none;margin-bottom:var(--space-6)}
-.split-heading h1{margin:0;font-size:var(--text-fluid-38-6vw-66);letter-spacing:var(--tracking-n3);line-height:var(--leading-1)}
-.split-heading>p:last-child{margin:var(--space-3) 0 0;color:var(--muted);font-size:var(--text-14);line-height:var(--leading-1-6)}
+.split-heading h1{margin:0;font-size:var(--page-title-size);letter-spacing:var(--page-title-tracking);line-height:var(--page-title-leading)}
+.split-heading>p:last-child{margin:var(--space-3) 0 0;color:var(--muted);font-size:var(--page-subtitle-size);line-height:var(--page-subtitle-leading)}
 .split-sync-status{color:var(--accent);font-weight:var(--weight-bold)}
 .split-own-profile{display:flex;align-items:center;gap:var(--size-11);margin-top:var(--space-4)}
 .split-own-profile strong{display:block;font-size:var(--text-14);line-height:var(--leading-1-3)}
@@ -76,7 +76,7 @@ html[data-theme=dusk] .split-primary-btn{background:var(--accent);color:var(--ac
 }
 @media(max-width:700px){
   .split-page{padding-top:var(--space-8);padding-bottom:var(--size-55)}
-  .split-heading h1{font-size:var(--text-44);letter-spacing:var(--tracking-n2-4)}
+  .split-heading h1{font-size:var(--page-title-size);letter-spacing:var(--page-title-tracking)}
   .split-card{padding:var(--size-18)}
   .split-form-row{grid-template-columns:1fr}
   .split-summary{gap:var(--size-10)}

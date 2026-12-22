@@ -1,18 +1,18 @@
-import "./site-chrome.js?v=20261222-jambar326";
-import "./section-visibility.js?v=20261222-jambar326";
-import "./brand.js?v=20261222-jambar326";
-import "./ui-polish.js?v=20261222-jambar326";
-import "./traffic.js?v=20261222-jambar326";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261222-jambar326";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-jambar326";
+import "./site-chrome.js?v=20261222-titles327";
+import "./section-visibility.js?v=20261222-titles327";
+import "./brand.js?v=20261222-titles327";
+import "./ui-polish.js?v=20261222-titles327";
+import "./traffic.js?v=20261222-titles327";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261222-titles327";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-titles327";
 import {
   clearCachedProfile,
   getInitials,
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261222-jambar326";
-import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261222-jambar326";
+} from "./profile-utils.js?v=20261222-titles327";
+import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261222-titles327";
 import { LIMITS, TIMEOUTS, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
 
 const THEME_KEY = STORAGE_KEYS.theme;
@@ -31,7 +31,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261222-jambar326").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261222-titles327").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -43,19 +43,19 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261222-jambar326").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261222-titles327").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261222-jambar326").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261222-titles327").catch(() => null); });
 // Jam handy bar: only download it when this tab is in a room and the
 // current page is not the Jam page itself (which has full controls).
 try {
   if (sessionStorage.getItem(STORAGE_KEYS.jamRoom) &&
       !/^\/(listen|signin)(?:\.html)?\/?$/i.test(location.pathname)) {
-    void import("./jam-mini.js?v=20261222-jambar326")
+    void import("./jam-mini.js?v=20261222-titles327")
       .then((mod) => mod.mountJamMini()).catch(() => null);
   }
 } catch { /* storage unavailable: no handy bar */ }

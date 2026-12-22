@@ -33,9 +33,9 @@
 
 .profile-header h1 {
   margin: 0;
-  font-size: var(--text-fluid-34-5vw-54);
-  letter-spacing: var(--tracking-n2-4);
-  line-height: var(--leading-1);
+  font-size:var(--page-title-size);
+  letter-spacing:var(--page-title-tracking);
+  line-height:var(--page-title-leading);
 }
 
 .profile-subtitle {

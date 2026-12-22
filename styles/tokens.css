@@ -50,11 +50,11 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 
 /* Doodle wallpaper as-is: one full-screen image, no tile, no blur (dark = uploaded, light = similar) */
-:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261222-jambar326");--wallpaper-size:cover}
-html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261222-jambar326")}
+:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261222-titles327");--wallpaper-size:cover}
+html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261222-titles327")}
 /* Sitewide wallpaper presets (Admin-set): one token set, light + dusk variants. */
-:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261222-jambar326") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
-html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261222-jambar326") center/cover}
+:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261222-titles327") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
+html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261222-titles327") center/cover}
 html[data-wallpaper="plain"]{--wallpaper-image:none}
 html[data-wallpaper="sky"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
 html[data-wallpaper="sage"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
@@ -269,3 +269,7 @@ html[data-motion="off"]{--game-overlay-duration:0ms;--game-burst-duration:0ms}
 /* Jam handy bar: same glass fill/edge/blur/shadow tokens as the
    vertical nav rail and top bar, mirrored to the right side. */
 :root{--jam-bar-width:var(--size-76);--jam-bar-offset:var(--rail-offset);--jam-bar-top:calc(var(--topbar-sticky-top) + var(--topbar-height) + var(--space-3));--jam-bar-bottom:var(--space-4);--jam-bar-radius:var(--radius-xl);--jam-bar-fill:var(--nav-glass);--jam-bar-edge:var(--glass-border);--jam-bar-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);--jam-bar-blur:var(--rail-glass-blur);--jam-bar-pad:var(--space-2);--jam-bar-gap:var(--size-5);--jam-art-size:var(--size-48);--jam-control-size:var(--size-44);--jam-icon-size:var(--size-20);--jam-progress-track:var(--size-4);--jam-progress-fill:var(--sky-deep);--jam-progress-bg:var(--line);--jam-title-max:calc(var(--unit) * 220);--jam-mobile-height:var(--size-64);--jam-mobile-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-2) + env(safe-area-inset-bottom));--jam-label-offset:var(--size-13)}
+
+/* Page titles: ONE central size/weight/tracking/leading for every
+   section h1; home greeting and card titles have their own tokens. */
+:root{--page-title-size:var(--text-fluid-32-4-8vw-52);--page-title-weight:var(--weight-extrabold);--page-title-tracking:var(--tracking-n0-045em);--page-title-leading:var(--leading-1-03);--page-subtitle-size:var(--text-14);--page-subtitle-leading:var(--leading-1-6);--page-kicker-size:var(--text-sm);--page-kicker-tracking:var(--tracking-p1-6);--home-title-size:clamp(var(--text-3xl),6vw,var(--text-hero));--home-title-size-mobile:clamp(var(--text-2xl),10vw,var(--text-3xl));--card-title-size:var(--text-fluid-34-5-5vw-48);--panel-title-size:var(--text-fluid-24-3vw-30)}

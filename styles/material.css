@@ -63,16 +63,16 @@ code, pre, kbd, .section-kicker {
 .people-heading h1 {
   font-family: var(--font-sans);
   font-weight: var(--weight-extrabold);
-  font-size: var(--text-fluid-32-4-8vw-52);
-  letter-spacing: var(--tracking-n0-045em);
-  line-height: var(--leading-1-03);
+  font-size:var(--page-title-size);
+  letter-spacing:var(--page-title-tracking);
+  line-height:var(--page-title-leading);
 }
 
 .home-heading h1 {
   font-family: var(--font-sans);
   font-weight: var(--weight-extrabold);
-  letter-spacing: var(--tracking-n0-045em);
-  line-height: var(--leading-1-04);
+  letter-spacing:var(--page-title-tracking);
+  line-height:var(--page-title-leading);
 }
 
 @media (max-width: 700px) {
@@ -679,9 +679,9 @@ footer,
 }
 .section-unavailable h1 {
   margin: var(--space-2) 0 0;
-  font-size: var(--text-fluid-30-5vw-48);
-  letter-spacing: var(--tracking-n2);
-  line-height: var(--leading-1-05);
+  font-size:var(--card-title-size);
+  letter-spacing:var(--page-title-tracking);
+  line-height:var(--page-title-leading);
 }
 .section-unavailable p:last-child {
   margin: var(--size-14) 0 0;
@@ -805,9 +805,9 @@ footer,
   padding: var(--size-38);
 }
 .desk-card h1 {
-  font-size: var(--text-fluid-32-4-5vw-40);
-  letter-spacing: var(--tracking-n1-8);
-  line-height: var(--leading-1-04);
+  font-size:var(--card-title-size);
+  letter-spacing:var(--page-title-tracking);
+  line-height:var(--page-title-leading);
   margin: var(--size-6) 0 var(--size-10);
 }
 .desk-help { font-size: var(--text-14); line-height: var(--leading-1-55); color: var(--muted); margin: 0 0 var(--space-6); }

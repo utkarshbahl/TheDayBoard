@@ -11,7 +11,7 @@
 }
 
 .offline-page { width:100%;max-width:none; padding-top: var(--size-56); padding-bottom: var(--size-80); }
-.offline-page h1 { margin: var(--size-10) 0; font-size: var(--text-fluid-38-7vw-58); letter-spacing: var(--tracking-n2); }
+.offline-page h1 { margin: var(--size-10) 0; font-size:var(--page-title-size); letter-spacing:var(--page-title-tracking); }
 .offline-page > p:not(.section-kicker) { color: var(--muted); line-height: var(--leading-1-6); }
 .offline-page-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-6); }
 .offline-page-links a { display: block; padding: var(--size-18); border: var(--border-width) solid var(--glass-border); border-radius: var(--md-radius-medium); background: var(--glass-fill); color: var(--ink); font-weight: var(--weight-extrabold); text-decoration: none; box-shadow: var(--glass-highlight), var(--glass-shadow); }
