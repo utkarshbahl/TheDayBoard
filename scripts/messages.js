@@ -1,10 +1,10 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-presence353";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-presence353";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-presence354";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-presence354";
 import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isOnlineAt } from "./presence.js?v=20261222-presence353";
-import { ensureUsername } from "./username-gate.js?v=20261222-presence353";
-import { initMessageCalls } from "./message-calls.js?v=20261222-presence353";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261222-presence354";
+import { ensureUsername } from "./username-gate.js?v=20261222-presence354";
+import { initMessageCalls } from "./message-calls.js?v=20261222-presence354";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -505,8 +505,9 @@ if (list) {
   // poll) paints the real status immediately instead of resetting every
   // row to Offline until the next presence refresh.
   const presenceCache = new Map();
-  const applyPresence = (element, lastSeenAt) => {
-    const online = isOnlineAt(lastSeenAt);
+  const applyPresence = (element, presence) => {
+    // The official account is always reachable through Admin.
+    const online = element.dataset.username === MESSAGES.welcome.username || isPresenceOnline(presence);
     element.classList.toggle("is-online", online);
     element.classList.toggle("is-offline", !online);
     element.innerHTML = `<span class="presence-dot" aria-hidden="true"></span>${online ? PRESENCE.labels.online : PRESENCE.labels.offline}`;
@@ -514,7 +515,12 @@ if (list) {
   const refreshPresence = async () => {
     const presence = await fetchPresence(supabase, conversations.map((item) => item.peer_id));
     if (!presence) return;
-    presence.forEach((lastSeenAt, peerId) => presenceCache.set(peerId, lastSeenAt));
+    presence.forEach((row, peerId) => presenceCache.set(peerId, row));
+    list.querySelectorAll(".presence-status").forEach((element) => {
+      applyPresence(element, presenceCache.get(element.dataset.peerId));
+    });
+  };
+  const repaintPresence = () => {
     list.querySelectorAll(".presence-status").forEach((element) => {
       applyPresence(element, presenceCache.get(element.dataset.peerId));
     });
@@ -581,6 +587,7 @@ if (list) {
       const presenceStatus = document.createElement("span");
       presenceStatus.className = "presence-status is-offline";
       presenceStatus.dataset.peerId = conversation.peer_id || "";
+      presenceStatus.dataset.username = conversation.username || "";
       applyPresence(presenceStatus, presenceCache.get(conversation.peer_id));
       const nameLine = document.createElement("span"); nameLine.className = "conversation-name-line";
       nameLine.append(name, presenceStatus);
@@ -956,7 +963,7 @@ if (list) {
     const oldHeight = thread.scrollHeight;
     const { data, error } = await supabase.from(TABLES.directMessages)
       .select("id,sender_id,body,created_at,edited_at,deleted_at,reply_to_id,attachment_path,attachment_name,attachment_type,attachment_size")
-      .eq("conversation_id", conversationId).gte("created_at", new Date(Date.now() - messageRetentionDays * 86400000).toISOString())
+      .eq("conversation_id", conversationId).or(`created_at.gte.${new Date(Date.now() - messageRetentionDays * 86400000).toISOString()},is_welcome.eq.true`)
       .or(`created_at.lt.${oldestLoadedAt},and(created_at.eq.${oldestLoadedAt},id.lt.${oldestLoadedId})`)
       .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(messagePageSize);
     loadingOlder = false; olderButton.disabled = false; olderButton.textContent = "Load older messages";
@@ -1012,7 +1019,7 @@ if (list) {
     const wasAtBottom = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 48;
     const cutoff = new Date(Date.now() - messageRetentionDays * 86400000).toISOString();
     const [messagesResult, conversationResult, callsResult] = await Promise.all([
-      supabase.from(TABLES.directMessages).select("id,sender_id,body,created_at,edited_at,deleted_at,reply_to_id,attachment_path,attachment_name,attachment_type,attachment_size").eq("conversation_id", conversationId).gte("created_at", cutoff).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(messagePageSize),
+      supabase.from(TABLES.directMessages).select("id,sender_id,body,created_at,edited_at,deleted_at,reply_to_id,attachment_path,attachment_name,attachment_type,attachment_size").eq("conversation_id", conversationId).or(`created_at.gte.${cutoff},is_welcome.eq.true`).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(messagePageSize),
       supabase.from(TABLES.directConversations).select("user_one,user_two,last_read_one_at,last_read_two_at").eq("id", conversationId).maybeSingle(),
       messageFeatures.callLog === false
         ? Promise.resolve({ data: [], error: null })
@@ -1438,12 +1445,25 @@ if (list) {
           console.error(`Call history live updates are unavailable (${channelStatus}); reopening the chat refreshes it.`);
         }
       });
+    // Presence is realtime: a peer closing the app flips to Offline as
+    // soon as their leave lands, not at the next poll. The expiry tick
+    // covers the leave grace and heartbeat expiry with no event at all.
+    const presenceChannel = subscribePresence(
+      supabase,
+      `${CHANNELS.userPresenceLive}:${session.user.id}`,
+      (row) => {
+        if (!conversations.some((item) => item.peer_id === row.user_id)) return;
+        presenceCache.set(row.user_id, row);
+        repaintPresence();
+      },
+    );
     window.addEventListener("pagehide", () => {
       clearTypingDraft();
       if (typingChannel) void supabase.removeChannel(typingChannel);
       void supabase.removeChannel(messageChannel);
       void supabase.removeChannel(readReceiptChannel);
       void supabase.removeChannel(callLogChannel);
+      void supabase.removeChannel(presenceChannel);
     }, { once: true });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible") {
@@ -1464,5 +1484,6 @@ if (list) {
     }
     window.setInterval(() => { if (document.visibilityState === "visible") void loadConversations(); }, MESSAGES.conversationPollMs);
     window.setInterval(() => { if (document.visibilityState === "visible") void refreshPresence(); }, PRESENCE.refreshMs);
+    window.setInterval(() => { if (document.visibilityState === "visible") repaintPresence(); }, PRESENCE.expiryTickMs);
   }
 }

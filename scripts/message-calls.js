@@ -1,5 +1,5 @@
-import { TABLES, CHANNELS, CALLS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-presence353";
+import { TABLES, CHANNELS, CALLS, MESSAGES, RPCS, SITE_SETTING_KEYS } from "./config.js";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261222-presence354";
 
 // Voice/video calls, global across the whole signed-in website:
 // nav.js mounts this on every page so an incoming call rings wherever
@@ -121,9 +121,10 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   const setStatus = (text) => { if (statusEl) statusEl.textContent = text; };
 
   const syncButtons = () => {
-    const ready = enabled && Boolean(conversation?.peer_id) && !call;
-    if (voiceButton) { voiceButton.disabled = !ready; voiceButton.hidden = !enabled; }
-    if (videoButton) { videoButton.disabled = !ready; videoButton.hidden = !enabled; }
+    const official = conversation?.username === MESSAGES.welcome.username;
+    const ready = enabled && Boolean(conversation?.peer_id) && !call && !official;
+    if (voiceButton) { voiceButton.disabled = !ready; voiceButton.hidden = !enabled || official; }
+    if (videoButton) { videoButton.disabled = !ready; videoButton.hidden = !enabled || official; }
   };
 
   // Flip camera is a phone thing: show it only on a touch device

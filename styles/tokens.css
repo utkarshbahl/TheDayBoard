@@ -50,11 +50,11 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 
 /* Doodle wallpaper as-is: one full-screen image, no tile, no blur (dark = uploaded, light = similar) */
-:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261222-presence353");--wallpaper-size:cover}
-html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261222-presence353")}
+:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261222-presence354");--wallpaper-size:cover}
+html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261222-presence354")}
 /* Sitewide wallpaper presets (Admin-set): one token set, light + dusk variants. */
-:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261222-presence353") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
-html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261222-presence353") center/cover}
+:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261222-presence354") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
+html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261222-presence354") center/cover}
 html[data-wallpaper="plain"]{--wallpaper-image:none}
 html[data-wallpaper="sky"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
 html[data-wallpaper="sage"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
@@ -63,7 +63,7 @@ html[data-wallpaper="blush"]{--wallpaper-image:linear-gradient(160deg,color-mix(
 :root{--logo-nav-size:38px;--logo-nav-size-mobile:34px;--wallpaper-dim:transparent}
 /* Message toast: compact fit-content row (copy | dismiss); whole toast opens the chat. */
 :root{--toast-width:320px;--toast-inset:var(--space-4);--toast-mobile-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-6));--toast-gap:var(--space-2);--toast-pad-y:var(--space-2);--toast-pad-x:var(--space-3);--toast-radius:var(--radius-lg);--toast-title-size:var(--text-md);--toast-body-size:var(--text-sm);--toast-body-leading:1.4;--toast-body-lines:2;--toast-action-size:var(--text-sm);--toast-action-pad-y:var(--space-2);--toast-action-pad-x:var(--space-2);--toast-dismiss-size:calc(var(--space-6) + var(--space-1));--toast-dismiss-icon:var(--text-xl);--toast-enter-shift:var(--space-2)}
-:root{--call-log-gap:var(--space-2);--call-log-pad-y:var(--size-6);--call-log-pad-x:var(--space-3);--call-log-radius:var(--radius-pill);--call-log-size:var(--text-xs);--call-log-time-size:var(--text-9);--message-image-max-width:var(--size-420);--message-image-max-height:var(--size-340);--message-image-bubble-max-width:calc(var(--message-image-max-width) + var(--bubble-pad-x) + var(--bubble-pad-x));--message-reply-max-width:var(--message-image-max-width)}
+:root{--call-log-gap:var(--space-2);--call-log-pad-y:var(--size-6);--call-log-pad-x:var(--space-3);--call-log-radius:var(--radius-pill);--call-log-size:var(--text-xs);--call-log-time-size:var(--text-9);--presence-status-width:var(--size-72);--message-image-max-width:var(--size-420);--message-image-max-height:var(--size-340);--message-image-bubble-max-width:calc(var(--message-image-max-width) + var(--bubble-pad-x) + var(--bubble-pad-x));--message-reply-max-width:var(--message-image-max-width)}
 /* Home service cards: reserved title/description lines so every card shares one baseline */
 /* Call overlay layout: desktop video uses the screen width (video + side
    controls), mobile keeps the compact card with picture-in-picture preview. */

@@ -301,7 +301,7 @@ body.people-messages-page .send-message-form button[type="submit"]{border-radius
 @media(max-width:700px){body.people-messages-page .message-thread{padding:var(--space-4)}}
 
 /* Voice/video call overlay — central palette/glass tokens only */
-.presence-status{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--size-5);flex:none;margin-left:auto;min-width:var(--size-64);text-align:right;color:var(--muted);font-size:var(--text-9);font-weight:var(--weight-extrabold);text-transform:uppercase;letter-spacing:var(--tracking-p0-45)}
-.presence-dot{width:var(--size-7);height:var(--size-7);border-radius:var(--radius-pill);background:var(--muted)}
+.presence-status{display:inline-flex;align-items:center;justify-content:flex-start;gap:var(--size-5);flex:none;margin-left:auto;width:var(--presence-status-width);text-align:left;line-height:var(--leading-1);color:var(--muted);font-size:var(--text-9);font-weight:var(--weight-extrabold);text-transform:uppercase;letter-spacing:var(--tracking-p0-45)}
+.presence-dot{flex:none;width:var(--size-7);height:var(--size-7);border-radius:var(--radius-pill);background:var(--muted)}
 .presence-status.is-online{color:var(--success)}
 .presence-status.is-online .presence-dot{background:var(--success)}

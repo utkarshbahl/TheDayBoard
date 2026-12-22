@@ -29,6 +29,7 @@ export const TABLES = {
   listeningSkipVotes: "listening_skip_votes",
   gamePresence: "game_presence",
   userPresence: "user_presence",
+  welcomeMessages: "welcome_messages",
 };
 // Supabase RPC names, storage buckets and realtime channel names —
 // single source of truth, same rule as TABLES above.
@@ -50,6 +51,14 @@ export const RPCS = {
   adminSiteCounts: "admin_site_counts",
   adminOnlineUsers: "admin_online_users",
   touchUserPresence: "touch_user_presence",
+  leaveUserPresence: "leave_user_presence",
+  ensureWelcomeMessage: "ensure_welcome_message",
+  adminWelcomeStats: "admin_welcome_stats",
+  adminSendWelcomeToMissing: "admin_send_welcome_to_missing",
+  adminOfficialConversations: "admin_official_conversations",
+  adminOfficialMessages: "admin_official_messages",
+  adminSendOfficialMessage: "admin_send_official_message",
+  adminMarkOfficialConversationRead: "admin_mark_official_conversation_read",
   adminSetUserRole: "admin_set_user_role",
   adminUpdateUserProfile: "admin_update_user_profile",
   adminWallpaperThemeStats: "admin_wallpaper_theme_stats",
@@ -77,6 +86,8 @@ export const CHANNELS = {
   directMessagesLive: "direct-messages-live",
   directCallsLive: "direct-calls-live",
   directCallLogsLive: "direct-call-logs-live",
+  userPresenceLive: "user-presence-live",
+  adminPresenceLive: "admin-presence-live",
   peopleUnreadMessageCount: "people-unread-message-count",
   splitShared: "split-shared",
 };
@@ -203,6 +214,8 @@ export const SITE_SETTING_KEYS = {
   privateMessageMuteEnabled: "private_message_mute_enabled",
   privateMessageRepliesEnabled: "private_message_replies_enabled",
   privateMessageRetentionDays: "private_message_retention_days",
+  privateMessageWelcomeEnabled: "private_message_welcome_enabled",
+  privateMessageWelcomeText: "private_message_welcome_text",
   privateMessagesEnabled: "private_messages_enabled",
   profileAvatarUploadsEnabled: "profile_avatar_uploads_enabled",
   profileSetupRequired: "profile_setup_required",
@@ -347,6 +360,7 @@ export const EXTERNAL_URLS = {
   firestoreLaundryStatus: "https://firestore.googleapis.com/v1/projects/laundry-lnm/databases/(default)/documents/laundry/status",
   placementsApi: "https://placement27.vercel.app/api",
   supabaseUrl: "https://xlepegdbvdrtyvjzhgxm.supabase.co",
+  supabasePublishableKey: "sb_publishable_7ZGpCpVSNZsy0Y5D6pz7Ew_nPV-AJP2",
   supabaseLib: "https://esm.sh/@supabase/supabase-js@2",
   googleMapsSearch: "https://www.google.com/maps/search/?api=1&query=",
   googleMapsEmbed: "https://www.google.com/maps?q=",
@@ -652,9 +666,11 @@ export const TIMEOUTS = {
   navStaggerMs: 45, navStaggerCapMs: 225,
 };
 export const PRESENCE = {
-  heartbeatMs: 20 * 1000,
-  onlineWindowMs: 120 * 1000,
+  heartbeatMs: 15 * 1000,
+  onlineWindowMs: 60 * 1000,
   refreshMs: 15 * 1000,
+  leaveGraceMs: 5 * 1000,
+  expiryTickMs: 1000,
   labels: { online: "Online", offline: "Offline", onlineList: "Online now", onlineEmpty: "Nobody online right now." },
 };
 export const CODING = {
@@ -686,6 +702,36 @@ export const MESSAGES = {
   composerMaxHeightPx: 160, signedUrlRefreshMarginMs: 60000,
   // Fallbacks when the private_message_* site settings are unset; Admin
   // shows these same defaults, so both read from here.
+  // Official TheDayBoard account: one welcome DM per person (new and
+  // existing), logo avatar, replies land in Admin -> Private Messages
+  // where any admin can answer as TheDayBoard.
+  welcome: {
+    username: "thedayboard",
+    displayName: "TheDayBoard",
+    avatarUrl: "https://www.thedayboard.me/assets/thedayboard-logo-square.svg",
+    defaultText: "Welcome to TheDayBoard! Everything on campus, right now — Jam rooms, games, messages, laundry, mess and bus in one place. Check the About section to see what each part does, and reply here if you need help.",
+    labels: {
+      title: "TheDayBoard account",
+      toggleOn: "Disable welcome message",
+      toggleOff: "Enable welcome message",
+      textLabel: "Welcome message text",
+      saveText: "Save welcome text",
+      sendMissing: "Send to missing users",
+      inboxTitle: "TheDayBoard chats",
+      inboxEmpty: "No chats with TheDayBoard yet.",
+      replyPlaceholder: "Reply as TheDayBoard…",
+      replySend: "Send as TheDayBoard",
+      replies: "replies",
+      unread: "unread",
+    },
+    adminStats: [
+      ["welcomeSent", "Welcome sent"],
+      ["welcomeMissing", "Welcome missing"],
+      ["officialConversations", "Official chats"],
+      ["officialReplies", "Replies received"],
+      ["officialUnreadReplies", "Unread replies"],
+    ],
+  },
   defaults: {
     retentionDays: 7, historyPageSize: 50, historyPageSizeMin: 10,
     historyPageSizeMax: 200, editWindowMinutes: 15, maxAttachments: 5,

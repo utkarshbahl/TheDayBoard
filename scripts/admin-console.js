@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261222-presence353";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-presence353";
+import { sendPushEvent } from "./push-notifications.js?v=20261222-presence354";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261222-presence354";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -8,7 +8,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261222-presence353";
+} from "./site-sections.js?v=20261222-presence354";
 import {
   getInitials,
   identityLabel,
@@ -16,13 +16,13 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261222-presence353";
-import "./brand.js?v=20261222-presence353";
-import "./ui-polish.js?v=20261222-presence353";
-import "./traffic.js?v=20261222-presence353";
+} from "./profile-utils.js?v=20261222-presence354";
+import "./brand.js?v=20261222-presence354";
+import "./ui-polish.js?v=20261222-presence354";
+import "./traffic.js?v=20261222-presence354";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, THEME, resolveInitialTheme } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261222-presence353";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-presence353";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261222-presence354";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261222-presence354";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -62,6 +62,9 @@ document.addEventListener("keydown", (event) => {
 
 let overviewRefreshTimer = null;
 let overviewRefreshPending = false;
+let adminPresenceChannel = null;
+let selectedOfficialConversationId = null;
+let adminPresenceRefreshTimer = null;
 let activeAdminSection = "traffic";
 const ADMIN_SECTION_GROUPS = [
   { label: "Dashboard", sections: [{ id: "traffic", label: "Overview" }] },
@@ -291,7 +294,7 @@ function setSection(section) {
     void loadOverviewData();
     if (overviewRefreshTimer === null) {
       overviewRefreshTimer = window.setInterval(() => {
-        if (document.visibilityState === "visible") void loadAnalytics();
+        if (document.visibilityState === "visible") void loadOverviewData();
       }, TIMEOUTS.adminOverviewRefreshMs);
     }
   } else if (overviewRefreshTimer !== null) {
@@ -691,6 +694,18 @@ async function loadOverviewData() {
   } finally {
     overviewRefreshPending = false;
   }
+}
+
+function watchAdminPresence() {
+  if (adminPresenceChannel) return;
+  adminPresenceChannel = subscribePresence(supabase, CHANNELS.adminPresenceLive, () => {
+    if (activeAdminSection !== "traffic" || document.visibilityState !== "visible") return;
+    window.clearTimeout(adminPresenceRefreshTimer);
+    adminPresenceRefreshTimer = window.setTimeout(() => void loadPulseSummary(), TIMEOUTS.liveReloadDebounceMs);
+    window.setTimeout(() => {
+      if (activeAdminSection === "traffic" && document.visibilityState === "visible") void loadPulseSummary();
+    }, PRESENCE.leaveGraceMs + PRESENCE.expiryTickMs);
+  });
 }
 
 async function loadPulseSummary() {
@@ -2178,7 +2193,7 @@ function createPrivateMessagesAdminPanel() {
   const panel = document.createElement("section");
   panel.id = "privateMessagesAdminPanel";
   panel.className = "private-messages-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callScreenShareToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callRingtoneToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callLogToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callTurnToggle">Loading…</button></div><div id="messageCallStats" class="admin-stat-grid"></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><details class="admin-collapsible"><summary>Private messages list</summary><div class="private-messages-admin-list" id="privateMessagesAdminList"></div></details>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callScreenShareToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callRingtoneToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callLogToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callTurnToggle">Loading…</button></div><div id="messageCallStats" class="admin-stat-grid"></div><div class="official-admin"><h3 class="admin-subheading">${MESSAGES.welcome.labels.title} (@${MESSAGES.welcome.username})</h3><div id="welcomeStats" class="admin-stat-grid"></div><div class="private-messages-admin-controls"><button type="button" class="admin-secondary-btn" id="welcomeToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="welcomeSendMissing">${MESSAGES.welcome.labels.sendMissing}</button></div><label class="official-admin-field"><span>${MESSAGES.welcome.labels.textLabel}</span><textarea id="welcomeText" rows="3" maxlength="2000"></textarea></label><button type="button" class="admin-secondary-btn" id="welcomeSaveText">${MESSAGES.welcome.labels.saveText}</button><h3 class="admin-subheading">${MESSAGES.welcome.labels.inboxTitle}</h3><div id="officialChats" class="private-messages-admin-list"></div><div id="officialThread" class="private-messages-admin-list"></div><label class="official-admin-field"><span>${MESSAGES.welcome.labels.replySend}</span><textarea id="officialReplyText" rows="2" maxlength="2000" placeholder="${MESSAGES.welcome.labels.replyPlaceholder}"></textarea></label><button type="button" class="admin-secondary-btn" id="officialReplySend">${MESSAGES.welcome.labels.replySend}</button></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><details class="admin-collapsible"><summary>Private messages list</summary><div class="private-messages-admin-list" id="privateMessagesAdminList"></div></details>`;
   byId("analyticsPanel").append(panel);
   byId("privateMessagesToggle").addEventListener("click", togglePrivateMessages);
   byId("privateMessagesClear").addEventListener("click", clearPrivateMessages);
@@ -2188,13 +2203,17 @@ function createPrivateMessagesAdminPanel() {
   byId("callRingtoneToggle").addEventListener("click", () => void toggleCallFeature("callRingtoneToggle", SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled, "Incoming call ringtone"));
   byId("callLogToggle").addEventListener("click", () => void toggleCallFeature("callLogToggle", SITE_SETTING_KEYS.privateMessageCallLogEnabled, "Call log in chat"));
   byId("callTurnToggle").addEventListener("click", () => void toggleCallFeature("callTurnToggle", SITE_SETTING_KEYS.privateMessageCallTurnEnabled, "Free TURN relay for calls"));
+  byId("welcomeToggle").addEventListener("click", () => void toggleWelcomeMessage());
+  byId("welcomeSaveText").addEventListener("click", () => void saveWelcomeText());
+  byId("welcomeSendMissing").addEventListener("click", () => void sendWelcomeToMissing());
+  byId("officialReplySend").addEventListener("click", () => void sendOfficialReply());
 }
 
 async function loadPrivateMessagesAdmin() {
   const state = byId("privateMessagesState");
   const toggle = byId("privateMessagesToggle");
   const message = byId("privateMessagesAdminMessage");
-  const [setting, result, callsSetting, callStats, screenShareSetting, ringtoneSetting, callLogSetting, callTurnSetting] = await Promise.all([
+  const [setting, result, callsSetting, callStats, screenShareSetting, ringtoneSetting, callLogSetting, callTurnSetting, welcomeSetting, welcomeTextSetting, welcomeStats, officialChats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessagesEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminListDirectMessages),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallsEnabled).maybeSingle(),
@@ -2203,6 +2222,10 @@ async function loadPrivateMessagesAdmin() {
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled).maybeSingle(),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallLogEnabled).maybeSingle(),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallTurnEnabled).maybeSingle(),
+    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageWelcomeEnabled).maybeSingle(),
+    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageWelcomeText).maybeSingle(),
+    supabase.rpc(RPCS.adminWelcomeStats),
+    supabase.rpc(RPCS.adminOfficialConversations),
   ]);
   for (const [id, row, label] of [["callScreenShareToggle", screenShareSetting, "screen share"], ["callRingtoneToggle", ringtoneSetting, "ringtone"], ["callLogToggle", callLogSetting, "call log"], ["callTurnToggle", callTurnSetting, "TURN relay"]]) {
     const button = byId(id);
@@ -2225,6 +2248,24 @@ async function loadPrivateMessagesAdmin() {
       ? ""
       : statCards(CALLS.adminStats.map(([key, label]) => [label, callStats.data[key] ?? 0]));
   }
+  const welcomeToggle = byId("welcomeToggle");
+  if (welcomeToggle) {
+    const welcomeEnabled = welcomeSetting.data?.value !== "false";
+    welcomeToggle.textContent = welcomeEnabled ? MESSAGES.welcome.labels.toggleOn : MESSAGES.welcome.labels.toggleOff;
+    welcomeToggle.dataset.enabled = String(welcomeEnabled);
+    welcomeToggle.disabled = Boolean(welcomeSetting.error);
+  }
+  const welcomeText = byId("welcomeText");
+  if (welcomeText && document.activeElement !== welcomeText) {
+    welcomeText.value = welcomeTextSetting.data?.value || MESSAGES.welcome.defaultText;
+  }
+  const welcomeStatsHost = byId("welcomeStats");
+  if (welcomeStatsHost) {
+    welcomeStatsHost.innerHTML = welcomeStats.error || !welcomeStats.data
+      ? ""
+      : statCards(MESSAGES.welcome.adminStats.map(([key, label]) => [label, welcomeStats.data[key] ?? 0]));
+  }
+  renderOfficialChats(officialChats.error ? [] : (officialChats.data ?? []));
   if (setting.error || !setting.data) { state.textContent = "Controls unavailable"; message.textContent = "Run supabase-migration-private-messages.sql in Supabase first."; toggle.disabled = true; return; }
   const enabled = setting.data.value === "true";
   state.textContent = enabled ? "Private messages are enabled" : "Private messages are disabled";
@@ -2241,6 +2282,116 @@ async function loadPrivateMessagesAdmin() {
     remove.addEventListener("click", async () => { remove.disabled = true; const { error } = await supabase.from(TABLES.directMessages).delete().eq("id", item.id); if (error) { message.textContent = `Could not delete message: ${error.message}`; remove.disabled = false; return; } void loadPrivateMessagesAdmin(); });
     row.append(copy, remove); return row;
   }));
+}
+
+
+function renderOfficialChats(rows) {
+  const host = byId("officialChats");
+  if (!host) return;
+  if (!rows.length) {
+    host.innerHTML = `<p class="analytics-subtitle">${escapeHtml(MESSAGES.welcome.labels.inboxEmpty)}</p>`;
+    return;
+  }
+  host.replaceChildren(...rows.map((row) => {
+    const item = document.createElement("article");
+    item.className = "private-messages-admin-row";
+    const copy = document.createElement("div");
+    const meta = document.createElement("small");
+    const when = row.last_message_at ? new Date(row.last_message_at).toLocaleString() : "";
+    meta.textContent = `@${row.username || "user"} · ${row.reply_count ?? 0} ${MESSAGES.welcome.labels.replies}`
+      + (Number(row.unread_replies) > 0 ? ` · ${row.unread_replies} ${MESSAGES.welcome.labels.unread}` : "")
+      + (when ? ` · ${when}` : "");
+    const body = document.createElement("p");
+    body.textContent = row.last_message || "";
+    copy.append(meta, body);
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "admin-secondary-btn";
+    open.textContent = row.conversation_id === selectedOfficialConversationId ? "Open" : "View";
+    open.addEventListener("click", () => void loadOfficialThread(row.conversation_id));
+    item.append(copy, open);
+    return item;
+  }));
+}
+
+async function loadOfficialThread(conversationId) {
+  selectedOfficialConversationId = conversationId;
+  const host = byId("officialThread");
+  const message = byId("privateMessagesAdminMessage");
+  const { data, error } = await supabase.rpc(RPCS.adminOfficialMessages, { p_conversation_id: conversationId });
+  if (error) { if (message) message.textContent = `Official chat could not be loaded: ${error.message}`; return; }
+  if (host) {
+    host.replaceChildren(...(data ?? []).map((row) => {
+      const item = document.createElement("article");
+      item.className = "private-messages-admin-row";
+      const copy = document.createElement("div");
+      const meta = document.createElement("small");
+      meta.textContent = `${row.is_official ? MESSAGES.welcome.displayName : `@${row.username || "user"}`} · ${new Date(row.created_at).toLocaleString()}`;
+      const body = document.createElement("p");
+      body.textContent = row.deleted_at ? "Message deleted" : row.body;
+      copy.append(meta, body);
+      item.append(copy);
+      return item;
+    }));
+  }
+  await supabase.rpc(RPCS.adminMarkOfficialConversationRead, { p_conversation_id: conversationId });
+  void loadPrivateMessagesAdmin();
+}
+
+async function toggleWelcomeMessage() {
+  const button = byId("welcomeToggle");
+  const enabled = button.dataset.enabled !== "true";
+  button.disabled = true;
+  const { error } = await supabase.from(TABLES.siteSettings)
+    .upsert({ key: SITE_SETTING_KEYS.privateMessageWelcomeEnabled, value: String(enabled) }, { onConflict: "key" });
+  button.disabled = false;
+  byId("privateMessagesAdminMessage").textContent = error
+    ? `Setting could not be saved: ${error.message}`
+    : `Welcome message ${enabled ? "enabled" : "disabled"}.`;
+  if (!error) void loadPrivateMessagesAdmin();
+}
+
+async function saveWelcomeText() {
+  const button = byId("welcomeSaveText");
+  const text = byId("welcomeText").value.trim();
+  if (!text) { byId("privateMessagesAdminMessage").textContent = "Welcome text cannot be empty."; return; }
+  button.disabled = true;
+  const { error } = await supabase.from(TABLES.siteSettings)
+    .upsert({ key: SITE_SETTING_KEYS.privateMessageWelcomeText, value: text }, { onConflict: "key" });
+  button.disabled = false;
+  byId("privateMessagesAdminMessage").textContent = error
+    ? `Welcome text could not be saved: ${error.message}`
+    : "Welcome text saved. It applies to users who have not received it yet.";
+  if (!error) void loadPrivateMessagesAdmin();
+}
+
+async function sendWelcomeToMissing() {
+  const button = byId("welcomeSendMissing");
+  button.disabled = true;
+  const { data, error } = await supabase.rpc(RPCS.adminSendWelcomeToMissing);
+  button.disabled = false;
+  byId("privateMessagesAdminMessage").textContent = error
+    ? `Welcome messages could not be sent: ${error.message}`
+    : `Welcome message sent to ${data ?? 0} user${data === 1 ? "" : "s"}.`;
+  if (!error) void loadPrivateMessagesAdmin();
+}
+
+async function sendOfficialReply() {
+  const message = byId("privateMessagesAdminMessage");
+  const text = byId("officialReplyText").value.trim();
+  if (!selectedOfficialConversationId) { message.textContent = "Open a TheDayBoard chat first."; return; }
+  if (!text) { message.textContent = "Write a reply first."; return; }
+  const button = byId("officialReplySend");
+  button.disabled = true;
+  const { error } = await supabase.rpc(RPCS.adminSendOfficialMessage, {
+    p_conversation_id: selectedOfficialConversationId,
+    p_body: text,
+  });
+  button.disabled = false;
+  if (error) { message.textContent = `Reply could not be sent: ${error.message}`; return; }
+  byId("officialReplyText").value = "";
+  message.textContent = `Sent as ${MESSAGES.welcome.displayName}.`;
+  await loadOfficialThread(selectedOfficialConversationId);
 }
 
 async function togglePrivateMessages() {
@@ -3216,6 +3367,7 @@ async function initializeAdmin() {
   }
 
   showAdmin();
+  watchAdminPresence();
   createSectionNav();
   createUsersPanel();
   createAccessLogsPanel();
