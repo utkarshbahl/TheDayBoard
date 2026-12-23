@@ -247,3 +247,30 @@
 }
 .mp-live-actions .mp-accept{background:var(--brand-sky);border-color:var(--brand-sky);color:var(--brand-ink)}
 .mp-live-actions .mp-decline{color:var(--red)}
+/* Weekly tournaments: same glass panel as live challenges; tabs and small
+   actions are plain text (no bubble), rows mirror challenge rows. */
+.tn-panel{margin-bottom:var(--space-5);padding:var(--space-5);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-xl);background:var(--glass-fill);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+.tn-panel[hidden]{display:none}
+.tn-tabs{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4)}
+.tn-tab{padding:var(--space-1) 0;border:0;background:none;color:var(--muted);font:700 var(--text-sm) var(--font-sans);text-transform:uppercase;letter-spacing:var(--tracking-0-06em);cursor:pointer}
+.tn-tab:hover,.tn-tab:focus-visible{color:var(--ink)}
+.tn-tab.is-active{color:var(--accent);font-weight:800}
+.tn-week{margin:var(--space-3) 0 0;color:var(--muted);font-size:var(--text-sm)}
+.tn-week:empty{display:none}
+.tn-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-top:var(--space-4)}
+.tn-actions .game-btn-primary{background:var(--brand-sky);border-color:var(--brand-sky);color:var(--brand-ink)}
+.tn-actions .game-btn-primary:disabled{opacity:var(--opacity-68);cursor:default}
+.tn-withdraw{padding:var(--space-1) 0;border:0;background:none;color:var(--red);font:700 var(--text-sm) var(--font-sans);cursor:pointer}
+.tn-list{display:grid;gap:var(--space-2);margin-top:var(--space-4)}
+.tn-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2) var(--space-3);padding:var(--space-3) var(--space-4);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-lg);background:var(--glass-fill)}
+.tn-row.is-you{border-color:var(--sky)}
+.tn-rank{color:var(--accent);font-weight:800;font-size:var(--text-base)}
+.tn-name{overflow-wrap:anywhere}
+.tn-detail{margin-left:auto;color:var(--muted);font-size:var(--text-sm);text-align:right}
+.tn-more{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-top:var(--space-3);color:var(--muted);font-size:var(--text-sm)}
+.tn-load-more{padding:var(--space-1) 0;border:0;background:none;color:var(--accent);font:700 var(--text-sm) var(--font-sans);cursor:pointer}
+@media(max-width:700px){
+  .tn-panel{padding:var(--space-4)}
+  .tn-actions .game-btn{flex:1}
+  .tn-detail{margin-left:0;text-align:left}
+}

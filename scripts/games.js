@@ -1,7 +1,7 @@
 import { CHANNELS, GAMES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261223-jamqueue369";
-import { identityLabel } from "./profile-utils.js?v=20261223-jamqueue369";
+import { ensureUsername } from "./username-gate.js?v=20261223-tournaments370";
+import { identityLabel } from "./profile-utils.js?v=20261223-tournaments370";
 
 const $ = (id) => document.getElementById(id);
 /* ---------- Live multiplayer challenges: shared config + seeded fairness ----------
@@ -64,6 +64,7 @@ async function recordGameEvent(event) {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return;
     await supabase.from(TABLES.gameEvents).insert({ user_id: session.user.id, ...event });
+    if (typeof tnOnGameRecorded === "function") tnOnGameRecorded(event.game);
   } catch {
     // Stats are best-effort; never break a game over recording.
   }
@@ -152,6 +153,7 @@ function selectGame(name) {
   $("gamesHub").hidden = name !== "hub";
   $("gamesBack").hidden = name === "hub";
   if (typeof mpSyncPanelVisibility === "function") mpSyncPanelVisibility();
+  if (typeof tnSyncPanelVisibility === "function") tnSyncPanelVisibility();
   panels.forEach((panel) => { panel.hidden = panel.dataset.gamePanel !== name; });
   if (name !== "reaction") cancelReactionWait();
   if (name !== "stop") cancelStopTimer();
@@ -1825,3 +1827,234 @@ async function mpInit() {
   }
 }
 void mpInit();
+
+/* ---------- Weekly tournaments (hub panel) ----------
+   One tournament per scored game (the multiplayer game list), Monday to
+   Sunday. Entering is one row; rank comes from the best real game score
+   that week, computed server-side from game_events. Copy/config central
+   in GAMES.tournament; visuals in styles/games.css. */
+const TN = GAMES.tournament;
+const tnLabel = (key) => TN.labels[key] || key;
+const tnState = {
+  enabled: false, signedIn: false, userId: null, supabase: null,
+  game: MP.games[0], weekStart: null, weekEnd: null, total: 0,
+  entries: [], myEntry: null, busy: false, loading: false,
+  refreshTimer: null, channel: null,
+};
+const tnGames = () => MP.games.filter((game) => GAMES.meta?.[game]);
+function tnSyncPanelVisibility() {
+  const panel = $("tnPanel");
+  if (panel) panel.hidden = !(tnState.enabled && tnState.signedIn && currentGame === "hub");
+  if (tnState.enabled && tnState.signedIn && currentGame === "hub") tnScheduleRefresh();
+}
+function tnSetStatus(message, isError = false) {
+  tnState.notice = message || "";
+  tnState.noticeError = Boolean(isError);
+  const el = $("tnStatus");
+  if (!el) return;
+  el.textContent = tnState.notice;
+  el.classList.toggle("is-error", tnState.noticeError);
+}
+function tnFmtDate(iso) {
+  if (!iso) return "";
+  return new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN",
+    { day: "numeric", month: "short" });
+}
+function tnRenderTabs() {
+  const wrap = $("tnTabs");
+  if (!wrap) return;
+  wrap.replaceChildren(...tnGames().map((game) => {
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.className = "tn-tab";
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-selected", String(game === tnState.game));
+    tab.classList.toggle("is-active", game === tnState.game);
+    tab.textContent = mpGameName(game);
+    tab.addEventListener("click", () => {
+      if (tnState.game === game || tnState.loading) return;
+      tnState.game = game;
+      tnState.entries = [];
+      tnState.myEntry = null;
+      tnSetStatus("");
+      tnRender();
+      void tnLoad(false);
+    });
+    return tab;
+  }));
+}
+function tnRender() {
+  tnRenderTabs();
+  $("tnTitle").textContent = TN.title;
+  $("tnIntro").textContent = TN.intro;
+  const week = $("tnWeek");
+  week.textContent = tnState.weekStart
+    ? `${tnLabel("weekOf")} ${tnFmtDate(tnState.weekStart)} ${tnLabel("to")} ${tnFmtDate(tnState.weekEnd)} · ${tnState.total} ${tnState.total === 1 ? tnLabel("entrant") : tnLabel("entrants")}`
+    : "";
+  const entered = Boolean(tnState.myEntry);
+  const enterBtn = $("tnEnter");
+  enterBtn.textContent = entered ? tnLabel("entered") : tnLabel("enter");
+  enterBtn.disabled = entered || tnState.busy;
+  $("tnPlay").textContent = `${tnLabel("play")} ${mpGameName(tnState.game)}`;
+  const withdraw = $("tnWithdraw");
+  withdraw.hidden = !entered;
+  withdraw.textContent = tnLabel("withdraw");
+  withdraw.disabled = tnState.busy;
+  const list = $("tnList");
+  list.replaceChildren();
+  if (!tnState.entries.length && !tnState.loading) {
+    const empty = document.createElement("p");
+    empty.className = "mp-empty";
+    empty.textContent = tnLabel("empty");
+    list.append(empty);
+  }
+  for (const entry of tnState.entries) {
+    const row = document.createElement("div");
+    row.className = "tn-row";
+    if (entry.isYou) row.classList.add("is-you");
+    const rank = document.createElement("span");
+    rank.className = "tn-rank";
+    rank.textContent = `#${entry.rank}`;
+    const name = document.createElement("strong");
+    name.className = "tn-name";
+    name.textContent = entry.username || "@player";
+    const detail = document.createElement("span");
+    detail.className = "tn-detail";
+    detail.textContent = entry.bestScore == null
+      ? tnLabel("noScore")
+      : `${tnLabel("best")} ${mpFmtScore(tnState.game, entry.bestScore)} · ${entry.plays} ${entry.plays === 1 ? tnLabel("playSingular") : tnLabel("plays")}`;
+    row.append(rank, name, detail);
+    list.append(row);
+  }
+  $("tnShowing").textContent = tnState.total
+    ? `${tnLabel("showing")} ${tnState.entries.length} ${tnLabel("of")} ${tnState.total}`
+    : "";
+  const more = $("tnLoadMore");
+  more.hidden = tnState.entries.length >= tnState.total;
+  more.textContent = tnLabel("loadMore");
+  more.disabled = tnState.loading;
+  if (tnState.notice) {
+    const el = $("tnStatus");
+    el.textContent = tnState.notice;
+    el.classList.toggle("is-error", tnState.noticeError);
+  } else if (entered && tnState.myEntry) {
+    const mine = tnState.myEntry;
+    const el = $("tnStatus");
+    el.textContent = `${tnLabel("yourRank")} #${mine.rank} · ${mine.bestScore == null
+      ? tnLabel("noScore")
+      : `${tnLabel("best")} ${mpFmtScore(tnState.game, mine.bestScore)}`}`;
+    el.classList.remove("is-error");
+  }
+}
+async function tnLoad(append) {
+  if (!tnState.supabase || tnState.loading) return;
+  tnState.loading = true;
+  try {
+    const offset = append ? tnState.entries.length : 0;
+    const { data, error } = await tnState.supabase.rpc(
+      RPCS.gameTournamentLeaderboard,
+      { p_game: tnState.game, p_limit: TN.pageSize, p_offset: offset });
+    if (error) throw error;
+    const board = typeof data === "string" ? JSON.parse(data) : data;
+    if (board?.game !== tnState.game) return; // stale tab switch
+    tnState.weekStart = board.weekStart;
+    tnState.weekEnd = board.weekEnd;
+    tnState.total = Number(board.total) || 0;
+    tnState.myEntry = board.myEntry || null;
+    tnState.entries = append
+      ? [...tnState.entries, ...(board.entries || [])]
+      : (board.entries || []);
+  } catch {
+    if (!append) tnSetStatus(tnLabel("unavailable"), true);
+  } finally {
+    tnState.loading = false;
+    tnRender();
+    if (!tnState.noticeError) tnState.notice = "";
+  }
+}
+function tnScheduleRefresh() {
+  clearTimeout(tnState.refreshTimer);
+  tnState.refreshTimer = setTimeout(() => void tnLoad(false), 400);
+}
+function tnOnGameRecorded(game) {
+  if (tnState.signedIn && tnGames().includes(game)) tnScheduleRefresh();
+}
+$("tnEnter")?.addEventListener("click", async () => {
+  if (!tnState.supabase || tnState.busy || tnState.myEntry || !tnState.weekStart) return;
+  tnState.busy = true;
+  tnRender();
+  try {
+    const { error } = await tnState.supabase.from(TABLES.gameTournamentEntries)
+      .insert({ week_start: tnState.weekStart, game: tnState.game, user_id: tnState.userId });
+    if (error && error.code !== "23505") throw error; // already entered is fine
+    tnSetStatus(tnLabel("enteredText"));
+  } catch {
+    tnSetStatus(tnLabel("enterFailed"), true);
+  } finally {
+    tnState.busy = false;
+    await tnLoad(false);
+  }
+});
+$("tnWithdraw")?.addEventListener("click", async () => {
+  if (!tnState.supabase || tnState.busy || !tnState.weekStart) return;
+  tnState.busy = true;
+  tnRender();
+  try {
+    const { error } = await tnState.supabase.from(TABLES.gameTournamentEntries)
+      .delete()
+      .eq("week_start", tnState.weekStart)
+      .eq("game", tnState.game)
+      .eq("user_id", tnState.userId);
+    if (error) throw error;
+    tnSetStatus(tnLabel("withdrawnText"));
+  } catch {
+    tnSetStatus(tnLabel("withdrawFailed"), true);
+  } finally {
+    tnState.busy = false;
+    await tnLoad(false);
+  }
+});
+$("tnPlay")?.addEventListener("click", () => selectGame(tnState.game));
+$("tnLoadMore")?.addEventListener("click", () => void tnLoad(true));
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && tnState.signedIn && currentGame === "hub") tnScheduleRefresh();
+});
+async function tnInit() {
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return; // signed out: panel stays hidden
+    tnState.supabase = supabase;
+    tnState.userId = session.user.id;
+    tnState.signedIn = true;
+    let enabled = true; // fallback: enabled when unset/unreadable
+    try {
+      const { data, error } = await supabase.from(TABLES.siteSettings)
+        .select("value").eq("key", SITE_SETTING_KEYS.gamesTournamentsEnabled)
+        .maybeSingle();
+      if (!error && data) {
+        enabled = !(data.value === false || data.value === "false" || data.value === "0");
+      }
+    } catch { /* keep fallback */ }
+    tnState.enabled = enabled;
+    tnSyncPanelVisibility();
+    if (!enabled) return;
+    tnRender();
+    await tnLoad(false);
+    try {
+      const base = CHANNELS?.gameTournamentsLive || "game-tournaments-live";
+      tnState.channel = supabase.channel(`${base}:${tnState.userId}`)
+        .on("postgres_changes",
+          { event: "*", schema: "public", table: TABLES.gameTournamentEntries },
+          () => tnScheduleRefresh())
+        .subscribe();
+    } catch { /* refresh on hub return / visibility covers it */ }
+    setInterval(() => {
+      if (!document.hidden && currentGame === "hub") void tnLoad(false);
+    }, Math.max(5000, Number(TN.refreshMs) || 30000));
+  } catch {
+    // Tournaments are additive: never break solo games over them.
+  }
+}
+void tnInit();

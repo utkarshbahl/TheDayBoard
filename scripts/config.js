@@ -37,6 +37,7 @@ export const TABLES = {
   listeningQueueVotes: "listening_queue_votes",
   gamePresence: "game_presence",
   gameChallenges: "game_challenges",
+  gameTournamentEntries: "game_tournament_entries",
   userPresence: "user_presence",
 };
 // Supabase RPC names, storage buckets and realtime channel names —
@@ -95,6 +96,8 @@ export const RPCS = {
   respondGameChallenge: "respond_game_challenge",
   submitGameChallengeScore: "submit_game_challenge_score",
   listGameChallenges: "list_game_challenges",
+  gameTournamentLeaderboard: "game_tournament_leaderboard",
+  adminGameTournamentStats: "admin_game_tournament_stats",
   adminUpgradeStats: "admin_upgrade_stats",
 };
 export const BUCKETS = {
@@ -114,6 +117,7 @@ export const CHANNELS = {
   peopleUnreadMessageCount: "people-unread-message-count",
   splitShared: "split-shared",
   gameChallengesLive: "game-challenges-live",
+  gameTournamentsLive: "game-tournaments-live",
   jamLiveRooms: "jam-live-rooms",
 };
 // Account roles live in auth app_metadata (server-set only). The laundry
@@ -270,6 +274,7 @@ export const SITE_SETTING_KEYS = {
   jamQueueVotingEnabled: "jam_queue_voting_enabled",
   jamQueueDragEnabled: "jam_queue_drag_enabled",
   gamesMultiplayerEnabled: "games_multiplayer_enabled",
+  gamesTournamentsEnabled: "games_tournaments_enabled",
   laundryNotice: "laundry_notice",
   lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
   messMenuData: "mess_menu_data",
@@ -818,6 +823,25 @@ export const GAMES = {
       timeUp: "Time up — submitting your current score.", score: "score",
       incoming: "Incoming challenge",
       scoreWait: "Still waiting — the result lands here as soon as they finish." },
+  },
+  // Weekly tournaments: one per scored game (the multiplayer list above),
+  // Monday-Sunday. Entering is free; your best score from real plays that
+  // week is your rank. Copy lives here, visuals in styles/games.css.
+  tournament: {
+    title: "Weekly tournament",
+    intro: "Enter a game, then play it any time this week — your best score is your rank. New week, clean board every Monday.",
+    pageSize: 25, refreshMs: 30000,
+    labels: { enter: "Enter tournament", entered: "You are in", withdraw: "Withdraw",
+      play: "Play", loadMore: "Load more", showing: "Showing", of: "of",
+      entrants: "entrants", entrant: "entrant", yourRank: "Your rank",
+      best: "best", plays: "plays", playSingular: "play", noScore: "No score yet",
+      empty: "No entrants yet this week — be the first in.",
+      weekOf: "Week of", to: "to",
+      unavailable: "Tournaments are unavailable right now.",
+      enterFailed: "Could not enter. Try again.",
+      withdrawFailed: "Could not withdraw. Try again.",
+      enteredText: "You are in — play this week and your best score counts.",
+      withdrawnText: "Withdrawn. You can enter again any time this week." },
   },
   meta: {
     typing: { hubText: "Type the endless passage. How fast are your fingers?", hubTag: "Solo · 30–60s", name: "Key Rush", unit: "WPM", icon: "⌨", tagline: "Type the endless passage. Green is right, red is wrong.", start: "Start typing", endIcon: "⚑" },

@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261223-jamqueue369";
-import { sendPushEvent } from "./push-notifications.js?v=20261223-jamqueue369";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261223-jamqueue369";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261223-tournaments370";
+import { sendPushEvent } from "./push-notifications.js?v=20261223-tournaments370";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261223-tournaments370";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261223-jamqueue369";
+} from "./site-sections.js?v=20261223-tournaments370";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261223-jamqueue369";
-import "./brand.js?v=20261223-jamqueue369";
-import "./ui-polish.js?v=20261223-jamqueue369";
-import "./traffic.js?v=20261223-jamqueue369";
+} from "./profile-utils.js?v=20261223-tournaments370";
+import "./brand.js?v=20261223-tournaments370";
+import "./ui-polish.js?v=20261223-tournaments370";
+import "./traffic.js?v=20261223-tournaments370";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261223-jamqueue369";
-import { fetchAllRows } from "./helpers.js?v=20261223-jamqueue369";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261223-jamqueue369";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261223-tournaments370";
+import { fetchAllRows } from "./helpers.js?v=20261223-tournaments370";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261223-tournaments370";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1521,6 +1521,9 @@ function createGamesStatsPanel() {
     <label class="settings-toggle-card"><input id="gamesMultiplayerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesMultiplayerSetting">Multiplayer</button><span><strong>Live multiplayer challenges</strong><small>Challenge another @username and play the same game at the same time.</small></span></label>
     <p class="listen-status" id="gamesMultiplayerStatus" role="status"></p>
     <div id="gamesMultiplayerStats"></div>
+    <label class="settings-toggle-card"><input id="gamesTournamentsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesTournamentsSetting">Tournaments</button><span><strong>Weekly tournaments</strong><small>One tournament per game each week; best score that week ranks. Turning off hides the panel and blocks new entries; existing entries stay.</small></span></label>
+    <p class="listen-status" id="gamesTournamentsStatus" role="status"></p>
+    <div id="gamesTournamentStats"></div>
     <div id="gamesStatsSummary"></div>
     <div id="gamesLivePlayers"></div>
     <input id="gamesStatsFilter" class="users-admin-filter" type="search" placeholder="Filter by game, name or @username" aria-label="Filter games stats">
@@ -1537,6 +1540,14 @@ function createGamesStatsPanel() {
       { key: SITE_SETTING_KEYS.gamesMultiplayerEnabled, value: String(event.target.checked) }]);
     if (status) status.textContent = error ? "Multiplayer setting could not save. Try again."
       : event.target.checked ? "Multiplayer challenges on." : "Multiplayer challenges off.";
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
+  byId("gamesTournamentsSetting").addEventListener("change", async (event) => {
+    const status = byId("gamesTournamentsStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.gamesTournamentsEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error ? "Tournaments setting could not save. Try again."
+      : event.target.checked ? "Weekly tournaments on." : "Weekly tournaments off.";
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   return panel;
@@ -1613,17 +1624,37 @@ async function loadGamesStats(refresh = false) {
   list.innerHTML = "<p>Loading games stats...</p>";
   // Lifetime aggregates, not raw events: totals/leaderboards stay
   // unchanged even if old game detail is ever cleaned.
-  const [aggregateResult, lifetimeResult, multiplayerSetting, upgradeStats] = await Promise.all([
+  const [aggregateResult, lifetimeResult, multiplayerSetting, upgradeStats,
+    tournamentsSetting, tournamentStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminGamePlayerStats).range(from, to)),
     supabase.rpc(RPCS.adminLifetimeStats),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.gamesMultiplayerEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminUpgradeStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.gamesTournamentsEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminGameTournamentStats),
   ]);
   const multiplayerToggle = byId("gamesMultiplayerSetting");
   if (multiplayerToggle && !multiplayerSetting.error) {
     multiplayerToggle.checked = multiplayerSetting.data?.value !== "false";
     syncToggleButtons(byId("gamesStatsPanel"));
+  }
+  const tournamentsToggle = byId("gamesTournamentsSetting");
+  if (tournamentsToggle && !tournamentsSetting.error) {
+    tournamentsToggle.checked = tournamentsSetting.data?.value !== "false";
+    syncToggleButtons(byId("gamesStatsPanel"));
+  }
+  const tournamentStatsEl = byId("gamesTournamentStats");
+  if (tournamentStatsEl) {
+    const stats = tournamentStats.data ?? {};
+    tournamentStatsEl.innerHTML = tournamentStats.error ? "" : statCards([
+      ["Tournament entries", stats.tournamentEntriesTotal ?? 0],
+      ["Entries today", stats.tournamentEntriesToday ?? 0],
+      ["Entries this week", stats.tournamentEntriesThisWeek ?? 0],
+      ["Participants this week", stats.tournamentParticipantsThisWeek ?? 0],
+      ["Games entered this week", stats.tournamentGamesThisWeek ?? 0],
+    ]);
   }
   const multiplayerStats = byId("gamesMultiplayerStats");
   if (multiplayerStats) {
