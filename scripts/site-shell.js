@@ -134,24 +134,25 @@
     const pageTitle = escAttr(document.title);
     const pageDescription = escAttr(document.querySelector('meta[name="description"]')?.content || "");
     const seoTags = [
+      ['link[rel="icon"][href*="favicon.ico"]', `<link rel="icon" href="/favicon.ico" sizes="any">`],
+      ['link[rel="icon"][type="image/svg+xml"]', `<link rel="icon" href="${ICON}" type="image/svg+xml">`],
+      ['link[rel="icon"][type="image/png"]', `<link rel="icon" href="/assets/thedayboard-app-192.png" type="image/png" sizes="192x192">`],
+      ['link[rel="apple-touch-icon"]', `<link rel="apple-touch-icon" sizes="180x180" href="/api/app-icon?size=180">`],
       ['link[rel="canonical"]', `<link rel="canonical" href="${pageUrl}">`],
       ['meta[property="og:type"]', `<meta property="og:type" content="website">`],
       ['meta[property="og:site_name"]', `<meta property="og:site_name" content="${SITE_NAME}">`],
       ['meta[property="og:title"]', `<meta property="og:title" content="${pageTitle}">`],
       ['meta[property="og:description"]', `<meta property="og:description" content="${pageDescription}">`],
       ['meta[property="og:url"]', `<meta property="og:url" content="${pageUrl}">`],
-      ['meta[property="og:image"]', `<meta property="og:image" content="${shareImage}">`],
-      ['meta[name="twitter:card"]', `<meta name="twitter:card" content="summary">`],
-      ['meta[name="twitter:title"]', `<meta name="twitter:title" content="${pageTitle}">`],
+      ['meta[property="og:image"]', `<meta property="og:image" content="${SITE_ORIGIN}/assets/thedayboard-features-og.png">`],
+      ['meta[name="twitter:card"]', `<meta name="twitter:card" content="summary_large_image">`],
+      ['meta[name="twitter:title"]', `<meta property="og:twitter:title"]', `<meta name="twitter:title" content="${pageTitle}">`],
       ['meta[name="twitter:description"]', `<meta name="twitter:description" content="${pageDescription}">`],
-      ['meta[name="twitter:image"]', `<meta name="twitter:image" content="${shareImage}">`],
-    ].filter(([selector]) => !document.querySelector(selector)).map(([, tag]) => tag).join("");
+      ['meta[name="twitter:image"]', `<meta name="twitter:image" content="${SITE_ORIGIN}/assets/thedayboard-features-og.png">`],
+    ].filter(([selector]) => !document.querySelector(selector)).map((t) => t[t.length - 1]).join("");
     document.write(
       `<meta name="theme-color" content="${cachedBackground(document.documentElement.dataset.theme)}">` +
         `<meta name="color-scheme" content="${document.documentElement.dataset.theme === "dusk" ? "dark" : "light"}">` +
-        `<link rel="icon" href="${ICON}" type="image/svg+xml">` +
-        `<link rel="icon" href="/api/app-icon?size=192" type="image/png" sizes="192x192">` +
-        `<link rel="apple-touch-icon" sizes="180x180" href="/api/app-icon?size=180">` +
         seoTags +
         `<meta name="apple-mobile-web-app-title" content="${SITE_NAME}">` +
         `<link rel="preconnect" href="https://fonts.googleapis.com">` +
