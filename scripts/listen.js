@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261223-codingrank368";
-import { identityLabel } from "./profile-utils.js?v=20261223-codingrank368";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261223-codingrank368";
-import { fetchAllRows } from "./helpers.js?v=20261223-codingrank368";
+import { ensureUsername } from "./username-gate.js?v=20261223-jamqueue369";
+import { identityLabel } from "./profile-utils.js?v=20261223-jamqueue369";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261223-jamqueue369";
+import { fetchAllRows } from "./helpers.js?v=20261223-jamqueue369";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -99,7 +99,7 @@ async function init() {
   // only @handles may render, anything else is generic.
   const safeLabel = (value) => typeof value === "string" && value.startsWith("@") ? value : "Listener";
 
-  let room = null, queue = [], messages = [], playedHistory = [], skipVotes = [], members = [], channel = null, player = null, playerReady = false;
+  let room = null, queue = [], queueVotes = [], messages = [], playedHistory = [], skipVotes = [], members = [], channel = null, player = null, playerReady = false;
   let joiningCode = null, creatingRoom = false, enterSeq = 0;
   let myRoom = null, myRoomMembers = 0, lobbyTimer = null, lobbyRefreshing = false; // host's one active room, if any
   // Session storage survives internal navigation and refresh in this
@@ -188,6 +188,7 @@ async function init() {
   const LIVE = LISTENING.liveRooms ?? {};
   const LYRICS = LISTENING.lyrics ?? {};
   let liveRoomsEnabled = true, lyricsEnabled = true;
+  let queueVotingEnabled = true, queueDragEnabled = true;
   let publicRooms = [], publicRoomsState = "loading", publicRoomsSignature = null;
   let publicRoomsInFlight = false, settingsInFlight = false;
   let createVisibility = "private", createVisibilityChosen = false;
@@ -199,7 +200,9 @@ async function init() {
 
   async function refreshFeatureSettings() {
     const keys = [SITE_SETTING_KEYS.jamLiveRoomsEnabled,
-      SITE_SETTING_KEYS.jamLyricsEnabled].filter(Boolean);
+      SITE_SETTING_KEYS.jamLyricsEnabled,
+      SITE_SETTING_KEYS.jamQueueVotingEnabled,
+      SITE_SETTING_KEYS.jamQueueDragEnabled].filter(Boolean);
     if (!keys.length || settingsInFlight) return false;
     settingsInFlight = true;
     try {
@@ -209,9 +212,14 @@ async function init() {
       const values = new Map(data.map((row) => [row.key, String(row.value)]));
       const nextLive = values.get(SITE_SETTING_KEYS.jamLiveRoomsEnabled) !== "false";
       const nextLyrics = values.get(SITE_SETTING_KEYS.jamLyricsEnabled) !== "false";
-      const changed = nextLive !== liveRoomsEnabled || nextLyrics !== lyricsEnabled;
+      const nextVoting = values.get(SITE_SETTING_KEYS.jamQueueVotingEnabled) !== "false";
+      const nextDrag = values.get(SITE_SETTING_KEYS.jamQueueDragEnabled) !== "false";
+      const changed = nextLive !== liveRoomsEnabled || nextLyrics !== lyricsEnabled
+        || nextVoting !== queueVotingEnabled || nextDrag !== queueDragEnabled;
       liveRoomsEnabled = nextLive;
       lyricsEnabled = nextLyrics;
+      queueVotingEnabled = nextVoting;
+      queueDragEnabled = nextDrag;
       return changed;
     } finally { settingsInFlight = false; }
   }
@@ -868,7 +876,7 @@ async function init() {
       ${myRoomHtml()}
       ${myRoom ? "" : `<details class="listen-card listen-create">
         <summary><span>Create a room</span><span class="listen-chevron" aria-hidden="true"></span></summary>
-        <p>You become the host. Everyone in the room can add, reorder, remove, play, pause, seek and skip. A random 6 digit room code is generated for you to share. Rooms auto-close after 60 minutes of inactivity.</p>
+        <p>You become the host. Everyone in the room can add, drag to reorder, vote for queued songs, remove, play, pause, seek and skip. A random 6 digit room code is generated for you to share. Rooms auto-close after 60 minutes of inactivity.</p>
         <form class="listen-form" data-create>
           ${liveRoomsEnabled ? `<div class="listen-visibility-choice" role="group" aria-label="${esc(LIVE.title ?? "")}">
             <button class="listen-btn" type="button" data-create-visibility="private" aria-pressed="${createVisibility === "private"}">${esc(LIVE.privateLabel ?? "")}</button>
@@ -1061,7 +1069,7 @@ async function init() {
     clearInterval(lobbyTimer); lobbyTimer = null;
     // Never render the previous room's queue/chat/members in this
     // one (stale Next could even play the old room's queue here).
-    queue = []; messages = []; playedHistory = []; skipVotes = []; members = [];
+    queue = []; queueVotes = []; messages = []; playedHistory = []; skipVotes = []; members = [];
     searchResults = []; lastSearchKey = null; inFlightSearchKey = null;
     controlsSignature = null; nowMetaSignature = null;
     endedTrackKey = null; endedHandling = false;
@@ -1091,6 +1099,7 @@ async function init() {
     void refreshFeatureSettings().then(() => {
       renderVisibility();
       syncLyricsPanel();
+      renderQueue();
     });
     clearInterval(memberTimer);
     // Heartbeat even when hidden: the host may be looking at Admin
@@ -1103,7 +1112,7 @@ async function init() {
     // server-side, so refreshing before the heartbeat lands would
     // read empty and stay empty until the next realtime event.
     void heartbeatMember().then(() => Promise.allSettled(
-      [refreshQueue(), refreshMessages(), refreshHistory(), refreshSkipVotes(), refreshMembers()]
+      [refreshQueue(), refreshQueueVotes(), refreshMessages(), refreshHistory(), refreshSkipVotes(), refreshMembers()]
         .map((task) => withTimeout(task))));
     void subscribe().catch((e) => console.warn("Jam subscribe failed", e));
     try { loadYouTubeApi(); } catch (e) { console.warn("Jam player failed", e); }
@@ -1156,6 +1165,8 @@ async function init() {
         () => void refreshHistory())
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningSkipVotes, filter: `room_code=eq.${room.code}` },
         () => void refreshSkipVotes())
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningQueueVotes, filter: `room_code=eq.${room.code}` },
+        () => void refreshQueueVotes())
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningMembers, filter: `room_code=eq.${room.code}` },
         () => void refreshMembers())
       .on("presence", { event: "sync" }, () => renderMembers())
@@ -1228,6 +1239,7 @@ async function init() {
             </form>
           </details>
           <div class="listen-queue-head"><div class="listen-queue-heading"><h3 class="listen-section-title">Queue</h3><span class="listen-queue-total" data-queue-total></span></div><div class="listen-queue-head-actions"><button type="button" class="listen-btn" data-shuffle>Shuffle</button><button type="button" class="listen-btn" data-clear-queue>Clear</button></div></div>
+          <p class="listen-queue-hint" data-queue-hint hidden></p>
           <ul class="listen-queue" data-queue></ul>
           <h3 class="listen-section-title" data-history-title>Recently played</h3>
           <ul class="listen-queue" data-history></ul>
@@ -1698,8 +1710,20 @@ async function init() {
     if (data) room = data;
   }
 
+  // Most-voted queued song plays next; queue order (drag / up-down)
+  // breaks ties, and with voting off or no votes it is queue order.
+  function nextQueueItem() {
+    if (!queueVotingEnabled || !queueVotes.length) return queue[0] ?? null;
+    let best = null, bestVotes = 0;
+    for (const item of queue) {
+      const votes = queueVotes.filter((v) => v.queue_id === item.id).length;
+      if (votes > bestVotes) { best = item; bestVotes = votes; }
+    }
+    return best ?? queue[0] ?? null;
+  }
+
   async function playNext() {
-    const item = queue[0] ?? null;
+    const item = nextQueueItem();
     if (!item) {
       setStatus("Queue is empty.");
       return;
@@ -1759,16 +1783,34 @@ async function init() {
       next.disabled = !queue.length;
       next.textContent = "Next";
     }
+    const hint = root.querySelector("[data-queue-hint]");
+    if (hint) {
+      hint.hidden = !(queue.length > 1 && (queueDragEnabled || queueVotingEnabled));
+      hint.textContent = LISTENING.queue.dragHint;
+    }
     const el = root.querySelector("[data-queue]");
     if (!el) return;
-    el.innerHTML = queue.map((item, index) => `<li>
-      <span class="listen-queue-main">${trackMetaHtml(item, `${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""} · added by ${esc(safeLabel(item.added_by_name))}`)}</span>
+    const nextItem = nextQueueItem();
+    el.innerHTML = queue.map((item, index) => {
+      const votes = queueVotes.filter((v) => v.queue_id === item.id);
+      const mine = votes.some((v) => v.user_id === user.id);
+      const playsNext = queueVotingEnabled && votes.length > 0 && nextItem?.id === item.id;
+      return `<li data-queue-item="${item.id}">
+      <span class="listen-queue-main">${queueDragEnabled && queue.length > 1 ? `<button type="button" class="listen-drag-handle" data-drag-queued="${item.id}" aria-label="${esc(LISTENING.queue.dragLabel)}">⠿</button>` : ""}${trackMetaHtml(item, `${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""} · added by ${esc(safeLabel(item.added_by_name))}${playsNext ? ` · ${esc(LISTENING.queue.playsNextLabel)}` : ""}`)}</span>
       <span class="listen-queue-actions">
+        ${queueVotingEnabled ? `<button type="button" class="listen-btn" data-vote-queued="${item.id}" aria-pressed="${mine}">${esc(LISTENING.queue.voteLabel)}${votes.length ? ` · ${votes.length}` : ""}</button>` : ""}
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="-1" ${index === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="1" ${index === queue.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
         <button type="button" class="listen-btn" data-play-queued="${item.id}">Play</button>
         <button type="button" class="listen-btn" data-remove-queued="${item.id}">Remove</button>
-      </span></li>`).join("") || `<li><span>Queue is empty. Anyone can add a song.</span></li>`;
+      </span></li>`;
+    }).join("") || `<li><span>Queue is empty. Anyone can add a song.</span></li>`;
+    el.querySelectorAll("[data-vote-queued]").forEach((btn) => btn.addEventListener("click", () => {
+      btn.disabled = true;
+      void toggleQueueVote(btn.dataset.voteQueued);
+    }));
+    el.querySelectorAll("[data-drag-queued]").forEach((handle) =>
+      handle.addEventListener("pointerdown", (event) => startQueueDrag(event, handle, el)));
     el.querySelectorAll("[data-play-queued]").forEach((btn) => btn.addEventListener("click", async () => {
       const item = queue.find((q) => q.id === btn.dataset.playQueued);
       if (!item) return;
@@ -1800,9 +1842,90 @@ async function init() {
         supabase.from(TABLES.listeningQueue).update({ sort_order: b }).eq("id", item.id),
         supabase.from(TABLES.listeningQueue).update({ sort_order: a === b ? b + Number(btn.dataset.dir) : a }).eq("id", other.id),
       ]);
-      if (first.error || second.error) setStatus("Could not reorder the queue.");
+      if (first.error || second.error) setStatus(LISTENING.queue.reorderFailedText);
       void refreshQueue();
     }));
+  }
+
+  async function refreshQueueVotes() {
+    if (!room) return;
+    const code = room.code;
+    const { data, error } = await withTimeout(supabase.from(TABLES.listeningQueueVotes)
+      .select("*").eq("room_code", code));
+    if (error || !data || room?.code !== code) return;
+    queueVotes = data;
+    renderQueue();
+  }
+
+  async function toggleQueueVote(queueId) {
+    if (!room || !queueVotingEnabled) return;
+    const mine = queueVotes.some((v) => v.queue_id === queueId && v.user_id === user.id);
+    const { error } = mine
+      ? await supabase.from(TABLES.listeningQueueVotes).delete()
+          .eq("queue_id", queueId).eq("user_id", user.id)
+      : await supabase.from(TABLES.listeningQueueVotes).insert({
+          queue_id: queueId, room_code: room.code, user_id: user.id });
+    if (error && error.code !== "23505") setStatus(LISTENING.queue.voteFailedText);
+    void touchActivity();
+    await refreshQueueVotes();
+  }
+
+  // Pointer drag (mouse + touch) on the handle; the up/down buttons
+  // stay as the keyboard/accessible path. Live DOM reorder while
+  // dragging, then one sort_order write per item on drop (same
+  // pattern as Shuffle). A cancelled drag re-renders from state.
+  function startQueueDrag(event, handle, listEl) {
+    if (event.button !== undefined && event.button !== 0) return;
+    const itemEl = handle.closest("[data-queue-item]");
+    if (!itemEl) return;
+    event.preventDefault();
+    const step = itemEl.getBoundingClientRect().height
+      + parseFloat(getComputedStyle(listEl).rowGap || "0");
+    let startY = event.clientY;
+    let moved = false;
+    itemEl.classList.add("listen-queue-dragging");
+    handle.setPointerCapture?.(event.pointerId);
+    const onMove = (moveEvent) => {
+      const dy = moveEvent.clientY - startY;
+      const items = [...listEl.querySelectorAll("[data-queue-item]")];
+      const index = items.indexOf(itemEl);
+      const target = Math.max(0, Math.min(items.length - 1,
+        index + Math.round(dy / step)));
+      if (target !== index) {
+        const ref = target > index ? items[target].nextSibling : items[target];
+        listEl.insertBefore(itemEl, ref);
+        startY += (target - index) * step;
+        moved = true;
+      }
+      itemEl.style.transform = `translateY(${moveEvent.clientY - startY}px)`;
+    };
+    const finish = async (commit) => {
+      handle.removeEventListener("pointermove", onMove);
+      handle.removeEventListener("pointerup", onUp);
+      handle.removeEventListener("pointercancel", onCancel);
+      itemEl.classList.remove("listen-queue-dragging");
+      itemEl.style.transform = "";
+      if (!commit || !moved) { renderQueue(); return; }
+      const order = [...listEl.querySelectorAll("[data-queue-item]")]
+        .map((node) => queue.find((q) => q.id === node.dataset.queueItem))
+        .filter(Boolean);
+      if (order.length !== queue.length) { void refreshQueue(); return; }
+      queue = order;
+      const base = Math.min(...order.map((item, i) =>
+        item.sort_order ?? i * LISTENING.queue.sortStep));
+      const results = await Promise.all(order.map((item, i) =>
+        supabase.from(TABLES.listeningQueue)
+          .update({ sort_order: base + i * LISTENING.queue.sortStep })
+          .eq("id", item.id)));
+      if (results.some((r) => r.error)) setStatus(LISTENING.queue.reorderFailedText);
+      void touchActivity();
+      void refreshQueue();
+    };
+    const onUp = () => void finish(true);
+    const onCancel = () => void finish(false);
+    handle.addEventListener("pointermove", onMove);
+    handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onCancel);
   }
 
 
@@ -2188,7 +2311,7 @@ async function init() {
     }
     subscribeSeq++;
     if (channel) await withTimeout(supabase.removeChannel(channel));
-    channel = null; room = null; queue = []; messages = []; playedHistory = []; skipVotes = []; members = []; searchResults = [];
+    channel = null; room = null; queue = []; queueVotes = []; messages = []; playedHistory = []; skipVotes = []; members = []; searchResults = [];
     controlsSignature = null; nowMetaSignature = null;
     clearTimeout(searchTimer); searchSeq++; searchAbort?.abort(); lastSearchKey = null; inFlightSearchKey = null;
     try { history.replaceState(null, "", "listen"); } catch { /* URL cleanup only */ }

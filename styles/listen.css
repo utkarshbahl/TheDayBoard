@@ -274,3 +274,10 @@
 .listen-lyrics-lines{max-height:var(--size-320)}
 .listen-lyrics-head .listen-btn{padding:var(--toggle-pad-y) var(--space-3)}
 }
+
+/* Jam queue drag reorder + song voting (v369) */
+.listen-queue-hint{margin:var(--space-2) 0 0;color:var(--muted);font-size:var(--text-sm);font-weight:var(--weight-semibold)}
+.listen-queue-hint[hidden]{display:none}
+.listen-drag-handle{flex:0 0 auto;align-self:center;min-width:var(--toggle-height);min-height:var(--toggle-height);padding:var(--space-1);border:0;background:transparent;color:var(--muted);font:var(--weight-extrabold) var(--text-md) var(--font-sans);cursor:grab;touch-action:none;border-radius:var(--radius-sm)}
+.listen-drag-handle:active{cursor:grabbing;color:var(--accent)}
+.listen-queue li.listen-queue-dragging{position:relative;z-index:1;border-color:var(--sky);box-shadow:var(--glass-highlight),var(--glass-shadow-hover)}

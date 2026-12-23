@@ -34,6 +34,7 @@ export const TABLES = {
   listeningMembers: "listening_members",
   listeningHistory: "listening_history",
   listeningSkipVotes: "listening_skip_votes",
+  listeningQueueVotes: "listening_queue_votes",
   gamePresence: "game_presence",
   gameChallenges: "game_challenges",
   userPresence: "user_presence",
@@ -48,6 +49,7 @@ export const RPCS = {
   adminJamStats: "admin_jam_stats",
   recordJamMultiSpeakerUse: "record_jam_multi_speaker_use",
   adminJamMultiSpeakerStats: "admin_jam_multi_speaker_stats",
+  adminJamQueueVoteStats: "admin_jam_queue_vote_stats",
   adminListAccessLogs: "admin_list_access_logs",
   adminListDirectMessages: "admin_list_direct_messages",
   adminMessageReactionPinStats: "admin_message_reaction_pin_stats",
@@ -265,6 +267,8 @@ export const SITE_SETTING_KEYS = {
   jamMultiSpeakerEnabled: "jam_multi_speaker_enabled",
   jamLiveRoomsEnabled: "jam_live_rooms_enabled",
   jamLyricsEnabled: "jam_lyrics_enabled",
+  jamQueueVotingEnabled: "jam_queue_voting_enabled",
+  jamQueueDragEnabled: "jam_queue_drag_enabled",
   gamesMultiplayerEnabled: "games_multiplayer_enabled",
   laundryNotice: "laundry_notice",
   lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
@@ -717,6 +721,18 @@ export const LISTENING = {
     searchApiUrl: "https://lrclib.net/api/search", getApiUrl: "https://lrclib.net/api/get",
     timeoutMs: 8000, cacheMaxEntries: 50, lineOffsetSeconds: 0,
     unavailableText: "Lyrics are currently unavailable.", instrumentalText: "Instrumental track.",
+  },
+  // Queue song voting + drag reorder: vote for a queued song and
+  // the most-voted song plays next (queue order breaks ties, and
+  // dragging / the up-down buttons set that order).
+  queue: {
+    voteLabel: "Vote",
+    playsNextLabel: "Top voted · plays next",
+    dragLabel: "Drag to reorder",
+    dragHint: "Drag songs to reorder. Vote for a song and the most-voted plays next.",
+    voteFailedText: "Vote could not be counted.",
+    reorderFailedText: "Could not reorder the queue.",
+    sortStep: 1000,
   },
   hostTransferStaleMs: 5 * 60 * 1000,
 };

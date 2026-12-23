@@ -7,7 +7,7 @@
 // All copy, tables, keys and timings come from scripts/config.js;
 // all visuals come from the central nav glass tokens.
 import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS, SITE_SETTING_KEYS, RPCS } from "./config.js";
-import { identityLabel } from "./profile-utils.js?v=20261223-codingrank368";
+import { identityLabel } from "./profile-utils.js?v=20261223-jamqueue369";
 
 const M = LISTENING.mini;
 const esc = (v) => String(v ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -67,7 +67,7 @@ export async function mountJamMini() {
   let identityHandle = "Listener";
   let verified = false;
   let room = savedSnapshot();
-  let queue = [], members = [], channel = null;
+  let queue = [], queueVotes = [], queueVotingEnabled = true, members = [], channel = null;
   let player = null, playerReady = false, loadedVideoKey = null;
   let playerSettled = false, applyingRemoteUntil = 0;
   let lastSeekAt = 0, lastPlayCommandAt = 0, lastCommandRoomPlaying = null;
@@ -275,10 +275,20 @@ export async function mountJamMini() {
   async function refreshQueue() {
     if (!room || !supabase) return;
     const forCode = room.code;
-    const { data, error } = await withTimeout(supabase.from(TABLES.listeningQueue)
-      .select("*").eq("room_code", forCode).order("sort_order").order("created_at"));
-    if (error || !data || room?.code !== forCode) return;
-    queue = data; render();
+    const [queueResult, votesResult, settingResult] = await Promise.all([
+      withTimeout(supabase.from(TABLES.listeningQueue)
+        .select("*").eq("room_code", forCode).order("sort_order").order("created_at")),
+      withTimeout(supabase.from(TABLES.listeningQueueVotes)
+        .select("*").eq("room_code", forCode)),
+      withTimeout(supabase.from(TABLES.siteSettings).select("value")
+        .eq("key", SITE_SETTING_KEYS.jamQueueVotingEnabled).maybeSingle()),
+    ]);
+    if (queueResult.error || !queueResult.data || room?.code !== forCode) return;
+    queue = queueResult.data;
+    if (!votesResult.error && votesResult.data) queueVotes = votesResult.data;
+    if (!settingResult.error)
+      queueVotingEnabled = settingResult.data?.value !== "false";
+    render();
   }
   async function refreshMembers() {
     if (!room || !supabase) return;
@@ -322,7 +332,16 @@ export async function mountJamMini() {
     await supabase.from(TABLES.listeningSkipVotes).delete().eq("room_code", room.code);
   }
   async function playNext() {
-    const item = queue[0] ?? null;
+    // Same rule as the Jam page: most-voted queued song next,
+    // queue order breaks ties / applies when voting is off.
+    let item = queue[0] ?? null;
+    if (queueVotingEnabled && queueVotes.length) {
+      let bestVotes = 0;
+      for (const candidate of queue) {
+        const votes = queueVotes.filter((v) => v.queue_id === candidate.id).length;
+        if (votes > bestVotes) { item = candidate; bestVotes = votes; }
+      }
+    }
     if (!item || !room || !verified || !supabase) return;
     // Claim the row so two clients cannot double-skip.
     const { data: claimed, error } = await supabase.from(TABLES.listeningQueue)
@@ -558,6 +577,8 @@ export async function mountJamMini() {
           if (playbackChanged) syncPlayer();
         })
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningQueue, filter: `room_code=eq.${room.code}` },
+        () => void refreshQueue())
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningQueueVotes, filter: `room_code=eq.${room.code}` },
         () => void refreshQueue())
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningMembers, filter: `room_code=eq.${room.code}` },
         () => void refreshMembers())

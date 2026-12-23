@@ -1,5 +1,5 @@
 import { TABLES, TIMEOUTS, LIMITS } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261223-codingrank368";
+import { fetchAllRows } from "./helpers.js?v=20261223-jamqueue369";
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 
