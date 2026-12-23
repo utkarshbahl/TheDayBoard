@@ -1,17 +1,50 @@
 <!doctype html>
 <html lang="en">
 <head><script>/* pre-paint theme (mirrors THEME in scripts/config.js): saved choice, else cached Admin default, else central default dusk — never light-then-flip */try{var s=localStorage.getItem("lnmiit-theme"),c=null;try{c=JSON.parse(localStorage.getItem("dayboard-site-settings-v1")||"null")}catch(e){}var t=(localStorage.getItem("dayboard-theme-enabled")==="false"||(c&&c.theme_enabled==="false"))?"light":(s==="dusk"||s==="light"?s:(c&&(c.default_theme==="dusk"||c.default_theme==="light")?c.default_theme:"dusk"));document.documentElement.dataset.theme=t;document.documentElement.style.backgroundColor=t==="dusk"?"#111316":"#f5f8fa";document.documentElement.style.colorScheme=t==="dusk"?"dark":"light"}catch(e){document.documentElement.dataset.theme="dusk";document.documentElement.style.backgroundColor="#111316";document.documentElement.style.colorScheme="dark"}</script><style>html{background:#111316;color-scheme:dark}html[data-theme="light"]{background:#f5f8fa;color-scheme:light}</style>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261223-jamqueue369"><link rel="icon" href="assets/thedayboard-logo-square.svg?v=20261223-jamqueue369" type="image/svg+xml"><link rel="icon" href="https://www.thedayboard.me/api/app-icon?size=192&amp;v=20261223-jamqueue369" type="image/png" sizes="192x192"><link rel="apple-touch-icon" sizes="180x180" href="https://www.thedayboard.me/api/app-icon?size=180&amp;v=20261223-jamqueue369">
-  <title>Sign in | TheDayBoard</title>
-  <meta name="description" content="Sign in to TheDayBoard — student tools for laundry, mess menu, bus timings, academics, clubs, Jam and more.">
-  <link rel="canonical" href="https://www.thedayboard.me/signin"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="Sign in | TheDayBoard"><meta property="og:description" content="Sign in to TheDayBoard — student tools for laundry, mess menu, bus timings, academics, clubs, Jam and more."><meta property="og:url" content="https://www.thedayboard.me/signin"><meta property="og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261223-jamqueue369"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="TheDayBoard logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Sign in | TheDayBoard"><meta name="twitter:description" content="Sign in to TheDayBoard — student tools for laundry, mess menu, bus timings, academics, clubs, Jam and more."><meta name="twitter:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261223-jamqueue369"><meta name="twitter:image:alt" content="TheDayBoard logo">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="application-name" content="TheDayBoard"><meta name="robots" content="index, follow, max-image-preview:large"><link rel="manifest" href="manifest.webmanifest?v=20261223-seo370"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="assets/thedayboard-icon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="assets/thedayboard-logo-square.svg?v=20261223-seo370" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="assets/thedayboard-icon-180.png">
+  <title>TheDayBoard: Laundry, Mess Menu, Bus Timings &amp; More</title>
+  <meta name="description" content="TheDayBoard — live laundry token status, daily mess menu, bus timings, academics, campus clubs, Jam music rooms and more.">
+  <link rel="canonical" href="https://www.thedayboard.me/signin"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="TheDayBoard: Laundry, Mess Menu, Bus Timings &amp; More"><meta property="og:description" content="TheDayBoard — live laundry token status, daily mess menu, bus timings, academics, campus clubs, Jam music rooms and more."><meta property="og:url" content="https://www.thedayboard.me/signin"><meta property="og:image" content="https://www.thedayboard.me/assets/preview.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="TheDayBoard preview showing laundry token, mess menu, bus timings, academics, clubs and Jam features"><meta property="og:image" content="https://www.thedayboard.me/assets/thedayboard-icon-512.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="TheDayBoard: Laundry, Mess Menu, Bus Timings &amp; More"><meta name="twitter:description" content="TheDayBoard — live laundry token status, daily mess menu, bus timings, academics, campus clubs, Jam music rooms and more."><meta name="twitter:image" content="https://www.thedayboard.me/assets/preview.png"><meta name="twitter:image:alt" content="TheDayBoard preview showing laundry token, mess menu, bus timings, academics, clubs and Jam features">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://www.thedayboard.me/#website",
+        "url": "https://www.thedayboard.me/",
+        "name": "TheDayBoard",
+        "alternateName": ["thedayboard.me", "The DayBoard"]
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://www.thedayboard.me/#organization",
+        "name": "TheDayBoard",
+        "url": "https://www.thedayboard.me/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://www.thedayboard.me/assets/thedayboard-icon-512.png",
+          "width": 512,
+          "height": 512
+        }
+      },
+      {
+        "@type": "WebApplication",
+        "name": "TheDayBoard: Laundry, Mess Menu, Bus Timings & More",
+        "url": "https://www.thedayboard.me/signin",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web, Android, iOS",
+        "image": "https://www.thedayboard.me/assets/preview.png",
+        "screenshot": [
+          "https://www.thedayboard.me/assets/screenshots/live-campus-board.png",
+          "https://www.thedayboard.me/assets/screenshots/academics-dates.png",
+          "https://www.thedayboard.me/assets/screenshots/jam-clubs-social.png"
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="preconnect" href="https://accounts.google.com"><link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co"><link rel="preconnect" href="https://esm.sh"><script src="scripts/site-shell.js?v=20261223-jamqueue369" data-shell="head" data-minimal></script>
-  
-  
-  
-  
-  
-  
 </head>
 <body>
   <script src="scripts/site-shell.js?v=20261223-jamqueue369" data-shell="loader"></script><main>
@@ -62,6 +95,63 @@
         <p id="signinMessage" class="signin-message" role="status" aria-live="polite"></p>
         <p id="signinPrivacyNote" class="signin-privacy-note">Secured via Google OAuth · Only your basic email and profile are used.</p>
       </div>
+
+      <section class="signin-overview" aria-labelledby="signinOverviewTitle">
+        <header class="signin-overview-header">
+          <img class="signin-overview-logo" src="assets/thedayboard-icon-192.png" alt="TheDayBoard TDB pinned-board logo" width="48" height="48" decoding="async">
+          <div>
+            <p class="section-kicker">WHAT IS THEDAYBOARD</p>
+            <h2 id="signinOverviewTitle">Everything on campus, right now</h2>
+          </div>
+        </header>
+        <p class="signin-overview-copy">TheDayBoard is a student campus companion that brings daily hostel, academic, and community tools into one fast app — built for quick checks on both mobile and desktop.</p>
+
+        <div class="signin-features-grid" aria-label="TheDayBoard features">
+          <article class="signin-feature-item">
+            <strong>Laundry</strong>
+            <span>Check the live ready laundry token and set alert reminders for your token number.</span>
+          </article>
+          <article class="signin-feature-item">
+            <strong>Mess Menu</strong>
+            <span>See what is serving right now, upcoming meals, and the full weekly dining menu.</span>
+          </article>
+          <article class="signin-feature-item">
+            <strong>Bus Timings</strong>
+            <span>Track upcoming shuttle departures between campus and city plus live bus sharing.</span>
+          </article>
+          <article class="signin-feature-item">
+            <strong>Academics</strong>
+            <span>Explore branch-wise curriculum, estimate SGPA and CGPA, and track academic dates.</span>
+          </article>
+          <article class="signin-feature-item">
+            <strong>Clubs</strong>
+            <span>Discover technical, robotics, cultural, and sports communities across campus.</span>
+          </article>
+          <article class="signin-feature-item">
+            <strong>Jam</strong>
+            <span>Create or join synced listening rooms with collaborative queues, voting, and lyrics.</span>
+          </article>
+        </div>
+
+        <div class="signin-screenshots-heading">
+          <h3>Inside the app (sample preview)</h3>
+          <p>Sample screens using placeholder data to preview how each workspace works once you sign in.</p>
+        </div>
+        <div class="signin-screenshots-grid">
+          <figure class="signin-screenshot-card">
+            <img src="assets/screenshots/live-campus-board.png" alt="TheDayBoard dashboard preview showing live laundry token 084, current lunch mess menu, next bus countdown, academics, clubs and Jam shortcuts" width="800" height="520" loading="lazy" decoding="async">
+            <figcaption>Campus dashboard with live laundry token, mess menu, and next bus countdown (sample data).</figcaption>
+          </figure>
+          <figure class="signin-screenshot-card">
+            <img src="assets/screenshots/academics-dates.png" alt="TheDayBoard Academics and Dates preview showing sample semester course list, SGPA calculation and upcoming campus calendar holidays" width="800" height="520" loading="lazy" decoding="async">
+            <figcaption>Semester curriculum credits, SGPA estimator, and academic holiday calendar (sample data).</figcaption>
+          </figure>
+          <figure class="signin-screenshot-card">
+            <img src="assets/screenshots/jam-clubs-social.png" alt="TheDayBoard Jam listening room queue preview alongside the campus clubs directory showing sample rooms and communities" width="800" height="520" loading="lazy" decoding="async">
+            <figcaption>Synced Jam listening room with queue voting and campus clubs directory (sample data).</figcaption>
+          </figure>
+        </div>
+      </section>
     </section>
   </main>
 

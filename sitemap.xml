@@ -1,19 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.thedayboard.me/</loc></url>
-  <url><loc>https://www.thedayboard.me/laundry</loc></url>
-  <url><loc>https://www.thedayboard.me/mess-menu</loc></url>
-  <url><loc>https://www.thedayboard.me/bus-timings</loc></url>
-  <url><loc>https://www.thedayboard.me/curriculum</loc></url>
-  <url><loc>https://www.thedayboard.me/dates</loc></url>
-  <url><loc>https://www.thedayboard.me/clubs</loc></url>
-  <url><loc>https://www.thedayboard.me/coding-leaderboard</loc></url>
-  <url><loc>https://www.thedayboard.me/placements</loc></url>
-  <url><loc>https://www.thedayboard.me/lost-found</loc></url>
-  <url><loc>https://www.thedayboard.me/games</loc></url>
-  <url><loc>https://www.thedayboard.me/listen</loc></url>
-  <url><loc>https://www.thedayboard.me/people</loc></url>
-  <url><loc>https://www.thedayboard.me/split</loc></url>
-  <url><loc>https://www.thedayboard.me/about</loc></url>
-  <url><loc>https://www.thedayboard.me/signin</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://www.thedayboard.me/</loc>
+    <image:image>
+      <image:loc>https://www.thedayboard.me/assets/preview.png</image:loc>
+      <image:title>TheDayBoard: Laundry, Mess Menu, Bus Timings &amp; More</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.thedayboard.me/assets/thedayboard-icon-512.png</image:loc>
+      <image:title>TheDayBoard Logo</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.thedayboard.me/about</loc>
+  </url>
+  <url>
+    <loc>https://www.thedayboard.me/signin</loc>
+    <image:image>
+      <image:loc>https://www.thedayboard.me/assets/preview.png</image:loc>
+      <image:title>TheDayBoard: Laundry, Mess Menu, Bus Timings &amp; More</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.thedayboard.me/assets/screenshots/live-campus-board.png</image:loc>
+      <image:title>TheDayBoard Dashboard Sample Preview</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.thedayboard.me/assets/screenshots/academics-dates.png</image:loc>
+      <image:title>TheDayBoard Academics and Dates Sample Preview</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.thedayboard.me/assets/screenshots/jam-clubs-social.png</image:loc>
+      <image:title>TheDayBoard Jam Listening Room and Clubs Sample Preview</image:title>
+    </image:image>
+  </url>
 </urlset>
