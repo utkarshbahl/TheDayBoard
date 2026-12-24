@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261224-adminjamfix373";
-import { identityLabel } from "./profile-utils.js?v=20261224-adminjamfix373";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261224-adminjamfix373";
-import { fetchAllRows } from "./helpers.js?v=20261224-adminjamfix373";
+import { ensureUsername } from "./username-gate.js?v=20261224-queueagain374";
+import { identityLabel } from "./profile-utils.js?v=20261224-queueagain374";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261224-queueagain374";
+import { fetchAllRows } from "./helpers.js?v=20261224-queueagain374";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -188,7 +188,7 @@ async function init() {
   const LIVE = LISTENING.liveRooms ?? {};
   const LYRICS = LISTENING.lyrics ?? {};
   let liveRoomsEnabled = true, lyricsEnabled = true;
-  let queueVotingEnabled = true, queueDragEnabled = true;
+  let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true;
   let publicRooms = [], publicRoomsState = "loading", publicRoomsSignature = null;
   let publicRoomsInFlight = false, settingsInFlight = false;
   let createVisibility = "private", createVisibilityChosen = false;
@@ -202,7 +202,8 @@ async function init() {
     const keys = [SITE_SETTING_KEYS.jamLiveRoomsEnabled,
       SITE_SETTING_KEYS.jamLyricsEnabled,
       SITE_SETTING_KEYS.jamQueueVotingEnabled,
-      SITE_SETTING_KEYS.jamQueueDragEnabled].filter(Boolean);
+      SITE_SETTING_KEYS.jamQueueDragEnabled,
+      SITE_SETTING_KEYS.jamQueueAgainEnabled].filter(Boolean);
     if (!keys.length || settingsInFlight) return false;
     settingsInFlight = true;
     try {
@@ -214,12 +215,15 @@ async function init() {
       const nextLyrics = values.get(SITE_SETTING_KEYS.jamLyricsEnabled) !== "false";
       const nextVoting = values.get(SITE_SETTING_KEYS.jamQueueVotingEnabled) !== "false";
       const nextDrag = values.get(SITE_SETTING_KEYS.jamQueueDragEnabled) !== "false";
+      const nextAgain = values.get(SITE_SETTING_KEYS.jamQueueAgainEnabled) !== "false";
       const changed = nextLive !== liveRoomsEnabled || nextLyrics !== lyricsEnabled
-        || nextVoting !== queueVotingEnabled || nextDrag !== queueDragEnabled;
+        || nextVoting !== queueVotingEnabled || nextDrag !== queueDragEnabled
+        || nextAgain !== queueAgainEnabled;
       liveRoomsEnabled = nextLive;
       lyricsEnabled = nextLyrics;
       queueVotingEnabled = nextVoting;
       queueDragEnabled = nextDrag;
+      queueAgainEnabled = nextAgain;
       return changed;
     } finally { settingsInFlight = false; }
   }
@@ -1100,6 +1104,7 @@ async function init() {
       renderVisibility();
       syncLyricsPanel();
       renderQueue();
+      renderHistory();
     });
     clearInterval(memberTimer);
     // Heartbeat even when hidden: the host may be looking at Admin
@@ -1241,7 +1246,7 @@ async function init() {
           <div class="listen-queue-head"><div class="listen-queue-heading"><h3 class="listen-section-title">Queue</h3><span class="listen-queue-total" data-queue-total></span></div><div class="listen-queue-head-actions"><button type="button" class="listen-btn" data-shuffle>Shuffle</button><button type="button" class="listen-btn" data-clear-queue>Clear</button></div></div>
           <p class="listen-queue-hint" data-queue-hint hidden></p>
           <ul class="listen-queue" data-queue></ul>
-          <h3 class="listen-section-title" data-history-title>Recently played</h3>
+          <h3 class="listen-section-title" data-history-title>${esc(LISTENING.queue.historyTitle)}</h3>
           <ul class="listen-queue" data-history></ul>
           <section class="listen-room-chat" aria-label="Room chat">
             <h3 class="listen-chat-title">Room chat</h3>
@@ -2015,21 +2020,28 @@ async function init() {
     if (!el) return;
     el.innerHTML = playedHistory.map((item) => `<li>
       <span class="listen-queue-main">${trackMetaHtml(item, `${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""}`)}</span>
-      <span class="listen-queue-actions">
-        <button type="button" class="listen-btn" data-requeue="${item.id}">Queue again</button>
-      </span></li>`).join("") || `<li><span>Nothing played yet.</span></li>`;
+      ${queueAgainEnabled ? `<span class="listen-queue-actions">
+        <button type="button" class="listen-btn" data-requeue="${item.id}">${esc(LISTENING.queue.againLabel)}</button>
+      </span>` : ""}</li>`).join("") || `<li><span>${esc(LISTENING.queue.historyEmptyText)}</span></li>`;
     el.querySelectorAll("[data-requeue]").forEach((btn) => btn.addEventListener("click", async () => {
       const item = playedHistory.find((h) => String(h.id) === btn.dataset.requeue);
-      if (!item || btn.disabled) return;
-      btn.disabled = true; btn.textContent = "Queueing…";
-      const ok = await addParsedTrack({ provider: item.provider, videoId: item.video_id,
+      if (!item || btn.disabled || !queueAgainEnabled) return;
+      btn.disabled = true; btn.textContent = LISTENING.queue.againBusyLabel;
+      const alreadyQueued = queue.some((q) => trackKey(q) === trackKey(item));
+      const ok = !alreadyQueued && await addParsedTrack({ provider: item.provider, videoId: item.video_id,
         url: item.track_url, title: item.track_title, subtitle: item.track_subtitle,
         thumbnail: item.track_thumbnail, durationSeconds: item.duration_seconds },
         "queue", { allowCurrent: true });
+      if (ok && RPCS.recordJamQueueAgain)
+        void supabase.rpc(RPCS.recordJamQueueAgain, { p_room_code: room.code });
       // Feedback on the button itself: the status line is far above
       // Recently played, so a silent duplicate looked like a dead button.
-      btn.textContent = ok ? "Queued ✓" : "Already queued";
-      setTimeout(() => { btn.disabled = false; btn.textContent = "Queue again"; },
+      // The currently playing song may be queued again on purpose
+      // (allowCurrent); only an existing queue entry is a duplicate.
+      btn.textContent = ok ? LISTENING.queue.againDoneLabel
+        : alreadyQueued ? LISTENING.queue.againAlreadyLabel
+        : LISTENING.queue.againFailedLabel;
+      setTimeout(() => { btn.disabled = false; btn.textContent = LISTENING.queue.againLabel; },
         LISTENING.requeueFeedbackMs);
     }));
   }
