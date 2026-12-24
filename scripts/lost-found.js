@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 import { TABLES, BUCKETS, SITE_SETTING_KEYS, LIMITS } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261224-queueagain374";
+import { fetchAllRows } from "./helpers.js?v=20261224-logoseo375";
 
 const form = document.querySelector("#lostFoundForm");
 const status = document.querySelector("#lfFormStatus");
@@ -47,6 +47,19 @@ document.querySelectorAll("[data-filter]").forEach((button) => button.addEventLi
   renderListings();
 }));
 
+const photoInput = form.querySelector('input[name="photo"]');
+let photoPreviewUrl = "";
+photoInput?.addEventListener("change", () => {
+  const photo = photoInput.files?.[0];
+  let preview = form.querySelector(".lf-photo-preview");
+  if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+  photoPreviewUrl = "";
+  if (!photo) { preview?.remove(); return; }
+  if (!preview) { preview = document.createElement("img"); preview.className = "lf-photo-preview"; preview.alt = "Selected photo preview"; photoInput.after(preview); }
+  photoPreviewUrl = URL.createObjectURL(photo);
+  preview.src = photoPreviewUrl;
+  preview.addEventListener("error", () => { preview.remove(); status.textContent = "That photo could not be previewed. Choose a JPEG, PNG, or WebP photo."; }, { once: true });
+});
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const submit = form.querySelector("button[type=submit]");
@@ -66,7 +79,7 @@ form.addEventListener("submit", async (event) => {
     }
     const { error } = await supabase.from(TABLES.lostFoundItems).insert({ item_type: values.get("item_type"), title: String(values.get("title")).trim(), description: String(values.get("description")).trim(), contact: String(values.get("contact")).trim(), photo_url: photoUrl });
     if (error) throw error;
-    form.reset();
+    form.reset(); form.querySelector(".lf-photo-preview")?.remove(); if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl); photoPreviewUrl = "";
     status.textContent = "Thanks! Your post is awaiting admin approval and will appear here once approved.";
   } catch (error) {
     status.textContent = error.message?.includes("lost_found_items") || error.message?.includes("lost-found-photos") ? "Lost & Found setup is not complete yet. Please contact the site admin." : (error.message || "Your post could not be submitted. Please try again.");

@@ -918,6 +918,8 @@ export const LIMITS = {
 export const MESSAGES = {
   photoMaxDimension: 1600, photoCompressAboveBytes: 350 * 1024,
   photoQuality: 0.82, photoDecodeWaitMs: 1500,
+  imageExtensions: ["jpg","jpeg","png","webp","gif","heic","heif","avif"],
+  webSafeImageTypes: ["image/jpeg","image/png","image/webp","image/gif"],
   typingOverthinkingMs: 7000, typingIdleMs: 10000, longPressMs: 450,
   conversationPollMs: 30000, replyPreviewChars: 90, editMaxLength: 2000,
   composerMaxHeightPx: 160, signedUrlRefreshMarginMs: 60000,

@@ -83,6 +83,17 @@
     ],
     "redirects": [
         {
+            "source": "/:path*",
+            "has": [
+                {
+                    "type": "host",
+                    "value": "thedayboard.vercel.app"
+                }
+            ],
+            "destination": "https://www.thedayboard.me/:path*",
+            "permanent": true
+        },
+        {
             "source": "/index.html",
             "destination": "/",
             "permanent": false

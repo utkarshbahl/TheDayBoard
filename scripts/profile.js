@@ -5,9 +5,9 @@ import {
   cachedSiteWallpaperTheme,
   loadSiteCustomisation,
   normalizePersonalWallpaperTheme,
-} from "./site-customisation.js?v=20261224-queueagain374";
+} from "./site-customisation.js?v=20261224-logoseo375";
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261224-queueagain374";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261224-logoseo375";
 import {
   clearCachedProfile,
   getInitials,
@@ -20,7 +20,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261224-queueagain374";
+} from "./profile-utils.js?v=20261224-logoseo375";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;
@@ -355,7 +355,7 @@ function closeCropModal() {
 
 function openCropModal(file) {
   if (!file) return;
-  if (!/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) {
+  if (!/^image\/(png|jpeg|webp|gif|heic|heif)$/i.test(file.type)) {
     el.saveMessage.textContent = "Please choose a PNG, JPG, WEBP, or GIF image.";
     el.saveMessage.dataset.tone = "error";
     return;

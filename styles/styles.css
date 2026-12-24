@@ -504,4 +504,4 @@ body{padding-top:var(--safe-top);padding-left:env(safe-area-inset-left);padding-
 /* Z pinned-board symbol only in top bar, same both themes. */
 
 .brand-mark{border-radius:var(--radius-brand)}
-.footer-logo{display:block;width:var(--size-118);height:var(--size-27);flex:0 0 auto;object-fit:contain} /* ui-rules-ignore: fixed logo aspect, matches brand-mark sizing */
+.footer-logo{display:block;width:var(--size-36);height:var(--size-36);border-radius:var(--radius-sm);flex:0 0 auto;object-fit:contain} /* ui-rules-ignore: fixed logo aspect, matches brand-mark sizing */

@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261224-queueagain374";
-import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261224-queueagain374";
+import { sendPushEvent } from "./push-notifications.js?v=20261224-logoseo375";
+import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261224-logoseo375";
 import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261224-queueagain374";
-import { ensureUsername } from "./username-gate.js?v=20261224-queueagain374";
-import { initMessageCalls } from "./message-calls.js?v=20261224-queueagain374";
-import { fetchAllRows } from "./helpers.js?v=20261224-queueagain374";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261224-logoseo375";
+import { ensureUsername } from "./username-gate.js?v=20261224-logoseo375";
+import { initMessageCalls } from "./message-calls.js?v=20261224-logoseo375";
+import { fetchAllRows } from "./helpers.js?v=20261224-logoseo375";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -401,13 +401,14 @@ if (list) {
     syncOlderButtonVisibility();
     if (thread.scrollTop <= 24 && hasOlderMessages && !loadingOlder) void loadOlderMessages();
   }, { passive: true });
+  const isImageFile = (file) => file.type.startsWith("image/") || MESSAGES.imageExtensions.includes((file.name.split(".").pop() || "").toLowerCase());
   const renderAttachmentChips = () => {
     attachmentPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
     attachmentPreviewUrls = [];
     attachmentName.replaceChildren();
     selectedAttachments.forEach((file, index) => {
       const chip = document.createElement("span"); chip.className = "attachment-chip";
-      if (file.type.startsWith("image/")) {
+      if (isImageFile(file)) {
         chip.classList.add("has-image-preview");
         const preview = document.createElement("img");
         const previewUrl = URL.createObjectURL(file);
@@ -415,6 +416,7 @@ if (list) {
         preview.src = previewUrl;
         preview.alt = `Photo preview: ${file.name}`;
         preview.title = file.name;
+        preview.addEventListener("error", () => { chip.classList.remove("has-image-preview"); preview.remove(); const filename = document.createElement("span"); filename.textContent = file.name; filename.title = file.name; chip.prepend(filename); }, { once: true });
         chip.append(preview);
       } else {
         const filename = document.createElement("span"); filename.textContent = file.name; filename.title = file.name;
@@ -428,11 +430,11 @@ if (list) {
     });
   };
   const compressPhoto = async (file) => {
-    if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
+    if (!isImageFile(file) || file.type === "image/gif") return file;
     try {
       const bitmap = await createImageBitmap(file);
       const scale = Math.min(1, MESSAGES.photoMaxDimension / Math.max(bitmap.width, bitmap.height));
-      if (scale === 1 && file.size <= MESSAGES.photoCompressAboveBytes) { bitmap.close(); return file; }
+      if (scale === 1 && file.size <= MESSAGES.photoCompressAboveBytes && MESSAGES.webSafeImageTypes.includes(file.type)) { bitmap.close(); return file; }
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
       canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
@@ -447,8 +449,13 @@ if (list) {
     const availableSlots = Math.max(0, maxAttachmentCount - selectedAttachments.length);
     if (uniqueIncoming.length > availableSlots) status.textContent = `You can attach up to ${maxAttachmentCount} files to one message.`;
     const accepted = uniqueIncoming.slice(0, availableSlots);
-    if (accepted.some((file) => file.type.startsWith("image/"))) status.textContent = "Preparing photo…";
-    selectedAttachments.push(...await Promise.all(accepted.map(compressPhoto)));
+    const startIndex = selectedAttachments.length;
+    selectedAttachments.push(...accepted);
+    renderAttachmentChips();
+    updateComposerState();
+    if (accepted.some(isImageFile)) status.textContent = "Preparing photo…";
+    const prepared = await Promise.all(accepted.map(compressPhoto));
+    prepared.forEach((file, index) => { if (selectedAttachments[startIndex + index] === accepted[index]) selectedAttachments[startIndex + index] = file; });
     if (status.textContent === "Preparing photo…") status.textContent = "";
     renderAttachmentChips();
     updateComposerState();
@@ -1624,7 +1631,7 @@ if (list) {
         attachments: filesToSend.map((file) => ({
           attachment_name: file.name,
           attachment_type: file.type,
-          previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : null,
+          previewUrl: isImageFile(file) ? URL.createObjectURL(file) : null,
         })),
       }, true);
       appendMessageWithDate(thread, {
