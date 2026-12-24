@@ -1,5 +1,5 @@
 import { TABLES, STORAGE_KEYS } from "./config.js";
-import { TRAFFIC_PAGE_PATHS } from "./site-sections.js?v=20261223-profilestatus371";
+import { TRAFFIC_PAGE_PATHS } from "./site-sections.js?v=20261224-callcaptions372";
 
 const pagePath = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 

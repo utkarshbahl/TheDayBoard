@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261223-profilestatus371";
-import { sendPushEvent } from "./push-notifications.js?v=20261223-profilestatus371";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261223-profilestatus371";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261224-callcaptions372";
+import { sendPushEvent } from "./push-notifications.js?v=20261224-callcaptions372";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261224-callcaptions372";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261223-profilestatus371";
+} from "./site-sections.js?v=20261224-callcaptions372";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261223-profilestatus371";
-import "./brand.js?v=20261223-profilestatus371";
-import "./ui-polish.js?v=20261223-profilestatus371";
-import "./traffic.js?v=20261223-profilestatus371";
+} from "./profile-utils.js?v=20261224-callcaptions372";
+import "./brand.js?v=20261224-callcaptions372";
+import "./ui-polish.js?v=20261224-callcaptions372";
+import "./traffic.js?v=20261224-callcaptions372";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261223-profilestatus371";
-import { fetchAllRows } from "./helpers.js?v=20261223-profilestatus371";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261223-profilestatus371";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261224-callcaptions372";
+import { fetchAllRows } from "./helpers.js?v=20261224-callcaptions372";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261224-callcaptions372";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -392,7 +392,7 @@ function splitMixedAdminPanels() {
     const calls = makeSplitPanel(messages, "callAdminPanel", "MESSAGES", "Calls & stats", "Voice/video call switches and call usage.");
     const callControls = document.createElement("div");
     callControls.className = "private-messages-admin-controls";
-    ["messageCallsToggle", "groupCallsToggle", "callScreenShareToggle", "callRingtoneToggle", "callLogToggle", "callTurnToggle"]
+    ["messageCallsToggle", "groupCallsToggle", "callScreenShareToggle", "callRingtoneToggle", "callLogToggle", "callTurnToggle", "callCaptionsToggle"]
       .forEach((id) => { const button = byId(id); if (button) callControls.append(button); });
     calls.append(callControls);
     const callStats = byId("messageCallStats");
@@ -2436,7 +2436,7 @@ function createPrivateMessagesAdminPanel() {
   const panel = document.createElement("section");
   panel.id = "privateMessagesAdminPanel";
   panel.className = "private-messages-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callScreenShareToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callRingtoneToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callLogToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callTurnToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="groupCallsToggle">Loading…</button></div><div id="messageCallStats"></div><div id="messageLifetimeStats"></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><div class="private-messages-admin-list" id="privateMessagesAdminList"></div><button type="button" class="admin-secondary-btn" id="privateMessagesLoadMore" hidden></button>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callScreenShareToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callRingtoneToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callLogToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callTurnToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="groupCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callCaptionsToggle">Loading…</button></div><div id="messageCallStats"></div><div id="messageLifetimeStats"></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><div class="private-messages-admin-list" id="privateMessagesAdminList"></div><button type="button" class="admin-secondary-btn" id="privateMessagesLoadMore" hidden></button>`;
   byId("analyticsPanel").append(panel);
   byId("privateMessagesToggle").addEventListener("click", togglePrivateMessages);
   byId("privateMessagesClear").addEventListener("click", clearPrivateMessages);
@@ -2447,6 +2447,7 @@ function createPrivateMessagesAdminPanel() {
   byId("callLogToggle").addEventListener("click", () => void toggleCallFeature("callLogToggle", SITE_SETTING_KEYS.privateMessageCallLogEnabled, "Call log in chat"));
   byId("callTurnToggle").addEventListener("click", () => void toggleCallFeature("callTurnToggle", SITE_SETTING_KEYS.privateMessageCallTurnEnabled, "Free TURN relay for calls"));
   byId("groupCallsToggle").addEventListener("click", () => void toggleCallFeature("groupCallsToggle", SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, "Group calls"));
+  byId("callCaptionsToggle").addEventListener("click", () => void toggleCallFeature("callCaptionsToggle", SITE_SETTING_KEYS.privateMessageCallCaptionsEnabled, "Call captions"));
   const loadMoreMessages = byId("privateMessagesLoadMore");
   loadMoreMessages.textContent = "Load more messages";
   loadMoreMessages.addEventListener("click", () => void loadMoreAdminMessages());
@@ -2456,7 +2457,7 @@ async function loadPrivateMessagesAdmin() {
   const state = byId("privateMessagesState");
   const toggle = byId("privateMessagesToggle");
   const message = byId("privateMessagesAdminMessage");
-  const [setting, result, callsSetting, callStats, screenShareSetting, ringtoneSetting, callLogSetting, callTurnSetting, groupCallsSetting, lifetimeStats] = await Promise.all([
+  const [setting, result, callsSetting, callStats, screenShareSetting, ringtoneSetting, callLogSetting, callTurnSetting, groupCallsSetting, lifetimeStats, captionsSetting, captionStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessagesEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminListDirectMessages, { p_limit: LIMITS.fetchPageSize, p_offset: 0 }),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallsEnabled).maybeSingle(),
@@ -2467,8 +2468,10 @@ async function loadPrivateMessagesAdmin() {
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallTurnEnabled).maybeSingle(),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageGroupCallsEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminLifetimeStats),
+    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallCaptionsEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminCallCaptionStats),
   ]);
-  for (const [id, row, label] of [["callScreenShareToggle", screenShareSetting, "screen share"], ["callRingtoneToggle", ringtoneSetting, "ringtone"], ["callLogToggle", callLogSetting, "call log"], ["callTurnToggle", callTurnSetting, "TURN relay"], ["groupCallsToggle", groupCallsSetting, "group calls"]]) {
+  for (const [id, row, label] of [["callScreenShareToggle", screenShareSetting, "screen share"], ["callRingtoneToggle", ringtoneSetting, "ringtone"], ["callLogToggle", callLogSetting, "call log"], ["callTurnToggle", callTurnSetting, "TURN relay"], ["groupCallsToggle", groupCallsSetting, "group calls"], ["callCaptionsToggle", captionsSetting, "call captions"]]) {
     const button = byId(id);
     if (!button) continue;
     const featureEnabled = row.data?.value !== "false";
@@ -2497,7 +2500,7 @@ async function loadPrivateMessagesAdmin() {
   if (callStatsHost) {
     callStatsHost.innerHTML = callStats.error || !callStats.data
       ? ""
-      : statCards(CALLS.adminStats.map(([key, label]) => [label, callStats.data[key] ?? 0]));
+      : statCards(CALLS.adminStats.map(([key, label]) => [label, { ...callStats.data, ...(captionStats.data || {}) }[key] ?? 0]));
   }
   if (setting.error || !setting.data) { state.textContent = "Controls unavailable"; message.textContent = "Run supabase-migration-private-messages.sql in Supabase first."; toggle.disabled = true; return; }
   const enabled = setting.data.value === "true";

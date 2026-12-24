@@ -2067,26 +2067,32 @@ html body .hub-card:hover,html body .hub-card:focus-visible{box-shadow:var(--gla
 .call-local-video.is-mirrored{transform:scaleX(-1)}
 .call-quality{font-size:var(--text-xs)}
 .call-quality.is-weak{color:var(--red)}
+/* Live captions: plain text on the same glass as the nav, central
+   tokens only; auto-clears after a few seconds of silence. */
+.call-caption-line{max-width:100%;padding:var(--space-2) var(--space-4);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font-size:var(--text-sm);font-weight:var(--weight-bold);overflow-wrap:anywhere}
+.call-caption-line[hidden]{display:none}
+.call-controls button.is-on{border-color:var(--accent);color:var(--accent)}
 /* Desktop video call: use the screen width instead of stacking
    everything in one tall column — remote video fills the main area,
    title/timer/local preview/controls sit in a side column, so the
    buttons never wrap or get cut off. Portrait phone video stays
    tall in the main area; landscape/screen-share fills it wide. */
 @media(min-width:901px){
-.call-overlay.is-video-call:not(.is-minimised) .call-card{width:fit-content;max-width:var(--call-card-width-desktop);max-height:var(--call-card-max-height);grid-template-columns:minmax(0,auto) var(--call-side-width);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"video title" "video state" "video camera" "video quality" "video local" "video controls";align-content:center;column-gap:var(--space-6);text-align:center}
+.call-overlay.is-video-call:not(.is-minimised) .call-card{width:fit-content;max-width:var(--call-card-width-desktop);max-height:var(--call-card-max-height);grid-template-columns:minmax(0,auto) var(--call-side-width);grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"video title" "video state" "video camera" "video quality" "video captions" "video local" "video controls";align-content:center;column-gap:var(--space-6);text-align:center}
 .call-overlay.is-video-call:not(.is-minimised) .call-remote-video{grid-area:video;align-self:center;justify-self:center;width:min(calc(var(--call-video-max-height-desktop) * var(--call-video-ratio-value)),calc(var(--call-card-width-desktop) - var(--call-side-width) - var(--space-6) - var(--space-10)));height:auto;max-height:var(--call-video-max-height-desktop)}
 .call-overlay.is-video-call:not(.is-minimised) .call-avatar{grid-area:video;align-self:center;justify-self:center}
 .call-overlay.is-video-call:not(.is-minimised) .call-card h2{grid-area:title}
 .call-overlay.is-video-call:not(.is-minimised) #callState{grid-area:state}
 .call-overlay.is-video-call:not(.is-minimised) .call-camera-state{grid-area:camera}
 .call-overlay.is-video-call:not(.is-minimised) .call-quality{grid-area:quality}
+.call-overlay.is-video-call:not(.is-minimised) .call-caption-line{grid-area:captions}
 .call-overlay.is-video-call:not(.is-minimised) .call-local-video{position:static;grid-area:local;align-self:end;justify-self:center;width:100%;max-width:var(--call-side-width)}
 .call-overlay.is-video-call:not(.is-minimised) .call-controls{grid-area:controls;width:100%}
 .call-overlay.is-video-call:not(.is-minimised) .call-controls button{flex:1 1 var(--size-96)}
 }
 .call-overlay.is-minimised{inset:auto var(--space-4) calc(var(--dock-height, calc(var(--size-68) * var(--spacing-scale))) + var(--space-4)) auto;padding:0;background:var(--brand-clear);backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
 .call-overlay.is-minimised .call-card{width:auto;max-width:calc(100vw - var(--space-8));padding:var(--space-3) var(--space-4);border-radius:var(--radius-pill);pointer-events:auto}
-.call-overlay.is-minimised .call-avatar,.call-overlay.is-minimised .call-remote-video,.call-overlay.is-minimised .call-local-video,.call-overlay.is-minimised .call-quality,.call-overlay.is-minimised #callMute,.call-overlay.is-minimised #callCamera,.call-overlay.is-minimised #callFlip,.call-overlay.is-minimised #callSpeaker,.call-overlay.is-minimised #callShare{display:none}
+.call-overlay.is-minimised .call-avatar,.call-overlay.is-minimised .call-remote-video,.call-overlay.is-minimised .call-local-video,.call-overlay.is-minimised .call-quality,.call-overlay.is-minimised #callMute,.call-overlay.is-minimised #callCamera,.call-overlay.is-minimised #callFlip,.call-overlay.is-minimised #callSpeaker,.call-overlay.is-minimised #callShare,.call-overlay.is-minimised #callCaptions,.call-overlay.is-minimised .call-caption-line{display:none}
 .call-overlay.is-minimised .call-card h2{font-size:var(--text-sm)}
 .call-camera-state{color:var(--muted);font-size:var(--text-xs);font-weight:var(--weight-bold)}
 .call-overlay.is-minimised .call-camera-state{display:none}

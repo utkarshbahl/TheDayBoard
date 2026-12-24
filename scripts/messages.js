@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261223-profilestatus371";
-import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261223-profilestatus371";
+import { sendPushEvent } from "./push-notifications.js?v=20261224-callcaptions372";
+import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261224-callcaptions372";
 import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261223-profilestatus371";
-import { ensureUsername } from "./username-gate.js?v=20261223-profilestatus371";
-import { initMessageCalls } from "./message-calls.js?v=20261223-profilestatus371";
-import { fetchAllRows } from "./helpers.js?v=20261223-profilestatus371";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261224-callcaptions372";
+import { ensureUsername } from "./username-gate.js?v=20261224-callcaptions372";
+import { initMessageCalls } from "./message-calls.js?v=20261224-callcaptions372";
+import { fetchAllRows } from "./helpers.js?v=20261224-callcaptions372";
 
 const list = document.querySelector("#conversationList");
 if (list) {

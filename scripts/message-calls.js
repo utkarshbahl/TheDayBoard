@@ -1,5 +1,5 @@
 import { TABLES, CHANNELS, CALLS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261223-profilestatus371";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261224-callcaptions372";
 
 // Voice/video calls, global across the whole signed-in website:
 // nav.js mounts this on every page so an incoming call rings wherever
@@ -41,6 +41,7 @@ function ensureOverlay() {
     <h2 id="callTitle"></h2><p id="callState" role="status"></p>
     <p id="callCameraState" class="call-camera-state" role="status" hidden></p>
     <p id="callQuality" class="call-quality" role="status" hidden></p>
+    <p id="callCaptionLine" class="call-caption-line" aria-live="polite" hidden></p>
     <div id="callGroupGrid" class="call-group-grid" hidden></div>
     <div id="callInvitePanel" class="call-invite-panel" hidden>
       <h3 id="callInviteTitle"></h3>
@@ -62,6 +63,7 @@ function ensureOverlay() {
       <button id="callFlip" type="button"></button>
       <button id="callSpeaker" type="button" aria-pressed="false"></button>
       <button id="callShare" type="button" aria-pressed="false"></button>
+      <button id="callCaptions" type="button" aria-pressed="false"></button>
       <button id="callMinimise" type="button" aria-pressed="false"></button>
       <button id="callAddPeople" type="button"></button>
       <button id="callAccept" type="button" class="call-accept"></button>
@@ -108,6 +110,8 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     inviteCancel: overlay.querySelector("#callInviteCancel"),
     inviteConfirm: overlay.querySelector("#callInviteConfirm"),
     quality: overlay.querySelector("#callQuality"),
+    captions: overlay.querySelector("#callCaptions"),
+    captionLine: overlay.querySelector("#callCaptionLine"),
     cameraState: overlay.querySelector("#callCameraState"),
   };
   const labels = CALLS.labels;
@@ -144,6 +148,18 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   let ringtoneContext = null;
   let qualityTimer = null;
   let lastQuality = null;
+  // Live captions: recognition runs on this device only for the
+  // person who turned captions on; the text is broadcast live to the
+  // call and never stored. Everyone in the call can read captions.
+  let captionsOn = false;
+  let captionRecognition = null;
+  let captionChannel = null;
+  let captionChannelKey = null;
+  let captionClearTimer = null;
+  let captionRestartTimer = null;
+  let captionBroadcastTimer = null;
+  let pendingCaption = null;
+  let ownUsername = null;
 
   // Single-label identity: the call overlay shows @username, never the
   // display name. Username is auto-assigned to everyone, so the generic
@@ -220,6 +236,138 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     });
   };
 
+
+  const captionCallKey = () => (group?.row?.id ? `group:${group.row.id}` : (call?.id ? `direct:${call.id}` : null));
+  const captionsSupported = () => Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+  const syncCaptionsButton = (incoming) => {
+    els.captions.hidden = incoming || !features.captions;
+    els.captions.textContent = labels.captions;
+    els.captions.setAttribute("aria-pressed", String(captionsOn));
+    els.captions.classList.toggle("is-on", captionsOn);
+  };
+  const showCaptionLine = (text) => {
+    if (captionClearTimer) window.clearTimeout(captionClearTimer);
+    els.captionLine.textContent = text;
+    els.captionLine.hidden = !text;
+    if (text) {
+      captionClearTimer = window.setTimeout(() => {
+        els.captionLine.textContent = "";
+        els.captionLine.hidden = true;
+        captionClearTimer = null;
+      }, CALLS.captions.clearAfterMs);
+    }
+  };
+  const ensureCaptionChannel = () => {
+    const key = captionCallKey();
+    if (!features.captions || !key) return;
+    if (captionChannel && captionChannelKey === key) return;
+    if (captionChannel) void supabase.removeChannel(captionChannel);
+    captionChannelKey = key;
+    captionChannel = supabase
+      .channel(`${CHANNELS.callCaptionsLive}:${key}`)
+      .on("broadcast", { event: "caption" }, ({ payload }) => {
+        if (!payload || payload.userId === session.user.id) return;
+        const text = String(payload.text || "").trim().slice(0, CALLS.captions.maxChars);
+        if (!text) return;
+        const who = identityLabel({ username: payload.username }, "");
+        showCaptionLine(who ? `${who}: ${text}` : text);
+      })
+      .subscribe();
+  };
+  const broadcastCaption = (text) => {
+    pendingCaption = text;
+    if (captionBroadcastTimer) return;
+    const send = () => {
+      captionBroadcastTimer = null;
+      if (!pendingCaption || !captionChannel) return;
+      const outgoing = pendingCaption;
+      pendingCaption = null;
+      void captionChannel.send({
+        type: "broadcast",
+        event: "caption",
+        payload: { userId: session.user.id, username: ownUsername, text: outgoing },
+      }).catch(() => {});
+    };
+    captionBroadcastTimer = window.setTimeout(send, CALLS.captions.broadcastThrottleMs);
+  };
+  const loadOwnUsername = async () => {
+    if (ownUsername) return;
+    ownUsername = group?.participants.get(session.user.id)?.username
+      || session.user.user_metadata?.username || null;
+    if (ownUsername) return;
+    const { data } = await supabase.from(TABLES.userProfiles)
+      .select("username").eq("id", session.user.id).maybeSingle();
+    ownUsername = data?.username || null;
+  };
+  const stopCaptionRecognition = () => {
+    if (captionRestartTimer) window.clearTimeout(captionRestartTimer);
+    captionRestartTimer = null;
+    const recognition = captionRecognition;
+    captionRecognition = null;
+    if (recognition) {
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      try { recognition.stop(); } catch { /* already stopped */ }
+    }
+  };
+  const startCaptionRecognition = () => {
+    if (!captionsOn || !features.captions || captionRecognition) return;
+    if (localStream?.getAudioTracks()[0]?.enabled === false) return; // muted: never transcribe
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) return;
+    const recognition = new Recognition();
+    captionRecognition = recognition;
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = navigator.language || "en-IN";
+    recognition.onresult = (event) => {
+      if (!captionsOn || localStream?.getAudioTracks()[0]?.enabled === false) return;
+      let text = "";
+      for (let index = event.resultIndex; index < event.results.length; index += 1) {
+        text += event.results[index][0]?.transcript || "";
+      }
+      text = text.trim().slice(0, CALLS.captions.maxChars);
+      if (!text) return;
+      const who = identityLabel({ username: ownUsername }, "");
+      showCaptionLine(who ? `${who}: ${text}` : text);
+      broadcastCaption(text);
+    };
+    recognition.onerror = (event) => {
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        captionsOn = false;
+        stopCaptionRecognition();
+        syncCaptionsButton(overlayMode === "incoming");
+        showCaptionLine(labels.captionsBlocked);
+      } else if (event.error === "audio-capture" || event.error === "network") {
+        captionsOn = false;
+        stopCaptionRecognition();
+        syncCaptionsButton(overlayMode === "incoming");
+        showCaptionLine(labels.captionsFailed);
+      }
+      // no-speech / aborted: onend restarts while captions stay on.
+    };
+    recognition.onend = () => {
+      if (captionRecognition === recognition) captionRecognition = null;
+      if (!captionsOn || !(call || group)) return;
+      if (captionRestartTimer) window.clearTimeout(captionRestartTimer);
+      captionRestartTimer = window.setTimeout(startCaptionRecognition, CALLS.captions.restartDelayMs);
+    };
+    try { recognition.start(); } catch { captionRecognition = null; }
+  };
+  const stopCaptions = () => {
+    captionsOn = false;
+    stopCaptionRecognition();
+    if (captionBroadcastTimer) window.clearTimeout(captionBroadcastTimer);
+    captionBroadcastTimer = null;
+    pendingCaption = null;
+    if (captionChannel) void supabase.removeChannel(captionChannel);
+    captionChannel = null;
+    captionChannelKey = null;
+    showCaptionLine("");
+    syncCaptionsButton(true);
+  };
+
   const showOverlay = (peer, stateText, mode) => {
     overlayMode = mode;
     overlay.classList.remove("is-group-call", "is-invite-picker");
@@ -251,6 +399,8 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     els.speaker.hidden = mode === "incoming" || typeof els.remoteAudio.setSinkId !== "function";
     els.minimise.hidden = mode === "incoming";
     els.addPeople.hidden = mode !== "active" || !features.groupCalls || Boolean(group);
+    syncCaptionsButton(mode === "incoming");
+    if (mode !== "incoming") ensureCaptionChannel();
     els.addPeople.textContent = labels.addPeople;
     els.quality.hidden = mode !== "active";
     els.mute.textContent = localStream?.getAudioTracks()[0]?.enabled === false ? labels.unmute : labels.mute;
@@ -281,6 +431,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     els.invitePanel.hidden = true;
     els.quality.hidden = true;
     els.cameraState.hidden = true;
+    showCaptionLine("");
     els.remoteVideo.hidden = true;
     els.localVideo.hidden = true;
     els.avatar.hidden = false;
@@ -372,6 +523,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
   };
 
   const cleanupMedia = ({ preserveLocal = false, preserveGroup = false } = {}) => {
+    stopCaptions();
     if (ringTimer) window.clearTimeout(ringTimer);
     if (connectTimer) window.clearTimeout(connectTimer);
     if (iceRestartTimer) window.clearTimeout(iceRestartTimer);
@@ -1113,6 +1265,8 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     els.speaker.hidden = incoming || typeof els.remoteAudio.setSinkId !== "function";
     els.minimise.hidden = incoming;
     els.addPeople.hidden = incoming || !features.groupCalls;
+    syncCaptionsButton(incoming);
+    if (!incoming) ensureCaptionChannel();
     els.addPeople.disabled = liveCount >= CALLS.group.maxParticipants;
     els.addPeople.textContent = labels.addPeople;
     els.quality.hidden = !startedAt;
@@ -1896,6 +2050,24 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     track.enabled = !track.enabled;
     els.mute.textContent = track.enabled ? labels.mute : labels.unmute;
     els.mute.setAttribute("aria-pressed", String(!track.enabled));
+    if (!track.enabled) stopCaptionRecognition();
+    else startCaptionRecognition();
+  });
+  els.captions.addEventListener("click", () => {
+    if (!(call || group) || !features.captions) return;
+    if (!captionsSupported()) { showCaptionLine(labels.captionsUnsupported); return; }
+    captionsOn = !captionsOn;
+    syncCaptionsButton(overlayMode === "incoming");
+    if (captionsOn) {
+      ensureCaptionChannel();
+      void loadOwnUsername();
+      startCaptionRecognition();
+      // Usage count only; caption text itself is never stored.
+      void supabase.rpc(RPCS.recordCallCaptionUse).then(() => {}, () => {});
+    } else {
+      stopCaptionRecognition();
+      showCaptionLine("");
+    }
   });
   els.camera.addEventListener("click", () => {
     const track = localStream?.getVideoTracks()[0];
@@ -2075,6 +2247,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
       SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled,
       SITE_SETTING_KEYS.privateMessageCallTurnEnabled,
       SITE_SETTING_KEYS.privateMessageGroupCallsEnabled,
+      SITE_SETTING_KEYS.privateMessageCallCaptionsEnabled,
     ]);
     const settings = Object.fromEntries((data || []).map((row) => [row.key, row.value]));
     if (settings[SITE_SETTING_KEYS.privateMessagesEnabled] === "false"
@@ -2083,6 +2256,8 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
     features.ringtone = settings[SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled] !== "false";
     features.turnRelay = settings[SITE_SETTING_KEYS.privateMessageCallTurnEnabled] !== "false";
     features.groupCalls = settings[SITE_SETTING_KEYS.privateMessageGroupCallsEnabled] !== "false";
+    features.captions = settings[SITE_SETTING_KEYS.privateMessageCallCaptionsEnabled] !== "false";
+    if (!features.captions) stopCaptions();
     if (!features.ringtone) stopRingtone();
     syncButtons();
   })();

@@ -55,6 +55,8 @@ export const RPCS = {
   adminListDirectMessages: "admin_list_direct_messages",
   adminMessageReactionPinStats: "admin_message_reaction_pin_stats",
   adminDirectCallStats: "admin_direct_call_stats",
+  recordCallCaptionUse: "record_call_caption_use",
+  adminCallCaptionStats: "admin_call_caption_stats",
   createGroupCall: "create_group_call",
   inviteGroupCall: "invite_group_call",
   respondGroupCall: "respond_group_call",
@@ -114,6 +116,7 @@ export const CHANNELS = {
   directCallsLive: "direct-calls-live",
   directCallLogsLive: "direct-call-logs-live",
   groupCallsLive: "group-calls-live",
+  callCaptionsLive: "call-captions-live",
   userPresenceLive: "user-presence-live",
   adminPresenceLive: "admin-presence-live",
   peopleUnreadMessageCount: "people-unread-message-count",
@@ -289,6 +292,7 @@ export const SITE_SETTING_KEYS = {
   privateMessageCallRingtoneEnabled: "private_message_call_ringtone_enabled",
   privateMessageCallLogEnabled: "private_message_call_log_enabled",
   privateMessageCallTurnEnabled: "private_message_call_turn_enabled",
+  privateMessageCallCaptionsEnabled: "private_message_call_captions_enabled",
   privateMessageAttachmentMaxBytes: "private_message_attachment_max_bytes",
   privateMessageAttachmentMimeTypes: "private_message_attachment_mime_types",
   privateMessageAttachmentUrlTtlSeconds: "private_message_attachment_url_ttl_seconds",
@@ -965,7 +969,11 @@ export const CALLS = {
   qualityWeakRttMs: 400,
   qualityWeakLossRatio: 0.08,
   ringtone: { frequencyHz: 880, beepMs: 700, gapMs: 1300, gain: 0.04, vibratePattern: [350, 250, 350] },
-  featureDefaults: { screenShare: true, ringtone: true, turnRelay: true, groupCalls: true },
+  featureDefaults: { screenShare: true, ringtone: true, turnRelay: true, groupCalls: true, captions: true },
+  // Live captions: each person who turns them on transcribes their
+  // own microphone in their browser and shares the text live with
+  // the call. Caption text is never stored anywhere.
+  captions: { clearAfterMs: 4000, restartDelayMs: 300, broadcastThrottleMs: 250, maxChars: 240 },
   group: { maxParticipants: 8, minInviteesToStart: 2, conversionDelayMs: 1500 },
   // Flip camera only where a front/rear pair can actually exist: a
   // coarse-pointer (touch) device reporting both facing modes, or —
@@ -1008,6 +1016,10 @@ export const CALLS = {
     speaker: "Speaker",
     earpiece: "Earpiece",
     shareScreen: "Share screen",
+    captions: "Captions",
+    captionsUnsupported: "Captions are not supported on this browser.",
+    captionsBlocked: "Captions need microphone access in this browser.",
+    captionsFailed: "Captions could not start on this device.",
     stopSharing: "Stop sharing",
     minimise: "Minimise",
     expand: "Expand call",
@@ -1097,6 +1109,7 @@ export const CALLS = {
     ["groupTotal", "Group calls total"], ["groupToday", "Group calls today"],
     ["groupLive", "Group calls live"], ["groupParticipants", "Group participants"],
     ["groupAvgSeconds", "Group avg seconds"], ["groupMaxParticipants", "Largest group"],
+    ["captionsTotal", "Captions turned on"], ["captionsToday", "Captions today"],
   ],
 };
 // Operational retention cleanup. Detail rows older than the Admin
