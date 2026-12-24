@@ -9,16 +9,21 @@ export const SITE_CONFIG = {
   name: "TheDayBoard",
   credit: "by Utkarsh & Yuvraj",
   url: typeof window !== "undefined" ? window.location.origin : "",
-  logo: "assets/thedayboard-logo-square.svg?v=20261225-fullbleed379",
-  icon: "assets/thedayboard-logo-square.svg?v=20261225-fullbleed379",
-  footerLogo: "assets/thedayboard-logo-square.svg?v=20261225-fullbleed379",
+  // Dome-and-bars logo: dark is primary (favicon/OG/PWA); light swaps
+  // in automatically in light theme via scripts/site-shell.js.
+  logoDark: "assets/thedayboard-logo-square.svg?v=20261225-messshare380",
+  logoLight: "assets/thedayboard-logo-light.svg?v=20261225-messshare380",
+  logo: "assets/thedayboard-logo-square.svg?v=20261225-messshare380",
+  icon: "assets/thedayboard-logo-square.svg?v=20261225-messshare380",
+  footerLogo: "assets/thedayboard-logo-square.svg?v=20261225-messshare380",
+  footerLogoLight: "assets/thedayboard-logo-light.svg?v=20261225-messshare380",
   // PWA/home-screen PNG icon. The version query is load-bearing: the
   // unversioned URL was cached immutable for a year on phones, so a new
   // logo at the same URL never showed on fresh installs. Bump the
   // version whenever the artwork changes. Static heads + manifest carry
   // the same versioned URL (absolute to the main domain, so installs
   // from the Cloudflare mirror, which has no /api routes, still work).
-  appIconVersion: "20261225-fullbleed379",
+  appIconVersion: "20261225-messshare380",
   // Rendered in the footer of every page, in this order.
   footerLinks: [
     { label: "Admin", href: "/admin", className: "admin-access" },

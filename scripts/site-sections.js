@@ -15,7 +15,7 @@ export const SITE_SECTIONS = [
     navigation: { path: "/laundry", label: "Laundry", iconPath: "M5 3h14v18H5zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 6h.01", orderable: true },
   },
   {
-    id: "mess", publicSection: true, searchKind: "Service", homeCard: { title: "Mess Menu", description: "Today's menu and meal timings." }, path: "/mess-menu", title: "Mess menu", about: "Today's mess menu and meal timings, so you know what is being served.", trackTraffic: true,
+    id: "mess", publicSection: true, searchKind: "Service", homeCard: { title: "Mess Menu", description: "Today's menu and meal timings." }, path: "/mess-menu", title: "Mess menu", about: "Today's mess menu and meal timings, so you know what is being served, with one-tap sharing of today's menu.", trackTraffic: true,
     visibilityKey: "mess", visibilityControl: true,
     navigation: { path: "/mess-menu", label: "Mess", iconPath: "M7 3v8M4 3v4a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 0-3 3-3 6 0 2 1 3 3 3v9", orderable: true },
   },

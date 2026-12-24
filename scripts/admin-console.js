@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-fullbleed379";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-fullbleed379";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-fullbleed379";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-messshare380";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-messshare380";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-messshare380";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-fullbleed379";
+} from "./site-sections.js?v=20261225-messshare380";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-fullbleed379";
-import "./brand.js?v=20261225-fullbleed379";
-import "./ui-polish.js?v=20261225-fullbleed379";
-import "./traffic.js?v=20261225-fullbleed379";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-fullbleed379";
-import { fetchAllRows } from "./helpers.js?v=20261225-fullbleed379";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-fullbleed379";
+} from "./profile-utils.js?v=20261225-messshare380";
+import "./brand.js?v=20261225-messshare380";
+import "./ui-polish.js?v=20261225-messshare380";
+import "./traffic.js?v=20261225-messshare380";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-messshare380";
+import { fetchAllRows } from "./helpers.js?v=20261225-messshare380";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-messshare380";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -2219,6 +2219,9 @@ function createMessPanel() {
       <h2>Mess menu &amp; timings</h2>
       <p>Update meal times, shared items, and the 7-day menu. Filter by meal below or reset to the built-in default menu.</p>
     </div>
+    <label class="settings-toggle-card"><input id="messMenuShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="messMenuShareSetting">${MESS_MENU.share.adminToggleLabel}</button><span><strong>${MESS_MENU.share.adminToggleTitle}</strong><small>${MESS_MENU.share.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="messMenuShareStatus" role="status"></p>
+    <div id="messMenuShareStats"></div>
     <div id="messMealTabs" class="mess-meal-tabs" role="tablist" aria-label="Filter mess meals"></div>
     <form id="messSettingsForm">
       <div id="messMealEditors"><p>Choose Mess to load the current menu.</p></div>
@@ -2230,6 +2233,18 @@ function createMessPanel() {
     </form>
   `;
   byId("analyticsPanel").append(panel);
+  bindToggleButtons(panel);
+  byId("messMenuShareSetting").addEventListener("change", async (event) => {
+    const status = byId("messMenuShareStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.messMenuShareEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? MESS_MENU.share.adminSaveFailed
+      : event.target.checked
+        ? MESS_MENU.share.adminOn
+        : MESS_MENU.share.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   byId("messSettingsForm").addEventListener("submit", saveMessSettings);
   byId("resetMessDefault").addEventListener("click", async () => {
     const msg = byId("messSettingsMessage");
@@ -2297,10 +2312,31 @@ function renderMessSettings(data) {
   applyMessMealFilter();
 }
 
+async function loadMessShareAdmin() {
+  const [shareSetting, shareStats] = await Promise.all([
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.messMenuShareEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminMessMenuShareStats),
+  ]);
+  const shareToggle = byId("messMenuShareSetting");
+  if (shareToggle && !shareSetting.error) {
+    shareToggle.checked = shareSetting.data?.value !== "false";
+    syncToggleButtons(byId("messAdminPanel"));
+  }
+  const shareStatsBox = byId("messMenuShareStats");
+  if (shareStatsBox) {
+    shareStatsBox.innerHTML = statCards(
+      MESS_MENU.share.adminStats.map(
+        ([key, label]) => [label, shareStats.data?.[key] ?? 0]));
+  }
+}
+
 async function loadMessSettings() {
   const panel = byId("messAdminPanel");
   const message = byId("messSettingsMessage");
-  if (!panel || panel.dataset.loaded === "true") return;
+  if (!panel) return;
+  void loadMessShareAdmin();
+  if (panel.dataset.loaded === "true") return;
   message.textContent = "Loading current mess menu...";
   let result;
   try {

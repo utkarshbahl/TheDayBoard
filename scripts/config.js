@@ -57,6 +57,8 @@ export const RPCS = {
   adminDatesCalendarStats: "admin_dates_calendar_stats",
   recordLostFoundShare: "record_lost_found_share",
   adminLostFoundShareStats: "admin_lost_found_share_stats",
+  recordMessMenuShare: "record_mess_menu_share",
+  adminMessMenuShareStats: "admin_mess_menu_share_stats",
   adminListAccessLogs: "admin_list_access_logs",
   adminListDirectMessages: "admin_list_direct_messages",
   adminMessageReactionPinStats: "admin_message_reaction_pin_stats",
@@ -292,6 +294,7 @@ export const SITE_SETTING_KEYS = {
   lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
   lostFoundShareEnabled: "lost_found_share_enabled",
   messMenuData: "mess_menu_data",
+  messMenuShareEnabled: "mess_menu_share_enabled",
   navOrder: "nav_order",
   placementsNotice: "placements_notice",
   privateMessageArchiveEnabled: "private_message_archive_enabled",
@@ -1370,6 +1373,36 @@ export const LOST_FOUND = {
     ],
   },
 };
+// Mess menu "Share today's menu": share-sheet/copy text of today's
+// meals with timings. Copy lives here, visuals in styles/styles.css
+// (.mess-share-btn). The Admin toggle key is
+// SITE_SETTING_KEYS.messMenuShareEnabled (default on); off hides the
+// button and blocks share counting.
+export const MESS_MENU = {
+  share: {
+    buttonLabel: "Share today's menu",
+    copiedLabel: "Menu copied \u2713",
+    sharedLabel: "Shared \u2713",
+    failedLabel: "Could not share",
+    feedbackMs: 2500,
+    path: "/mess-menu",
+    title: "Mess menu \u2014 {day}",
+    heading: "Mess menu \u2014 {day}, {date}",
+    mealLine: "{meal} ({time}): {items}",
+    sharedLine: "Every day: {items}",
+    footer: "Full menu: {url}",
+    adminToggleLabel: "Menu share",
+    adminToggleTitle: "Mess menu share",
+    adminToggleDetail: "Share/copy button for today's menu on the Mess page; off hides the button.",
+    adminOn: "Menu share on.",
+    adminOff: "Menu share off.",
+    adminSaveFailed: "Menu share setting could not save. Try again.",
+    adminStats: [
+      ["messMenuSharesTotal", "Menus shared"],
+      ["messMenuSharesToday", "Menus shared today"],
+    ],
+  },
+};
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

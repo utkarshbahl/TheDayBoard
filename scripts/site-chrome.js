@@ -29,7 +29,9 @@ const renderFooter = (footer) => {
 
   const footerLogo = document.createElement("img");
   footerLogo.className = "footer-logo";
-  footerLogo.src = SITE_CONFIG.footerLogo;
+  footerLogo.src = document.documentElement.dataset.theme === "dusk" ? SITE_CONFIG.footerLogo : SITE_CONFIG.footerLogoLight;
+  footerLogo.dataset.logoDark = SITE_CONFIG.footerLogo;
+  footerLogo.dataset.logoLight = SITE_CONFIG.footerLogoLight;
   footerLogo.alt = SITE_CONFIG.name;
   footerLogo.width = 36;
   footerLogo.height = 36;
