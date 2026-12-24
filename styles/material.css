@@ -2141,3 +2141,7 @@ html body .hub-card:hover,html body .hub-card:focus-visible{box-shadow:var(--gla
 .call-group-tile{min-height:calc(var(--size-120) * var(--spacing-scale))}
 .call-group-tile-meta{right:var(--space-2);bottom:var(--space-2);left:var(--space-2)}
 }
+
+/* Light mode: select chevron + photo-viewer edge stay visible (v377). */
+html:not([data-theme="dusk"]) body select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23111316' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),var(--glass-fill)!important}
+html:not([data-theme="dusk"]) .photo-viewer button{border-color:color-mix(in srgb,var(--brand-paper) 45%,var(--brand-clear))}
