@@ -65,7 +65,7 @@ await Promise.race([
   ),
   new Promise((resolve) => setTimeout(resolve, TIMEOUTS.busScheduleWaitMs)),
 ]);
-import("./service-tables.js?v=20261224-logoseo375");
+import("./service-tables.js?v=20261224-datesics376");
 void watchTables([TABLES.siteSettings], async () => {
   await loadSavedSchedule();
   await rebuildServiceViews();

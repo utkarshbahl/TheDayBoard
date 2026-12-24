@@ -1,5 +1,5 @@
-import { TABLES, TIMEOUTS, LIMITS } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261224-logoseo375";
+import { TABLES, TIMEOUTS, LIMITS, RPCS, SITE_SETTING_KEYS, ACADEMIC_DATES } from "./config.js";
+import { fetchAllRows } from "./helpers.js?v=20261224-datesics376";
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 
@@ -7,6 +7,7 @@ const calendar = document.querySelector("#leaveCalendar");
 const summary = document.querySelector("#leaveSummary");
 const note = document.querySelector("#leaveDataNote");
 const calendarYearLabel = document.querySelector("#calendarYearLabel");
+const calendarDownloadButton = document.querySelector("#datesCalendarDownload");
 const calendarYear = new Date().getFullYear() + 1;
 const dateByISO = (iso) => new Date(`${iso}T12:00:00Z`);
 const isoDate = (date) => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
@@ -23,23 +24,10 @@ document.body.append(dateTooltip);
 // When several institute dates land on the same day, only the highest
 // priority type colours the calendar cell and counts in the summary, so
 // overlapping ranges never stack or double-count. Lower priority entries
-// are still listed in the day's tooltip, after the primary one.
-const DATE_TYPE_PRIORITY = {
-  break: 0, // vacation / institute break
-  holiday: 1,
-  exam: 2,
-  registration: 3,
-  academic: 4,
-  other: 5,
-};
-const DATE_TYPE_LABELS = {
-  break: "Vacation / break",
-  holiday: "Holiday",
-  exam: "Exam",
-  registration: "Registration",
-  academic: "Academic date",
-  other: "Other",
-};
+// are still listed in the day's tooltip, after the primary one. Labels
+// and priority are central in ACADEMIC_DATES (scripts/config.js).
+const DATE_TYPE_PRIORITY = ACADEMIC_DATES.typePriority;
+const DATE_TYPE_LABELS = ACADEMIC_DATES.typeLabels;
 const typePriority = (type) => DATE_TYPE_PRIORITY[type] ?? DATE_TYPE_PRIORITY.other;
 const sortByPriority = (events) => [...events].sort((a, b) =>
   typePriority(a.date_type) - typePriority(b.date_type) || a.title.localeCompare(b.title));
@@ -48,6 +36,8 @@ const primaryEvent = (events) => sortByPriority(events)[0] || null;
 let dates = [];
 let yearsWithData = new Set();
 let loadError = false;
+let displayedYearRows = [];
+let calendarDownloadEnabled = true;
 let pinnedTooltip = false;
 
 function showDateTooltip(cell) {
@@ -182,11 +172,101 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !dateTooltip.hidden) hideDateTooltip();
 });
 
+// "Add to my calendar": one all-day VEVENT per displayed-year date row.
+// DTEND is exclusive in iCalendar, so it is the day after ends_on (or
+// starts_on for single days) to keep ranges inclusive.
+const CALENDAR_DOWNLOAD = ACADEMIC_DATES.calendarDownload;
+const icsEscape = (value) => String(value ?? "")
+  .replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,")
+  .replace(/\r\n|\r|\n/g, "\\n");
+const icsDate = (iso) => iso.replaceAll("-", "");
+const icsFold = (line) => {
+  const chars = Array.from(line);
+  if (chars.length <= 75) return line;
+  const parts = [chars.slice(0, 75).join("")];
+  for (let at = 75; at < chars.length; at += 74) {
+    parts.push(` ${chars.slice(at, at + 74).join("")}`);
+  }
+  return parts.join("\r\n");
+};
+function buildCalendarIcs(rows, year) {
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const lines = [
+    "BEGIN:VCALENDAR",
+    `PRODID:${CALENDAR_DOWNLOAD.prodId}`,
+    "VERSION:2.0",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    `X-WR-CALNAME:${icsEscape(CALENDAR_DOWNLOAD.calendarName.replace("{year}", String(year)))}`,
+  ];
+  rows.forEach((row, index) => {
+    const endExclusive = isoDate(plusDays(dateByISO(row.ends_on || row.starts_on), 1));
+    const slug = String(row.title || "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "date";
+    const description = [DATE_TYPE_LABELS[row.date_type] || DATE_TYPE_LABELS.other,
+      row.details || ""].filter(Boolean).join("\n");
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${row.starts_on}-${index}-${slug}@${CALENDAR_DOWNLOAD.uidDomain}`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${icsDate(row.starts_on)}`,
+      `DTEND;VALUE=DATE:${icsDate(endExclusive)}`,
+      `SUMMARY:${icsEscape(row.title)}`,
+      `DESCRIPTION:${icsEscape(description)}`,
+      "STATUS:CONFIRMED",
+      "END:VEVENT",
+    );
+  });
+  lines.push("END:VCALENDAR");
+  return `${lines.map(icsFold).join("\r\n")}\r\n`;
+}
+
+let calendarDownloadFeedbackTimer = null;
+function updateCalendarDownloadButton() {
+  if (!calendarDownloadButton) return;
+  calendarDownloadButton.hidden = !calendarDownloadEnabled || !displayedYearRows.length;
+  if (!calendarDownloadFeedbackTimer) {
+    calendarDownloadButton.textContent = CALENDAR_DOWNLOAD.buttonLabel;
+  }
+}
+function showCalendarDownloadFeedback(label) {
+  if (!calendarDownloadButton) return;
+  calendarDownloadButton.textContent = label;
+  clearTimeout(calendarDownloadFeedbackTimer);
+  calendarDownloadFeedbackTimer = setTimeout(() => {
+    calendarDownloadFeedbackTimer = null;
+    updateCalendarDownloadButton();
+  }, CALENDAR_DOWNLOAD.feedbackMs);
+}
+calendarDownloadButton?.addEventListener("click", () => {
+  if (!calendarDownloadEnabled || !displayedYearRows.length) return;
+  try {
+    const blob = new Blob([buildCalendarIcs(displayedYearRows, calendarYear)],
+      { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = CALENDAR_DOWNLOAD.fileName.replace("{year}", String(calendarYear));
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), CALENDAR_DOWNLOAD.feedbackMs);
+    showCalendarDownloadFeedback(CALENDAR_DOWNLOAD.doneLabel);
+    // Count only (no personal data); fire-and-forget on a real download.
+    void Promise.resolve(supabase.rpc(RPCS.recordDatesCalendarDownload))
+      .catch(() => {});
+  } catch {
+    showCalendarDownloadFeedback(CALENDAR_DOWNLOAD.failedLabel);
+  }
+});
+
 function render() {
   calendar.setAttribute("aria-busy", "false");
   const year = calendarYear;
   calendarYearLabel.textContent = String(year);
   const yearRows = dates.filter((item) => item.starts_on.slice(0, 4) === String(year) || (item.ends_on && item.ends_on.slice(0, 4) === String(year)));
+  displayedYearRows = yearRows;
+  updateCalendarDownloadButton();
   const dateMap = createDateMap(yearRows, year);
   calendar.replaceChildren(...Array.from({ length: 12 }, (_, month) => renderMonth(year, month, dateMap)));
   // Count each day once, under its highest priority type only, so a
@@ -208,6 +288,16 @@ function render() {
 }
 
 async function loadDates() {
+  // Admin toggle for the calendar download; a missing setting row
+  // (pre-migration) means enabled, matching other feature toggles.
+  void supabase.from(TABLES.siteSettings).select("value")
+    .eq("key", SITE_SETTING_KEYS.datesCalendarDownloadEnabled).maybeSingle()
+    .then(({ data, error }) => {
+      if (!error) {
+        calendarDownloadEnabled = data?.value !== "false";
+        updateCalendarDownloadButton();
+      }
+    }, () => {});
   let result;
   try {
     result = await Promise.race([

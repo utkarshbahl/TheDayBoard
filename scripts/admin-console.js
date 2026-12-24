@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261224-logoseo375";
-import { sendPushEvent } from "./push-notifications.js?v=20261224-logoseo375";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261224-logoseo375";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261224-datesics376";
+import { sendPushEvent } from "./push-notifications.js?v=20261224-datesics376";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261224-datesics376";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261224-logoseo375";
+} from "./site-sections.js?v=20261224-datesics376";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261224-logoseo375";
-import "./brand.js?v=20261224-logoseo375";
-import "./ui-polish.js?v=20261224-logoseo375";
-import "./traffic.js?v=20261224-logoseo375";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261224-logoseo375";
-import { fetchAllRows } from "./helpers.js?v=20261224-logoseo375";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261224-logoseo375";
+} from "./profile-utils.js?v=20261224-datesics376";
+import "./brand.js?v=20261224-datesics376";
+import "./ui-polish.js?v=20261224-datesics376";
+import "./traffic.js?v=20261224-datesics376";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261224-datesics376";
+import { fetchAllRows } from "./helpers.js?v=20261224-datesics376";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261224-datesics376";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -2646,6 +2646,9 @@ function createDatesAdminPanel() {
       </div>
       <div class="settings-admin-actions"><button type="submit" class="admin-primary-btn" id="saveAcademicDate">Save date</button><button type="button" class="admin-secondary-btn" id="cancelAcademicDateEdit" hidden>Cancel edit</button><p id="academicDateMessage" class="settings-admin-message" role="status"></p></div>
     </form>
+    <label class="settings-toggle-card"><input id="datesCalendarDownloadSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="datesCalendarDownloadSetting">${ACADEMIC_DATES.calendarDownload.adminToggleLabel}</button><span><strong>${ACADEMIC_DATES.calendarDownload.adminToggleTitle}</strong><small>${ACADEMIC_DATES.calendarDownload.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="datesCalendarDownloadStatus" role="status"></p>
+    <div id="datesCalendarStats"></div>
     <details class="admin-collapsible"><summary>Published dates</summary>
     <div class="admin-data-actions"><button type="button" id="refreshAcademicDates">Refresh list</button></div>
     <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Date</th><th>Type</th><th>Title</th><th>Details</th><th>Actions</th></tr></thead><tbody id="academicDateRows"><tr><td colspan="5">Loading dates…</td></tr></tbody></table></div></details>
@@ -2655,6 +2658,18 @@ function createDatesAdminPanel() {
   byId("cancelAcademicDateEdit").addEventListener("click", resetAcademicDateForm);
   byId("refreshAcademicDates").addEventListener("click", () => void loadAcademicDatesAdmin());
   byId("academicDateRows").addEventListener("click", handleAcademicDateAction);
+  bindToggleButtons(panel);
+  byId("datesCalendarDownloadSetting").addEventListener("change", async (event) => {
+    const status = byId("datesCalendarDownloadStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.datesCalendarDownloadEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? ACADEMIC_DATES.calendarDownload.adminSaveFailed
+      : event.target.checked
+        ? ACADEMIC_DATES.calendarDownload.adminOn
+        : ACADEMIC_DATES.calendarDownload.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   return panel;
 }
 
@@ -2706,6 +2721,22 @@ async function saveAcademicDate(event) {
 async function loadAcademicDatesAdmin() {
   const tbody = byId("academicDateRows");
   if (!tbody) return;
+  const [calendarSetting, calendarStats] = await Promise.all([
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.datesCalendarDownloadEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminDatesCalendarStats),
+  ]);
+  const calendarToggle = byId("datesCalendarDownloadSetting");
+  if (calendarToggle && !calendarSetting.error) {
+    calendarToggle.checked = calendarSetting.data?.value !== "false";
+    syncToggleButtons(byId("datesAdminPanel"));
+  }
+  const calendarStatsBox = byId("datesCalendarStats");
+  if (calendarStatsBox) {
+    calendarStatsBox.innerHTML = statCards(
+      ACADEMIC_DATES.calendarDownload.adminStats.map(
+        ([key, label]) => [label, calendarStats.data?.[key] ?? 0]));
+  }
   const { data, error } = await fetchAllRows((from, to) => supabase.from(TABLES.academicDates)
     .select("id, title, starts_on, ends_on, date_type, details, source_url")
     .order("starts_on").order("title").range(from, to));

@@ -35,7 +35,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Academics", description: "Explore curriculum resources." },
   },
   {
-    id: "dates", publicSection: true, searchKind: "Academics", path: "/dates", title: "Academic Dates", about: "Holidays, exams, registration and every important academic date in one calendar.", trackTraffic: true,
+    id: "dates", publicSection: true, searchKind: "Academics", path: "/dates", title: "Academic Dates", about: "Holidays, exams, registration and every important academic date in one calendar — download the year straight to your own calendar.", trackTraffic: true,
     visibilityKey: "dates", visibilityControl: true,
     navigation: { path: "/dates", label: "Dates", iconPath: "M5 5h14v16H5zM5 10h14M9 3v4M15 3v4", orderable: true },
     homeCard: { title: "Academic Dates", description: "See holidays, academic dates, and long weekends." },

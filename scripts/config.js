@@ -53,6 +53,8 @@ export const RPCS = {
   adminJamQueueVoteStats: "admin_jam_queue_vote_stats",
   recordJamQueueAgain: "record_jam_queue_again",
   adminJamQueueAgainStats: "admin_jam_queue_again_stats",
+  recordDatesCalendarDownload: "record_dates_calendar_download",
+  adminDatesCalendarStats: "admin_dates_calendar_stats",
   adminListAccessLogs: "admin_list_access_logs",
   adminListDirectMessages: "admin_list_direct_messages",
   adminMessageReactionPinStats: "admin_message_reaction_pin_stats",
@@ -272,6 +274,7 @@ export const SITE_SETTING_KEYS = {
   busNotice: "bus_notice",
   busScheduleData: "bus_schedule_data",
   curriculumData: "curriculum_data",
+  datesCalendarDownloadEnabled: "dates_calendar_download_enabled",
   defaultTheme: "default_theme",
   homeDashboardEnabled: "home_dashboard_enabled",
   jamMiniPlayerEnabled: "jam_mini_player_enabled",
@@ -1297,6 +1300,43 @@ export const PROFILE_STATUS = {
     ["statusTotal", "Statuses set total"],
   ],
 };
+// Academic Dates page: type labels/priority for the year calendar and
+// the "Add to my calendar" .ics download of the displayed year. Copy
+// lives here, visuals in styles/dates.css. The Admin toggle key is
+// SITE_SETTING_KEYS.datesCalendarDownloadEnabled (default on).
+export const ACADEMIC_DATES = {
+  // When several dates land on the same day, only the highest priority
+  // type colours the calendar cell and counts in the summary.
+  typePriority: { break: 0, holiday: 1, exam: 2, registration: 3, academic: 4, other: 5 },
+  typeLabels: {
+    break: "Vacation / break",
+    holiday: "Holiday",
+    exam: "Exam",
+    registration: "Registration",
+    academic: "Academic date",
+    other: "Other",
+  },
+  calendarDownload: {
+    buttonLabel: "Add to my calendar",
+    doneLabel: "Downloaded ✓",
+    failedLabel: "Could not download",
+    feedbackMs: 2500,
+    fileName: "thedayboard-academic-dates-{year}.ics",
+    calendarName: "TheDayBoard academic dates {year}",
+    prodId: "-//TheDayBoard//Academic Dates//EN",
+    uidDomain: "thedayboard.me",
+    adminToggleLabel: "Calendar download",
+    adminToggleTitle: "Academic dates calendar download",
+    adminToggleDetail: "One-tap .ics download of the displayed year on the Dates page; off hides the button.",
+    adminOn: "Calendar download on.",
+    adminOff: "Calendar download off.",
+    adminSaveFailed: "Calendar download setting could not save. Try again.",
+    adminStats: [
+      ["calendarDownloadsTotal", "Calendar downloads"],
+      ["calendarDownloadsToday", "Calendar downloads today"],
+    ],
+  },
+};
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

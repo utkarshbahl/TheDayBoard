@@ -47,3 +47,9 @@ html[data-theme="dusk"] .date-day.is-other{color:var(--ink)}
 .date-month{height:100%;box-sizing:border-box}
 .date-month-grid{align-content:start;align-items:start}
 .date-day{aspect-ratio:1;height:auto;min-height:0;padding:0}
+
+/* "Add to my calendar" .ics download (button reuses .calendar-link). */
+.dates-calendar-download{margin:0 0 calc(var(--size-15) * var(--spacing-scale))}
+.dates-calendar-download:has(.calendar-link[hidden]){display:none}
+.dates-calendar-download .calendar-link{font-family:var(--font-sans);cursor:pointer}
+.dates-calendar-download .calendar-link[hidden]{display:none}
