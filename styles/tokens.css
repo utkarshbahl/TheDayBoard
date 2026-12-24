@@ -58,11 +58,11 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 
 /* Doodle wallpaper as-is: one full-screen image, no tile, no blur (dark = uploaded, light = similar) */
-:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261224-lostshare378");--wallpaper-size:cover}
-html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261224-lostshare378")}
+:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261225-fullbleed379");--wallpaper-size:cover}
+html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261225-fullbleed379")}
 /* Sitewide wallpaper presets (Admin-set): one token set, light + dusk variants. */
-:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261224-lostshare378") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
-html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261224-lostshare378") center/cover}
+:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261225-fullbleed379") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
+html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261225-fullbleed379") center/cover}
 html[data-wallpaper="plain"]{--wallpaper-image:none}
 html[data-wallpaper="sky"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
 html[data-wallpaper="sage"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
