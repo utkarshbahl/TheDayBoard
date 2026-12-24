@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261224-light377";
-import { sendPushEvent } from "./push-notifications.js?v=20261224-light377";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261224-light377";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261224-lostshare378";
+import { sendPushEvent } from "./push-notifications.js?v=20261224-lostshare378";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261224-lostshare378";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261224-light377";
+} from "./site-sections.js?v=20261224-lostshare378";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261224-light377";
-import "./brand.js?v=20261224-light377";
-import "./ui-polish.js?v=20261224-light377";
-import "./traffic.js?v=20261224-light377";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261224-light377";
-import { fetchAllRows } from "./helpers.js?v=20261224-light377";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261224-light377";
+} from "./profile-utils.js?v=20261224-lostshare378";
+import "./brand.js?v=20261224-lostshare378";
+import "./ui-polish.js?v=20261224-lostshare378";
+import "./traffic.js?v=20261224-lostshare378";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261224-lostshare378";
+import { fetchAllRows } from "./helpers.js?v=20261224-lostshare378";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261224-lostshare378";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -757,9 +757,21 @@ function createLostFoundAdminPanel() {
   const panel = document.createElement("section");
   panel.id = "lostFoundAdminPanel";
   panel.className = "lost-found-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">CAMPUS COMMUNITY</p><h2>Lost &amp; Found review</h2><p>Approve posts to publish them, reject posts that should not appear, or delete a post once the item is found and returned.</p></div><button type="button" class="admin-secondary-btn" id="refreshLostFound">Refresh</button></div><p id="lostFoundAdminMessage" class="settings-admin-message" role="status"></p><div id="lostFoundAdminList" class="lost-found-admin-list"><p>Loading posts…</p></div>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">CAMPUS COMMUNITY</p><h2>Lost &amp; Found review</h2><p>Approve posts to publish them, reject posts that should not appear, or delete a post once the item is found and returned.</p></div><button type="button" class="admin-secondary-btn" id="refreshLostFound">Refresh</button></div><label class="settings-toggle-card"><input id="lostFoundShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="lostFoundShareSetting">${LOST_FOUND.share.adminToggleLabel}</button><span><strong>${LOST_FOUND.share.adminToggleTitle}</strong><small>${LOST_FOUND.share.adminToggleDetail}</small></span></label><p class="listen-status" id="lostFoundShareStatus" role="status"></p><div id="lostFoundShareStats"></div><p id="lostFoundAdminMessage" class="settings-admin-message" role="status"></p><div id="lostFoundAdminList" class="lost-found-admin-list"><p>Loading posts…</p></div>`;
   byId("analyticsPanel").append(panel);
   byId("refreshLostFound").addEventListener("click", () => void loadLostFoundAdmin());
+  bindToggleButtons(panel);
+  byId("lostFoundShareSetting").addEventListener("change", async (event) => {
+    const status = byId("lostFoundShareStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.lostFoundShareEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? LOST_FOUND.share.adminSaveFailed
+      : event.target.checked
+        ? LOST_FOUND.share.adminOn
+        : LOST_FOUND.share.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   panel.addEventListener("click", async (event) => {
     const deleteButton = event.target.closest("[data-lf-delete]");
     if (deleteButton) {
@@ -795,6 +807,22 @@ function createLostFoundAdminPanel() {
 async function loadLostFoundAdmin() {
   const list = byId("lostFoundAdminList");
   if (!list) return;
+  const [shareSetting, shareStats] = await Promise.all([
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.lostFoundShareEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminLostFoundShareStats),
+  ]);
+  const shareToggle = byId("lostFoundShareSetting");
+  if (shareToggle && !shareSetting.error) {
+    shareToggle.checked = shareSetting.data?.value !== "false";
+    syncToggleButtons(byId("lostFoundAdminPanel"));
+  }
+  const shareStatsBox = byId("lostFoundShareStats");
+  if (shareStatsBox) {
+    shareStatsBox.innerHTML = statCards(
+      LOST_FOUND.share.adminStats.map(
+        ([key, label]) => [label, shareStats.data?.[key] ?? 0]));
+  }
   list.innerHTML = "<p>Loading posts…</p>";
   const { data, error } = await fetchAllRows((from, to) => supabase.from(TABLES.lostFoundItems).select("id,item_type,title,description,contact,photo_url,status,created_at").order("created_at", { ascending: false }).range(from, to));
   if (error) {

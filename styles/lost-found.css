@@ -5,3 +5,4 @@
 .lf-listings{grid-auto-rows:var(--grid-uniform-rows)}
 
 .lf-photo-preview{display:block;width:min(100%,var(--size-240));height:var(--size-160);margin-top:var(--space-2);border-radius:var(--radius-sm);object-fit:cover}
+.lf-share{display:inline-flex;min-height:var(--size-44);align-items:center;margin-top:var(--space-2);padding:var(--space-2) 0;border:0;background:transparent;color:var(--accent);font:var(--weight-extrabold) var(--text-13) var(--font-sans);cursor:pointer}.lf-share:focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}.lf-item-card.is-shared-target{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}

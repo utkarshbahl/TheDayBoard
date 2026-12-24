@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
-import { TABLES, BUCKETS, SITE_SETTING_KEYS, LIMITS } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261224-light377";
+import { TABLES, BUCKETS, SITE_SETTING_KEYS, LIMITS, RPCS, LOST_FOUND } from "./config.js";
+import { fetchAllRows } from "./helpers.js?v=20261224-lostshare378";
 
 const form = document.querySelector("#lostFoundForm");
 const status = document.querySelector("#lfFormStatus");
@@ -10,6 +10,20 @@ const reportToggle = document.querySelector("#toggleReportForm");
 const reportPanel = document.querySelector("#lfReportPanel");
 let activeFilter = "all";
 let approvedItems = [];
+const SHARE = LOST_FOUND.share;
+let shareEnabled = true;
+const sharedItemId = new URLSearchParams(window.location.search).get(SHARE.queryParam);
+let sharedItemShown = false;
+// Pure link builder (unit-tested by extraction): origin + central path
+// + encoded listing id, so a shared link opens this exact listing.
+function buildLostFoundShareUrl(item, origin) {
+  return `${origin}${SHARE.path}?${SHARE.queryParam}=${encodeURIComponent(item.id)}`;
+}
+function shareCopy(template, item) {
+  return template
+    .replace("{type}", SHARE.typeLabels[item.item_type] || SHARE.typeLabels.lost)
+    .replace("{title}", item.title);
+}
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>\'"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[ch]);
 
 function renderListings() {
@@ -18,7 +32,14 @@ function renderListings() {
     listings.innerHTML = `<p class="lf-empty">${approvedItems.length ? "No listings in this category." : "No approved listings yet. Be the first to post."}</p>`;
     return;
   }
-  listings.innerHTML = items.map((item) => `<article class="lf-item-card"><div class="lf-item-photo">${item.photo_url ? `<img src="${escapeHtml(item.photo_url)}" alt="Photo of ${escapeHtml(item.title)}" loading="lazy">` : `<span aria-hidden="true">${item.item_type === "lost" ? "?" : "&#10003;"}</span>`}</div><div class="lf-item-content"><span class="lf-item-badge" data-type="${item.item_type}">${item.item_type === "lost" ? "LOST" : "FOUND"}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><div class="lf-contact"><small>CONTACT</small>${/^\S+@\S+\.\S+$/.test(item.contact) ? `<a href="mailto:${escapeHtml(item.contact)}">${escapeHtml(item.contact)}</a>` : `<span>${escapeHtml(item.contact)}</span>`}</div><time datetime="${escapeHtml(item.created_at)}">Posted ${new Date(item.created_at).toLocaleDateString()}</time></div></article>`).join("");
+  listings.innerHTML = items.map((item) => `<article class="lf-item-card${item.id === sharedItemId ? " is-shared-target" : ""}" data-lf-id="${escapeHtml(item.id)}"><div class="lf-item-photo">${item.photo_url ? `<img src="${escapeHtml(item.photo_url)}" alt="Photo of ${escapeHtml(item.title)}" loading="lazy">` : `<span aria-hidden="true">${item.item_type === "lost" ? "?" : "&#10003;"}</span>`}</div><div class="lf-item-content"><span class="lf-item-badge" data-type="${item.item_type}">${SHARE.typeLabels[item.item_type] || SHARE.typeLabels.lost}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><div class="lf-contact"><small>CONTACT</small>${/^\S+@\S+\.\S+$/.test(item.contact) ? `<a href="mailto:${escapeHtml(item.contact)}">${escapeHtml(item.contact)}</a>` : `<span>${escapeHtml(item.contact)}</span>`}</div><time datetime="${escapeHtml(item.created_at)}">Posted ${new Date(item.created_at).toLocaleDateString()}</time>${shareEnabled ? `<button type="button" class="lf-share" data-lf-share="${escapeHtml(item.id)}">${SHARE.buttonLabel}</button>` : ""}</div></article>`).join("");
+  if (sharedItemId && !sharedItemShown) {
+    const target = listings.querySelector(`[data-lf-id="${CSS.escape(sharedItemId)}"]`);
+    if (target) {
+      sharedItemShown = true;
+      target.scrollIntoView({ block: "center" });
+    }
+  }
 }
 
 async function loadListings() {
@@ -46,6 +67,39 @@ document.querySelectorAll("[data-filter]").forEach((button) => button.addEventLi
   document.querySelectorAll("[data-filter]").forEach((filter) => filter.setAttribute("aria-pressed", String(filter === button)));
   renderListings();
 }));
+
+listings.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-lf-share]");
+  if (!button || !shareEnabled) return;
+  const item = approvedItems.find((entry) => entry.id === button.dataset.lfShare);
+  if (!item) return;
+  const url = buildLostFoundShareUrl(item, window.location.origin);
+  const showFeedback = (label) => {
+    button.textContent = label;
+    setTimeout(() => { button.textContent = SHARE.buttonLabel; }, SHARE.feedbackMs);
+  };
+  const recordShare = () => {
+    // Count only (no personal data); fire-and-forget on a real share/copy.
+    void Promise.resolve(supabase.rpc(RPCS.recordLostFoundShare)).catch(() => {});
+  };
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: shareCopy(SHARE.shareTitle, item),
+        text: shareCopy(SHARE.shareText, item),
+        url,
+      });
+      showFeedback(SHARE.sharedLabel);
+    } else {
+      await navigator.clipboard.writeText(url);
+      showFeedback(SHARE.copiedLabel);
+    }
+    recordShare();
+  } catch (error) {
+    // Dismissing the share sheet is not a failure and is not counted.
+    if (error?.name !== "AbortError") showFeedback(SHARE.failedLabel);
+  }
+});
 
 const photoInput = form.querySelector('input[name="photo"]');
 let photoPreviewUrl = "";
@@ -89,11 +143,19 @@ form.addEventListener("submit", async (event) => {
 });
 
 void loadListings();
-supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.lostFoundSubmissionsEnabled).maybeSingle()
-  .then(({ data }) => {
-    if (data?.value === "false") {
+supabase.from(TABLES.siteSettings).select("key, value")
+  .in("key", [SITE_SETTING_KEYS.lostFoundSubmissionsEnabled, SITE_SETTING_KEYS.lostFoundShareEnabled])
+  .then(({ data, error }) => {
+    if (error) return;
+    const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
+    if (values[SITE_SETTING_KEYS.lostFoundSubmissionsEnabled] === "false") {
       reportToggle?.remove();
       if (status) status.textContent = "Submissions are currently closed by the admin.";
+    }
+    const nextShareEnabled = values[SITE_SETTING_KEYS.lostFoundShareEnabled] !== "false";
+    if (nextShareEnabled !== shareEnabled) {
+      shareEnabled = nextShareEnabled;
+      renderListings();
     }
   })
   .catch(() => {});

@@ -55,6 +55,8 @@ export const RPCS = {
   adminJamQueueAgainStats: "admin_jam_queue_again_stats",
   recordDatesCalendarDownload: "record_dates_calendar_download",
   adminDatesCalendarStats: "admin_dates_calendar_stats",
+  recordLostFoundShare: "record_lost_found_share",
+  adminLostFoundShareStats: "admin_lost_found_share_stats",
   adminListAccessLogs: "admin_list_access_logs",
   adminListDirectMessages: "admin_list_direct_messages",
   adminMessageReactionPinStats: "admin_message_reaction_pin_stats",
@@ -288,6 +290,7 @@ export const SITE_SETTING_KEYS = {
   gamesTournamentsEnabled: "games_tournaments_enabled",
   laundryNotice: "laundry_notice",
   lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
+  lostFoundShareEnabled: "lost_found_share_enabled",
   messMenuData: "mess_menu_data",
   navOrder: "nav_order",
   placementsNotice: "placements_notice",
@@ -1337,6 +1340,36 @@ export const ACADEMIC_DATES = {
     ],
   },
 };
+
+// Lost & Found listing share/copy-link. Copy lives here, visuals in
+// styles/lost-found.css. The Admin toggle key is
+// SITE_SETTING_KEYS.lostFoundShareEnabled (default on); off hides the
+// share button and blocks share counting. Shared links carry the
+// listing id so the page can scroll to and highlight that listing.
+export const LOST_FOUND = {
+  share: {
+    buttonLabel: "Share listing",
+    copiedLabel: "Link copied \u2713",
+    sharedLabel: "Shared \u2713",
+    failedLabel: "Could not share",
+    feedbackMs: 2500,
+    path: "/lost-found",
+    queryParam: "item",
+    typeLabels: { lost: "LOST", found: "FOUND" },
+    shareTitle: "{type}: {title}",
+    shareText: "{type} on TheDayBoard: {title}",
+    adminToggleLabel: "Listing share",
+    adminToggleTitle: "Lost & Found listing share",
+    adminToggleDetail: "Share/copy-link button on each approved listing; off hides the button.",
+    adminOn: "Listing share on.",
+    adminOff: "Listing share off.",
+    adminSaveFailed: "Listing share setting could not save. Try again.",
+    adminStats: [
+      ["lostFoundSharesTotal", "Listings shared"],
+      ["lostFoundSharesToday", "Listings shared today"],
+    ],
+  },
+};
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }
