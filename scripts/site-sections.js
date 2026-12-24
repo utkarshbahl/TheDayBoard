@@ -65,7 +65,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Lost & Found", description: "Report and find lost items on campus." },
   },
   {
-    id: "people", publicSection: true, searchKind: "Messages", dockOrder: 2, homeCard: { title: "People & Messages", description: "Find people, message privately and call." }, path: "/people", title: "People & Messages", about: "Find people by name or @username, message privately and voice/video call.", trackTraffic: true,
+    id: "people", publicSection: true, searchKind: "Messages", dockOrder: 2, homeCard: { title: "People & Messages", description: "Find people, message privately and call." }, path: "/people", title: "People & Messages", about: "Find people by name or @username, see their status, message privately and voice/video call.", trackTraffic: true,
     visibilityKey: "people-messages", visibilityControl: true,
     quickNavigation: { path: "/people", label: "People", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", featureKey: "people-messages", activePaths: ["/people", "/messages"] },
   },
@@ -91,7 +91,7 @@ export const SITE_SECTIONS = [
     verticalNavigation: { path: "/listen", label: "Jam", iconPath: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z", featureKey: "listen", activePaths: ["/listen"] },
   },
   {
-    id: "profile", publicSection: true, searchKind: "Account", dockOrder: 6, homeCard: { title: "Profile", description: "Your name, @username, photo and wallpaper." }, path: "/profile", title: "User profiles", about: "Your name, @username, photo and wallpaper theme — one profile for the whole site.", trackTraffic: true,
+    id: "profile", publicSection: true, searchKind: "Account", dockOrder: 6, homeCard: { title: "Profile", description: "Your name, @username, photo, status and wallpaper." }, path: "/profile", title: "User profiles", about: "Your name, @username, photo, a short status line and wallpaper theme — one profile for the whole site.", trackTraffic: true,
     quickNavigation: { path: "/profile", label: "Profile", iconPath: "M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
     adminShortcut: { path: "/profile", label: "My Profile" },
   },

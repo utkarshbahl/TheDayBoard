@@ -1,4 +1,4 @@
-import { STORAGE_KEYS, PROFILE } from "./config.js";
+import { STORAGE_KEYS, PROFILE, PROFILE_STATUS, RPCS } from "./config.js";
 const PROFILE_CACHE_KEY = STORAGE_KEYS.profileCache;
 
 export const RESERVED_USERNAMES = new Set([
@@ -77,6 +77,37 @@ export function identityLabel(profile, fallback = "Student") {
   const stored = String(profile?.display_name ?? profile?.name ?? "").trim();
   if (stored.startsWith("@")) return stored;
   return fallback;
+}
+
+// Profile status (preset emoji + short text). Normalising here keeps
+// every surface identical; the database enforces the same rules.
+export function normalizeProfileStatus(emoji, text) {
+  const cleanEmoji = PROFILE_STATUS.emojis.includes(emoji) ? emoji : "";
+  const cleanText = String(text ?? "").replace(/\s+/g, " ").trim()
+    .slice(0, PROFILE_STATUS.maxLength);
+  return { emoji: cleanEmoji, text: cleanText };
+}
+
+// Plain secondary line for identity surfaces; empty status is "" so
+// callers render nothing. Always assign via textContent (user text).
+export function profileStatusLabel(profile) {
+  const { emoji, text } = normalizeProfileStatus(
+    profile?.status_emoji, profile?.status_text);
+  return [emoji, text].filter(Boolean).join(" ");
+}
+
+// Batched status lookup for people the caller already knows
+// (conversation peers, a searched @username). Returns a Map keyed by
+// user id; empty when the feature is off or the lookup fails, so
+// identity surfaces simply show no status line.
+export async function fetchProfileStatuses(supabase, userIds) {
+  const ids = [...new Set((userIds || []).filter(Boolean))];
+  if (!ids.length) return new Map();
+  const { data, error } = await supabase.rpc(RPCS.profileStatuses, {
+    p_user_ids: ids,
+  });
+  if (error) return new Map();
+  return new Map((data || []).map((row) => [row.id, row]));
 }
 
 export function getInitials(name, username, email) {

@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { TABLES, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { isSafeAvatarUrl } from "./profile-utils.js?v=20261223-tournaments370";
-import { ensureUsername } from "./username-gate.js?v=20261223-tournaments370";
+import { fetchProfileStatuses, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261223-profilestatus371";
+import { ensureUsername } from "./username-gate.js?v=20261223-profilestatus371";
 
 const form = document.querySelector("#peopleSearchForm");
 if (form) {
@@ -32,7 +32,10 @@ if (form) {
       if (error) { status.textContent = `Search failed: ${error.message}`; return; }
       const person = data?.[0];
       if (!person) { status.textContent = `No discoverable profile found for @${username}.`; return; }
-      const setting = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessagesEnabled).maybeSingle();
+      const [setting, statuses] = await Promise.all([
+        supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessagesEnabled).maybeSingle(),
+        fetchProfileStatuses(supabase, [person.id]),
+      ]);
       if (seq !== searchSeq) return;
       result.replaceChildren();
       const avatar = document.createElement("div"); avatar.className = "person-avatar";
@@ -41,6 +44,13 @@ if (form) {
       const copy = document.createElement("div"); copy.className = "person-copy";
       const name = document.createElement("h2"); name.textContent = person.display_name || `@${person.username}`;
       const handle = document.createElement("p"); handle.textContent = `@${person.username}`; copy.append(name, handle);
+      const statusLine = profileStatusLabel(statuses.get(person.id));
+      if (statusLine) {
+        const statusText = document.createElement("p");
+        statusText.className = "person-status";
+        statusText.textContent = statusLine;
+        copy.append(statusText);
+      }
       const button = document.createElement("button"); button.type = "button"; button.textContent = "Message";
       button.disabled = Boolean(setting.error) || setting.data?.value === "false" || person.id === session.user.id;
       if (person.id === session.user.id) button.textContent = "Your profile";

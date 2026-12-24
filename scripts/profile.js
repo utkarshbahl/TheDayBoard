@@ -1,24 +1,26 @@
-import { SITE_ORIGIN, TABLES, WALLPAPER_THEMES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE } from "./config.js";
+import { SITE_ORIGIN, TABLES, WALLPAPER_THEMES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE, PROFILE_STATUS } from "./config.js";
 import {
   applyPersonalWallpaperTheme,
   cachedPersonalWallpaperTheme,
   cachedSiteWallpaperTheme,
   loadSiteCustomisation,
   normalizePersonalWallpaperTheme,
-} from "./site-customisation.js?v=20261223-tournaments370";
+} from "./site-customisation.js?v=20261223-profilestatus371";
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261223-tournaments370";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261223-profilestatus371";
 import {
   clearCachedProfile,
   getInitials,
   isSafeAvatarUrl,
+  normalizeProfileStatus,
   normalizeUsername,
+  profileStatusLabel,
   readCachedProfile,
   suggestUsernames,
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261223-tournaments370";
+} from "./profile-utils.js?v=20261223-profilestatus371";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;
@@ -36,6 +38,18 @@ const el = {
   previewAvatarInitials: document.querySelector("#previewAvatarInitials"),
   previewDisplayName: document.querySelector("#previewDisplayName"),
   previewUsername: document.querySelector("#previewUsername"),
+  previewStatus: document.querySelector("#previewStatus"),
+  statusSection: document.querySelector("#profileStatusSection"),
+  statusTitle: document.querySelector("#statusSectionTitle"),
+  statusNote: document.querySelector("#statusSectionNote"),
+  statusIntro: document.querySelector("#statusIntro"),
+  statusEmojis: document.querySelector("#profileStatusEmojis"),
+  statusLabel: document.querySelector("#profileStatusLabel"),
+  statusInput: document.querySelector("#profileStatusInput"),
+  statusCount: document.querySelector("#profileStatusCount"),
+  saveStatusBtn: document.querySelector("#saveStatusBtn"),
+  clearStatusBtn: document.querySelector("#clearStatusBtn"),
+  statusMessage: document.querySelector("#profileStatusMessage"),
   previewGreetingName: document.querySelector("#previewGreetingName"),
   previewMiniAvatarImg: document.querySelector("#previewMiniAvatarImg"),
   previewMiniAvatarInitials: document.querySelector("#previewMiniAvatarInitials"),
@@ -104,6 +118,9 @@ let draftState = {
 let usernameState = { state: "idle", checkedUsername: "" };
 let usernameCheckTimer = null;
 let usernameCheckSeq = 0;
+let profileStatusEnabled = true;
+let savedStatus = { emoji: "", text: "" };
+let draftStatusEmoji = "";
 let personalWallpaperTheme = cachedPersonalWallpaperTheme();
 let siteWallpaperTheme = cachedSiteWallpaperTheme();
 
@@ -535,6 +552,94 @@ async function choosePersonalWallpaper(themeId) {
   }
 }
 
+// --- Profile status ---
+// Own section with its own Save/Clear (like the wallpaper picker), so
+// it never blocks or is blocked by the main profile form. Copy and
+// presets come from PROFILE_STATUS in config.js.
+
+function renderProfileStatus() {
+  const labels = PROFILE_STATUS.labels;
+  if (el.previewStatus) {
+    const line = profileStatusEnabled
+      ? profileStatusLabel({ status_emoji: savedStatus.emoji, status_text: savedStatus.text })
+      : "";
+    el.previewStatus.textContent = line;
+    el.previewStatus.hidden = !line;
+  }
+  if (!el.statusSection) return;
+  el.statusSection.hidden = !profileStatusEnabled;
+  if (!profileStatusEnabled) return;
+  el.statusTitle.textContent = labels.title;
+  el.statusNote.textContent = labels.note;
+  el.statusIntro.textContent = labels.intro;
+  el.statusLabel.textContent = labels.textLabel;
+  el.statusInput.placeholder = labels.placeholder;
+  el.statusInput.maxLength = PROFILE_STATUS.maxLength;
+  el.saveStatusBtn.textContent = labels.save;
+  el.clearStatusBtn.textContent = labels.clear;
+  el.clearStatusBtn.disabled = !savedStatus.emoji && !savedStatus.text;
+  el.statusCount.textContent =
+    `${el.statusInput.value.length} / ${PROFILE_STATUS.maxLength}`;
+  el.statusEmojis.setAttribute("aria-label", labels.emojiLabel);
+  el.statusEmojis.replaceChildren(
+    ...["", ...PROFILE_STATUS.emojis].map((emoji) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "profile-status-emoji";
+      button.textContent = emoji || "✕";
+      button.setAttribute("aria-label", emoji
+        ? `${labels.emojiLabel}: ${emoji}` : labels.noEmoji);
+      button.title = emoji ? "" : labels.noEmoji;
+      button.setAttribute("aria-pressed", String(draftStatusEmoji === emoji));
+      button.addEventListener("click", () => {
+        draftStatusEmoji = emoji;
+        renderProfileStatus();
+      });
+      return button;
+    }),
+  );
+}
+
+async function saveProfileStatus(next) {
+  if (!currentSession) return;
+  const labels = PROFILE_STATUS.labels;
+  el.saveStatusBtn.disabled = true;
+  el.clearStatusBtn.disabled = true;
+  el.statusMessage.textContent = labels.saving;
+  el.statusMessage.dataset.tone = "neutral";
+  const payload = {
+    status_emoji: next.emoji || null,
+    status_text: next.text || null,
+  };
+  let { data, error } = await supabase
+    .from(TABLES.userProfiles)
+    .update(payload)
+    .eq("id", currentSession.user.id)
+    .select("status_emoji, status_text")
+    .maybeSingle();
+  if (!error && !data) {
+    ({ data, error } = await supabase.from(TABLES.userProfiles).upsert({
+      id: currentSession.user.id,
+      email: currentSession.user.email || null,
+      ...payload,
+    }, { onConflict: "id" }).select("status_emoji, status_text").maybeSingle());
+  }
+  el.saveStatusBtn.disabled = false;
+  if (error) {
+    el.statusMessage.textContent = labels.saveFailed;
+    el.statusMessage.dataset.tone = "error";
+    renderProfileStatus();
+    return;
+  }
+  savedStatus = normalizeProfileStatus(data?.status_emoji, data?.status_text);
+  draftStatusEmoji = savedStatus.emoji;
+  el.statusInput.value = savedStatus.text;
+  el.statusMessage.textContent = savedStatus.emoji || savedStatus.text
+    ? labels.saved : labels.cleared;
+  el.statusMessage.dataset.tone = "success";
+  renderProfileStatus();
+}
+
 async function loadProfileForSession(session) {
   currentSession = session;
   if (!session) {
@@ -557,6 +662,7 @@ async function loadProfileForSession(session) {
   let dbProfile = null;
   let error = null;
   for (const columns of [
+    "id, email, display_name, username, avatar_url, is_discoverable, wallpaper_theme, status_emoji, status_text, updated_at",
     "id, email, display_name, username, avatar_url, is_discoverable, wallpaper_theme, updated_at",
     "id, email, display_name, username, avatar_url, wallpaper_theme, updated_at",
     "id, email, display_name, username, avatar_url, updated_at",
@@ -613,6 +719,11 @@ async function loadProfileForSession(session) {
   if (dbProfile && "wallpaper_theme" in dbProfile) {
     personalWallpaperTheme = applyPersonalWallpaperTheme(normalizePersonalWallpaperTheme(dbProfile.wallpaper_theme));
   }
+  savedStatus = normalizeProfileStatus(dbProfile?.status_emoji, dbProfile?.status_text);
+  draftStatusEmoji = savedStatus.emoji;
+  if (el.statusInput) el.statusInput.value = savedStatus.text;
+  if (el.statusMessage) el.statusMessage.textContent = "";
+  renderProfileStatus();
   renderWallpaperPicker();
   void loadSiteCustomisation(supabase).then((loaded) => {
     if (loaded) siteWallpaperTheme = loaded.wallpaperTheme;
@@ -861,16 +972,38 @@ el.usernameInput?.addEventListener("input", () => {
   scheduleUsernameCheck(false);
 });
 
+el.statusInput?.addEventListener("input", () => {
+  el.statusCount.textContent =
+    `${el.statusInput.value.length} / ${PROFILE_STATUS.maxLength}`;
+});
+
+el.saveStatusBtn?.addEventListener("click", () => {
+  const next = normalizeProfileStatus(draftStatusEmoji, el.statusInput.value);
+  if (!next.emoji && !next.text) {
+    el.statusMessage.textContent = PROFILE_STATUS.labels.empty;
+    el.statusMessage.dataset.tone = "error";
+    el.statusInput.focus();
+    return;
+  }
+  void saveProfileStatus(next);
+});
+
+el.clearStatusBtn?.addEventListener("click", () => {
+  void saveProfileStatus({ emoji: "", text: "" });
+});
+
 el.form?.addEventListener("submit", handleSave);
 
 if (window.location.hash.includes("access_token") || window.location.search.includes("code=")) {
   history.replaceState(null, "", `${window.location.pathname}${safeReturnPath ? `?return=${encodeURIComponent(safeReturnPath)}` : ""}`);
 }
 
-const [{ data: { session } }, { data: uploadSetting }] = await Promise.all([
+const [{ data: { session } }, { data: uploadSetting }, { data: statusSetting }] = await Promise.all([
   supabase.auth.getSession(),
   supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileAvatarUploadsEnabled).maybeSingle(),
+  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileStatusEnabled).maybeSingle(),
 ]);
+profileStatusEnabled = statusSetting?.value !== "false";
 if (uploadSetting?.value === "false" && el.avatarDropzone) {
   el.avatarDropzone.hidden = true;
   const note = document.querySelector(".profile-section-note");

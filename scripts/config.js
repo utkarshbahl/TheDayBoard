@@ -98,6 +98,8 @@ export const RPCS = {
   listGameChallenges: "list_game_challenges",
   gameTournamentLeaderboard: "game_tournament_leaderboard",
   adminGameTournamentStats: "admin_game_tournament_stats",
+  profileStatuses: "profile_statuses",
+  adminProfileStatusStats: "admin_profile_status_stats",
   adminUpgradeStats: "admin_upgrade_stats",
 };
 export const BUCKETS = {
@@ -308,6 +310,7 @@ export const SITE_SETTING_KEYS = {
   operationalRetentionDays: "operational_retention_days",
   googleOneTapEnabled: "google_one_tap_enabled",
   profileAvatarUploadsEnabled: "profile_avatar_uploads_enabled",
+  profileStatusEnabled: "profile_status_enabled",
   profileSetupRequired: "profile_setup_required",
   pushNotificationsEnabled: "push_notifications_enabled",
   siteCredit: "site_credit",
@@ -1232,6 +1235,42 @@ export const PROFILE = {
   usernameMin: 3, usernameMax: 24, displayNameMin: 2, displayNameMax: 40,
   maxUploadBytes: 5 * 1024 * 1024, cropStagePx: 240, exportAvatarPx: 256,
 };
+// Profile status: one optional preset emoji + short text, set on your
+// own Profile and shown as a plain secondary line wherever your
+// identity already shows (People, Messages). The database check
+// constraint mirrors this exact emoji set and length, so change both
+// together. Copy lives here, visuals in styles/profile.css and
+// styles/people.css.
+export const PROFILE_STATUS = {
+  maxLength: 80,
+  emojis: ["📚", "🎧", "🎮", "⚽", "☕", "🌙", "🔥", "✨"],
+  labels: {
+    title: "Profile status",
+    note: "Optional",
+    intro: "A short line under your name in People and Messages. Pick an emoji, add a few words, or both.",
+    textLabel: "Status",
+    placeholder: "e.g. In the library till late",
+    emojiLabel: "Status emoji",
+    noEmoji: "No emoji",
+    save: "Save status",
+    saving: "Saving…",
+    clear: "Clear",
+    saved: "Status saved — it now shows in People and Messages.",
+    cleared: "Status cleared.",
+    empty: "Write a status or pick an emoji first.",
+    saveFailed: "Status could not be saved. Please try again.",
+    adminToggle: "Profile status",
+    adminTitle: "Allow profile status",
+    adminDetail: "A short emoji + text status on each profile, shown in People and Messages. Turning off hides every status and blocks new ones; existing statuses stay stored.",
+    adminOn: "Profile status on.",
+    adminOff: "Profile status off.",
+    adminSaveFailed: "Profile status setting could not save. Try again.",
+  },
+  adminStats: [
+    ["statusUsersNow", "With a status now"], ["statusSetToday", "Statuses set today"],
+    ["statusTotal", "Statuses set total"],
+  ],
+};
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

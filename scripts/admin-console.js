@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261223-tournaments370";
-import { sendPushEvent } from "./push-notifications.js?v=20261223-tournaments370";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261223-tournaments370";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261223-profilestatus371";
+import { sendPushEvent } from "./push-notifications.js?v=20261223-profilestatus371";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261223-profilestatus371";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261223-tournaments370";
+} from "./site-sections.js?v=20261223-profilestatus371";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261223-tournaments370";
-import "./brand.js?v=20261223-tournaments370";
-import "./ui-polish.js?v=20261223-tournaments370";
-import "./traffic.js?v=20261223-tournaments370";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261223-tournaments370";
-import { fetchAllRows } from "./helpers.js?v=20261223-tournaments370";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261223-tournaments370";
+} from "./profile-utils.js?v=20261223-profilestatus371";
+import "./brand.js?v=20261223-profilestatus371";
+import "./ui-polish.js?v=20261223-profilestatus371";
+import "./traffic.js?v=20261223-profilestatus371";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261223-profilestatus371";
+import { fetchAllRows } from "./helpers.js?v=20261223-profilestatus371";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261223-profilestatus371";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -960,6 +960,9 @@ function createUsersPanel() {
       <article class="users-admin-total"><small>CUSTOM PHOTO</small><span id="usersAdminPhotos">-</span></article>
       <article class="users-admin-total"><small>DISABLED</small><span id="usersAdminDisabled">-</span></article>
     </div>
+    <label class="settings-toggle-card"><input id="profileStatusSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="profileStatusSetting">${PROFILE_STATUS.labels.adminToggle}</button><span><strong>${PROFILE_STATUS.labels.adminTitle}</strong><small>${PROFILE_STATUS.labels.adminDetail}</small></span></label>
+    <p class="listen-status" id="profileStatusAdminStatus" role="status"></p>
+    <div id="profileStatusStats"></div>
     <section class="admin-promote-card" aria-label="Promote user by Gmail">
       <form id="promoteUserForm" class="admin-promote-form">
         <input id="promoteUserEmail" type="email" placeholder="student@gmail.com" required aria-label="User email address">
@@ -989,6 +992,14 @@ function createUsersPanel() {
   `;
   byId("analyticsPanel").append(panel);
 
+  byId("profileStatusSetting").addEventListener("change", async (event) => {
+    const status = byId("profileStatusAdminStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.profileStatusEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error ? PROFILE_STATUS.labels.adminSaveFailed
+      : event.target.checked ? PROFILE_STATUS.labels.adminOn : PROFILE_STATUS.labels.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   byId("refreshUsers").addEventListener("click", () => void loadUsers(true));
   byId("exportUsers").addEventListener("click", exportUsers);
   byId("usersAdminFilter").addEventListener("input", renderUsers);
@@ -1118,7 +1129,23 @@ async function loadUsers(refresh = false) {
   const total = byId("usersAdminTotal");
   if (!list || !total || (list.dataset.loaded === "true" && !refresh)) return;
   list.innerHTML = "<p>Loading users...</p>";
-  const { data, error } = await fetchAllRows((from, to) => supabase.rpc(RPCS.adminListUsers).range(from, to));
+  const [{ data, error }, statusSetting, statusStats] = await Promise.all([
+    fetchAllRows((from, to) => supabase.rpc(RPCS.adminListUsers).range(from, to)),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.profileStatusEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminProfileStatusStats),
+  ]);
+  const statusToggle = byId("profileStatusSetting");
+  if (statusToggle && !statusSetting.error) {
+    statusToggle.checked = statusSetting.data?.value !== "false";
+    syncToggleButtons(byId("usersAdminPanel"));
+  }
+  const statusStatsEl = byId("profileStatusStats");
+  if (statusStatsEl) {
+    const stats = statusStats.data ?? {};
+    statusStatsEl.innerHTML = statusStats.error ? "" : statCards(
+      PROFILE_STATUS.adminStats.map(([key, label]) => [label, stats[key] ?? 0]));
+  }
   if (error) {
     list.innerHTML = `<p>Users could not be loaded: ${escapeHtml(error.message || "Unknown database error")}</p>`;
     console.error("Admin users could not be loaded.", error);
