@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 import { TABLES, BUCKETS, CHANNELS, SITE_SETTING_KEYS, LIMITS, RPCS, LOST_FOUND } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261225-claimratings403";
+import { fetchAllRows } from "./helpers.js?v=20261225-nopubliccounts404";
 
 const form = document.querySelector("#lostFoundForm");
 const status = document.querySelector("#lfFormStatus");

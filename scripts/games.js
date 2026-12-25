@@ -1,7 +1,7 @@
 import { CHANNELS, GAMES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-claimratings403";
-import { identityLabel } from "./profile-utils.js?v=20261225-claimratings403";
+import { ensureUsername } from "./username-gate.js?v=20261225-nopubliccounts404";
+import { identityLabel } from "./profile-utils.js?v=20261225-nopubliccounts404";
 
 const $ = (id) => document.getElementById(id);
 /* ---------- Live multiplayer challenges: shared config + seeded fairness ----------
@@ -1959,7 +1959,7 @@ function tnRender() {
   $("tnIntro").textContent = TN.intro;
   const week = $("tnWeek");
   week.textContent = tnState.weekStart
-    ? `${tnLabel("weekOf")} ${tnFmtDate(tnState.weekStart)} ${tnLabel("to")} ${tnFmtDate(tnState.weekEnd)} · ${tnState.total} ${tnState.total === 1 ? tnLabel("entrant") : tnLabel("entrants")}`
+    ? `${tnLabel("weekOf")} ${tnFmtDate(tnState.weekStart)} ${tnLabel("to")} ${tnFmtDate(tnState.weekEnd)}`
     : "";
   const entered = Boolean(tnState.myEntry);
   const enterBtn = $("tnEnter");
@@ -1992,13 +1992,11 @@ function tnRender() {
     detail.className = "tn-detail";
     detail.textContent = entry.bestScore == null
       ? tnLabel("noScore")
-      : `${tnLabel("best")} ${mpFmtScore(tnState.game, entry.bestScore)} · ${entry.plays} ${entry.plays === 1 ? tnLabel("playSingular") : tnLabel("plays")}`;
+      : `${tnLabel("best")} ${mpFmtScore(tnState.game, entry.bestScore)}`;
     row.append(rank, name, detail);
     list.append(row);
   }
-  $("tnShowing").textContent = tnState.total
-    ? `${tnLabel("showing")} ${tnState.entries.length} ${tnLabel("of")} ${tnState.total}`
-    : "";
+  $("tnShowing").textContent = ""; // PUBLIC_COUNTS: no public entrant total
   const more = $("tnLoadMore");
   more.hidden = tnState.entries.length >= tnState.total;
   more.textContent = tnLabel("loadMore");

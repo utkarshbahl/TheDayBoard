@@ -24,10 +24,10 @@ export const TABLES = {
   lostFoundWatches: "lost_found_watches",
   lostFoundClaims: "lost_found_claims",
   lostFoundClaimMessages: "lost_found_claim_messages",
-  messDishRatings: "mess_dish_ratings",
   clubInterests: "club_interests",
   academicDates: "academic_dates",
   laundryStatus: "laundry_status",
+  laundryTokenHistory: "laundry_token_history",
   splitExpenses: "split_expenses",
   splitSharedExpenses: "split_shared_expenses",
   splitSharedSettlements: "split_shared_settlements",
@@ -97,15 +97,14 @@ export const RPCS = {
   sendLostFoundClaimMessage: "send_lost_found_claim_message",
   respondLostFoundClaim: "respond_lost_found_claim",
   adminLostFoundClaimStats: "admin_lost_found_claim_stats",
-  rateMessDish: "rate_mess_dish",
-  messDishRatingsToday: "mess_dish_ratings_today",
-  adminMessDishRatingStats: "admin_mess_dish_rating_stats",
   recordMessMenuShare: "record_mess_menu_share",
   adminMessMenuShareStats: "admin_mess_menu_share_stats",
   recordBusShare: "record_bus_share",
   adminBusShareStats: "admin_bus_share_stats",
   recordLaundryShare: "record_laundry_share",
   adminLaundryShareStats: "admin_laundry_share_stats",
+  recordLaundryToken: "record_laundry_token",
+  adminLaundryTokenHistoryStats: "admin_laundry_token_history_stats",
   recordClubsShare: "record_clubs_share",
   adminClubsShareStats: "admin_clubs_share_stats",
   clubMyInterests: "club_my_interests",
@@ -411,11 +410,11 @@ export const SITE_SETTING_KEYS = {
   gamesPersonalBestsEnabled: "games_personal_bests_enabled",
   laundryNotice: "laundry_notice",
   laundryShareEnabled: "laundry_share_enabled",
+  laundryTokenHistoryEnabled: "laundry_token_history_enabled",
   lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
   lostFoundShareEnabled: "lost_found_share_enabled",
   lostFoundWatchEnabled: "lost_found_watch_enabled",
   lostFoundClaimsEnabled: "lost_found_claims_enabled",
-  messDishRatingsEnabled: "mess_dish_ratings_enabled",
   messMenuData: "mess_menu_data",
   messMenuShareEnabled: "mess_menu_share_enabled",
   navOrder: "nav_order",
@@ -2036,6 +2035,18 @@ export const ACADEMIC_DATES = {
 // SITE_SETTING_KEYS.lostFoundShareEnabled (default on); off hides the
 // share button and blocks share counting. Shared links carry the
 // listing id so the page can scroll to and highlight that listing.
+// Public counts rule: social-proof/aggregate totals that can look low
+// (clubs shown/interested, riders sharing, tournament entrants/plays,
+// rating counts, record totals) are Admin-only and never displayed
+// publicly. Functional counts stay: Jam/group members in the room,
+// votes needed, online presence, reaction counts, own unread/personal
+// stats (solved/streak/bests/balances).
+export const PUBLIC_COUNTS = {
+  socialProofTotals: false,
+  clubsShownLabel: "",
+  ridersSharingLabel: "Riders sharing",
+  noRidersSharingLabel: "No riders sharing",
+};
 export const LOST_FOUND = {
   share: {
     buttonLabel: "Share listing",
@@ -2156,33 +2167,7 @@ export const MESS_MENU = {
       ["messMenuSharesToday", "Menus shared today"],
     ],
   },
-  // Dish ratings: rate today's dishes with plain-text stars; average
-  // shown to everyone, one rating per person per dish per day (IST),
-  // changeable the same day. Signed-out visitors see averages only.
-  ratings: {
-    title: "Rate today's dishes",
-    hint: "Tap stars to rate. You can change your rating today.",
-    averageLabel: "{average} \u2605 ({count})",
-    noRatingsLabel: "No ratings yet",
-    yourLabel: "Your rating: {stars} \u2605",
-    failedLabel: "Could not save rating. Try again.",
-    maxStars: 5,
-    adminToggleLabel: "Dish ratings",
-    adminToggleTitle: "Mess dish ratings",
-    adminToggleDetail: "Star ratings for today's dishes on the Mess page; off hides ratings and blocks new ones.",
-    adminOn: "Dish ratings on.",
-    adminOff: "Dish ratings off.",
-    adminSaveFailed: "Dish ratings setting could not save. Try again.",
-    adminStats: [
-      ["messDishRatingsTotal", "Dish ratings"],
-      ["messDishRatingsToday", "Ratings today"],
-      ["messDishesRatedToday", "Dishes rated today"],
-      ["messDishRatingAverageToday", "Average stars today"],
-    ],
-  },
 };
-// Central MESS alias (MESS.ratings / MESS.share).
-export const MESS = MESS_MENU;
 // Bus "Share next buses": share-sheet/copy text of the next few
 // departures in each direction. Copy lives here, visuals in
 // styles/styles.css (.bus-share-btn, shared with .mess-share-btn).
@@ -2252,6 +2237,25 @@ export const LAUNDRY_SHARE = {
   ],
 };
 
+// Laundry token history: your own past slip tokens, plain-text list in
+// the token watcher. Own-only (RLS), recorded when you set a token
+// while signed in; Admin toggle/stats below. No public counts.
+export const LAUNDRY_HISTORY = {
+  title: "Your past tokens",
+  emptyLabel: "Tokens you set while signed in will show here.",
+  entryLabel: "#{token} \u00b7 {date}",
+  adminToggleLabel: "Token history",
+  adminToggleTitle: "Laundry token history",
+  adminToggleDetail: "Own past-token list in the Laundry watcher; off hides it and blocks recording.",
+  adminOn: "Token history on.",
+  adminOff: "Token history off.",
+  adminSaveFailed: "Token history setting could not save. Try again.",
+  adminStats: [
+    ["laundryTokensRecordedTotal", "Tokens recorded"],
+    ["laundryTokensRecordedToday", "Recorded today"],
+    ["laundryTokenHistoryUsers", "People with history"],
+  ],
+};
 // Clubs "Share club": share-sheet/copy link per club card; the link
 // carries ?club=<slug> so it opens scrolled to that club, highlighted.
 // Copy lives here, visuals in styles/styles.css (.club-share-btn,
@@ -2467,5 +2471,5 @@ export const SPLIT_GROUPS = {
 };
 
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, MESS, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, PUBLIC_COUNTS, LOST_FOUND, MESS_MENU, LAUNDRY_HISTORY, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

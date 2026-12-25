@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-claimratings403";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-claimratings403";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-claimratings403";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-nopubliccounts404";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-nopubliccounts404";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-nopubliccounts404";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-claimratings403";
+} from "./site-sections.js?v=20261225-nopubliccounts404";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-claimratings403";
-import "./brand.js?v=20261225-claimratings403";
-import "./ui-polish.js?v=20261225-claimratings403";
-import "./traffic.js?v=20261225-claimratings403";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, BUS_LIVE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-claimratings403";
-import { fetchAllRows } from "./helpers.js?v=20261225-claimratings403";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-claimratings403";
+} from "./profile-utils.js?v=20261225-nopubliccounts404";
+import "./brand.js?v=20261225-nopubliccounts404";
+import "./ui-polish.js?v=20261225-nopubliccounts404";
+import "./traffic.js?v=20261225-nopubliccounts404";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, BUS_LIVE, LAUNDRY_SHARE, LAUNDRY_HISTORY, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-nopubliccounts404";
+import { fetchAllRows } from "./helpers.js?v=20261225-nopubliccounts404";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-nopubliccounts404";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -2479,6 +2479,9 @@ function createLaundryPanel() {
     <label class="settings-toggle-card"><input id="laundryShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="laundryShareSetting">${LAUNDRY_SHARE.adminToggleLabel}</button><span><strong>${LAUNDRY_SHARE.adminToggleTitle}</strong><small>${LAUNDRY_SHARE.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="laundryShareStatus" role="status"></p>
     <div id="laundryShareStats"></div>
+    <label class="settings-toggle-card"><input id="laundryHistorySetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="laundryHistorySetting">${LAUNDRY_HISTORY.adminToggleLabel}</button><span><strong>${LAUNDRY_HISTORY.adminToggleTitle}</strong><small>${LAUNDRY_HISTORY.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="laundryHistoryStatus" role="status"></p>
+    <div id="laundryHistoryStats"></div>
     <div class="laundry-admin-grid">
       <div class="laundry-admin-live-card">
         <span class="pulse-kicker">SUPABASE READY TOKEN</span>
@@ -2524,6 +2527,15 @@ function createLaundryPanel() {
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
 
+  byId("laundryHistorySetting").addEventListener("change", async (event) => {
+    const status = byId("laundryHistoryStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.laundryTokenHistoryEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? LAUNDRY_HISTORY.adminSaveFailed
+      : event.target.checked ? LAUNDRY_HISTORY.adminOn : LAUNDRY_HISTORY.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   panel.querySelectorAll("[data-token-delta]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const input = byId("adminLaundryInput");
@@ -2541,10 +2553,13 @@ function createLaundryPanel() {
 }
 
 async function loadLaundryShareAdmin() {
-  const [shareSetting, shareStats] = await Promise.all([
+  const [shareSetting, shareStats, historySetting, historyStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.laundryShareEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminLaundryShareStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.laundryTokenHistoryEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminLaundryTokenHistoryStats),
   ]);
   const shareToggle = byId("laundryShareSetting");
   if (shareToggle && !shareSetting.error) {
@@ -2556,6 +2571,17 @@ async function loadLaundryShareAdmin() {
     shareStatsBox.innerHTML = statCards(
       LAUNDRY_SHARE.adminStats.map(
         ([key, label]) => [label, shareStats.data?.[key] ?? 0]));
+  }
+  const historyToggle = byId("laundryHistorySetting");
+  if (historyToggle && !historySetting.error) {
+    historyToggle.checked = historySetting.data?.value !== "false";
+    syncToggleButtons(byId("laundryAdminPanel"));
+  }
+  const historyStatsBox = byId("laundryHistoryStats");
+  if (historyStatsBox) {
+    historyStatsBox.innerHTML = statCards(
+      LAUNDRY_HISTORY.adminStats.map(
+        ([key, label]) => [label, historyStats.data?.[key] ?? 0]));
   }
 }
 
@@ -2648,9 +2674,6 @@ function createMessPanel() {
     <label class="settings-toggle-card"><input id="messMenuShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="messMenuShareSetting">${MESS_MENU.share.adminToggleLabel}</button><span><strong>${MESS_MENU.share.adminToggleTitle}</strong><small>${MESS_MENU.share.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="messMenuShareStatus" role="status"></p>
     <div id="messMenuShareStats"></div>
-    <label class="settings-toggle-card"><input id="messDishRatingsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="messDishRatingsSetting">${MESS_MENU.ratings.adminToggleLabel}</button><span><strong>${MESS_MENU.ratings.adminToggleTitle}</strong><small>${MESS_MENU.ratings.adminToggleDetail}</small></span></label>
-    <p class="listen-status" id="messDishRatingsStatus" role="status"></p>
-    <div id="messDishRatingsStats"></div>
     <div id="messMealTabs" class="mess-meal-tabs" role="tablist" aria-label="Filter mess meals"></div>
     <form id="messSettingsForm">
       <div id="messMealEditors"><p>Choose Mess to load the current menu.</p></div>
@@ -2672,15 +2695,6 @@ function createMessPanel() {
       : event.target.checked
         ? MESS_MENU.share.adminOn
         : MESS_MENU.share.adminOff;
-    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
-  });
-  byId("messDishRatingsSetting").addEventListener("change", async (event) => {
-    const status = byId("messDishRatingsStatus");
-    const error = await saveSiteSettingsPairs([
-      { key: SITE_SETTING_KEYS.messDishRatingsEnabled, value: String(event.target.checked) }]);
-    if (status) status.textContent = error
-      ? MESS_MENU.ratings.adminSaveFailed
-      : event.target.checked ? MESS_MENU.ratings.adminOn : MESS_MENU.ratings.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   byId("messSettingsForm").addEventListener("submit", saveMessSettings);
@@ -2751,13 +2765,10 @@ function renderMessSettings(data) {
 }
 
 async function loadMessShareAdmin() {
-  const [shareSetting, shareStats, ratingsSetting, ratingsStats] = await Promise.all([
+  const [shareSetting, shareStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.messMenuShareEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminMessMenuShareStats),
-    supabase.from(TABLES.siteSettings).select("value")
-      .eq("key", SITE_SETTING_KEYS.messDishRatingsEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminMessDishRatingStats),
   ]);
   const shareToggle = byId("messMenuShareSetting");
   if (shareToggle && !shareSetting.error) {
@@ -2770,17 +2781,7 @@ async function loadMessShareAdmin() {
       MESS_MENU.share.adminStats.map(
         ([key, label]) => [label, shareStats.data?.[key] ?? 0]));
   }
-  const ratingsToggle = byId("messDishRatingsSetting");
-  if (ratingsToggle && !ratingsSetting.error) {
-    ratingsToggle.checked = ratingsSetting.data?.value !== "false";
-    syncToggleButtons(byId("messAdminPanel"));
-  }
-  const ratingsStatsBox = byId("messDishRatingsStats");
-  if (ratingsStatsBox) {
-    ratingsStatsBox.innerHTML = statCards(
-      MESS_MENU.ratings.adminStats.map(
-        ([key, label]) => [label, ratingsStats.data?.[key] ?? 0]));
-  }
+
 }
 
 // Live form-panel refresh guard (central LIVE): reopening Mess/Bus

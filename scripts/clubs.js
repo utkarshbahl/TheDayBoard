@@ -58,9 +58,9 @@ function render(category) {
   const visible = category === "all" ? clubs : clubs.filter(([type]) => type === category);
   directory.innerHTML = categories.map((type) => {
     const group = clubs.filter(([clubType]) => clubType === type);
-    return `<section class="club-group" aria-labelledby="${type}Clubs"><div class="club-group-heading"><h2 id="${type}Clubs">${labels[type]}</h2><span>${group.length} clubs</span></div><div class="club-grid">${group.map(card).join("")}</div></section>`;
+    return `<section class="club-group" aria-labelledby="${type}Clubs"><div class="club-group-heading"><h2 id="${type}Clubs">${labels[type]}</h2></div><div class="club-grid">${group.map(card).join("")}</div></section>`;
   }).join("");
-  count.textContent = `${visible.length} ${visible.length === 1 ? "club" : "clubs"} shown`;
+  count.textContent = ""; // PUBLIC_COUNTS: no public clubs total
   // A shared link always lands on the full list, so its club is
   // visible whatever filter was last used; scroll to it once.
   if (sharedClubSlug && !sharedClubShown) {

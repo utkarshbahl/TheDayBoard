@@ -1,6 +1,6 @@
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData, renderMessMenuTable } from "./mess-menu-data.js";
 import { rebuildServiceViews, watchTables } from "./live-updates.js";
-import { TABLES, STORAGE_KEYS, SITE_SETTING_KEYS, RPCS, MESS_MENU, MESS } from "./config.js";
+import { TABLES, STORAGE_KEYS, SITE_SETTING_KEYS, RPCS, MESS_MENU } from "./config.js";
 
 const table = document.getElementById("messMenuSource");
 const status = document.getElementById("messMenuStatus");
@@ -10,75 +10,6 @@ const shareButton = document.getElementById("messShareToday");
 let hasSavedMenu = false;
 let currentMenu = DEFAULT_MESS_MENU;
 let shareEnabled = true;
-const RATINGS = MESS.ratings;
-let ratingsEnabled = true;
-let ratingRows = []; // [{meal,dishKey,average,count,mine}]
-let ratingUserId = null;
-let ratingStatus = "";
-const escapeHtml = (v) => String(v ?? "").replace(/[&<>'"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[ch]);
-// Pure dish splitter (unit-tested by extraction): today's daily items,
-// comma-split, limited marker stripped, duplicates removed.
-function splitMessDishes(text) {
-  const seen = new Set();
-  return String(text || "").split(",")
-    .map((d) => d.replace(/\(L\)/gi, "").trim())
-    .filter((d) => d && !seen.has(d.toLowerCase()) && seen.add(d.toLowerCase()));
-}
-function renderDishRatings() {
-  let box = document.getElementById("messDishRatings");
-  if (!ratingsEnabled || !isValidMessMenuData(currentMenu)) { box?.remove(); return; }
-  if (!box) {
-    box = document.createElement("section");
-    box.id = "messDishRatings";
-    box.className = "mess-ratings";
-    document.getElementById("messMenuToday")?.after(box);
-    if (!box.isConnected) return;
-  }
-  const dayIndex = (new Date().getDay() + 6) % 7;
-  const byKey = new Map(ratingRows.map((r) => [`${r.meal}|${r.dishKey}`, r]));
-  box.innerHTML = `<h2>${RATINGS.title}</h2><p class="mess-ratings-hint">${RATINGS.hint}</p>${ratingStatus ? `<p class="mess-ratings-hint" role="status">${escapeHtml(ratingStatus)}</p>` : ""}` +
-    currentMenu.meals.map((meal) => {
-      const dishes = splitMessDishes(meal.dailyItems[dayIndex]);
-      if (!dishes.length) return "";
-      return `<h3>${escapeHtml(meal.name)}</h3>` + dishes.map((dish) => {
-        const row = byKey.get(`${meal.name}|${dish.toLowerCase()}`);
-        const avg = row ? RATINGS.averageLabel.replace("{average}", row.average).replace("{count}", row.count) : RATINGS.noRatingsLabel;
-        const stars = ratingUserId ? Array.from({ length: RATINGS.maxStars }, (_, i) =>
-          `<button type="button" class="mess-star${row?.mine && i < row.mine ? " is-mine" : ""}" data-mess-rate="${i + 1}" data-meal="${escapeHtml(meal.name)}" data-dish="${escapeHtml(dish)}" aria-label="Rate ${escapeHtml(dish)} ${i + 1} stars">${row?.mine && i < row.mine ? "\u2605" : "\u2606"}</button>`).join("") : "";
-        return `<p class="mess-dish-row"><span class="mess-dish-name">${escapeHtml(dish)}</span><span class="mess-dish-avg">${escapeHtml(avg)}</span>${stars}${row?.mine ? `<span class="mess-dish-avg">${escapeHtml(RATINGS.yourLabel.replace("{stars}", row.mine))}</span>` : ""}</p>`;
-      }).join("");
-    }).join("");
-}
-async function loadDishRatings() {
-  try {
-    const { supabase } = await import("./supabase.js");
-    const [{ data: session }, setting, rows] = await Promise.all([
-      supabase.auth.getSession(),
-      supabase.from(TABLES.siteSettings).select("value")
-        .eq("key", SITE_SETTING_KEYS.messDishRatingsEnabled).maybeSingle(),
-      supabase.rpc(RPCS.messDishRatingsToday),
-    ]);
-    ratingUserId = session?.session?.user?.id ?? null;
-    if (!setting.error) ratingsEnabled = setting.data?.value !== "false";
-    if (!rows.error && Array.isArray(rows.data)) ratingRows = rows.data;
-  } catch { /* averages simply stay as last shown */ }
-  renderDishRatings();
-}
-document.addEventListener("click", async (event) => {
-  const btn = event.target.closest("[data-mess-rate]");
-  if (!btn || !ratingsEnabled || !ratingUserId) return;
-  btn.disabled = true;
-  try {
-    const { supabase } = await import("./supabase.js");
-    const { data, error } = await supabase.rpc(RPCS.rateMessDish,
-      { p_meal: btn.dataset.meal, p_dish: btn.dataset.dish, p_stars: Number(btn.dataset.messRate) });
-    if (error) throw error;
-    if (Array.isArray(data)) ratingRows = data;
-    ratingStatus = "";
-  } catch { ratingStatus = RATINGS.failedLabel; }
-  renderDishRatings();
-});
-
 function formatShareTime(value) {
   const [hours, minutes] = value.split(":").map(Number);
   const suffix = hours >= 12 ? "PM" : "AM";
@@ -163,7 +94,6 @@ function applySavedMenu(menu) {
   renderMessMenuTable(table, menu);
   hasSavedMenu = true;
   document.dispatchEvent(new Event("mess-menu-updated"));
-  renderDishRatings();
 }
 
 function showLoadError(message, error) {
@@ -225,12 +155,10 @@ if (table) renderMessMenuTable(table, DEFAULT_MESS_MENU);
 restoreCachedMenu();
 syncShareButton();
 void loadShareSetting();
-void loadDishRatings();
-import("./service-tables.js?v=20261225-claimratings403");
+import("./service-tables.js?v=20261225-nopubliccounts404");
 loadSavedMessMenu().catch((error) => showLoadError("Saved mess menu request failed.", error));
 void watchTables([TABLES.siteSettings], async () => {
   await loadShareSetting();
-  await loadDishRatings();
   await loadSavedMessMenu();
   await rebuildServiceViews();
 });

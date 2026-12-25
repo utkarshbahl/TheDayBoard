@@ -42,7 +42,7 @@ async function loadPlacementsNow() {
     placements = placementsPayload.data || [];
     renderStats(statsPayload.data);
     renderPlacements();
-    byId("placementsUpdated").textContent = `Live data \u00b7 ${placements.length} records \u00b7 updated ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date())} IST`;
+    byId("placementsUpdated").textContent = `Live data \u00b7 updated ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date())} IST`;
   } catch (error) {
     console.error("Placement data could not be loaded.", error);
     byId("placementStats").innerHTML = '<p class="placement-empty">Live placement statistics are temporarily unavailable.</p>';

@@ -1,9 +1,9 @@
 // Bus Live Share: a rider opts in to share their live location so
 // others can see where the bus is. Location exists only while sharing
 // (one row per rider, deleted on stop, auto-expires) — no history.
-import { TABLES, RPCS, SITE_SETTING_KEYS, BUS_LIVE, EXTERNAL_URLS, WEATHER } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-claimratings403";
-import { identityLabel } from "./profile-utils.js?v=20261225-claimratings403";
+import { TABLES, RPCS, SITE_SETTING_KEYS, BUS_LIVE, EXTERNAL_URLS, WEATHER, PUBLIC_COUNTS } from "./config.js";
+import { ensureUsername } from "./username-gate.js?v=20261225-nopubliccounts404";
+import { identityLabel } from "./profile-utils.js?v=20261225-nopubliccounts404";
 
 const root = document.getElementById("busLiveShare");
 if (root) { wireDropdown(); void init(); }
@@ -263,7 +263,7 @@ async function init() {
     if (error) { els.status.textContent = "Live locations could not load right now."; return; }
     const rows = data ?? [];
     const now = Date.now();
-    els.count.textContent = rows.length ? `${rows.length} rider${rows.length > 1 ? "s" : ""} sharing` : "No riders sharing";
+    els.count.textContent = rows.length ? PUBLIC_COUNTS.ridersSharingLabel : PUBLIC_COUNTS.noRidersSharingLabel;
     els.list.innerHTML = rows.map((row) => {
       const ageMs = now - new Date(row.updated_at).getTime();
       const stale = ageMs > BUS_LIVE.staleMs;

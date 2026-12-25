@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-claimratings403";
-import { PUSH, STORAGE_KEYS } from "./config.js";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-nopubliccounts404";
+import { PUSH, STORAGE_KEYS, TABLES, RPCS, SITE_SETTING_KEYS, LAUNDRY_HISTORY } from "./config.js";
 
 const MY_TOKEN_KEY = STORAGE_KEYS.laundryToken;
 
@@ -26,6 +26,7 @@ if (hero && readyNumberEl) {
       <div id="myTokenProgressFill" class="laundry-progress-fill" style="width:0%"></div>
     </div>
     <p id="myTokenStatus" class="laundry-watcher-status">Save your slip token number to see how many tokens away you are.</p>
+    <div id="myTokenHistory" hidden></div>
     <p id="myTokenAlertsHint" class="laundry-watcher-status" hidden>Alerts are off on this device, so no push will arrive. Enable alerts on the <a href="/">home page</a> to get notified when your token is ready.</p>
   `;
   hero.append(card);
@@ -107,6 +108,7 @@ if (hero && readyNumberEl) {
     } catch {}
     refreshWatcher();
     form.hidden = true;
+    void loadTokenHistory(val);
     // sendPushEvent resolves null when this device has no push
     // subscription; surface that instead of implying a push is coming.
     void sendPushEvent(supabase, { action: "update-laundry-token", laundryToken: val })
@@ -124,6 +126,34 @@ if (hero && readyNumberEl) {
     void sendPushEvent(supabase, { action: "update-laundry-token", laundryToken: null });
   });
 
+  const historyBox = card.querySelector("#myTokenHistory");
+  let historyEnabled = true;
+  async function loadTokenHistory(recordToken = null) {
+    try {
+      const [{ data: session }, setting] = await Promise.all([
+        supabase.auth.getSession(),
+        supabase.from(TABLES.siteSettings).select("value")
+          .eq("key", SITE_SETTING_KEYS.laundryTokenHistoryEnabled).maybeSingle(),
+      ]);
+      if (!setting.error) historyEnabled = setting.data?.value !== "false";
+      const userId = session?.session?.user?.id;
+      if (!historyEnabled || !userId) { historyBox.hidden = true; return; }
+      if (recordToken !== null)
+        await supabase.rpc(RPCS.recordLaundryToken, { p_token: recordToken });
+      const { data, error } = await supabase.from(TABLES.laundryTokenHistory)
+        .select("token, recorded_at").eq("user_id", userId)
+        .order("recorded_at", { ascending: false });
+      if (error) { historyBox.hidden = true; return; }
+      const rows = data ?? [];
+      historyBox.hidden = false;
+      historyBox.innerHTML = `<h3 class="laundry-history-title">${LAUNDRY_HISTORY.title}</h3>` +
+        (rows.length ? rows.map((row) => `<p class="laundry-history-row">${LAUNDRY_HISTORY.entryLabel
+          .replace("{token}", String(row.token).padStart(3, "0"))
+          .replace("{date}", new Date(row.recorded_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }))}</p>`).join("")
+        : `<p class="laundry-watcher-status">${LAUNDRY_HISTORY.emptyLabel}</p>`);
+    } catch { historyBox.hidden = true; }
+  }
+  void loadTokenHistory(getSavedToken());
   new MutationObserver(refreshWatcher).observe(readyNumberEl, {
     childList: true,
     characterData: true,
