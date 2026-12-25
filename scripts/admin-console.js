@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-teamchallengesmutedurations407";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-teamchallengesmutedurations407";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-teamchallengesmutedurations407";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-clubannouncementsjamhistory408";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-clubannouncementsjamhistory408";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-clubannouncementsjamhistory408";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-teamchallengesmutedurations407";
+} from "./site-sections.js?v=20261225-clubannouncementsjamhistory408";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-teamchallengesmutedurations407";
-import "./brand.js?v=20261225-teamchallengesmutedurations407";
-import "./ui-polish.js?v=20261225-teamchallengesmutedurations407";
-import "./traffic.js?v=20261225-teamchallengesmutedurations407";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, BUS_LIVE, LAUNDRY_SHARE, LAUNDRY_HISTORY, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, SPLIT_RECURRING, DATES, ACADEMICS, CODING, LIVE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-teamchallengesmutedurations407";
-import { fetchAllRows } from "./helpers.js?v=20261225-teamchallengesmutedurations407";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-teamchallengesmutedurations407";
+} from "./profile-utils.js?v=20261225-clubannouncementsjamhistory408";
+import "./brand.js?v=20261225-clubannouncementsjamhistory408";
+import "./ui-polish.js?v=20261225-clubannouncementsjamhistory408";
+import "./traffic.js?v=20261225-clubannouncementsjamhistory408";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, BUS_LIVE, LAUNDRY_SHARE, LAUNDRY_HISTORY, CLUBS, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, SPLIT_RECURRING, DATES, ACADEMICS, CODING, LIVE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-clubannouncementsjamhistory408";
+import { fetchAllRows } from "./helpers.js?v=20261225-clubannouncementsjamhistory408";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-clubannouncementsjamhistory408";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -2056,6 +2056,8 @@ function createJamPanel() {
     <p class="listen-status" id="jamSleepTimerStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamMyHistorySetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamMyHistorySetting">My history</button><span><strong>Jam Recently played by you</strong><small>Personal list on the Jam page of songs each person queued or played, across rooms. Off hides the list and stops new entries being recorded.</small></span></label>
     <p class="listen-status" id="jamMyHistoryStatus" role="status"></p>
+    <label class="settings-toggle-card"><input id="jamHistorySearchSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamHistorySearchSetting">${LISTENING.myHistory.search.adminToggleLabel}</button><span><strong>${LISTENING.myHistory.search.adminToggleTitle}</strong><small>${LISTENING.myHistory.search.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="jamHistorySearchStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamQueuePlayNextSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamQueuePlayNextSetting">Play next</button><span><strong>Jam queue Play next</strong><small>Any member can tap Play next on a queued song so it plays after the current one, ahead of queue votes for that one song; voting picks up again after it. Off hides Play next and a set song no longer jumps ahead.</small></span></label>
     <p class="listen-status" id="jamQueuePlayNextStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamPlaylistsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamPlaylistsSetting">${LISTENING.playlists.labels.adminToggle}</button><span><strong>${LISTENING.playlists.labels.adminTitle}</strong><small>${LISTENING.playlists.labels.adminDetail}</small></span></label>
@@ -2098,6 +2100,7 @@ function createJamPanel() {
     ["jamReplaySetting", "jamReplayStatus", SITE_SETTING_KEYS.jamReplayEnabled, "Play again"],
     ["jamSleepTimerSetting", "jamSleepTimerStatus", SITE_SETTING_KEYS.jamSleepTimerEnabled, "Sleep timer"],
     ["jamMyHistorySetting", "jamMyHistoryStatus", SITE_SETTING_KEYS.jamMyHistoryEnabled, "My history"],
+    ["jamHistorySearchSetting", "jamHistorySearchStatus", SITE_SETTING_KEYS.jamHistorySearchEnabled, LISTENING.myHistory.search.adminToggleLabel],
     ["jamQueuePlayNextSetting", "jamQueuePlayNextStatus", SITE_SETTING_KEYS.jamQueuePlayNextEnabled, "Play next"],
     ["jamPlaylistsSetting", "jamPlaylistsStatus", SITE_SETTING_KEYS.jamPlaylistsEnabled, "Playlists"],
     ["jamInChatSetting", "jamInChatStatus", SITE_SETTING_KEYS.jamInChatEnabled, MESSAGES.jamInChat.labels.adminToggle],
@@ -2133,7 +2136,7 @@ async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");
   const summary = byId("jamStatsSummary");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
-  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, liveRoomsResult, lyricsResult, upgradeStats, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, myHistoryResult, myHistoryStats, playNextResult, playNextStats, playlistsResult, playlistStats, jamInChatResult, jamInChatStats] = await Promise.all([
+  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, liveRoomsResult, lyricsResult, upgradeStats, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, myHistoryResult, myHistoryStats, historySearchResult, historySearchStats, playNextResult, playNextStats, playlistsResult, playlistStats, jamInChatResult, jamInChatStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminJamRooms).range(from, to)),
     supabase.rpc(RPCS.adminJamStats),
     supabase.from(TABLES.siteSettings).select("value")
@@ -2164,6 +2167,9 @@ async function loadJamAdmin(refresh = false) {
       .eq("key", SITE_SETTING_KEYS.jamMyHistoryEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminJamMyHistoryStats),
     supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.jamHistorySearchEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminJamHistorySearchStats),
+    supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.jamQueuePlayNextEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminJamQueuePlayNextStats),
     supabase.from(TABLES.siteSettings).select("value")
@@ -2178,6 +2184,7 @@ async function loadJamAdmin(refresh = false) {
     ["jamQueueAgainSetting", queueAgainResult], ["jamReplaySetting", replayResult],
     ["jamSleepTimerSetting", sleepTimerResult],
     ["jamMyHistorySetting", myHistoryResult],
+    ["jamHistorySearchSetting", historySearchResult],
     ["jamQueuePlayNextSetting", playNextResult],
     ["jamPlaylistsSetting", playlistsResult],
     ["jamInChatSetting", jamInChatResult]]) {
@@ -2240,6 +2247,8 @@ async function loadJamAdmin(refresh = false) {
       ["My history entries", myHistoryStats.data?.myHistoryTotal ?? 0],
       ["My history entries today", myHistoryStats.data?.myHistoryToday ?? 0],
       ["People with Jam history", myHistoryStats.data?.myHistoryPeople ?? 0],
+      ...LISTENING.myHistory.search.adminStats.map(([key, label]) =>
+        [label, historySearchStats.data?.[key] ?? 0]),
       ["Play next set", playNextStats.data?.playNextTotal ?? 0],
       ["Play next today", playNextStats.data?.playNextToday ?? 0],
       ["Play next set now", playNextStats.data?.playNextNow ?? 0],
@@ -2312,7 +2321,7 @@ function createClubsPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">CLUB DIRECTORY</p>
       <h2>Clubs control</h2>
-      <p>Share-link button and I\u2019m interested toggle on each club card (interest counts stay in Admin stats only, never public); shared links open the Clubs page scrolled to that club.</p>
+      <p>Share-link button, I\u2019m interested toggle and announcements on each club card (interest counts stay in Admin stats only, never public; announcements are posted by admins and seen only by people interested in that club); shared links open the Clubs page scrolled to that club.</p>
     </div>
     <label class="settings-toggle-card"><input id="clubsShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="clubsShareSetting">${CLUBS_SHARE.adminToggleLabel}</button><span><strong>${CLUBS_SHARE.adminToggleTitle}</strong><small>${CLUBS_SHARE.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="clubsShareStatus" role="status"></p>
@@ -2320,6 +2329,9 @@ function createClubsPanel() {
     <label class="settings-toggle-card"><input id="clubsInterestSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="clubsInterestSetting">${CLUBS_INTEREST.adminToggleLabel}</button><span><strong>${CLUBS_INTEREST.adminToggleTitle}</strong><small>${CLUBS_INTEREST.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="clubsInterestStatus" role="status"></p>
     <div id="clubsInterestStats"></div>
+    <label class="settings-toggle-card"><input id="clubsAnnouncementsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="clubsAnnouncementsSetting">${CLUBS.announcements.adminToggleLabel}</button><span><strong>${CLUBS.announcements.adminToggleTitle}</strong><small>${CLUBS.announcements.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="clubsAnnouncementsStatus" role="status"></p>
+    <div id="clubsAnnouncementsStats"></div>
   `;
   byId("analyticsPanel").append(panel);
   bindToggleButtons(panel);
@@ -2345,17 +2357,31 @@ function createClubsPanel() {
         : CLUBS_INTEREST.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
+  byId("clubsAnnouncementsSetting").addEventListener("change", async (event) => {
+    const status = byId("clubsAnnouncementsStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.clubsAnnouncementsEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? CLUBS.announcements.adminSaveFailed
+      : event.target.checked
+        ? CLUBS.announcements.adminOn
+        : CLUBS.announcements.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   return panel;
 }
 
 async function loadClubsAdmin() {
-  const [shareSetting, shareStats, interestSetting, interestStats] = await Promise.all([
+  const [shareSetting, shareStats, interestSetting, interestStats, announcementsSetting, announcementsStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.clubsShareEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminClubsShareStats),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.clubsInterestEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminClubsInterestStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.clubsAnnouncementsEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminClubAnnouncementsStats),
   ]);
   const shareToggle = byId("clubsShareSetting");
   if (shareToggle && !shareSetting.error) {
@@ -2378,6 +2404,17 @@ async function loadClubsAdmin() {
     interestStatsBox.innerHTML = statCards(
       CLUBS_INTEREST.adminStats.map(
         ([key, label]) => [label, interestStats.data?.[key] ?? 0]));
+  }
+  const announcementsToggle = byId("clubsAnnouncementsSetting");
+  if (announcementsToggle && !announcementsSetting.error) {
+    announcementsToggle.checked = announcementsSetting.data?.value !== "false";
+    syncToggleButtons(byId("clubsAdminPanel"));
+  }
+  const announcementsStatsBox = byId("clubsAnnouncementsStats");
+  if (announcementsStatsBox) {
+    announcementsStatsBox.innerHTML = statCards(
+      CLUBS.announcements.adminStats.map(
+        ([key, label]) => [label, announcementsStats.data?.[key] ?? 0]));
   }
 }
 

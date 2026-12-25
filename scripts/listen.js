@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-teamchallengesmutedurations407";
-import { identityLabel } from "./profile-utils.js?v=20261225-teamchallengesmutedurations407";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261225-teamchallengesmutedurations407";
-import { fetchAllRows } from "./helpers.js?v=20261225-teamchallengesmutedurations407";
+import { ensureUsername } from "./username-gate.js?v=20261225-clubannouncementsjamhistory408";
+import { identityLabel } from "./profile-utils.js?v=20261225-clubannouncementsjamhistory408";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261225-clubannouncementsjamhistory408";
+import { fetchAllRows } from "./helpers.js?v=20261225-clubannouncementsjamhistory408";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -189,12 +189,14 @@ async function init() {
   const LYRICS = LISTENING.lyrics ?? {};
   const SLEEP = LISTENING.sleepTimer ?? {};
   const MYHIST = LISTENING.myHistory ?? {};
+  const HISTSEARCH = MYHIST.search ?? {};
   const PLAYLISTS = LISTENING.playlists ?? {};
   const PL = PLAYLISTS.labels ?? {};
   let liveRoomsEnabled = true, lyricsEnabled = true;
-  let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true, sleepTimerEnabled = true, myHistoryEnabled = true, queuePlayNextEnabled = true, playlistsEnabled = true;
+  let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true, sleepTimerEnabled = true, myHistoryEnabled = true, historySearchEnabled = true, queuePlayNextEnabled = true, playlistsEnabled = true;
   let playlists = [], playlistsState = "loading", playlistsBusy = false, playlistStatus = "";
   let myHistory = [], myHistoryState = "loading", myHistoryHasMore = false, myHistoryBusy = false;
+  let historySearchResults = [], historySearchShown = 0, historySearchSeq = 0, historySearchTimer = null;
   let sleepTimerBusy = false, sleepTimerHandledKey = null;
   let publicRooms = [], publicRoomsState = "loading", publicRoomsSignature = null;
   let publicRoomsInFlight = false, settingsInFlight = false;
@@ -214,6 +216,7 @@ async function init() {
       SITE_SETTING_KEYS.jamReplayEnabled,
       SITE_SETTING_KEYS.jamSleepTimerEnabled,
       SITE_SETTING_KEYS.jamMyHistoryEnabled,
+      SITE_SETTING_KEYS.jamHistorySearchEnabled,
       SITE_SETTING_KEYS.jamQueuePlayNextEnabled,
       SITE_SETTING_KEYS.jamPlaylistsEnabled].filter(Boolean);
     if (!keys.length || settingsInFlight) return false;
@@ -231,12 +234,14 @@ async function init() {
       const nextReplay = values.get(SITE_SETTING_KEYS.jamReplayEnabled) !== "false";
       const nextSleep = values.get(SITE_SETTING_KEYS.jamSleepTimerEnabled) !== "false";
       const nextMyHistory = values.get(SITE_SETTING_KEYS.jamMyHistoryEnabled) !== "false";
+      const nextHistorySearch = values.get(SITE_SETTING_KEYS.jamHistorySearchEnabled) !== "false";
       const nextPlayNext = values.get(SITE_SETTING_KEYS.jamQueuePlayNextEnabled) !== "false";
       const nextPlaylists = values.get(SITE_SETTING_KEYS.jamPlaylistsEnabled) !== "false";
       const changed = nextLive !== liveRoomsEnabled || nextLyrics !== lyricsEnabled
         || nextVoting !== queueVotingEnabled || nextDrag !== queueDragEnabled
         || nextAgain !== queueAgainEnabled || nextReplay !== replayEnabled
         || nextSleep !== sleepTimerEnabled || nextMyHistory !== myHistoryEnabled
+        || nextHistorySearch !== historySearchEnabled
         || nextPlayNext !== queuePlayNextEnabled
         || nextPlaylists !== playlistsEnabled;
       liveRoomsEnabled = nextLive;
@@ -247,6 +252,7 @@ async function init() {
       replayEnabled = nextReplay;
       sleepTimerEnabled = nextSleep;
       myHistoryEnabled = nextMyHistory;
+      historySearchEnabled = nextHistorySearch;
       queuePlayNextEnabled = nextPlayNext;
       playlistsEnabled = nextPlaylists;
       return changed;
@@ -388,6 +394,79 @@ async function init() {
     el.innerHTML = `<h2>${esc(MYHIST.title ?? "")}</h2>${body}`;
     el.querySelector("[data-my-history-more]")?.addEventListener("click",
       () => void refreshMyHistory(true));
+  }
+
+  // --- Search your Jam history (in room) + Queue again -------------
+  // Own rows only (RLS). Matches title/subtitle, newest first,
+  // duplicate songs shown once; Load more pages through all
+  // matches (no display cap). Queue again uses the same path as
+  // Recently played.
+  function renderHistorySearch(status = "") {
+    const list = root.querySelector("[data-history-search-results]");
+    const statusEl = root.querySelector("[data-history-search-status]");
+    if (!list) return;
+    if (statusEl) statusEl.textContent = status;
+    const shown = historySearchResults.slice(0, historySearchShown);
+    list.innerHTML = shown.map((item) => `<li>
+      <span class="listen-queue-main">${trackMetaHtml(item,
+        ` \u00b7 ${esc(item.action === "played" ? (MYHIST.playedLabel ?? "") : (MYHIST.queuedLabel ?? ""))}`)}</span>
+      <span class="listen-queue-actions">
+        <button type="button" class="listen-btn" data-history-requeue="${esc(item.id)}">${esc(LISTENING.queue.againLabel)}</button>
+      </span></li>`).join("")
+      + (historySearchShown < historySearchResults.length
+        ? `<li><button type="button" class="listen-btn" data-history-search-more>${esc(MYHIST.loadMoreLabel ?? "")}</button></li>` : "");
+    list.querySelector("[data-history-search-more]")?.addEventListener("click", () => {
+      historySearchShown += HISTSEARCH.pageSize ?? 20;
+      renderHistorySearch(statusEl?.textContent ?? "");
+    });
+    list.querySelectorAll("[data-history-requeue]").forEach((btn) =>
+      btn.addEventListener("click", async () => {
+        const item = historySearchResults.find((h) => String(h.id) === btn.dataset.historyRequeue);
+        if (!item || btn.disabled || !room) return;
+        btn.disabled = true; btn.textContent = LISTENING.queue.againBusyLabel;
+        const alreadyQueued = queue.some((q) => trackKey(q) === trackKey(item));
+        const ok = !alreadyQueued && await addParsedTrack({ provider: item.provider, videoId: item.video_id,
+          url: item.track_url, title: item.track_title, subtitle: item.track_subtitle,
+          thumbnail: item.track_thumbnail, durationSeconds: item.duration_seconds },
+          "queue", { allowCurrent: true });
+        if (ok && RPCS.recordJamHistorySearch)
+          void supabase.rpc(RPCS.recordJamHistorySearch,
+            { p_action: "requeue", p_room_code: room.code });
+        btn.textContent = ok ? LISTENING.queue.againDoneLabel
+          : alreadyQueued ? LISTENING.queue.againAlreadyLabel
+          : LISTENING.queue.againFailedLabel;
+        setTimeout(() => { btn.disabled = false; btn.textContent = LISTENING.queue.againLabel; },
+          LISTENING.requeueFeedbackMs);
+      }));
+  }
+
+  async function runHistorySearch(query) {
+    const seq = ++historySearchSeq;
+    if (!historySearchEnabled || !myHistoryEnabled || !room) return;
+    renderHistorySearch(HISTSEARCH.searchingText ?? "");
+    const pattern = `"%${query.replace(/[%_\\"]/g, "\\$&")}%"`;
+    const { data, error } = await withTimeout(fetchAllRows((from, to) =>
+      supabase.from(TABLES.jamMyHistory).select("*").eq("user_id", user.id)
+        .or(`track_title.ilike.${pattern},track_subtitle.ilike.${pattern}`)
+        .order("created_at", { ascending: false }).range(from, to)));
+    if (seq !== historySearchSeq || !room) return;
+    if (error || !data) {
+      historySearchResults = []; historySearchShown = 0;
+      renderHistorySearch(HISTSEARCH.failedText ?? "");
+      return;
+    }
+    const seen = new Set();
+    historySearchResults = data.filter((item) => {
+      const key = trackKey(item);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    historySearchShown = HISTSEARCH.pageSize ?? 20;
+    if (RPCS.recordJamHistorySearch)
+      void supabase.rpc(RPCS.recordJamHistorySearch,
+        { p_action: "search", p_room_code: room.code });
+    renderHistorySearch(historySearchResults.length ? "" : (HISTSEARCH.emptyText ?? ""));
   }
 
   // --- Playlists ---------------------------------------------------
@@ -1513,6 +1592,12 @@ async function init() {
           <ul class="listen-queue" data-queue></ul>
           <h3 class="listen-section-title" data-history-title>${esc(LISTENING.queue.historyTitle)}</h3>
           <ul class="listen-queue" data-history></ul>
+          ${historySearchEnabled && myHistoryEnabled ? `<h3 class="listen-section-title">${esc(HISTSEARCH.title ?? "")}</h3>
+          <form class="listen-form" data-history-search>
+            <input name="query" type="search" autocomplete="off" placeholder="${esc(HISTSEARCH.placeholder ?? "")}" aria-label="${esc(HISTSEARCH.title ?? "")}">
+          </form>
+          <p class="listen-status" data-history-search-status role="status">${esc(HISTSEARCH.hintText ?? "")}</p>
+          <ul class="listen-queue" data-history-search-results></ul>` : ""}
           ${playlistsEnabled ? `<section data-playlists aria-label="${esc(PLAYLISTS.title ?? "")}"></section>` : ""}
           <section class="listen-room-chat" aria-label="Room chat">
             <h3 class="listen-chat-title">Room chat</h3>
@@ -1576,6 +1661,19 @@ async function init() {
       }
       setSearchStatus(`Searching ${activeSearchMeta().label}…`);
       searchTimer = setTimeout(() => void runSearch(query), LISTENING.searchDebounceMs);
+    });
+    root.querySelector("[data-history-search]")?.addEventListener("submit", (e) => e.preventDefault());
+    root.querySelector("[data-history-search] input")?.addEventListener("input", (e) => {
+      clearTimeout(historySearchTimer);
+      const query = e.target.value.trim();
+      historySearchSeq++;
+      if (query.length < (HISTSEARCH.minLength ?? 2)) {
+        historySearchResults = []; historySearchShown = 0;
+        renderHistorySearch(HISTSEARCH.hintText ?? "");
+        return;
+      }
+      historySearchTimer = setTimeout(() => void runHistorySearch(query),
+        HISTSEARCH.debounceMs ?? 300);
     });
     root.querySelector("[data-chat]")?.addEventListener("submit", async (e) => {
       e.preventDefault();

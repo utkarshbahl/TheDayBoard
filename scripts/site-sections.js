@@ -47,7 +47,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Placements", description: "Follow live Batch 2027 placement updates." },
   },
   {
-    id: "clubs", publicSection: true, searchKind: "Community", path: "/clubs", title: "Campus clubs", about: "Every campus club and society, what they do and how to join. Tap I\u2019m interested on a club to mark it for yourself, or share any club with a link that opens straight to it.", trackTraffic: true,
+    id: "clubs", publicSection: true, searchKind: "Community", path: "/clubs", title: "Campus clubs", about: "Every campus club and society, what they do and how to join. Tap I\u2019m interested on a club to mark it for yourself and see that club\u2019s announcements on its card, or share any club with a link that opens straight to it.", trackTraffic: true,
     visibilityKey: "clubs", visibilityControl: true,
     navigation: { path: "/clubs", label: "Clubs", iconPath: "M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-3 3-5 6-5s6 2 6 5M16 4a4 4 0 0 1 0 7M22 21c0-3-2-4-4-5", orderable: true },
     homeCard: { title: "Campus Clubs", description: "Find a community to join." },
@@ -86,7 +86,7 @@ export const SITE_SECTIONS = [
     navigation: { path: "/about", label: "About", iconPath: "M12 11v6M12 7h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z", orderable: true },
   },
   {
-    id: "listen", publicSection: true, searchKind: "Music", dockOrder: 5, homeCard: { title: "Jam", description: "Listen together in synced rooms with lyrics." }, path: "/listen", title: "Jam", about: "Jam rooms — discover public live rooms or play music together synced, with a drag-to-reorder queue, song voting, Play next (one song jumps ahead of the votes, then voting picks up again), queue-again from recently played, one-tap play-again for everyone, a sleep timer that pauses the room, your own Recently played by you history across rooms, personal playlists you can save from a queue, queue into any room and share by code, rooms started straight from a Messages chat with a one-tap Join Jam link, chat and karaoke lyrics.", trackTraffic: true,
+    id: "listen", publicSection: true, searchKind: "Music", dockOrder: 5, homeCard: { title: "Jam", description: "Listen together in synced rooms with lyrics." }, path: "/listen", title: "Jam", about: "Jam rooms — discover public live rooms or play music together synced, with a drag-to-reorder queue, song voting, Play next (one song jumps ahead of the votes, then voting picks up again), queue-again from recently played, one-tap play-again for everyone, a sleep timer that pauses the room, your own Recently played by you history across rooms, search your own Jam history inside a room and queue a song again from it, personal playlists you can save from a queue, queue into any room and share by code, rooms started straight from a Messages chat with a one-tap Join Jam link, chat and karaoke lyrics.", trackTraffic: true,
     visibilityKey: "listen", visibilityControl: true,
     verticalNavigation: { path: "/listen", label: "Jam", iconPath: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z", featureKey: "listen", activePaths: ["/listen"] },
   },

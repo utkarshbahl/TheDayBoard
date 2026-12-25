@@ -25,6 +25,7 @@ export const TABLES = {
   lostFoundClaims: "lost_found_claims",
   lostFoundClaimMessages: "lost_found_claim_messages",
   clubInterests: "club_interests",
+  clubAnnouncements: "club_announcements",
   academicDates: "academic_dates",
   laundryStatus: "laundry_status",
   laundryTokenHistory: "laundry_token_history",
@@ -114,6 +115,12 @@ export const RPCS = {
   adminClubsShareStats: "admin_clubs_share_stats",
   clubMyInterests: "club_my_interests",
   adminClubsInterestStats: "admin_clubs_interest_stats",
+  clubAnnouncementsState: "club_announcements_state",
+  postClubAnnouncement: "post_club_announcement",
+  deleteClubAnnouncement: "delete_club_announcement",
+  adminClubAnnouncementsStats: "admin_club_announcements_stats",
+  recordJamHistorySearch: "record_jam_history_search",
+  adminJamHistorySearchStats: "admin_jam_history_search_stats",
   recordSplitShare: "record_split_share",
   adminSplitShareStats: "admin_split_share_stats",
   sendSplitNudge: "send_split_nudge",
@@ -415,6 +422,7 @@ export const SITE_SETTING_KEYS = {
   timetableEnabled: "timetable_enabled",
   clubsShareEnabled: "clubs_share_enabled",
   clubsInterestEnabled: "clubs_interest_enabled",
+  clubsAnnouncementsEnabled: "clubs_announcements_enabled",
   curriculumData: "curriculum_data",
   datesCalendarDownloadEnabled: "dates_calendar_download_enabled",
   defaultTheme: "default_theme",
@@ -429,6 +437,7 @@ export const SITE_SETTING_KEYS = {
   jamReplayEnabled: "jam_replay_enabled",
   jamSleepTimerEnabled: "jam_sleep_timer_enabled",
   jamMyHistoryEnabled: "jam_my_history_enabled",
+  jamHistorySearchEnabled: "jam_history_search_enabled",
   jamQueuePlayNextEnabled: "jam_queue_play_next_enabled",
   jamPlaylistsEnabled: "jam_playlists_enabled",
   jamInChatEnabled: "jam_in_chat_enabled",
@@ -1109,6 +1118,30 @@ export const LISTENING = {
     playedLabel: "Played by you",
     loadMoreLabel: "Load more",
     pageSize: 20,
+    // Search your own Jam history inside a room and Queue again
+    // into that room. Own rows only; results page with Load more
+    // (no display cap). Toggle: SITE_SETTING_KEYS
+    // .jamHistorySearchEnabled (needs My history on too).
+    search: {
+      title: "Search your Jam history",
+      placeholder: "Search songs you queued or played\u2026",
+      hintText: "Type to search your own Jam history, then queue a song again into this room.",
+      searchingText: "Searching your Jam history\u2026",
+      emptyText: "No songs in your Jam history match that.",
+      failedText: "Your Jam history could not be searched. Try again.",
+      minLength: 2,
+      debounceMs: 300,
+      pageSize: 20,
+      adminToggleLabel: "History search",
+      adminToggleTitle: "Jam history search + Queue again",
+      adminToggleDetail: "Inside a room, search your own Jam history and queue a song again into the room. Needs My history on. Off hides the search.",
+      adminStats: [
+        ["jamHistorySearches", "History searches"],
+        ["jamHistorySearchesToday", "History searches today"],
+        ["jamHistoryRequeues", "Queued again from history"],
+        ["jamHistoryRequeuesToday", "Queued again from history today"],
+      ],
+    },
   },
   // Personal playlists: save a room queue / recently played as a
   // named list, queue-all into any room you are in, rename/delete,
@@ -2089,7 +2122,37 @@ export const CLUBS = { labels: { tech: "Science & technology", cultural: "Cultur
   ["sports", "Table Tennis", "Indoor sport", "Practice, tournaments, and competitive play."],
   ["sports", "Volleyball", "Team sport", "Team training and inter-college tournaments."],
   ["sports", "Zenith", "Fitness", "Fitness routines, wellness activities, and active living."],
-] };
+], announcements: {
+  // Plain-text announcements on the club card. Clubs have no owner
+  // field, so posting is Admin-only (honest copy in Admin); an
+  // announcement shows only to signed-in people who marked that
+  // club "I'm interested" (and to admins, to manage them). No
+  // counts are ever shown. Toggle: SITE_SETTING_KEYS
+  // .clubsAnnouncementsEnabled; off hides them and blocks posting.
+  title: "Announcements",
+  maxLength: 500,
+  placeholder: "Write an announcement for people interested in this club\u2026",
+  postLabel: "Post announcement",
+  postingLabel: "Posting\u2026",
+  postedLabel: "Announcement posted \u2713",
+  failedLabel: "Could not post. Try again.",
+  deleteLabel: "Delete",
+  deletingLabel: "Deleting\u2026",
+  deleteFailedLabel: "Could not delete. Try again.",
+  byLine: "{handle} \u00b7 {date}",
+  adminToggleLabel: "Announcements",
+  adminToggleTitle: "Club announcements",
+  adminToggleDetail: "Admins post a plain-text announcement on a club card; only signed-in people who marked that club I\u2019m interested see it (clubs have no owner field, so posting is Admin-only). Off hides announcements and blocks posting.",
+  adminOn: "Club announcements on.",
+  adminOff: "Club announcements off.",
+  adminSaveFailed: "Club announcements setting could not save. Try again.",
+  adminStats: [
+    ["clubAnnouncementsPosted", "Announcements posted"],
+    ["clubAnnouncementsPostedToday", "Posted today"],
+    ["clubAnnouncementsLive", "Announcements live"],
+    ["clubsWithAnnouncements", "Clubs with announcements"],
+  ],
+} };
 export const PROFILE = {
   usernameMin: 3, usernameMax: 24, displayNameMin: 2, displayNameMax: 40,
   maxUploadBytes: 5 * 1024 * 1024, cropStagePx: 240, exportAvatarPx: 256,
