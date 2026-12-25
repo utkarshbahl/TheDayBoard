@@ -70,6 +70,8 @@ export const RPCS = {
   adminListAccessLogs: "admin_list_access_logs",
   adminListDirectMessages: "admin_list_direct_messages",
   adminMessageReactionPinStats: "admin_message_reaction_pin_stats",
+  recordMessageThreadSearch: "record_message_thread_search",
+  adminMessageThreadSearchStats: "admin_message_thread_search_stats",
   adminDirectCallStats: "admin_direct_call_stats",
   recordCallCaptionUse: "record_call_caption_use",
   adminCallCaptionStats: "admin_call_caption_stats",
@@ -333,6 +335,7 @@ export const SITE_SETTING_KEYS = {
   privateMessageRepliesEnabled: "private_message_replies_enabled",
   privateMessageReactionsEnabled: "private_message_reactions_enabled",
   privateMessagePinnedEnabled: "private_message_pinned_enabled",
+  privateMessageThreadSearchEnabled: "private_message_thread_search_enabled",
   privateMessageRetentionDays: "private_message_retention_days",
   privateMessagesEnabled: "private_messages_enabled",
   operationalRetentionEnabled: "operational_retention_enabled",
@@ -951,6 +954,31 @@ export const MESSAGES = {
   reactionEmojis: ["❤️", "😂", "👍", "😮", "😢", "🙏"],
   pinnedMaxPerConversation: 3,
   pinnedJumpLoadAttempts: 10, pinnedFlashMs: 1600,
+  // Search inside one conversation: full-history text match (same
+  // retention window as the thread), jump to a match loading older
+  // pages as needed. Only the search count is recorded for Admin
+  // stats; the query text is never stored anywhere.
+  threadSearch: {
+    minChars: 2,
+    loadAttempts: 40,
+    labels: {
+      placeholder: "Search in this chat",
+      ariaLabel: "Search in this chat",
+      older: "Older",
+      newer: "Newer",
+      count: "{current} of {total}",
+      noMatches: "No matches",
+      failed: "Search could not run. Please try again.",
+      notLoaded: "That message could not be loaded. Load older messages and try again.",
+      adminToggle: "Chat search",
+      adminTitle: "Allow searching inside a chat",
+      adminDetail: "Find a word in the open conversation and jump to it. Only how many searches happen is counted, never what was searched.",
+    },
+    adminStats: [
+      ["threadSearchesTotal", "Chat searches"],
+      ["threadSearchesToday", "Chat searches today"],
+    ],
+  },
   labels: {
     react: "React",
     reactWith: "React with",

@@ -80,7 +80,7 @@
 .conversation-delete:hover,.conversation-delete:focus-visible { background: var(--tint-red-12); color: var(--red); outline: none; }
 .conversation-delete:disabled { opacity: var(--opacity-50); cursor: wait; }
 .empty-conversations { margin:var(--space-2); color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-1-6); }
-.message-thread { display: grid; min-width: 0; min-height: 0; grid-template-rows: auto auto auto minmax(0,1fr) auto auto auto; overflow: hidden; padding:calc(var(--size-18) * var(--spacing-scale)); }
+.message-thread { display: grid; min-width: 0; min-height: 0; grid-template-rows: auto auto auto auto minmax(0,1fr) auto auto auto; overflow: hidden; padding:calc(var(--size-18) * var(--spacing-scale)); }
 .thread-heading { overflow: visible; padding:calc(var(--size-1) * var(--spacing-scale)) 0 calc(var(--size-14) * var(--spacing-scale)); border-bottom: var(--border-width) solid var(--line); font-size: var(--text-13); font-weight: var(--weight-extrabold); text-overflow: ellipsis; white-space: nowrap; }
 .thread-actions { display: flex; gap:calc(var(--size-6) * var(--spacing-scale)); margin-left:auto; }
 #threadHeading { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
@@ -167,6 +167,14 @@ button.message-reaction { cursor: pointer; }
 .pinned-unpin { flex: 0 0 auto; padding:0 var(--space-1); border: 0; background: var(--brand-clear); color: var(--muted); font: var(--weight-bold) var(--text-base) var(--font-sans); cursor: pointer; }
 .pinned-unpin:hover,.pinned-unpin:focus-visible { color: var(--red); outline: none; }
 .message-bubble.is-pinned-flash { outline: var(--border-width-2) solid var(--accent); outline-offset: var(--size-2); }
+/* Search inside the open chat: same input/button tokens as the inbox
+   search (.conversation-tools) and Load older; plain text buttons. */
+.thread-search { grid-template-columns: minmax(0,1fr) auto auto auto; align-items: center; margin:var(--space-2) 0 0; }
+.thread-search button { min-height: var(--size-34); padding:0 calc(var(--size-10) * var(--spacing-scale)); border: var(--border-width) solid var(--line); border-radius:var(--radius-sm); background: var(--glass-fill); color: var(--ink); font: var(--weight-bold) var(--text-10) var(--font-sans); cursor: pointer; }
+.thread-search button:disabled { opacity: var(--opacity-50); cursor: not-allowed; }
+.thread-search button:focus-visible { outline: var(--border-width-2) solid var(--accent); outline-offset: var(--size-2); }
+.thread-search-count { color: var(--muted); font: var(--weight-semibold) var(--text-xs) var(--font-sans); white-space: nowrap; }
+.message-bubble.is-search-match { outline: var(--border-width-2) solid var(--accent); outline-offset: var(--size-2); }
 .message-action-options { position: absolute; top:calc(100% + var(--space-1)); left:0; display: flex; width: max-content; max-width: min(var(--size-260),calc(100vw - var(--size-80))); flex-wrap: wrap; align-items: center; gap:calc(var(--size-3) * var(--spacing-scale)); padding:calc(var(--size-5) * var(--spacing-scale)); border: var(--border-width) solid var(--glass-border); border-radius:var(--radius-sm); background: var(--glass-fill); box-shadow: var(--glass-highlight), var(--glass-shadow); backdrop-filter: var(--glass-blur-sm); -webkit-backdrop-filter: var(--glass-blur-sm); }
 .message-attachment { display: block; margin-top:var(--space-2); overflow-wrap: anywhere; color: var(--accent); }
 .message-attachment img { display: block; max-width: min(100%,var(--message-image-max-width)); max-height: var(--message-image-max-height); margin-bottom:calc(var(--size-6) * var(--spacing-scale)); border-radius:var(--radius-sm); object-fit: contain; }

@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-splitshare384";
-import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-splitshare384";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-threadsearch385";
+import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-threadsearch385";
 import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-splitshare384";
-import { ensureUsername } from "./username-gate.js?v=20261225-splitshare384";
-import { initMessageCalls } from "./message-calls.js?v=20261225-splitshare384";
-import { fetchAllRows } from "./helpers.js?v=20261225-splitshare384";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-threadsearch385";
+import { ensureUsername } from "./username-gate.js?v=20261225-threadsearch385";
+import { initMessageCalls } from "./message-calls.js?v=20261225-threadsearch385";
+import { debounce, fetchAllRows } from "./helpers.js?v=20261225-threadsearch385";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -30,6 +30,11 @@ if (list) {
   const olderButton = document.querySelector("#loadOlderMessages");
   const jumpButton = document.querySelector("#jumpToLatest");
   const pinnedBar = document.querySelector("#pinnedBar");
+  const threadSearchBar = document.querySelector("#threadSearchBar");
+  const threadSearchInput = document.querySelector("#threadSearch");
+  const threadSearchCount = document.querySelector("#threadSearchCount");
+  const threadSearchOlder = document.querySelector("#threadSearchOlder");
+  const threadSearchNewer = document.querySelector("#threadSearchNewer");
   const attachmentInput = document.querySelector("#messageAttachment");
   const attachmentName = document.querySelector("#attachmentName");
   let renderedConversationId = null;
@@ -64,6 +69,12 @@ if (list) {
   // only. Both refresh from realtime events for the other person.
   let messageReactions = new Map();
   let pinnedMessages = [];
+  // Search-in-chat matches (message ids, oldest first) for the open
+  // conversation only; the query text itself is never stored.
+  let threadSearchMatches = [];
+  let threadSearchIndex = -1;
+  let threadSearchCountedKey = "";
+  let threadSearchSeq = 0;
   const attachmentDrafts = new Map();
   const signedAttachmentUrls = new Map();
   const preloadedImages = new Map();
@@ -353,6 +364,7 @@ if (list) {
     list.querySelectorAll(".conversation-delete").forEach((button) => { button.hidden = messageFeatures.conversationDeletion === false; });
     const attachLabel = document.querySelector(".attachment-button");
     if (attachLabel) attachLabel.hidden = messageFeatures.attachments === false;
+    syncThreadSearchBar();
   };
   conversationSearch?.addEventListener("input", applyConversationFilters);
   conversationFilter?.addEventListener("change", applyConversationFilters);
@@ -839,6 +851,119 @@ if (list) {
       return item;
     }));
   };
+  const syncThreadSearchBar = () => {
+    if (!threadSearchBar) return;
+    threadSearchBar.hidden = !currentId || messageFeatures.threadSearch === false;
+  };
+  const clearThreadSearch = () => {
+    threadSearchSeq += 1;
+    threadSearchMatches = [];
+    threadSearchIndex = -1;
+    threadSearchCountedKey = "";
+    if (threadSearchInput) threadSearchInput.value = "";
+    if (threadSearchCount) threadSearchCount.textContent = "";
+    if (threadSearchOlder) threadSearchOlder.disabled = true;
+    if (threadSearchNewer) threadSearchNewer.disabled = true;
+    thread.querySelectorAll(".message-bubble.is-search-match")
+      .forEach((bubble) => bubble.classList.remove("is-search-match"));
+  };
+  const syncThreadSearchControls = () => {
+    const total = threadSearchMatches.length;
+    if (threadSearchCount) {
+      threadSearchCount.textContent = total
+        ? MESSAGES.threadSearch.labels.count
+          .replace("{current}", String(threadSearchIndex + 1))
+          .replace("{total}", String(total))
+        : MESSAGES.threadSearch.labels.noMatches;
+    }
+    if (threadSearchOlder) threadSearchOlder.disabled = threadSearchIndex <= 0;
+    if (threadSearchNewer) threadSearchNewer.disabled = threadSearchIndex >= total - 1;
+  };
+  const jumpToThreadSearchMatch = async () => {
+    const messageId = threadSearchMatches[threadSearchIndex];
+    if (messageId === undefined) return;
+    const conversationId = currentId;
+    let bubble = thread.querySelector(`[data-message-id="${messageId}"]`);
+    let attempts = 0;
+    while (!bubble && hasOlderMessages && attempts < MESSAGES.threadSearch.loadAttempts) {
+      attempts += 1;
+      await loadOlderMessages();
+      if (currentId !== conversationId) return;
+      bubble = thread.querySelector(`[data-message-id="${messageId}"]`);
+    }
+    if (!bubble) { status.textContent = MESSAGES.threadSearch.labels.notLoaded; return; }
+    thread.querySelectorAll(".message-bubble.is-search-match")
+      .forEach((node) => node.classList.remove("is-search-match"));
+    bubble.classList.add("is-search-match");
+    bubble.scrollIntoView({ block: "center", behavior: "smooth" });
+  };
+  const stepThreadSearch = (delta) => {
+    const next = threadSearchIndex + delta;
+    if (next < 0 || next >= threadSearchMatches.length) return;
+    threadSearchIndex = next;
+    syncThreadSearchControls();
+    void jumpToThreadSearchMatch();
+  };
+  const runThreadSearch = async () => {
+    if (!currentId || messageFeatures.threadSearch === false || !threadSearchInput) return;
+    const query = threadSearchInput.value.trim();
+    if (query.length < MESSAGES.threadSearch.minChars) {
+      threadSearchSeq += 1;
+      threadSearchMatches = [];
+      threadSearchIndex = -1;
+      if (threadSearchCount) threadSearchCount.textContent = "";
+      if (threadSearchOlder) threadSearchOlder.disabled = true;
+      if (threadSearchNewer) threadSearchNewer.disabled = true;
+      thread.querySelectorAll(".message-bubble.is-search-match")
+        .forEach((bubble) => bubble.classList.remove("is-search-match"));
+      return;
+    }
+    const conversationId = currentId;
+    const seq = ++threadSearchSeq;
+    // Escape LIKE wildcards so % and _ in the query match literally.
+    const pattern = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
+    const cutoff = new Date(Date.now() - messageRetentionDays * 86400000).toISOString();
+    const { data, error } = await fetchAllRows((from, to) => supabase
+      .from(TABLES.directMessages)
+      .select("id")
+      .eq("conversation_id", conversationId)
+      .is("deleted_at", null)
+      .gte("created_at", cutoff)
+      .ilike("body", pattern)
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to));
+    if (seq !== threadSearchSeq || currentId !== conversationId) return;
+    if (error) { status.textContent = MESSAGES.threadSearch.labels.failed; return; }
+    threadSearchMatches = (data || []).map((row) => row.id);
+    threadSearchIndex = threadSearchMatches.length - 1;
+    syncThreadSearchControls();
+    // Count each settled search once; only the count is recorded,
+    // never the query text.
+    const countedKey = `${conversationId}:${query.toLocaleLowerCase()}`;
+    if (countedKey !== threadSearchCountedKey) {
+      threadSearchCountedKey = countedKey;
+      void supabase.rpc(RPCS.recordMessageThreadSearch).then(() => {}, () => {});
+    }
+    if (threadSearchMatches.length) void jumpToThreadSearchMatch();
+  };
+  if (threadSearchInput) {
+    threadSearchInput.placeholder = MESSAGES.threadSearch.labels.placeholder;
+    threadSearchInput.setAttribute("aria-label", MESSAGES.threadSearch.labels.ariaLabel);
+    threadSearchInput.addEventListener("input", debounce(() => void runThreadSearch(), TIMEOUTS.debounceMs));
+    threadSearchInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") { event.preventDefault(); stepThreadSearch(-1); }
+      if (event.key === "Escape") { clearThreadSearch(); }
+    });
+  }
+  if (threadSearchOlder) {
+    threadSearchOlder.textContent = MESSAGES.threadSearch.labels.older;
+    threadSearchOlder.addEventListener("click", () => stepThreadSearch(-1));
+  }
+  if (threadSearchNewer) {
+    threadSearchNewer.textContent = MESSAGES.threadSearch.labels.newer;
+    threadSearchNewer.addEventListener("click", () => stepThreadSearch(1));
+  }
   const togglePin = async (message) => {
     if (!currentId || message.deleted_at) return;
     const pinned = isMessagePinned(message.id);
@@ -1356,6 +1481,8 @@ if (list) {
     if (!conversation) {
       pinnedMessages = [];
       renderPinnedBar();
+      clearThreadSearch();
+      syncThreadSearchBar();
       thread.replaceChildren();
       const emptyState = document.createElement("div"); emptyState.className = "empty-thread-state";
       const marker = document.createElement("span"); marker.className = "empty-thread-marker"; marker.setAttribute("aria-hidden", "true"); marker.textContent = "✦";
@@ -1375,6 +1502,8 @@ if (list) {
     }
     const conversationId = currentId;
     const isSameConversation = renderedConversationId === conversationId;
+    if (!isSameConversation) clearThreadSearch();
+    syncThreadSearchBar();
     const wasAtBottom = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 48;
     const cutoff = new Date(Date.now() - messageRetentionDays * 86400000).toISOString();
     const [messagesResult, conversationResult, callsResult] = await Promise.all([
@@ -1516,7 +1645,7 @@ if (list) {
   if (!session) {
     status.textContent = "Loading…"; // nav guard handles signed-out -> /signin
   } else {
-    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled, SITE_SETTING_KEYS.privateMessageReactionsEnabled, SITE_SETTING_KEYS.privateMessagePinnedEnabled]);
+    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled, SITE_SETTING_KEYS.privateMessageReactionsEnabled, SITE_SETTING_KEYS.privateMessagePinnedEnabled, SITE_SETTING_KEYS.privateMessageThreadSearchEnabled]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
     const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
     messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || MESSAGES.defaults.retentionDays);
@@ -1539,6 +1668,7 @@ if (list) {
       callLog: messageSettings.private_message_call_log_enabled !== "false",
       reactions: messageSettings.private_message_reactions_enabled !== "false",
       pinned: messageSettings.private_message_pinned_enabled !== "false",
+      threadSearch: messageSettings.private_message_thread_search_enabled !== "false",
     };
     attachmentUrlTtlSeconds = Math.max(MESSAGES.defaults.attachmentUrlTtlMinSeconds, Math.min(MESSAGES.defaults.attachmentUrlTtlMaxSeconds, Number(messageSettings.private_message_attachment_url_ttl_seconds) || MESSAGES.defaults.attachmentUrlTtlSeconds));
     const maxAttachmentBytes = Number(messageSettings.private_message_attachment_max_bytes) || MESSAGES.defaults.attachmentMaxBytes;
