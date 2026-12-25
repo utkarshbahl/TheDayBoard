@@ -57,6 +57,8 @@ export const RPCS = {
   recordJamQueueAgain: "record_jam_queue_again",
   adminJamQueueAgainStats: "admin_jam_queue_again_stats",
   recordJamReplay: "record_jam_replay",
+  recordJamSleepTimer: "record_jam_sleep_timer",
+  adminJamSleepTimerStats: "admin_jam_sleep_timer_stats",
   adminJamReplayStats: "admin_jam_replay_stats",
   recordDatesCalendarDownload: "record_dates_calendar_download",
   adminDatesCalendarStats: "admin_dates_calendar_stats",
@@ -318,6 +320,7 @@ export const SITE_SETTING_KEYS = {
   jamQueueDragEnabled: "jam_queue_drag_enabled",
   jamQueueAgainEnabled: "jam_queue_again_enabled",
   jamReplayEnabled: "jam_replay_enabled",
+  jamSleepTimerEnabled: "jam_sleep_timer_enabled",
   gamesMultiplayerEnabled: "games_multiplayer_enabled",
   gamesTournamentsEnabled: "games_tournaments_enabled",
   gamesRematchEnabled: "games_rematch_enabled",
@@ -810,6 +813,28 @@ export const LISTENING = {
     busyLabel: "Restarting…",
     doneText: "Playing again from the start for everyone.",
     failedText: "Could not restart the song. Try again.",
+  },
+  // Sleep timer: anyone in the room can set it; the countdown is
+  // shared on the room row, but only the setter's own device
+  // pauses playback when it ends, and only while they are still
+  // in the room. If they have left, music honestly keeps playing.
+  sleepTimer: {
+    label: "Sleep timer",
+    optionsMinutes: [15, 30, 60],
+    optionLabel: "{minutes}m",
+    offLabel: "Off",
+    cancelLabel: "Cancel",
+    countdownText: "{time} left · set by {handle}",
+    endedText: "Sleep timer ended · {handle} is not here, so music keeps playing",
+    setText: "Sleep timer set for {minutes} minutes. Music pauses for everyone when it ends, as long as you stay in the room.",
+    cancelledText: "Sleep timer cancelled.",
+    pausedText: "Sleep timer ended. Music paused for everyone.",
+    staleText: "That sleep timer ended while you were away, so music kept playing.",
+    failedText: "Could not set the sleep timer. Try again.",
+    // Setter returning long after the deadline clears it without
+    // pausing; only a deadline crossed while present pauses.
+    graceMs: 60 * 1000,
+    minuteMs: 60 * 1000,
   },
   hostTransferStaleMs: 5 * 60 * 1000,
 };

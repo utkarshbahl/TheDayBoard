@@ -281,3 +281,8 @@
 .listen-drag-handle{flex:0 0 auto;align-self:center;min-width:var(--toggle-height);min-height:var(--toggle-height);padding:var(--space-1);border:0;background:transparent;color:var(--muted);font:var(--weight-extrabold) var(--text-md) var(--font-sans);cursor:grab;touch-action:none;border-radius:var(--radius-sm)}
 .listen-drag-handle:active{cursor:grabbing;color:var(--accent)}
 .listen-queue li.listen-queue-dragging{position:relative;z-index:1;border-color:var(--sky);box-shadow:var(--glass-highlight),var(--glass-shadow-hover)}
+.listen-sleep{display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);color:var(--muted);font-size:var(--text-base)}
+.listen-plain{display:inline-flex;min-height:var(--size-44);align-items:center;padding:var(--space-1) 0;border:0;background:none;color:var(--accent);font:700 var(--text-base) var(--font-sans);cursor:pointer}
+.listen-plain[aria-pressed="true"]{color:var(--ink);text-decoration:underline}
+.listen-plain:focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}
+.listen-plain:disabled{opacity:var(--disabled-opacity);cursor:default}

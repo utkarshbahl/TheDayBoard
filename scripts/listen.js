@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-rematch391";
-import { identityLabel } from "./profile-utils.js?v=20261225-rematch391";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261225-rematch391";
-import { fetchAllRows } from "./helpers.js?v=20261225-rematch391";
+import { ensureUsername } from "./username-gate.js?v=20261225-sleeptimer392";
+import { identityLabel } from "./profile-utils.js?v=20261225-sleeptimer392";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261225-sleeptimer392";
+import { fetchAllRows } from "./helpers.js?v=20261225-sleeptimer392";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -187,8 +187,10 @@ async function init() {
   // honest unavailable/failed state instead of hiding the feature.
   const LIVE = LISTENING.liveRooms ?? {};
   const LYRICS = LISTENING.lyrics ?? {};
+  const SLEEP = LISTENING.sleepTimer ?? {};
   let liveRoomsEnabled = true, lyricsEnabled = true;
-  let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true;
+  let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true, sleepTimerEnabled = true;
+  let sleepTimerBusy = false, sleepTimerHandledKey = null;
   let publicRooms = [], publicRoomsState = "loading", publicRoomsSignature = null;
   let publicRoomsInFlight = false, settingsInFlight = false;
   let createVisibility = "private", createVisibilityChosen = false;
@@ -204,7 +206,8 @@ async function init() {
       SITE_SETTING_KEYS.jamQueueVotingEnabled,
       SITE_SETTING_KEYS.jamQueueDragEnabled,
       SITE_SETTING_KEYS.jamQueueAgainEnabled,
-      SITE_SETTING_KEYS.jamReplayEnabled].filter(Boolean);
+      SITE_SETTING_KEYS.jamReplayEnabled,
+      SITE_SETTING_KEYS.jamSleepTimerEnabled].filter(Boolean);
     if (!keys.length || settingsInFlight) return false;
     settingsInFlight = true;
     try {
@@ -218,15 +221,18 @@ async function init() {
       const nextDrag = values.get(SITE_SETTING_KEYS.jamQueueDragEnabled) !== "false";
       const nextAgain = values.get(SITE_SETTING_KEYS.jamQueueAgainEnabled) !== "false";
       const nextReplay = values.get(SITE_SETTING_KEYS.jamReplayEnabled) !== "false";
+      const nextSleep = values.get(SITE_SETTING_KEYS.jamSleepTimerEnabled) !== "false";
       const changed = nextLive !== liveRoomsEnabled || nextLyrics !== lyricsEnabled
         || nextVoting !== queueVotingEnabled || nextDrag !== queueDragEnabled
-        || nextAgain !== queueAgainEnabled || nextReplay !== replayEnabled;
+        || nextAgain !== queueAgainEnabled || nextReplay !== replayEnabled
+        || nextSleep !== sleepTimerEnabled;
       liveRoomsEnabled = nextLive;
       lyricsEnabled = nextLyrics;
       queueVotingEnabled = nextVoting;
       queueDragEnabled = nextDrag;
       queueAgainEnabled = nextAgain;
       replayEnabled = nextReplay;
+      sleepTimerEnabled = nextSleep;
       return changed;
     } finally { settingsInFlight = false; }
   }
@@ -1157,7 +1163,9 @@ async function init() {
             "is_playing", "position_seconds", "state_updated_at"]
             .some((key) => payload.new[key] !== room[key]);
           const metaChanged = !room || ["host_name", "track_title",
-            "track_subtitle", "track_thumbnail", "is_public"]
+            "track_subtitle", "track_thumbnail", "is_public",
+            "sleep_timer_ends_at", "sleep_timer_set_by",
+            "sleep_timer_set_by_name", "sleep_timer_minutes"]
             .some((key) => payload.new[key] !== room[key]);
           room = payload.new;
           saveRoomSnapshot();
@@ -1417,7 +1425,9 @@ async function init() {
     // Play/pause flips update the label/status in place instead.
     const nextControlsSignature = [room.code, room.track_url, room.provider,
       queue.length, skipVotes.length,
-      skipVotes.some((v) => v.user_id === user.id), votesNeeded(), replayEnabled].join("|");
+      skipVotes.some((v) => v.user_id === user.id), votesNeeded(), replayEnabled,
+      sleepTimerEnabled, room.sleep_timer_ends_at, room.sleep_timer_set_by,
+      room.sleep_timer_minutes].join("|");
     if (controlsSignature === nextControlsSignature && controls.children.length) {
       updatePlaybackControls();
       updateSyncVisibility();
@@ -1440,6 +1450,7 @@ async function init() {
       ${replayEnabled ? `<button type="button" class="listen-btn" data-replay>${esc(LISTENING.replay.label)}</button>` : ""}
       <button type="button" class="listen-btn listen-sync" data-sync hidden>${esc(LISTENING.syncLabel)}</button>
       <button type="button" class="listen-btn" data-vote-skip aria-pressed="${skipVotes.some((v) => v.user_id === user.id)}">Vote skip ${skipVotes.length}/${votesNeeded()}</button>
+      ${sleepTimerEnabled ? `<span class="listen-sleep"><span>${esc(SLEEP.label)}</span>${(SLEEP.optionsMinutes ?? []).map((m) => `<button type="button" class="listen-plain" data-sleep="${m}" aria-pressed="${sleepEndsAt() > Date.now() && room.sleep_timer_minutes === m}">${esc(String(SLEEP.optionLabel ?? "").replace("{minutes}", String(m)))}</button>`).join("")}<button type="button" class="listen-plain" data-sleep="0" aria-pressed="${!sleepEndsAt()}">${esc(sleepEndsAt() ? SLEEP.cancelLabel : SLEEP.offLabel)}</button><span data-sleep-countdown>${esc(sleepCountdownText())}</span></span>` : ""}
       <span class="listen-time" data-clock>${fmt(expectedPosition())}</span>
       <input type="range" min="0" max="100" value="${seekValue}" data-seek aria-label="Seek">
       <span class="listen-time" data-duration>${esc(durationText)}</span>
@@ -1449,6 +1460,8 @@ async function init() {
     controls.querySelector("[data-replay]")?.addEventListener("click", (e) => void replayForEveryone(e.currentTarget));
     controls.querySelector("[data-sync]")?.addEventListener("click", (e) => void resyncRoom(e.currentTarget));
     controls.querySelector("[data-vote-skip]")?.addEventListener("click", () => void voteSkip());
+    controls.querySelectorAll("[data-sleep]").forEach((btn) =>
+      btn.addEventListener("click", () => void setSleepTimer(Number(btn.dataset.sleep) || null)));
     controls.querySelector("[data-seek]")?.addEventListener("change", (e) => {
       const duration = knownDuration();
       if (duration) void setState({ position_seconds: (Number(e.target.value) / 100) * duration });
@@ -1459,6 +1472,7 @@ async function init() {
       updatePlaybackControls();
       updateSyncVisibility();
       updateLyricsHighlight();
+      updateSleepTimer();
       const clock = root.querySelector("[data-clock]");
       if (clock) clock.textContent = fmt(expectedPosition());
       const seek = root.querySelector("[data-seek]");
@@ -1570,6 +1584,92 @@ async function init() {
       const btn = root.querySelector("[data-replay]");
       if (btn) { btn.disabled = false; btn.textContent = LISTENING.replay.label; }
     }
+  }
+
+  // Sleep timer: deadline is shared on the room row so everyone
+  // sees the same countdown, but only the setter's device pauses
+  // the room at zero, and only while they are still in the room.
+  // If they left, nobody pauses and the countdown says so.
+  const sleepEndsAt = () => {
+    const t = room?.sleep_timer_ends_at
+      ? new Date(room.sleep_timer_ends_at).getTime() : 0;
+    return Number.isFinite(t) ? t : 0;
+  };
+  function sleepCountdownText() {
+    const ends = sleepEndsAt();
+    if (!ends) return "";
+    const handle = safeLabel(room.sleep_timer_set_by_name);
+    const left = ends - Date.now();
+    if (left > 0) return String(SLEEP.countdownText ?? "")
+      .replace("{time}", fmt(left / 1000)).replace("{handle}", handle);
+    return room.sleep_timer_set_by === user.id ? ""
+      : String(SLEEP.endedText ?? "").replace("{handle}", handle);
+  }
+  function updateSleepTimer() {
+    const el = root.querySelector("[data-sleep-countdown]");
+    if (el) {
+      const text = sleepCountdownText();
+      if (el.textContent !== text) el.textContent = text;
+    }
+    void maybeFireSleepTimer();
+  }
+  async function writeSleepTimer(minutes) {
+    if (!room) return false;
+    const code = room.code;
+    const patch = minutes ? {
+      sleep_timer_ends_at: new Date(Date.now() + minutes * SLEEP.minuteMs).toISOString(),
+      sleep_timer_set_by: user.id,
+      sleep_timer_set_by_name: identityHandle,
+      sleep_timer_minutes: minutes,
+    } : {
+      sleep_timer_ends_at: null, sleep_timer_set_by: null,
+      sleep_timer_set_by_name: null, sleep_timer_minutes: null,
+    };
+    // Direct update, not setState: a timer change must not touch
+    // state_updated_at/position, or expectedPosition would jump.
+    const { data, error } = await supabase.from(TABLES.listeningRooms)
+      .update(patch).eq("code", code).select().single();
+    if (room?.code !== code) return false;
+    if (error) { setStatus(SLEEP.failedText); return false; }
+    room = data; saveRoomSnapshot(); renderRoomState();
+    return true;
+  }
+  async function setSleepTimer(minutes) {
+    if (!room?.track_url || !sleepTimerEnabled || sleepTimerBusy) return;
+    sleepTimerBusy = true;
+    try {
+      if (!await writeSleepTimer(minutes)) return;
+      if (minutes) {
+        if (RPCS.recordJamSleepTimer)
+          void supabase.rpc(RPCS.recordJamSleepTimer,
+            { p_room_code: room.code, p_minutes: minutes });
+        setStatus(String(SLEEP.setText ?? "").replace("{minutes}", String(minutes)));
+      } else setStatus(SLEEP.cancelledText);
+    } finally { sleepTimerBusy = false; }
+  }
+  async function maybeFireSleepTimer() {
+    const ends = sleepEndsAt();
+    if (!ends || !sleepTimerEnabled || sleepTimerBusy
+      || room?.sleep_timer_set_by !== user.id) return;
+    const left = ends - Date.now();
+    if (left > 0) return;
+    const key = `${room.code}|${room.sleep_timer_ends_at}`;
+    if (sleepTimerHandledKey === key) return;
+    sleepTimerHandledKey = key;
+    sleepTimerBusy = true;
+    try {
+      // Deadline crossed while away: clear it, do not pause a
+      // room that has been playing on without the setter.
+      if (-left > SLEEP.graceMs) {
+        if (await writeSleepTimer(null)) setStatus(SLEEP.staleText);
+        return;
+      }
+      const ok = await setState({ is_playing: false,
+        position_seconds: expectedPosition(),
+        sleep_timer_ends_at: null, sleep_timer_set_by: null,
+        sleep_timer_set_by_name: null, sleep_timer_minutes: null });
+      if (ok) setStatus(SLEEP.pausedText);
+    } finally { sleepTimerBusy = false; }
   }
 
   async function togglePlay() {
