@@ -159,6 +159,12 @@ button.message-reaction { cursor: pointer; }
 /* Pinned strip at the top of the thread: plain rows, no bubbles. */
 .pinned-bar { display: grid; gap:var(--space-1); padding:var(--space-2) 0; border-bottom: var(--border-width) solid var(--line); }
 .pinned-bar[hidden] { display: none; }
+/* Starred list in the inbox sidebar: plain-text toggle, pinned rows. */
+.starred-toggle { display: block; margin:0 var(--space-2) calc(var(--size-9) * var(--spacing-scale)); padding:0; border: 0; background: var(--brand-clear); color: var(--muted); font: var(--weight-extrabold) var(--text-xs) var(--font-sans); letter-spacing: var(--tracking-p0-45); text-transform: uppercase; cursor: pointer; }
+.starred-toggle[hidden] { display: none; }
+.starred-toggle:hover,.starred-toggle:focus-visible,.starred-toggle[aria-expanded="true"] { color: var(--accent); outline: none; }
+.starred-list { margin:0 var(--space-2) calc(var(--size-9) * var(--spacing-scale)); }
+.starred-empty { margin:0; color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-1-6); }
 .pinned-bar-label { color: var(--muted); font-size: var(--text-xs); font-weight: var(--weight-extrabold); letter-spacing: var(--tracking-p0-45); text-transform: uppercase; }
 .pinned-item { display: flex; min-width: 0; align-items: center; gap:var(--space-2); }
 .pinned-jump { display: flex; min-width: 0; flex: 1 1 auto; align-items: baseline; gap:var(--space-2); padding:0; border: 0; background: var(--brand-clear); color: var(--ink); font: var(--text-sm) var(--font-sans); text-align: left; cursor: pointer; }

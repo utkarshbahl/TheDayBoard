@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-clubsinterest389";
-import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-clubsinterest389";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-starred390";
+import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-starred390";
 import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-clubsinterest389";
-import { ensureUsername } from "./username-gate.js?v=20261225-clubsinterest389";
-import { initMessageCalls } from "./message-calls.js?v=20261225-clubsinterest389";
-import { debounce, fetchAllRows } from "./helpers.js?v=20261225-clubsinterest389";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-starred390";
+import { ensureUsername } from "./username-gate.js?v=20261225-starred390";
+import { initMessageCalls } from "./message-calls.js?v=20261225-starred390";
+import { debounce, fetchAllRows } from "./helpers.js?v=20261225-starred390";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -35,6 +35,8 @@ if (list) {
   const threadSearchCount = document.querySelector("#threadSearchCount");
   const threadSearchOlder = document.querySelector("#threadSearchOlder");
   const threadSearchNewer = document.querySelector("#threadSearchNewer");
+  const starredToggle = document.querySelector("#starredToggle");
+  const starredList = document.querySelector("#starredList");
   const attachmentInput = document.querySelector("#messageAttachment");
   const attachmentName = document.querySelector("#attachmentName");
   let renderedConversationId = null;
@@ -75,6 +77,11 @@ if (list) {
   let threadSearchIndex = -1;
   let threadSearchCountedKey = "";
   let threadSearchSeq = 0;
+  // Own starred messages only (newest first) + a pending jump when
+  // opening another conversation from the Starred list.
+  let starredMessages = [];
+  let starredOpen = false;
+  let pendingStarredJump = null;
   const attachmentDrafts = new Map();
   const signedAttachmentUrls = new Map();
   const preloadedImages = new Map();
@@ -365,6 +372,7 @@ if (list) {
     const attachLabel = document.querySelector(".attachment-button");
     if (attachLabel) attachLabel.hidden = messageFeatures.attachments === false;
     syncThreadSearchBar();
+    syncStarredToggle();
   };
   conversationSearch?.addEventListener("input", applyConversationFilters);
   conversationFilter?.addEventListener("change", applyConversationFilters);
@@ -706,9 +714,10 @@ if (list) {
   const reactionSignature = (messageId) => (messageReactions.get(String(messageId)) || [])
     .map((reaction) => `${reaction.user_id}:${reaction.emoji}`).sort().join(",");
   const isMessagePinned = (messageId) => pinnedMessages.some((pin) => String(pin.message_id) === String(messageId));
+  const isMessageStarred = (messageId) => starredMessages.some((star) => String(star.message_id) === String(messageId));
   const bubbleSourceState = (message) => {
     const attachmentState = (message.attachments || []).map((file) => file.attachment_path).join(",") || message.attachment_path || "";
-    return `${message.body}|${message.edited_at || ""}|${message.deleted_at || ""}|${attachmentState}|${reactionSignature(message.id)}|${isMessagePinned(message.id) ? "pinned" : ""}`;
+    return `${message.body}|${message.edited_at || ""}|${message.deleted_at || ""}|${attachmentState}|${reactionSignature(message.id)}|${isMessagePinned(message.id) ? "pinned" : ""}|${isMessageStarred(message.id) ? "starred" : ""}`;
   };
   const peerLabel = () => identityLabel(conversations.find((item) => item.conversation_id === currentId));
   const renderReactionRow = (article, message) => {
@@ -807,15 +816,15 @@ if (list) {
       button.classList.toggle("is-active", pinned);
     });
   };
-  const jumpToPinnedMessage = async (messageId) => {
+  const jumpToPinnedMessage = async (messageId, notLoadedLabel = MESSAGES.labels.pinnedNotLoaded, maxAttempts = MESSAGES.pinnedJumpLoadAttempts) => {
     let bubble = thread.querySelector(`[data-message-id="${messageId}"]`);
     let attempts = 0;
-    while (!bubble && hasOlderMessages && attempts < MESSAGES.pinnedJumpLoadAttempts) {
+    while (!bubble && hasOlderMessages && attempts < maxAttempts) {
       attempts += 1;
       await loadOlderMessages();
       bubble = thread.querySelector(`[data-message-id="${messageId}"]`);
     }
-    if (!bubble) { status.textContent = MESSAGES.labels.pinnedNotLoaded; return; }
+    if (!bubble) { status.textContent = notLoadedLabel; return; }
     bubble.scrollIntoView({ block: "center", behavior: "smooth" });
     bubble.classList.add("is-pinned-flash");
     window.setTimeout(() => bubble.classList.remove("is-pinned-flash"), MESSAGES.pinnedFlashMs);
@@ -851,6 +860,115 @@ if (list) {
       return item;
     }));
   };
+  const syncStarButtons = () => {
+    thread.querySelectorAll("[data-star-message-id]").forEach((button) => {
+      const starred = isMessageStarred(button.dataset.starMessageId);
+      const label = starred ? MESSAGES.starred.labels.unstar : MESSAGES.starred.labels.star;
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      button.setAttribute("aria-pressed", String(starred));
+      button.classList.toggle("is-active", starred);
+    });
+  };
+  const syncStarredToggle = () => {
+    if (!starredToggle) return;
+    starredToggle.textContent = MESSAGES.starred.labels.toggle;
+    starredToggle.hidden = messageFeatures.starred === false && !starredMessages.length;
+    starredToggle.setAttribute("aria-expanded", String(starredOpen && !starredToggle.hidden));
+    if (starredList) starredList.hidden = !starredOpen || starredToggle.hidden;
+  };
+  const renderStarredList = () => {
+    syncStarButtons();
+    syncStarredToggle();
+    if (!starredList || starredList.hidden) return;
+    if (!starredMessages.length) {
+      const empty = document.createElement("p");
+      empty.className = "starred-empty";
+      empty.textContent = MESSAGES.starred.labels.empty;
+      starredList.replaceChildren(empty);
+      return;
+    }
+    starredList.replaceChildren(...starredMessages.map((star) => {
+      const item = document.createElement("span");
+      item.className = "pinned-item";
+      const jump = document.createElement("button");
+      jump.type = "button";
+      jump.className = "pinned-jump";
+      const sender = document.createElement("strong");
+      const conversation = conversations.find((entry) => entry.conversation_id === star.conversation_id);
+      sender.textContent = star.message.sender_id === session.user.id
+        ? MESSAGES.labels.pinnedByYou : identityLabel(conversation);
+      const text = document.createElement("span");
+      text.textContent = star.message.body;
+      jump.append(sender, text);
+      jump.addEventListener("click", () => void jumpToStarredMessage(star));
+      const unstar = document.createElement("button");
+      unstar.type = "button";
+      unstar.className = "pinned-unpin";
+      unstar.textContent = "×";
+      unstar.title = MESSAGES.starred.labels.unstar;
+      unstar.setAttribute("aria-label", MESSAGES.starred.labels.unstar);
+      unstar.addEventListener("click", () => void toggleStar(star.message, star.conversation_id));
+      item.append(jump, unstar);
+      return item;
+    }));
+  };
+  const loadStarredMessages = async () => {
+    const { data: stars, error } = await fetchAllRows((from, to) => supabase
+      .from(TABLES.directMessageStars)
+      .select("message_id,conversation_id,created_at")
+      .eq("user_id", session.user.id)
+      .order("created_at", { ascending: false })
+      .range(from, to));
+    if (error) { console.error("Starred messages could not be loaded.", error); return; }
+    if (!stars?.length) { starredMessages = []; renderStarredList(); return; }
+    const cutoff = new Date(Date.now() - messageRetentionDays * 86400000).toISOString();
+    const { data: rows, error: messageError } = await fetchAllRows((from, to) => supabase
+      .from(TABLES.directMessages)
+      .select("id,sender_id,body,created_at,deleted_at")
+      .in("id", stars.map((star) => star.message_id))
+      .gte("created_at", cutoff)
+      .range(from, to));
+    if (messageError) { console.error("Starred message text could not be loaded.", messageError); return; }
+    const byId = new Map((rows || []).map((row) => [String(row.id), row]));
+    starredMessages = stars
+      .map((star) => ({ ...star, message: byId.get(String(star.message_id)) }))
+      .filter((star) => star.message && !star.message.deleted_at);
+    renderStarredList();
+  };
+  const toggleStar = async (message, conversationId = currentId) => {
+    if (!conversationId || message.deleted_at) return;
+    const starred = isMessageStarred(message.id);
+    if (!starred && messageFeatures.starred === false) return;
+    const { error } = starred
+      ? await supabase.from(TABLES.directMessageStars).delete()
+        .eq("user_id", session.user.id).eq("message_id", message.id)
+      : await supabase.from(TABLES.directMessageStars).insert({
+        user_id: session.user.id, message_id: message.id, conversation_id: conversationId,
+      });
+    if (error) {
+      status.textContent = starred ? MESSAGES.starred.labels.unstarFailed : MESSAGES.starred.labels.failed;
+      return;
+    }
+    await loadStarredMessages();
+    const bubble = thread.querySelector(`[data-message-id="${message.id}"]`);
+    if (bubble) bubble.dataset.sourceState = bubbleSourceState(message);
+  };
+  const jumpToStarredMessage = async (star) => {
+    if (star.conversation_id === currentId) {
+      await jumpToPinnedMessage(star.message_id, MESSAGES.starred.labels.notLoaded, MESSAGES.starred.jumpLoadAttempts);
+      return;
+    }
+    const row = [...list.children].find((item) => item.dataset.conversationId === star.conversation_id);
+    const open = row?.querySelector(".conversation-open");
+    if (!open) { status.textContent = MESSAGES.starred.labels.notLoaded; return; }
+    pendingStarredJump = star.message_id;
+    open.click();
+  };
+  if (starredToggle) starredToggle.addEventListener("click", () => {
+    starredOpen = !starredOpen;
+    renderStarredList();
+  });
   const syncThreadSearchBar = () => {
     if (!threadSearchBar) return;
     threadSearchBar.hidden = !currentId || messageFeatures.threadSearch === false;
@@ -1065,6 +1183,7 @@ if (list) {
         pencil: icon('<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>'),
         smile: icon('<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>'),
         pin: icon('<path d="M12 17v5"/><path d="M9 10.8a2 2 0 0 1-1.1 1.8L5 14h14l-2.9-1.4A2 2 0 0 1 15 10.8V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/>'),
+        star: icon('<path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.8Z"/>'),
       };
       let hideActionsTimer = null;
       // One pill at a time: sweeping the mouse/tapping down the chat
@@ -1131,6 +1250,16 @@ if (list) {
         pinButton.dataset.pinMessageId = String(message.id);
         pinButton.setAttribute("aria-pressed", String(isMessagePinned(message.id)));
         pinButton.classList.toggle("is-active", isMessagePinned(message.id));
+      }
+      if (messageFeatures.starred !== false || isMessageStarred(message.id)) {
+        const starButton = actionButton(
+          isMessageStarred(message.id) ? MESSAGES.starred.labels.unstar : MESSAGES.starred.labels.star,
+          icons.star,
+          () => { void toggleStar(message); scheduleHideActions(true); },
+        );
+        starButton.dataset.starMessageId = String(message.id);
+        starButton.setAttribute("aria-pressed", String(isMessageStarred(message.id)));
+        starButton.classList.toggle("is-active", isMessageStarred(message.id));
       }
       if (messageFeatures.replies !== false) actionButton("Reply", icons.reply, () => {
         replyToId = message.id;
@@ -1589,6 +1718,10 @@ if (list) {
       renderedConversationId = conversationId;
       renderPinnedBar();
       thread.scrollTop = thread.scrollHeight;
+      if (pendingStarredJump !== null) {
+        const jumpId = pendingStarredJump; pendingStarredJump = null;
+        void jumpToPinnedMessage(jumpId, MESSAGES.starred.labels.notLoaded, MESSAGES.starred.jumpLoadAttempts);
+      }
       syncOlderButtonVisibility();
       if (jumpButton) jumpButton.hidden = true;
       return;
@@ -1639,13 +1772,17 @@ if (list) {
     });
     const addedCallLog = syncCallLogs(callLogs);
     renderPinnedBar();
+    if (pendingStarredJump !== null) {
+      const jumpId = pendingStarredJump; pendingStarredJump = null;
+      void jumpToPinnedMessage(jumpId, MESSAGES.starred.labels.notLoaded, MESSAGES.starred.jumpLoadAttempts);
+    }
     if ((addedMessage || addedCallLog) && wasAtBottom) thread.scrollTop = thread.scrollHeight;
     else if ((addedMessage || addedCallLog) && jumpButton) jumpButton.hidden = false;
   };
   if (!session) {
     status.textContent = "Loading…"; // nav guard handles signed-out -> /signin
   } else {
-    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled, SITE_SETTING_KEYS.privateMessageReactionsEnabled, SITE_SETTING_KEYS.privateMessagePinnedEnabled, SITE_SETTING_KEYS.privateMessageThreadSearchEnabled]);
+    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled, SITE_SETTING_KEYS.privateMessageReactionsEnabled, SITE_SETTING_KEYS.privateMessagePinnedEnabled, SITE_SETTING_KEYS.privateMessageThreadSearchEnabled, SITE_SETTING_KEYS.privateMessageStarredEnabled]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
     const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
     messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || MESSAGES.defaults.retentionDays);
@@ -1669,6 +1806,7 @@ if (list) {
       reactions: messageSettings.private_message_reactions_enabled !== "false",
       pinned: messageSettings.private_message_pinned_enabled !== "false",
       threadSearch: messageSettings.private_message_thread_search_enabled !== "false",
+      starred: messageSettings.private_message_starred_enabled !== "false",
     };
     attachmentUrlTtlSeconds = Math.max(MESSAGES.defaults.attachmentUrlTtlMinSeconds, Math.min(MESSAGES.defaults.attachmentUrlTtlMaxSeconds, Number(messageSettings.private_message_attachment_url_ttl_seconds) || MESSAGES.defaults.attachmentUrlTtlSeconds));
     const maxAttachmentBytes = Number(messageSettings.private_message_attachment_max_bytes) || MESSAGES.defaults.attachmentMaxBytes;
@@ -1883,7 +2021,9 @@ if (list) {
       event.preventDefault();
       if (body.value.trim() || selectedAttachments.length) form.requestSubmit();
     });
+    await loadStarredMessages();
     await loadConversations();
+    renderStarredList();
     if (currentId) restoreConversationDraft(currentId);
     if (currentId && document.visibilityState === "visible") void markConversationRead(currentId);
     const messageChannel = supabase

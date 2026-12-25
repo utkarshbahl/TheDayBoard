@@ -10,6 +10,7 @@ export const TABLES = {
   directMessageAttachments: "direct_message_attachments",
   directMessageReactions: "direct_message_reactions",
   directMessagePins: "direct_message_pins",
+  directMessageStars: "direct_message_stars",
   directConversationPreferences: "direct_conversation_preferences",
   directCalls: "direct_calls",
   directCallSignals: "direct_call_signals",
@@ -81,6 +82,7 @@ export const RPCS = {
   adminMessageReactionPinStats: "admin_message_reaction_pin_stats",
   recordMessageThreadSearch: "record_message_thread_search",
   adminMessageThreadSearchStats: "admin_message_thread_search_stats",
+  adminMessageStarredStats: "admin_message_starred_stats",
   adminDirectCallStats: "admin_direct_call_stats",
   recordCallCaptionUse: "record_call_caption_use",
   adminCallCaptionStats: "admin_call_caption_stats",
@@ -349,6 +351,7 @@ export const SITE_SETTING_KEYS = {
   privateMessageReactionsEnabled: "private_message_reactions_enabled",
   privateMessagePinnedEnabled: "private_message_pinned_enabled",
   privateMessageThreadSearchEnabled: "private_message_thread_search_enabled",
+  privateMessageStarredEnabled: "private_message_starred_enabled",
   privateMessageRetentionDays: "private_message_retention_days",
   privateMessagesEnabled: "private_messages_enabled",
   operationalRetentionEnabled: "operational_retention_enabled",
@@ -999,6 +1002,31 @@ export const MESSAGES = {
     adminStats: [
       ["threadSearchesTotal", "Chat searches"],
       ["threadSearchesToday", "Chat searches today"],
+    ],
+  },
+  // Starred messages: star any message for yourself only (own-only
+  // rows, the other person never sees them), then jump back to it
+  // from the Starred list in the inbox. Copy lives here; the list
+  // reuses the pinned-bar rows and the action pill gains one icon.
+  starred: {
+    jumpLoadAttempts: 40,
+    labels: {
+      star: "Star message",
+      unstar: "Unstar message",
+      toggle: "Starred",
+      empty: "No starred messages yet. Star a message and it will show up here.",
+      failed: "Message could not be starred. Please try again.",
+      unstarFailed: "Message could not be unstarred. Please try again.",
+      notLoaded: "That starred message could not be loaded. Load older messages and try again.",
+      adminToggle: "Starred messages",
+      adminTitle: "Allow starring messages",
+      adminDetail: "Star a message for yourself only and jump back to it from the Starred list. Existing stars stay visible and can still be removed when turned off.",
+    },
+    adminStats: [
+      ["starredTotal", "Messages starred"],
+      ["starredToday", "Starred today"],
+      ["starredNow", "Starred now"],
+      ["starredUsers", "People with stars"],
     ],
   },
   labels: {
