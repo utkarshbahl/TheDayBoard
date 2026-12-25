@@ -347,12 +347,22 @@ module.exports = async function push(req, res) {
       const profiles = await db(`user_profiles?id=eq.${user.id}&select=display_name,username,email`);
       const sender = profiles?.[0];
       const senderName = String(sender?.display_name || sender?.username || sender?.email?.split("@")[0] || "Someone").slice(0, 60);
-      const conversations = await db(`direct_conversations?id=eq.${message.conversation_id}&select=id,user_one,user_two`);
+      const conversations = await db(`direct_conversations?id=eq.${message.conversation_id}&select=id,user_one,user_two,kind,group_name`);
       const conversation = conversations?.[0];
-      if (!conversation || ![conversation.user_one, conversation.user_two].includes(user.id)) return respond(res, 403, { error: "You cannot notify this conversation." });
-      const recipient = conversation.user_one === user.id ? conversation.user_two : conversation.user_one;
-      const prefs = await db(`direct_conversation_preferences?conversation_id=eq.${conversation.id}&user_id=eq.${recipient}&select=is_muted,is_archived`);
-      if (prefs?.[0]?.is_muted || prefs?.[0]?.is_archived) return respond(res, 200, { ok: true, sent: 0, muted: true });
+      let recipients = [];
+      if (conversation?.kind === "group") {
+        const members = await db(`conversation_members?conversation_id=eq.${conversation.id}&select=user_id`);
+        const memberIds = (members || []).map((member) => member.user_id);
+        if (!memberIds.includes(user.id)) return respond(res, 403, { error: "You cannot notify this conversation." });
+        recipients = memberIds.filter((memberId) => memberId !== user.id);
+      } else {
+        if (!conversation || ![conversation.user_one, conversation.user_two].includes(user.id)) return respond(res, 403, { error: "You cannot notify this conversation." });
+        recipients = [conversation.user_one === user.id ? conversation.user_two : conversation.user_one];
+      }
+      const prefs = await db(`direct_conversation_preferences?conversation_id=eq.${conversation.id}&select=user_id,is_muted,is_archived`);
+      const silenced = new Set((prefs || []).filter((pref) => pref.is_muted || pref.is_archived).map((pref) => pref.user_id));
+      recipients = recipients.filter((recipient) => !silenced.has(recipient));
+      if (!recipients.length) return respond(res, 200, { ok: true, sent: 0, muted: true });
       // One-time claim: replaying this action must not re-push.
       const claimed = await db(`direct_messages?id=eq.${message.id}&push_claimed_at=is.null`, {
         method: "PATCH",
@@ -360,10 +370,14 @@ module.exports = async function push(req, res) {
         body: JSON.stringify({ push_claimed_at: new Date().toISOString() }),
       });
       if (!claimed?.length) return respond(res, 200, { ok: true, sent: 0, duplicate: true });
-      const rows = await subscriptionsForUsers([recipient]);
+      const rows = await subscriptionsForUsers(recipients);
+      const isGroupMessage = conversation.kind === "group";
+      const senderHandle = sender?.username ? `@${sender.username}` : senderName;
       const delivered = await sendToRows(rows, {
-        title: senderName,
-        body: String(message.body && message.body !== "Message deleted" ? message.body : "You have a new message.").slice(0, PUSH.maxBodyLength),
+        title: isGroupMessage ? String(conversation.group_name || "Group chat").slice(0, 60) : senderName,
+        body: String(message.body && message.body !== "Message deleted"
+          ? (isGroupMessage ? `${senderHandle}: ${message.body}` : message.body)
+          : "You have a new message.").slice(0, PUSH.maxBodyLength),
         url: `/people?c=${encodeURIComponent(conversation.id)}`,
         tag: `message-${message.id}`,
         type: "message",

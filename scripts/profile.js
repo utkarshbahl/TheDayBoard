@@ -5,9 +5,9 @@ import {
   cachedSiteWallpaperTheme,
   loadSiteCustomisation,
   normalizePersonalWallpaperTheme,
-} from "./site-customisation.js?v=20261225-jammyhist395";
+} from "./site-customisation.js?v=20261225-groupchats396";
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-jammyhist395";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-groupchats396";
 import {
   clearCachedProfile,
   getInitials,
@@ -20,7 +20,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261225-jammyhist395";
+} from "./profile-utils.js?v=20261225-groupchats396";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;

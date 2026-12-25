@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-jammyhist395";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-jammyhist395";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-jammyhist395";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-groupchats396";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-groupchats396";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-groupchats396";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-jammyhist395";
+} from "./site-sections.js?v=20261225-groupchats396";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-jammyhist395";
-import "./brand.js?v=20261225-jammyhist395";
-import "./ui-polish.js?v=20261225-jammyhist395";
-import "./traffic.js?v=20261225-jammyhist395";
+} from "./profile-utils.js?v=20261225-groupchats396";
+import "./brand.js?v=20261225-groupchats396";
+import "./ui-polish.js?v=20261225-groupchats396";
+import "./traffic.js?v=20261225-groupchats396";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-jammyhist395";
-import { fetchAllRows } from "./helpers.js?v=20261225-jammyhist395";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-jammyhist395";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-groupchats396";
+import { fetchAllRows } from "./helpers.js?v=20261225-groupchats396";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-groupchats396";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -3517,6 +3517,8 @@ function createSettingsPanel() {
           <label class="settings-toggle-card"><input id="messageForwardEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageForwardEnabledSetting">${MESSAGES.forward.labels.adminToggle}</button><span><strong>${MESSAGES.forward.labels.adminTitle}</strong><small>${MESSAGES.forward.labels.adminDetail}</small></span></label>
           <div id="messageStarredStats" class="admin-span-all"></div>
           <div id="messageForwardStats" class="admin-span-all"></div>
+          <label class="settings-toggle-card"><input id="messageGroupsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageGroupsEnabledSetting">${MESSAGES.groups.labels.adminToggle}</button><span><strong>${MESSAGES.groups.labels.adminTitle}</strong><small>${MESSAGES.groups.labels.adminDetail}</small></span></label>
+          <div id="messageGroupStats" class="admin-span-all"></div>
         </div>
       </section>
 
@@ -3830,6 +3832,7 @@ async function loadSettings() {
       SITE_SETTING_KEYS.privateMessageThreadSearchEnabled,
       SITE_SETTING_KEYS.privateMessageStarredEnabled,
       SITE_SETTING_KEYS.privateMessageForwardEnabled,
+      SITE_SETTING_KEYS.privateMessageGroupsEnabled,
       SITE_SETTING_KEYS.pushNotificationsEnabled,
       SITE_SETTING_KEYS.announcementText,
       SITE_SETTING_KEYS.announcementVisible,
@@ -3869,6 +3872,7 @@ async function loadSettings() {
   byId("messageThreadSearchEnabledSetting").checked = values.private_message_thread_search_enabled !== "false";
   byId("messageStarredEnabledSetting").checked = values.private_message_starred_enabled !== "false";
   byId("messageForwardEnabledSetting").checked = values.private_message_forward_enabled !== "false";
+  byId("messageGroupsEnabledSetting").checked = values.private_message_groups_enabled !== "false";
   byId("pushNotificationsEnabledSetting").checked = values.push_notifications_enabled !== "false";
   byId("androidApkUrlSetting").value = values.android_apk_url || "";
   byId("announcementTextSetting").value = values.announcement_text || "";
@@ -3913,6 +3917,13 @@ async function loadSettings() {
     forwardHost.innerHTML = forwardStats.error || !forwardStats.data
       ? ""
       : statCards(MESSAGES.forward.adminStats.map(([key, label]) => [label, forwardStats.data[key] ?? 0]));
+  }
+  const groupStats = await supabase.rpc(RPCS.adminMessageGroupStats);
+  const groupHost = byId("messageGroupStats");
+  if (groupHost) {
+    groupHost.innerHTML = groupStats.error || !groupStats.data
+      ? ""
+      : statCards(MESSAGES.groups.adminStats.map(([key, label]) => [label, groupStats.data[key] ?? 0]));
   }
   void runHealthCheck();
 }
@@ -3972,6 +3983,7 @@ async function saveSettings(event) {
     { key: SITE_SETTING_KEYS.privateMessageThreadSearchEnabled, value: String(byId("messageThreadSearchEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageStarredEnabled, value: String(byId("messageStarredEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageForwardEnabled, value: String(byId("messageForwardEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.privateMessageGroupsEnabled, value: String(byId("messageGroupsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.pushNotificationsEnabled, value: String(byId("pushNotificationsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.androidApkUrl, value: byId("androidApkUrlSetting").value.trim() },
     { key: SITE_SETTING_KEYS.announcementText, value: byId("announcementTextSetting").value.trim() },
