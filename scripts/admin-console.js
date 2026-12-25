@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-sleeptimer392";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-sleeptimer392";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-sleeptimer392";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-clubsprivate393";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-clubsprivate393";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-clubsprivate393";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-sleeptimer392";
+} from "./site-sections.js?v=20261225-clubsprivate393";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-sleeptimer392";
-import "./brand.js?v=20261225-sleeptimer392";
-import "./ui-polish.js?v=20261225-sleeptimer392";
-import "./traffic.js?v=20261225-sleeptimer392";
+} from "./profile-utils.js?v=20261225-clubsprivate393";
+import "./brand.js?v=20261225-clubsprivate393";
+import "./ui-polish.js?v=20261225-clubsprivate393";
+import "./traffic.js?v=20261225-clubsprivate393";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-sleeptimer392";
-import { fetchAllRows } from "./helpers.js?v=20261225-sleeptimer392";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-sleeptimer392";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-clubsprivate393";
+import { fetchAllRows } from "./helpers.js?v=20261225-clubsprivate393";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-clubsprivate393";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -2158,7 +2158,7 @@ function createClubsPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">CLUB DIRECTORY</p>
       <h2>Clubs control</h2>
-      <p>Share-link button and I\u2019m interested toggle with live count on each club card; shared links open the Clubs page scrolled to that club.</p>
+      <p>Share-link button and I\u2019m interested toggle on each club card (interest counts stay in Admin stats only, never public); shared links open the Clubs page scrolled to that club.</p>
     </div>
     <label class="settings-toggle-card"><input id="clubsShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="clubsShareSetting">${CLUBS_SHARE.adminToggleLabel}</button><span><strong>${CLUBS_SHARE.adminToggleTitle}</strong><small>${CLUBS_SHARE.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="clubsShareStatus" role="status"></p>

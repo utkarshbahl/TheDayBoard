@@ -12,9 +12,7 @@ let shareEnabled = true;
 let interestEnabled = true;
 let interestLoaded = false;
 let interestUserId = null;
-let interestCounts = {};
 let myInterest = new Set();
-let interestChannel = null;
 let activeCategory = "all";
 const sharedClubSlug = new URLSearchParams(window.location.search).get(SHARE.queryParam);
 let sharedClubShown = false;
@@ -42,17 +40,14 @@ function buildClubShareText(club, origin) {
 }
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[ch]);
 
-function formatInterestCount(total) {
-  return total === 1 ? INTEREST.countOneLabel
-    : INTEREST.countLabel.replace("{count}", String(total));
-}
-
 function card(club) {
   const [type, name, focus, description] = club;
   const slug = clubSlug(name);
   const mine = myInterest.has(slug);
-  const interest = interestEnabled && interestLoaded
-    ? `<div class="club-interest-row">${interestUserId ? `<button type="button" class="club-interest-btn" data-club-interest="${escapeHtml(slug)}" aria-pressed="${mine}">${mine ? INTEREST.activeLabel : INTEREST.buttonLabel}</button>` : ""}<span class="club-interest-count">${formatInterestCount(interestCounts[slug] || 0)}</span></div>`
+  // Own toggle only: how many people are interested is never shown
+  // publicly (Admin stats only), so signed-out cards show nothing here.
+  const interest = interestEnabled && interestLoaded && interestUserId
+    ? `<div class="club-interest-row"><button type="button" class="club-interest-btn" data-club-interest="${escapeHtml(slug)}" aria-pressed="${mine}">${mine ? INTEREST.activeLabel : INTEREST.buttonLabel}</button></div>`
     : "";
   return `<article class="club-card${slug === sharedClubSlug ? " is-shared-target" : ""}" data-club-slug="${escapeHtml(slug)}"><span class="club-card-category">${labels[type]}</span><h2>${name}</h2><p>${description}</p><p class="club-card-focus">${focus}</p>${interest}${shareEnabled ? `<button type="button" class="club-share-btn" data-club-share="${escapeHtml(slug)}">${SHARE.buttonLabel}</button>` : ""}</article>`;
 }
@@ -94,9 +89,8 @@ async function loadSupabase() {
 }
 
 async function refreshInterest(supabase) {
-  const { data, error } = await supabase.rpc(RPCS.clubInterestCounts);
+  const { data, error } = await supabase.rpc(RPCS.clubMyInterests);
   if (error || !data) return false;
-  interestCounts = data.counts || {};
   myInterest = new Set(Array.isArray(data.mine) ? data.mine : []);
   interestLoaded = true;
   render(activeCategory);
@@ -120,8 +114,6 @@ directory.addEventListener("click", async (event) => {
       const { error } = await query;
       if (error) throw error;
       await refreshInterest(supabase);
-      // Tell other open Clubs pages to refresh their counts live.
-      void interestChannel?.send({ type: "broadcast", event: INTEREST.event, payload: { slug } });
     } catch {
       interestButton.disabled = false;
       interestButton.textContent = INTEREST.failedLabel;
@@ -165,8 +157,8 @@ directory.addEventListener("click", async (event) => {
 
 render("all");
 
-// Honour the Admin toggles (default on) and load interest state:
-// signed-in users get the toggle, everyone sees the live count.
+// Honour the Admin toggles (default on) and load own interest state:
+// signed-in users get their toggle; no count is fetched or shown.
 void loadSupabase()
   .then(async (supabase) => {
     const [settings, session] = await Promise.all([
@@ -181,11 +173,7 @@ void loadSupabase()
       if (row.key === SITE_SETTING_KEYS.clubsInterestEnabled) interestEnabled = false;
     }
     interestUserId = session.data?.session?.user?.id || null;
-    if (interestEnabled) {
-      interestChannel = supabase.channel(INTEREST.channel)
-        .on("broadcast", { event: INTEREST.event },
-          () => { void refreshInterest(supabase); })
-        .subscribe();
+    if (interestEnabled && interestUserId) {
       await refreshInterest(supabase);
     }
     render(activeCategory);

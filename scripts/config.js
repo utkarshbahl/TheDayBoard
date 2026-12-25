@@ -73,7 +73,7 @@ export const RPCS = {
   adminLaundryShareStats: "admin_laundry_share_stats",
   recordClubsShare: "record_clubs_share",
   adminClubsShareStats: "admin_clubs_share_stats",
-  clubInterestCounts: "club_interest_counts",
+  clubMyInterests: "club_my_interests",
   adminClubsInterestStats: "admin_clubs_interest_stats",
   recordSplitShare: "record_split_share",
   adminSplitShareStats: "admin_split_share_stats",
@@ -1659,27 +1659,24 @@ export const CLUBS_SHARE = {
 };
 
 // Clubs "I'm interested": plain-text toggle per club card for
-// signed-in users (signed-out see only the count, never a sign-in
-// prompt), with a live per-club count from club_interest_counts().
-// Rows are own-only; counts never expose who is interested. Copy
-// lives here, visuals in styles/styles.css (.club-interest-btn,
-// shared with .club-share-btn). Admin toggle key is
+// signed-in users only (signed-out see nothing, never a sign-in
+// prompt). How many people are interested is never shown publicly:
+// club_my_interests() returns only the caller's own marked slugs,
+// and counts live in Admin stats only. Copy lives here, visuals in
+// styles/styles.css (.club-interest-btn, shared with
+// .club-share-btn). Admin toggle key is
 // SITE_SETTING_KEYS.clubsInterestEnabled (default on); off hides
-// the toggle and count and blocks new marks (removing still works
+// the toggle and blocks new marks (removing still works
 // server-side, but the button is hidden).
 export const CLUBS_INTEREST = {
   buttonLabel: "I\u2019m interested",
   activeLabel: "Interested \u2713",
   busyLabel: "Saving\u2026",
   failedLabel: "Could not save",
-  countLabel: "{count} interested",
-  countOneLabel: "1 interested",
   feedbackMs: 2500,
-  channel: "clubs-interest-live",
-  event: "changed",
   adminToggleLabel: "Club interest",
   adminToggleTitle: "Club interest toggle",
-  adminToggleDetail: "I\u2019m interested toggle and live count on each club card for signed-in users; off hides both and blocks new marks.",
+  adminToggleDetail: "I\u2019m interested toggle on each club card for signed-in users; interest counts show only in Admin stats, never publicly. Off hides the toggle and blocks new marks.",
   adminOn: "Club interest on.",
   adminOff: "Club interest off.",
   adminSaveFailed: "Club interest setting could not save. Try again.",
