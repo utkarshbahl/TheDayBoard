@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-groupchats396";
-import { identityLabel } from "./profile-utils.js?v=20261225-groupchats396";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261225-groupchats396";
-import { fetchAllRows } from "./helpers.js?v=20261225-groupchats396";
+import { ensureUsername } from "./username-gate.js?v=20261225-playnext397";
+import { identityLabel } from "./profile-utils.js?v=20261225-playnext397";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261225-playnext397";
+import { fetchAllRows } from "./helpers.js?v=20261225-playnext397";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -190,7 +190,7 @@ async function init() {
   const SLEEP = LISTENING.sleepTimer ?? {};
   const MYHIST = LISTENING.myHistory ?? {};
   let liveRoomsEnabled = true, lyricsEnabled = true;
-  let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true, sleepTimerEnabled = true, myHistoryEnabled = true;
+  let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true, sleepTimerEnabled = true, myHistoryEnabled = true, queuePlayNextEnabled = true;
   let myHistory = [], myHistoryState = "loading", myHistoryHasMore = false, myHistoryBusy = false;
   let sleepTimerBusy = false, sleepTimerHandledKey = null;
   let publicRooms = [], publicRoomsState = "loading", publicRoomsSignature = null;
@@ -210,7 +210,8 @@ async function init() {
       SITE_SETTING_KEYS.jamQueueAgainEnabled,
       SITE_SETTING_KEYS.jamReplayEnabled,
       SITE_SETTING_KEYS.jamSleepTimerEnabled,
-      SITE_SETTING_KEYS.jamMyHistoryEnabled].filter(Boolean);
+      SITE_SETTING_KEYS.jamMyHistoryEnabled,
+      SITE_SETTING_KEYS.jamQueuePlayNextEnabled].filter(Boolean);
     if (!keys.length || settingsInFlight) return false;
     settingsInFlight = true;
     try {
@@ -226,10 +227,12 @@ async function init() {
       const nextReplay = values.get(SITE_SETTING_KEYS.jamReplayEnabled) !== "false";
       const nextSleep = values.get(SITE_SETTING_KEYS.jamSleepTimerEnabled) !== "false";
       const nextMyHistory = values.get(SITE_SETTING_KEYS.jamMyHistoryEnabled) !== "false";
+      const nextPlayNext = values.get(SITE_SETTING_KEYS.jamQueuePlayNextEnabled) !== "false";
       const changed = nextLive !== liveRoomsEnabled || nextLyrics !== lyricsEnabled
         || nextVoting !== queueVotingEnabled || nextDrag !== queueDragEnabled
         || nextAgain !== queueAgainEnabled || nextReplay !== replayEnabled
-        || nextSleep !== sleepTimerEnabled || nextMyHistory !== myHistoryEnabled;
+        || nextSleep !== sleepTimerEnabled || nextMyHistory !== myHistoryEnabled
+        || nextPlayNext !== queuePlayNextEnabled;
       liveRoomsEnabled = nextLive;
       lyricsEnabled = nextLyrics;
       queueVotingEnabled = nextVoting;
@@ -238,6 +241,7 @@ async function init() {
       replayEnabled = nextReplay;
       sleepTimerEnabled = nextSleep;
       myHistoryEnabled = nextMyHistory;
+      queuePlayNextEnabled = nextPlayNext;
       return changed;
     } finally { settingsInFlight = false; }
   }
@@ -1914,9 +1918,17 @@ async function init() {
     if (data) room = data;
   }
 
-  // Most-voted queued song plays next; queue order (drag / up-down)
+  // A Play next song (one per room) overrides voting for the next
+  // song only; after it plays, most-voted is next again. Otherwise
+  // most-voted queued song plays next; queue order (drag / up-down)
   // breaks ties, and with voting off or no votes it is queue order.
+  function designatedNextItem() {
+    return queuePlayNextEnabled
+      ? queue.find((item) => item.play_next_at) ?? null : null;
+  }
   function nextQueueItem() {
+    const designated = designatedNextItem();
+    if (designated) return designated;
     if (!queueVotingEnabled || !queueVotes.length) return queue[0] ?? null;
     let best = null, bestVotes = 0;
     for (const item of queue) {
@@ -1989,7 +2001,7 @@ async function init() {
     }
     const hint = root.querySelector("[data-queue-hint]");
     if (hint) {
-      hint.hidden = !(queue.length > 1 && (queueDragEnabled || queueVotingEnabled));
+      hint.hidden = !(queue.length > 1 && (queueDragEnabled || queueVotingEnabled || queuePlayNextEnabled));
       hint.textContent = LISTENING.queue.dragHint;
     }
     const el = root.querySelector("[data-queue]");
@@ -1998,11 +2010,15 @@ async function init() {
     el.innerHTML = queue.map((item, index) => {
       const votes = queueVotes.filter((v) => v.queue_id === item.id);
       const mine = votes.some((v) => v.user_id === user.id);
-      const playsNext = queueVotingEnabled && votes.length > 0 && nextItem?.id === item.id;
+      const designated = queuePlayNextEnabled && Boolean(item.play_next_at);
+      const playsNext = !designated && queueVotingEnabled && votes.length > 0 && nextItem?.id === item.id;
+      const designatedNote = designated
+        ? ` · ${esc(LISTENING.queue.playNext.designatedLabel)}${item.play_next_by_name ? ` · ${esc(LISTENING.queue.playNext.setByLabel)} ${esc(safeLabel(item.play_next_by_name))}` : ""}` : "";
       return `<li data-queue-item="${item.id}">
-      <span class="listen-queue-main">${queueDragEnabled && queue.length > 1 ? `<button type="button" class="listen-drag-handle" data-drag-queued="${item.id}" aria-label="${esc(LISTENING.queue.dragLabel)}">⠿</button>` : ""}${trackMetaHtml(item, `${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""} · added by ${esc(safeLabel(item.added_by_name))}${playsNext ? ` · ${esc(LISTENING.queue.playsNextLabel)}` : ""}`)}</span>
+      <span class="listen-queue-main">${queueDragEnabled && queue.length > 1 ? `<button type="button" class="listen-drag-handle" data-drag-queued="${item.id}" aria-label="${esc(LISTENING.queue.dragLabel)}">⠿</button>` : ""}${trackMetaHtml(item, `${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""} · added by ${esc(safeLabel(item.added_by_name))}${playsNext ? ` · ${esc(LISTENING.queue.playsNextLabel)}` : ""}${designatedNote}`)}</span>
       <span class="listen-queue-actions">
         ${queueVotingEnabled ? `<button type="button" class="listen-btn" data-vote-queued="${item.id}" aria-pressed="${mine}">${esc(LISTENING.queue.voteLabel)}${votes.length ? ` · ${votes.length}` : ""}</button>` : ""}
+        ${queuePlayNextEnabled && queue.length > 1 ? `<button type="button" class="listen-play-next" data-play-next-queued="${item.id}" aria-pressed="${designated}" ${designated ? "disabled" : ""}>${esc(designated ? LISTENING.queue.playNext.activeLabel : LISTENING.queue.playNext.label)}</button>` : ""}
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="-1" ${index === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
         <button type="button" class="listen-btn" data-move-queued="${item.id}" data-dir="1" ${index === queue.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
         <button type="button" class="listen-btn" data-play-queued="${item.id}">Play</button>
@@ -2012,6 +2028,10 @@ async function init() {
     el.querySelectorAll("[data-vote-queued]").forEach((btn) => btn.addEventListener("click", () => {
       btn.disabled = true;
       void toggleQueueVote(btn.dataset.voteQueued);
+    }));
+    el.querySelectorAll("[data-play-next-queued]").forEach((btn) => btn.addEventListener("click", () => {
+      btn.disabled = true;
+      void setQueuePlayNext(btn.dataset.playNextQueued);
     }));
     el.querySelectorAll("[data-drag-queued]").forEach((handle) =>
       handle.addEventListener("pointerdown", (event) => startQueueDrag(event, handle, el)));
@@ -2072,6 +2092,19 @@ async function init() {
     if (error && error.code !== "23505") setStatus(LISTENING.queue.voteFailedText);
     void touchActivity();
     await refreshQueueVotes();
+  }
+
+  async function setQueuePlayNext(queueId) {
+    if (!room || !queuePlayNextEnabled) return;
+    const { error } = await supabase.rpc(RPCS.jamQueuePlayNext,
+      { p_queue_id: queueId });
+    setStatus(error
+      ? (String(error.message || "").includes("turned off")
+        ? LISTENING.queue.playNext.offText
+        : LISTENING.queue.playNext.failedText)
+      : LISTENING.queue.playNext.doneText);
+    if (!error) void touchActivity();
+    void refreshQueue();
   }
 
   // Pointer drag (mouse + touch) on the handle; the up/down buttons

@@ -56,6 +56,8 @@ export const RPCS = {
   recordJamMultiSpeakerUse: "record_jam_multi_speaker_use",
   adminJamMultiSpeakerStats: "admin_jam_multi_speaker_stats",
   adminJamQueueVoteStats: "admin_jam_queue_vote_stats",
+  jamQueuePlayNext: "jam_queue_play_next",
+  adminJamQueuePlayNextStats: "admin_jam_queue_play_next_stats",
   recordJamQueueAgain: "record_jam_queue_again",
   adminJamQueueAgainStats: "admin_jam_queue_again_stats",
   recordJamReplay: "record_jam_replay",
@@ -335,6 +337,7 @@ export const SITE_SETTING_KEYS = {
   jamReplayEnabled: "jam_replay_enabled",
   jamSleepTimerEnabled: "jam_sleep_timer_enabled",
   jamMyHistoryEnabled: "jam_my_history_enabled",
+  jamQueuePlayNextEnabled: "jam_queue_play_next_enabled",
   gamesMultiplayerEnabled: "games_multiplayer_enabled",
   gamesTournamentsEnabled: "games_tournaments_enabled",
   gamesRematchEnabled: "games_rematch_enabled",
@@ -809,8 +812,21 @@ export const LISTENING = {
     voteLabel: "Vote",
     playsNextLabel: "Top voted · plays next",
     dragLabel: "Drag to reorder",
-    dragHint: "Drag songs to reorder. Vote for a song and the most-voted plays next.",
+    dragHint: "Drag songs to reorder. Vote for a song and the most-voted plays next, unless someone taps Play next — that song goes first and voting picks up again after it.",
     voteFailedText: "Vote could not be counted.",
+    // Play next: one designated song per room, set by any member.
+    // It overrides queue voting for the next song only; after it
+    // plays, the most-voted song is next again. Tapping Play next
+    // on another song replaces the designated one.
+    playNext: {
+      label: "Play next",
+      activeLabel: "Playing next ✓",
+      designatedLabel: "Plays next",
+      setByLabel: "set by",
+      doneText: "That song will play next, ahead of the votes.",
+      failedText: "Could not set that song to play next.",
+      offText: "Play next is currently turned off.",
+    },
     reorderFailedText: "Could not reorder the queue.",
     // Recently played one-tap re-queue ("Queue again").
     historyTitle: "Recently played",

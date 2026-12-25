@@ -64,6 +64,9 @@
 .listen-queue-text strong{display:block;overflow-wrap:break-word;word-break:normal}
 
 .listen-btn[aria-pressed="true"]{color:var(--accent);border-color:var(--sky)}
+.listen-play-next{display:inline-flex;min-height:var(--toggle-nav-height-mobile);align-items:center;padding:var(--space-1) 0;border:0;background:none;color:var(--accent);font:700 var(--text-sm) var(--font-sans);cursor:pointer}
+.listen-play-next:focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}
+.listen-play-next:disabled{opacity:var(--opacity-68);cursor:default}
 
 .listen-form{scroll-margin-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-4))}
 @media(max-width:700px){.listen-form input[name="code"]{flex:1 1 100%}.listen-form [data-join-btn]{flex:1 1 100%}}

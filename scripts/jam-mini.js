@@ -7,7 +7,7 @@
 // All copy, tables, keys and timings come from scripts/config.js;
 // all visuals come from the central nav glass tokens.
 import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS, SITE_SETTING_KEYS, RPCS } from "./config.js";
-import { identityLabel } from "./profile-utils.js?v=20261225-groupchats396";
+import { identityLabel } from "./profile-utils.js?v=20261225-playnext397";
 
 const M = LISTENING.mini;
 const esc = (v) => String(v ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -67,7 +67,7 @@ export async function mountJamMini() {
   let identityHandle = "Listener";
   let verified = false;
   let room = savedSnapshot();
-  let queue = [], queueVotes = [], queueVotingEnabled = true, members = [], channel = null;
+  let queue = [], queueVotes = [], queueVotingEnabled = true, queuePlayNextEnabled = true, members = [], channel = null;
   let player = null, playerReady = false, loadedVideoKey = null;
   let playerSettled = false, applyingRemoteUntil = 0;
   let lastSeekAt = 0, lastPlayCommandAt = 0, lastCommandRoomPlaying = null;
@@ -280,14 +280,18 @@ export async function mountJamMini() {
         .select("*").eq("room_code", forCode).order("sort_order").order("created_at")),
       withTimeout(supabase.from(TABLES.listeningQueueVotes)
         .select("*").eq("room_code", forCode)),
-      withTimeout(supabase.from(TABLES.siteSettings).select("value")
-        .eq("key", SITE_SETTING_KEYS.jamQueueVotingEnabled).maybeSingle()),
+      withTimeout(supabase.from(TABLES.siteSettings).select("key, value")
+        .in("key", [SITE_SETTING_KEYS.jamQueueVotingEnabled,
+          SITE_SETTING_KEYS.jamQueuePlayNextEnabled])),
     ]);
     if (queueResult.error || !queueResult.data || room?.code !== forCode) return;
     queue = queueResult.data;
     if (!votesResult.error && votesResult.data) queueVotes = votesResult.data;
-    if (!settingResult.error)
-      queueVotingEnabled = settingResult.data?.value !== "false";
+    if (!settingResult.error && settingResult.data) {
+      const values = new Map(settingResult.data.map((r) => [r.key, r.value]));
+      queueVotingEnabled = values.get(SITE_SETTING_KEYS.jamQueueVotingEnabled) !== "false";
+      queuePlayNextEnabled = values.get(SITE_SETTING_KEYS.jamQueuePlayNextEnabled) !== "false";
+    }
     render();
   }
   async function refreshMembers() {
@@ -332,10 +336,13 @@ export async function mountJamMini() {
     await supabase.from(TABLES.listeningSkipVotes).delete().eq("room_code", room.code);
   }
   async function playNext() {
-    // Same rule as the Jam page: most-voted queued song next,
-    // queue order breaks ties / applies when voting is off.
-    let item = queue[0] ?? null;
-    if (queueVotingEnabled && queueVotes.length) {
+    // Same rule as the Jam page: a Play next song overrides votes
+    // for one song; otherwise most-voted queued song next, queue
+    // order breaks ties / applies when voting is off.
+    let item = (queuePlayNextEnabled
+      ? queue.find((candidate) => candidate.play_next_at) : null)
+      ?? queue[0] ?? null;
+    if (!item?.play_next_at && queueVotingEnabled && queueVotes.length) {
       let bestVotes = 0;
       for (const candidate of queue) {
         const votes = queueVotes.filter((v) => v.queue_id === candidate.id).length;
