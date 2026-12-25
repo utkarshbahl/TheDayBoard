@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { CODING, EXTERNAL_URLS, RPCS, STORAGE_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-playnext397";
-import { fetchAllRows } from "./helpers.js?v=20261225-playnext397";
+import { ensureUsername } from "./username-gate.js?v=20261225-playlists398";
+import { fetchAllRows } from "./helpers.js?v=20261225-playlists398";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
@@ -133,15 +133,11 @@ async function loadStats(people, force = false) {
     try {
       const submissions = await fetchJSON(`${EXTERNAL_URLS.codeforcesApi}user.status?handle=${encodeURIComponent(person.codeforces_handle)}`);
       if (submissions.status === "OK") {
-        const solved = new Set(submissions.result
-          .filter((item) => item.verdict === "OK")
-          .map(({ problem }) => {
-            const index = problem.index || problem.name;
-            if (problem.contestId != null) return `contest:${problem.contestId}:${index}`;
-            if (problem.problemsetName) return `set:${problem.problemsetName}:${index}`;
-            return `problem:${problem.name || index}`;
-          }));
-        score.cfSolved = solved.size;
+        // Profile total: every accepted submission counts, repeats
+        // included — never a unique-problem count (CODING config).
+        // LeetCode above already uses its "All" accepted total.
+        score.cfSolved = submissions.result
+          .filter((item) => item.verdict === "OK").length;
         paint(person, score);
       }
     } catch {}
@@ -178,7 +174,7 @@ function rankPeople(people, scores) {
     const row = rows.querySelector(`[data-user="${CSS.escape(entry.person.user_id)}"]`);
     if (!row) return;
     if (index === 0 || entry.score == null || entry.score !== ranked[index - 1].score) rank = index + 1;
-    const rankLabel = String(rank).padStart(2, "0");
+    const rankLabel = String(rank).padStart(CODING.rankPadLength, "0");
     row.cells[0].textContent = rankLabel;
     const inlineRank = row.querySelector(".coding-rank");
     if (inlineRank) { inlineRank.textContent = rankLabel; inlineRank.setAttribute("aria-label", `Rank ${rank}`); }

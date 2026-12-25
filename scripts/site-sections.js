@@ -65,7 +65,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Lost & Found", description: "Report and find lost items on campus." },
   },
   {
-    id: "people", publicSection: true, searchKind: "Messages", dockOrder: 2, homeCard: { title: "People & Messages", description: "Find people, message privately and call." }, path: "/people", title: "People & Messages", about: "Find people by name or @username, see their status, message privately or in a named group chat with several people, search inside a chat, star messages to find them again, forward a message to another chat and voice/video call with live captions.", trackTraffic: true,
+    id: "people", publicSection: true, searchKind: "Messages", dockOrder: 2, homeCard: { title: "People & Messages", description: "Find people, message privately and call." }, path: "/people", title: "People & Messages", about: "Find people by name or @username, see their status, message privately or in a named group chat with several people, search inside a chat, star messages to find them again, forward a message to another chat, keep unsent drafts per chat on your device and voice/video call with live captions.", trackTraffic: true,
     visibilityKey: "people-messages", visibilityControl: true,
     quickNavigation: { path: "/people", label: "People", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", featureKey: "people-messages", activePaths: ["/people", "/messages"] },
   },
@@ -86,7 +86,7 @@ export const SITE_SECTIONS = [
     navigation: { path: "/about", label: "About", iconPath: "M12 11v6M12 7h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z", orderable: true },
   },
   {
-    id: "listen", publicSection: true, searchKind: "Music", dockOrder: 5, homeCard: { title: "Jam", description: "Listen together in synced rooms with lyrics." }, path: "/listen", title: "Jam", about: "Jam rooms — discover public live rooms or play music together synced, with a drag-to-reorder queue, song voting, Play next (one song jumps ahead of the votes, then voting picks up again), queue-again from recently played, one-tap play-again for everyone, a sleep timer that pauses the room, your own Recently played by you history across rooms, chat and karaoke lyrics.", trackTraffic: true,
+    id: "listen", publicSection: true, searchKind: "Music", dockOrder: 5, homeCard: { title: "Jam", description: "Listen together in synced rooms with lyrics." }, path: "/listen", title: "Jam", about: "Jam rooms — discover public live rooms or play music together synced, with a drag-to-reorder queue, song voting, Play next (one song jumps ahead of the votes, then voting picks up again), queue-again from recently played, one-tap play-again for everyone, a sleep timer that pauses the room, your own Recently played by you history across rooms, personal playlists you can save from a queue, queue into any room and share by code, chat and karaoke lyrics.", trackTraffic: true,
     visibilityKey: "listen", visibilityControl: true,
     verticalNavigation: { path: "/listen", label: "Jam", iconPath: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z", featureKey: "listen", activePaths: ["/listen"] },
   },

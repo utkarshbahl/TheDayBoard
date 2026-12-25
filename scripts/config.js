@@ -38,6 +38,8 @@ export const TABLES = {
   listeningMembers: "listening_members",
   listeningHistory: "listening_history",
   jamMyHistory: "jam_my_history",
+  jamPlaylists: "jam_playlists",
+  jamPlaylistItems: "jam_playlist_items",
   listeningSkipVotes: "listening_skip_votes",
   listeningQueueVotes: "listening_queue_votes",
   gamePresence: "game_presence",
@@ -65,6 +67,14 @@ export const RPCS = {
   adminJamSleepTimerStats: "admin_jam_sleep_timer_stats",
   recordJamMyHistoryPlay: "record_jam_my_history_play",
   adminJamMyHistoryStats: "admin_jam_my_history_stats",
+  createJamPlaylist: "create_jam_playlist",
+  renameJamPlaylist: "rename_jam_playlist",
+  deleteJamPlaylist: "delete_jam_playlist",
+  loadJamPlaylist: "load_jam_playlist",
+  importJamPlaylist: "import_jam_playlist",
+  adminJamPlaylistStats: "admin_jam_playlist_stats",
+  recordMessageDraftSaved: "record_message_draft_saved",
+  adminMessageDraftStats: "admin_message_draft_stats",
   adminJamReplayStats: "admin_jam_replay_stats",
   recordDatesCalendarDownload: "record_dates_calendar_download",
   adminDatesCalendarStats: "admin_dates_calendar_stats",
@@ -271,7 +281,7 @@ export const STORAGE_KEYS = {
   jamRoom: "thedayboard-jam-room-v1",
   jamMultiSpeaker: "thedayboard-jam-multi-speaker-v1",
   jamRoomState: "thedayboard-jam-room-state-v1",
-  codingStatsCache: "thedayboard-coding-stats-v1",
+  codingStatsCache: "thedayboard-coding-stats-v2",
   // Last push subscription state synced to the server (endpoint + user +
   // laundry token), so the home page does not re-POST it on every load.
   pushSync: "thedayboard-push-sync-v1",
@@ -338,6 +348,7 @@ export const SITE_SETTING_KEYS = {
   jamSleepTimerEnabled: "jam_sleep_timer_enabled",
   jamMyHistoryEnabled: "jam_my_history_enabled",
   jamQueuePlayNextEnabled: "jam_queue_play_next_enabled",
+  jamPlaylistsEnabled: "jam_playlists_enabled",
   gamesMultiplayerEnabled: "games_multiplayer_enabled",
   gamesTournamentsEnabled: "games_tournaments_enabled",
   gamesRematchEnabled: "games_rematch_enabled",
@@ -377,6 +388,7 @@ export const SITE_SETTING_KEYS = {
   privateMessageStarredEnabled: "private_message_starred_enabled",
   privateMessageForwardEnabled: "private_message_forward_enabled",
   privateMessageGroupsEnabled: "private_message_groups_enabled",
+  privateMessageDraftsEnabled: "private_message_drafts_enabled",
   privateMessageRetentionDays: "private_message_retention_days",
   privateMessagesEnabled: "private_messages_enabled",
   operationalRetentionEnabled: "operational_retention_enabled",
@@ -881,6 +893,72 @@ export const LISTENING = {
     loadMoreLabel: "Load more",
     pageSize: 20,
   },
+  // Personal playlists: save a room queue / recently played as a
+  // named list, queue-all into any room you are in, rename/delete,
+  // share by code (code imports a copy for another signed-in user).
+  // Own rows only; writes go through RPCs. maxItems mirrors the
+  // create_jam_playlist check in the v398 migration.
+  playlists: {
+    title: "Your playlists",
+    nameMaxLength: 60,
+    maxItems: 500,
+    codeLength: 8,
+    labels: {
+      empty: "No playlists yet. Save a room queue or its recently played songs as one.",
+      loading: "Loading your playlists…",
+      unavailable: "Your playlists are currently unavailable.",
+      namePlaceholder: "Playlist name",
+      saveQueue: "Save queue as playlist",
+      saveHistory: "Save recently played as playlist",
+      save: "Save playlist",
+      saving: "Saving…",
+      saved: "Saved {name} ({count} songs). Its code is {code}.",
+      queueEmpty: "The queue is empty, so there is nothing to save yet.",
+      historyEmpty: "Nothing played yet, so there is nothing to save yet.",
+      tooLong: "That is too many songs for one playlist.",
+      saveFailed: "Playlist could not be saved. Try again.",
+      songs: "{count} songs",
+      song: "1 song",
+      code: "Code {code}",
+      copyCode: "Copy code",
+      copied: "Copied",
+      queueAll: "Queue all",
+      queueing: "Queueing…",
+      queued: "Queued {count} songs from {name}.",
+      queuedNone: "Those songs are already in the queue.",
+      queueFailed: "Playlist could not be queued. Try again.",
+      rename: "Rename",
+      renamePrompt: "New name for this playlist",
+      renamed: "Playlist renamed.",
+      renameFailed: "Playlist could not be renamed. Try again.",
+      remove: "Delete",
+      deleteConfirm: "Delete playlist {name}? Its code will stop working.",
+      deleted: "Playlist deleted.",
+      deleteFailed: "Playlist could not be deleted. Try again.",
+      importTitle: "Add a playlist by code",
+      importPlaceholder: "Playlist code",
+      importLabel: "Add playlist",
+      importing: "Adding…",
+      imported: "Added {name} ({count} songs) to your playlists.",
+      importedOwn: "That code is already one of your playlists.",
+      importFailed: "No playlist with that code. Check it and try again.",
+      off: "Playlists are currently turned off.",
+      adminToggle: "Playlists",
+      adminTitle: "Jam playlists",
+      adminDetail: "Save a room queue or recently played as a named personal playlist, queue it into any room, and share it by code so another signed-in person can import a copy. Off hides playlists and blocks saving, queueing and importing; existing playlists stay saved.",
+    },
+    adminStats: [
+      ["playlistsCreated", "Playlists created"],
+      ["playlistsCreatedToday", "Playlists created today"],
+      ["playlistsNow", "Playlists now"],
+      ["playlistSongsNow", "Playlist songs now"],
+      ["playlistPeople", "People with playlists"],
+      ["playlistsLoaded", "Playlists queued into rooms"],
+      ["playlistsLoadedToday", "Playlists queued today"],
+      ["playlistsImported", "Playlists imported by code"],
+      ["playlistsImportedToday", "Playlists imported today"],
+    ],
+  },
   hostTransferStaleMs: 5 * 60 * 1000,
 };
 
@@ -1031,6 +1109,13 @@ export const CODING = {
   codeforcesStatusGapMs: 2100,
   solvedCacheMs: 6 * 60 * 60 * 1000,
   requestTimeoutMs: 8000,
+  // Solved = the profile total (every accepted submission), never a
+  // unique-problem count. Codeforces counts OK verdicts in
+  // user.status; LeetCode's "All" accepted count is already that
+  // total. Cache key bumped to v2 so stale unique counts are gone.
+  // Rank shows once per row: first column on desktop, inline next
+  // to @username on mobile (styles/coding-leaderboard.css).
+  rankPadLength: 2,
 };
 export const LIMITS = {
   // Fetch page size only: lists page through EVERY row (fetchAllRows /
@@ -1191,6 +1276,21 @@ export const MESSAGES = {
       ["groupMembers", "Group members"],
       ["groupMessages", "Group messages"],
       ["groupMessagesToday", "Group messages today"],
+    ],
+  },
+  // Drafts: unsent composer text saved per conversation on this
+  // device only (direct + group), restored on reopen/switch and
+  // cleared on send. Draft text never leaves the device; only a
+  // count is recorded for Admin, once per chat per visit.
+  drafts: {
+    labels: {
+      adminToggle: "Message drafts",
+      adminTitle: "Keep unsent drafts per chat",
+      adminDetail: "Unsent text is kept per conversation on the person's own device only and restored when they reopen that chat; sending clears it. Draft text is never stored on the server. Off stops saving and restoring drafts.",
+    },
+    adminStats: [
+      ["draftsSaved", "Message drafts saved"],
+      ["draftsSavedToday", "Message drafts saved today"],
     ],
   },
   labels: {

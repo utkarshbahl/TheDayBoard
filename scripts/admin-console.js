@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-playnext397";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-playnext397";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-playnext397";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-playlists398";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-playlists398";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-playlists398";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-playnext397";
+} from "./site-sections.js?v=20261225-playlists398";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-playnext397";
-import "./brand.js?v=20261225-playnext397";
-import "./ui-polish.js?v=20261225-playnext397";
-import "./traffic.js?v=20261225-playnext397";
+} from "./profile-utils.js?v=20261225-playlists398";
+import "./brand.js?v=20261225-playlists398";
+import "./ui-polish.js?v=20261225-playlists398";
+import "./traffic.js?v=20261225-playlists398";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-playnext397";
-import { fetchAllRows } from "./helpers.js?v=20261225-playnext397";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-playnext397";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-playlists398";
+import { fetchAllRows } from "./helpers.js?v=20261225-playlists398";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-playlists398";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1943,6 +1943,8 @@ function createJamPanel() {
     <p class="listen-status" id="jamMyHistoryStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamQueuePlayNextSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamQueuePlayNextSetting">Play next</button><span><strong>Jam queue Play next</strong><small>Any member can tap Play next on a queued song so it plays after the current one, ahead of queue votes for that one song; voting picks up again after it. Off hides Play next and a set song no longer jumps ahead.</small></span></label>
     <p class="listen-status" id="jamQueuePlayNextStatus" role="status"></p>
+    <label class="settings-toggle-card"><input id="jamPlaylistsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamPlaylistsSetting">${LISTENING.playlists.labels.adminToggle}</button><span><strong>${LISTENING.playlists.labels.adminTitle}</strong><small>${LISTENING.playlists.labels.adminDetail}</small></span></label>
+    <p class="listen-status" id="jamPlaylistsStatus" role="status"></p>
     <div class="admin-data-actions">
       <button type="button" id="refreshJamAdmin">Refresh</button>
     </div>
@@ -1980,6 +1982,7 @@ function createJamPanel() {
     ["jamSleepTimerSetting", "jamSleepTimerStatus", SITE_SETTING_KEYS.jamSleepTimerEnabled, "Sleep timer"],
     ["jamMyHistorySetting", "jamMyHistoryStatus", SITE_SETTING_KEYS.jamMyHistoryEnabled, "My history"],
     ["jamQueuePlayNextSetting", "jamQueuePlayNextStatus", SITE_SETTING_KEYS.jamQueuePlayNextEnabled, "Play next"],
+    ["jamPlaylistsSetting", "jamPlaylistsStatus", SITE_SETTING_KEYS.jamPlaylistsEnabled, "Playlists"],
   ]) {
     byId(id).addEventListener("change", async (event) => {
       const status = byId(statusId);
@@ -2012,7 +2015,7 @@ async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");
   const summary = byId("jamStatsSummary");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
-  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, liveRoomsResult, lyricsResult, upgradeStats, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, myHistoryResult, myHistoryStats, playNextResult, playNextStats] = await Promise.all([
+  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, liveRoomsResult, lyricsResult, upgradeStats, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, myHistoryResult, myHistoryStats, playNextResult, playNextStats, playlistsResult, playlistStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminJamRooms).range(from, to)),
     supabase.rpc(RPCS.adminJamStats),
     supabase.from(TABLES.siteSettings).select("value")
@@ -2045,13 +2048,17 @@ async function loadJamAdmin(refresh = false) {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.jamQueuePlayNextEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminJamQueuePlayNextStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.jamPlaylistsEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminJamPlaylistStats),
   ]);
   for (const [id, result] of [["jamLiveRoomsSetting", liveRoomsResult], ["jamLyricsSetting", lyricsResult],
     ["jamQueueVotingSetting", queueVotingResult], ["jamQueueDragSetting", queueDragResult],
     ["jamQueueAgainSetting", queueAgainResult], ["jamReplaySetting", replayResult],
     ["jamSleepTimerSetting", sleepTimerResult],
     ["jamMyHistorySetting", myHistoryResult],
-    ["jamQueuePlayNextSetting", playNextResult]]) {
+    ["jamQueuePlayNextSetting", playNextResult],
+    ["jamPlaylistsSetting", playlistsResult]]) {
     const toggle = byId(id);
     if (toggle && !result.error) toggle.checked = result.data?.value !== "false";
   }
@@ -2115,6 +2122,8 @@ async function loadJamAdmin(refresh = false) {
       ["Play next today", playNextStats.data?.playNextToday ?? 0],
       ["Play next set now", playNextStats.data?.playNextNow ?? 0],
       ["Rooms with Play next", playNextStats.data?.roomsWithPlayNextNow ?? 0],
+      ...LISTENING.playlists.adminStats.map(([key, label]) =>
+        [label, playlistStats.data?.[key] ?? 0]),
     ])}
     <h3 class="admin-subheading">Top tracks</h3>
     <div class="admin-chip-row">${(stats.top_tracks ?? []).map((row) =>
@@ -3530,6 +3539,8 @@ function createSettingsPanel() {
           <div id="messageForwardStats" class="admin-span-all"></div>
           <label class="settings-toggle-card"><input id="messageGroupsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageGroupsEnabledSetting">${MESSAGES.groups.labels.adminToggle}</button><span><strong>${MESSAGES.groups.labels.adminTitle}</strong><small>${MESSAGES.groups.labels.adminDetail}</small></span></label>
           <div id="messageGroupStats" class="admin-span-all"></div>
+          <label class="settings-toggle-card"><input id="messageDraftsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageDraftsEnabledSetting">${MESSAGES.drafts.labels.adminToggle}</button><span><strong>${MESSAGES.drafts.labels.adminTitle}</strong><small>${MESSAGES.drafts.labels.adminDetail}</small></span></label>
+          <div id="messageDraftStats" class="admin-span-all"></div>
         </div>
       </section>
 
@@ -3884,6 +3895,7 @@ async function loadSettings() {
   byId("messageStarredEnabledSetting").checked = values.private_message_starred_enabled !== "false";
   byId("messageForwardEnabledSetting").checked = values.private_message_forward_enabled !== "false";
   byId("messageGroupsEnabledSetting").checked = values.private_message_groups_enabled !== "false";
+  byId("messageDraftsEnabledSetting").checked = values.private_message_drafts_enabled !== "false";
   byId("pushNotificationsEnabledSetting").checked = values.push_notifications_enabled !== "false";
   byId("androidApkUrlSetting").value = values.android_apk_url || "";
   byId("announcementTextSetting").value = values.announcement_text || "";
@@ -3928,6 +3940,13 @@ async function loadSettings() {
     forwardHost.innerHTML = forwardStats.error || !forwardStats.data
       ? ""
       : statCards(MESSAGES.forward.adminStats.map(([key, label]) => [label, forwardStats.data[key] ?? 0]));
+  }
+  const draftStats = await supabase.rpc(RPCS.adminMessageDraftStats);
+  const draftHost = byId("messageDraftStats");
+  if (draftHost) {
+    draftHost.innerHTML = draftStats.error || !draftStats.data
+      ? ""
+      : statCards(MESSAGES.drafts.adminStats.map(([key, label]) => [label, draftStats.data[key] ?? 0]));
   }
   const groupStats = await supabase.rpc(RPCS.adminMessageGroupStats);
   const groupHost = byId("messageGroupStats");
@@ -3995,6 +4014,7 @@ async function saveSettings(event) {
     { key: SITE_SETTING_KEYS.privateMessageStarredEnabled, value: String(byId("messageStarredEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageForwardEnabled, value: String(byId("messageForwardEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageGroupsEnabled, value: String(byId("messageGroupsEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.privateMessageDraftsEnabled, value: String(byId("messageDraftsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.pushNotificationsEnabled, value: String(byId("pushNotificationsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.androidApkUrl, value: byId("androidApkUrlSetting").value.trim() },
     { key: SITE_SETTING_KEYS.announcementText, value: byId("announcementTextSetting").value.trim() },
