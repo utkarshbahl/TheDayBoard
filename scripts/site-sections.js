@@ -53,7 +53,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Campus Clubs", description: "Find a community to join." },
   },
   {
-    id: "split", publicSection: true, searchKind: "Money", dockOrder: 3, path: "/split", title: "Split & Spend", about: "Split bills with friends, track spending and settle up manually. Share a settle-up summary of who owes whom, or nudge a linked friend who owes you.", trackTraffic: true,
+    id: "split", publicSection: true, searchKind: "Money", dockOrder: 3, path: "/split", title: "Split & Spend", about: "Split bills with friends, track spending and settle up manually. Make named split groups with friends by @username, add shared group expenses, and see group balances with a settle-all summary of who pays whom.", trackTraffic: true,
     visibilityKey: "split", visibilityControl: true,
     verticalNavigation: { path: "/split", label: "Split", iconPath: "M12 3v18M7 7.5c0-1.7 2.2-3 5-3s5 1.3 5 3-2 2.6-5 3.2-5 1.5-5 3.3 2.2 3 5 3 5-1.3 5-3", featureKey: "split", activePaths: ["/split"] },
     homeCard: { title: "Split & Spend", description: "Track spending, split bills, settle up manually." },
@@ -65,7 +65,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Lost & Found", description: "Report and find lost items on campus." },
   },
   {
-    id: "people", publicSection: true, searchKind: "Messages", dockOrder: 2, homeCard: { title: "People & Messages", description: "Find people, message privately and call." }, path: "/people", title: "People & Messages", about: "Find people by name or @username, see their status, message privately or in a named group chat with several people, search inside a chat, star messages to find them again, forward a message to another chat, keep unsent drafts per chat on your device, start a Jam room from any chat and join it in one tap from the message, voice/video call with live captions, and keep a private close friends circle — optionally only they see your status and when you are online, with quick Jam and call invites.", trackTraffic: true,
+    id: "people", publicSection: true, searchKind: "Messages", dockOrder: 2, homeCard: { title: "People & Messages", description: "Find people, message privately and call." }, path: "/people", title: "People & Messages", about: "Find people by name or @username, see their status, message privately or in a named group chat with several people, search inside a chat, star messages to find them again, forward a message to another chat, keep unsent drafts per chat on your device, start a Jam room from any chat and join it in one tap from the message, and voice/video call with live captions.", trackTraffic: true,
     visibilityKey: "people-messages", visibilityControl: true,
     quickNavigation: { path: "/people", label: "People", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", featureKey: "people-messages", activePaths: ["/people", "/messages"] },
   },
@@ -76,7 +76,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Coding Leaderboard", description: "Connect coding profiles and compare campus progress." },
   },
   {
-    id: "games", publicSection: true, searchKind: "Games", homeCard: { title: "Games", description: "Nine quick games, live challenges and weekly tournaments." }, path: "/games", title: "Games Corner", about: "Nine quick games, live multiplayer challenges against a friend with a one-tap rematch after every result, a weekly tournament per game where your best score that week is your rank, and a daily streak for playing on consecutive days.", trackTraffic: true,
+    id: "games", publicSection: true, searchKind: "Games", homeCard: { title: "Games", description: "Nine quick games, live challenges and weekly tournaments." }, path: "/games", title: "Games Corner", about: "Nine quick games, live multiplayer challenges against a friend with a one-tap rematch after every result, a weekly tournament per game where your best score that week is your rank, a daily streak for playing on consecutive days, and your personal best score and plays on every game card.", trackTraffic: true,
     visibilityKey: "games", visibilityControl: true,
     navigation: { path: "/games", label: "Games", iconPath: "M6 9h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.2 2L15 15H9l-1.8 2A3 3 0 0 1 2 15v-2a4 4 0 0 1 4-4ZM7 12h4M9 10v4M16 11h.01M18.5 13.5h.01", orderable: true },
   },

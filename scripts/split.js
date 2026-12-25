@@ -7,10 +7,10 @@
 // (supabase-migration-split-shared.sql) so every participant sees
 // them on their own account, with shared settlements to match.
 // Until those migrations are run, everything falls back to local.
-import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261225-jaminchat400";
-import { TABLES, STORAGE_KEYS, RPCS, CHANNELS, SITE_SETTING_KEYS, TIMEOUTS, SPLIT_SHARE, SPLIT_NUDGE } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261225-jaminchat400";
-import { ensureUsername } from "./username-gate.js?v=20261225-jaminchat400";
+import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261225-splitgroups401";
+import { TABLES, STORAGE_KEYS, RPCS, CHANNELS, SITE_SETTING_KEYS, TIMEOUTS, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS } from "./config.js";
+import { fetchAllRows } from "./helpers.js?v=20261225-splitgroups401";
+import { ensureUsername } from "./username-gate.js?v=20261225-splitgroups401";
 
 const STORAGE_KEY = STORAGE_KEYS.splitSpend;
 
@@ -46,7 +46,9 @@ let ownProfile = null;
 let sharedExpenses = [];
 let sharedSettlements = [];
 let sharedAvailable = false;
-let splitSettings = { enabled: true, shared: true, share: true, nudge: true };
+let splitSettings = { enabled: true, shared: true, share: true, nudge: true, groups: true };
+let splitGroups = [];
+let splitGroupsLoaded = false;
 let currentBalanceRows = [];
 
 function saveLocal() {
@@ -84,6 +86,7 @@ async function initSync() {
     void loadSplitSettings();
     if (!userId) {
       setSyncStatus("Saved on this device.");
+      renderSplitGroups();
       return;
     }
     // Local Split data is per-account: never load or sync another
@@ -96,6 +99,7 @@ async function initSync() {
     void loadOwnProfile();
     void refreshFriendProfiles();
     void loadShared();
+    void loadSplitGroups();
     const { data: row, error } = await supabase
       .from(TABLES.splitExpenses)
       .select("data, updated_at")
@@ -247,13 +251,14 @@ async function loadSplitSettings() {
     const { data } = await supabase
       .from(TABLES.siteSettings)
       .select("key, value")
-      .in("key", [SITE_SETTING_KEYS.splitEnabled, SITE_SETTING_KEYS.splitSharedEnabled, SITE_SETTING_KEYS.splitShareEnabled, SITE_SETTING_KEYS.splitNudgeEnabled, SITE_SETTING_KEYS.splitResetAt]);
+      .in("key", [SITE_SETTING_KEYS.splitEnabled, SITE_SETTING_KEYS.splitSharedEnabled, SITE_SETTING_KEYS.splitShareEnabled, SITE_SETTING_KEYS.splitNudgeEnabled, SITE_SETTING_KEYS.splitGroupsEnabled, SITE_SETTING_KEYS.splitResetAt]);
     const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
     splitSettings = {
       enabled: values.split_enabled !== "false",
       shared: values.split_shared_enabled !== "false",
       share: values.split_share_enabled !== "false",
       nudge: values.split_nudge_enabled !== "false",
+      groups: values.split_groups_enabled !== "false",
     };
     // Admin reset: wipe stale local data so it cannot resurrect.
     const resetAt = values.split_reset_at ? Date.parse(values.split_reset_at) : 0;
@@ -268,6 +273,7 @@ async function loadSplitSettings() {
       document.querySelectorAll(".split-grid, .split-summary").forEach((el) => { el.hidden = true; });
     }
     render();
+    renderSplitGroups();
   } catch (error) {
     console.warn("Split settings could not load.", error);
   }
@@ -360,17 +366,55 @@ function subscribeShared() {
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.splitSharedExpenses }, () => void loadShared())
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.splitSharedSettlements }, () => void loadShared())
       .subscribe();
+    supabase
+      .channel(CHANNELS.splitGroups)
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.splitGroups }, () => void loadSplitGroups())
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.splitGroupMembers }, () => void loadSplitGroups())
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.splitGroupExpenses }, () => void loadSplitGroups())
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.splitGroupSettlements }, () => void loadSplitGroups())
+      .subscribe();
   } catch (error) {
     console.warn("Shared Split & Spend live updates unavailable.", error);
   }
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") void loadShared();
+    if (document.visibilityState === "visible") {
+      void loadShared();
+      void loadSplitGroups();
+    }
   });
 }
 
+const groupExpensesLocal = () => splitGroups.flatMap((group) =>
+  (group.expenses || []).map((expense) => ({
+    id: expense.id,
+    groupExpense: true,
+    createdBy: expense.createdBy,
+    title: expense.title,
+    amount: Number(expense.amount),
+    category: expense.category || "Other",
+    date: String(expense.date).slice(0, 10),
+    paidBy: expense.paidBy === userId ? "me" : expense.paidBy,
+    splitWith: (expense.splitAmong || [])
+      .filter((id) => id !== expense.paidBy)
+      .map((id) => (id === userId ? "me" : id)),
+    groupId: group.id,
+    groupName: group.name,
+  })));
+const groupSettlementsLocal = () => splitGroups.flatMap((group) =>
+  (group.settlements || [])
+    .filter((item) => item.fromUser === userId || item.toUser === userId)
+    .map((item) => ({
+      id: item.id,
+      friendId: item.fromUser === userId ? item.toUser : item.fromUser,
+      amount: Number(item.amount),
+      direction: item.toUser === userId ? "they-paid-me" : "i-paid-them",
+      date: String(item.date).slice(0, 10),
+    })));
 const allExpenses = () =>
-  [...sharedExpenses, ...data.expenses].sort((a, b) => b.date.localeCompare(a.date));
-const allSettlements = () => [...sharedSettlements, ...data.settlements];
+  [...sharedExpenses, ...groupExpensesLocal(), ...data.expenses]
+    .sort((a, b) => b.date.localeCompare(a.date));
+const allSettlements = () =>
+  [...sharedSettlements, ...groupSettlementsLocal(), ...data.settlements];
 
 // --- Money maths -------------------------------------------------------
 // Each expense is split equally between the payer and everyone in
@@ -522,7 +566,8 @@ function render() {
   const filter = byId("splitGroupFilter");
   const filterValue = filter.value;
   filter.innerHTML = `<option value="">All groups</option>` +
-    data.groups.map((group) => `<option value="${group.id}">${escapeHtml(group.name)}</option>`).join("");
+    data.groups.map((group) => `<option value="${group.id}">${escapeHtml(group.name)}</option>`).join("") +
+    splitGroups.map((group) => `<option value="${group.id}">${escapeHtml(group.name)}</option>`).join("");
   filter.value = filterValue;
 
   const checked = new Set(
@@ -557,7 +602,8 @@ function render() {
           }${groupName(expense.groupId) || expense.groupName ? ` · ${escapeHtml(groupName(expense.groupId) || expense.groupName)}` : ""}${expense.recurring ? " · monthly" : ""}${expense.shared ? " · shared" : ""}</small>
         </div>
         <span>${money(expense.amount)}</span>
-        <button type="button" class="split-delete-btn" data-delete-expense="${expense.id}" aria-label="Delete ${escapeHtml(expense.title)}">&times;</button>
+        ${!expense.groupExpense || expense.createdBy === userId || expense.paidBy === "me"
+          ? `<button type="button" class="split-delete-btn" data-delete-expense="${expense.id}" aria-label="Delete ${escapeHtml(expense.title)}">&times;</button>` : ""}
       </div>`).join("")
     : `<p class="split-empty">Nothing here yet — your first expense takes five seconds.</p>`;
 }
@@ -752,6 +798,14 @@ document.addEventListener("click", async (event) => {
     }
   }
   if (deleteId) {
+    const groupExpense = groupExpensesLocal().find((expense) => expense.id === deleteId);
+    if (groupExpense && supabase && userId) {
+      const { error } = await supabase.rpc(RPCS.deleteSplitGroupExpense,
+        { p_expense: deleteId });
+      if (!error) { await loadSplitGroups(); return; }
+      console.warn("Group expense could not be deleted.", error);
+      return;
+    }
     const sharedExpense = sharedExpenses.find((expense) => expense.id === deleteId);
     if (sharedExpense && supabase && userId) {
       if (sharedExpense.createdBy === userId) {
@@ -821,6 +875,343 @@ if (splitShareButton) {
   });
 }
 
+// --- Split groups (named, shared with @username members) ------------
+// Server truth via my_split_groups; group expenses/settlements also
+// fold into the personal balances/expense list above. Plain text and
+// existing split rows/chips only; copy central in SPLIT_GROUPS.
+const SG = SPLIT_GROUPS.labels;
+const sgFill = (text, values) => Object.entries(values)
+  .reduce((out, [key, value]) => out.replaceAll(`{${key}}`, value), text);
+let splitGroupsLoading = false;
+
+function groupBalances(group) {
+  const balances = new Map();
+  const bump = (id, delta) => balances.set(id, (balances.get(id) || 0) + delta);
+  (group.members || []).forEach((member) => bump(member.id, 0));
+  (group.expenses || []).forEach((expense) => {
+    const among = expense.splitAmong || [];
+    if (!among.length) return;
+    const share = Number(expense.amount) / among.length;
+    among.forEach((id) => bump(id, id === expense.paidBy
+      ? Number(expense.amount) - share : -share));
+  });
+  (group.settlements || []).forEach((item) => {
+    bump(item.fromUser, Number(item.amount));
+    bump(item.toUser, -Number(item.amount));
+  });
+  return balances;
+}
+
+// Fewest transfers that settle everyone (greedy largest-first).
+function settleAllTransfers(balances) {
+  const debtors = [...balances.entries()]
+    .filter(([, value]) => value < -0.005)
+    .map(([id, value]) => ({ id, amount: -value }))
+    .sort((a, b) => b.amount - a.amount);
+  const creditors = [...balances.entries()]
+    .filter(([, value]) => value > 0.005)
+    .map(([id, value]) => ({ id, amount: value }))
+    .sort((a, b) => b.amount - a.amount);
+  const transfers = [];
+  let d = 0; let c = 0;
+  while (d < debtors.length && c < creditors.length) {
+    const amount = Math.min(debtors[d].amount, creditors[c].amount);
+    if (amount > 0.005) {
+      transfers.push({ from: debtors[d].id, to: creditors[c].id,
+        amount: Math.round(amount * 100) / 100 });
+    }
+    debtors[d].amount -= amount;
+    creditors[c].amount -= amount;
+    if (debtors[d].amount <= 0.005) d += 1;
+    if (creditors[c].amount <= 0.005) c += 1;
+  }
+  return transfers;
+}
+
+function ensureFriendsFromGroups() {
+  let changed = false;
+  splitGroups.forEach((group) => (group.members || []).forEach((member) => {
+    if (!member.id || member.id === userId) return;
+    if (!data.friends.some((friend) => friend.id === member.id)) {
+      data.friends.push({ id: member.id, name: member.name,
+        username: member.username || null,
+        avatar_url: member.avatar_url || "" });
+      changed = true;
+    }
+  }));
+  if (changed) saveLocal();
+}
+
+async function loadSplitGroups() {
+  if (!supabase || !userId || splitGroupsLoading) return;
+  splitGroupsLoading = true;
+  try {
+    const { data: result, error } = await supabase.rpc(RPCS.mySplitGroups);
+    if (error) throw error;
+    splitGroups = Array.isArray(result?.groups) ? result.groups : [];
+    splitSettings.groups = result?.enabled !== false;
+    splitGroupsLoaded = true;
+    ensureFriendsFromGroups();
+    renderSplitGroups();
+    render();
+  } catch (error) {
+    console.warn("Split groups could not load.", error);
+    splitGroupsLoaded = true;
+    renderSplitGroups(true);
+  } finally {
+    splitGroupsLoading = false;
+  }
+}
+
+function renderSplitGroups(unavailable = false) {
+  const card = byId("splitGroupsCard");
+  if (!card) return;
+  byId("splitGroupsTitle").textContent = SG.title;
+  byId("splitGroupsIntro").textContent = SG.intro;
+  byId("splitGroupName").placeholder = SG.namePlaceholder;
+  byId("splitGroupMembers").placeholder = SG.membersPlaceholder;
+  byId("splitGroupCreateBtn").textContent = SG.create;
+  const createForm = byId("splitGroupCreateForm");
+  const status = byId("splitGroupsStatus");
+  const list = byId("splitGroupsList");
+  if (!splitSettings.enabled) { card.hidden = true; return; }
+  card.hidden = false;
+  if (!userId) {
+    createForm.hidden = true;
+    list.innerHTML = `<p class="split-empty">${SG.signedOut}</p>`;
+    return;
+  }
+  if (!splitSettings.groups) {
+    createForm.hidden = true;
+    list.innerHTML = `<p class="split-empty">${SG.off}</p>` +
+      splitGroups.map((group) => groupHtml(group, true)).join("");
+    bindSplitGroupActions(list);
+    return;
+  }
+  createForm.hidden = false;
+  if (unavailable && !splitGroups.length) {
+    list.innerHTML = `<p class="split-empty">${SG.unavailable}</p>`;
+    return;
+  }
+  // Keep half-typed group expense/member inputs across live refreshes.
+  const drafts = new Map([...list.querySelectorAll("input, select")]
+    .filter((el) => el.id).map((el) => [el.id,
+      el.type === "checkbox" ? el.checked : el.value]));
+  list.innerHTML = splitGroups.length
+    ? splitGroups.map((group) => groupHtml(group, false)).join("")
+    : `<p class="split-empty">${SG.empty}</p>`;
+  drafts.forEach((value, id) => {
+    const el = byId(id);
+    if (!el) return;
+    if (el.type === "checkbox") el.checked = value;
+    else if (value) el.value = value;
+  });
+  bindSplitGroupActions(list);
+  void status;
+}
+
+function groupHtml(group, readOnly) {
+  const members = group.members || [];
+  const byMemberId = new Map(members.map((member) => [member.id, member]));
+  const labelOf = (id) => id === userId ? SG.you
+    : `@${byMemberId.get(id)?.username || "member"}`;
+  const usernameOf = (id) => byMemberId.get(id)?.username
+    || (id === userId ? ownProfile?.username : null) || "member";
+  const balances = groupBalances(group);
+  const transfers = settleAllTransfers(balances);
+  const isCreator = group.createdBy === userId;
+  const memberRows = members.map((member) => `
+    <span class="split-chip">${avatarHtml(member, true)}@${escapeHtml(member.username || "")}${
+      member.id === group.createdBy ? ` · ${SG.creator}` : ""}${
+      member.id === userId ? ` · ${SG.you}` : ""}${
+      isCreator && member.id !== userId && !readOnly
+        ? `<button type="button" data-sg-remove="${group.id}:${member.id}" aria-label="${SG.removeMember} @${escapeHtml(member.username || "")}">&times;</button>` : ""}
+    </span>`).join("");
+  const balanceRows = [...balances.entries()]
+    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+    .map(([id, value]) => `<div class="split-balance-row">
+      <div><strong>${escapeHtml(labelOf(id))}</strong>
+      <small>${Math.abs(value) <= 0.005 ? SG.settled
+        : sgFill(value > 0 ? SG.isOwed : SG.owes, { amount: money(value) })}</small></div>
+      <span class="${value > 0.005 ? "is-positive" : value < -0.005 ? "is-negative" : ""}">${money(value)}</span>
+    </div>`).join("");
+  const transferRows = transfers.length ? transfers.map((transfer) => `
+    <div class="split-balance-row">
+      <div><strong>${sgFill(SG.settleAllLine, {
+        from: escapeHtml(usernameOf(transfer.from)),
+        to: escapeHtml(usernameOf(transfer.to)),
+        amount: money(transfer.amount) })}</strong></div>
+      ${transfer.to === userId && !readOnly
+        ? `<button type="button" class="split-settle-btn" data-sg-settle="${group.id}:${transfer.from}:${transfer.amount}">${SG.markSettled}</button>`
+        : `<small class="split-settle-note">${sgFill(SG.onlyOwedMarks, { username: escapeHtml(usernameOf(transfer.to)) })}</small>`}
+    </div>`).join("")
+    : `<p class="split-empty">${SG.settleAllDone}</p>`;
+  const expenseRows = (group.expenses || []).length
+    ? group.expenses.map((expense) => `<div class="split-expense-row">
+        <div><strong>${escapeHtml(expense.title)}</strong>
+        <small>${escapeHtml(expense.category || "Other")} · ${String(expense.date).slice(0, 10)} · ${
+          sgFill(SG.paidByLine, { username: escapeHtml(usernameOf(expense.paidBy)) })} · ${
+          sgFill(SG.splitAmongLine, { count: (expense.splitAmong || []).length })}</small></div>
+        <span>${money(expense.amount)}</span>
+        ${(expense.createdBy === userId || expense.paidBy === userId) && !readOnly
+          ? `<button type="button" class="split-delete-btn" data-sg-delete-expense="${expense.id}" aria-label="${SG.deleteExpense} ${escapeHtml(expense.title)}">&times;</button>` : ""}
+      </div>`).join("")
+    : `<p class="split-empty">${SG.noExpenses}</p>`;
+  const memberOptions = members.map((member) =>
+    `<option value="${member.id}" ${member.id === userId ? "selected" : ""}>@${escapeHtml(member.username || "")}</option>`).join("");
+  const splitChecks = members.map((member) => `
+    <label class="split-chip split-chip-check"><input type="checkbox" id="sgAmong-${group.id}-${member.id}" value="${member.id}" checked> @${escapeHtml(member.username || "")}</label>`).join("");
+  return `<section class="split-group-block" aria-label="${escapeHtml(group.name)}">
+    <div class="split-group-head">
+      <h3>${escapeHtml(group.name)}</h3>
+      <small>${sgFill(members.length === 1 ? SG.memberOne : SG.members,
+        { count: members.length })}</small>
+      <span class="split-group-actions">
+        <button type="button" class="split-group-action" data-sg-leave="${group.id}">${SG.leave}</button>
+        ${isCreator && !readOnly
+          ? `<button type="button" class="split-group-action is-danger" data-sg-delete="${group.id}">${SG.deleteGroup}</button>` : ""}
+      </span>
+    </div>
+    <div class="split-chip-list">${memberRows}</div>
+    ${isCreator && !readOnly ? `<form onsubmit="return false" class="split-inline-form split-group-add-member" data-sg-add-member="${group.id}">
+      <input id="sgAddMember-${group.id}" maxlength="25" required placeholder="${SG.addMemberPlaceholder}" aria-label="${SG.addMemberPlaceholder}">
+      <button type="submit">${SG.addMember}</button></form>` : ""}
+    <h4>${SG.balancesTitle}</h4>
+    ${balanceRows || `<p class="split-empty">${SG.allSettled}</p>`}
+    <h4>${SG.settleAllTitle}</h4>
+    ${transferRows}
+    ${readOnly ? "" : `<form onsubmit="return false" class="split-group-expense-form" data-sg-expense="${group.id}">
+      <h4>${SG.addExpenseTitle}</h4>
+      <div class="split-form-row">
+        <label>${SG.addExpenseTitle}<input id="sgTitle-${group.id}" maxlength="80" required placeholder="${SG.expenseTitlePlaceholder}"></label>
+        <label>${SG.amountPlaceholder}<input id="sgAmount-${group.id}" type="number" min="1" step="0.01" required placeholder="${SG.amountPlaceholder}"></label>
+      </div>
+      <div class="split-form-row">
+        <label>${SG.paidBy}<select id="sgPaidBy-${group.id}">${memberOptions}</select></label>
+        <label>Category<select id="sgCategory-${group.id}">${
+          SPLIT_GROUPS.categories.map((category) =>
+            `<option>${escapeHtml(category)}</option>`).join("")}</select></label>
+      </div>
+      <fieldset class="split-friends-field"><legend>${SG.splitAmong}</legend>
+        <div class="split-chip-list">${splitChecks}</div></fieldset>
+      <button type="submit" class="split-primary-btn">${SG.addExpense}</button>
+    </form>`}
+    <h4>${SG.expensesTitle}</h4>
+    ${expenseRows}
+  </section>`;
+}
+
+function bindSplitGroupActions(list) {
+  list.querySelectorAll("[data-sg-add-member]").forEach((form) => {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const groupId = form.dataset.sgAddMember;
+      const input = byId(`sgAddMember-${groupId}`);
+      const status = byId("splitGroupsStatus");
+      const { data: result, error } = await supabase.rpc(
+        RPCS.addSplitGroupMember,
+        { p_group: groupId, p_username: input.value.trim() });
+      status.textContent = error ? SG.memberAddFailed
+        : result?.status === "already" ? SG.memberAlready : SG.memberAdded;
+      if (!error) await loadSplitGroups();
+    });
+  });
+  list.querySelectorAll("[data-sg-expense]").forEach((form) => {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const groupId = form.dataset.sgExpense;
+      const status = byId("splitGroupsStatus");
+      const paidBy = byId(`sgPaidBy-${groupId}`).value;
+      const among = [...form.querySelectorAll("input[type=checkbox]:checked")]
+        .map((input) => input.value);
+      if (!among.includes(paidBy)) among.push(paidBy);
+      const { error } = await supabase.rpc(RPCS.addSplitGroupExpense, {
+        p_group: groupId,
+        p_title: byId(`sgTitle-${groupId}`).value.trim(),
+        p_amount: Number(byId(`sgAmount-${groupId}`).value),
+        p_category: byId(`sgCategory-${groupId}`).value,
+        p_paid_by: paidBy,
+        p_split_among: among,
+      });
+      status.textContent = error ? SG.expenseFailed : SG.expenseAdded;
+      if (!error) await loadSplitGroups();
+    });
+  });
+}
+
+byId("splitGroupCreateForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const status = byId("splitGroupsStatus");
+  const button = byId("splitGroupCreateBtn");
+  const usernames = byId("splitGroupMembers").value
+    .split(/[\s,]+/).map((name) => name.trim()).filter(Boolean);
+  button.disabled = true;
+  button.textContent = SG.creating;
+  const { error } = supabase && userId
+    ? await supabase.rpc(RPCS.createSplitGroup, {
+        p_name: byId("splitGroupName").value.trim(),
+        p_usernames: usernames })
+    : { error: new Error("signed out") };
+  button.disabled = false;
+  button.textContent = SG.create;
+  status.textContent = error ? SG.createFailed : SG.created;
+  if (!error) {
+    event.target.reset();
+    await loadSplitGroups();
+  }
+});
+
+document.addEventListener("click", async (event) => {
+  const status = byId("splitGroupsStatus");
+  const settle = event.target.closest("[data-sg-settle]")?.dataset.sgSettle;
+  const leave = event.target.closest("[data-sg-leave]")?.dataset.sgLeave;
+  const deleteGroup = event.target.closest("[data-sg-delete]")?.dataset.sgDelete;
+  const remove = event.target.closest("[data-sg-remove]")?.dataset.sgRemove;
+  const deleteExpense = event.target.closest("[data-sg-delete-expense]")
+    ?.dataset.sgDeleteExpense;
+  if (!settle && !leave && !deleteGroup && !remove && !deleteExpense) return;
+  if (!supabase || !userId) return;
+  const groupOf = (id) => splitGroups.find((group) => group.id === id);
+  if (settle) {
+    const [groupId, from, amount] = settle.split(":");
+    const { error } = await supabase.rpc(RPCS.settleSplitGroupTransfer, {
+      p_group: groupId, p_from: from, p_amount: Number(amount) });
+    status.textContent = error ? SG.transferFailed : SG.transferSettled;
+    if (!error) await loadSplitGroups();
+  } else if (leave) {
+    if (!window.confirm(sgFill(SG.leaveConfirm,
+      { name: groupOf(leave)?.name || "" }))) return;
+    const { error } = await supabase.rpc(RPCS.leaveSplitGroup,
+      { p_group: leave });
+    status.textContent = error ? SG.leaveFailed : SG.left;
+    if (!error) await loadSplitGroups();
+  } else if (deleteGroup) {
+    if (!window.confirm(sgFill(SG.deleteConfirm,
+      { name: groupOf(deleteGroup)?.name || "" }))) return;
+    const { error } = await supabase.rpc(RPCS.deleteSplitGroup,
+      { p_group: deleteGroup });
+    status.textContent = error ? SG.deleteFailed : SG.deleted;
+    if (!error) await loadSplitGroups();
+  } else if (remove) {
+    const [groupId, memberId] = remove.split(":");
+    const group = groupOf(groupId);
+    const member = group?.members?.find((item) => item.id === memberId);
+    if (!window.confirm(sgFill(SG.removeConfirm, {
+      username: member?.username || "", name: group?.name || "" }))) return;
+    const { error } = await supabase.rpc(RPCS.removeSplitGroupMember,
+      { p_group: groupId, p_user: memberId });
+    status.textContent = error ? SG.memberRemoveFailed : SG.memberRemoved;
+    if (!error) await loadSplitGroups();
+  } else if (deleteExpense) {
+    const { error } = await supabase.rpc(RPCS.deleteSplitGroupExpense,
+      { p_expense: deleteExpense });
+    status.textContent = error ? SG.expenseDeleteFailed : SG.expenseDeleted;
+    if (!error) await loadSplitGroups();
+  }
+});
+
+
 generateRecurring();
 render();
+renderSplitGroups();
 void initSync().then(() => subscribeShared());

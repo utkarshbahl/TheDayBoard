@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-jaminchat400";
-import { identityLabel } from "./profile-utils.js?v=20261225-jaminchat400";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261225-jaminchat400";
-import { fetchAllRows } from "./helpers.js?v=20261225-jaminchat400";
+import { ensureUsername } from "./username-gate.js?v=20261225-splitgroups401";
+import { identityLabel } from "./profile-utils.js?v=20261225-splitgroups401";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261225-splitgroups401";
+import { fetchAllRows } from "./helpers.js?v=20261225-splitgroups401";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();

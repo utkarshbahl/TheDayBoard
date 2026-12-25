@@ -358,24 +358,3 @@ body.people-messages-page .send-message-form button[type="submit"]{border-radius
 .presence-status.is-online{color:var(--success)}
 .presence-status.is-online .presence-dot{background:var(--success)}
 
-/* Close friends: plain-text rows/actions, no bubbles (small things
-   rule). Tokens only, same type as the sidebar lists. */
-.close-friends { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding-bottom: var(--space-3); border-bottom: var(--border-width) solid var(--line); }
-.close-friends[hidden] { display: none; }
-.close-friends-title { margin-bottom: 0; }
-.close-friends-intro { margin: 0 var(--space-2); color: var(--muted); font-size: var(--text-xs); line-height: var(--leading-1-5); }
-.close-friends-add { display: flex; gap: calc(var(--size-6) * var(--spacing-scale)); margin: 0 var(--space-2); }
-.close-friends-add input { min-width: 0; height: var(--size-38); flex: 1; padding: 0 calc(var(--size-9) * var(--spacing-scale)); border: var(--border-width) solid var(--line); border-radius: var(--radius-sm); outline-color: var(--accent); background: var(--glass-fill); color: var(--ink); font: var(--weight-semibold) var(--text-sm) var(--font-sans); }
-.close-friends-action { padding: var(--space-1) 0; border: 0; background: var(--brand-clear); color: var(--accent); font: var(--weight-bold) var(--text-xs) var(--font-sans); cursor: pointer; white-space: nowrap; }
-.close-friends-action:hover, .close-friends-action:focus-visible { text-decoration: underline; outline: none; }
-.close-friends-action:disabled { opacity: var(--opacity-50); cursor: wait; text-decoration: none; }
-.close-friends-visibility { justify-self: start; margin: 0 var(--space-2); padding: var(--space-1) 0; border: 0; background: var(--brand-clear); color: var(--muted); font: var(--weight-extrabold) var(--text-xs) var(--font-sans); letter-spacing: var(--tracking-p0-45); text-transform: uppercase; cursor: pointer; }
-.close-friends-visibility[aria-pressed="true"], .close-friends-visibility:hover, .close-friends-visibility:focus-visible { color: var(--accent); outline: none; }
-.close-friends-visibility:disabled { opacity: var(--opacity-50); cursor: wait; }
-.close-friends-list { display: grid; gap: var(--space-2); }
-.close-friends-row { display: grid; gap: var(--space-1); margin: 0 var(--space-2); }
-.close-friends-copy { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); min-width: 0; }
-.close-friends-copy strong { font-size: var(--text-sm); overflow-wrap: anywhere; }
-.close-friends-copy small { color: var(--muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
-.close-friends-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-.close-friends-status { min-height: var(--size-15); margin: 0 var(--space-2); color: var(--muted); font-size: var(--text-xs); }

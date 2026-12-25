@@ -46,7 +46,11 @@ export const TABLES = {
   gameChallenges: "game_challenges",
   gameTournamentEntries: "game_tournament_entries",
   userPresence: "user_presence",
-  closeFriends: "close_friends",
+  splitGroups: "split_groups",
+  splitGroupMembers: "split_group_members",
+  splitGroupExpenses: "split_group_expenses",
+  splitGroupSettlements: "split_group_settlements",
+  gamePersonalBestRecords: "game_personal_best_records",
   gameStreakRecords: "game_streak_records",
   jamChatRooms: "jam_chat_rooms",
 };
@@ -162,12 +166,18 @@ export const RPCS = {
   gameTournamentLeaderboard: "game_tournament_leaderboard",
   adminGameTournamentStats: "admin_game_tournament_stats",
   profileStatuses: "profile_statuses",
-  myCloseFriends: "my_close_friends",
-  addCloseFriend: "add_close_friend",
-  removeCloseFriend: "remove_close_friend",
-  setCloseFriendsVisibility: "set_close_friends_visibility",
-  recordCloseFriendInvite: "record_close_friend_invite",
-  adminCloseFriendsStats: "admin_close_friends_stats",
+  mySplitGroups: "my_split_groups",
+  createSplitGroup: "create_split_group",
+  addSplitGroupMember: "add_split_group_member",
+  removeSplitGroupMember: "remove_split_group_member",
+  leaveSplitGroup: "leave_split_group",
+  deleteSplitGroup: "delete_split_group",
+  addSplitGroupExpense: "add_split_group_expense",
+  deleteSplitGroupExpense: "delete_split_group_expense",
+  settleSplitGroupTransfer: "settle_split_group_transfer",
+  adminSplitGroupStats: "admin_split_group_stats",
+  myGamePersonalBests: "my_game_personal_bests",
+  adminGamePersonalBestStats: "admin_game_personal_best_stats",
   myGameStreak: "my_game_streak",
   adminGameStreakStats: "admin_game_streak_stats",
   startJamInChat: "start_jam_in_chat",
@@ -195,6 +205,7 @@ export const CHANNELS = {
   adminPresenceLive: "admin-presence-live",
   peopleUnreadMessageCount: "people-unread-message-count",
   splitShared: "split-shared",
+  splitGroups: "split-groups",
   gameChallengesLive: "game-challenges-live",
   gameTournamentsLive: "game-tournaments-live",
   jamLiveRooms: "jam-live-rooms",
@@ -371,7 +382,8 @@ export const SITE_SETTING_KEYS = {
   gamesTournamentsEnabled: "games_tournaments_enabled",
   gamesRematchEnabled: "games_rematch_enabled",
   gamesStreaksEnabled: "games_streaks_enabled",
-  closeFriendsEnabled: "close_friends_enabled",
+  splitGroupsEnabled: "split_groups_enabled",
+  gamesPersonalBestsEnabled: "games_personal_bests_enabled",
   laundryNotice: "laundry_notice",
   laundryShareEnabled: "laundry_share_enabled",
   lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
@@ -526,8 +538,8 @@ export const PUSH = {
     retry: "Try again",
     addApp: "Add app for alerts",
   },
-  // Minimum gap between service-worker update checks triggered by the
-  // tab returning to the foreground (load-time check is not throttled).
+  // Mirror of LIVE.swUpdateCheckMs: minimum gap between any
+  // service-worker update checks (load or foreground return).
   swUpdateCheckMs: 5 * 60 * 1000,
 };
 // Weather is always LNMIIT, Jamdoli, Jaipur only (official coordinates
@@ -1134,6 +1146,31 @@ export const GAMES = {
       ["longestGameEver", "Longest one-game streak (days)"],
     ],
   },
+  // Personal bests: your best score + plays per game from
+  // game_events, plain text on the hub line and each hub card. The
+  // stored record only improves/grows, never shrinks.
+  personalBests: {
+    labels: {
+      title: "Your bests",
+      hub: "{plays} plays across {games} games",
+      hubOne: "{plays} plays in 1 game",
+      card: "Best {best} {unit} · {plays} plays",
+      cardOne: "Best {best} {unit} · 1 play",
+      cardNoBest: "{plays} plays",
+      adminToggle: "Personal bests",
+      adminTitle: "Games personal bests",
+      adminDetail: "Your best score and plays per game, shown as plain text on the Games hub and each game card. Turning off hides personal bests; play history and stored bests stay saved.",
+      adminOn: "Personal bests on.",
+      adminOff: "Personal bests off.",
+      adminSaveFailed: "Personal bests setting could not save. Try again.",
+    },
+    adminStats: [
+      ["bestPlayers", "Players with personal bests"],
+      ["bestRecords", "Personal best records"],
+      ["bestPlays", "Plays counted in bests"],
+      ["bestPlaysToday", "Plays today"],
+    ],
+  },
   meta: {
     typing: { hubText: "Type the endless passage. How fast are your fingers?", hubTag: "Solo · 30–60s", name: "Key Rush", unit: "WPM", icon: "⌨", tagline: "Type the endless passage. Green is right, red is wrong.", start: "Start typing", endIcon: "⚑" },
     reaction: { hubText: "Wait for green, then tap before you can think.", hubTag: "Solo · reflex", name: "Blink Reflex", unit: "ms", lowerBetter: true, icon: "ϟ", tagline: "Wait for green, then tap as fast as you can. Early is a foul.", start: "Start", endIcon: "ϟ" },
@@ -1154,7 +1191,7 @@ export const TIMEOUTS = {
   busScheduleWaitMs: 2500, idleTimeoutMs: 2500, idleFallbackMs: 1200,
   commandPaletteFocusMs: 20, datesRequestMs: 8000, placementsRequestMs: 15000,
   leetcodeUpstreamMs: 8000, homeLaundryWaitMs: 9000, shareFeedbackMs: 1400,
-  liveReloadDebounceMs: 400, unreadPollMs: 30000, usernameCheckDebounceMs: 320,
+  liveReloadDebounceMs: 400, usernameCheckDebounceMs: 320,
   splitSyncDebounceMs: 800, laundryUpdatedTickMs: 60000, clockTickMs: 60000,
   navStaggerMs: 45, navStaggerCapMs: 225,
 };
@@ -1167,11 +1204,24 @@ export const LIVE = {
   homeTickMs: 30 * 1000, // next meal/bus countdowns + weather check
   placementsRefreshMs: 60 * 1000,
   adminStatsRefreshMs: 30 * 1000,
+  // One shared throttle for every service-worker update check (page
+  // load, foreground return, shell): mirrors PUSH.swUpdateCheckMs and
+  // STORAGE_KEYS.swLastUpdateCheck, which the classic scripts read.
+  swUpdateCheckMs: 5 * 60 * 1000,
+  // Realtime-backed fallback polls (Messages list/presence, nav
+  // unread): realtime is primary, these only catch missed events, and
+  // every loader dedupes in-flight so polls never stack.
+  conversationPollMs: 30 * 1000,
+  presencePollMs: 15 * 1000,
+  unreadPollMs: 30 * 1000,
+  labels: {
+    adminFormKept: "You have unsaved edits here, so the saved version was not reloaded over them.",
+    adminFormRefreshed: "Saved version reloaded.",
+  },
 };
 export const PRESENCE = {
   heartbeatMs: 15 * 1000,
   onlineWindowMs: 60 * 1000,
-  refreshMs: 15 * 1000,
   leaveGraceMs: 5 * 1000,
   expiryTickMs: 1000,
   labels: { online: "Online", offline: "Offline", onlineList: "Online now", onlineEmpty: "Nobody online right now." },
@@ -1256,7 +1306,7 @@ export const MESSAGES = {
   imageExtensions: ["jpg","jpeg","png","webp","gif","heic","heif","avif"],
   webSafeImageTypes: ["image/jpeg","image/png","image/webp","image/gif"],
   typingOverthinkingMs: 7000, typingIdleMs: 10000, longPressMs: 450,
-  conversationPollMs: 30000, replyPreviewChars: 90, editMaxLength: 2000,
+  replyPreviewChars: 90, editMaxLength: 2000,
   composerMaxHeightPx: 160, signedUrlRefreshMarginMs: 60000,
   // One reaction per person per message; the database check constraint
   // mirrors this exact set, so change both together.
@@ -1815,67 +1865,6 @@ export const PROFILE_STATUS = {
     ["statusTotal", "Statuses set total"],
   ],
 };
-// People: close friends circle. A private own list (add/remove by
-// exact @username); nobody sees anyone else's list. Optional
-// close-friends-only visibility: only your circle sees your profile
-// status and online presence. Default off = everyone, as before.
-// Quick invites reuse the existing paths: a direct message with the
-// Jam room link, and the existing direct call. Copy lives here,
-// visuals in styles/people.css and styles/profile.css.
-export const PEOPLE = {
-  closeFriends: {
-    labels: {
-      title: "Close friends",
-      intro: "Your private circle. Only you see this list.",
-      addPlaceholder: "@username",
-      add: "Add",
-      adding: "Adding…",
-      added: "@{username} added to your close friends.",
-      already: "@{username} is already in your close friends.",
-      addFailed: "Could not add them. Check the @username and try again.",
-      empty: "No close friends yet. Add someone by @username.",
-      loading: "Loading your close friends…",
-      unavailable: "Close friends are unavailable right now.",
-      off: "Close friends are currently turned off.",
-      remove: "Remove",
-      removed: "@{username} removed from your close friends.",
-      removeFailed: "Could not remove them. Try again.",
-      visibilityTitle: "Close friends only",
-      visibilityDetail: "Only your close friends see your status and when you are online. Everyone else sees you as offline with no status.",
-      visibilityOn: "Close friends only is on — only your circle sees your status and online presence.",
-      visibilityOff: "Close friends only is off — everyone can see your status and online presence again.",
-      visibilityFailed: "That setting could not save. Try again.",
-      jamInvite: "Jam invite",
-      jamInviting: "Inviting…",
-      jamInvited: "Jam invite sent to @{username}.",
-      jamNoRoom: "Join or create a Jam room first, then invite them from here.",
-      jamFailed: "Jam invite could not be sent. Try again.",
-      jamMessage: "Join my Jam room: {url}",
-      callInvite: "Call",
-      callFailed: "Call could not be started. Try again.",
-      message: "Message",
-      adminToggle: "Close friends",
-      adminTitle: "Close friends circle",
-      adminDetail: "Private own circle per person, with optional close-friends-only status and online presence, plus quick Jam and call invites. Turning off hides the circle and ignores the restriction, so status and presence go back to the default; lists stay saved.",
-      adminOn: "Close friends on.",
-      adminOff: "Close friends off.",
-      adminSaveFailed: "Close friends setting could not save. Try again.",
-    },
-    adminStats: [
-      ["circlePeople", "People with a circle"],
-      ["circleMembersNow", "Circle members now"],
-      ["circleAdded", "Close friends added"],
-      ["circleAddedToday", "Close friends added today"],
-      ["closeFriendsOnlyNow", "Close-friends-only now"],
-      ["closeFriendsOnlyEnabled", "Close-friends-only switched on"],
-      ["closeFriendsOnlyToday", "Switched on today"],
-      ["jamInvites", "Jam invites sent"],
-      ["jamInvitesToday", "Jam invites today"],
-      ["callInvites", "Call invites started"],
-      ["callInvitesToday", "Call invites today"],
-    ],
-  },
-};
 // Academic Dates page: type labels/priority for the year calendar and
 // the "Add to my calendar" .ics download of the displayed year. Copy
 // lives here, visuals in styles/dates.css. The Admin toggle key is
@@ -2189,6 +2178,100 @@ export const SPLIT_NUDGE = {
   ],
 };
 
+// Split groups: named groups of linked @username members sharing
+// expenses. Who paid + split among chosen members (default everyone),
+// per-member group balances and a settle-all summary (fewest
+// transfers). Only the person owed money marks a transfer settled,
+// same as personal Split. Leaving/removing needs a settled balance;
+// the creator deleting a group removes it for everyone. Copy lives
+// here, visuals reuse styles/split.css. Admin toggle key is
+// SITE_SETTING_KEYS.splitGroupsEnabled (default on); off hides the
+// section and blocks changes, leaving always works.
+export const SPLIT_GROUPS = {
+  maxMembers: 50,
+  categories: ["Food", "Travel", "Groceries", "Entertainment", "Shopping", "Bills", "Other"],
+  nameMax: 40,
+  labels: {
+    title: "Split groups",
+    intro: "Named groups for shared expenses — roommates, trips, anything. Everyone in the group sees its expenses and balances.",
+    createTitle: "New group",
+    namePlaceholder: "Group name (e.g. Roommates)",
+    membersPlaceholder: "@usernames, separated by spaces or commas",
+    create: "Create group",
+    creating: "Creating…",
+    created: "Group created.",
+    createFailed: "Group could not be created. Check the name and @usernames.",
+    empty: "No split groups yet. Create one with friends by @username.",
+    signedOut: "Sign in to use split groups with friends by @username.",
+    off: "Split groups are currently turned off.",
+    unavailable: "Split groups are unavailable right now.",
+    members: "{count} members",
+    memberOne: "1 member",
+    creator: "creator",
+    you: "You",
+    addMemberPlaceholder: "Add by @username",
+    addMember: "Add member",
+    memberAdded: "Member added.",
+    memberAlready: "Already in this group.",
+    memberAddFailed: "Member could not be added. Check the @username.",
+    removeMember: "Remove",
+    removeConfirm: "Remove @{username} from {name}? Only possible once their group balance is settled.",
+    memberRemoved: "Member removed.",
+    memberRemoveFailed: "Member could not be removed. Their group balance must be settled first.",
+    leave: "Leave group",
+    leaveConfirm: "Leave {name}? Only possible once your group balance is settled. Past group expenses stay for the others.",
+    left: "You left the group.",
+    leaveFailed: "You could not leave. Settle your group balance first.",
+    deleteGroup: "Delete group",
+    deleteConfirm: "Delete {name} for everyone? Its expenses and settlements are removed from every member's balances. This cannot be undone.",
+    deleted: "Group deleted for everyone.",
+    deleteFailed: "Group could not be deleted.",
+    balancesTitle: "Group balances",
+    allSettled: "All settled up in this group.",
+    isOwed: "is owed {amount}",
+    owes: "owes {amount}",
+    settled: "settled up",
+    settleAllTitle: "Settle all",
+    settleAllLine: "@{from} pays @{to} {amount}",
+    settleAllDone: "Nothing to settle — everyone is even.",
+    markSettled: "Mark settled",
+    transferSettled: "Marked settled.",
+    transferFailed: "Could not mark that settled. Try again.",
+    onlyOwedMarks: "Only @{username} can mark this settled",
+    addExpenseTitle: "Add group expense",
+    expenseTitlePlaceholder: "What for? (e.g. Groceries)",
+    amountPlaceholder: "Amount (₹)",
+    paidBy: "Paid by",
+    splitAmong: "Split among",
+    addExpense: "Add to group",
+    expenseAdded: "Added — now visible to the whole group.",
+    expenseFailed: "Group expense could not be added. Try again.",
+    expensesTitle: "Group expenses",
+    noExpenses: "No group expenses yet.",
+    paidByLine: "paid by @{username}",
+    splitAmongLine: "split among {count}",
+    deleteExpense: "Delete",
+    expenseDeleted: "Group expense deleted.",
+    expenseDeleteFailed: "Group expense could not be deleted.",
+    adminToggle: "Split groups",
+    adminTitle: "Split groups",
+    adminDetail: "Named groups of @username members sharing expenses, with group balances and a settle-all summary. Turning off hides groups and blocks changes; existing groups stay saved and leaving always works.",
+    adminOn: "Split groups on.",
+    adminOff: "Split groups off.",
+    adminSaveFailed: "Split groups setting could not save. Try again.",
+  },
+  adminStats: [
+    ["splitGroupsCreated", "Groups created"],
+    ["splitGroupsToday", "Groups created today"],
+    ["splitGroupsNow", "Groups now"],
+    ["splitGroupMembersNow", "Group members now"],
+    ["splitGroupExpenses", "Group expenses"],
+    ["splitGroupExpensesToday", "Group expenses today"],
+    ["splitGroupSettlements", "Group settlements"],
+    ["splitGroupSettlementsToday", "Group settlements today"],
+  ],
+};
+
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, PEOPLE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

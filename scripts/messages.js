@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-jaminchat400";
-import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-jaminchat400";
-import { TABLES, TIMEOUTS, MESSAGES, LISTENING, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-jaminchat400";
-import { ensureUsername } from "./username-gate.js?v=20261225-jaminchat400";
-import { initMessageCalls } from "./message-calls.js?v=20261225-jaminchat400";
-import { debounce, fetchAllRows } from "./helpers.js?v=20261225-jaminchat400";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-splitgroups401";
+import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-splitgroups401";
+import { TABLES, TIMEOUTS, MESSAGES, LISTENING, CALLS, PRESENCE, LIVE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-splitgroups401";
+import { ensureUsername } from "./username-gate.js?v=20261225-splitgroups401";
+import { initMessageCalls } from "./message-calls.js?v=20261225-splitgroups401";
+import { debounce, fetchAllRows } from "./helpers.js?v=20261225-splitgroups401";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -811,18 +811,26 @@ if (list) {
     element.classList.toggle("is-offline", !online);
     element.innerHTML = `<span class="presence-dot" aria-hidden="true"></span>${online ? PRESENCE.labels.online : PRESENCE.labels.offline}`;
   };
-  const refreshPresence = async () => {
+  const refreshPresenceOnce = async () => {
     const presenceIds = conversations.flatMap((item) => isGroup(item) ? (item.member_ids || []) : [item.peer_id]);
     const presence = await fetchPresence(supabase, presenceIds);
     if (!presence) return;
-    // A missing row means offline OR close-friends-only hidden from
-    // me: drop any stale cached online state either way.
+    // A missing row means offline: drop any stale cached online
+    // state either way.
     for (const peerId of new Set(presenceIds.filter(Boolean))) {
       if (!presence.has(peerId)) presenceCache.delete(peerId);
     }
     presence.forEach((row, peerId) => presenceCache.set(peerId, row));
     repaintPresence();
     if (groupPanelOpen) renderGroupPanel();
+  };
+  // Realtime is primary; the LIVE presence poll is a fallback and
+  // dedupes in-flight so polls/realtime never stack requests.
+  let refreshPresenceInFlight = null;
+  const refreshPresence = () => {
+    refreshPresenceInFlight ??= refreshPresenceOnce()
+      .finally(() => { refreshPresenceInFlight = null; });
+    return refreshPresenceInFlight;
   };
   const repaintPresence = () => {
     list.querySelectorAll(".presence-status").forEach((element) => {
@@ -837,7 +845,7 @@ if (list) {
       applyPresence(element, presenceCache.get(element.dataset.peerId));
     });
   };
-  const loadConversations = async (refreshThread = true) => {
+  const loadConversationsOnce = async (refreshThread = true) => {
     const { data, error } = await fetchAllRows((from, to) => supabase.rpc(RPCS.listDirectConversations).range(from, to));
     if (error) { status.textContent = `Messages are unavailable: ${error.message}`; return; }
     conversations = data ?? [];
@@ -990,6 +998,14 @@ if (list) {
     if (!currentId) { body.value = ""; selectedAttachments = []; renderAttachmentChips(); }
     if (refreshThread) void renderThread();
     void refreshPresence();
+  };
+  // Same dedupe for the conversation list: realtime + LIVE fallback
+  // poll share one in-flight load.
+  let loadConversationsInFlight = null;
+  const loadConversations = (refreshThread = true) => {
+    loadConversationsInFlight ??= loadConversationsOnce(refreshThread)
+      .finally(() => { loadConversationsInFlight = null; });
+    return loadConversationsInFlight;
   };
   const setMessageReceipt = (bubble, isRead) => {
     if (!bubble.classList.contains("is-mine") || bubble.dataset.pending === "true") return;
@@ -2582,8 +2598,8 @@ if (list) {
     if (new URLSearchParams(location.search).has("c")) {
       requestAnimationFrame(() => document.querySelector(".people-inbox")?.scrollIntoView({ block: "start", behavior: "smooth" }));
     }
-    window.setInterval(() => { if (document.visibilityState === "visible") void loadConversations(); }, MESSAGES.conversationPollMs);
-    window.setInterval(() => { if (document.visibilityState === "visible") void refreshPresence(); }, PRESENCE.refreshMs);
+    window.setInterval(() => { if (document.visibilityState === "visible") void loadConversations(); }, LIVE.conversationPollMs);
+    window.setInterval(() => { if (document.visibilityState === "visible") void refreshPresence(); }, LIVE.presencePollMs);
     window.setInterval(() => { if (document.visibilityState === "visible") repaintPresence(); }, PRESENCE.expiryTickMs);
   }
 }

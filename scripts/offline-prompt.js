@@ -14,10 +14,10 @@ if (!window.__dayboardOfflinePrompt) {
   }
 
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-    // Force-update: check for a new worker on load and (throttled) when
-    // the tab returns to the foreground; reload once when it takes
-    // control so users never stay stuck on a stale build.
-    // Mirrors PUSH.swUpdateCheckMs / STORAGE_KEYS.swLastUpdateCheck in
+    // Update check on load and when the tab returns to the
+    // foreground, behind one shared throttle so navigations and
+    // foreground returns together check at most once per window.
+    // Mirrors LIVE.swUpdateCheckMs / STORAGE_KEYS.swLastUpdateCheck in
     // scripts/config.js (classic script: cannot import it).
     const UPDATE_CHECK_MS = 5 * 60 * 1000;
     const UPDATE_CHECK_KEY = "thedayboard-sw-update-check-v1";
@@ -37,7 +37,7 @@ if (!window.__dayboardOfflinePrompt) {
             } catch {}
             registration.update().catch(() => {});
           };
-          check(true);
+          check(false);
           document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "visible") check(false);
           });

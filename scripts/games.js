@@ -1,7 +1,7 @@
 import { CHANNELS, GAMES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-jaminchat400";
-import { identityLabel } from "./profile-utils.js?v=20261225-jaminchat400";
+import { ensureUsername } from "./username-gate.js?v=20261225-splitgroups401";
+import { identityLabel } from "./profile-utils.js?v=20261225-splitgroups401";
 
 const $ = (id) => document.getElementById(id);
 /* ---------- Live multiplayer challenges: shared config + seeded fairness ----------
@@ -66,6 +66,7 @@ async function recordGameEvent(event) {
     await supabase.from(TABLES.gameEvents).insert({ user_id: session.user.id, ...event });
     if (typeof tnOnGameRecorded === "function") tnOnGameRecorded(event.game);
     if (typeof streakOnGameRecorded === "function") streakOnGameRecorded();
+    if (typeof bestsOnGameRecorded === "function") bestsOnGameRecorded();
   } catch {
     // Stats are best-effort; never break a game over recording.
   }
@@ -88,8 +89,9 @@ if (gamesHub) gamesHub.replaceChildren(...Object.entries(GAMES.meta)
     const text = document.createElement("small"); text.textContent = meta.hubText ?? meta.tagline;
     const tag = document.createElement("span"); tag.className = "hub-tag"; tag.textContent = meta.hubTag ?? "";
     const streak = document.createElement("span"); streak.className = "hub-streak"; streak.hidden = true;
+    const best = document.createElement("span"); best.className = "hub-best"; best.hidden = true;
     const play = document.createElement("span"); play.className = "hub-play"; play.textContent = "Play →";
-    card.append(icon, title, text, tag, streak, play); return card;
+    card.append(icon, title, text, tag, streak, best, play); return card;
   }));
 let currentGame = "hub";
 async function heartbeatPresence() {
@@ -157,6 +159,7 @@ function selectGame(name) {
   if (typeof mpSyncPanelVisibility === "function") mpSyncPanelVisibility();
   if (typeof tnSyncPanelVisibility === "function") tnSyncPanelVisibility();
   if (typeof streakSyncVisibility === "function") streakSyncVisibility();
+  if (typeof bestsSyncVisibility === "function") bestsSyncVisibility();
   panels.forEach((panel) => { panel.hidden = panel.dataset.gamePanel !== name; });
   if (name !== "reaction") cancelReactionWait();
   if (name !== "stop") cancelStopTimer();
@@ -2215,4 +2218,95 @@ void (async () => {
     if (enabled) await streakLoad();
     else streakSyncVisibility();
   } catch { /* streaks are additive */ }
+})();
+
+/* ---------- Personal bests (hub line + per-game card text) ----------
+   Best score + plays per game from game_events (my_game_personal_bests
+   RPC); stored record only improves/grows. Copy central in
+   GAMES.personalBests; plain text only, no new bubbles. */
+const PB = GAMES.personalBests;
+const bestsState = { enabled: false, signedIn: false, data: null, loading: false };
+function bestsSyncVisibility() {
+  const el = $("gamesBests");
+  if (el) el.hidden = !(bestsState.enabled && bestsState.signedIn
+    && currentGame === "hub" && bestsState.data
+    && Number(bestsState.data.totalPlays) > 0);
+  document.querySelectorAll(".hub-best").forEach((node) => {
+    node.hidden = !(bestsState.enabled && bestsState.signedIn
+      && node.textContent);
+  });
+}
+function bestsRender() {
+  const data = bestsState.data;
+  const el = $("gamesBests");
+  if (el && data) {
+    const games = (data.games || []).filter((entry) => Number(entry.plays) > 0);
+    const template = games.length === 1 ? PB.labels.hubOne : PB.labels.hub;
+    el.textContent = `${PB.labels.title} · ${template
+      .replace("{plays}", String(Number(data.totalPlays) || 0))
+      .replace("{games}", String(games.length))}`;
+  }
+  const perGame = new Map((data?.games || [])
+    .map((entry) => [entry.game, entry]));
+  document.querySelectorAll("[data-open-game]").forEach((card) => {
+    const node = card.querySelector(".hub-best");
+    if (!node) return;
+    const entry = perGame.get(card.dataset.openGame);
+    const plays = Number(entry?.plays) || 0;
+    if (!plays) { node.textContent = ""; return; }
+    const meta = GAMES.meta[card.dataset.openGame] || {};
+    if (entry.best == null) {
+      node.textContent = PB.labels.cardNoBest
+        .replace("{plays}", String(plays));
+      return;
+    }
+    const best = Number(entry.best);
+    const template = plays === 1 ? PB.labels.cardOne : PB.labels.card;
+    node.textContent = template
+      .replace("{best}", String(Number.isInteger(best) ? best : Math.round(best * 10) / 10))
+      .replace("{unit}", meta.unit || "")
+      .replace("{plays}", String(plays));
+  });
+  bestsSyncVisibility();
+}
+async function bestsLoad() {
+  if (!bestsState.signedIn || bestsState.loading) return;
+  bestsState.loading = true;
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data, error } = await supabase.rpc(RPCS.myGamePersonalBests);
+    if (error) {
+      bestsState.enabled = false;
+      bestsState.data = null;
+    } else {
+      bestsState.enabled = true;
+      bestsState.data = data;
+    }
+    bestsRender();
+  } catch { /* personal bests are additive */ }
+  finally { bestsState.loading = false; }
+}
+function bestsOnGameRecorded() { void bestsLoad(); }
+void (async () => {
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    bestsState.signedIn = true;
+    let enabled = true;
+    try {
+      const { data, error } = await supabase.from(TABLES.siteSettings)
+        .select("value").eq("key", SITE_SETTING_KEYS.gamesPersonalBestsEnabled)
+        .maybeSingle();
+      if (!error && data) {
+        enabled = !(data.value === false || data.value === "false"
+          || data.value === "0");
+      }
+    } catch { /* keep fallback */ }
+    bestsState.enabled = enabled;
+    if (enabled) await bestsLoad();
+    else bestsSyncVisibility();
+  } catch { /* personal bests are additive */ }
 })();

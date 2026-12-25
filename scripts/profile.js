@@ -1,13 +1,13 @@
-import { SITE_ORIGIN, TABLES, WALLPAPER_THEMES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE, PROFILE_STATUS, PEOPLE } from "./config.js";
+import { SITE_ORIGIN, TABLES, WALLPAPER_THEMES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE, PROFILE_STATUS } from "./config.js";
 import {
   applyPersonalWallpaperTheme,
   cachedPersonalWallpaperTheme,
   cachedSiteWallpaperTheme,
   loadSiteCustomisation,
   normalizePersonalWallpaperTheme,
-} from "./site-customisation.js?v=20261225-jaminchat400";
+} from "./site-customisation.js?v=20261225-splitgroups401";
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-jaminchat400";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-splitgroups401";
 import {
   clearCachedProfile,
   getInitials,
@@ -20,7 +20,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261225-jaminchat400";
+} from "./profile-utils.js?v=20261225-splitgroups401";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;
@@ -50,13 +50,6 @@ const el = {
   saveStatusBtn: document.querySelector("#saveStatusBtn"),
   clearStatusBtn: document.querySelector("#clearStatusBtn"),
   statusMessage: document.querySelector("#profileStatusMessage"),
-  closeFriendsSection: document.querySelector("#closeFriendsSection"),
-  closeFriendsTitle: document.querySelector("#closeFriendsSectionTitle"),
-  closeFriendsNote: document.querySelector("#closeFriendsSectionNote"),
-  closeFriendsIntro: document.querySelector("#closeFriendsIntro"),
-  closeFriendsVisibilityBtn: document.querySelector("#closeFriendsVisibilityBtn"),
-  closeFriendsManageLink: document.querySelector("#closeFriendsManageLink"),
-  closeFriendsMessage: document.querySelector("#closeFriendsMessage"),
   previewGreetingName: document.querySelector("#previewGreetingName"),
   previewMiniAvatarImg: document.querySelector("#previewMiniAvatarImg"),
   previewMiniAvatarInitials: document.querySelector("#previewMiniAvatarInitials"),
@@ -647,48 +640,6 @@ async function saveProfileStatus(next) {
   renderProfileStatus();
 }
 
-// --- Close friends visibility (circle itself lives in People) ---
-let closeFriendsOnly = false;
-function renderCloseFriends(enabled) {
-  const labels = PEOPLE.closeFriends.labels;
-  if (!el.closeFriendsSection) return;
-  el.closeFriendsSection.hidden = !enabled;
-  if (!enabled) return;
-  el.closeFriendsTitle.textContent = labels.title;
-  el.closeFriendsNote.textContent = PROFILE_STATUS.labels.note;
-  el.closeFriendsIntro.textContent = labels.visibilityDetail;
-  el.closeFriendsVisibilityBtn.textContent =
-    `${labels.visibilityTitle}: ${closeFriendsOnly ? "On" : "Off"}`;
-  el.closeFriendsVisibilityBtn.setAttribute(
-    "aria-pressed", String(closeFriendsOnly));
-  el.closeFriendsManageLink.textContent = labels.title;
-}
-async function loadCloseFriends() {
-  if (!currentSession || !el.closeFriendsSection) return;
-  const { data, error } = await supabase.rpc(RPCS.myCloseFriends);
-  if (error || !data) { el.closeFriendsSection.hidden = true; return; }
-  closeFriendsOnly = Boolean(data.closeFriendsOnly);
-  renderCloseFriends(Boolean(data.enabled));
-}
-el.closeFriendsVisibilityBtn?.addEventListener("click", async () => {
-  const labels = PEOPLE.closeFriends.labels;
-  el.closeFriendsVisibilityBtn.disabled = true;
-  const next = !closeFriendsOnly;
-  const { error } = await supabase.rpc(RPCS.setCloseFriendsVisibility,
-    { p_close_friends_only: next });
-  el.closeFriendsVisibilityBtn.disabled = false;
-  if (error) {
-    el.closeFriendsMessage.textContent = labels.visibilityFailed;
-    el.closeFriendsMessage.dataset.tone = "error";
-    return;
-  }
-  closeFriendsOnly = next;
-  renderCloseFriends(true);
-  el.closeFriendsMessage.textContent = next
-    ? labels.visibilityOn : labels.visibilityOff;
-  el.closeFriendsMessage.dataset.tone = "success";
-});
-
 async function loadProfileForSession(session) {
   currentSession = session;
   if (!session) {
@@ -773,7 +724,6 @@ async function loadProfileForSession(session) {
   if (el.statusInput) el.statusInput.value = savedStatus.text;
   if (el.statusMessage) el.statusMessage.textContent = "";
   renderProfileStatus();
-  void loadCloseFriends();
   renderWallpaperPicker();
   void loadSiteCustomisation(supabase).then((loaded) => {
     if (loaded) siteWallpaperTheme = loaded.wallpaperTheme;

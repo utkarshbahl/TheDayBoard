@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-jaminchat400";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-jaminchat400";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-jaminchat400";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-splitgroups401";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-splitgroups401";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-splitgroups401";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-jaminchat400";
+} from "./site-sections.js?v=20261225-splitgroups401";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-jaminchat400";
-import "./brand.js?v=20261225-jaminchat400";
-import "./ui-polish.js?v=20261225-jaminchat400";
-import "./traffic.js?v=20261225-jaminchat400";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, PEOPLE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, CODING, LIVE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-jaminchat400";
-import { fetchAllRows } from "./helpers.js?v=20261225-jaminchat400";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-jaminchat400";
+} from "./profile-utils.js?v=20261225-splitgroups401";
+import "./brand.js?v=20261225-splitgroups401";
+import "./ui-polish.js?v=20261225-splitgroups401";
+import "./traffic.js?v=20261225-splitgroups401";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-splitgroups401";
+import { fetchAllRows } from "./helpers.js?v=20261225-splitgroups401";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-splitgroups401";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1033,9 +1033,6 @@ function createUsersPanel() {
     <label class="settings-toggle-card"><input id="profileStatusSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="profileStatusSetting">${PROFILE_STATUS.labels.adminToggle}</button><span><strong>${PROFILE_STATUS.labels.adminTitle}</strong><small>${PROFILE_STATUS.labels.adminDetail}</small></span></label>
     <p class="listen-status" id="profileStatusAdminStatus" role="status"></p>
     <div id="profileStatusStats"></div>
-    <label class="settings-toggle-card"><input id="closeFriendsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="closeFriendsSetting">${PEOPLE.closeFriends.labels.adminToggle}</button><span><strong>${PEOPLE.closeFriends.labels.adminTitle}</strong><small>${PEOPLE.closeFriends.labels.adminDetail}</small></span></label>
-    <p class="listen-status" id="closeFriendsAdminStatus" role="status"></p>
-    <div id="closeFriendsStats"></div>
     <section class="admin-promote-card" aria-label="Promote user by Gmail">
       <form id="promoteUserForm" class="admin-promote-form">
         <input id="promoteUserEmail" type="email" placeholder="student@gmail.com" required aria-label="User email address">
@@ -1071,14 +1068,6 @@ function createUsersPanel() {
       { key: SITE_SETTING_KEYS.profileStatusEnabled, value: String(event.target.checked) }]);
     if (status) status.textContent = error ? PROFILE_STATUS.labels.adminSaveFailed
       : event.target.checked ? PROFILE_STATUS.labels.adminOn : PROFILE_STATUS.labels.adminOff;
-    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
-  });
-  byId("closeFriendsSetting").addEventListener("change", async (event) => {
-    const status = byId("closeFriendsAdminStatus");
-    const error = await saveSiteSettingsPairs([
-      { key: SITE_SETTING_KEYS.closeFriendsEnabled, value: String(event.target.checked) }]);
-    if (status) status.textContent = error ? PEOPLE.closeFriends.labels.adminSaveFailed
-      : event.target.checked ? PEOPLE.closeFriends.labels.adminOn : PEOPLE.closeFriends.labels.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   byId("refreshUsers").addEventListener("click", () => void loadUsers(true));
@@ -1210,27 +1199,12 @@ async function loadUsers(refresh = false) {
   const total = byId("usersAdminTotal");
   if (!list || !total || (list.dataset.loaded === "true" && !refresh)) return;
   list.innerHTML = "<p>Loading users...</p>";
-  const [{ data, error }, statusSetting, statusStats,
-    closeFriendsSetting, closeFriendsStats] = await Promise.all([
+  const [{ data, error }, statusSetting, statusStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminListUsers).range(from, to)),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.profileStatusEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminProfileStatusStats),
-    supabase.from(TABLES.siteSettings).select("value")
-      .eq("key", SITE_SETTING_KEYS.closeFriendsEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminCloseFriendsStats),
   ]);
-  const closeFriendsToggle = byId("closeFriendsSetting");
-  if (closeFriendsToggle && !closeFriendsSetting.error) {
-    closeFriendsToggle.checked = closeFriendsSetting.data?.value !== "false";
-    syncToggleButtons(byId("usersAdminPanel"));
-  }
-  const closeFriendsStatsEl = byId("closeFriendsStats");
-  if (closeFriendsStatsEl) {
-    const stats = closeFriendsStats.data ?? {};
-    closeFriendsStatsEl.innerHTML = closeFriendsStats.error ? "" : statCards(
-      PEOPLE.closeFriends.adminStats.map(([key, label]) => [label, stats[key] ?? 0]));
-  }
   const statusToggle = byId("profileStatusSetting");
   if (statusToggle && !statusSetting.error) {
     statusToggle.checked = statusSetting.data?.value !== "false";
@@ -1653,6 +1627,9 @@ function createGamesStatsPanel() {
     <label class="settings-toggle-card"><input id="gamesStreaksSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesStreaksSetting">${GAMES.streaks.labels.adminToggle}</button><span><strong>${GAMES.streaks.labels.adminTitle}</strong><small>${GAMES.streaks.labels.adminDetail}</small></span></label>
     <p class="listen-status" id="gamesStreaksStatus" role="status"></p>
     <div id="gamesStreakStats"></div>
+    <label class="settings-toggle-card"><input id="gamesBestsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesBestsSetting">${GAMES.personalBests.labels.adminToggle}</button><span><strong>${GAMES.personalBests.labels.adminTitle}</strong><small>${GAMES.personalBests.labels.adminDetail}</small></span></label>
+    <p class="listen-status" id="gamesBestsStatus" role="status"></p>
+    <div id="gamesBestsStats"></div>
     <div id="gamesStatsSummary"></div>
     <div id="gamesLivePlayers"></div>
     <input id="gamesStatsFilter" class="users-admin-filter" type="search" placeholder="Filter by game, name or @username" aria-label="Filter games stats">
@@ -1685,6 +1662,14 @@ function createGamesStatsPanel() {
       { key: SITE_SETTING_KEYS.gamesTournamentsEnabled, value: String(event.target.checked) }]);
     if (status) status.textContent = error ? "Tournaments setting could not save. Try again."
       : event.target.checked ? "Weekly tournaments on." : "Weekly tournaments off.";
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
+  byId("gamesBestsSetting").addEventListener("change", async (event) => {
+    const status = byId("gamesBestsStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.gamesPersonalBestsEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error ? GAMES.personalBests.labels.adminSaveFailed
+      : event.target.checked ? GAMES.personalBests.labels.adminOn : GAMES.personalBests.labels.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   byId("gamesStreaksSetting").addEventListener("change", async (event) => {
@@ -1771,7 +1756,7 @@ async function loadGamesStats(refresh = false) {
   // unchanged even if old game detail is ever cleaned.
   const [aggregateResult, lifetimeResult, multiplayerSetting, upgradeStats,
     tournamentsSetting, tournamentStats, rematchSetting, rematchStats,
-    streaksSetting, streakStats] = await Promise.all([
+    streaksSetting, streakStats, bestsSetting, bestsStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminGamePlayerStats).range(from, to)),
     supabase.rpc(RPCS.adminLifetimeStats),
     supabase.from(TABLES.siteSettings).select("value")
@@ -1786,6 +1771,9 @@ async function loadGamesStats(refresh = false) {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.gamesStreaksEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminGameStreakStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.gamesPersonalBestsEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminGamePersonalBestStats),
   ]);
   const multiplayerToggle = byId("gamesMultiplayerSetting");
   if (multiplayerToggle && !multiplayerSetting.error) {
@@ -1833,6 +1821,17 @@ async function loadGamesStats(refresh = false) {
     const stats = streakStats.data ?? {};
     streakStatsEl.innerHTML = streakStats.error ? "" : statCards(
       GAMES.streaks.adminStats.map(([key, label]) => [label, stats[key] ?? 0]));
+  }
+  const bestsToggle = byId("gamesBestsSetting");
+  if (bestsToggle && !bestsSetting.error) {
+    bestsToggle.checked = bestsSetting.data?.value !== "false";
+    syncToggleButtons(byId("gamesStatsPanel"));
+  }
+  const bestsStatsEl = byId("gamesBestsStats");
+  if (bestsStatsEl) {
+    const stats = bestsStats.data ?? {};
+    bestsStatsEl.innerHTML = bestsStats.error ? "" : statCards(
+      GAMES.personalBests.adminStats.map(([key, label]) => [label, stats[key] ?? 0]));
   }
   const multiplayerStats = byId("gamesMultiplayerStats");
   if (multiplayerStats) {
@@ -2344,7 +2343,7 @@ function createSplitPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">SPLIT &amp; SPEND</p>
       <h2>Split &amp; Spend control</h2>
-      <p>Share/copy button for the settle-up summary and the settle nudge in the Balances list; they only show when real balances exist. Whole-feature and shared-expense switches stay in Feature Toggles.</p>
+      <p>Share/copy button for the settle-up summary, the settle nudge in the Balances list, and named split groups with group balances. Whole-feature and shared-expense switches stay in Feature Toggles.</p>
     </div>
     <label class="settings-toggle-card"><input id="splitShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="splitShareSetting">${SPLIT_SHARE.adminToggleLabel}</button><span><strong>${SPLIT_SHARE.adminToggleTitle}</strong><small>${SPLIT_SHARE.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="splitShareStatus" role="status"></p>
@@ -2352,6 +2351,9 @@ function createSplitPanel() {
     <label class="settings-toggle-card"><input id="splitNudgeSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="splitNudgeSetting">${SPLIT_NUDGE.adminToggleLabel}</button><span><strong>${SPLIT_NUDGE.adminToggleTitle}</strong><small>${SPLIT_NUDGE.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="splitNudgeStatus" role="status"></p>
     <div id="splitNudgeStats"></div>
+    <label class="settings-toggle-card"><input id="splitGroupsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="splitGroupsSetting">${SPLIT_GROUPS.labels.adminToggle}</button><span><strong>${SPLIT_GROUPS.labels.adminTitle}</strong><small>${SPLIT_GROUPS.labels.adminDetail}</small></span></label>
+    <p class="listen-status" id="splitGroupsStatus" role="status"></p>
+    <div id="splitGroupsStats"></div>
   `;
   byId("analyticsPanel").append(panel);
   bindToggleButtons(panel);
@@ -2377,17 +2379,32 @@ function createSplitPanel() {
         : SPLIT_NUDGE.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
+  byId("splitGroupsSetting").addEventListener("change", async (event) => {
+    const status = byId("splitGroupsStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.splitGroupsEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? SPLIT_GROUPS.labels.adminSaveFailed
+      : event.target.checked
+        ? SPLIT_GROUPS.labels.adminOn
+        : SPLIT_GROUPS.labels.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   return panel;
 }
 
 async function loadSplitAdmin() {
-  const [shareSetting, shareStats, nudgeSetting, nudgeStats] = await Promise.all([
+  const [shareSetting, shareStats, nudgeSetting, nudgeStats,
+    groupsSetting, groupsStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.splitShareEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminSplitShareStats),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.splitNudgeEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminSplitNudgeStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.splitGroupsEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminSplitGroupStats),
   ]);
   const shareToggle = byId("splitShareSetting");
   if (shareToggle && !shareSetting.error) {
@@ -2410,6 +2427,17 @@ async function loadSplitAdmin() {
     nudgeStatsBox.innerHTML = statCards(
       SPLIT_NUDGE.adminStats.map(
         ([key, label]) => [label, nudgeStats.data?.[key] ?? 0]));
+  }
+  const groupsToggle = byId("splitGroupsSetting");
+  if (groupsToggle && !groupsSetting.error) {
+    groupsToggle.checked = groupsSetting.data?.value !== "false";
+    syncToggleButtons(byId("splitAdminPanel"));
+  }
+  const groupsStatsBox = byId("splitGroupsStats");
+  if (groupsStatsBox) {
+    groupsStatsBox.innerHTML = statCards(
+      SPLIT_GROUPS.adminStats.map(
+        ([key, label]) => [label, groupsStats.data?.[key] ?? 0]));
   }
 }
 
@@ -2706,12 +2734,37 @@ async function loadMessShareAdmin() {
   }
 }
 
+// Live form-panel refresh guard (central LIVE): reopening Mess/Bus
+// reloads the saved form only when it has no unsaved edits, so a
+// refresh can never clobber typing. Stats/toggles always refresh.
+function adminFormSnapshot(form) {
+  if (!form) return "";
+  return [...form.querySelectorAll("input, textarea, select")]
+    .map((el) => el.type === "checkbox" || el.type === "radio"
+      ? String(el.checked) : el.value).join("\u0001");
+}
+function markAdminFormClean(panel, form) {
+  if (panel && form) panel.dataset.formSnapshot = adminFormSnapshot(form);
+}
+function adminFormDirty(panel, form) {
+  return Boolean(panel?.dataset.loaded === "true" && form
+    && panel.dataset.formSnapshot !== undefined
+    && panel.dataset.formSnapshot !== adminFormSnapshot(form));
+}
+const adminFormLoading = new Set();
+
 async function loadMessSettings() {
   const panel = byId("messAdminPanel");
   const message = byId("messSettingsMessage");
   if (!panel) return;
   void loadMessShareAdmin();
-  if (panel.dataset.loaded === "true") return;
+  if (adminFormLoading.has("mess")) return;
+  if (adminFormDirty(panel, byId("messSettingsForm"))) {
+    message.textContent = LIVE.labels.adminFormKept;
+    return;
+  }
+  const reloading = panel.dataset.loaded === "true";
+  adminFormLoading.add("mess");
   message.textContent = "Loading current mess menu...";
   let result;
   try {
@@ -2719,14 +2772,17 @@ async function loadMessSettings() {
   } catch (error) {
     message.textContent = "Mess settings could not be loaded. Check your connection and try again.";
     console.error("Mess settings could not be loaded.", error);
+    adminFormLoading.delete("mess");
     return;
   }
   if (result.error) {
     message.textContent = `Mess settings could not be loaded: ${result.error.message}`;
+    adminFormLoading.delete("mess");
     return;
   }
   if (!result.data) {
     message.textContent = "Mess settings are not initialized. Run supabase-migration-mess-menu.sql first.";
+    adminFormLoading.delete("mess");
     return;
   }
   try {
@@ -2734,9 +2790,14 @@ async function loadMessSettings() {
     if (!isValidMessMenuData(data)) throw new Error("The saved mess menu has an invalid format.");
     renderMessSettings(data);
     panel.dataset.loaded = "true";
-    message.textContent = result.data.value ? "Saved menu loaded." : "Current menu loaded. Save your changes to publish them.";
+    markAdminFormClean(panel, byId("messSettingsForm"));
+    message.textContent = reloading && result.data.value
+      ? LIVE.labels.adminFormRefreshed
+      : result.data.value ? "Saved menu loaded." : "Current menu loaded. Save your changes to publish them.";
   } catch (error) {
     message.textContent = `Mess settings could not be prepared: ${error.message}`;
+  } finally {
+    adminFormLoading.delete("mess");
   }
 }
 
@@ -2776,6 +2837,7 @@ async function saveMessSettings(event) {
     return;
   }
   byId("messAdminPanel").dataset.loaded = "true";
+  markAdminFormClean(byId("messAdminPanel"), form);
   message.textContent = "Mess menu and times saved.";
 }
 
@@ -2857,7 +2919,13 @@ async function loadBusSettings() {
   const message = byId("busSettingsMessage");
   if (!panel) return;
   void loadBusShareAdmin();
-  if (panel.dataset.loaded === "true") return;
+  if (adminFormLoading.has("bus")) return;
+  if (adminFormDirty(panel, byId("busSettingsForm"))) {
+    message.textContent = LIVE.labels.adminFormKept;
+    return;
+  }
+  const reloading = panel.dataset.loaded === "true";
+  adminFormLoading.add("bus");
   message.textContent = "Loading current bus schedule...";
   let result;
   try {
@@ -2865,10 +2933,12 @@ async function loadBusSettings() {
   } catch (error) {
     message.textContent = "Bus settings could not be loaded. Check your connection and try again.";
     console.error("Bus settings could not be loaded.", error);
+    adminFormLoading.delete("bus");
     return;
   }
   if (result.error) {
     message.textContent = `Bus settings could not be loaded: ${result.error.message}`;
+    adminFormLoading.delete("bus");
     return;
   }
   try {
@@ -2876,11 +2946,16 @@ async function loadBusSettings() {
     if (!isValidBusSchedule(data)) throw new Error("The saved bus schedule has an invalid format.");
     renderBusSettings(data);
     panel.dataset.loaded = "true";
-    message.textContent = result.data?.value
-      ? "Saved schedule loaded."
-      : "Built-in schedule loaded. Save your changes to publish them (run supabase-migration-bus-schedule.sql first if saving fails).";
+    markAdminFormClean(panel, byId("busSettingsForm"));
+    message.textContent = reloading && result.data?.value
+      ? LIVE.labels.adminFormRefreshed
+      : result.data?.value
+        ? "Saved schedule loaded."
+        : "Built-in schedule loaded. Save your changes to publish them (run supabase-migration-bus-schedule.sql first if saving fails).";
   } catch (error) {
     message.textContent = `Bus settings could not be prepared: ${error.message}`;
+  } finally {
+    adminFormLoading.delete("bus");
   }
 }
 
@@ -2912,6 +2987,8 @@ async function saveBusSettings(event) {
     return;
   }
   byId("busAdminPanel").dataset.loaded = "true";
+  markAdminFormClean(byId("busAdminPanel"),
+    byId("busSettingsForm"));
   message.textContent = "Bus timings saved.";
 }
 
