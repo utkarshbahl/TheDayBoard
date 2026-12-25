@@ -359,8 +359,12 @@ module.exports = async function push(req, res) {
         if (!conversation || ![conversation.user_one, conversation.user_two].includes(user.id)) return respond(res, 403, { error: "You cannot notify this conversation." });
         recipients = [conversation.user_one === user.id ? conversation.user_two : conversation.user_one];
       }
-      const prefs = await db(`direct_conversation_preferences?conversation_id=eq.${conversation.id}&select=user_id,is_muted,is_archived`);
-      const silenced = new Set((prefs || []).filter((pref) => pref.is_muted || pref.is_archived).map((pref) => pref.user_id));
+      const prefs = await db(`direct_conversation_preferences?conversation_id=eq.${conversation.id}&select=user_id,is_muted,muted_until,is_archived`);
+      // A timed mute (muted_until) stops silencing once it passes;
+      // no muted_until is a forever mute, including older mutes.
+      const silenced = new Set((prefs || []).filter((pref) => pref.is_archived
+        || (pref.is_muted && (!pref.muted_until || Date.parse(pref.muted_until) > Date.now())))
+        .map((pref) => pref.user_id));
       recipients = recipients.filter((recipient) => !silenced.has(recipient));
       if (!recipients.length) return respond(res, 200, { ok: true, sent: 0, muted: true });
       // One-time claim: replaying this action must not re-push.

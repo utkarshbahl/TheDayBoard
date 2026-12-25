@@ -1,7 +1,7 @@
 import { CHANNELS, GAMES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-timetablebusmemory406";
-import { identityLabel } from "./profile-utils.js?v=20261225-timetablebusmemory406";
+import { ensureUsername } from "./username-gate.js?v=20261225-teamchallengesmutedurations407";
+import { identityLabel } from "./profile-utils.js?v=20261225-teamchallengesmutedurations407";
 
 const $ = (id) => document.getElementById(id);
 /* ---------- Live multiplayer challenges: shared config + seeded fairness ----------
@@ -67,6 +67,7 @@ async function recordGameEvent(event) {
     if (typeof tnOnGameRecorded === "function") tnOnGameRecorded(event.game);
     if (typeof streakOnGameRecorded === "function") streakOnGameRecorded();
     if (typeof bestsOnGameRecorded === "function") bestsOnGameRecorded();
+    if (typeof tcOnGameRecorded === "function") tcOnGameRecorded(event);
   } catch {
     // Stats are best-effort; never break a game over recording.
   }
@@ -158,6 +159,7 @@ function selectGame(name) {
   $("gamesBack").hidden = name === "hub";
   if (typeof mpSyncPanelVisibility === "function") mpSyncPanelVisibility();
   if (typeof tnSyncPanelVisibility === "function") tnSyncPanelVisibility();
+  if (typeof tcSyncPanelVisibility === "function") tcSyncPanelVisibility();
   if (typeof streakSyncVisibility === "function") streakSyncVisibility();
   if (typeof bestsSyncVisibility === "function") bestsSyncVisibility();
   panels.forEach((panel) => { panel.hidden = panel.dataset.gamePanel !== name; });
@@ -2308,3 +2310,330 @@ void (async () => {
     else bestsSyncVisibility();
   } catch { /* personal bests are additive */ }
 })();
+
+/* ---------- Team challenges 2v2 (hub panel) ----------
+   Async 2v2 for the scored games: creator picks a teammate and two
+   opponents by @username, everyone accepts, then each person plays
+   once from the Play button (same seeded setup for all four, seeded
+   by challenge id like live challenges) and the first finished score
+   is submitted for their team. Combined team totals decide it
+   (reaction: lower total wins). Copy central in GAMES.teamChallenges;
+   panel reuses the multiplayer panel styles, plain text only. */
+const TC = GAMES.teamChallenges;
+const tcLabel = (key) => TC.labels[key] || key;
+const tcState = {
+  enabled: false, signedIn: false, userId: null, supabase: null,
+  challenges: [], busyIds: new Set(), playingId: null, playingGame: null,
+  refreshing: false, refreshQueued: false, channel: null, membersChannel: null,
+};
+const tcMembers = (c) => Array.isArray(c?.members) ? c.members : [];
+const tcMe = (c) => tcMembers(c).find((m) => m.user_id === tcState.userId) || null;
+const tcTeamMembers = (c, team) => tcMembers(c).filter((m) => Number(m.team) === team);
+const tcMyTeam = (c) => Number(tcMe(c)?.team) || 1;
+const tcTeamTotal = (c, team) => {
+  const members = tcTeamMembers(c, team);
+  return members.length && members.every((m) => m.score != null)
+    ? members.reduce((sum, m) => sum + Number(m.score), 0) : null;
+};
+const tcNames = (members) => members.map((m) => mpAt(m.username)).join(" + ");
+function tcSyncPanelVisibility() {
+  const panel = $("tcPanel");
+  if (panel) panel.hidden = !(tcState.enabled && tcState.signedIn && currentGame === "hub");
+  if (currentGame === "hub" && tcState.playingId) {
+    // Back on the hub without finishing: the attempt is abandoned.
+    tcState.playingId = null;
+    tcState.playingGame = null;
+    mpClearSeed();
+  }
+}
+function tcSetStatus(message, isError = false) {
+  const el = $("tcStatus");
+  if (!el) return;
+  el.textContent = message || "";
+  el.classList.toggle("is-error", Boolean(isError));
+}
+function tcStatusText(c) {
+  const me = tcMe(c);
+  const mine = tcTeamMembers(c, tcMyTeam(c));
+  const theirs = tcTeamMembers(c, tcMyTeam(c) === 1 ? 2 : 1);
+  const scoreLine = `${tcLabel("yourTeam")} ${tcNames(mine)}`
+    + ` ${tcTeamTotal(c, tcMyTeam(c)) == null ? "" : mpFmtScore(c.game, tcTeamTotal(c, tcMyTeam(c)))}`
+    + ` ${tcLabel("vs")} ${tcLabel("otherTeam")} ${tcNames(theirs)}`
+    + ` ${tcTeamTotal(c, tcMyTeam(c) === 1 ? 2 : 1) == null ? "" : mpFmtScore(c.game, tcTeamTotal(c, tcMyTeam(c) === 1 ? 2 : 1))}`;
+  const memberScores = tcMembers(c).map((m) => `${mpAt(m.username)} ${m.score == null ? tcLabel("noScore") : mpFmtScore(c.game, m.score)}`).join(" · ");
+  if (c.status === "pending") {
+    const waiting = tcMembers(c).filter((m) => !m.accepted);
+    const base = me && !me.accepted
+      ? tcLabel("incoming")
+      : tcLabel("waitingAccept").replace("{names}", tcNames(waiting));
+    const left = c.expires_at ? Date.parse(c.expires_at) - Date.now() : NaN;
+    return `${base}${Number.isFinite(left) && left > 0 ? ` · ${tcLabel("expiresIn")} ${mpTimeLeft(left)}` : ""} · ${scoreLine}`;
+  }
+  if (c.status === "active") {
+    const waiting = tcMembers(c).filter((m) => m.score == null);
+    const base = me?.score != null
+      ? tcLabel("scoreIn")
+      : tcLabel("waitingScores").replace("{names}", tcNames(waiting));
+    return `${base} · ${memberScores}`;
+  }
+  if (c.status === "completed") {
+    const result = c.winning_team == null ? tcLabel("draw")
+      : Number(c.winning_team) === tcMyTeam(c) ? tcLabel("win") : tcLabel("lose");
+    return `${result} · ${scoreLine} · ${memberScores}`;
+  }
+  return `${tcLabel(c.status)} · ${scoreLine}`;
+}
+function tcRenderLists() {
+  const wrap = $("tcLists");
+  if (!wrap) return;
+  const now = Date.now();
+  const effective = tcState.challenges.map((c) => (
+    ["pending", "active"].includes(c.status) && c.expires_at
+      && Date.parse(c.expires_at) <= now ? { ...c, status: "expired" } : c));
+  const groups = [
+    [tcLabel("incoming"), effective.filter((c) => c.status === "pending" && tcMe(c) && !tcMe(c).accepted)],
+    [tcLabel("open"), effective.filter((c) => c.status === "active"
+      || (c.status === "pending" && tcMe(c)?.accepted))],
+    [tcLabel("recent"), effective.filter((c) => ["completed", "declined", "expired", "cancelled"].includes(c.status))],
+  ].filter(([, rows]) => rows.length);
+  wrap.replaceChildren();
+  if (!groups.length) {
+    const empty = document.createElement("p");
+    empty.className = "mp-empty";
+    empty.textContent = tcLabel("empty");
+    wrap.append(empty);
+    return;
+  }
+  for (const [title, rows] of groups) {
+    const group = document.createElement("div");
+    group.className = "mp-group";
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    group.append(heading);
+    for (const c of rows) {
+      const row = document.createElement("div");
+      row.className = "mp-row";
+      const main = document.createElement("div");
+      main.className = "mp-row-main";
+      const strong = document.createElement("strong");
+      const mine = tcTeamMembers(c, tcMyTeam(c));
+      const theirs = tcTeamMembers(c, tcMyTeam(c) === 1 ? 2 : 1);
+      strong.textContent = `${mpGameName(c.game)} · ${tcNames(mine)} ${tcLabel("vs")} ${tcNames(theirs)}`;
+      const span = document.createElement("span");
+      span.textContent = tcStatusText(c);
+      main.append(strong, span);
+      row.append(main);
+      const actions = document.createElement("div");
+      actions.className = "mp-row-actions";
+      const addButton = (label, action, className = "") => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `game-btn ${className}`.trim();
+        button.textContent = label;
+        button.dataset.tcAction = action;
+        button.dataset.tcId = c.id;
+        button.disabled = tcState.busyIds.has(c.id);
+        actions.append(button);
+      };
+      const me = tcMe(c);
+      if (c.status === "pending" && me && !me.accepted) {
+        addButton(tcLabel("accept"), "accept", "mp-accept");
+        addButton(tcLabel("decline"), "decline", "mp-decline");
+      } else if (c.status === "pending" && c.creator_id === tcState.userId) {
+        addButton(tcLabel("cancel"), "cancel", "mp-cancel");
+      } else if (c.status === "active" && me && me.score == null) {
+        addButton(tcLabel("play"), "play", "mp-accept");
+      }
+      if (actions.children.length) row.append(actions);
+      group.append(row);
+    }
+    wrap.append(group);
+  }
+}
+function tcRenderAll() {
+  tcSyncPanelVisibility();
+  tcRenderLists();
+}
+async function tcRefresh() {
+  if (!tcState.signedIn || !tcState.supabase) return;
+  if (tcState.refreshing) { tcState.refreshQueued = true; return; }
+  tcState.refreshing = true;
+  try {
+    let enabled = true;
+    try {
+      const { data, error } = await tcState.supabase.from(TABLES.siteSettings)
+        .select("value").eq("key", SITE_SETTING_KEYS.gamesTeamChallengesEnabled)
+        .maybeSingle();
+      if (!error && data) {
+        enabled = !(data.value === false || data.value === "false" || data.value === "0");
+      }
+    } catch { /* keep fallback */ }
+    tcState.enabled = enabled;
+    if (!enabled && !tcState.playingId) { tcRenderAll(); return; }
+    const { data, error } = await tcState.supabase.rpc(RPCS.listTeamChallenges);
+    if (error) throw error;
+    const list = typeof data === "string" ? JSON.parse(data) : data;
+    tcState.challenges = (Array.isArray(list) ? list : [])
+      .sort((a, b) => Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0));
+    tcRenderAll();
+  } catch (error) {
+    if (currentGame === "hub") {
+      tcSetStatus(`${tcLabel("unavailable")} ${error?.message || ""}`.trim(), true);
+    }
+  } finally {
+    tcState.refreshing = false;
+    if (tcState.refreshQueued) {
+      tcState.refreshQueued = false;
+      void tcRefresh();
+    }
+  }
+}
+async function tcRespond(challenge, accept) {
+  if (!challenge || tcState.busyIds.has(challenge.id)) return;
+  tcState.busyIds.add(challenge.id);
+  tcRenderLists();
+  try {
+    const { error } = await tcState.supabase.rpc(RPCS.respondTeamChallenge,
+      { p_challenge_id: challenge.id, p_accept: accept });
+    if (error) throw error;
+    tcSetStatus(accept ? tcLabel("acceptedYou") : "");
+    await tcRefresh();
+    const fresh = tcState.challenges.find((c) => c.id === challenge.id);
+    if (fresh?.status === "active") tcSetStatus(tcLabel("allIn"));
+  } catch (error) {
+    tcSetStatus(error?.message || tcLabel("unavailable"), true);
+  } finally {
+    tcState.busyIds.delete(challenge.id);
+    tcRenderAll();
+  }
+}
+function tcPlay(challenge) {
+  if (!challenge || challenge.status !== "active") return;
+  if (typeof mpIsBusy === "function" && mpIsBusy(challenge.game)) {
+    tcSetStatus(tcLabel("unavailable"), true);
+    return;
+  }
+  tcState.playingId = challenge.id;
+  tcState.playingGame = challenge.game;
+  mpSeedFor(challenge); // same setup for all four players
+  tcSetStatus(tcLabel("playingNote"));
+  selectGame(challenge.game);
+}
+async function tcOnGameRecorded(event) {
+  if (!tcState.playingId || !event || event.game !== tcState.playingGame) return;
+  if (typeof mpIsBusy === "function" && mpIsBusy(event.game)) return;
+  const challengeId = tcState.playingId;
+  const score = Math.max(0, Math.round(Number(event.score) || 0));
+  tcState.playingId = null;
+  tcState.playingGame = null;
+  mpClearSeed(event.game);
+  try {
+    const { error } = await tcState.supabase.rpc(RPCS.submitTeamChallengeScore,
+      { p_challenge_id: challengeId, p_score: score });
+    if (error) throw error;
+    tcSetStatus(tcLabel("submitted"));
+  } catch {
+    tcSetStatus(tcLabel("submitFailed"), true);
+  }
+  void tcRefresh();
+}
+function tcRenderPanelChrome() {
+  $("tcTitle").textContent = TC.title;
+  $("tcIntro").textContent = TC.intro;
+  $("tcGameLabel").textContent = tcLabel("game");
+  $("tcTeammateLabel").textContent = tcLabel("teammate");
+  $("tcOpponentOneLabel").textContent = tcLabel("opponentOne");
+  $("tcOpponentTwoLabel").textContent = tcLabel("opponentTwo");
+  for (const id of ["tcTeammate", "tcOpponentOne", "tcOpponentTwo"]) {
+    $(id).placeholder = tcLabel("usernamePlaceholder");
+  }
+  $("tcCreateBtn").textContent = tcLabel("create");
+  const select = $("tcGameSelect");
+  select.replaceChildren(...MP.games.filter((game) => GAMES.meta?.[game]).map((game) => {
+    const option = document.createElement("option");
+    option.value = game;
+    option.textContent = mpGameName(game);
+    return option;
+  }));
+}
+$("tcForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!tcState.enabled || !tcState.supabase) return;
+  const names = ["tcTeammate", "tcOpponentOne", "tcOpponentTwo"]
+    .map((id) => $(id).value.trim().replace(/^@+/, ""));
+  if (names.some((name) => !name)) { tcSetStatus(tcLabel("fillAll"), true); return; }
+  const lowered = names.map((name) => name.toLowerCase());
+  const me = presenceLabel.replace(/^@+/, "").toLowerCase();
+  if (new Set(lowered).size !== names.length || lowered.includes(me)) {
+    tcSetStatus(tcLabel("distinct"), true);
+    return;
+  }
+  const button = $("tcCreateBtn");
+  button.disabled = true;
+  button.textContent = tcLabel("sending");
+  tcSetStatus("");
+  try {
+    const { error } = await tcState.supabase.rpc(RPCS.createTeamChallenge, {
+      p_game: $("tcGameSelect").value,
+      p_teammate_username: names[0],
+      p_opponent_one_username: names[1],
+      p_opponent_two_username: names[2],
+    });
+    if (error) throw error;
+    for (const id of ["tcTeammate", "tcOpponentOne", "tcOpponentTwo"]) $(id).value = "";
+    tcSetStatus(tcLabel("sent"));
+    await tcRefresh();
+  } catch (error) {
+    tcSetStatus(`${tcLabel("failed")} ${error?.message || ""}`.trim(), true);
+  } finally {
+    button.disabled = false;
+    button.textContent = tcLabel("create");
+    tcRenderAll();
+  }
+});
+$("tcLists")?.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-tc-action]");
+  if (!button) return;
+  const challenge = tcState.challenges.find((c) => c.id === button.dataset.tcId);
+  if (!challenge) return;
+  if (button.dataset.tcAction === "accept") void tcRespond(challenge, true);
+  else if (button.dataset.tcAction === "decline" || button.dataset.tcAction === "cancel") {
+    void tcRespond(challenge, false);
+  } else if (button.dataset.tcAction === "play") tcPlay(challenge);
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) void tcRefresh();
+});
+async function tcInit() {
+  tcRenderPanelChrome();
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return; // signed out: panel stays hidden
+    tcState.supabase = supabase;
+    tcState.userId = session.user.id;
+    tcState.signedIn = true;
+    await tcRefresh();
+    try {
+      const base = CHANNELS?.gameTeamChallengesLive || "game-team-challenges-live";
+      const onChange = () => void tcRefresh();
+      tcState.channel = supabase.channel(`${base}:${tcState.userId}`)
+        .on("postgres_changes",
+          { event: "*", schema: "public", table: TABLES.gameTeamChallenges },
+          onChange)
+        .subscribe();
+      tcState.membersChannel = supabase.channel(`${base}-members:${tcState.userId}`)
+        .on("postgres_changes",
+          { event: "*", schema: "public", table: TABLES.gameTeamChallengeMembers },
+          onChange)
+        .subscribe();
+    } catch { /* polling fallback below covers realtime failure */ }
+    setInterval(() => {
+      if (!document.hidden && currentGame === "hub") void tcRefresh();
+    }, Math.max(3000, Number(TC.refreshMs) || 8000));
+  } catch {
+    // Team challenges are additive: never break solo games over them.
+  }
+}
+void tcInit();

@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-timetablebusmemory406";
-import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-timetablebusmemory406";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-teamchallengesmutedurations407";
+import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-teamchallengesmutedurations407";
 import { TABLES, TIMEOUTS, MESSAGES, LISTENING, CALLS, PRESENCE, LIVE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-timetablebusmemory406";
-import { ensureUsername } from "./username-gate.js?v=20261225-timetablebusmemory406";
-import { initMessageCalls } from "./message-calls.js?v=20261225-timetablebusmemory406";
-import { debounce, fetchAllRows } from "./helpers.js?v=20261225-timetablebusmemory406";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-teamchallengesmutedurations407";
+import { ensureUsername } from "./username-gate.js?v=20261225-teamchallengesmutedurations407";
+import { initMessageCalls } from "./message-calls.js?v=20261225-teamchallengesmutedurations407";
+import { debounce, fetchAllRows } from "./helpers.js?v=20261225-teamchallengesmutedurations407";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -23,6 +23,30 @@ if (list) {
   const conversationFilter = document.querySelector("#conversationFilter");
   const archiveButton = document.querySelector("#conversationArchive");
   const muteButton = document.querySelector("#conversationMute");
+  // Mute durations (MESSAGES.muteDurations): a timed mute carries
+  // muted_until and stops counting once it passes; no muted_until
+  // means forever, which is also how older mutes read.
+  const muteDurationButtons = [];
+  const isEffectivelyMuted = (preference) => Boolean(preference?.is_muted)
+    && (!preference.muted_until || Date.parse(preference.muted_until) > Date.now());
+  const syncMuteControls = () => {
+    if (!muteButton) return;
+    const preference = conversationPreferences.get(currentId) || {};
+    const muted = isEffectivelyMuted(preference);
+    const durationsOn = messageFeatures.mute !== false
+      && messageFeatures.muteDurations !== false;
+    muteButton.textContent = muted
+      ? MESSAGES.muteDurations.labels.unmute
+      : MESSAGES.muteDurations.labels.mute;
+    // With durations on, picking a length replaces the plain Mute;
+    // Unmute stays while muted so a timed mute can end early.
+    muteButton.hidden = messageFeatures.mute === false || (durationsOn && !muted);
+    muteButton.disabled = !currentId;
+    for (const button of muteDurationButtons) {
+      button.hidden = !durationsOn;
+      button.disabled = !currentId;
+    }
+  };
   const groupVoiceButton = document.querySelector("#groupVoiceCall");
   const groupVideoButton = document.querySelector("#groupVideoCall");
   const settingsButton = document.querySelector("#threadSettings");
@@ -401,7 +425,7 @@ if (list) {
     const searchTools = document.querySelector(".conversation-tools");
     if (searchTools) searchTools.hidden = messageFeatures.inboxSearch === false;
     if (archiveButton) archiveButton.hidden = messageFeatures.archive === false;
-    if (muteButton) muteButton.hidden = messageFeatures.mute === false;
+    syncMuteControls();
     if (groupVoiceButton) groupVoiceButton.hidden = messageFeatures.groupCalls === false;
     if (groupVideoButton) groupVideoButton.hidden = messageFeatures.groupCalls === false;
     if (settingsButton) settingsButton.hidden = messageFeatures.archive === false
@@ -429,22 +453,41 @@ if (list) {
   conversationSearch?.addEventListener("input", applyConversationFilters);
   conversationFilter?.addEventListener("change", applyConversationFilters);
   const updateConversationPreference = async (key, value) => {
-    if (!currentId || !session) return;
-    const preference = { ...(conversationPreferences.get(currentId) || {}), [key]: value };
+    const patch = typeof key === "object" && key !== null ? key : { [key]: value };
+    if (!currentId || !session) return false;
+    const preference = { ...(conversationPreferences.get(currentId) || {}), ...patch };
     const { error } = await supabase.from(TABLES.directConversationPreferences).upsert({
       conversation_id: currentId, user_id: session.user.id, ...preference,
     }, { onConflict: "conversation_id,user_id" });
-    if (error) { status.textContent = `Could not update this conversation: ${error.message}`; return; }
+    if (error) { status.textContent = `Could not update this conversation: ${error.message}`; return false; }
     conversationPreferences.set(currentId, preference);
     archiveButton.textContent = preference.is_archived ? "Unarchive" : "Archive";
-    muteButton.textContent = preference.is_muted ? "Unmute" : "Mute";
-    if (key === "is_archived" && value && conversationFilter?.value !== "archived") {
+    syncMuteControls();
+    if (patch.is_archived && conversationFilter?.value !== "archived") {
       saveConversationDraft();
       currentId = ""; body.value = ""; selectedAttachments = []; renderAttachmentChips();
       setTypingConversation(""); history.replaceState(null, "", "/people"); syncMobileView(); void renderThread();
     }
     applyConversationFilters();
     void refreshPresence();
+    return true;
+  };
+  const setMuteDuration = async (option) => {
+    const mutedUntil = option.hours == null
+      ? null
+      : new Date(Date.now() + option.hours * 60 * 60 * 1000).toISOString();
+    const saved = await updateConversationPreference(
+      { is_muted: true, muted_until: mutedUntil });
+    if (!saved) { status.textContent = MESSAGES.muteDurations.labels.failed; return; }
+    status.textContent = mutedUntil
+      ? MESSAGES.muteDurations.labels.mutedUntil.replace("{time}",
+        new Date(mutedUntil).toLocaleTimeString("en-IN",
+          { hour: "numeric", minute: "2-digit" }))
+      : MESSAGES.muteDurations.labels.mutedForever;
+    // Count-only for Admin; a counting hiccup never un-mutes the chat.
+    try {
+      await supabase.rpc(RPCS.recordMessageMuteDuration, { p_choice: option.id });
+    } catch { /* counter only */ }
   };
   const closeSettingsMenu = () => {
     if (settingsMenu) settingsMenu.hidden = true;
@@ -462,7 +505,35 @@ if (list) {
     if (event.key === "Escape") closeSettingsMenu();
   });
   archiveButton?.addEventListener("click", () => { closeSettingsMenu(); void updateConversationPreference("is_archived", !conversationPreferences.get(currentId)?.is_archived); });
-  muteButton?.addEventListener("click", () => { closeSettingsMenu(); void updateConversationPreference("is_muted", !conversationPreferences.get(currentId)?.is_muted); });
+  muteButton?.addEventListener("click", () => {
+    closeSettingsMenu();
+    if (isEffectivelyMuted(conversationPreferences.get(currentId))) {
+      void updateConversationPreference({ is_muted: false, muted_until: null })
+        .then((saved) => {
+          if (saved) status.textContent = MESSAGES.muteDurations.labels.unmuted;
+        });
+    } else {
+      // Durations off: the plain Mute is a forever mute, as before.
+      void updateConversationPreference({ is_muted: true, muted_until: null });
+    }
+  });
+  if (muteButton) {
+    // Inserted after the Mute button, so build in reverse to keep
+    // the central option order in the menu.
+    for (const option of [...MESSAGES.muteDurations.options].reverse()) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("role", "menuitem");
+      button.textContent = option.label;
+      button.disabled = true;
+      button.addEventListener("click", () => {
+        closeSettingsMenu();
+        void setMuteDuration(option);
+      });
+      muteButton.after(button);
+      muteDurationButtons.push(button);
+    }
+  }
   groupVoiceButton?.addEventListener("click", closeSettingsMenu);
   groupVideoButton?.addEventListener("click", closeSettingsMenu);
   olderButton?.addEventListener("click", () => void loadOlderMessages());
@@ -850,7 +921,7 @@ if (list) {
     if (error) { status.textContent = `Messages are unavailable: ${error.message}`; return; }
     conversations = data ?? [];
     const [preferenceResult, statuses] = await Promise.all([
-      fetchAllRows((from, to) => supabase.from(TABLES.directConversationPreferences).select("conversation_id,is_archived,is_muted").eq("user_id", session.user.id).range(from, to)),
+      fetchAllRows((from, to) => supabase.from(TABLES.directConversationPreferences).select("conversation_id,is_archived,is_muted,muted_until").eq("user_id", session.user.id).range(from, to)),
       fetchProfileStatuses(supabase, conversations.filter((item) => !isGroup(item)).map((item) => item.peer_id)),
     ]);
     peerStatuses = statuses;
@@ -965,9 +1036,9 @@ if (list) {
         currentId = conversation.conversation_id;
         restoreConversationDraft(currentId);
         const preference = conversationPreferences.get(currentId) || {};
-        archiveButton.disabled = false; muteButton.disabled = false; if (settingsButton) settingsButton.disabled = false;
+        archiveButton.disabled = false; if (settingsButton) settingsButton.disabled = false;
         archiveButton.textContent = preference.is_archived ? "Unarchive" : "Archive";
-        muteButton.textContent = preference.is_muted ? "Unmute" : "Mute";
+        syncMuteControls();
         setTypingConversation(currentId);
         messageCalls?.setConversation(conversation);
         history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`);
@@ -989,9 +1060,9 @@ if (list) {
     if (currentId && !conversations.some((c) => c.conversation_id === currentId)) currentId = "";
     syncGroupControls();
     const activePreference = conversationPreferences.get(currentId) || {};
-    archiveButton.disabled = !currentId; muteButton.disabled = !currentId; if (settingsButton) settingsButton.disabled = !currentId;
+    archiveButton.disabled = !currentId; if (settingsButton) settingsButton.disabled = !currentId;
     archiveButton.textContent = activePreference.is_archived ? "Unarchive" : "Archive";
-    muteButton.textContent = activePreference.is_muted ? "Unmute" : "Mute";
+    syncMuteControls();
     setTypingConversation(currentId);
     messageCalls?.setConversation(conversations.find((item) => item.conversation_id === currentId) || null);
     syncMobileView();
@@ -2214,7 +2285,7 @@ if (list) {
   if (!session) {
     status.textContent = "Loading…"; // nav guard handles signed-out -> /signin
   } else {
-    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled, SITE_SETTING_KEYS.privateMessageReactionsEnabled, SITE_SETTING_KEYS.privateMessagePinnedEnabled, SITE_SETTING_KEYS.privateMessageThreadSearchEnabled, SITE_SETTING_KEYS.privateMessageStarredEnabled, SITE_SETTING_KEYS.privateMessageForwardEnabled, SITE_SETTING_KEYS.privateMessageGroupsEnabled, SITE_SETTING_KEYS.privateMessageDraftsEnabled, SITE_SETTING_KEYS.jamInChatEnabled]);
+    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageMuteDurationsEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled, SITE_SETTING_KEYS.privateMessageReactionsEnabled, SITE_SETTING_KEYS.privateMessagePinnedEnabled, SITE_SETTING_KEYS.privateMessageThreadSearchEnabled, SITE_SETTING_KEYS.privateMessageStarredEnabled, SITE_SETTING_KEYS.privateMessageForwardEnabled, SITE_SETTING_KEYS.privateMessageGroupsEnabled, SITE_SETTING_KEYS.privateMessageDraftsEnabled, SITE_SETTING_KEYS.jamInChatEnabled]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
     const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
     messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || MESSAGES.defaults.retentionDays);
@@ -2228,6 +2299,7 @@ if (list) {
       deletion: messageSettings.private_message_deletion_enabled !== "false",
       archive: messageSettings.private_message_archive_enabled !== "false",
       mute: messageSettings.private_message_mute_enabled !== "false",
+      muteDurations: messageSettings.private_message_mute_durations_enabled !== "false",
       conversationDeletion: messageSettings.private_message_conversation_deletion_enabled !== "false",
       inboxSearch: messageSettings.private_message_inbox_search_enabled !== "false",
       calls: messageSettings.private_message_calls_enabled !== "false" && messageSettings.private_messages_enabled !== "false",

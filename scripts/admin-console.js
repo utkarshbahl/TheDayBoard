@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-timetablebusmemory406";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-timetablebusmemory406";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-timetablebusmemory406";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-teamchallengesmutedurations407";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-teamchallengesmutedurations407";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-teamchallengesmutedurations407";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-timetablebusmemory406";
+} from "./site-sections.js?v=20261225-teamchallengesmutedurations407";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-timetablebusmemory406";
-import "./brand.js?v=20261225-timetablebusmemory406";
-import "./ui-polish.js?v=20261225-timetablebusmemory406";
-import "./traffic.js?v=20261225-timetablebusmemory406";
+} from "./profile-utils.js?v=20261225-teamchallengesmutedurations407";
+import "./brand.js?v=20261225-teamchallengesmutedurations407";
+import "./ui-polish.js?v=20261225-teamchallengesmutedurations407";
+import "./traffic.js?v=20261225-teamchallengesmutedurations407";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, BUS_LIVE, LAUNDRY_SHARE, LAUNDRY_HISTORY, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, SPLIT_RECURRING, DATES, ACADEMICS, CODING, LIVE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-timetablebusmemory406";
-import { fetchAllRows } from "./helpers.js?v=20261225-timetablebusmemory406";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-timetablebusmemory406";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-teamchallengesmutedurations407";
+import { fetchAllRows } from "./helpers.js?v=20261225-teamchallengesmutedurations407";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-teamchallengesmutedurations407";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1644,6 +1644,9 @@ function createGamesStatsPanel() {
     <label class="settings-toggle-card"><input id="gamesRematchSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesRematchSetting">Rematch</button><span><strong>Challenge rematch</strong><small>After a multiplayer result, a plain-text Rematch sends a fresh challenge for the same game to the same @username. Turning off hides Rematch; challenges themselves stay.</small></span></label>
     <p class="listen-status" id="gamesRematchStatus" role="status"></p>
     <div id="gamesRematchStats"></div>
+    <label class="settings-toggle-card"><input id="gamesTeamChallengesSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesTeamChallengesSetting">${GAMES.teamChallenges.labels.adminToggle}</button><span><strong>${GAMES.teamChallenges.labels.adminTitle}</strong><small>${GAMES.teamChallenges.labels.adminDetail}</small></span></label>
+    <p class="listen-status" id="gamesTeamChallengesStatus" role="status"></p>
+    <div id="gamesTeamChallengeStats"></div>
     <label class="settings-toggle-card"><input id="gamesTournamentsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesTournamentsSetting">Tournaments</button><span><strong>Weekly tournaments</strong><small>One tournament per game each week; best score that week ranks. Turning off hides the panel and blocks new entries; existing entries stay.</small></span></label>
     <p class="listen-status" id="gamesTournamentsStatus" role="status"></p>
     <div id="gamesTournamentStats"></div>
@@ -1677,6 +1680,14 @@ function createGamesStatsPanel() {
       { key: SITE_SETTING_KEYS.gamesRematchEnabled, value: String(event.target.checked) }]);
     if (status) status.textContent = error ? "Rematch setting could not save. Try again."
       : event.target.checked ? "Challenge rematch on." : "Challenge rematch off.";
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
+  byId("gamesTeamChallengesSetting").addEventListener("change", async (event) => {
+    const status = byId("gamesTeamChallengesStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.gamesTeamChallengesEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error ? GAMES.teamChallenges.labels.adminSaveFailed
+      : event.target.checked ? GAMES.teamChallenges.labels.adminOn : GAMES.teamChallenges.labels.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   byId("gamesTournamentsSetting").addEventListener("change", async (event) => {
@@ -1779,7 +1790,8 @@ async function loadGamesStats(refresh = false) {
   // unchanged even if old game detail is ever cleaned.
   const [aggregateResult, lifetimeResult, multiplayerSetting, upgradeStats,
     tournamentsSetting, tournamentStats, rematchSetting, rematchStats,
-    streaksSetting, streakStats, bestsSetting, bestsStats] = await Promise.all([
+    streaksSetting, streakStats, bestsSetting, bestsStats,
+    teamSetting, teamStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminGamePlayerStats).range(from, to)),
     supabase.rpc(RPCS.adminLifetimeStats),
     supabase.from(TABLES.siteSettings).select("value")
@@ -1797,6 +1809,9 @@ async function loadGamesStats(refresh = false) {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.gamesPersonalBestsEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminGamePersonalBestStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.gamesTeamChallengesEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminGameTeamChallengeStats),
   ]);
   const multiplayerToggle = byId("gamesMultiplayerSetting");
   if (multiplayerToggle && !multiplayerSetting.error) {
@@ -1855,6 +1870,17 @@ async function loadGamesStats(refresh = false) {
     const stats = bestsStats.data ?? {};
     bestsStatsEl.innerHTML = bestsStats.error ? "" : statCards(
       GAMES.personalBests.adminStats.map(([key, label]) => [label, stats[key] ?? 0]));
+  }
+  const teamToggle = byId("gamesTeamChallengesSetting");
+  if (teamToggle && !teamSetting.error) {
+    teamToggle.checked = teamSetting.data?.value !== "false";
+    syncToggleButtons(byId("gamesStatsPanel"));
+  }
+  const teamStatsEl = byId("gamesTeamChallengeStats");
+  if (teamStatsEl) {
+    const stats = teamStats.data ?? {};
+    teamStatsEl.innerHTML = teamStats.error ? "" : statCards(
+      GAMES.teamChallenges.adminStats.map(([key, label]) => [label, stats[key] ?? 0]));
   }
   const multiplayerStats = byId("gamesMultiplayerStats");
   if (multiplayerStats) {
@@ -3862,6 +3888,8 @@ function createSettingsPanel() {
           <label class="settings-toggle-card"><input id="messageDeletionEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageDeletionEnabledSetting">Message deletion</button><span><strong>Allow senders to delete their messages</strong></span></label>
           <label class="settings-toggle-card"><input id="messageArchiveEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageArchiveEnabledSetting">Archive</button><span><strong>Allow conversation archiving</strong></span></label>
           <label class="settings-toggle-card"><input id="messageMuteEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageMuteEnabledSetting">Mute</button><span><strong>Allow conversation muting</strong></span></label>
+          <label class="settings-toggle-card"><input id="messageMuteDurationsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageMuteDurationsEnabledSetting">${MESSAGES.muteDurations.labels.adminToggle}</button><span><strong>${MESSAGES.muteDurations.labels.adminTitle}</strong><small>${MESSAGES.muteDurations.labels.adminDetail}</small></span></label>
+          <div id="messageMuteDurationStats" class="admin-span-all"></div>
           <label class="settings-toggle-card"><input id="messageConversationDeletionEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageConversationDeletionEnabledSetting">Conversation deletion</button><span><strong>Allow people to delete conversations</strong><small>Deletion removes the conversation and messages for both participants.</small></span></label>
           <label class="settings-toggle-card"><input id="messageInboxSearchEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageInboxSearchEnabledSetting">Inbox search</button><span><strong>Allow inbox search and filters</strong></span></label>
           <label class="settings-toggle-card"><input id="messageReactionsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageReactionsEnabledSetting">${MESSAGES.labels.adminReactionsToggle}</button><span><strong>${MESSAGES.labels.adminReactionsTitle}</strong><small>${MESSAGES.labels.adminReactionsDetail}</small></span></label>
@@ -4173,6 +4201,7 @@ function loadMessageSettingStats() {
       [RPCS.adminMessageForwardStats, "messageForwardStats", MESSAGES.forward.adminStats],
       [RPCS.adminMessageDraftStats, "messageDraftStats", MESSAGES.drafts.adminStats],
       [RPCS.adminMessageGroupStats, "messageGroupStats", MESSAGES.groups.adminStats],
+      [RPCS.adminMessageMuteDurationStats, "messageMuteDurationStats", MESSAGES.muteDurations.adminStats],
     ];
     const results = await Promise.all(jobs.map(([rpc]) => supabase.rpc(rpc)));
     jobs.forEach(([, hostId, adminStats], index) => {
@@ -4217,6 +4246,7 @@ async function loadSettings() {
       SITE_SETTING_KEYS.privateMessageDeletionEnabled,
       SITE_SETTING_KEYS.privateMessageArchiveEnabled,
       SITE_SETTING_KEYS.privateMessageMuteEnabled,
+      SITE_SETTING_KEYS.privateMessageMuteDurationsEnabled,
       SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled,
       SITE_SETTING_KEYS.privateMessageInboxSearchEnabled,
       SITE_SETTING_KEYS.privateMessageReactionsEnabled,
@@ -4257,6 +4287,7 @@ async function loadSettings() {
   byId("messageDeletionEnabledSetting").checked = values.private_message_deletion_enabled !== "false";
   byId("messageArchiveEnabledSetting").checked = values.private_message_archive_enabled !== "false";
   byId("messageMuteEnabledSetting").checked = values.private_message_mute_enabled !== "false";
+  byId("messageMuteDurationsEnabledSetting").checked = values.private_message_mute_durations_enabled !== "false";
   byId("messageConversationDeletionEnabledSetting").checked = values.private_message_conversation_deletion_enabled !== "false";
   byId("messageInboxSearchEnabledSetting").checked = values.private_message_inbox_search_enabled !== "false";
   byId("messageReactionsEnabledSetting").checked = values.private_message_reactions_enabled !== "false";
@@ -4335,6 +4366,7 @@ async function saveSettings(event) {
     { key: SITE_SETTING_KEYS.privateMessageDeletionEnabled, value: String(byId("messageDeletionEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageArchiveEnabled, value: String(byId("messageArchiveEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageMuteEnabled, value: String(byId("messageMuteEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.privateMessageMuteDurationsEnabled, value: String(byId("messageMuteDurationsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, value: String(byId("messageConversationDeletionEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, value: String(byId("messageInboxSearchEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageReactionsEnabled, value: String(byId("messageReactionsEnabledSetting").checked) },

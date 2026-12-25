@@ -1,8 +1,8 @@
 import { supabase } from "./supabase.js";
 import { TABLES, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchProfileStatuses, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-timetablebusmemory406";
-import { ensureUsername } from "./username-gate.js?v=20261225-timetablebusmemory406";
-import { fetchPresence, isPresenceOnline } from "./presence.js?v=20261225-timetablebusmemory406";
+import { fetchProfileStatuses, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-teamchallengesmutedurations407";
+import { ensureUsername } from "./username-gate.js?v=20261225-teamchallengesmutedurations407";
+import { fetchPresence, isPresenceOnline } from "./presence.js?v=20261225-teamchallengesmutedurations407";
 
 const form = document.querySelector("#peopleSearchForm");
 if (form) {

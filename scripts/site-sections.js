@@ -65,7 +65,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Lost & Found", description: "Report and find lost items on campus." },
   },
   {
-    id: "people", publicSection: true, searchKind: "Messages", dockOrder: 2, homeCard: { title: "People & Messages", description: "Find people, message privately and call." }, path: "/people", title: "People & Messages", about: "Find people by name or @username, see their status, message privately or in a named group chat with several people, search inside a chat, star messages to find them again, forward a message to another chat, keep unsent drafts per chat on your device, start a Jam room from any chat and join it in one tap from the message, and voice/video call with live captions.", trackTraffic: true,
+    id: "people", publicSection: true, searchKind: "Messages", dockOrder: 2, homeCard: { title: "People & Messages", description: "Find people, message privately and call." }, path: "/people", title: "People & Messages", about: "Find people by name or @username, see their status, message privately or in a named group chat with several people, search inside a chat, star messages to find them again, forward a message to another chat, keep unsent drafts per chat on your device, start a Jam room from any chat and join it in one tap from the message, mute a chat for 1 hour, 8 hours or forever, and voice/video call with live captions.", trackTraffic: true,
     visibilityKey: "people-messages", visibilityControl: true,
     quickNavigation: { path: "/people", label: "People", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", featureKey: "people-messages", activePaths: ["/people", "/messages"] },
   },
@@ -76,7 +76,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Coding Leaderboard", description: "Connect coding profiles and compare campus progress." },
   },
   {
-    id: "games", publicSection: true, searchKind: "Games", homeCard: { title: "Games", description: "Nine quick games, live challenges and weekly tournaments." }, path: "/games", title: "Games Corner", about: "Nine quick games, live multiplayer challenges against a friend with a one-tap rematch after every result, a weekly tournament per game where your best score that week is your rank, a daily streak for playing on consecutive days, and your personal best score and plays on every game card.", trackTraffic: true,
+    id: "games", publicSection: true, searchKind: "Games", homeCard: { title: "Games", description: "Nine quick games, live and team challenges and weekly tournaments." }, path: "/games", title: "Games Corner", about: "Nine quick games, live multiplayer challenges against a friend with a one-tap rematch after every result, 2v2 team challenges where you and a teammate take on two opponents and the combined team scores decide it, a weekly tournament per game where your best score that week is your rank, a daily streak for playing on consecutive days, and your personal best score and plays on every game card.", trackTraffic: true,
     visibilityKey: "games", visibilityControl: true,
     navigation: { path: "/games", label: "Games", iconPath: "M6 9h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.2 2L15 15H9l-1.8 2A3 3 0 0 1 2 15v-2a4 4 0 0 1 4-4ZM7 12h4M9 10v4M16 11h.01M18.5 13.5h.01", orderable: true },
   },
