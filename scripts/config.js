@@ -53,6 +53,8 @@ export const RPCS = {
   adminJamQueueVoteStats: "admin_jam_queue_vote_stats",
   recordJamQueueAgain: "record_jam_queue_again",
   adminJamQueueAgainStats: "admin_jam_queue_again_stats",
+  recordJamReplay: "record_jam_replay",
+  adminJamReplayStats: "admin_jam_replay_stats",
   recordDatesCalendarDownload: "record_dates_calendar_download",
   adminDatesCalendarStats: "admin_dates_calendar_stats",
   recordLostFoundShare: "record_lost_found_share",
@@ -302,6 +304,7 @@ export const SITE_SETTING_KEYS = {
   jamQueueVotingEnabled: "jam_queue_voting_enabled",
   jamQueueDragEnabled: "jam_queue_drag_enabled",
   jamQueueAgainEnabled: "jam_queue_again_enabled",
+  jamReplayEnabled: "jam_replay_enabled",
   gamesMultiplayerEnabled: "games_multiplayer_enabled",
   gamesTournamentsEnabled: "games_tournaments_enabled",
   laundryNotice: "laundry_notice",
@@ -782,6 +785,14 @@ export const LISTENING = {
     againAlreadyLabel: "Already queued",
     againFailedLabel: "Could not queue",
     sortStep: 1000,
+  },
+  // One-tap replay of the current song for the whole room:
+  // restarts it from 0, synced, instead of re-queueing it.
+  replay: {
+    label: "Play again",
+    busyLabel: "Restarting…",
+    doneText: "Playing again from the start for everyone.",
+    failedText: "Could not restart the song. Try again.",
   },
   hostTransferStaleMs: 5 * 60 * 1000,
 };

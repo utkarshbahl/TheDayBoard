@@ -86,7 +86,7 @@ export const SITE_SECTIONS = [
     navigation: { path: "/about", label: "About", iconPath: "M12 11v6M12 7h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z", orderable: true },
   },
   {
-    id: "listen", publicSection: true, searchKind: "Music", dockOrder: 5, homeCard: { title: "Jam", description: "Listen together in synced rooms with lyrics." }, path: "/listen", title: "Jam", about: "Jam rooms — discover public live rooms or play music together synced, with a drag-to-reorder queue, song voting, queue-again from recently played, chat and karaoke lyrics.", trackTraffic: true,
+    id: "listen", publicSection: true, searchKind: "Music", dockOrder: 5, homeCard: { title: "Jam", description: "Listen together in synced rooms with lyrics." }, path: "/listen", title: "Jam", about: "Jam rooms — discover public live rooms or play music together synced, with a drag-to-reorder queue, song voting, queue-again from recently played, one-tap play-again for everyone, chat and karaoke lyrics.", trackTraffic: true,
     visibilityKey: "listen", visibilityControl: true,
     verticalNavigation: { path: "/listen", label: "Jam", iconPath: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z", featureKey: "listen", activePaths: ["/listen"] },
   },

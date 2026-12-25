@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-threadsearch385";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-threadsearch385";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-threadsearch385";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-jamreplay386";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-jamreplay386";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-jamreplay386";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-threadsearch385";
+} from "./site-sections.js?v=20261225-jamreplay386";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-threadsearch385";
-import "./brand.js?v=20261225-threadsearch385";
-import "./ui-polish.js?v=20261225-threadsearch385";
-import "./traffic.js?v=20261225-threadsearch385";
+} from "./profile-utils.js?v=20261225-jamreplay386";
+import "./brand.js?v=20261225-jamreplay386";
+import "./ui-polish.js?v=20261225-jamreplay386";
+import "./traffic.js?v=20261225-jamreplay386";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, SPLIT_SHARE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-threadsearch385";
-import { fetchAllRows } from "./helpers.js?v=20261225-threadsearch385";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-threadsearch385";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-jamreplay386";
+import { fetchAllRows } from "./helpers.js?v=20261225-jamreplay386";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-jamreplay386";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1881,6 +1881,8 @@ function createJamPanel() {
     <p class="listen-status" id="jamQueueDragStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamQueueAgainSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamQueueAgainSetting">Queue again</button><span><strong>Jam queue again</strong><small>One-tap re-queue from Recently played; off hides the buttons.</small></span></label>
     <p class="listen-status" id="jamQueueAgainStatus" role="status"></p>
+    <label class="settings-toggle-card"><input id="jamReplaySetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamReplaySetting">Play again</button><span><strong>Jam play again</strong><small>One-tap restart of the current song for everyone; off hides the button.</small></span></label>
+    <p class="listen-status" id="jamReplayStatus" role="status"></p>
     <div class="admin-data-actions">
       <button type="button" id="refreshJamAdmin">Refresh</button>
     </div>
@@ -1914,6 +1916,7 @@ function createJamPanel() {
     ["jamQueueVotingSetting", "jamQueueVotingStatus", SITE_SETTING_KEYS.jamQueueVotingEnabled, "Queue voting"],
     ["jamQueueDragSetting", "jamQueueDragStatus", SITE_SETTING_KEYS.jamQueueDragEnabled, "Drag reorder"],
     ["jamQueueAgainSetting", "jamQueueAgainStatus", SITE_SETTING_KEYS.jamQueueAgainEnabled, "Queue again"],
+    ["jamReplaySetting", "jamReplayStatus", SITE_SETTING_KEYS.jamReplayEnabled, "Play again"],
   ]) {
     byId(id).addEventListener("change", async (event) => {
       const status = byId(statusId);
@@ -1946,7 +1949,7 @@ async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");
   const summary = byId("jamStatsSummary");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
-  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, liveRoomsResult, lyricsResult, upgradeStats, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats] = await Promise.all([
+  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, liveRoomsResult, lyricsResult, upgradeStats, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminJamRooms).range(from, to)),
     supabase.rpc(RPCS.adminJamStats),
     supabase.from(TABLES.siteSettings).select("value")
@@ -1967,10 +1970,13 @@ async function loadJamAdmin(refresh = false) {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.jamQueueAgainEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminJamQueueAgainStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.jamReplayEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminJamReplayStats),
   ]);
   for (const [id, result] of [["jamLiveRoomsSetting", liveRoomsResult], ["jamLyricsSetting", lyricsResult],
     ["jamQueueVotingSetting", queueVotingResult], ["jamQueueDragSetting", queueDragResult],
-    ["jamQueueAgainSetting", queueAgainResult]]) {
+    ["jamQueueAgainSetting", queueAgainResult], ["jamReplaySetting", replayResult]]) {
     const toggle = byId(id);
     if (toggle && !result.error) toggle.checked = result.data?.value !== "false";
   }
@@ -2022,6 +2028,8 @@ async function loadJamAdmin(refresh = false) {
       ["Rooms with queue votes", queueVoteStats.data?.roomsWithQueueVotesNow ?? 0],
       ["Queued again", queueAgainStats.data?.queueAgainTotal ?? 0],
       ["Queued again today", queueAgainStats.data?.queueAgainToday ?? 0],
+      ["Played again", replayStats.data?.replayTotal ?? 0],
+      ["Played again today", replayStats.data?.replayToday ?? 0],
     ])}
     <h3 class="admin-subheading">Top tracks</h3>
     <div class="admin-chip-row">${(stats.top_tracks ?? []).map((row) =>

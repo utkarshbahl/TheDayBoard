@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-threadsearch385";
-import { identityLabel } from "./profile-utils.js?v=20261225-threadsearch385";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261225-threadsearch385";
-import { fetchAllRows } from "./helpers.js?v=20261225-threadsearch385";
+import { ensureUsername } from "./username-gate.js?v=20261225-jamreplay386";
+import { identityLabel } from "./profile-utils.js?v=20261225-jamreplay386";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261225-jamreplay386";
+import { fetchAllRows } from "./helpers.js?v=20261225-jamreplay386";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -188,7 +188,7 @@ async function init() {
   const LIVE = LISTENING.liveRooms ?? {};
   const LYRICS = LISTENING.lyrics ?? {};
   let liveRoomsEnabled = true, lyricsEnabled = true;
-  let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true;
+  let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true;
   let publicRooms = [], publicRoomsState = "loading", publicRoomsSignature = null;
   let publicRoomsInFlight = false, settingsInFlight = false;
   let createVisibility = "private", createVisibilityChosen = false;
@@ -203,7 +203,8 @@ async function init() {
       SITE_SETTING_KEYS.jamLyricsEnabled,
       SITE_SETTING_KEYS.jamQueueVotingEnabled,
       SITE_SETTING_KEYS.jamQueueDragEnabled,
-      SITE_SETTING_KEYS.jamQueueAgainEnabled].filter(Boolean);
+      SITE_SETTING_KEYS.jamQueueAgainEnabled,
+      SITE_SETTING_KEYS.jamReplayEnabled].filter(Boolean);
     if (!keys.length || settingsInFlight) return false;
     settingsInFlight = true;
     try {
@@ -216,14 +217,16 @@ async function init() {
       const nextVoting = values.get(SITE_SETTING_KEYS.jamQueueVotingEnabled) !== "false";
       const nextDrag = values.get(SITE_SETTING_KEYS.jamQueueDragEnabled) !== "false";
       const nextAgain = values.get(SITE_SETTING_KEYS.jamQueueAgainEnabled) !== "false";
+      const nextReplay = values.get(SITE_SETTING_KEYS.jamReplayEnabled) !== "false";
       const changed = nextLive !== liveRoomsEnabled || nextLyrics !== lyricsEnabled
         || nextVoting !== queueVotingEnabled || nextDrag !== queueDragEnabled
-        || nextAgain !== queueAgainEnabled;
+        || nextAgain !== queueAgainEnabled || nextReplay !== replayEnabled;
       liveRoomsEnabled = nextLive;
       lyricsEnabled = nextLyrics;
       queueVotingEnabled = nextVoting;
       queueDragEnabled = nextDrag;
       queueAgainEnabled = nextAgain;
+      replayEnabled = nextReplay;
       return changed;
     } finally { settingsInFlight = false; }
   }
@@ -1105,6 +1108,7 @@ async function init() {
       syncLyricsPanel();
       renderQueue();
       renderHistory();
+      renderRoomState();
     });
     clearInterval(memberTimer);
     // Heartbeat even when hidden: the host may be looking at Admin
@@ -1413,7 +1417,7 @@ async function init() {
     // Play/pause flips update the label/status in place instead.
     const nextControlsSignature = [room.code, room.track_url, room.provider,
       queue.length, skipVotes.length,
-      skipVotes.some((v) => v.user_id === user.id), votesNeeded()].join("|");
+      skipVotes.some((v) => v.user_id === user.id), votesNeeded(), replayEnabled].join("|");
     if (controlsSignature === nextControlsSignature && controls.children.length) {
       updatePlaybackControls();
       updateSyncVisibility();
@@ -1433,6 +1437,7 @@ async function init() {
     controls.innerHTML = `
       <button type="button" class="listen-btn listen-btn-primary" data-toggle>${toggleLabel()}</button>
       <button type="button" class="listen-btn" data-next ${queue.length ? "" : "disabled"}>Next</button>
+      ${replayEnabled ? `<button type="button" class="listen-btn" data-replay>${esc(LISTENING.replay.label)}</button>` : ""}
       <button type="button" class="listen-btn listen-sync" data-sync hidden>${esc(LISTENING.syncLabel)}</button>
       <button type="button" class="listen-btn" data-vote-skip aria-pressed="${skipVotes.some((v) => v.user_id === user.id)}">Vote skip ${skipVotes.length}/${votesNeeded()}</button>
       <span class="listen-time" data-clock>${fmt(expectedPosition())}</span>
@@ -1441,6 +1446,7 @@ async function init() {
       <span class="listen-status listen-status-flush" data-playback-status>${esc(playbackStatusLabel())}</span>`;
     controls.querySelector("[data-toggle]")?.addEventListener("click", () => void togglePlay());
     controls.querySelector("[data-next]")?.addEventListener("click", () => void playNext());
+    controls.querySelector("[data-replay]")?.addEventListener("click", (e) => void replayForEveryone(e.currentTarget));
     controls.querySelector("[data-sync]")?.addEventListener("click", (e) => void resyncRoom(e.currentTarget));
     controls.querySelector("[data-vote-skip]")?.addEventListener("click", () => void voteSkip());
     controls.querySelector("[data-seek]")?.addEventListener("change", (e) => {
@@ -1543,6 +1549,27 @@ async function init() {
     if (!room) return;
     skipVotes = [];
     await supabase.from(TABLES.listeningSkipVotes).delete().eq("room_code", room.code);
+  }
+
+  // "Play again": restart the current song from 0 for the whole
+  // room in one tap (synced via the normal room state), instead of
+  // re-queueing it or dragging the seek bar. Skip votes clear like
+  // every other play so old votes cannot instantly skip the replay.
+  async function replayForEveryone(button) {
+    if (!room?.track_url || !replayEnabled || button?.disabled) return;
+    const code = room.code;
+    if (button) { button.disabled = true; button.textContent = LISTENING.replay.busyLabel; }
+    try {
+      await clearSkipVotes();
+      const ok = await setState({ is_playing: true, position_seconds: 0 });
+      if (room?.code !== code) return;
+      if (ok && RPCS.recordJamReplay)
+        void supabase.rpc(RPCS.recordJamReplay, { p_room_code: code });
+      setStatus(ok ? LISTENING.replay.doneText : LISTENING.replay.failedText);
+    } finally {
+      const btn = root.querySelector("[data-replay]");
+      if (btn) { btn.disabled = false; btn.textContent = LISTENING.replay.label; }
+    }
   }
 
   async function togglePlay() {
