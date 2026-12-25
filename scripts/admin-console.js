@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-starred390";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-starred390";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-starred390";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-rematch391";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-rematch391";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-rematch391";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-starred390";
+} from "./site-sections.js?v=20261225-rematch391";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-starred390";
-import "./brand.js?v=20261225-starred390";
-import "./ui-polish.js?v=20261225-starred390";
-import "./traffic.js?v=20261225-starred390";
+} from "./profile-utils.js?v=20261225-rematch391";
+import "./brand.js?v=20261225-rematch391";
+import "./ui-polish.js?v=20261225-rematch391";
+import "./traffic.js?v=20261225-rematch391";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-starred390";
-import { fetchAllRows } from "./helpers.js?v=20261225-starred390";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-starred390";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-rematch391";
+import { fetchAllRows } from "./helpers.js?v=20261225-rematch391";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-rematch391";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1603,6 +1603,9 @@ function createGamesStatsPanel() {
     <label class="settings-toggle-card"><input id="gamesMultiplayerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesMultiplayerSetting">Multiplayer</button><span><strong>Live multiplayer challenges</strong><small>Challenge another @username and play the same game at the same time.</small></span></label>
     <p class="listen-status" id="gamesMultiplayerStatus" role="status"></p>
     <div id="gamesMultiplayerStats"></div>
+    <label class="settings-toggle-card"><input id="gamesRematchSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesRematchSetting">Rematch</button><span><strong>Challenge rematch</strong><small>After a multiplayer result, a plain-text Rematch sends a fresh challenge for the same game to the same @username. Turning off hides Rematch; challenges themselves stay.</small></span></label>
+    <p class="listen-status" id="gamesRematchStatus" role="status"></p>
+    <div id="gamesRematchStats"></div>
     <label class="settings-toggle-card"><input id="gamesTournamentsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesTournamentsSetting">Tournaments</button><span><strong>Weekly tournaments</strong><small>One tournament per game each week; best score that week ranks. Turning off hides the panel and blocks new entries; existing entries stay.</small></span></label>
     <p class="listen-status" id="gamesTournamentsStatus" role="status"></p>
     <div id="gamesTournamentStats"></div>
@@ -1622,6 +1625,14 @@ function createGamesStatsPanel() {
       { key: SITE_SETTING_KEYS.gamesMultiplayerEnabled, value: String(event.target.checked) }]);
     if (status) status.textContent = error ? "Multiplayer setting could not save. Try again."
       : event.target.checked ? "Multiplayer challenges on." : "Multiplayer challenges off.";
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
+  byId("gamesRematchSetting").addEventListener("change", async (event) => {
+    const status = byId("gamesRematchStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.gamesRematchEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error ? "Rematch setting could not save. Try again."
+      : event.target.checked ? "Challenge rematch on." : "Challenge rematch off.";
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   byId("gamesTournamentsSetting").addEventListener("change", async (event) => {
@@ -1707,7 +1718,7 @@ async function loadGamesStats(refresh = false) {
   // Lifetime aggregates, not raw events: totals/leaderboards stay
   // unchanged even if old game detail is ever cleaned.
   const [aggregateResult, lifetimeResult, multiplayerSetting, upgradeStats,
-    tournamentsSetting, tournamentStats] = await Promise.all([
+    tournamentsSetting, tournamentStats, rematchSetting, rematchStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminGamePlayerStats).range(from, to)),
     supabase.rpc(RPCS.adminLifetimeStats),
     supabase.from(TABLES.siteSettings).select("value")
@@ -1716,6 +1727,9 @@ async function loadGamesStats(refresh = false) {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.gamesTournamentsEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminGameTournamentStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.gamesRematchEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminGameRematchStats),
   ]);
   const multiplayerToggle = byId("gamesMultiplayerSetting");
   if (multiplayerToggle && !multiplayerSetting.error) {
@@ -1736,6 +1750,21 @@ async function loadGamesStats(refresh = false) {
       ["Entries this week", stats.tournamentEntriesThisWeek ?? 0],
       ["Participants this week", stats.tournamentParticipantsThisWeek ?? 0],
       ["Games entered this week", stats.tournamentGamesThisWeek ?? 0],
+    ]);
+  }
+  const rematchToggle = byId("gamesRematchSetting");
+  if (rematchToggle && !rematchSetting.error) {
+    rematchToggle.checked = rematchSetting.data?.value !== "false";
+    syncToggleButtons(byId("gamesStatsPanel"));
+  }
+  const rematchStatsEl = byId("gamesRematchStats");
+  if (rematchStatsEl) {
+    const stats = rematchStats.data ?? {};
+    rematchStatsEl.innerHTML = rematchStats.error ? "" : statCards([
+      ["Rematches", stats.rematchesTotal ?? 0],
+      ["Rematches today", stats.rematchesToday ?? 0],
+      ["Pending rematches", stats.rematchesPending ?? 0],
+      ["Players who rematched", stats.rematchPlayers ?? 0],
     ]);
   }
   const multiplayerStats = byId("gamesMultiplayerStats");

@@ -127,6 +127,8 @@ export const RPCS = {
   respondGameChallenge: "respond_game_challenge",
   submitGameChallengeScore: "submit_game_challenge_score",
   listGameChallenges: "list_game_challenges",
+  recordGameRematch: "record_game_rematch",
+  adminGameRematchStats: "admin_game_rematch_stats",
   gameTournamentLeaderboard: "game_tournament_leaderboard",
   adminGameTournamentStats: "admin_game_tournament_stats",
   profileStatuses: "profile_statuses",
@@ -318,6 +320,7 @@ export const SITE_SETTING_KEYS = {
   jamReplayEnabled: "jam_replay_enabled",
   gamesMultiplayerEnabled: "games_multiplayer_enabled",
   gamesTournamentsEnabled: "games_tournaments_enabled",
+  gamesRematchEnabled: "games_rematch_enabled",
   laundryNotice: "laundry_notice",
   laundryShareEnabled: "laundry_share_enabled",
   lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
@@ -892,6 +895,15 @@ export const GAMES = {
       timeUp: "Time up — submitting your current score.", score: "score",
       incoming: "Incoming challenge",
       scoreWait: "Still waiting — the result lands here as soon as they finish." },
+  },
+  // Rematch: after a completed challenge result, one plain-text tap
+  // sends a fresh challenge for the same game to the same @username
+  // through the existing challenge create. Copy lives here.
+  rematch: {
+    label: "Rematch",
+    sentText: "Rematch sent — waiting for them to accept.",
+    failedText: "Rematch could not be sent. Try again.",
+    unavailableText: "Rematches are unavailable right now.",
   },
   // Weekly tournaments: one per scored game (the multiplayer list above),
   // Monday-Sunday. Entering is free; your best score from real plays that

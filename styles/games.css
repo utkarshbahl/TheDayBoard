@@ -247,6 +247,9 @@
 }
 .mp-live-actions .mp-accept{background:var(--brand-sky);border-color:var(--brand-sky);color:var(--brand-ink)}
 .mp-live-actions .mp-decline{color:var(--red)}
+.mp-rematch{display:inline-flex;min-height:var(--size-44);align-items:center;padding:var(--space-1) 0;border:0;background:none;color:var(--accent);font:700 var(--text-sm) var(--font-sans);cursor:pointer}
+.mp-rematch:focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}
+.mp-rematch:disabled{opacity:var(--opacity-68);cursor:default}
 /* Weekly tournaments: same glass panel as live challenges; tabs and small
    actions are plain text (no bubble), rows mirror challenge rows. */
 .tn-panel{margin-bottom:var(--space-5);padding:var(--space-5);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-xl);background:var(--glass-fill);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}

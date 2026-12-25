@@ -1,7 +1,7 @@
 import { CHANNELS, GAMES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-starred390";
-import { identityLabel } from "./profile-utils.js?v=20261225-starred390";
+import { ensureUsername } from "./username-gate.js?v=20261225-rematch391";
+import { identityLabel } from "./profile-utils.js?v=20261225-rematch391";
 
 const $ = (id) => document.getElementById(id);
 /* ---------- Live multiplayer challenges: shared config + seeded fairness ----------
@@ -1093,8 +1093,9 @@ for (const [id,fn] of [["mergeBoard",mergeMove],["snakeCanvas",snakeSteer]]) {
    (WPM, ms for reaction where lower wins, points elsewhere); partial
    scores on timeout are deliberately below any completed-game score
    for memory/mines/word so finishing always beats running out of time. */
+const RM = GAMES.rematch;
 const mpState = {
-  enabled: false, signedIn: false, userId: null, supabase: null,
+  enabled: false, rematchEnabled: true, signedIn: false, userId: null, supabase: null,
   challenges: [], current: null, phase: "idle", // countdown|playing|waiting|done
   startsAt: 0, deadlineAt: 0, starting: false, submitting: false,
   pendingScore: null, submitError: "", notice: "", suppressOverlayGame: null,
@@ -1222,6 +1223,17 @@ function mpStatusText(c) {
   }
   return mpLabel(c.status, c.status);
 }
+function mpHasOpenChallenge(c) {
+  return mpState.challenges.some((o) => o.id !== c.id && o.game === c.game
+    && ["pending", "active"].includes(o.status)
+    && mpExpiresAt(o) > Date.now()
+    && ((o.challenger_id === c.challenger_id && o.opponent_id === c.opponent_id)
+      || (o.challenger_id === c.opponent_id && o.opponent_id === c.challenger_id)));
+}
+function mpCanRematch(c) {
+  return Boolean(c && c.status === "completed" && mpState.enabled
+    && mpState.rematchEnabled && !mpHasOpenChallenge(c));
+}
 function mpRenderLists() {
   const wrap = $("mpLists");
   if (!wrap) return;
@@ -1264,10 +1276,10 @@ function mpRenderLists() {
       row.append(main);
       const actions = document.createElement("div");
       actions.className = "mp-row-actions";
-      const addButton = (label, action, className = "") => {
+      const addButton = (label, action, className = "", plain = false) => {
         const button = document.createElement("button");
         button.type = "button";
-        button.className = `game-btn ${className}`.trim();
+        button.className = plain ? className : `game-btn ${className}`.trim();
         button.textContent = label;
         button.dataset.mpAction = action;
         button.dataset.mpId = c.id;
@@ -1281,6 +1293,8 @@ function mpRenderLists() {
         addButton(MP.cancelLabel || mpLabel("cancel", "Cancel"), "cancel", "mp-cancel");
       } else if (c.status === "active") {
         addButton(mpLabel("open", "Open"), "open");
+      } else if (mpCanRematch(c)) {
+        addButton(RM.label, "rematch", "mp-rematch", true);
       }
       if (actions.children.length) row.append(actions);
       group.append(row);
@@ -1302,6 +1316,7 @@ function mpRenderLive() {
     $("mpLiveScores").replaceChildren();
     $("mpLiveFinish").hidden = true;
     $("mpRetrySubmit").hidden = true;
+    $("mpLiveRematch").hidden = true;
     $("mpLiveAccept").hidden = false;
     $("mpLiveAccept").textContent = MP.acceptLabel;
     $("mpLiveDecline").hidden = false;
@@ -1320,7 +1335,7 @@ function mpRenderLive() {
   const now = Date.now();
   $("mpLiveTitle").textContent = `${mpGameName(c.game)} ${mpLabel("vs", "vs")} ${mpAt(mpOtherUsername(c))}`;
   let status = mpState.notice || "";
-  if (c.status === "completed") status = mpStatusText(c);
+  if (c.status === "completed") status = mpStatusText(c) + (mpState.notice ? ` · ${mpState.notice}` : "");
   else if (["declined", "expired", "cancelled"].includes(c.status)) status = mpLabel(c.status, c.status);
   else if (mpState.phase === "countdown") {
     status = `${MP.startingLabel} ${mpTimeLeft(mpState.startsAt - now)}`;
@@ -1357,6 +1372,9 @@ function mpRenderLive() {
   $("mpRetrySubmit").textContent = mpLabel("retryScore", "Retry score");
   $("mpLiveDismiss").hidden = ["countdown", "playing"].includes(mpState.phase);
   $("mpLiveDismiss").textContent = mpLabel("dismiss", "Dismiss");
+  $("mpLiveRematch").hidden = !mpCanRematch(c);
+  $("mpLiveRematch").textContent = RM.label;
+  $("mpLiveRematch").disabled = mpState.busyIds.has(c.id);
   const result = mpResult(c);
   if (result) live.dataset.result = result; else delete live.dataset.result;
 }
@@ -1559,15 +1577,22 @@ function mpAdoptActive(challenge) {
 }
 async function mpCheckSetting() {
   let enabled = true; // fallback: enabled when unset/unreadable
+  let rematchEnabled = true;
   try {
-    const key = SITE_SETTING_KEYS.gamesMultiplayerEnabled;
+    const keys = [SITE_SETTING_KEYS.gamesMultiplayerEnabled,
+      SITE_SETTING_KEYS.gamesRematchEnabled];
     const { data, error } = await mpState.supabase.from(TABLES.siteSettings)
-      .select("value").eq("key", key).maybeSingle();
-    if (!error && data) {
-      enabled = !(data.value === false || data.value === "false" || data.value === "0");
+      .select("key,value").in("key", keys);
+    if (!error && Array.isArray(data)) {
+      for (const row of data) {
+        const on = !(row.value === false || row.value === "false" || row.value === "0");
+        if (row.key === keys[0]) enabled = on;
+        if (row.key === keys[1]) rematchEnabled = on;
+      }
     }
   } catch { /* keep fallback */ }
   mpState.enabled = enabled;
+  mpState.rematchEnabled = rematchEnabled;
   mpSyncPanelVisibility();
   return enabled;
 }
@@ -1647,6 +1672,41 @@ async function mpRespond(challenge, accept) {
     mpRenderAll();
   }
 }
+async function mpRematch(challenge) {
+  if (!challenge || mpState.busyIds.has(challenge.id)) return;
+  if (!mpState.enabled || !mpState.rematchEnabled) {
+    mpSetStatus(RM.unavailableText, true);
+    return;
+  }
+  mpState.busyIds.add(challenge.id);
+  mpRenderAll();
+  try {
+    const { data, error } = await mpState.supabase.rpc(
+      mpRpcName("createGameChallenge"),
+      { p_opponent_username: String(mpOtherUsername(challenge) || "").replace(/^@+/, ""),
+        p_game: challenge.game });
+    if (error) throw error;
+    const returned = mpParseChallenge(data);
+    if (returned) {
+      mpMergeChallenge(returned);
+      // Count the rematch; the challenge itself is already sent, so a
+      // counting hiccup never turns a sent rematch into an error.
+      try {
+        await mpState.supabase.rpc(mpRpcName("recordGameRematch"),
+          { p_source_challenge_id: challenge.id, p_new_challenge_id: returned.id });
+      } catch { /* counter only */ }
+    }
+    mpState.notice = RM.sentText;
+    mpSetStatus(RM.sentText);
+    await mpRefresh();
+  } catch (error) {
+    mpState.notice = `${RM.failedText} ${error?.message || ""}`.trim();
+    mpSetStatus(mpState.notice, true);
+  } finally {
+    mpState.busyIds.delete(challenge.id);
+    mpRenderAll();
+  }
+}
 function mpRenderPanelChrome() {
   $("mpTitle").textContent = MP.title;
   $("mpIntro").textContent = MP.intro;
@@ -1699,7 +1759,8 @@ $("mpLists")?.addEventListener("click", (event) => {
   if (!button) return;
   const challenge = mpState.challenges.find((c) => c.id === button.dataset.mpId);
   if (!challenge) return;
-  if (button.dataset.mpAction === "accept") void mpRespond(challenge, true);
+  if (button.dataset.mpAction === "rematch") void mpRematch(challenge);
+  else if (button.dataset.mpAction === "accept") void mpRespond(challenge, true);
   else if (button.dataset.mpAction === "decline" || button.dataset.mpAction === "cancel") {
     void mpRespond(challenge, false);
   } else if (button.dataset.mpAction === "open") {
@@ -1726,6 +1787,9 @@ $("mpLiveDecline")?.addEventListener("click", () => {
   if (mpState.invite) void mpRespond(mpState.invite, false);
 });
 $("mpRetrySubmit")?.addEventListener("click", () => void mpSubmitPending());
+$("mpLiveRematch")?.addEventListener("click", () => {
+  if (mpState.current) void mpRematch(mpState.current);
+});
 $("mpLiveDismiss")?.addEventListener("click", () => {
   if ((!mpState.current || mpState.phase === "idle") && mpState.invite) {
     mpState.dismissedInviteId = mpState.invite.id;
