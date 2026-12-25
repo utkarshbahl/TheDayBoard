@@ -61,6 +61,8 @@ export const RPCS = {
   adminMessMenuShareStats: "admin_mess_menu_share_stats",
   recordBusShare: "record_bus_share",
   adminBusShareStats: "admin_bus_share_stats",
+  recordLaundryShare: "record_laundry_share",
+  adminLaundryShareStats: "admin_laundry_share_stats",
   adminListAccessLogs: "admin_list_access_logs",
   adminListDirectMessages: "admin_list_direct_messages",
   adminMessageReactionPinStats: "admin_message_reaction_pin_stats",
@@ -294,6 +296,7 @@ export const SITE_SETTING_KEYS = {
   gamesMultiplayerEnabled: "games_multiplayer_enabled",
   gamesTournamentsEnabled: "games_tournaments_enabled",
   laundryNotice: "laundry_notice",
+  laundryShareEnabled: "laundry_share_enabled",
   lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
   lostFoundShareEnabled: "lost_found_share_enabled",
   messMenuData: "mess_menu_data",
@@ -1445,6 +1448,36 @@ export const BUS_SHARE = {
   ],
 };
 
+// Laundry "Share laundry status": share-sheet/copy text of the live
+// ready token. Copy lives here, visuals in styles/styles.css
+// (.laundry-share-btn, shared with .mess-share-btn / .bus-share-btn).
+// The Admin toggle key is SITE_SETTING_KEYS.laundryShareEnabled
+// (default on); off hides the button and blocks share counting.
+// The button only shows once a real numeric token has loaded.
+export const LAUNDRY_SHARE = {
+  buttonLabel: "Share laundry status",
+  copiedLabel: "Laundry status copied \u2713",
+  sharedLabel: "Shared \u2713",
+  failedLabel: "Could not share",
+  feedbackMs: 2500,
+  path: "/laundry",
+  tokenPad: 3,
+  title: "Laundry status",
+  heading: "Laundry is ready up to token #{token}",
+  updatedLine: "Last updated {time}",
+  footer: "Check live: {url}",
+  adminToggleLabel: "Laundry share",
+  adminToggleTitle: "Laundry status share",
+  adminToggleDetail: "Share/copy button for the ready token on the Laundry page; off hides the button.",
+  adminOn: "Laundry share on.",
+  adminOff: "Laundry share off.",
+  adminSaveFailed: "Laundry share setting could not save. Try again.",
+  adminStats: [
+    ["laundrySharesTotal", "Laundry status shared"],
+    ["laundrySharesToday", "Laundry status shared today"],
+  ],
+};
+
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

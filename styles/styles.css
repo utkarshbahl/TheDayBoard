@@ -505,6 +505,6 @@ body{padding-top:var(--safe-top);padding-left:env(safe-area-inset-left);padding-
 
 .brand-mark{border-radius:var(--radius-brand)}
 .footer-logo{display:block;width:var(--size-36);height:var(--size-36);border-radius:var(--radius-sm);flex:0 0 auto;object-fit:contain} /* ui-rules-ignore: fixed logo aspect, matches brand-mark sizing */
-/* Mess/Bus share plain-text buttons (copy in MESS_MENU.share / BUS_SHARE). */
-.mess-share-btn,.bus-share-btn{display:inline-flex;min-height:var(--size-44);align-items:center;padding:var(--space-2) 0;border:0;background:transparent;color:var(--accent);font:var(--weight-extrabold) var(--text-13) var(--font-sans);cursor:pointer}.mess-share-btn[hidden],.bus-share-btn[hidden]{display:none}.mess-share-btn:focus-visible,.bus-share-btn:focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}
-.bus-share-row{display:flex;justify-content:center;margin-top:var(--space-2)}
+/* Mess/Bus/Laundry share plain-text buttons (copy in MESS_MENU.share / BUS_SHARE / LAUNDRY_SHARE). */
+.mess-share-btn,.bus-share-btn,.laundry-share-btn{display:inline-flex;min-height:var(--size-44);align-items:center;padding:var(--space-2) 0;border:0;background:transparent;color:var(--accent);font:var(--weight-extrabold) var(--text-13) var(--font-sans);cursor:pointer}.mess-share-btn[hidden],.bus-share-btn[hidden],.laundry-share-btn[hidden]{display:none}.mess-share-btn:focus-visible,.bus-share-btn:focus-visible,.laundry-share-btn:focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}
+.bus-share-row,.laundry-share-row{display:flex;justify-content:center;margin-top:var(--space-2)}

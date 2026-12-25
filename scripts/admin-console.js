@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-logocentre381";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-logocentre381";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-logocentre381";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-laundryshare382";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-laundryshare382";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-laundryshare382";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-logocentre381";
+} from "./site-sections.js?v=20261225-laundryshare382";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-logocentre381";
-import "./brand.js?v=20261225-logocentre381";
-import "./ui-polish.js?v=20261225-logocentre381";
-import "./traffic.js?v=20261225-logocentre381";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-logocentre381";
-import { fetchAllRows } from "./helpers.js?v=20261225-logocentre381";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-logocentre381";
+} from "./profile-utils.js?v=20261225-laundryshare382";
+import "./brand.js?v=20261225-laundryshare382";
+import "./ui-polish.js?v=20261225-laundryshare382";
+import "./traffic.js?v=20261225-laundryshare382";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-laundryshare382";
+import { fetchAllRows } from "./helpers.js?v=20261225-laundryshare382";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-laundryshare382";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -2085,6 +2085,9 @@ function createLaundryPanel() {
       <h2>Laundry control</h2>
       <p>Inspect and update the live laundry ready token stored in Supabase, compare with the public Firestore board, and set an optional Laundry page notice.</p>
     </div>
+    <label class="settings-toggle-card"><input id="laundryShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="laundryShareSetting">${LAUNDRY_SHARE.adminToggleLabel}</button><span><strong>${LAUNDRY_SHARE.adminToggleTitle}</strong><small>${LAUNDRY_SHARE.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="laundryShareStatus" role="status"></p>
+    <div id="laundryShareStats"></div>
     <div class="laundry-admin-grid">
       <div class="laundry-admin-live-card">
         <span class="pulse-kicker">SUPABASE READY TOKEN</span>
@@ -2117,6 +2120,18 @@ function createLaundryPanel() {
     </div>
   `;
   byId("analyticsPanel").append(panel);
+  bindToggleButtons(panel);
+  byId("laundryShareSetting").addEventListener("change", async (event) => {
+    const status = byId("laundryShareStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.laundryShareEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? LAUNDRY_SHARE.adminSaveFailed
+      : event.target.checked
+        ? LAUNDRY_SHARE.adminOn
+        : LAUNDRY_SHARE.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
 
   panel.querySelectorAll("[data-token-delta]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -2134,7 +2149,27 @@ function createLaundryPanel() {
   return panel;
 }
 
+async function loadLaundryShareAdmin() {
+  const [shareSetting, shareStats] = await Promise.all([
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.laundryShareEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminLaundryShareStats),
+  ]);
+  const shareToggle = byId("laundryShareSetting");
+  if (shareToggle && !shareSetting.error) {
+    shareToggle.checked = shareSetting.data?.value !== "false";
+    syncToggleButtons(byId("laundryAdminPanel"));
+  }
+  const shareStatsBox = byId("laundryShareStats");
+  if (shareStatsBox) {
+    shareStatsBox.innerHTML = statCards(
+      LAUNDRY_SHARE.adminStats.map(
+        ([key, label]) => [label, shareStats.data?.[key] ?? 0]));
+  }
+}
+
 async function loadLaundryAdmin() {
+  void loadLaundryShareAdmin();
   const message = byId("adminLaundryMessage");
   const [{ data, error }, noticeResult] = await Promise.all([
     supabase.from(TABLES.laundryStatus).select("ready_token, updated_at").eq("id", 1).maybeSingle(),

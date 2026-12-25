@@ -10,7 +10,7 @@ export const SITE_SECTIONS = [
   { id: "admin", path: "/admin", title: "Admin console", trackTraffic: true },
   { id: "staff", path: "/staff", title: "Laundry staff", trackTraffic: true, navigationIconPath: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", adminShortcut: { path: "/staff", label: "Staff Desk" }, adminAction: { path: "/staff", label: "Staff Desk" } },
   {
-    id: "laundry", publicSection: true, searchKind: "Service", homeCard: { title: "Laundry", description: "Live token, machine status and turn alerts." }, path: "/laundry", title: "Laundry status", about: "Live laundry token and machine status, with alerts when your turn comes.", trackTraffic: true,
+    id: "laundry", publicSection: true, searchKind: "Service", homeCard: { title: "Laundry", description: "Live token, machine status and turn alerts." }, path: "/laundry", title: "Laundry status", about: "Live laundry token and machine status, with alerts when your turn comes and one-tap sharing of the ready token.", trackTraffic: true,
     visibilityKey: "laundry", visibilityControl: true,
     navigation: { path: "/laundry", label: "Laundry", iconPath: "M5 3h14v18H5zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 6h.01", orderable: true },
   },
