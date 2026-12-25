@@ -36,7 +36,7 @@ export default async function handler(request, response) {
   try {
     const stats = await fetchStats(username);
     if (!stats) {
-      response.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
+      response.setHeader("Cache-Control", `s-maxage=${LIMITS.leetcodeCacheSeconds}, stale-while-revalidate=${LIMITS.leetcodeStaleSeconds}`);
       return response.status(404).json({ error: "LeetCode profile not found" });
     }
     response.setHeader("Cache-Control", `s-maxage=${LIMITS.leetcodeCacheSeconds}, stale-while-revalidate=${LIMITS.leetcodeStaleSeconds}`);

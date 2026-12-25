@@ -184,7 +184,7 @@ await Promise.race([
   ),
   new Promise((resolve) => setTimeout(resolve, TIMEOUTS.busScheduleWaitMs)),
 ]);
-import("./service-tables.js?v=20261225-playlists398");
+import("./service-tables.js?v=20261225-closefriends399");
 void watchTables([TABLES.siteSettings], async () => {
   await loadShareSetting();
   await loadSavedSchedule();

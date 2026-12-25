@@ -1,7 +1,7 @@
 import { CHANNELS, GAMES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-playlists398";
-import { identityLabel } from "./profile-utils.js?v=20261225-playlists398";
+import { ensureUsername } from "./username-gate.js?v=20261225-closefriends399";
+import { identityLabel } from "./profile-utils.js?v=20261225-closefriends399";
 
 const $ = (id) => document.getElementById(id);
 /* ---------- Live multiplayer challenges: shared config + seeded fairness ----------
@@ -65,6 +65,7 @@ async function recordGameEvent(event) {
     if (!session?.user) return;
     await supabase.from(TABLES.gameEvents).insert({ user_id: session.user.id, ...event });
     if (typeof tnOnGameRecorded === "function") tnOnGameRecorded(event.game);
+    if (typeof streakOnGameRecorded === "function") streakOnGameRecorded();
   } catch {
     // Stats are best-effort; never break a game over recording.
   }
@@ -86,8 +87,9 @@ if (gamesHub) gamesHub.replaceChildren(...Object.entries(GAMES.meta)
     const title = document.createElement("strong"); title.textContent = meta.name;
     const text = document.createElement("small"); text.textContent = meta.hubText ?? meta.tagline;
     const tag = document.createElement("span"); tag.className = "hub-tag"; tag.textContent = meta.hubTag ?? "";
+    const streak = document.createElement("span"); streak.className = "hub-streak"; streak.hidden = true;
     const play = document.createElement("span"); play.className = "hub-play"; play.textContent = "Play →";
-    card.append(icon, title, text, tag, play); return card;
+    card.append(icon, title, text, tag, streak, play); return card;
   }));
 let currentGame = "hub";
 async function heartbeatPresence() {
@@ -154,6 +156,7 @@ function selectGame(name) {
   $("gamesBack").hidden = name === "hub";
   if (typeof mpSyncPanelVisibility === "function") mpSyncPanelVisibility();
   if (typeof tnSyncPanelVisibility === "function") tnSyncPanelVisibility();
+  if (typeof streakSyncVisibility === "function") streakSyncVisibility();
   panels.forEach((panel) => { panel.hidden = panel.dataset.gamePanel !== name; });
   if (name !== "reaction") cancelReactionWait();
   if (name !== "stop") cancelStopTimer();
@@ -2122,3 +2125,94 @@ async function tnInit() {
   }
 }
 void tnInit();
+
+/* ---------- Daily streaks (hub line + per-game card text) ----------
+   Consecutive IST days played, computed server-side from game_events
+   (my_game_streak RPC); longest ever only grows. Copy central in
+   GAMES.streaks; plain text only, no new bubbles. */
+const ST = GAMES.streaks;
+const streakState = { enabled: false, signedIn: false, data: null, loading: false };
+function streakSyncVisibility() {
+  const el = $("gamesStreak");
+  if (el) el.hidden = !(streakState.enabled && streakState.signedIn
+    && currentGame === "hub" && streakState.data);
+  document.querySelectorAll(".hub-streak").forEach((node) => {
+    node.hidden = !(streakState.enabled && streakState.signedIn
+      && node.textContent);
+  });
+}
+function streakRender() {
+  const el = $("gamesStreak");
+  const data = streakState.data;
+  if (el && data) {
+    const current = Number(data.current) || 0;
+    const longest = Number(data.longest) || 0;
+    const parts = [ST.labels.title];
+    if (current > 0) {
+      parts.push(current === 1 ? ST.labels.currentOne
+        : ST.labels.current.replace("{count}", String(current)));
+    }
+    if (longest > 0) {
+      parts.push(longest === 1 ? ST.labels.longestOne
+        : ST.labels.longest.replace("{count}", String(longest)));
+    }
+    parts.push(data.playedToday ? ST.labels.playedToday
+      : current > 0 ? ST.labels.playToday : ST.labels.startToday);
+    el.textContent = parts.join(" · ");
+  }
+  const perGame = new Map((data?.games || [])
+    .map((entry) => [entry.game, entry]));
+  document.querySelectorAll("[data-open-game]").forEach((card) => {
+    const node = card.querySelector(".hub-streak");
+    if (!node) return;
+    const entry = perGame.get(card.dataset.openGame);
+    const current = Number(entry?.current) || 0;
+    node.textContent = current > 0
+      ? (current === 1 ? ST.labels.perGameOne
+        : ST.labels.perGame.replace("{count}", String(current)))
+      : "";
+  });
+  streakSyncVisibility();
+}
+async function streakLoad() {
+  if (!streakState.signedIn || streakState.loading) return;
+  streakState.loading = true;
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data, error } = await supabase.rpc(RPCS.myGameStreak);
+    if (error) {
+      // Turned off (or unavailable): hide quietly, games unaffected.
+      streakState.enabled = false;
+      streakState.data = null;
+    } else {
+      streakState.enabled = true;
+      streakState.data = data;
+    }
+    streakRender();
+  } catch { /* streaks are additive */ }
+  finally { streakState.loading = false; }
+}
+function streakOnGameRecorded() { void streakLoad(); }
+void (async () => {
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    streakState.signedIn = true;
+    let enabled = true;
+    try {
+      const { data, error } = await supabase.from(TABLES.siteSettings)
+        .select("value").eq("key", SITE_SETTING_KEYS.gamesStreaksEnabled)
+        .maybeSingle();
+      if (!error && data) {
+        enabled = !(data.value === false || data.value === "false"
+          || data.value === "0");
+      }
+    } catch { /* keep fallback */ }
+    streakState.enabled = enabled;
+    if (enabled) await streakLoad();
+    else streakSyncVisibility();
+  } catch { /* streaks are additive */ }
+})();

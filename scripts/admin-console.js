@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-playlists398";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-playlists398";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-playlists398";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-closefriends399";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-closefriends399";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-closefriends399";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-playlists398";
+} from "./site-sections.js?v=20261225-closefriends399";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-playlists398";
-import "./brand.js?v=20261225-playlists398";
-import "./ui-polish.js?v=20261225-playlists398";
-import "./traffic.js?v=20261225-playlists398";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-playlists398";
-import { fetchAllRows } from "./helpers.js?v=20261225-playlists398";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-playlists398";
+} from "./profile-utils.js?v=20261225-closefriends399";
+import "./brand.js?v=20261225-closefriends399";
+import "./ui-polish.js?v=20261225-closefriends399";
+import "./traffic.js?v=20261225-closefriends399";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, PEOPLE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-closefriends399";
+import { fetchAllRows } from "./helpers.js?v=20261225-closefriends399";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-closefriends399";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1018,6 +1018,9 @@ function createUsersPanel() {
     <label class="settings-toggle-card"><input id="profileStatusSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="profileStatusSetting">${PROFILE_STATUS.labels.adminToggle}</button><span><strong>${PROFILE_STATUS.labels.adminTitle}</strong><small>${PROFILE_STATUS.labels.adminDetail}</small></span></label>
     <p class="listen-status" id="profileStatusAdminStatus" role="status"></p>
     <div id="profileStatusStats"></div>
+    <label class="settings-toggle-card"><input id="closeFriendsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="closeFriendsSetting">${PEOPLE.closeFriends.labels.adminToggle}</button><span><strong>${PEOPLE.closeFriends.labels.adminTitle}</strong><small>${PEOPLE.closeFriends.labels.adminDetail}</small></span></label>
+    <p class="listen-status" id="closeFriendsAdminStatus" role="status"></p>
+    <div id="closeFriendsStats"></div>
     <section class="admin-promote-card" aria-label="Promote user by Gmail">
       <form id="promoteUserForm" class="admin-promote-form">
         <input id="promoteUserEmail" type="email" placeholder="student@gmail.com" required aria-label="User email address">
@@ -1053,6 +1056,14 @@ function createUsersPanel() {
       { key: SITE_SETTING_KEYS.profileStatusEnabled, value: String(event.target.checked) }]);
     if (status) status.textContent = error ? PROFILE_STATUS.labels.adminSaveFailed
       : event.target.checked ? PROFILE_STATUS.labels.adminOn : PROFILE_STATUS.labels.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
+  byId("closeFriendsSetting").addEventListener("change", async (event) => {
+    const status = byId("closeFriendsAdminStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.closeFriendsEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error ? PEOPLE.closeFriends.labels.adminSaveFailed
+      : event.target.checked ? PEOPLE.closeFriends.labels.adminOn : PEOPLE.closeFriends.labels.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   byId("refreshUsers").addEventListener("click", () => void loadUsers(true));
@@ -1184,12 +1195,27 @@ async function loadUsers(refresh = false) {
   const total = byId("usersAdminTotal");
   if (!list || !total || (list.dataset.loaded === "true" && !refresh)) return;
   list.innerHTML = "<p>Loading users...</p>";
-  const [{ data, error }, statusSetting, statusStats] = await Promise.all([
+  const [{ data, error }, statusSetting, statusStats,
+    closeFriendsSetting, closeFriendsStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminListUsers).range(from, to)),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.profileStatusEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminProfileStatusStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.closeFriendsEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminCloseFriendsStats),
   ]);
+  const closeFriendsToggle = byId("closeFriendsSetting");
+  if (closeFriendsToggle && !closeFriendsSetting.error) {
+    closeFriendsToggle.checked = closeFriendsSetting.data?.value !== "false";
+    syncToggleButtons(byId("usersAdminPanel"));
+  }
+  const closeFriendsStatsEl = byId("closeFriendsStats");
+  if (closeFriendsStatsEl) {
+    const stats = closeFriendsStats.data ?? {};
+    closeFriendsStatsEl.innerHTML = closeFriendsStats.error ? "" : statCards(
+      PEOPLE.closeFriends.adminStats.map(([key, label]) => [label, stats[key] ?? 0]));
+  }
   const statusToggle = byId("profileStatusSetting");
   if (statusToggle && !statusSetting.error) {
     statusToggle.checked = statusSetting.data?.value !== "false";
@@ -1609,6 +1635,9 @@ function createGamesStatsPanel() {
     <label class="settings-toggle-card"><input id="gamesTournamentsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesTournamentsSetting">Tournaments</button><span><strong>Weekly tournaments</strong><small>One tournament per game each week; best score that week ranks. Turning off hides the panel and blocks new entries; existing entries stay.</small></span></label>
     <p class="listen-status" id="gamesTournamentsStatus" role="status"></p>
     <div id="gamesTournamentStats"></div>
+    <label class="settings-toggle-card"><input id="gamesStreaksSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesStreaksSetting">${GAMES.streaks.labels.adminToggle}</button><span><strong>${GAMES.streaks.labels.adminTitle}</strong><small>${GAMES.streaks.labels.adminDetail}</small></span></label>
+    <p class="listen-status" id="gamesStreaksStatus" role="status"></p>
+    <div id="gamesStreakStats"></div>
     <div id="gamesStatsSummary"></div>
     <div id="gamesLivePlayers"></div>
     <input id="gamesStatsFilter" class="users-admin-filter" type="search" placeholder="Filter by game, name or @username" aria-label="Filter games stats">
@@ -1641,6 +1670,14 @@ function createGamesStatsPanel() {
       { key: SITE_SETTING_KEYS.gamesTournamentsEnabled, value: String(event.target.checked) }]);
     if (status) status.textContent = error ? "Tournaments setting could not save. Try again."
       : event.target.checked ? "Weekly tournaments on." : "Weekly tournaments off.";
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
+  byId("gamesStreaksSetting").addEventListener("change", async (event) => {
+    const status = byId("gamesStreaksStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.gamesStreaksEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error ? GAMES.streaks.labels.adminSaveFailed
+      : event.target.checked ? GAMES.streaks.labels.adminOn : GAMES.streaks.labels.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   return panel;
@@ -1718,7 +1755,8 @@ async function loadGamesStats(refresh = false) {
   // Lifetime aggregates, not raw events: totals/leaderboards stay
   // unchanged even if old game detail is ever cleaned.
   const [aggregateResult, lifetimeResult, multiplayerSetting, upgradeStats,
-    tournamentsSetting, tournamentStats, rematchSetting, rematchStats] = await Promise.all([
+    tournamentsSetting, tournamentStats, rematchSetting, rematchStats,
+    streaksSetting, streakStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminGamePlayerStats).range(from, to)),
     supabase.rpc(RPCS.adminLifetimeStats),
     supabase.from(TABLES.siteSettings).select("value")
@@ -1730,6 +1768,9 @@ async function loadGamesStats(refresh = false) {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.gamesRematchEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminGameRematchStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.gamesStreaksEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminGameStreakStats),
   ]);
   const multiplayerToggle = byId("gamesMultiplayerSetting");
   if (multiplayerToggle && !multiplayerSetting.error) {
@@ -1766,6 +1807,17 @@ async function loadGamesStats(refresh = false) {
       ["Pending rematches", stats.rematchesPending ?? 0],
       ["Players who rematched", stats.rematchPlayers ?? 0],
     ]);
+  }
+  const streaksToggle = byId("gamesStreaksSetting");
+  if (streaksToggle && !streaksSetting.error) {
+    streaksToggle.checked = streaksSetting.data?.value !== "false";
+    syncToggleButtons(byId("gamesStatsPanel"));
+  }
+  const streakStatsEl = byId("gamesStreakStats");
+  if (streakStatsEl) {
+    const stats = streakStats.data ?? {};
+    streakStatsEl.innerHTML = streakStats.error ? "" : statCards(
+      GAMES.streaks.adminStats.map(([key, label]) => [label, stats[key] ?? 0]));
   }
   const multiplayerStats = byId("gamesMultiplayerStats");
   if (multiplayerStats) {

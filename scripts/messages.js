@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-playlists398";
-import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-playlists398";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-closefriends399";
+import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-closefriends399";
 import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-playlists398";
-import { ensureUsername } from "./username-gate.js?v=20261225-playlists398";
-import { initMessageCalls } from "./message-calls.js?v=20261225-playlists398";
-import { debounce, fetchAllRows } from "./helpers.js?v=20261225-playlists398";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-closefriends399";
+import { ensureUsername } from "./username-gate.js?v=20261225-closefriends399";
+import { initMessageCalls } from "./message-calls.js?v=20261225-closefriends399";
+import { debounce, fetchAllRows } from "./helpers.js?v=20261225-closefriends399";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -768,6 +768,11 @@ if (list) {
     const presenceIds = conversations.flatMap((item) => isGroup(item) ? (item.member_ids || []) : [item.peer_id]);
     const presence = await fetchPresence(supabase, presenceIds);
     if (!presence) return;
+    // A missing row means offline OR close-friends-only hidden from
+    // me: drop any stale cached online state either way.
+    for (const peerId of new Set(presenceIds.filter(Boolean))) {
+      if (!presence.has(peerId)) presenceCache.delete(peerId);
+    }
     presence.forEach((row, peerId) => presenceCache.set(peerId, row));
     repaintPresence();
     if (groupPanelOpen) renderGroupPanel();

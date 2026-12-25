@@ -46,6 +46,8 @@ export const TABLES = {
   gameChallenges: "game_challenges",
   gameTournamentEntries: "game_tournament_entries",
   userPresence: "user_presence",
+  closeFriends: "close_friends",
+  gameStreakRecords: "game_streak_records",
 };
 // Supabase RPC names, storage buckets and realtime channel names —
 // single source of truth, same rule as TABLES above.
@@ -159,6 +161,14 @@ export const RPCS = {
   gameTournamentLeaderboard: "game_tournament_leaderboard",
   adminGameTournamentStats: "admin_game_tournament_stats",
   profileStatuses: "profile_statuses",
+  myCloseFriends: "my_close_friends",
+  addCloseFriend: "add_close_friend",
+  removeCloseFriend: "remove_close_friend",
+  setCloseFriendsVisibility: "set_close_friends_visibility",
+  recordCloseFriendInvite: "record_close_friend_invite",
+  adminCloseFriendsStats: "admin_close_friends_stats",
+  myGameStreak: "my_game_streak",
+  adminGameStreakStats: "admin_game_streak_stats",
   adminProfileStatusStats: "admin_profile_status_stats",
   adminUpgradeStats: "admin_upgrade_stats",
 };
@@ -281,7 +291,7 @@ export const STORAGE_KEYS = {
   jamRoom: "thedayboard-jam-room-v1",
   jamMultiSpeaker: "thedayboard-jam-multi-speaker-v1",
   jamRoomState: "thedayboard-jam-room-state-v1",
-  codingStatsCache: "thedayboard-coding-stats-v2",
+  codingStatsCache: "thedayboard-coding-stats-v3",
   // Last push subscription state synced to the server (endpoint + user +
   // laundry token), so the home page does not re-POST it on every load.
   pushSync: "thedayboard-push-sync-v1",
@@ -352,6 +362,8 @@ export const SITE_SETTING_KEYS = {
   gamesMultiplayerEnabled: "games_multiplayer_enabled",
   gamesTournamentsEnabled: "games_tournaments_enabled",
   gamesRematchEnabled: "games_rematch_enabled",
+  gamesStreaksEnabled: "games_streaks_enabled",
+  closeFriendsEnabled: "close_friends_enabled",
   laundryNotice: "laundry_notice",
   laundryShareEnabled: "laundry_share_enabled",
   lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
@@ -1072,6 +1084,39 @@ export const GAMES = {
       enteredText: "You are in — play this week and your best score counts.",
       withdrawnText: "Withdrawn. You can enter again any time this week." },
   },
+  // Daily streaks: consecutive IST days with a finished game, from
+  // game_events. Plain text on the hub and on each hub card; the
+  // longest streak ever is stored server-side and never goes down.
+  streaks: {
+    labels: {
+      title: "Daily streak",
+      current: "{count}-day streak",
+      currentOne: "1-day streak",
+      longest: "Longest {count} days",
+      longestOne: "Longest 1 day",
+      playedToday: "Played today ✓",
+      playToday: "Play today to keep it going",
+      startToday: "Play today to start a streak",
+      perGame: "{count}-day streak",
+      perGameOne: "1-day streak",
+      loading: "Loading your streak…",
+      unavailable: "Your streak is unavailable right now.",
+      adminToggle: "Daily streaks",
+      adminTitle: "Games daily streaks",
+      adminDetail: "Consecutive days played, shown as plain text on the Games hub and each game card. Turning off hides streaks; play history and longest streaks stay saved.",
+      adminOn: "Daily streaks on.",
+      adminOff: "Daily streaks off.",
+      adminSaveFailed: "Daily streaks setting could not save. Try again.",
+    },
+    adminStats: [
+      ["streakPlayers", "Players with a streak"],
+      ["playedToday", "Played today"],
+      ["streaksTwoPlus", "On a 2+ day streak"],
+      ["streaksSevenPlus", "On a 7+ day streak"],
+      ["longestEver", "Longest streak ever (days)"],
+      ["longestGameEver", "Longest one-game streak (days)"],
+    ],
+  },
   meta: {
     typing: { hubText: "Type the endless passage. How fast are your fingers?", hubTag: "Solo · 30–60s", name: "Key Rush", unit: "WPM", icon: "⌨", tagline: "Type the endless passage. Green is right, red is wrong.", start: "Start typing", endIcon: "⚑" },
     reaction: { hubText: "Wait for green, then tap before you can think.", hubTag: "Solo · reflex", name: "Blink Reflex", unit: "ms", lowerBetter: true, icon: "ϟ", tagline: "Wait for green, then tap as fast as you can. Early is a foul.", start: "Start", endIcon: "ϟ" },
@@ -1105,10 +1150,23 @@ export const PRESENCE = {
   labels: { online: "Online", offline: "Offline", onlineList: "Online now", onlineEmpty: "Nobody online right now." },
 };
 export const CODING = {
-  statsCacheMs: 15 * 60 * 1000,
+  // Live board: ratings + solved are fetched fresh on page open and
+  // on Refresh. The cache only paints instantly while fresh values
+  // load and dedupes repeat opens inside this short window, so
+  // Codeforces/LeetCode are never hammered. Cache key v3.
+  statsCacheMs: 60 * 1000,
   codeforcesStatusGapMs: 2100,
-  solvedCacheMs: 6 * 60 * 60 * 1000,
+  solvedCacheMs: 60 * 1000,
+  refreshMinGapMs: 15 * 1000,
   requestTimeoutMs: 8000,
+  labels: {
+    loading: "Loading campus profiles…",
+    updating: "Updating live coding stats…",
+    justUpdated: "Live coding stats are already up to date.",
+    refresh: "Refresh data",
+    refreshing: "Refreshing…",
+    ranked: "Ranked by the average campus percentile of each available platform rating. A missing or unrated platform is skipped; solved counts are shown for context.",
+  },
   // Solved = the profile total (every accepted submission), never a
   // unique-problem count. Codeforces counts OK verdicts in
   // user.status; LeetCode's "All" accepted count is already that
@@ -1126,7 +1184,7 @@ export const LIMITS = {
   toastPreviewChars: 240, navStaggerSteps: 6, tooltipFlipPx: 115,
   tooltipGapPx: 8, tooltipEdgePx: 8, tooltipHalfPadPx: 10,
   lostFoundPhotoMaxBytes: 2 * 1024 * 1024,
-  leetcodeCacheSeconds: 900, leetcodeBatchMax: 100, leetcodeStaleSeconds: 3600,
+  leetcodeCacheSeconds: 60, leetcodeBatchMax: 100, leetcodeStaleSeconds: 120,
   // maxlength for Admin/curriculum form fields (template attributes).
   fieldMax: { short: 40, credits: 50, name: 80, title: 120, courseName: 160,
     notice: 200, announcement: 240, link: 300, details: 500 },
@@ -1662,6 +1720,67 @@ export const PROFILE_STATUS = {
     ["statusTotal", "Statuses set total"],
   ],
 };
+// People: close friends circle. A private own list (add/remove by
+// exact @username); nobody sees anyone else's list. Optional
+// close-friends-only visibility: only your circle sees your profile
+// status and online presence. Default off = everyone, as before.
+// Quick invites reuse the existing paths: a direct message with the
+// Jam room link, and the existing direct call. Copy lives here,
+// visuals in styles/people.css and styles/profile.css.
+export const PEOPLE = {
+  closeFriends: {
+    labels: {
+      title: "Close friends",
+      intro: "Your private circle. Only you see this list.",
+      addPlaceholder: "@username",
+      add: "Add",
+      adding: "Adding…",
+      added: "@{username} added to your close friends.",
+      already: "@{username} is already in your close friends.",
+      addFailed: "Could not add them. Check the @username and try again.",
+      empty: "No close friends yet. Add someone by @username.",
+      loading: "Loading your close friends…",
+      unavailable: "Close friends are unavailable right now.",
+      off: "Close friends are currently turned off.",
+      remove: "Remove",
+      removed: "@{username} removed from your close friends.",
+      removeFailed: "Could not remove them. Try again.",
+      visibilityTitle: "Close friends only",
+      visibilityDetail: "Only your close friends see your status and when you are online. Everyone else sees you as offline with no status.",
+      visibilityOn: "Close friends only is on — only your circle sees your status and online presence.",
+      visibilityOff: "Close friends only is off — everyone can see your status and online presence again.",
+      visibilityFailed: "That setting could not save. Try again.",
+      jamInvite: "Jam invite",
+      jamInviting: "Inviting…",
+      jamInvited: "Jam invite sent to @{username}.",
+      jamNoRoom: "Join or create a Jam room first, then invite them from here.",
+      jamFailed: "Jam invite could not be sent. Try again.",
+      jamMessage: "Join my Jam room: {url}",
+      callInvite: "Call",
+      callFailed: "Call could not be started. Try again.",
+      message: "Message",
+      adminToggle: "Close friends",
+      adminTitle: "Close friends circle",
+      adminDetail: "Private own circle per person, with optional close-friends-only status and online presence, plus quick Jam and call invites. Turning off hides the circle and ignores the restriction, so status and presence go back to the default; lists stay saved.",
+      adminOn: "Close friends on.",
+      adminOff: "Close friends off.",
+      adminSaveFailed: "Close friends setting could not save. Try again.",
+    },
+    adminStats: [
+      ["circlePeople", "People with a circle"],
+      ["circleMembersNow", "Circle members now"],
+      ["circleAdded", "Close friends added"],
+      ["circleAddedToday", "Close friends added today"],
+      ["closeFriendsOnlyNow", "Close-friends-only now"],
+      ["closeFriendsOnlyEnabled", "Close-friends-only switched on"],
+      ["closeFriendsOnlyToday", "Switched on today"],
+      ["jamInvites", "Jam invites sent"],
+      ["jamInvitesToday", "Jam invites today"],
+      ["callInvites", "Call invites started"],
+      ["callInvitesToday", "Call invites today"],
+    ],
+  },
+};
 // Academic Dates page: type labels/priority for the year calendar and
 // the "Add to my calendar" .ics download of the displayed year. Copy
 // lives here, visuals in styles/dates.css. The Admin toggle key is
@@ -1976,5 +2095,5 @@ export const SPLIT_NUDGE = {
 };
 
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, PEOPLE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

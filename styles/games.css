@@ -277,3 +277,9 @@
   .tn-actions .game-btn{flex:1}
   .tn-detail{margin-left:0;text-align:left}
 }
+/* Daily streaks: plain text only (small things rule), accent like
+   hub tags, tokens only. */
+.games-streak{margin:0 0 var(--space-3);color:var(--accent);font:var(--weight-extrabold) var(--text-sm) var(--font-sans)}
+.games-streak[hidden]{display:none}
+.hub-streak{color:var(--accent);font-size:var(--text-xs);font-weight:var(--weight-extrabold)}
+.hub-streak[hidden]{display:none}
