@@ -22,6 +22,9 @@ export const TABLES = {
   lifetimeStatCounters: "lifetime_stat_counters",
   lostFoundItems: "lost_found_items",
   lostFoundWatches: "lost_found_watches",
+  lostFoundClaims: "lost_found_claims",
+  lostFoundClaimMessages: "lost_found_claim_messages",
+  messDishRatings: "mess_dish_ratings",
   clubInterests: "club_interests",
   academicDates: "academic_dates",
   laundryStatus: "laundry_status",
@@ -90,6 +93,13 @@ export const RPCS = {
   recordLostFoundShare: "record_lost_found_share",
   adminLostFoundShareStats: "admin_lost_found_share_stats",
   adminLostFoundWatchStats: "admin_lost_found_watch_stats",
+  startLostFoundClaim: "start_lost_found_claim",
+  sendLostFoundClaimMessage: "send_lost_found_claim_message",
+  respondLostFoundClaim: "respond_lost_found_claim",
+  adminLostFoundClaimStats: "admin_lost_found_claim_stats",
+  rateMessDish: "rate_mess_dish",
+  messDishRatingsToday: "mess_dish_ratings_today",
+  adminMessDishRatingStats: "admin_mess_dish_rating_stats",
   recordMessMenuShare: "record_mess_menu_share",
   adminMessMenuShareStats: "admin_mess_menu_share_stats",
   recordBusShare: "record_bus_share",
@@ -221,6 +231,7 @@ export const CHANNELS = {
   gameTournamentsLive: "game-tournaments-live",
   jamLiveRooms: "jam-live-rooms",
   lostFoundWatchLive: "lost-found-watch-live",
+  lostFoundClaimsLive: "lost-found-claims-live",
 };
 // Account roles live in auth app_metadata (server-set only). The laundry
 // staff desk admits exactly these roles; RLS on laundry_status enforces
@@ -403,6 +414,8 @@ export const SITE_SETTING_KEYS = {
   lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
   lostFoundShareEnabled: "lost_found_share_enabled",
   lostFoundWatchEnabled: "lost_found_watch_enabled",
+  lostFoundClaimsEnabled: "lost_found_claims_enabled",
+  messDishRatingsEnabled: "mess_dish_ratings_enabled",
   messMenuData: "mess_menu_data",
   messMenuShareEnabled: "mess_menu_share_enabled",
   navOrder: "nav_order",
@@ -2073,6 +2086,46 @@ export const LOST_FOUND = {
       ["lostFoundWatchesResolved", "Resolved watches"],
     ],
   },
+  // Claim chat: a signed-in claimant messages the listing owner in-app
+  // (plain-text thread on this page, parties only). Owner can accept,
+  // close, or mark the listing resolved (which unlists it). Listings
+  // posted signed-out have no linked owner, so no claim button shows.
+  claims: {
+    buttonLabel: "Claim / message owner",
+    ownLabel: "Your listing",
+    viewLabel: "View claims",
+    panelTitle: "Claim chats",
+    panelHint: "Only you and the other person can see each claim chat.",
+    startTitle: "Message the owner about \u201c{title}\u201d",
+    placeholder: "Say why it is yours, or where you found it\u2026",
+    sendLabel: "Send",
+    replyPlaceholder: "Reply\u2026",
+    acceptLabel: "Accept claim",
+    closeLabel: "Close claim",
+    withdrawLabel: "Withdraw claim",
+    resolveLabel: "Mark listing resolved",
+    cancelLabel: "Cancel",
+    statusLabels: { open: "Open", accepted: "Accepted", closed: "Closed", resolved: "Resolved" },
+    withLabel: "with @{username}",
+    youLabel: "You",
+    failedLabel: "Could not send. Try again.",
+    emptyLabel: "No claim chats yet.",
+    maxMessageChars: 1000,
+    adminToggleLabel: "Claim chat",
+    adminToggleTitle: "Lost & Found claim chat",
+    adminToggleDetail: "Claim/message-owner chats on approved listings; off hides claim buttons and blocks new claims and messages.",
+    adminOn: "Claim chat on.",
+    adminOff: "Claim chat off.",
+    adminSaveFailed: "Claim chat setting could not save. Try again.",
+    adminStats: [
+      ["lostFoundClaimsTotal", "Claims started"],
+      ["lostFoundClaimsToday", "Claims today"],
+      ["lostFoundClaimsOpen", "Claims open now"],
+      ["lostFoundClaimMessagesTotal", "Claim messages"],
+      ["lostFoundClaimsAccepted", "Claims accepted"],
+      ["lostFoundClaimsResolved", "Listings resolved via claim"],
+    ],
+  },
 };
 // Mess menu "Share today's menu": share-sheet/copy text of today's
 // meals with timings (everyday/staples excluded). Copy lives here, visuals in styles/styles.css
@@ -2103,7 +2156,33 @@ export const MESS_MENU = {
       ["messMenuSharesToday", "Menus shared today"],
     ],
   },
+  // Dish ratings: rate today's dishes with plain-text stars; average
+  // shown to everyone, one rating per person per dish per day (IST),
+  // changeable the same day. Signed-out visitors see averages only.
+  ratings: {
+    title: "Rate today's dishes",
+    hint: "Tap stars to rate. You can change your rating today.",
+    averageLabel: "{average} \u2605 ({count})",
+    noRatingsLabel: "No ratings yet",
+    yourLabel: "Your rating: {stars} \u2605",
+    failedLabel: "Could not save rating. Try again.",
+    maxStars: 5,
+    adminToggleLabel: "Dish ratings",
+    adminToggleTitle: "Mess dish ratings",
+    adminToggleDetail: "Star ratings for today's dishes on the Mess page; off hides ratings and blocks new ones.",
+    adminOn: "Dish ratings on.",
+    adminOff: "Dish ratings off.",
+    adminSaveFailed: "Dish ratings setting could not save. Try again.",
+    adminStats: [
+      ["messDishRatingsTotal", "Dish ratings"],
+      ["messDishRatingsToday", "Ratings today"],
+      ["messDishesRatedToday", "Dishes rated today"],
+      ["messDishRatingAverageToday", "Average stars today"],
+    ],
+  },
 };
+// Central MESS alias (MESS.ratings / MESS.share).
+export const MESS = MESS_MENU;
 // Bus "Share next buses": share-sheet/copy text of the next few
 // departures in each direction. Copy lives here, visuals in
 // styles/styles.css (.bus-share-btn, shared with .mess-share-btn).
@@ -2388,5 +2467,5 @@ export const SPLIT_GROUPS = {
 };
 
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, MESS, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-busgroup402";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-busgroup402";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-busgroup402";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-claimratings403";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-claimratings403";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-claimratings403";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-busgroup402";
+} from "./site-sections.js?v=20261225-claimratings403";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-busgroup402";
-import "./brand.js?v=20261225-busgroup402";
-import "./ui-polish.js?v=20261225-busgroup402";
-import "./traffic.js?v=20261225-busgroup402";
+} from "./profile-utils.js?v=20261225-claimratings403";
+import "./brand.js?v=20261225-claimratings403";
+import "./ui-polish.js?v=20261225-claimratings403";
+import "./traffic.js?v=20261225-claimratings403";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, BUS_LIVE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-busgroup402";
-import { fetchAllRows } from "./helpers.js?v=20261225-busgroup402";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-busgroup402";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-claimratings403";
+import { fetchAllRows } from "./helpers.js?v=20261225-claimratings403";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-claimratings403";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -774,7 +774,7 @@ function createLostFoundAdminPanel() {
   const panel = document.createElement("section");
   panel.id = "lostFoundAdminPanel";
   panel.className = "lost-found-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">CAMPUS COMMUNITY</p><h2>Lost &amp; Found review</h2><p>Approve posts to publish them, reject posts that should not appear, or delete a post once the item is found and returned.</p></div><button type="button" class="admin-secondary-btn" id="refreshLostFound">Refresh</button></div><label class="settings-toggle-card"><input id="lostFoundShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="lostFoundShareSetting">${LOST_FOUND.share.adminToggleLabel}</button><span><strong>${LOST_FOUND.share.adminToggleTitle}</strong><small>${LOST_FOUND.share.adminToggleDetail}</small></span></label><p class="listen-status" id="lostFoundShareStatus" role="status"></p><div id="lostFoundShareStats"></div><label class="settings-toggle-card"><input id="lostFoundWatchSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="lostFoundWatchSetting">${LOST_FOUND.watch.adminToggleLabel}</button><span><strong>${LOST_FOUND.watch.adminToggleTitle}</strong><small>${LOST_FOUND.watch.adminToggleDetail}</small></span></label><p class="listen-status" id="lostFoundWatchStatus" role="status"></p><div id="lostFoundWatchStats"></div><p id="lostFoundAdminMessage" class="settings-admin-message" role="status"></p><div id="lostFoundAdminList" class="lost-found-admin-list"><p>Loading posts…</p></div>`;
+  panel.innerHTML = `<div class="admin-panel-heading"><div><p class="section-kicker">CAMPUS COMMUNITY</p><h2>Lost &amp; Found review</h2><p>Approve posts to publish them, reject posts that should not appear, or delete a post once the item is found and returned.</p></div><button type="button" class="admin-secondary-btn" id="refreshLostFound">Refresh</button></div><label class="settings-toggle-card"><input id="lostFoundShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="lostFoundShareSetting">${LOST_FOUND.share.adminToggleLabel}</button><span><strong>${LOST_FOUND.share.adminToggleTitle}</strong><small>${LOST_FOUND.share.adminToggleDetail}</small></span></label><p class="listen-status" id="lostFoundShareStatus" role="status"></p><div id="lostFoundShareStats"></div><label class="settings-toggle-card"><input id="lostFoundWatchSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="lostFoundWatchSetting">${LOST_FOUND.watch.adminToggleLabel}</button><span><strong>${LOST_FOUND.watch.adminToggleTitle}</strong><small>${LOST_FOUND.watch.adminToggleDetail}</small></span></label><p class="listen-status" id="lostFoundWatchStatus" role="status"></p><div id="lostFoundWatchStats"></div><label class="settings-toggle-card"><input id="lostFoundClaimsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="lostFoundClaimsSetting">${LOST_FOUND.claims.adminToggleLabel}</button><span><strong>${LOST_FOUND.claims.adminToggleTitle}</strong><small>${LOST_FOUND.claims.adminToggleDetail}</small></span></label><p class="listen-status" id="lostFoundClaimsStatus" role="status"></p><div id="lostFoundClaimsStats"></div><p id="lostFoundAdminMessage" class="settings-admin-message" role="status"></p><div id="lostFoundAdminList" class="lost-found-admin-list"><p>Loading posts…</p></div>`;
   byId("analyticsPanel").append(panel);
   byId("refreshLostFound").addEventListener("click", () => void loadLostFoundAdmin());
   bindToggleButtons(panel);
@@ -798,6 +798,15 @@ function createLostFoundAdminPanel() {
       : event.target.checked
         ? LOST_FOUND.watch.adminOn
         : LOST_FOUND.watch.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
+  byId("lostFoundClaimsSetting").addEventListener("change", async (event) => {
+    const status = byId("lostFoundClaimsStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.lostFoundClaimsEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? LOST_FOUND.claims.adminSaveFailed
+      : event.target.checked ? LOST_FOUND.claims.adminOn : LOST_FOUND.claims.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   panel.addEventListener("click", async (event) => {
@@ -835,13 +844,16 @@ function createLostFoundAdminPanel() {
 async function loadLostFoundAdmin() {
   const list = byId("lostFoundAdminList");
   if (!list) return;
-  const [shareSetting, shareStats, watchSetting, watchStats] = await Promise.all([
+  const [shareSetting, shareStats, watchSetting, watchStats, claimsSetting, claimsStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.lostFoundShareEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminLostFoundShareStats),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.lostFoundWatchEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminLostFoundWatchStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.lostFoundClaimsEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminLostFoundClaimStats),
   ]);
   const shareToggle = byId("lostFoundShareSetting");
   if (shareToggle && !shareSetting.error) {
@@ -864,6 +876,17 @@ async function loadLostFoundAdmin() {
     watchStatsBox.innerHTML = statCards(
       LOST_FOUND.watch.adminStats.map(
         ([key, label]) => [label, watchStats.data?.[key] ?? 0]));
+  }
+  const claimsToggle = byId("lostFoundClaimsSetting");
+  if (claimsToggle && !claimsSetting.error) {
+    claimsToggle.checked = claimsSetting.data?.value !== "false";
+    syncToggleButtons(byId("lostFoundAdminPanel"));
+  }
+  const claimsStatsBox = byId("lostFoundClaimsStats");
+  if (claimsStatsBox) {
+    claimsStatsBox.innerHTML = statCards(
+      LOST_FOUND.claims.adminStats.map(
+        ([key, label]) => [label, claimsStats.data?.[key] ?? 0]));
   }
   list.innerHTML = "<p>Loading posts…</p>";
   const { data, error } = await fetchAllRows((from, to) => supabase.from(TABLES.lostFoundItems).select("id,item_type,title,description,contact,photo_url,status,created_at").order("created_at", { ascending: false }).range(from, to));
@@ -2625,6 +2648,9 @@ function createMessPanel() {
     <label class="settings-toggle-card"><input id="messMenuShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="messMenuShareSetting">${MESS_MENU.share.adminToggleLabel}</button><span><strong>${MESS_MENU.share.adminToggleTitle}</strong><small>${MESS_MENU.share.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="messMenuShareStatus" role="status"></p>
     <div id="messMenuShareStats"></div>
+    <label class="settings-toggle-card"><input id="messDishRatingsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="messDishRatingsSetting">${MESS_MENU.ratings.adminToggleLabel}</button><span><strong>${MESS_MENU.ratings.adminToggleTitle}</strong><small>${MESS_MENU.ratings.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="messDishRatingsStatus" role="status"></p>
+    <div id="messDishRatingsStats"></div>
     <div id="messMealTabs" class="mess-meal-tabs" role="tablist" aria-label="Filter mess meals"></div>
     <form id="messSettingsForm">
       <div id="messMealEditors"><p>Choose Mess to load the current menu.</p></div>
@@ -2646,6 +2672,15 @@ function createMessPanel() {
       : event.target.checked
         ? MESS_MENU.share.adminOn
         : MESS_MENU.share.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
+  byId("messDishRatingsSetting").addEventListener("change", async (event) => {
+    const status = byId("messDishRatingsStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.messDishRatingsEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? MESS_MENU.ratings.adminSaveFailed
+      : event.target.checked ? MESS_MENU.ratings.adminOn : MESS_MENU.ratings.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   byId("messSettingsForm").addEventListener("submit", saveMessSettings);
@@ -2716,10 +2751,13 @@ function renderMessSettings(data) {
 }
 
 async function loadMessShareAdmin() {
-  const [shareSetting, shareStats] = await Promise.all([
+  const [shareSetting, shareStats, ratingsSetting, ratingsStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.messMenuShareEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminMessMenuShareStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.messDishRatingsEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminMessDishRatingStats),
   ]);
   const shareToggle = byId("messMenuShareSetting");
   if (shareToggle && !shareSetting.error) {
@@ -2731,6 +2769,17 @@ async function loadMessShareAdmin() {
     shareStatsBox.innerHTML = statCards(
       MESS_MENU.share.adminStats.map(
         ([key, label]) => [label, shareStats.data?.[key] ?? 0]));
+  }
+  const ratingsToggle = byId("messDishRatingsSetting");
+  if (ratingsToggle && !ratingsSetting.error) {
+    ratingsToggle.checked = ratingsSetting.data?.value !== "false";
+    syncToggleButtons(byId("messAdminPanel"));
+  }
+  const ratingsStatsBox = byId("messDishRatingsStats");
+  if (ratingsStatsBox) {
+    ratingsStatsBox.innerHTML = statCards(
+      MESS_MENU.ratings.adminStats.map(
+        ([key, label]) => [label, ratingsStats.data?.[key] ?? 0]));
   }
 }
 

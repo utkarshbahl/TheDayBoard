@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 import { TABLES, BUCKETS, CHANNELS, SITE_SETTING_KEYS, LIMITS, RPCS, LOST_FOUND } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261225-busgroup402";
+import { fetchAllRows } from "./helpers.js?v=20261225-claimratings403";
 
 const form = document.querySelector("#lostFoundForm");
 const status = document.querySelector("#lfFormStatus");
@@ -15,6 +15,13 @@ let shareEnabled = true;
 const WATCH = LOST_FOUND.watch;
 let watchEnabled = true;
 let watchUserId = null;
+const CLAIMS = LOST_FOUND.claims;
+let claimsEnabled = true;
+let myClaims = []; // rows from lost_found_claims where I am a party
+let claimMessages = {}; // claim_id -> [messages]
+let claimUsernames = {}; // user_id -> username
+let claimDraftItem = null; // listing being claimed (composer open)
+let claimStatus = "";
 let myWatches = []; // own rows: {id,item_id,item_title,resolved_at}
 const watchingIds = () => new Set(myWatches.filter((w) => !w.resolved_at && w.item_id).map((w) => w.item_id));
 const sharedItemId = new URLSearchParams(window.location.search).get(SHARE.queryParam);
@@ -38,7 +45,7 @@ function renderListings() {
     listings.innerHTML = `<p class="lf-empty">${approvedItems.length ? "No listings in this category." : "No approved listings yet. Be the first to post."}</p>`;
     return;
   }
-  listings.innerHTML = items.map((item) => `<article class="lf-item-card${item.id === sharedItemId ? " is-shared-target" : ""}" data-lf-id="${escapeHtml(item.id)}"><div class="lf-item-photo">${item.photo_url ? `<img src="${escapeHtml(item.photo_url)}" alt="Photo of ${escapeHtml(item.title)}" loading="lazy">` : `<span aria-hidden="true">${item.item_type === "lost" ? "?" : "&#10003;"}</span>`}</div><div class="lf-item-content"><span class="lf-item-badge" data-type="${item.item_type}">${SHARE.typeLabels[item.item_type] || SHARE.typeLabels.lost}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><div class="lf-contact"><small>CONTACT</small>${/^\S+@\S+\.\S+$/.test(item.contact) ? `<a href="mailto:${escapeHtml(item.contact)}">${escapeHtml(item.contact)}</a>` : `<span>${escapeHtml(item.contact)}</span>`}</div><time datetime="${escapeHtml(item.created_at)}">Posted ${new Date(item.created_at).toLocaleDateString()}</time>${shareEnabled ? `<button type="button" class="lf-share" data-lf-share="${escapeHtml(item.id)}">${SHARE.buttonLabel}</button>` : ""}${watchEnabled && watchUserId ? `<button type="button" class="lf-watch" data-lf-watch="${escapeHtml(item.id)}" aria-pressed="${watchingIds().has(item.id)}" title="${escapeHtml(WATCH.hint)}">${watchingIds().has(item.id) ? WATCH.watchingLabel : WATCH.buttonLabel}</button>` : ""}</div></article>`).join("");
+  listings.innerHTML = items.map((item) => `<article class="lf-item-card${item.id === sharedItemId ? " is-shared-target" : ""}" data-lf-id="${escapeHtml(item.id)}"><div class="lf-item-photo">${item.photo_url ? `<img src="${escapeHtml(item.photo_url)}" alt="Photo of ${escapeHtml(item.title)}" loading="lazy">` : `<span aria-hidden="true">${item.item_type === "lost" ? "?" : "&#10003;"}</span>`}</div><div class="lf-item-content"><span class="lf-item-badge" data-type="${item.item_type}">${SHARE.typeLabels[item.item_type] || SHARE.typeLabels.lost}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><div class="lf-contact"><small>CONTACT</small>${/^\S+@\S+\.\S+$/.test(item.contact) ? `<a href="mailto:${escapeHtml(item.contact)}">${escapeHtml(item.contact)}</a>` : `<span>${escapeHtml(item.contact)}</span>`}</div><time datetime="${escapeHtml(item.created_at)}">Posted ${new Date(item.created_at).toLocaleDateString()}</time>${shareEnabled ? `<button type="button" class="lf-share" data-lf-share="${escapeHtml(item.id)}">${SHARE.buttonLabel}</button>` : ""}${claimsEnabled && watchUserId && item.owner_id && item.owner_id !== watchUserId ? `<button type="button" class="lf-claim" data-lf-claim="${escapeHtml(item.id)}">${CLAIMS.buttonLabel}</button>` : claimsEnabled && watchUserId && item.owner_id === watchUserId ? `<span class="lf-own">${CLAIMS.ownLabel}</span><button type="button" class="lf-claim" data-lf-view-claims="1">${CLAIMS.viewLabel}</button>` : ""}${watchEnabled && watchUserId ? `<button type="button" class="lf-watch" data-lf-watch="${escapeHtml(item.id)}" aria-pressed="${watchingIds().has(item.id)}" title="${escapeHtml(WATCH.hint)}">${watchingIds().has(item.id) ? WATCH.watchingLabel : WATCH.buttonLabel}</button>` : ""}</div></article>`).join("");
   if (sharedItemId && !sharedItemShown) {
     const target = listings.querySelector(`[data-lf-id="${CSS.escape(sharedItemId)}"]`);
     if (target) {
@@ -71,9 +78,67 @@ async function loadWatches() {
   renderListings();
 }
 
+function renderClaims() {
+  let box = document.querySelector("#lfClaims");
+  const show = claimsEnabled && watchUserId && (myClaims.length || claimDraftItem);
+  if (!show) { box?.remove(); return; }
+  if (!box) {
+    box = document.createElement("section");
+    box.id = "lfClaims";
+    box.className = "lf-claims";
+    listings.before(box);
+  }
+  const draft = claimDraftItem ? `<div class="lf-claim-thread"><h3>${escapeHtml(CLAIMS.startTitle.replace("{title}", claimDraftItem.title))}</h3><textarea class="lf-claim-input" data-lf-claim-draft rows="3" maxlength="${CLAIMS.maxMessageChars}" placeholder="${escapeHtml(CLAIMS.placeholder)}"></textarea><div class="lf-claim-actions"><button type="button" class="lf-claim-send" data-lf-claim-start="${escapeHtml(claimDraftItem.id)}">${CLAIMS.sendLabel}</button><button type="button" class="lf-claim-send" data-lf-claim-cancel="1">${CLAIMS.cancelLabel}</button></div></div>` : "";
+  const threads = myClaims.map((claim) => {
+    const otherId = claim.owner_id === watchUserId ? claim.claimant_id : claim.owner_id;
+    const other = claimUsernames[otherId] || "user";
+    const open = claim.status === "open" || claim.status === "accepted";
+    const msgs = (claimMessages[claim.id] ?? []).map((m) => `<p class="lf-claim-msg${m.sender_id === watchUserId ? " is-mine" : ""}"><strong>${m.sender_id === watchUserId ? CLAIMS.youLabel : "@" + escapeHtml(other)}</strong> ${escapeHtml(m.body)}</p>`).join("");
+    const ownerActions = claim.owner_id === watchUserId && open
+      ? `${claim.status === "open" ? `<button type="button" class="lf-claim-send" data-lf-claim-action="accept" data-claim="${escapeHtml(claim.id)}">${CLAIMS.acceptLabel}</button>` : ""}<button type="button" class="lf-claim-send" data-lf-claim-action="resolve" data-claim="${escapeHtml(claim.id)}">${CLAIMS.resolveLabel}</button><button type="button" class="lf-claim-send" data-lf-claim-action="close" data-claim="${escapeHtml(claim.id)}">${CLAIMS.closeLabel}</button>`
+      : claim.claimant_id === watchUserId && open
+        ? `<button type="button" class="lf-claim-send" data-lf-claim-action="close" data-claim="${escapeHtml(claim.id)}">${CLAIMS.withdrawLabel}</button>` : "";
+    return `<div class="lf-claim-thread"><h3>${escapeHtml(claim.item_title)} <small>${escapeHtml(CLAIMS.withLabel.replace("{username}", other))} \u00b7 ${escapeHtml(CLAIMS.statusLabels[claim.status] || claim.status)}</small></h3><div class="lf-claim-msgs">${msgs}</div>${open ? `<textarea class="lf-claim-input" data-lf-claim-reply="${escapeHtml(claim.id)}" rows="2" maxlength="${CLAIMS.maxMessageChars}" placeholder="${escapeHtml(CLAIMS.replyPlaceholder)}"></textarea>` : ""}<div class="lf-claim-actions">${open ? `<button type="button" class="lf-claim-send" data-lf-claim-send="${escapeHtml(claim.id)}">${CLAIMS.sendLabel}</button>` : ""}${ownerActions}</div></div>`;
+  }).join("");
+  const savedDrafts = {};
+  box.querySelectorAll("textarea").forEach((t) => {
+    const key = t.dataset.lfClaimDraft !== undefined ? "draft" : t.dataset.lfClaimReply;
+    if (key && t.value) savedDrafts[key] = t.value;
+  });
+  box.innerHTML = `<h2>${CLAIMS.panelTitle}</h2><p class="lf-claim-hint">${CLAIMS.panelHint}</p>${claimStatus ? `<p class="lf-claim-status" role="status">${escapeHtml(claimStatus)}</p>` : ""}${draft}${threads || (claimDraftItem ? "" : `<p>${CLAIMS.emptyLabel}</p>`)}`;
+  box.querySelectorAll("textarea").forEach((t) => {
+    const key = t.dataset.lfClaimDraft !== undefined ? "draft" : t.dataset.lfClaimReply;
+    if (key && savedDrafts[key]) t.value = savedDrafts[key];
+  });
+}
+
+async function loadClaims() {
+  if (!watchUserId || !claimsEnabled) { renderClaims(); return; }
+  const { data, error } = await fetchAllRows((from, to) => supabase.from(TABLES.lostFoundClaims)
+    .select("id,item_id,item_title,owner_id,claimant_id,status,created_at,updated_at")
+    .or(`owner_id.eq.${watchUserId},claimant_id.eq.${watchUserId}`)
+    .order("updated_at", { ascending: false }).range(from, to));
+  if (error) return;
+  myClaims = data ?? [];
+  if (myClaims.length) {
+    const ids = myClaims.map((c) => c.id);
+    const [msgs, profiles] = await Promise.all([
+      fetchAllRows((from, to) => supabase.from(TABLES.lostFoundClaimMessages)
+        .select("id,claim_id,sender_id,body,created_at").in("claim_id", ids)
+        .order("created_at", { ascending: true }).range(from, to)),
+      supabase.from(TABLES.userProfiles).select("id,username")
+        .in("id", [...new Set(myClaims.flatMap((c) => [c.owner_id, c.claimant_id]))]),
+    ]);
+    claimMessages = {};
+    (msgs.data ?? []).forEach((m) => { (claimMessages[m.claim_id] ??= []).push(m); });
+    claimUsernames = Object.fromEntries((profiles.data ?? []).map((r) => [r.id, r.username]));
+  }
+  renderClaims();
+}
+
 async function loadListings() {
   listings.innerHTML = "<p>Loading listings...</p>";
-  const { data, error } = await fetchAllRows((from, to) => supabase.from(TABLES.lostFoundItems).select("id,item_type,title,description,contact,photo_url,created_at").eq("status", "approved").order("created_at", { ascending: false }).range(from, to));
+  const { data, error } = await fetchAllRows((from, to) => supabase.from(TABLES.lostFoundItems).select("id,item_type,title,description,contact,photo_url,created_at,owner_id").eq("status", "approved").order("created_at", { ascending: false }).range(from, to));
   if (error) {
     listings.innerHTML = "<p class=\"lf-empty\">Listings are temporarily unavailable. Please try again later.</p>";
     console.error("Lost and found listings could not be loaded:", error.message);
@@ -98,6 +163,29 @@ document.querySelectorAll("[data-filter]").forEach((button) => button.addEventLi
 }));
 
 document.addEventListener("click", async (event) => {
+  const startBtn = event.target.closest("[data-lf-claim-start]");
+  const sendBtn = event.target.closest("[data-lf-claim-send]");
+  const actionBtn = event.target.closest("[data-lf-claim-action]");
+  if (event.target.closest("[data-lf-claim-cancel]")) { claimDraftItem = null; renderClaims(); return; }
+  if (startBtn || sendBtn || actionBtn) {
+    const btn = startBtn || sendBtn || actionBtn;
+    btn.disabled = true;
+    let error = null;
+    if (startBtn) {
+      const body = document.querySelector("[data-lf-claim-draft]")?.value ?? "";
+      ({ error } = await supabase.rpc(RPCS.startLostFoundClaim, { p_item_id: startBtn.dataset.lfClaimStart, p_message: body }));
+      if (!error) claimDraftItem = null;
+    } else if (sendBtn) {
+      const body = document.querySelector(`[data-lf-claim-reply="${CSS.escape(sendBtn.dataset.lfClaimSend)}"]`)?.value ?? "";
+      ({ error } = await supabase.rpc(RPCS.sendLostFoundClaimMessage, { p_claim_id: sendBtn.dataset.lfClaimSend, p_body: body }));
+    } else {
+      ({ error } = await supabase.rpc(RPCS.respondLostFoundClaim, { p_claim_id: actionBtn.dataset.claim, p_action: actionBtn.dataset.lfClaimAction }));
+      if (!error && actionBtn.dataset.lfClaimAction === "resolve") void loadListings();
+    }
+    claimStatus = error ? CLAIMS.failedLabel : "";
+    await loadClaims();
+    return;
+  }
   const dismiss = event.target.closest("[data-lf-watch-dismiss]");
   if (!dismiss) return;
   dismiss.disabled = true;
@@ -107,6 +195,19 @@ document.addEventListener("click", async (event) => {
 });
 
 listings.addEventListener("click", async (event) => {
+  const claimButton = event.target.closest("[data-lf-claim]");
+  if (claimButton && claimsEnabled && watchUserId) {
+    claimDraftItem = approvedItems.find((entry) => entry.id === claimButton.dataset.lfClaim) ?? null;
+    claimStatus = "";
+    renderClaims();
+    document.querySelector("#lfClaims")?.scrollIntoView({ block: "center" });
+    document.querySelector("[data-lf-claim-draft]")?.focus();
+    return;
+  }
+  if (event.target.closest("[data-lf-view-claims]")) {
+    void loadClaims().then(() => document.querySelector("#lfClaims")?.scrollIntoView({ block: "center" }));
+    return;
+  }
   const watchButton = event.target.closest("[data-lf-watch]");
   if (watchButton && watchEnabled && watchUserId) {
     const item = approvedItems.find((entry) => entry.id === watchButton.dataset.lfWatch);
@@ -187,7 +288,7 @@ form.addEventListener("submit", async (event) => {
       if (uploadError) throw uploadError;
       photoUrl = supabase.storage.from(BUCKETS.lostFoundPhotos).getPublicUrl(path).data.publicUrl;
     }
-    const { error } = await supabase.from(TABLES.lostFoundItems).insert({ item_type: values.get("item_type"), title: String(values.get("title")).trim(), description: String(values.get("description")).trim(), contact: String(values.get("contact")).trim(), photo_url: photoUrl });
+    const { error } = await supabase.from(TABLES.lostFoundItems).insert({ item_type: values.get("item_type"), title: String(values.get("title")).trim(), description: String(values.get("description")).trim(), contact: String(values.get("contact")).trim(), photo_url: photoUrl, owner_id: watchUserId });
     if (error) throw error;
     form.reset(); form.querySelector(".lf-photo-preview")?.remove(); if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl); photoPreviewUrl = "";
     status.textContent = "Thanks! Your post is awaiting admin approval and will appear here once approved.";
@@ -200,7 +301,7 @@ form.addEventListener("submit", async (event) => {
 
 void loadListings();
 supabase.from(TABLES.siteSettings).select("key, value")
-  .in("key", [SITE_SETTING_KEYS.lostFoundSubmissionsEnabled, SITE_SETTING_KEYS.lostFoundShareEnabled, SITE_SETTING_KEYS.lostFoundWatchEnabled])
+  .in("key", [SITE_SETTING_KEYS.lostFoundSubmissionsEnabled, SITE_SETTING_KEYS.lostFoundShareEnabled, SITE_SETTING_KEYS.lostFoundWatchEnabled, SITE_SETTING_KEYS.lostFoundClaimsEnabled])
   .then(({ data, error }) => {
     if (error) return;
     const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
@@ -210,7 +311,9 @@ supabase.from(TABLES.siteSettings).select("key, value")
     }
     const nextShareEnabled = values[SITE_SETTING_KEYS.lostFoundShareEnabled] !== "false";
     const nextWatchEnabled = values[SITE_SETTING_KEYS.lostFoundWatchEnabled] !== "false";
-    if (nextShareEnabled !== shareEnabled || nextWatchEnabled !== watchEnabled) {
+    claimsEnabled = values[SITE_SETTING_KEYS.lostFoundClaimsEnabled] !== "false";
+    if (!claimsEnabled) document.querySelector("#lfClaims")?.remove(); else void loadClaims();
+    {
       shareEnabled = nextShareEnabled;
       watchEnabled = nextWatchEnabled;
       if (!watchEnabled) document.querySelector("#lfWatchNotices")?.remove();
@@ -228,6 +331,12 @@ void supabase.auth.getSession().then(({ data }) => {
   watchUserId = data?.session?.user?.id ?? null;
   if (!watchUserId) return;
   void loadWatches();
+  void loadClaims();
+  renderListings();
+  supabase.channel(`${CHANNELS.lostFoundClaimsLive}:${watchUserId}`)
+    .on("postgres_changes", { event: "*", schema: "public", table: TABLES.lostFoundClaims }, () => void loadClaims())
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: TABLES.lostFoundClaimMessages }, () => void loadClaims())
+    .subscribe();
   supabase.channel(`${CHANNELS.lostFoundWatchLive}:${watchUserId}`)
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: TABLES.lostFoundWatches, filter: `user_id=eq.${watchUserId}` }, () => void loadWatches())
     .subscribe();

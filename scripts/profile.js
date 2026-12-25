@@ -5,9 +5,9 @@ import {
   cachedSiteWallpaperTheme,
   loadSiteCustomisation,
   normalizePersonalWallpaperTheme,
-} from "./site-customisation.js?v=20261225-busgroup402";
+} from "./site-customisation.js?v=20261225-claimratings403";
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-busgroup402";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-claimratings403";
 import {
   clearCachedProfile,
   getInitials,
@@ -20,7 +20,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261225-busgroup402";
+} from "./profile-utils.js?v=20261225-claimratings403";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;

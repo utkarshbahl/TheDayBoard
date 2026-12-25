@@ -15,7 +15,7 @@ export const SITE_SECTIONS = [
     navigation: { path: "/laundry", label: "Laundry", iconPath: "M5 3h14v18H5zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 6h.01", orderable: true },
   },
   {
-    id: "mess", publicSection: true, searchKind: "Service", homeCard: { title: "Mess Menu", description: "Today's menu and meal timings." }, path: "/mess-menu", title: "Mess menu", about: "Today's mess menu and meal timings, so you know what is being served, with one-tap sharing of today's menu.", trackTraffic: true,
+    id: "mess", publicSection: true, searchKind: "Service", homeCard: { title: "Mess Menu", description: "Today's menu and meal timings." }, path: "/mess-menu", title: "Mess menu", about: "Today's mess menu and meal timings, so you know what is being served, with one-tap sharing of today's menu and star ratings for today's dishes.", trackTraffic: true,
     visibilityKey: "mess", visibilityControl: true,
     navigation: { path: "/mess-menu", label: "Mess", iconPath: "M7 3v8M4 3v4a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 0-3 3-3 6 0 2 1 3 3 3v9", orderable: true },
   },
@@ -59,7 +59,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Split & Spend", description: "Track spending, split bills, settle up manually." },
   },
   {
-    id: "lost-found", publicSection: true, searchKind: "Community", path: "/lost-found", title: "Lost & Found", about: "Report something lost or found, share a listing link, watch a listing for updates, and help it get back to its owner.", trackTraffic: true,
+    id: "lost-found", publicSection: true, searchKind: "Community", path: "/lost-found", title: "Lost & Found", about: "Report something lost or found, share a listing link, watch a listing for updates, message the listing owner in a private claim chat, and help it get back to its owner.", trackTraffic: true,
     visibilityKey: "lost-found", visibilityControl: true,
     navigation: { path: "/lost-found", label: "Lost & Found", iconPath: "M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M20 20l-4-4", orderable: true },
     homeCard: { title: "Lost & Found", description: "Report and find lost items on campus." },
