@@ -7,10 +7,10 @@
 // (supabase-migration-split-shared.sql) so every participant sees
 // them on their own account, with shared settlements to match.
 // Until those migrations are run, everything falls back to local.
-import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261225-lostwatch387";
-import { TABLES, STORAGE_KEYS, RPCS, CHANNELS, SITE_SETTING_KEYS, TIMEOUTS, SPLIT_SHARE } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261225-lostwatch387";
-import { ensureUsername } from "./username-gate.js?v=20261225-lostwatch387";
+import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261225-splitnudge388";
+import { TABLES, STORAGE_KEYS, RPCS, CHANNELS, SITE_SETTING_KEYS, TIMEOUTS, SPLIT_SHARE, SPLIT_NUDGE } from "./config.js";
+import { fetchAllRows } from "./helpers.js?v=20261225-splitnudge388";
+import { ensureUsername } from "./username-gate.js?v=20261225-splitnudge388";
 
 const STORAGE_KEY = STORAGE_KEYS.splitSpend;
 
@@ -46,7 +46,7 @@ let ownProfile = null;
 let sharedExpenses = [];
 let sharedSettlements = [];
 let sharedAvailable = false;
-let splitSettings = { enabled: true, shared: true, share: true };
+let splitSettings = { enabled: true, shared: true, share: true, nudge: true };
 let currentBalanceRows = [];
 
 function saveLocal() {
@@ -91,6 +91,7 @@ async function initSync() {
     // blob with no owner is adopted by the first signed-in account.
     if (data.ownerId && data.ownerId !== userId) { data = emptyData(); render(); }
     else if (!data.ownerId && (data.updatedAt || 0) > 0) data.ownerId = userId;
+    render();
     void ensureUsername({ supabase, user: sessionData.session.user });
     void loadOwnProfile();
     void refreshFriendProfiles();
@@ -246,12 +247,13 @@ async function loadSplitSettings() {
     const { data } = await supabase
       .from(TABLES.siteSettings)
       .select("key, value")
-      .in("key", [SITE_SETTING_KEYS.splitEnabled, SITE_SETTING_KEYS.splitSharedEnabled, SITE_SETTING_KEYS.splitShareEnabled, SITE_SETTING_KEYS.splitResetAt]);
+      .in("key", [SITE_SETTING_KEYS.splitEnabled, SITE_SETTING_KEYS.splitSharedEnabled, SITE_SETTING_KEYS.splitShareEnabled, SITE_SETTING_KEYS.splitNudgeEnabled, SITE_SETTING_KEYS.splitResetAt]);
     const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
     splitSettings = {
       enabled: values.split_enabled !== "false",
       shared: values.split_shared_enabled !== "false",
       share: values.split_share_enabled !== "false",
+      nudge: values.split_nudge_enabled !== "false",
     };
     // Admin reset: wipe stale local data so it cannot resurrect.
     const resetAt = values.split_reset_at ? Date.parse(values.split_reset_at) : 0;
@@ -440,6 +442,21 @@ function buildSplitShareText(rows, origin) {
   ].join("\n");
 }
 
+// --- Settle nudge ------------------------------------------------------
+// Pure text builder (unit-tested by extraction). Only linked
+// @username friends who owe you get a Nudge button; name-only
+// friends never do. Sending + the once-per-day-per-pair rate limit
+// happen atomically in the send_split_nudge RPC.
+const NUDGE = SPLIT_NUDGE;
+function buildSplitNudgeMessage(friend, value, origin) {
+  return NUDGE.messageTemplate
+    .replace("{username}", friend.username)
+    .replace("{amount}", money(value))
+    .replace("{url}", `${origin}${NUDGE.path}`);
+}
+const canNudge = (friend, value) =>
+  Boolean(value > 0.005 && friend.username && userId && splitSettings.nudge);
+
 // --- Rendering ---------------------------------------------------------
 function render() {
   const balances = computeBalances();
@@ -471,6 +488,7 @@ function render() {
           <small>${owesYou ? "owes you" : "you owe"}</small></div>
           <span class="${owesYou ? "is-positive" : "is-negative"}">${money(value)}</span>
           ${owesYou ? `<button type="button" class="split-settle-btn" data-settle="${friend.id}">Mark settled</button>` : `<small class="split-settle-note">Only ${escapeHtml(friend.name)} can mark this settled</small>`}
+          ${canNudge(friend, value) ? `<button type="button" class="split-nudge-btn" data-nudge="${friend.id}" aria-label="Nudge @${escapeHtml(friend.username)} to settle ${money(value)}">${NUDGE.buttonLabel}</button>` : ""}
           </div>
         </div>`;
       }).join("")
@@ -669,6 +687,37 @@ byId("splitGroupForm").addEventListener("submit", (event) => {
 byId("splitGroupFilter").addEventListener("change", render);
 
 document.addEventListener("click", async (event) => {
+  const nudgeButton = event.target.closest("[data-nudge]");
+  if (nudgeButton && !nudgeButton.disabled) {
+    const friend = data.friends.find((item) => item.id === nudgeButton.dataset.nudge);
+    const value = friend ? computeBalances().get(friend.id) || 0 : 0;
+    if (!friend || !canNudge(friend, value) || !supabase) return;
+    nudgeButton.disabled = true;
+    nudgeButton.textContent = NUDGE.sendingLabel;
+    const showFeedback = (label) => {
+      nudgeButton.textContent = label;
+      setTimeout(() => {
+        nudgeButton.textContent = NUDGE.buttonLabel;
+        nudgeButton.disabled = false;
+      }, NUDGE.feedbackMs);
+    };
+    try {
+      const { data: result, error } = await supabase.rpc(RPCS.sendSplitNudge, {
+        p_to_user: friend.id,
+        p_amount: Math.round(value * 100) / 100,
+        p_message: buildSplitNudgeMessage(friend, value, window.location.origin),
+      });
+      if (error) throw error;
+      if (result?.status === "sent") showFeedback(NUDGE.sentLabel);
+      else if (result?.status === "rate_limited") showFeedback(NUDGE.rateLimitedLabel);
+      else if (result?.status === "disabled") showFeedback(NUDGE.disabledLabel);
+      else showFeedback(NUDGE.failedLabel);
+    } catch (error) {
+      console.warn("Settle nudge could not be sent.", error);
+      showFeedback(NUDGE.failedLabel);
+    }
+    return;
+  }
   const settleId = event.target.closest("[data-settle]")?.dataset.settle;
   const deleteId = event.target.closest("[data-delete-expense]")?.dataset.deleteExpense;
   const removeFriendId = event.target.closest("[data-remove-friend]")?.dataset.removeFriend;

@@ -53,7 +53,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Campus Clubs", description: "Find a community to join." },
   },
   {
-    id: "split", publicSection: true, searchKind: "Money", dockOrder: 3, path: "/split", title: "Split & Spend", about: "Split bills with friends, track spending and settle up manually. Share a settle-up summary of who owes whom.", trackTraffic: true,
+    id: "split", publicSection: true, searchKind: "Money", dockOrder: 3, path: "/split", title: "Split & Spend", about: "Split bills with friends, track spending and settle up manually. Share a settle-up summary of who owes whom, or nudge a linked friend who owes you.", trackTraffic: true,
     visibilityKey: "split", visibilityControl: true,
     verticalNavigation: { path: "/split", label: "Split", iconPath: "M12 3v18M7 7.5c0-1.7 2.2-3 5-3s5 1.3 5 3-2 2.6-5 3.2-5 1.5-5 3.3 2.2 3 5 3 5-1.3 5-3", featureKey: "split", activePaths: ["/split"] },
     homeCard: { title: "Split & Spend", description: "Track spending, split bills, settle up manually." },

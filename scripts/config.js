@@ -71,6 +71,8 @@ export const RPCS = {
   adminClubsShareStats: "admin_clubs_share_stats",
   recordSplitShare: "record_split_share",
   adminSplitShareStats: "admin_split_share_stats",
+  sendSplitNudge: "send_split_nudge",
+  adminSplitNudgeStats: "admin_split_nudge_stats",
   adminListAccessLogs: "admin_list_access_logs",
   adminListDirectMessages: "admin_list_direct_messages",
   adminMessageReactionPinStats: "admin_message_reaction_pin_stats",
@@ -356,6 +358,7 @@ export const SITE_SETTING_KEYS = {
   siteName: "site_name",
   splitEnabled: "split_enabled",
   splitShareEnabled: "split_share_enabled",
+  splitNudgeEnabled: "split_nudge_enabled",
   splitResetAt: "split_reset_at",
   splitSharedEnabled: "split_shared_enabled",
   themeEnabled: "theme_enabled",
@@ -1617,6 +1620,35 @@ export const SPLIT_SHARE = {
   ],
 };
 
+// Split settle nudge: plain-text button on a Balances row where a
+// linked @username friend owes you. It sends one existing-system
+// direct message (amount + settle link) via the send_split_nudge RPC,
+// which enforces rateLimitPerDayPerPair per IST day server-side.
+// Name-only friends never get a nudge. Admin toggle key is
+// SITE_SETTING_KEYS.splitNudgeEnabled (default on).
+export const SPLIT_NUDGE = {
+  buttonLabel: "Nudge",
+  sendingLabel: "Nudging\u2026",
+  sentLabel: "Nudged \u2713",
+  rateLimitedLabel: "Already nudged today",
+  failedLabel: "Could not nudge",
+  disabledLabel: "Nudges are off",
+  feedbackMs: 2500,
+  rateLimitPerDayPerPair: 1,
+  path: "/split",
+  messageTemplate: "Hi @{username}, gentle nudge from Split & Spend: you owe me {amount}. Settle up here: {url}",
+  adminToggleLabel: "Settle nudge",
+  adminToggleTitle: "Split settle nudge",
+  adminToggleDetail: "Nudge button on Balances rows where a linked @username friend owes you; sends them a message with the amount and settle link, once per day per pair. Off hides the button and blocks sending.",
+  adminOn: "Settle nudge on.",
+  adminOff: "Settle nudge off.",
+  adminSaveFailed: "Settle nudge setting could not save. Try again.",
+  adminStats: [
+    ["splitNudgesTotal", "Nudges sent"],
+    ["splitNudgesToday", "Nudges sent today"],
+  ],
+};
+
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, SPLIT_SHARE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, SPLIT_SHARE, SPLIT_NUDGE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }
