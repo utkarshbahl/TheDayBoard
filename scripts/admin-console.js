@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-messshare380";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-messshare380";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-messshare380";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-logocentre381";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-logocentre381";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-logocentre381";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-messshare380";
+} from "./site-sections.js?v=20261225-logocentre381";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-messshare380";
-import "./brand.js?v=20261225-messshare380";
-import "./ui-polish.js?v=20261225-messshare380";
-import "./traffic.js?v=20261225-messshare380";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-messshare380";
-import { fetchAllRows } from "./helpers.js?v=20261225-messshare380";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-messshare380";
+} from "./profile-utils.js?v=20261225-logocentre381";
+import "./brand.js?v=20261225-logocentre381";
+import "./ui-polish.js?v=20261225-logocentre381";
+import "./traffic.js?v=20261225-logocentre381";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-logocentre381";
+import { fetchAllRows } from "./helpers.js?v=20261225-logocentre381";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-logocentre381";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -2416,6 +2416,9 @@ function createBusPanel() {
       <h2>Bus timings</h2>
       <p>One departure per line: <code>06:00 LNMIIT &gt; Raja Park</code>. Weekday lines run Monday to Friday and weekend lines Saturday to Sunday unless you add days, e.g. <code>07:00 LNMIIT &gt; Ajmeri Gate (Mon)</code>.</p>
     </div>
+    <label class="settings-toggle-card"><input id="busShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="busShareSetting">${BUS_SHARE.adminToggleLabel}</button><span><strong>${BUS_SHARE.adminToggleTitle}</strong><small>${BUS_SHARE.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="busShareStatus" role="status"></p>
+    <div id="busShareStats"></div>
     <form id="busSettingsForm" class="bus-admin-form">
       <details class="admin-collapsible"><summary>Bus departures editor</summary>
       <div class="bus-admin-columns">
@@ -2430,6 +2433,18 @@ function createBusPanel() {
     </form>
   `;
   byId("analyticsPanel").append(panel);
+  bindToggleButtons(panel);
+  byId("busShareSetting").addEventListener("change", async (event) => {
+    const status = byId("busShareStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.busShareEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? BUS_SHARE.adminSaveFailed
+      : event.target.checked
+        ? BUS_SHARE.adminOn
+        : BUS_SHARE.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   byId("busSettingsForm").addEventListener("submit", saveBusSettings);
   byId("resetBusDefault").addEventListener("click", () => {
     renderBusSettings(structuredClone(DEFAULT_BUS_SCHEDULE));
@@ -2443,10 +2458,31 @@ function renderBusSettings(schedule) {
   byId("busWeekendText").value = busScheduleToText(schedule.weekend);
 }
 
+async function loadBusShareAdmin() {
+  const [shareSetting, shareStats] = await Promise.all([
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.busShareEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminBusShareStats),
+  ]);
+  const shareToggle = byId("busShareSetting");
+  if (shareToggle && !shareSetting.error) {
+    shareToggle.checked = shareSetting.data?.value !== "false";
+    syncToggleButtons(byId("busAdminPanel"));
+  }
+  const shareStatsBox = byId("busShareStats");
+  if (shareStatsBox) {
+    shareStatsBox.innerHTML = statCards(
+      BUS_SHARE.adminStats.map(
+        ([key, label]) => [label, shareStats.data?.[key] ?? 0]));
+  }
+}
+
 async function loadBusSettings() {
   const panel = byId("busAdminPanel");
   const message = byId("busSettingsMessage");
-  if (!panel || panel.dataset.loaded === "true") return;
+  if (!panel) return;
+  void loadBusShareAdmin();
+  if (panel.dataset.loaded === "true") return;
   message.textContent = "Loading current bus schedule...";
   let result;
   try {

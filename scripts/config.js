@@ -59,6 +59,8 @@ export const RPCS = {
   adminLostFoundShareStats: "admin_lost_found_share_stats",
   recordMessMenuShare: "record_mess_menu_share",
   adminMessMenuShareStats: "admin_mess_menu_share_stats",
+  recordBusShare: "record_bus_share",
+  adminBusShareStats: "admin_bus_share_stats",
   adminListAccessLogs: "admin_list_access_logs",
   adminListDirectMessages: "admin_list_direct_messages",
   adminMessageReactionPinStats: "admin_message_reaction_pin_stats",
@@ -277,6 +279,7 @@ export const SITE_SETTING_KEYS = {
   androidApkUrl: "android_apk_url",
   busNotice: "bus_notice",
   busScheduleData: "bus_schedule_data",
+  busShareEnabled: "bus_share_enabled",
   curriculumData: "curriculum_data",
   datesCalendarDownloadEnabled: "dates_calendar_download_enabled",
   defaultTheme: "default_theme",
@@ -1403,6 +1406,45 @@ export const MESS_MENU = {
     ],
   },
 };
+// Bus "Share next buses": share-sheet/copy text of the next few
+// departures in each direction. Copy lives here, visuals in
+// styles/styles.css (.bus-share-btn, shared with .mess-share-btn).
+// The Admin toggle key is SITE_SETTING_KEYS.busShareEnabled
+// (default on); off hides the button and blocks share counting.
+// Direction is decided by which side of the route the campus stop
+// (campusStop, as named in the schedule data) sits on.
+export const BUS_SHARE = {
+  buttonLabel: "Share next buses",
+  copiedLabel: "Buses copied \u2713",
+  sharedLabel: "Shared \u2713",
+  failedLabel: "Could not share",
+  feedbackMs: 2500,
+  path: "/bus-timings",
+  campusStop: "LNMIIT",
+  nextPerDirection: 3,
+  lookaheadDays: 8,
+  dayNames: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  todayLabel: "Today",
+  tomorrowLabel: "Tomorrow",
+  title: "Next buses",
+  heading: "Next buses \u2014 {date}",
+  fromCampusHeading: "From campus:",
+  toCampusHeading: "To campus:",
+  departureLine: "{day} {time} \u00b7 {from} \u2192 {to}",
+  noneLine: "No upcoming bus found.",
+  footer: "Full timetable: {url}",
+  adminToggleLabel: "Bus share",
+  adminToggleTitle: "Bus next-buses share",
+  adminToggleDetail: "Share/copy button for the next buses on the Bus page; off hides the button.",
+  adminOn: "Bus share on.",
+  adminOff: "Bus share off.",
+  adminSaveFailed: "Bus share setting could not save. Try again.",
+  adminStats: [
+    ["busSharesTotal", "Next buses shared"],
+    ["busSharesToday", "Next buses shared today"],
+  ],
+};
+
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

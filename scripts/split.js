@@ -7,10 +7,10 @@
 // (supabase-migration-split-shared.sql) so every participant sees
 // them on their own account, with shared settlements to match.
 // Until those migrations are run, everything falls back to local.
-import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261225-messshare380";
+import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261225-logocentre381";
 import { TABLES, STORAGE_KEYS, RPCS, CHANNELS, SITE_SETTING_KEYS, TIMEOUTS } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261225-messshare380";
-import { ensureUsername } from "./username-gate.js?v=20261225-messshare380";
+import { fetchAllRows } from "./helpers.js?v=20261225-logocentre381";
+import { ensureUsername } from "./username-gate.js?v=20261225-logocentre381";
 
 const STORAGE_KEY = STORAGE_KEYS.splitSpend;
 
