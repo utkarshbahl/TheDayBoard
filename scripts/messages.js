@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-clubsprivate393";
-import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-clubsprivate393";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-msgforward394";
+import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-msgforward394";
 import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-clubsprivate393";
-import { ensureUsername } from "./username-gate.js?v=20261225-clubsprivate393";
-import { initMessageCalls } from "./message-calls.js?v=20261225-clubsprivate393";
-import { debounce, fetchAllRows } from "./helpers.js?v=20261225-clubsprivate393";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-msgforward394";
+import { ensureUsername } from "./username-gate.js?v=20261225-msgforward394";
+import { initMessageCalls } from "./message-calls.js?v=20261225-msgforward394";
+import { debounce, fetchAllRows } from "./helpers.js?v=20261225-msgforward394";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -1107,6 +1107,80 @@ if (list) {
     const bubble = thread.querySelector(`[data-message-id="${message.id}"]`);
     if (bubble) bubble.dataset.sourceState = bubbleSourceState(message);
   };
+  // Forward picker: plain-text rows (pinned pattern) above the
+  // composer, one per other existing conversation, @username only.
+  let forwardBusy = false;
+  const closeForwardPicker = () => form.parentElement.querySelector(".forward-picker")?.remove();
+  const forwardMessage = async (message, conversation, picker) => {
+    if (forwardBusy) return;
+    forwardBusy = true;
+    picker.querySelectorAll("button").forEach((button) => { button.disabled = true; });
+    const { data, error } = await supabase.rpc(RPCS.forwardDirectMessage, {
+      p_message_id: message.id,
+      p_conversation_id: conversation.conversation_id,
+    });
+    forwardBusy = false;
+    if (error || data?.status !== "sent") {
+      picker.querySelectorAll("button").forEach((button) => { button.disabled = false; });
+      status.textContent = data?.status === "disabled"
+        ? MESSAGES.forward.labels.off : MESSAGES.forward.labels.failed;
+      return;
+    }
+    closeForwardPicker();
+    status.textContent = MESSAGES.forward.labels.done
+      .replace("{name}", identityLabel(conversation));
+    if (data.messageId) void sendPushEvent(supabase, { action: "message", messageId: data.messageId });
+    void loadConversations(false);
+  };
+  const openForwardPicker = (message, hasAttachments) => {
+    closeForwardPicker();
+    const targets = conversations.filter((entry) => entry.conversation_id !== currentId);
+    const picker = document.createElement("div");
+    picker.className = "pinned-bar forward-picker";
+    picker.setAttribute("role", "group");
+    picker.setAttribute("aria-label", MESSAGES.forward.labels.pickerLabel);
+    const heading = document.createElement("span");
+    heading.className = "pinned-item";
+    const label = document.createElement("span");
+    label.className = "pinned-bar-label";
+    label.textContent = MESSAGES.forward.labels.pickerLabel;
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "pinned-unpin";
+    cancel.textContent = "×";
+    cancel.title = MESSAGES.forward.labels.cancel;
+    cancel.setAttribute("aria-label", MESSAGES.forward.labels.cancel);
+    cancel.addEventListener("click", closeForwardPicker);
+    heading.append(label, cancel);
+    picker.append(heading);
+    if (!targets.length) {
+      const empty = document.createElement("p");
+      empty.className = "starred-empty";
+      empty.textContent = MESSAGES.forward.labels.empty;
+      picker.append(empty);
+    }
+    targets.forEach((conversation) => {
+      const item = document.createElement("span");
+      item.className = "pinned-item";
+      const choice = document.createElement("button");
+      choice.type = "button";
+      choice.className = "pinned-jump";
+      const name = document.createElement("strong");
+      name.textContent = identityLabel(conversation);
+      choice.append(name);
+      choice.addEventListener("click", () => void forwardMessage(message, conversation, picker));
+      item.append(choice);
+      picker.append(item);
+    });
+    if (hasAttachments) {
+      const note = document.createElement("p");
+      note.className = "starred-empty";
+      note.textContent = MESSAGES.forward.labels.textOnly;
+      picker.append(note);
+    }
+    form.before(picker);
+    picker.querySelector(".pinned-jump, .pinned-unpin")?.focus();
+  };
   const createMessageBubble = (message, pending = false, peerLastReadAt = Number.NaN) => {
     const article = document.createElement("article");
     article.className = `message-bubble${message.sender_id === session.user.id ? " is-mine" : ""}`;
@@ -1184,6 +1258,7 @@ if (list) {
         smile: icon('<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>'),
         pin: icon('<path d="M12 17v5"/><path d="M9 10.8a2 2 0 0 1-1.1 1.8L5 14h14l-2.9-1.4A2 2 0 0 1 15 10.8V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1Z"/>'),
         star: icon('<path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.8Z"/>'),
+        forward: icon('<path d="m15 17 5-5-5-5"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/>'),
       };
       let hideActionsTimer = null;
       // One pill at a time: sweeping the mouse/tapping down the chat
@@ -1269,6 +1344,12 @@ if (list) {
         preview.replaceChildren(document.createTextNode(`Replying to: ${replyLabel}`));
         const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.addEventListener("click", () => { replyToId = null; preview.remove(); }); preview.append(" ", cancel); body.focus();
       });
+      if (messageFeatures.forward !== false && !hasImagesOnly && message.body?.trim()) {
+        actionButton(MESSAGES.forward.labels.forward, icons.forward, () => {
+          openForwardPicker(message, messageAttachments.length > 0);
+          scheduleHideActions(true);
+        });
+      }
       const canDeleteMessage = messageFeatures.deletion !== false && message.sender_id === session.user.id;
       if (canDeleteMessage) actionButton("Delete message", icons.trash, async () => {
         if (!window.confirm("Delete this message?")) return;
@@ -1782,7 +1863,7 @@ if (list) {
   if (!session) {
     status.textContent = "Loading…"; // nav guard handles signed-out -> /signin
   } else {
-    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled, SITE_SETTING_KEYS.privateMessageReactionsEnabled, SITE_SETTING_KEYS.privateMessagePinnedEnabled, SITE_SETTING_KEYS.privateMessageThreadSearchEnabled, SITE_SETTING_KEYS.privateMessageStarredEnabled]);
+    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled, SITE_SETTING_KEYS.privateMessageReactionsEnabled, SITE_SETTING_KEYS.privateMessagePinnedEnabled, SITE_SETTING_KEYS.privateMessageThreadSearchEnabled, SITE_SETTING_KEYS.privateMessageStarredEnabled, SITE_SETTING_KEYS.privateMessageForwardEnabled]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
     const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
     messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || MESSAGES.defaults.retentionDays);
@@ -1807,6 +1888,7 @@ if (list) {
       pinned: messageSettings.private_message_pinned_enabled !== "false",
       threadSearch: messageSettings.private_message_thread_search_enabled !== "false",
       starred: messageSettings.private_message_starred_enabled !== "false",
+      forward: messageSettings.private_message_forward_enabled !== "false",
     };
     attachmentUrlTtlSeconds = Math.max(MESSAGES.defaults.attachmentUrlTtlMinSeconds, Math.min(MESSAGES.defaults.attachmentUrlTtlMaxSeconds, Number(messageSettings.private_message_attachment_url_ttl_seconds) || MESSAGES.defaults.attachmentUrlTtlSeconds));
     const maxAttachmentBytes = Number(messageSettings.private_message_attachment_max_bytes) || MESSAGES.defaults.attachmentMaxBytes;

@@ -85,6 +85,8 @@ export const RPCS = {
   recordMessageThreadSearch: "record_message_thread_search",
   adminMessageThreadSearchStats: "admin_message_thread_search_stats",
   adminMessageStarredStats: "admin_message_starred_stats",
+  forwardDirectMessage: "forward_direct_message",
+  adminMessageForwardStats: "admin_message_forward_stats",
   adminDirectCallStats: "admin_direct_call_stats",
   recordCallCaptionUse: "record_call_caption_use",
   adminCallCaptionStats: "admin_call_caption_stats",
@@ -358,6 +360,7 @@ export const SITE_SETTING_KEYS = {
   privateMessagePinnedEnabled: "private_message_pinned_enabled",
   privateMessageThreadSearchEnabled: "private_message_thread_search_enabled",
   privateMessageStarredEnabled: "private_message_starred_enabled",
+  privateMessageForwardEnabled: "private_message_forward_enabled",
   privateMessageRetentionDays: "private_message_retention_days",
   privateMessagesEnabled: "private_messages_enabled",
   operationalRetentionEnabled: "operational_retention_enabled",
@@ -1064,6 +1067,28 @@ export const MESSAGES = {
       ["starredToday", "Starred today"],
       ["starredNow", "Starred now"],
       ["starredUsers", "People with stars"],
+    ],
+  },
+  // Forward a text message to another existing conversation from
+  // the message action pill. The picker is plain-text rows (pinned
+  // pattern) labelled by @username only; attachments never move.
+  forward: {
+    labels: {
+      forward: "Forward message",
+      pickerLabel: "Forward to",
+      cancel: "Cancel forwarding",
+      empty: "No other conversations yet. Start another chat first, then forward here.",
+      textOnly: "Text only — attachments are not forwarded.",
+      done: "Forwarded to {name}.",
+      failed: "Message could not be forwarded. Please try again.",
+      off: "Forwarding is turned off.",
+      adminToggle: "Forward messages",
+      adminTitle: "Allow forwarding messages",
+      adminDetail: "Forward a text message to another existing conversation from the message actions. Attachments are never forwarded.",
+    },
+    adminStats: [
+      ["forwardedTotal", "Messages forwarded"],
+      ["forwardedToday", "Forwarded today"],
     ],
   },
   labels: {
