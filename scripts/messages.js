@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-splitnudge388";
-import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-splitnudge388";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-clubsinterest389";
+import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-clubsinterest389";
 import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-splitnudge388";
-import { ensureUsername } from "./username-gate.js?v=20261225-splitnudge388";
-import { initMessageCalls } from "./message-calls.js?v=20261225-splitnudge388";
-import { debounce, fetchAllRows } from "./helpers.js?v=20261225-splitnudge388";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-clubsinterest389";
+import { ensureUsername } from "./username-gate.js?v=20261225-clubsinterest389";
+import { initMessageCalls } from "./message-calls.js?v=20261225-clubsinterest389";
+import { debounce, fetchAllRows } from "./helpers.js?v=20261225-clubsinterest389";
 
 const list = document.querySelector("#conversationList");
 if (list) {

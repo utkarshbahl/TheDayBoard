@@ -1,13 +1,20 @@
-import { CLUBS, CLUBS_SHARE, RPCS, SITE_SETTING_KEYS, TABLES } from "./config.js";
+import { CLUBS, CLUBS_INTEREST, CLUBS_SHARE, RPCS, SITE_SETTING_KEYS, TABLES } from "./config.js";
 const clubs = CLUBS.items;
 const labels = CLUBS.labels;
 const SHARE = CLUBS_SHARE;
+const INTEREST = CLUBS_INTEREST;
 
 const directory = document.querySelector("#clubDirectory");
 const count = document.querySelector(".club-count");
 const filters = document.querySelectorAll(".club-filter");
 
 let shareEnabled = true;
+let interestEnabled = true;
+let interestLoaded = false;
+let interestUserId = null;
+let interestCounts = {};
+let myInterest = new Set();
+let interestChannel = null;
 let activeCategory = "all";
 const sharedClubSlug = new URLSearchParams(window.location.search).get(SHARE.queryParam);
 let sharedClubShown = false;
@@ -35,10 +42,19 @@ function buildClubShareText(club, origin) {
 }
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[ch]);
 
+function formatInterestCount(total) {
+  return total === 1 ? INTEREST.countOneLabel
+    : INTEREST.countLabel.replace("{count}", String(total));
+}
+
 function card(club) {
   const [type, name, focus, description] = club;
   const slug = clubSlug(name);
-  return `<article class="club-card${slug === sharedClubSlug ? " is-shared-target" : ""}" data-club-slug="${escapeHtml(slug)}"><span class="club-card-category">${labels[type]}</span><h2>${name}</h2><p>${description}</p><p class="club-card-focus">${focus}</p>${shareEnabled ? `<button type="button" class="club-share-btn" data-club-share="${escapeHtml(slug)}">${SHARE.buttonLabel}</button>` : ""}</article>`;
+  const mine = myInterest.has(slug);
+  const interest = interestEnabled && interestLoaded
+    ? `<div class="club-interest-row">${interestUserId ? `<button type="button" class="club-interest-btn" data-club-interest="${escapeHtml(slug)}" aria-pressed="${mine}">${mine ? INTEREST.activeLabel : INTEREST.buttonLabel}</button>` : ""}<span class="club-interest-count">${formatInterestCount(interestCounts[slug] || 0)}</span></div>`
+    : "";
+  return `<article class="club-card${slug === sharedClubSlug ? " is-shared-target" : ""}" data-club-slug="${escapeHtml(slug)}"><span class="club-card-category">${labels[type]}</span><h2>${name}</h2><p>${description}</p><p class="club-card-focus">${focus}</p>${interest}${shareEnabled ? `<button type="button" class="club-share-btn" data-club-share="${escapeHtml(slug)}">${SHARE.buttonLabel}</button>` : ""}</article>`;
 }
 
 function render(category) {
@@ -67,7 +83,7 @@ filters.forEach((filter) => filter.addEventListener("click", () => {
 }));
 
 // The directory itself is static config, so the data client loads
-// lazily only for the Admin toggle and share counting; rendering
+// lazily only for the Admin toggles, share counting and interest; rendering
 // never waits on it.
 let supabaseClient = null;
 async function loadSupabase() {
@@ -77,7 +93,42 @@ async function loadSupabase() {
   return supabaseClient;
 }
 
+async function refreshInterest(supabase) {
+  const { data, error } = await supabase.rpc(RPCS.clubInterestCounts);
+  if (error || !data) return false;
+  interestCounts = data.counts || {};
+  myInterest = new Set(Array.isArray(data.mine) ? data.mine : []);
+  interestLoaded = true;
+  render(activeCategory);
+  return true;
+}
+
 directory.addEventListener("click", async (event) => {
+  const interestButton = event.target.closest("[data-club-interest]");
+  if (interestButton && interestEnabled && interestUserId) {
+    const slug = interestButton.dataset.clubInterest;
+    const mine = myInterest.has(slug);
+    interestButton.disabled = true;
+    interestButton.textContent = INTEREST.busyLabel;
+    try {
+      const supabase = await loadSupabase();
+      const query = mine
+        ? supabase.from(TABLES.clubInterests).delete()
+            .eq("club_slug", slug).eq("user_id", interestUserId)
+        : supabase.from(TABLES.clubInterests)
+            .insert({ club_slug: slug, user_id: interestUserId });
+      const { error } = await query;
+      if (error) throw error;
+      await refreshInterest(supabase);
+      // Tell other open Clubs pages to refresh their counts live.
+      void interestChannel?.send({ type: "broadcast", event: INTEREST.event, payload: { slug } });
+    } catch {
+      interestButton.disabled = false;
+      interestButton.textContent = INTEREST.failedLabel;
+      setTimeout(() => render(activeCategory), INTEREST.feedbackMs);
+    }
+    return;
+  }
   const button = event.target.closest("[data-club-share]");
   if (!button || !shareEnabled) return;
   const club = clubs.find((entry) => clubSlug(entry[1]) === button.dataset.clubShare);
@@ -114,15 +165,29 @@ directory.addEventListener("click", async (event) => {
 
 render("all");
 
-// Honour the Admin toggle (default on): if it is off, re-render
-// without the share buttons.
+// Honour the Admin toggles (default on) and load interest state:
+// signed-in users get the toggle, everyone sees the live count.
 void loadSupabase()
-  .then((supabase) => supabase.from(TABLES.siteSettings).select("value")
-    .eq("key", SITE_SETTING_KEYS.clubsShareEnabled).maybeSingle())
-  .then(({ data, error }) => {
-    if (!error && data?.value === "false" && shareEnabled) {
-      shareEnabled = false;
-      render(activeCategory);
+  .then(async (supabase) => {
+    const [settings, session] = await Promise.all([
+      supabase.from(TABLES.siteSettings).select("key,value")
+        .in("key", [SITE_SETTING_KEYS.clubsShareEnabled,
+                    SITE_SETTING_KEYS.clubsInterestEnabled]),
+      supabase.auth.getSession(),
+    ]);
+    for (const row of settings.data || []) {
+      if (row.value !== "false") continue;
+      if (row.key === SITE_SETTING_KEYS.clubsShareEnabled) shareEnabled = false;
+      if (row.key === SITE_SETTING_KEYS.clubsInterestEnabled) interestEnabled = false;
     }
+    interestUserId = session.data?.session?.user?.id || null;
+    if (interestEnabled) {
+      interestChannel = supabase.channel(INTEREST.channel)
+        .on("broadcast", { event: INTEREST.event },
+          () => { void refreshInterest(supabase); })
+        .subscribe();
+      await refreshInterest(supabase);
+    }
+    render(activeCategory);
   })
   .catch(() => {});

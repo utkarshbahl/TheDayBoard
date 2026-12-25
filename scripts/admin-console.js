@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-splitnudge388";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-splitnudge388";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-splitnudge388";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-clubsinterest389";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-clubsinterest389";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-clubsinterest389";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-splitnudge388";
+} from "./site-sections.js?v=20261225-clubsinterest389";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-splitnudge388";
-import "./brand.js?v=20261225-splitnudge388";
-import "./ui-polish.js?v=20261225-splitnudge388";
-import "./traffic.js?v=20261225-splitnudge388";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, SPLIT_SHARE, SPLIT_NUDGE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-splitnudge388";
-import { fetchAllRows } from "./helpers.js?v=20261225-splitnudge388";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-splitnudge388";
+} from "./profile-utils.js?v=20261225-clubsinterest389";
+import "./brand.js?v=20261225-clubsinterest389";
+import "./ui-polish.js?v=20261225-clubsinterest389";
+import "./traffic.js?v=20261225-clubsinterest389";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-clubsinterest389";
+import { fetchAllRows } from "./helpers.js?v=20261225-clubsinterest389";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-clubsinterest389";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -2108,7 +2108,7 @@ async function loadJamAdmin(refresh = false) {
   list.dataset.loaded = "true";
 }
 
-// --- Clubs share control ---
+// --- Clubs share + interest control ---
 
 function createClubsPanel() {
   if (byId("clubsAdminPanel")) return byId("clubsAdminPanel");
@@ -2119,11 +2119,14 @@ function createClubsPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">CLUB DIRECTORY</p>
       <h2>Clubs control</h2>
-      <p>Share-link button on each club card; shared links open the Clubs page scrolled to that club.</p>
+      <p>Share-link button and I\u2019m interested toggle with live count on each club card; shared links open the Clubs page scrolled to that club.</p>
     </div>
     <label class="settings-toggle-card"><input id="clubsShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="clubsShareSetting">${CLUBS_SHARE.adminToggleLabel}</button><span><strong>${CLUBS_SHARE.adminToggleTitle}</strong><small>${CLUBS_SHARE.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="clubsShareStatus" role="status"></p>
     <div id="clubsShareStats"></div>
+    <label class="settings-toggle-card"><input id="clubsInterestSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="clubsInterestSetting">${CLUBS_INTEREST.adminToggleLabel}</button><span><strong>${CLUBS_INTEREST.adminToggleTitle}</strong><small>${CLUBS_INTEREST.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="clubsInterestStatus" role="status"></p>
+    <div id="clubsInterestStats"></div>
   `;
   byId("analyticsPanel").append(panel);
   bindToggleButtons(panel);
@@ -2138,14 +2141,28 @@ function createClubsPanel() {
         : CLUBS_SHARE.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
+  byId("clubsInterestSetting").addEventListener("change", async (event) => {
+    const status = byId("clubsInterestStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.clubsInterestEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? CLUBS_INTEREST.adminSaveFailed
+      : event.target.checked
+        ? CLUBS_INTEREST.adminOn
+        : CLUBS_INTEREST.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   return panel;
 }
 
 async function loadClubsAdmin() {
-  const [shareSetting, shareStats] = await Promise.all([
+  const [shareSetting, shareStats, interestSetting, interestStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.clubsShareEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminClubsShareStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.clubsInterestEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminClubsInterestStats),
   ]);
   const shareToggle = byId("clubsShareSetting");
   if (shareToggle && !shareSetting.error) {
@@ -2157,6 +2174,17 @@ async function loadClubsAdmin() {
     shareStatsBox.innerHTML = statCards(
       CLUBS_SHARE.adminStats.map(
         ([key, label]) => [label, shareStats.data?.[key] ?? 0]));
+  }
+  const interestToggle = byId("clubsInterestSetting");
+  if (interestToggle && !interestSetting.error) {
+    interestToggle.checked = interestSetting.data?.value !== "false";
+    syncToggleButtons(byId("clubsAdminPanel"));
+  }
+  const interestStatsBox = byId("clubsInterestStats");
+  if (interestStatsBox) {
+    interestStatsBox.innerHTML = statCards(
+      CLUBS_INTEREST.adminStats.map(
+        ([key, label]) => [label, interestStats.data?.[key] ?? 0]));
   }
 }
 

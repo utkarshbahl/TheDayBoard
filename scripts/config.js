@@ -20,6 +20,7 @@ export const TABLES = {
   lifetimeStatCounters: "lifetime_stat_counters",
   lostFoundItems: "lost_found_items",
   lostFoundWatches: "lost_found_watches",
+  clubInterests: "club_interests",
   academicDates: "academic_dates",
   laundryStatus: "laundry_status",
   splitExpenses: "split_expenses",
@@ -69,6 +70,8 @@ export const RPCS = {
   adminLaundryShareStats: "admin_laundry_share_stats",
   recordClubsShare: "record_clubs_share",
   adminClubsShareStats: "admin_clubs_share_stats",
+  clubInterestCounts: "club_interest_counts",
+  adminClubsInterestStats: "admin_clubs_interest_stats",
   recordSplitShare: "record_split_share",
   adminSplitShareStats: "admin_split_share_stats",
   sendSplitNudge: "send_split_nudge",
@@ -298,6 +301,7 @@ export const SITE_SETTING_KEYS = {
   busScheduleData: "bus_schedule_data",
   busShareEnabled: "bus_share_enabled",
   clubsShareEnabled: "clubs_share_enabled",
+  clubsInterestEnabled: "clubs_interest_enabled",
   curriculumData: "curriculum_data",
   datesCalendarDownloadEnabled: "dates_calendar_download_enabled",
   defaultTheme: "default_theme",
@@ -1589,6 +1593,39 @@ export const CLUBS_SHARE = {
   ],
 };
 
+// Clubs "I'm interested": plain-text toggle per club card for
+// signed-in users (signed-out see only the count, never a sign-in
+// prompt), with a live per-club count from club_interest_counts().
+// Rows are own-only; counts never expose who is interested. Copy
+// lives here, visuals in styles/styles.css (.club-interest-btn,
+// shared with .club-share-btn). Admin toggle key is
+// SITE_SETTING_KEYS.clubsInterestEnabled (default on); off hides
+// the toggle and count and blocks new marks (removing still works
+// server-side, but the button is hidden).
+export const CLUBS_INTEREST = {
+  buttonLabel: "I\u2019m interested",
+  activeLabel: "Interested \u2713",
+  busyLabel: "Saving\u2026",
+  failedLabel: "Could not save",
+  countLabel: "{count} interested",
+  countOneLabel: "1 interested",
+  feedbackMs: 2500,
+  channel: "clubs-interest-live",
+  event: "changed",
+  adminToggleLabel: "Club interest",
+  adminToggleTitle: "Club interest toggle",
+  adminToggleDetail: "I\u2019m interested toggle and live count on each club card for signed-in users; off hides both and blocks new marks.",
+  adminOn: "Club interest on.",
+  adminOff: "Club interest off.",
+  adminSaveFailed: "Club interest setting could not save. Try again.",
+  adminStats: [
+    ["clubsInterestTotal", "Interest marked"],
+    ["clubsInterestToday", "Interest marked today"],
+    ["clubsInterestedNow", "Interested now"],
+    ["clubsWithInterest", "Clubs with interest"],
+  ],
+};
+
 // Split & Spend "Share settle-up summary": share-sheet/copy text of
 // who owes whom from the Balances list. Copy lives here, visuals in
 // styles/styles.css (.split-share-btn, shared with .club-share-btn).
@@ -1650,5 +1687,5 @@ export const SPLIT_NUDGE = {
 };
 
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, SPLIT_SHARE, SPLIT_NUDGE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

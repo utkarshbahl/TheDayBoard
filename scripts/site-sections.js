@@ -47,7 +47,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Placements", description: "Follow live Batch 2027 placement updates." },
   },
   {
-    id: "clubs", publicSection: true, searchKind: "Community", path: "/clubs", title: "Campus clubs", about: "Every campus club and society, what they do and how to join. Share any club with a link that opens straight to it.", trackTraffic: true,
+    id: "clubs", publicSection: true, searchKind: "Community", path: "/clubs", title: "Campus clubs", about: "Every campus club and society, what they do and how to join. Tap I\u2019m interested on a club to show it and see how many others are, or share any club with a link that opens straight to it.", trackTraffic: true,
     visibilityKey: "clubs", visibilityControl: true,
     navigation: { path: "/clubs", label: "Clubs", iconPath: "M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-3 3-5 6-5s6 2 6 5M16 4a4 4 0 0 1 0 7M22 21c0-3-2-4-4-5", orderable: true },
     homeCard: { title: "Campus Clubs", description: "Find a community to join." },
