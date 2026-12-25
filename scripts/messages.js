@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-closefriends399";
-import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-closefriends399";
-import { TABLES, TIMEOUTS, MESSAGES, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-closefriends399";
-import { ensureUsername } from "./username-gate.js?v=20261225-closefriends399";
-import { initMessageCalls } from "./message-calls.js?v=20261225-closefriends399";
-import { debounce, fetchAllRows } from "./helpers.js?v=20261225-closefriends399";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-jaminchat400";
+import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-jaminchat400";
+import { TABLES, TIMEOUTS, MESSAGES, LISTENING, CALLS, PRESENCE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-jaminchat400";
+import { ensureUsername } from "./username-gate.js?v=20261225-jaminchat400";
+import { initMessageCalls } from "./message-calls.js?v=20261225-jaminchat400";
+import { debounce, fetchAllRows } from "./helpers.js?v=20261225-jaminchat400";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -42,6 +42,7 @@ if (list) {
   const groupMembersBar = document.querySelector("#groupMembersBar");
   const groupMembersButton = document.querySelector("#groupMembersButton");
   const groupLeaveButton = document.querySelector("#groupLeaveButton");
+  const jamInChatButton = document.querySelector("#jamInChatButton");
   const attachmentInput = document.querySelector("#messageAttachment");
   const attachmentName = document.querySelector("#attachmentName");
   let renderedConversationId = null;
@@ -91,6 +92,7 @@ if (list) {
   let groupMembers = [];
   let groupMembersFor = null;
   let groupPanelOpen = false;
+  let jamInChatBusy = false;
   const isGroup = (conversation) => conversation?.kind === "group";
   const conversationLabel = (conversation) => (isGroup(conversation)
     ? (conversation.group_name || conversation.display_name || MESSAGES.groups.labels.newGroup)
@@ -175,6 +177,7 @@ if (list) {
     if (attachmentInput) attachmentInput.disabled = !hasConversation || !canSendMessages || sendInProgress || messageFeatures.attachments === false;
     const submit = form.querySelector("button[type='submit']");
     submit.disabled = !hasConversation || !canSendMessages || sendInProgress || (!body.value.trim() && !selectedAttachments.length);
+    if (jamInChatButton) jamInChatButton.disabled = !hasConversation || jamInChatBusy;
   };
   const photoViewer = document.createElement("dialog");
   photoViewer.className = "photo-viewer";
@@ -414,6 +417,14 @@ if (list) {
       if (newGroupToggle.hidden && groupCreatePanel) groupCreatePanel.hidden = true;
     }
     syncGroupControls();
+    if (jamInChatButton) {
+      jamInChatButton.textContent = MESSAGES.jamInChat.labels.start;
+      jamInChatButton.hidden = messageFeatures.jamInChat === false;
+      jamInChatButton.disabled = !currentId || jamInChatBusy;
+    }
+    if (settingsButton && messageFeatures.jamInChat !== false) {
+      settingsButton.hidden = false;
+    }
   };
   conversationSearch?.addEventListener("input", applyConversationFilters);
   conversationFilter?.addEventListener("change", applyConversationFilters);
@@ -580,6 +591,42 @@ if (list) {
     renderGroupPanel();
   });
   groupLeaveButton?.addEventListener("click", () => { closeSettingsMenu(); void leaveCurrentGroup(); });
+  // Jam in chat (MESSAGES.jamInChat): the server creates/reuses the
+  // host's one Jam room and posts the Join Jam message in this chat;
+  // the reply status is shown honestly (created / already hosting /
+  // already in another room / off).
+  jamInChatButton?.addEventListener("click", async () => {
+    closeSettingsMenu();
+    const labels = MESSAGES.jamInChat.labels;
+    if (!currentId || jamInChatBusy) return;
+    if (messageFeatures.jamInChat === false) { status.textContent = labels.off; return; }
+    jamInChatBusy = true;
+    if (jamInChatButton) { jamInChatButton.disabled = true; jamInChatButton.textContent = labels.starting; }
+    status.textContent = labels.starting;
+    const conversationId = currentId;
+    try {
+      const { data, error } = await supabase.rpc(RPCS.startJamInChat,
+        { p_conversation_id: conversationId });
+      if (error) throw error;
+      const fill = (text) => text.replace("{code}", data?.code || "");
+      if (data?.status === "created") status.textContent = fill(labels.created);
+      else if (data?.status === "already_hosting") status.textContent = fill(labels.alreadyHosting);
+      else if (data?.status === "already_posted") status.textContent = fill(labels.alreadyPosted);
+      else if (data?.status === "in_other_room") status.textContent = fill(labels.inOtherRoom);
+      else if (data?.status === "disabled") status.textContent = labels.off;
+      else status.textContent = labels.failed;
+      if (data?.messageId) {
+        void sendPushEvent(supabase, { action: "message", messageId: data.messageId });
+        if (currentId === conversationId) await renderThread();
+        void loadConversations(false);
+      }
+    } catch {
+      status.textContent = labels.failed;
+    } finally {
+      jamInChatBusy = false;
+      syncFeatureControls();
+    }
+  });
   const renderGroupCreatePanel = () => {
     if (!groupCreatePanel) return;
     const labels = MESSAGES.groups.labels;
@@ -1464,6 +1511,28 @@ if (list) {
     meta.className = "message-meta";
     meta.append(time);
     article.append(text);
+    // Jam room link in a message (started from this chat or an
+    // invite): one-tap plain-text Join under the message, using the
+    // existing room link. Label is honest about your own room /
+    // already being in it (this tab's saved room).
+    if (!message.deleted_at && messageFeatures.jamInChat !== false) {
+      const jamMatch = String(message.body || "").match(
+        new RegExp(LISTENING.jamInChat.roomLinkPattern));
+      if (jamMatch) {
+        const code = jamMatch[1];
+        let savedCode = null;
+        try { savedCode = sessionStorage.getItem(STORAGE_KEYS.jamRoom); } catch {}
+        const join = document.createElement("a");
+        join.className = "pinned-jump";
+        join.href = LISTENING.jamInChat.joinPath.replace("{code}", code);
+        join.textContent = savedCode === code
+          ? MESSAGES.jamInChat.labels.inThisRoom
+          : message.sender_id === session.user.id
+            ? MESSAGES.jamInChat.labels.openOwn
+            : MESSAGES.jamInChat.labels.join;
+        article.append(join);
+      }
+    }
     const messageAttachments = message.attachments?.length
       ? message.attachments
       : (message.attachment_path ? [{ attachment_path: message.attachment_path, attachment_name: message.attachment_name, attachment_type: message.attachment_type }] : []);
@@ -2129,7 +2198,7 @@ if (list) {
   if (!session) {
     status.textContent = "Loading…"; // nav guard handles signed-out -> /signin
   } else {
-    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled, SITE_SETTING_KEYS.privateMessageReactionsEnabled, SITE_SETTING_KEYS.privateMessagePinnedEnabled, SITE_SETTING_KEYS.privateMessageThreadSearchEnabled, SITE_SETTING_KEYS.privateMessageStarredEnabled, SITE_SETTING_KEYS.privateMessageForwardEnabled, SITE_SETTING_KEYS.privateMessageGroupsEnabled, SITE_SETTING_KEYS.privateMessageDraftsEnabled]);
+    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled, SITE_SETTING_KEYS.privateMessageReactionsEnabled, SITE_SETTING_KEYS.privateMessagePinnedEnabled, SITE_SETTING_KEYS.privateMessageThreadSearchEnabled, SITE_SETTING_KEYS.privateMessageStarredEnabled, SITE_SETTING_KEYS.privateMessageForwardEnabled, SITE_SETTING_KEYS.privateMessageGroupsEnabled, SITE_SETTING_KEYS.privateMessageDraftsEnabled, SITE_SETTING_KEYS.jamInChatEnabled]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
     const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
     messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || MESSAGES.defaults.retentionDays);
@@ -2157,6 +2226,8 @@ if (list) {
       forward: messageSettings.private_message_forward_enabled !== "false",
       groups: messageSettings.private_message_groups_enabled !== "false",
       drafts: messageSettings.private_message_drafts_enabled !== "false",
+      jamInChat: messageSettings.jam_in_chat_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
     };
     attachmentUrlTtlSeconds = Math.max(MESSAGES.defaults.attachmentUrlTtlMinSeconds, Math.min(MESSAGES.defaults.attachmentUrlTtlMaxSeconds, Number(messageSettings.private_message_attachment_url_ttl_seconds) || MESSAGES.defaults.attachmentUrlTtlSeconds));
     const maxAttachmentBytes = Number(messageSettings.private_message_attachment_max_bytes) || MESSAGES.defaults.attachmentMaxBytes;

@@ -1,4 +1,4 @@
-import { EXTERNAL_URLS, TIMEOUTS } from "./config.js";
+import { EXTERNAL_URLS, TIMEOUTS, LIVE } from "./config.js";
 const API = EXTERNAL_URLS.placementsApi;
 const byId = (id) => document.getElementById(id);
 const escapeHtml = (value) => String(value ?? "\u2014").replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
@@ -24,7 +24,14 @@ function renderPlacements() {
   list.innerHTML = visible.map((item) => `<article class="placement-record"><div class="placement-company"><strong>${escapeHtml(item.companyName)}</strong><span>${escapeHtml(item.role)}</span></div><div class="placement-field"><span>TYPE / BRANCHES</span><b>${escapeHtml(item.type)} \u00b7 ${escapeHtml((item.eligibleBranches || []).join(", ") || "All")}</b></div><div class="placement-field"><span>CTC</span><b>${formatLpa(item.ctc)}</b></div><div class="placement-field"><span>STIPEND</span><b>${formatStipend(item.stipend)}</b></div><div><span class="placement-status ${item.status === "Completed" ? "is-completed" : ""}">${escapeHtml(item.status)}</span></div></article>`).join("");
 }
 
-async function loadPlacements() {
+let placementsInFlight = null;
+function loadPlacements() {
+  if (placementsInFlight) return placementsInFlight;
+  placementsInFlight = loadPlacementsNow()
+    .finally(() => { placementsInFlight = null; });
+  return placementsInFlight;
+}
+async function loadPlacementsNow() {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), TIMEOUTS.placementsRequestMs);
   try {
@@ -45,4 +52,12 @@ async function loadPlacements() {
 }
 
 ["placementSearch", "placementStatus", "placementBranch"].forEach((id) => byId(id).addEventListener(id === "placementSearch" ? "input" : "change", renderPlacements));
-loadPlacements();
+void loadPlacements();
+// Live audit (v400): refresh on the central interval + when the
+// tab returns, deduped above, instead of one read per visit.
+window.setInterval(() => {
+  if (!document.hidden) void loadPlacements();
+}, LIVE.placementsRefreshMs);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") void loadPlacements();
+});

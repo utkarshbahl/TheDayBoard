@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-closefriends399";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-closefriends399";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-closefriends399";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-jaminchat400";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-jaminchat400";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-jaminchat400";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-closefriends399";
+} from "./site-sections.js?v=20261225-jaminchat400";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-closefriends399";
-import "./brand.js?v=20261225-closefriends399";
-import "./ui-polish.js?v=20261225-closefriends399";
-import "./traffic.js?v=20261225-closefriends399";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, PEOPLE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-closefriends399";
-import { fetchAllRows } from "./helpers.js?v=20261225-closefriends399";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-closefriends399";
+} from "./profile-utils.js?v=20261225-jaminchat400";
+import "./brand.js?v=20261225-jaminchat400";
+import "./ui-polish.js?v=20261225-jaminchat400";
+import "./traffic.js?v=20261225-jaminchat400";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, PEOPLE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, CODING, LIVE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-jaminchat400";
+import { fetchAllRows } from "./helpers.js?v=20261225-jaminchat400";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-jaminchat400";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -463,6 +463,9 @@ const FEATURE_PANELS = [
   { id: "home", label: "Home Page", blurb: "Home dashboard and first-visit experience.", toggles: [
     ["home_dashboard_enabled", "Campus dashboard", "Show the live meal / bus / laundry dashboard on Home."],
   ]},
+  { id: "coding", label: "Coding leaderboard", blurb: "Campus Codeforces and LeetCode board.", toggles: [
+    [SITE_SETTING_KEYS.codingCompareEnabled, CODING.compare.labels.adminTitle, CODING.compare.labels.adminDetail],
+  ]},
 ];
 
 function createFeaturePanels() {
@@ -486,6 +489,11 @@ function createFeaturePanels() {
       <div class="settings-toggle-grid">
         ${config.toggles.map(([key, label, detail]) => toggleRow(key, label, detail)).join("")}
       </div>`;
+    if (config.id === "coding") {
+      const stats = document.createElement("div");
+      stats.id = "codingCompareStats";
+      panel.append(stats);
+    }
     if (config.id === "split") {
       const danger = document.createElement("div");
       danger.className = "settings-toggle-card split-reset-card";
@@ -572,6 +580,13 @@ async function loadFeaturePanel(id) {
           button.setAttribute("aria-pressed", String(input.checked));
         }
       });
+    }
+    if (id === "coding") {
+      const host = byId("codingCompareStats");
+      const stats = await supabase.rpc(RPCS.adminCodingCompareStats);
+      if (host) host.innerHTML = stats.error || !stats.data ? ""
+        : statCards(CODING.compare.adminStats.map(([key, label]) =>
+            [label, stats.data[key] ?? 0]));
     }
   } catch (error) {
     if (message) message.textContent = error.message;
@@ -1997,6 +2012,8 @@ function createJamPanel() {
     <p class="listen-status" id="jamQueuePlayNextStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamPlaylistsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamPlaylistsSetting">${LISTENING.playlists.labels.adminToggle}</button><span><strong>${LISTENING.playlists.labels.adminTitle}</strong><small>${LISTENING.playlists.labels.adminDetail}</small></span></label>
     <p class="listen-status" id="jamPlaylistsStatus" role="status"></p>
+    <label class="settings-toggle-card"><input id="jamInChatSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamInChatSetting">${MESSAGES.jamInChat.labels.adminToggle}</button><span><strong>${MESSAGES.jamInChat.labels.adminTitle}</strong><small>${MESSAGES.jamInChat.labels.adminDetail}</small></span></label>
+    <p class="listen-status" id="jamInChatStatus" role="status"></p>
     <div class="admin-data-actions">
       <button type="button" id="refreshJamAdmin">Refresh</button>
     </div>
@@ -2035,6 +2052,7 @@ function createJamPanel() {
     ["jamMyHistorySetting", "jamMyHistoryStatus", SITE_SETTING_KEYS.jamMyHistoryEnabled, "My history"],
     ["jamQueuePlayNextSetting", "jamQueuePlayNextStatus", SITE_SETTING_KEYS.jamQueuePlayNextEnabled, "Play next"],
     ["jamPlaylistsSetting", "jamPlaylistsStatus", SITE_SETTING_KEYS.jamPlaylistsEnabled, "Playlists"],
+    ["jamInChatSetting", "jamInChatStatus", SITE_SETTING_KEYS.jamInChatEnabled, MESSAGES.jamInChat.labels.adminToggle],
   ]) {
     byId(id).addEventListener("change", async (event) => {
       const status = byId(statusId);
@@ -2067,7 +2085,7 @@ async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");
   const summary = byId("jamStatsSummary");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
-  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, liveRoomsResult, lyricsResult, upgradeStats, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, myHistoryResult, myHistoryStats, playNextResult, playNextStats, playlistsResult, playlistStats] = await Promise.all([
+  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, liveRoomsResult, lyricsResult, upgradeStats, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, myHistoryResult, myHistoryStats, playNextResult, playNextStats, playlistsResult, playlistStats, jamInChatResult, jamInChatStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminJamRooms).range(from, to)),
     supabase.rpc(RPCS.adminJamStats),
     supabase.from(TABLES.siteSettings).select("value")
@@ -2103,6 +2121,9 @@ async function loadJamAdmin(refresh = false) {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.jamPlaylistsEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminJamPlaylistStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.jamInChatEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminJamInChatStats),
   ]);
   for (const [id, result] of [["jamLiveRoomsSetting", liveRoomsResult], ["jamLyricsSetting", lyricsResult],
     ["jamQueueVotingSetting", queueVotingResult], ["jamQueueDragSetting", queueDragResult],
@@ -2110,7 +2131,8 @@ async function loadJamAdmin(refresh = false) {
     ["jamSleepTimerSetting", sleepTimerResult],
     ["jamMyHistorySetting", myHistoryResult],
     ["jamQueuePlayNextSetting", playNextResult],
-    ["jamPlaylistsSetting", playlistsResult]]) {
+    ["jamPlaylistsSetting", playlistsResult],
+    ["jamInChatSetting", jamInChatResult]]) {
     const toggle = byId(id);
     if (toggle && !result.error) toggle.checked = result.data?.value !== "false";
   }
@@ -2176,6 +2198,8 @@ async function loadJamAdmin(refresh = false) {
       ["Rooms with Play next", playNextStats.data?.roomsWithPlayNextNow ?? 0],
       ...LISTENING.playlists.adminStats.map(([key, label]) =>
         [label, playlistStats.data?.[key] ?? 0]),
+      ...MESSAGES.jamInChat.adminStats.map(([key, label]) =>
+        [label, jamInChatStats.data?.[key] ?? 0]),
     ])}
     <h3 class="admin-subheading">Top tracks</h3>
     <div class="admin-chip-row">${(stats.top_tracks ?? []).map((row) =>
@@ -3874,9 +3898,43 @@ async function loadSigninAdmin() {
     + statCards(AUTH.adminStats.map(([key, label]) => [label, counters[key] ?? 0]));
 }
 
+
+// Live audit (v400): message-rule stats refresh every time the
+// section is opened (and in parallel), instead of freezing at
+// first load. Form fields are not touched, so unsaved edits stay.
+let messageSettingStatsInFlight = null;
+function loadMessageSettingStats() {
+  if (messageSettingStatsInFlight) return messageSettingStatsInFlight;
+  messageSettingStatsInFlight = (async () => {
+    const jobs = [
+      [RPCS.adminMessageReactionPinStats, "messageReactionPinStats", MESSAGES.adminStats],
+      [RPCS.adminMessageThreadSearchStats, "messageThreadSearchStats", MESSAGES.threadSearch.adminStats],
+      [RPCS.adminMessageStarredStats, "messageStarredStats", MESSAGES.starred.adminStats],
+      [RPCS.adminMessageForwardStats, "messageForwardStats", MESSAGES.forward.adminStats],
+      [RPCS.adminMessageDraftStats, "messageDraftStats", MESSAGES.drafts.adminStats],
+      [RPCS.adminMessageGroupStats, "messageGroupStats", MESSAGES.groups.adminStats],
+    ];
+    const results = await Promise.all(jobs.map(([rpc]) => supabase.rpc(rpc)));
+    jobs.forEach(([, hostId, adminStats], index) => {
+      const host = byId(hostId);
+      const result = results[index];
+      if (host) {
+        host.innerHTML = result.error || !result.data ? ""
+          : statCards(adminStats.map(([key, label]) =>
+              [label, result.data[key] ?? 0]));
+      }
+    });
+  })().finally(() => { messageSettingStatsInFlight = null; });
+  return messageSettingStatsInFlight;
+}
+
 async function loadSettings() {
   const nameInput = byId("siteNameSetting");
-  if (!nameInput || nameInput.dataset.loaded === "true") return;
+  if (!nameInput) return;
+  if (nameInput.dataset.loaded === "true") {
+    await loadMessageSettingStats();
+    return;
+  }
   const { data, error } = await supabase
     .from(TABLES.siteSettings)
     .select("key,value")
@@ -3965,48 +4023,7 @@ async function loadSettings() {
   syncToggleButtons(byId("settingsAdminPanel"));
   updateAnnouncementPreview();
   nameInput.dataset.loaded = "true";
-  const reactionPinStats = await supabase.rpc(RPCS.adminMessageReactionPinStats);
-  const reactionPinHost = byId("messageReactionPinStats");
-  if (reactionPinHost) {
-    reactionPinHost.innerHTML = reactionPinStats.error || !reactionPinStats.data
-      ? ""
-      : statCards(MESSAGES.adminStats.map(([key, label]) => [label, reactionPinStats.data[key] ?? 0]));
-  }
-  const threadSearchStats = await supabase.rpc(RPCS.adminMessageThreadSearchStats);
-  const threadSearchHost = byId("messageThreadSearchStats");
-  if (threadSearchHost) {
-    threadSearchHost.innerHTML = threadSearchStats.error || !threadSearchStats.data
-      ? ""
-      : statCards(MESSAGES.threadSearch.adminStats.map(([key, label]) => [label, threadSearchStats.data[key] ?? 0]));
-  }
-  const starredStats = await supabase.rpc(RPCS.adminMessageStarredStats);
-  const starredHost = byId("messageStarredStats");
-  if (starredHost) {
-    starredHost.innerHTML = starredStats.error || !starredStats.data
-      ? ""
-      : statCards(MESSAGES.starred.adminStats.map(([key, label]) => [label, starredStats.data[key] ?? 0]));
-  }
-  const forwardStats = await supabase.rpc(RPCS.adminMessageForwardStats);
-  const forwardHost = byId("messageForwardStats");
-  if (forwardHost) {
-    forwardHost.innerHTML = forwardStats.error || !forwardStats.data
-      ? ""
-      : statCards(MESSAGES.forward.adminStats.map(([key, label]) => [label, forwardStats.data[key] ?? 0]));
-  }
-  const draftStats = await supabase.rpc(RPCS.adminMessageDraftStats);
-  const draftHost = byId("messageDraftStats");
-  if (draftHost) {
-    draftHost.innerHTML = draftStats.error || !draftStats.data
-      ? ""
-      : statCards(MESSAGES.drafts.adminStats.map(([key, label]) => [label, draftStats.data[key] ?? 0]));
-  }
-  const groupStats = await supabase.rpc(RPCS.adminMessageGroupStats);
-  const groupHost = byId("messageGroupStats");
-  if (groupHost) {
-    groupHost.innerHTML = groupStats.error || !groupStats.data
-      ? ""
-      : statCards(MESSAGES.groups.adminStats.map(([key, label]) => [label, groupStats.data[key] ?? 0]));
-  }
+  await loadMessageSettingStats();
   void runHealthCheck();
 }
 

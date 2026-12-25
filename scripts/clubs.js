@@ -177,5 +177,13 @@ void loadSupabase()
       await refreshInterest(supabase);
     }
     render(activeCategory);
+    // Live audit (v400): own interest state refreshes when the tab
+    // returns, so a change on another device shows without reload.
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible"
+        && interestEnabled && interestUserId) {
+        void refreshInterest(supabase);
+      }
+    });
   })
   .catch(() => {});

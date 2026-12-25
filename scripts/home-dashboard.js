@@ -1,7 +1,7 @@
 import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
 import { watchTables } from "./live-updates.js";
-import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE } from "./config.js";
+import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE, LIVE } from "./config.js";
 
 const MESS_CACHE_KEY = STORAGE_KEYS.messMenuCache;
 const BUS_CACHE_KEY = STORAGE_KEYS.busScheduleCache;
@@ -77,7 +77,20 @@ if (dashboard) {
     ].filter(Boolean).join(" · ");
   }
 
-  async function loadMeal() {
+  // Live audit (v400): cards re-render on a central tick so the
+  // next meal / next bus never sits stale while Home stays open,
+  // and loaders dedupe so realtime + tick + visibility cannot
+  // stack duplicate requests.
+  let lastMealData = null;
+  let lastBusSchedule = null;
+  let mealInFlight = null;
+  let busInFlight = null;
+  function loadMeal() {
+    if (mealInFlight) return mealInFlight;
+    mealInFlight = loadMealNow().finally(() => { mealInFlight = null; });
+    return mealInFlight;
+  }
+  async function loadMealNow() {
     if (!mealTarget) return;
     let data = DEFAULT_MESS_MENU;
     try {
@@ -86,14 +99,16 @@ if (dashboard) {
     } catch (error) {
       console.warn("Saved offline meal details could not be read.", error);
     }
+    lastMealData = data;
     updateMeal(data);
-    import("./supabase.js")
+    await import("./supabase.js")
       .then(({ supabase }) => supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.messMenuData).maybeSingle())
       .then(({ data: setting, error }) => {
         if (error) throw error;
         if (!setting?.value) return;
         const savedMenu = JSON.parse(setting.value);
         if (!isValidMessMenuData(savedMenu)) throw new Error("Saved mess menu has an invalid format.");
+        lastMealData = savedMenu;
         updateMeal(savedMenu);
         try {
           localStorage.setItem(MESS_CACHE_KEY, JSON.stringify(savedMenu));
@@ -132,7 +147,12 @@ if (dashboard) {
     busDetail.textContent = `To ${next.to} \u00b7 ${formatTime(next.time)}`;
   }
 
-  async function loadBus() {
+  function loadBus() {
+    if (busInFlight) return busInFlight;
+    busInFlight = loadBusNow().finally(() => { busInFlight = null; });
+    return busInFlight;
+  }
+  async function loadBusNow() {
     if (!busTarget || !busDetail) return;
     let schedule = DEFAULT_BUS_SCHEDULE;
     try {
@@ -141,14 +161,16 @@ if (dashboard) {
     } catch (error) {
       console.warn("Saved offline bus schedule could not be read.", error);
     }
+    lastBusSchedule = schedule;
     renderBus(schedule);
-    import("./supabase.js")
+    await import("./supabase.js")
       .then(({ supabase }) => supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.busScheduleData).maybeSingle())
       .then(({ data: setting, error }) => {
         if (error) throw error;
         if (!setting?.value) return;
         const saved = JSON.parse(setting.value);
         if (!isValidBusSchedule(saved)) throw new Error("Saved bus schedule has an invalid format.");
+        lastBusSchedule = saved;
         renderBus(saved);
         try {
           localStorage.setItem(BUS_CACHE_KEY, JSON.stringify(saved));
@@ -159,19 +181,27 @@ if (dashboard) {
       .catch((error) => console.warn("Live bus schedule could not be loaded; showing the built-in schedule.", error));
   }
 
-  async function readLaundryStatus() {
+  // Live laundry token: subscribe instead of one read, so the Home
+  // card moves the moment the token does (the Laundry page already
+  // subscribes via script.js; Home used to sit on its first read).
+  async function watchLaundryStatus(onToken, onError) {
     const [appModule, firestore] = await Promise.all([
       import(EXTERNAL_URLS.firebaseApp),
       import(EXTERNAL_URLS.firebaseFirestore),
     ]);
     const app = appModule.getApps().find((item) => item.name === "thedayboard-home")
       ?? appModule.initializeApp(FIREBASE.laundry, "thedayboard-home");
-    const snapshot = await firestore.getDoc(firestore.doc(firestore.getFirestore(app), "laundry", "status"));
-    const token = Number(snapshot.data()?.readyThrough);
-    if (!snapshot.exists() || !Number.isInteger(token) || token < 0) {
-      throw new Error("Laundry status is unavailable or invalid.");
-    }
-    return token;
+    return firestore.onSnapshot(
+      firestore.doc(firestore.getFirestore(app), "laundry", "status"),
+      (snapshot) => {
+        const token = Number(snapshot.data()?.readyThrough);
+        if (!snapshot.exists() || !Number.isInteger(token) || token < 0) {
+          onError(new Error("Laundry status is unavailable or invalid."));
+          return;
+        }
+        onToken(token);
+      },
+      onError);
   }
 
   function renderLaundry(token, saved = false) {
@@ -261,17 +291,20 @@ if (dashboard) {
         return;
       }
 
-      readLaundryStatus()
-        .then((token) => {
+      watchLaundryStatus((token) => {
           renderLaundry(token);
           observer.disconnect();
           window.clearTimeout(timeout);
           finish();
-        })
-        .catch((error) => {
+        }, (error) => {
           console.warn("Live laundry status could not be loaded.", error);
           observer.disconnect();
           window.clearTimeout(timeout);
+          if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
+          else renderLaundryUnavailable();
+          finish();
+        }).catch((error) => {
+          console.warn("Live laundry status could not be loaded.", error);
           if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
           else renderLaundryUnavailable();
           finish();
@@ -301,7 +334,13 @@ if (dashboard) {
     byId("weatherDetail").textContent =
       `${label} · feels ${Math.round(data.feels)}° · ${Math.round(data.humidity)}% · ${Math.round(data.wind)} km/h${saved ? " · saved" : ""}`;
   }
-  async function loadWeather() {
+  let weatherInFlight = null;
+  function loadWeather() {
+    if (weatherInFlight) return weatherInFlight;
+    weatherInFlight = loadWeatherNow().finally(() => { weatherInFlight = null; });
+    return weatherInFlight;
+  }
+  async function loadWeatherNow() {
     if (!byId("weatherIcon")) return;
     let cached = null;
     try { cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.weather) || "null"); } catch {}
@@ -334,6 +373,13 @@ if (dashboard) {
     }
   }
   void loadWeather();
+  // Central live tick: time-based cards + weather (cache-gated).
+  window.setInterval(() => {
+    if (document.hidden) return;
+    try { if (lastMealData) updateMeal(lastMealData); } catch {}
+    try { if (lastBusSchedule) renderBus(lastBusSchedule); } catch {}
+    void loadWeather();
+  }, LIVE.homeTickMs);
 
   void watchTables([TABLES.siteSettings], () => Promise.allSettled([loadMeal(), loadBus()]));
   import("./supabase.js").then(({ supabase }) =>

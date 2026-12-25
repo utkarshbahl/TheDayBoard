@@ -48,6 +48,7 @@ export const TABLES = {
   userPresence: "user_presence",
   closeFriends: "close_friends",
   gameStreakRecords: "game_streak_records",
+  jamChatRooms: "jam_chat_rooms",
 };
 // Supabase RPC names, storage buckets and realtime channel names —
 // single source of truth, same rule as TABLES above.
@@ -169,6 +170,11 @@ export const RPCS = {
   adminCloseFriendsStats: "admin_close_friends_stats",
   myGameStreak: "my_game_streak",
   adminGameStreakStats: "admin_game_streak_stats",
+  startJamInChat: "start_jam_in_chat",
+  recordJamChatJoin: "record_jam_chat_join",
+  adminJamInChatStats: "admin_jam_in_chat_stats",
+  recordCodingCompare: "record_coding_compare",
+  adminCodingCompareStats: "admin_coding_compare_stats",
   adminProfileStatusStats: "admin_profile_status_stats",
   adminUpgradeStats: "admin_upgrade_stats",
 };
@@ -359,6 +365,8 @@ export const SITE_SETTING_KEYS = {
   jamMyHistoryEnabled: "jam_my_history_enabled",
   jamQueuePlayNextEnabled: "jam_queue_play_next_enabled",
   jamPlaylistsEnabled: "jam_playlists_enabled",
+  jamInChatEnabled: "jam_in_chat_enabled",
+  codingCompareEnabled: "coding_compare_enabled",
   gamesMultiplayerEnabled: "games_multiplayer_enabled",
   gamesTournamentsEnabled: "games_tournaments_enabled",
   gamesRematchEnabled: "games_rematch_enabled",
@@ -529,7 +537,7 @@ export const WEATHER = {
   longitude: 75.92381,
   timezone: "Asia/Kolkata",
   apiUrl: "https://api.open-meteo.com/v1/forecast",
-  cacheMs: 30 * 60 * 1000,
+  cacheMs: 5 * 60 * 1000,
 };
 // The site's own origin is never hardcoded: auth redirects and
 // invite links must return to whichever host served the page
@@ -684,7 +692,7 @@ export const LISTENING = {
   },
   searchTimeoutMs: 4000,
   searchClientTimeoutMs: 15000,
-  searchCacheMs: 10 * 60 * 1000,
+  searchCacheMs: 5 * 60 * 1000,
   searchCacheMaxEntries: 100,
   searchRateLimit: 60,
   searchRateWindowMs: 60 * 1000,
@@ -972,6 +980,15 @@ export const LISTENING = {
     ],
   },
   hostTransferStaleMs: 5 * 60 * 1000,
+  // Jam rooms started from a Messages chat (MESSAGES.jamInChat copy):
+  // the join link is the existing room link, tagged from=chat so a
+  // join that started in a chat is counted once per person per day.
+  jamInChat: {
+    joinPath: "/listen?room={code}&from=chat",
+    roomLinkPattern: "\\/listen\\?room=(\\d{6})",
+    fromParam: "from",
+    fromValue: "chat",
+  },
 };
 
 // Games Corner settings.
@@ -1141,6 +1158,16 @@ export const TIMEOUTS = {
   splitSyncDebounceMs: 800, laundryUpdatedTickMs: 60000, clockTickMs: 60000,
   navStaggerMs: 45, navStaggerCapMs: 225,
 };
+// Live-data refresh (v400 audit): open pages must not sit on stale
+// values. Realtime is used where a table is published; these central
+// intervals cover time-based cards and sources with no realtime.
+// Every loader using them dedupes in-flight requests and pauses
+// while the tab is hidden, so nothing is hammered.
+export const LIVE = {
+  homeTickMs: 30 * 1000, // next meal/bus countdowns + weather check
+  placementsRefreshMs: 60 * 1000,
+  adminStatsRefreshMs: 30 * 1000,
+};
 export const PRESENCE = {
   heartbeatMs: 15 * 1000,
   onlineWindowMs: 60 * 1000,
@@ -1174,6 +1201,38 @@ export const CODING = {
   // Rank shows once per row: first column on desktop, inline next
   // to @username on mobile (styles/coding-leaderboard.css).
   rankPadLength: 2,
+  // Compare two people side by side by @username, reusing the live
+  // board values (profile-total solved counts included). Plain-text
+  // rows only; only a count is recorded for Admin.
+  compare: {
+    labels: {
+      title: "Compare",
+      pickFirst: "Pick @username",
+      pickSecond: "Pick @username",
+      versus: "vs",
+      clear: "Clear compare",
+      loading: "Loading live stats…",
+      unavailable: "Unavailable",
+      noProfile: "No profile",
+      pickBoth: "Pick two @usernames to compare side by side.",
+      samePerson: "Pick two different @usernames to compare.",
+      off: "Compare is currently turned off.",
+      adminToggle: "Coding compare",
+      adminTitle: "Compare two @usernames on Coding",
+      adminDetail: "Pick two people on the Coding leaderboard and see Codeforces and LeetCode rating and solved counts side by side, from the same live values as the board. Off hides compare; the board stays.",
+    },
+    rows: [
+      ["campus", "Campus rating"],
+      ["cfRating", "Codeforces rating"],
+      ["cfSolved", "Codeforces solved"],
+      ["lcRating", "LeetCode rating"],
+      ["lcSolved", "LeetCode solved"],
+    ],
+    adminStats: [
+      ["comparesTotal", "Coding compares"],
+      ["comparesToday", "Coding compares today"],
+    ],
+  },
 };
 export const LIMITS = {
   // Fetch page size only: lists page through EVERY row (fetchAllRows /
@@ -1349,6 +1408,42 @@ export const MESSAGES = {
     adminStats: [
       ["draftsSaved", "Message drafts saved"],
       ["draftsSavedToday", "Message drafts saved today"],
+    ],
+  },
+  // Jam in chat: start a Jam room from a direct/group thread
+  // (plain-text item in the thread settings menu). The room is the
+  // existing one-room-per-host Jam room; a plain message with the
+  // room link is posted in the chat and renders a one-tap Join Jam
+  // link under it. The message template mirrors the SQL in
+  // supabase-migration-jam-in-chat-coding-compare-20261225.sql —
+  // change both together.
+  jamInChat: {
+    messageTemplate: "Jam room started by @{username} — tap Join Jam to listen together: /listen?room={code}",
+    labels: {
+      start: "Start Jam",
+      starting: "Starting Jam…",
+      created: "Jam room {code} started — Join Jam link posted in this chat. Tap it to open your room.",
+      alreadyHosting: "You are already hosting Jam room {code} — Join Jam link posted in this chat again.",
+      alreadyPosted: "Jam room {code} link is already in this chat — tap Join Jam on that message.",
+      inOtherRoom: "You are already in Jam room {code}. Leave that room first, then start Jam here.",
+      join: "Join Jam",
+      openOwn: "Open your Jam room",
+      inThisRoom: "You are in this Jam · Open room",
+      off: "Jam in chat is currently turned off.",
+      failed: "Jam could not be started. Please try again.",
+      adminToggle: "Jam in chat",
+      adminTitle: "Start Jam from a chat",
+      adminDetail: "Start Jam in the thread settings of a direct or group chat posts a one-tap Join Jam link in that chat, using the host's one Jam room. Off hides Start Jam and blocks starting; existing rooms and links keep working.",
+    },
+    adminStats: [
+      ["jamChatStarted", "Jam rooms started from chat"],
+      ["jamChatStartedToday", "Started from chat today"],
+      ["jamChatInvites", "Join Jam links posted"],
+      ["jamChatInvitesToday", "Join Jam links today"],
+      ["jamChatJoins", "Joins from chat"],
+      ["jamChatJoinsToday", "Joins from chat today"],
+      ["jamChatActiveNow", "Chat Jam rooms live now"],
+      ["jamChatConversations", "Chats with Jam"],
     ],
   },
   labels: {

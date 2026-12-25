@@ -9,3 +9,13 @@
 
 .coding-rank{display:none}
 @media(max-width:700px){.coding-student-copy{display:flex;align-items:center;gap:var(--space-2)}.coding-rank{display:inline-block;min-width:var(--size-24);color:var(--accent);font:var(--weight-extrabold) var(--text-12) var(--font-mono);font-variant-numeric:tabular-nums}}
+
+/* Compare (CODING.compare): plain-text rows, existing tokens only. */
+.coding-compare{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:0 0 var(--space-3)}
+.coding-compare-title{font-weight:var(--weight-extrabold);color:var(--ink)}
+.coding-compare select{min-height:var(--size-38);padding:0 var(--space-2);border:var(--border-width) solid var(--line);border-radius:var(--radius-sm);background:var(--glass-fill);color:var(--ink);font:var(--weight-bold) var(--text-12) var(--font-sans)}
+.coding-compare button{min-height:var(--size-38);padding:0 var(--space-2);border:0;background:transparent;color:var(--accent);font:var(--weight-extrabold) var(--text-12) var(--font-sans);cursor:pointer}
+.coding-compare-result{flex-basis:100%;color:var(--muted);font-size:var(--text-base)}
+.coding-compare-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:var(--space-3);padding:var(--space-2) 0;border-bottom:var(--border-width) solid var(--line)}
+.coding-compare-row strong{color:var(--ink);overflow-wrap:anywhere}
+.coding-compare-row .is-ahead{color:var(--accent)}

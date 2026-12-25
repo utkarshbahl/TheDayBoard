@@ -1,11 +1,15 @@
 import { supabase } from "./supabase.js";
-import { CODING, EXTERNAL_URLS, RPCS, STORAGE_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-closefriends399";
-import { fetchAllRows } from "./helpers.js?v=20261225-closefriends399";
+import { CODING, EXTERNAL_URLS, RPCS, STORAGE_KEYS, TABLES, SITE_SETTING_KEYS } from "./config.js";
+import { ensureUsername } from "./username-gate.js?v=20261225-jaminchat400";
+import { fetchAllRows } from "./helpers.js?v=20261225-jaminchat400";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
 let profiles = [];
+let compareEnabled = true;
+let lastScores = new Map();
+let lastCampus = new Map();
+let compareCountedKey = "";
 const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const format = (value) => value == null || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString();
 
@@ -28,6 +32,7 @@ async function loadProfilesNow(force = false) {
     return;
   }
   rows.innerHTML = profiles.map((p) => `<tr data-user="${escapeHTML(p.user_id)}"><td>—</td><td class="coding-student"><span class="coding-student-copy${p.username ? " has-username" : ""}"><span class="coding-rank" aria-label="Rank pending">—</span><strong>${escapeHTML(p.display_name || (p.username ? `@${p.username}` : "Student"))}</strong>${p.display_name && p.username ? `<small>@${escapeHTML(p.username)}</small>` : ""}</span><button class="coding-detail-toggle" type="button" aria-expanded="false" aria-label="Show coding details for ${escapeHTML(p.display_name || p.username || "student")}">Details</button></td><td class="campus-rating">\u2014</td><td>${p.codeforces_handle ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.codeforcesProfile}${encodeURIComponent(p.codeforces_handle)}">${escapeHTML(p.codeforces_handle)}</a>` : "—"}<small class="cf-rating">Loading…</small></td><td class="cf-solved">—</td><td>${p.leetcode_username ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.leetcodeProfile}${encodeURIComponent(p.leetcode_username)}/">${escapeHTML(p.leetcode_username)}</a>` : "—"}<small class="lc-rating">Loading…</small></td><td class="lc-solved">—</td></tr>`).join("");
+  renderCompareOptions();
   boardStatus.textContent = CODING.labels.updating;
   void loadStats(profiles, force);
 }
@@ -62,6 +67,7 @@ function paint(person, score) {
   if (score.cfSolved != null) row.querySelector(".cf-solved").textContent = format(score.cfSolved);
   if (person.leetcode_username && score.lcLabel) row.querySelector(".lc-rating").textContent = score.lcLabel;
   if (score.lcSolved != null) row.querySelector(".lc-solved").textContent = format(score.lcSolved);
+  if (compareSelection()) renderCompare();
 }
 let statsInFlight = null;
 function loadStats(people, force = false) {
@@ -74,6 +80,7 @@ async function loadStatsNow(people, force = false) {
   boardStatus.textContent = CODING.labels.updating;
   const cache = readCache();
   const scores = new Map();
+  lastScores = scores;
   const fresh = (key) => !force && cache[key] && Date.now() - cache[key].at < CODING.statsCacheMs;
   for (const person of people) {
     const score = { cfRating: null, lcRating: null };
@@ -199,12 +206,102 @@ function rankPeople(people, scores) {
     const inlineRank = row.querySelector(".coding-rank");
     if (inlineRank) { inlineRank.textContent = rankLabel; inlineRank.setAttribute("aria-label", `Rank ${rank}`); }
     rows.append(row);
+    lastCampus.set(entry.person.user_id, entry.score);
     row.querySelector(".campus-rating").innerHTML = entry.score == null
       ? "Unranked"
       : `${entry.score.toFixed(1)}<small>${Object.values(percentiles).filter((map) => map.has(entry.person.user_id)).length} platform${Object.values(percentiles).filter((map) => map.has(entry.person.user_id)).length === 1 ? "" : "s"}</small>`;
   });
   boardStatus.textContent = CODING.labels.updating;
+  if (compareSelection()) renderCompare();
 }
+
+// Compare (CODING.compare): pick two @usernames, side-by-side plain
+// rows from the same live values as the board (no extra fetching).
+const compareEl = document.querySelector("#codingCompare");
+const compareFirst = document.querySelector("#codingCompareFirst");
+const compareSecond = document.querySelector("#codingCompareSecond");
+const compareClear = document.querySelector("#codingCompareClear");
+const compareResult = document.querySelector("#codingCompareResult");
+function compareSelection() {
+  if (!compareEnabled || !compareFirst?.value || !compareSecond?.value) return null;
+  if (compareFirst.value === compareSecond.value) return null;
+  return [compareFirst.value, compareSecond.value];
+}
+function renderCompareOptions() {
+  if (!compareEl) return;
+  const labels = CODING.compare.labels;
+  document.querySelector("#codingCompareTitle").textContent = labels.title;
+  document.querySelector("#codingCompareVersus").textContent = labels.versus;
+  compareClear.textContent = labels.clear;
+  const people = profiles.filter((person) => person.username);
+  const options = (placeholder) => `<option value="">${escapeHTML(placeholder)}</option>`
+    + people.map((person) => `<option value="${escapeHTML(person.user_id)}">@${escapeHTML(person.username)}</option>`).join("");
+  const keep = [compareFirst.value, compareSecond.value];
+  compareFirst.innerHTML = options(labels.pickFirst);
+  compareSecond.innerHTML = options(labels.pickSecond);
+  compareFirst.value = keep[0]; compareSecond.value = keep[1];
+  compareEl.hidden = !compareEnabled || people.length < 2;
+  renderCompare();
+}
+function compareValue(person, key) {
+  const score = lastScores.get(person.user_id) || {};
+  if (key === "campus") {
+    const value = lastCampus.get(person.user_id);
+    return value == null ? null : Number(value.toFixed(1));
+  }
+  if (key === "cfRating") return person.codeforces_handle ? score.cfRating ?? null : null;
+  if (key === "cfSolved") return person.codeforces_handle ? score.cfSolved ?? null : null;
+  if (key === "lcRating") return person.leetcode_username ? score.lcRating ?? null : null;
+  if (key === "lcSolved") return person.leetcode_username ? score.lcSolved ?? null : null;
+  return null;
+}
+function renderCompare() {
+  if (!compareResult) return;
+  const labels = CODING.compare.labels;
+  compareClear.hidden = !(compareFirst.value || compareSecond.value);
+  if (!compareEnabled) { compareResult.textContent = labels.off; return; }
+  if (!compareFirst.value || !compareSecond.value) {
+    compareResult.textContent = labels.pickBoth; return;
+  }
+  if (compareFirst.value === compareSecond.value) {
+    compareResult.textContent = labels.samePerson; return;
+  }
+  const pair = [compareFirst.value, compareSecond.value]
+    .map((id) => profiles.find((person) => person.user_id === id));
+  if (pair.some((person) => !person)) { compareResult.textContent = labels.pickBoth; return; }
+  const countedKey = pair.map((person) => person.user_id).sort().join(":");
+  if (countedKey !== compareCountedKey) {
+    compareCountedKey = countedKey;
+    void supabase.rpc(RPCS.recordCodingCompare).then(() => {}, () => {});
+  }
+  const header = `<div class="coding-compare-row"><span></span>${pair.map((person) => `<strong>@${escapeHTML(person.username)}</strong>`).join("")}</div>`;
+  const rowsHtml = CODING.compare.rows.map(([key, label]) => {
+    const values = pair.map((person) => compareValue(person, key));
+    const cells = pair.map((person, index) => {
+      const hasProfile = key.startsWith("cf") ? person.codeforces_handle
+        : key.startsWith("lc") ? person.leetcode_username : true;
+      const text = !hasProfile ? labels.noProfile
+        : values[index] == null ? labels.loading : format(values[index]);
+      const ahead = values[0] != null && values[1] != null
+        && values[index] > values[1 - index];
+      return `<strong class="${ahead ? "is-ahead" : ""}">${escapeHTML(text)}</strong>`;
+    }).join("");
+    return `<div class="coding-compare-row"><span>${escapeHTML(label)}</span>${cells}</div>`;
+  }).join("");
+  compareResult.innerHTML = header + rowsHtml;
+}
+compareFirst?.addEventListener("change", renderCompare);
+compareSecond?.addEventListener("change", renderCompare);
+compareClear?.addEventListener("click", () => {
+  compareFirst.value = ""; compareSecond.value = "";
+  compareCountedKey = ""; renderCompare();
+});
+void supabase.from(TABLES.siteSettings).select("value")
+  .eq("key", SITE_SETTING_KEYS.codingCompareEnabled).maybeSingle()
+  .then(({ data }) => {
+    compareEnabled = data?.value !== "false";
+    renderCompareOptions();
+  }).catch(() => {});
 
 document.querySelector("#refreshCodingBoard").addEventListener("click", () => {
   const button = document.querySelector("#refreshCodingBoard");

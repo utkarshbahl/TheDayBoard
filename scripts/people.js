@@ -1,8 +1,8 @@
 import { supabase } from "./supabase.js";
 import { PEOPLE, PRESENCE, SITE_ORIGIN, STORAGE_KEYS, TABLES, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchProfileStatuses, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-closefriends399";
-import { ensureUsername } from "./username-gate.js?v=20261225-closefriends399";
-import { fetchPresence, isPresenceOnline } from "./presence.js?v=20261225-closefriends399";
+import { fetchProfileStatuses, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-jaminchat400";
+import { ensureUsername } from "./username-gate.js?v=20261225-jaminchat400";
+import { fetchPresence, isPresenceOnline } from "./presence.js?v=20261225-jaminchat400";
 
 const CF = PEOPLE.closeFriends.labels;
 const fill = (text, values) => Object.entries(values)
@@ -218,7 +218,7 @@ if (form) {
             button.disabled = true;
             try {
               const conversationId = await ensureConversation(friend.friendId);
-              const mod = await import("./message-calls.js?v=20261225-closefriends399");
+              const mod = await import("./message-calls.js?v=20261225-jaminchat400");
               const calls = mod.initGlobalCalls({ supabase, session });
               const started = await calls.startCallTo({
                 conversation_id: conversationId,

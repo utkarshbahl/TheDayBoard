@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-closefriends399";
-import { identityLabel } from "./profile-utils.js?v=20261225-closefriends399";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261225-closefriends399";
-import { fetchAllRows } from "./helpers.js?v=20261225-closefriends399";
+import { ensureUsername } from "./username-gate.js?v=20261225-jaminchat400";
+import { identityLabel } from "./profile-utils.js?v=20261225-jaminchat400";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261225-jaminchat400";
+import { fetchAllRows } from "./helpers.js?v=20261225-jaminchat400";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -1362,14 +1362,26 @@ async function init() {
     // in another tab and must still count as in the room.
     memberTimer = setInterval(() => { void heartbeatMember(); void refreshMembers(); },
       LISTENING.memberHeartbeatMs);
+    // Join arrived from a Messages chat link (LISTENING.jamInChat):
+    // count it once the membership heartbeat lands (server dedupes
+    // per person/room/day and checks membership).
+    const fromChat = new URLSearchParams(location.search)
+      .get(LISTENING.jamInChat.fromParam) === LISTENING.jamInChat.fromValue;
+    const enteredCode = room.code;
     try { history.replaceState(null, "", `/listen?room=${room.code}`); }
     catch (error) { console.warn("Jam URL update failed", error); }
     // Membership row first: queue/chat/history/votes are member-only
     // server-side, so refreshing before the heartbeat lands would
     // read empty and stay empty until the next realtime event.
-    void heartbeatMember().then(() => Promise.allSettled(
+    void heartbeatMember().then(() => {
+      if (fromChat) {
+        void supabase.rpc(RPCS.recordJamChatJoin,
+          { p_room_code: enteredCode }).then(() => {}, () => {});
+      }
+      return Promise.allSettled(
       [refreshQueue(), refreshQueueVotes(), refreshMessages(), refreshHistory(), refreshSkipVotes(), refreshMembers()]
-        .map((task) => withTimeout(task))));
+        .map((task) => withTimeout(task)));
+    });
     void subscribe().catch((e) => console.warn("Jam subscribe failed", e));
     try { loadYouTubeApi(); } catch (e) { console.warn("Jam player failed", e); }
     // Joining a room that is already playing: fetch the freshest

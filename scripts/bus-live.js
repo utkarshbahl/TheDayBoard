@@ -2,8 +2,8 @@
 // others can see where the bus is. Location exists only while sharing
 // (one row per rider, deleted on stop, auto-expires) — no history.
 import { TABLES, BUS_LIVE, EXTERNAL_URLS, WEATHER } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-closefriends399";
-import { identityLabel } from "./profile-utils.js?v=20261225-closefriends399";
+import { ensureUsername } from "./username-gate.js?v=20261225-jaminchat400";
+import { identityLabel } from "./profile-utils.js?v=20261225-jaminchat400";
 
 const root = document.getElementById("busLiveShare");
 if (root) { wireDropdown(); void init(); }
@@ -71,7 +71,13 @@ async function init() {
 
   let watchId = null, expiresAt = 0, lastSent = 0, mapAnchor = null, shareGen = 0, sendChain = Promise.resolve();
 
-  async function refresh() {
+  let refreshInFlight = null;
+  function refresh() {
+    if (refreshInFlight) return refreshInFlight;
+    refreshInFlight = refreshNow().finally(() => { refreshInFlight = null; });
+    return refreshInFlight;
+  }
+  async function refreshNow() {
     const { data, error } = await supabase.from(TABLES.busLiveShares)
       .select("user_id, display_name, route, latitude, longitude, updated_at, expires_at")
       .gt("expires_at", new Date().toISOString())
@@ -158,6 +164,9 @@ async function init() {
 
   await refresh();
   setInterval(() => { if (!document.hidden) void refresh(); }, BUS_LIVE.pollMs);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void refresh();
+  });
 }
 
 function escapeHtml(value) {
