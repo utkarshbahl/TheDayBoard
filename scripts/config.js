@@ -36,6 +36,7 @@ export const TABLES = {
   listeningMessages: "listening_messages",
   listeningMembers: "listening_members",
   listeningHistory: "listening_history",
+  jamMyHistory: "jam_my_history",
   listeningSkipVotes: "listening_skip_votes",
   listeningQueueVotes: "listening_queue_votes",
   gamePresence: "game_presence",
@@ -59,6 +60,8 @@ export const RPCS = {
   recordJamReplay: "record_jam_replay",
   recordJamSleepTimer: "record_jam_sleep_timer",
   adminJamSleepTimerStats: "admin_jam_sleep_timer_stats",
+  recordJamMyHistoryPlay: "record_jam_my_history_play",
+  adminJamMyHistoryStats: "admin_jam_my_history_stats",
   adminJamReplayStats: "admin_jam_replay_stats",
   recordDatesCalendarDownload: "record_dates_calendar_download",
   adminDatesCalendarStats: "admin_dates_calendar_stats",
@@ -323,6 +326,7 @@ export const SITE_SETTING_KEYS = {
   jamQueueAgainEnabled: "jam_queue_again_enabled",
   jamReplayEnabled: "jam_replay_enabled",
   jamSleepTimerEnabled: "jam_sleep_timer_enabled",
+  jamMyHistoryEnabled: "jam_my_history_enabled",
   gamesMultiplayerEnabled: "games_multiplayer_enabled",
   gamesTournamentsEnabled: "games_tournaments_enabled",
   gamesRematchEnabled: "games_rematch_enabled",
@@ -838,6 +842,19 @@ export const LISTENING = {
     // pausing; only a deadline crossed while present pauses.
     graceMs: 60 * 1000,
     minuteMs: 60 * 1000,
+  },
+  // Personal Jam history on the lobby: songs you queued or played
+  // now, across rooms. Own rows only; Load more pages through all
+  // of it (no display cap).
+  myHistory: {
+    title: "Recently played by you",
+    emptyText: "Nothing here yet. Queue or play a song in a room and it will show up here.",
+    loadingText: "Loading your Jam history…",
+    unavailableText: "Your Jam history is currently unavailable.",
+    queuedLabel: "Queued by you",
+    playedLabel: "Played by you",
+    loadMoreLabel: "Load more",
+    pageSize: 20,
   },
   hostTransferStaleMs: 5 * 60 * 1000,
 };

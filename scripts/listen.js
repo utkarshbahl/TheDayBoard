@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-msgforward394";
-import { identityLabel } from "./profile-utils.js?v=20261225-msgforward394";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261225-msgforward394";
-import { fetchAllRows } from "./helpers.js?v=20261225-msgforward394";
+import { ensureUsername } from "./username-gate.js?v=20261225-jammyhist395";
+import { identityLabel } from "./profile-utils.js?v=20261225-jammyhist395";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261225-jammyhist395";
+import { fetchAllRows } from "./helpers.js?v=20261225-jammyhist395";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -188,8 +188,10 @@ async function init() {
   const LIVE = LISTENING.liveRooms ?? {};
   const LYRICS = LISTENING.lyrics ?? {};
   const SLEEP = LISTENING.sleepTimer ?? {};
+  const MYHIST = LISTENING.myHistory ?? {};
   let liveRoomsEnabled = true, lyricsEnabled = true;
-  let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true, sleepTimerEnabled = true;
+  let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true, sleepTimerEnabled = true, myHistoryEnabled = true;
+  let myHistory = [], myHistoryState = "loading", myHistoryHasMore = false, myHistoryBusy = false;
   let sleepTimerBusy = false, sleepTimerHandledKey = null;
   let publicRooms = [], publicRoomsState = "loading", publicRoomsSignature = null;
   let publicRoomsInFlight = false, settingsInFlight = false;
@@ -207,7 +209,8 @@ async function init() {
       SITE_SETTING_KEYS.jamQueueDragEnabled,
       SITE_SETTING_KEYS.jamQueueAgainEnabled,
       SITE_SETTING_KEYS.jamReplayEnabled,
-      SITE_SETTING_KEYS.jamSleepTimerEnabled].filter(Boolean);
+      SITE_SETTING_KEYS.jamSleepTimerEnabled,
+      SITE_SETTING_KEYS.jamMyHistoryEnabled].filter(Boolean);
     if (!keys.length || settingsInFlight) return false;
     settingsInFlight = true;
     try {
@@ -222,10 +225,11 @@ async function init() {
       const nextAgain = values.get(SITE_SETTING_KEYS.jamQueueAgainEnabled) !== "false";
       const nextReplay = values.get(SITE_SETTING_KEYS.jamReplayEnabled) !== "false";
       const nextSleep = values.get(SITE_SETTING_KEYS.jamSleepTimerEnabled) !== "false";
+      const nextMyHistory = values.get(SITE_SETTING_KEYS.jamMyHistoryEnabled) !== "false";
       const changed = nextLive !== liveRoomsEnabled || nextLyrics !== lyricsEnabled
         || nextVoting !== queueVotingEnabled || nextDrag !== queueDragEnabled
         || nextAgain !== queueAgainEnabled || nextReplay !== replayEnabled
-        || nextSleep !== sleepTimerEnabled;
+        || nextSleep !== sleepTimerEnabled || nextMyHistory !== myHistoryEnabled;
       liveRoomsEnabled = nextLive;
       lyricsEnabled = nextLyrics;
       queueVotingEnabled = nextVoting;
@@ -233,6 +237,7 @@ async function init() {
       queueAgainEnabled = nextAgain;
       replayEnabled = nextReplay;
       sleepTimerEnabled = nextSleep;
+      myHistoryEnabled = nextMyHistory;
       return changed;
     } finally { settingsInFlight = false; }
   }
@@ -315,6 +320,63 @@ async function init() {
     el.innerHTML = `<div class="listen-live-head"><h2>${esc(LIVE.title ?? "")}</h2><span class="listen-live-dot" aria-hidden="true"></span></div>${body}`;
     el.querySelectorAll("[data-live-join]").forEach((btn) =>
       btn.addEventListener("click", () => void joinRoom(btn.dataset.liveJoin)));
+  }
+
+  // --- Recently played by you (personal Jam history) --------------
+  // Plain-text list on the lobby, own rows only (RLS), Load more
+  // pages through everything with no display cap.
+  async function refreshMyHistory(append = false) {
+    if (!myHistoryEnabled || room || myHistoryBusy) return;
+    myHistoryBusy = true;
+    try {
+      const pageSize = MYHIST.pageSize ?? 20;
+      const from = append ? myHistory.length : 0;
+      const { data, error } = await withTimeout(supabase.from(TABLES.jamMyHistory)
+        .select("*").eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .range(from, from + pageSize));
+      if (room) return;
+      if (error || !data) {
+        if (!myHistory.length) myHistoryState = "unavailable";
+        renderMyHistory();
+        return;
+      }
+      myHistoryHasMore = data.length > pageSize;
+      const rows = data.slice(0, pageSize);
+      myHistory = append ? [...myHistory, ...rows] : rows;
+      myHistoryState = "ready";
+      renderMyHistory();
+    } finally { myHistoryBusy = false; }
+  }
+
+  function renderMyHistory() {
+    const el = root.querySelector("[data-my-history]");
+    if (!el) return;
+    if (!myHistoryEnabled) { el.hidden = true; return; }
+    el.hidden = false;
+    const when = (value) => {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? ""
+        : date.toLocaleDateString(undefined,
+          { day: "numeric", month: "short" });
+    };
+    let body;
+    if (myHistoryState === "loading" && !myHistory.length)
+      body = `<p class="listen-status listen-status-flush" role="status">${esc(MYHIST.loadingText ?? "")}</p>`;
+    else if (myHistoryState === "unavailable" && !myHistory.length)
+      body = `<p class="listen-status listen-status-flush" role="status">${esc(MYHIST.unavailableText ?? "")}</p>`;
+    else if (!myHistory.length)
+      body = `<p class="listen-status listen-status-flush">${esc(MYHIST.emptyText ?? "")}</p>`;
+    else
+      body = `<ul class="listen-queue">${myHistory.map((item) => `<li>
+        <span class="listen-queue-main">${trackMetaHtml(item,
+          ` · ${esc(item.action === "played" ? (MYHIST.playedLabel ?? "") : (MYHIST.queuedLabel ?? ""))}${when(item.created_at) ? ` · ${esc(when(item.created_at))}` : ""}`)}</span>
+      </li>`).join("")}</ul>`
+        + (myHistoryHasMore
+          ? `<button type="button" class="listen-btn" data-my-history-more>${esc(MYHIST.loadMoreLabel ?? "")}</button>` : "");
+    el.innerHTML = `<h2>${esc(MYHIST.title ?? "")}</h2>${body}`;
+    el.querySelector("[data-my-history-more]")?.addEventListener("click",
+      () => void refreshMyHistory(true));
   }
 
   function renderVisibility() {
@@ -858,7 +920,7 @@ async function init() {
     lobbyRefreshing = true;
     try {
       const before = myRoomSignature();
-      const beforeSettings = `${liveRoomsEnabled}|${lyricsEnabled}`;
+      const beforeSettings = `${liveRoomsEnabled}|${lyricsEnabled}|${myHistoryEnabled}`;
       const typed = root.querySelector("[data-join-code]")?.value ?? "";
       const status = root.querySelector(".listen-lobby + .listen-status")?.textContent ?? "";
       const createOpen = root.querySelector(".listen-create")?.open ?? false;
@@ -866,7 +928,7 @@ async function init() {
         refreshPublicRooms()]);
       if (room) return;
       if (myRoomSignature() === before
-          && `${liveRoomsEnabled}|${lyricsEnabled}` === beforeSettings) {
+          && `${liveRoomsEnabled}|${lyricsEnabled}|${myHistoryEnabled}` === beforeSettings) {
         renderLiveRooms(); // in place: typed code / Create stay untouched
         return;
       }
@@ -907,6 +969,7 @@ async function init() {
         </form>
       </section>
       ${liveRoomsEnabled ? `<section class="listen-card listen-live" data-live-rooms aria-label="${esc(LIVE.title ?? "")}"></section>` : ""}
+      ${myHistoryEnabled ? `<section class="listen-card" data-my-history aria-label="${esc(MYHIST.title ?? "")}"></section>` : ""}
       <div data-multi-speaker></div>
     </div>
     <p class="listen-status" role="status">${esc(status)}</p>
@@ -920,6 +983,8 @@ async function init() {
           other.setAttribute("aria-pressed", String(other === btn)));
       }));
     renderLiveRooms(true);
+    renderMyHistory();
+    if (myHistoryEnabled) void refreshMyHistory();
     if (!skipLiveFetch) void refreshPublicRooms();
     root.querySelector("[data-enter-my-room]")?.addEventListener("click", () => { if (myRoom) void enterRoom(myRoom); });
     root.querySelector("[data-end-my-room]")?.addEventListener("click", () => void endMyRoom());
@@ -1811,11 +1876,18 @@ async function init() {
     }
     if (action === "play") {
       await clearSkipVotes();
-      await setState({ provider: parsed.provider, video_id: parsed.videoId,
+      const played = await setState({ provider: parsed.provider, video_id: parsed.videoId,
         track_url: parsed.url, track_title: parsed.title ?? null,
         track_subtitle: parsed.subtitle ?? null, track_thumbnail: parsed.thumbnail ?? null,
         track_duration_seconds: parsed.durationSeconds ?? null,
         is_playing: true, position_seconds: 0 });
+      if (played && myHistoryEnabled && RPCS.recordJamMyHistoryPlay)
+        void supabase.rpc(RPCS.recordJamMyHistoryPlay, {
+          p_room_code: room.code, p_video_id: parsed.videoId ?? null,
+          p_track_url: parsed.url, p_track_title: parsed.title ?? null,
+          p_track_subtitle: parsed.subtitle ?? null,
+          p_track_thumbnail: parsed.thumbnail ?? null,
+          p_duration: parsed.durationSeconds ?? null });
       setStatus("Playing for everyone.");
       return true;
     }
