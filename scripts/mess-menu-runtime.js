@@ -18,7 +18,7 @@ function formatShareTime(value) {
 }
 
 // Pure text builder (unit-tested by extraction): today's meals with
-// timings, shared staples, and the full-menu link.
+// timings and the full-menu link. Everyday/staples are excluded.
 function buildMessShareText(menu, dayIndex, dayName, dateLabel, url) {
   const period = dayIndex >= 5 ? "weekend" : "weekday";
   const lines = [SHARE.heading.replace("{day}", dayName).replace("{date}", dateLabel), ""];
@@ -27,13 +27,10 @@ function buildMessShareText(menu, dayIndex, dayName, dateLabel, url) {
     const time = timing
       ? `${formatShareTime(timing.start)}\u2013${formatShareTime(timing.end)}`
       : "";
-    lines.push(SHARE.mealLine
-      .replace("{meal}", meal.name)
-      .replace("{time}", time)
-      .replace("{items}", meal.dailyItems[dayIndex] || ""));
-    if (meal.shared) lines.push(SHARE.sharedLine.replace("{items}", meal.shared));
+    lines.push(SHARE.mealHeading.replace("{meal}", meal.name).replace("{time}", time));
+    lines.push(SHARE.mealItems.replace("{items}", meal.dailyItems[dayIndex] || ""), "");
   });
-  lines.push("", SHARE.footer.replace("{url}", url));
+  lines.push(SHARE.footer.replace("{url}", url));
   return lines.join("\n");
 }
 
@@ -159,7 +156,7 @@ if (table) renderMessMenuTable(table, DEFAULT_MESS_MENU);
 restoreCachedMenu();
 syncShareButton();
 void loadShareSetting();
-import("./service-tables.js?v=20261225-clubsshare383");
+import("./service-tables.js?v=20261225-splitshare384");
 loadSavedMessMenu().catch((error) => showLoadError("Saved mess menu request failed.", error));
 void watchTables([TABLES.siteSettings], async () => {
   await loadShareSetting();

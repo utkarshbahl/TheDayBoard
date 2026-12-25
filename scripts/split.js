@@ -7,10 +7,10 @@
 // (supabase-migration-split-shared.sql) so every participant sees
 // them on their own account, with shared settlements to match.
 // Until those migrations are run, everything falls back to local.
-import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261225-clubsshare383";
-import { TABLES, STORAGE_KEYS, RPCS, CHANNELS, SITE_SETTING_KEYS, TIMEOUTS } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261225-clubsshare383";
-import { ensureUsername } from "./username-gate.js?v=20261225-clubsshare383";
+import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261225-splitshare384";
+import { TABLES, STORAGE_KEYS, RPCS, CHANNELS, SITE_SETTING_KEYS, TIMEOUTS, SPLIT_SHARE } from "./config.js";
+import { fetchAllRows } from "./helpers.js?v=20261225-splitshare384";
+import { ensureUsername } from "./username-gate.js?v=20261225-splitshare384";
 
 const STORAGE_KEY = STORAGE_KEYS.splitSpend;
 
@@ -46,7 +46,8 @@ let ownProfile = null;
 let sharedExpenses = [];
 let sharedSettlements = [];
 let sharedAvailable = false;
-let splitSettings = { enabled: true, shared: true };
+let splitSettings = { enabled: true, shared: true, share: true };
+let currentBalanceRows = [];
 
 function saveLocal() {
   if (userId) data.ownerId = userId;
@@ -80,6 +81,7 @@ async function initSync() {
     ({ supabase } = await import("./supabase.js"));
     const { data: sessionData } = await supabase.auth.getSession();
     userId = sessionData?.session?.user?.id ?? null;
+    void loadSplitSettings();
     if (!userId) {
       setSyncStatus("Saved on this device.");
       return;
@@ -89,7 +91,6 @@ async function initSync() {
     // blob with no owner is adopted by the first signed-in account.
     if (data.ownerId && data.ownerId !== userId) { data = emptyData(); render(); }
     else if (!data.ownerId && (data.updatedAt || 0) > 0) data.ownerId = userId;
-    void loadSplitSettings();
     void ensureUsername({ supabase, user: sessionData.session.user });
     void loadOwnProfile();
     void refreshFriendProfiles();
@@ -245,11 +246,12 @@ async function loadSplitSettings() {
     const { data } = await supabase
       .from(TABLES.siteSettings)
       .select("key, value")
-      .in("key", [SITE_SETTING_KEYS.splitEnabled, SITE_SETTING_KEYS.splitSharedEnabled, SITE_SETTING_KEYS.splitResetAt]);
+      .in("key", [SITE_SETTING_KEYS.splitEnabled, SITE_SETTING_KEYS.splitSharedEnabled, SITE_SETTING_KEYS.splitShareEnabled, SITE_SETTING_KEYS.splitResetAt]);
     const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
     splitSettings = {
       enabled: values.split_enabled !== "false",
       shared: values.split_shared_enabled !== "false",
+      share: values.split_share_enabled !== "false",
     };
     // Admin reset: wipe stale local data so it cannot resurrect.
     const resetAt = values.split_reset_at ? Date.parse(values.split_reset_at) : 0;
@@ -419,6 +421,25 @@ function generateRecurring() {
   if (changed) saveLocal();
 }
 
+// --- Share settle-up summary ------------------------------------------
+// Pure text builder (unit-tested by extraction). Linked friends are
+// named by @username only; name-only friends keep their typed name.
+const SHARE = SPLIT_SHARE;
+function buildSplitShareText(rows, origin) {
+  const lines = rows.map(({ friend, value }) => {
+    const name = friend.username ? `@${friend.username}` : friend.name;
+    const template = value > 0 ? SHARE.owesYouLine : SHARE.youOweLine;
+    return template.replace("{name}", name).replace("{amount}", money(value));
+  });
+  return [
+    SHARE.heading,
+    "",
+    ...lines,
+    "",
+    SHARE.footer.replace("{url}", `${origin}${SHARE.path}`),
+  ].join("\n");
+}
+
 // --- Rendering ---------------------------------------------------------
 function render() {
   const balances = computeBalances();
@@ -454,6 +475,9 @@ function render() {
         </div>`;
       }).join("")
     : `<p class="split-empty">All settled up. Add a shared expense and who owes whom shows up here.</p>`;
+  currentBalanceRows = balanceRows;
+  const shareButton = byId("splitShareSettle");
+  if (shareButton) shareButton.hidden = !(splitSettings.share && balanceRows.length);
 
   // Friends + groups chips, form selects
   byId("splitFriendList").innerHTML = data.friends.length
@@ -714,6 +738,39 @@ document.addEventListener("click", async (event) => {
     render();
   }
 });
+
+const splitShareButton = byId("splitShareSettle");
+if (splitShareButton) {
+  splitShareButton.textContent = SHARE.buttonLabel;
+  splitShareButton.addEventListener("click", async () => {
+    if (!splitSettings.share || !currentBalanceRows.length) return;
+    const text = buildSplitShareText(currentBalanceRows, window.location.origin);
+    const showFeedback = (label) => {
+      splitShareButton.textContent = label;
+      setTimeout(() => { splitShareButton.textContent = SHARE.buttonLabel; }, SHARE.feedbackMs);
+    };
+    const recordShare = () => {
+      // Count only (no personal data); fire-and-forget on a real share/copy.
+      const client = supabase
+        ? Promise.resolve(supabase)
+        : import("./supabase.js").then((module) => module.supabase);
+      void client.then((client) => client.rpc(RPCS.recordSplitShare)).catch(() => {});
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: SHARE.title, text, url: `${window.location.origin}${SHARE.path}` });
+        showFeedback(SHARE.sharedLabel);
+      } else {
+        await navigator.clipboard.writeText(text);
+        showFeedback(SHARE.copiedLabel);
+      }
+      recordShare();
+    } catch (error) {
+      // Dismissing the share sheet is not a failure and is not counted.
+      if (error?.name !== "AbortError") showFeedback(SHARE.failedLabel);
+    }
+  });
+}
 
 generateRecurring();
 render();

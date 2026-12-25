@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-clubsshare383";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-clubsshare383";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-clubsshare383";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-splitshare384";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-splitshare384";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-splitshare384";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-clubsshare383";
+} from "./site-sections.js?v=20261225-splitshare384";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-clubsshare383";
-import "./brand.js?v=20261225-clubsshare383";
-import "./ui-polish.js?v=20261225-clubsshare383";
-import "./traffic.js?v=20261225-clubsshare383";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-clubsshare383";
-import { fetchAllRows } from "./helpers.js?v=20261225-clubsshare383";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-clubsshare383";
+} from "./profile-utils.js?v=20261225-splitshare384";
+import "./brand.js?v=20261225-splitshare384";
+import "./ui-polish.js?v=20261225-splitshare384";
+import "./traffic.js?v=20261225-splitshare384";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, SPLIT_SHARE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-splitshare384";
+import { fetchAllRows } from "./helpers.js?v=20261225-splitshare384";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-splitshare384";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -279,6 +279,7 @@ const ADMIN_SECTION_LOADERS = {
   bus: () => loadBusSettings(),
   "lost-found": () => loadLostFoundAdmin(),
   clubs: () => loadClubsAdmin(),
+  split: () => loadSplitAdmin(),
   curriculum: () => loadCurriculumAdmin(),
   dates: () => loadAcademicDatesAdmin(),
   visibility: () => { void loadVisibility(byId("sectionVisibilityPanel")); },
@@ -2126,6 +2127,58 @@ async function loadClubsAdmin() {
   }
 }
 
+// --- Split & Spend share control ---
+
+function createSplitPanel() {
+  if (byId("splitAdminPanel")) return byId("splitAdminPanel");
+  const panel = document.createElement("section");
+  panel.id = "splitAdminPanel";
+  panel.className = "split-admin is-admin-section-hidden";
+  panel.innerHTML = `
+    <div class="admin-panel-heading">
+      <p class="section-kicker">SPLIT &amp; SPEND</p>
+      <h2>Split &amp; Spend control</h2>
+      <p>Share/copy button for the settle-up summary in the Balances list; it only shows when real balances exist. Whole-feature and shared-expense switches stay in Feature Toggles.</p>
+    </div>
+    <label class="settings-toggle-card"><input id="splitShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="splitShareSetting">${SPLIT_SHARE.adminToggleLabel}</button><span><strong>${SPLIT_SHARE.adminToggleTitle}</strong><small>${SPLIT_SHARE.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="splitShareStatus" role="status"></p>
+    <div id="splitShareStats"></div>
+  `;
+  byId("analyticsPanel").append(panel);
+  bindToggleButtons(panel);
+  byId("splitShareSetting").addEventListener("change", async (event) => {
+    const status = byId("splitShareStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.splitShareEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? SPLIT_SHARE.adminSaveFailed
+      : event.target.checked
+        ? SPLIT_SHARE.adminOn
+        : SPLIT_SHARE.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
+  return panel;
+}
+
+async function loadSplitAdmin() {
+  const [shareSetting, shareStats] = await Promise.all([
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.splitShareEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminSplitShareStats),
+  ]);
+  const shareToggle = byId("splitShareSetting");
+  if (shareToggle && !shareSetting.error) {
+    shareToggle.checked = shareSetting.data?.value !== "false";
+    syncToggleButtons(byId("splitAdminPanel"));
+  }
+  const shareStatsBox = byId("splitShareStats");
+  if (shareStatsBox) {
+    shareStatsBox.innerHTML = statCards(
+      SPLIT_SHARE.adminStats.map(
+        ([key, label]) => [label, shareStats.data?.[key] ?? 0]));
+  }
+}
+
 // --- Laundry Live Control ---
 
 function createLaundryPanel() {
@@ -3865,6 +3918,7 @@ async function initializeAdmin() {
   createBusPanel();
   createLostFoundAdminPanel();
   createClubsPanel();
+  createSplitPanel();
   addPanelToggle("lostFoundAdminPanel", "lost_found_submissions_enabled", "Submissions open", "When off, users cannot report new lost/found items.");
   createPrivateMessagesAdminPanel();
   createDatesAdminPanel();

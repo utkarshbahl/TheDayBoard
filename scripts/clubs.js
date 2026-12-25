@@ -25,8 +25,11 @@ function buildClubShareText(club, origin) {
   const [type, name, focus, description] = club;
   return [
     SHARE.heading.replace("{name}", name).replace("{category}", labels[type] || type),
+    "",
     SHARE.focusLine.replace("{focus}", focus),
+    "",
     description,
+    "",
     SHARE.footer.replace("{url}", buildClubShareUrl(club, origin)),
   ].join("\n");
 }

@@ -34,7 +34,7 @@ function buildLaundryShareText(token, updatedLabel, url) {
   const lines = [LAUNDRY_SHARE.heading.replace(
     "{token}", String(token).padStart(LAUNDRY_SHARE.tokenPad, "0"))];
   if (updatedLabel) {
-    lines.push(LAUNDRY_SHARE.updatedLine.replace("{time}", updatedLabel));
+    lines.push("", LAUNDRY_SHARE.updatedLine.replace("{time}", updatedLabel));
   }
   lines.push("", LAUNDRY_SHARE.footer.replace("{url}", url));
   return lines.join("\n");

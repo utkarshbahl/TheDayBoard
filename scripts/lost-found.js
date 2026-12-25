@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 import { TABLES, BUCKETS, SITE_SETTING_KEYS, LIMITS, RPCS, LOST_FOUND } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261225-clubsshare383";
+import { fetchAllRows } from "./helpers.js?v=20261225-splitshare384";
 
 const form = document.querySelector("#lostFoundForm");
 const status = document.querySelector("#lfFormStatus");
@@ -22,7 +22,8 @@ function buildLostFoundShareUrl(item, origin) {
 function shareCopy(template, item) {
   return template
     .replace("{type}", SHARE.typeLabels[item.item_type] || SHARE.typeLabels.lost)
-    .replace("{title}", item.title);
+    .replace("{title}", item.title)
+    .replace("{description}", item.description || "");
 }
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>\'"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[ch]);
 
@@ -91,7 +92,7 @@ listings.addEventListener("click", async (event) => {
       });
       showFeedback(SHARE.sharedLabel);
     } else {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(`${shareCopy(SHARE.shareText, item)}\n\n${url}`);
       showFeedback(SHARE.copiedLabel);
     }
     recordShare();

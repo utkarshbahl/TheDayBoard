@@ -65,6 +65,8 @@ export const RPCS = {
   adminLaundryShareStats: "admin_laundry_share_stats",
   recordClubsShare: "record_clubs_share",
   adminClubsShareStats: "admin_clubs_share_stats",
+  recordSplitShare: "record_split_share",
+  adminSplitShareStats: "admin_split_share_stats",
   adminListAccessLogs: "admin_list_access_logs",
   adminListDirectMessages: "admin_list_direct_messages",
   adminMessageReactionPinStats: "admin_message_reaction_pin_stats",
@@ -173,6 +175,7 @@ export const ADMIN_SECTION_GROUPS = [
     { id: "bus", label: "Bus", panelId: "busAdminPanel" },
     { id: "lost-found", label: "Lost & Found", panelId: "lostFoundAdminPanel" },
     { id: "clubs", label: "Clubs", panelId: "clubsAdminPanel" },
+    { id: "split", label: "Split & Spend", panelId: "splitAdminPanel" },
   ] },
   { label: "Academics", sections: [
     { id: "curriculum", label: "Curriculum", panelId: "curriculumAdminPanel" },
@@ -342,6 +345,7 @@ export const SITE_SETTING_KEYS = {
   siteCredit: "site_credit",
   siteName: "site_name",
   splitEnabled: "split_enabled",
+  splitShareEnabled: "split_share_enabled",
   splitResetAt: "split_reset_at",
   splitSharedEnabled: "split_shared_enabled",
   themeEnabled: "theme_enabled",
@@ -1370,7 +1374,7 @@ export const LOST_FOUND = {
     queryParam: "item",
     typeLabels: { lost: "LOST", found: "FOUND" },
     shareTitle: "{type}: {title}",
-    shareText: "{type} on TheDayBoard: {title}",
+    shareText: "{type} on TheDayBoard: {title}\n\n{description}",
     adminToggleLabel: "Listing share",
     adminToggleTitle: "Lost & Found listing share",
     adminToggleDetail: "Share/copy-link button on each approved listing; off hides the button.",
@@ -1384,7 +1388,7 @@ export const LOST_FOUND = {
   },
 };
 // Mess menu "Share today's menu": share-sheet/copy text of today's
-// meals with timings. Copy lives here, visuals in styles/styles.css
+// meals with timings (everyday/staples excluded). Copy lives here, visuals in styles/styles.css
 // (.mess-share-btn). The Admin toggle key is
 // SITE_SETTING_KEYS.messMenuShareEnabled (default on); off hides the
 // button and blocks share counting.
@@ -1398,8 +1402,8 @@ export const MESS_MENU = {
     path: "/mess-menu",
     title: "Mess menu \u2014 {day}",
     heading: "Mess menu \u2014 {day}, {date}",
-    mealLine: "{meal} ({time}): {items}",
-    sharedLine: "Every day: {items}",
+    mealHeading: "*{meal}* ({time})",
+    mealItems: "{items}",
     footer: "Full menu: {url}",
     adminToggleLabel: "Menu share",
     adminToggleTitle: "Mess menu share",
@@ -1512,6 +1516,37 @@ export const CLUBS_SHARE = {
   ],
 };
 
+// Split & Spend "Share settle-up summary": share-sheet/copy text of
+// who owes whom from the Balances list. Copy lives here, visuals in
+// styles/styles.css (.split-share-btn, shared with .club-share-btn).
+// The Admin toggle key is SITE_SETTING_KEYS.splitShareEnabled
+// (default on); off hides the button and blocks share counting. The
+// button only shows when real balances exist. Linked friends are
+// named by @username only; name-only friends keep their typed name.
+export const SPLIT_SHARE = {
+  buttonLabel: "Share settle-up summary",
+  copiedLabel: "Summary copied \u2713",
+  sharedLabel: "Shared \u2713",
+  failedLabel: "Could not share",
+  feedbackMs: 2500,
+  path: "/split",
+  title: "Settle-up summary",
+  heading: "Settle-up summary",
+  owesYouLine: "{name} owes you {amount}",
+  youOweLine: "You owe {name} {amount}",
+  footer: "Settle up: {url}",
+  adminToggleLabel: "Settle-up share",
+  adminToggleTitle: "Settle-up summary share",
+  adminToggleDetail: "Share/copy button for who owes whom on the Split & Spend page; off hides the button.",
+  adminOn: "Settle-up share on.",
+  adminOff: "Settle-up share off.",
+  adminSaveFailed: "Settle-up share setting could not save. Try again.",
+  adminStats: [
+    ["splitSharesTotal", "Summaries shared"],
+    ["splitSharesToday", "Summaries shared today"],
+  ],
+};
+
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, SPLIT_SHARE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }
