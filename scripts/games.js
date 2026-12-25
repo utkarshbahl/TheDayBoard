@@ -1,7 +1,7 @@
 import { CHANNELS, GAMES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-nopubliccounts404";
-import { identityLabel } from "./profile-utils.js?v=20261225-nopubliccounts404";
+import { ensureUsername } from "./username-gate.js?v=20261225-timetablebusmemory406";
+import { identityLabel } from "./profile-utils.js?v=20261225-timetablebusmemory406";
 
 const $ = (id) => document.getElementById(id);
 /* ---------- Live multiplayer challenges: shared config + seeded fairness ----------

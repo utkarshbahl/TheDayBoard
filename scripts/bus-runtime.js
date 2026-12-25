@@ -280,7 +280,7 @@ await Promise.race([
   ),
   new Promise((resolve) => setTimeout(resolve, TIMEOUTS.busScheduleWaitMs)),
 ]);
-import("./service-tables.js?v=20261225-nopubliccounts404")
+import("./service-tables.js?v=20261225-timetablebusmemory406")
   .then(() => { void loadFavouritesSetting(); });
 void watchTables([TABLES.siteSettings], async () => {
   await loadShareSetting();

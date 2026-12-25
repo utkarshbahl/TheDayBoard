@@ -1,5 +1,5 @@
-import { TABLES, TIMEOUTS, LIMITS, RPCS, SITE_SETTING_KEYS, ACADEMIC_DATES } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261225-nopubliccounts404";
+import { TABLES, TIMEOUTS, LIMITS, RPCS, SITE_SETTING_KEYS, ACADEMIC_DATES, DATES } from "./config.js";
+import { fetchAllRows } from "./helpers.js?v=20261225-timetablebusmemory406";
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 
@@ -260,6 +260,112 @@ calendarDownloadButton?.addEventListener("click", () => {
   }
 });
 
+
+// Personal countdown: pin one academic date, plain-text days left
+// here and on home. Private (own-only pin); copy central in
+// DATES.countdown. Signed-out sees nothing (no sign-in prompt).
+const COUNTDOWN = DATES.countdown;
+const countdownBox = document.querySelector("#datesCountdown");
+const countdownLine = document.querySelector("#datesCountdownLine");
+const countdownSelect = document.querySelector("#datesCountdownSelect");
+let countdownPin = null;
+let countdownEnabled = true;
+let countdownSignedIn = false;
+const istTodayKey = () => new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+}).format(new Date());
+const daysBetween = (fromKey, toKey) =>
+  Math.round((dateByISO(toKey) - dateByISO(fromKey)) / 86400000);
+function countdownDaysText(startsOn) {
+  const days = daysBetween(istTodayKey(), startsOn);
+  if (days === 0) return COUNTDOWN.today;
+  if (days === 1) return COUNTDOWN.tomorrow;
+  if (days > 1) return COUNTDOWN.daysLeft.replace("{count}", String(days));
+  if (days === -1) return COUNTDOWN.startedOne;
+  return COUNTDOWN.started.replace("{count}", String(-days));
+}
+function renderCountdown() {
+  if (!countdownBox) return;
+  countdownBox.hidden = !countdownSignedIn || !countdownEnabled;
+  if (countdownBox.hidden) return;
+  document.querySelector("#datesCountdownHint").textContent = COUNTDOWN.hint;
+  document.querySelector("#datesCountdownSelectLabel").textContent =
+    COUNTDOWN.selectLabel;
+  document.querySelector("#datesCountdownPin").textContent = COUNTDOWN.pinLabel;
+  const unpin = document.querySelector("#datesCountdownUnpin");
+  unpin.textContent = COUNTDOWN.unpinLabel;
+  unpin.hidden = !countdownPin;
+  countdownLine.textContent = countdownPin
+    ? COUNTDOWN.line
+        .replace("{title}", countdownPin.title)
+        .replace("{days}", countdownDaysText(countdownPin.startsOn))
+    : "";
+  if (countdownPin && countdownSelect) {
+    countdownSelect.value = countdownPin.academicDateId;
+  }
+}
+function renderCountdownOptions() {
+  if (!countdownSelect) return;
+  const today = istTodayKey();
+  const upcoming = dates
+    .filter((row) => row.id && (row.ends_on || row.starts_on) >= today)
+    .sort((a, b) => a.starts_on.localeCompare(b.starts_on)
+      || a.title.localeCompare(b.title));
+  const selected = countdownSelect.value;
+  countdownSelect.replaceChildren();
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = COUNTDOWN.selectPlaceholder;
+  countdownSelect.append(placeholder);
+  upcoming.forEach((row) => {
+    const option = document.createElement("option");
+    option.value = row.id;
+    option.textContent = `${row.title} · ${dateLabel.format(dateByISO(row.starts_on))}`;
+    countdownSelect.append(option);
+  });
+  countdownSelect.value = countdownPin?.academicDateId || selected || "";
+  renderCountdown();
+}
+async function loadCountdown() {
+  try {
+    const { data: sessionData } = await supabase.auth.getSession();
+    countdownSignedIn = Boolean(sessionData?.session?.user?.id);
+    if (!countdownSignedIn) { renderCountdown(); return; }
+    const { data: result, error } = await supabase.rpc(RPCS.myDatesCountdown);
+    if (error) throw error;
+    countdownEnabled = result?.enabled !== false;
+    countdownPin = result?.pin || null;
+  } catch (error) {
+    console.warn("Countdown pin could not load.", error);
+    countdownEnabled = false;
+  }
+  renderCountdown();
+}
+document.querySelector("#datesCountdownForm")?.addEventListener(
+  "submit", async (event) => {
+    event.preventDefault();
+    const status = document.querySelector("#datesCountdownStatus");
+    const chosen = countdownSelect?.value;
+    if (!chosen) { status.textContent = COUNTDOWN.selectPlaceholder; return; }
+    const { data: result, error } = await supabase.rpc(
+      RPCS.setDatesCountdownPin, { p_academic_date: chosen });
+    if (error) { status.textContent = COUNTDOWN.failedLabel; return; }
+    countdownPin = result?.pin || null;
+    countdownEnabled = result?.enabled !== false;
+    status.textContent = COUNTDOWN.pinnedLabel;
+    renderCountdown();
+  });
+document.querySelector("#datesCountdownUnpin")?.addEventListener(
+  "click", async () => {
+    const status = document.querySelector("#datesCountdownStatus");
+    const { error } = await supabase.rpc(
+      RPCS.setDatesCountdownPin, { p_academic_date: null });
+    if (error) { status.textContent = COUNTDOWN.failedLabel; return; }
+    countdownPin = null;
+    status.textContent = "";
+    renderCountdown();
+  });
+
 function render() {
   calendar.setAttribute("aria-busy", "false");
   const year = calendarYear;
@@ -302,7 +408,7 @@ async function loadDates() {
   try {
     result = await Promise.race([
       fetchAllRows((from, to) => supabase.from(TABLES.academicDates)
-        .select("title, starts_on, ends_on, date_type, details")
+        .select("id, title, starts_on, ends_on, date_type, details")
         .order("starts_on").order("title").range(from, to)),
       new Promise((resolve) => setTimeout(() => resolve({ data: null, error: new Error("Date request timed out") }), TIMEOUTS.datesRequestMs)),
     ]);
@@ -318,7 +424,9 @@ async function loadDates() {
     yearsWithData = new Set(dates.map((item) => Number(item.starts_on.slice(0, 4))));
   }
   render();
+  renderCountdownOptions();
 }
 
 await loadDates();
+void loadCountdown();
 void watchTables([TABLES.academicDates], loadDates);

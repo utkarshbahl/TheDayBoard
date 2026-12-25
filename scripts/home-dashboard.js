@@ -1,7 +1,7 @@
 import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
 import { watchTables } from "./live-updates.js";
-import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE, LIVE } from "./config.js";
+import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE, LIVE, RPCS, DATES, ACADEMICS } from "./config.js";
 
 const MESS_CACHE_KEY = STORAGE_KEYS.messMenuCache;
 const BUS_CACHE_KEY = STORAGE_KEYS.busScheduleCache;
@@ -387,6 +387,73 @@ if (dashboard) {
   ).then(({ data }) => {
     if (data?.value === "false") dashboard.hidden = true;
   }).catch(() => {});
+
+  // Personal Dates countdown: private plain-text days-left line,
+  // only for the signed-in person who pinned a date (copy central in
+  // DATES.countdown). Signed-out / no pin / off shows nothing.
+  void (async () => {
+    const slot = byId("homeCountdown");
+    if (!slot) return;
+    try {
+      const { supabase } = await import("./supabase.js");
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData?.session?.user?.id) return;
+      const { data: result, error } = await supabase.rpc(RPCS.myDatesCountdown);
+      if (error || result?.enabled === false || !result?.pin) return;
+      const copy = DATES.countdown;
+      const todayKey = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+      }).format(new Date());
+      const days = Math.round(
+        (new Date(`${result.pin.startsOn}T12:00:00Z`)
+          - new Date(`${todayKey}T12:00:00Z`)) / 86400000);
+      const daysText = days === 0 ? copy.today
+        : days === 1 ? copy.tomorrow
+        : days > 1 ? copy.daysLeft.replace("{count}", String(days))
+        : days === -1 ? copy.startedOne
+        : copy.started.replace("{count}", String(-days));
+      slot.textContent = copy.line
+        .replace("{title}", result.pin.title)
+        .replace("{days}", daysText);
+      slot.hidden = false;
+    } catch (error) {
+      console.warn("Countdown pin could not load.", error);
+    }
+  })();
+  // Personal timetable: private plain-text today line, only for the
+  // signed-in person (copy central in ACADEMICS.timetable).
+  // Signed-out / no classes today / off shows nothing.
+  void (async () => {
+    const slot = byId("homeClasses");
+    if (!slot) return;
+    try {
+      const { supabase } = await import("./supabase.js");
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData?.session?.user?.id) return;
+      const { data: result, error } = await supabase.rpc(RPCS.myTimetable);
+      if (error || result?.enabled === false) return;
+      const copy = ACADEMICS.timetable;
+      const todayName = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata", weekday: "long",
+      }).format(new Date());
+      const today = copy.days.find((day) => day.label === todayName);
+      const rows = (result?.classes || [])
+        .filter((row) => row.weekday === today?.value);
+      if (!rows.length) return;
+      const fill = (text, values) => Object.entries(values).reduce(
+        (out, [key, value]) => out.replaceAll(`{${key}}`, String(value)), text);
+      slot.textContent = fill(copy.homeLine, {
+        title: copy.homeTitle,
+        classes: rows.map((row) => fill(
+          row.room ? copy.homeRoomLine : copy.homeClassLine,
+          { time: formatTime(String(row.startsAt).slice(0, 5)),
+            subject: row.subject, room: row.room || "" })).join(" \u00b7 "),
+      });
+      slot.hidden = false;
+    } catch (error) {
+      console.warn("Timetable could not load.", error);
+    }
+  })();
   Promise.allSettled([loadMeal(), loadBus(), loadLaundry()]).then((results) => {
     dashboard.setAttribute("aria-busy", "false");
     const failures = results.filter((result) => result.status === "rejected");

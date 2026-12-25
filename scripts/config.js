@@ -58,6 +58,9 @@ export const TABLES = {
   gamePersonalBestRecords: "game_personal_best_records",
   gameStreakRecords: "game_streak_records",
   jamChatRooms: "jam_chat_rooms",
+  splitRecurringTemplates: "split_recurring_templates",
+  datesCountdownPins: "dates_countdown_pins",
+  personalTimetable: "personal_timetable_classes",
 };
 // Supabase RPC names, storage buckets and realtime channel names —
 // single source of truth, same rule as TABLES above.
@@ -207,6 +210,20 @@ export const RPCS = {
   adminBusLiveGroupStats: "admin_bus_live_group_stats",
   recordBusStopFavourite: "record_bus_stop_favourite",
   adminBusStopFavouriteStats: "admin_bus_stop_favourite_stats",
+  mySplitRecurring: "my_split_recurring",
+  createSplitRecurring: "create_split_recurring",
+  setSplitRecurringPaused: "set_split_recurring_paused",
+  deleteSplitRecurring: "delete_split_recurring",
+  adminSplitRecurringStats: "admin_split_recurring_stats",
+  myDatesCountdown: "my_dates_countdown",
+  setDatesCountdownPin: "set_dates_countdown_pin",
+  adminDatesCountdownStats: "admin_dates_countdown_stats",
+  myTimetable: "my_timetable",
+  addTimetableClass: "add_timetable_class",
+  deleteTimetableClass: "delete_timetable_class",
+  adminTimetableStats: "admin_timetable_stats",
+  recordBusRouteSwap: "record_bus_route_swap",
+  adminBusRouteMemoryStats: "admin_bus_route_memory_stats",
 };
 export const BUCKETS = {
   avatars: "avatars",
@@ -231,6 +248,7 @@ export const CHANNELS = {
   jamLiveRooms: "jam-live-rooms",
   lostFoundWatchLive: "lost-found-watch-live",
   lostFoundClaimsLive: "lost-found-claims-live",
+  splitRecurring: "split-recurring",
 };
 // Account roles live in auth app_metadata (server-set only). The laundry
 // staff desk admits exactly these roles; RLS on laundry_status enforces
@@ -345,6 +363,7 @@ export const STORAGE_KEYS = {
   suppressGoogleOneTap: "thedayboard-suppress-google-one-tap-v1",
   busScheduleCache: "thedayboard-bus-schedule-v1",
   busStopFavourites: "thedayboard-bus-stop-favourites-v1",
+  busRouteMemory: "thedayboard-bus-route-memory-v1",
   messMenuCache: "thedayboard-mess-menu-v1",
   laundryReadyTokenCache: "thedayboard-laundry-ready-token-v1",
   cgpaGrades: "thedayboard-cgpa-grades-v1",
@@ -382,6 +401,8 @@ export const SITE_SETTING_KEYS = {
   busShareEnabled: "bus_share_enabled",
   busLiveGroupEnabled: "bus_live_group_enabled",
   busStopFavouritesEnabled: "bus_stop_favourites_enabled",
+  busRouteMemoryEnabled: "bus_route_memory_enabled",
+  timetableEnabled: "timetable_enabled",
   clubsShareEnabled: "clubs_share_enabled",
   clubsInterestEnabled: "clubs_interest_enabled",
   curriculumData: "curriculum_data",
@@ -407,6 +428,8 @@ export const SITE_SETTING_KEYS = {
   gamesRematchEnabled: "games_rematch_enabled",
   gamesStreaksEnabled: "games_streaks_enabled",
   splitGroupsEnabled: "split_groups_enabled",
+  splitRecurringEnabled: "split_recurring_enabled",
+  datesCountdownEnabled: "dates_countdown_enabled",
   gamesPersonalBestsEnabled: "games_personal_bests_enabled",
   laundryNotice: "laundry_notice",
   laundryShareEnabled: "laundry_share_enabled",
@@ -753,6 +776,29 @@ export const BUS_LIVE = {
     adminStats: [
       ["busFavouriteAdds", "Favourite adds recorded"],
       ["busFavouriteAddsToday", "Favourite adds today"],
+    ],
+  },
+  // Route memory: last route (with direction) + destination stop
+  // picked in Bus Live are remembered on this device only
+  // (STORAGE_KEYS.busRouteMemory) and restored next visit; the swap
+  // button flips direction. Admin toggle key
+  // SITE_SETTING_KEYS.busRouteMemoryEnabled (default on); off hides
+  // swap, stops remembering/restoring, and blocks swap counting.
+  // Counts are recorded swaps only, never anyone's route or stop.
+  routeMemory: {
+    labels: {
+      swap: "Swap direction \u21c4",
+      remembered: "Last route and stop are remembered on this device.",
+      adminToggle: "Route memory",
+      adminTitle: "Bus route memory",
+      adminDetail: "Bus Live remembers the last route, direction and destination stop on each device and offers a plain-text swap-direction button. Routes and stops stay on the device; counts below are recorded swaps only. Off hides swap and stops remembering or restoring.",
+      adminOn: "Route memory on.",
+      adminOff: "Route memory off.",
+      adminSaveFailed: "Route memory setting could not save. Try again.",
+    },
+    adminStats: [
+      ["busRouteSwaps", "Direction swaps recorded"],
+      ["busRouteSwapsToday", "Direction swaps today"],
     ],
   },
 };
@@ -2030,6 +2076,104 @@ export const ACADEMIC_DATES = {
   },
 };
 
+
+// Dates personal countdown: pin one academic date; a plain-text days
+// left line shows on Dates and home. Private to each person (own-only
+// pin, count-only Admin stats, never shown to anyone else). Copy here,
+// visuals reuse existing plain-text patterns. Admin toggle key is
+// SITE_SETTING_KEYS.datesCountdownEnabled (default on); off hides the
+// pin controls and lines and blocks new pins (unpinning still works).
+export const DATES = {
+  countdown: {
+    title: "Your countdown",
+    pinLabel: "Pin date",
+    pinnedLabel: "Pinned \u2713",
+    unpinLabel: "Unpin",
+    selectLabel: "Pin an academic date",
+    selectPlaceholder: "Choose an upcoming date",
+    hint: "Pin one date and see the days left here and on home. Only you see it.",
+    line: "{title} \u00b7 {days}",
+    daysLeft: "{count} days left",
+    dayLeft: "1 day left",
+    today: "today",
+    tomorrow: "tomorrow",
+    started: "started {count} days ago",
+    startedOne: "started yesterday",
+    dateLine: "{date}",
+    failedLabel: "Could not save your pin. Try again.",
+    adminToggleLabel: "Countdown pin",
+    adminToggleTitle: "Dates countdown pin",
+    adminToggleDetail: "Each person pins one academic date and sees a private plain-text days-left line on Dates and home. Counts only in Admin, never public. Off hides the pin and lines and blocks new pins.",
+    adminOn: "Countdown pin on.",
+    adminOff: "Countdown pin off.",
+    adminSaveFailed: "Countdown pin setting could not save. Try again.",
+    adminStats: [
+      ["datesCountdownPinsTotal", "Dates pinned"],
+      ["datesCountdownPinsToday", "Pinned today"],
+      ["datesCountdownPinnedNow", "Pinned now"],
+    ],
+  },
+};
+
+// Academics personal timetable: each person adds their own classes
+// (subject, day, start/end time, room); a plain-text weekly view on
+// Academics and a plain-text today line on home. Private to each
+// person (own-only rows, count-only Admin stats, never shown to
+// anyone else, no public counts). Copy here; visuals reuse existing
+// plain-text/input patterns. Admin toggle key is
+// SITE_SETTING_KEYS.timetableEnabled (default on); off hides the tab
+// content and home line and blocks adding (deleting still works).
+// weekday uses the JS day number (0 = Sunday).
+export const ACADEMICS = {
+  timetable: {
+    tabLabel: "My timetable",
+    title: "My timetable",
+    hint: "Add your own classes and see your week here and today's classes on home. Only you see them.",
+    subjectLabel: "Subject",
+    subjectPlaceholder: "e.g. Data Structures",
+    dayLabel: "Day",
+    startLabel: "Starts",
+    endLabel: "Ends (optional)",
+    roomLabel: "Room (optional)",
+    roomPlaceholder: "e.g. LT-2",
+    addLabel: "Add class",
+    addingLabel: "Adding\u2026",
+    deleteLabel: "Delete",
+    empty: "No classes yet. Add your first class above.",
+    dayEmpty: "No classes",
+    classLine: "{time} \u00b7 {subject}",
+    roomLine: "{time} \u00b7 {subject} \u00b7 {room}",
+    timeRange: "{start}\u2013{end}",
+    failedLabel: "Could not save that class. Check the subject and times, then try again.",
+    deleteFailedLabel: "Could not delete that class. Try again.",
+    homeTitle: "Today's classes",
+    homeLine: "{title}: {classes}",
+    homeClassLine: "{time} {subject}",
+    homeRoomLine: "{time} {subject} ({room})",
+    days: [
+      { value: 1, label: "Monday" },
+      { value: 2, label: "Tuesday" },
+      { value: 3, label: "Wednesday" },
+      { value: 4, label: "Thursday" },
+      { value: 5, label: "Friday" },
+      { value: 6, label: "Saturday" },
+      { value: 0, label: "Sunday" },
+    ],
+    adminToggleLabel: "My timetable",
+    adminToggleTitle: "Personal timetable",
+    adminToggleDetail: "Each person adds their own classes (subject, day, time, room) and sees a private plain-text weekly view on Academics plus today's classes on home. Counts only in Admin, never public. Off hides the timetable and home line and blocks adding; deleting still works.",
+    adminOn: "Personal timetable on.",
+    adminOff: "Personal timetable off.",
+    adminSaveFailed: "Personal timetable setting could not save. Try again.",
+    adminStats: [
+      ["timetableClassesAdded", "Classes added"],
+      ["timetableClassesToday", "Classes added today"],
+      ["timetableClassesNow", "Classes saved now"],
+      ["timetablePeopleNow", "People with a timetable"],
+    ],
+  },
+};
+
 // Lost & Found listing share/copy-link. Copy lives here, visuals in
 // styles/lost-found.css. The Admin toggle key is
 // SITE_SETTING_KEYS.lostFoundShareEnabled (default on); off hides the
@@ -2470,6 +2614,76 @@ export const SPLIT_GROUPS = {
   ],
 };
 
+
+// Split recurring expenses: weekly/monthly shared templates with
+// linked @username friends. Due ones are added as normal shared
+// expenses when a participant opens Split (no background scheduler is
+// claimed; the copy says so). Owner can pause/resume/delete; past
+// expenses stay. Copy here, visuals reuse styles/split.css. Admin
+// toggle key is SITE_SETTING_KEYS.splitRecurringEnabled (default on);
+// off hides the section and blocks creating/auto-adding, existing
+// templates and expenses stay saved.
+export const SPLIT_RECURRING = {
+  cadences: [
+    { id: "weekly", label: "Weekly" },
+    { id: "monthly", label: "Monthly" },
+  ],
+  categories: ["Food", "Travel", "Groceries", "Entertainment", "Shopping", "Bills", "Other"],
+  titleMax: 80,
+  labels: {
+    title: "Recurring expenses",
+    intro: "Rent, subscriptions, weekly groceries \u2014 set it once with linked friends by @username. Due ones are added here when you or a participant next opens Split; nothing runs in the background.",
+    createTitle: "New recurring expense",
+    titleField: "What for?",
+    titlePlaceholder: "What for? (e.g. Rent)",
+    amountPlaceholder: "Amount (\u20b9)",
+    cadence: "Repeats",
+    firstDue: "First due",
+    paidBy: "Paid by",
+    splitWith: "Split with",
+    create: "Set recurring",
+    creating: "Setting\u2026",
+    created: "Recurring expense set.",
+    createFailed: "Could not set that. Check the title, amount, date and friends.",
+    needFriend: "Add a linked friend by @username first, then split a recurring expense with them.",
+    empty: "No recurring expenses yet.",
+    signedOut: "Sign in to set recurring expenses with friends by @username.",
+    off: "Recurring expenses are currently turned off.",
+    unavailable: "Recurring expenses are unavailable right now.",
+    nextDue: "next {date}",
+    pausedLine: "paused",
+    everyWeek: "weekly",
+    everyMonth: "monthly",
+    paidByLine: "paid by @{username}",
+    withLine: "with {usernames}",
+    ownerLine: "set by @{username}",
+    pause: "Pause",
+    resume: "Resume",
+    paused: "Paused. It will not be added while paused.",
+    resumed: "Resumed. Due ones add when Split is opened.",
+    pauseFailed: "Could not change that. Try again.",
+    deleteLabel: "Delete",
+    deleteConfirm: "Delete this recurring expense? Expenses already added stay; no new ones will be added.",
+    deleted: "Recurring expense deleted.",
+    deleteFailed: "Could not delete that. Try again.",
+    addedLine: "Added {count} due recurring expenses.",
+    adminToggle: "Recurring expenses",
+    adminTitle: "Split recurring expenses",
+    adminDetail: "Weekly/monthly shared expense templates with linked @username friends, auto-added when a participant opens Split. Turning off hides the section and blocks creating and auto-adding; existing templates and expenses stay saved.",
+    adminOn: "Recurring expenses on.",
+    adminOff: "Recurring expenses off.",
+    adminSaveFailed: "Recurring expenses setting could not save. Try again.",
+  },
+  adminStats: [
+    ["splitRecurringCreated", "Templates created"],
+    ["splitRecurringToday", "Created today"],
+    ["splitRecurringNow", "Templates now"],
+    ["splitRecurringPausedNow", "Paused now"],
+    ["splitRecurringGenerated", "Expenses auto-added"],
+    ["splitRecurringGeneratedToday", "Auto-added today"],
+  ],
+};
+
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, PUBLIC_COUNTS, LOST_FOUND, MESS_MENU, LAUNDRY_HISTORY, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, DATES, ACADEMICS, PUBLIC_COUNTS, LOST_FOUND, MESS_MENU, LAUNDRY_HISTORY, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, SPLIT_RECURRING, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

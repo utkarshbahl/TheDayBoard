@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-nopubliccounts404";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-nopubliccounts404";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-nopubliccounts404";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-timetablebusmemory406";
+import { sendPushEvent } from "./push-notifications.js?v=20261225-timetablebusmemory406";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-timetablebusmemory406";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261225-nopubliccounts404";
+} from "./site-sections.js?v=20261225-timetablebusmemory406";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261225-nopubliccounts404";
-import "./brand.js?v=20261225-nopubliccounts404";
-import "./ui-polish.js?v=20261225-nopubliccounts404";
-import "./traffic.js?v=20261225-nopubliccounts404";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, BUS_LIVE, LAUNDRY_SHARE, LAUNDRY_HISTORY, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-nopubliccounts404";
-import { fetchAllRows } from "./helpers.js?v=20261225-nopubliccounts404";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-nopubliccounts404";
+} from "./profile-utils.js?v=20261225-timetablebusmemory406";
+import "./brand.js?v=20261225-timetablebusmemory406";
+import "./ui-polish.js?v=20261225-timetablebusmemory406";
+import "./traffic.js?v=20261225-timetablebusmemory406";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, BUS_LIVE, LAUNDRY_SHARE, LAUNDRY_HISTORY, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, SPLIT_RECURRING, DATES, ACADEMICS, CODING, LIVE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-timetablebusmemory406";
+import { fetchAllRows } from "./helpers.js?v=20261225-timetablebusmemory406";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-timetablebusmemory406";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -2366,7 +2366,7 @@ function createSplitPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">SPLIT &amp; SPEND</p>
       <h2>Split &amp; Spend control</h2>
-      <p>Share/copy button for the settle-up summary, the settle nudge in the Balances list, and named split groups with group balances. Whole-feature and shared-expense switches stay in Feature Toggles.</p>
+      <p>Share/copy button for the settle-up summary, the settle nudge in the Balances list, named split groups with group balances, and weekly/monthly recurring shared expenses. Whole-feature and shared-expense switches stay in Feature Toggles.</p>
     </div>
     <label class="settings-toggle-card"><input id="splitShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="splitShareSetting">${SPLIT_SHARE.adminToggleLabel}</button><span><strong>${SPLIT_SHARE.adminToggleTitle}</strong><small>${SPLIT_SHARE.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="splitShareStatus" role="status"></p>
@@ -2377,6 +2377,9 @@ function createSplitPanel() {
     <label class="settings-toggle-card"><input id="splitGroupsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="splitGroupsSetting">${SPLIT_GROUPS.labels.adminToggle}</button><span><strong>${SPLIT_GROUPS.labels.adminTitle}</strong><small>${SPLIT_GROUPS.labels.adminDetail}</small></span></label>
     <p class="listen-status" id="splitGroupsStatus" role="status"></p>
     <div id="splitGroupsStats"></div>
+    <label class="settings-toggle-card"><input id="splitRecurringSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="splitRecurringSetting">${SPLIT_RECURRING.labels.adminToggle}</button><span><strong>${SPLIT_RECURRING.labels.adminTitle}</strong><small>${SPLIT_RECURRING.labels.adminDetail}</small></span></label>
+    <p class="listen-status" id="splitRecurringStatus" role="status"></p>
+    <div id="splitRecurringStats"></div>
   `;
   byId("analyticsPanel").append(panel);
   bindToggleButtons(panel);
@@ -2413,12 +2416,23 @@ function createSplitPanel() {
         : SPLIT_GROUPS.labels.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
+  byId("splitRecurringSetting").addEventListener("change", async (event) => {
+    const status = byId("splitRecurringStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.splitRecurringEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? SPLIT_RECURRING.labels.adminSaveFailed
+      : event.target.checked
+        ? SPLIT_RECURRING.labels.adminOn
+        : SPLIT_RECURRING.labels.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   return panel;
 }
 
 async function loadSplitAdmin() {
   const [shareSetting, shareStats, nudgeSetting, nudgeStats,
-    groupsSetting, groupsStats] = await Promise.all([
+    groupsSetting, groupsStats, recurringSetting, recurringStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.splitShareEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminSplitShareStats),
@@ -2428,6 +2442,9 @@ async function loadSplitAdmin() {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.splitGroupsEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminSplitGroupStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.splitRecurringEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminSplitRecurringStats),
   ]);
   const shareToggle = byId("splitShareSetting");
   if (shareToggle && !shareSetting.error) {
@@ -2461,6 +2478,17 @@ async function loadSplitAdmin() {
     groupsStatsBox.innerHTML = statCards(
       SPLIT_GROUPS.adminStats.map(
         ([key, label]) => [label, groupsStats.data?.[key] ?? 0]));
+  }
+  const recurringToggle = byId("splitRecurringSetting");
+  if (recurringToggle && !recurringSetting.error) {
+    recurringToggle.checked = recurringSetting.data?.value !== "false";
+    syncToggleButtons(byId("splitAdminPanel"));
+  }
+  const recurringStatsBox = byId("splitRecurringStats");
+  if (recurringStatsBox) {
+    recurringStatsBox.innerHTML = statCards(
+      SPLIT_RECURRING.adminStats.map(
+        ([key, label]) => [label, recurringStats.data?.[key] ?? 0]));
   }
 }
 
@@ -2912,6 +2940,9 @@ function createBusPanel() {
     <label class="settings-toggle-card"><input id="busFavouritesSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="busFavouritesSetting">${BUS_LIVE.favourites.labels.adminToggle}</button><span><strong>${BUS_LIVE.favourites.labels.adminTitle}</strong><small>${BUS_LIVE.favourites.labels.adminDetail}</small></span></label>
     <p class="listen-status" id="busFavouritesStatus" role="status"></p>
     <div id="busFavouritesStats"></div>
+    <label class="settings-toggle-card"><input id="busRouteMemorySetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="busRouteMemorySetting">${BUS_LIVE.routeMemory.labels.adminToggle}</button><span><strong>${BUS_LIVE.routeMemory.labels.adminTitle}</strong><small>${BUS_LIVE.routeMemory.labels.adminDetail}</small></span></label>
+    <p class="listen-status" id="busRouteMemoryStatus" role="status"></p>
+    <div id="busRouteMemoryStats"></div>
     <form id="busSettingsForm" class="bus-admin-form">
       <details class="admin-collapsible"><summary>Bus departures editor</summary>
       <div class="bus-admin-columns">
@@ -2941,7 +2972,9 @@ function createBusPanel() {
   [["busGroupSetting", SITE_SETTING_KEYS.busLiveGroupEnabled,
       BUS_LIVE.group.labels, "busGroupStatus"],
    ["busFavouritesSetting", SITE_SETTING_KEYS.busStopFavouritesEnabled,
-      BUS_LIVE.favourites.labels, "busFavouritesStatus"]]
+      BUS_LIVE.favourites.labels, "busFavouritesStatus"],
+   ["busRouteMemorySetting", SITE_SETTING_KEYS.busRouteMemoryEnabled,
+      BUS_LIVE.routeMemory.labels, "busRouteMemoryStatus"]]
     .forEach(([id, key, labels, statusId]) => {
       byId(id).addEventListener("change", async (event) => {
         const status = byId(statusId);
@@ -2968,7 +3001,8 @@ function renderBusSettings(schedule) {
 
 async function loadBusShareAdmin() {
   const [shareSetting, shareStats, groupSetting, groupStats,
-    favouritesSetting, favouritesStats] = await Promise.all([
+    favouritesSetting, favouritesStats,
+    routeMemorySetting, routeMemoryStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.busShareEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminBusShareStats),
@@ -2978,10 +3012,14 @@ async function loadBusShareAdmin() {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.busStopFavouritesEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminBusStopFavouriteStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.busRouteMemoryEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminBusRouteMemoryStats),
   ]);
   [["busShareSetting", shareSetting],
    ["busGroupSetting", groupSetting],
-   ["busFavouritesSetting", favouritesSetting]].forEach(([id, setting]) => {
+   ["busFavouritesSetting", favouritesSetting],
+   ["busRouteMemorySetting", routeMemorySetting]].forEach(([id, setting]) => {
     const toggle = byId(id);
     if (toggle && !setting.error) {
       toggle.checked = setting.data?.value !== "false";
@@ -2990,7 +3028,8 @@ async function loadBusShareAdmin() {
   syncToggleButtons(byId("busAdminPanel"));
   [["busShareStats", BUS_SHARE.adminStats, shareStats],
    ["busGroupStats", BUS_LIVE.group.adminStats, groupStats],
-   ["busFavouritesStats", BUS_LIVE.favourites.adminStats, favouritesStats]]
+   ["busFavouritesStats", BUS_LIVE.favourites.adminStats, favouritesStats],
+   ["busRouteMemoryStats", BUS_LIVE.routeMemory.adminStats, routeMemoryStats]]
     .forEach(([id, stats, result]) => {
       const box = byId(id);
       if (box) {
@@ -3287,6 +3326,12 @@ function createDatesAdminPanel() {
     <label class="settings-toggle-card"><input id="datesCalendarDownloadSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="datesCalendarDownloadSetting">${ACADEMIC_DATES.calendarDownload.adminToggleLabel}</button><span><strong>${ACADEMIC_DATES.calendarDownload.adminToggleTitle}</strong><small>${ACADEMIC_DATES.calendarDownload.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="datesCalendarDownloadStatus" role="status"></p>
     <div id="datesCalendarStats"></div>
+    <label class="settings-toggle-card"><input id="datesCountdownSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="datesCountdownSetting">${DATES.countdown.adminToggleLabel}</button><span><strong>${DATES.countdown.adminToggleTitle}</strong><small>${DATES.countdown.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="datesCountdownStatus" role="status"></p>
+    <div id="datesCountdownStats"></div>
+    <label class="settings-toggle-card"><input id="timetableSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="timetableSetting">${ACADEMICS.timetable.adminToggleLabel}</button><span><strong>${ACADEMICS.timetable.adminToggleTitle}</strong><small>${ACADEMICS.timetable.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="timetableStatus" role="status"></p>
+    <div id="timetableStats"></div>
     <details class="admin-collapsible"><summary>Published dates</summary>
     <div class="admin-data-actions"><button type="button" id="refreshAcademicDates">Refresh list</button></div>
     <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Date</th><th>Type</th><th>Title</th><th>Details</th><th>Actions</th></tr></thead><tbody id="academicDateRows"><tr><td colspan="5">Loading dates…</td></tr></tbody></table></div></details>
@@ -3306,6 +3351,28 @@ function createDatesAdminPanel() {
       : event.target.checked
         ? ACADEMIC_DATES.calendarDownload.adminOn
         : ACADEMIC_DATES.calendarDownload.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
+  byId("datesCountdownSetting").addEventListener("change", async (event) => {
+    const status = byId("datesCountdownStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.datesCountdownEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? DATES.countdown.adminSaveFailed
+      : event.target.checked
+        ? DATES.countdown.adminOn
+        : DATES.countdown.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
+  byId("timetableSetting").addEventListener("change", async (event) => {
+    const status = byId("timetableStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.timetableEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? ACADEMICS.timetable.adminSaveFailed
+      : event.target.checked
+        ? ACADEMICS.timetable.adminOn
+        : ACADEMICS.timetable.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   return panel;
@@ -3359,10 +3426,18 @@ async function saveAcademicDate(event) {
 async function loadAcademicDatesAdmin() {
   const tbody = byId("academicDateRows");
   if (!tbody) return;
-  const [calendarSetting, calendarStats] = await Promise.all([
+  const [calendarSetting, calendarStats,
+    countdownSetting, countdownStats,
+    timetableSetting, timetableStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.datesCalendarDownloadEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminDatesCalendarStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.datesCountdownEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminDatesCountdownStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.timetableEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminTimetableStats),
   ]);
   const calendarToggle = byId("datesCalendarDownloadSetting");
   if (calendarToggle && !calendarSetting.error) {
@@ -3374,6 +3449,28 @@ async function loadAcademicDatesAdmin() {
     calendarStatsBox.innerHTML = statCards(
       ACADEMIC_DATES.calendarDownload.adminStats.map(
         ([key, label]) => [label, calendarStats.data?.[key] ?? 0]));
+  }
+  const countdownToggle = byId("datesCountdownSetting");
+  if (countdownToggle && !countdownSetting.error) {
+    countdownToggle.checked = countdownSetting.data?.value !== "false";
+    syncToggleButtons(byId("datesAdminPanel"));
+  }
+  const countdownStatsBox = byId("datesCountdownStats");
+  if (countdownStatsBox) {
+    countdownStatsBox.innerHTML = statCards(
+      DATES.countdown.adminStats.map(
+        ([key, label]) => [label, countdownStats.data?.[key] ?? 0]));
+  }
+  const timetableToggle = byId("timetableSetting");
+  if (timetableToggle && !timetableSetting.error) {
+    timetableToggle.checked = timetableSetting.data?.value !== "false";
+    syncToggleButtons(byId("datesAdminPanel"));
+  }
+  const timetableStatsBox = byId("timetableStats");
+  if (timetableStatsBox) {
+    timetableStatsBox.innerHTML = statCards(
+      ACADEMICS.timetable.adminStats.map(
+        ([key, label]) => [label, timetableStats.data?.[key] ?? 0]));
   }
   const { data, error } = await fetchAllRows((from, to) => supabase.from(TABLES.academicDates)
     .select("id, title, starts_on, ends_on, date_type, details, source_url")

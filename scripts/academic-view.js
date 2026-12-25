@@ -4,7 +4,8 @@ const views = new Map(tabs.map((tab) => [
   tab.id === "curriculumTab" ? "curriculum"
     : tab.id === "sgpaTab" ? "sgpa"
       : tab.id === "cgpaTab" ? "cgpa"
-        : "gradeTracker",
+        : tab.id === "timetableTab" ? "timetable"
+          : "gradeTracker",
   { tab, panel: document.getElementById(tab.getAttribute("aria-controls")) },
 ]));
 

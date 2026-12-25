@@ -764,6 +764,8 @@ footer,
 .bus-favourite-stop { min-height:var(--size-44); border:0; background:transparent; color:var(--muted); font-weight:var(--weight-bold); font-size:var(--text-14); cursor:pointer; padding:0 var(--space-1); }
 .bus-favourite-stop.is-favourite { color:var(--accent); }
 .bus-favourites-hint { color:var(--muted); font-size:var(--text-13); flex-basis:100%; }
+.bus-route-swap { min-height:var(--size-44); border:0; background:transparent; color:var(--accent); font-weight:var(--weight-bold); font-size:var(--text-14); cursor:pointer; padding:0 var(--space-2); }
+.bus-route-memory-hint { color:var(--muted); font-size:var(--text-13); margin:var(--space-2) 0 0; }
 
 .schedule-section { margin-top:calc(var(--size-38) * var(--spacing-scale)); }
 .schedule-section h2 { font-size: var(--text-24); letter-spacing: var(--tracking-n1); margin:0 0 calc(var(--size-7) * var(--spacing-scale)); }

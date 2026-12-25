@@ -1,4 +1,4 @@
-import { curriculumOrder } from "./curriculum-data.js?v=20261225-nopubliccounts404";
+import { curriculumOrder } from "./curriculum-data.js?v=20261225-timetablebusmemory406";
 import { getCurriculumLoadError, loadCurriculum, setCurriculumData, validateCurriculumData } from "./curriculum-runtime.js";
 import { supabase } from "./supabase.js";
 import { escapeHtml } from "./helpers.js";

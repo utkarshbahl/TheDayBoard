@@ -1,9 +1,9 @@
 // Bus Live Share: a rider opts in to share their live location so
 // others can see where the bus is. Location exists only while sharing
 // (one row per rider, deleted on stop, auto-expires) — no history.
-import { TABLES, RPCS, SITE_SETTING_KEYS, BUS_LIVE, EXTERNAL_URLS, WEATHER, PUBLIC_COUNTS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-nopubliccounts404";
-import { identityLabel } from "./profile-utils.js?v=20261225-nopubliccounts404";
+import { TABLES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, BUS_LIVE, EXTERNAL_URLS, WEATHER, PUBLIC_COUNTS } from "./config.js";
+import { ensureUsername } from "./username-gate.js?v=20261225-timetablebusmemory406";
+import { identityLabel } from "./profile-utils.js?v=20261225-timetablebusmemory406";
 
 const root = document.getElementById("busLiveShare");
 if (root) { wireDropdown(); void init(); }
@@ -36,8 +36,10 @@ async function init() {
       <label class="bus-live-route">Route
         <select data-live-route>${BUS_LIVE.routes.map((r) => `<option>${r}</option>`).join("")}</select>
       </label>
+      <button type="button" class="bus-route-swap" data-route-swap hidden></button>
       <button type="button" class="bus-live-share" data-live-toggle>Share my bus location</button>
     </div>
+    <p class="bus-route-memory-hint" data-route-memory-hint hidden></p>
     <p class="bus-live-status" data-live-status aria-live="polite"></p>
     <div class="bus-group" data-bus-group hidden>
       <p class="bus-group-title">${BUS_LIVE.group.labels.title}</p>
@@ -125,8 +127,61 @@ async function init() {
       groupEls.destination.value = end;
     }
   };
-  els.route.addEventListener("change", syncDestination);
-  syncDestination();
+  // Route memory: last route/direction + destination stop, this
+  // device only (copy central in BUS_LIVE.routeMemory). Off hides
+  // swap and neither remembers nor restores.
+  const RM = BUS_LIVE.routeMemory.labels;
+  const swapButton = root.querySelector("[data-route-swap]");
+  const memoryHint = root.querySelector("[data-route-memory-hint]");
+  let routeMemoryEnabled = true;
+  const rememberRoute = () => {
+    if (!routeMemoryEnabled) return;
+    try {
+      localStorage.setItem(STORAGE_KEYS.busRouteMemory, JSON.stringify({
+        route: els.route.value, stop: groupEls.destination.value }));
+    } catch { /* memory just will not persist on this device */ }
+  };
+  const syncRouteMemory = () => {
+    swapButton.hidden = !routeMemoryEnabled;
+    swapButton.textContent = RM.swap;
+    memoryHint.hidden = !routeMemoryEnabled;
+    memoryHint.textContent = RM.remembered;
+  };
+  swapButton.addEventListener("click", () => {
+    if (!routeMemoryEnabled) return;
+    const [from, to] = els.route.value.split("\u2192").map((part) => part.trim());
+    const swapped = BUS_LIVE.routes.find((route) => route === `${to} \u2192 ${from}`);
+    if (!swapped) return;
+    els.route.value = swapped;
+    syncDestination();
+    rememberRoute();
+    // Count only (no route/stop leaves the device); fire-and-forget.
+    void supabase.rpc(RPCS.recordBusRouteSwap).then(() => {}, () => {});
+  });
+  els.route.addEventListener("change", () => { syncDestination(); rememberRoute(); });
+  groupEls.destination.addEventListener("change", rememberRoute);
+  void (async () => {
+    try {
+      const { data, error } = await supabase.from(TABLES.siteSettings)
+        .select("value").eq("key", SITE_SETTING_KEYS.busRouteMemoryEnabled)
+        .maybeSingle();
+      if (!error) routeMemoryEnabled = data?.value !== "false";
+    } catch { /* keep the default-on memory */ }
+    if (routeMemoryEnabled) {
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem(STORAGE_KEYS.busRouteMemory) || "null");
+        if (BUS_LIVE.routes.includes(saved?.route)) els.route.value = saved.route;
+        syncDestination();
+        if (BUS_LIVE.group.stops.some((stop) => stop.name === saved?.stop)) {
+          groupEls.destination.value = saved.stop;
+        }
+      } catch { syncDestination(); }
+    } else {
+      syncDestination();
+    }
+    syncRouteMemory();
+  })();
   const fill = (text, values) => Object.entries(values).reduce(
     (out, [key, value]) => out.replaceAll(`{${key}}`, String(value)), text);
   // Rough ETA only: straight-line distance from the member's live

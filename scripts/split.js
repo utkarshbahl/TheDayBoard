@@ -7,10 +7,10 @@
 // (supabase-migration-split-shared.sql) so every participant sees
 // them on their own account, with shared settlements to match.
 // Until those migrations are run, everything falls back to local.
-import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261225-nopubliccounts404";
-import { TABLES, STORAGE_KEYS, RPCS, CHANNELS, SITE_SETTING_KEYS, TIMEOUTS, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261225-nopubliccounts404";
-import { ensureUsername } from "./username-gate.js?v=20261225-nopubliccounts404";
+import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261225-timetablebusmemory406";
+import { TABLES, STORAGE_KEYS, RPCS, CHANNELS, SITE_SETTING_KEYS, TIMEOUTS, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, SPLIT_RECURRING } from "./config.js";
+import { fetchAllRows } from "./helpers.js?v=20261225-timetablebusmemory406";
+import { ensureUsername } from "./username-gate.js?v=20261225-timetablebusmemory406";
 
 const STORAGE_KEY = STORAGE_KEYS.splitSpend;
 
@@ -46,7 +46,7 @@ let ownProfile = null;
 let sharedExpenses = [];
 let sharedSettlements = [];
 let sharedAvailable = false;
-let splitSettings = { enabled: true, shared: true, share: true, nudge: true, groups: true };
+let splitSettings = { enabled: true, shared: true, share: true, nudge: true, groups: true, recurring: true };
 let splitGroups = [];
 let splitGroupsLoaded = false;
 let currentBalanceRows = [];
@@ -87,6 +87,7 @@ async function initSync() {
     if (!userId) {
       setSyncStatus("Saved on this device.");
       renderSplitGroups();
+      renderSplitRecurring();
       return;
     }
     // Local Split data is per-account: never load or sync another
@@ -98,7 +99,7 @@ async function initSync() {
     void ensureUsername({ supabase, user: sessionData.session.user });
     void loadOwnProfile();
     void refreshFriendProfiles();
-    void loadShared();
+    void loadSplitRecurring();
     void loadSplitGroups();
     const { data: row, error } = await supabase
       .from(TABLES.splitExpenses)
@@ -251,7 +252,7 @@ async function loadSplitSettings() {
     const { data } = await supabase
       .from(TABLES.siteSettings)
       .select("key, value")
-      .in("key", [SITE_SETTING_KEYS.splitEnabled, SITE_SETTING_KEYS.splitSharedEnabled, SITE_SETTING_KEYS.splitShareEnabled, SITE_SETTING_KEYS.splitNudgeEnabled, SITE_SETTING_KEYS.splitGroupsEnabled, SITE_SETTING_KEYS.splitResetAt]);
+      .in("key", [SITE_SETTING_KEYS.splitEnabled, SITE_SETTING_KEYS.splitSharedEnabled, SITE_SETTING_KEYS.splitShareEnabled, SITE_SETTING_KEYS.splitNudgeEnabled, SITE_SETTING_KEYS.splitGroupsEnabled, SITE_SETTING_KEYS.splitRecurringEnabled, SITE_SETTING_KEYS.splitResetAt]);
     const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
     splitSettings = {
       enabled: values.split_enabled !== "false",
@@ -259,6 +260,7 @@ async function loadSplitSettings() {
       share: values.split_share_enabled !== "false",
       nudge: values.split_nudge_enabled !== "false",
       groups: values.split_groups_enabled !== "false",
+      recurring: values.split_recurring_enabled !== "false",
     };
     // Admin reset: wipe stale local data so it cannot resurrect.
     const resetAt = values.split_reset_at ? Date.parse(values.split_reset_at) : 0;
@@ -274,6 +276,7 @@ async function loadSplitSettings() {
     }
     render();
     renderSplitGroups();
+    renderSplitRecurring();
   } catch (error) {
     console.warn("Split settings could not load.", error);
   }
@@ -367,6 +370,10 @@ function subscribeShared() {
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.splitSharedSettlements }, () => void loadShared())
       .subscribe();
     supabase
+      .channel(CHANNELS.splitRecurring)
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.splitRecurringTemplates }, () => void loadSplitRecurring())
+      .subscribe();
+    supabase
       .channel(CHANNELS.splitGroups)
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.splitGroups }, () => void loadSplitGroups())
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.splitGroupMembers }, () => void loadSplitGroups())
@@ -378,7 +385,7 @@ function subscribeShared() {
   }
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
-      void loadShared();
+      void loadSplitRecurring();
       void loadSplitGroups();
     }
   });
@@ -538,6 +545,7 @@ function render() {
       }).join("")
     : `<p class="split-empty">All settled up. Add a shared expense and who owes whom shows up here.</p>`;
   currentBalanceRows = balanceRows;
+  renderRecurringFormOptions();
   const shareButton = byId("splitShareSettle");
   if (shareButton) shareButton.hidden = !(splitSettings.share && balanceRows.length);
 
@@ -1211,7 +1219,210 @@ document.addEventListener("click", async (event) => {
 });
 
 
+// --- Split recurring expenses (weekly/monthly shared templates) ----
+// Server truth via my_split_recurring, which also adds due ones as
+// normal shared expenses on open (no background scheduler). Plain
+// text and existing split rows/chips only; copy central in
+// SPLIT_RECURRING.
+const SR = SPLIT_RECURRING.labels;
+const srFill = (text, values) => Object.entries(values)
+  .reduce((out, [key, value]) => out.replaceAll(`{${key}}`, value), text);
+let splitRecurring = [];
+let splitRecurringLoaded = false;
+let splitRecurringLoading = false;
+const linkedFriends = () => data.friends.filter((friend) => friend.username);
+const istToday = () => new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+}).format(new Date());
+const srDate = (iso) => new Intl.DateTimeFormat("en-IN", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata",
+}).format(new Date(`${String(iso).slice(0, 10)}T12:00:00+05:30`));
+
+async function loadSplitRecurring() {
+  if (!supabase || !userId || splitRecurringLoading) {
+    if (!userId) renderSplitRecurring();
+    return;
+  }
+  splitRecurringLoading = true;
+  try {
+    const { data: result, error } = await supabase.rpc(RPCS.mySplitRecurring);
+    if (error) throw error;
+    splitRecurring = Array.isArray(result?.templates) ? result.templates : [];
+    splitSettings.recurring = result?.enabled !== false;
+    splitRecurringLoaded = true;
+    renderSplitRecurring();
+    if (Number(result?.added) > 0) {
+      const status = byId("splitRecurringStatus");
+      if (status) status.textContent = srFill(SR.addedLine, { count: result.added });
+    }
+  } catch (error) {
+    console.warn("Split recurring could not load.", error);
+    splitRecurringLoaded = true;
+    renderSplitRecurring(true);
+  } finally {
+    splitRecurringLoading = false;
+    void loadShared();
+  }
+}
+
+function renderRecurringFormOptions() {
+  const paidBy = byId("recurringPaidBy");
+  const splitWith = byId("recurringSplitWith");
+  if (!paidBy || !splitWith) return;
+  const friends = linkedFriends();
+  const paidByValue = paidBy.value;
+  paidBy.innerHTML = `<option value="me">${SG.you}</option>` + friends.map(
+    (friend) => `<option value="${friend.id}">@${escapeHtml(friend.username)}</option>`).join("");
+  paidBy.value = [...paidBy.options].some((o) => o.value === paidByValue)
+    ? paidByValue : "me";
+  const checked = new Set([...splitWith.querySelectorAll("input:checked")]
+    .map((input) => input.value));
+  splitWith.innerHTML = friends.length
+    ? friends.map((friend) => `<label class="split-chip split-chip-check"><input type="checkbox" value="${friend.id}" ${checked.has(friend.id) ? "checked" : ""}> ${avatarHtml(friend, true)} @${escapeHtml(friend.username)}</label>`).join("")
+    : `<p class="split-empty">${SR.needFriend}</p>`;
+}
+
+function renderSplitRecurring(unavailable = false) {
+  const card = byId("splitRecurringCard");
+  if (!card) return;
+  byId("splitRecurringTitle").textContent = SR.title;
+  byId("splitRecurringIntro").textContent = SR.intro;
+  byId("splitRecurringCreateTitle").textContent = SR.createTitle;
+  byId("splitRecurringTitleLabel").textContent = SR.titleField;
+  byId("recurringTitle").placeholder = SR.titlePlaceholder;
+  byId("splitRecurringAmountLabel").textContent = SR.amountPlaceholder;
+  byId("recurringAmount").placeholder = SR.amountPlaceholder;
+  byId("splitRecurringCadenceLabel").textContent = SR.cadence;
+  byId("splitRecurringDueLabel").textContent = SR.firstDue;
+  byId("splitRecurringPaidByLabel").textContent = SR.paidBy;
+  byId("splitRecurringSplitWithLabel").textContent = SR.splitWith;
+  byId("splitRecurringCreateBtn").textContent = SR.create;
+  const cadence = byId("recurringCadence");
+  if (!cadence.options.length) {
+    cadence.innerHTML = SPLIT_RECURRING.cadences.map(
+      (item) => `<option value="${item.id}">${item.label}</option>`).join("");
+  }
+  const category = byId("recurringCategory");
+  if (!category.options.length) {
+    category.innerHTML = SPLIT_RECURRING.categories.map(
+      (item) => `<option>${escapeHtml(item)}</option>`).join("");
+  }
+  const due = byId("recurringFirstDue");
+  if (!due.value) due.value = istToday();
+  const form = byId("splitRecurringForm");
+  const list = byId("splitRecurringList");
+  if (!splitSettings.enabled) { card.hidden = true; return; }
+  card.hidden = false;
+  renderRecurringFormOptions();
+  if (!userId) {
+    form.hidden = true;
+    list.innerHTML = `<p class="split-empty">${SR.signedOut}</p>`;
+    return;
+  }
+  if (!splitSettings.recurring) {
+    form.hidden = true;
+    list.innerHTML = `<p class="split-empty">${SR.off}</p>` +
+      splitRecurring.map((tpl) => recurringHtml(tpl, true)).join("");
+    return;
+  }
+  form.hidden = false;
+  if (unavailable && !splitRecurring.length) {
+    list.innerHTML = `<p class="split-empty">${SR.unavailable}</p>`;
+    return;
+  }
+  list.innerHTML = splitRecurring.length
+    ? splitRecurring.map((tpl) => recurringHtml(tpl, false)).join("")
+    : `<p class="split-empty">${splitRecurringLoaded ? SR.empty : SR.unavailable}</p>`;
+}
+
+function recurringHtml(tpl, readOnly) {
+  const people = Array.isArray(tpl.people) ? tpl.people : [];
+  const usernameOf = (id) => people.find((person) => person.id === id)?.username
+    || (id === userId ? ownProfile?.username : null) || "member";
+  const others = people.filter((person) => person.id !== userId)
+    .map((person) => `@${escapeHtml(person.username || "member")}`).join(", ");
+  const isOwner = tpl.owner === userId;
+  return `<div class="split-expense-row">
+    <div>
+      <strong>${escapeHtml(tpl.title)}</strong>
+      <small>${tpl.cadence === "weekly" ? SR.everyWeek : SR.everyMonth} · ${
+        tpl.paused ? SR.pausedLine
+          : srFill(SR.nextDue, { date: srDate(tpl.nextDue) })} · ${
+        srFill(SR.paidByLine, { username: escapeHtml(usernameOf(tpl.paidBy)) })}${
+        others ? ` · ${srFill(SR.withLine, { usernames: others })}` : ""}${
+        isOwner ? "" : ` · ${srFill(SR.ownerLine, { username: escapeHtml(usernameOf(tpl.owner)) })}`}</small>
+    </div>
+    <span>${money(tpl.amount)}</span>
+    ${isOwner && !readOnly ? `<span class="split-group-actions">
+      <button type="button" class="split-group-action" data-sr-pause="${tpl.id}:${tpl.paused ? "0" : "1"}">${tpl.paused ? SR.resume : SR.pause}</button>
+      <button type="button" class="split-group-action is-danger" data-sr-delete="${tpl.id}">${SR.deleteLabel}</button>
+    </span>` : ""}
+  </div>`;
+}
+
+byId("splitRecurringForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const status = byId("splitRecurringStatus");
+  const button = byId("splitRecurringCreateBtn");
+  const title = byId("recurringTitle").value.trim();
+  const amount = Number(byId("recurringAmount").value);
+  const firstDue = byId("recurringFirstDue").value;
+  const paidByValue = byId("recurringPaidBy").value;
+  const paidBy = paidByValue === "me" ? userId : paidByValue;
+  const chosen = [...document.querySelectorAll("#recurringSplitWith input:checked")]
+    .map((input) => input.value);
+  if (!title || !Number.isFinite(amount) || amount <= 0 || !firstDue
+      || !chosen.length || !supabase || !userId) {
+    status.textContent = chosen.length ? SR.createFailed : SR.needFriend;
+    return;
+  }
+  const participantIds = [...new Set([userId, paidBy, ...chosen])];
+  button.disabled = true;
+  button.textContent = SR.creating;
+  const { error } = await supabase.rpc(RPCS.createSplitRecurring, {
+    p_title: title,
+    p_amount: Math.round(amount * 100) / 100,
+    p_category: byId("recurringCategory").value,
+    p_cadence: byId("recurringCadence").value,
+    p_first_due: firstDue,
+    p_paid_by: paidBy,
+    p_participant_ids: participantIds,
+  });
+  button.disabled = false;
+  button.textContent = SR.create;
+  status.textContent = error ? SR.createFailed : SR.created;
+  if (!error) {
+    event.target.reset();
+    byId("recurringFirstDue").value = istToday();
+    await loadSplitRecurring();
+  }
+});
+
+document.addEventListener("click", async (event) => {
+  const pause = event.target.closest("[data-sr-pause]")?.dataset.srPause;
+  const deleteId = event.target.closest("[data-sr-delete]")?.dataset.srDelete;
+  if (!pause && !deleteId) return;
+  if (!supabase || !userId) return;
+  const status = byId("splitRecurringStatus");
+  if (pause) {
+    const [templateId, flag] = pause.split(":");
+    const { error } = await supabase.rpc(RPCS.setSplitRecurringPaused, {
+      p_template: templateId, p_paused: flag === "1" });
+    status.textContent = error ? SR.pauseFailed
+      : flag === "1" ? SR.paused : SR.resumed;
+    if (!error) await loadSplitRecurring();
+  } else if (deleteId) {
+    if (!window.confirm(SR.deleteConfirm)) return;
+    const { error } = await supabase.rpc(RPCS.deleteSplitRecurring,
+      { p_template: deleteId });
+    status.textContent = error ? SR.deleteFailed : SR.deleted;
+    if (!error) await loadSplitRecurring();
+  }
+});
+
+
 generateRecurring();
 render();
 renderSplitGroups();
+renderSplitRecurring();
 void initSync().then(() => subscribeShared());

@@ -20,7 +20,7 @@ export const SITE_SECTIONS = [
     navigation: { path: "/mess-menu", label: "Mess", iconPath: "M7 3v8M4 3v4a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 0-3 3-3 6 0 2 1 3 3 3v9", orderable: true },
   },
   {
-    id: "bus", publicSection: true, searchKind: "Service", homeCard: { title: "Bus Timings", description: "Every route, departures and Live Share." }, path: "/bus-timings", title: "Bus timings", about: "Bus timetable for every route with favourite stops first, share the next buses in one tap, Live Share to see a bus moving in real time, and bus groups to ride with friends and see a rough ETA to your stop.", trackTraffic: true,
+    id: "bus", publicSection: true, searchKind: "Service", homeCard: { title: "Bus Timings", description: "Every route, departures and Live Share." }, path: "/bus-timings", title: "Bus timings", about: "Bus timetable for every route with favourite stops first, share the next buses in one tap, Live Share to see a bus moving in real time, and bus groups to ride with friends and see a rough ETA to your stop. Bus Live remembers your last route, direction and stop on your device, with a swap-direction button.", trackTraffic: true,
     visibilityKey: "bus", visibilityControl: true,
     navigation: { path: "/bus-timings", label: "Bus", iconPath: "M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11H4zM4 10h16M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4", orderable: true },
   },
@@ -29,13 +29,13 @@ export const SITE_SECTIONS = [
     visibilityKey: "bus-live", visibilityControl: true,
   },
   {
-    id: "curriculum", publicSection: true, searchKind: "Academics", path: "/curriculum", title: "Academics", about: "Course curriculum, credits and CGPA tools for your branch and semester.", trackTraffic: true,
+    id: "curriculum", publicSection: true, searchKind: "Academics", path: "/curriculum", title: "Academics", about: "Course curriculum, credits and CGPA tools for your branch and semester. Add your own classes to My timetable and see your week here and today's classes on home — only you see them.", trackTraffic: true,
     visibilityKey: "curriculum", visibilityControl: true,
     navigation: { path: "/curriculum", label: "Academics", iconPath: "M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h14", orderable: true },
     homeCard: { title: "Academics", description: "Explore curriculum resources." },
   },
   {
-    id: "dates", publicSection: true, searchKind: "Academics", path: "/dates", title: "Academic Dates", about: "Holidays, exams, registration and every important academic date in one calendar — download the year straight to your own calendar.", trackTraffic: true,
+    id: "dates", publicSection: true, searchKind: "Academics", path: "/dates", title: "Academic Dates", about: "Holidays, exams, registration and every important academic date in one calendar — download the year straight to your own calendar, or pin one date and see your own private days-left countdown on Dates and home.", trackTraffic: true,
     visibilityKey: "dates", visibilityControl: true,
     navigation: { path: "/dates", label: "Dates", iconPath: "M5 5h14v16H5zM5 10h14M9 3v4M15 3v4", orderable: true },
     homeCard: { title: "Academic Dates", description: "See holidays, academic dates, and long weekends." },
@@ -53,7 +53,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Campus Clubs", description: "Find a community to join." },
   },
   {
-    id: "split", publicSection: true, searchKind: "Money", dockOrder: 3, path: "/split", title: "Split & Spend", about: "Split bills with friends, track spending and settle up manually. Make named split groups with friends by @username, add shared group expenses, and see group balances with a settle-all summary of who pays whom.", trackTraffic: true,
+    id: "split", publicSection: true, searchKind: "Money", dockOrder: 3, path: "/split", title: "Split & Spend", about: "Split bills with friends, track spending and settle up manually. Make named split groups with friends by @username, add shared group expenses, and see group balances with a settle-all summary of who pays whom. Set weekly or monthly recurring shared expenses like rent — due ones are added when you or a participant next opens Split, and you can pause or delete them any time.", trackTraffic: true,
     visibilityKey: "split", visibilityControl: true,
     verticalNavigation: { path: "/split", label: "Split", iconPath: "M12 3v18M7 7.5c0-1.7 2.2-3 5-3s5 1.3 5 3-2 2.6-5 3.2-5 1.5-5 3.3 2.2 3 5 3 5-1.3 5-3", featureKey: "split", activePaths: ["/split"] },
     homeCard: { title: "Split & Spend", description: "Track spending, split bills, settle up manually." },
