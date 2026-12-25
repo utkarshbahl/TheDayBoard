@@ -10,7 +10,7 @@ import {
   renderBusTables,
 } from "./bus-data.js";
 import { rebuildServiceViews, watchTables } from "./live-updates.js";
-import { TABLES, STORAGE_KEYS, SITE_SETTING_KEYS, TIMEOUTS, RPCS, BUS_SHARE } from "./config.js";
+import { TABLES, STORAGE_KEYS, SITE_SETTING_KEYS, TIMEOUTS, RPCS, BUS_SHARE, BUS_LIVE } from "./config.js";
 
 const weekdayTable = document.getElementById("weekdayScheduleSource");
 const weekendTable = document.getElementById("weekendScheduleSource");
@@ -18,6 +18,7 @@ const CACHE_KEY = STORAGE_KEYS.busScheduleCache;
 
 let currentSchedule = DEFAULT_BUS_SCHEDULE;
 let shareEnabled = true;
+let favouritesEnabled = true;
 const shareButton = document.getElementById("busShareNext");
 
 function applySchedule(schedule) {
@@ -137,6 +138,101 @@ shareButton?.addEventListener("click", async () => {
   }
 });
 
+// --- Stop favourites (plain text stars, saved on this device) ---
+// Routes touching a favourite stop come first in the schedule view;
+// everything else keeps its schedule order.
+const FAV = BUS_LIVE.favourites.labels;
+function loadFavourites() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(STORAGE_KEYS.busStopFavourites) || "[]");
+    return new Set(Array.isArray(saved)
+      ? saved.filter((stop) => typeof stop === "string") : []);
+  } catch { return new Set(); }
+}
+function scheduleStops() {
+  const stops = [];
+  [...(currentSchedule.weekday || []), ...(currentSchedule.weekend || [])]
+    .forEach((entry) => [entry.from, entry.to].forEach((stop) => {
+      if (stop && !stops.includes(stop)) stops.push(stop);
+    }));
+  return stops;
+}
+function applyFavourites() {
+  const view = document.getElementById("routeScheduleView");
+  const host = document.getElementById("fullBusSchedule");
+  if (!view || !host) return;
+  let bar = document.getElementById("busStopFavourites");
+  if (!favouritesEnabled) { bar?.remove(); return; }
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "busStopFavourites";
+    bar.className = "bus-favourites";
+    host.insertBefore(bar, view);
+  }
+  const favourites = loadFavourites();
+  const fill = (text, stop) => text.replaceAll("{stop}", stop);
+  bar.replaceChildren();
+  const title = document.createElement("span");
+  title.className = "bus-favourites-title";
+  title.textContent = FAV.title;
+  bar.append(title);
+  scheduleStops().forEach((stop) => {
+    const active = favourites.has(stop);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `bus-favourite-stop${active ? " is-favourite" : ""}`;
+    button.textContent = fill(active ? FAV.star : FAV.unstar, stop);
+    button.setAttribute("aria-pressed", String(active));
+    button.setAttribute("aria-label",
+      fill(active ? FAV.unstarAction : FAV.starAction, stop));
+    button.addEventListener("click", () => {
+      const next = loadFavourites();
+      const adding = !next.has(stop);
+      if (adding) next.add(stop); else next.delete(stop);
+      try {
+        localStorage.setItem(STORAGE_KEYS.busStopFavourites,
+          JSON.stringify([...next]));
+      } catch { /* favourites just will not persist on this device */ }
+      if (adding) {
+        // Anonymous add count for Admin only; favourites themselves
+        // stay on this device.
+        void import("./supabase.js")
+          .then(({ supabase }) => supabase.rpc(RPCS.recordBusStopFavourite))
+          .catch(() => {});
+      }
+      applyFavourites();
+    });
+    bar.append(button);
+  });
+  const hint = document.createElement("span");
+  hint.className = "bus-favourites-hint";
+  hint.textContent = FAV.hint;
+  bar.append(hint);
+  // Favourite routes first (stable for the rest).
+  const groups = [...view.querySelectorAll(".route-group")];
+  const touchesFavourite = (group) => [...group
+    .querySelectorAll(".route-group-place")]
+    .some((place) => favourites.has(place.textContent.trim()));
+  groups.filter(touchesFavourite)
+    .concat(groups.filter((group) => !touchesFavourite(group)))
+    .forEach((group) => view.append(group));
+}
+async function loadFavouritesSetting() {
+  try {
+    const { supabase } = await import("./supabase.js");
+    const { data, error } = await supabase
+      .from(TABLES.siteSettings)
+      .select("value")
+      .eq("key", SITE_SETTING_KEYS.busStopFavouritesEnabled)
+      .maybeSingle();
+    if (!error) favouritesEnabled = data?.value !== "false";
+  } catch (error) {
+    console.warn("Bus stop favourites setting could not be loaded.", error);
+  }
+  applyFavourites();
+}
+
 function restoreCachedSchedule() {
   try {
     const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
@@ -184,9 +280,11 @@ await Promise.race([
   ),
   new Promise((resolve) => setTimeout(resolve, TIMEOUTS.busScheduleWaitMs)),
 ]);
-import("./service-tables.js?v=20261225-splitgroups401");
+import("./service-tables.js?v=20261225-busgroup402")
+  .then(() => { void loadFavouritesSetting(); });
 void watchTables([TABLES.siteSettings], async () => {
   await loadShareSetting();
   await loadSavedSchedule();
   await rebuildServiceViews();
+  await loadFavouritesSetting();
 });

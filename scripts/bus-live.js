@@ -1,9 +1,9 @@
 // Bus Live Share: a rider opts in to share their live location so
 // others can see where the bus is. Location exists only while sharing
 // (one row per rider, deleted on stop, auto-expires) — no history.
-import { TABLES, BUS_LIVE, EXTERNAL_URLS, WEATHER } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-splitgroups401";
-import { identityLabel } from "./profile-utils.js?v=20261225-splitgroups401";
+import { TABLES, RPCS, SITE_SETTING_KEYS, BUS_LIVE, EXTERNAL_URLS, WEATHER } from "./config.js";
+import { ensureUsername } from "./username-gate.js?v=20261225-busgroup402";
+import { identityLabel } from "./profile-utils.js?v=20261225-busgroup402";
 
 const root = document.getElementById("busLiveShare");
 if (root) { wireDropdown(); void init(); }
@@ -39,6 +39,34 @@ async function init() {
       <button type="button" class="bus-live-share" data-live-toggle>Share my bus location</button>
     </div>
     <p class="bus-live-status" data-live-status aria-live="polite"></p>
+    <div class="bus-group" data-bus-group hidden>
+      <p class="bus-group-title">${BUS_LIVE.group.labels.title}</p>
+      <p class="bus-group-intro">${BUS_LIVE.group.labels.intro}</p>
+      <div data-group-create>
+        <div class="bus-group-row">
+          <label class="bus-live-route">${BUS_LIVE.group.labels.destination}
+            <select data-group-destination>${BUS_LIVE.group.stops.map((stop) => `<option>${stop.name}</option>`).join("")}</select>
+          </label>
+          <button type="button" class="bus-group-btn" data-group-create-btn>${BUS_LIVE.group.labels.create}</button>
+        </div>
+        <div class="bus-group-row">
+          <input type="text" class="bus-group-input" data-group-code maxlength="${BUS_LIVE.group.codeLength}" placeholder="${BUS_LIVE.group.labels.joinPlaceholder}" autocomplete="off" autocapitalize="characters">
+          <button type="button" class="bus-group-btn" data-group-join-btn>${BUS_LIVE.group.labels.join}</button>
+        </div>
+      </div>
+      <div data-group-active hidden>
+        <p class="bus-group-line" data-group-code-line></p>
+        <p class="bus-group-line" data-group-route-line></p>
+        <p class="bus-group-line" data-group-members-line></p>
+        <ul class="bus-group-members" data-group-members></ul>
+        <div class="bus-group-row">
+          <input type="text" class="bus-group-input" data-group-invite placeholder="${BUS_LIVE.group.labels.invitePlaceholder}" autocomplete="off">
+          <button type="button" class="bus-group-btn" data-group-invite-btn>${BUS_LIVE.group.labels.invite}</button>
+          <button type="button" class="bus-group-btn bus-group-btn--leave" data-group-leave-btn></button>
+        </div>
+      </div>
+      <p class="bus-live-status" data-group-status aria-live="polite"></p>
+    </div>
     <div class="bus-live-map map-frame"><iframe title="Live bus location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-live-map></iframe></div>
     <ul class="bus-live-list" data-live-list></ul>`;
 
@@ -70,6 +98,156 @@ async function init() {
   const identityHandle = identityLabel({ username: profile?.username ?? ensuredProfile?.username }, "Rider");
 
   let watchId = null, expiresAt = 0, lastSent = 0, mapAnchor = null, shareGen = 0, sendChain = Promise.resolve();
+
+  // --- Bus group (friends on the same bus) ---
+  const G = BUS_LIVE.group.labels;
+  const groupEls = {
+    box: root.querySelector("[data-bus-group]"),
+    createBox: root.querySelector("[data-group-create]"),
+    activeBox: root.querySelector("[data-group-active]"),
+    destination: root.querySelector("[data-group-destination]"),
+    createBtn: root.querySelector("[data-group-create-btn]"),
+    codeInput: root.querySelector("[data-group-code]"),
+    joinBtn: root.querySelector("[data-group-join-btn]"),
+    codeLine: root.querySelector("[data-group-code-line]"),
+    routeLine: root.querySelector("[data-group-route-line]"),
+    membersLine: root.querySelector("[data-group-members-line]"),
+    members: root.querySelector("[data-group-members]"),
+    inviteInput: root.querySelector("[data-group-invite]"),
+    inviteBtn: root.querySelector("[data-group-invite-btn]"),
+    leaveBtn: root.querySelector("[data-group-leave-btn]"),
+    status: root.querySelector("[data-group-status]"),
+  };
+  let groupData = null, groupEnabled = true, groupBusy = false;
+  const syncDestination = () => {
+    const end = els.route.value.split("\u2192").pop()?.trim();
+    if (BUS_LIVE.group.stops.some((stop) => stop.name === end)) {
+      groupEls.destination.value = end;
+    }
+  };
+  els.route.addEventListener("change", syncDestination);
+  syncDestination();
+  const fill = (text, values) => Object.entries(values).reduce(
+    (out, [key, value]) => out.replaceAll(`{${key}}`, String(value)), text);
+  // Rough ETA only: straight-line distance from the member's live
+  // position to the destination stop, scaled for roads, at a typical
+  // bus speed. Labelled an estimate wherever it is shown.
+  function etaText(member, stopName) {
+    const stop = BUS_LIVE.group.stops.find((item) => item.name === stopName);
+    if (!stop || member.latitude == null || member.longitude == null) {
+      return G.etaUnknown;
+    }
+    const rad = (deg) => (deg * Math.PI) / 180;
+    const dLat = rad(stop.latitude - member.latitude);
+    const dLng = rad(stop.longitude - member.longitude);
+    const a = Math.sin(dLat / 2) ** 2
+      + Math.cos(rad(member.latitude)) * Math.cos(rad(stop.latitude))
+      * Math.sin(dLng / 2) ** 2;
+    const km = 2 * BUS_LIVE.group.earthRadiusKm * Math.asin(Math.sqrt(a));
+    const minutes = Math.round(
+      (km * BUS_LIVE.group.roadFactor / BUS_LIVE.group.avgSpeedKmh) * 60);
+    return minutes < 1
+      ? fill(G.etaHere, { stop: stopName })
+      : fill(G.etaLine, { minutes, stop: stopName });
+  }
+  function renderGroup() {
+    groupEls.box.hidden = !groupEnabled;
+    if (!groupEnabled) return;
+    const group = groupData;
+    groupEls.createBox.hidden = Boolean(group);
+    groupEls.activeBox.hidden = !group;
+    if (!group) return;
+    groupEls.codeLine.textContent = fill(G.codeLine, { code: group.code });
+    groupEls.routeLine.textContent = `${fill(G.routeLine, {
+      route: group.route, stop: group.destinationStop })} \u00b7 ${fill(
+      G.expiresLine, { time: new Date(group.expiresAt)
+        .toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) })}`;
+    const members = group.members ?? [];
+    groupEls.membersLine.textContent = fill(G.membersLine,
+      { count: members.length });
+    const now = Date.now();
+    groupEls.members.innerHTML = members.map((member) => {
+      const live = member.latitude != null && member.updatedAt;
+      const stale = live
+        && now - new Date(member.updatedAt).getTime() > BUS_LIVE.staleMs;
+      const tags = [member.isMe ? G.you : "", member.isCreator ? G.creator : ""]
+        .filter(Boolean).join(", ");
+      const state = !live ? G.notSharing
+        : stale ? G.stale : G.sharingLive;
+      return `<li class="bus-group-member"><strong>@${escapeHtml(member.username ?? "")}${tags ? ` (${tags})` : ""}</strong>`
+        + `<span>${escapeHtml(state)} \u00b7 ${escapeHtml(live ? etaText(member, group.destinationStop) : G.etaUnknown)}</span></li>`;
+    }).join("");
+    groupEls.leaveBtn.textContent = group.isCreator ? G.end : G.leave;
+  }
+  let groupRefreshInFlight = null;
+  function refreshGroup() {
+    if (!groupEnabled) return Promise.resolve();
+    if (groupRefreshInFlight) return groupRefreshInFlight;
+    groupRefreshInFlight = (async () => {
+      const { data, error } = await supabase.rpc(RPCS.myBusLiveGroup);
+      if (error) { groupEls.status.textContent = G.unavailable; return; }
+      groupData = data?.group ?? null;
+      renderGroup();
+    })().finally(() => { groupRefreshInFlight = null; });
+    return groupRefreshInFlight;
+  }
+  async function groupAction(button, busyLabel, run, done) {
+    if (groupBusy) return;
+    groupBusy = true;
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = busyLabel;
+    try {
+      const { data, error } = await run();
+      if (error) throw error;
+      groupEls.status.textContent = done(data);
+      await refreshGroup();
+    } catch {
+      groupEls.status.textContent = done(null);
+    } finally {
+      groupBusy = false;
+      button.disabled = false;
+      button.textContent = label;
+      renderGroup();
+    }
+  }
+  groupEls.createBtn.addEventListener("click", () => void groupAction(
+    groupEls.createBtn, G.creating,
+    () => supabase.rpc(RPCS.createBusLiveGroup, {
+      p_route: els.route.value,
+      p_destination_stop: groupEls.destination.value }),
+    (data) => (data ? G.created : G.createFailed)));
+  groupEls.joinBtn.addEventListener("click", () => void groupAction(
+    groupEls.joinBtn, G.joining,
+    () => supabase.rpc(RPCS.joinBusLiveGroup,
+      { p_code: groupEls.codeInput.value }),
+    (data) => (data ? G.joined : G.joinFailed)));
+  groupEls.inviteBtn.addEventListener("click", () => {
+    if (!groupData) return;
+    void groupAction(groupEls.inviteBtn, G.inviting,
+      () => supabase.rpc(RPCS.inviteBusLiveGroup, {
+        p_group: groupData.id, p_username: groupEls.inviteInput.value }),
+      (data) => (!data ? G.inviteFailed
+        : data.status === "already" ? G.inviteAlready : G.invited));
+  });
+  groupEls.leaveBtn.addEventListener("click", () => {
+    if (!groupData) return;
+    const creator = groupData.isCreator;
+    if (!window.confirm(creator ? G.endConfirm : G.leaveConfirm)) return;
+    void groupAction(groupEls.leaveBtn,
+      creator ? G.end : G.leave,
+      () => supabase.rpc(creator ? RPCS.endBusLiveGroup
+        : RPCS.leaveBusLiveGroup, { p_group: groupData.id }),
+      (data) => (!data ? G.leaveFailed : creator ? G.ended : G.left));
+  });
+  void (async () => {
+    const { data, error } = await supabase.from(TABLES.siteSettings)
+      .select("value").eq("key", SITE_SETTING_KEYS.busLiveGroupEnabled)
+      .maybeSingle();
+    if (!error) groupEnabled = data?.value !== "false";
+    renderGroup();
+    void refreshGroup();
+  })();
 
   let refreshInFlight = null;
   function refresh() {
@@ -104,6 +282,7 @@ async function init() {
       if (moved) { mapAnchor = [fresh.latitude, fresh.longitude]; setMap(fresh.latitude, fresh.longitude); }
     }
     if (watchId !== null && now > expiresAt) void stopSharing("Sharing ended automatically after 90 minutes.");
+    void refreshGroup();
   }
 
   async function sendPosition(pos) {
