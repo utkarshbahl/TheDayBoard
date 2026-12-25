@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
-import { TABLES, BUCKETS, SITE_SETTING_KEYS, LIMITS, RPCS, LOST_FOUND } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261225-jamreplay386";
+import { TABLES, BUCKETS, CHANNELS, SITE_SETTING_KEYS, LIMITS, RPCS, LOST_FOUND } from "./config.js";
+import { fetchAllRows } from "./helpers.js?v=20261225-lostwatch387";
 
 const form = document.querySelector("#lostFoundForm");
 const status = document.querySelector("#lfFormStatus");
@@ -12,6 +12,11 @@ let activeFilter = "all";
 let approvedItems = [];
 const SHARE = LOST_FOUND.share;
 let shareEnabled = true;
+const WATCH = LOST_FOUND.watch;
+let watchEnabled = true;
+let watchUserId = null;
+let myWatches = []; // own rows: {id,item_id,item_title,resolved_at}
+const watchingIds = () => new Set(myWatches.filter((w) => !w.resolved_at && w.item_id).map((w) => w.item_id));
 const sharedItemId = new URLSearchParams(window.location.search).get(SHARE.queryParam);
 let sharedItemShown = false;
 // Pure link builder (unit-tested by extraction): origin + central path
@@ -33,7 +38,7 @@ function renderListings() {
     listings.innerHTML = `<p class="lf-empty">${approvedItems.length ? "No listings in this category." : "No approved listings yet. Be the first to post."}</p>`;
     return;
   }
-  listings.innerHTML = items.map((item) => `<article class="lf-item-card${item.id === sharedItemId ? " is-shared-target" : ""}" data-lf-id="${escapeHtml(item.id)}"><div class="lf-item-photo">${item.photo_url ? `<img src="${escapeHtml(item.photo_url)}" alt="Photo of ${escapeHtml(item.title)}" loading="lazy">` : `<span aria-hidden="true">${item.item_type === "lost" ? "?" : "&#10003;"}</span>`}</div><div class="lf-item-content"><span class="lf-item-badge" data-type="${item.item_type}">${SHARE.typeLabels[item.item_type] || SHARE.typeLabels.lost}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><div class="lf-contact"><small>CONTACT</small>${/^\S+@\S+\.\S+$/.test(item.contact) ? `<a href="mailto:${escapeHtml(item.contact)}">${escapeHtml(item.contact)}</a>` : `<span>${escapeHtml(item.contact)}</span>`}</div><time datetime="${escapeHtml(item.created_at)}">Posted ${new Date(item.created_at).toLocaleDateString()}</time>${shareEnabled ? `<button type="button" class="lf-share" data-lf-share="${escapeHtml(item.id)}">${SHARE.buttonLabel}</button>` : ""}</div></article>`).join("");
+  listings.innerHTML = items.map((item) => `<article class="lf-item-card${item.id === sharedItemId ? " is-shared-target" : ""}" data-lf-id="${escapeHtml(item.id)}"><div class="lf-item-photo">${item.photo_url ? `<img src="${escapeHtml(item.photo_url)}" alt="Photo of ${escapeHtml(item.title)}" loading="lazy">` : `<span aria-hidden="true">${item.item_type === "lost" ? "?" : "&#10003;"}</span>`}</div><div class="lf-item-content"><span class="lf-item-badge" data-type="${item.item_type}">${SHARE.typeLabels[item.item_type] || SHARE.typeLabels.lost}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><div class="lf-contact"><small>CONTACT</small>${/^\S+@\S+\.\S+$/.test(item.contact) ? `<a href="mailto:${escapeHtml(item.contact)}">${escapeHtml(item.contact)}</a>` : `<span>${escapeHtml(item.contact)}</span>`}</div><time datetime="${escapeHtml(item.created_at)}">Posted ${new Date(item.created_at).toLocaleDateString()}</time>${shareEnabled ? `<button type="button" class="lf-share" data-lf-share="${escapeHtml(item.id)}">${SHARE.buttonLabel}</button>` : ""}${watchEnabled && watchUserId ? `<button type="button" class="lf-watch" data-lf-watch="${escapeHtml(item.id)}" aria-pressed="${watchingIds().has(item.id)}" title="${escapeHtml(WATCH.hint)}">${watchingIds().has(item.id) ? WATCH.watchingLabel : WATCH.buttonLabel}</button>` : ""}</div></article>`).join("");
   if (sharedItemId && !sharedItemShown) {
     const target = listings.querySelector(`[data-lf-id="${CSS.escape(sharedItemId)}"]`);
     if (target) {
@@ -41,6 +46,29 @@ function renderListings() {
       target.scrollIntoView({ block: "center" });
     }
   }
+}
+
+function renderWatchNotices() {
+  let box = document.querySelector("#lfWatchNotices");
+  const resolved = myWatches.filter((w) => w.resolved_at);
+  if (!resolved.length) { box?.remove(); return; }
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "lfWatchNotices";
+    box.className = "lf-watch-notices";
+    box.setAttribute("aria-live", "polite");
+    listings.before(box);
+  }
+  box.innerHTML = resolved.map((w) => `<p class="lf-watch-notice"><strong>${escapeHtml(WATCH.resolvedTitle)}:</strong> ${escapeHtml(WATCH.resolvedText.replace("{title}", w.item_title))}<button type="button" class="lf-watch-dismiss" data-lf-watch-dismiss="${escapeHtml(w.id)}">${WATCH.dismissLabel}</button></p>`).join("");
+}
+
+async function loadWatches() {
+  if (!watchUserId) return;
+  const { data, error } = await fetchAllRows((from, to) => supabase.from(TABLES.lostFoundWatches).select("id,item_id,item_title,resolved_at").eq("user_id", watchUserId).order("created_at", { ascending: false }).range(from, to));
+  if (error) return;
+  myWatches = data ?? [];
+  renderWatchNotices();
+  renderListings();
 }
 
 async function loadListings() {
@@ -69,7 +97,34 @@ document.querySelectorAll("[data-filter]").forEach((button) => button.addEventLi
   renderListings();
 }));
 
+document.addEventListener("click", async (event) => {
+  const dismiss = event.target.closest("[data-lf-watch-dismiss]");
+  if (!dismiss) return;
+  dismiss.disabled = true;
+  const { error } = await supabase.from(TABLES.lostFoundWatches).delete().eq("id", dismiss.dataset.lfWatchDismiss);
+  if (!error) { myWatches = myWatches.filter((w) => w.id !== dismiss.dataset.lfWatchDismiss); renderWatchNotices(); }
+  else dismiss.disabled = false;
+});
+
 listings.addEventListener("click", async (event) => {
+  const watchButton = event.target.closest("[data-lf-watch]");
+  if (watchButton && watchEnabled && watchUserId) {
+    const item = approvedItems.find((entry) => entry.id === watchButton.dataset.lfWatch);
+    if (!item) return;
+    watchButton.disabled = true;
+    const existing = myWatches.find((w) => w.item_id === item.id && !w.resolved_at);
+    const { data, error } = existing
+      ? await supabase.from(TABLES.lostFoundWatches).delete().eq("id", existing.id).select("id")
+      : await supabase.from(TABLES.lostFoundWatches).insert({ item_id: item.id, user_id: watchUserId, item_title: item.title, item_type: item.item_type }).select("id,item_id,item_title,resolved_at").single();
+    if (error) {
+      watchButton.textContent = WATCH.failedLabel;
+      setTimeout(() => renderListings(), WATCH.feedbackMs);
+      return;
+    }
+    myWatches = existing ? myWatches.filter((w) => w.id !== existing.id) : [data, ...myWatches];
+    renderListings();
+    return;
+  }
   const button = event.target.closest("[data-lf-share]");
   if (!button || !shareEnabled) return;
   const item = approvedItems.find((entry) => entry.id === button.dataset.lfShare);
@@ -145,7 +200,7 @@ form.addEventListener("submit", async (event) => {
 
 void loadListings();
 supabase.from(TABLES.siteSettings).select("key, value")
-  .in("key", [SITE_SETTING_KEYS.lostFoundSubmissionsEnabled, SITE_SETTING_KEYS.lostFoundShareEnabled])
+  .in("key", [SITE_SETTING_KEYS.lostFoundSubmissionsEnabled, SITE_SETTING_KEYS.lostFoundShareEnabled, SITE_SETTING_KEYS.lostFoundWatchEnabled])
   .then(({ data, error }) => {
     if (error) return;
     const values = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
@@ -154,10 +209,26 @@ supabase.from(TABLES.siteSettings).select("key, value")
       if (status) status.textContent = "Submissions are currently closed by the admin.";
     }
     const nextShareEnabled = values[SITE_SETTING_KEYS.lostFoundShareEnabled] !== "false";
-    if (nextShareEnabled !== shareEnabled) {
+    const nextWatchEnabled = values[SITE_SETTING_KEYS.lostFoundWatchEnabled] !== "false";
+    if (nextShareEnabled !== shareEnabled || nextWatchEnabled !== watchEnabled) {
       shareEnabled = nextShareEnabled;
+      watchEnabled = nextWatchEnabled;
+      if (!watchEnabled) document.querySelector("#lfWatchNotices")?.remove();
+      else renderWatchNotices();
       renderListings();
     }
   })
   .catch(() => {});
 void watchTables([TABLES.lostFoundItems], loadListings);
+// Watch state is per signed-in user; signed-out visitors simply get no
+// toggle (no sign-in prompt here). Realtime on own watch rows makes a
+// resolution appear on this page while it is open; the same notice is
+// shown on return until dismissed. No push notification is sent.
+void supabase.auth.getSession().then(({ data }) => {
+  watchUserId = data?.session?.user?.id ?? null;
+  if (!watchUserId) return;
+  void loadWatches();
+  supabase.channel(`${CHANNELS.lostFoundWatchLive}:${watchUserId}`)
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: TABLES.lostFoundWatches, filter: `user_id=eq.${watchUserId}` }, () => void loadWatches())
+    .subscribe();
+}).catch(() => {});

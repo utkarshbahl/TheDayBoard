@@ -19,6 +19,7 @@ export const TABLES = {
   retentionCleanupRuns: "retention_cleanup_runs",
   lifetimeStatCounters: "lifetime_stat_counters",
   lostFoundItems: "lost_found_items",
+  lostFoundWatches: "lost_found_watches",
   academicDates: "academic_dates",
   laundryStatus: "laundry_status",
   splitExpenses: "split_expenses",
@@ -59,6 +60,7 @@ export const RPCS = {
   adminDatesCalendarStats: "admin_dates_calendar_stats",
   recordLostFoundShare: "record_lost_found_share",
   adminLostFoundShareStats: "admin_lost_found_share_stats",
+  adminLostFoundWatchStats: "admin_lost_found_watch_stats",
   recordMessMenuShare: "record_mess_menu_share",
   adminMessMenuShareStats: "admin_mess_menu_share_stats",
   recordBusShare: "record_bus_share",
@@ -144,6 +146,7 @@ export const CHANNELS = {
   gameChallengesLive: "game-challenges-live",
   gameTournamentsLive: "game-tournaments-live",
   jamLiveRooms: "jam-live-rooms",
+  lostFoundWatchLive: "lost-found-watch-live",
 };
 // Account roles live in auth app_metadata (server-set only). The laundry
 // staff desk admits exactly these roles; RLS on laundry_status enforces
@@ -311,6 +314,7 @@ export const SITE_SETTING_KEYS = {
   laundryShareEnabled: "laundry_share_enabled",
   lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
   lostFoundShareEnabled: "lost_found_share_enabled",
+  lostFoundWatchEnabled: "lost_found_watch_enabled",
   messMenuData: "mess_menu_data",
   messMenuShareEnabled: "mess_menu_share_enabled",
   navOrder: "nav_order",
@@ -1423,6 +1427,33 @@ export const LOST_FOUND = {
     adminStats: [
       ["lostFoundSharesTotal", "Listings shared"],
       ["lostFoundSharesToday", "Listings shared today"],
+    ],
+  },
+  // Watch a listing: plain-text toggle per card (same style as Share).
+  // Resolution = admin deletes the post (found & returned) or it stops
+  // being approved; a database trigger then marks watches resolved.
+  // Honest delivery: the update shows on this page (live while open,
+  // and as a notice here on return until dismissed) — no push is sent.
+  watch: {
+    buttonLabel: "Watch",
+    watchingLabel: "Watching \u2713",
+    failedLabel: "Could not watch",
+    feedbackMs: 2500,
+    hint: "Watching shows an update on this page when the listing is resolved.",
+    resolvedTitle: "Watched listing resolved",
+    resolvedText: "\u201c{title}\u201d is no longer listed \u2014 it was found, claimed or removed.",
+    dismissLabel: "Dismiss",
+    adminToggleLabel: "Listing watch",
+    adminToggleTitle: "Lost & Found listing watch",
+    adminToggleDetail: "Watch/Watching toggle on each approved listing; off hides the toggle and blocks new watches.",
+    adminOn: "Listing watch on.",
+    adminOff: "Listing watch off.",
+    adminSaveFailed: "Listing watch setting could not save. Try again.",
+    adminStats: [
+      ["lostFoundWatchesTotal", "Listings watched"],
+      ["lostFoundWatchesToday", "Watched today"],
+      ["lostFoundWatchingNow", "Watching now"],
+      ["lostFoundWatchesResolved", "Resolved watches"],
     ],
   },
 };

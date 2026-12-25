@@ -59,7 +59,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Split & Spend", description: "Track spending, split bills, settle up manually." },
   },
   {
-    id: "lost-found", publicSection: true, searchKind: "Community", path: "/lost-found", title: "Lost & Found", about: "Report something lost or found, share a listing link, and help it get back to its owner.", trackTraffic: true,
+    id: "lost-found", publicSection: true, searchKind: "Community", path: "/lost-found", title: "Lost & Found", about: "Report something lost or found, share a listing link, watch a listing for updates, and help it get back to its owner.", trackTraffic: true,
     visibilityKey: "lost-found", visibilityControl: true,
     navigation: { path: "/lost-found", label: "Lost & Found", iconPath: "M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M20 20l-4-4", orderable: true },
     homeCard: { title: "Lost & Found", description: "Report and find lost items on campus." },
