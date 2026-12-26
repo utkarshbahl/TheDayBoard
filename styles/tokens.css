@@ -431,3 +431,11 @@ html[data-text="compact"],html[data-text="large"]{--text-xs:calc(11.5px * var(--
    Gallery inspiration only; existing credits/links/flat blue kept). */
 :root{--footer-pad-y:var(--space-5);--footer-gap:var(--space-4);--footer-credit-size:var(--text-sm);--footer-meta-size:var(--text-xs);--footer-link-pad:var(--space-2) var(--space-3);--cta-min-height:calc(var(--size-44));--cta-pad:var(--space-3) var(--space-5);--cta-bg:var(--brand-blue);--cta-bg-hover:color-mix(in srgb,var(--brand-blue) 86%,var(--brand-ink));--cta-ink:var(--brand-paper);--cta-size:var(--text-md);--cta-tracking:.01em}
 @media(max-width:700px){:root{--footer-pad-y:var(--space-4);--footer-gap:var(--space-3);--cta-pad:var(--space-3) var(--space-4)}}
+
+/* 20 design tips v807 (reel DgIYTG0xNrM): only real gaps, central.
+   Blue-tinted grays, tinted text on blue, muted blue in dusk,
+   layered shadow, wider toast sides, bigger CTA text. */
+:root{--on-blue-ink:color-mix(in srgb,var(--brand-sky) 16%,var(--brand-paper));--cta-ink:var(--on-blue-ink);--bubble-mine-ink:var(--on-blue-ink);--badge-ink:var(--on-blue-ink);--cta-size:var(--text-lg);--toast-pad-x:var(--space-4);--heading-above:var(--space-6);--heading-below:var(--space-2)}
+:root:not([data-contrast]):not([data-theme="dusk"]){--muted:color-mix(in srgb,var(--brand-ink) 76%,var(--brand-sky));--credit:color-mix(in srgb,var(--brand-ink) 64%,var(--brand-sky))}
+html[data-theme="dusk"]:not([data-contrast]){--muted:color-mix(in srgb,var(--brand-paper) 80%,var(--brand-sky));--credit:color-mix(in srgb,var(--brand-paper) 70%,var(--brand-sky));--cta-bg:color-mix(in srgb,var(--brand-blue) 88%,var(--brand-ink));--bubble-mine-bg:color-mix(in srgb,var(--brand-blue) 88%,var(--brand-ink))}
+:root:not([data-glow]){--glass-shadow:0 1px 2px var(--glass-depth),0 0 8px var(--glass-glow),0 0 30px var(--glass-depth);--nav-shadow:0 1px 2px var(--glass-depth),0 0 10px var(--glass-glow),0 0 32px var(--glass-depth)}

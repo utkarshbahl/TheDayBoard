@@ -20,7 +20,7 @@ function renderPlacements() {
   const branch = byId("placementBranch").value;
   const visible = placements.filter((item) => (!search || `${item.companyName} ${item.role}`.toLowerCase().includes(search)) && (!status || item.status === status) && (!branch || item.eligibleBranches?.includes(branch)));
   const list = byId("placementList");
-  if (!visible.length) { list.innerHTML = '<p class="placement-empty">No company records match those filters.</p>'; return; }
+  if (!visible.length) { list.innerHTML = '<p class="placement-empty">No company records match those filters.<button type="button" class="primary-button" data-clear-filters>Clear filters</button></p>'; list.querySelector("[data-clear-filters]")?.addEventListener("click", () => { byId("placementSearch").value = ""; byId("placementStatus").value = ""; byId("placementBranch").value = ""; renderPlacements(); }); return; }
   list.innerHTML = visible.map((item) => `<article class="placement-record"><div class="placement-company"><strong>${escapeHtml(item.companyName)}</strong><span>${escapeHtml(item.role)}</span></div><div class="placement-field"><span>TYPE / BRANCHES</span><b>${escapeHtml(item.type)} \u00b7 ${escapeHtml((item.eligibleBranches || []).join(", ") || "All")}</b></div><div class="placement-field"><span>CTC</span><b>${formatLpa(item.ctc)}</b></div><div class="placement-field"><span>STIPEND</span><b>${formatStipend(item.stipend)}</b></div><div><span class="placement-status ${item.status === "Completed" ? "is-completed" : ""}">${escapeHtml(item.status)}</span></div></article>`).join("");
 }
 
