@@ -294,7 +294,7 @@
   }, { passive: true }));
 })();
 
-/* Transitions v771: odometer, decode, drag lift, avatar fan, toast stack,
+/* Transitions v772: odometer, decode, drag lift, avatar fan, toast stack,
    swipe actions, checkmark draw, carousel depth, delete collapse */
 (() => {
   const root = document.documentElement;
