@@ -705,6 +705,11 @@ async function initializeAuthentication() {
   if (!sessionResult.error) {
     await syncUserProfile(supabase, session);
   }
+  if (!session && !sessionResult.error && !/^\/(signin|about)(?:\.html)?\/?$/i.test(location.pathname)) {
+    const url = new URL("/signin", location.href);
+    url.searchParams.set("return", location.pathname + location.search);
+    location.replace(url.href); return;
+  }
   if (!session && (location.hash.includes("access_token") || location.search.includes("code="))) {
     authSessionNotice("Your Google sign-in returned, but this browser did not save the session. Please sign in again from this same site address.");
   }

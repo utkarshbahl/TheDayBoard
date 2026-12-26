@@ -35,8 +35,7 @@
       const returning = location.hash.includes("access_token") || location.search.includes("code=");
       const hasSession = Object.keys(localStorage).some((k) => k.includes("auth-token"));
       if (!minimal && !returning && !hasSession &&
-          localStorage.getItem("dayboard-auth-required") === "1" &&
-          !/^\/signin(?:\.html)?\/?$/i.test(location.pathname)) {
+          !/^\/(signin|about)(?:\.html)?\/?$/i.test(location.pathname)) {
         const url = new URL("/signin", location.href);
         url.searchParams.set("return", location.pathname + location.search);
         location.replace(url.href);
@@ -187,11 +186,11 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-nav770">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-nav771">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261225-revert732">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=20261225-revert732">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261226-nav770">` +
-        `<script defer src="scripts/animations.js?v=20261226-nav770"><\/script>` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261226-nav771">` +
+        `<script defer src="scripts/animations.js?v=20261226-nav771"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -237,9 +236,9 @@
         // is required, redirect instead of revealing the signed-out page.
         let hasSession = false;
         try { hasSession = Object.keys(localStorage).some((k) => k.includes("auth-token")); } catch {}
-        if (!hasSession && !/^\/signin(?:\.html)?\/?$/i.test(location.pathname)) {
+        if (!hasSession && !/^\/(signin|about)(?:\.html)?\/?$/i.test(location.pathname)) {
           try {
-            if (localStorage.getItem("dayboard-auth-required") === "1") {
+            if (true) {
               const url = new URL("/signin", location.href);
               url.searchParams.set("return", location.pathname + location.search);
               location.replace(url.href);
