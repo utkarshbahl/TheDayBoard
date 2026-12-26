@@ -152,6 +152,9 @@ html[data-theme=dusk] .site-announcement.is-important{background:var(--accent);c
   font: var(--weight-extrabold) var(--text-10) var(--font-sans);
   text-decoration: none;
   white-space: nowrap;
+  overflow: hidden;
+  padding-bottom: var(--hero-reveal-clip-pad);
+  margin-bottom: calc(-1 * var(--hero-reveal-clip-pad));
 }.sign-in-link:hover,.sign-in-link:focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-3)}.sign-in-link{background:var(--accent)}.sign-in-link.is-signed-in{background:var(--glass-fill);color:var(--ink);border-color:var(--line)}
 .auth-status-notice{margin:calc(var(--size-18) * var(--spacing-scale)) auto 0;padding:calc(var(--size-13) * var(--spacing-scale)) var(--space-4);max-width:var(--measure);border:var(--border-width) solid var(--red);border-radius:var(--radius-sm);background:var(--glass-fill);color:var(--red);font-size:var(--text-13);line-height:var(--leading-1-5)}
 .signin-page{min-height:calc(100dvh - var(--size-180));display:grid;place-items:center;padding-top:calc(var(--size-34) * var(--spacing-scale));padding-bottom:calc(var(--size-64) * var(--spacing-scale))}
@@ -271,20 +274,27 @@ dialog.photo-viewer:not([open]){display:none!important;pointer-events:none!impor
   letter-spacing: var(--tracking-n0-065em);
   white-space: nowrap;
 }
-.dayboard-loader-word span{display:inline-block;transform-origin:center 80%;animation:dayboard-letter-ripple var(--duration-1450) var(--ease-in-out-kw) infinite}
-.dayboard-loader-word span:nth-child(1){animation-delay:0ms}
-.dayboard-loader-word span:nth-child(2){animation-delay:var(--duration-88)}
-.dayboard-loader-word span:nth-child(3){animation-delay:var(--duration-176)}
-.dayboard-loader-word span:nth-child(4){animation-delay:var(--duration-264)}
-.dayboard-loader-word span:nth-child(5){animation-delay:var(--duration-352)}
-.dayboard-loader-word span:nth-child(6){animation-delay:var(--duration-440)}
-.dayboard-loader-word span:nth-child(7){animation-delay:var(--duration-528)}
-.dayboard-loader-word span:nth-child(8){animation-delay:var(--duration-616)}
-.dayboard-loader-word span:nth-child(9){animation-delay:var(--duration-704)}
-.dayboard-loader-word span:nth-child(10){animation-delay:var(--duration-792)}
-.dayboard-loader-word span:nth-child(11){animation-delay:var(--duration-880)}
+.dayboard-loader-word span{display:inline-block;transform-origin:center 80%;animation:dayboard-letter-rise var(--hero-reveal-ms) var(--ease-reveal) both,dayboard-letter-ripple var(--duration-1450) var(--ease-in-out-kw) infinite}
+.dayboard-loader-word span:nth-child(1){animation-delay:calc(var(--hero-reveal-step) * 0),calc(var(--hero-reveal-ms) + var(--hero-reveal-step) * 0 + 0ms)}
+.dayboard-loader-word span:nth-child(2){animation-delay:calc(var(--hero-reveal-step) * 1),calc(var(--hero-reveal-ms) + var(--hero-reveal-step) * 1 + 88ms)}
+.dayboard-loader-word span:nth-child(3){animation-delay:calc(var(--hero-reveal-step) * 2),calc(var(--hero-reveal-ms) + var(--hero-reveal-step) * 2 + 176ms)}
+.dayboard-loader-word span:nth-child(4){animation-delay:calc(var(--hero-reveal-step) * 3),calc(var(--hero-reveal-ms) + var(--hero-reveal-step) * 3 + 264ms)}
+.dayboard-loader-word span:nth-child(5){animation-delay:calc(var(--hero-reveal-step) * 4),calc(var(--hero-reveal-ms) + var(--hero-reveal-step) * 4 + 352ms)}
+.dayboard-loader-word span:nth-child(6){animation-delay:calc(var(--hero-reveal-step) * 5),calc(var(--hero-reveal-ms) + var(--hero-reveal-step) * 5 + 440ms)}
+.dayboard-loader-word span:nth-child(7){animation-delay:calc(var(--hero-reveal-step) * 6),calc(var(--hero-reveal-ms) + var(--hero-reveal-step) * 6 + 528ms)}
+.dayboard-loader-word span:nth-child(8){animation-delay:calc(var(--hero-reveal-step) * 7),calc(var(--hero-reveal-ms) + var(--hero-reveal-step) * 7 + 616ms)}
+.dayboard-loader-word span:nth-child(9){animation-delay:calc(var(--hero-reveal-step) * 8),calc(var(--hero-reveal-ms) + var(--hero-reveal-step) * 8 + 704ms)}
+.dayboard-loader-word span:nth-child(10){animation-delay:calc(var(--hero-reveal-step) * 9),calc(var(--hero-reveal-ms) + var(--hero-reveal-step) * 9 + 792ms)}
+.dayboard-loader-word span:nth-child(11){animation-delay:calc(var(--hero-reveal-step) * 10),calc(var(--hero-reveal-ms) + var(--hero-reveal-step) * 10 + 880ms)}
+@keyframes dayboard-letter-rise{from{transform:translateY(var(--hero-reveal-shift));opacity:0}to{transform:translateY(0);opacity:1}}
 @keyframes dayboard-letter-ripple{0%,100%{transform:translateY(0) scale(1)}7%{transform:translateY(var(--loader-letter-lift)) scale(var(--loader-letter-scale))}16%{transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.dayboard-loader-word span{animation:none}}
+html[data-motion="off"] .dayboard-loader-word span{animation:none}
+/* Minimal hero reveal: greeting / sign-in card ease up once the loader
+   lifts (reel DggL9gwqxbW #1/#2, existing surfaces only). */
+html.dayboard-ready .home-heading,html.dayboard-ready .signin-card{animation:dayboard-hero-rise var(--hero-content-ms) var(--ease-reveal) both}
+@keyframes dayboard-hero-rise{from{opacity:0;transform:translateY(var(--hero-content-shift))}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){html.dayboard-ready .home-heading,html.dayboard-ready .signin-card{animation:none}}
 
 @media (min-width: 901px) {
   .enhanced-ui .nav { width: fit-content; max-width: calc(100% - var(--size-32)); justify-content: flex-start; gap:calc(var(--size-28) * var(--spacing-scale)); }
