@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261226-fix791" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix791" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix791" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261226-restore793" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261226-restore793" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261226-restore793" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -23,8 +23,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261225-revert732";
-  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261225-revert732"; // mirrors SITE_CONFIG.logoLight
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-restore793";
+  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-restore793"; // mirrors SITE_CONFIG.logoLight
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -155,7 +155,7 @@
         jamPreload =
           `<link rel="preconnect" href="https://www.youtube.com">` +
           `<link rel="preconnect" href="https://i.ytimg.com">` +
-          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261225-revert732">` +
+          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-restore793">` +
           `<script async src="https://www.youtube.com/iframe_api"><\/script>`;
       }
     } catch {}
@@ -186,11 +186,11 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix791">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261225-revert732">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261225-revert732">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix791">` +
-        `<script defer src="scripts/animations.js?v=20261226-fix791"><\/script>` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-restore793">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261226-restore793">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-restore793">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261226-restore793">` +
+        `<script defer src="scripts/animations.js?v=20261226-restore793"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -424,61 +424,32 @@
       return;
     }
     const isAdmin = variant === "admin";
-    if (isAdmin) {
-      document.write(
-        `<nav class="nav wrap"><div class="nav-start">` +
-        `<a class="brand brand-desktop" href="/" aria-label="${SITE_NAME} home"><img class="brand-mark" src="${ICON}" alt="" width="512" height="512" fetchpriority="high" decoding="async"></a>` +
-        `<div class="nav-links" aria-label="Navigation"></div></div>` +
-        `<div class="nav-actions">${themeToggle('id="adminThemeToggle" ')}</div></nav>` +
-        `<div class="campus-menu-bubble wrap" hidden><nav class="campus-dropdown in-flow" aria-label="Admin navigation"><span class="campus-dropdown-label">Shortcuts</span></nav></div>`,
-      );
-      return;
-    }
-    const here = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
-    const isHome = here === "/";
-    document.body.classList.toggle("is-home", isHome);
-    const link = (path, label) => `<a class="sidebar-link" href="${path}"${path === here ? ' aria-current="page"' : ""}>${label}</a>`;
-    const group = (label, items) => `<p class="sidebar-group">${label}</p>` + items.map(([a,b]) => link(a,b)).join("");
+    const navClass = variant === "service" ? "nav wrap service-nav" : "nav wrap";
     document.write(
-      `<button class="sidebar-menu-button" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="siteSidebar">Menu</button>` +
-      `<nav class="site-sidebar" id="siteSidebar" aria-label="Navigation">` +
-      `<a class="sidebar-brand" href="/" aria-label="${SITE_NAME} home"><img class="brand-mark" src="${ICON}" alt="" width="512" height="512" fetchpriority="high" decoding="async"><span>${SITE_NAME}</span></a>` +
-      link("/", "Today") +
-      group("Daily", [["/laundry","Laundry"],["/mess-menu","Mess"],["/bus-timings","Bus"]]) +
-      group("Campus", [["/curriculum","Academics"],["/placements","Placements"],["/clubs","Clubs"],["/dates","Dates"],["/lost-found","Lost & Found"],["/split","Split"],["/about","About"]]) +
-      (isHome ? "" : group("Social", [["/people","People"],["/listen","Jam"],["/games","Games"]])) +
-      `<div class="sidebar-bottom"><div class="nav-actions">${themeToggle()}</div>` +
-      `<a class="sidebar-profile sign-in-link" href="/signin"><span class="sidebar-avatar" aria-hidden="true"></span><span class="sidebar-profile-text"><strong>Profile</strong></span></a></div></nav>` +
-      (isHome || /^\/(signin|offline|404)(?:\.html)?\/?$/i.test(location.pathname) ? "" : `<div class="page-actions home-meta-line"></div>`),
+      `<nav class="${navClass}"><div class="nav-start">` +
+        `<a class="mobile-home-link" href="/" aria-label="Home" title="Home">` +
+        `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"></path></svg></a>` +
+        `<a class="brand brand-desktop" href="/" aria-label="${SITE_NAME} home"><img class="brand-mark" src="${ICON}" alt="" width="512" height="512" fetchpriority="high" decoding="async"></a>` +
+        `<details class="campus-menu"><summary class="campus-trigger">` +
+        `<img class="brand-mark" src="${ICON}" alt="${SITE_NAME}" width="512" height="512" fetchpriority="high" decoding="async">` +
+        `<span class="campus-chevron" aria-hidden="true"></span></summary></details>` +
+        `<div class="nav-links" aria-label="Navigation"></div></div>` +
+        `<div class="nav-actions">${themeToggle(isAdmin ? 'id="adminThemeToggle" ' : "")}</div></nav>` +
+        `<div class="campus-menu-bubble wrap" hidden>` +
+        `<nav class="campus-dropdown in-flow" aria-label="${isAdmin ? "Admin navigation" : "Navigation"}">` +
+        `<span class="campus-dropdown-label">${isAdmin ? "Shortcuts" : "Menu"}</span></nav></div>`,
     );
-    if (!/^\/(signin|offline|404)(?:\.html)?\/?$/i.test(location.pathname)) {
-      const bar = document.createElement("nav");
-      bar.className = "site-bottom-bar home-bottom-bar";
-      bar.setAttribute("aria-label", "Primary");
-      [["/","Today"],["/people","Chat"],["/listen","Jam"],["/coding-leaderboard","Coding"],["/profile","Profile"]].forEach(([path,label]) => {
-        const a = document.createElement("a");
-        a.href = path; a.textContent = label;
-        if (path === "/people") a.dataset.feature = "people-messages";
-        if (path === here || (path === "/people" && here === "/messages")) a.setAttribute("aria-current","page");
-        bar.append(a);
-      });
-      document.body.classList.add("has-bottom-bar");
-      document.body.append(bar);
-    }
-    const menuButton = document.querySelector(".sidebar-menu-button");
-    const sidebar = document.querySelector(".site-sidebar");
-    const closeSidebar = () => { document.body.classList.remove("sidebar-open"); if (menuButton) { menuButton.setAttribute("aria-expanded","false"); menuButton.textContent = "Menu"; menuButton.setAttribute("aria-label","Open menu"); } };
-    menuButton?.addEventListener("click", () => {
-      const open = document.body.classList.toggle("sidebar-open");
-      menuButton.setAttribute("aria-expanded", String(open));
-      menuButton.textContent = open ? "Close" : "Menu";
-      menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    });
-    sidebar?.addEventListener("click", (e) => { if (e.target.closest("a")) closeSidebar(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSidebar(); });
   };
 
   if (shell === "head") { installInteractionGuard(); writeHead(); }
   else if (shell === "loader") writeLoader();
-  else if (shell === "nav") writeNav();
+  else if (shell === "nav") {
+    writeNav();
+    const menu = document.querySelector(".campus-menu");
+    const bubble = document.querySelector(".campus-menu-bubble");
+    if (menu && bubble) {
+      menu.addEventListener("toggle", () => { bubble.hidden = !menu.open; });
+      bubble.addEventListener("click", (e) => { if (e.target.closest("a")) menu.open = false; });
+    }
+  }
 })();

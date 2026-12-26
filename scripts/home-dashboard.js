@@ -1,7 +1,6 @@
 import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
 import { watchTables } from "./live-updates.js";
-import { SITE_SECTIONS } from "./site-sections.js";
 import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE, LIVE } from "./config.js";
 
 const MESS_CACHE_KEY = STORAGE_KEYS.messMenuCache;
@@ -21,8 +20,8 @@ if (dashboard) {
 
   function showUnavailable(title, detail) {
     if (!title || !detail) return;
-    title.textContent = "Not available right now"; title.closest(".dashboard-card")?.classList.add("is-unavailable");
-    detail.textContent = "";
+    title.textContent = "Unavailable";
+    detail.textContent = navigator.onLine ? "Open this page to check again." : "Connect to refresh live status.";
   }
 
 
@@ -70,9 +69,12 @@ if (dashboard) {
     const meal = data.meals.find((item) => item.name === mealTime.name);
     if (!meal) throw new Error(`Menu details for ${mealTime.name} are unavailable.`);
     mealLabel.textContent = isCurrent ? "NOW SERVING" : "NEXT MEAL";
-    mealTarget.textContent = meal.name;
-    const mealTimeEl = byId("dashboardMealTime"); if (mealTimeEl) mealTimeEl.textContent = formatTime(mealTime.start);
-    mealDetail.textContent = [meal.dailyItems[menuDay], meal.shared].filter(Boolean).join(" · ");
+    mealTarget.textContent = isCurrent ? `${meal.name} · now` : `${meal.name} ${formatDuration(waitMinutes)}`;
+    mealDetail.textContent = [
+      formatTime(mealTime.start),
+      meal.shared,
+      meal.dailyItems[menuDay],
+    ].filter(Boolean).join(" · ");
   }
 
   // Live audit (v400): cards re-render on a central tick so the
@@ -141,8 +143,8 @@ if (dashboard) {
     }
     if (!next) throw new Error("No upcoming bus departure was found.");
     const minutes = Math.ceil((next.departure.getTime() - now.getTime()) / 60000);
-    busTarget.textContent = minutes < 1 ? "Leaving now" : formatDuration(minutes).replace(/^in /, "");
-    busDetail.textContent = `${next.to} \u00b7 ${formatTime(next.time)}`;
+    busTarget.textContent = minutes < 1 ? "Leaving now" : formatDuration(minutes);
+    busDetail.textContent = `To ${next.to} \u00b7 ${formatTime(next.time)}`;
   }
 
   function loadBus() {
@@ -325,14 +327,12 @@ if (dashboard) {
     95: ["↯", "Thunderstorm"], 96: ["↯", "Thunderstorm"], 99: ["↯", "Thunderstorm"],
   };
   function renderWeather(data, saved = false) {
-    if (!byId("weatherTemp")) return;
-    const [, label] = WEATHER_CONDITIONS[data.code] ?? ["◌", "Weather"];
-    
+    if (!byId("weatherIcon")) return;
+    const [icon, label] = WEATHER_CONDITIONS[data.code] ?? ["◌", "Weather"];
+    byId("weatherIcon").textContent = icon;
     byId("weatherTemp").textContent = `${Math.round(data.temp)}°C`;
-    byId("weatherDetail").textContent = `${label} · feels ${Math.round(data.feels)}°`;
-    const phoneWeather = byId("homePhoneWeather");
-    if (phoneWeather) phoneWeather.innerHTML = "";
-    if (phoneWeather) { const t=document.createElement("strong"); t.textContent=`${Math.round(data.temp)}°C`; phoneWeather.append(t, document.createTextNode(` · ${label} · feels ${Math.round(data.feels)}°`)); }
+    byId("weatherDetail").textContent =
+      `${label} · feels ${Math.round(data.feels)}° · ${Math.round(data.humidity)}% · ${Math.round(data.wind)} km/h${saved ? " · saved" : ""}`;
   }
   let weatherInFlight = null;
   function loadWeather() {
@@ -341,7 +341,7 @@ if (dashboard) {
     return weatherInFlight;
   }
   async function loadWeatherNow() {
-    if (!byId("weatherTemp")) return;
+    if (!byId("weatherIcon")) return;
     let cached = null;
     try { cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.weather) || "null"); } catch {}
     if (cached?.data) renderWeather(cached.data, Date.now() - cached.at > WEATHER.cacheMs);
@@ -366,9 +366,9 @@ if (dashboard) {
     } catch (error) {
       console.warn("Campus weather could not be loaded.", error);
       if (!cached?.data) {
-        
-        byId("weatherTemp").textContent = "";
-        byId("weatherDetail").textContent = "Not available right now";
+        byId("weatherIcon").textContent = "◌";
+        byId("weatherTemp").textContent = "--°";
+        byId("weatherDetail").textContent = "Weather unavailable";
       }
     }
   }
@@ -398,6 +398,3 @@ if (dashboard) {
     }
   });
 }
-
-// Hang out: every section except top status cards (Laundry/Mess/Bus), from central registry.
-{const grid=document.querySelector(".hang-grid");if(grid){grid.replaceChildren(...SITE_SECTIONS.filter(x=>x.homeCard&&x.path&&!x.statusCard).map(x=>{const a=document.createElement("a");a.className="hang-tile";a.href=x.path;const icon=x.navigation?.iconPath||x.quickNavigation?.iconPath||x.verticalNavigation?.iconPath||"M12 5v14M5 12h14";a.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>`;const w=document.createElement("span"),t=document.createElement("strong"),d=document.createElement("small");t.textContent=x.homeCard.title;d.textContent=x.homeCard.description;w.append(t,d);a.append(w);return a;}));}}

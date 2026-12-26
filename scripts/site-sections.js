@@ -10,17 +10,17 @@ export const SITE_SECTIONS = [
   { id: "admin", path: "/admin", title: "Admin console", trackTraffic: true },
   { id: "staff", path: "/staff", title: "Laundry staff", trackTraffic: true, navigationIconPath: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", adminShortcut: { path: "/staff", label: "Staff Desk" }, adminAction: { path: "/staff", label: "Staff Desk" } },
   {
-    id: "laundry", publicSection: true, statusCard: true, searchKind: "Service", homeCard: { title: "Laundry", description: "Live token, machine status and turn alerts." }, path: "/laundry", title: "Laundry status", about: "Live laundry token and machine status, with alerts when your turn comes and one-tap sharing of the ready token.", trackTraffic: true,
+    id: "laundry", publicSection: true, searchKind: "Service", homeCard: { title: "Laundry", description: "Live token, machine status and turn alerts." }, path: "/laundry", title: "Laundry status", about: "Live laundry token and machine status, with alerts when your turn comes and one-tap sharing of the ready token.", trackTraffic: true,
     visibilityKey: "laundry", visibilityControl: true,
     navigation: { path: "/laundry", label: "Laundry", iconPath: "M5 3h14v18H5zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 6h.01", orderable: true },
   },
   {
-    id: "mess", publicSection: true, statusCard: true, searchKind: "Service", homeCard: { title: "Mess Menu", description: "Today's menu and meal timings." }, path: "/mess-menu", title: "Mess menu", about: "Today's mess menu and meal timings, so you know what is being served, with one-tap sharing of today's menu.", trackTraffic: true,
+    id: "mess", publicSection: true, searchKind: "Service", homeCard: { title: "Mess Menu", description: "Today's menu and meal timings." }, path: "/mess-menu", title: "Mess menu", about: "Today's mess menu and meal timings, so you know what is being served, with one-tap sharing of today's menu.", trackTraffic: true,
     visibilityKey: "mess", visibilityControl: true,
     navigation: { path: "/mess-menu", label: "Mess", iconPath: "M7 3v8M4 3v4a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 0-3 3-3 6 0 2 1 3 3 3v9", orderable: true },
   },
   {
-    id: "bus", publicSection: true, statusCard: true, searchKind: "Service", homeCard: { title: "Bus Timings", description: "Every route, departures and Live Share." }, path: "/bus-timings", title: "Bus timings", about: "Bus timetable for every route, share the next buses in one tap, plus Live Share to see a bus moving in real time.", trackTraffic: true,
+    id: "bus", publicSection: true, searchKind: "Service", homeCard: { title: "Bus Timings", description: "Every route, departures and Live Share." }, path: "/bus-timings", title: "Bus timings", about: "Bus timetable for every route, share the next buses in one tap, plus Live Share to see a bus moving in real time.", trackTraffic: true,
     visibilityKey: "bus", visibilityControl: true,
     navigation: { path: "/bus-timings", label: "Bus", iconPath: "M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11H4zM4 10h16M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4", orderable: true },
   },
@@ -157,10 +157,9 @@ export const HOME_PAGE_CARDS = PUBLIC_SECTIONS
   .map((section) => ({
     id: section.id,
     path: section.path,
-    visibilityKey: visibilityKeyOf(section), statusCard: !!section.statusCard,
+    visibilityKey: visibilityKeyOf(section),
     title: section.homeCard?.title ?? section.title,
     description: section.homeCard?.description ?? section.about ?? "",
-    iconPath: section.navigation?.iconPath ?? section.verticalNavigation?.iconPath ?? section.quickNavigation?.iconPath ?? "",
   }));
 
 export const SEARCH_PAGES = PUBLIC_SECTIONS.map((section) => ({

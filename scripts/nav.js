@@ -1,10 +1,10 @@
-import "./site-chrome.js?v=20261225-revert732";
-import "./section-visibility.js?v=20261225-revert732";
-import "./brand.js?v=20261225-revert732";
-import "./ui-polish.js?v=20261225-revert732";
-import "./traffic.js?v=20261225-revert732";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261225-revert732";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-revert732";
+import "./site-chrome.js?v=20261226-restore793";
+import "./section-visibility.js?v=20261226-restore793";
+import "./brand.js?v=20261226-restore793";
+import "./ui-polish.js?v=20261226-restore793";
+import "./traffic.js?v=20261226-restore793";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261226-restore793";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-restore793";
 import {
   clearCachedProfile,
   getInitials,
@@ -12,11 +12,11 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261226-home780";
-import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261225-revert732";
+} from "./profile-utils.js?v=20261226-restore793";
+import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261226-restore793";
 import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261225-revert732";
-import { rememberLastGoogleAccount } from "./google-auth.js?v=20261225-revert732";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-restore793";
+import { rememberLastGoogleAccount } from "./google-auth.js?v=20261226-restore793";
 
 const THEME_KEY = STORAGE_KEYS.theme;
 const THEME_ENABLED_CACHE_KEY = STORAGE_KEYS.themeEnabled;
@@ -27,7 +27,6 @@ const root = document.documentElement;
 
 installSiteNavigation();
 
-const sidebarProfileText=(name,sub)=>{const w=document.createElement("span");w.className="sidebar-profile-text";const a=document.createElement("strong");a.textContent=name;const b=document.createElement("small");b.textContent=sub;w.append(a,b);return w;};
 // Returning signed-in users must never flash "Sign in" / "Hi, there." while
 // the session restores: paint the cached profile (pfp + greeting name)
 // immediately; the session sync below confirms or clears it.
@@ -51,7 +50,7 @@ try {
         img.src = cachedProfile.avatar_url;
         img.alt = "";
         avatar.append(img);
-        link.replaceChildren(avatar, ...(link.classList.contains("sidebar-profile") ? [sidebarProfileText(cachedName||"Profile", cachedProfile.username?`@${String(cachedProfile.username).replace(/^@+/,"")}`:"Profile")] : []));
+        link.replaceChildren(avatar);
       });
     }
   }
@@ -64,7 +63,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261225-revert732").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261226-restore793").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -77,7 +76,7 @@ let globalCallsUserId = null;
 const mountGlobalCalls = (supabase, session) => {
   if (!session?.user?.id || globalCallsUserId === session.user.id) return;
   globalCallsUserId = session.user.id;
-  void import("./message-calls.js?v=20261225-revert732")
+  void import("./message-calls.js?v=20261226-restore793")
     .then((mod) => mod.initGlobalCalls({ supabase, session }))
     .catch(() => { globalCallsUserId = null; });
 };
@@ -86,19 +85,19 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261225-revert732").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261226-restore793").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261226-swupdate749").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261226-restore793").catch(() => null); });
 // Jam handy bar: only download it when this tab is in a room and the
 // current page is not the Jam page itself (which has full controls).
 try {
   if (sessionStorage.getItem(STORAGE_KEYS.jamRoom) &&
       !/^\/(listen|signin)(?:\.html)?\/?$/i.test(location.pathname)) {
-    void import("./jam-mini.js?v=20261225-revert732")
+    void import("./jam-mini.js?v=20261226-restore793")
       .then((mod) => mod.mountJamMini()).catch(() => null);
   }
 } catch { /* storage unavailable: no handy bar */ }
@@ -138,9 +137,7 @@ const updateSignInState = (session, profile = null) => {
   document.querySelectorAll(".sign-in-link").forEach((link) => {
     if (!session) {
       link.setAttribute("href", "/signin");
-      if (link.classList.contains("sidebar-profile")) {
-        link.replaceChildren(Object.assign(document.createElement("span"), { className: "sidebar-avatar" }), Object.assign(document.createElement("span"), { textContent: "Profile" }));
-      } else link.textContent = "Sign in";
+      link.textContent = "Sign in";
       link.setAttribute("aria-label", "Sign in");
       link.classList.remove("is-signed-in");
       link.removeAttribute("title");
@@ -174,7 +171,6 @@ const updateSignInState = (session, profile = null) => {
     }
 
     link.append(avatar);
-    if (link.classList.contains("sidebar-profile")) link.append(sidebarProfileText(labelText, username?`@${username}`:"Profile"));
     const titleLabel = username ? `${labelText} (@${username})` : email;
     link.setAttribute("aria-label", `Profile for ${titleLabel}`);
     link.title = `Edit profile (${titleLabel})`;
@@ -208,28 +204,10 @@ const normalizeNavigationOrder = (value) => {
 };
 
 function installHomeCards() {
-  const hiddenSections = new Set((root.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
-  const hang = document.querySelector(".hang-grid");
-  if (hang && hang.dataset.registryReady !== "true") {
-    hang.dataset.registryReady = "true";
-    hang.replaceChildren(...HOME_PAGE_CARDS.filter((entry) => !entry.statusCard).map((entry) => {
-      const tile = document.createElement("a");
-      tile.className = "hang-tile"; tile.href = entry.path;
-      tile.dataset.feature = entry.visibilityKey;
-      tile.hidden = hiddenSections.has(entry.visibilityKey);
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", entry.iconPath); svg.append(path);
-      const copy = document.createElement("span");
-      const title = document.createElement("strong"); title.textContent = entry.title;
-      const description = document.createElement("small"); description.textContent = entry.description;
-      copy.append(title, description); tile.append(svg, copy); return tile;
-    }));
-  }
   const grid = document.querySelector('.service-grid[aria-label="Pages"]');
   if (!grid || grid.dataset.registryReady === "true") return;
   grid.dataset.registryReady = "true";
+  const hiddenSections = new Set((root.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
   grid.replaceChildren(...HOME_PAGE_CARDS.map((entry, index) => {
     const card = document.createElement("a");
     card.className = "service-card";
@@ -304,8 +282,6 @@ const cachedNavOrder = normalizeNavigationOrder(readLocalSetting(NAV_ORDER_CACHE
 if (cachedNavOrder) applyNavigationOrder(cachedNavOrder);
 
 const themeToggle = document.querySelector(".theme-toggle");
-const themeHost = document.querySelector(".page-actions, .home-actions, .profile-device-actions");
-if (themeToggle && themeHost) themeHost.append(themeToggle);
 const themeLabel = themeToggle?.querySelector("[data-theme-toggle-label]");
 const applyTheme = (theme) => {
   const dusk = theme === "dusk";
@@ -362,7 +338,7 @@ const supabasePromise = import("./supabase.js")
   });
 
 const setPeopleUnreadBadge = (count) => {
-  const link = document.querySelector('.site-bottom-bar [data-feature="people-messages"],.dayboard-quick-nav [data-feature="people-messages"]');
+  const link = document.querySelector('.dayboard-quick-nav [data-feature="people-messages"]');
   if (!link) return;
   const unreadCount = Number.isFinite(count) ? Math.max(0, count) : 0;
   const label = link.querySelector(".dayboard-nav-label");

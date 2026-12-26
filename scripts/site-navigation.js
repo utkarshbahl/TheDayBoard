@@ -1,6 +1,6 @@
-import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261225-revert732";
+import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261226-restore793";
 
-import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261225-revert732";
+import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261226-restore793";
 
 const pageFile = () => location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 const isAdmin = document.body.classList.contains("admin-page");
@@ -118,7 +118,6 @@ function installQuickNavigation() {
 }
 
 function installHeaderActions() {
-  if (document.querySelector(".site-sidebar")) return;
   const actions = document.querySelector(".nav-actions");
   if (!actions) return;
   const entries = isAdmin ? ADMIN_ACTIONS : HEADER_ACTIONS;
