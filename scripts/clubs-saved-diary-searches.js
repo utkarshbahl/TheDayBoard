@@ -13,7 +13,12 @@
 // for you only. Nothing about a match
 // is stored and no alerts are sent.
 // Edit or delete your own, and search
-// your own saved searches. Nobody
+// your own saved searches, with a plain
+// All plus each club in your own saved
+// searches filtering them by club,
+// composing with the own-search text;
+// any-club searches only under All
+// (v728 SMALL). Nobody
 // else sees them; no counts are
 // shown. Copy and limits central in
 // CLUBS.savedDiarySearches. The panel
@@ -80,8 +85,29 @@ if (anchor) {
   }
 
   let items = [];
+  function clubsDiarySavedClubOptions(items,
+      clubs, allLabel, allValue) {
+    const present = new Set((items ?? [])
+      .map((item) => item?.clubSlug).filter(Boolean));
+    return [[allValue ?? "all", allLabel ?? "All"],
+      ...(clubs ?? [])
+        .filter(([slug]) => present.has(slug))];
+  }
+  function clubsDiarySavedClubMatches(item,
+      filter, allValue) {
+    const key = String(filter ?? allValue ?? "all")
+      .trim();
+    if (!key || key === (allValue ?? "all")) {
+      return true;
+    }
+    return String(item?.clubSlug ?? "").trim() === key;
+  }
+
   let enabled = true;
   let parentEnabled = true;
+  let clubFilter =
+    SS.clubFilter?.allValue ?? "all";
+  let clubFilterEnabled = true;
   let loaded = false;
   let failed = false;
   let searchQuery = "";
@@ -282,6 +308,8 @@ if (anchor) {
       panel.append(note(!enabled
         ? SS.featureOff : SS.diaryOff));
       searchQuery = "";
+      clubFilter =
+        SS.clubFilter?.allValue ?? "all";
     } else {
       if (editingId) panel.append(note(SS.editingLine));
       panel.append(renderForm());
@@ -306,15 +334,62 @@ if (anchor) {
       const searchRow = formRow();
       searchRow.append(field(SS.searchLabel, search));
       panel.append(searchRow);
+      const GF = SS.clubFilter ?? {};
+      if (clubFilterEnabled) {
+        const options =
+          clubsDiarySavedClubOptions(items,
+            CLUB_OPTIONS, GF.allLabel, GF.allValue);
+        if (!options.some(([value]) =>
+            value === clubFilter)) {
+          clubFilter = GF.allValue ?? "all";
+        }
+        const row = formRow();
+        const name = document.createElement("span");
+        name.textContent = GF.label ?? "";
+        row.append(name);
+        for (const [value, label] of options) {
+          const chip = btn(value === clubFilter
+            ? `${label} \u2713` : label, () => {
+            if (clubFilter === value) return;
+            clubFilter = value;
+            render();
+            if (RPCS
+                .recordClubsSavedDiarySearchClubFilter) {
+              void supabase.rpc(RPCS
+                .recordClubsSavedDiarySearchClubFilter)
+                .then(() => {}, () => {});
+            }
+          });
+          chip.setAttribute("aria-pressed",
+            String(value === clubFilter));
+          row.append(chip);
+        }
+        panel.append(row);
+      } else {
+        clubFilter = GF.allValue ?? "all";
+      }
     }
     const visible = clubsDiarySavedSortItems(
       items.filter((item) =>
-        clubsDiarySavedMatches(item,
+        clubsDiarySavedClubMatches(item,
+          enabled && parentEnabled
+            && clubFilterEnabled
+            ? clubFilter
+            : (SS.clubFilter?.allValue ?? "all"),
+          SS.clubFilter?.allValue ?? "all")
+        && clubsDiarySavedMatches(item,
           enabled && parentEnabled ? searchQuery : "",
           CLUB_OPTIONS, SS.anyClub)));
     if (!visible.length) {
       panel.append(note(items.length
-        ? SS.emptySearch : SS.empty));
+        ? (enabled && parentEnabled
+            && clubFilterEnabled
+            && clubFilter
+              !== (SS.clubFilter?.allValue ?? "all")
+            ? (SS.clubFilter?.empty
+              ?? SS.emptySearch)
+            : SS.emptySearch)
+        : SS.empty));
       return;
     }
     for (const item of visible) {
@@ -340,10 +415,20 @@ if (anchor) {
         ? result.searches : [];
       const nextEnabled = result?.enabled !== false;
       const nextParent = result?.parentEnabled !== false;
+      const nextClubFilterEnabled =
+        result?.clubFilterEnabled !== false;
       const nextSignature = JSON.stringify(
-        [nextEnabled, nextParent, next]);
+        [nextEnabled, nextParent,
+          nextClubFilterEnabled, next]);
       enabled = nextEnabled;
       parentEnabled = nextParent;
+      clubFilterEnabled =
+        nextClubFilterEnabled;
+      if (!enabled || !parentEnabled
+          || !clubFilterEnabled) {
+        clubFilter =
+          SS.clubFilter?.allValue ?? "all";
+      }
       if (!enabled || !parentEnabled) searchQuery = "";
       items = next;
       loaded = true;

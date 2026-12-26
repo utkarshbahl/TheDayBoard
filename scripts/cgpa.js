@@ -1,6 +1,6 @@
 import { STORAGE_KEYS, RPCS, ACADEMICS } from "./config.js";
 import { supabase } from "./supabase.js";
-import { curriculumOrder } from "./curriculum-data.js?v=20261226-diarysearchgroupmealstatus727";
+import { curriculumOrder } from "./curriculum-data.js?v=20261226-placementdiarysearchclubfilter728";
 import { loadCurriculum } from "./curriculum-runtime.js";
 import { escapeHtml } from "./helpers.js";
 

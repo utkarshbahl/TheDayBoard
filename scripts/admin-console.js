@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-diarysearchgroupmealstatus727";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-diarysearchgroupmealstatus727";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-diarysearchgroupmealstatus727";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-placementdiarysearchclubfilter728";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-placementdiarysearchclubfilter728";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-placementdiarysearchclubfilter728";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -10,7 +10,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261226-diarysearchgroupmealstatus727";
+} from "./site-sections.js?v=20261226-placementdiarysearchclubfilter728";
 import {
   getInitials,
   identityLabel,
@@ -18,14 +18,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261226-diarysearchgroupmealstatus727";
-import "./brand.js?v=20261226-diarysearchgroupmealstatus727";
-import "./ui-polish.js?v=20261226-diarysearchgroupmealstatus727";
-import "./traffic.js?v=20261226-diarysearchgroupmealstatus727";
+} from "./profile-utils.js?v=20261226-placementdiarysearchclubfilter728";
+import "./brand.js?v=20261226-placementdiarysearchclubfilter728";
+import "./ui-polish.js?v=20261226-placementdiarysearchclubfilter728";
+import "./traffic.js?v=20261226-placementdiarysearchclubfilter728";
 import { ABOUT, APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS, BUS_SHARE, BUS_LIVE, LAUNDRY_SHARE, LAUNDRY, LAUNDRY_HISTORY, CLUBS, CLUBS_SHARE, CLUBS_COPY_INFO, CLUBS_COPY_ANNOUNCEMENT, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, SPLIT_RECURRING, PEOPLE, PLACEMENTS, SPLIT_SEARCH, SPLIT, DATES, ACADEMICS, CODING, HOME, LIVE, SEARCH, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-diarysearchgroupmealstatus727";
-import { fetchAllRows } from "./helpers.js?v=20261226-diarysearchgroupmealstatus727";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-diarysearchgroupmealstatus727";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-placementdiarysearchclubfilter728";
+import { fetchAllRows } from "./helpers.js?v=20261226-placementdiarysearchclubfilter728";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-placementdiarysearchclubfilter728";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -548,6 +548,7 @@ const FEATURE_PANELS = [
     [SITE_SETTING_KEYS.placementsCompanyNotesEnabled, PLACEMENTS.researchNotes.adminToggleTitle, PLACEMENTS.researchNotes.adminToggleDetail],
     [SITE_SETTING_KEYS.placementsApplicationDiaryEnabled, PLACEMENTS.applicationDiary.adminToggleTitle, PLACEMENTS.applicationDiary.adminToggleDetail],
     [SITE_SETTING_KEYS.placementsApplicationDiaryCopyEnabled, PLACEMENTS.applicationDiary.copy.adminToggleTitle, PLACEMENTS.applicationDiary.copy.adminToggleDetail],
+    [SITE_SETTING_KEYS.placementsSavedDiarySearchesEnabled, PLACEMENTS.savedDiarySearches.adminToggleTitle, PLACEMENTS.savedDiarySearches.adminToggleDetail],
     [SITE_SETTING_KEYS.placementsPrepCircleEnabled, PLACEMENTS.prepCircle.adminToggleTitle, PLACEMENTS.prepCircle.adminToggleDetail],
     [SITE_SETTING_KEYS.placementsPrepCircleCopyEnabled, PLACEMENTS.prepCircle.copy.adminToggleTitle, PLACEMENTS.prepCircle.copy.adminToggleDetail],
     [SITE_SETTING_KEYS.placementsSavedPrepCircleSearchesEnabled, PLACEMENTS.prepCircle.savedSearches.adminToggleTitle, PLACEMENTS.prepCircle.savedSearches.adminToggleDetail],
@@ -1003,6 +1004,10 @@ function createFeaturePanels() {
       const diaryCopyStats = document.createElement("div");
       diaryCopyStats.id = "placementDiaryCopyStats";
       panel.append(diaryCopyStats);
+      const savedDiaryStats = document.createElement("div");
+      savedDiaryStats.id =
+        "placementSavedDiarySearchStats";
+      panel.append(savedDiaryStats);
       const prepCircleStats = document.createElement("div");
       prepCircleStats.id = "placementPrepCircleStats";
       panel.append(prepCircleStats);
@@ -2070,6 +2075,17 @@ async function loadFeaturePanel(id) {
         diaryCopyStats.error || !diaryCopyStats.data ? ""
         : statCards(PLACEMENTS.applicationDiary.copy.adminStats.map(
             ([key, label]) => [label, diaryCopyStats.data[key] ?? 0]));
+      const savedDiaryHost = byId(
+        "placementSavedDiarySearchStats");
+      const savedDiaryStats = await supabase.rpc(
+        RPCS.adminPlacementSavedDiarySearchStats);
+      if (savedDiaryHost) savedDiaryHost.innerHTML =
+        savedDiaryStats.error || !savedDiaryStats.data
+        ? ""
+        : statCards(PLACEMENTS.savedDiarySearches
+            .adminStats.map(
+            ([key, label]) => [label,
+              savedDiaryStats.data[key] ?? 0]));
       const prepCircleHost = byId("placementPrepCircleStats");
       const prepCircleStats = await supabase.rpc(
         RPCS.adminPlacementPrepCircleStats);
@@ -8109,6 +8125,9 @@ function createClubsPanel() {
     <label class="settings-toggle-card"><input id="clubsSavedDiarySearchesSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="clubsSavedDiarySearchesSetting">${CLUBS.savedDiarySearches.adminToggleLabel}</button><span><strong>${CLUBS.savedDiarySearches.adminToggleTitle}</strong><small>${CLUBS.savedDiarySearches.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="clubsSavedDiarySearchesStatus" role="status"></p>
     <div id="clubsSavedDiarySearchesStats"></div>
+    <label class="settings-toggle-card"><input id="clubsSavedDiarySearchClubFilterSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="clubsSavedDiarySearchClubFilterSetting">${CLUBS.savedDiarySearches.clubFilter.adminToggleLabel}</button><span><strong>${CLUBS.savedDiarySearches.clubFilter.adminToggleTitle}</strong><small>${CLUBS.savedDiarySearches.clubFilter.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="clubsSavedDiarySearchClubFilterStatus" role="status"></p>
+    <div id="clubsSavedDiarySearchClubFilterStats"></div>
     <label class="settings-toggle-card"><input id="clubsEventCrewSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="clubsEventCrewSetting">${CLUBS.eventCrew.adminToggleLabel}</button><span><strong>${CLUBS.eventCrew.adminToggleTitle}</strong><small>${CLUBS.eventCrew.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="clubsEventCrewStatus" role="status"></p>
     <div id="clubsEventCrewStats"></div>
@@ -8326,6 +8345,17 @@ function createClubsPanel() {
         : CLUBS.savedDiarySearches.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
+  byId("clubsSavedDiarySearchClubFilterSetting").addEventListener("change", async (event) => {
+    const status = byId("clubsSavedDiarySearchClubFilterStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.clubsSavedDiarySearchesClubFilterEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? CLUBS.savedDiarySearches.clubFilter.adminSaveFailed
+      : event.target.checked
+        ? CLUBS.savedDiarySearches.clubFilter.adminOn
+        : CLUBS.savedDiarySearches.clubFilter.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   byId("clubsEventCrewSetting").addEventListener("change", async (event) => {
     const status = byId("clubsEventCrewStatus");
     const error = await saveSiteSettingsPairs([
@@ -8530,7 +8560,7 @@ function createClubsPanel() {
 }
 
 async function loadClubsAdmin() {
-  const [shareSetting, shareStats, copyInfoSetting, copyInfoStats, copyAnnouncementSetting, copyAnnouncementStats, interestSetting, interestStats, announcementsSetting, announcementsStats, searchSetting, searchStats, announcementSearchSetting, announcementSearchStats, plannerSetting, plannerStats, copyPlannerSetting, copyPlannerStats, eventPlannerSetting, eventPlannerStats, copyEventPlannerSetting, copyEventPlannerStats, diarySetting, diaryStats, diaryCopySetting, diaryCopyStats, clubsSavedDiarySearchesSetting, clubsSavedDiarySearchesStats, eventCrewSetting, eventCrewStats, eventCrewCopySetting, eventCrewCopyStats, clubsSavedCrewSearchesSetting, clubsSavedCrewSearchesStats, clubsSavedCrewSearchClubFilterSetting, clubsSavedCrewSearchClubFilterStats, volunteerSetting, volunteerStats, volunteerClubFilterSetting, volunteerClubFilterStats, savedVolunteerSearchesSetting, savedVolunteerSearchesStats, savedVolunteerClubFilterSetting, savedVolunteerClubFilterStats, equipmentSetting, equipmentStats, equipmentCategoryFilterSetting, equipmentCategoryFilterStats, memberDirectorySetting, memberDirectoryStats, memberRoleFilterSetting, memberRoleFilterStats, clubsSavedMemberSearchesSetting, clubsSavedMemberSearchesStats, clubsSavedMemberRoleFilterSetting, clubsSavedMemberRoleFilterStats, clubsSavedSearchesSetting, clubsSavedSearchesStats, clubsSavedSearchCategoryFilterSetting, clubsSavedSearchCategoryFilterStats, clubsSavedEventSearchesSetting, clubsSavedEventSearchesStats, clubsSavedEventSearchCategoryFilterSetting, clubsSavedEventSearchCategoryFilterStats, clubsSavedEquipmentSearchesSetting, clubsSavedEquipmentSearchesStats, clubsSavedEquipmentCategoryFilterSetting, clubsSavedEquipmentCategoryFilterStats] = await Promise.all([
+  const [shareSetting, shareStats, copyInfoSetting, copyInfoStats, copyAnnouncementSetting, copyAnnouncementStats, interestSetting, interestStats, announcementsSetting, announcementsStats, searchSetting, searchStats, announcementSearchSetting, announcementSearchStats, plannerSetting, plannerStats, copyPlannerSetting, copyPlannerStats, eventPlannerSetting, eventPlannerStats, copyEventPlannerSetting, copyEventPlannerStats, diarySetting, diaryStats, diaryCopySetting, diaryCopyStats, clubsSavedDiarySearchesSetting, clubsSavedDiarySearchesStats, clubsSavedDiarySearchClubFilterSetting, clubsSavedDiarySearchClubFilterStats, eventCrewSetting, eventCrewStats, eventCrewCopySetting, eventCrewCopyStats, clubsSavedCrewSearchesSetting, clubsSavedCrewSearchesStats, clubsSavedCrewSearchClubFilterSetting, clubsSavedCrewSearchClubFilterStats, volunteerSetting, volunteerStats, volunteerClubFilterSetting, volunteerClubFilterStats, savedVolunteerSearchesSetting, savedVolunteerSearchesStats, savedVolunteerClubFilterSetting, savedVolunteerClubFilterStats, equipmentSetting, equipmentStats, equipmentCategoryFilterSetting, equipmentCategoryFilterStats, memberDirectorySetting, memberDirectoryStats, memberRoleFilterSetting, memberRoleFilterStats, clubsSavedMemberSearchesSetting, clubsSavedMemberSearchesStats, clubsSavedMemberRoleFilterSetting, clubsSavedMemberRoleFilterStats, clubsSavedSearchesSetting, clubsSavedSearchesStats, clubsSavedSearchCategoryFilterSetting, clubsSavedSearchCategoryFilterStats, clubsSavedEventSearchesSetting, clubsSavedEventSearchesStats, clubsSavedEventSearchCategoryFilterSetting, clubsSavedEventSearchCategoryFilterStats, clubsSavedEquipmentSearchesSetting, clubsSavedEquipmentSearchesStats, clubsSavedEquipmentCategoryFilterSetting, clubsSavedEquipmentCategoryFilterStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.clubsShareEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminClubsShareStats),
@@ -8573,6 +8603,9 @@ async function loadClubsAdmin() {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.clubsSavedDiarySearchesEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminClubsSavedDiarySearchStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.clubsSavedDiarySearchesClubFilterEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminClubsSavedDiarySearchClubFilterStats),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.clubsEventCrewEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminClubsEventCrewStats),
@@ -8788,6 +8821,17 @@ async function loadClubsAdmin() {
     clubsSavedDiarySearchesStatsBox.innerHTML = clubsSavedDiarySearchesStats.error ? "" : statCards(
       CLUBS.savedDiarySearches.adminStats.map(
         ([key, label]) => [label, clubsSavedDiarySearchesStats.data?.[key] ?? 0]));
+  }
+  const clubsSavedDiarySearchClubFilterToggle = byId("clubsSavedDiarySearchClubFilterSetting");
+  if (clubsSavedDiarySearchClubFilterToggle && !clubsSavedDiarySearchClubFilterSetting.error) {
+    clubsSavedDiarySearchClubFilterToggle.checked = clubsSavedDiarySearchClubFilterSetting.data?.value !== "false";
+    syncToggleButtons(byId("clubsAdminPanel"));
+  }
+  const clubsSavedDiarySearchClubFilterStatsBox = byId("clubsSavedDiarySearchClubFilterStats");
+  if (clubsSavedDiarySearchClubFilterStatsBox) {
+    clubsSavedDiarySearchClubFilterStatsBox.innerHTML = clubsSavedDiarySearchClubFilterStats.error ? "" : statCards(
+      CLUBS.savedDiarySearches.clubFilter.adminStats.map(
+        ([key, label]) => [label, clubsSavedDiarySearchClubFilterStats.data?.[key] ?? 0]));
   }
   const eventCrewToggle = byId("clubsEventCrewSetting");
   if (eventCrewToggle && !eventCrewSetting.error) {
