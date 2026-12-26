@@ -211,6 +211,8 @@ export const TABLES = {
   clubVolunteerSignups: "club_volunteer_signups",
   clubsSavedVolunteerSearches:
     "clubs_saved_volunteer_searches",
+  clubsSavedDiarySearches:
+    "clubs_saved_diary_searches",
   clubEquipmentItems: "club_equipment_items",
   clubEquipmentLoans: "club_equipment_loans",
   clubMemberDirectory: "club_member_directory",
@@ -653,6 +655,14 @@ export const RPCS = {
     "record_clubs_saved_volunteer_search_club_filter",
   adminClubsSavedVolunteerSearchClubFilterStats:
     "admin_clubs_saved_volunteer_search_club_filter_stats",
+  myClubsSavedDiarySearches:
+    "my_clubs_saved_diary_searches",
+  saveClubsSavedDiarySearch:
+    "save_clubs_saved_diary_search",
+  deleteClubsSavedDiarySearch:
+    "delete_clubs_saved_diary_search",
+  adminClubsSavedDiarySearchStats:
+    "admin_clubs_saved_diary_search_stats",
   myClubEquipment: "my_club_equipment",
   createClubEquipmentItem: "create_club_equipment_item",
   actClubEquipmentItem: "act_club_equipment_item",
@@ -2765,6 +2775,10 @@ export const RPCS = {
     "delete_mess_saved_group_meal_search",
   adminMessSavedGroupMealSearchStats:
     "admin_mess_saved_group_meal_search_stats",
+  recordMessSavedGroupMealSearchStatusFilter:
+    "record_mess_saved_group_meal_search_status_filter",
+  adminMessSavedGroupMealSearchStatusFilterStats:
+    "admin_mess_saved_group_meal_search_status_filter_stats",
   recordMessCopyMealPlan: "record_mess_copy_meal_plan",
   adminMessCopyMealPlanStats: "admin_mess_copy_meal_plan_stats",
   logCodingProblem: "log_coding_problem",
@@ -3363,6 +3377,8 @@ export const CHANNELS = {
   codingSnippetVaultLive: "coding-snippet-vault-live",
   messSavedGroupMealSearchesLive:
     "mess-saved-group-meal-searches-live",
+  clubsSavedDiarySearchesLive:
+    "clubs-saved-diary-searches-live",
   messOrderPoolLive: "mess-order-pool-live",
   messSavedOrderPoolSearchesLive:
     "mess-saved-order-pool-searches-live",
@@ -3797,6 +3813,8 @@ export const SITE_SETTING_KEYS = {
   clubsCopyEventPlannerEnabled: "clubs_copy_event_planner_enabled",
   clubsDiaryEnabled: "clubs_diary_enabled",
   clubsDiaryCopyEnabled: "clubs_diary_copy_enabled",
+  clubsSavedDiarySearchesEnabled:
+    "clubs_saved_diary_searches_enabled",
   clubsEventCrewEnabled: "clubs_event_crew_enabled",
   clubsEventCrewCopyEnabled: "clubs_event_crew_copy_enabled",
   clubsSavedCrewSearchesEnabled:
@@ -4238,6 +4256,8 @@ export const SITE_SETTING_KEYS = {
   messGroupMealCopyEnabled: "mess_group_meal_copy_enabled",
   messSavedGroupMealSearchesEnabled:
     "mess_saved_group_meal_searches_enabled",
+  messSavedGroupMealSearchesStatusFilterEnabled:
+    "mess_saved_group_meal_searches_status_filter_enabled",
   messOrderPoolEnabled: "mess_order_pool_enabled",
   messOrderPoolStatusFilterEnabled:
     "mess_order_pool_status_filter_enabled",
@@ -16617,7 +16637,88 @@ export const CLUBS = { labels: { tech: "Science & technology", cultural: "Cultur
       ["clubsDiaryCopyEntries", "Entries in copies"],
     ],
   },
- }, memberDirectory: {
+ }, savedDiarySearches: {
+  // Saved diary searches (v727 BIG):
+  // your own saved searches only -- a
+  // keyword plus an optional central
+  // club (CLUBS.items, same list, no
+  // duplicate). On open, each saved
+  // search shows a plain line naming
+  // only your own club diary entries
+  // that match (club, date and your
+  // role only; keyword matches your
+  // note, role or club, and the note
+  // itself is never in the payload),
+  // worked out on the server for you
+  // only. Nothing about a match is
+  // stored and no alerts are sent.
+  // Edit or delete your own, and
+  // search your own saved searches.
+  // Nobody else sees them; no counts
+  // are shown. Toggle:
+  // SITE_SETTING_KEYS
+  // .clubsSavedDiarySearchesEnabled
+  // (default on, needs the club diary
+  // on); off blocks adding and
+  // editing, deleting your own still
+  // works. Bounds mirror the v727
+  // migration.
+  title: "Your saved diary searches",
+  hint: "Save a keyword with an optional club, and see your own club diary entries that match when you open Clubs. Only you see your saved searches; no alerts are sent.",
+  loading: "Loading your saved searches\u2026",
+  unavailable: "Your saved searches could not load. Please try again.",
+  retryLabel: "Try again",
+  featureOff: "Saved diary searches are currently turned off. You can still delete your own below.",
+  diaryOff: "Club diary is currently turned off, so matches cannot be shown right now. You can still delete your own below.",
+  keywordLabel: "Keyword",
+  keywordPlaceholder: "e.g. auditions, registrations, volunteer",
+  clubLabel: "Club (optional)",
+  anyClub: "Any club",
+  addLabel: "Save search",
+  saveLabel: "Save changes",
+  added: "Search saved.",
+  saved: "Saved search updated.",
+  addFailed: "That search could not save. Add a keyword of at least 2 characters, then try again.",
+  cancelEditLabel: "Cancel editing",
+  editingLine: "Editing this saved search above.",
+  searchLabel: "Search your saved searches",
+  searchPlaceholder: "Keyword or club",
+  empty: "No saved searches yet. Save your first search above.",
+  emptySearch: "No saved searches match that search. Try another search.",
+  itemLine: "\u201c{keyword}\u201d",
+  metaLine: "{club}",
+  matchLine: "Matches your diary: {names}",
+  matchName: "{club} \u00b7 {date}{role}",
+  rolePart: " \u00b7 {role}",
+  noMatchLine: "No diary entries of yours match this search yet.",
+  matchJoin: "; ",
+  editLabel: "Edit",
+  deleteLabel: "Delete",
+  deleted: "Saved search deleted.",
+  deleteFailed: "That saved search could not delete. Try again.",
+  actionFailed: "That could not be done. Try again.",
+  keywordMinLength: 2,
+  keywordMaxLength: 80,
+  searchMaxLength: 80,
+  maxOwn: 100,
+  refreshMs: 30000,
+  adminToggleLabel: "Saved diary searches",
+  adminToggleTitle: "Clubs saved diary searches",
+  adminToggleDetail: "On Clubs, a signed-in person saves their own diary searches (a keyword plus an optional central club), sees a plain line naming only their own club diary entries \u2014 club, date and their role only, with their diary note matched on but never included \u2014 when they open the page, and can edit or delete their own and search their own saved searches. Own-only, no alerts, no public counts, and Admin sees counts only, never keywords, clubs or diary entries. Needs the club diary on. Off blocks adding and editing; deleting your own saved search still works.",
+  adminOn: "Saved diary searches on.",
+  adminOff: "Saved diary searches off.",
+  adminSaveFailed: "Saved diary searches setting could not save. Try again.",
+  adminStats: [
+    ["clubsSavedDiarySearchesNow", "Saved searches now"],
+    ["clubsSavedDiarySearchPeopleNow", "People with saved searches now"],
+    ["clubsSavedDiarySearchesAdded", "Searches saved"],
+    ["clubsSavedDiarySearchesAddedToday", "Saved today"],
+    ["clubsSavedDiarySearchesEdited", "Saved searches edited"],
+    ["clubsSavedDiarySearchesDeleted", "Saved searches deleted"],
+    ["clubsSavedDiarySearchViews", "Saved search views"],
+    ["clubsSavedDiarySearchViewsToday", "Views today"],
+  ],
+}, memberDirectory: {
   // Club member directory (v618 BIG): your own club
   // memberships (a central club + central role) with
   // opt-in visibility -- only memberships you choose
@@ -25682,6 +25783,36 @@ export const MESS_MENU = {
       searchMaxLength: 80,
       maxOwn: 100,
       refreshMs: 30000,
+      // Status filter (v727 SMALL): plain
+      // All plus each central status
+      // present in your own saved group
+      // meal searches (any-status only
+      // under All, central
+      // groupMealPlan.statusLabels order),
+      // composing with own-search. Only a
+      // count of uses is recorded, never
+      // which status. Toggle:
+      // SITE_SETTING_KEYS
+      // .messSavedGroupMealSearchesStatusFilterEnabled
+      // (default on, needs saved group
+      // meal searches and group meal plan
+      // on); off hides it and resets.
+      statusFilter: {
+        allValue: "all",
+        allLabel: "All",
+        label: "Filter by status",
+        empty: "No saved searches for that status here. Try All or another search.",
+        adminToggleLabel: "Saved group meal status filter",
+        adminToggleTitle: "Mess saved group meal search status filter",
+        adminToggleDetail: "Plain All plus each central status present in a person's own saved group meal searches, in the central status order, working together with searching their own saved searches; any-status searches show only under All and it resets to All when saved group meal searches, the group meal plan or this filter is off, or when that status is no longer in their saved searches. Only a count of uses is recorded, never which status or any saved search. Needs saved group meal searches and the group meal plan on. Off hides the filter and shows every own saved search again; saved searches stay.",
+        adminOn: "Saved group meal status filter on.",
+        adminOff: "Saved group meal status filter off.",
+        adminSaveFailed: "Saved group meal status filter setting could not save. Try again.",
+        adminStats: [
+          ["messSavedGroupMealSearchStatusFilterUses", "Status filter uses"],
+          ["messSavedGroupMealSearchStatusFilterUsesToday", "Uses today"],
+        ],
+      },
       adminToggleLabel: "Saved group meal searches",
       adminToggleTitle: "Mess saved group meal searches",
       adminToggleDetail: "On Mess, a signed-in person saves their own group meal searches (a keyword plus an optional Upcoming, Past or Cancelled status from the group meal status wording), sees a plain line naming only meal groups they created or are a member of \u2014 meal, date and status only, with group code, other members, coming marks and notes never matched on or included \u2014 when they open the page, and can edit or delete their own and search their own saved searches. Own-only, no alerts, no public counts, and Admin sees counts only, never keywords, statuses or meal groups. Needs the group meal plan on. Off blocks adding and editing; deleting your own saved search still works.",
