@@ -149,6 +149,8 @@ export const TABLES = {
     "games_saved_challenge_searches",
   gamesSavedTournamentSearches:
     "games_saved_tournament_searches",
+  placementSavedDiarySearches:
+    "placement_saved_diary_searches",
   placementSavedCompanySearches:
     "placement_saved_company_searches",
   placementSavedDocumentSearches:
@@ -1034,6 +1036,18 @@ export const RPCS = {
     "record_jam_saved_song_search_artist_filter",
   adminJamSavedSongSearchArtistFilterStats:
     "admin_jam_saved_song_search_artist_filter_stats",
+  myPlacementSavedDiarySearches:
+    "my_placement_saved_diary_searches",
+  savePlacementSavedDiarySearch:
+    "save_placement_saved_diary_search",
+  deletePlacementSavedDiarySearch:
+    "delete_placement_saved_diary_search",
+  adminPlacementSavedDiarySearchStats:
+    "admin_placement_saved_diary_search_stats",
+  recordClubsSavedDiarySearchClubFilter:
+    "record_clubs_saved_diary_search_club_filter",
+  adminClubsSavedDiarySearchClubFilterStats:
+    "admin_clubs_saved_diary_search_club_filter_stats",
   myPlacementSavedCompanySearches:
     "my_placement_saved_company_searches",
   savePlacementSavedCompanySearch:
@@ -3525,6 +3539,8 @@ export const CHANNELS = {
     "games-saved-challenge-searches-live",
   gamesSavedTournamentSearchesLive:
     "games-saved-tournament-searches-live",
+  placementSavedDiarySearchesLive:
+    "placement-saved-diary-searches-live",
   placementSavedCompanySearchesLive:
     "placement-saved-company-searches-live",
   placementSavedDocumentSearchesLive:
@@ -3815,6 +3831,8 @@ export const SITE_SETTING_KEYS = {
   clubsDiaryCopyEnabled: "clubs_diary_copy_enabled",
   clubsSavedDiarySearchesEnabled:
     "clubs_saved_diary_searches_enabled",
+  clubsSavedDiarySearchesClubFilterEnabled:
+    "clubs_saved_diary_searches_club_filter_enabled",
   clubsEventCrewEnabled: "clubs_event_crew_enabled",
   clubsEventCrewCopyEnabled: "clubs_event_crew_copy_enabled",
   clubsSavedCrewSearchesEnabled:
@@ -4352,6 +4370,8 @@ export const SITE_SETTING_KEYS = {
   placementsCompanyNotesEnabled: "placements_company_notes_enabled",
   placementsApplicationDiaryEnabled: "placements_application_diary_enabled",
   placementsApplicationDiaryCopyEnabled: "placements_application_diary_copy_enabled",
+  placementsSavedDiarySearchesEnabled:
+    "placements_saved_diary_searches_enabled",
   placementsPrepCircleEnabled: "placements_prep_circle_enabled",
   placementsPrepCircleCopyEnabled: "placements_prep_circle_copy_enabled",
   placementsSavedPrepCircleSearchesEnabled:
@@ -16702,6 +16722,34 @@ export const CLUBS = { labels: { tech: "Science & technology", cultural: "Cultur
   searchMaxLength: 80,
   maxOwn: 100,
   refreshMs: 30000,
+  // Club filter (v728 SMALL): plain All
+  // plus each central club present in
+  // your own saved diary searches
+  // (any-club only under All, CLUBS.items
+  // order), composing with own-search.
+  // Only a count of uses is recorded,
+  // never which club. Toggle:
+  // SITE_SETTING_KEYS
+  // .clubsSavedDiarySearchesClubFilterEnabled
+  // (default on, needs saved diary
+  // searches and club diary on); off
+  // hides it and resets.
+  clubFilter: {
+    allValue: "all",
+    allLabel: "All",
+    label: "Filter by club",
+    empty: "No saved searches for that club here. Try All or another search.",
+    adminToggleLabel: "Saved diary club filter",
+    adminToggleTitle: "Clubs saved diary search club filter",
+    adminToggleDetail: "Plain All plus each central club present in a person's own saved diary searches, in the central club order, working together with searching their own saved searches; any-club searches show only under All and it resets to All when saved diary searches, the club diary or this filter is off, or when that club is no longer in their saved searches. Only a count of uses is recorded, never which club or any saved search. Needs saved diary searches and the club diary on. Off hides the filter and shows every own saved search again; saved searches stay.",
+    adminOn: "Saved diary club filter on.",
+    adminOff: "Saved diary club filter off.",
+    adminSaveFailed: "Saved diary club filter setting could not save. Try again.",
+    adminStats: [
+      ["clubsSavedDiarySearchClubFilterUses", "Club filter uses"],
+      ["clubsSavedDiarySearchClubFilterUsesToday", "Uses today"],
+    ],
+  },
   adminToggleLabel: "Saved diary searches",
   adminToggleTitle: "Clubs saved diary searches",
   adminToggleDetail: "On Clubs, a signed-in person saves their own diary searches (a keyword plus an optional central club), sees a plain line naming only their own club diary entries \u2014 club, date and their role only, with their diary note matched on but never included \u2014 when they open the page, and can edit or delete their own and search their own saved searches. Own-only, no alerts, no public counts, and Admin sees counts only, never keywords, clubs or diary entries. Needs the club diary on. Off blocks adding and editing; deleting your own saved search still works.",
@@ -35520,6 +35568,86 @@ export const PLACEMENTS = {
         ["placementDiaryCopyEntries", "Entries in copies"],
       ],
     },
+  },
+  // Saved diary searches (v728 BIG):
+  // your own saved searches only -- a
+  // keyword plus an optional central
+  // stage (applicationDiary.stages, same
+  // list, no duplicate). On open, each
+  // saved search shows a plain line
+  // naming only your own application
+  // diary entries that match (company,
+  // date and stage only; keyword matches
+  // company, stage, note or next step,
+  // and note/next step are never in the
+  // payload), worked out on the server
+  // for you only. Nothing about a match
+  // is stored and no alerts are sent.
+  // Edit or delete your own, and search
+  // your own saved searches. Nobody else
+  // sees them; no counts are shown.
+  // Toggle: SITE_SETTING_KEYS
+  // .placementsSavedDiarySearchesEnabled
+  // (default on, needs the application
+  // diary on); off blocks adding and
+  // editing, deleting your own still
+  // works. Bounds mirror the v728
+  // migration.
+  savedDiarySearches: {
+    title: "Your saved diary searches",
+    hint: "Save a keyword with an optional stage, and see your own application diary entries that match when you open Placements. Only you see your saved searches; no alerts are sent.",
+    loading: "Loading your saved searches\u2026",
+    unavailable: "Your saved searches could not load. Please try again.",
+    retryLabel: "Try again",
+    featureOff: "Saved diary searches are currently turned off. You can still delete your own below.",
+    diaryOff: "Application diary is currently turned off, so matches cannot be shown right now. You can still delete your own below.",
+    keywordLabel: "Keyword",
+    keywordPlaceholder: "e.g. a company, interview, revise",
+    stageLabel: "Stage (optional)",
+    anyStage: "Any stage",
+    addLabel: "Save search",
+    saveLabel: "Save changes",
+    added: "Search saved.",
+    saved: "Saved search updated.",
+    addFailed: "That search could not save. Add a keyword of at least 2 characters, then try again.",
+    cancelEditLabel: "Cancel editing",
+    editingLine: "Editing this saved search above.",
+    searchLabel: "Search your saved searches",
+    searchPlaceholder: "Keyword or stage",
+    empty: "No saved searches yet. Save your first search above.",
+    emptySearch: "No saved searches match that search. Try another search.",
+    itemLine: "\u201c{keyword}\u201d",
+    metaLine: "{stage}",
+    matchLine: "Matches your diary: {names}",
+    matchName: "{company} \u00b7 {date} \u00b7 {stage}",
+    noMatchLine: "No diary entries of yours match this search yet.",
+    matchJoin: "; ",
+    editLabel: "Edit",
+    deleteLabel: "Delete",
+    deleted: "Saved search deleted.",
+    deleteFailed: "That saved search could not delete. Try again.",
+    actionFailed: "That could not be done. Try again.",
+    keywordMinLength: 2,
+    keywordMaxLength: 80,
+    searchMaxLength: 80,
+    maxOwn: 100,
+    refreshMs: 30000,
+    adminToggleLabel: "Saved diary searches",
+    adminToggleTitle: "Placements saved diary searches",
+    adminToggleDetail: "On Placements, a signed-in person saves their own diary searches (a keyword plus an optional central stage), sees a plain line naming only their own application diary entries \u2014 company, date and stage only, with their diary note and next step matched on but never included \u2014 when they open the page, and can edit or delete their own and search their own saved searches. Own-only, no alerts, no public counts, and Admin sees counts only, never keywords, stages or diary entries. Needs the application diary on. Off blocks adding and editing; deleting your own saved search still works.",
+    adminOn: "Saved diary searches on.",
+    adminOff: "Saved diary searches off.",
+    adminSaveFailed: "Saved diary searches setting could not save. Try again.",
+    adminStats: [
+      ["placementSavedDiarySearchesNow", "Saved searches now"],
+      ["placementSavedDiarySearchPeopleNow", "People with saved searches now"],
+      ["placementSavedDiarySearchesAdded", "Searches saved"],
+      ["placementSavedDiarySearchesAddedToday", "Saved today"],
+      ["placementSavedDiarySearchesEdited", "Saved searches edited"],
+      ["placementSavedDiarySearchesDeleted", "Saved searches deleted"],
+      ["placementSavedDiarySearchViews", "Saved search views"],
+      ["placementSavedDiarySearchViewsToday", "Views today"],
+    ],
   },
   // Group prep circle (v551 BIG): prepare for a company or
   // topic together \u2014 create a circle (or start one from
