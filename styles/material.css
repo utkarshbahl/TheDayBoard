@@ -2541,3 +2541,26 @@ html body .sidebar-profile .nav-profile-avatar,html body .sidebar-avatar{width:c
 html body>footer.site-footer-update{color:var(--ui-muted);border-top:var(--border-width) solid var(--ui-border);margin-top:var(--home-gap-sm)}
 @media(max-width:1023px){html body main{max-width:none}html body :is(.hang-tile,.campus-grid a){min-height:calc(var(--unit)*96)}}
 @media(max-width:639px){html body main h1{font-size:calc(var(--unit)*32)}html body :is(.card,.panel,[class*="-card"],[class*="-panel"]){border-radius:var(--ui-radius-phone)}html body>footer.site-footer-update{margin-bottom:var(--bottom-bar-clearance)}}
+
+/* v790: adapt properly, not blanket — undo v789 overreach, keep semantic colours */
+html body main :is(p,small){color:inherit}
+html body main :is(.muted,.subtitle,.page-subtitle,.section-subtitle,.card-subtitle){color:var(--ui-muted)}
+html body .meal-card :is(p,small,strong,span){color:var(--ui-on-accent)}
+html body :is(table,.table-wrap,[class*="-table"]){background:transparent}
+html body :is(input,select,textarea){border-radius:var(--ui-radius-phone)}
+html body main :is(section,article){backdrop-filter:none;-webkit-backdrop-filter:none}
+/* People/Messages in new theme: flat ui surfaces, bubbles keep blue/grey */
+body.people-messages-page .people-sidebar,body.people-messages-page .message-thread{background:var(--ui-surface);border:var(--border-width) solid var(--ui-border);border-radius:var(--ui-radius);backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ui-text)}
+body.people-messages-page .send-message-form{background:var(--ui-bg);border:var(--border-width) solid var(--ui-border)}
+body.people-messages-page .conversation-item:hover,body.people-messages-page .conversation-item.is-active{background:var(--ui-surface-hover)}
+/* People mobile/tablet: whole space, single column, thread replaces list */
+@media(max-width:1023px){
+ body.people-messages-page main{padding:var(--menu-clearance) var(--home-phone-pad) calc(var(--bottom-bar-clearance) + var(--home-phone-pad))}
+ body.people-messages-page .people-page.wrap{width:100%;max-width:none;margin:0;padding:0}
+ body.people-messages-page .messages-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);width:100%;height:calc(100dvh - var(--menu-clearance) - var(--bottom-bar-clearance) - var(--home-phone-pad));min-height:0}
+ body.people-messages-page .people-sidebar{width:100%;min-width:0;height:100%;overflow-y:auto;box-sizing:border-box}
+ body.people-messages-page .message-thread{display:none;width:100%;min-width:0;height:100%;box-sizing:border-box}
+ body.people-messages-page .messages-layout.is-mobile-thread .people-sidebar{display:none}
+ body.people-messages-page .messages-layout.is-mobile-thread .message-thread{display:flex}
+}
+@media(min-width:640px) and (max-width:1023px){body.people-messages-page main{padding-bottom:var(--home-pad)}body.people-messages-page .messages-layout{height:calc(100dvh - var(--menu-clearance) - var(--home-pad))}}
