@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-vaultsearchplacementstage729";
-import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261226-vaultsearchplacementstage729";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-todaysearchvaultstatus730";
+import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261226-todaysearchvaultstatus730";
 import { TABLES, TIMEOUTS, MESSAGES, LISTENING, CALLS, PRESENCE, LIVE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, WALLPAPER_THEMES } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261226-vaultsearchplacementstage729";
-import { ensureUsername } from "./username-gate.js?v=20261226-vaultsearchplacementstage729";
-import { initMessageCalls } from "./message-calls.js?v=20261226-vaultsearchplacementstage729";
-import { debounce, fetchAllRows } from "./helpers.js?v=20261226-vaultsearchplacementstage729";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261226-todaysearchvaultstatus730";
+import { ensureUsername } from "./username-gate.js?v=20261226-todaysearchvaultstatus730";
+import { initMessageCalls } from "./message-calls.js?v=20261226-todaysearchvaultstatus730";
+import { debounce, fetchAllRows } from "./helpers.js?v=20261226-todaysearchvaultstatus730";
 
 const list = document.querySelector("#conversationList");
 if (list) {
