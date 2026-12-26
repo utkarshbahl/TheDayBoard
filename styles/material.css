@@ -2491,6 +2491,19 @@ html body .meal-card{background:var(--ui-accent);color:var(--ui-on-accent);borde
  .site-bottom-bar a{min-width:0;padding:0 calc(var(--unit)*2);font-size:calc(var(--unit)*14);white-space:nowrap}
 }
 
-/* v785: no line/glow between home laundry/bus cards (or any card) */
+/* v786: glow restored central on cards/nav; inset line removed via tokens; container itself has no border/line */
 html body .campus-dashboard,html body .home-side-cards{border:0!important;box-shadow:none!important;outline:none!important;background:var(--brand-clear)!important}
-html body .dashboard-card,html body .dashboard-card:hover,html body .dashboard-card:focus,html body .dashboard-card:active,html body [class*="-card"],html body [class*="-card"]:hover{box-shadow:none!important}
+html body .card,html body .panel,html body [class*="-card"],html body [class*="-panel"],html body .hang-tile,html body .campus-grid a{box-shadow:var(--glass-shadow)!important}
+html body .card:hover,html body .panel:hover,html body [class*="-card"]:hover,html body [class*="-panel"]:hover,html body .hang-tile:hover,html body .campus-grid a:hover{box-shadow:var(--glass-shadow-hover)!important}
+html body .nav,html body .site-sidebar,html body .site-bottom-bar,html body .home-bottom-bar,html body .sidebar-menu-button{box-shadow:var(--nav-shadow)!important}
+
+/* v786: single top clearance (safe-area counted once); drawer brand not pushed down */
+body:not(.admin-page):not(.staff-page) main .home-page,body:not(.admin-page):not(.staff-page) main .clubs-page,body:not(.admin-page):not(.staff-page) main .lostfound-page,body:not(.admin-page):not(.staff-page) main .placements-page,body:not(.admin-page):not(.staff-page) main .profile-page,body:not(.admin-page):not(.staff-page) main .curriculum-page,body:not(.admin-page):not(.staff-page) main .service-page{padding-top:0}
+@media(max-width:1023px){
+ body:not(.admin-page):not(.staff-page) main{padding-top:var(--menu-clearance)}
+ .site-sidebar{padding-top:var(--sidebar-pad)}
+ body.sidebar-open .sidebar-menu-button{left:calc(var(--home-phone-pad) + var(--sidebar-w) - var(--sidebar-pad));transform:translateX(-100%)}
+}
+@media(max-width:639px){
+ body.is-home:not(.admin-page):not(.staff-page) main{padding-top:calc(var(--safe-top) + var(--home-phone-pad))}
+}
