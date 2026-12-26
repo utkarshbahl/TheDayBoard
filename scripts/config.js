@@ -537,6 +537,7 @@ export const EXTERNAL_URLS = {
   leetcodeProfile: "https://leetcode.com/",
   leetcodeGraphql: "https://leetcode.com/graphql/",
   leetcodeStatsApi: "/api/leetcode-stats",
+  codeforcesStatsApi: "/api/codeforces-stats",
   firebaseApp: "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js",
   firebaseFirestore: "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js",
   firestoreLaundryStatus: "https://firestore.googleapis.com/v1/projects/laundry-lnm/databases/(default)/documents/laundry/status",

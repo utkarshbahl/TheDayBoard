@@ -155,6 +155,9 @@ async function loadStatsNow(people, force = false) {
       continue; // do NOT re-save: renewing timestamp made stale solved count immortal
     }
     try {
+      const exact = await fetchJSON(`${EXTERNAL_URLS.codeforcesStatsApi}?handle=${encodeURIComponent(person.codeforces_handle)}`).catch(() => null);
+      if (exact?.solved) { score.cfSolved = exact.solved; paint(person, score); }
+      else {
       // Profile "problems solved for all time" = distinct problems
       // with an OK verdict. user.status without count returns only
       // the newest submissions, so page through ALL of them
@@ -172,6 +175,7 @@ async function loadStatsNow(people, force = false) {
         await pause(CODING.codeforcesStatusGapMs);
       }
       if (solved.size) { score.cfSolved = solved.size; paint(person, score); }
+      }
     } catch {}
     save(`cf:${person.codeforces_handle}`, { cfRating: score.cfRating, cfLabel: score.cfLabel, cfSolved: score.cfSolved ?? null });
     if (person !== cfSolvedPeople[cfSolvedPeople.length - 1]) await pause(CODING.codeforcesStatusGapMs);
