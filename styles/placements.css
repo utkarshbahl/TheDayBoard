@@ -150,6 +150,8 @@
   font-size: var(--text-13);
 }
 
+.placement-record > div:last-child { justify-self: end; }
+.placement-field b { white-space: nowrap; }
 .placement-status {
   display: inline-flex;
   width: max-content;
@@ -196,11 +198,13 @@
     margin:var(--space-1) 0 0;
   }
   .placement-record {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap:var(--space-3);
     padding:calc(var(--size-15) * var(--spacing-scale));
   }
-  .placement-company {
+  .placement-company,
+  .placement-record > .placement-field:nth-child(2) {
     grid-column: 1 / -1;
   }
+  .placement-record > div:last-child { align-self: end; }
 }

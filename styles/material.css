@@ -1817,8 +1817,9 @@ html body .split-card .split-balance-row,html body .split-card .split-expense-ro
  html body .split-card{border-radius:calc(var(--radius-md) + var(--radius-18))}
 }
 
-/* Campus menu: in-flow expanding bubble (pushes content down), icon items */
-.campus-menu-bubble{padding-top:calc(var(--size-10) * var(--spacing-scale));padding-bottom:var(--space-1)}
+/* Campus menu: fixed overlay bubble below the sticky top bar, above all
+   page content at any scroll position (never opens off-screen at top) */
+html body .campus-menu-bubble{position:fixed;z-index:var(--z-dropdown);top:var(--menu-bubble-top);left:var(--menu-bubble-inset);right:var(--menu-bubble-inset);width:auto;max-width:var(--container);max-height:var(--menu-bubble-max-height);margin-inline:auto;padding:0;overflow-y:auto;overscroll-behavior:contain}
 .campus-menu-bubble[hidden]{display:none}
 html body .campus-dropdown.in-flow{position:static;width:100%;max-height:none;overflow:visible;
  display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);padding:calc(var(--size-14) * var(--spacing-scale));
@@ -2320,8 +2321,7 @@ html.nav-scrolled body .nav{transform:scale(var(--nav-shrink-scale));transform-o
   html body .dayboard-quick-nav{border-radius:var(--radius-pill)!important;transform:translateX(-50%) translateY(calc(var(--nav-dock-lift)*-1))}
   .nav-search-dock{display:flex;flex:1 1 0;min-width:0;min-height:var(--size-56);flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--size-2)*var(--spacing-scale));padding:var(--space-1);border:0;border-radius:var(--radius-pill);background:var(--brand-clear);color:var(--muted);font:inherit;font-size:var(--text-9);font-weight:var(--weight-extrabold);cursor:pointer}
   .nav-search-dock svg{width:var(--size-20);height:var(--size-20);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-  html.nav-drawer-open main,html.nav-drawer-open footer{transform:translateX(var(--nav-drawer-shift));transition:transform var(--motion-page) var(--ease-out)}
-  .campus-menu-bubble:not([hidden]){position:relative;z-index:var(--z-dropdown)}
+  .campus-menu-bubble:not([hidden]){position:fixed;z-index:var(--z-dropdown)}
 }
 html[data-motion="off"] .dayboard-quick-nav a[aria-current="page"] svg,html[data-motion="off"] .campus-menu-bubble:not([hidden]),html[data-motion="off"] .nav-shortcut-pop{animation:none}
 @media(prefers-reduced-motion:reduce){body .nav,main h1,.dayboard-quick-nav a svg{transition:none}.dayboard-quick-nav a[aria-current="page"] svg,.campus-menu-bubble:not([hidden]),.nav-shortcut-pop{animation:none}}
@@ -2347,8 +2347,8 @@ html[data-motion="off"] .btn-pop,html[data-motion="off"] button.anim-submitting:
 @media(prefers-reduced-motion:reduce){.btn-pop,button.anim-submitting::after{animation:none}.btn-copy-flip{transition:none}}
 
 /* Transitions v772 */
-.tr-odo{display:inline-flex;overflow:hidden;vertical-align:bottom}
-.tr-odo-digit{display:inline-block;animation:tr-odo calc(var(--tr-odo-ms)*1ms) var(--ease-elastic) both;animation-delay:calc(var(--tr-i,0)*70ms)}
+html body .tr-odo{display:inline-flex;flex-wrap:nowrap;overflow:hidden;vertical-align:bottom;white-space:nowrap}
+html body .tr-odo-digit{display:inline-block;animation:tr-odo calc(var(--tr-odo-ms)*1ms) var(--ease-elastic) both;animation-delay:calc(var(--tr-i,0)*70ms)}
 @keyframes tr-odo{from{transform:translateY(110%)}60%{transform:translateY(-12%)}to{transform:none}}
 .tr-decode{font-variant-numeric:tabular-nums}
 [draggable="true"]{transition:transform var(--motion-base) var(--ease-elastic),box-shadow var(--motion-base) var(--ease-out)}

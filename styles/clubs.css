@@ -43,16 +43,17 @@
 }
 
 .clubs-pulse strong,
-.clubs-pulse span {
+.clubs-pulse > div > span {
   display: block;
 }
 
 .clubs-pulse strong {
-  font: var(--weight-bold) var(--text-32) var(--font-mono);
+  font: var(--weight-extrabold) var(--text-40) var(--font-mono);
+  white-space: nowrap;
   letter-spacing: var(--tracking-n1-5);
 }
 
-.clubs-pulse span {
+.clubs-pulse > div > span {
   margin-top:calc(var(--size-7) * var(--spacing-scale));
   color: var(--muted);
   font: var(--text-10) var(--font-mono);
@@ -237,7 +238,7 @@ html[data-theme="dusk"] .club-filter.is-active {
     padding:calc(var(--size-13) * var(--spacing-scale));
   }
   .clubs-pulse strong {
-    font-size: var(--text-24);
+    font-size: var(--text-32);
   }
   .club-controls {
     flex-wrap: nowrap;
