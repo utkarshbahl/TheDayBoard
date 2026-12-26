@@ -508,3 +508,12 @@ html body .service-grid>.service-card small{display:block;max-width:30ch;min-hei
   html body .service-grid>.service-card strong{flex:0 1 44%;font-size:calc(var(--mobile-row-title) * var(--text-scale));overflow-wrap:normal;word-break:normal;hyphens:none}
   html body .service-grid>.service-card small{flex:1 1 auto;max-width:none}
 }
+
+/* Home rows fit every phone proportion (v777) */
+html body .service-grid{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+html body .service-grid>.service-card{min-width:0;max-width:100%}
+html body .service-grid>.service-card strong,html body .service-grid>.service-card small{min-width:0}
+@media(max-width:700px){
+  html body .service-grid{padding:var(--space-1) var(--mobile-card-pad)}
+  html body .service-grid>.service-card small{overflow-wrap:anywhere}
+}

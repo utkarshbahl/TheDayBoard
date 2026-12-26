@@ -1,3 +1,4 @@
+document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
 // Central cool animations (v744). Motion customisation + reduced-motion gate everything.
 (() => {
   const root = document.documentElement;

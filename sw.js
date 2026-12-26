@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v776";
+const CACHE_NAME = "thedayboard-offline-v777";
 const OFFLINE_URL = "/offline";
 // Core shell only: precaching every page/feature (~780KB) competed with the
 // first page load. Other pages/assets are runtime-cached on first visit
@@ -11,10 +11,10 @@ const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = [
   "/",
   OFFLINE_URL,
-  "/styles/tokens.css?v=20261226-nav776",
+  "/styles/tokens.css?v=20261226-nav777",
   "/styles/styles.css?v=20261225-revert732",
-  "/styles/material.css?v=20261226-nav776",
-  "/styles/home.css?v=20261226-nav776",
+  "/styles/material.css?v=20261226-nav777",
+  "/styles/home.css?v=20261226-nav777",
   "/styles/nav-rail.css?v=20261225-revert732",
   "/styles/offline-prompt.css?v=20261225-revert732",
   "/assets/thedayboard-logo-square.svg?v=20261225-revert732",
@@ -35,7 +35,7 @@ const PRECACHE_URLS = [
   "/scripts/site-navigation.js?v=20261225-revert732",
   "/scripts/profile-utils.js?v=20261225-revert732",
   "/scripts/profile-utils.js?v=20261226-greeting774",
-  "/scripts/animations.js?v=20261226-nav776",
+  "/scripts/animations.js?v=20261226-nav777",
   "/scripts/site-customisation.js?v=20261225-revert732",
   "/scripts/home-search.js?v=20261226-greeting774",
   "/scripts/username-gate.js?v=20261225-revert732",

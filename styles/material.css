@@ -2377,7 +2377,12 @@ html[data-motion="off"] .tr-odo-digit,html[data-motion="off"] .dayboard-message-
 .listen-card:empty,.listen-live:empty,section:empty,.card:empty,.panel:empty{display:none}
 
 /* Mobile fluid layout v776 (central tokens, all pages, small phones) */
+@media(max-width:900px){
+  /* Mobile nav: no section links/title in top bar, any section (v777) */
+  html body .nav .nav-links,html body .nav .nav-page-title{display:none!important}
+}
 @media(max-width:700px){
+  *,*::before,*::after{box-sizing:border-box}
   html,body{overflow-x:clip;max-width:100%}
   body .wrap{padding-left:var(--mobile-gutter);padding-right:var(--mobile-gutter)}
   main,section,article,aside,header,footer,form,fieldset{min-width:0}
