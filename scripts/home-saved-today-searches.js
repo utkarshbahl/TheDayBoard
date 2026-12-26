@@ -17,7 +17,12 @@
 // sent. Edit or delete your own, and
 // search your own saved searches.
 // Nobody else sees them; no counts are
-// shown. Copy and limits central in
+// shown, with a plain All plus each
+// scope in your own saved searches
+// filtering them by scope, composing
+// with the own-search text; any-scope
+// searches only under All (v731
+// SMALL). Copy and limits central in
 // HOME.daySummary.today.savedSearches.
 // Signed-out hides it; text renders
 // with textContent only.
@@ -65,12 +70,33 @@ if (panel) {
       }));
   }
 
+  function todaySavedScopeOptions(items,
+      scopes, allLabel, allValue) {
+    const present = new Set((items ?? [])
+      .map((item) => item?.scope).filter(Boolean));
+    return [[allValue ?? "all", allLabel ?? "All"],
+      ...(scopes ?? [])
+        .filter(([scope]) => present.has(scope))];
+  }
+  function todaySavedScopeMatches(item,
+      filter, allValue) {
+    const key = String(filter ?? allValue ?? "all")
+      .trim();
+    if (!key || key === (allValue ?? "all")) {
+      return true;
+    }
+    return String(item?.scope ?? "").trim() === key;
+  }
+
   let items = [];
   let enabled = true;
   let parentEnabled = true;
   let loaded = false;
   let failed = false;
   let searchQuery = "";
+  let scopeFilter =
+    SS.scopeFilter?.allValue ?? "all";
+  let scopeFilterEnabled = true;
   let messageText = "";
   let signature = "";
   let editingId = null;
@@ -274,6 +300,8 @@ if (panel) {
       panel.append(note(!enabled
         ? SS.featureOff : SS.todayOff));
       searchQuery = "";
+      scopeFilter =
+        SS.scopeFilter?.allValue ?? "all";
     } else {
       if (editingId) panel.append(note(SS.editingLine));
       panel.append(renderForm());
@@ -299,15 +327,62 @@ if (panel) {
       const searchRow = formRow();
       searchRow.append(field(SS.searchLabel, search));
       panel.append(searchRow);
+      const GF = SS.scopeFilter ?? {};
+      if (scopeFilterEnabled) {
+        const options =
+          todaySavedScopeOptions(items,
+            SCOPE_OPTIONS, GF.allLabel, GF.allValue);
+        if (!options.some(([value]) =>
+            value === scopeFilter)) {
+          scopeFilter = GF.allValue ?? "all";
+        }
+        const row = formRow();
+        const name = document.createElement("span");
+        name.textContent = GF.label ?? "";
+        row.append(name);
+        for (const [value, label] of options) {
+          const chip = btn(value === scopeFilter
+            ? `${label} \u2713` : label, () => {
+            if (scopeFilter === value) return;
+            scopeFilter = value;
+            render();
+            if (RPCS
+                .recordHomeSavedTodaySearchScopeFilter) {
+              void supabase.rpc(RPCS
+                .recordHomeSavedTodaySearchScopeFilter)
+                .then(() => {}, () => {});
+            }
+          });
+          chip.setAttribute("aria-pressed",
+            String(value === scopeFilter));
+          row.append(chip);
+        }
+        panel.append(row);
+      } else {
+        scopeFilter = GF.allValue ?? "all";
+      }
     }
     const visible = todaySavedSortItems(
       items.filter((item) =>
-        todaySavedMatches(item,
+        todaySavedScopeMatches(item,
+          enabled && parentEnabled
+            && scopeFilterEnabled
+            ? scopeFilter
+            : (SS.scopeFilter?.allValue ?? "all"),
+          SS.scopeFilter?.allValue ?? "all")
+        && todaySavedMatches(item,
           enabled && parentEnabled ? searchQuery : "",
           SS.anyScope)));
     if (!visible.length) {
       panel.append(note(items.length
-        ? SS.emptySearch : SS.empty));
+        ? (enabled && parentEnabled
+            && scopeFilterEnabled
+            && scopeFilter
+              !== (SS.scopeFilter?.allValue ?? "all")
+            ? (SS.scopeFilter?.empty
+              ?? SS.emptySearch)
+            : SS.emptySearch)
+        : SS.empty));
       return;
     }
     for (const item of visible) {
@@ -333,11 +408,21 @@ if (panel) {
         ? result.searches : [];
       const nextEnabled = result?.enabled !== false;
       const nextParent = result?.parentEnabled !== false;
+      const nextScopeFilterEnabled =
+        result?.scopeFilterEnabled !== false;
       const nextSignature = JSON.stringify(
-        [nextEnabled, nextParent, next]);
+        [nextEnabled, nextParent,
+          nextScopeFilterEnabled, next]);
       enabled = nextEnabled;
       parentEnabled = nextParent;
+      scopeFilterEnabled =
+        nextScopeFilterEnabled;
       if (!enabled || !parentEnabled) searchQuery = "";
+      if (!enabled || !parentEnabled
+          || !scopeFilterEnabled) {
+        scopeFilter =
+          SS.scopeFilter?.allValue ?? "all";
+      }
       items = next;
       loaded = true;
       failed = false;

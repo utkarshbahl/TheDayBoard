@@ -155,6 +155,8 @@ export const TABLES = {
     "lost_found_saved_vault_searches",
   homeSavedTodaySearches:
     "home_saved_today_searches",
+  profileSavedRecapSearches:
+    "profile_saved_recap_searches",
   placementSavedCompanySearches:
     "placement_saved_company_searches",
   placementSavedDocumentSearches:
@@ -1064,6 +1066,18 @@ export const RPCS = {
     "record_lost_found_saved_vault_search_status_filter",
   adminLostFoundSavedVaultSearchStatusFilterStats:
     "admin_lost_found_saved_vault_search_status_filter_stats",
+  myProfileSavedRecapSearches:
+    "my_profile_saved_recap_searches",
+  saveProfileSavedRecapSearch:
+    "save_profile_saved_recap_search",
+  deleteProfileSavedRecapSearch:
+    "delete_profile_saved_recap_search",
+  adminProfileSavedRecapSearchStats:
+    "admin_profile_saved_recap_search_stats",
+  recordHomeSavedTodaySearchScopeFilter:
+    "record_home_saved_today_search_scope_filter",
+  adminHomeSavedTodaySearchScopeFilterStats:
+    "admin_home_saved_today_search_scope_filter_stats",
   myLostFoundSavedVaultSearches:
     "my_lost_found_saved_vault_searches",
   saveLostFoundSavedVaultSearch:
@@ -3573,6 +3587,8 @@ export const CHANNELS = {
     "lost-found-saved-vault-searches-live",
   homeSavedTodaySearchesLive:
     "home-saved-today-searches-live",
+  profileSavedRecapSearchesLive:
+    "profile-saved-recap-searches-live",
   placementSavedCompanySearchesLive:
     "placement-saved-company-searches-live",
   placementSavedDocumentSearchesLive:
@@ -4449,6 +4465,8 @@ export const SITE_SETTING_KEYS = {
   homeTodayCentreEnabled: "home_today_centre_enabled",
   homeTodayCopyEnabled: "home_today_copy_enabled",
   homeSavedTodaySearchesEnabled: "home_saved_today_searches_enabled",
+  homeSavedTodaySearchesScopeFilterEnabled:
+    "home_saved_today_searches_scope_filter_enabled",
   homeDaySummaryCopyEnabled: "home_day_summary_copy_enabled",
   homeWeeklyReviewEnabled: "home_weekly_review_enabled",
   homeWeeklyGoalsEnabled: "home_weekly_goals_enabled",
@@ -4688,6 +4706,8 @@ export const SITE_SETTING_KEYS = {
   profileCopyHandleStatusEnabled: "profile_copy_handle_status_enabled",
   profileRecapEnabled: "profile_recap_enabled",
   profileRecapCopyEnabled: "profile_recap_copy_enabled",
+  profileSavedRecapSearchesEnabled:
+    "profile_saved_recap_searches_enabled",
   profileGroupSummaryEnabled: "profile_group_summary_enabled",
   profileGroupSummaryCopyEnabled: "profile_group_summary_copy_enabled",
   searchPersonalEnabled: "search_personal_enabled",
@@ -17590,6 +17610,91 @@ export const PROFILE = {
         ["recapCopies", "Recap copies"],
         ["recapCopiesToday", "Copies today"],
         ["recapCopyLines", "Lines in copies"],
+      ],
+    },
+    // Saved recap searches (v731 BIG): your
+    // own saved searches only -- a keyword
+    // plus an optional central scope below.
+    // On open, each saved search shows a
+    // plain line naming only your own recap
+    // items from this semester that match
+    // (scope, name and detail only; keyword
+    // matches those, and notes, amounts,
+    // message text and counts are never
+    // matched or in the payload), worked
+    // out on the server for you only.
+    // Nothing about a match is stored and
+    // no alerts are sent. Edit or delete
+    // your own, and search your own saved
+    // searches. Nobody else sees them; no
+    // counts are shown. Toggle:
+    // SITE_SETTING_KEYS
+    // .profileSavedRecapSearchesEnabled
+    // (default on, needs the personal recap
+    // on); off blocks adding and editing,
+    // deleting your own still works.
+    // Bounds mirror v731 migration.
+    savedSearches: {
+      title: "Your saved recap searches",
+      hint: "Save a keyword with an optional scope, and see your own recap items from this semester that match when you open Profile. Only you see your saved searches; no alerts are sent.",
+      loading: "Loading your saved searches\u2026",
+      unavailable: "Your saved searches could not load. Please try again.",
+      retryLabel: "Try again",
+      featureOff: "Saved recap searches are currently turned off. You can still delete your own below.",
+      recapOff: "Your recap is currently turned off, so matches cannot be shown right now. You can still delete your own below.",
+      keywordLabel: "Keyword",
+      keywordPlaceholder: "e.g. song, problem, subject",
+      scopeLabel: "Scope (optional)",
+      anyScope: "Any scope",
+      scopes: [
+        { id: "jam", label: "Jam" },
+        { id: "games", label: "Games" },
+        { id: "coding", label: "Coding" },
+        { id: "study", label: "Study" },
+        { id: "clubs", label: "Clubs diary" },
+      ],
+      addLabel: "Save search",
+      saveLabel: "Save changes",
+      added: "Search saved.",
+      saved: "Saved search updated.",
+      addFailed: "That search could not save. Add a keyword of at least 2 characters, then try again.",
+      cancelEditLabel: "Cancel editing",
+      editingLine: "Editing this saved search above.",
+      searchLabel: "Search your saved searches",
+      searchPlaceholder: "Keyword or scope",
+      empty: "No saved searches yet. Save your first search above.",
+      emptySearch: "No saved searches match that search. Try another search.",
+      itemLine: "\u201c{keyword}\u201d",
+      metaLine: "{scope}",
+      matchLine: "Matches in your recap: {names}",
+      matchName: "{scope} \u00b7 {name} \u00b7 {detail}",
+      noMatchLine: "Nothing in your recap this semester matches this search yet.",
+      matchJoin: "; ",
+      editLabel: "Edit",
+      deleteLabel: "Delete",
+      deleted: "Saved search deleted.",
+      deleteFailed: "That saved search could not delete. Try again.",
+      actionFailed: "That could not be done. Try again.",
+      keywordMinLength: 2,
+      keywordMaxLength: 80,
+      searchMaxLength: 80,
+      maxOwn: 100,
+      refreshMs: 30000,
+      adminToggleLabel: "Saved recap searches",
+      adminToggleTitle: "Profile saved recap searches",
+      adminToggleDetail: "On Profile, a signed-in person saves their own recap searches (a keyword plus an optional central scope), sees a plain line naming only their own recap items from this semester \u2014 scope, name and detail only, with notes, amounts, message text and counts never matched or included \u2014 when they open Profile, and can edit or delete their own and search their own saved searches. Own-only, no alerts, no public counts, and Admin sees counts only, never keywords, scopes or recap items. Needs the personal recap on. Off blocks adding and editing; deleting your own saved search still works.",
+      adminOn: "Saved recap searches on.",
+      adminOff: "Saved recap searches off.",
+      adminSaveFailed: "Saved recap searches setting could not save. Try again.",
+      adminStats: [
+        ["profileSavedRecapSearchesNow", "Saved searches now"],
+        ["profileSavedRecapSearchPeopleNow", "People with saved searches now"],
+        ["profileSavedRecapSearchesAdded", "Searches saved"],
+        ["profileSavedRecapSearchesAddedToday", "Saved today"],
+        ["profileSavedRecapSearchesEdited", "Saved searches edited"],
+        ["profileSavedRecapSearchesDeleted", "Saved searches deleted"],
+        ["profileSavedRecapSearchViews", "Saved search views"],
+        ["profileSavedRecapSearchViewsToday", "Views today"],
       ],
     },
     adminToggleLabel: "Personal recap",
@@ -34688,6 +34793,34 @@ export const HOME = {
         searchMaxLength: 80,
         maxOwn: 100,
         refreshMs: 30000,
+        // Scope filter (v731 SMALL): plain All
+        // plus each central scope present in
+        // your own saved today searches
+        // (any-scope only under All, scopes
+        // order above), composing with
+        // own-search. Only a count of uses
+        // is recorded, never which scope.
+        // Toggle: SITE_SETTING_KEYS
+        // .homeSavedTodaySearchesScopeFilterEnabled
+        // (default on, needs saved today
+        // searches and the Today panel on);
+        // off hides it and resets.
+        scopeFilter: {
+          allValue: "all",
+          allLabel: "All",
+          label: "Filter by scope",
+          empty: "No saved searches for that scope here. Try All or another search.",
+          adminToggleLabel: "Saved today scope filter",
+          adminToggleTitle: "Home saved today search scope filter",
+          adminToggleDetail: "Plain All plus each central scope present in a person's own saved today searches, in the central scope order, working together with searching their own saved searches; any-scope searches show only under All and it resets to All when saved today searches, the Today panel or this filter is off, or when that scope is no longer in their saved searches. Only a count of uses is recorded, never which scope or any saved search. Needs saved today searches and the Today panel on. Off hides the filter and shows every own saved search again; saved searches stay.",
+          adminOn: "Saved today scope filter on.",
+          adminOff: "Saved today scope filter off.",
+          adminSaveFailed: "Saved today scope filter setting could not save. Try again.",
+          adminStats: [
+            ["homeSavedTodaySearchScopeFilterUses", "Scope filter uses"],
+            ["homeSavedTodaySearchScopeFilterUsesToday", "Uses today"],
+          ],
+        },
         adminToggleLabel: "Saved today searches",
         adminToggleTitle: "Home saved today searches",
         adminToggleDetail: "On Home, a signed-in person saves their own today searches (a keyword plus an optional central scope), sees a plain line naming only their own or member today items \u2014 scope, name and detail only, with notes, room codes, member lists and counts never matched or included \u2014 when they open Home, and can edit or delete their own and search their own saved searches. Own-only, no alerts, no public counts, and Admin sees counts only, never keywords, scopes or today items. Needs the Today panel on. Off blocks adding and editing; deleting your own saved search still works.",
