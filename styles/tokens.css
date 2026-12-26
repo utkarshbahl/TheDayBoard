@@ -397,3 +397,6 @@ html[data-motion="off"]{--nav-shrink-scale:1;--nav-title-scale:1;--nav-dock-lift
 :root{--btn-buzz-ms:12;--btn-pop:1.22;--btn-flip-shift:8px;--btn-spin-size:16px;--btn-slide-threshold:64;--btn-card-grow:1.06;--btn-card-delay:180;--btn-liquid-shift:30%}
 html[data-motion="gentle"]{--btn-pop:1.1;--btn-flip-shift:4px;--btn-card-grow:1.03;--btn-liquid-shift:15%}
 html[data-motion="off"]{--btn-pop:1;--btn-flip-shift:0px;--btn-card-grow:1;--btn-card-delay:0;--btn-liquid-shift:0%}
+:root{--tr-odo-ms:900;--tr-decode-ms:700;--tr-drag-lift:6px;--tr-drag-scale:1.03;--tr-fan-shift:10px;--tr-fan-rot:6deg;--tr-toast-shift:14px;--tr-swipe-threshold:56;--tr-swipe-shift:72px;--tr-check-ms:600;--tr-depth-rot:7deg;--tr-depth-shift:10px;--tr-collapse-ms:380}
+html[data-motion="gentle"]{--tr-drag-lift:3px;--tr-drag-scale:1.01;--tr-fan-shift:5px;--tr-fan-rot:3deg;--tr-depth-rot:3deg;--tr-depth-shift:5px}
+html[data-motion="off"]{--tr-odo-ms:0;--tr-decode-ms:0;--tr-drag-lift:0px;--tr-drag-scale:1;--tr-fan-shift:0px;--tr-fan-rot:0deg;--tr-toast-shift:0px;--tr-check-ms:0;--tr-depth-rot:0deg;--tr-depth-shift:0px;--tr-collapse-ms:0}

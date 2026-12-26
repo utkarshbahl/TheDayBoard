@@ -312,3 +312,59 @@
     slideBtn = null; startX = null;
   }, { passive: true }));
 })();
+
+/* Transitions v765: odometer, decode, drag lift, avatar fan, toast stack,
+   swipe actions, checkmark draw, carousel depth, delete collapse */
+(() => {
+  const root = document.documentElement;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const off = () => reduced || root.dataset.motion === "off";
+  const num = (n, f) => parseFloat(getComputedStyle(root).getPropertyValue(n)) || f;
+  window.DayboardTransitions = { check(el){ if(!el||el.querySelector(".tr-check"))return;
+    const s=document.createElement("span");s.className="tr-check";s.setAttribute("aria-hidden","true");
+    s.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6"/></svg>';el.append(s);} };
+  if (off()) return;
+  // Odometer numbers
+  document.querySelectorAll("main strong").forEach(el=>{
+    const t=el.textContent.trim(); if(!/^[\d,]+$/.test(t)||el.querySelector(".tr-odo"))return;
+    el.innerHTML='<span class="tr-odo">'+[...t].map((c,i)=>`<span class="tr-odo-digit" style="--tr-i:${i}">${c}</span>`).join("")+"</span>";
+  });
+  // Text decode headline (h1, once, preserves final text)
+  const h1=document.querySelector("main h1:not(.visually-hidden)");
+  if(h1 && !h1.dataset.trDecoded){ h1.dataset.trDecoded="1";
+    const final=h1.textContent, glyphs="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#*+";
+    const dur=num("--tr-decode-ms",700), t0=performance.now();
+    const step=(t)=>{const p=Math.min(1,(t-t0)/dur), keep=Math.floor(final.length*p);
+      h1.textContent=final.slice(0,keep)+[...final.slice(keep)].map(c=>c===" "?" ":glyphs[Math.random()*glyphs.length|0]).join("");
+      if(p<1)requestAnimationFrame(step); else h1.textContent=final;};
+    requestAnimationFrame(step);
+  }
+  // Drag lift (Jam queue / draggable)
+  document.addEventListener("dragstart",e=>e.target.closest?.('[draggable="true"]')?.classList.add("tr-dragging"),{passive:true});
+  document.addEventListener("dragend",()=>document.querySelectorAll(".tr-dragging").forEach(el=>el.classList.remove("tr-dragging")),{passive:true});
+  // Avatar fan-out: tag overlapping avatar groups
+  document.querySelectorAll("[class*='avatar']").forEach(el=>{
+    if(el.children.length>1 && [...el.children].every(c=>c.querySelector?.("img")||c.tagName==="IMG")) el.classList.add("avatar-stack");
+  });
+  // Toast stack exit
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{
+    if(n.nodeType===1 && n.matches?.(".dayboard-message-toast,.toast"))
+      setTimeout(()=>n.classList.add("tr-toast-out"), num("--tr-odo-ms",900)*3);
+  }))).observe(document.body,{childList:true,subtree:true});
+  // Swipe actions on message/conversation rows
+  let sx=0,row=null;
+  document.addEventListener("touchstart",e=>{row=e.target.closest?.("[data-conversation-id],.conversation-row,.message-row");sx=e.touches[0]?.clientX||0;if(row)row.classList.add("tr-swipe")},{passive:true});
+  document.addEventListener("touchend",e=>{if(!row)return;const dx=(e.changedTouches[0]?.clientX||0)-sx;
+    row.classList.toggle("tr-swipe-open",dx<-num("--tr-swipe-threshold",56));row=null},{passive:true});
+  // Checkmark on success buttons + delete collapse
+  document.addEventListener("click",e=>{
+    const b=e.target.closest?.("button"); if(!b)return;
+    if(/save|submit|send|post|publish/i.test(b.textContent||""))
+      setTimeout(()=>window.DayboardTransitions.check(b), num("--tr-check-ms",600));
+    if(/delete|remove/i.test(b.textContent||"")){
+      const item=b.closest("li,.card,.panel,.tile,.message-row,[data-conversation-id]");
+      if(item){item.classList.add("tr-collapse");item.style.height=item.offsetHeight+"px";
+        requestAnimationFrame(()=>item.classList.add("tr-collapsing"));}
+    }
+  },{passive:true});
+})();

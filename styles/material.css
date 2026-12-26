@@ -2349,3 +2349,29 @@ button[type="submit"]::before,.primary-button::before,.btn-primary::before{conte
 button[type="submit"]:hover::before,.primary-button:hover::before,.btn-primary:hover::before{transform:translateX(var(--btn-liquid-shift))}
 html[data-motion="off"] .btn-pop,html[data-motion="off"] button.anim-submitting::after{animation:none}
 @media(prefers-reduced-motion:reduce){.btn-pop,button.anim-submitting::after{animation:none}.btn-copy-flip{transition:none}}
+
+/* Transitions v765 */
+.tr-odo{display:inline-flex;overflow:hidden;vertical-align:bottom}
+.tr-odo-digit{display:inline-block;animation:tr-odo calc(var(--tr-odo-ms)*1ms) var(--ease-elastic) both;animation-delay:calc(var(--tr-i,0)*70ms)}
+@keyframes tr-odo{from{transform:translateY(110%)}60%{transform:translateY(-12%)}to{transform:none}}
+.tr-decode{font-variant-numeric:tabular-nums}
+[draggable="true"]{transition:transform var(--motion-base) var(--ease-elastic),box-shadow var(--motion-base) var(--ease-out)}
+.tr-dragging{transform:translateY(calc(var(--tr-drag-lift)*-1)) scale(var(--tr-drag-scale)) rotate(-1deg);box-shadow:var(--glass-highlight),var(--glass-shadow-hover);z-index:var(--z-raise);position:relative}
+.avatar-stack,.avatar-group{display:inline-flex}
+.avatar-stack>* ,.avatar-group>*{transition:transform var(--motion-page) var(--ease-elastic)}
+@media(hover:hover){.avatar-stack:hover>*:nth-child(odd),.avatar-group:hover>*:nth-child(odd){transform:translateX(calc(var(--tr-fan-shift)*-1)) rotate(calc(var(--tr-fan-rot)*-1))}.avatar-stack:hover>*:nth-child(even),.avatar-group:hover>*:nth-child(even){transform:translateX(var(--tr-fan-shift)) rotate(var(--tr-fan-rot))}}
+.dayboard-message-toast,.toast{animation:tr-toast-in var(--motion-page) var(--ease-elastic) both}
+@keyframes tr-toast-in{from{opacity:0;transform:translateY(var(--tr-toast-shift)) scale(.96)}}
+.tr-toast-out{opacity:0!important;transform:translateY(calc(var(--tr-toast-shift)*-.6)) scale(.97)!important;transition:opacity var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+.tr-swipe{transition:transform var(--motion-page) var(--ease-elastic)}
+.tr-swipe-open{transform:translateX(calc(var(--tr-swipe-shift)*-1))}
+.tr-check{display:inline-grid;place-items:center;width:var(--size-20);height:var(--size-20);border-radius:var(--radius-pill);background:var(--ok-bg);color:var(--ok);font-weight:var(--weight-extrabold)}
+.tr-check svg{width:70%;height:70%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tr-check path{stroke-dasharray:24;stroke-dashoffset:24;animation:tr-check calc(var(--tr-check-ms)*1ms) var(--ease-out) forwards}
+@keyframes tr-check{to{stroke-dashoffset:0}}
+main .service-card,main .club-card{transition:transform var(--motion-page) var(--ease-elastic)}
+@media(hover:hover){main .service-card:hover,main .club-card:hover{transform:perspective(var(--anim-perspective)) rotateY(var(--tr-depth-rot)) translateY(calc(var(--tr-depth-shift)*-1))}}
+.tr-collapse{overflow:hidden;transition:height calc(var(--tr-collapse-ms)*1ms) var(--ease-in-out),opacity calc(var(--tr-collapse-ms)*1ms) var(--ease-out),margin calc(var(--tr-collapse-ms)*1ms) var(--ease-in-out),padding calc(var(--tr-collapse-ms)*1ms) var(--ease-in-out)}
+.tr-collapsing{height:0!important;opacity:0;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important}
+html[data-motion="off"] .tr-odo-digit,html[data-motion="off"] .dayboard-message-toast,html[data-motion="off"] .toast,html[data-motion="off"] .tr-check path{animation:none;stroke-dashoffset:0}
+@media(prefers-reduced-motion:reduce){.tr-odo-digit,.dayboard-message-toast,.toast,.tr-check path{animation:none;stroke-dashoffset:0}.tr-swipe,.tr-collapse{transition:none}}
