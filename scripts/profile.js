@@ -876,13 +876,15 @@ if (uploadSetting?.value === "false" && el.avatarDropzone) {
   const note = document.querySelector(".profile-section-note");
   if (note) note.textContent = "Custom uploads disabled by admin · Use your Google photo or initials";
 }
-await loadProfileForSession(session);
+let resolvedSession = session;
+if (!resolvedSession) { try { const r = await supabase.auth.refreshSession(); resolvedSession = r.data?.session ?? null; } catch {} }
+await loadProfileForSession(resolvedSession);
 
 supabase.auth.onAuthStateChange((event, nextSession) => {
   if (event === "SIGNED_OUT") {
     clearCachedProfile();
     void loadProfileForSession(null);
-  } else if (nextSession && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED")) {
+  } else if (nextSession && (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "TOKEN_REFRESHED")) {
     if (!currentSession || currentSession.user.id !== nextSession.user.id) {
       void loadProfileForSession(nextSession);
     }
