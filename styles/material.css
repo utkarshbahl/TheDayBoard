@@ -2244,3 +2244,21 @@ html body .brand-mark{border-radius:var(--radius-brand)!important;overflow:hidde
 html body .brand-mark,html body .site-logo,html body .nav-logo{border-radius:var(--radius-brand)}
 html body .nav-avatar,html body .profile-avatar,html body .nav-actions img{border-radius:var(--radius-round)}
 html body .theme-toggle{border-radius:var(--radius-pill)}
+
+/* Crazy 3D theme switch (v757): circular wipe + dome sun + card flip, central tokens */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:2}
+html.theme-switching{--theme-x:50%;--theme-y:50%}
+.theme-switch-sun{position:fixed;left:var(--theme-x);top:var(--theme-y);width:var(--theme-switch-sun);height:calc(var(--theme-switch-sun)*.62);z-index:var(--z-offline);pointer-events:none;transform:translate(-50%,30%) scale(.4);opacity:0}
+.theme-switch-sun::before{content:"";position:absolute;inset:0 0 32% 0;border-radius:var(--radius-pill) var(--radius-pill) 0 0;background:var(--brand-sky)}
+.theme-switch-sun::after{content:"";position:absolute;left:18%;right:18%;bottom:8%;height:14%;border-radius:var(--radius-pill);background:var(--brand-blue)}
+html.theme-switching .theme-switch-sun{animation:dayboard-sun-rise calc(var(--theme-switch-ms)*.7ms) var(--ease-elastic) calc(var(--theme-switch-ms)*.55ms) forwards}
+html.theme-switching[data-theme="dusk"] .theme-switch-sun{animation-name:dayboard-sun-set}
+@keyframes dayboard-sun-rise{35%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%) scale(1.15) rotate(-6deg)}}
+@keyframes dayboard-sun-set{35%{opacity:1}100%{opacity:0;transform:translate(-50%,60%) scale(.5) rotate(6deg)}}
+html.theme-switching main .dashboard-card,html.theme-switching main .service-card,html.theme-switching main .club-card,html.theme-switching main .card,html.theme-switching main .panel,html.theme-switching main .tile{animation:dayboard-theme-flip calc(var(--theme-switch-ms)*1ms) var(--ease-out) both;animation-delay:calc(var(--theme-i,0)*var(--theme-switch-stagger));transform-style:preserve-3d}
+@keyframes dayboard-theme-flip{0%{transform:perspective(var(--anim-perspective)) rotateX(var(--theme-switch-flip)) translateY(var(--anim-reveal-shift))}55%{transform:perspective(var(--anim-perspective)) rotateX(calc(var(--theme-switch-flip)*-.45)) translateY(calc(var(--anim-reveal-shift)*-.4))}100%{transform:none}}
+html.theme-switching body::before{animation:dayboard-doodle-parallax calc(var(--theme-switch-ms)*1ms) var(--ease-out)}
+@keyframes dayboard-doodle-parallax{50%{transform:scale(1.04) translateY(calc(var(--anim-reveal-shift)*-.5))}}
+@media(prefers-reduced-motion:reduce){.theme-switch-sun{display:none}html.theme-switching main .card,html.theme-switching main .panel{animation:none}}

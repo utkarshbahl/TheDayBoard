@@ -7,6 +7,44 @@
   const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
   const cssNum = (name, fallback) => parseFloat(getComputedStyle(root).getPropertyValue(name)) || fallback;
 
+  // Crazy 3D theme switch: capture toggle, circular view-transition wipe from button
+  let themeBusy = false;
+  document.addEventListener("click", (e) => {
+    const toggle = e.target.closest?.(".theme-toggle"); if (!toggle || themeBusy) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    const next = root.dataset.theme === "dusk" ? "light" : "dusk";
+    const r = toggle.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    root.style.setProperty("--theme-x", x + "px"); root.style.setProperty("--theme-y", y + "px");
+    const ms = cssNum("--theme-switch-ms", 800);
+    const apply = () => {
+      root.dataset.theme = next;
+      try { localStorage.setItem("lnmiit-theme", next); } catch {}
+      document.querySelectorAll(".theme-toggle").forEach((t) => {
+        t.setAttribute("aria-pressed", String(next === "dusk"));
+        const l = t.querySelector("[data-theme-toggle-label]"); if (l) l.textContent = next === "dusk" ? "Dark" : "Light";
+      });
+    };
+    document.querySelectorAll("main .dashboard-card,main .service-card,main .club-card,main .card,main .panel,main .tile")
+      .forEach((el, i) => el.style.setProperty("--theme-i", Math.min(i, 12)));
+    const sun = document.createElement("div"); sun.className = "theme-switch-sun"; sun.setAttribute("aria-hidden", "true");
+    document.body.append(sun); root.classList.add("theme-switching"); themeBusy = true;
+    const done = () => { sun.remove(); root.classList.remove("theme-switching"); themeBusy = false; };
+    if (document.startViewTransition) {
+      const vt = document.startViewTransition(apply);
+      vt.ready.then(() => {
+        const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+          { duration: ms, easing: "cubic-bezier(.22,1,.36,1)", pseudoElement: "::view-transition-new(root)" });
+      }).catch(() => {});
+      vt.updateCallbackDone.catch(() => apply());
+      vt.finished.catch(() => {}).finally(() => setTimeout(done, ms * .45));
+    } else { apply(); setTimeout(done, ms); }
+  }, true);
+
+
+
 
 
   // Text reveal: first h1 words slide up (text nodes only, keeps spans)
