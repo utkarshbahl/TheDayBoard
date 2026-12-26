@@ -867,10 +867,19 @@ if (window.location.hash.includes("access_token") || window.location.search.incl
   history.replaceState(null, "", `${window.location.pathname}${safeReturnPath ? `?return=${encodeURIComponent(safeReturnPath)}` : ""}`);
 }
 
-const [{ data: { session } }, { data: uploadSetting }] = await Promise.all([
-  supabase.auth.getSession(),
-  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileAvatarUploadsEnabled).maybeSingle(),
-]);
+// Listener first: INITIAL_SESSION must not be missed while awaiting (v778)
+supabase.auth.onAuthStateChange((event, nextSession) => {
+  if (event === "SIGNED_OUT") { clearCachedProfile(); void loadProfileForSession(null); }
+  else if (nextSession && (!currentSession || currentSession.user.id !== nextSession.user.id)) void loadProfileForSession(nextSession);
+});
+// Cached profile = signed in recently: paint studio, never flash Create gate
+try { const c = JSON.parse(localStorage.getItem("dayboard-user-profile-v1") || "null"); if (c?.id) { el.authGate.hidden = true; el.studio.hidden = false; } } catch {}
+let session = null;
+for (let i = 0; i < 3 && !session; i++) {
+  try { session = (await supabase.auth.getSession()).data?.session ?? null; } catch {}
+  if (!session && i < 2) await new Promise((r) => setTimeout(r, 400 * (i + 1)));
+}
+const { data: uploadSetting } = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileAvatarUploadsEnabled).maybeSingle();
 if (uploadSetting?.value === "false" && el.avatarDropzone) {
   el.avatarDropzone.hidden = true;
   const note = document.querySelector(".profile-section-note");
@@ -878,15 +887,7 @@ if (uploadSetting?.value === "false" && el.avatarDropzone) {
 }
 let resolvedSession = session;
 if (!resolvedSession) { try { const r = await supabase.auth.refreshSession(); resolvedSession = r.data?.session ?? null; } catch {} }
+if (!resolvedSession) { try { const u = await supabase.auth.getUser(); if (u.data?.user) resolvedSession = { user: u.data.user }; } catch {} }
 await loadProfileForSession(resolvedSession);
 
-supabase.auth.onAuthStateChange((event, nextSession) => {
-  if (event === "SIGNED_OUT") {
-    clearCachedProfile();
-    void loadProfileForSession(null);
-  } else if (nextSession && (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "TOKEN_REFRESHED")) {
-    if (!currentSession || currentSession.user.id !== nextSession.user.id) {
-      void loadProfileForSession(nextSession);
-    }
-  }
-});
+
