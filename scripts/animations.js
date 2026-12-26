@@ -10,7 +10,7 @@
 
 
   // Text reveal: first h1 words slide up (text nodes only, keeps spans)
-  const h1 = document.querySelector("main h1");
+  const h1 = document.querySelector("main h1:not(.visually-hidden)");
   if (h1 && !h1.querySelector(".anim-word")) {
     let i = 0;
     [...h1.childNodes].forEach((node) => {
