@@ -58,9 +58,6 @@
 .person-copy { min-width: 0; flex: 1; }
 .person-copy h2 { overflow: hidden; margin:0; font-size: var(--text-16); letter-spacing: var(--tracking-n0-3); text-overflow: ellipsis; white-space: nowrap; }
 .person-copy p { margin:var(--space-1) 0 0; color: var(--muted); font: var(--text-11) var(--font-mono); }
-.person-copy .person-status { overflow: hidden; font: var(--text-xs) var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
-.conversation-open .conversation-status { color: var(--accent); }
-.thread-status { color: var(--muted); font-weight: var(--weight-medium); }
 .messages-layout { display: grid; height: max(var(--size-560),calc(100dvh - var(--size-120))); grid-template-columns: minmax(var(--size-260),var(--size-320)) minmax(0,1fr); overflow: hidden; border: var(--border-width) solid var(--glass-border); border-radius:var(--radius-lg); background: var(--glass-fill); box-shadow: var(--glass-highlight),var(--glass-shadow); }
 .messages-layout aside { min-width: 0; min-height: 0; overflow-y: auto; padding:calc(var(--size-19) * var(--spacing-scale)) calc(var(--size-13) * var(--spacing-scale)); border-right: var(--border-width) solid var(--line); background: var(--glass-fill); }
 .messages-layout aside h2 { margin:0 var(--space-2) calc(var(--size-13) * var(--spacing-scale)); font-size: var(--text-14); letter-spacing: var(--tracking-n0-2); }

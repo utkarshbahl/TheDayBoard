@@ -188,13 +188,8 @@ async function init() {
   const LIVE = LISTENING.liveRooms ?? {};
   const LYRICS = LISTENING.lyrics ?? {};
   const SLEEP = LISTENING.sleepTimer ?? {};
-  const MYHIST = LISTENING.myHistory ?? {};
-  const PLAYLISTS = LISTENING.playlists ?? {};
-  const PL = PLAYLISTS.labels ?? {};
   let liveRoomsEnabled = true, lyricsEnabled = true;
-  let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true, sleepTimerEnabled = true, myHistoryEnabled = true, queuePlayNextEnabled = true, playlistsEnabled = true;
-  let playlists = [], playlistsState = "loading", playlistsBusy = false, playlistStatus = "";
-  let myHistory = [], myHistoryState = "loading", myHistoryHasMore = false, myHistoryBusy = false;
+  let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true, sleepTimerEnabled = true, queuePlayNextEnabled = true;
   let sleepTimerBusy = false, sleepTimerHandledKey = null;
   let publicRooms = [], publicRoomsState = "loading", publicRoomsSignature = null;
   let publicRoomsInFlight = false, settingsInFlight = false;
@@ -213,9 +208,7 @@ async function init() {
       SITE_SETTING_KEYS.jamQueueAgainEnabled,
       SITE_SETTING_KEYS.jamReplayEnabled,
       SITE_SETTING_KEYS.jamSleepTimerEnabled,
-      SITE_SETTING_KEYS.jamMyHistoryEnabled,
-      SITE_SETTING_KEYS.jamQueuePlayNextEnabled,
-      SITE_SETTING_KEYS.jamPlaylistsEnabled].filter(Boolean);
+      SITE_SETTING_KEYS.jamQueuePlayNextEnabled].filter(Boolean);
     if (!keys.length || settingsInFlight) return false;
     settingsInFlight = true;
     try {
@@ -230,15 +223,11 @@ async function init() {
       const nextAgain = values.get(SITE_SETTING_KEYS.jamQueueAgainEnabled) !== "false";
       const nextReplay = values.get(SITE_SETTING_KEYS.jamReplayEnabled) !== "false";
       const nextSleep = values.get(SITE_SETTING_KEYS.jamSleepTimerEnabled) !== "false";
-      const nextMyHistory = values.get(SITE_SETTING_KEYS.jamMyHistoryEnabled) !== "false";
       const nextPlayNext = values.get(SITE_SETTING_KEYS.jamQueuePlayNextEnabled) !== "false";
-      const nextPlaylists = values.get(SITE_SETTING_KEYS.jamPlaylistsEnabled) !== "false";
       const changed = nextLive !== liveRoomsEnabled || nextLyrics !== lyricsEnabled
         || nextVoting !== queueVotingEnabled || nextDrag !== queueDragEnabled
         || nextAgain !== queueAgainEnabled || nextReplay !== replayEnabled
-        || nextSleep !== sleepTimerEnabled || nextMyHistory !== myHistoryEnabled
-        || nextPlayNext !== queuePlayNextEnabled
-        || nextPlaylists !== playlistsEnabled;
+        || nextPlayNext !== queuePlayNextEnabled;
       liveRoomsEnabled = nextLive;
       lyricsEnabled = nextLyrics;
       queueVotingEnabled = nextVoting;
@@ -246,9 +235,7 @@ async function init() {
       queueAgainEnabled = nextAgain;
       replayEnabled = nextReplay;
       sleepTimerEnabled = nextSleep;
-      myHistoryEnabled = nextMyHistory;
       queuePlayNextEnabled = nextPlayNext;
-      playlistsEnabled = nextPlaylists;
       return changed;
     } finally { settingsInFlight = false; }
   }
@@ -331,225 +318,6 @@ async function init() {
     el.innerHTML = `<div class="listen-live-head"><h2>${esc(LIVE.title ?? "")}</h2><span class="listen-live-dot" aria-hidden="true"></span></div>${body}`;
     el.querySelectorAll("[data-live-join]").forEach((btn) =>
       btn.addEventListener("click", () => void joinRoom(btn.dataset.liveJoin)));
-  }
-
-  // --- Recently played by you (personal Jam history) --------------
-  // Plain-text list on the lobby, own rows only (RLS), Load more
-  // pages through everything with no display cap.
-  async function refreshMyHistory(append = false) {
-    if (!myHistoryEnabled || room || myHistoryBusy) return;
-    myHistoryBusy = true;
-    try {
-      const pageSize = MYHIST.pageSize ?? 20;
-      const from = append ? myHistory.length : 0;
-      const { data, error } = await withTimeout(supabase.from(TABLES.jamMyHistory)
-        .select("*").eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .range(from, from + pageSize));
-      if (room) return;
-      if (error || !data) {
-        if (!myHistory.length) myHistoryState = "unavailable";
-        renderMyHistory();
-        return;
-      }
-      myHistoryHasMore = data.length > pageSize;
-      const rows = data.slice(0, pageSize);
-      myHistory = append ? [...myHistory, ...rows] : rows;
-      myHistoryState = "ready";
-      renderMyHistory();
-    } finally { myHistoryBusy = false; }
-  }
-
-  function renderMyHistory() {
-    const el = root.querySelector("[data-my-history]");
-    if (!el) return;
-    if (!myHistoryEnabled) { el.hidden = true; return; }
-    el.hidden = false;
-    const when = (value) => {
-      const date = new Date(value);
-      return Number.isNaN(date.getTime()) ? ""
-        : date.toLocaleDateString(undefined,
-          { day: "numeric", month: "short" });
-    };
-    let body;
-    if (myHistoryState === "loading" && !myHistory.length)
-      body = `<p class="listen-status listen-status-flush" role="status">${esc(MYHIST.loadingText ?? "")}</p>`;
-    else if (myHistoryState === "unavailable" && !myHistory.length)
-      body = `<p class="listen-status listen-status-flush" role="status">${esc(MYHIST.unavailableText ?? "")}</p>`;
-    else if (!myHistory.length)
-      body = `<p class="listen-status listen-status-flush">${esc(MYHIST.emptyText ?? "")}</p>`;
-    else
-      body = `<ul class="listen-queue">${myHistory.map((item) => `<li>
-        <span class="listen-queue-main">${trackMetaHtml(item,
-          ` · ${esc(item.action === "played" ? (MYHIST.playedLabel ?? "") : (MYHIST.queuedLabel ?? ""))}${when(item.created_at) ? ` · ${esc(when(item.created_at))}` : ""}`)}</span>
-      </li>`).join("")}</ul>`
-        + (myHistoryHasMore
-          ? `<button type="button" class="listen-btn" data-my-history-more>${esc(MYHIST.loadMoreLabel ?? "")}</button>` : "");
-    el.innerHTML = `<h2>${esc(MYHIST.title ?? "")}</h2>${body}`;
-    el.querySelector("[data-my-history-more]")?.addEventListener("click",
-      () => void refreshMyHistory(true));
-  }
-
-  // --- Playlists ---------------------------------------------------
-  // Personal named lists (own rows only). Save the room queue or
-  // its recently played, queue-all into any room you are in,
-  // rename/delete, share by code (import copies it). Plain text
-  // rows/buttons only; copy from LISTENING.playlists.
-  const plFill = (text, values) => Object.entries(values)
-    .reduce((out, [key, value]) => out.replaceAll(`{${key}}`, String(value)), text ?? "");
-  async function refreshPlaylists() {
-    if (!playlistsEnabled || playlistsBusy) return;
-    playlistsBusy = true;
-    try {
-      const [listResult, itemsResult] = await Promise.all([
-        withTimeout(fetchAllRows((from, to) => supabase.from(TABLES.jamPlaylists)
-          .select("*").eq("owner_id", user.id)
-          .order("created_at", { ascending: false }).range(from, to))),
-        withTimeout(fetchAllRows((from, to) => supabase.from(TABLES.jamPlaylistItems)
-          .select("playlist_id").range(from, to))),
-      ]);
-      if (listResult.error || !listResult.data) {
-        if (!playlists.length) playlistsState = "unavailable";
-        renderPlaylists(); return;
-      }
-      const counts = new Map();
-      for (const item of itemsResult.data ?? [])
-        counts.set(item.playlist_id, (counts.get(item.playlist_id) ?? 0) + 1);
-      playlists = listResult.data.map((row) =>
-        ({ ...row, count: counts.get(row.id) ?? 0 }));
-      playlistsState = "ready";
-      renderPlaylists();
-    } finally { playlistsBusy = false; }
-  }
-  function renderPlaylists() {
-    const el = root.querySelector("[data-playlists]");
-    if (!el) return;
-    if (!playlistsEnabled) { el.hidden = true; return; }
-    el.hidden = false;
-    const typedName = el.querySelector("[data-playlist-name]")?.value ?? "";
-    const typedCode = el.querySelector("[data-playlist-code]")?.value ?? "";
-    let body;
-    if (playlistsState === "loading" && !playlists.length)
-      body = `<p class="listen-status listen-status-flush" role="status">${esc(PL.loading ?? "")}</p>`;
-    else if (playlistsState === "unavailable" && !playlists.length)
-      body = `<p class="listen-status listen-status-flush" role="status">${esc(PL.unavailable ?? "")}</p>`;
-    else if (!playlists.length)
-      body = `<p class="listen-status listen-status-flush">${esc(PL.empty ?? "")}</p>`;
-    else
-      body = `<ul class="listen-queue">${playlists.map((item) => `<li>
-        <span class="listen-queue-main"><span class="listen-queue-text"><strong>${esc(item.name)}</strong>
-        <small>${esc(item.count === 1 ? (PL.song ?? "") : plFill(PL.songs, { count: item.count }))} · ${esc(plFill(PL.code, { code: item.share_code }))}</small></span></span>
-        <span class="listen-queue-actions">
-          ${room ? `<button type="button" class="listen-btn" data-playlist-queue="${esc(item.id)}">${esc(PL.queueAll ?? "")}</button>` : ""}
-          <button type="button" class="listen-btn" data-playlist-copy="${esc(item.share_code)}">${esc(PL.copyCode ?? "")}</button>
-          <button type="button" class="listen-btn" data-playlist-rename="${esc(item.id)}">${esc(PL.rename ?? "")}</button>
-          <button type="button" class="listen-btn" data-playlist-delete="${esc(item.id)}">${esc(PL.remove ?? "")}</button>
-        </span></li>`).join("")}</ul>`;
-    el.innerHTML = `${room ? `<h3 class="listen-section-title">${esc(PLAYLISTS.title ?? "")}</h3>` : `<h2>${esc(PLAYLISTS.title ?? "")}</h2>`}
-      ${body}
-      ${room ? `<form class="listen-form" data-playlist-save>
-        <input name="name" data-playlist-name maxlength="${PLAYLISTS.nameMaxLength ?? 60}" autocomplete="off" placeholder="${esc(PL.namePlaceholder ?? "")}" aria-label="${esc(PL.namePlaceholder ?? "")}" value="${esc(typedName)}">
-        <button class="listen-btn" type="submit" data-playlist-source="queue">${esc(PL.saveQueue ?? "")}</button>
-        <button class="listen-btn" type="submit" data-playlist-source="history">${esc(PL.saveHistory ?? "")}</button>
-      </form>` : ""}
-      <form class="listen-form" data-playlist-import>
-        <input name="code" data-playlist-code maxlength="${PLAYLISTS.codeLength ?? 8}" autocomplete="off" autocapitalize="characters" placeholder="${esc(PL.importPlaceholder ?? "")}" aria-label="${esc(PL.importTitle ?? "")}" value="${esc(typedCode)}">
-        <button class="listen-btn" type="submit">${esc(PL.importLabel ?? "")}</button>
-      </form>
-      <p class="listen-status" data-playlist-status role="status">${esc(playlistStatus)}</p>`;
-    el.querySelector("[data-playlist-save]")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      void savePlaylist(e.submitter?.dataset.playlistSource ?? "queue",
-        new FormData(e.target).get("name")?.toString() ?? "");
-    });
-    el.querySelector("[data-playlist-import]")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      void importPlaylist(new FormData(e.target).get("code")?.toString() ?? "");
-    });
-    el.querySelectorAll("[data-playlist-queue]").forEach((btn) =>
-      btn.addEventListener("click", () => void queuePlaylist(btn)));
-    el.querySelectorAll("[data-playlist-copy]").forEach((btn) =>
-      btn.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(btn.dataset.playlistCopy);
-          btn.textContent = PL.copied ?? ""; }
-        catch { playlistStatus = plFill(PL.code, { code: btn.dataset.playlistCopy }); renderPlaylists(); }
-      }));
-    el.querySelectorAll("[data-playlist-rename]").forEach((btn) =>
-      btn.addEventListener("click", () => void renamePlaylist(btn.dataset.playlistRename)));
-    el.querySelectorAll("[data-playlist-delete]").forEach((btn) =>
-      btn.addEventListener("click", () => void deletePlaylist(btn.dataset.playlistDelete)));
-  }
-  const playlistItem = (item) => ({
-    provider: "youtube", video_id: item.video_id ?? null,
-    track_url: item.track_url, track_title: item.track_title ?? null,
-    track_subtitle: item.track_subtitle ?? null,
-    track_thumbnail: item.track_thumbnail ?? null,
-    duration_seconds: item.duration_seconds ?? null });
-  async function savePlaylist(source, name) {
-    if (!playlistsEnabled) { playlistStatus = PL.off ?? ""; renderPlaylists(); return; }
-    // Recently played is newest-first; a playlist plays in the
-    // order the songs were heard, so save it oldest-first.
-    const items = (source === "history" ? [...playedHistory].reverse() : queue)
-      .filter((item) => item.track_url).map(playlistItem);
-    if (!items.length) {
-      playlistStatus = source === "history" ? (PL.historyEmpty ?? "") : (PL.queueEmpty ?? "");
-      renderPlaylists(); return;
-    }
-    if (items.length > (PLAYLISTS.maxItems ?? items.length)) {
-      playlistStatus = PL.tooLong ?? ""; renderPlaylists(); return;
-    }
-    playlistStatus = PL.saving ?? ""; renderPlaylists();
-    const { data, error } = await withTimeout(supabase.rpc(RPCS.createJamPlaylist,
-      { p_name: name.trim(), p_items: items }));
-    if (error || !data) {
-      playlistStatus = error?.message?.includes("name") ? error.message : (PL.saveFailed ?? "");
-      renderPlaylists(); return;
-    }
-    playlistStatus = plFill(PL.saved,
-      { name: data.name, count: data.count, code: data.shareCode });
-    await refreshPlaylists();
-  }
-  async function queuePlaylist(btn) {
-    const item = playlists.find((row) => String(row.id) === btn.dataset.playlistQueue);
-    if (!item || !room || btn.disabled) return;
-    btn.disabled = true; btn.textContent = PL.queueing ?? "";
-    const { data, error } = await withTimeout(supabase.rpc(RPCS.loadJamPlaylist,
-      { p_id: item.id, p_room_code: room.code }));
-    playlistStatus = error ? (PL.queueFailed ?? "")
-      : Number(data) > 0 ? plFill(PL.queued, { count: data, name: item.name })
-      : (PL.queuedNone ?? "");
-    renderPlaylists();
-    if (!error) { void refreshQueue(); void touchActivity(); }
-  }
-  async function importPlaylist(code) {
-    if (!code.trim()) return;
-    playlistStatus = PL.importing ?? ""; renderPlaylists();
-    const { data, error } = await withTimeout(supabase.rpc(RPCS.importJamPlaylist,
-      { p_code: code.trim() }));
-    if (error || !data) {
-      playlistStatus = PL.importFailed ?? ""; renderPlaylists(); return;
-    }
-    playlistStatus = data.own ? (PL.importedOwn ?? "")
-      : plFill(PL.imported, { name: data.name, count: data.count });
-    await refreshPlaylists();
-  }
-  async function renamePlaylist(id) {
-    const item = playlists.find((row) => String(row.id) === String(id));
-    if (!item) return;
-    const name = prompt(PL.renamePrompt ?? "", item.name);
-    if (name == null || !name.trim() || name.trim() === item.name) return;
-    const { error } = await withTimeout(supabase.rpc(RPCS.renameJamPlaylist,
-      { p_id: item.id, p_name: name.trim() }));
-    playlistStatus = error ? (PL.renameFailed ?? "") : (PL.renamed ?? "");
-    if (error) renderPlaylists(); else await refreshPlaylists();
-  }
-  async function deletePlaylist(id) {
-    const item = playlists.find((row) => String(row.id) === String(id));
-    if (!item || !confirm(plFill(PL.deleteConfirm, { name: item.name }))) return;
-    const { error } = await withTimeout(supabase.rpc(RPCS.deleteJamPlaylist,
-      { p_id: item.id }));
-    playlistStatus = error ? (PL.deleteFailed ?? "") : (PL.deleted ?? "");
-    if (error) renderPlaylists(); else await refreshPlaylists();
   }
 
   function renderVisibility() {
@@ -1093,15 +861,13 @@ async function init() {
     lobbyRefreshing = true;
     try {
       const before = myRoomSignature();
-      const beforeSettings = `${liveRoomsEnabled}|${lyricsEnabled}|${myHistoryEnabled}|${playlistsEnabled}`;
       const typed = root.querySelector("[data-join-code]")?.value ?? "";
       const status = root.querySelector(".listen-lobby + .listen-status")?.textContent ?? "";
       const createOpen = root.querySelector(".listen-create")?.open ?? false;
       await Promise.all([refreshMyRoom(), refreshFeatureSettings(),
         refreshPublicRooms()]);
       if (room) return;
-      if (myRoomSignature() === before
-          && `${liveRoomsEnabled}|${lyricsEnabled}|${myHistoryEnabled}|${playlistsEnabled}` === beforeSettings) {
+      if (myRoomSignature() === before) {
         renderLiveRooms(); // in place: typed code / Create stay untouched
         return;
       }
@@ -1142,8 +908,6 @@ async function init() {
         </form>
       </section>
       ${liveRoomsEnabled ? `<section class="listen-card listen-live" data-live-rooms aria-label="${esc(LIVE.title ?? "")}"></section>` : ""}
-      ${myHistoryEnabled ? `<section class="listen-card" data-my-history aria-label="${esc(MYHIST.title ?? "")}"></section>` : ""}
-      ${playlistsEnabled ? `<section class="listen-card" data-playlists aria-label="${esc(PLAYLISTS.title ?? "")}"></section>` : ""}
       <div data-multi-speaker></div>
     </div>
     <p class="listen-status" role="status">${esc(status)}</p>
@@ -1157,10 +921,6 @@ async function init() {
           other.setAttribute("aria-pressed", String(other === btn)));
       }));
     renderLiveRooms(true);
-    renderMyHistory();
-    renderPlaylists();
-    if (playlistsEnabled) void refreshPlaylists();
-    if (myHistoryEnabled) void refreshMyHistory();
     if (!skipLiveFetch) void refreshPublicRooms();
     root.querySelector("[data-enter-my-room]")?.addEventListener("click", () => { if (myRoom) void enterRoom(myRoom); });
     root.querySelector("[data-end-my-room]")?.addEventListener("click", () => void endMyRoom());
@@ -1513,7 +1273,6 @@ async function init() {
           <ul class="listen-queue" data-queue></ul>
           <h3 class="listen-section-title" data-history-title>${esc(LISTENING.queue.historyTitle)}</h3>
           <ul class="listen-queue" data-history></ul>
-          ${playlistsEnabled ? `<section data-playlists aria-label="${esc(PLAYLISTS.title ?? "")}"></section>` : ""}
           <section class="listen-room-chat" aria-label="Room chat">
             <h3 class="listen-chat-title">Room chat</h3>
             <ul class="listen-chat-messages" data-messages></ul>
@@ -1582,7 +1341,6 @@ async function init() {
       const form = e.target;
       if (await sendMessage(new FormData(form).get("text").toString())) form.reset();
     });
-    renderVisibility(); renderRoomState(); renderQueue(); renderMessages(); renderMembers(); renderHistory(); renderPlaylists(); if (playlistsEnabled) void refreshPlaylists();
   }
 
   function setStatus(text) {
@@ -2070,13 +1828,6 @@ async function init() {
         track_subtitle: parsed.subtitle ?? null, track_thumbnail: parsed.thumbnail ?? null,
         track_duration_seconds: parsed.durationSeconds ?? null,
         is_playing: true, position_seconds: 0 });
-      if (played && myHistoryEnabled && RPCS.recordJamMyHistoryPlay)
-        void supabase.rpc(RPCS.recordJamMyHistoryPlay, {
-          p_room_code: room.code, p_video_id: parsed.videoId ?? null,
-          p_track_url: parsed.url, p_track_title: parsed.title ?? null,
-          p_track_subtitle: parsed.subtitle ?? null,
-          p_track_thumbnail: parsed.thumbnail ?? null,
-          p_duration: parsed.durationSeconds ?? null });
       setStatus("Playing for everyone.");
       return true;
     }

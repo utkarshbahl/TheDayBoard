@@ -37,8 +37,6 @@ export const TABLES = {
   listeningMessages: "listening_messages",
   listeningMembers: "listening_members",
   listeningHistory: "listening_history",
-  jamMyHistory: "jam_my_history",
-  jamPlaylists: "jam_playlists",
   jamPlaylistItems: "jam_playlist_items",
   listeningSkipVotes: "listening_skip_votes",
   listeningQueueVotes: "listening_queue_votes",
@@ -70,14 +68,7 @@ export const RPCS = {
   recordJamReplay: "record_jam_replay",
   recordJamSleepTimer: "record_jam_sleep_timer",
   adminJamSleepTimerStats: "admin_jam_sleep_timer_stats",
-  recordJamMyHistoryPlay: "record_jam_my_history_play",
-  adminJamMyHistoryStats: "admin_jam_my_history_stats",
-  createJamPlaylist: "create_jam_playlist",
-  renameJamPlaylist: "rename_jam_playlist",
-  deleteJamPlaylist: "delete_jam_playlist",
   loadJamPlaylist: "load_jam_playlist",
-  importJamPlaylist: "import_jam_playlist",
-  adminJamPlaylistStats: "admin_jam_playlist_stats",
   recordMessageDraftSaved: "record_message_draft_saved",
   adminMessageDraftStats: "admin_message_draft_stats",
   adminJamReplayStats: "admin_jam_replay_stats",
@@ -155,7 +146,6 @@ export const RPCS = {
   listPublicJamRooms: "list_public_jam_rooms",
   setJamRoomVisibility: "set_jam_room_visibility",
   recordJamLyricsUse: "record_jam_lyrics_use",
-  profileStatuses: "profile_statuses",
   mySplitGroups: "my_split_groups",
   createSplitGroup: "create_split_group",
   addSplitGroupMember: "add_split_group_member",
@@ -175,7 +165,6 @@ export const RPCS = {
   adminJamInChatStats: "admin_jam_in_chat_stats",
   recordCodingCompare: "record_coding_compare",
   adminCodingCompareStats: "admin_coding_compare_stats",
-  adminProfileStatusStats: "admin_profile_status_stats",
 };
 export const BUCKETS = {
   avatars: "avatars",
@@ -360,9 +349,7 @@ export const SITE_SETTING_KEYS = {
   jamQueueAgainEnabled: "jam_queue_again_enabled",
   jamReplayEnabled: "jam_replay_enabled",
   jamSleepTimerEnabled: "jam_sleep_timer_enabled",
-  jamMyHistoryEnabled: "jam_my_history_enabled",
   jamQueuePlayNextEnabled: "jam_queue_play_next_enabled",
-  jamPlaylistsEnabled: "jam_playlists_enabled",
   jamInChatEnabled: "jam_in_chat_enabled",
   codingCompareEnabled: "coding_compare_enabled",
   gamesStreaksEnabled: "games_streaks_enabled",
@@ -411,7 +398,6 @@ export const SITE_SETTING_KEYS = {
   operationalRetentionDays: "operational_retention_days",
   googleOneTapEnabled: "google_one_tap_enabled",
   profileAvatarUploadsEnabled: "profile_avatar_uploads_enabled",
-  profileStatusEnabled: "profile_status_enabled",
   profileSetupRequired: "profile_setup_required",
   pushNotificationsEnabled: "push_notifications_enabled",
   siteCredit: "site_credit",
@@ -896,85 +882,7 @@ export const LISTENING = {
     graceMs: 60 * 1000,
     minuteMs: 60 * 1000,
   },
-  // Personal Jam history on the lobby: songs you queued or played
-  // now, across rooms. Own rows only; Load more pages through all
-  // of it (no display cap).
-  myHistory: {
-    title: "Recently played by you",
-    emptyText: "Nothing here yet. Queue or play a song in a room and it will show up here.",
-    loadingText: "Loading your Jam history…",
-    unavailableText: "Your Jam history is currently unavailable.",
-    queuedLabel: "Queued by you",
-    playedLabel: "Played by you",
-    loadMoreLabel: "Load more",
-    pageSize: 20,
-  },
-  // Personal playlists: save a room queue / recently played as a
-  // named list, queue-all into any room you are in, rename/delete,
-  // share by code (code imports a copy for another signed-in user).
-  // Own rows only; writes go through RPCs. maxItems mirrors the
-  // create_jam_playlist check in the v398 migration.
-  playlists: {
-    title: "Your playlists",
-    nameMaxLength: 60,
-    maxItems: 500,
-    codeLength: 8,
-    labels: {
-      empty: "No playlists yet. Save a room queue or its recently played songs as one.",
-      loading: "Loading your playlists…",
-      unavailable: "Your playlists are currently unavailable.",
-      namePlaceholder: "Playlist name",
-      saveQueue: "Save queue as playlist",
-      saveHistory: "Save recently played as playlist",
-      save: "Save playlist",
-      saving: "Saving…",
-      saved: "Saved {name} ({count} songs). Its code is {code}.",
-      queueEmpty: "The queue is empty, so there is nothing to save yet.",
-      historyEmpty: "Nothing played yet, so there is nothing to save yet.",
-      tooLong: "That is too many songs for one playlist.",
-      saveFailed: "Playlist could not be saved. Try again.",
-      songs: "{count} songs",
-      song: "1 song",
-      code: "Code {code}",
-      copyCode: "Copy code",
-      copied: "Copied",
-      queueAll: "Queue all",
-      queueing: "Queueing…",
-      queued: "Queued {count} songs from {name}.",
-      queuedNone: "Those songs are already in the queue.",
-      queueFailed: "Playlist could not be queued. Try again.",
-      rename: "Rename",
-      renamePrompt: "New name for this playlist",
-      renamed: "Playlist renamed.",
-      renameFailed: "Playlist could not be renamed. Try again.",
-      remove: "Delete",
-      deleteConfirm: "Delete playlist {name}? Its code will stop working.",
-      deleted: "Playlist deleted.",
-      deleteFailed: "Playlist could not be deleted. Try again.",
-      importTitle: "Add a playlist by code",
-      importPlaceholder: "Playlist code",
-      importLabel: "Add playlist",
-      importing: "Adding…",
-      imported: "Added {name} ({count} songs) to your playlists.",
-      importedOwn: "That code is already one of your playlists.",
-      importFailed: "No playlist with that code. Check it and try again.",
-      off: "Playlists are currently turned off.",
-      adminToggle: "Playlists",
-      adminTitle: "Jam playlists",
-      adminDetail: "Save a room queue or recently played as a named personal playlist, queue it into any room, and share it by code so another signed-in person can import a copy. Off hides playlists and blocks saving, queueing and importing; existing playlists stay saved.",
-    },
-    adminStats: [
-      ["playlistsCreated", "Playlists created"],
-      ["playlistsCreatedToday", "Playlists created today"],
-      ["playlistsNow", "Playlists now"],
-      ["playlistSongsNow", "Playlist songs now"],
-      ["playlistPeople", "People with playlists"],
-      ["playlistsLoaded", "Playlists queued into rooms"],
-      ["playlistsLoadedToday", "Playlists queued today"],
-      ["playlistsImported", "Playlists imported by code"],
-      ["playlistsImportedToday", "Playlists imported today"],
-    ],
-  },
+
   hostTransferStaleMs: 5 * 60 * 1000,
   // Jam rooms started from a Messages chat (MESSAGES.jamInChat copy):
   // the join link is the existing room link, tagged from=chat so a
@@ -1756,42 +1664,6 @@ export const PROFILE = {
   usernameMin: 3, usernameMax: 24, displayNameMin: 2, displayNameMax: 40,
   maxUploadBytes: 5 * 1024 * 1024, cropStagePx: 240, exportAvatarPx: 256,
 };
-// Profile status: one optional preset emoji + short text, set on your
-// own Profile and shown as a plain secondary line wherever your
-// identity already shows (People, Messages). The database check
-// constraint mirrors this exact emoji set and length, so change both
-// together. Copy lives here, visuals in styles/profile.css and
-// styles/people.css.
-export const PROFILE_STATUS = {
-  maxLength: 80,
-  emojis: ["📚", "🎧", "🎮", "⚽", "☕", "🌙", "🔥", "✨"],
-  labels: {
-    title: "Profile status",
-    note: "Optional",
-    intro: "A short line under your name in People and Messages. Pick an emoji, add a few words, or both.",
-    textLabel: "Status",
-    placeholder: "e.g. In the library till late",
-    emojiLabel: "Status emoji",
-    noEmoji: "No emoji",
-    save: "Save status",
-    saving: "Saving…",
-    clear: "Clear",
-    saved: "Status saved — it now shows in People and Messages.",
-    cleared: "Status cleared.",
-    empty: "Write a status or pick an emoji first.",
-    saveFailed: "Status could not be saved. Please try again.",
-    adminToggle: "Profile status",
-    adminTitle: "Allow profile status",
-    adminDetail: "A short emoji + text status on each profile, shown in People and Messages. Turning off hides every status and blocks new ones; existing statuses stay stored.",
-    adminOn: "Profile status on.",
-    adminOff: "Profile status off.",
-    adminSaveFailed: "Profile status setting could not save. Try again.",
-  },
-  adminStats: [
-    ["statusUsersNow", "With a status now"], ["statusSetToday", "Statuses set today"],
-    ["statusTotal", "Statuses set total"],
-  ],
-};
 // Academic Dates page: type labels/priority for the year calendar and
 // the "Add to my calendar" .ics download of the displayed year. Copy
 // lives here, visuals in styles/dates.css. The Admin toggle key is
@@ -2200,5 +2072,5 @@ export const SPLIT_GROUPS = {
 };
 
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

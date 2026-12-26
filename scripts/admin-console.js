@@ -21,7 +21,7 @@ import {
 import "./brand.js?v=20261225-revert732";
 import "./ui-polish.js?v=20261225-revert732";
 import "./traffic.js?v=20261225-revert732";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
 import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261225-revert732";
 import { fetchAllRows } from "./helpers.js?v=20261225-revert732";
 import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261225-revert732";
@@ -1030,9 +1030,6 @@ function createUsersPanel() {
       <article class="users-admin-total"><small>CUSTOM PHOTO</small><span id="usersAdminPhotos">-</span></article>
       <article class="users-admin-total"><small>DISABLED</small><span id="usersAdminDisabled">-</span></article>
     </div>
-    <label class="settings-toggle-card"><input id="profileStatusSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="profileStatusSetting">${PROFILE_STATUS.labels.adminToggle}</button><span><strong>${PROFILE_STATUS.labels.adminTitle}</strong><small>${PROFILE_STATUS.labels.adminDetail}</small></span></label>
-    <p class="listen-status" id="profileStatusAdminStatus" role="status"></p>
-    <div id="profileStatusStats"></div>
     <section class="admin-promote-card" aria-label="Promote user by Gmail">
       <form id="promoteUserForm" class="admin-promote-form">
         <input id="promoteUserEmail" type="email" placeholder="student@gmail.com" required aria-label="User email address">
@@ -1062,14 +1059,6 @@ function createUsersPanel() {
   `;
   byId("analyticsPanel").append(panel);
 
-  byId("profileStatusSetting").addEventListener("change", async (event) => {
-    const status = byId("profileStatusAdminStatus");
-    const error = await saveSiteSettingsPairs([
-      { key: SITE_SETTING_KEYS.profileStatusEnabled, value: String(event.target.checked) }]);
-    if (status) status.textContent = error ? PROFILE_STATUS.labels.adminSaveFailed
-      : event.target.checked ? PROFILE_STATUS.labels.adminOn : PROFILE_STATUS.labels.adminOff;
-    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
-  });
   byId("refreshUsers").addEventListener("click", () => void loadUsers(true));
   byId("exportUsers").addEventListener("click", exportUsers);
   byId("usersAdminFilter").addEventListener("input", renderUsers);
@@ -1199,23 +1188,9 @@ async function loadUsers(refresh = false) {
   const total = byId("usersAdminTotal");
   if (!list || !total || (list.dataset.loaded === "true" && !refresh)) return;
   list.innerHTML = "<p>Loading users...</p>";
-  const [{ data, error }, statusSetting, statusStats] = await Promise.all([
+  const [{ data, error }] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminListUsers).range(from, to)),
-    supabase.from(TABLES.siteSettings).select("value")
-      .eq("key", SITE_SETTING_KEYS.profileStatusEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminProfileStatusStats),
   ]);
-  const statusToggle = byId("profileStatusSetting");
-  if (statusToggle && !statusSetting.error) {
-    statusToggle.checked = statusSetting.data?.value !== "false";
-    syncToggleButtons(byId("usersAdminPanel"));
-  }
-  const statusStatsEl = byId("profileStatusStats");
-  if (statusStatsEl) {
-    const stats = statusStats.data ?? {};
-    statusStatsEl.innerHTML = statusStats.error ? "" : statCards(
-      PROFILE_STATUS.adminStats.map(([key, label]) => [label, stats[key] ?? 0]));
-  }
   if (error) {
     list.innerHTML = `<p>Users could not be loaded: ${escapeHtml(error.message || "Unknown database error")}</p>`;
     console.error("Admin users could not be loaded.", error);
@@ -1916,12 +1891,8 @@ function createJamPanel() {
     <p class="listen-status" id="jamReplayStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamSleepTimerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamSleepTimerSetting">Sleep timer</button><span><strong>Jam sleep timer</strong><small>15/30/60 minute timer in Jam controls that pauses the room when it ends, as long as whoever set it is still in the room. Off hides the controls and a pending timer will not pause.</small></span></label>
     <p class="listen-status" id="jamSleepTimerStatus" role="status"></p>
-    <label class="settings-toggle-card"><input id="jamMyHistorySetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamMyHistorySetting">My history</button><span><strong>Jam Recently played by you</strong><small>Personal list on the Jam page of songs each person queued or played, across rooms. Off hides the list and stops new entries being recorded.</small></span></label>
-    <p class="listen-status" id="jamMyHistoryStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamQueuePlayNextSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamQueuePlayNextSetting">Play next</button><span><strong>Jam queue Play next</strong><small>Any member can tap Play next on a queued song so it plays after the current one, ahead of queue votes for that one song; voting picks up again after it. Off hides Play next and a set song no longer jumps ahead.</small></span></label>
     <p class="listen-status" id="jamQueuePlayNextStatus" role="status"></p>
-    <label class="settings-toggle-card"><input id="jamPlaylistsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamPlaylistsSetting">${LISTENING.playlists.labels.adminToggle}</button><span><strong>${LISTENING.playlists.labels.adminTitle}</strong><small>${LISTENING.playlists.labels.adminDetail}</small></span></label>
-    <p class="listen-status" id="jamPlaylistsStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamInChatSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamInChatSetting">${MESSAGES.jamInChat.labels.adminToggle}</button><span><strong>${MESSAGES.jamInChat.labels.adminTitle}</strong><small>${MESSAGES.jamInChat.labels.adminDetail}</small></span></label>
     <p class="listen-status" id="jamInChatStatus" role="status"></p>
     <div class="admin-data-actions">
@@ -1959,9 +1930,7 @@ function createJamPanel() {
     ["jamQueueAgainSetting", "jamQueueAgainStatus", SITE_SETTING_KEYS.jamQueueAgainEnabled, "Queue again"],
     ["jamReplaySetting", "jamReplayStatus", SITE_SETTING_KEYS.jamReplayEnabled, "Play again"],
     ["jamSleepTimerSetting", "jamSleepTimerStatus", SITE_SETTING_KEYS.jamSleepTimerEnabled, "Sleep timer"],
-    ["jamMyHistorySetting", "jamMyHistoryStatus", SITE_SETTING_KEYS.jamMyHistoryEnabled, "My history"],
     ["jamQueuePlayNextSetting", "jamQueuePlayNextStatus", SITE_SETTING_KEYS.jamQueuePlayNextEnabled, "Play next"],
-    ["jamPlaylistsSetting", "jamPlaylistsStatus", SITE_SETTING_KEYS.jamPlaylistsEnabled, "Playlists"],
     ["jamInChatSetting", "jamInChatStatus", SITE_SETTING_KEYS.jamInChatEnabled, MESSAGES.jamInChat.labels.adminToggle],
   ]) {
     byId(id).addEventListener("change", async (event) => {
@@ -1995,7 +1964,7 @@ async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");
   const summary = byId("jamStatsSummary");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
-  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, liveRoomsResult, lyricsResult, upgradeStats, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, myHistoryResult, myHistoryStats, playNextResult, playNextStats, playlistsResult, playlistStats, jamInChatResult, jamInChatStats] = await Promise.all([
+  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, liveRoomsResult, lyricsResult, upgradeStats, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, playNextResult, playNextStats, jamInChatResult, jamInChatStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminJamRooms).range(from, to)),
     supabase.rpc(RPCS.adminJamStats),
     supabase.from(TABLES.siteSettings).select("value")
@@ -2022,14 +1991,8 @@ async function loadJamAdmin(refresh = false) {
       .eq("key", SITE_SETTING_KEYS.jamSleepTimerEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminJamSleepTimerStats),
     supabase.from(TABLES.siteSettings).select("value")
-      .eq("key", SITE_SETTING_KEYS.jamMyHistoryEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminJamMyHistoryStats),
-    supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.jamQueuePlayNextEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminJamQueuePlayNextStats),
-    supabase.from(TABLES.siteSettings).select("value")
-      .eq("key", SITE_SETTING_KEYS.jamPlaylistsEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminJamPlaylistStats),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.jamInChatEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminJamInChatStats),
@@ -2038,9 +2001,7 @@ async function loadJamAdmin(refresh = false) {
     ["jamQueueVotingSetting", queueVotingResult], ["jamQueueDragSetting", queueDragResult],
     ["jamQueueAgainSetting", queueAgainResult], ["jamReplaySetting", replayResult],
     ["jamSleepTimerSetting", sleepTimerResult],
-    ["jamMyHistorySetting", myHistoryResult],
     ["jamQueuePlayNextSetting", playNextResult],
-    ["jamPlaylistsSetting", playlistsResult],
     ["jamInChatSetting", jamInChatResult]]) {
     const toggle = byId(id);
     if (toggle && !result.error) toggle.checked = result.data?.value !== "false";
@@ -2098,15 +2059,10 @@ async function loadJamAdmin(refresh = false) {
       ["Sleep timers set", sleepTimerStats.data?.sleepTimerTotal ?? 0],
       ["Sleep timers today", sleepTimerStats.data?.sleepTimerToday ?? 0],
       ["Sleep timers active now", sleepTimerStats.data?.sleepTimerActiveNow ?? 0],
-      ["My history entries", myHistoryStats.data?.myHistoryTotal ?? 0],
-      ["My history entries today", myHistoryStats.data?.myHistoryToday ?? 0],
-      ["People with Jam history", myHistoryStats.data?.myHistoryPeople ?? 0],
       ["Play next set", playNextStats.data?.playNextTotal ?? 0],
       ["Play next today", playNextStats.data?.playNextToday ?? 0],
       ["Play next set now", playNextStats.data?.playNextNow ?? 0],
       ["Rooms with Play next", playNextStats.data?.roomsWithPlayNextNow ?? 0],
-      ...LISTENING.playlists.adminStats.map(([key, label]) =>
-        [label, playlistStats.data?.[key] ?? 0]),
       ...MESSAGES.jamInChat.adminStats.map(([key, label]) =>
         [label, jamInChatStats.data?.[key] ?? 0]),
     ])}

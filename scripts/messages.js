@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 import { sendPushEvent } from "./push-notifications.js?v=20261225-revert732";
-import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-revert732";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261225-revert732";
 import { TABLES, TIMEOUTS, MESSAGES, LISTENING, CALLS, PRESENCE, LIVE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
 import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-revert732";
 import { ensureUsername } from "./username-gate.js?v=20261225-revert732";
@@ -57,7 +57,6 @@ if (list) {
   let session = (await supabase.auth.getSession()).data?.session ?? null;
   let currentId = new URLSearchParams(location.search).get("c");
   let conversations = [];
-  let peerStatuses = new Map();
   let conversationPreferences = new Map();
   let selectedAttachments = [];
   let attachmentPreviewUrls = [];
@@ -849,11 +848,9 @@ if (list) {
     const { data, error } = await fetchAllRows((from, to) => supabase.rpc(RPCS.listDirectConversations).range(from, to));
     if (error) { status.textContent = `Messages are unavailable: ${error.message}`; return; }
     conversations = data ?? [];
-    const [preferenceResult, statuses] = await Promise.all([
+    const [preferenceResult] = await Promise.all([
       fetchAllRows((from, to) => supabase.from(TABLES.directConversationPreferences).select("conversation_id,is_archived,is_muted").eq("user_id", session.user.id).range(from, to)),
-      fetchProfileStatuses(supabase, conversations.filter((item) => !isGroup(item)).map((item) => item.peer_id)),
     ]);
-    peerStatuses = statuses;
     if (!preferenceResult.error) conversationPreferences = new Map((preferenceResult.data || []).map((item) => [item.conversation_id, item]));
     list.replaceChildren();
     conversations.forEach((conversation) => {
@@ -951,13 +948,6 @@ if (list) {
       open.className = "conversation-open";
       open.setAttribute("aria-current", String(conversation.conversation_id === currentId));
       open.append(nameLine);
-      const statusLine = profileStatusLabel(peerStatuses.get(conversation.peer_id));
-      if (statusLine) {
-        const statusText = document.createElement("small");
-        statusText.className = "conversation-status";
-        statusText.textContent = statusLine;
-        open.append(statusText);
-      }
       open.append(preview);
       open.addEventListener("click", () => {
           saveConversationDraft();
@@ -2021,14 +2011,6 @@ if (list) {
         ? `${conversationLabel(conversation)} · ${MESSAGES.groups.labels.memberCount.replace("{count}", String(conversation.member_count || groupMembers.length || 0))}`
         : `${conversation.display_name ? `${conversation.display_name}${conversation.username ? ` · @${conversation.username}` : ""}` : identityLabel(conversation)}`)
       : "Choose a conversation";
-    const headingStatus = conversation && !isGroup(conversation)
-      ? profileStatusLabel(peerStatuses.get(conversation.peer_id)) : "";
-    if (headingStatus) {
-      const statusText = document.createElement("span");
-      statusText.className = "thread-status";
-      statusText.textContent = ` · ${headingStatus}`;
-      heading.append(statusText);
-    }
     updateComposerState();
     if (!conversation) {
       pinnedMessages = [];

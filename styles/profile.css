@@ -213,49 +213,6 @@
   white-space: nowrap;
 }
 
-.profile-status-line {
-  margin:calc(var(--size-5) * var(--spacing-scale)) 0 0;
-  color: var(--muted);
-  font-size: var(--text-13);
-  line-height: var(--leading-1-45);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.profile-status-line[hidden] {
-  display: none !important;
-}
-
-.profile-status-emojis {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap:var(--space-2);
-}
-
-.profile-status-emoji {
-  padding:var(--space-1);
-  border: 0;
-  background: var(--brand-clear);
-  color: var(--muted);
-  font-size: var(--text-18);
-  line-height: var(--leading-1);
-  cursor: pointer;
-  opacity: var(--opacity-45);
-}
-
-.profile-status-emoji:hover,
-.profile-status-emoji:focus-visible {
-  opacity: var(--opacity-80);
-  outline: none;
-}
-
-.profile-status-emoji[aria-pressed="true"] {
-  opacity: 1;
-  box-shadow: inset 0 calc(var(--size-2) * -1) 0 var(--accent);
-}
-
 .profile-surface-previews {
   display: grid;
   gap:var(--space-3);
