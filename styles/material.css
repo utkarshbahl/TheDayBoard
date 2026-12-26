@@ -2170,11 +2170,8 @@ main>*:nth-child(4){animation-delay:calc(var(--motion-fast)*1.5)}
 .home-heading h1,main h1:first-of-type{background:linear-gradient(100deg,var(--ink) 20%,var(--accent) 45%,var(--sky) 60%,var(--ink) 85%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:var(--brand-clear);animation:dayboard-hero-shift var(--anim-hero-duration) var(--ease-in-out) infinite}
 .brand-mark,.site-logo,.nav-logo{animation:dayboard-float var(--anim-float-duration) var(--ease-in-out) infinite}
 button{position:relative;overflow:hidden}
-button::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,var(--brand-clear) 35%,color-mix(in srgb,var(--paper) calc(var(--anim-shine-opacity)*100%),var(--brand-clear)) 50%,var(--brand-clear) 65%);transform:translateX(-120%);transition:transform var(--motion-page) var(--ease-out);pointer-events:none}
 @media(hover:hover) and (pointer:fine){
-  button:hover::after{transform:translateX(120%)}
   .dashboard-card,.service-card,.club-card,.card,.panel,.tile{transform-style:preserve-3d;will-change:transform}
-  .anim-tilt{transform:perspective(var(--anim-perspective)) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateY(var(--hover-lift))}
   .nav-links a,.dayboard-quick-nav a{position:relative}
   .nav-links a::after,.dayboard-quick-nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--anim-progress-height);border-radius:var(--radius-pill);background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform var(--motion-base) var(--ease-out)}
   .nav-links a:hover::after,.nav-links a[aria-current="page"]::after,.dayboard-quick-nav a:hover::after,.dayboard-quick-nav a[aria-current="page"]::after{transform:scaleX(1)}
@@ -2184,7 +2181,7 @@ button::after{content:"";position:absolute;inset:0;background:linear-gradient(11
 html[data-motion="off"] html[data-motion="off"] .anim-reveal{opacity:1;transform:none;filter:none}
 html[data-motion="off"] .anim-word>span,html[data-motion="off"] .home-heading h1,html[data-motion="off"] main h1:first-of-type,html[data-motion="off"] .brand-mark,html[data-motion="off"] .anim-marquee-track{animation:none}
 html[data-motion="off"] .home-heading h1,html[data-motion="off"] main h1:first-of-type{color:var(--ink);background:none}
-@media(prefers-reduced-motion:reduce){.anim-reveal{opacity:1;transform:none;filter:none;transition:none}.anim-word>span,.home-heading h1,main h1:first-of-type,.brand-mark,.anim-marquee-track{animation:none}.home-heading h1,main h1:first-of-type{color:var(--ink);background:none}button::after{display:none}}
+@media(prefers-reduced-motion:reduce){.anim-reveal{opacity:1;transform:none;filter:none;transition:none}.anim-word>span,.home-heading h1,main h1:first-of-type,.brand-mark,.anim-marquee-track{animation:none}.home-heading h1,main h1:first-of-type{color:var(--ink);background:none}}
 @media(max-width:700px){.anim-reveal{--anim-reveal-shift:12px}}
 
 /* Reel animations (v746): elastic toggle, hold-confirm, tabs, shimmer, progress, menu, search, tooltip, heart */
@@ -2194,8 +2191,7 @@ html[data-motion="off"] .home-heading h1,html[data-motion="off"] main h1:first-o
 .anim-hold::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--danger,red) 35%,var(--brand-clear));transform:scaleX(0);transform-origin:0 50%;z-index:-1}
 .anim-holding::before{transform:scaleX(1);transition:transform calc(var(--anim-hold-ms)*1ms) linear}
 [role="tab"],.tab-button,.tabs button{position:relative;transition:color var(--motion-base) var(--ease-out),transform var(--motion-base) var(--ease-elastic)}
-[role="tab"]::after,.tab-button::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:var(--anim-progress-height);border-radius:var(--radius-pill);background:var(--accent);transform:scaleX(0);transition:transform var(--motion-page) var(--ease-elastic)}
-[role="tab"][aria-selected="true"]::after,.tab-button[aria-selected="true"]::after,.tab-button.active::after{transform:scaleX(1)}
+[role="tab"]::after,.tab-[role="tab"][aria-selected="true"]::after,.tab-button[aria-selected="true"]::after,.tab-button.active::after{transform:scaleX(1)}
 .skeleton,.loading-skeleton,[class*="skeleton"]{position:relative;overflow:hidden}
 .skeleton::after,.loading-skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--brand-clear) 30%,color-mix(in srgb,var(--paper) 35%,var(--brand-clear)) 50%,var(--brand-clear) 70%);transform:translateX(-120%);animation:dayboard-shimmer var(--skeleton-duration) var(--ease-in-out) infinite}
 @keyframes dayboard-shimmer{to{transform:translateX(120%)}}

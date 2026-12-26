@@ -47,16 +47,6 @@
 
   // Card tilt + magnetic primary buttons/logo (desktop, rAF-throttled)
   if (fine) {
-    const tiltMax = () => cssNum("--anim-tilt", 5);
-    document.querySelectorAll(".dashboard-card,.service-card,.club-card,.card,.tile").forEach((el) => {
-      el.addEventListener("pointermove", (e) => {
-        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        el.classList.add("anim-tilt");
-        el.style.setProperty("--tilt-x", (-y * tiltMax()) + "deg");
-        el.style.setProperty("--tilt-y", (x * tiltMax()) + "deg");
-      }, { passive: true });
-      el.addEventListener("pointerleave", () => { el.classList.remove("anim-tilt"); el.style.removeProperty("--tilt-x"); el.style.removeProperty("--tilt-y"); });
-    });
     document.querySelectorAll(".brand-mark, button[type='submit'],.primary-button,.btn-primary").forEach((el) => {
       el.addEventListener("pointermove", (e) => {
         const r = el.getBoundingClientRect(), k = cssNum("--anim-magnetic", 4);
