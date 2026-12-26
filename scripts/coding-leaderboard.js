@@ -156,15 +156,23 @@ async function loadStatsNow(people, force = false) {
       continue;
     }
     try {
-      const submissions = await fetchJSON(`${EXTERNAL_URLS.codeforcesApi}user.status?handle=${encodeURIComponent(person.codeforces_handle)}`);
-      if (submissions.status === "OK") {
-        // Profile total: every accepted submission counts, repeats
-        // included — never a unique-problem count (CODING config).
-        // LeetCode above already uses its "All" accepted total.
-        score.cfSolved = submissions.result
-          .filter((item) => item.verdict === "OK").length;
-        paint(person, score);
+      // Profile "problems solved for all time" = distinct problems
+      // with an OK verdict. user.status without count returns only
+      // the newest submissions, so page through ALL of them
+      // (KR01: first page alone gave 130, profile shows 140).
+      const solved = new Set();
+      for (let from = 1; ; from += CODING.codeforcesStatusPageSize) {
+        const page = await fetchJSON(`${EXTERNAL_URLS.codeforcesApi}user.status?handle=${encodeURIComponent(person.codeforces_handle)}&from=${from}&count=${CODING.codeforcesStatusPageSize}`);
+        if (page.status !== "OK" || !Array.isArray(page.result)) break;
+        for (const item of page.result) {
+          if (item.verdict !== "OK") continue;
+          const problem = item.problem || {};
+          solved.add(`${problem.contestId ?? item.contestId ?? ""}:${problem.index || problem.name || ""}`);
+        }
+        if (page.result.length < CODING.codeforcesStatusPageSize) break;
+        await pause(CODING.codeforcesStatusGapMs);
       }
+      if (solved.size) { score.cfSolved = solved.size; paint(person, score); }
     } catch {}
     save(`cf:${person.codeforces_handle}`, { cfRating: score.cfRating, cfLabel: score.cfLabel, cfSolved: score.cfSolved ?? null });
     if (person !== cfSolvedPeople[cfSolvedPeople.length - 1]) await pause(CODING.codeforcesStatusGapMs);

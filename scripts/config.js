@@ -308,7 +308,7 @@ export const STORAGE_KEYS = {
   jamRoom: "thedayboard-jam-room-v1",
   jamMultiSpeaker: "thedayboard-jam-multi-speaker-v1",
   jamRoomState: "thedayboard-jam-room-state-v1",
-  codingStatsCache: "thedayboard-coding-stats-v3",
+  codingStatsCache: "thedayboard-coding-stats-v4",
   // Last push subscription state synced to the server (endpoint + user +
   // laundry token), so the home page does not re-POST it on every load.
   pushSync: "thedayboard-push-sync-v1",
@@ -1230,9 +1230,10 @@ export const CODING = {
   // Live board: ratings + solved are fetched fresh on page open and
   // on Refresh. The cache only paints instantly while fresh values
   // load and dedupes repeat opens inside this short window, so
-  // Codeforces/LeetCode are never hammered. Cache key v3.
+  // Codeforces/LeetCode are never hammered. Cache key v4.
   statsCacheMs: 60 * 1000,
   codeforcesStatusGapMs: 2100,
+  codeforcesStatusPageSize: 1000,
   solvedCacheMs: 60 * 1000,
   refreshMinGapMs: 15 * 1000,
   requestTimeoutMs: 8000,
