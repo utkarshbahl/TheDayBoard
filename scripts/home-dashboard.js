@@ -1,6 +1,7 @@
 import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
 import { watchTables } from "./live-updates.js";
+import { SITE_SECTIONS } from "./site-sections.js";
 import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE, LIVE } from "./config.js";
 
 const MESS_CACHE_KEY = STORAGE_KEYS.messMenuCache;
@@ -397,3 +398,6 @@ if (dashboard) {
     }
   });
 }
+
+// Hang out: every section from central registry, never a hardcoded subset.
+{const grid=document.querySelector(".hang-grid");if(grid){grid.replaceChildren(...SITE_SECTIONS.filter(x=>x.homeCard&&x.path).map(x=>{const a=document.createElement("a");a.className="hang-tile";a.href=x.path;const icon=x.navigation?.iconPath||x.quickNavigation?.iconPath||x.verticalNavigation?.iconPath||"M12 5v14M5 12h14";a.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>`;const w=document.createElement("span"),t=document.createElement("strong"),d=document.createElement("small");t.textContent=x.homeCard.title;d.textContent=x.homeCard.description;w.append(t,d);a.append(w);return a;}));}}

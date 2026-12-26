@@ -27,6 +27,7 @@ const root = document.documentElement;
 
 installSiteNavigation();
 
+const sidebarProfileText=(name,sub)=>{const w=document.createElement("span");w.className="sidebar-profile-text";const a=document.createElement("strong");a.textContent=name;const b=document.createElement("small");b.textContent=sub;w.append(a,b);return w;};
 // Returning signed-in users must never flash "Sign in" / "Hi, there." while
 // the session restores: paint the cached profile (pfp + greeting name)
 // immediately; the session sync below confirms or clears it.
@@ -50,7 +51,7 @@ try {
         img.src = cachedProfile.avatar_url;
         img.alt = "";
         avatar.append(img);
-        link.replaceChildren(avatar, ...(link.classList.contains("sidebar-profile") ? [Object.assign(document.createElement("span"), { textContent: "Profile" })] : []));
+        link.replaceChildren(avatar, ...(link.classList.contains("sidebar-profile") ? [sidebarProfileText(cachedName||"Profile", cachedProfile.username?`@${String(cachedProfile.username).replace(/^@+/,"")}`:"Profile")] : []));
       });
     }
   }
@@ -173,7 +174,7 @@ const updateSignInState = (session, profile = null) => {
     }
 
     link.append(avatar);
-    if (link.classList.contains("sidebar-profile")) link.append(Object.assign(document.createElement("span"), { textContent: "Profile" }));
+    if (link.classList.contains("sidebar-profile")) link.append(sidebarProfileText(labelText, username?`@${username}`:"Profile"));
     const titleLabel = username ? `${labelText} (@${username})` : email;
     link.setAttribute("aria-label", `Profile for ${titleLabel}`);
     link.title = `Edit profile (${titleLabel})`;

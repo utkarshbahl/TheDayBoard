@@ -2517,3 +2517,27 @@ body:not(.admin-page):not(.staff-page) main .home-page,body:not(.admin-page):not
  html body>footer.site-footer-update{display:flex!important;visibility:visible;opacity:1;box-sizing:border-box;width:auto;max-width:none;margin-right:var(--home-pad);padding-right:var(--home-pad)}
  html body.is-home>footer.site-footer-update{display:flex!important}
 }
+
+/* v789: all sections adapt to new UI, central --ui-* only */
+html body{background:var(--ui-bg);color:var(--ui-text)}
+html body main :is(h1,h2,h3){color:var(--ui-text);letter-spacing:-.02em}
+html body main :is(p,small,.muted,.subtitle,.page-subtitle){color:var(--ui-muted)}
+html body :is(button,.btn,.button,.chip,.tab,.filter-tab,.semester-tab,.pill,[role="tab"]){font-family:var(--font-sans);border-radius:var(--radius-pill)}
+html body :is(.chip,.tab,.filter-tab,.semester-tab,[role="tab"]):not([aria-selected="true"]):not(.is-active):not(.active){background:var(--ui-surface);border:var(--border-width) solid var(--ui-border);color:var(--ui-text);box-shadow:none;backdrop-filter:none}
+html body :is(.chip,.tab,.filter-tab,.semester-tab,[role="tab"])[aria-selected="true"],html body :is(.chip,.tab,.filter-tab,.semester-tab).is-active,html body :is(.chip,.tab,.filter-tab,.semester-tab).active{background:var(--ui-accent);color:var(--ui-on-accent);border-color:transparent}
+html body :is(input,select,textarea){border-radius:var(--ui-radius-phone);background:var(--ui-surface);border:var(--border-width) solid var(--ui-border);color:var(--ui-text)}
+html body :is(table,.table-wrap,[class*="-table"]){background:var(--ui-surface);border-color:var(--ui-border);color:var(--ui-text)}
+html body :is(th,td){border-color:var(--ui-border)}
+html body :is(dialog,.modal,[class*="-modal"],.sheet,.popover,.dropdown,.campus-dropdown,.cmdk-dialog){background:var(--ui-surface);border:var(--border-width) solid var(--ui-border);border-radius:var(--ui-radius);color:var(--ui-text);backdrop-filter:none}
+html body :is(section,article,.panel,.card,[class*="-card"],[class*="-panel"]){backdrop-filter:none;-webkit-backdrop-filter:none}
+html body a{color:inherit}
+html body main a:not(.hang-tile):not(.sidebar-link):not(.sidebar-profile):not(.sidebar-brand){text-underline-offset:calc(var(--unit)*3)}
+.sidebar-profile-text{display:flex;flex-direction:column;min-width:0;line-height:1.2;text-align:left}
+.sidebar-profile-text strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(var(--unit)*15)}
+.sidebar-profile-text small{color:var(--ui-muted);font-size:calc(var(--unit)*12);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .sidebar-profile{min-height:calc(var(--unit)*56);background:var(--ui-surface);border:var(--border-width) solid var(--ui-border);border-radius:var(--sidebar-link-radius);padding:calc(var(--unit)*8) var(--sidebar-link-pad)}
+html body .sidebar-profile:hover{background:var(--ui-surface-hover)}
+html body .sidebar-profile .nav-profile-avatar,html body .sidebar-avatar{width:calc(var(--unit)*36);height:calc(var(--unit)*36);flex:0 0 calc(var(--unit)*36)}
+html body>footer.site-footer-update{color:var(--ui-muted);border-top:var(--border-width) solid var(--ui-border);margin-top:var(--home-gap-sm)}
+@media(max-width:1023px){html body main{max-width:none}html body :is(.hang-tile,.campus-grid a){min-height:calc(var(--unit)*96)}}
+@media(max-width:639px){html body main h1{font-size:calc(var(--unit)*32)}html body :is(.card,.panel,[class*="-card"],[class*="-panel"]){border-radius:var(--ui-radius-phone)}html body>footer.site-footer-update{margin-bottom:var(--bottom-bar-clearance)}}
