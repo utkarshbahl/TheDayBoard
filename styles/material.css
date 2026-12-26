@@ -2165,11 +2165,9 @@ main>*:nth-child(4){animation-delay:calc(var(--motion-fast)*1.5)}
 .anim-word{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em}
 .anim-word>span{display:inline-block;color:var(--ink);transform:translateY(110%);animation:dayboard-word-in var(--motion-page) var(--ease-out) forwards;animation-delay:calc(var(--motion-fast)*var(--anim-i,0))}
 @keyframes dayboard-word-in{to{transform:none}}
-@keyframes dayboard-float{50%{transform:translateY(calc(var(--anim-float)*-1))}}
 @keyframes dayboard-hero-shift{50%{background-position:100% 50%}}
 @keyframes dayboard-marquee{to{transform:translateX(-50%)}}
 .home-heading h1,main h1:first-of-type{color:var(--ink)}
-.brand-mark,.site-logo,.nav-logo{animation:dayboard-float var(--anim-float-duration) var(--ease-in-out) infinite}
 button{position:relative;overflow:hidden}
 @media(hover:hover) and (pointer:fine){
   /* perf v773: no will-change/preserve-3d on every card (layer explosion = scroll jank); hover transforms still GPU-composite on demand */
@@ -2182,7 +2180,7 @@ button{position:relative;overflow:hidden}
 html[data-motion="off"] html[data-motion="off"] .anim-reveal{opacity:1;transform:none;filter:none}
 html[data-motion="off"] .anim-word>span{transform:none}html[data-motion="off"] .anim-word>span,html[data-motion="off"] .home-heading h1,html[data-motion="off"] main h1:first-of-type,html[data-motion="off"] .brand-mark,html[data-motion="off"] .anim-marquee-track{animation:none}
 html[data-motion="off"] .home-heading h1,html[data-motion="off"] main h1:first-of-type{color:var(--ink);background:none}
-@media(prefers-reduced-motion:reduce){.anim-reveal{opacity:1;transform:none;filter:none;transition:none}.anim-word>span{transform:none}.anim-word>span,.home-heading h1,main h1:first-of-type,.brand-mark,.anim-marquee-track{animation:none}.home-heading h1,main h1:first-of-type{color:var(--ink);background:none}}
+@media(prefers-reduced-motion:reduce){.anim-reveal{opacity:1;transform:none;filter:none;transition:none}.anim-word>span{transform:none}.anim-word>span,.home-heading h1,main h1:first-of-type,.anim-marquee-track{animation:none}.home-heading h1,main h1:first-of-type{color:var(--ink);background:none}}
 @media(max-width:700px){.anim-reveal{--anim-reveal-shift:12px}}
 
 /* Reel animations (v746): elastic toggle, hold-confirm, tabs, shimmer, progress, menu, search, tooltip, heart */

@@ -50,9 +50,9 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
   targets.forEach((el) => { if (el.getBoundingClientRect().top > innerHeight * 0.92) { el.classList.add("anim-reveal"); io.observe(el); } });
 
-  // Card tilt + magnetic primary buttons/logo (desktop, rAF-throttled)
+  // Card tilt + magnetic primary buttons (desktop, rAF-throttled)
   if (fine) {
-    document.querySelectorAll(".brand-mark, button[type='submit'],.primary-button,.btn-primary").forEach((el) => {
+    document.querySelectorAll("button[type='submit'],.primary-button,.btn-primary").forEach((el) => {
       el.addEventListener("pointermove", (e) => {
         const r = el.getBoundingClientRect(), k = cssNum("--anim-magnetic", 4);
         el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) / r.width * k}px, ${(e.clientY - r.top - r.height / 2) / r.height * k}px)`;
