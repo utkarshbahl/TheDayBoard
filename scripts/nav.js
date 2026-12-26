@@ -1,10 +1,10 @@
-import "./site-chrome.js?v=20261225-clubannouncementsjamhistory408";
-import "./section-visibility.js?v=20261225-clubannouncementsjamhistory408";
-import "./brand.js?v=20261225-clubannouncementsjamhistory408";
-import "./ui-polish.js?v=20261225-clubannouncementsjamhistory408";
-import "./traffic.js?v=20261225-clubannouncementsjamhistory408";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261225-clubannouncementsjamhistory408";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261225-clubannouncementsjamhistory408";
+import "./site-chrome.js?v=20261226-grouptripsearchgroupplanstatus725";
+import "./section-visibility.js?v=20261226-grouptripsearchgroupplanstatus725";
+import "./brand.js?v=20261226-grouptripsearchgroupplanstatus725";
+import "./ui-polish.js?v=20261226-grouptripsearchgroupplanstatus725";
+import "./traffic.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-grouptripsearchgroupplanstatus725";
 import {
   clearCachedProfile,
   getInitials,
@@ -12,11 +12,12 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261225-clubannouncementsjamhistory408";
-import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261225-clubannouncementsjamhistory408";
-import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261225-clubannouncementsjamhistory408";
-import { rememberLastGoogleAccount } from "./google-auth.js?v=20261225-clubannouncementsjamhistory408";
+} from "./profile-utils.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, MESSAGES } from "./config.js";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { rememberLastGoogleAccount } from "./google-auth.js?v=20261226-grouptripsearchgroupplanstatus725";
 
 const THEME_KEY = STORAGE_KEYS.theme;
 const THEME_ENABLED_CACHE_KEY = STORAGE_KEYS.themeEnabled;
@@ -34,7 +35,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261225-clubannouncementsjamhistory408").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261226-grouptripsearchgroupplanstatus725").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -47,7 +48,7 @@ let globalCallsUserId = null;
 const mountGlobalCalls = (supabase, session) => {
   if (!session?.user?.id || globalCallsUserId === session.user.id) return;
   globalCallsUserId = session.user.id;
-  void import("./message-calls.js?v=20261225-clubannouncementsjamhistory408")
+  void import("./message-calls.js?v=20261226-grouptripsearchgroupplanstatus725")
     .then((mod) => mod.initGlobalCalls({ supabase, session }))
     .catch(() => { globalCallsUserId = null; });
 };
@@ -56,19 +57,19 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261225-clubannouncementsjamhistory408").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261226-grouptripsearchgroupplanstatus725").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261225-clubannouncementsjamhistory408").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261226-grouptripsearchgroupplanstatus725").catch(() => null); });
 // Jam handy bar: only download it when this tab is in a room and the
 // current page is not the Jam page itself (which has full controls).
 try {
   if (sessionStorage.getItem(STORAGE_KEYS.jamRoom) &&
       !/^\/(listen|signin)(?:\.html)?\/?$/i.test(location.pathname)) {
-    void import("./jam-mini.js?v=20261225-clubannouncementsjamhistory408")
+    void import("./jam-mini.js?v=20261226-grouptripsearchgroupplanstatus725")
       .then((mod) => mod.mountJamMini()).catch(() => null);
   }
 } catch { /* storage unavailable: no handy bar */ }
@@ -478,7 +479,45 @@ window.addEventListener("focus", showPendingMessageNotifications);
 let unreadMessageChannel = null;
 let unreadMessagePoll = null;
 let unreadMessageUserId = null;
+// Scheduled messages (MESSAGES.scheduled): while the site is open
+// on any page, ask the server to send own messages whose time
+// has come. The server claims rows, so open tabs/devices cannot
+// double-send. Closed site = sends next time it is opened.
+let scheduledCheckTimer = null;
+let scheduledCheckBusy = false;
+let scheduledCheckUserId = null;
+const checkDueScheduledMessages = async (supabase, session) => {
+  if (!session || scheduledCheckBusy) return;
+  scheduledCheckBusy = true;
+  try {
+    const { data, error } = await supabase.rpc(
+      RPCS.sendDueScheduledDirectMessages);
+    if (error) return;
+    const sent = Array.isArray(data?.sent) ? data.sent : [];
+    for (const item of sent)
+      void sendPushEvent(supabase, { action: "message", messageId: item.messageId });
+    if (sent.length) void refreshPeopleUnreadBadge(supabase, session);
+  } catch { /* next check retries */ }
+  finally { scheduledCheckBusy = false; }
+};
+const watchScheduledMessages = (supabase, session) => {
+  if (!session) {
+    if (scheduledCheckTimer !== null) window.clearInterval(scheduledCheckTimer);
+    scheduledCheckTimer = null;
+    scheduledCheckUserId = null;
+    return;
+  }
+  if (scheduledCheckTimer !== null
+      && scheduledCheckUserId === session.user.id) return;
+  if (scheduledCheckTimer !== null) window.clearInterval(scheduledCheckTimer);
+  scheduledCheckUserId = session.user.id;
+  void checkDueScheduledMessages(supabase, session);
+  scheduledCheckTimer = window.setInterval(
+    () => { void checkDueScheduledMessages(supabase, session); },
+    MESSAGES.scheduled.checkIntervalMs);
+};
 const watchPeopleUnreadBadge = (supabase, session) => {
+  watchScheduledMessages(supabase, session);
   if (!session) {
     setPeopleUnreadBadge(0);
     if (unreadMessageChannel) void supabase.removeChannel(unreadMessageChannel);

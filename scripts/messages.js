@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261225-clubannouncementsjamhistory408";
-import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261225-clubannouncementsjamhistory408";
-import { TABLES, TIMEOUTS, MESSAGES, LISTENING, CALLS, PRESENCE, LIVE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261225-clubannouncementsjamhistory408";
-import { ensureUsername } from "./username-gate.js?v=20261225-clubannouncementsjamhistory408";
-import { initMessageCalls } from "./message-calls.js?v=20261225-clubannouncementsjamhistory408";
-import { debounce, fetchAllRows } from "./helpers.js?v=20261225-clubannouncementsjamhistory408";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { fetchProfileStatuses, getInitials, identityLabel, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { TABLES, TIMEOUTS, MESSAGES, LISTENING, CALLS, PRESENCE, LIVE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, WALLPAPER_THEMES } from "./config.js";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { ensureUsername } from "./username-gate.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { initMessageCalls } from "./message-calls.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { debounce, fetchAllRows } from "./helpers.js?v=20261226-grouptripsearchgroupplanstatus725";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -47,6 +47,259 @@ if (list) {
       button.disabled = !currentId;
     }
   };
+  // Pin chat (MESSAGES.pinChat): plain-text button in the chat
+  // settings menu, own-only; pinned chats sort first in the list.
+  const pinChatButton = document.createElement("button");
+  pinChatButton.type = "button";
+  pinChatButton.setAttribute("role", "menuitem");
+  pinChatButton.hidden = true;
+  pinChatButton.disabled = true;
+  archiveButton?.after(pinChatButton);
+  // Copy chat name (MESSAGES.copyChat): plain-text button in the
+  // chat settings menu, clipboard only, count-only.
+  const copyChatButton = document.createElement("button");
+  copyChatButton.type = "button";
+  copyChatButton.setAttribute("role", "menuitem");
+  copyChatButton.textContent = MESSAGES.copyChat.labels.button;
+  copyChatButton.hidden = true;
+  copyChatButton.disabled = true;
+  pinChatButton.after(copyChatButton);
+  const syncCopyChatControls = () => {
+    copyChatButton.hidden = messageFeatures.copyChat === false;
+    copyChatButton.disabled = !currentId;
+  };
+  // Search pinned only (MESSAGES.pinChat.search): plain-text
+  // Pinned option in the chat filter, so the search box searches
+  // only your pinned chats. Count-only, never the text.
+  const pinnedFilterOption = document.createElement("option");
+  pinnedFilterOption.value = "pinned";
+  pinnedFilterOption.textContent = MESSAGES.pinChat.search.label;
+  pinnedFilterOption.hidden = true;
+  conversationFilter?.append(pinnedFilterOption);
+  let pinChatSearchTimer = null, pinChatSearchCountedKey = "";
+  const countPinChatSearch = () => {
+    clearTimeout(pinChatSearchTimer);
+    if (messageFeatures.pinChatSearch === false
+        || conversationFilter?.value !== "pinned") return;
+    pinChatSearchTimer = setTimeout(() => {
+      const key = conversationSearch?.value.trim().toLocaleLowerCase() || "";
+      if (key === pinChatSearchCountedKey && key) return;
+      pinChatSearchCountedKey = key;
+      void supabase.rpc(RPCS.recordMessagePinChatSearch)
+        .then(() => {}, () => {});
+    }, MESSAGES.pinChat.search.debounceMs);
+  };
+  const syncPinChatControls = () => {
+    const pinned = Boolean(
+      conversationPreferences.get(currentId)?.is_pinned);
+    pinChatButton.textContent = pinned
+      ? MESSAGES.pinChat.labels.unpin : MESSAGES.pinChat.labels.pin;
+    // Unpin stays reachable even if Admin turned pinning off.
+    pinChatButton.hidden = messageFeatures.pinChat === false && !pinned;
+    pinChatButton.disabled = !currentId;
+  };
+
+  // Chat folders (MESSAGES.chatFolders): own custom folders.
+  // Plain-text folder choices under the chat tools filter the
+  // list (same filter select, folder:<id> values); the open chat
+  // is added/removed from its settings menu. Only you see them.
+  const FOLDERS = MESSAGES.chatFolders;
+  let chatFolders = [];
+  let chatFoldersLoaded = false;
+  let chatFolderBusy = false;
+  let folderFormMode = ""; // "create" or "rename"
+  const foldersBar = document.createElement("div");
+  foldersBar.className = "chat-folders";
+  foldersBar.hidden = true;
+  document.querySelector(".conversation-tools")?.after(foldersBar);
+  const folderFilterId = () => {
+    const value = conversationFilter?.value || "";
+    return value.startsWith("folder:") ? value.slice(7) : "";
+  };
+  const folderById = (id) => chatFolders.find((f) => f.id === id);
+  const chatInFolder = (folder, conversationId) =>
+    Boolean(folder?.conversationIds?.includes(conversationId));
+  const renderChatFolders = () => {
+    const on = messageFeatures.chatFolders !== false;
+    foldersBar.hidden = !on;
+    // Filter select options mirror the folders.
+    if (conversationFilter) {
+      const selected = conversationFilter.value;
+      conversationFilter.querySelectorAll("option[data-chat-folder]")
+        .forEach((option) => option.remove());
+      if (on) for (const folder of chatFolders) {
+        const option = document.createElement("option");
+        option.value = `folder:${folder.id}`;
+        option.textContent = folder.name;
+        option.dataset.chatFolder = "true";
+        conversationFilter.append(option);
+      }
+      conversationFilter.value = [...conversationFilter.options]
+        .some((option) => option.value === selected) ? selected : "all";
+    }
+    // Settings-menu assign buttons for the open chat.
+    settingsMenu?.querySelectorAll(".chat-folder-menu-btn")
+      .forEach((button) => button.remove());
+    if (on && settingsMenu) for (const folder of chatFolders) {
+      const inside = chatInFolder(folder, currentId);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chat-folder-menu-btn";
+      button.setAttribute("role", "menuitem");
+      button.textContent = (inside ? FOLDERS.labels.removeFrom
+        : FOLDERS.labels.addTo).replace("{name}", folder.name);
+      button.disabled = !currentId || chatFolderBusy;
+      button.addEventListener("click", () => {
+        closeSettingsMenu();
+        void setChatFolderChat(folder, !inside);
+      });
+      settingsMenu.append(button);
+    }
+    if (!on) { foldersBar.replaceChildren(); return; }
+    const activeId = folderFilterId();
+    const title = document.createElement("span");
+    title.className = "chat-folders-title";
+    title.textContent = FOLDERS.labels.title;
+    const choices = chatFolders.map((folder) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chat-folder-choice";
+      button.textContent = folder.name;
+      button.setAttribute("aria-pressed", String(activeId === folder.id));
+      button.addEventListener("click", () => {
+        if (!conversationFilter) return;
+        conversationFilter.value = activeId === folder.id
+          ? "all" : `folder:${folder.id}`;
+        folderFormMode = "";
+        renderChatFolders();
+        applyConversationFilters();
+      });
+      return button;
+    });
+    const newButton = document.createElement("button");
+    newButton.type = "button";
+    newButton.className = "chat-folder-choice";
+    newButton.textContent = FOLDERS.labels.newFolder;
+    newButton.addEventListener("click", () => {
+      folderFormMode = folderFormMode === "create" ? "" : "create";
+      renderChatFolders();
+      foldersBar.querySelector(".chat-folder-input")?.focus();
+    });
+    const parts = [title, ...choices, newButton];
+    const active = folderById(activeId);
+    if (active && !folderFormMode) {
+      const rename = document.createElement("button");
+      rename.type = "button";
+      rename.className = "chat-folder-choice";
+      rename.textContent = FOLDERS.labels.rename;
+      rename.addEventListener("click", () => {
+        folderFormMode = "rename";
+        renderChatFolders();
+        const input = foldersBar.querySelector(".chat-folder-input");
+        if (input) { input.value = active.name; input.focus(); input.select(); }
+      });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "chat-folder-choice";
+      remove.textContent = FOLDERS.labels.deleteFolder;
+      remove.addEventListener("click", () => void deleteChatFolder(active));
+      parts.push(rename, remove);
+    }
+    if (folderFormMode) {
+      const input = document.createElement("input");
+      input.className = "chat-folder-input";
+      input.type = "text";
+      input.maxLength = FOLDERS.maxNameLength;
+      input.placeholder = FOLDERS.labels.namePlaceholder;
+      input.setAttribute("aria-label", FOLDERS.labels.namePlaceholder);
+      const save = document.createElement("button");
+      save.type = "button";
+      save.className = "chat-folder-choice";
+      save.textContent = folderFormMode === "rename"
+        ? FOLDERS.labels.save : FOLDERS.labels.create;
+      const submit = () => void saveChatFolderName(input.value);
+      save.addEventListener("click", submit);
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") { event.preventDefault(); submit(); }
+        if (event.key === "Escape") { folderFormMode = ""; renderChatFolders(); }
+      });
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "chat-folder-choice";
+      cancel.textContent = FOLDERS.labels.cancel;
+      cancel.addEventListener("click", () => {
+        folderFormMode = ""; renderChatFolders();
+      });
+      parts.push(input, save, cancel);
+    }
+    foldersBar.replaceChildren(...parts);
+  };
+  const loadChatFolders = async (force = false) => {
+    if (!session || messageFeatures.chatFolders === false) return;
+    if (chatFoldersLoaded && !force) { renderChatFolders(); return; }
+    const { data, error } = await supabase.rpc(RPCS.myMessageChatFolders);
+    if (error) { renderChatFolders(); return; }
+    chatFolders = Array.isArray(data?.folders) ? data.folders : [];
+    chatFoldersLoaded = true;
+    renderChatFolders();
+    applyConversationFilters();
+  };
+  const saveChatFolderName = async (rawName) => {
+    const name = String(rawName || "").trim();
+    if (!name) { status.textContent = FOLDERS.labels.enterName; return; }
+    if (chatFolderBusy) return;
+    chatFolderBusy = true;
+    const renaming = folderFormMode === "rename"
+      ? folderById(folderFilterId()) : null;
+    const { data, error } = renaming
+      ? await supabase.rpc(RPCS.renameMessageChatFolder,
+          { p_folder: renaming.id, p_name: name })
+      : await supabase.rpc(RPCS.createMessageChatFolder, { p_name: name });
+    chatFolderBusy = false;
+    if (error || !data?.ok) {
+      status.textContent = data?.error === "duplicate"
+        ? FOLDERS.labels.duplicate : FOLDERS.labels.failed;
+      return;
+    }
+    folderFormMode = "";
+    status.textContent = (renaming ? FOLDERS.labels.renamed
+      : FOLDERS.labels.created).replace("{name}", name);
+    await loadChatFolders(true);
+  };
+  const deleteChatFolder = async (folder) => {
+    if (chatFolderBusy) return;
+    if (!window.confirm(FOLDERS.labels.deleteConfirm
+        .replace("{name}", folder.name))) return;
+    chatFolderBusy = true;
+    const { data, error } = await supabase.rpc(
+      RPCS.deleteMessageChatFolder, { p_folder: folder.id });
+    chatFolderBusy = false;
+    if (error || !data?.ok) {
+      status.textContent = FOLDERS.labels.failed; return;
+    }
+    if (conversationFilter?.value === `folder:${folder.id}`) {
+      conversationFilter.value = "all";
+    }
+    status.textContent = FOLDERS.labels.deleted;
+    await loadChatFolders(true);
+  };
+  const setChatFolderChat = async (folder, inside) => {
+    if (!currentId || chatFolderBusy) return;
+    chatFolderBusy = true;
+    renderChatFolders();
+    const { data, error } = await supabase.rpc(
+      RPCS.setMessageChatFolderChat,
+      { p_folder: folder.id, p_conversation: currentId, p_in: inside });
+    chatFolderBusy = false;
+    if (error || !data?.ok) {
+      status.textContent = FOLDERS.labels.failed;
+      renderChatFolders();
+      return;
+    }
+    status.textContent = (inside ? FOLDERS.labels.added
+      : FOLDERS.labels.removed).replace("{name}", folder.name);
+    await loadChatFolders(true);
+  };
   const groupVoiceButton = document.querySelector("#groupVoiceCall");
   const groupVideoButton = document.querySelector("#groupVideoCall");
   const settingsButton = document.querySelector("#threadSettings");
@@ -60,6 +313,8 @@ if (list) {
   const threadSearchOlder = document.querySelector("#threadSearchOlder");
   const threadSearchNewer = document.querySelector("#threadSearchNewer");
   const starredToggle = document.querySelector("#starredToggle");
+  const savedRepliesToggle = document.querySelector("#savedRepliesToggle");
+  const savedRepliesPanel = document.querySelector("#savedRepliesPanel");
   const starredList = document.querySelector("#starredList");
   const newGroupToggle = document.querySelector("#newGroupToggle");
   const groupCreatePanel = document.querySelector("#groupCreatePanel");
@@ -67,6 +322,108 @@ if (list) {
   const groupMembersButton = document.querySelector("#groupMembersButton");
   const groupLeaveButton = document.querySelector("#groupLeaveButton");
   const jamInChatButton = document.querySelector("#jamInChatButton");
+  const exportChatButton = document.querySelector("#exportChatButton");
+  let exportChatBusy = false;
+  // Disappearing messages (MESSAGES.disappearing): plain-text timer
+  // options in thread settings, shared by everyone in the chat.
+  // State comes from the conversation row on each thread load, so a
+  // timer set by the other person shows here too.
+  const disappearingButtons = [];
+  let disappearingSeconds = null;
+  let disappearingFor = null;
+  let disappearingBusy = false;
+  let disappearingExpiryTimer = null;
+  const syncDisappearingControls = () => {
+    const on = messageFeatures.disappearing !== false;
+    for (const { button, option } of disappearingButtons) {
+      const active = disappearingFor === currentId
+        && (disappearingSeconds ?? null) === option.seconds;
+      button.textContent = MESSAGES.disappearing.labels.option
+        .replace("{label}", option.label) + (active ? " \u2713" : "");
+      button.setAttribute("aria-pressed", String(active));
+      // Off stays reachable while a timer is set, even if Admin
+      // turned the feature off, so it can always be turned off.
+      button.hidden = !on && !(option.seconds === null
+        && disappearingFor === currentId && disappearingSeconds);
+      button.disabled = !currentId || disappearingBusy || active;
+    }
+  };
+  const setDisappearingTimer = async (option) => {
+    if (!currentId || disappearingBusy) return;
+    const conversationId = currentId;
+    disappearingBusy = true;
+    syncDisappearingControls();
+    const { data, error } = await supabase.rpc(
+      RPCS.setDisappearingTimer,
+      { p_conversation_id: conversationId, p_seconds: option.seconds });
+    disappearingBusy = false;
+    if (error || !data || !("seconds" in data)) {
+      status.textContent = MESSAGES.disappearing.labels.failed;
+      syncDisappearingControls();
+      return;
+    }
+    if (currentId === conversationId) {
+      disappearingSeconds = data.seconds ?? null;
+      disappearingFor = conversationId;
+    }
+    status.textContent = option.seconds
+      ? MESSAGES.disappearing.labels.current
+          .replace("{label}", option.label)
+      : MESSAGES.disappearing.labels.offNow;
+    syncDisappearingControls();
+  };
+  // Chat wallpaper (MESSAGES.chatWallpaper): existing presets,
+  // per person per conversation, plain text in thread settings.
+  const chatWallpaperButtons = [];
+  let chatWallpaperBusy = false;
+  const chatWallpaperOptions = () => [
+    { id: null, label: MESSAGES.chatWallpaper.labels.defaultLabel },
+    ...WALLPAPER_THEMES.map((theme) => ({ id: theme.id, label: theme.label })),
+  ];
+  const currentChatWallpaper = () =>
+    conversationPreferences.get(currentId)?.chat_wallpaper ?? null;
+  const applyChatWallpaper = () => {
+    const theme = messageFeatures.chatWallpaper === false
+      ? null : currentChatWallpaper();
+    if (theme && WALLPAPER_THEMES.some((item) => item.id === theme))
+      thread.dataset.chatWallpaper = theme;
+    else delete thread.dataset.chatWallpaper;
+  };
+  const syncChatWallpaperControls = () => {
+    const on = messageFeatures.chatWallpaper !== false;
+    const current = currentChatWallpaper();
+    for (const { button, option } of chatWallpaperButtons) {
+      const active = currentId && current === option.id;
+      button.textContent = MESSAGES.chatWallpaper.labels.option
+        .replace("{label}", option.label) + (active ? " \u2713" : "");
+      button.setAttribute("aria-pressed", String(Boolean(active)));
+      // Default stays reachable while a wallpaper is set, even if
+      // Admin turned the feature off, so it can always be cleared.
+      button.hidden = !on && !(option.id === null && current);
+      button.disabled = !currentId || chatWallpaperBusy || active;
+    }
+    applyChatWallpaper();
+  };
+  const setChatWallpaper = async (option) => {
+    if (!currentId || chatWallpaperBusy) return;
+    chatWallpaperBusy = true;
+    syncChatWallpaperControls();
+    const saved = await updateConversationPreference(
+      "chat_wallpaper", option.id);
+    chatWallpaperBusy = false;
+    if (!saved) {
+      status.textContent = MESSAGES.chatWallpaper.labels.failed;
+    } else {
+      status.textContent = option.id
+        ? MESSAGES.chatWallpaper.labels.saved
+            .replace("{label}", option.label)
+        : MESSAGES.chatWallpaper.labels.cleared;
+      try {
+        await supabase.rpc(RPCS.recordMessageChatWallpaper);
+      } catch { /* counter only */ }
+    }
+    syncChatWallpaperControls();
+  };
   const attachmentInput = document.querySelector("#messageAttachment");
   const attachmentName = document.querySelector("#attachmentName");
   let renderedConversationId = null;
@@ -111,12 +468,35 @@ if (list) {
   // opening another conversation from the Starred list.
   let starredMessages = [];
   let starredOpen = false;
+  // Own saved-reply templates only (MESSAGES.savedReplies).
+  let savedReplies = [];
+  let savedRepliesOpen = false;
+  let savedReplyBusy = false;
+  // Scheduled messages (MESSAGES.scheduled): own pending rows,
+  // plain-text toggle + panel above the composer (created here,
+  // saved-replies pattern). Sends when due while the site is open.
+  let scheduledMessages = [];
+  let scheduledOpen = false;
+  let scheduledBusy = false;
+  let scheduledSendBusy = false;
+  const scheduledToggle = document.createElement("button");
+  scheduledToggle.type = "button";
+  scheduledToggle.className = "starred-toggle";
+  scheduledToggle.setAttribute("aria-expanded", "false");
+  scheduledToggle.hidden = true;
+  const scheduledPanel = document.createElement("div");
+  scheduledPanel.className = "pinned-bar";
+  scheduledPanel.hidden = true;
+  scheduledPanel.setAttribute("aria-label", MESSAGES.scheduled.labels.toggle);
+  savedRepliesPanel?.after(scheduledToggle, scheduledPanel);
   // Group chats share the direct thread; members of the open group
   // drive sender/@username labels, presence and the members panel.
   let groupMembers = [];
   let groupMembersFor = null;
   let groupPanelOpen = false;
+  let groupAdminState = { description: "", myRole: "member", enabled: true };
   let jamInChatBusy = false;
+  const linkPreviewShownKeys = new Set();
   const isGroup = (conversation) => conversation?.kind === "group";
   const conversationLabel = (conversation) => (isGroup(conversation)
     ? (conversation.group_name || conversation.display_name || MESSAGES.groups.labels.newGroup)
@@ -126,6 +506,80 @@ if (list) {
     const member = groupMembers.find((item) => item.user_id === userId);
     if (member?.username) return `@${member.username}`;
     return identityLabel(conversations.find((item) => item.conversation_id === currentId));
+  };
+
+  // Unread summary digest (MESSAGES.unreadDigest): own unread
+  // chats grouped Direct / Groups / Muted above the list, plain
+  // text, tap a row to open that chat. Archived left out.
+  const DIGEST = MESSAGES.unreadDigest;
+  const digestPanel = document.createElement("div");
+  digestPanel.className = "unread-digest";
+  digestPanel.hidden = true;
+  digestPanel.setAttribute("aria-label", DIGEST.labels.title);
+  list.before(digestPanel);
+  let digestCounted = false;
+  const renderUnreadDigest = () => {
+    const unread = conversations
+      .map((conversation) => ({
+        conversation,
+        count: Number(conversation.unread_count) || 0,
+        preference: conversationPreferences.get(conversation.conversation_id) || {},
+      }))
+      .filter((item) => item.count > 0 && !item.preference.is_archived)
+      .sort((a, b) => b.count - a.count);
+    if (messageFeatures.unreadDigest === false || !unread.length) {
+      digestPanel.hidden = true;
+      digestPanel.replaceChildren();
+      return;
+    }
+    const total = unread.reduce((sum, item) => sum + item.count, 0);
+    const groups = [
+      [DIGEST.labels.directGroup, unread.filter((item) =>
+        !isGroup(item.conversation) && !isEffectivelyMuted(item.preference))],
+      [DIGEST.labels.groupsGroup, unread.filter((item) =>
+        isGroup(item.conversation) && !isEffectivelyMuted(item.preference))],
+      [DIGEST.labels.mutedGroup, unread.filter((item) =>
+        isEffectivelyMuted(item.preference))],
+    ].filter(([, items]) => items.length);
+    const title = document.createElement("p");
+    title.className = "unread-digest-title";
+    title.textContent = `${DIGEST.labels.title} \u00b7 ${(unread.length === 1
+      ? DIGEST.labels.summaryOneChat : DIGEST.labels.summary)
+      .replace("{total}", String(total))
+      .replace("{chats}", String(unread.length))}`;
+    const nodes = [title];
+    for (const [groupLabel, items] of groups) {
+      const heading = document.createElement("p");
+      heading.className = "unread-digest-group";
+      heading.textContent = groupLabel;
+      nodes.push(heading);
+      for (const item of items) {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "unread-digest-row";
+        const name = conversationLabel(item.conversation);
+        const head = (item.count === 1 ? DIGEST.labels.rowOne
+          : DIGEST.labels.row).replace("{name}", name)
+          .replace("{count}", String(item.count));
+        const preview = String(item.conversation.last_message || "")
+          .slice(0, DIGEST.previewMaxChars);
+        row.textContent = preview ? `${head} \u2014 ${preview}` : head;
+        row.addEventListener("click", () => {
+          list.querySelector(
+            `[data-conversation-id="${CSS.escape(item.conversation.conversation_id)}"] .conversation-open`)
+            ?.click();
+        });
+        nodes.push(row);
+      }
+    }
+    digestPanel.replaceChildren(...nodes);
+    digestPanel.hidden = false;
+    // Count-only, once per visit, never who or what.
+    if (!digestCounted) {
+      digestCounted = true;
+      void supabase.rpc(RPCS.recordMessageUnreadDigest)
+        .then(() => {}, () => {});
+    }
   };
   let pendingStarredJump = null;
   const attachmentDrafts = new Map();
@@ -202,6 +656,7 @@ if (list) {
     const submit = form.querySelector("button[type='submit']");
     submit.disabled = !hasConversation || !canSendMessages || sendInProgress || (!body.value.trim() && !selectedAttachments.length);
     if (jamInChatButton) jamInChatButton.disabled = !hasConversation || jamInChatBusy;
+    if (exportChatButton) exportChatButton.disabled = !hasConversation || exportChatBusy;
   };
   const photoViewer = document.createElement("dialog");
   photoViewer.className = "photo-viewer";
@@ -242,6 +697,2259 @@ if (list) {
     showPhotoAt(photoGalleryIndex);
     if (!photoViewer.open) photoViewer.showModal();
   };
+  // Media gallery (MESSAGES.mediaGallery): photos/files shared in
+  // the open conversation, newest first, participants only (RPC
+  // checks access). Plain-text menu button + pinned-bar panel;
+  // thumbnails open the photo viewer above.
+  const MG = MESSAGES.mediaGallery ?? {};
+  const MGL = MG.labels ?? {};
+  let mediaGalleryOpen = false, mediaGalleryItems = [], mediaGalleryFor = null;
+  let mediaGalleryShown = MG.pageSize ?? 24, mediaGalleryBusy = false, mediaGalleryState = "idle";
+  const MGF = MG.filter ?? {};
+  let mediaGalleryFilter = MGF.defaultId ?? "all";
+  // Pure filter (unit-tested by extraction): photos are image
+  // attachments, everything else is a file; "all" keeps both.
+  function mediaGalleryFiltered(items, filterId) {
+    if (filterId === "photos") return items.filter(
+      (item) => item.attachment_type?.startsWith("image/"));
+    if (filterId === "files") return items.filter(
+      (item) => !item.attachment_type?.startsWith("image/"));
+    return items;
+  }
+  const mediaGalleryButton = document.createElement("button");
+  mediaGalleryButton.type = "button";
+  mediaGalleryButton.setAttribute("role", "menuitem");
+  mediaGalleryButton.hidden = true;
+  mediaGalleryButton.disabled = true;
+  const mediaGalleryPanel = document.createElement("div");
+  mediaGalleryPanel.className = "pinned-bar media-gallery";
+  mediaGalleryPanel.hidden = true;
+  mediaGalleryPanel.setAttribute("aria-label", MGL.title ?? "");
+  if (exportChatButton) exportChatButton.before(mediaGalleryButton);
+  else if (settingsMenu) settingsMenu.append(mediaGalleryButton);
+  if (pinnedBar) pinnedBar.before(mediaGalleryPanel);
+  else thread.before(mediaGalleryPanel);
+  const syncMediaGallery = () => {
+    const on = messageFeatures.mediaGallery !== false;
+    mediaGalleryButton.textContent = MGL.button ?? "";
+    mediaGalleryButton.hidden = !on;
+    mediaGalleryButton.disabled = !currentId || mediaGalleryBusy;
+    if (!on || !currentId || mediaGalleryFor !== currentId) {
+      if (mediaGalleryFor !== currentId) { mediaGalleryOpen = false; mediaGalleryItems = []; mediaGalleryState = "idle"; mediaGalleryFilter = MGF.defaultId ?? "all"; }
+    }
+    mediaGalleryPanel.hidden = !on || !mediaGalleryOpen || !currentId;
+    if (!mediaGalleryPanel.hidden) renderMediaGallery();
+  };
+  const renderMediaGallery = () => {
+    const label = document.createElement("span");
+    label.className = "pinned-bar-label";
+    label.textContent = MGL.title ?? "";
+    const note = document.createElement("p");
+    note.className = "starred-empty";
+    if (mediaGalleryState === "loading") note.textContent = MGL.loading ?? "";
+    else if (mediaGalleryState === "failed") note.textContent = MGL.failed ?? "";
+    const filterOn = messageFeatures.mediaGalleryFilter !== false;
+    const visibleItems = filterOn
+      ? mediaGalleryFiltered(mediaGalleryItems, mediaGalleryFilter)
+      : mediaGalleryItems;
+    if (mediaGalleryState === "ready" && !visibleItems.length) {
+      note.textContent = mediaGalleryFilter === "photos"
+        ? (MGF.emptyPhotos ?? MGL.empty ?? "")
+        : mediaGalleryFilter === "files"
+          ? (MGF.emptyFiles ?? MGL.empty ?? "")
+          : (MGL.empty ?? "");
+    } else if (mediaGalleryState === "ready") {
+      note.textContent = (MGL.count ?? "")
+        .replace("{count}", String(visibleItems.length));
+    }
+    const grid = document.createElement("div");
+    grid.className = "media-gallery-grid";
+    for (const item of visibleItems.slice(0, mediaGalleryShown)) {
+      const url = signedAttachmentUrls.get(item.attachment_path)?.url;
+      if (item.attachment_type?.startsWith("image/") && url) {
+        const thumb = document.createElement("button");
+        thumb.type = "button";
+        thumb.className = "media-gallery-thumb";
+        thumb.setAttribute("aria-label", item.attachment_name || MGL.photoAlt || "");
+        const img = document.createElement("img");
+        img.src = url; img.alt = item.attachment_name || MGL.photoAlt || "";
+        img.loading = "lazy"; img.decoding = "async";
+        thumb.append(img);
+        thumb.addEventListener("click", () => {
+          photoGallery = [...mediaGalleryPanel.querySelectorAll(".media-gallery-thumb img")];
+          photoGalleryIndex = photoGallery.indexOf(img);
+          if (photoGalleryIndex < 0) return;
+          photoPointers.clear(); photoPinchStart = null; photoDragStart = null;
+          showPhotoAt(photoGalleryIndex);
+          if (!photoViewer.open) photoViewer.showModal();
+        });
+        grid.append(thumb);
+      } else if (url) {
+        const row = document.createElement("a");
+        row.className = "media-gallery-file";
+        row.href = url; row.target = "_blank"; row.rel = "noopener noreferrer";
+        row.textContent = (MGL.fileLine ?? "{name}")
+          .replace("{name}", item.attachment_name || "")
+          .replace("{date}", item.created_at
+            ? new Date(item.created_at).toLocaleDateString("en-IN",
+              { day: "numeric", month: "short", year: "numeric" }) : "");
+        grid.append(row);
+      }
+    }
+    const children = [label, note];
+    if (filterOn && mediaGalleryState === "ready"
+        && Array.isArray(MGF.options)) {
+      const filterRow = document.createElement("p");
+      filterRow.className = "starred-empty";
+      for (const option of MGF.options) {
+        const pick = document.createElement("button");
+        pick.type = "button"; pick.className = "starred-toggle";
+        pick.textContent = option.label
+          + (option.id === mediaGalleryFilter
+            ? (MGF.activeSuffix ?? "") : "");
+        pick.setAttribute("aria-pressed",
+          String(option.id === mediaGalleryFilter));
+        pick.addEventListener("click", () => {
+          if (mediaGalleryFilter === option.id) return;
+          mediaGalleryFilter = option.id;
+          mediaGalleryShown = MG.pageSize ?? 24;
+          void supabase.rpc(RPCS.recordMediaGalleryFilter,
+            { p_filter: option.id });
+          renderMediaGallery();
+        });
+        filterRow.append(pick);
+      }
+      children.push(filterRow);
+    }
+    children.push(grid);
+    if (mediaGalleryShown < visibleItems.length) {
+      const more = document.createElement("button");
+      more.type = "button"; more.className = "starred-toggle";
+      more.textContent = MGL.loadMore ?? "";
+      more.addEventListener("click", () => {
+        mediaGalleryShown += MG.pageSize ?? 24; renderMediaGallery();
+      });
+      children.push(more);
+    }
+    mediaGalleryPanel.replaceChildren(...children);
+  };
+  const openMediaGallery = async () => {
+    if (!currentId || mediaGalleryBusy) return;
+    const conversationId = currentId;
+    mediaGalleryOpen = true; mediaGalleryFor = conversationId;
+    mediaGalleryShown = MG.pageSize ?? 24;
+    mediaGalleryState = "loading"; mediaGalleryBusy = true;
+    syncMediaGallery();
+    const { data, error } = await supabase.rpc(RPCS.conversationMediaGallery,
+      { p_conversation_id: conversationId });
+    mediaGalleryBusy = false;
+    if (currentId !== conversationId) return;
+    if (error || !data || data.enabled === false) {
+      mediaGalleryState = "failed"; mediaGalleryItems = [];
+      if (data?.enabled === false) messageFeatures.mediaGallery = false;
+    } else {
+      mediaGalleryItems = Array.isArray(data.items) ? data.items : [];
+      await primeAttachmentUrls([{ attachments: mediaGalleryItems }]);
+      mediaGalleryState = "ready";
+    }
+    syncMediaGallery();
+  };
+  mediaGalleryButton.addEventListener("click", () => {
+    closeSettingsMenu();
+    if (mediaGalleryOpen && mediaGalleryFor === currentId) {
+      mediaGalleryOpen = false; syncMediaGallery(); return;
+    }
+    void openMediaGallery();
+  });
+
+  // Chat activity summary (MESSAGES.chatActivity): own per-chat
+  // stats from the thread settings menu, participants only (RPC
+  // checks access). Plain-text pinned-bar panel like the media
+  // gallery; only views are counted, never which chat.
+  const CA = MESSAGES.chatActivity ?? {};
+  const CAL = CA.labels ?? {};
+  let chatActivityOpen = false, chatActivityFor = null;
+  let chatActivityBusy = false, chatActivityState = "idle";
+  let chatActivityData = null;
+  // Pure line builder (unit-tested by extraction): stats object
+  // + labels + date formatter -> plain-text lines, empty when
+  // the chat has no messages yet.
+  function buildChatActivityLines(data, labels, recentDays, fmtDate) {
+    const total = Number(data?.total) || 0;
+    if (!total) return [];
+    const fill = (template, values) => Object.entries(values).reduce(
+      (text, [key, value]) => text.replaceAll(`{${key}}`, value),
+      template ?? "");
+    const lines = [
+      fill(labels.totalLine, { total }),
+      fill(labels.mineLine, { mine: Number(data.mine) || 0,
+        others: Number(data.others) || 0 }),
+      fill(labels.todayLine, { today: Number(data.today) || 0,
+        recent: Number(data.recent) || 0, days: recentDays }),
+      fill(labels.mediaLine, { media: Number(data.media) || 0,
+        reactions: Number(data.reactions) || 0 }),
+      fill(labels.daysLine, { activeDays: Number(data.activeDays) || 0,
+        senders: Number(data.senders) || 0 }),
+    ];
+    if (data.firstAt) lines.push(fill(labels.firstLine,
+      { date: fmtDate(data.firstAt) }));
+    if (data.lastAt) lines.push(fill(labels.lastLine,
+      { date: fmtDate(data.lastAt) }));
+    if (data.busiestDay && Number(data.busiestCount) > 0) {
+      lines.push(fill(labels.busiestLine,
+        { date: fmtDate(data.busiestDay),
+          count: Number(data.busiestCount) }));
+    }
+    return lines;
+  }
+  const chatActivityButton = document.createElement("button");
+  chatActivityButton.type = "button";
+  chatActivityButton.setAttribute("role", "menuitem");
+  chatActivityButton.hidden = true;
+  chatActivityButton.disabled = true;
+  const chatActivityPanel = document.createElement("div");
+  chatActivityPanel.className = "pinned-bar";
+  chatActivityPanel.hidden = true;
+  chatActivityPanel.setAttribute("aria-label", CAL.title ?? "");
+  mediaGalleryButton.after(chatActivityButton);
+  mediaGalleryPanel.after(chatActivityPanel);
+  const renderChatActivity = () => {
+    const label = document.createElement("span");
+    label.className = "pinned-bar-label";
+    label.textContent = CAL.title ?? "";
+    const nodes = [label];
+    const note = (text) => {
+      const p = document.createElement("p");
+      p.className = "starred-empty"; p.textContent = text;
+      return p;
+    };
+    if (chatActivityState === "loading") nodes.push(note(CAL.loading ?? ""));
+    else if (chatActivityState === "failed") nodes.push(note(CAL.failed ?? ""));
+    else if (chatActivityState === "ready") {
+      const fmtDate = (value) => new Date(value).toLocaleDateString(
+        "en-IN", { timeZone: "Asia/Kolkata", day: "numeric",
+          month: "short", year: "numeric" });
+      const lines = buildChatActivityLines(chatActivityData, CAL,
+        CA.recentDays ?? 7, fmtDate);
+      nodes.push(note(CAL.intro ?? ""));
+      if (!lines.length) nodes.push(note(CAL.empty ?? ""));
+      for (const line of lines) nodes.push(note(line));
+      // Copy chat activity (MESSAGES.chatActivity.copy): the
+      // same lines, clipboard only, count-only recording.
+      const copyCfg = CA.copy ?? {};
+      if (lines.length && messageFeatures.chatActivityCopy !== false) {
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.className = "starred-toggle";
+        copyButton.textContent = copyCfg.label ?? "";
+        copyButton.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(
+              [copyCfg.heading ?? CAL.title ?? "", ...lines].join("\n"));
+          } catch {
+            copyButton.textContent = copyCfg.failedLabel ?? "";
+            return;
+          }
+          copyButton.textContent = copyCfg.copiedLabel ?? "";
+          setTimeout(() => {
+            copyButton.textContent = copyCfg.label ?? "";
+          }, Number(copyCfg.feedbackMs) || 2500);
+          void supabase.rpc(RPCS.recordMessageChatActivityCopy)
+            .then(() => {}, () => {});
+        });
+        nodes.push(copyButton);
+      }
+    }
+    chatActivityPanel.replaceChildren(...nodes);
+  };
+  const syncChatActivity = () => {
+    const on = messageFeatures.chatActivity !== false;
+    chatActivityButton.textContent = CAL.button ?? "";
+    chatActivityButton.hidden = !on;
+    chatActivityButton.disabled = !currentId || chatActivityBusy;
+    if (chatActivityFor !== currentId) {
+      chatActivityOpen = false; chatActivityData = null;
+      chatActivityState = "idle";
+    }
+    chatActivityPanel.hidden = !on || !chatActivityOpen || !currentId;
+    if (!chatActivityPanel.hidden) renderChatActivity();
+  };
+  const openChatActivity = async () => {
+    if (!currentId || chatActivityBusy) return;
+    const conversationId = currentId;
+    chatActivityOpen = true; chatActivityFor = conversationId;
+    chatActivityState = "loading"; chatActivityBusy = true;
+    syncChatActivity();
+    const { data, error } = await supabase.rpc(
+      RPCS.myMessageChatActivity,
+      { p_conversation_id: conversationId });
+    chatActivityBusy = false;
+    if (currentId !== conversationId) return;
+    if (error || !data || data.enabled === false) {
+      chatActivityState = "failed"; chatActivityData = null;
+      if (data?.enabled === false) messageFeatures.chatActivity = false;
+    } else {
+      chatActivityData = data; chatActivityState = "ready";
+    }
+    syncChatActivity();
+  };
+  chatActivityButton.addEventListener("click", () => {
+    closeSettingsMenu();
+    if (chatActivityOpen && chatActivityFor === currentId) {
+      chatActivityOpen = false; syncChatActivity(); return;
+    }
+    void openChatActivity();
+  });
+  // Thread info (MESSAGES.threadInfo): plain panel in the open
+  // conversation (direct + group) from thread settings,
+  // participants only (RPC checks access). Reuses existing
+  // data: members @username + online, media count/gallery,
+  // pinned, Jam rooms from this chat, calls, own mute/archive
+  // state, group name/admins, leave group. Only views and
+  // members shown are counted, never which chat.
+  const TI = MESSAGES.threadInfo ?? {};
+  const TIL = TI.labels ?? {};
+  let threadInfoOpen = false, threadInfoFor = null;
+  let threadInfoBusy = false, threadInfoState = "idle";
+  let threadInfoData = null;
+  let threadInfoOnline = new Set();
+  // Pure summary builder (unit-tested by extraction): thread
+  // info data + labels + formatters + online ids -> plain-text
+  // lines for the panel summary and the copy button.
+  function buildThreadInfoLines(data, labels, fmtDate, fmtDateTime, onlineIds) {
+    if (!data || data.enabled === false) return [];
+    const fill = (template, values) => Object.entries(values).reduce(
+      (text, [key, value]) => text.replaceAll(`{${key}}`, value),
+      template ?? "");
+    const members = Array.isArray(data.members) ? data.members : [];
+    const pinned = Array.isArray(data.pinned) ? data.pinned : [];
+    const jamRooms = Array.isArray(data.jamRooms) ? data.jamRooms : [];
+    const calls = Array.isArray(data.calls) ? data.calls : [];
+    const lines = [];
+    if (data.kind === "group") {
+      lines.push(fill(labels.groupLine, { name: data.groupName || "" }));
+      if (data.description) lines.push(fill(labels.descriptionLine,
+        { description: data.description }));
+    } else {
+      const peer = members.find((member) => !member.isMe);
+      lines.push(fill(labels.directLine,
+        { username: peer?.username || "" }));
+    }
+    if (data.createdAt) lines.push(fill(labels.startedLine,
+      { date: fmtDate(data.createdAt) }));
+    lines.push(fill(labels.membersTitle, { count: members.length }));
+    for (const member of members) {
+      const role = data.kind === "group" && member.role
+        && member.role !== "member" ? ` · ${member.role}` : "";
+      const online = onlineIds?.has(member.userId)
+        ? labels.online : labels.offline;
+      lines.push(`${fill(labels.memberLine,
+        { username: member.username || "" })}${member.isMe
+        ? labels.youSuffix ?? "" : ""}${role} · ${online}`);
+    }
+    const admins = members.filter((member) =>
+      member.role === "creator" || member.role === "admin");
+    if (data.kind === "group" && admins.length) {
+      lines.push(fill(labels.adminsLine, { names: admins
+        .map((member) => `@${member.username}`).join(", ") }));
+    }
+    lines.push(Number(data.mediaCount) > 0
+      ? fill(labels.mediaLine, { count: Number(data.mediaCount) })
+      : labels.mediaEmpty ?? "");
+    lines.push(fill(labels.pinnedTitle, { count: pinned.length }));
+    if (!pinned.length) lines.push(labels.pinnedEmpty ?? "");
+    for (const pin of pinned) {
+      lines.push(fill(labels.pinnedLine, {
+        username: pin.senderUsername || "",
+        text: String(pin.body || "").slice(0, 120),
+      }));
+    }
+    lines.push(fill(labels.jamTitle, { count: jamRooms.length }));
+    if (!jamRooms.length) lines.push(labels.jamEmpty ?? "");
+    for (const room of jamRooms) {
+      lines.push(`${fill(labels.jamLine, {
+        code: room.code || "",
+        username: room.hostUsername || "",
+        date: room.createdAt ? fmtDate(room.createdAt) : "",
+      })} · ${room.live ? labels.jamLive : labels.jamEnded}`);
+    }
+    lines.push(fill(labels.callsTitle, { count: calls.length }));
+    if (!calls.length) lines.push(labels.callsEmpty ?? "");
+    for (const call of calls) {
+      const kind = labels.callKinds?.[call.kind] || call.kind || "";
+      const status = labels.callStatuses?.[call.status]
+        || call.status || "";
+      lines.push(`${fill(labels.callLine, {
+        kind: call.group ? `${kind} ${labels.callGroupSuffix ?? ""}`.trim() : kind,
+        status,
+        date: fmtDateTime(call.endedAt || call.createdAt),
+      })}`);
+    }
+    const state = data.myState || {};
+    lines.push(state.muted
+      ? (state.mutedUntil
+        ? fill(labels.mutedUntilLine,
+          { when: fmtDateTime(state.mutedUntil) })
+        : labels.mutedLine ?? "")
+      : labels.notMutedLine ?? "");
+    lines.push(state.archived
+      ? labels.archivedLine ?? "" : labels.notArchivedLine ?? "");
+    if (state.pinnedChat) lines.push(labels.pinnedChatLine ?? "");
+    return lines.filter(Boolean);
+  }
+  const threadInfoButton = document.createElement("button");
+  threadInfoButton.type = "button";
+  threadInfoButton.setAttribute("role", "menuitem");
+  threadInfoButton.hidden = true;
+  threadInfoButton.disabled = true;
+  const threadInfoPanel = document.createElement("div");
+  threadInfoPanel.className = "pinned-bar";
+  threadInfoPanel.hidden = true;
+  threadInfoPanel.setAttribute("aria-label", TIL.title ?? "");
+  chatActivityButton.after(threadInfoButton);
+  chatActivityPanel.after(threadInfoPanel);
+  const renderThreadInfo = () => {
+    const label = document.createElement("span");
+    label.className = "pinned-bar-label";
+    label.textContent = TIL.title ?? "";
+    const nodes = [label];
+    const note = (text) => {
+      const p = document.createElement("p");
+      p.className = "starred-empty"; p.textContent = text;
+      return p;
+    };
+    if (threadInfoState === "loading") nodes.push(note(TIL.loading ?? ""));
+    else if (threadInfoState === "failed") nodes.push(note(TIL.failed ?? ""));
+    else if (threadInfoState === "ready" && threadInfoData) {
+      const fmtDate = (value) => new Date(value).toLocaleDateString(
+        "en-IN", { timeZone: "Asia/Kolkata", day: "numeric",
+          month: "short", year: "numeric" });
+      const fmtDateTime = (value) => new Date(value).toLocaleString(
+        "en-IN", { timeZone: "Asia/Kolkata", day: "numeric",
+          month: "short", year: "numeric", hour: "numeric",
+          minute: "2-digit" });
+      const lines = buildThreadInfoLines(threadInfoData, TIL,
+        fmtDate, fmtDateTime, threadInfoOnline);
+      nodes.push(note(TIL.intro ?? ""));
+      for (const line of lines) nodes.push(note(line));
+      const actions = document.createElement("p");
+      actions.className = "starred-empty";
+      if (Number(threadInfoData.mediaCount) > 0
+          && messageFeatures.mediaGallery !== false) {
+        const gallery = document.createElement("button");
+        gallery.type = "button"; gallery.className = "starred-toggle";
+        gallery.textContent = TIL.openGallery ?? "";
+        gallery.addEventListener("click", () => {
+          threadInfoOpen = false; syncThreadInfo();
+          void openMediaGallery();
+        });
+        actions.append(gallery);
+      }
+      for (const pin of threadInfoData.pinned || []) {
+        const jump = document.createElement("button");
+        jump.type = "button"; jump.className = "starred-toggle";
+        jump.textContent = (TIL.pinnedLine ?? "")
+          .replace("{username}", pin.senderUsername || "")
+          .replace("{text}", String(pin.body || "")
+            .slice(0, TI.previewMaxChars ?? 120));
+        jump.addEventListener("click", () => {
+          void jumpToPinnedMessage(pin.messageId);
+        });
+        actions.append(jump);
+      }
+      for (const room of threadInfoData.jamRooms || []) {
+        if (!room.live || !room.code) continue;
+        const join = document.createElement("a");
+        join.className = "starred-toggle";
+        join.href = LISTENING.jamInChat.joinPath
+          .replace("{code}", room.code);
+        join.textContent = `${TIL.joinJam ?? ""} · ${room.code}`;
+        actions.append(join);
+      }
+      if (threadInfoData.kind === "group") {
+        const leave = document.createElement("button");
+        leave.type = "button"; leave.className = "starred-toggle";
+        leave.textContent = TIL.leaveGroup ?? "";
+        leave.addEventListener("click", () => {
+          threadInfoOpen = false; syncThreadInfo();
+          void leaveCurrentGroup();
+        });
+        actions.append(leave);
+      }
+      // Copy thread info summary (MESSAGES.threadInfo.copy):
+      // the same lines, clipboard only, count-only recording.
+      const copyCfg = TI.copy ?? {};
+      if (lines.length && messageFeatures.threadInfoCopy !== false) {
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.className = "starred-toggle";
+        copyButton.textContent = copyCfg.label ?? "";
+        copyButton.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(
+              [copyCfg.heading ?? TIL.title ?? "", ...lines].join("\n"));
+          } catch {
+            copyButton.textContent = copyCfg.failedLabel ?? "";
+            return;
+          }
+          copyButton.textContent = copyCfg.copiedLabel ?? "";
+          setTimeout(() => {
+            copyButton.textContent = copyCfg.label ?? "";
+          }, Number(copyCfg.feedbackMs) || 2500);
+          void supabase.rpc(RPCS.recordMessageThreadInfoCopy)
+            .then(() => {}, () => {});
+        });
+        actions.append(copyButton);
+      }
+      if (actions.childNodes.length) nodes.push(actions);
+    }
+    threadInfoPanel.replaceChildren(...nodes);
+  };
+  const syncThreadInfo = () => {
+    const on = messageFeatures.threadInfo !== false;
+    threadInfoButton.textContent = TIL.button ?? "";
+    threadInfoButton.hidden = !on;
+    threadInfoButton.disabled = !currentId || threadInfoBusy;
+    if (threadInfoFor !== currentId) {
+      threadInfoOpen = false; threadInfoData = null;
+      threadInfoState = "idle"; threadInfoOnline = new Set();
+    }
+    threadInfoPanel.hidden = !on || !threadInfoOpen || !currentId;
+    if (!threadInfoPanel.hidden) renderThreadInfo();
+  };
+  const openThreadInfo = async () => {
+    if (!currentId || threadInfoBusy) return;
+    const conversationId = currentId;
+    threadInfoOpen = true; threadInfoFor = conversationId;
+    threadInfoState = "loading"; threadInfoBusy = true;
+    syncThreadInfo();
+    const { data, error } = await supabase.rpc(
+      RPCS.messageThreadInfo,
+      { p_conversation_id: conversationId });
+    threadInfoBusy = false;
+    if (currentId !== conversationId) return;
+    if (error || !data || data.enabled === false) {
+      threadInfoState = "failed"; threadInfoData = null;
+      if (data?.enabled === false) messageFeatures.threadInfo = false;
+    } else {
+      threadInfoData = data; threadInfoState = "ready";
+      const ids = (data.members || []).map((member) => member.userId)
+        .filter(Boolean);
+      const presence = await fetchPresence(supabase, ids)
+        .catch(() => null);
+      if (currentId !== conversationId) return;
+      threadInfoOnline = new Set(ids.filter((id) =>
+        isPresenceOnline(presence?.get(id))));
+      if (session?.user?.id) threadInfoOnline.add(session.user.id);
+    }
+    syncThreadInfo();
+  };
+  threadInfoButton.addEventListener("click", () => {
+    closeSettingsMenu();
+    if (threadInfoOpen && threadInfoFor === currentId) {
+      threadInfoOpen = false; syncThreadInfo(); return;
+    }
+    void openThreadInfo();
+  });
+
+  // Shared list (MESSAGES.sharedList): one checklist on the
+  // open conversation; every participant adds, checks,
+  // unchecks and deletes, live via realtime, with who added
+  // each item by @username. Plain-text menu button + pinned-
+  // bar panel like the media gallery; RPCs check access.
+  const SL = MESSAGES.sharedList ?? {};
+  const SLL = SL.labels ?? {};
+  let sharedListOpen = false, sharedListFor = null;
+  let sharedListBusy = false, sharedListState = "idle";
+  let sharedListItems = [], sharedListDraft = "";
+  let sharedListNote = "";
+  // Pure helpers (unit-tested by extraction): open items
+  // first in the order added, done items after; summary line.
+  function sortSharedListItems(items) {
+    return [...(items ?? [])].sort((a, b) =>
+      Number(Boolean(a.isDone)) - Number(Boolean(b.isDone))
+      || String(a.createdAt ?? "").localeCompare(
+        String(b.createdAt ?? "")));
+  }
+  // Copy shared list (MESSAGES.sharedList.copy): checklist
+  // as plain text, clipboard only. Pure (unit-tested by
+  // extraction): heading, summary, open items, done items.
+  const SLC = SL.copy ?? {};
+  let sharedListCopyNote = "";
+  function buildSharedListCopyText(items, copyCfg, summaryTemplate) {
+    const sorted = sortSharedListItems(items);
+    if (!sorted.length) return "";
+    const fill = (template, values) => Object.entries(values).reduce(
+      (text, [key, value]) => text.replaceAll(`{${key}}`, String(value)),
+      template ?? "");
+    const done = sorted.filter((item) => item.isDone).length;
+    const lines = [copyCfg.heading ?? "",
+      fill(copyCfg.summary ?? summaryTemplate,
+        { done, total: sorted.length })];
+    for (const item of sorted) {
+      lines.push(fill(item.isDone ? copyCfg.doneItem
+        : copyCfg.openItem, { body: item.body ?? "" })
+        + (item.addedByUsername
+          ? fill(copyCfg.addedBy, { username: item.addedByUsername })
+          : ""));
+    }
+    return lines.join("\n");
+  }
+  function sharedListSummary(items, template) {
+    const total = (items ?? []).length;
+    const done = (items ?? []).filter((item) => item.isDone).length;
+    return (template ?? "")
+      .replace("{done}", String(done))
+      .replace("{total}", String(total));
+  }
+  const sharedListButton = document.createElement("button");
+  sharedListButton.type = "button";
+  sharedListButton.setAttribute("role", "menuitem");
+  sharedListButton.hidden = true;
+  sharedListButton.disabled = true;
+  const sharedListPanel = document.createElement("div");
+  sharedListPanel.className = "pinned-bar";
+  sharedListPanel.hidden = true;
+  sharedListPanel.setAttribute("aria-label", SLL.title ?? "");
+  threadInfoButton.after(sharedListButton);
+  threadInfoPanel.after(sharedListPanel);
+  const renderSharedList = () => {
+    const wasFocused = document.activeElement?.classList
+      ?.contains("shared-list-input");
+    const label = document.createElement("span");
+    label.className = "pinned-bar-label";
+    label.textContent = SLL.title ?? "";
+    const nodes = [label];
+    const note = (text) => {
+      const el = document.createElement("p");
+      el.className = "starred-empty"; el.textContent = text;
+      return el;
+    };
+    if (sharedListState === "loading") {
+      nodes.push(note(SLL.loading ?? ""));
+      sharedListPanel.replaceChildren(...nodes);
+      return;
+    }
+    if (sharedListState === "failed") {
+      nodes.push(note(SLL.failed ?? ""));
+      sharedListPanel.replaceChildren(...nodes);
+      return;
+    }
+    nodes.push(note(SLL.intro ?? ""));
+    const addRow = document.createElement("div");
+    addRow.className = "shared-list-add-row";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "chat-folder-input shared-list-input";
+    input.placeholder = SLL.placeholder ?? "";
+    input.setAttribute("aria-label", SLL.placeholder ?? "");
+    input.maxLength = SL.maxLength ?? 200;
+    input.value = sharedListDraft;
+    input.disabled = sharedListBusy;
+    input.addEventListener("input", () => {
+      sharedListDraft = input.value;
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.isComposing) {
+        event.preventDefault();
+        void addSharedListItem();
+      }
+    });
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "shared-list-add";
+    add.textContent = sharedListBusy
+      ? (SLL.adding ?? "") : (SLL.add ?? "");
+    add.disabled = sharedListBusy;
+    add.addEventListener("click", () => void addSharedListItem());
+    addRow.append(input, add);
+    nodes.push(addRow);
+    if (sharedListNote) nodes.push(note(sharedListNote));
+    if (!sharedListItems.length) {
+      nodes.push(note(SLL.empty ?? ""));
+    } else {
+      nodes.push(note(sharedListSummary(
+        sharedListItems, SLL.summary)));
+      if (messageFeatures.sharedListCopy !== false) {
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.className = "shared-list-delete";
+        copyButton.textContent = SLC.button ?? "";
+        copyButton.disabled = sharedListBusy;
+        copyButton.addEventListener("click",
+          () => void copySharedList());
+        nodes.push(copyButton);
+        if (sharedListCopyNote) nodes.push(note(sharedListCopyNote));
+      }
+      for (const item of sortSharedListItems(sharedListItems)) {
+        const row = document.createElement("div");
+        row.className = "shared-list-item"
+          + (item.isDone ? " is-done" : "");
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.className = "shared-list-check";
+        check.checked = Boolean(item.isDone);
+        check.disabled = sharedListBusy;
+        check.setAttribute("aria-label", item.body ?? "");
+        check.addEventListener("change", () =>
+          void setSharedListItemDone(item, check.checked));
+        const bodyEl = document.createElement("span");
+        bodyEl.className = "shared-list-body";
+        bodyEl.textContent = item.body ?? "";
+        row.append(check, bodyEl);
+        if (item.addedByUsername) {
+          const by = document.createElement("span");
+          by.className = "shared-list-by";
+          by.textContent = (SLL.addedBy ?? "")
+            .replace("{username}", item.addedByUsername);
+          row.append(by);
+        }
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "shared-list-delete";
+        del.textContent = SLL.deleteLabel ?? "";
+        del.disabled = sharedListBusy;
+        del.addEventListener("click", () =>
+          void deleteSharedListItem(item));
+        row.append(del);
+        nodes.push(row);
+      }
+    }
+    sharedListPanel.replaceChildren(...nodes);
+    if (wasFocused) {
+      const next = sharedListPanel.querySelector(
+        ".shared-list-input");
+      if (next) {
+        next.focus();
+        next.setSelectionRange(next.value.length,
+          next.value.length);
+      }
+    }
+  };
+  const syncSharedList = () => {
+    const on = messageFeatures.sharedList !== false;
+    sharedListButton.textContent = SLL.button ?? "";
+    sharedListButton.hidden = !on;
+    sharedListButton.disabled = !currentId || sharedListBusy;
+    if (sharedListFor !== currentId) {
+      sharedListOpen = false; sharedListItems = [];
+      sharedListState = "idle"; sharedListDraft = "";
+      sharedListNote = ""; sharedListCopyNote = "";
+    }
+    sharedListPanel.hidden = !on || !sharedListOpen || !currentId;
+    if (!sharedListPanel.hidden) renderSharedList();
+  };
+  const loadSharedList = async (conversationId) => {
+    const { data, error } = await supabase.rpc(
+      RPCS.myMessageSharedList,
+      { p_conversation_id: conversationId });
+    if (currentId !== conversationId) return;
+    if (error || !data || data.enabled === false) {
+      sharedListState = "failed"; sharedListItems = [];
+      if (data?.enabled === false) {
+        messageFeatures.sharedList = false;
+      }
+    } else {
+      sharedListItems = Array.isArray(data.items) ? data.items : [];
+      if (data.copyEnabled === false) {
+        messageFeatures.sharedListCopy = false;
+      }
+      sharedListState = "ready";
+    }
+  };
+  const openSharedList = async () => {
+    if (!currentId || sharedListBusy) return;
+    const conversationId = currentId;
+    sharedListOpen = true; sharedListFor = conversationId;
+    sharedListState = "loading"; sharedListBusy = true;
+    sharedListNote = "";
+    syncSharedList();
+    await loadSharedList(conversationId);
+    sharedListBusy = false;
+    if (currentId === conversationId) syncSharedList();
+  };
+  // Realtime refresh while the panel is open on this chat.
+  const refreshSharedList = async () => {
+    if (!sharedListOpen || sharedListFor !== currentId
+        || sharedListBusy) return;
+    const conversationId = currentId;
+    await loadSharedList(conversationId);
+    if (currentId === conversationId
+        && sharedListFor === conversationId) syncSharedList();
+  };
+  const addSharedListItem = async () => {
+    const bodyText = sharedListDraft.trim()
+      .replace(/\s+/g, " ");
+    if (!bodyText || !currentId || sharedListBusy) return;
+    const conversationId = currentId;
+    sharedListBusy = true; sharedListNote = "";
+    syncSharedList();
+    const { data, error } = await supabase.rpc(
+      RPCS.addMessageSharedListItem,
+      { p_conversation_id: conversationId, p_body: bodyText });
+    sharedListBusy = false;
+    if (currentId !== conversationId) return;
+    if (error || !data || data.ok === false) {
+      if (data?.enabled === false) {
+        messageFeatures.sharedList = false;
+      }
+      sharedListNote = SLL.addFailed ?? "";
+    } else {
+      sharedListDraft = "";
+      if (data.item) {
+        sharedListItems = sortSharedListItems(
+          [...sharedListItems.filter(
+            (item) => item.id !== data.item.id), data.item]);
+      }
+    }
+    syncSharedList();
+  };
+  const setSharedListItemDone = async (item, done) => {
+    if (!currentId || sharedListBusy) return;
+    const conversationId = currentId;
+    sharedListBusy = true; sharedListNote = "";
+    const { data, error } = await supabase.rpc(
+      RPCS.setMessageSharedListItemDone,
+      { p_item_id: item.id, p_done: done });
+    sharedListBusy = false;
+    if (currentId !== conversationId) return;
+    if (error || !data || data.ok === false) {
+      if (data?.enabled === false) {
+        messageFeatures.sharedList = false;
+      }
+      sharedListNote = SLL.updateFailed ?? "";
+    } else if (data.item) {
+      sharedListItems = sortSharedListItems(
+        sharedListItems.map((row) =>
+          row.id === data.item.id ? data.item : row));
+    }
+    syncSharedList();
+  };
+  const deleteSharedListItem = async (item) => {
+    if (!currentId || sharedListBusy) return;
+    const conversationId = currentId;
+    sharedListBusy = true; sharedListNote = "";
+    const { data, error } = await supabase.rpc(
+      RPCS.deleteMessageSharedListItem,
+      { p_item_id: item.id });
+    sharedListBusy = false;
+    if (currentId !== conversationId) return;
+    if (error || !data || data.ok === false) {
+      sharedListNote = SLL.updateFailed ?? "";
+    } else {
+      sharedListItems = sharedListItems.filter(
+        (row) => row.id !== item.id);
+    }
+    syncSharedList();
+  };
+  const copySharedList = async () => {
+    if (!currentId || sharedListBusy || !sharedListItems.length) return;
+    const conversationId = currentId;
+    const text = buildSharedListCopyText(
+      sharedListItems, SLC, SLL.summary);
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      sharedListCopyNote = SLC.failed ?? "";
+      if (currentId === conversationId) syncSharedList();
+      return;
+    }
+    sharedListCopyNote = SLC.copied ?? "";
+    if (currentId === conversationId) syncSharedList();
+    setTimeout(() => {
+      if (sharedListCopyNote === (SLC.copied ?? "")) {
+        sharedListCopyNote = "";
+        if (currentId === conversationId
+            && sharedListOpen) syncSharedList();
+      }
+    }, Number(SLC.feedbackMs) || 2500);
+    void supabase.rpc(RPCS.recordMessageCopySharedList, {
+      p_conversation_id: conversationId,
+      p_count: sharedListItems.length,
+    }).then(() => {}, () => {});
+  };
+  sharedListButton.addEventListener("click", () => {
+    closeSettingsMenu();
+    if (sharedListOpen && sharedListFor === currentId) {
+      sharedListOpen = false; syncSharedList(); return;
+    }
+    void openSharedList();
+  });
+  // Shared albums (MESSAGES.sharedAlbum): named albums on
+  // the open conversation holding photos already shared in
+  // this chat (message id + attachment path, validated
+  // server-side; nothing re-uploaded). Participants create
+  // albums, add shared photos with a caption, reorder
+  // up/down; adder or album creator removes/captions, the
+  // creator renames/deletes. Plain-text menu button +
+  // pinned-bar panel like the shared list, thumbnails open
+  // the photo viewer, live via realtime.
+  const SA = MESSAGES.sharedAlbum ?? {};
+  const SAL = SA.labels ?? {};
+  let sharedAlbumOpen = false, sharedAlbumFor = null;
+  let sharedAlbumBusy = false, sharedAlbumState = "idle";
+  let sharedAlbums = [], sharedAlbumPhotos = [];
+  let sharedAlbumSelectedId = null, sharedAlbumNote = "";
+  let sharedAlbumNameDraft = "", sharedAlbumRenameDraft = "";
+  let sharedAlbumAddCaption = "";
+  const sharedAlbumCaptionDrafts = new Map();
+  // Shared album search (MESSAGES.sharedAlbum.search):
+  // plain search filtering albums/photos by album name,
+  // caption or adder @username on this device; only a
+  // count of uses is recorded, never the text.
+  const SAS = SA.search ?? {};
+  const SASL = SAS.labels ?? {};
+  let sharedAlbumSearchQuery = "";
+  let sharedAlbumSearchTimer = null;
+  let sharedAlbumSearchCountedKey = "";
+  const countSharedAlbumSearch = () => {
+    clearTimeout(sharedAlbumSearchTimer);
+    if (messageFeatures.sharedAlbumSearch === false) return;
+    sharedAlbumSearchTimer = setTimeout(() => {
+      const key = sharedAlbumSearchQuery.trim()
+        .toLocaleLowerCase();
+      if (!key || key === sharedAlbumSearchCountedKey) return;
+      sharedAlbumSearchCountedKey = key;
+      void supabase.rpc(RPCS.recordMessageSharedAlbumSearch)
+        .then(() => {}, () => {});
+    }, SAS.debounceMs ?? 900);
+  };
+  // Pure helpers (unit-tested by extraction): album order
+  // by sort_order, caption normalising (plain text, trimmed,
+  // null when over the central limit).
+  function sortSharedAlbumItems(items) {
+    return [...(items ?? [])].sort((a, b) =>
+      (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+  }
+  function normalizeSharedAlbumCaption(text, maxLength) {
+    const caption = String(text ?? "").trim();
+    return caption.length > (maxLength ?? 200) ? null : caption;
+  }
+  // Pure search filter (unit-tested by extraction): an
+  // album whose name or creator @username matches keeps
+  // all its photos; otherwise only photos whose caption
+  // or adder @username matches stay, and albums with no
+  // matching photo drop out. Empty query keeps everything.
+  function filterSharedAlbums(albums, query) {
+    const needle = String(query ?? "").trim()
+      .toLocaleLowerCase().replace(/^@/, "");
+    if (!needle) return [...(albums ?? [])];
+    const hit = (value) => String(value ?? "")
+      .toLocaleLowerCase().includes(needle);
+    const shown = [];
+    for (const album of albums ?? []) {
+      if (hit(album.name)
+          || hit(album.createdByUsername)) {
+        shown.push(album);
+        continue;
+      }
+      const items = (album.items ?? []).filter((item) =>
+        hit(item.caption) || hit(item.addedByUsername));
+      if (items.length) shown.push({ ...album, items });
+    }
+    return shown;
+  }
+  const sharedAlbumButton = document.createElement("button");
+  sharedAlbumButton.type = "button";
+  sharedAlbumButton.setAttribute("role", "menuitem");
+  sharedAlbumButton.hidden = true;
+  sharedAlbumButton.disabled = true;
+  const sharedAlbumPanel = document.createElement("div");
+  sharedAlbumPanel.className = "pinned-bar";
+  sharedAlbumPanel.hidden = true;
+  sharedAlbumPanel.setAttribute("aria-label", SAL.title ?? "");
+  sharedListButton.after(sharedAlbumButton);
+  sharedListPanel.after(sharedAlbumPanel);
+  const sharedAlbumSelected = () => sharedAlbums.find(
+    (album) => album.id === sharedAlbumSelectedId)
+    ?? sharedAlbums[0] ?? null;
+  const renderSharedAlbums = () => {
+    const label = document.createElement("span");
+    label.className = "pinned-bar-label";
+    label.textContent = SAL.title ?? "";
+    const nodes = [label];
+    const note = (text) => {
+      const el = document.createElement("p");
+      el.className = "starred-empty"; el.textContent = text;
+      return el;
+    };
+    const plainBtn = (text, fn, disabled = false) => {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "shared-list-delete";
+      el.textContent = text ?? "";
+      el.disabled = disabled || sharedAlbumBusy;
+      el.addEventListener("click", fn);
+      return el;
+    };
+    const textField = (value, placeholder, max, cls, onInput) => {
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = `chat-folder-input ${cls}`;
+      input.placeholder = placeholder ?? "";
+      input.setAttribute("aria-label", placeholder ?? "");
+      input.maxLength = max ?? 200;
+      input.value = value ?? "";
+      input.disabled = sharedAlbumBusy;
+      input.addEventListener("input", () => onInput(input.value));
+      return input;
+    };
+    const thumb = (path, alt) => {
+      const url = signedAttachmentUrls.get(path)?.url;
+      if (!url) return null;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "media-gallery-thumb shared-album-thumb";
+      button.setAttribute("aria-label", alt || SAL.photoAlt || "");
+      const img = document.createElement("img");
+      img.src = url; img.alt = alt || SAL.photoAlt || "";
+      img.loading = "lazy"; img.decoding = "async";
+      button.append(img);
+      button.addEventListener("click", () => {
+        photoGallery = [...sharedAlbumPanel.querySelectorAll(
+          ".shared-album-thumb img")];
+        photoGalleryIndex = photoGallery.indexOf(img);
+        if (photoGalleryIndex < 0) return;
+        photoPointers.clear(); photoPinchStart = null;
+        photoDragStart = null;
+        showPhotoAt(photoGalleryIndex);
+        if (!photoViewer.open) photoViewer.showModal();
+      });
+      return button;
+    };
+    if (sharedAlbumState === "loading") {
+      nodes.push(note(SAL.loading ?? ""));
+      sharedAlbumPanel.replaceChildren(...nodes);
+      return;
+    }
+    if (sharedAlbumState === "failed") {
+      nodes.push(note(SAL.failed ?? ""));
+      sharedAlbumPanel.replaceChildren(...nodes);
+      return;
+    }
+    nodes.push(note(SAL.intro ?? ""));
+    const createRow = document.createElement("div");
+    createRow.className = "shared-list-add-row";
+    const nameInput = textField(sharedAlbumNameDraft,
+      SAL.namePlaceholder, SA.nameMaxLength,
+      "shared-album-name", (value) => {
+        sharedAlbumNameDraft = value;
+      });
+    nameInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.isComposing) {
+        event.preventDefault(); void createSharedAlbum();
+      }
+    });
+    createRow.append(nameInput, plainBtn(
+      sharedAlbumBusy ? SAL.creating : SAL.create,
+      () => void createSharedAlbum()));
+    nodes.push(createRow);
+    if (sharedAlbumNote) nodes.push(note(sharedAlbumNote));
+    if (!sharedAlbums.length) {
+      nodes.push(note(SAL.empty ?? ""));
+      sharedAlbumPanel.replaceChildren(...nodes);
+      return;
+    }
+    const searchOn = messageFeatures.sharedAlbumSearch
+      !== false;
+    if (searchOn) {
+      const searchRow = document.createElement("div");
+      searchRow.className = "shared-list-add-row";
+      const searchInput = textField(sharedAlbumSearchQuery,
+        SASL.placeholder, SAS.maxLength,
+        "shared-album-search", (value) => {
+          sharedAlbumSearchQuery = value;
+          countSharedAlbumSearch();
+          syncSharedAlbums();
+          const again = sharedAlbumPanel
+            .querySelector(".shared-album-search");
+          if (again) {
+            again.focus();
+            again.setSelectionRange(again.value.length,
+              again.value.length);
+          }
+        });
+      searchInput.type = "search";
+      searchRow.append(searchInput);
+      nodes.push(searchRow);
+    }
+    const shownAlbums = searchOn
+      ? filterSharedAlbums(sharedAlbums,
+          sharedAlbumSearchQuery)
+      : sharedAlbums;
+    if (!shownAlbums.length) {
+      nodes.push(note(SASL.empty ?? ""));
+      sharedAlbumPanel.replaceChildren(...nodes);
+      return;
+    }
+    const albumRow = document.createElement("p");
+    albumRow.className = "starred-empty";
+    const selected = shownAlbums.find(
+      (album) => album.id === sharedAlbumSelectedId)
+      ?? shownAlbums[0] ?? null;
+    for (const album of shownAlbums) {
+      const chip = plainBtn(
+        album.id === selected?.id
+          ? `${album.name} \u2713` : album.name,
+        () => {
+          sharedAlbumSelectedId = album.id;
+          sharedAlbumRenameDraft = album.name ?? "";
+          sharedAlbumNote = "";
+          syncSharedAlbums();
+        });
+      chip.setAttribute("aria-pressed",
+        String(album.id === selected?.id));
+      albumRow.append(chip);
+    }
+    nodes.push(albumRow);
+    if (!selected) {
+      sharedAlbumPanel.replaceChildren(...nodes);
+      return;
+    }
+    if (!sharedAlbumSearchQuery.trim()) {
+      sharedAlbumSelectedId = selected.id;
+    }
+    const head = note(selected.name ?? "");
+    nodes.push(head);
+    if (selected.createdByUsername) {
+      nodes.push(note((SAL.byLine ?? "")
+        .replace("{username}", selected.createdByUsername)));
+    }
+    if (selected.mine) {
+      const renameRow = document.createElement("div");
+      renameRow.className = "shared-list-add-row";
+      renameRow.append(
+        textField(sharedAlbumRenameDraft
+            || selected.name || "",
+          SAL.renamePlaceholder, SA.nameMaxLength,
+          "shared-album-rename", (value) => {
+            sharedAlbumRenameDraft = value;
+          }),
+        plainBtn(SAL.rename, () => void manageSharedAlbum(
+          selected, "rename", sharedAlbumRenameDraft
+            || selected.name || "")),
+        plainBtn(SAL.deleteAlbum, () => void manageSharedAlbum(
+          selected, "delete", "")));
+      nodes.push(renameRow);
+    }
+    const items = sortSharedAlbumItems(selected.items);
+    if (!items.length) {
+      nodes.push(note(sharedAlbumSearchQuery.trim()
+        ? SASL.empty ?? "" : SAL.albumEmpty ?? ""));
+    } else {
+      const grid = document.createElement("div");
+      grid.className = "media-gallery-grid";
+      items.forEach((item, index) => {
+        const cell = document.createElement("div");
+        cell.className = "shared-album-item";
+        const photo = item.available && item.attachmentPath
+          ? thumb(item.attachmentPath,
+              item.caption || SAL.photoAlt)
+          : null;
+        cell.append(photo ?? note(SAL.unavailable ?? ""));
+        if (item.caption) cell.append(note(item.caption));
+        if (item.addedByUsername) {
+          cell.append(note((SAL.addedBy ?? "")
+            .replace("{username}", item.addedByUsername)));
+        }
+        const controls = document.createElement("p");
+        controls.className = "starred-empty";
+        controls.append(
+          plainBtn(SAL.moveUp, () => void actSharedAlbumItem(
+            item, "up", ""), index === 0),
+          plainBtn(SAL.moveDown, () => void actSharedAlbumItem(
+            item, "down", ""), index === items.length - 1));
+        if (item.mine || selected.mine) {
+          controls.append(plainBtn(SAL.remove,
+            () => void actSharedAlbumItem(item, "remove", "")));
+        }
+        cell.append(controls);
+        if (item.mine || selected.mine) {
+          const draft = sharedAlbumCaptionDrafts.get(item.id)
+            ?? item.caption ?? "";
+          const captionRow = document.createElement("div");
+          captionRow.className = "shared-list-add-row";
+          captionRow.append(
+            textField(draft, SAL.captionPlaceholder,
+              SA.captionMaxLength, "shared-album-caption",
+              (value) => sharedAlbumCaptionDrafts.set(
+                item.id, value)),
+            plainBtn(SAL.saveCaption,
+              () => void actSharedAlbumItem(item, "caption",
+                sharedAlbumCaptionDrafts.get(item.id)
+                  ?? item.caption ?? "")));
+          cell.append(captionRow);
+        }
+        grid.append(cell);
+      });
+      nodes.push(grid);
+    }
+    nodes.push(note(SAL.pickTitle ?? ""));
+    const fullSelected = sharedAlbums.find(
+      (album) => album.id === selected.id) ?? selected;
+    const inAlbum = new Set(
+      (fullSelected.items ?? []).map((item) =>
+        `${item.messageId}:${item.attachmentPath}`));
+    const pickable = sharedAlbumPhotos.filter((photo) =>
+      !inAlbum.has(
+        `${photo.message_id}:${photo.attachment_path}`));
+    if (!pickable.length) {
+      nodes.push(note(SAL.pickEmpty ?? ""));
+    } else {
+      const captionRow = document.createElement("div");
+      captionRow.className = "shared-list-add-row";
+      captionRow.append(textField(sharedAlbumAddCaption,
+        SAL.addCaptionPlaceholder, SA.captionMaxLength,
+        "shared-album-add-caption", (value) => {
+          sharedAlbumAddCaption = value;
+        }));
+      nodes.push(captionRow);
+      const pickGrid = document.createElement("div");
+      pickGrid.className = "media-gallery-grid";
+      for (const photo of pickable) {
+        const cell = document.createElement("div");
+        cell.className = "shared-album-item";
+        const photoThumb = thumb(photo.attachment_path,
+          photo.attachment_name || SAL.photoAlt);
+        if (!photoThumb) continue;
+        cell.append(photoThumb, plainBtn(SAL.addPhoto,
+          () => void addSharedAlbumItem(selected, photo)));
+        pickGrid.append(cell);
+      }
+      nodes.push(pickGrid);
+    }
+    sharedAlbumPanel.replaceChildren(...nodes);
+  };
+  const syncSharedAlbums = () => {
+    const on = messageFeatures.sharedAlbum !== false;
+    sharedAlbumButton.textContent = SAL.button ?? "";
+    sharedAlbumButton.hidden = !on;
+    sharedAlbumButton.disabled = !currentId || sharedAlbumBusy;
+    if (sharedAlbumFor !== currentId) {
+      sharedAlbumOpen = false; sharedAlbums = [];
+      sharedAlbumPhotos = []; sharedAlbumState = "idle";
+      sharedAlbumSelectedId = null; sharedAlbumNote = "";
+      sharedAlbumNameDraft = ""; sharedAlbumRenameDraft = "";
+      sharedAlbumAddCaption = "";
+      sharedAlbumSearchQuery = "";
+      sharedAlbumSearchCountedKey = "";
+      sharedAlbumCaptionDrafts.clear();
+    }
+    sharedAlbumPanel.hidden = !on || !sharedAlbumOpen
+      || !currentId;
+    if (!sharedAlbumPanel.hidden) renderSharedAlbums();
+  };
+  const loadSharedAlbums = async (conversationId,
+      countView = false) => {
+    const { data, error } = await supabase.rpc(
+      RPCS.myMessageSharedAlbums,
+      { p_conversation_id: conversationId,
+        p_count_view: countView });
+    if (currentId !== conversationId) return;
+    if (error || !data || data.enabled === false) {
+      sharedAlbumState = "failed";
+      sharedAlbums = []; sharedAlbumPhotos = [];
+      if (data?.enabled === false) {
+        messageFeatures.sharedAlbum = false;
+      }
+      return;
+    }
+    sharedAlbums = Array.isArray(data.albums) ? data.albums : [];
+    sharedAlbumPhotos = Array.isArray(data.photos)
+      ? data.photos : [];
+    if (!sharedAlbums.some(
+        (album) => album.id === sharedAlbumSelectedId)) {
+      sharedAlbumSelectedId = sharedAlbums[0]?.id ?? null;
+      sharedAlbumRenameDraft = sharedAlbums[0]?.name ?? "";
+    }
+    const files = [
+      ...sharedAlbums.flatMap((album) =>
+        (album.items ?? []).filter((item) =>
+          item.available && item.attachmentPath).map((item) => ({
+          attachment_path: item.attachmentPath,
+          attachment_type: "image/",
+        }))),
+      ...sharedAlbumPhotos,
+    ];
+    await primeAttachmentUrls([{ attachments: files }]);
+    if (currentId !== conversationId) return;
+    sharedAlbumState = "ready";
+  };
+  const openSharedAlbums = async () => {
+    if (!currentId || sharedAlbumBusy) return;
+    const conversationId = currentId;
+    sharedAlbumOpen = true; sharedAlbumFor = conversationId;
+    sharedAlbumState = "loading"; sharedAlbumBusy = true;
+    sharedAlbumNote = "";
+    syncSharedAlbums();
+    await loadSharedAlbums(conversationId, true);
+    sharedAlbumBusy = false;
+    if (currentId === conversationId) syncSharedAlbums();
+  };
+  const refreshSharedAlbums = async () => {
+    if (!sharedAlbumOpen || sharedAlbumFor !== currentId
+        || sharedAlbumBusy) return;
+    const conversationId = currentId;
+    await loadSharedAlbums(conversationId);
+    if (currentId === conversationId
+        && sharedAlbumFor === conversationId) {
+      syncSharedAlbums();
+    }
+  };
+  const runSharedAlbumAction = async (rpc, args, doneText,
+      failText, after) => {
+    if (!currentId || sharedAlbumBusy) return;
+    const conversationId = currentId;
+    sharedAlbumBusy = true; sharedAlbumNote = "";
+    syncSharedAlbums();
+    const { data, error } = await supabase.rpc(rpc, args);
+    if (currentId !== conversationId) {
+      sharedAlbumBusy = false; return;
+    }
+    if (error || !data || data.ok === false) {
+      if (data?.enabled === false) {
+        messageFeatures.sharedAlbum = false;
+      }
+      sharedAlbumBusy = false;
+      sharedAlbumNote = failText ?? SAL.updateFailed ?? "";
+      syncSharedAlbums();
+      return;
+    }
+    if (after) after(data);
+    await loadSharedAlbums(conversationId);
+    sharedAlbumBusy = false;
+    if (currentId !== conversationId) return;
+    sharedAlbumNote = doneText ?? "";
+    syncSharedAlbums();
+  };
+  const createSharedAlbum = async () => {
+    const name = sharedAlbumNameDraft.trim()
+      .replace(/\s+/g, " ");
+    if (!name || name.length > (SA.nameMaxLength ?? 80)) {
+      sharedAlbumNote = SAL.createFailed ?? "";
+      syncSharedAlbums();
+      return;
+    }
+    await runSharedAlbumAction(
+      RPCS.createMessageSharedAlbum,
+      { p_conversation_id: currentId, p_name: name },
+      SAL.created, SAL.createFailed, (data) => {
+        sharedAlbumNameDraft = "";
+        if (data.id) sharedAlbumSelectedId = data.id;
+        sharedAlbumRenameDraft = name;
+      });
+  };
+  const manageSharedAlbum = async (album, action, name) => {
+    const clean = String(name ?? "").trim()
+      .replace(/\s+/g, " ");
+    if (action === "rename"
+        && (!clean
+          || clean.length > (SA.nameMaxLength ?? 80))) {
+      sharedAlbumNote = SAL.updateFailed ?? "";
+      syncSharedAlbums();
+      return;
+    }
+    await runSharedAlbumAction(
+      RPCS.manageMessageSharedAlbum,
+      { p_album_id: album.id, p_action: action,
+        p_name: clean },
+      action === "delete" ? SAL.deleted : SAL.renamed,
+      SAL.updateFailed, () => {
+        if (action === "delete") {
+          sharedAlbumSelectedId = null;
+          sharedAlbumRenameDraft = "";
+        } else {
+          sharedAlbumRenameDraft = clean;
+        }
+      });
+  };
+  const addSharedAlbumItem = async (album, photo) => {
+    const caption = normalizeSharedAlbumCaption(
+      sharedAlbumAddCaption, SA.captionMaxLength);
+    if (caption === null) {
+      sharedAlbumNote = SAL.addFailed ?? "";
+      syncSharedAlbums();
+      return;
+    }
+    await runSharedAlbumAction(
+      RPCS.addMessageSharedAlbumItem,
+      { p_album_id: album.id,
+        p_message_id: photo.message_id,
+        p_attachment_path: photo.attachment_path,
+        p_caption: caption },
+      SAL.added, SAL.addFailed,
+      () => { sharedAlbumAddCaption = ""; });
+  };
+  const actSharedAlbumItem = async (item, action, caption) => {
+    const clean = action === "caption"
+      ? normalizeSharedAlbumCaption(
+          caption, SA.captionMaxLength)
+      : "";
+    if (clean === null) {
+      sharedAlbumNote = SAL.updateFailed ?? "";
+      syncSharedAlbums();
+      return;
+    }
+    await runSharedAlbumAction(
+      RPCS.actMessageSharedAlbumItem,
+      { p_item_id: item.id, p_action: action,
+        p_caption: clean },
+      action === "remove" ? SAL.removed
+        : action === "caption" ? SAL.captionSaved : "",
+      SAL.updateFailed, () => {
+        if (action !== "caption") {
+          sharedAlbumCaptionDrafts.delete(item.id);
+        }
+      });
+  };
+  sharedAlbumButton.addEventListener("click", () => {
+    closeSettingsMenu();
+    if (sharedAlbumOpen && sharedAlbumFor === currentId) {
+      sharedAlbumOpen = false; syncSharedAlbums(); return;
+    }
+    void openSharedAlbums();
+  });
+  // Group plan board (MESSAGES.groupPlanBoard): one shared
+  // plan inside a group chat -- title, date, place, a
+  // checklist anyone in the group can tick, and notes --
+  // tied to the chat's participants. Plain-text menu button
+  // + pinned-bar panel like the shared list; group chats
+  // only, RPCs check participation, live via realtime.
+  const GPB = MESSAGES.groupPlanBoard ?? {};
+  const GPBL = GPB.labels ?? {};
+  let planBoardOpen = false, planBoardFor = null;
+  let planBoardBusy = false, planBoardState = "idle";
+  let planBoard = null, planBoardNote = "";
+  let planBoardCopyEnabled = false;
+  const GPBC = GPB.copy ?? {};
+  let planBoardDrafts = {};
+  // Pure helpers (unit-tested by extraction): when line,
+  // checklist order (open first, then done, by time added)
+  // and the progress line.
+  function planBoardWhenLine(board, labels) {
+    return (labels?.whenLine ?? "")
+      .replace("{date}", board?.date ?? "")
+      .replace("{place}", board?.place ?? "");
+  }
+  function sortPlanBoardItems(items) {
+    return [...(items ?? [])].sort((a, b) =>
+      Number(Boolean(a.done)) - Number(Boolean(b.done))
+      || String(a.createdAt ?? "").localeCompare(
+        String(b.createdAt ?? "")));
+  }
+  function planBoardProgress(items, template) {
+    const total = (items ?? []).length;
+    const done = (items ?? []).filter((item) => item.done).length;
+    return (template ?? "")
+      .replace("{done}", String(done))
+      .replace("{total}", String(total));
+  }
+  // Copy plan board (v561 SMALL): the board as plain
+  // text -- title, date/place, members, checklist, notes.
+  // Clipboard only, never sent anywhere.
+  function buildPlanBoardCopyText(board, copyCfg) {
+    const fill = (text, values) => Object.entries(values).reduce(
+      (out, [key, value]) => out.replaceAll(`{${key}}`, String(value)),
+      text ?? "");
+    const lines = [
+      fill(copyCfg.heading, { title: board.title ?? "" }),
+      fill(copyCfg.whenLine, { date: board.date ?? "",
+        place: board.place ?? "" })];
+    if (board.status !== "open") lines.push(copyCfg.closedLine);
+    lines.push("", copyCfg.membersTitle);
+    (board.members ?? []).forEach((member) => {
+      lines.push(fill(copyCfg.memberLine,
+        { username: member.username ?? "" }));
+    });
+    lines.push("", copyCfg.checklistTitle);
+    if ((board.items ?? []).length) {
+      board.items.forEach((item) => {
+        lines.push(fill(item.done ? copyCfg.itemDone
+          : copyCfg.itemOpen, { body: item.body ?? "",
+            username: item.username ?? "" }));
+      });
+    } else {
+      lines.push(copyCfg.checklistEmpty);
+    }
+    lines.push("", copyCfg.notesTitle);
+    if ((board.notes ?? []).length) {
+      board.notes.forEach((note) => {
+        lines.push(fill(copyCfg.noteLine,
+          { username: note.username ?? "",
+            body: note.body ?? "" }));
+      });
+    } else {
+      lines.push(copyCfg.notesEmpty);
+    }
+    return lines.join("\n");
+  }
+  const planBoardButton = document.createElement("button");
+  planBoardButton.type = "button";
+  planBoardButton.setAttribute("role", "menuitem");
+  planBoardButton.hidden = true;
+  planBoardButton.disabled = true;
+  const planBoardPanel = document.createElement("div");
+  planBoardPanel.className = "pinned-bar";
+  planBoardPanel.hidden = true;
+  planBoardPanel.setAttribute("aria-label", GPBL.title ?? "");
+  sharedListButton.after(planBoardButton);
+  sharedListPanel.after(planBoardPanel);
+  const planBoardIsGroup = () => isGroup(
+    conversations.find((item) => item.conversation_id === currentId));
+  const planText = (tag, className, value) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    el.textContent = value ?? "";
+    return el;
+  };
+  const planButton = (label, onClick) => {
+    const btn = planText("button", "shared-list-delete", label);
+    btn.type = "button";
+    btn.disabled = planBoardBusy;
+    btn.addEventListener("click", () => void onClick());
+    return btn;
+  };
+  const planField = (label, draftKey, attrs = {}) => {
+    const wrap = document.createElement("label");
+    wrap.append(planText("span", "", label));
+    const input = document.createElement("input");
+    Object.assign(input, attrs);
+    input.dataset.gpbDraft = draftKey;
+    if (planBoardDrafts[draftKey]) {
+      input.value = planBoardDrafts[draftKey];
+    }
+    input.disabled = planBoardBusy;
+    input.addEventListener("input", () => {
+      planBoardDrafts[draftKey] = input.value;
+    });
+    wrap.append(input);
+    return { wrap, input };
+  };
+  const planToday = () => {
+    const now = new Date();
+    const pad = (value) => String(value).padStart(2, "0");
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}`
+      + `-${pad(now.getDate())}`;
+  };
+  const renderPlanBoard = () => {
+    const label = planText("span", "pinned-bar-label",
+      GPBL.title ?? "");
+    const nodes = [label];
+    const note = (text) => planText("p", "starred-empty", text);
+    if (planBoardState === "loading") {
+      nodes.push(note(GPBL.loading ?? ""));
+      planBoardPanel.replaceChildren(...nodes);
+      return;
+    }
+    if (planBoardState === "failed") {
+      nodes.push(note(GPBL.failed ?? ""));
+      planBoardPanel.replaceChildren(...nodes);
+      return;
+    }
+    nodes.push(note(GPBL.intro ?? ""));
+    if (planBoardNote) nodes.push(note(planBoardNote));
+    const detailsForm = (board) => {
+      const form = document.createElement("form");
+      form.className = "hangout-form";
+      const title = planField(GPBL.nameLabel, "title",
+        { required: true, maxLength: GPB.titleMax ?? 80,
+          placeholder: GPBL.namePlaceholder ?? "" });
+      if (!title.input.value && board) {
+        title.input.value = board.title ?? "";
+      }
+      const date = planField(GPBL.dateLabel, "date",
+        { type: "date", required: true, min: planToday() });
+      if (!date.input.value && board) {
+        date.input.value = board.date ?? "";
+      }
+      const place = planField(GPBL.placeLabel, "place",
+        { required: true, maxLength: GPB.placeMax ?? 120,
+          placeholder: GPBL.placePlaceholder ?? "" });
+      if (!place.input.value && board) {
+        place.input.value = board.place ?? "";
+      }
+      const save = planText("button", "",
+        board ? GPBL.detailsSave : GPBL.create);
+      save.type = "submit";
+      save.disabled = planBoardBusy;
+      form.append(title.wrap, date.wrap, place.wrap, save);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        void savePlanBoardDetails(board, {
+          title: title.input.value.trim(),
+          date: date.input.value,
+          place: place.input.value.trim(),
+        });
+      });
+      return form;
+    };
+    if (!planBoard) {
+      nodes.push(note(GPBL.empty ?? ""));
+      nodes.push(detailsForm(null));
+      planBoardPanel.replaceChildren(...nodes);
+      return;
+    }
+    const board = planBoard;
+    const isOpen = board.status === "open";
+    nodes.push(planText("p", "hangout-title",
+      (board.title ?? "")
+      + (isOpen ? "" : ` \u00b7 ${GPBL.closed ?? ""}`)));
+    nodes.push(planText("p", "hangout-title",
+      planBoardWhenLine(board, GPBL)));
+    if (planBoardCopyEnabled) {
+      const copyRow = document.createElement("p");
+      copyRow.append(planButton(GPBC.button, async () => {
+        try {
+          await navigator.clipboard.writeText(
+            buildPlanBoardCopyText(board, GPBC));
+        } catch {
+          planBoardNote = GPBC.failed ?? "";
+          renderPlanBoard();
+          return;
+        }
+        planBoardNote = GPBC.copied ?? "";
+        renderPlanBoard();
+        void supabase.rpc(RPCS.recordMessageGroupPlanBoardCopy,
+          { p_board: board.id }).then(() => {}, () => {});
+      }));
+      nodes.push(copyRow);
+    }
+    if (isOpen) nodes.push(detailsForm(board));
+    nodes.push(planText("p", "hangout-title",
+      GPBL.membersTitle ?? ""));
+    const members = document.createElement("ul");
+    (board.members ?? []).forEach((member) => {
+      const tags = [member.isMe ? GPBL.you : "",
+        member.isCreator ? GPBL.creator : ""]
+        .filter(Boolean).join(", ");
+      members.append(planText("li", "",
+        (GPBL.memberLine ?? "@{username}")
+          .replace("{username}", member.username ?? "")
+        + (tags ? ` (${tags})` : "")));
+    });
+    nodes.push(members);
+    nodes.push(planText("p", "hangout-title",
+      GPBL.checklistTitle ?? ""));
+    if ((board.items ?? []).length) {
+      nodes.push(note(planBoardProgress(
+        board.items, GPBL.progress)));
+      const items = document.createElement("ul");
+      sortPlanBoardItems(board.items).forEach((item) => {
+        const row = planText("li", "",
+          (GPBL.itemLine ?? "{body}")
+            .replace("{body}", item.body ?? "")
+            .replace("{username}", item.username ?? "")
+          + (item.done ? ` \u00b7 ${GPBL.itemDone ?? ""}` : ""));
+        if (isOpen) {
+          row.append(planButton(
+            item.done ? GPBL.itemReopen : GPBL.itemTick,
+            () => planBoardAct(RPCS.setMessageGroupPlanBoardItemDone,
+              { p_item: item.id, p_done: !item.done },
+              "", GPBL.itemFailed)));
+        }
+        if (item.isMe || board.isCreator) {
+          row.append(planButton(GPBL.deleteItem,
+            () => planBoardAct(
+              RPCS.deleteMessageGroupPlanBoardItem,
+              { p_item: item.id }, "", GPBL.itemFailed)));
+        }
+        items.append(row);
+      });
+      nodes.push(items);
+    } else {
+      nodes.push(note(GPBL.checklistEmpty ?? ""));
+    }
+    if (isOpen) {
+      const form = document.createElement("form");
+      form.className = "hangout-form";
+      const body = planField(GPBL.checklistTitle, "item",
+        { required: true, maxLength: GPB.itemMax ?? 200,
+          placeholder: GPBL.itemPlaceholder ?? "" });
+      const add = planText("button", "", GPBL.addItem);
+      add.type = "submit";
+      add.disabled = planBoardBusy;
+      form.append(body.wrap, add);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        void planBoardAct(RPCS.addMessageGroupPlanBoardItem,
+          { p_board: board.id, p_body: body.input.value.trim() },
+          "", GPBL.itemFailed, "item");
+      });
+      nodes.push(form);
+    }
+    nodes.push(planText("p", "hangout-title",
+      GPBL.notesTitle ?? ""));
+    if ((board.notes ?? []).length) {
+      const notes = document.createElement("ul");
+      board.notes.forEach((entry) => {
+        const row = planText("li", "",
+          (GPBL.noteLine ?? "{body}")
+            .replace("{username}", entry.username ?? "")
+            .replace("{body}", entry.body ?? ""));
+        if (entry.isMe) {
+          row.append(planButton(GPBL.deleteNote,
+            () => planBoardAct(
+              RPCS.deleteMessageGroupPlanBoardNote,
+              { p_note: entry.id }, "", GPBL.noteFailed)));
+        }
+        notes.append(row);
+      });
+      nodes.push(notes);
+    } else {
+      nodes.push(note(GPBL.notesEmpty ?? ""));
+    }
+    if (isOpen) {
+      const form = document.createElement("form");
+      form.className = "hangout-form";
+      const body = planField(GPBL.notesTitle, "note",
+        { required: true, maxLength: GPB.noteMax ?? 500,
+          placeholder: GPBL.notePlaceholder ?? "" });
+      const add = planText("button", "", GPBL.addNote);
+      add.type = "submit";
+      add.disabled = planBoardBusy;
+      form.append(body.wrap, add);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        void planBoardAct(RPCS.addMessageGroupPlanBoardNote,
+          { p_board: board.id, p_body: body.input.value.trim() },
+          "", GPBL.noteFailed, "note");
+      });
+      nodes.push(form);
+    }
+    if (board.isCreator) {
+      nodes.push(planButton(
+        isOpen ? GPBL.close : GPBL.reopen, async () => {
+          if (isOpen && !confirm(GPBL.closeConfirm ?? "")) return;
+          await planBoardAct(
+            RPCS.setMessageGroupPlanBoardClosed,
+            { p_board: board.id, p_closed: isOpen },
+            isOpen ? GPBL.closedDone : GPBL.reopenedDone,
+            GPBL.closeFailed);
+        }));
+    }
+    planBoardPanel.replaceChildren(...nodes);
+  };
+  const syncPlanBoard = () => {
+    const on = messageFeatures.groupPlanBoard !== false
+      && planBoardIsGroup();
+    planBoardButton.textContent = GPBL.button ?? "";
+    planBoardButton.hidden = !on;
+    planBoardButton.disabled = !currentId || planBoardBusy;
+    if (planBoardFor !== currentId) {
+      planBoardOpen = false; planBoard = null;
+      planBoardState = "idle"; planBoardDrafts = {};
+      planBoardNote = "";
+    }
+    planBoardPanel.hidden = !on || !planBoardOpen || !currentId;
+    if (!planBoardPanel.hidden) renderPlanBoard();
+  };
+  const loadPlanBoard = async (conversationId, countView) => {
+    const { data, error } = await supabase.rpc(
+      RPCS.myMessageGroupPlanBoard,
+      { p_conversation_id: conversationId,
+        p_count_view: Boolean(countView) });
+    if (currentId !== conversationId) return;
+    if (error || !data || data.enabled === false) {
+      planBoardState = "failed"; planBoard = null;
+      if (data?.enabled === false) {
+        messageFeatures.groupPlanBoard = false;
+      }
+    } else {
+      planBoard = data.board ?? null;
+      planBoardCopyEnabled = data.copyEnabled !== false;
+      planBoardState = "ready";
+    }
+  };
+  const openPlanBoard = async () => {
+    if (!currentId || planBoardBusy) return;
+    const conversationId = currentId;
+    planBoardOpen = true; planBoardFor = conversationId;
+    planBoardState = "loading"; planBoardBusy = true;
+    planBoardNote = "";
+    syncPlanBoard();
+    await loadPlanBoard(conversationId, true);
+    planBoardBusy = false;
+    if (currentId === conversationId) syncPlanBoard();
+  };
+  const refreshPlanBoard = async () => {
+    if (!planBoardOpen || planBoardFor !== currentId
+        || planBoardBusy) return;
+    const conversationId = currentId;
+    await loadPlanBoard(conversationId, false);
+    if (currentId === conversationId
+        && planBoardFor === conversationId) syncPlanBoard();
+  };
+  const planBoardAct = async (rpc, args, doneLabel,
+      failedLabel, clearDraft) => {
+    if (!currentId || planBoardBusy) return null;
+    const conversationId = currentId;
+    planBoardBusy = true;
+    syncPlanBoard();
+    const { data, error } = await supabase.rpc(rpc, args);
+    if (currentId !== conversationId) {
+      planBoardBusy = false;
+      return null;
+    }
+    if (error || !data || data.ok === false) {
+      if (data?.enabled === false) {
+        messageFeatures.groupPlanBoard = false;
+      }
+      planBoardNote = failedLabel ?? GPBL.failed ?? "";
+      planBoardBusy = false;
+      syncPlanBoard();
+      return null;
+    }
+    if (clearDraft) delete planBoardDrafts[clearDraft];
+    planBoardNote = doneLabel ?? "";
+    await loadPlanBoard(conversationId, false);
+    planBoardBusy = false;
+    if (currentId === conversationId) syncPlanBoard();
+    return data;
+  };
+  const savePlanBoardDetails = async (board, values) => {
+    const result = board
+      ? await planBoardAct(
+          RPCS.setMessageGroupPlanBoardDetails,
+          { p_board: board.id, p_title: values.title,
+            p_date: values.date, p_place: values.place },
+          GPBL.detailsSaved, GPBL.detailsFailed)
+      : await planBoardAct(
+          RPCS.createMessageGroupPlanBoard,
+          { p_conversation_id: currentId,
+            p_title: values.title, p_date: values.date,
+            p_place: values.place },
+          GPBL.created, GPBL.createFailed);
+    if (result) {
+      delete planBoardDrafts.title;
+      delete planBoardDrafts.date;
+      delete planBoardDrafts.place;
+      syncPlanBoard();
+    }
+  };
+  planBoardButton.addEventListener("click", () => {
+    closeSettingsMenu();
+    if (planBoardOpen && planBoardFor === currentId) {
+      planBoardOpen = false; syncPlanBoard(); return;
+    }
+    void openPlanBoard();
+  });
+  // Group announcements (MESSAGES.groupAnnouncements,
+  // v597 BIG): admins/creator post a pinned announcement
+  // in a group thread; participants acknowledge, the
+  // poster/admins see who acknowledged by @username (no
+  // aggregate count), expired ones stay in history.
+  // Group chats only, RPCs check participation and role,
+  // live via realtime. Direct chats are untouched.
+  const GA = MESSAGES.groupAnnouncements ?? {};
+  const GAL = GA.labels ?? {};
+  let annOpen = false, annFor = null, annBusy = false;
+  let annState = "idle", annItems = [], annCanPost = false;
+  let annNote = "", annEditingId = null, annDrafts = {};
+  let annQuery = "", annSearchRecorded = false;
+  const GAS = GA.search ?? {};
+  const GASL = GAS.labels ?? {};
+  // Pure helpers (unit-tested by extraction): status from
+  // expiry, acknowledgement state, active/history split.
+  function announcementStatus(item, today) {
+    if (item?.expiredAt) return "expired";
+    if (item?.expiresOn && today
+        && item.expiresOn < today) return "expired";
+    return "active";
+  }
+  function announcementAcked(item) {
+    return Boolean(item?.ackedByMe);
+  }
+  // Announcement search (v598 SMALL) pure helper
+  // (unit-tested by extraction): plain match over
+  // title, body and poster @username.
+  function filterAnnouncements(items, query) {
+    const needle = String(query ?? "").trim().toLowerCase()
+      .replace(/^@/, "");
+    if (!needle) return items ?? [];
+    return (items ?? []).filter((item) =>
+      [item.title, item.body, item.username]
+        .some((value) => String(value ?? "")
+          .toLowerCase().includes(needle)));
+  }
+  function splitAnnouncements(items, today) {
+    const active = [], history = [];
+    for (const item of items ?? []) {
+      (announcementStatus(item, today) === "active"
+        ? active : history).push(item);
+    }
+    return { active, history };
+  }
+  const annButton = document.createElement("button");
+  annButton.type = "button";
+  annButton.setAttribute("role", "menuitem");
+  annButton.hidden = true;
+  annButton.disabled = true;
+  const annPanel = document.createElement("div");
+  annPanel.className = "pinned-bar";
+  annPanel.hidden = true;
+  annPanel.setAttribute("aria-label", GAL.title ?? "");
+  planBoardButton.after(annButton);
+  planBoardPanel.after(annPanel);
+  const annText = (tag, className, value) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    el.textContent = value ?? "";
+    return el;
+  };
+  const annBtn = (label, onClick) => {
+    const btn = annText("button", "shared-list-delete", label);
+    btn.type = "button";
+    btn.disabled = annBusy;
+    btn.addEventListener("click", () => void onClick());
+    return btn;
+  };
+  const annField = (label, draftKey, attrs = {},
+      multiline = false) => {
+    const wrap = document.createElement("label");
+    wrap.append(annText("span", "", label));
+    const input = document.createElement(
+      multiline ? "textarea" : "input");
+    Object.assign(input, attrs);
+    if (annDrafts[draftKey]) input.value = annDrafts[draftKey];
+    input.disabled = annBusy;
+    input.addEventListener("input", () => {
+      annDrafts[draftKey] = input.value;
+    });
+    wrap.append(input);
+    return { wrap, input };
+  };
+  const annToday = () => {
+    const now = new Date();
+    const pad = (value) => String(value).padStart(2, "0");
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}`
+      + `-${pad(now.getDate())}`;
+  };
+  const renderAnnouncements = () => {
+    const nodes = [annText("span", "pinned-bar-label",
+      GAL.title ?? "")];
+    const note = (text) => annText("p", "starred-empty", text);
+    if (annState === "loading" && !annItems.length) {
+      nodes.push(note(GAL.loading ?? ""));
+      annPanel.replaceChildren(...nodes);
+      return;
+    }
+    if (annState === "failed") {
+      nodes.push(note(GAL.failed ?? ""));
+      const row = document.createElement("p");
+      row.append(annBtn(GAL.retry, async () => {
+        annState = "loading"; syncAnnouncements();
+        await loadAnnouncements(currentId, false);
+        syncAnnouncements();
+      }));
+      nodes.push(row);
+      annPanel.replaceChildren(...nodes);
+      return;
+    }
+    if (annOpen) nodes.push(note(GAL.intro ?? ""));
+    if (annNote) nodes.push(note(annNote));
+    const searchOn = annOpen
+      && messageFeatures.groupAnnouncementSearch !== false;
+    if (searchOn && annItems.length) {
+      const searchWrap = document.createElement("label");
+      searchWrap.append(annText("span", "",
+        GASL.label ?? ""));
+      const searchInput = document.createElement("input");
+      searchInput.type = "search";
+      searchInput.maxLength = GAS.max ?? 80;
+      searchInput.placeholder = GASL.placeholder ?? "";
+      searchInput.setAttribute("aria-label",
+        GASL.label ?? "");
+      searchInput.value = annQuery;
+      searchInput.dataset.annSearch = "1";
+      searchInput.addEventListener("input", () => {
+        const wasEmpty = !annQuery.trim();
+        annQuery = searchInput.value;
+        if (wasEmpty && annQuery.trim()
+            && !annSearchRecorded) {
+          annSearchRecorded = true;
+          // Count of searches only; query never sent.
+          void supabase.rpc(
+            RPCS.recordMessageGroupAnnouncementSearch)
+            .then(() => {}, () => {});
+        }
+        if (!annQuery.trim()) annSearchRecorded = false;
+        const caret = searchInput.selectionStart;
+        renderAnnouncements();
+        const next = annPanel
+          .querySelector("[data-ann-search]");
+        if (next) {
+          next.focus();
+          try { next.setSelectionRange(caret, caret); }
+          catch { /* search box only */ }
+        }
+      });
+      searchWrap.append(searchInput);
+      nodes.push(searchWrap);
+    }
+    const visibleAnnouncements = searchOn
+      ? filterAnnouncements(annItems, annQuery)
+      : annItems;
+    const { active, history } = splitAnnouncements(
+      visibleAnnouncements, annToday());
+    const itemNodes = (item, full) => {
+      const out = [];
+      const status = announcementStatus(item, annToday());
+      out.push(annText("p", "hangout-title",
+        (item.title ?? "")
+        + (status === "expired"
+          ? ` \u00b7 ${GAL.expiredTag ?? ""}` : "")));
+      out.push(annText("p", "", item.body ?? ""));
+      const meta = [(GAL.postedBy ?? "@{username}")
+        .replace("{username}", item.username ?? "")];
+      if (item.expiresOn) {
+        meta.push((GAL.expiresLine ?? "{date}")
+          .replace("{date}", item.expiresOn));
+      }
+      out.push(note(meta.join(" \u00b7 ")));
+      if (status === "active") {
+        if (announcementAcked(item)) {
+          out.push(note(GAL.acked ?? ""));
+        } else {
+          const row = document.createElement("p");
+          row.append(annBtn(GAL.ack, () => annAct(
+            RPCS.ackMessageGroupAnnouncement,
+            { p_announcement: item.id }, "", GAL.ackFailed)));
+          out.push(row);
+        }
+      }
+      if (item.canManage) {
+        out.push(annText("p", "hangout-title",
+          GAL.ackedTitle ?? ""));
+        if ((item.ackedUsernames ?? []).length) {
+          const list = document.createElement("ul");
+          item.ackedUsernames.forEach((username) => {
+            list.append(annText("li", "",
+              (GAL.ackedLine ?? "@{username}")
+                .replace("{username}", username ?? "")));
+          });
+          out.push(list);
+        } else {
+          out.push(note(GAL.ackedEmpty ?? ""));
+        }
+      }
+      if (full && item.canManage) {
+        const row = document.createElement("p");
+        row.append(annBtn(GAL.edit, async () => {
+          annEditingId = annEditingId === item.id
+            ? null : item.id;
+          if (annEditingId) {
+            annDrafts[`edit-title-${item.id}`] = item.title ?? "";
+            annDrafts[`edit-body-${item.id}`] = item.body ?? "";
+            annDrafts[`edit-expiry-${item.id}`] =
+              item.expiresOn ?? "";
+          }
+          syncAnnouncements();
+        }));
+        if (status === "active") {
+          row.append(annBtn(GAL.expire, async () => {
+            if (!confirm(GAL.expireConfirm ?? "")) return;
+            await annAct(
+              RPCS.expireMessageGroupAnnouncement,
+              { p_announcement: item.id },
+              GAL.expiredDone, GAL.expireFailed);
+          }));
+        }
+        row.append(annBtn(GAL.delete, async () => {
+          if (!confirm(GAL.deleteConfirm ?? "")) return;
+          await annAct(
+            RPCS.deleteMessageGroupAnnouncement,
+            { p_announcement: item.id },
+            GAL.deleted, GAL.deleteFailed);
+        }));
+        out.push(row);
+        if (annEditingId === item.id) {
+          out.push(annForm(item));
+        }
+      }
+      return out;
+    };
+    if (!annItems.length) {
+      if (annOpen) nodes.push(note(GAL.empty ?? ""));
+    } else if (searchOn && annQuery.trim()
+        && !visibleAnnouncements.length) {
+      nodes.push(note(GASL.empty ?? ""));
+    } else {
+      if (active.length) {
+        if (annOpen) {
+          nodes.push(annText("p", "hangout-title",
+            GAL.activeTitle ?? ""));
+        }
+        active.forEach((item) =>
+          nodes.push(...itemNodes(item, annOpen)));
+      }
+      if (annOpen && history.length) {
+        nodes.push(annText("p", "hangout-title",
+          GAL.historyTitle ?? ""));
+        history.forEach((item) =>
+          nodes.push(...itemNodes(item, true)));
+      }
+    }
+    if (annOpen) {
+      if (annCanPost) {
+        nodes.push(annText("p", "hangout-title",
+          GAL.postTitle ?? ""));
+        nodes.push(annForm(null));
+      } else {
+        nodes.push(note(GAL.onlyAdmins ?? ""));
+      }
+    }
+    annPanel.replaceChildren(...nodes);
+  };
+  const annForm = (item) => {
+    const form = document.createElement("form");
+    form.className = "hangout-form";
+    const prefix = item ? `edit-` : "new-";
+    const suffix = item ? `-${item.id}` : "";
+    const title = annField(GAL.nameLabel,
+      `${prefix}title${suffix}`,
+      { required: true, maxLength: GA.titleMax ?? 80,
+        placeholder: GAL.namePlaceholder ?? "" });
+    const body = annField(GAL.bodyLabel,
+      `${prefix}body${suffix}`,
+      { required: true, maxLength: GA.bodyMax ?? 1000,
+        placeholder: GAL.bodyPlaceholder ?? "" }, true);
+    const expiry = annField(GAL.expiryLabel,
+      `${prefix}expiry${suffix}`,
+      { type: "date", min: annToday() });
+    const save = annText("button", "",
+      item ? GAL.saveEdit : GAL.post);
+    save.type = "submit";
+    save.disabled = annBusy;
+    form.append(title.wrap, body.wrap, expiry.wrap, save);
+    if (item) {
+      const cancel = annBtn(GAL.cancelEdit, async () => {
+        annEditingId = null; syncAnnouncements();
+      });
+      form.append(cancel);
+    }
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const values = {
+        p_title: title.input.value.trim(),
+        p_body: body.input.value.trim(),
+        p_expires_on: expiry.input.value || null,
+      };
+      void (async () => {
+        const result = item
+          ? await annAct(
+              RPCS.editMessageGroupAnnouncement,
+              { p_announcement: item.id, ...values },
+              GAL.edited, GAL.editFailed)
+          : await annAct(
+              RPCS.postMessageGroupAnnouncement,
+              { p_conversation_id: currentId, ...values },
+              GAL.posted, GAL.postFailed);
+        if (result) {
+          delete annDrafts[`${prefix}title${suffix}`];
+          delete annDrafts[`${prefix}body${suffix}`];
+          delete annDrafts[`${prefix}expiry${suffix}`];
+          annEditingId = null;
+          syncAnnouncements();
+        }
+      })();
+    });
+    return form;
+  };
+  const loadAnnouncements = async (conversationId,
+      countView) => {
+    const { data, error } = await supabase.rpc(
+      RPCS.myMessageGroupAnnouncements,
+      { p_conversation_id: conversationId,
+        p_count_view: Boolean(countView) });
+    if (currentId !== conversationId) return;
+    if (error || !data || data.enabled === false) {
+      annState = "failed"; annItems = []; annCanPost = false;
+      if (data?.enabled === false) {
+        messageFeatures.groupAnnouncements = false;
+      }
+    } else {
+      annItems = data.announcements ?? [];
+      annCanPost = Boolean(data.canPost);
+      annState = "ready";
+    }
+  };
+  const syncAnnouncements = () => {
+    const on = messageFeatures.groupAnnouncements !== false
+      && planBoardIsGroup();
+    annButton.textContent = GAL.button ?? "";
+    annButton.hidden = !on;
+    annButton.disabled = !currentId || annBusy;
+    if (annFor !== currentId) {
+      annOpen = false; annItems = []; annCanPost = false;
+      annState = "idle"; annDrafts = {}; annNote = "";
+      annEditingId = null; annQuery = "";
+      annSearchRecorded = false;
+      if (on && currentId) {
+        annFor = currentId;
+        annState = "loading";
+        const conversationId = currentId;
+        void loadAnnouncements(conversationId, true)
+          .then(() => {
+            if (currentId === conversationId) {
+              syncAnnouncements();
+            }
+          });
+      } else {
+        annFor = currentId;
+      }
+    }
+    const { active } = splitAnnouncements(
+      annItems, annToday());
+    annPanel.hidden = !on || !currentId
+      || !(annOpen || active.length
+        || annState === "failed");
+    if (!annPanel.hidden) renderAnnouncements();
+  };
+  const refreshAnnouncements = async () => {
+    if (annFor !== currentId || annBusy || !currentId
+        || messageFeatures.groupAnnouncements === false
+        || !planBoardIsGroup()) return;
+    const conversationId = currentId;
+    await loadAnnouncements(conversationId, false);
+    if (currentId === conversationId
+        && annFor === conversationId) syncAnnouncements();
+  };
+  const annAct = async (rpc, args, doneLabel,
+      failedLabel) => {
+    if (!currentId || annBusy) return null;
+    const conversationId = currentId;
+    annBusy = true;
+    syncAnnouncements();
+    const { data, error } = await supabase.rpc(rpc, args);
+    if (currentId !== conversationId) {
+      annBusy = false;
+      return null;
+    }
+    if (error || !data || data.ok === false) {
+      if (data?.enabled === false) {
+        messageFeatures.groupAnnouncements = false;
+      }
+      annNote = failedLabel ?? GAL.failed ?? "";
+      annBusy = false;
+      syncAnnouncements();
+      return null;
+    }
+    annNote = doneLabel ?? "";
+    await loadAnnouncements(conversationId, false);
+    annBusy = false;
+    if (currentId === conversationId) syncAnnouncements();
+    return data;
+  };
+  annButton.addEventListener("click", () => {
+    closeSettingsMenu();
+    annOpen = !annOpen;
+    if (!annOpen) {
+      annQuery = ""; annSearchRecorded = false;
+    }
+    if (annOpen && annState === "idle") annFor = null;
+    syncAnnouncements();
+  });
   photoViewer.querySelector("[data-photo-close]").addEventListener("click", () => photoViewer.close());
   photoViewerPrevious.addEventListener("click", () => showPhotoAt(photoGalleryIndex - 1));
   photoViewerNext.addEventListener("click", () => showPhotoAt(photoGalleryIndex + 1));
@@ -414,27 +3122,51 @@ if (list) {
       const preference = conversationPreferences.get(row.dataset.conversationId) || {};
       const archived = Boolean(preference.is_archived);
       const matchesQuery = !query || `${conversation?.display_name || ""} ${conversation?.username || ""} ${conversation?.group_name || ""} ${(conversation?.member_usernames || []).join(" ")} ${conversation?.last_message || ""}`.toLocaleLowerCase().includes(query);
-      const matchesFilter = filter === "archived" ? archived : filter === "unread" ? !archived && Number(conversation?.unread_count) > 0 : !archived;
+      const folderId = filter.startsWith("folder:") ? filter.slice(7) : "";
+      const matchesFilter = filter === "archived" ? archived : filter === "unread" ? !archived && Number(conversation?.unread_count) > 0 : filter === "pinned" ? !archived && Boolean(preference.is_pinned) : folderId ? !archived && chatInFolder(folderById(folderId), row.dataset.conversationId) : !archived;
       row.hidden = !matchesQuery || !matchesFilter;
     });
     let empty = list.querySelector(".conversation-filter-empty");
     if (!empty && conversations.length) { empty = document.createElement("p"); empty.className = "empty-conversations conversation-filter-empty"; list.append(empty); }
-    if (empty) { empty.hidden = rows.some((row) => !row.hidden); empty.textContent = filter === "archived" ? "No archived conversations." : filter === "unread" ? "No unread conversations." : "No conversations match your search."; }
+    if (empty) { empty.hidden = rows.some((row) => !row.hidden); empty.textContent = filter === "archived" ? "No archived conversations." : filter === "unread" ? "No unread conversations." : filter === "pinned" ? MESSAGES.pinChat.search.empty : filter.startsWith("folder:") ? FOLDERS.labels.empty : "No conversations match your search."; }
   };
   const syncFeatureControls = () => {
     const searchTools = document.querySelector(".conversation-tools");
     if (searchTools) searchTools.hidden = messageFeatures.inboxSearch === false;
+    const pinSearchOn = messageFeatures.pinChatSearch !== false
+      && messageFeatures.pinChat !== false
+      && messageFeatures.inboxSearch !== false;
+    pinnedFilterOption.hidden = !pinSearchOn;
+    if (!pinSearchOn && conversationFilter?.value === "pinned") {
+      conversationFilter.value = "all";
+      applyConversationFilters();
+    }
     if (archiveButton) archiveButton.hidden = messageFeatures.archive === false;
     syncMuteControls();
+    syncPinChatControls();
+    syncCopyChatControls();
+    renderUnreadDigest();
+    renderChatFolders();
     if (groupVoiceButton) groupVoiceButton.hidden = messageFeatures.groupCalls === false;
     if (groupVideoButton) groupVideoButton.hidden = messageFeatures.groupCalls === false;
     if (settingsButton) settingsButton.hidden = messageFeatures.archive === false
-      && messageFeatures.mute === false && messageFeatures.groupCalls === false;
+      && messageFeatures.mute === false && messageFeatures.groupCalls === false
+      && messageFeatures.pinChat === false
+      && messageFeatures.chatFolders === false;
     list.querySelectorAll(".conversation-delete").forEach((button) => { button.hidden = messageFeatures.conversationDeletion === false; });
     const attachLabel = document.querySelector(".attachment-button");
     if (attachLabel) attachLabel.hidden = messageFeatures.attachments === false;
     syncThreadSearchBar();
     syncStarredToggle();
+    syncMediaGallery();
+    syncChatActivity();
+    syncThreadInfo();
+    syncSharedList();
+    syncSharedAlbums();
+    syncPlanBoard();
+    syncAnnouncements();
+    renderSavedReplies();
+    renderScheduled();
     if (newGroupToggle) {
       newGroupToggle.textContent = MESSAGES.groups.labels.newGroup;
       newGroupToggle.hidden = messageFeatures.groups === false;
@@ -446,12 +3178,37 @@ if (list) {
       jamInChatButton.hidden = messageFeatures.jamInChat === false;
       jamInChatButton.disabled = !currentId || jamInChatBusy;
     }
-    if (settingsButton && messageFeatures.jamInChat !== false) {
+    if (exportChatButton) {
+      exportChatButton.textContent = exportChatBusy
+        ? MESSAGES.export.labels.exporting : MESSAGES.export.labels.button;
+      exportChatButton.hidden = messageFeatures.export === false;
+      exportChatButton.disabled = !currentId || exportChatBusy;
+    }
+    syncDisappearingControls();
+    syncChatWallpaperControls();
+    if (settingsButton && (messageFeatures.jamInChat !== false
+        || messageFeatures.export !== false
+        || messageFeatures.disappearing !== false
+        || messageFeatures.chatWallpaper !== false
+        || messageFeatures.pinChat !== false
+        || messageFeatures.chatFolders !== false
+        || messageFeatures.copyChat !== false
+        || messageFeatures.mediaGallery !== false
+        || messageFeatures.chatActivity !== false
+        || messageFeatures.threadInfo !== false
+        || messageFeatures.sharedList !== false
+        || messageFeatures.sharedAlbum !== false
+        || messageFeatures.groupAnnouncements !== false)) {
       settingsButton.hidden = false;
     }
   };
-  conversationSearch?.addEventListener("input", applyConversationFilters);
-  conversationFilter?.addEventListener("change", applyConversationFilters);
+  conversationSearch?.addEventListener("input", () => {
+    applyConversationFilters(); countPinChatSearch();
+  });
+  conversationFilter?.addEventListener("change", () => {
+    pinChatSearchCountedKey = "";
+    applyConversationFilters(); countPinChatSearch();
+  });
   const updateConversationPreference = async (key, value) => {
     const patch = typeof key === "object" && key !== null ? key : { [key]: value };
     if (!currentId || !session) return false;
@@ -463,6 +3220,7 @@ if (list) {
     conversationPreferences.set(currentId, preference);
     archiveButton.textContent = preference.is_archived ? "Unarchive" : "Archive";
     syncMuteControls();
+    syncPinChatControls();
     if (patch.is_archived && conversationFilter?.value !== "archived") {
       saveConversationDraft();
       currentId = ""; body.value = ""; selectedAttachments = []; renderAttachmentChips();
@@ -505,6 +3263,55 @@ if (list) {
     if (event.key === "Escape") closeSettingsMenu();
   });
   archiveButton?.addEventListener("click", () => { closeSettingsMenu(); void updateConversationPreference("is_archived", !conversationPreferences.get(currentId)?.is_archived); });
+  pinChatButton.addEventListener("click", async () => {
+    closeSettingsMenu();
+    const pinned = Boolean(
+      conversationPreferences.get(currentId)?.is_pinned);
+    pinChatButton.disabled = true;
+    const saved = await updateConversationPreference(
+      "is_pinned", !pinned);
+    if (!saved) {
+      status.textContent = MESSAGES.pinChat.labels.failed;
+      syncPinChatControls();
+      return;
+    }
+    status.textContent = pinned
+      ? MESSAGES.pinChat.labels.undone : MESSAGES.pinChat.labels.done;
+    if (!pinned) {
+      // Count-only for Admin; never which chat.
+      try { await supabase.rpc(RPCS.recordMessagePinChat); }
+      catch { /* counter only */ }
+    }
+    await loadConversations(false);
+  });
+  copyChatButton.addEventListener("click", async () => {
+    closeSettingsMenu();
+    const conversation = conversations.find(
+      (item) => item.conversation_id === currentId);
+    if (!conversation || messageFeatures.copyChat === false) return;
+    const text = isGroup(conversation)
+      ? MESSAGES.copyChat.nameOnlyLine.replace(
+          "{name}", conversationLabel(conversation))
+      : conversation.username
+        ? MESSAGES.copyChat.directLine
+            .replace("{name}", conversation.display_name
+              || conversationLabel(conversation))
+            .replace("{username}", conversation.username)
+        : MESSAGES.copyChat.nameOnlyLine.replace(
+            "{name}", conversationLabel(conversation));
+    copyChatButton.disabled = true;
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = MESSAGES.copyChat.labels.copied;
+      // Count only; never which chat or the copied text.
+      void supabase.rpc(RPCS.recordMessageCopyChat)
+        .then(() => {}, () => {});
+    } catch {
+      status.textContent = MESSAGES.copyChat.labels.failed;
+    } finally {
+      copyChatButton.disabled = !currentId;
+    }
+  });
   muteButton?.addEventListener("click", () => {
     closeSettingsMenu();
     if (isEffectivelyMuted(conversationPreferences.get(currentId))) {
@@ -534,6 +3341,36 @@ if (list) {
       muteDurationButtons.push(button);
     }
   }
+  if (exportChatButton) {
+    for (const option of [...MESSAGES.disappearing.options].reverse()) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("role", "menuitem");
+      button.disabled = true;
+      button.addEventListener("click", () => {
+        closeSettingsMenu();
+        void setDisappearingTimer(option);
+      });
+      exportChatButton.before(button);
+      disappearingButtons.push({ button, option });
+    }
+    disappearingButtons.reverse();
+  }
+  if (exportChatButton) {
+    for (const option of [...chatWallpaperOptions()].reverse()) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("role", "menuitem");
+      button.disabled = true;
+      button.addEventListener("click", () => {
+        closeSettingsMenu();
+        void setChatWallpaper(option);
+      });
+      exportChatButton.before(button);
+      chatWallpaperButtons.push({ button, option });
+    }
+    chatWallpaperButtons.reverse();
+  }
   groupVoiceButton?.addEventListener("click", closeSettingsMenu);
   groupVideoButton?.addEventListener("click", closeSettingsMenu);
   olderButton?.addEventListener("click", () => void loadOlderMessages());
@@ -553,9 +3390,20 @@ if (list) {
   };
   const loadGroupMembers = async (conversationId) => {
     if (!conversationId) { groupMembers = []; groupMembersFor = null; return groupMembers; }
-    const { data, error } = await supabase.rpc(RPCS.listGroupMembers, { p_conversation_id: conversationId });
+    const [{ data, error }, stateResult] = await Promise.all([
+      supabase.rpc(RPCS.listGroupMembers, { p_conversation_id: conversationId }),
+      supabase.rpc(RPCS.groupAdminState, { p_conversation_id: conversationId }),
+    ]);
     if (error) { console.error("Group members could not be loaded.", error); return groupMembers; }
-    if (currentId === conversationId) { groupMembers = data || []; groupMembersFor = conversationId; }
+    if (currentId === conversationId) {
+      groupMembers = data || []; groupMembersFor = conversationId;
+      const mine = groupMembers.find((item) => item.user_id === session?.user?.id);
+      groupAdminState = stateResult.error || !stateResult.data
+        ? { description: "", myRole: mine?.role || "member", enabled: messageFeatures.groupAdmins !== false }
+        : { description: stateResult.data.description || "",
+            myRole: stateResult.data.myRole || mine?.role || "member",
+            enabled: stateResult.data.enabled !== false };
+    }
     return data || [];
   };
   const groupStatus = (text) => { status.textContent = text; };
@@ -565,9 +3413,24 @@ if (list) {
     groupMembersBar.hidden = !groupPanelOpen || !isGroup(conversation);
     if (groupMembersBar.hidden) { groupMembersBar.replaceChildren(); return; }
     const labels = MESSAGES.groups.labels;
+    const roleLabels = MESSAGES.groups.roles.labels;
+    const rolesOn = messageFeatures.groupAdmins !== false && groupAdminState.enabled !== false;
+    const myRole = groupAdminState.myRole || (conversation.is_creator ? "creator" : "member");
+    const canManage = conversation.is_creator || (rolesOn && myRole === "admin");
     const title = document.createElement("span");
     title.className = "pinned-bar-label";
-    title.textContent = `${labels.members} · ${labels.memberCount.replace("{count}", String(groupMembers.length))}`;
+    title.textContent = `${labels.members} \u00b7 ${labels.memberCount.replace("{count}", String(groupMembers.length))}`;
+    const descriptionRow = [];
+    if (rolesOn && groupAdminState.description) {
+      const item = document.createElement("span");
+      item.className = "pinned-item";
+      const name = document.createElement("strong");
+      name.textContent = roleLabels.description;
+      const meta = document.createElement("span");
+      meta.textContent = groupAdminState.description;
+      item.append(name, meta);
+      descriptionRow.push(item);
+    }
     const rows = groupMembers.map((member) => {
       const item = document.createElement("span");
       item.className = "pinned-item";
@@ -575,9 +3438,37 @@ if (list) {
       name.textContent = member.user_id === session.user.id ? `${labels.you} (@${member.username})` : `@${member.username}`;
       const meta = document.createElement("span");
       const online = isPresenceOnline(presenceCache.get(member.user_id));
-      meta.textContent = [member.role === "creator" ? labels.creator : "", online ? labels.online : labels.offline].filter(Boolean).join(" · ");
+      const roleText = rolesOn
+        ? (roleLabels[member.role] || roleLabels.member)
+        : (member.role === "creator" ? labels.creator : "");
+      meta.textContent = [roleText, online ? labels.online : labels.offline].filter(Boolean).join(" \u00b7 ");
       item.append(name, meta);
-      if (conversation.is_creator && member.user_id !== session.user.id) {
+      if (rolesOn && conversation.is_creator && member.role !== "creator"
+          && messageFeatures.groups !== false) {
+        const roleButton = document.createElement("button");
+        roleButton.type = "button"; roleButton.className = "pinned-unpin";
+        const nextRole = member.role === "admin" ? "member" : "admin";
+        roleButton.textContent = nextRole === "admin" ? roleLabels.makeAdmin : roleLabels.removeAdmin;
+        roleButton.addEventListener("click", async () => {
+          roleButton.disabled = true;
+          const { data, error } = await supabase.rpc(RPCS.setGroupMemberRole,
+            { p_conversation_id: currentId, p_user_id: member.user_id, p_role: nextRole });
+          if (error || data?.status !== "updated") {
+            roleButton.disabled = false;
+            groupStatus(data?.status === "disabled" ? labels.off : roleLabels.roleFailed);
+            return;
+          }
+          groupStatus(roleLabels.roleChanged
+            .replace("{name}", `@${member.username}`)
+            .replace("{role}", roleLabels[nextRole]));
+          await loadGroupMembers(currentId); renderGroupPanel();
+        });
+        item.append(roleButton);
+      }
+      const canRemove = canManage && member.user_id !== session.user.id
+        && member.role !== "creator"
+        && (conversation.is_creator || member.role === "member");
+      if (canRemove) {
         const remove = document.createElement("button");
         remove.type = "button"; remove.className = "pinned-unpin";
         remove.textContent = labels.remove;
@@ -594,7 +3485,7 @@ if (list) {
       return item;
     });
     const controls = [];
-    if (conversation.is_creator && messageFeatures.groups !== false) {
+    if (canManage && messageFeatures.groups !== false) {
       const addInput = document.createElement("input");
       addInput.type = "text"; addInput.placeholder = labels.addPlaceholder;
       addInput.setAttribute("aria-label", labels.addPlaceholder);
@@ -635,8 +3526,36 @@ if (list) {
       const addRow = document.createElement("span"); addRow.className = "pinned-item"; addRow.append(addInput, add);
       const renameRow = document.createElement("span"); renameRow.className = "pinned-item"; renameRow.append(renameInput, rename);
       controls.push(addRow, renameRow);
+      if (rolesOn) {
+        const descriptionInput = document.createElement("input");
+        descriptionInput.type = "text";
+        descriptionInput.value = groupAdminState.description || "";
+        descriptionInput.maxLength = MESSAGES.groups.roles.descriptionMaxLength;
+        descriptionInput.placeholder = roleLabels.descriptionPlaceholder;
+        descriptionInput.setAttribute("aria-label", roleLabels.description);
+        const saveDescription = document.createElement("button");
+        saveDescription.type = "button"; saveDescription.className = "pinned-jump";
+        saveDescription.textContent = roleLabels.saveDescription;
+        saveDescription.addEventListener("click", async () => {
+          saveDescription.disabled = true;
+          const { data, error } = await supabase.rpc(RPCS.setGroupDescription,
+            { p_conversation_id: currentId, p_description: descriptionInput.value.trim() });
+          saveDescription.disabled = false;
+          if (error || data?.status !== "saved") {
+            groupStatus(data?.status === "disabled" ? labels.off : roleLabels.descriptionFailed);
+            return;
+          }
+          groupStatus(descriptionInput.value.trim()
+            ? roleLabels.descriptionSaved : roleLabels.descriptionCleared);
+          await loadGroupMembers(currentId); renderGroupPanel();
+        });
+        const descriptionRowEl = document.createElement("span");
+        descriptionRowEl.className = "pinned-item";
+        descriptionRowEl.append(descriptionInput, saveDescription);
+        controls.push(descriptionRowEl);
+      }
     }
-    groupMembersBar.replaceChildren(title, ...rows, ...controls);
+    groupMembersBar.replaceChildren(title, ...descriptionRow, ...rows, ...controls);
   };
   const leaveCurrentGroup = async () => {
     const conversation = currentConversation();
@@ -662,6 +3581,94 @@ if (list) {
     renderGroupPanel();
   });
   groupLeaveButton?.addEventListener("click", () => { closeSettingsMenu(); void leaveCurrentGroup(); });
+  // Chat export (MESSAGES.export): download this conversation as
+  // plain text, oldest first, same retention window as the thread.
+  // Rows come through the same participant-only read as the thread;
+  // the count RPC re-checks membership and the Admin toggle before
+  // the file is made. Attachments are named, never included.
+  exportChatButton?.addEventListener("click", async () => {
+    closeSettingsMenu();
+    const labels = MESSAGES.export.labels;
+    if (!currentId || exportChatBusy) return;
+    if (messageFeatures.export === false) { status.textContent = labels.off; return; }
+    const conversationId = currentId;
+    const conversation = conversations.find(
+      (item) => item.conversation_id === conversationId);
+    if (!conversation) return;
+    exportChatBusy = true;
+    syncFeatureControls();
+    status.textContent = labels.exporting;
+    try {
+      if (isGroup(conversation) && groupMembersFor !== conversationId) {
+        await loadGroupMembers(conversationId);
+      }
+      const cutoff = new Date(
+        Date.now() - messageRetentionDays * 86400000).toISOString();
+      const { data: rows, error } = await fetchAllRows((from, to) => supabase
+        .from(TABLES.directMessages)
+        .select("id,sender_id,body,created_at,deleted_at,attachment_name")
+        .eq("conversation_id", conversationId)
+        .gte("created_at", cutoff)
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to));
+      if (error) throw error;
+      if (!rows?.length) { status.textContent = labels.empty; return; }
+      const recorded = await supabase.rpc(RPCS.recordMessageExport,
+        { p_conversation_id: conversationId });
+      if (recorded.error) throw recorded.error;
+      const when = (value) => new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata", day: "numeric", month: "short",
+        year: "numeric", hour: "numeric", minute: "2-digit",
+      }).format(new Date(value));
+      const sender = (row) => {
+        if (row.sender_id === session.user.id) return labels.you;
+        if (isGroup(conversation)) {
+          const member = groupMembers.find(
+            (item) => item.user_id === row.sender_id);
+          return member?.username ? `@${member.username}` : labels.unknownSender;
+        }
+        return identityLabel(conversation);
+      };
+      const name = conversationLabel(conversation);
+      const lines = [
+        labels.header.replace("{name}", name),
+        labels.exportedLine.replace("{when}", when(new Date())),
+        "",
+        ...rows.map((row) => {
+          const parts = [];
+          const text = row.deleted_at ? labels.deleted : (row.body || "").trim();
+          if (text && text !== row.attachment_name) parts.push(text);
+          if (!row.deleted_at && row.attachment_name) {
+            parts.push(labels.attachment.replace("{name}", row.attachment_name));
+          }
+          return labels.line
+            .replace("{when}", when(row.created_at))
+            .replace("{sender}", sender(row))
+            .replace("{text}", parts.join(" ") || labels.deleted);
+        }),
+      ];
+      const blob = new Blob([`${lines.join("\n")}\n`],
+        { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = labels.fileName.replace("{name}",
+        name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+        || "chat");
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      status.textContent = rows.length === 1 ? labels.doneOne
+        : labels.done.replace("{count}", String(rows.length));
+    } catch {
+      status.textContent = labels.failed;
+    } finally {
+      exportChatBusy = false;
+      syncFeatureControls();
+    }
+  });
   // Jam in chat (MESSAGES.jamInChat): the server creates/reuses the
   // host's one Jam room and posts the Join Jam message in this chat;
   // the reply status is shown honestly (created / already hosting /
@@ -921,13 +3928,19 @@ if (list) {
     if (error) { status.textContent = `Messages are unavailable: ${error.message}`; return; }
     conversations = data ?? [];
     const [preferenceResult, statuses] = await Promise.all([
-      fetchAllRows((from, to) => supabase.from(TABLES.directConversationPreferences).select("conversation_id,is_archived,is_muted,muted_until").eq("user_id", session.user.id).range(from, to)),
+      fetchAllRows((from, to) => supabase.from(TABLES.directConversationPreferences).select("conversation_id,is_archived,is_muted,muted_until,chat_wallpaper,is_pinned").eq("user_id", session.user.id).range(from, to)),
       fetchProfileStatuses(supabase, conversations.filter((item) => !isGroup(item)).map((item) => item.peer_id)),
     ]);
     peerStatuses = statuses;
     if (!preferenceResult.error) conversationPreferences = new Map((preferenceResult.data || []).map((item) => [item.conversation_id, item]));
+    syncChatWallpaperControls();
+    void loadChatFolders();
     list.replaceChildren();
-    conversations.forEach((conversation) => {
+    // Pinned chats first; the list order is otherwise unchanged.
+    const orderedConversations = [...conversations].sort((a, b) =>
+      Number(Boolean(conversationPreferences.get(b.conversation_id)?.is_pinned))
+      - Number(Boolean(conversationPreferences.get(a.conversation_id)?.is_pinned)));
+    orderedConversations.forEach((conversation) => {
       const row = document.createElement("div"); row.className = "conversation-item";
       row.dataset.conversationId = conversation.conversation_id;
       row.setAttribute("aria-current", String(conversation.conversation_id === currentId));
@@ -995,7 +4008,9 @@ if (list) {
         }
         await loadConversations();
       });
-      const name = document.createElement("strong"); name.textContent = displayName;
+      const name = document.createElement("strong");
+      name.textContent = conversationPreferences.get(conversation.conversation_id)?.is_pinned
+        ? `${displayName} \u00b7 ${MESSAGES.pinChat.labels.pinned}` : displayName;
       const presenceStatus = document.createElement("span");
       presenceStatus.className = "presence-status is-offline";
       presenceStatus.dataset.peerId = conversation.peer_id || "";
@@ -1039,6 +4054,8 @@ if (list) {
         archiveButton.disabled = false; if (settingsButton) settingsButton.disabled = false;
         archiveButton.textContent = preference.is_archived ? "Unarchive" : "Archive";
         syncMuteControls();
+        syncPinChatControls();
+        renderChatFolders();
         setTypingConversation(currentId);
         messageCalls?.setConversation(conversation);
         history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`);
@@ -1056,6 +4073,7 @@ if (list) {
     });
     if (!conversations.length) { const p = document.createElement("p"); p.className = "empty-conversations"; p.textContent = "No conversations yet. Find someone by username to start one."; list.append(p); }
     applyConversationFilters();
+    renderUnreadDigest();
     repaintPresence();
     if (currentId && !conversations.some((c) => c.conversation_id === currentId)) currentId = "";
     syncGroupControls();
@@ -1063,6 +4081,8 @@ if (list) {
     archiveButton.disabled = !currentId; if (settingsButton) settingsButton.disabled = !currentId;
     archiveButton.textContent = activePreference.is_archived ? "Unarchive" : "Archive";
     syncMuteControls();
+    syncPinChatControls();
+    renderChatFolders();
     setTypingConversation(currentId);
     messageCalls?.setConversation(conversations.find((item) => item.conversation_id === currentId) || null);
     syncMobileView();
@@ -1211,6 +4231,20 @@ if (list) {
     bubble.classList.add("is-pinned-flash");
     window.setTimeout(() => bubble.classList.remove("is-pinned-flash"), MESSAGES.pinnedFlashMs);
   };
+  // Copy pinned (MESSAGES.copyPinned): pinned texts with
+  // sender labels as plain text, clipboard only, count-only
+  // recording clamped server-side to the real pin count.
+  const CP = MESSAGES.copyPinned ?? {};
+  function buildCopyPinnedText(pins, cfg, labelFor) {
+    const lines = (pins ?? [])
+      .filter((pin) => pin?.message?.body)
+      .map((pin) => (cfg.line ?? "{sender}: {text}")
+        .replace("{sender}", labelFor(pin.message.sender_id))
+        .replace("{text}", pin.message.body));
+    return lines.length
+      ? [cfg.heading ?? "", ...lines].filter(Boolean).join("\n")
+      : "";
+  }
   const renderPinnedBar = () => {
     syncPinButtons();
     if (!pinnedBar) return;
@@ -1219,7 +4253,33 @@ if (list) {
     const label = document.createElement("span");
     label.className = "pinned-bar-label";
     label.textContent = MESSAGES.labels.pinned;
-    pinnedBar.replaceChildren(label, ...pinnedMessages.map((pin) => {
+    const copyPinnedButton = document.createElement("button");
+    copyPinnedButton.type = "button";
+    copyPinnedButton.className = "pinned-jump";
+    copyPinnedButton.textContent = CP.label ?? "";
+    copyPinnedButton.hidden = messageFeatures.copyPinned === false;
+    copyPinnedButton.addEventListener("click", async () => {
+      const conversationId = currentId;
+      const text = buildCopyPinnedText(
+        pinnedMessages, CP, memberLabel);
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        copyPinnedButton.textContent = CP.failedLabel ?? "";
+        return;
+      }
+      copyPinnedButton.textContent = CP.copiedLabel ?? "";
+      setTimeout(() => {
+        copyPinnedButton.textContent = CP.label ?? "";
+      }, Number(CP.feedbackMs) || 2500);
+      void supabase.rpc(RPCS.recordMessageCopyPinned, {
+        p_conversation_id: conversationId,
+        p_count: pinnedMessages.length,
+      }).then(() => {}, () => {});
+    });
+    pinnedBar.replaceChildren(label, copyPinnedButton,
+      ...pinnedMessages.map((pin) => {
       const item = document.createElement("span");
       item.className = "pinned-item";
       const jump = document.createElement("button");
@@ -1351,6 +4411,285 @@ if (list) {
   if (starredToggle) starredToggle.addEventListener("click", () => {
     starredOpen = !starredOpen;
     renderStarredList();
+  });
+
+  // Saved replies (MESSAGES.savedReplies): own templates only,
+  // plain-text rows above the composer; tapping one inserts its
+  // text into the composer at the cursor and never sends it.
+  const syncSavedRepliesToggle = () => {
+    if (!savedRepliesToggle) return;
+    savedRepliesToggle.textContent = MESSAGES.savedReplies.labels.toggle;
+    savedRepliesToggle.hidden = !currentId
+      || (messageFeatures.savedReplies === false && !savedReplies.length);
+    savedRepliesToggle.setAttribute("aria-expanded",
+      String(savedRepliesOpen && !savedRepliesToggle.hidden));
+    if (savedRepliesPanel) {
+      savedRepliesPanel.hidden = !savedRepliesOpen || savedRepliesToggle.hidden;
+    }
+  };
+  const insertSavedReply = (reply) => {
+    if (messageFeatures.savedReplies === false || body.disabled) return;
+    const start = body.selectionStart ?? body.value.length;
+    const end = body.selectionEnd ?? start;
+    const room = Math.max(0, MESSAGES.editMaxLength
+      - (body.value.length - (end - start)));
+    const text = reply.body.slice(0, room);
+    if (!text) return;
+    body.value = body.value.slice(0, start) + text + body.value.slice(end);
+    body.focus();
+    body.setSelectionRange(start + text.length, start + text.length);
+    resizeComposer();
+    updateComposerState();
+    saveConversationDraft();
+    void supabase.rpc(RPCS.recordMessageSavedReplyUse, { p_id: reply.id });
+  };
+  const renderSavedReplies = () => {
+    syncSavedRepliesToggle();
+    if (!savedRepliesPanel || savedRepliesPanel.hidden) return;
+    const labels = MESSAGES.savedReplies.labels;
+    const hint = document.createElement("span");
+    hint.className = "starred-empty";
+    hint.textContent = messageFeatures.savedReplies === false
+      ? labels.off : labels.hint;
+    const rows = savedReplies.map((reply) => {
+      const item = document.createElement("span");
+      item.className = "pinned-item";
+      const insert = document.createElement("button");
+      insert.type = "button";
+      insert.className = "pinned-jump";
+      insert.disabled = messageFeatures.savedReplies === false;
+      const text = document.createElement("span");
+      text.textContent = reply.body;
+      insert.append(text);
+      insert.addEventListener("click", () => insertSavedReply(reply));
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "pinned-unpin";
+      remove.textContent = "\u00d7";
+      remove.title = labels.delete;
+      remove.setAttribute("aria-label", labels.delete);
+      remove.addEventListener("click", async () => {
+        if (savedReplyBusy) return;
+        savedReplyBusy = true;
+        const { error } = await supabase.rpc(
+          RPCS.deleteMessageSavedReply, { p_id: reply.id });
+        savedReplyBusy = false;
+        if (error) { status.textContent = labels.deleteFailed; return; }
+        savedReplies = savedReplies.filter((row) => row.id !== reply.id);
+        renderSavedReplies();
+      });
+      item.append(insert, remove);
+      return item;
+    });
+    const children = [hint];
+    if (!rows.length) {
+      const empty = document.createElement("p");
+      empty.className = "starred-empty";
+      empty.textContent = labels.empty;
+      children.push(empty);
+    } else children.push(...rows);
+    if (messageFeatures.savedReplies !== false) {
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = labels.placeholder;
+      input.maxLength = MESSAGES.savedReplies.maxLength;
+      input.setAttribute("aria-label", labels.placeholder);
+      const add = document.createElement("button");
+      add.type = "button";
+      add.className = "pinned-jump";
+      add.textContent = labels.add;
+      const save = async () => {
+        if (savedReplyBusy) return;
+        const text = input.value.trim();
+        if (!text) { status.textContent = labels.enterText; return; }
+        if (text.length > MESSAGES.savedReplies.maxLength) {
+          status.textContent = labels.tooLong.replace(
+            "{max}", String(MESSAGES.savedReplies.maxLength));
+          return;
+        }
+        savedReplyBusy = true;
+        add.disabled = true;
+        add.textContent = labels.adding;
+        const { data, error } = await supabase.rpc(
+          RPCS.saveMessageSavedReply, { p_body: text });
+        savedReplyBusy = false;
+        if (error || !data?.id) {
+          status.textContent = labels.failed;
+          renderSavedReplies();
+          return;
+        }
+        savedReplies = [...savedReplies, data];
+        renderSavedReplies();
+      };
+      add.addEventListener("click", () => void save());
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") { event.preventDefault(); void save(); }
+      });
+      children.push(input, add);
+    }
+    savedRepliesPanel.replaceChildren(...children);
+  };
+  const loadSavedReplies = async () => {
+    if (!session) return;
+    const { data, error } = await supabase.rpc(RPCS.myMessageSavedReplies);
+    if (error) { console.error("Saved replies could not be loaded.", error); return; }
+    savedReplies = Array.isArray(data?.replies) ? data.replies : [];
+    renderSavedReplies();
+  };
+  if (savedRepliesToggle) savedRepliesToggle.addEventListener("click", () => {
+    savedRepliesOpen = !savedRepliesOpen;
+    renderSavedReplies();
+  });
+
+  // Scheduled messages (MESSAGES.scheduled): schedule the text in
+  // the composer for a future date/time, list your own pending
+  // ones and cancel them. Only you see them until they send.
+  const scheduledWhen = (value) => new Date(value)
+    .toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  const renderScheduled = () => {
+    const labels = MESSAGES.scheduled.labels;
+    const off = messageFeatures.scheduled === false;
+    scheduledToggle.textContent = scheduledMessages.length
+      ? labels.toggleCount.replace("{count}", String(scheduledMessages.length))
+      : labels.toggle;
+    // Off still shows the list while any are waiting, so they can
+    // be seen and cancelled; new scheduling is hidden then.
+    scheduledToggle.hidden = off && !scheduledMessages.length;
+    scheduledToggle.setAttribute("aria-expanded",
+      String(scheduledOpen && !scheduledToggle.hidden));
+    scheduledPanel.hidden = !scheduledOpen || scheduledToggle.hidden;
+    if (scheduledPanel.hidden) return;
+    const hint = document.createElement("span");
+    hint.className = "starred-empty";
+    hint.textContent = off ? labels.off : labels.hint;
+    const children = [hint];
+    if (!off) {
+      const when = document.createElement("input");
+      when.type = "datetime-local";
+      when.setAttribute("aria-label", labels.whenLabel);
+      const soonest = new Date(Date.now() + 60 * 1000);
+      when.min = new Date(soonest.getTime()
+        - soonest.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      const schedule = document.createElement("button");
+      schedule.type = "button";
+      schedule.className = "pinned-jump";
+      schedule.textContent = scheduledBusy ? labels.scheduling : labels.schedule;
+      schedule.disabled = scheduledBusy || !currentId;
+      schedule.addEventListener("click", async () => {
+        if (scheduledBusy || !currentId) return;
+        const text = body.value.trim();
+        if (!text) { status.textContent = labels.enterText; body.focus(); return; }
+        const sendAt = when.value ? new Date(when.value) : null;
+        if (!sendAt || Number.isNaN(sendAt.getTime())
+            || sendAt.getTime() <= Date.now()) {
+          status.textContent = labels.pickTime; when.focus(); return;
+        }
+        if (sendAt.getTime() > Date.now()
+            + MESSAGES.scheduled.maxDaysAhead * 24 * 60 * 60 * 1000) {
+          status.textContent = labels.tooFar.replace(
+            "{days}", String(MESSAGES.scheduled.maxDaysAhead));
+          when.focus(); return;
+        }
+        scheduledBusy = true;
+        renderScheduled();
+        const { data, error } = await supabase.rpc(
+          RPCS.scheduleDirectMessage,
+          { p_conversation_id: currentId, p_body: text,
+            p_send_at: sendAt.toISOString() });
+        scheduledBusy = false;
+        if (error || data?.status !== "scheduled") {
+          status.textContent = data?.status === "disabled"
+            ? labels.off : labels.failed;
+          renderScheduled();
+          return;
+        }
+        scheduledMessages = [...scheduledMessages, {
+          id: data.id, conversationId: data.conversationId,
+          body: data.body, sendAt: data.sendAt,
+        }].sort((a, b) => Date.parse(a.sendAt) - Date.parse(b.sendAt));
+        body.value = "";
+        resizeComposer();
+        discardConversationDraft(currentId);
+        updateComposerState();
+        status.textContent = labels.done
+          .replace("{when}", scheduledWhen(data.sendAt));
+        renderScheduled();
+      });
+      children.push(when, schedule);
+    }
+    if (!scheduledMessages.length) {
+      const empty = document.createElement("p");
+      empty.className = "starred-empty";
+      empty.textContent = labels.empty;
+      children.push(empty);
+    }
+    for (const item of scheduledMessages) {
+      const row = document.createElement("span");
+      row.className = "pinned-item";
+      const text = document.createElement("span");
+      const chat = conversations.find(
+        (entry) => entry.conversation_id === item.conversationId);
+      text.textContent = `${item.body} \u00b7 ${scheduledWhen(item.sendAt)}`
+        + (chat ? ` \u00b7 ${labels.toChat.replace("{name}", identityLabel(chat))}` : "");
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "pinned-jump";
+      cancel.textContent = labels.cancel;
+      cancel.disabled = scheduledBusy;
+      cancel.addEventListener("click", async () => {
+        if (scheduledBusy) return;
+        scheduledBusy = true;
+        const { data, error } = await supabase.rpc(
+          RPCS.cancelScheduledDirectMessage, { p_id: item.id });
+        scheduledBusy = false;
+        if (error || data?.status !== "cancelled") {
+          status.textContent = labels.cancelFailed;
+          renderScheduled();
+          return;
+        }
+        scheduledMessages = scheduledMessages
+          .filter((entry) => entry.id !== item.id);
+        status.textContent = labels.cancelled;
+        renderScheduled();
+      });
+      row.append(text, cancel);
+      children.push(row);
+    }
+    scheduledPanel.replaceChildren(...children);
+  };
+  const loadScheduled = async () => {
+    if (!session) return;
+    const { data, error } = await supabase.rpc(
+      RPCS.myScheduledDirectMessages);
+    if (error) { console.error("Scheduled messages could not be loaded.", error); return; }
+    scheduledMessages = Array.isArray(data?.messages) ? data.messages : [];
+    renderScheduled();
+  };
+  // Sends whatever is due; the server claims rows so another open
+  // tab/device cannot send the same message twice. nav.js runs
+  // the same check on every page while the site is open.
+  const sendDueScheduled = async () => {
+    if (!session || scheduledSendBusy) return;
+    if (!scheduledMessages.some(
+      (item) => Date.parse(item.sendAt) <= Date.now())) return;
+    scheduledSendBusy = true;
+    const { data, error } = await supabase.rpc(
+      RPCS.sendDueScheduledDirectMessages);
+    scheduledSendBusy = false;
+    if (error) return;
+    const sent = Array.isArray(data?.sent) ? data.sent : [];
+    if (sent.length || data?.failed) await loadScheduled();
+    if (!sent.length) return;
+    for (const item of sent)
+      void sendPushEvent(supabase, { action: "message", messageId: item.messageId });
+    status.textContent = MESSAGES.scheduled.labels.sent;
+    void loadConversations(false);
+    if (sent.some((item) => item.conversationId === currentId))
+      void renderThread();
+  };
+  scheduledToggle.addEventListener("click", () => {
+    scheduledOpen = !scheduledOpen;
+    renderScheduled();
   });
   const syncThreadSearchBar = () => {
     if (!threadSearchBar) return;
@@ -1618,6 +4957,79 @@ if (list) {
             ? MESSAGES.jamInChat.labels.openOwn
             : MESSAGES.jamInChat.labels.join;
         article.append(join);
+      }
+    }
+    // Link preview cards (MESSAGES.linkPreview): plain-text
+    // host + readable path under the message, on-device only,
+    // nothing fetched. Jam room links already get Join above.
+    if (!message.deleted_at && messageFeatures.linkPreview !== false) {
+      const lp = MESSAGES.linkPreview ?? {};
+      const rawUrls = String(message.body || "")
+        .match(/https?:\/\/[^\s<>"']+/gi) ?? [];
+      const seen = new Set();
+      let shown = 0;
+      for (const raw of rawUrls) {
+        if (shown >= (lp.maxPerMessage ?? 3)) break;
+        const cleaned = raw.replace(/[),.!?;:]+$/, "");
+        let url;
+        try { url = new URL(cleaned); } catch { continue; }
+        if (!["http:", "https:"].includes(url.protocol)
+            || !url.hostname.includes(".")) continue;
+        if (url.pathname === "/listen" && url.searchParams.has("room")) continue;
+        if (seen.has(url.href)) continue;
+        seen.add(url.href);
+        shown += 1;
+        const card = document.createElement("a");
+        card.className = "pinned-jump";
+        card.href = url.href;
+        card.target = "_blank";
+        card.rel = "noopener noreferrer";
+        const host = document.createElement("strong");
+        host.textContent = url.hostname.replace(/^www\./, "");
+        const path = document.createElement("span");
+        let readable = "";
+        try { readable = decodeURIComponent(url.pathname); } catch { readable = url.pathname; }
+        readable = readable.replace(/^\/+|\/+$/g, "").replace(/[-_/]+/g, " ").trim();
+        path.textContent = readable
+          ? `${readable} \u00b7 ${lp.labels?.open ?? ""}`
+          : (lp.labels?.open ?? "");
+        card.append(host, path);
+        card.addEventListener("click", () => {
+          void supabase.rpc(RPCS.recordMessageLinkPreview, { p_kind: "open" });
+        });
+        article.append(card);
+        // Copy link (MESSAGES.linkPreview.copy): plain text under
+        // the card; copies on the device, link never sent anywhere,
+        // only a successful copy is counted.
+        if (messageFeatures.linkCopy !== false) {
+          const copyCfg = lp.copy ?? {};
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "pinned-jump";
+          const copyText = document.createElement("strong");
+          copyText.textContent = copyCfg.labels?.copy ?? "";
+          copyBtn.append(copyText);
+          let copyTimer = null;
+          copyBtn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(url.href);
+              copyText.textContent = copyCfg.labels?.copied ?? "";
+              void supabase.rpc(RPCS.recordMessageLinkCopy);
+            } catch {
+              copyText.textContent = copyCfg.labels?.failed ?? "";
+            }
+            clearTimeout(copyTimer);
+            copyTimer = setTimeout(() => {
+              copyText.textContent = copyCfg.labels?.copy ?? "";
+            }, copyCfg.feedbackMs ?? 1600);
+          });
+          article.append(copyBtn);
+        }
+        const shownKey = `${message.id ?? "pending"}:${url.href}`;
+        if (message.id !== undefined && !linkPreviewShownKeys.has(shownKey)) {
+          linkPreviewShownKeys.add(shownKey);
+          void supabase.rpc(RPCS.recordMessageLinkPreview, { p_kind: "shown" });
+        }
       }
     }
     const messageAttachments = message.attachments?.length
@@ -2106,6 +5518,12 @@ if (list) {
       renderPinnedBar();
       clearThreadSearch();
       syncThreadSearchBar();
+      syncMediaGallery();
+      syncSharedList();
+      syncSharedAlbums();
+      syncPlanBoard();
+      syncAnnouncements();
+      syncSavedRepliesToggle();
       thread.replaceChildren();
       const emptyState = document.createElement("div"); emptyState.className = "empty-thread-state";
       const marker = document.createElement("span"); marker.className = "empty-thread-marker"; marker.setAttribute("aria-hidden", "true"); marker.textContent = "✦";
@@ -2127,11 +5545,17 @@ if (list) {
     const isSameConversation = renderedConversationId === conversationId;
     if (!isSameConversation) clearThreadSearch();
     syncThreadSearchBar();
+    syncMediaGallery();
+    syncSharedList();
+    syncSharedAlbums();
+    syncPlanBoard();
+    syncAnnouncements();
+    syncSavedRepliesToggle();
     const wasAtBottom = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 48;
     const cutoff = new Date(Date.now() - messageRetentionDays * 86400000).toISOString();
     const [messagesResult, conversationResult, callsResult] = await Promise.all([
-      supabase.from(TABLES.directMessages).select("id,sender_id,body,created_at,edited_at,deleted_at,reply_to_id,attachment_path,attachment_name,attachment_type,attachment_size").eq("conversation_id", conversationId).gte("created_at", cutoff).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(messagePageSize),
-      supabase.from(TABLES.directConversations).select("user_one,user_two,last_read_one_at,last_read_two_at").eq("id", conversationId).maybeSingle(),
+      supabase.from(TABLES.directMessages).select("id,sender_id,body,created_at,edited_at,deleted_at,reply_to_id,attachment_path,attachment_name,attachment_type,attachment_size,expires_at").eq("conversation_id", conversationId).gte("created_at", cutoff).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(messagePageSize),
+      supabase.from(TABLES.directConversations).select("user_one,user_two,last_read_one_at,last_read_two_at,disappearing_seconds").eq("id", conversationId).maybeSingle(),
       messageFeatures.callLog === false
         ? Promise.resolve({ data: [], error: null })
         : fetchAllRows((from, to) => supabase.from(TABLES.directCalls)
@@ -2154,7 +5578,22 @@ if (list) {
     else { groupMembers = []; groupMembersFor = null; }
     if (groupPanelOpen) renderGroupPanel();
     if (currentId !== conversationId) return;
-    const messageRows = messagesResult.data ?? [];
+    disappearingSeconds = conversationResult.data?.disappearing_seconds ?? null;
+    disappearingFor = conversationId;
+    syncDisappearingControls();
+    // Expired rows are already unreadable server-side; drop any that
+    // expired in flight and re-render when the next one is due, so
+    // an open chat disappears them on time without a reload.
+    const messageRows = (messagesResult.data ?? []).filter((row) =>
+      !row.expires_at || Date.parse(row.expires_at) > Date.now());
+    if (disappearingExpiryTimer) clearTimeout(disappearingExpiryTimer);
+    const nextExpiry = Math.min(...messageRows
+      .map((row) => Date.parse(row.expires_at)).filter(Number.isFinite));
+    if (Number.isFinite(nextExpiry)) {
+      disappearingExpiryTimer = setTimeout(() => {
+        if (currentId === conversationId) void renderThread();
+      }, Math.min(Math.max(nextExpiry - Date.now(), 0) + 250, 2147483647));
+    }
     await Promise.all([loadMessageAttachments(messageRows), loadReplyContexts(messageRows),
       loadMessageReactions(messageRows), loadPinnedMessages(conversationId)]);
     if (currentId !== conversationId) return;
@@ -2285,7 +5724,7 @@ if (list) {
   if (!session) {
     status.textContent = "Loading…"; // nav guard handles signed-out -> /signin
   } else {
-    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageMuteDurationsEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled, SITE_SETTING_KEYS.privateMessageReactionsEnabled, SITE_SETTING_KEYS.privateMessagePinnedEnabled, SITE_SETTING_KEYS.privateMessageThreadSearchEnabled, SITE_SETTING_KEYS.privateMessageStarredEnabled, SITE_SETTING_KEYS.privateMessageForwardEnabled, SITE_SETTING_KEYS.privateMessageGroupsEnabled, SITE_SETTING_KEYS.privateMessageDraftsEnabled, SITE_SETTING_KEYS.jamInChatEnabled]);
+    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageMuteDurationsEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled, SITE_SETTING_KEYS.privateMessageReactionsEnabled, SITE_SETTING_KEYS.privateMessagePinnedEnabled, SITE_SETTING_KEYS.privateMessageThreadSearchEnabled, SITE_SETTING_KEYS.privateMessageMediaGalleryEnabled, SITE_SETTING_KEYS.privateMessageMediaGalleryFilterEnabled, SITE_SETTING_KEYS.privateMessageStarredEnabled, SITE_SETTING_KEYS.privateMessageForwardEnabled, SITE_SETTING_KEYS.privateMessageGroupsEnabled, SITE_SETTING_KEYS.privateMessageGroupAdminsEnabled, SITE_SETTING_KEYS.privateMessageDraftsEnabled, SITE_SETTING_KEYS.privateMessageSavedRepliesEnabled, SITE_SETTING_KEYS.privateMessageExportEnabled, SITE_SETTING_KEYS.privateMessageDisappearingEnabled, SITE_SETTING_KEYS.privateMessageChatWallpaperEnabled, SITE_SETTING_KEYS.privateMessageLinkPreviewEnabled, SITE_SETTING_KEYS.privateMessageLinkCopyEnabled, SITE_SETTING_KEYS.privateMessagePinChatEnabled, SITE_SETTING_KEYS.privateMessagePinChatSearchEnabled, SITE_SETTING_KEYS.privateMessageChatFoldersEnabled, SITE_SETTING_KEYS.privateMessageScheduledEnabled, SITE_SETTING_KEYS.privateMessageCopyChatEnabled, SITE_SETTING_KEYS.privateMessageUnreadDigestEnabled, SITE_SETTING_KEYS.privateMessageChatActivityEnabled, SITE_SETTING_KEYS.privateMessageChatActivityCopyEnabled, SITE_SETTING_KEYS.privateMessageThreadInfoEnabled, SITE_SETTING_KEYS.privateMessageThreadInfoCopyEnabled, SITE_SETTING_KEYS.privateMessageCopyPinnedEnabled, SITE_SETTING_KEYS.privateMessageSharedListEnabled, SITE_SETTING_KEYS.privateMessageSharedAlbumEnabled, SITE_SETTING_KEYS.privateMessageSharedAlbumSearchEnabled, SITE_SETTING_KEYS.privateMessageGroupPlanBoardEnabled, SITE_SETTING_KEYS.privateMessageGroupAnnouncementsEnabled, SITE_SETTING_KEYS.privateMessageGroupAnnouncementSearchEnabled, SITE_SETTING_KEYS.jamInChatEnabled]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
     const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
     messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || MESSAGES.defaults.retentionDays);
@@ -2310,11 +5749,73 @@ if (list) {
       reactions: messageSettings.private_message_reactions_enabled !== "false",
       pinned: messageSettings.private_message_pinned_enabled !== "false",
       threadSearch: messageSettings.private_message_thread_search_enabled !== "false",
+      mediaGallery: messageSettings.private_message_media_gallery_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      mediaGalleryFilter: messageSettings.private_message_media_gallery_filter_enabled !== "false",
       starred: messageSettings.private_message_starred_enabled !== "false",
       forward: messageSettings.private_message_forward_enabled !== "false",
       groups: messageSettings.private_message_groups_enabled !== "false",
+      groupAdmins: messageSettings.private_message_group_admins_enabled !== "false",
       drafts: messageSettings.private_message_drafts_enabled !== "false",
+      savedReplies: messageSettings.private_message_saved_replies_enabled !== "false",
+      export: messageSettings.private_message_export_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      disappearing: messageSettings.private_message_disappearing_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      chatWallpaper: messageSettings.private_message_chat_wallpaper_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
       jamInChat: messageSettings.jam_in_chat_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      linkPreview: messageSettings.private_message_link_preview_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      pinChat: messageSettings.private_message_pin_chat_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      pinChatSearch: messageSettings.private_message_pin_chat_search_enabled !== "false"
+        && messageSettings.private_message_pin_chat_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      chatFolders: messageSettings.private_message_chat_folders_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      scheduled: messageSettings.private_message_scheduled_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      copyChat: messageSettings.private_message_copy_chat_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      unreadDigest: messageSettings.private_message_unread_digest_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      chatActivity: messageSettings.private_message_chat_activity_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      chatActivityCopy: messageSettings.private_message_chat_activity_copy_enabled !== "false"
+        && messageSettings.private_message_chat_activity_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      threadInfo: messageSettings.private_message_thread_info_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      threadInfoCopy: messageSettings.private_message_thread_info_copy_enabled !== "false"
+        && messageSettings.private_message_thread_info_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      copyPinned: messageSettings.private_message_copy_pinned_enabled !== "false"
+        && messageSettings.private_message_pinned_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      sharedList: messageSettings.private_message_shared_list_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      sharedAlbum: messageSettings.private_message_shared_album_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      sharedAlbumSearch: messageSettings.private_message_shared_album_search_enabled !== "false"
+        && messageSettings.private_message_shared_album_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      sharedListCopy: messageSettings.private_message_shared_list_copy_enabled !== "false"
+        && messageSettings.private_message_shared_list_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      groupPlanBoard: messageSettings.private_message_group_plan_board_enabled !== "false"
+        && messageSettings.private_message_groups_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      groupAnnouncements: messageSettings.private_message_group_announcements_enabled !== "false"
+        && messageSettings.private_message_groups_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      groupAnnouncementSearch: messageSettings.private_message_group_announcement_search_enabled !== "false"
+        && messageSettings.private_message_group_announcements_enabled !== "false"
+        && messageSettings.private_message_groups_enabled !== "false"
+        && messageSettings.private_messages_enabled !== "false",
+      linkCopy: messageSettings.private_message_link_copy_enabled !== "false"
+        && messageSettings.private_message_link_preview_enabled !== "false"
         && messageSettings.private_messages_enabled !== "false",
     };
     attachmentUrlTtlSeconds = Math.max(MESSAGES.defaults.attachmentUrlTtlMinSeconds, Math.min(MESSAGES.defaults.attachmentUrlTtlMaxSeconds, Number(messageSettings.private_message_attachment_url_ttl_seconds) || MESSAGES.defaults.attachmentUrlTtlSeconds));
@@ -2531,6 +6032,11 @@ if (list) {
       if (body.value.trim() || selectedAttachments.length) form.requestSubmit();
     });
     await loadStarredMessages();
+    await loadSavedReplies();
+    await loadScheduled();
+    void sendDueScheduled();
+    window.setInterval(() => { void sendDueScheduled(); },
+      MESSAGES.scheduled.checkIntervalMs);
     await loadConversations();
     renderStarredList();
     if (currentId) restoreConversationDraft(currentId);
@@ -2595,6 +6101,40 @@ if (list) {
         if (conversationId !== currentId) return;
         await loadPinnedMessages(currentId);
         renderPinnedBar();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.directMessageSharedListItems }, ({ new: next, old: previous }) => {
+        const conversationId = next?.conversation_id ?? previous?.conversation_id;
+        if (conversationId !== currentId) return;
+        void refreshSharedList();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.messageSharedAlbums }, ({ new: next, old: previous }) => {
+        const conversationId = next?.conversation_id ?? previous?.conversation_id;
+        if (conversationId !== currentId) return;
+        void refreshSharedAlbums();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.messageSharedAlbumItems }, ({ new: next, old: previous }) => {
+        const conversationId = next?.conversation_id ?? previous?.conversation_id;
+        if (conversationId !== currentId) return;
+        void refreshSharedAlbums();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.messageGroupPlanBoards }, ({ new: next, old: previous }) => {
+        const conversationId = next?.conversation_id ?? previous?.conversation_id;
+        if (conversationId !== currentId) return;
+        void refreshPlanBoard();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.messageGroupPlanBoardItems }, () => {
+        void refreshPlanBoard();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.messageGroupPlanBoardNotes }, () => {
+        void refreshPlanBoard();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.messageGroupAnnouncements }, ({ new: next, old: previous }) => {
+        const conversationId = next?.conversation_id ?? previous?.conversation_id;
+        if (conversationId !== currentId) return;
+        void refreshAnnouncements();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.messageGroupAnnouncementAcks }, () => {
+        void refreshAnnouncements();
       })
       .subscribe((channelStatus) => {
         if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {

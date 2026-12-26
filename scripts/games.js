@@ -1,7 +1,7 @@
 import { CHANNELS, GAMES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-clubannouncementsjamhistory408";
-import { identityLabel } from "./profile-utils.js?v=20261225-clubannouncementsjamhistory408";
+import { ensureUsername } from "./username-gate.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { identityLabel } from "./profile-utils.js?v=20261226-grouptripsearchgroupplanstatus725";
 
 const $ = (id) => document.getElementById(id);
 /* ---------- Live multiplayer challenges: shared config + seeded fairness ----------
@@ -65,9 +65,17 @@ async function recordGameEvent(event) {
     if (!session?.user) return;
     await supabase.from(TABLES.gameEvents).insert({ user_id: session.user.id, ...event });
     if (typeof tnOnGameRecorded === "function") tnOnGameRecorded(event.game);
+    if (typeof fbOnGameRecorded === "function") fbOnGameRecorded(event.game);
     if (typeof streakOnGameRecorded === "function") streakOnGameRecorded();
     if (typeof bestsOnGameRecorded === "function") bestsOnGameRecorded();
+    if (typeof personalStatsOnGameRecorded === "function") personalStatsOnGameRecorded();
+    if (typeof trainingOnGameRecorded === "function") trainingOnGameRecorded();
+    if (typeof milestonesOnGameRecorded === "function") milestonesOnGameRecorded();
     if (typeof tcOnGameRecorded === "function") tcOnGameRecorded(event);
+    if (typeof coopOnGameRecorded === "function") coopOnGameRecorded(event);
+    if (typeof bracketOnGameRecorded === "function") bracketOnGameRecorded(event);
+    if (typeof ladderOnGameRecorded === "function") ladderOnGameRecorded(event);
+    if (typeof dailyOnGameRecorded === "function") dailyOnGameRecorded(event);
   } catch {
     // Stats are best-effort; never break a game over recording.
   }
@@ -94,6 +102,71 @@ if (gamesHub) gamesHub.replaceChildren(...Object.entries(GAMES.meta)
     const play = document.createElement("span"); play.className = "hub-play"; play.textContent = "Play →";
     card.append(icon, title, text, tag, streak, best, play); return card;
   }));
+/* Hub search (GAMES.hubSearch): plain-text filter over name,
+   description and tag. No result count shown; counted once per
+   visit only, query text never recorded. */
+const HUB_SEARCH = GAMES.hubSearch ?? {};
+let hubSearchEnabled = true;
+let hubSearchCounted = false;
+let hubSearchTimer = null;
+function hubSearchSyncVisibility() {
+  const box = $("gamesHubSearchBox");
+  if (box) box.hidden = !hubSearchEnabled || currentGame !== "hub";
+}
+function applyHubSearch() {
+  const input = $("gamesHubSearch");
+  const query = hubSearchEnabled
+    ? (input?.value ?? "").trim().toLowerCase() : "";
+  let anyVisible = false;
+  document.querySelectorAll("#gamesHub .hub-card").forEach((card) => {
+    const meta = GAMES.meta[card.dataset.openGame] ?? {};
+    const haystack = [meta.name, meta.hubText, meta.tagline, meta.hubTag]
+      .filter(Boolean).join(" ").toLowerCase();
+    card.hidden = Boolean(query) && !haystack.includes(query);
+    if (!card.hidden) anyVisible = true;
+  });
+  const empty = $("gamesHubSearchEmpty");
+  if (empty) {
+    empty.hidden = anyVisible;
+    empty.textContent = HUB_SEARCH.noMatch ?? "";
+  }
+}
+{
+  const box = $("gamesHubSearchBox");
+  const input = $("gamesHubSearch");
+  if (box && input) {
+    const label = $("gamesHubSearchLabel");
+    if (label) label.textContent = HUB_SEARCH.label ?? "";
+    input.placeholder = HUB_SEARCH.placeholder ?? "";
+    input.setAttribute("aria-label", HUB_SEARCH.label ?? "");
+    box.hidden = false;
+    input.addEventListener("input", () => {
+      clearTimeout(hubSearchTimer);
+      hubSearchTimer = setTimeout(() => {
+        applyHubSearch();
+        if (!hubSearchCounted
+            && input.value.trim().length >= (HUB_SEARCH.minChars ?? 2)) {
+          hubSearchCounted = true;
+          void getSupabaseClient()
+            .then((supabase) => supabase?.rpc(RPCS.recordGamesHubSearch))
+            .catch(() => {});
+        }
+      }, HUB_SEARCH.debounceMs ?? 400);
+    });
+    void getSupabaseClient().then(async (supabase) => {
+      if (!supabase) return;
+      const { data } = await supabase.from(TABLES.siteSettings)
+        .select("value")
+        .eq("key", SITE_SETTING_KEYS.gamesHubSearchEnabled).maybeSingle();
+      if (data?.value === "false") {
+        hubSearchEnabled = false;
+        input.value = "";
+        applyHubSearch();
+        hubSearchSyncVisibility();
+      }
+    }).catch(() => {});
+  }
+}
 let currentGame = "hub";
 async function heartbeatPresence() {
   if (!usernameReady) return;
@@ -156,12 +229,21 @@ function selectGame(name) {
   currentGame = name;
   void heartbeatPresence();
   $("gamesHub").hidden = name !== "hub";
+  hubSearchSyncVisibility();
   $("gamesBack").hidden = name === "hub";
   if (typeof mpSyncPanelVisibility === "function") mpSyncPanelVisibility();
   if (typeof tnSyncPanelVisibility === "function") tnSyncPanelVisibility();
+  if (typeof fbSyncPanelVisibility === "function") fbSyncPanelVisibility();
   if (typeof tcSyncPanelVisibility === "function") tcSyncPanelVisibility();
+  if (typeof coopSyncPanelVisibility === "function") coopSyncPanelVisibility();
+  if (typeof bracketSyncPanelVisibility === "function") bracketSyncPanelVisibility();
+  if (typeof ladderSyncPanelVisibility === "function") ladderSyncPanelVisibility();
   if (typeof streakSyncVisibility === "function") streakSyncVisibility();
   if (typeof bestsSyncVisibility === "function") bestsSyncVisibility();
+  if (typeof personalStatsSyncVisibility === "function") personalStatsSyncVisibility();
+  if (typeof trainingSyncVisibility === "function") trainingSyncVisibility();
+  if (typeof milestonesSyncVisibility === "function") milestonesSyncVisibility();
+  if (typeof dailySyncVisibility === "function") dailySyncVisibility();
   panels.forEach((panel) => { panel.hidden = panel.dataset.gamePanel !== name; });
   if (name !== "reaction") cancelReactionWait();
   if (name !== "stop") cancelStopTimer();
@@ -169,6 +251,18 @@ function selectGame(name) {
   if (name !== "snake" && typeof snakeStop === "function") snakeStop();
   if (name === "hub") window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
+/* Copy result (GAMES.copyResult): plain clipboard text on the
+   central end prompt; count-only recording, never the text. */
+const COPY_RESULT = GAMES.copyResult ?? {};
+let copyResultEnabled = true;
+void getSupabaseClient().then(async (supabase) => {
+  if (!supabase) return;
+  const { data } = await supabase.from(TABLES.siteSettings)
+    .select("value")
+    .eq("key", SITE_SETTING_KEYS.gamesCopyResultEnabled).maybeSingle();
+  if (data?.value === "false") copyResultEnabled = false;
+}).catch(() => {});
 
 /* ---------- Central start / end / blast overlay (every game) ---------- */
 const overlayEls = new Map();
@@ -187,6 +281,7 @@ function gameOverlay(game) {
       <div class="game-overlay-actions">
         <button type="button" class="game-btn game-overlay-main"></button>
         <button type="button" class="game-btn game-overlay-alt" hidden></button>
+        <button type="button" class="game-btn game-overlay-copy" hidden></button>
         <button type="button" class="game-btn game-overlay-home"></button>
       </div>
     </div>`;
@@ -196,7 +291,8 @@ function gameOverlay(game) {
 }
 function hideGameOverlay(game) { gameOverlay(game).hidden = true; }
 function showGameOverlay(game, { icon, title, name, score = "", detail = "",
-    actionLabel, onAction, altLabel = "", onAlt = null, burst = false }) {
+    actionLabel, onAction, altLabel = "", onAlt = null, burst = false,
+    copyText = "" }) {
   const el = gameOverlay(game), meta = GAMES.meta[game] || {};
   el.querySelector(".game-overlay-icon").textContent = icon || meta.icon || "🎮";
   el.querySelector("h3").textContent = title;
@@ -210,6 +306,20 @@ function showGameOverlay(game, { icon, title, name, score = "", detail = "",
   const alt = el.querySelector(".game-overlay-alt");
   alt.hidden = !altLabel; alt.textContent = altLabel;
   alt.onclick = () => { hideGameOverlay(game); onAlt?.(); centreGameStage(game); };
+  const copy = el.querySelector(".game-overlay-copy");
+  copy.hidden = !copyText || !copyResultEnabled;
+  copy.textContent = COPY_RESULT.label ?? "";
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(copyText);
+      copy.textContent = COPY_RESULT.copied ?? "";
+      void getSupabaseClient()
+        .then((supabase) => supabase?.rpc(RPCS.recordGamesCopyResult))
+        .catch(() => {});
+    } catch { copy.textContent = COPY_RESULT.failed ?? ""; }
+    setTimeout(() => { copy.textContent = COPY_RESULT.label ?? ""; },
+      COPY_RESULT.feedbackMs ?? 1600);
+  };
   const home = el.querySelector(".game-overlay-home");
   home.textContent = GAMES.overlay.allGamesLabel;
   home.onclick = () => selectGame("hub");
@@ -257,9 +367,12 @@ function showEndOverlay(game, { title, score, detail, name, burst = true,
     altLabel = "", onAlt = null }) {
   if (typeof mpSuppressEndOverlay === "function" && mpSuppressEndOverlay(game)) return;
   const meta = GAMES.meta[game] || {};
+  const copyText = (score ? COPY_RESULT.text : COPY_RESULT.textNoScore)
+    ?.replace("{game}", meta.name ?? game)
+    .replace("{score}", score ?? "").replace("{title}", title) ?? "";
   showGameOverlay(game, { icon: meta.endIcon || meta.icon, title, name, score,
     detail, actionLabel: GAMES.overlay.againLabel,
-    onAction: startActions[game], altLabel, onAlt, burst });
+    onAction: startActions[game], altLabel, onAlt, burst, copyText });
 }
 document.querySelectorAll("[data-open-game]").forEach((card) =>
   card.addEventListener("click", () => selectGame(card.dataset.openGame)));
@@ -1102,8 +1215,14 @@ for (const [id,fn] of [["mergeBoard",mergeMove],["snakeCanvas",snakeSteer]]) {
    scores on timeout are deliberately below any completed-game score
    for memory/mines/word so finishing always beats running out of time. */
 const RM = GAMES.rematch;
+const RS = GAMES.rematchSeries ?? {};
+const CS = GAMES.challengeStats ?? {};
+const CL = GAMES.challengeLeague ?? {};
+const CLCOPY = CL.copy ?? {};
 const mpState = {
-  enabled: false, rematchEnabled: true, signedIn: false, userId: null, supabase: null,
+  enabled: false, rematchEnabled: true, seriesEnabled: true, seriesById: new Map(), recordEnabled: true, recordStats: null, recordCounted: false,
+  leagueEnabled: true, league: null, leagueCounted: false, leagueLoaded: false,
+  leagueCopyEnabled: true, leagueCopyStatus: "", signedIn: false, userId: null, supabase: null,
   challenges: [], current: null, phase: "idle", // countdown|playing|waiting|done
   startsAt: 0, deadlineAt: 0, starting: false, submitting: false,
   pendingScore: null, submitError: "", notice: "", suppressOverlayGame: null,
@@ -1242,6 +1361,72 @@ function mpCanRematch(c) {
   return Boolean(c && c.status === "completed" && mpState.enabled
     && mpState.rematchEnabled && !mpHasOpenChallenge(c));
 }
+/* Rematch series (GAMES.rematchSeries): segment each challenge ->
+   rematch chain into best-of-3 series. Pure (unit-tested by
+   extraction): chains are ordered games with result win|lose|draw
+   from your side; a series ends at targetWins or maxGames played,
+   and the next game in the chain starts a fresh series. Returns a
+   map from challenge id to that game's series standing. */
+function mpSeriesMap(chains) {
+  const target = Number(RS.targetWins) || 2;
+  const maxGames = Number(RS.maxGames) || 3;
+  const byId = new Map();
+  for (const chain of chains || []) {
+    let segment = [];
+    let mine = 0, theirs = 0, draws = 0;
+    const flush = (decided) => {
+      const standing = { mine, theirs, draws, played: mine + theirs + draws,
+        decided, next: mine + theirs + draws + 1 };
+      for (const id of segment) byId.set(id, standing);
+      segment = []; mine = 0; theirs = 0; draws = 0;
+    };
+    for (const game of chain.games || []) {
+      segment.push(game.id);
+      if (game.result === "win") mine += 1;
+      else if (game.result === "lose") theirs += 1;
+      else if (game.result === "draw") draws += 1;
+      else continue; // pending/active: standing so far, not decided yet
+      if (mine >= target || theirs >= target
+          || mine + theirs + draws >= maxGames) flush(true);
+    }
+    if (segment.length) flush(false);
+  }
+  return byId;
+}
+function mpSeriesFor(c) {
+  return mpState.seriesEnabled ? mpState.seriesById.get(c?.id) : null;
+}
+function mpSeriesLine(c) {
+  const s = mpSeriesFor(c);
+  if (!s || !s.played) return "";
+  const fill = (text) => (text || "")
+    .replaceAll("{mine}", s.mine).replaceAll("{theirs}", s.theirs)
+    .replaceAll("{next}", s.next)
+    .replaceAll("{opponent}", mpAt(mpOtherUsername(c)));
+  if (!s.decided) return fill(RS.line);
+  return fill(s.mine > s.theirs ? RS.decidedWin
+    : s.mine < s.theirs ? RS.decidedLose : RS.decidedDraw);
+}
+function mpRematchLabel(c) {
+  const s = mpSeriesFor(c);
+  if (!s || !s.played) return RM.label;
+  if (s.decided) return RS.newSeriesLabel || RM.label;
+  return (RS.rematchGameLabel || RM.label).replaceAll("{next}", s.next);
+}
+async function mpRefreshSeries() {
+  if (!mpState.seriesEnabled || !mpState.supabase) {
+    mpState.seriesById = new Map(); return;
+  }
+  try {
+    const { data, error } = await mpState.supabase
+      .rpc(RPCS.myGameRematchSeries);
+    if (!error && data?.enabled === false) {
+      mpState.seriesEnabled = false; mpState.seriesById = new Map(); return;
+    }
+    mpState.seriesById = !error && data
+      ? mpSeriesMap(data.chains) : new Map();
+  } catch { mpState.seriesById = new Map(); }
+}
 function mpRenderLists() {
   const wrap = $("mpLists");
   if (!wrap) return;
@@ -1281,6 +1466,12 @@ function mpRenderLists() {
       const span = document.createElement("span");
       span.textContent = mpStatusText(c);
       main.append(strong, span);
+      const seriesLine = mpSeriesLine(c);
+      if (seriesLine) {
+        const series = document.createElement("span");
+        series.textContent = seriesLine;
+        main.append(series);
+      }
       row.append(main);
       const actions = document.createElement("div");
       actions.className = "mp-row-actions";
@@ -1302,7 +1493,7 @@ function mpRenderLists() {
       } else if (c.status === "active") {
         addButton(mpLabel("open", "Open"), "open");
       } else if (mpCanRematch(c)) {
-        addButton(RM.label, "rematch", "mp-rematch", true);
+        addButton(mpRematchLabel(c), "rematch", "mp-rematch", true);
       }
       if (actions.children.length) row.append(actions);
       group.append(row);
@@ -1343,7 +1534,9 @@ function mpRenderLive() {
   const now = Date.now();
   $("mpLiveTitle").textContent = `${mpGameName(c.game)} ${mpLabel("vs", "vs")} ${mpAt(mpOtherUsername(c))}`;
   let status = mpState.notice || "";
-  if (c.status === "completed") status = mpStatusText(c) + (mpState.notice ? ` · ${mpState.notice}` : "");
+  if (c.status === "completed") status = mpStatusText(c)
+    + (mpSeriesLine(c) ? ` · ${mpSeriesLine(c)}` : "")
+    + (mpState.notice ? ` · ${mpState.notice}` : "");
   else if (["declined", "expired", "cancelled"].includes(c.status)) status = mpLabel(c.status, c.status);
   else if (mpState.phase === "countdown") {
     status = `${MP.startingLabel} ${mpTimeLeft(mpState.startsAt - now)}`;
@@ -1381,13 +1574,216 @@ function mpRenderLive() {
   $("mpLiveDismiss").hidden = ["countdown", "playing"].includes(mpState.phase);
   $("mpLiveDismiss").textContent = mpLabel("dismiss", "Dismiss");
   $("mpLiveRematch").hidden = !mpCanRematch(c);
-  $("mpLiveRematch").textContent = RM.label;
+  $("mpLiveRematch").textContent = mpRematchLabel(c);
   $("mpLiveRematch").disabled = mpState.busyIds.has(c.id);
   const result = mpResult(c);
   if (result) live.dataset.result = result; else delete live.dataset.result;
 }
+/* Challenge record (GAMES.challengeStats): own wins/losses/draws
+   overall + per game, plain text, private. Fetched with the
+   challenge list; counted once per visit when first shown. */
+function mpRenderRecord() {
+  const host = $("mpRecord");
+  if (!host) return;
+  const stats = mpState.recordStats;
+  const show = mpState.enabled && mpState.signedIn && mpState.recordEnabled && stats;
+  host.hidden = !show;
+  if (!show) { host.replaceChildren(); return; }
+  const fill = (text, values) => Object.entries(values).reduce(
+    (out, [key, value]) => out.replaceAll(`{${key}}`, String(value)), text ?? "");
+  const total = (stats.wins ?? 0) + (stats.losses ?? 0) + (stats.draws ?? 0);
+  const lines = [];
+  const heading = document.createElement("h3");
+  heading.textContent = CS.title ?? "";
+  lines.push(heading);
+  const main = document.createElement("p");
+  main.className = "mp-empty";
+  main.textContent = total
+    ? fill(stats.wins === 1 ? CS.lineOne : CS.line, stats)
+    : (CS.empty ?? "");
+  lines.push(main);
+  for (const row of stats.perGame ?? []) {
+    const line = document.createElement("p");
+    line.className = "mp-empty";
+    line.textContent = fill(CS.perGameLine,
+      { ...row, game: mpGameName(row.game) });
+    lines.push(line);
+  }
+  host.replaceChildren(...lines);
+  if (!mpState.recordCounted) {
+    mpState.recordCounted = true;
+    void mpState.supabase?.rpc(RPCS.recordGameChallengeStatsView).catch(() => {});
+  }
+}
+
+/* Friend challenge league (GAMES.challengeLeague): season table
+   vs everyone you have challenged, from completed challenges
+   only (participant-only RPC). Pure line builders (unit-tested
+   by extraction): rows arrive with wins/losses/draws overall +
+   per game and the current win streak vs that opponent. */
+function mpLeagueLines(row, cfg) {
+  const fill = (text, values) => Object.entries(values).reduce(
+    (out, [key, value]) => out.replaceAll(`{${key}}`, String(value)),
+    text ?? "");
+  const opponent = mpAt(row?.username);
+  const lines = [fill(cfg.rowLine, { ...row, opponent })];
+  lines.push(Number(row?.streak) > 0
+    ? fill(cfg.streakLine, { opponent, streak: row.streak })
+    : fill(cfg.noStreakLine, { opponent }));
+  for (const gameRow of row?.perGame ?? []) {
+    lines.push(fill(cfg.perGameLine,
+      { ...gameRow, game: mpGameName(gameRow.game) }));
+  }
+  return lines;
+}
+// Pure copy text (unit-tested by extraction): heading, your own
+// overall line, then each opponent row exactly as shown.
+function mpLeagueCopyText(league, cfg) {
+  const copy = cfg.copy ?? {};
+  const fill = (text, values) => Object.entries(values).reduce(
+    (out, [key, value]) => out.replaceAll(`{${key}}`, String(value)),
+    text ?? "");
+  const lines = [copy.heading ?? "",
+    fill(cfg.youLine, { username: mpAt(league?.me?.username),
+      wins: league?.me?.wins ?? 0, losses: league?.me?.losses ?? 0,
+      draws: league?.me?.draws ?? 0 })];
+  for (const row of league?.opponents ?? []) {
+    lines.push(mpAt(row.username), ...mpLeagueLines(row, cfg));
+  }
+  return lines.filter(Boolean).join("\n");
+}
+function mpLeagueHasOpen(row) {
+  return mpState.challenges.some((c) => c.game === row?.lastGame
+    && ["pending", "active"].includes(c.status)
+    && mpExpiresAt(c) > Date.now()
+    && mpAt(mpOtherUsername(c)).toLowerCase()
+      === mpAt(row?.username).toLowerCase());
+}
+function mpRenderLeague() {
+  const host = $("mpLeague");
+  if (!host) return;
+  const show = mpState.enabled && mpState.signedIn
+    && mpState.leagueEnabled;
+  host.hidden = !show;
+  if (!show) { host.replaceChildren(); return; }
+  const nodes = [];
+  const heading = document.createElement("h3");
+  heading.textContent = CL.title ?? "";
+  nodes.push(heading);
+  const intro = document.createElement("p");
+  intro.className = "mp-empty";
+  intro.textContent = CL.intro ?? "";
+  nodes.push(intro);
+  if (!mpState.leagueLoaded) {
+    const loading = document.createElement("p");
+    loading.className = "mp-empty";
+    loading.textContent = CL.loading ?? "";
+    nodes.push(loading);
+    host.replaceChildren(...nodes);
+    return;
+  }
+  const league = mpState.league;
+  const opponents = league?.opponents ?? [];
+  if (!opponents.length) {
+    const empty = document.createElement("p");
+    empty.className = "mp-empty";
+    empty.textContent = CL.empty ?? "";
+    nodes.push(empty);
+    host.replaceChildren(...nodes);
+    return;
+  }
+  const fill = (text, values) => Object.entries(values).reduce(
+    (out, [key, value]) => out.replaceAll(`{${key}}`, String(value)),
+    text ?? "");
+  const you = document.createElement("p");
+  you.className = "mp-empty";
+  you.textContent = fill(CL.youLine, {
+    username: mpAt(league.me?.username),
+    wins: league.me?.wins ?? 0, losses: league.me?.losses ?? 0,
+    draws: league.me?.draws ?? 0 });
+  nodes.push(you);
+  if (mpState.leagueCopyEnabled && CLCOPY.button) {
+    const copyRow = document.createElement("p");
+    copyRow.className = "mp-empty";
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.textContent = CLCOPY.button;
+    copyButton.dataset.mpLeagueCopy = "true";
+    copyRow.append(copyButton);
+    if (mpState.leagueCopyStatus) {
+      const status = document.createElement("span");
+      status.setAttribute("role", "status");
+      status.textContent = ` ${mpState.leagueCopyStatus}`;
+      copyRow.append(status);
+    }
+    nodes.push(copyRow);
+  }
+  for (const row of opponents) {
+    const wrap = document.createElement("div");
+    wrap.className = "mp-row";
+    const main = document.createElement("div");
+    main.className = "mp-row-main";
+    const strong = document.createElement("strong");
+    strong.textContent = mpAt(row.username);
+    main.append(strong);
+    for (const text of mpLeagueLines(row, CL)) {
+      const span = document.createElement("span");
+      span.textContent = text;
+      main.append(span);
+    }
+    wrap.append(main);
+    if (mpState.rematchEnabled && row.lastGame
+        && row.lastChallengeId && !mpLeagueHasOpen(row)) {
+      const actions = document.createElement("div");
+      actions.className = "mp-row-actions";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "mp-rematch";
+      button.textContent = CL.rematchLabel ?? RM.label ?? "";
+      button.dataset.mpLeagueRematch = row.lastChallengeId;
+      button.disabled = mpState.busyIds.has(row.lastChallengeId);
+      actions.append(button);
+      wrap.append(actions);
+    }
+    nodes.push(wrap);
+  }
+  host.replaceChildren(...nodes);
+  if (!mpState.leagueCounted) {
+    mpState.leagueCounted = true;
+    void mpState.supabase?.rpc(RPCS.recordGameChallengeLeagueView,
+      { p_opponents: opponents.length }).catch(() => {});
+  }
+}
+async function mpRefreshLeague() {
+  if (!mpState.leagueEnabled || !mpState.supabase) {
+    mpState.league = null; mpState.leagueLoaded = true; return;
+  }
+  try {
+    const { data, error } = await mpState.supabase
+      .rpc(RPCS.myGameChallengeLeague);
+    if (data && data.enabled === false) {
+      mpState.leagueEnabled = false; mpState.league = null;
+    } else {
+      mpState.league = !error && data ? data : mpState.league;
+    }
+  } catch { /* keep last good table */ }
+  mpState.leagueLoaded = true;
+}
+
+async function mpRefreshRecord() {
+  if (!mpState.recordEnabled || !mpState.supabase) {
+    mpState.recordStats = null; return;
+  }
+  try {
+    const { data, error } = await mpState.supabase.rpc(RPCS.myGameChallengeStats);
+    mpState.recordStats = !error && data?.enabled ? data : null;
+    if (data && data.enabled === false) mpState.recordEnabled = false;
+  } catch { mpState.recordStats = null; }
+}
 function mpRenderAll() {
   mpSyncPanelVisibility();
+  mpRenderRecord();
+  mpRenderLeague();
   mpRenderLists();
   mpRenderLive();
 }
@@ -1586,9 +1982,17 @@ function mpAdoptActive(challenge) {
 async function mpCheckSetting() {
   let enabled = true; // fallback: enabled when unset/unreadable
   let rematchEnabled = true;
+  let seriesEnabled = true;
+  let recordEnabled = true;
+  let leagueEnabled = true;
+  let leagueCopyEnabled = true;
   try {
     const keys = [SITE_SETTING_KEYS.gamesMultiplayerEnabled,
-      SITE_SETTING_KEYS.gamesRematchEnabled];
+      SITE_SETTING_KEYS.gamesRematchEnabled,
+      SITE_SETTING_KEYS.gamesChallengeStatsEnabled,
+      SITE_SETTING_KEYS.gamesRematchSeriesEnabled,
+      SITE_SETTING_KEYS.gamesChallengeLeagueEnabled,
+      SITE_SETTING_KEYS.gamesChallengeLeagueCopyEnabled];
     const { data, error } = await mpState.supabase.from(TABLES.siteSettings)
       .select("key,value").in("key", keys);
     if (!error && Array.isArray(data)) {
@@ -1596,11 +2000,19 @@ async function mpCheckSetting() {
         const on = !(row.value === false || row.value === "false" || row.value === "0");
         if (row.key === keys[0]) enabled = on;
         if (row.key === keys[1]) rematchEnabled = on;
+        if (row.key === keys[2]) recordEnabled = on;
+        if (row.key === keys[3]) seriesEnabled = on;
+        if (row.key === keys[4]) leagueEnabled = on;
+        if (row.key === keys[5]) leagueCopyEnabled = on;
       }
     }
   } catch { /* keep fallback */ }
   mpState.enabled = enabled;
   mpState.rematchEnabled = rematchEnabled;
+  mpState.seriesEnabled = seriesEnabled;
+  mpState.recordEnabled = recordEnabled;
+  mpState.leagueEnabled = leagueEnabled;
+  mpState.leagueCopyEnabled = leagueCopyEnabled;
   mpSyncPanelVisibility();
   return enabled;
 }
@@ -1628,6 +2040,8 @@ async function mpRefresh() {
         }
       }
     }
+    await Promise.all([mpRefreshRecord(), mpRefreshSeries(),
+      mpRefreshLeague()]);
     mpState.invite = mpState.challenges.find((c) => c.status === "pending"
       && !mpIsChallenger(c) && mpExpiresAt(c) > Date.now()) || null;
     if (!["countdown", "playing"].includes(mpState.phase)) {
@@ -1680,7 +2094,7 @@ async function mpRespond(challenge, accept) {
     mpRenderAll();
   }
 }
-async function mpRematch(challenge) {
+async function mpRematch(challenge, fromLeague = false) {
   if (!challenge || mpState.busyIds.has(challenge.id)) return;
   if (!mpState.enabled || !mpState.rematchEnabled) {
     mpSetStatus(RM.unavailableText, true);
@@ -1702,6 +2116,11 @@ async function mpRematch(challenge) {
       try {
         await mpState.supabase.rpc(mpRpcName("recordGameRematch"),
           { p_source_challenge_id: challenge.id, p_new_challenge_id: returned.id });
+        if (fromLeague) {
+          await mpState.supabase.rpc(
+            RPCS.recordGameChallengeLeagueRematch,
+            { p_challenge_id: challenge.id });
+        }
       } catch { /* counter only */ }
     }
     mpState.notice = RM.sentText;
@@ -1786,6 +2205,28 @@ $("mpLists")?.addEventListener("click", (event) => {
       mpRenderAll();
     } else mpAdoptActive(challenge);
   }
+});
+$("mpLeague")?.addEventListener("click", async (event) => {
+  if (event.target.closest("[data-mp-league-copy]")) {
+    try {
+      await navigator.clipboard.writeText(
+        mpLeagueCopyText(mpState.league, CL));
+      mpState.leagueCopyStatus = CLCOPY.copied ?? "";
+      void mpState.supabase?.rpc(RPCS.recordGameChallengeLeagueCopy,
+        { p_rows: (mpState.league?.opponents ?? []).length })
+        .catch(() => {});
+    } catch { mpState.leagueCopyStatus = CLCOPY.failed ?? ""; }
+    mpRenderLeague();
+    return;
+  }
+  const button = event.target.closest("[data-mp-league-rematch]");
+  if (!button) return;
+  const row = (mpState.league?.opponents ?? []).find(
+    (item) => item.lastChallengeId === button.dataset.mpLeagueRematch);
+  if (!row) return;
+  void mpRematch({ id: row.lastChallengeId, game: row.lastGame,
+    status: "completed", challenger_id: mpState.userId,
+    opponent_username: row.username }, true);
 });
 $("mpLiveFinish")?.addEventListener("click", () => mpFinishNow());
 $("mpLiveAccept")?.addEventListener("click", () => {
@@ -1939,6 +2380,7 @@ function tnRenderTabs() {
     const tab = document.createElement("button");
     tab.type = "button";
     tab.className = "tn-tab";
+    tab.dataset.tnGame = game;
     tab.setAttribute("role", "tab");
     tab.setAttribute("aria-selected", String(game === tnState.game));
     tab.classList.toggle("is-active", game === tnState.game);
@@ -2047,7 +2489,10 @@ function tnScheduleRefresh() {
   tnState.refreshTimer = setTimeout(() => void tnLoad(false), 400);
 }
 function tnOnGameRecorded(game) {
-  if (tnState.signedIn && tnGames().includes(game)) tnScheduleRefresh();
+  if (tnState.signedIn && tnGames().includes(game)) {
+    tnScheduleRefresh();
+    void tpLoad(false);
+  }
 }
 $("tnEnter")?.addEventListener("click", async () => {
   if (!tnState.supabase || tnState.busy || tnState.myEntry || !tnState.weekStart) return;
@@ -2063,6 +2508,7 @@ $("tnEnter")?.addEventListener("click", async () => {
   } finally {
     tnState.busy = false;
     await tnLoad(false);
+    void tpLoad(false);
   }
 });
 $("tnWithdraw")?.addEventListener("click", async () => {
@@ -2082,6 +2528,7 @@ $("tnWithdraw")?.addEventListener("click", async () => {
   } finally {
     tnState.busy = false;
     await tnLoad(false);
+    void tpLoad(false);
   }
 });
 $("tnPlay")?.addEventListener("click", () => selectGame(tnState.game));
@@ -2110,8 +2557,24 @@ async function tnInit() {
     tnState.enabled = enabled;
     tnSyncPanelVisibility();
     if (!enabled) return;
+    try {
+      const { data, error } = await supabase.from(TABLES.siteSettings)
+        .select("value").eq("key", SITE_SETTING_KEYS.gamesTournamentPrepEnabled)
+        .maybeSingle();
+      tpState.enabled = error || !data
+        || !(data.value === false || data.value === "false" || data.value === "0");
+      const copySetting = await supabase.from(TABLES.siteSettings)
+        .select("value")
+        .eq("key", SITE_SETTING_KEYS.gamesTournamentPrepCopyEnabled)
+        .maybeSingle();
+      tpState.copyEnabled = copySetting.error || !copySetting.data
+        || !(copySetting.data.value === false
+          || copySetting.data.value === "false"
+          || copySetting.data.value === "0");
+    } catch { tpState.enabled = true; }
     tnRender();
     await tnLoad(false);
+    void tpLoad(true);
     try {
       const base = CHANNELS?.gameTournamentsLive || "game-tournaments-live";
       tnState.channel = supabase.channel(`${base}:${tnState.userId}`)
@@ -2127,7 +2590,326 @@ async function tnInit() {
     // Tournaments are additive: never break solo games over them.
   }
 }
+/* ---------- Tournament prep (own weekly plan, hub panel) ----------
+   Plain-text plan under the tournament board from your own
+   entries, scores this week and personal bests only
+   (my_game_tournament_prep RPC). Copy/config central in
+   GAMES.tournament.prep; only plan views are counted. */
+const TP = TN.prep ?? {};
+const tpState = { enabled: false, data: null, loading: false, copyEnabled: false };
+function buildTournamentPrepLines(data, prep, nameOf, fmtScore, fmtDay) {
+  const rows = Array.isArray(data?.games) ? data.games : [];
+  if (!rows.length) return [];
+  const fill = (template, values) => Object.entries(values).reduce(
+    (text, [key, value]) => text.replaceAll(`{${key}}`, String(value)),
+    template ?? "");
+  const dayMs = 86400000;
+  const today = Date.parse(`${data.today}T00:00:00Z`);
+  const weekEnd = Date.parse(`${data.weekEnd}T00:00:00Z`);
+  const daysLeft = Number.isFinite(today) && Number.isFinite(weekEnd)
+    ? Math.max(1, Math.min(7, Math.round((weekEnd - today) / dayMs) + 1)) : 1;
+  const entered = rows.filter((row) => row.entered).length;
+  const lines = [fill(prep.summary, { entered, games: rows.length, daysLeft })];
+  if (!entered && !rows.some((row) => Number(row.plays) > 0)) {
+    lines.push(prep.empty);
+    return lines;
+  }
+  const category = (row) => {
+    if (row.entered && row.weekBest == null) return 0;
+    if (row.entered && row.best != null && (row.game === "reaction"
+      ? Number(row.weekBest) > Number(row.best)
+      : Number(row.weekBest) < Number(row.best))) return 1;
+    if (row.entered) return 2;
+    return Number(row.plays) > 0 ? 3 : 4;
+  };
+  const taskOf = (row) => {
+    const kind = ["noScore", "chase", "defend", "enter", "tryNew"][category(row)];
+    return fill(prep.tasks?.[kind], { game: nameOf(row.game),
+      weekBest: fmtScore(row.game, row.weekBest),
+      best: fmtScore(row.game, row.best) });
+  };
+  const focus = [...rows].sort((a, b) => category(a) - category(b)
+    || (Number(a.weekPlays) || 0) - (Number(b.weekPlays) || 0)
+    || String(a.lastPlayed || "").localeCompare(String(b.lastPlayed || "")));
+  lines.push(prep.focusTitle);
+  focus.slice(0, Math.max(1, Number(prep.maxFocus) || 4))
+    .forEach((row) => lines.push(taskOf(row)));
+  lines.push(prep.dayTitle);
+  const perDay = Math.max(1, Number(prep.perDay) || 2);
+  for (let day = 0; day < daysLeft; day += 1) {
+    const picks = [];
+    for (let slot = 0; slot < perDay; slot += 1) {
+      picks.push(taskOf(focus[(day * perDay + slot) % focus.length]));
+    }
+    const label = day === 0 ? prep.today : fmtDay(data.today, day);
+    lines.push(`${label}: ${[...new Set(picks)].join("; ")}`);
+  }
+  lines.push(prep.lastDay);
+  return lines;
+}
+function tpRender() {
+  let el = $("tnPrep");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "tnPrep";
+    $("tnPanel")?.append(el);
+  }
+  const show = tpState.enabled && tnState.enabled && tnState.signedIn
+    && tpState.data;
+  el.hidden = !show;
+  if (!show) { el.replaceChildren(); return; }
+  const fmtDay = (iso, add) => new Date(Date.parse(`${iso}T00:00:00Z`)
+    + add * 86400000).toLocaleDateString("en-IN",
+    { weekday: "long", timeZone: "UTC" });
+  const lines = buildTournamentPrepLines(tpState.data, TP,
+    (game) => mpGameName(game), (game, score) => mpFmtScore(game, score),
+    fmtDay);
+  const title = document.createElement("p");
+  title.className = "mp-status";
+  title.textContent = `${TP.title} \u00b7 ${TP.intro}`;
+  const nodes = [title, ...lines.map((line) => {
+    const node = document.createElement("p");
+    node.className = "mp-status";
+    node.textContent = line;
+    return node;
+  })];
+  // Copy tournament prep (GAMES.tournament.prep.copy): the
+  // same lines, clipboard only, count-only recording.
+  const copyCfg = TP.copy ?? {};
+  if (lines.length && tpState.copyEnabled) {
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.className = "mp-rematch";
+    copyButton.textContent = copyCfg.label ?? "";
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(
+          [copyCfg.heading ?? TP.title ?? "", ...lines].join("\n"));
+      } catch {
+        copyButton.textContent = copyCfg.failedLabel ?? "";
+        return;
+      }
+      copyButton.textContent = copyCfg.copiedLabel ?? "";
+      setTimeout(() => {
+        copyButton.textContent = copyCfg.label ?? "";
+      }, Number(copyCfg.feedbackMs) || 2500);
+      void tnState.supabase.rpc(RPCS.recordGamesTournamentPrepCopy)
+        .then(() => {}, () => {});
+    });
+    nodes.push(copyButton);
+  }
+  el.replaceChildren(...nodes);
+}
+async function tpLoad(countView) {
+  if (!tpState.enabled || !tnState.supabase || tpState.loading) return;
+  tpState.loading = true;
+  try {
+    const { data, error } = await tnState.supabase.rpc(
+      RPCS.myGameTournamentPrep, { p_count_view: Boolean(countView) });
+    if (error || !data || data.enabled === false) {
+      tpState.enabled = false; tpState.data = null;
+    } else tpState.data = data;
+  } catch { tpState.data = null; }
+  finally { tpState.loading = false; tpRender(); }
+}
+
 void tnInit();
+
+
+/* ---------- Friend leaderboard (hub panel) ----------
+   A private board among people you choose by @username: only you see
+   your list, ranked by best real score per game this Mon-Sun week
+   (my_game_friend_board RPC). Copy/config central in
+   GAMES.friendBoard; plain text reusing the tournament panel styles. */
+const FB = GAMES.friendBoard;
+const fbLabel = (key) => FB.labels[key] || key;
+const fbState = {
+  enabled: false, signedIn: false, supabase: null, game: MP.games[0],
+  weekStart: null, weekEnd: null, members: [], entries: [],
+  busy: false, loading: false, notice: "", noticeError: false,
+};
+function fbSyncPanelVisibility() {
+  const panel = $("fbPanel");
+  if (panel) panel.hidden = !(fbState.enabled && fbState.signedIn && currentGame === "hub");
+  if (fbState.enabled && fbState.signedIn && currentGame === "hub") fbScheduleRefresh();
+}
+function fbSetStatus(message, isError = false) {
+  fbState.notice = message || "";
+  fbState.noticeError = Boolean(isError);
+  const el = $("fbStatus");
+  if (!el) return;
+  el.textContent = fbState.notice;
+  el.classList.toggle("is-error", fbState.noticeError);
+}
+function fbRender() {
+  const tabs = $("fbTabs");
+  if (tabs) tabs.replaceChildren(...tnGames().map((game) => {
+    const tab = document.createElement("button");
+    tab.type = "button"; tab.className = "tn-tab";
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-selected", String(game === fbState.game));
+    tab.classList.toggle("is-active", game === fbState.game);
+    tab.textContent = mpGameName(game);
+    tab.addEventListener("click", () => {
+      if (fbState.game === game || fbState.loading) return;
+      fbState.game = game; fbState.entries = [];
+      fbSetStatus(""); fbRender(); void fbLoad();
+    });
+    return tab;
+  }));
+  $("fbTitle").textContent = FB.title;
+  $("fbIntro").textContent = FB.intro;
+  $("fbWeek").textContent = fbState.weekStart
+    ? `${fbLabel("weekOf")} ${tnFmtDate(fbState.weekStart)} ${fbLabel("to")} ${tnFmtDate(fbState.weekEnd)}`
+    : "";
+  $("fbUsernameLabel").textContent = fbLabel("username");
+  $("fbUsername").placeholder = fbLabel("usernamePlaceholder");
+  const addBtn = $("fbAddBtn");
+  addBtn.textContent = fbState.busy ? fbLabel("adding") : fbLabel("add");
+  addBtn.disabled = fbState.busy;
+  const list = $("fbList");
+  list.replaceChildren(...fbState.entries.map((entry) => {
+    const row = document.createElement("div");
+    row.className = "tn-row";
+    if (entry.isYou) row.classList.add("is-you");
+    const rank = document.createElement("span");
+    rank.className = "tn-rank"; rank.textContent = `#${entry.rank}`;
+    const name = document.createElement("strong");
+    name.className = "tn-name";
+    name.textContent = entry.isYou
+      ? `${entry.username || "@player"} (${fbLabel("you")})`
+      : (entry.username || "@player");
+    const detail = document.createElement("span");
+    detail.className = "tn-detail";
+    detail.textContent = entry.bestScore == null
+      ? fbLabel("noScore")
+      : `${fbLabel("best")} ${mpFmtScore(fbState.game, entry.bestScore)}`;
+    row.append(rank, name, detail);
+    return row;
+  }));
+  $("fbPeopleLabel").textContent = fbState.members.length ? fbLabel("yourPeople") : "";
+  const people = $("fbPeople");
+  if (!fbState.members.length && !fbState.loading) {
+    const empty = document.createElement("p");
+    empty.className = "mp-empty"; empty.textContent = fbLabel("emptyPeople");
+    people.replaceChildren(empty);
+  } else {
+    people.replaceChildren(...fbState.members.map((username) => {
+      const row = document.createElement("div");
+      row.className = "tn-row";
+      const name = document.createElement("strong");
+      name.className = "tn-name"; name.textContent = username;
+      const remove = document.createElement("button");
+      remove.type = "button"; remove.className = "tn-withdraw";
+      remove.textContent = fbLabel("remove");
+      remove.disabled = fbState.busy;
+      remove.addEventListener("click", () => void fbRemove(username));
+      row.append(name, remove);
+      return row;
+    }));
+  }
+  if (fbState.notice) fbSetStatus(fbState.notice, fbState.noticeError);
+}
+async function fbLoad() {
+  if (!fbState.supabase || fbState.loading) return;
+  fbState.loading = true;
+  try {
+    const { data, error } = await fbState.supabase.rpc(
+      RPCS.myGameFriendBoard, { p_game: fbState.game });
+    if (error) throw error;
+    const board = typeof data === "string" ? JSON.parse(data) : data;
+    if (board?.game !== fbState.game) return; // stale tab switch
+    fbState.weekStart = board.weekStart;
+    fbState.weekEnd = board.weekEnd;
+    fbState.members = board.members || [];
+    fbState.entries = board.entries || [];
+  } catch {
+    fbSetStatus(fbLabel("unavailable"), true);
+  } finally {
+    fbState.loading = false;
+    fbRender();
+    if (!fbState.noticeError) fbState.notice = "";
+  }
+}
+let fbRefreshTimer = null;
+function fbScheduleRefresh() {
+  clearTimeout(fbRefreshTimer);
+  fbRefreshTimer = setTimeout(() => void fbLoad(), 400);
+}
+function fbOnGameRecorded(game) {
+  if (fbState.signedIn && tnGames().includes(game)) fbScheduleRefresh();
+}
+function fbErrorText(error) {
+  const message = String(error?.message || "");
+  // Our RPCs raise plain user-facing messages; anything else is generic.
+  return message && message.length < 90 && !/fetch|network|jwt|token/i.test(message)
+    ? message : fbLabel("failed");
+}
+$("fbForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!fbState.supabase || fbState.busy) return;
+  const input = $("fbUsername");
+  const username = input.value.trim();
+  if (!username.replace(/^@/, "")) { fbSetStatus(fbLabel("enterUsername"), true); return; }
+  fbState.busy = true; fbRender();
+  try {
+    const { data, error } = await fbState.supabase.rpc(
+      RPCS.addGameFriendBoardMember, { p_username: username });
+    if (error) throw error;
+    input.value = "";
+    fbSetStatus(fbLabel("added").replace("{username}", data?.username || username));
+  } catch (error) {
+    fbSetStatus(fbErrorText(error), true);
+  } finally {
+    fbState.busy = false;
+    await fbLoad();
+  }
+});
+async function fbRemove(username) {
+  if (!fbState.supabase || fbState.busy) return;
+  fbState.busy = true; fbRender();
+  try {
+    const { error } = await fbState.supabase.rpc(
+      RPCS.removeGameFriendBoardMember, { p_username: username });
+    if (error) throw error;
+    fbSetStatus(fbLabel("removed").replace("{username}", username));
+  } catch (error) {
+    fbSetStatus(fbErrorText(error), true);
+  } finally {
+    fbState.busy = false;
+    await fbLoad();
+  }
+}
+async function fbInit() {
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return; // signed out: panel stays hidden
+    fbState.supabase = supabase;
+    fbState.signedIn = true;
+    let enabled = true;
+    try {
+      const { data, error } = await supabase.from(TABLES.siteSettings)
+        .select("value").eq("key", SITE_SETTING_KEYS.gamesFriendBoardEnabled)
+        .maybeSingle();
+      if (!error && data) {
+        enabled = !(data.value === false || data.value === "false" || data.value === "0");
+      }
+    } catch { /* keep fallback */ }
+    fbState.enabled = enabled;
+    fbSyncPanelVisibility();
+    if (!enabled) return;
+    fbRender();
+    await fbLoad();
+    setInterval(() => {
+      if (!document.hidden && currentGame === "hub") void fbLoad();
+    }, Math.max(5000, Number(FB.refreshMs) || 30000));
+  } catch {
+    // Friend leaderboard is additive: never break solo games over it.
+  }
+}
+void fbInit();
 
 /* ---------- Daily streaks (hub line + per-game card text) ----------
    Consecutive IST days played, computed server-side from game_events
@@ -2220,6 +3002,215 @@ void (async () => {
   } catch { /* streaks are additive */ }
 })();
 
+/* ---------- Daily challenge (seeded, same for everyone) ----------
+   One game per IST day from GAMES.dailyChallenge; the seed is the
+   day + game through the multiplayer seeded RNG, so the setup
+   (word, questions, layout, passage, mines) is identical for
+   everyone. Plain text on the hub; first finished score counts
+   and is shown only to you. */
+const DC = GAMES.dailyChallenge;
+const dailyState = { enabled: false, signedIn: false, data: null,
+  activeGame: null, activeDay: null, unavailable: false };
+function dailyIstDay() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: DC.timeZone,
+    year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+function dailyGameForDay(day) {
+  const [y, m, d] = day.split("-").map(Number);
+  const epochDays = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+  return DC.games[epochDays % DC.games.length];
+}
+function dailySyncVisibility() {
+  const el = $("gamesDaily");
+  if (el) el.hidden = !(dailyState.enabled && dailyState.signedIn
+    && currentGame === "hub" && (dailyState.data || dailyState.unavailable));
+  if (typeof dailyHistorySyncVisibility === "function") {
+    dailyHistorySyncVisibility();
+  }
+}
+function dailyRender() {
+  const el = $("gamesDaily");
+  if (!el) return;
+  el.replaceChildren();
+  if (dailyState.unavailable && !dailyState.data) {
+    el.textContent = DC.labels.unavailable;
+    dailySyncVisibility();
+    return;
+  }
+  const data = dailyState.data;
+  if (!data) { dailySyncVisibility(); return; }
+  const game = data.game || dailyGameForDay(data.day || dailyIstDay());
+  const meta = GAMES.meta[game] || {};
+  const text = document.createElement("span");
+  text.textContent = data.completed
+    ? DC.labels.done.replace("{score}", String(data.score ?? 0))
+        .replace("{unit}", meta.unit ?? "").replace("{game}", meta.name ?? game)
+    : DC.labels.line.replace("{game}", meta.name ?? game);
+  const play = document.createElement("button");
+  play.type = "button";
+  play.className = "mp-rematch";
+  play.textContent = data.completed ? DC.labels.playAgain : DC.labels.play;
+  play.addEventListener("click", () => void dailyPlay(game));
+  el.append(text, document.createTextNode(" "), play);
+  dailySyncVisibility();
+}
+async function dailyPlay(game) {
+  const day = dailyState.data?.day || dailyIstDay();
+  // Reseed on every Play tap so backing out and returning still
+  // starts from today's identical setup.
+  mpSeedFor({ id: `${DC.seedPrefix}:${day}:${game}`, game });
+  dailyState.activeGame = game;
+  dailyState.activeDay = day;
+  selectGame(game);
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data, error } = await supabase.rpc(
+      RPCS.startDailyChallenge, { p_game: game });
+    if (!error && data) { dailyState.data = data; dailyRender(); }
+    if (typeof dailyHistoryLoad === "function") void dailyHistoryLoad();
+  } catch { /* starting is recorded best-effort; play continues */ }
+}
+async function dailyOnGameRecorded(event) {
+  if (!dailyState.activeGame || event.game !== dailyState.activeGame) return;
+  const game = dailyState.activeGame;
+  dailyState.activeGame = null;
+  mpClearSeed(game);
+  if (dailyState.data?.completed) return; // first score already counts
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data, error } = await supabase.rpc(RPCS.submitDailyChallenge,
+      { p_game: game, p_score: Number(event.score) || 0 });
+    if (!error && data) {
+      dailyState.data = data;
+      dailyRender();
+    }
+    if (typeof dailyHistoryLoad === "function") void dailyHistoryLoad();
+  } catch { /* score submit is best-effort; the game result stands */ }
+}
+void (async () => {
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    dailyState.signedIn = true;
+    let enabled = true;
+    try {
+      const { data, error } = await supabase.from(TABLES.siteSettings)
+        .select("value").eq("key", SITE_SETTING_KEYS.gamesDailyChallengeEnabled)
+        .maybeSingle();
+      if (!error && data) enabled = data.value !== "false";
+    } catch { /* keep fallback */ }
+    dailyState.enabled = enabled;
+    if (!enabled) { dailySyncVisibility(); return; }
+    const { data, error } = await supabase.rpc(RPCS.myDailyChallenge);
+    if (error || !data) dailyState.unavailable = true;
+    else {
+      dailyState.data = data;
+      dailyState.enabled = data.enabled !== false;
+    }
+    dailyRender();
+  } catch { /* daily challenge is additive */ }
+})();
+
+/* ---------- Daily challenge history (your own past days) ----------
+   Plain text under today's challenge: day, game, first score or
+   started-not-finished. Own entries only (server RPC), Load more
+   reaches every entry, no board and no other person's scores. */
+const DCH = GAMES.dailyChallengeHistory;
+const dailyHistoryState = { enabled: false, signedIn: false,
+  entries: null, shown: 0 };
+function dailyHistorySyncVisibility() {
+  const el = $("gamesDailyHistory");
+  if (el) el.hidden = !(dailyHistoryState.enabled
+    && dailyHistoryState.signedIn && currentGame === "hub"
+    && dailyHistoryState.entries);
+}
+function dailyHistoryRender() {
+  const el = $("gamesDailyHistory");
+  if (!el || !dailyHistoryState.entries) return;
+  const entries = dailyHistoryState.entries;
+  el.replaceChildren();
+  const title = document.createElement("p");
+  title.textContent = DCH.labels.title;
+  el.append(title);
+  if (!entries.length) {
+    const empty = document.createElement("p");
+    empty.textContent = DCH.labels.empty;
+    el.append(empty);
+    dailyHistorySyncVisibility();
+    return;
+  }
+  dailyHistoryState.shown = Math.min(entries.length,
+    Math.max(DCH.pageSize, dailyHistoryState.shown));
+  for (const entry of entries.slice(0, dailyHistoryState.shown)) {
+    const meta = GAMES.meta[entry.game] || {};
+    const row = document.createElement("p");
+    row.textContent = (entry.completed
+      ? DCH.labels.line.replace("{score}", String(entry.score ?? 0))
+          .replace("{unit}", meta.unit ?? "")
+      : DCH.labels.startedLine)
+      .replace("{day}", entry.day)
+      .replace("{game}", meta.name ?? entry.game);
+    el.append(row);
+  }
+  if (entries.length > DCH.pageSize) {
+    const showing = document.createElement("p");
+    showing.textContent = DCH.labels.showing
+      .replace("{shown}", String(dailyHistoryState.shown))
+      .replace("{total}", String(entries.length));
+    el.append(showing);
+  }
+  if (dailyHistoryState.shown < entries.length) {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "mp-rematch";
+    more.textContent = DCH.labels.loadMore;
+    more.addEventListener("click", () => {
+      dailyHistoryState.shown += DCH.pageSize;
+      dailyHistoryRender();
+    });
+    el.append(more);
+  }
+  dailyHistorySyncVisibility();
+}
+async function dailyHistoryLoad() {
+  if (!dailyHistoryState.signedIn || !dailyHistoryState.enabled) return;
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data, error } = await supabase.rpc(
+      RPCS.myDailyChallengeHistory);
+    if (error || !data) return;
+    dailyHistoryState.enabled = data.enabled !== false;
+    dailyHistoryState.entries = Array.isArray(data.entries)
+      ? data.entries : [];
+    dailyHistoryRender();
+  } catch { /* history is additive */ }
+}
+void (async () => {
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    dailyHistoryState.signedIn = true;
+    let enabled = true;
+    try {
+      const { data, error } = await supabase.from(TABLES.siteSettings)
+        .select("value")
+        .eq("key", SITE_SETTING_KEYS.gamesDailyChallengeHistoryEnabled)
+        .maybeSingle();
+      if (!error && data) enabled = data.value !== "false";
+    } catch { /* keep fallback */ }
+    dailyHistoryState.enabled = enabled;
+    if (enabled) await dailyHistoryLoad();
+    else dailyHistorySyncVisibility();
+  } catch { /* history is additive */ }
+})();
+
 /* ---------- Personal bests (hub line + per-game card text) ----------
    Best score + plays per game from game_events (my_game_personal_bests
    RPC); stored record only improves/grows. Copy central in
@@ -2309,6 +3300,537 @@ void (async () => {
     if (enabled) await bestsLoad();
     else bestsSyncVisibility();
   } catch { /* personal bests are additive */ }
+})();
+
+/* ---------- Personal stats dashboard (hub plain-text panel) ----------
+   Own per-game best/plays/last played + challenge record and win
+   streaks (my_game_personal_stats RPC); private, plain text only.
+   Copy central in GAMES.personalStats. */
+const PS = GAMES.personalStats;
+const personalStatsState = { enabled: false, signedIn: false, data: null,
+  loading: false, counted: false, copyEnabled: false, lines: [] };
+function personalStatsSyncVisibility() {
+  const el = $("gamesPersonalStats");
+  if (el) el.hidden = !(personalStatsState.enabled
+    && personalStatsState.signedIn && currentGame === "hub"
+    && personalStatsState.data);
+}
+function psFill(template, values) {
+  return Object.entries(values).reduce(
+    (text, [key, value]) => text.replaceAll(`{${key}}`, String(value)),
+    template);
+}
+function personalStatsRender() {
+  const el = $("gamesPersonalStats");
+  const data = personalStatsState.data;
+  if (!el || !data) { personalStatsSyncVisibility(); return; }
+  const rows = (data.games || []).filter((entry) => Number(entry.plays) > 0
+    || Number(entry.wins) + Number(entry.losses) + Number(entry.draws) > 0);
+  const lines = [`${PS.title} \u00b7 ${PS.intro}`];
+  if (!rows.length) lines.push(PS.empty);
+  else {
+    lines.push(psFill(PS.summary, { plays: Number(data.totalPlays) || 0,
+      games: rows.filter((e) => Number(e.plays) > 0).length,
+      wins: Number(data.wins) || 0, losses: Number(data.losses) || 0,
+      draws: Number(data.draws) || 0 }));
+    lines.push(psFill(PS.streakLine,
+      { current: Number(data.currentWinStreak) || 0,
+        longest: Number(data.longestWinStreak) || 0 }));
+    rows.forEach((entry) => {
+      const meta = GAMES.meta[entry.game] || {};
+      const name = meta.name || entry.game;
+      const plays = Number(entry.plays) || 0;
+      if (plays > 0) {
+        const last = entry.lastPlayed
+          ? new Date(entry.lastPlayed).toLocaleDateString("en-IN",
+              { day: "numeric", month: "short" }) : "";
+        if (entry.best == null) {
+          lines.push(psFill(PS.lineNoBest, { game: name, plays, last }));
+        } else {
+          const best = Number(entry.best);
+          lines.push(psFill(plays === 1 ? PS.lineOne : PS.line,
+            { game: name, plays, last, unit: meta.unit || "",
+              best: Number.isInteger(best) ? best
+                : Math.round(best * 10) / 10 }));
+        }
+      }
+      if (Number(entry.wins) + Number(entry.losses)
+          + Number(entry.draws) > 0) {
+        lines.push(psFill(PS.challengeLine, { game: name,
+          wins: Number(entry.wins) || 0, losses: Number(entry.losses) || 0,
+          draws: Number(entry.draws) || 0,
+          current: Number(entry.currentWinStreak) || 0,
+          longest: Number(entry.longestWinStreak) || 0 }));
+      }
+    });
+  }
+  personalStatsState.lines = lines;
+  const nodes = lines.map((line) => {
+    const p = document.createElement("p"); p.textContent = line; return p;
+  });
+  // Copy personal stats (GAMES.personalStats.copy): same lines,
+  // clipboard only, count-only recording.
+  if (personalStatsState.copyEnabled && PS.copy) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "game-btn";
+    button.id = "gamesPersonalStatsCopy";
+    button.textContent = PS.copy.button;
+    const status = document.createElement("p");
+    status.id = "gamesPersonalStatsCopyStatus";
+    status.setAttribute("role", "status");
+    nodes.push(button, status);
+  }
+  el.replaceChildren(...nodes);
+  personalStatsSyncVisibility();
+}
+async function personalStatsLoad() {
+  if (!personalStatsState.signedIn || personalStatsState.loading) return;
+  personalStatsState.loading = true;
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data, error } = await supabase.rpc(RPCS.myGamePersonalStats);
+    if (error || !data || data.enabled === false) {
+      personalStatsState.enabled = false;
+      personalStatsState.data = null;
+    } else {
+      personalStatsState.enabled = true;
+      personalStatsState.data = data;
+      if (!personalStatsState.counted) {
+        personalStatsState.counted = true;
+        const rowsShown = (data.games || [])
+          .filter((entry) => Number(entry.plays) > 0).length;
+        void supabase.rpc(RPCS.recordGamePersonalStatsView,
+          { p_rows: rowsShown }).then(() => {}, () => {});
+      }
+    }
+    personalStatsRender();
+  } catch { /* personal stats are additive */ }
+  finally { personalStatsState.loading = false; }
+}
+document.addEventListener("click", async (event) => {
+  if (event.target.id !== "gamesPersonalStatsCopy") return;
+  if (!personalStatsState.copyEnabled
+      || !personalStatsState.lines.length) return;
+  const status = $("gamesPersonalStatsCopyStatus");
+  try {
+    await navigator.clipboard.writeText(
+      personalStatsState.lines.join("\n"));
+  } catch {
+    if (status) status.textContent = PS.copy?.failed ?? "";
+    return;
+  }
+  if (status) status.textContent = PS.copy?.copied ?? "";
+  try {
+    const supabase = await getSupabaseClient();
+    if (supabase) {
+      void supabase.rpc(RPCS.recordGamesPersonalStatsCopy)
+        .then(() => {}, () => {});
+    }
+  } catch { /* count only */ }
+});
+function personalStatsOnGameRecorded() { void personalStatsLoad(); }
+void (async () => {
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    personalStatsState.signedIn = true;
+    let enabled = true;
+    try {
+      const [{ data, error }, copySetting] = await Promise.all([
+        supabase.from(TABLES.siteSettings)
+          .select("value")
+          .eq("key", SITE_SETTING_KEYS.gamesPersonalStatsEnabled)
+          .maybeSingle(),
+        supabase.from(TABLES.siteSettings)
+          .select("value")
+          .eq("key", SITE_SETTING_KEYS.gamesPersonalStatsCopyEnabled)
+          .maybeSingle(),
+      ]);
+      if (!error && data) {
+        enabled = !(data.value === false || data.value === "false"
+          || data.value === "0");
+      }
+      personalStatsState.copyEnabled =
+        copySetting.data?.value !== "false";
+    } catch { /* keep fallback */ }
+    personalStatsState.enabled = enabled;
+    if (enabled) await personalStatsLoad();
+    else personalStatsSyncVisibility();
+  } catch { /* personal stats are additive */ }
+})();
+
+/* ---------- Personal training plan (hub plain-text panel) ----------
+   Your own weekly targets for all nine games from your bests,
+   streaks and tournament entries, a suggested game for today,
+   mark-played synced with real plays, and week progress
+   (my_game_training_plan RPC). Copy/targets central in
+   GAMES.trainingPlan; private, plain text only. */
+const TR = GAMES.trainingPlan ?? { games: [], reasons: {} };
+const trainingState = { enabled: false, signedIn: false, data: null,
+  loading: false, counted: false, failed: false, busyGame: null,
+  note: "", copyNote: "" };
+const TRCOPY = TR.copy ?? {};
+const trainingFill = (template, values) => Object.entries(values).reduce(
+  (text, [key, value]) => text.replaceAll(`{${key}}`, String(value)),
+  template ?? "");
+function trainingWeekText(data, plan, cfg, fmtDay) {
+  return trainingFill(cfg.weekLine, {
+    from: fmtDay(data.weekStart), to: fmtDay(data.weekEnd),
+    done: plan.done, total: plan.total,
+    gamesDone: plan.gamesDone, games: plan.rows.length });
+}
+function trainingStreakText(data, cfg) {
+  const streak = Number(data.streakCurrent) || 0;
+  return (streak === 0 ? cfg.streakStart
+    : trainingFill(streak === 1 ? cfg.streakLineOne : cfg.streakLine,
+      { count: streak, longest: Number(data.streakLongest) || 0 }))
+    + (data.playedToday && streak > 0 ? ` \u00b7 ${cfg.playedToday}` : "");
+}
+function trainingRowText(row, cfg, name, unit, fmtScore) {
+  const bestPart = row.best == null ? ""
+    : trainingFill(cfg.rowBest, { unit: unit || "",
+        best: Number.isInteger(Number(row.best))
+          ? Number(row.best)
+          : Math.round(Number(row.best) * 10) / 10 })
+      + (row.weekBest == null ? "" : trainingFill(cfg.rowWeekBest,
+        { weekBest: fmtScore(row.game, row.weekBest) }));
+  return trainingFill(cfg.row, {
+    game: name, weekPlays: row.weekPlays, target: row.target, bestPart,
+    streakPart: (Number(row.streakCurrent) || 0) > 0
+      ? trainingFill(cfg.rowStreak, { count: Number(row.streakCurrent) }) : "",
+    enteredPart: row.entered ? cfg.rowEntered : "",
+  }) + (row.met ? cfg.rowDone : "");
+}
+// Copy training plan (v546 SMALL): pure plain-text builder
+// (unit-tested by extraction) -- heading, week progress,
+// streak, today's suggestion, then one target/progress line
+// per game, exactly as shown. Clipboard only.
+function buildTrainingPlanCopyText(data, plan, cfg, nameOf, unitOf,
+    fmtScore, fmtDay) {
+  return [cfg.copy?.heading ?? "",
+    trainingWeekText(data, plan, cfg, fmtDay),
+    trainingStreakText(data, cfg),
+    `${cfg.todayTitle}: ${plan.suggestion
+      ? plan.suggestion.line : cfg.suggestionDone}`,
+    ...plan.rows.map((row) => trainingRowText(row, cfg,
+      nameOf(row.game), unitOf(row.game), fmtScore)),
+  ].filter(Boolean).join("\n");
+}
+function trainingTarget(row, cfg) {
+  const plays = Number(row?.plays) || 0;
+  let target = plays === 0 ? cfg.targetNew
+    : plays < cfg.learningPlays ? cfg.targetLearning
+    : cfg.targetFamiliar;
+  if (row?.entered) target += cfg.tournamentBonus;
+  return Math.min(cfg.maxTarget, Math.max(1, target));
+}
+// Pure plan builder (unit-tested by extraction): rows with
+// targets/progress plus today's suggested game and reason.
+function buildTrainingPlan(data, cfg, nameOf, fmtScore) {
+  const fill = (template, values) => Object.entries(values).reduce(
+    (text, [key, value]) => text.replaceAll(`{${key}}`, String(value)),
+    template ?? "");
+  const rows = (Array.isArray(data?.games) ? data.games : [])
+    .filter((row) => cfg.games.includes(row.game))
+    .map((row) => {
+      const target = trainingTarget(row, cfg);
+      const weekPlays = Number(row.weekPlays) || 0;
+      return { ...row, target, weekPlays,
+        donePlays: Math.min(weekPlays, target),
+        met: weekPlays >= target, left: Math.max(0, target - weekPlays) };
+    });
+  const total = rows.reduce((sum, row) => sum + row.target, 0);
+  const done = rows.reduce((sum, row) => sum + row.donePlays, 0);
+  const gamesDone = rows.filter((row) => row.weekPlays > 0
+    || row.marked).length;
+  const reasonOf = (row) => {
+    if (row.entered && row.weekBest == null) {
+      return { rank: 0, text: cfg.reasons.tournamentNoScore };
+    }
+    if ((Number(row.streakCurrent) || 0) > 0 && !row.playedToday) {
+      return { rank: 1, text: fill(cfg.reasons.streak,
+        { count: Number(row.streakCurrent) }) };
+    }
+    if (row.weekBest != null && row.best != null
+        && (row.game === "reaction"
+          ? Number(row.weekBest) > Number(row.best)
+          : Number(row.weekBest) < Number(row.best))) {
+      return { rank: 2, text: fill(cfg.reasons.chaseBest, {
+        weekBest: fmtScore(row.game, row.weekBest),
+        best: fmtScore(row.game, row.best) }) };
+    }
+    if ((Number(row.plays) || 0) === 0) {
+      return { rank: 3, text: cfg.reasons.tryNew };
+    }
+    if (row.weekPlays === 0) {
+      return { rank: 4, text: cfg.reasons.notPlayed };
+    }
+    return { rank: 5, text: fill(cfg.reasons.targetGap,
+      { left: row.left }) };
+  };
+  const open = rows.filter((row) => !row.met)
+    .map((row) => ({ row, ...reasonOf(row) }))
+    .sort((a, b) => a.rank - b.rank || b.row.left - a.row.left
+      || String(a.row.lastPlayed || "")
+        .localeCompare(String(b.row.lastPlayed || "")));
+  const pick = open[0] ?? null;
+  return { rows, total, done, gamesDone,
+    suggestion: pick ? { game: pick.row.game,
+      line: fill(cfg.suggestion,
+        { game: nameOf(pick.row.game), reason: pick.text }) } : null };
+}
+function trainingSyncVisibility() {
+  const el = $("gamesTrainingPlan");
+  if (el) el.hidden = !(trainingState.enabled
+    && trainingState.signedIn && currentGame === "hub");
+}
+function trainingRender() {
+  const el = $("gamesTrainingPlan");
+  if (!el) return;
+  trainingSyncVisibility();
+  if (el.hidden) return;
+  const line = (text) => {
+    const node = document.createElement("p");
+    node.textContent = text; return node;
+  };
+  const title = line(`${TR.title} \u00b7 ${TR.intro}`);
+  if (!trainingState.data) {
+    el.replaceChildren(title,
+      line(trainingState.failed ? TR.failed : TR.loading));
+    return;
+  }
+  const data = trainingState.data;
+  const plan = buildTrainingPlan(data, TR,
+    (game) => GAMES.meta[game]?.name || game,
+    (game, score) => mpFmtScore(game, score));
+  const fmtDay = (iso) => iso ? new Date(`${iso}T00:00:00`)
+    .toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "";
+  const nodes = [title, line(trainingWeekText(data, plan, TR, fmtDay))];
+  nodes.push(line(trainingStreakText(data, TR)));
+  nodes.push(line(`${TR.todayTitle}: ${plan.suggestion
+    ? plan.suggestion.line : TR.suggestionDone}`));
+  if (plan.suggestion) {
+    const playToday = document.createElement("button");
+    playToday.type = "button";
+    playToday.className = "game-btn";
+    playToday.textContent = `${TR.play} ${GAMES.meta[plan.suggestion.game]?.name || ""}`;
+    playToday.addEventListener("click",
+      () => selectGame(plan.suggestion.game));
+    nodes.push(playToday);
+  }
+  if (data.copyEnabled !== false && plan.rows.length) {
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "game-btn";
+    copyBtn.textContent = trainingState.copyNote || TRCOPY.button || "";
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(buildTrainingPlanCopyText(
+          data, plan, TR,
+          (game) => GAMES.meta[game]?.name || game,
+          (game) => GAMES.meta[game]?.unit || "",
+          (game, score) => mpFmtScore(game, score), fmtDay));
+        trainingState.copyNote = TRCOPY.copied ?? "";
+        // Count only (no games/scores); clamped server-side.
+        const supabase = await getSupabaseClient();
+        if (supabase && RPCS.recordGamesTrainingPlanCopy) {
+          void Promise.resolve(supabase.rpc(
+            RPCS.recordGamesTrainingPlanCopy,
+            { p_count: plan.rows.length })).catch(() => {});
+        }
+      } catch { trainingState.copyNote = TRCOPY.failed ?? ""; }
+      trainingRender();
+      setTimeout(() => {
+        trainingState.copyNote = ""; trainingRender();
+      }, TRCOPY.feedbackMs ?? 2500);
+    });
+    nodes.push(copyBtn);
+  }
+  for (const row of plan.rows) {
+    const meta = GAMES.meta[row.game] || {};
+    const rowEl = document.createElement("p");
+    rowEl.textContent = trainingRowText(row, TR,
+      meta.name || row.game, meta.unit || "",
+      (game, score) => mpFmtScore(game, score));
+    const play = document.createElement("button");
+    play.type = "button";
+    play.className = "mp-rematch";
+    play.textContent = TR.play;
+    play.setAttribute("aria-label", `${TR.play} ${meta.name || row.game}`);
+    play.addEventListener("click", () => selectGame(row.game));
+    const mark = document.createElement("button");
+    mark.type = "button";
+    mark.className = "mp-rematch";
+    const played = Boolean(row.marked) || row.weekPlays > 0;
+    mark.textContent = played ? TR.marked : TR.mark;
+    mark.disabled = trainingState.busyGame === row.game
+      || (played && row.weekPlays > 0);
+    mark.setAttribute("aria-label",
+      `${played ? TR.unmark : TR.mark} ${meta.name || row.game}`);
+    mark.addEventListener("click",
+      () => void trainingSetMark(row.game, !played));
+    rowEl.append(" ", play, " ", mark);
+    nodes.push(rowEl);
+  }
+  if (trainingState.note) nodes.push(line(trainingState.note));
+  el.replaceChildren(...nodes);
+}
+async function trainingLoad() {
+  if (!trainingState.signedIn || trainingState.loading) return;
+  trainingState.loading = true;
+  trainingRender();
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) { trainingState.failed = true; return; }
+    const { data, error } = await supabase.rpc(
+      RPCS.myGameTrainingPlan,
+      { p_count_view: !trainingState.counted });
+    if (error || !data) {
+      trainingState.failed = true;
+    } else if (data.enabled === false) {
+      trainingState.enabled = false; trainingState.data = null;
+    } else {
+      trainingState.enabled = true;
+      trainingState.data = data;
+      trainingState.failed = false;
+      trainingState.counted = true;
+    }
+  } catch { trainingState.failed = true; }
+  finally { trainingState.loading = false; trainingRender(); }
+}
+async function trainingSetMark(game, marked) {
+  if (trainingState.busyGame) return;
+  trainingState.busyGame = game;
+  trainingState.note = "";
+  trainingRender();
+  try {
+    const supabase = await getSupabaseClient();
+    const { data, error } = supabase
+      ? await supabase.rpc(RPCS.setGameTrainingMark,
+          { p_game: game, p_marked: marked })
+      : { data: null, error: true };
+    if (error || !data || data.ok === false) {
+      if (data?.enabled === false) trainingState.enabled = false;
+      trainingState.note = TR.markFailed;
+    } else if (trainingState.data) {
+      trainingState.data = { ...trainingState.data,
+        games: trainingState.data.games.map((row) =>
+          row.game === game
+            ? { ...row, marked: Boolean(data.marked) } : row) };
+    }
+  } catch { trainingState.note = TR.markFailed; }
+  finally { trainingState.busyGame = null; trainingRender(); }
+}
+function trainingOnGameRecorded() { void trainingLoad(); }
+void (async () => {
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    trainingState.signedIn = true;
+    let enabled = true;
+    try {
+      const { data, error } = await supabase.from(TABLES.siteSettings)
+        .select("value")
+        .eq("key", SITE_SETTING_KEYS.gamesTrainingPlanEnabled)
+        .maybeSingle();
+      if (!error && data) enabled = data.value !== "false";
+    } catch { /* keep fallback */ }
+    trainingState.enabled = enabled;
+    if (enabled) await trainingLoad();
+    else trainingSyncVisibility();
+  } catch { /* training plan is additive */ }
+})();
+
+/* ---------- Achievement milestones (hub plain-text list) ----------
+   Your own milestones from your own plays, games tried and days
+   played (my_game_milestones RPC); private, plain text only, no
+   board and no public counts. Copy/thresholds central in
+   GAMES.milestones. */
+const MS = GAMES.milestones ?? { items: [], labels: {} };
+const milestonesState = { enabled: false, signedIn: false, data: null,
+  loading: false, counted: false };
+function milestonesSyncVisibility() {
+  const el = $("gamesMilestones");
+  if (el) el.hidden = !(milestonesState.enabled && milestonesState.signedIn
+    && currentGame === "hub" && milestonesState.data);
+}
+function milestonesRender() {
+  const el = $("gamesMilestones");
+  const data = milestonesState.data;
+  if (!el || !data) { milestonesSyncVisibility(); return; }
+  const totals = { plays: Number(data.totalPlays) || 0,
+    games: Number(data.distinctGames) || 0,
+    days: Number(data.daysPlayed) || 0 };
+  const items = MS.items ?? [];
+  const reached = items.filter((item) =>
+    (totals[item.metric] ?? 0) >= item.threshold);
+  const next = items.find((item) =>
+    (totals[item.metric] ?? 0) < item.threshold);
+  el.replaceChildren();
+  const title = document.createElement("p");
+  title.textContent = `${MS.labels.title} \u00b7 ${MS.labels.summary
+    .replace("{done}", String(reached.length))
+    .replace("{total}", String(items.length))}`;
+  el.append(title);
+  for (const item of reached) {
+    const row = document.createElement("p");
+    row.textContent = MS.labels.reached.replace("{label}", item.label);
+    el.append(row);
+  }
+  const foot = document.createElement("p");
+  foot.textContent = next
+    ? MS.labels.next.replace("{label}", next.label)
+        .replace("{current}", String(totals[next.metric] ?? 0))
+        .replace("{threshold}", String(next.threshold))
+    : MS.labels.allReached;
+  el.append(foot);
+  milestonesSyncVisibility();
+}
+async function milestonesLoad() {
+  if (!milestonesState.signedIn || milestonesState.loading) return;
+  milestonesState.loading = true;
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data, error } = await supabase.rpc(RPCS.myGameMilestones,
+      { p_count_view: !milestonesState.counted });
+    if (error) {
+      milestonesState.enabled = false;
+      milestonesState.data = null;
+    } else {
+      milestonesState.enabled = true;
+      milestonesState.data = data;
+      milestonesState.counted = true;
+    }
+    milestonesRender();
+  } catch { /* milestones are additive */ }
+  finally { milestonesState.loading = false; }
+}
+function milestonesOnGameRecorded() { void milestonesLoad(); }
+void (async () => {
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    milestonesState.signedIn = true;
+    let enabled = true;
+    try {
+      const { data, error } = await supabase.from(TABLES.siteSettings)
+        .select("value").eq("key", SITE_SETTING_KEYS.gamesMilestonesEnabled)
+        .maybeSingle();
+      if (!error && data) enabled = data.value !== "false";
+    } catch { /* keep fallback */ }
+    milestonesState.enabled = enabled;
+    if (enabled) await milestonesLoad();
+    else milestonesSyncVisibility();
+  } catch { /* milestones are additive */ }
 })();
 
 /* ---------- Team challenges 2v2 (hub panel) ----------
@@ -2637,3 +4159,1896 @@ async function tcInit() {
   }
 }
 void tcInit();
+
+/* ---------- Co-op pair challenges (hub panel) ----------
+   Async pair challenge (GAMES.coopChallenges): invite one
+   @username to reach a shared target in a scored game where
+   higher is better. Both play seeded runs (seed = challenge
+   id, same setup for both, like live/team challenges) inside
+   the window; each player's best counts. Completion design:
+   it completes as soon as the combined best reaches the
+   target, or when both players have a score in, whichever
+   comes first -- replaying before that only improves your
+   best. Either player can cancel before completion; rematch
+   is a fresh invite. Scores arrive through the games' own
+   recordGameEvent path, like team challenges. Only the two
+   players see a challenge; pair scores are functional, no
+   public counts, no ratings, no reminders. */
+const COOP = GAMES.coopChallenges ?? {};
+const coopLabel = (key) => COOP.labels?.[key] || key;
+const coopState = {
+  enabled: false, signedIn: false, userId: null, supabase: null,
+  challenges: [], busyIds: new Set(), playingId: null,
+  playingGame: null, search: "", loaded: false, failed: false,
+  statusFilter: "all", statusFilterEnabled: true,
+  refreshing: false, refreshQueued: false, channel: null,
+};
+const coopIsCreator = (c) => c?.creator_id === coopState.userId;
+const coopOtherUsername = (c) => coopIsCreator(c)
+  ? c.partner_username : c.creator_username;
+const coopMyBest = (c) => {
+  const score = coopIsCreator(c) ? c.creator_score : c.partner_score;
+  return score == null ? null : Number(score);
+};
+const coopTheirBest = (c) => {
+  const score = coopIsCreator(c) ? c.partner_score : c.creator_score;
+  return score == null ? null : Number(score);
+};
+// Pure combined/target helpers (unit-tested by extraction).
+function coopCombined(c) {
+  return (Number(c?.creator_score) || 0)
+    + (Number(c?.partner_score) || 0);
+}
+function coopTargetReached(c) {
+  return coopCombined(c) >= Number(c?.target_score || Infinity);
+}
+function coopListFor(c, me) {
+  if (!c) return "completed";
+  if (["completed", "declined", "expired", "cancelled"]
+      .includes(c.status)) return "completed";
+  if (c.status === "invited" && c.partner_id === me) return "invited";
+  return "mine"; // invited by me, or active either way
+}
+// Status filter (v579 SMALL): central mapping, Closed
+// covers declined, cancelled and expired.
+function coopStatusFilterGroup(status) {
+  const groups = COOP.statusFilter?.groups ?? {};
+  for (const [group, statuses] of Object.entries(groups)) {
+    if ((statuses ?? []).includes(status)) return group;
+  }
+  return status ?? "";
+}
+function coopMatchesStatusFilter(c, filter) {
+  if (!filter || filter === "all") return true;
+  return coopStatusFilterGroup(c?.status) === filter;
+}
+function coopMatchesSearch(c, query, gameName) {
+  const q = String(query || "").trim().toLowerCase().replace(/^@+/, "");
+  if (!q) return true;
+  const names = [c?.creator_username, c?.partner_username]
+    .map((name) => String(name || "").toLowerCase().replace(/^@+/, ""));
+  return names.some((name) => name.includes(q))
+    || String(gameName || c?.game || "").toLowerCase().includes(q)
+    || String(c?.game || "").toLowerCase().includes(q);
+}
+function coopSyncPanelVisibility() {
+  const panel = $("coopPanel");
+  if (panel) panel.hidden = !(coopState.enabled
+    && coopState.signedIn && currentGame === "hub");
+  if (currentGame === "hub" && coopState.playingId) {
+    // Back on the hub without finishing: the run is abandoned.
+    coopState.playingId = null;
+    coopState.playingGame = null;
+    mpClearSeed();
+  }
+}
+function coopSetStatus(message, isError = false) {
+  const el = $("coopStatus");
+  if (!el) return;
+  el.textContent = message || "";
+  el.classList.toggle("is-error", Boolean(isError));
+}
+const coopFill = (text, values) => Object.entries(values).reduce(
+  (out, [key, value]) => out.replaceAll(`{${key}}`, String(value)),
+  text ?? "");
+function coopStatusText(c) {
+  const username = mpAt(coopOtherUsername(c));
+  const target = mpFmtScore(c.game, c.target_score);
+  const combined = mpFmtScore(c.game, coopCombined(c));
+  const mine = coopMyBest(c) == null ? coopLabel("noScore")
+    : mpFmtScore(c.game, coopMyBest(c));
+  const theirs = coopTheirBest(c) == null ? coopLabel("noScore")
+    : mpFmtScore(c.game, coopTheirBest(c));
+  let line;
+  if (c.status === "invited") {
+    line = coopFill(coopLabel(coopIsCreator(c)
+      ? "waitingLine" : "invitedLine"), { username, target });
+  } else if (c.status === "active") {
+    line = coopFill(coopLabel("activeLine"),
+      { username, target, combined, mine, theirs });
+  } else if (c.status === "completed") {
+    line = coopFill(coopLabel("completedLine"), {
+      username, target, combined, mine, theirs,
+      result: coopTargetReached(c)
+        ? coopLabel("reached") : coopLabel("missed") });
+  } else {
+    line = `${coopLabel(c.status)} · ${coopFill(
+      coopLabel("activeLine"),
+      { username, target, combined, mine, theirs })}`;
+  }
+  if (["invited", "active"].includes(c.status) && c.expires_at) {
+    const left = Date.parse(c.expires_at) - Date.now();
+    if (Number.isFinite(left) && left > 0) {
+      line += ` · ${coopLabel("expiresIn")} ${mpTimeLeft(left)}`;
+    }
+  }
+  return line;
+}
+function coopRenderLists() {
+  const wrap = $("coopLists");
+  if (!wrap) return;
+  wrap.replaceChildren();
+  const note = (text) => {
+    const empty = document.createElement("p");
+    empty.className = "mp-empty";
+    empty.textContent = text;
+    wrap.append(empty);
+  };
+  if (!coopState.loaded) { note(coopLabel("loading")); return; }
+  if (coopState.failed && !coopState.challenges.length) {
+    note(coopLabel("loadFailed")); return;
+  }
+  const now = Date.now();
+  const effective = coopState.challenges.map((c) => (
+    ["invited", "active"].includes(c.status) && c.expires_at
+      && Date.parse(c.expires_at) <= now
+      ? { ...c, status: "expired" } : c));
+  const visible = effective.filter((c) => coopMatchesSearch(
+    c, coopState.search, mpGameName(c.game))
+    && coopMatchesStatusFilter(c,
+      coopState.statusFilterEnabled ? coopState.statusFilter : "all"));
+  if (!visible.length) {
+    note(coopState.statusFilterEnabled
+        && coopState.statusFilter !== "all"
+      ? (COOP.statusFilter?.empty ?? coopLabel("emptySearch"))
+      : coopState.search.trim()
+        ? coopLabel("emptySearch") : coopLabel("empty"));
+    return;
+  }
+  const groups = [
+    [coopLabel("invited"), visible.filter((c) =>
+      coopListFor(c, coopState.userId) === "invited")],
+    [coopLabel("mine"), visible.filter((c) =>
+      coopListFor(c, coopState.userId) === "mine")],
+    [coopLabel("completedList"), visible.filter((c) =>
+      coopListFor(c, coopState.userId) === "completed")],
+  ].filter(([, rows]) => rows.length);
+  for (const [title, rows] of groups) {
+    const group = document.createElement("div");
+    group.className = "mp-group";
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    group.append(heading);
+    for (const c of rows) {
+      const row = document.createElement("div");
+      row.className = "mp-row";
+      const main = document.createElement("div");
+      main.className = "mp-row-main";
+      const strong = document.createElement("strong");
+      strong.textContent = `${mpGameName(c.game)} · ${coopFill(
+        coopLabel("withPartner"),
+        { username: mpAt(coopOtherUsername(c)) })}`;
+      const span = document.createElement("span");
+      span.textContent = coopStatusText(c);
+      main.append(strong, span);
+      row.append(main);
+      const actions = document.createElement("div");
+      actions.className = "mp-row-actions";
+      const addButton = (label, action, className = "") => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `game-btn ${className}`.trim();
+        button.textContent = label;
+        button.dataset.coopAction = action;
+        button.dataset.coopId = c.id;
+        button.disabled = coopState.busyIds.has(c.id);
+        actions.append(button);
+      };
+      if (c.status === "invited" && !coopIsCreator(c)) {
+        addButton(coopLabel("accept"), "accept", "mp-accept");
+        addButton(coopLabel("decline"), "decline", "mp-decline");
+        addButton(coopLabel("cancel"), "cancel", "mp-cancel");
+      } else if (c.status === "invited") {
+        addButton(coopLabel("cancel"), "cancel", "mp-cancel");
+      } else if (c.status === "active") {
+        addButton(coopLabel(coopMyBest(c) == null
+          ? "play" : "playAgain"), "play", "mp-accept");
+        addButton(coopLabel("cancel"), "cancel", "mp-cancel");
+      } else if (c.status === "completed") {
+        addButton(coopLabel("rematch"), "rematch");
+      }
+      if (actions.children.length) row.append(actions);
+      group.append(row);
+    }
+    wrap.append(group);
+  }
+}
+function coopRenderAll() {
+  coopSyncPanelVisibility();
+  coopRenderLists();
+}
+async function coopRefresh() {
+  if (!coopState.signedIn || !coopState.supabase) return;
+  if (coopState.refreshing) { coopState.refreshQueued = true; return; }
+  coopState.refreshing = true;
+  try {
+    let enabled = true;
+    try {
+      const { data, error } = await coopState.supabase
+        .from(TABLES.siteSettings).select("value")
+        .eq("key", SITE_SETTING_KEYS.gamesCoopChallengesEnabled)
+        .maybeSingle();
+      if (!error && data) {
+        enabled = !(data.value === false
+          || data.value === "false" || data.value === "0");
+      }
+    } catch { /* keep fallback */ }
+    coopState.enabled = enabled;
+    try {
+      const { data, error } = await coopState.supabase
+        .from(TABLES.siteSettings).select("value")
+        .eq("key", SITE_SETTING_KEYS.gamesCoopStatusFilterEnabled)
+        .maybeSingle();
+      if (!error && data) {
+        coopState.statusFilterEnabled = !(data.value === false
+          || data.value === "false" || data.value === "0");
+      }
+    } catch { /* keep fallback */ }
+    coopRenderStatusFilter();
+    if (!enabled && !coopState.playingId) {
+      coopState.loaded = true; coopRenderAll(); return;
+    }
+    const { data, error } = await coopState.supabase
+      .rpc(RPCS.listCoopChallenges);
+    if (error) throw error;
+    const list = typeof data === "string" ? JSON.parse(data) : data;
+    coopState.challenges = (Array.isArray(list) ? list : [])
+      .sort((a, b) => Date.parse(b.created_at || 0)
+        - Date.parse(a.created_at || 0));
+    coopState.failed = false;
+  } catch (error) {
+    coopState.failed = true;
+    if (currentGame === "hub") {
+      coopSetStatus(`${coopLabel("unavailable")} ${
+        error?.message || ""}`.trim(), true);
+    }
+  } finally {
+    coopState.loaded = true;
+    coopState.refreshing = false;
+    coopRenderAll();
+    if (coopState.refreshQueued) {
+      coopState.refreshQueued = false;
+      void coopRefresh();
+    }
+  }
+}
+async function coopRespond(challenge, action) {
+  if (!challenge || coopState.busyIds.has(challenge.id)) return;
+  coopState.busyIds.add(challenge.id);
+  coopRenderLists();
+  try {
+    const { error } = await coopState.supabase
+      .rpc(RPCS.respondCoopChallenge,
+        { p_challenge_id: challenge.id, p_action: action });
+    if (error) throw error;
+    coopSetStatus(action === "accept" ? coopLabel("accepted") : "");
+    await coopRefresh();
+  } catch (error) {
+    coopSetStatus(error?.message || coopLabel("unavailable"), true);
+  } finally {
+    coopState.busyIds.delete(challenge.id);
+    coopRenderAll();
+  }
+}
+function coopPlay(challenge) {
+  if (!challenge || challenge.status !== "active") return;
+  if (typeof mpIsBusy === "function" && mpIsBusy(challenge.game)) {
+    coopSetStatus(coopLabel("unavailable"), true);
+    return;
+  }
+  coopState.playingId = challenge.id;
+  coopState.playingGame = challenge.game;
+  mpSeedFor(challenge); // same seeded setup for both players
+  coopSetStatus(coopLabel("playingNote"));
+  selectGame(challenge.game);
+}
+async function coopOnGameRecorded(event) {
+  if (!coopState.playingId || !event
+      || event.game !== coopState.playingGame) return;
+  if (typeof mpIsBusy === "function" && mpIsBusy(event.game)) return;
+  const challengeId = coopState.playingId;
+  const score = Math.max(0, Math.round(Number(event.score) || 0));
+  coopState.playingId = null;
+  coopState.playingGame = null;
+  mpClearSeed(event.game);
+  try {
+    const { error } = await coopState.supabase
+      .rpc(RPCS.submitCoopChallengeScore,
+        { p_challenge_id: challengeId, p_score: score });
+    if (error) throw error;
+    coopSetStatus(coopLabel("submitted"));
+  } catch {
+    coopSetStatus(coopLabel("submitFailed"), true);
+  }
+  void coopRefresh();
+}
+async function coopCreate(partner, game, target, rematchOf = null) {
+  const { error } = await coopState.supabase
+    .rpc(RPCS.createCoopChallenge, {
+      p_partner_username: partner, p_game: game,
+      p_target_score: target, p_rematch_of: rematchOf });
+  if (error) throw error;
+}
+function coopSyncTarget() {
+  const game = $("coopGameSelect")?.value;
+  const input = $("coopTarget");
+  if (!game || !input) return;
+  const [min, max] = COOP.targetBounds?.[game] ?? [];
+  if (min != null) input.min = String(min);
+  if (max != null) input.max = String(max);
+  input.value = String(COOP.targets?.[game] ?? "");
+}
+function coopRenderPanelChrome() {
+  if (!$("coopPanel")) return;
+  $("coopTitle").textContent = COOP.title;
+  $("coopIntro").textContent = COOP.intro;
+  $("coopGameLabel").textContent = coopLabel("game");
+  $("coopPartnerLabel").textContent = coopLabel("partner");
+  $("coopTargetLabel").textContent = coopLabel("target");
+  $("coopPartner").placeholder = coopLabel("usernamePlaceholder");
+  $("coopCreateBtn").textContent = coopLabel("create");
+  $("coopSearchLabel").textContent = coopLabel("search");
+  $("coopSearch").placeholder = coopLabel("searchPlaceholder");
+  $("coopGameSelect").replaceChildren(...(COOP.games ?? [])
+    .filter((game) => GAMES.meta?.[game])
+    .map((game) => {
+      const option = document.createElement("option");
+      option.value = game;
+      option.textContent = mpGameName(game);
+      return option;
+    }));
+  coopSyncTarget();
+  coopRenderStatusFilter();
+}
+function coopRenderStatusFilter() {
+  const row = $("coopStatusFilter");
+  if (!row) return;
+  const SF = COOP.statusFilter ?? {};
+  row.hidden = !coopState.statusFilterEnabled;
+  row.setAttribute("aria-label", SF.label ?? "");
+  row.replaceChildren();
+  if (!coopState.statusFilterEnabled) return;
+  const label = document.createElement("span");
+  label.textContent = SF.label ?? "";
+  row.append(label);
+  for (const [value, text] of [["all", SF.allLabel ?? "All"],
+      ...(SF.options ?? [])]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "game-btn";
+    button.textContent = value === coopState.statusFilter
+      ? `${text} \u2713` : text;
+    button.setAttribute("aria-pressed",
+      String(value === coopState.statusFilter));
+    button.addEventListener("click", () => {
+      if (coopState.statusFilter === value) return;
+      coopState.statusFilter = value;
+      coopRenderStatusFilter();
+      coopRenderLists();
+      // Count only; never which status was picked.
+      if (coopState.supabase && RPCS.recordGamesCoopStatusFilter) {
+        void coopState.supabase
+          .rpc(RPCS.recordGamesCoopStatusFilter).catch(() => {});
+      }
+    });
+    row.append(button);
+  }
+}
+$("coopGameSelect")?.addEventListener("change", coopSyncTarget);
+$("coopSearch")?.addEventListener("input", (event) => {
+  coopState.search = event.target.value;
+  coopRenderLists();
+});
+$("coopForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!coopState.enabled || !coopState.supabase) return;
+  const partner = $("coopPartner").value.trim().replace(/^@+/, "");
+  const game = $("coopGameSelect").value;
+  const target = Math.round(Number($("coopTarget").value));
+  if (!partner) { coopSetStatus(coopLabel("fillAll"), true); return; }
+  if (presenceLabel.replace(/^@+/, "").toLowerCase()
+      === partner.toLowerCase()) {
+    coopSetStatus(coopLabel("self"), true); return;
+  }
+  const [min, max] = COOP.targetBounds?.[game] ?? [];
+  if (!Number.isFinite(target)
+      || (min != null && (target < min || target > max))) {
+    coopSetStatus(coopFill(coopLabel("targetRange"),
+      { min, max, game: mpGameName(game) }), true);
+    return;
+  }
+  const button = $("coopCreateBtn");
+  button.disabled = true;
+  button.textContent = coopLabel("sending");
+  coopSetStatus("");
+  try {
+    await coopCreate(partner, game, target);
+    $("coopPartner").value = "";
+    coopSetStatus(coopLabel("sent"));
+    await coopRefresh();
+  } catch (error) {
+    coopSetStatus(`${coopLabel("failed")} ${
+      error?.message || ""}`.trim(), true);
+  } finally {
+    button.disabled = false;
+    button.textContent = coopLabel("create");
+    coopRenderAll();
+  }
+});
+$("coopLists")?.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-coop-action]");
+  if (!button) return;
+  const challenge = coopState.challenges.find(
+    (c) => c.id === button.dataset.coopId);
+  if (!challenge) return;
+  const action = button.dataset.coopAction;
+  if (["accept", "decline", "cancel"].includes(action)) {
+    void coopRespond(challenge, action);
+  } else if (action === "play") coopPlay(challenge);
+  else if (action === "rematch") {
+    if (coopState.busyIds.has(challenge.id)) return;
+    coopState.busyIds.add(challenge.id);
+    coopRenderLists();
+    try {
+      await coopCreate(
+        String(coopOtherUsername(challenge) || "").replace(/^@+/, ""),
+        challenge.game, Number(challenge.target_score), challenge.id);
+      coopSetStatus(coopLabel("sent"));
+      await coopRefresh();
+    } catch (error) {
+      coopSetStatus(`${coopLabel("failed")} ${
+        error?.message || ""}`.trim(), true);
+    } finally {
+      coopState.busyIds.delete(challenge.id);
+      coopRenderAll();
+    }
+  }
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) void coopRefresh();
+});
+async function coopInit() {
+  coopRenderPanelChrome();
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return; // signed out: panel stays hidden
+    coopState.supabase = supabase;
+    coopState.userId = session.user.id;
+    coopState.signedIn = true;
+    await coopRefresh();
+    try {
+      const base = CHANNELS?.gameCoopChallengesLive
+        || "game-coop-challenges-live";
+      coopState.channel = supabase.channel(`${base}:${coopState.userId}`)
+        .on("postgres_changes",
+          { event: "*", schema: "public",
+            table: TABLES.gameCoopChallenges },
+          () => void coopRefresh())
+        .subscribe();
+    } catch { /* polling fallback below covers realtime failure */ }
+    setInterval(() => {
+      if (!document.hidden && currentGame === "hub") {
+        void coopRefresh();
+      }
+    }, Math.max(3000, Number(COOP.refreshMs) || 8000));
+  } catch {
+    // Co-op challenges are additive: never break solo games.
+  }
+}
+void coopInit();
+
+/* ---------- Bracket tournament manager (hub panel) ----------
+   Single-elimination brackets (GAMES.bracketTournaments):
+   organiser creates for a central scored game at a central
+   size, invites by @username or join code, participants
+   accept/decline, organiser seeds and starts when full or
+   with byes (more than half accepted, top seeds bye).
+   Match pairs play the existing seeded flow (seed = match
+   id, like co-op); scores submit through recordGameEvent
+   and the server advances the winner. Only organiser and
+   participants see a bracket; no public counts/ratings. */
+const BRACKET = GAMES.bracketTournaments ?? {};
+const bracketLabel = (key) => BRACKET.labels?.[key] || key;
+const bracketState = {
+  enabled: false, signedIn: false, userId: null, supabase: null,
+  brackets: [], busyIds: new Set(), playingMatchId: null,
+  playingGame: null, search: "", list: "open",
+  gameFilter: "all", gameFilterEnabled: true,
+  loaded: false, failed: false,
+  refreshing: false, refreshQueued: false, channel: null,
+};
+const bracketFill = (text, values) => Object.entries(values).reduce(
+  (out, [key, value]) => out.replaceAll(`{${key}}`, String(value)),
+  text ?? "");
+// Pure helpers (unit-tested by extraction): standard
+// seeding order, list bucket and search matching.
+function bracketSeedOrder(size) {
+  let order = [1, 2];
+  while (order.length < size) {
+    const next = [];
+    for (const seed of order) {
+      next.push(seed, order.length * 2 + 1 - seed);
+    }
+    order = next;
+  }
+  return order;
+}
+function bracketCanStart(size, accepted) {
+  return accepted > size / 2 && accepted <= size;
+}
+function bracketListFor(b, me) {
+  if (!b) return "completed";
+  if (["completed", "cancelled"].includes(b.status)) {
+    return "completed";
+  }
+  if (b.organiserId === me) return "organising";
+  if (b.myStatus === "invited") return "open";
+  if (b.status === "open") return "open";
+  return "mine";
+}
+function bracketMatchesSearch(b, query, gameName) {
+  const q = String(query || "").trim().toLowerCase()
+    .replace(/^@+/, "");
+  if (!q) return true;
+  const names = [b?.organiserUsername, b?.winnerUsername,
+    ...(b?.participants ?? []).map((p) => p.username)]
+    .map((name) => String(name || "").toLowerCase()
+      .replace(/^@+/, ""));
+  return String(b?.title || "").toLowerCase().includes(q)
+    || String(gameName || b?.game || "").toLowerCase()
+      .includes(q)
+    || String(b?.game || "").toLowerCase().includes(q)
+    || names.some((name) => name.includes(q));
+}
+// Game filter (BRACKET.gameFilter): plain All plus the
+// central games present in own or invited brackets,
+// composing with lists and search. Pure helpers.
+function bracketGameFilterOptions(brackets, gameOrder) {
+  const present = new Set((brackets ?? [])
+    .map((b) => b?.game).filter(Boolean));
+  return (gameOrder ?? []).filter((game) =>
+    present.has(game));
+}
+function bracketMatchesGameFilter(b, gameFilter) {
+  if (!gameFilter || gameFilter === "all") return true;
+  return b?.game === gameFilter;
+}
+function bracketSyncPanelVisibility() {
+  const panel = $("bracketPanel");
+  if (panel) panel.hidden = !(bracketState.enabled
+    && bracketState.signedIn && currentGame === "hub");
+  if (currentGame === "hub" && bracketState.playingMatchId) {
+    bracketState.playingMatchId = null;
+    bracketState.playingGame = null;
+    mpClearSeed();
+  }
+}
+function bracketSetStatus(message, isError = false) {
+  const el = $("bracketStatus");
+  if (!el) return;
+  el.textContent = message || "";
+  el.classList.toggle("is-error", Boolean(isError));
+}
+function bracketStatusLine(b) {
+  const key = { open: "statusOpen", running: "statusRunning",
+    completed: "statusCompleted",
+    cancelled: "statusCancelled" }[b.status];
+  let line = bracketLabel(key);
+  if (b.status === "completed" && b.winnerUsername) {
+    line += ` · ${bracketFill(bracketLabel("winnerLine"),
+      { username: mpAt(b.winnerUsername) })}`;
+  }
+  return line;
+}
+function bracketRenderListsRow() {
+  const row = $("bracketListsRow");
+  if (!row) return;
+  row.replaceChildren();
+  for (const [value, label] of BRACKET.lists ?? []) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "game-btn";
+    button.textContent = value === bracketState.list
+      ? `${label} ✓` : label;
+    button.setAttribute("aria-pressed",
+      String(value === bracketState.list));
+    button.addEventListener("click", () => {
+      bracketState.list = value;
+      bracketRenderListsRow();
+      bracketRenderLists();
+    });
+    row.append(button);
+  }
+}
+function bracketButton(label, action, bracketId,
+    extra = {}, className = "") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `game-btn ${className}`.trim();
+  button.textContent = label;
+  button.dataset.bracketAction = action;
+  button.dataset.bracketId = bracketId;
+  for (const [key, value] of Object.entries(extra)) {
+    button.dataset[key] = value;
+  }
+  button.disabled = bracketState.busyIds.has(bracketId);
+  return button;
+}
+function bracketRenderBracket(b, group) {
+  const me = bracketState.userId;
+  const isOrganiser = b.organiserId === me;
+  const row = document.createElement("div");
+  row.className = "mp-row";
+  const main = document.createElement("div");
+  main.className = "mp-row-main";
+  const strong = document.createElement("strong");
+  strong.textContent = `${b.title} · ${mpGameName(b.game)} · ${
+    bracketFill(bracketLabel("sizeOption"),
+      { size: b.size })}`;
+  main.append(strong);
+  const lines = [
+    `${bracketStatusLine(b)} · ${bracketFill(
+      bracketLabel("organiserLine"),
+      { username: mpAt(b.organiserUsername) })}`,
+  ];
+  if (b.status === "open") {
+    lines.push(bracketFill(bracketLabel("codeLine"),
+      { code: b.joinCode }));
+  }
+  for (const text of lines) {
+    const span = document.createElement("span");
+    span.textContent = text;
+    main.append(span);
+  }
+  row.append(main);
+  const actions = document.createElement("div");
+  actions.className = "mp-row-actions";
+  if (b.myStatus === "invited" && b.status === "open") {
+    actions.append(
+      bracketButton(bracketLabel("accept"), "accept",
+        b.id, {}, "mp-accept"),
+      bracketButton(bracketLabel("decline"), "decline",
+        b.id, {}, "mp-decline"));
+  }
+  if (b.myStatus === "accepted" && !isOrganiser
+      && b.status === "open") {
+    actions.append(bracketButton(
+      bracketLabel("withdraw"), "withdraw", b.id,
+      {}, "mp-cancel"));
+  }
+  if (isOrganiser && b.status === "open") {
+    const accepted = (b.participants ?? [])
+      .filter((p) => p.status === "accepted").length;
+    const start = bracketButton(bracketLabel("start"),
+      "start", b.id, {}, "mp-accept");
+    start.disabled = start.disabled
+      || !bracketCanStart(b.size, accepted);
+    actions.append(start);
+  }
+  if (isOrganiser && ["open", "running"].includes(b.status)) {
+    actions.append(bracketButton(bracketLabel("cancel"),
+      "cancel", b.id, {}, "mp-cancel"));
+  }
+  if (actions.children.length) row.append(actions);
+  group.append(row);
+
+  const detail = document.createElement("div");
+  detail.className = "mp-group";
+  const addLine = (text) => {
+    const p = document.createElement("p");
+    p.className = "mp-empty";
+    p.textContent = text;
+    detail.append(p);
+    return p;
+  };
+  if (isOrganiser && b.status === "open") {
+    addLine(bracketLabel("startHint"));
+    const form = document.createElement("form");
+    form.className = "mp-form";
+    form.dataset.bracketInviteForm = b.id;
+    const label = document.createElement("label");
+    const span = document.createElement("span");
+    span.textContent = bracketLabel("inviteLabel");
+    const input = document.createElement("input");
+    input.type = "text";
+    input.autocomplete = "off";
+    input.autocapitalize = "off";
+    input.spellcheck = false;
+    input.placeholder = bracketLabel("invitePlaceholder");
+    input.setAttribute("aria-label",
+      bracketLabel("inviteLabel"));
+    label.append(span, input);
+    const invite = document.createElement("button");
+    invite.type = "submit";
+    invite.className = "game-btn";
+    invite.textContent = bracketLabel("invite");
+    invite.disabled = bracketState.busyIds.has(b.id);
+    form.append(label, invite);
+    detail.append(form);
+  }
+  const heading = document.createElement("h3");
+  heading.textContent = bracketLabel("participantsTitle");
+  detail.append(heading);
+  for (const p of b.participants ?? []) {
+    const line = document.createElement("div");
+    line.className = "mp-row";
+    const who = document.createElement("div");
+    who.className = "mp-row-main";
+    const name = document.createElement("span");
+    name.textContent = p.status === "accepted"
+      ? bracketFill(bracketLabel("seedLine"),
+        { seed: p.seed, username: mpAt(p.username) })
+      : bracketFill(bracketLabel(
+        p.status === "invited"
+          ? "invitedLine" : "declinedLine"),
+        { username: mpAt(p.username) });
+    who.append(name);
+    line.append(who);
+    if (isOrganiser && b.status === "open"
+        && p.status === "accepted") {
+      const seedActions = document.createElement("div");
+      seedActions.className = "mp-row-actions";
+      seedActions.append(
+        bracketButton(bracketLabel("moveUp"), "seed_up",
+          b.id, { bracketUser: p.userId }),
+        bracketButton(bracketLabel("moveDown"), "seed_down",
+          b.id, { bracketUser: p.userId }));
+      line.append(seedActions);
+    }
+    detail.append(line);
+  }
+  const rounds = [...new Set((b.matches ?? [])
+    .map((m) => m.round))].sort((a, z) => a - z);
+  const lastRound = rounds[rounds.length - 1];
+  for (const round of rounds) {
+    const roundHeading = document.createElement("h3");
+    roundHeading.textContent = round === lastRound
+      && b.status !== "open"
+      ? bracketLabel("finalLine")
+      : bracketFill(bracketLabel("roundLine"), { round });
+    detail.append(roundHeading);
+    for (const m of (b.matches ?? [])
+        .filter((match) => match.round === round)) {
+      const line = document.createElement("div");
+      line.className = "mp-row";
+      const who = document.createElement("div");
+      who.className = "mp-row-main";
+      const name = document.createElement("span");
+      if (m.status === "bye") {
+        name.textContent = bracketFill(
+          bracketLabel("byeLine"),
+          { username: mpAt(m.winnerUsername) });
+      } else if (!m.playerOneId || !m.playerTwoId) {
+        const known = m.playerOneUsername
+          || m.playerTwoUsername;
+        name.textContent = known
+          ? `${mpAt(known)} · ${
+            bracketLabel("waitingOpponent")}`
+          : bracketLabel("waitingOpponent");
+      } else if (m.scoreOne != null || m.scoreTwo != null) {
+        name.textContent = bracketFill(
+          bracketLabel("matchScoreLine"), {
+            one: mpAt(m.playerOneUsername),
+            two: mpAt(m.playerTwoUsername),
+            scoreOne: m.scoreOne == null
+              ? bracketLabel("waitingOpponent")
+              : mpFmtScore(b.game, m.scoreOne),
+            scoreTwo: m.scoreTwo == null
+              ? bracketLabel("waitingOpponent")
+              : mpFmtScore(b.game, m.scoreTwo),
+          });
+      } else {
+        name.textContent = bracketFill(
+          bracketLabel("matchLine"), {
+            one: mpAt(m.playerOneUsername),
+            two: mpAt(m.playerTwoUsername),
+          });
+      }
+      who.append(name);
+      line.append(who);
+      const myScore = me === m.playerOneId ? m.scoreOne
+        : me === m.playerTwoId ? m.scoreTwo : undefined;
+      if (b.status === "running" && m.status === "ready"
+          && myScore !== undefined) {
+        const matchActions = document.createElement("div");
+        matchActions.className = "mp-row-actions";
+        if (myScore == null) {
+          matchActions.append(bracketButton(
+            bracketLabel("playMatch"), "play", b.id,
+            { bracketMatch: m.id }, "mp-accept"));
+        } else {
+          const waiting = document.createElement("span");
+          waiting.textContent =
+            bracketLabel("waitingScore");
+          matchActions.append(waiting);
+        }
+        line.append(matchActions);
+      }
+      detail.append(line);
+    }
+  }
+  if ((b.matches ?? []).length) {
+    addLine(bracketLabel("tieNote"));
+  }
+  group.append(detail);
+}
+function bracketRenderGameFilter() {
+  const row = $("bracketGameFilter");
+  if (!row) return;
+  const GF = BRACKET.gameFilter ?? {};
+  const options = bracketState.gameFilterEnabled
+    ? bracketGameFilterOptions(bracketState.brackets,
+        BRACKET.games ?? []) : [];
+  if (!options.includes(bracketState.gameFilter)) {
+    bracketState.gameFilter = "all";
+  }
+  row.hidden = !bracketState.gameFilterEnabled
+    || !options.length;
+  row.setAttribute("aria-label", GF.label ?? "");
+  row.replaceChildren();
+  if (row.hidden) return;
+  const label = document.createElement("span");
+  label.textContent = GF.label ?? "";
+  row.append(label);
+  for (const [value, text] of [["all", GF.allLabel ?? "All"],
+      ...options.map((game) => [game, mpGameName(game)])]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "game-btn";
+    button.textContent = value === bracketState.gameFilter
+      ? `${text} \u2713` : text;
+    button.setAttribute("aria-pressed",
+      String(value === bracketState.gameFilter));
+    button.addEventListener("click", () => {
+      if (bracketState.gameFilter === value) return;
+      bracketState.gameFilter = value;
+      bracketRenderGameFilter();
+      bracketRenderLists();
+      // Count only; never which game was picked.
+      if (bracketState.supabase
+          && RPCS.recordGamesBracketGameFilter) {
+        void bracketState.supabase
+          .rpc(RPCS.recordGamesBracketGameFilter)
+          .then(() => {}, () => {});
+      }
+    });
+    row.append(button);
+  }
+}
+function bracketRenderLists() {
+  const wrap = $("bracketLists");
+  if (!wrap) return;
+  wrap.replaceChildren();
+  const note = (text) => {
+    const empty = document.createElement("p");
+    empty.className = "mp-empty";
+    empty.textContent = text;
+    wrap.append(empty);
+  };
+  if (!bracketState.loaded) {
+    note(bracketLabel("loading"));
+    return;
+  }
+  if (bracketState.failed && !bracketState.brackets.length) {
+    note(bracketLabel("loadFailed"));
+    return;
+  }
+  const visible = bracketState.brackets.filter((b) =>
+    bracketListFor(b, bracketState.userId)
+      === bracketState.list
+    && bracketMatchesGameFilter(b,
+      bracketState.gameFilterEnabled
+        ? bracketState.gameFilter : "all")
+    && bracketMatchesSearch(b, bracketState.search,
+      mpGameName(b.game)));
+  if (!visible.length) {
+    note(bracketState.gameFilterEnabled
+        && bracketState.gameFilter !== "all"
+      ? (BRACKET.gameFilter?.empty
+          ?? bracketLabel("emptySearch"))
+      : bracketState.search.trim()
+        ? bracketLabel("emptySearch")
+        : bracketLabel("empty"));
+    return;
+  }
+  const group = document.createElement("div");
+  group.className = "mp-group";
+  for (const b of visible) bracketRenderBracket(b, group);
+  wrap.append(group);
+}
+function bracketRenderAll() {
+  bracketSyncPanelVisibility();
+  bracketRenderGameFilter();
+  bracketRenderListsRow();
+  bracketRenderLists();
+}
+async function bracketRefresh() {
+  if (!bracketState.signedIn || !bracketState.supabase) return;
+  if (bracketState.refreshing) {
+    bracketState.refreshQueued = true;
+    return;
+  }
+  bracketState.refreshing = true;
+  try {
+    const { data, error } = await bracketState.supabase
+      .rpc(RPCS.myGameBrackets);
+    if (error) throw error;
+    const payload = typeof data === "string"
+      ? JSON.parse(data) : data;
+    bracketState.enabled = payload?.enabled !== false;
+    bracketState.brackets = Array.isArray(payload?.brackets)
+      ? payload.brackets : [];
+    bracketState.failed = false;
+  } catch (error) {
+    bracketState.failed = true;
+    if (currentGame === "hub") {
+      bracketSetStatus(`${bracketLabel("unavailable")} ${
+        error?.message || ""}`.trim(), true);
+    }
+  } finally {
+    bracketState.loaded = true;
+    bracketState.refreshing = false;
+    bracketRenderAll();
+    if (bracketState.refreshQueued) {
+      bracketState.refreshQueued = false;
+      void bracketRefresh();
+    }
+  }
+}
+async function bracketAct(bracketId, rpc, args,
+    doneText, failText) {
+  if (bracketState.busyIds.has(bracketId)) return;
+  bracketState.busyIds.add(bracketId);
+  bracketRenderLists();
+  try {
+    const { data, error } = await bracketState.supabase
+      .rpc(rpc, args);
+    if (error || data?.ok === false) {
+      throw error || new Error("not ok");
+    }
+    bracketSetStatus(doneText || "");
+    await bracketRefresh();
+    bracketSetStatus(doneText || "");
+  } catch {
+    bracketSetStatus(failText || bracketLabel("actionFailed"),
+      true);
+  } finally {
+    bracketState.busyIds.delete(bracketId);
+    bracketRenderAll();
+  }
+}
+function bracketPlay(bracket, match) {
+  if (!bracket || !match || match.status !== "ready") return;
+  if (typeof mpIsBusy === "function"
+      && mpIsBusy(bracket.game)) {
+    bracketSetStatus(bracketLabel("unavailable"), true);
+    return;
+  }
+  bracketState.playingMatchId = match.id;
+  bracketState.playingGame = bracket.game;
+  mpSeedFor({ id: match.id, game: bracket.game });
+  bracketSetStatus(bracketLabel("playingNote"));
+  selectGame(bracket.game);
+}
+async function bracketOnGameRecorded(event) {
+  if (!bracketState.playingMatchId || !event
+      || event.game !== bracketState.playingGame) return;
+  if (typeof mpIsBusy === "function"
+      && mpIsBusy(event.game)) return;
+  const matchId = bracketState.playingMatchId;
+  const score = Math.max(0,
+    Math.round(Number(event.score) || 0));
+  bracketState.playingMatchId = null;
+  bracketState.playingGame = null;
+  mpClearSeed(event.game);
+  try {
+    const { data, error } = await bracketState.supabase
+      .rpc(RPCS.submitGameBracketScore, {
+        p_match_id: matchId, p_game: event.game,
+        p_score: score });
+    if (error || data?.ok === false) {
+      throw error || new Error("not ok");
+    }
+    bracketSetStatus(bracketLabel("submitted"));
+  } catch {
+    bracketSetStatus(bracketLabel("submitFailed"), true);
+  }
+  void bracketRefresh();
+}
+function bracketRenderPanelChrome() {
+  if (!$("bracketPanel")) return;
+  $("bracketTitle").textContent = BRACKET.title;
+  $("bracketIntro").textContent = BRACKET.intro;
+  $("bracketTitleLabel").textContent = bracketLabel("title");
+  $("bracketName").placeholder =
+    bracketLabel("titlePlaceholder");
+  $("bracketName").maxLength = BRACKET.titleMaxLength ?? 80;
+  $("bracketGameLabel").textContent = bracketLabel("game");
+  $("bracketSizeLabel").textContent = bracketLabel("size");
+  $("bracketCreateBtn").textContent = bracketLabel("create");
+  $("bracketJoinLabel").textContent =
+    bracketLabel("joinCode");
+  $("bracketJoinCode").placeholder =
+    bracketLabel("joinPlaceholder");
+  $("bracketJoinCode").maxLength = BRACKET.codeLength ?? 6;
+  $("bracketJoinBtn").textContent = bracketLabel("join");
+  $("bracketSearchLabel").textContent =
+    bracketLabel("search");
+  $("bracketSearch").placeholder =
+    bracketLabel("searchPlaceholder");
+  $("bracketSearch").maxLength =
+    BRACKET.searchMaxLength ?? 80;
+  $("bracketGameSelect").replaceChildren(
+    ...(BRACKET.games ?? [])
+      .filter((game) => GAMES.meta?.[game])
+      .map((game) => {
+        const option = document.createElement("option");
+        option.value = game;
+        option.textContent = mpGameName(game);
+        return option;
+      }));
+  $("bracketSizeSelect").replaceChildren(
+    ...(BRACKET.sizes ?? []).map((size) => {
+      const option = document.createElement("option");
+      option.value = String(size);
+      option.textContent = bracketFill(
+        bracketLabel("sizeOption"), { size });
+      return option;
+    }));
+}
+$("bracketSearch")?.addEventListener("input", (event) => {
+  bracketState.search = event.target.value;
+  bracketRenderLists();
+});
+$("bracketForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!bracketState.enabled || !bracketState.supabase) return;
+  const title = $("bracketName").value.trim();
+  const button = $("bracketCreateBtn");
+  button.disabled = true;
+  button.textContent = bracketLabel("creating");
+  try {
+    const { data, error } = await bracketState.supabase
+      .rpc(RPCS.createGameBracket, {
+        p_title: title,
+        p_game: $("bracketGameSelect").value,
+        p_size: Number($("bracketSizeSelect").value) });
+    if (error || data?.ok === false) {
+      throw error || new Error("not ok");
+    }
+    $("bracketName").value = "";
+    bracketState.list = "organising";
+    bracketSetStatus(bracketLabel("created"));
+    await bracketRefresh();
+    bracketSetStatus(bracketLabel("created"));
+  } catch {
+    bracketSetStatus(bracketLabel("createFailed"), true);
+  } finally {
+    button.disabled = false;
+    button.textContent = bracketLabel("create");
+    bracketRenderAll();
+  }
+});
+$("bracketJoinForm")?.addEventListener("submit",
+  async (event) => {
+    event.preventDefault();
+    if (!bracketState.enabled
+        || !bracketState.supabase) return;
+    const code = $("bracketJoinCode").value.trim();
+    if (!code) return;
+    try {
+      const { data, error } = await bracketState.supabase
+        .rpc(RPCS.joinGameBracket, { p_code: code });
+      if (error || data?.ok === false) {
+        throw error || new Error("not ok");
+      }
+      $("bracketJoinCode").value = "";
+      bracketState.list = "open";
+      bracketSetStatus(bracketLabel("joined"));
+      await bracketRefresh();
+      bracketSetStatus(bracketLabel("joined"));
+    } catch {
+      bracketSetStatus(bracketLabel("joinFailed"), true);
+    }
+  });
+$("bracketLists")?.addEventListener("submit", (event) => {
+  const form = event.target.closest(
+    "[data-bracket-invite-form]");
+  if (!form) return;
+  event.preventDefault();
+  const bracketId = form.dataset.bracketInviteForm;
+  const username = form.querySelector("input")?.value
+    .trim().replace(/^@+/, "");
+  if (!username) return;
+  void bracketAct(bracketId,
+    RPCS.inviteGameBracketParticipant,
+    { p_bracket_id: bracketId, p_username: username },
+    bracketLabel("invited"), bracketLabel("inviteFailed"));
+});
+$("bracketLists")?.addEventListener("click", (event) => {
+  const button = event.target.closest(
+    "[data-bracket-action]");
+  if (!button || button.disabled) return;
+  const bracket = bracketState.brackets.find(
+    (b) => b.id === button.dataset.bracketId);
+  if (!bracket) return;
+  const action = button.dataset.bracketAction;
+  if (["accept", "decline", "withdraw"].includes(action)) {
+    void bracketAct(bracket.id, RPCS.respondGameBracket,
+      { p_bracket_id: bracket.id, p_action: action },
+      bracketLabel(action === "accept" ? "accepted"
+        : action === "decline" ? "declined" : "withdrawn"));
+  } else if (["seed_up", "seed_down", "start", "cancel"]
+      .includes(action)) {
+    void bracketAct(bracket.id, RPCS.manageGameBracket,
+      { p_bracket_id: bracket.id, p_action: action,
+        p_user_id: button.dataset.bracketUser || null },
+      action === "start" ? bracketLabel("started")
+        : action === "cancel"
+          ? bracketLabel("cancelled") : "",
+      action === "start"
+        ? bracketLabel("startFailed") : undefined);
+  } else if (action === "play") {
+    const match = (bracket.matches ?? []).find(
+      (m) => m.id === button.dataset.bracketMatch);
+    bracketPlay(bracket, match);
+  }
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) void bracketRefresh();
+});
+async function bracketInit() {
+  bracketRenderPanelChrome();
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } =
+      await supabase.auth.getSession();
+    if (!session?.user) return;
+    bracketState.supabase = supabase;
+    bracketState.userId = session.user.id;
+    bracketState.signedIn = true;
+    try {
+      const { data, error } = await supabase
+        .from(TABLES.siteSettings).select("value")
+        .eq("key",
+          SITE_SETTING_KEYS.gamesBracketGameFilterEnabled)
+        .maybeSingle();
+      if (!error && data) {
+        bracketState.gameFilterEnabled = !(data.value === false
+          || data.value === "false" || data.value === "0");
+        if (!bracketState.gameFilterEnabled) {
+          bracketState.gameFilter = "all";
+        }
+      }
+    } catch { /* keep fallback */ }
+    await bracketRefresh();
+    try {
+      const base = CHANNELS?.gameBracketsLive
+        || "game-brackets-live";
+      bracketState.channel = supabase
+        .channel(`${base}:${bracketState.userId}`)
+        .on("postgres_changes",
+          { event: "*", schema: "public",
+            table: TABLES.gameBrackets },
+          () => void bracketRefresh())
+        .on("postgres_changes",
+          { event: "*", schema: "public",
+            table: TABLES.gameBracketParticipants },
+          () => void bracketRefresh())
+        .on("postgres_changes",
+          { event: "*", schema: "public",
+            table: TABLES.gameBracketMatches },
+          () => void bracketRefresh())
+        .subscribe();
+    } catch { /* polling below covers realtime failure */ }
+    setInterval(() => {
+      if (!document.hidden && currentGame === "hub") {
+        void bracketRefresh();
+      }
+    }, Math.max(3000, Number(BRACKET.refreshMs) || 8000));
+  } catch {
+    // Brackets are additive: never break solo games.
+  }
+}
+void bracketInit();
+
+/* ---------- Friends ladder (hub panel) ----------
+   Private weekly ladder (GAMES.friendsLadder): the
+   organiser creates a ladder for a central scored
+   game, invites friends by @username or shares a join
+   code, invitees accept or decline. Every week
+   (Monday-Sunday IST) each accepted member's best
+   score from seeded runs (seed = ladder + week, same
+   setup for everyone that week, like co-op/brackets)
+   counts; scores submit through recordGameEvent and
+   the server keeps only the best. Standings and
+   past-week history are member-only; invited people
+   never see scores. The organiser closes or removes
+   members, members leave, blocked people are excluded
+   server-side. No public counts, ratings, reminders. */
+const LADDER = GAMES.friendsLadder ?? {};
+const ladderLabel = (key) => LADDER.labels?.[key] || key;
+const ladderState = {
+  enabled: false, signedIn: false, userId: null,
+  supabase: null, ladders: [], busyIds: new Set(),
+  playingId: null, playingGame: null, search: "",
+  list: "mine", gameFilter: "all", gameFilterEnabled: true,
+  weekStart: null, weekEnd: null,
+  loaded: false, failed: false,
+  refreshing: false, refreshQueued: false, channel: null,
+};
+const ladderFill = (text, values) => Object.entries(values)
+  .reduce((out, [key, value]) =>
+    out.replaceAll(`{${key}}`, String(value)), text ?? "");
+// Pure helpers (unit-tested by extraction): list
+// bucket, search matching, week grouping, standings
+// with shared ranks for ties and not-played members.
+function ladderListFor(l, me) {
+  if (!l) return "completed";
+  if (l.status === "closed") return "completed";
+  if (l.myStatus === "invited") return "invited";
+  return "mine"; // organiser or accepted member
+}
+function ladderMatchesSearch(l, query, gameName) {
+  const q = String(query || "").trim().toLowerCase()
+    .replace(/^@+/, "");
+  if (!q) return true;
+  const names = [l?.organiserUsername,
+    ...(l?.members ?? []).map((m) => m.username)]
+    .map((name) => String(name || "").toLowerCase()
+      .replace(/^@+/, ""));
+  return String(l?.title || "").toLowerCase().includes(q)
+    || String(gameName || l?.game || "")
+      .toLowerCase().includes(q)
+    || String(l?.game || "").toLowerCase().includes(q)
+    || names.some((name) => name.includes(q));
+}
+// Game filter (LADDER.gameFilter): plain All plus the
+// central games present in own or invited ladders,
+// composing with lists and search. Pure helpers.
+function ladderGameFilterOptions(ladders, gameOrder) {
+  const present = new Set((ladders ?? [])
+    .map((l) => l?.game).filter(Boolean));
+  return (gameOrder ?? []).filter((game) =>
+    present.has(game));
+}
+function ladderMatchesGameFilter(l, gameFilter) {
+  if (!gameFilter || gameFilter === "all") return true;
+  return l?.game === gameFilter;
+}
+function ladderWeeks(scores) {
+  const weeks = [...new Set((scores ?? [])
+    .map((s) => s?.weekStart).filter(Boolean))];
+  return weeks.sort().reverse();
+}
+function ladderStandings(members, scores, weekStart) {
+  const best = new Map((scores ?? [])
+    .filter((s) => s?.weekStart === weekStart)
+    .map((s) => [s.userId, Number(s.bestScore)]));
+  const rows = (members ?? [])
+    .filter((m) => m?.status === "accepted")
+    .map((m) => ({
+      userId: m.userId, username: m.username,
+      bestScore: best.has(m.userId)
+        ? best.get(m.userId) : null,
+    }))
+    .sort((a, z) => (z.bestScore ?? -1) - (a.bestScore ?? -1)
+      || String(a.username).localeCompare(String(z.username)));
+  let rank = 0;
+  let previous = null;
+  rows.forEach((row, index) => {
+    if (row.bestScore == null) { row.rank = null; return; }
+    if (previous === null || row.bestScore !== previous) {
+      rank = index + 1;
+      previous = row.bestScore;
+    }
+    row.rank = rank;
+  });
+  return rows;
+}
+function ladderSyncPanelVisibility() {
+  const panel = $("ladderPanel");
+  if (panel) panel.hidden = !(ladderState.enabled
+    && ladderState.signedIn && currentGame === "hub");
+  if (currentGame === "hub" && ladderState.playingId) {
+    ladderState.playingId = null;
+    ladderState.playingGame = null;
+    mpClearSeed();
+  }
+}
+function ladderSetStatus(message, isError = false) {
+  const el = $("ladderStatus");
+  if (!el) return;
+  el.textContent = message || "";
+  el.classList.toggle("is-error", Boolean(isError));
+}
+function ladderButton(label, action, ladderId,
+    extra = {}, className = "") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `game-btn ${className}`.trim();
+  button.textContent = label;
+  button.dataset.ladderAction = action;
+  button.dataset.ladderId = ladderId;
+  for (const [key, value] of Object.entries(extra)) {
+    button.dataset[key] = value;
+  }
+  button.disabled = ladderState.busyIds.has(ladderId);
+  return button;
+}
+function ladderRenderStandings(l, detail, weekStart,
+    headingText) {
+  const rows = ladderStandings(l.members, l.scores,
+    weekStart);
+  if (!rows.length) return;
+  const heading = document.createElement("h3");
+  heading.textContent = headingText;
+  detail.append(heading);
+  for (const row of rows) {
+    const line = document.createElement("div");
+    line.className = "mp-row";
+    const who = document.createElement("div");
+    who.className = "mp-row-main";
+    const name = document.createElement("span");
+    name.textContent = row.bestScore == null
+      ? ladderFill(ladderLabel("noScoreLine"),
+        { username: mpAt(row.username) })
+      : ladderFill(ladderLabel("standingLine"), {
+        rank: row.rank,
+        username: mpAt(row.username),
+        score: mpFmtScore(l.game, row.bestScore),
+      });
+    who.append(name);
+    line.append(who);
+    detail.append(line);
+  }
+}
+function ladderRenderLadder(l, group) {
+  const me = ladderState.userId;
+  const isOrganiser = l.organiserId === me;
+  const isMember = isOrganiser || l.myStatus === "accepted";
+  const row = document.createElement("div");
+  row.className = "mp-row";
+  const main = document.createElement("div");
+  main.className = "mp-row-main";
+  const strong = document.createElement("strong");
+  strong.textContent = `${l.title} · ${mpGameName(l.game)}`;
+  main.append(strong);
+  const lines = [
+    `${ladderLabel(l.status === "closed"
+      ? "statusClosed" : "statusOpen")} · ${ladderFill(
+      ladderLabel("organiserLine"),
+      { username: mpAt(l.organiserUsername) })}`,
+  ];
+  if (l.status === "open" && l.joinCode) {
+    lines.push(ladderFill(ladderLabel("codeLine"),
+      { code: l.joinCode }));
+  }
+  if (l.status === "open" && ladderState.weekStart) {
+    lines.push(ladderFill(ladderLabel("weekLine"), {
+      start: ladderState.weekStart,
+      end: ladderState.weekEnd,
+    }));
+  }
+  for (const text of lines) {
+    const span = document.createElement("span");
+    span.textContent = text;
+    main.append(span);
+  }
+  row.append(main);
+  const actions = document.createElement("div");
+  actions.className = "mp-row-actions";
+  if (l.myStatus === "invited" && l.status === "open") {
+    actions.append(
+      ladderButton(ladderLabel("accept"), "accept",
+        l.id, {}, "mp-accept"),
+      ladderButton(ladderLabel("decline"), "decline",
+        l.id, {}, "mp-decline"));
+  }
+  if (isMember && l.status === "open") {
+    const mine = (l.scores ?? []).some((s) =>
+      s.userId === me
+      && s.weekStart === ladderState.weekStart);
+    actions.append(ladderButton(
+      ladderLabel(mine ? "playAgain" : "play"),
+      "play", l.id, {}, "mp-accept"));
+  }
+  if (l.myStatus === "accepted" && !isOrganiser
+      && l.status === "open") {
+    actions.append(ladderButton(ladderLabel("leave"),
+      "leave", l.id, {}, "mp-cancel"));
+  }
+  if (isOrganiser && l.status === "open") {
+    actions.append(ladderButton(ladderLabel("close"),
+      "close", l.id, {}, "mp-cancel"));
+  }
+  if (actions.children.length) row.append(actions);
+  group.append(row);
+
+  const detail = document.createElement("div");
+  detail.className = "mp-group";
+  if (isOrganiser && l.status === "open") {
+    const form = document.createElement("form");
+    form.className = "mp-form";
+    form.dataset.ladderInviteForm = l.id;
+    const label = document.createElement("label");
+    const span = document.createElement("span");
+    span.textContent = ladderLabel("inviteLabel");
+    const input = document.createElement("input");
+    input.type = "text";
+    input.autocomplete = "off";
+    input.autocapitalize = "off";
+    input.spellcheck = false;
+    input.placeholder = ladderLabel("invitePlaceholder");
+    input.setAttribute("aria-label",
+      ladderLabel("inviteLabel"));
+    label.append(span, input);
+    const invite = document.createElement("button");
+    invite.type = "submit";
+    invite.className = "game-btn";
+    invite.textContent = ladderLabel("invite");
+    invite.disabled = ladderState.busyIds.has(l.id);
+    form.append(label, invite);
+    detail.append(form);
+  }
+  if (isMember) {
+    ladderRenderStandings(l, detail,
+      ladderState.weekStart,
+      ladderLabel("standingsTitle"));
+    const past = ladderWeeks(l.scores)
+      .filter((week) => week !== ladderState.weekStart);
+    if (past.length) {
+      const heading = document.createElement("h3");
+      heading.textContent = ladderLabel("historyTitle");
+      detail.append(heading);
+      for (const week of past) {
+        ladderRenderStandings(l, detail, week,
+          ladderFill(ladderLabel("weekOfLine"),
+            { start: week }));
+      }
+    }
+    const heading = document.createElement("h3");
+    heading.textContent = ladderLabel("membersTitle");
+    detail.append(heading);
+    for (const m of l.members ?? []) {
+      const line = document.createElement("div");
+      line.className = "mp-row";
+      const who = document.createElement("div");
+      who.className = "mp-row-main";
+      const name = document.createElement("span");
+      name.textContent = m.status === "invited"
+        ? ladderFill(ladderLabel("invitedLine"),
+          { username: mpAt(m.username) })
+        : mpAt(m.username);
+      who.append(name);
+      line.append(who);
+      if (isOrganiser && l.status === "open"
+          && m.userId !== me) {
+        const memberActions = document.createElement("div");
+        memberActions.className = "mp-row-actions";
+        memberActions.append(ladderButton(
+          ladderLabel("remove"), "remove", l.id,
+          { ladderUser: m.userId }, "mp-cancel"));
+        line.append(memberActions);
+      }
+      detail.append(line);
+    }
+  }
+  if (detail.children.length) group.append(detail);
+}
+function ladderRenderListsRow() {
+  const rowEl = $("ladderListsRow");
+  if (!rowEl) return;
+  rowEl.replaceChildren();
+  for (const [value, label] of LADDER.lists ?? []) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "game-btn";
+    button.textContent = value === ladderState.list
+      ? `${label} ✓` : label;
+    button.setAttribute("aria-pressed",
+      String(value === ladderState.list));
+    button.addEventListener("click", () => {
+      ladderState.list = value;
+      ladderRenderListsRow();
+      ladderRenderLists();
+    });
+    rowEl.append(button);
+  }
+}
+function ladderRenderGameFilter() {
+  const row = $("ladderGameFilter");
+  if (!row) return;
+  const GF = LADDER.gameFilter ?? {};
+  const options = ladderState.gameFilterEnabled
+    ? ladderGameFilterOptions(ladderState.ladders,
+        LADDER.games ?? []) : [];
+  if (!options.includes(ladderState.gameFilter)) {
+    ladderState.gameFilter = "all";
+  }
+  row.hidden = !ladderState.gameFilterEnabled
+    || !options.length;
+  row.setAttribute("aria-label", GF.label ?? "");
+  row.replaceChildren();
+  if (row.hidden) return;
+  const label = document.createElement("span");
+  label.textContent = GF.label ?? "";
+  row.append(label);
+  for (const [value, text] of [["all", GF.allLabel ?? "All"],
+      ...options.map((game) => [game, mpGameName(game)])]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "game-btn";
+    button.textContent = value === ladderState.gameFilter
+      ? `${text} \u2713` : text;
+    button.setAttribute("aria-pressed",
+      String(value === ladderState.gameFilter));
+    button.addEventListener("click", () => {
+      if (ladderState.gameFilter === value) return;
+      ladderState.gameFilter = value;
+      ladderRenderGameFilter();
+      ladderRenderLists();
+      // Count only; never which game was picked.
+      if (ladderState.supabase
+          && RPCS.recordGamesFriendsLadderGameFilter) {
+        void ladderState.supabase
+          .rpc(RPCS.recordGamesFriendsLadderGameFilter)
+          .then(() => {}, () => {});
+      }
+    });
+    row.append(button);
+  }
+}
+function ladderRenderLists() {
+  const wrap = $("ladderLists");
+  if (!wrap) return;
+  wrap.replaceChildren();
+  const note = (text) => {
+    const empty = document.createElement("p");
+    empty.className = "mp-empty";
+    empty.textContent = text;
+    wrap.append(empty);
+  };
+  if (!ladderState.loaded) {
+    note(ladderLabel("loading"));
+    return;
+  }
+  if (ladderState.failed && !ladderState.ladders.length) {
+    note(ladderLabel("loadFailed"));
+    return;
+  }
+  const visible = ladderState.ladders.filter((l) =>
+    ladderListFor(l, ladderState.userId)
+      === ladderState.list
+    && ladderMatchesGameFilter(l,
+      ladderState.gameFilterEnabled
+        ? ladderState.gameFilter : "all")
+    && ladderMatchesSearch(l, ladderState.search,
+      mpGameName(l.game)));
+  if (!visible.length) {
+    note(ladderState.gameFilterEnabled
+        && ladderState.gameFilter !== "all"
+      ? (LADDER.gameFilter?.empty
+          ?? ladderLabel("emptySearch"))
+      : ladderState.search.trim()
+        ? ladderLabel("emptySearch")
+        : ladderLabel("empty"));
+    return;
+  }
+  const group = document.createElement("div");
+  group.className = "mp-group";
+  for (const l of visible) ladderRenderLadder(l, group);
+  wrap.append(group);
+}
+function ladderRenderAll() {
+  ladderSyncPanelVisibility();
+  ladderRenderGameFilter();
+  ladderRenderListsRow();
+  ladderRenderLists();
+}
+async function ladderRefresh() {
+  if (!ladderState.signedIn || !ladderState.supabase) return;
+  if (ladderState.refreshing) {
+    ladderState.refreshQueued = true;
+    return;
+  }
+  ladderState.refreshing = true;
+  try {
+    const { data, error } = await ladderState.supabase
+      .rpc(RPCS.myGameFriendsLadders);
+    if (error) throw error;
+    const payload = typeof data === "string"
+      ? JSON.parse(data) : data;
+    ladderState.enabled = payload?.enabled !== false;
+    ladderState.weekStart = payload?.weekStart ?? null;
+    ladderState.weekEnd = payload?.weekEnd ?? null;
+    ladderState.ladders = Array.isArray(payload?.ladders)
+      ? payload.ladders : [];
+    ladderState.failed = false;
+  } catch (error) {
+    ladderState.failed = true;
+    if (currentGame === "hub") {
+      ladderSetStatus(`${ladderLabel("unavailable")} ${
+        error?.message || ""}`.trim(), true);
+    }
+  } finally {
+    ladderState.loaded = true;
+    ladderState.refreshing = false;
+    ladderRenderAll();
+    if (ladderState.refreshQueued) {
+      ladderState.refreshQueued = false;
+      void ladderRefresh();
+    }
+  }
+}
+async function ladderAct(ladderId, rpc, args,
+    doneText, failText) {
+  if (ladderState.busyIds.has(ladderId)) return;
+  ladderState.busyIds.add(ladderId);
+  ladderRenderLists();
+  try {
+    const { data, error } = await ladderState.supabase
+      .rpc(rpc, args);
+    if (error || data?.ok === false) {
+      throw error || new Error("not ok");
+    }
+    ladderSetStatus(doneText || "");
+    await ladderRefresh();
+    ladderSetStatus(doneText || "");
+  } catch {
+    ladderSetStatus(failText || ladderLabel("actionFailed"),
+      true);
+  } finally {
+    ladderState.busyIds.delete(ladderId);
+    ladderRenderAll();
+  }
+}
+function ladderPlay(ladder) {
+  if (!ladder || ladder.status !== "open") return;
+  if (typeof mpIsBusy === "function"
+      && mpIsBusy(ladder.game)) {
+    ladderSetStatus(ladderLabel("unavailable"), true);
+    return;
+  }
+  ladderState.playingId = ladder.id;
+  ladderState.playingGame = ladder.game;
+  // Same seeded setup for every member this week.
+  mpSeedFor({
+    id: `${ladder.id}:${ladderState.weekStart || ""}`,
+    game: ladder.game,
+  });
+  ladderSetStatus(ladderLabel("playingNote"));
+  selectGame(ladder.game);
+}
+async function ladderOnGameRecorded(event) {
+  if (!ladderState.playingId || !event
+      || event.game !== ladderState.playingGame) return;
+  if (typeof mpIsBusy === "function"
+      && mpIsBusy(event.game)) return;
+  const ladderId = ladderState.playingId;
+  const score = Math.max(0,
+    Math.round(Number(event.score) || 0));
+  ladderState.playingId = null;
+  ladderState.playingGame = null;
+  mpClearSeed(event.game);
+  try {
+    const { data, error } = await ladderState.supabase
+      .rpc(RPCS.submitGameFriendsLadderScore, {
+        p_ladder_id: ladderId, p_game: event.game,
+        p_week_start: ladderState.weekStart,
+        p_score: score });
+    if (error || data?.ok === false) {
+      throw error || new Error("not ok");
+    }
+    ladderSetStatus(ladderLabel("submitted"));
+  } catch {
+    ladderSetStatus(ladderLabel("submitFailed"), true);
+  }
+  void ladderRefresh();
+}
+function ladderRenderPanelChrome() {
+  if (!$("ladderPanel")) return;
+  $("ladderTitle").textContent = LADDER.title;
+  $("ladderIntro").textContent = LADDER.intro;
+  $("ladderTitleLabel").textContent = ladderLabel("title");
+  $("ladderName").placeholder =
+    ladderLabel("titlePlaceholder");
+  $("ladderName").maxLength = LADDER.titleMaxLength ?? 80;
+  $("ladderGameLabel").textContent = ladderLabel("game");
+  $("ladderCreateBtn").textContent = ladderLabel("create");
+  $("ladderJoinLabel").textContent =
+    ladderLabel("joinCode");
+  $("ladderJoinCode").placeholder =
+    ladderLabel("joinPlaceholder");
+  $("ladderJoinCode").maxLength = LADDER.codeLength ?? 6;
+  $("ladderJoinBtn").textContent = ladderLabel("join");
+  $("ladderSearchLabel").textContent =
+    ladderLabel("search");
+  $("ladderSearch").placeholder =
+    ladderLabel("searchPlaceholder");
+  $("ladderSearch").maxLength =
+    LADDER.searchMaxLength ?? 80;
+  $("ladderGameSelect").replaceChildren(
+    ...(LADDER.games ?? [])
+      .filter((game) => GAMES.meta?.[game])
+      .map((game) => {
+        const option = document.createElement("option");
+        option.value = game;
+        option.textContent = mpGameName(game);
+        return option;
+      }));
+}
+$("ladderSearch")?.addEventListener("input", (event) => {
+  ladderState.search = event.target.value;
+  ladderRenderLists();
+});
+$("ladderForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!ladderState.enabled || !ladderState.supabase) return;
+  const title = $("ladderName").value.trim();
+  const button = $("ladderCreateBtn");
+  button.disabled = true;
+  button.textContent = ladderLabel("creating");
+  try {
+    const { data, error } = await ladderState.supabase
+      .rpc(RPCS.createGameFriendsLadder, {
+        p_title: title,
+        p_game: $("ladderGameSelect").value });
+    if (error || data?.ok === false) {
+      throw error || new Error("not ok");
+    }
+    $("ladderName").value = "";
+    ladderState.list = "mine";
+    ladderSetStatus(ladderLabel("created"));
+    await ladderRefresh();
+    ladderSetStatus(ladderLabel("created"));
+  } catch {
+    ladderSetStatus(ladderLabel("createFailed"), true);
+  } finally {
+    button.disabled = false;
+    button.textContent = ladderLabel("create");
+    ladderRenderAll();
+  }
+});
+$("ladderJoinForm")?.addEventListener("submit",
+  async (event) => {
+    event.preventDefault();
+    if (!ladderState.enabled
+        || !ladderState.supabase) return;
+    const code = $("ladderJoinCode").value.trim();
+    if (!code) return;
+    try {
+      const { data, error } = await ladderState.supabase
+        .rpc(RPCS.joinGameFriendsLadder, { p_code: code });
+      if (error || data?.ok === false) {
+        throw error || new Error("not ok");
+      }
+      $("ladderJoinCode").value = "";
+      ladderState.list = "mine";
+      ladderSetStatus(ladderLabel("joined"));
+      await ladderRefresh();
+      ladderSetStatus(ladderLabel("joined"));
+    } catch {
+      ladderSetStatus(ladderLabel("joinFailed"), true);
+    }
+  });
+$("ladderLists")?.addEventListener("submit", (event) => {
+  const form = event.target.closest(
+    "[data-ladder-invite-form]");
+  if (!form) return;
+  event.preventDefault();
+  const ladderId = form.dataset.ladderInviteForm;
+  const username = form.querySelector("input")?.value
+    .trim().replace(/^@+/, "");
+  if (!username) return;
+  void ladderAct(ladderId,
+    RPCS.inviteGameFriendsLadderMember,
+    { p_ladder_id: ladderId, p_username: username },
+    ladderLabel("invited"), ladderLabel("inviteFailed"));
+});
+$("ladderLists")?.addEventListener("click", (event) => {
+  const button = event.target.closest(
+    "[data-ladder-action]");
+  if (!button || button.disabled) return;
+  const ladder = ladderState.ladders.find(
+    (l) => l.id === button.dataset.ladderId);
+  if (!ladder) return;
+  const action = button.dataset.ladderAction;
+  if (["accept", "decline", "leave"].includes(action)) {
+    void ladderAct(ladder.id,
+      RPCS.respondGameFriendsLadder,
+      { p_ladder_id: ladder.id, p_action: action },
+      ladderLabel(action === "accept" ? "accepted"
+        : action === "decline" ? "declined" : "left"));
+  } else if (["close", "remove"].includes(action)) {
+    void ladderAct(ladder.id,
+      RPCS.manageGameFriendsLadder,
+      { p_ladder_id: ladder.id, p_action: action,
+        p_user_id: button.dataset.ladderUser || null },
+      ladderLabel(action === "close"
+        ? "closed" : "removed"));
+  } else if (action === "play") {
+    ladderPlay(ladder);
+  }
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) void ladderRefresh();
+});
+async function ladderInit() {
+  ladderRenderPanelChrome();
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const { data: { session } } =
+      await supabase.auth.getSession();
+    if (!session?.user) return;
+    ladderState.supabase = supabase;
+    ladderState.userId = session.user.id;
+    ladderState.signedIn = true;
+    try {
+      const { data, error } = await supabase
+        .from(TABLES.siteSettings).select("value")
+        .eq("key",
+          SITE_SETTING_KEYS.gamesFriendsLadderGameFilterEnabled)
+        .maybeSingle();
+      if (!error && data) {
+        ladderState.gameFilterEnabled = !(data.value === false
+          || data.value === "false" || data.value === "0");
+        if (!ladderState.gameFilterEnabled) {
+          ladderState.gameFilter = "all";
+        }
+      }
+    } catch { /* keep fallback */ }
+    await ladderRefresh();
+    try {
+      const base = CHANNELS?.gameFriendsLaddersLive
+        || "game-friends-ladders-live";
+      ladderState.channel = supabase
+        .channel(`${base}:${ladderState.userId}`)
+        .on("postgres_changes",
+          { event: "*", schema: "public",
+            table: TABLES.gameFriendsLadders },
+          () => void ladderRefresh())
+        .on("postgres_changes",
+          { event: "*", schema: "public",
+            table: TABLES.gameFriendsLadderMembers },
+          () => void ladderRefresh())
+        .on("postgres_changes",
+          { event: "*", schema: "public",
+            table: TABLES.gameFriendsLadderScores },
+          () => void ladderRefresh())
+        .subscribe();
+    } catch { /* polling below covers realtime failure */ }
+    setInterval(() => {
+      if (!document.hidden && currentGame === "hub") {
+        void ladderRefresh();
+      }
+    }, Math.max(3000, Number(LADDER.refreshMs) || 8000));
+  } catch {
+    // Ladders are additive: never break solo games.
+  }
+}
+void ladderInit();
