@@ -4,8 +4,8 @@
 // share records only the route and time in the rider's own private
 // journey history (BUS.journeyHistory), never the location.
 import { TABLES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, BUS, BUS_LIVE, EXTERNAL_URLS, WEATHER, PUBLIC_COUNTS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261226-groupmealsearchgrouptripstatus726";
-import { identityLabel } from "./profile-utils.js?v=20261226-groupmealsearchgrouptripstatus726";
+import { ensureUsername } from "./username-gate.js?v=20261226-diarysearchgroupmealstatus727";
+import { identityLabel } from "./profile-utils.js?v=20261226-diarysearchgroupmealstatus727";
 
 const root = document.getElementById("busLiveShare");
 if (root) { wireDropdown(); void init(); }

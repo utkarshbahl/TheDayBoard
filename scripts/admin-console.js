@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-groupmealsearchgrouptripstatus726";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-groupmealsearchgrouptripstatus726";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-groupmealsearchgrouptripstatus726";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-diarysearchgroupmealstatus727";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-diarysearchgroupmealstatus727";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-diarysearchgroupmealstatus727";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -10,7 +10,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261226-groupmealsearchgrouptripstatus726";
+} from "./site-sections.js?v=20261226-diarysearchgroupmealstatus727";
 import {
   getInitials,
   identityLabel,
@@ -18,14 +18,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261226-groupmealsearchgrouptripstatus726";
-import "./brand.js?v=20261226-groupmealsearchgrouptripstatus726";
-import "./ui-polish.js?v=20261226-groupmealsearchgrouptripstatus726";
-import "./traffic.js?v=20261226-groupmealsearchgrouptripstatus726";
+} from "./profile-utils.js?v=20261226-diarysearchgroupmealstatus727";
+import "./brand.js?v=20261226-diarysearchgroupmealstatus727";
+import "./ui-polish.js?v=20261226-diarysearchgroupmealstatus727";
+import "./traffic.js?v=20261226-diarysearchgroupmealstatus727";
 import { ABOUT, APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS, BUS_SHARE, BUS_LIVE, LAUNDRY_SHARE, LAUNDRY, LAUNDRY_HISTORY, CLUBS, CLUBS_SHARE, CLUBS_COPY_INFO, CLUBS_COPY_ANNOUNCEMENT, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, SPLIT_RECURRING, PEOPLE, PLACEMENTS, SPLIT_SEARCH, SPLIT, DATES, ACADEMICS, CODING, HOME, LIVE, SEARCH, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-groupmealsearchgrouptripstatus726";
-import { fetchAllRows } from "./helpers.js?v=20261226-groupmealsearchgrouptripstatus726";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-groupmealsearchgrouptripstatus726";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-diarysearchgroupmealstatus727";
+import { fetchAllRows } from "./helpers.js?v=20261226-diarysearchgroupmealstatus727";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-diarysearchgroupmealstatus727";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -8106,6 +8106,9 @@ function createClubsPanel() {
     <label class="settings-toggle-card"><input id="clubsDiaryCopySetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="clubsDiaryCopySetting">${CLUBS.diary.copy.adminToggleLabel}</button><span><strong>${CLUBS.diary.copy.adminToggleTitle}</strong><small>${CLUBS.diary.copy.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="clubsDiaryCopyStatus" role="status"></p>
     <div id="clubsDiaryCopyStats"></div>
+    <label class="settings-toggle-card"><input id="clubsSavedDiarySearchesSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="clubsSavedDiarySearchesSetting">${CLUBS.savedDiarySearches.adminToggleLabel}</button><span><strong>${CLUBS.savedDiarySearches.adminToggleTitle}</strong><small>${CLUBS.savedDiarySearches.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="clubsSavedDiarySearchesStatus" role="status"></p>
+    <div id="clubsSavedDiarySearchesStats"></div>
     <label class="settings-toggle-card"><input id="clubsEventCrewSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="clubsEventCrewSetting">${CLUBS.eventCrew.adminToggleLabel}</button><span><strong>${CLUBS.eventCrew.adminToggleTitle}</strong><small>${CLUBS.eventCrew.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="clubsEventCrewStatus" role="status"></p>
     <div id="clubsEventCrewStats"></div>
@@ -8312,6 +8315,17 @@ function createClubsPanel() {
         : CLUBS.diary.copy.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
+  byId("clubsSavedDiarySearchesSetting").addEventListener("change", async (event) => {
+    const status = byId("clubsSavedDiarySearchesStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.clubsSavedDiarySearchesEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? CLUBS.savedDiarySearches.adminSaveFailed
+      : event.target.checked
+        ? CLUBS.savedDiarySearches.adminOn
+        : CLUBS.savedDiarySearches.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   byId("clubsEventCrewSetting").addEventListener("change", async (event) => {
     const status = byId("clubsEventCrewStatus");
     const error = await saveSiteSettingsPairs([
@@ -8516,7 +8530,7 @@ function createClubsPanel() {
 }
 
 async function loadClubsAdmin() {
-  const [shareSetting, shareStats, copyInfoSetting, copyInfoStats, copyAnnouncementSetting, copyAnnouncementStats, interestSetting, interestStats, announcementsSetting, announcementsStats, searchSetting, searchStats, announcementSearchSetting, announcementSearchStats, plannerSetting, plannerStats, copyPlannerSetting, copyPlannerStats, eventPlannerSetting, eventPlannerStats, copyEventPlannerSetting, copyEventPlannerStats, diarySetting, diaryStats, diaryCopySetting, diaryCopyStats, eventCrewSetting, eventCrewStats, eventCrewCopySetting, eventCrewCopyStats, clubsSavedCrewSearchesSetting, clubsSavedCrewSearchesStats, clubsSavedCrewSearchClubFilterSetting, clubsSavedCrewSearchClubFilterStats, volunteerSetting, volunteerStats, volunteerClubFilterSetting, volunteerClubFilterStats, savedVolunteerSearchesSetting, savedVolunteerSearchesStats, savedVolunteerClubFilterSetting, savedVolunteerClubFilterStats, equipmentSetting, equipmentStats, equipmentCategoryFilterSetting, equipmentCategoryFilterStats, memberDirectorySetting, memberDirectoryStats, memberRoleFilterSetting, memberRoleFilterStats, clubsSavedMemberSearchesSetting, clubsSavedMemberSearchesStats, clubsSavedMemberRoleFilterSetting, clubsSavedMemberRoleFilterStats, clubsSavedSearchesSetting, clubsSavedSearchesStats, clubsSavedSearchCategoryFilterSetting, clubsSavedSearchCategoryFilterStats, clubsSavedEventSearchesSetting, clubsSavedEventSearchesStats, clubsSavedEventSearchCategoryFilterSetting, clubsSavedEventSearchCategoryFilterStats, clubsSavedEquipmentSearchesSetting, clubsSavedEquipmentSearchesStats, clubsSavedEquipmentCategoryFilterSetting, clubsSavedEquipmentCategoryFilterStats] = await Promise.all([
+  const [shareSetting, shareStats, copyInfoSetting, copyInfoStats, copyAnnouncementSetting, copyAnnouncementStats, interestSetting, interestStats, announcementsSetting, announcementsStats, searchSetting, searchStats, announcementSearchSetting, announcementSearchStats, plannerSetting, plannerStats, copyPlannerSetting, copyPlannerStats, eventPlannerSetting, eventPlannerStats, copyEventPlannerSetting, copyEventPlannerStats, diarySetting, diaryStats, diaryCopySetting, diaryCopyStats, clubsSavedDiarySearchesSetting, clubsSavedDiarySearchesStats, eventCrewSetting, eventCrewStats, eventCrewCopySetting, eventCrewCopyStats, clubsSavedCrewSearchesSetting, clubsSavedCrewSearchesStats, clubsSavedCrewSearchClubFilterSetting, clubsSavedCrewSearchClubFilterStats, volunteerSetting, volunteerStats, volunteerClubFilterSetting, volunteerClubFilterStats, savedVolunteerSearchesSetting, savedVolunteerSearchesStats, savedVolunteerClubFilterSetting, savedVolunteerClubFilterStats, equipmentSetting, equipmentStats, equipmentCategoryFilterSetting, equipmentCategoryFilterStats, memberDirectorySetting, memberDirectoryStats, memberRoleFilterSetting, memberRoleFilterStats, clubsSavedMemberSearchesSetting, clubsSavedMemberSearchesStats, clubsSavedMemberRoleFilterSetting, clubsSavedMemberRoleFilterStats, clubsSavedSearchesSetting, clubsSavedSearchesStats, clubsSavedSearchCategoryFilterSetting, clubsSavedSearchCategoryFilterStats, clubsSavedEventSearchesSetting, clubsSavedEventSearchesStats, clubsSavedEventSearchCategoryFilterSetting, clubsSavedEventSearchCategoryFilterStats, clubsSavedEquipmentSearchesSetting, clubsSavedEquipmentSearchesStats, clubsSavedEquipmentCategoryFilterSetting, clubsSavedEquipmentCategoryFilterStats] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.clubsShareEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminClubsShareStats),
@@ -8556,6 +8570,9 @@ async function loadClubsAdmin() {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.clubsDiaryCopyEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminClubsDiaryCopyStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.clubsSavedDiarySearchesEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminClubsSavedDiarySearchStats),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.clubsEventCrewEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminClubsEventCrewStats),
@@ -8760,6 +8777,17 @@ async function loadClubsAdmin() {
     diaryCopyStatsBox.innerHTML = statCards(
       CLUBS.diary.copy.adminStats.map(
         ([key, label]) => [label, diaryCopyStats.data?.[key] ?? 0]));
+  }
+  const clubsSavedDiarySearchesToggle = byId("clubsSavedDiarySearchesSetting");
+  if (clubsSavedDiarySearchesToggle && !clubsSavedDiarySearchesSetting.error) {
+    clubsSavedDiarySearchesToggle.checked = clubsSavedDiarySearchesSetting.data?.value !== "false";
+    syncToggleButtons(byId("clubsAdminPanel"));
+  }
+  const clubsSavedDiarySearchesStatsBox = byId("clubsSavedDiarySearchesStats");
+  if (clubsSavedDiarySearchesStatsBox) {
+    clubsSavedDiarySearchesStatsBox.innerHTML = clubsSavedDiarySearchesStats.error ? "" : statCards(
+      CLUBS.savedDiarySearches.adminStats.map(
+        ([key, label]) => [label, clubsSavedDiarySearchesStats.data?.[key] ?? 0]));
   }
   const eventCrewToggle = byId("clubsEventCrewSetting");
   if (eventCrewToggle && !eventCrewSetting.error) {
@@ -11801,6 +11829,9 @@ function createMessPanel() {
     <label class="settings-toggle-card"><input id="messSavedGroupMealSearchesSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="messSavedGroupMealSearchesSetting">${MESS_MENU.groupMealPlan.savedSearches.adminToggleLabel}</button><span><strong>${MESS_MENU.groupMealPlan.savedSearches.adminToggleTitle}</strong><small>${MESS_MENU.groupMealPlan.savedSearches.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="messSavedGroupMealSearchesStatus" role="status"></p>
     <div id="messSavedGroupMealSearchStats"></div>
+    <label class="settings-toggle-card"><input id="messSavedGroupMealSearchStatusFilterSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="messSavedGroupMealSearchStatusFilterSetting">${MESS_MENU.groupMealPlan.savedSearches.statusFilter.adminToggleLabel}</button><span><strong>${MESS_MENU.groupMealPlan.savedSearches.statusFilter.adminToggleTitle}</strong><small>${MESS_MENU.groupMealPlan.savedSearches.statusFilter.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="messSavedGroupMealSearchStatusFilterStatus" role="status"></p>
+    <div id="messSavedGroupMealSearchStatusFilterStats"></div>
     <label class="settings-toggle-card"><input id="messOrderPoolSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="messOrderPoolSetting">${MESS_MENU.orderPool.adminToggleLabel}</button><span><strong>${MESS_MENU.orderPool.adminToggleTitle}</strong><small>${MESS_MENU.orderPool.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="messOrderPoolStatus" role="status"></p>
     <div id="messOrderPoolStats"></div>
@@ -12009,6 +12040,17 @@ function createMessPanel() {
       : event.target.checked
         ? MESS_MENU.groupMealPlan.savedSearches.adminOn
         : MESS_MENU.groupMealPlan.savedSearches.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
+  byId("messSavedGroupMealSearchStatusFilterSetting").addEventListener("change", async (event) => {
+    const status = byId("messSavedGroupMealSearchStatusFilterStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.messSavedGroupMealSearchesStatusFilterEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? MESS_MENU.groupMealPlan.savedSearches.statusFilter.adminSaveFailed
+      : event.target.checked
+        ? MESS_MENU.groupMealPlan.savedSearches.statusFilter.adminOn
+        : MESS_MENU.groupMealPlan.savedSearches.statusFilter.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   byId("messOrderPoolSetting").addEventListener("change", async (event) => {
@@ -12248,7 +12290,7 @@ function renderMessSettings(data) {
 }
 
 async function loadMessShareAdmin() {
-  const [shareSetting, shareStats, weekSearchSetting, weekSearchStats, favouritesSetting, favouritesStats, copyDaySetting, copyDayStats, copyWeekSetting, copyWeekStats, plannerSetting, plannerStats, copyPlanSetting, copyPlanStats, nutritionSetting, nutritionStats, copyNutritionSetting, copyNutritionStats, mealDiarySetting, mealDiaryStats, mealDiaryCopySetting, mealDiaryCopyStats, groupMealSetting, groupMealStats, groupMealCopySetting, groupMealCopyStats, messSavedGroupMealSearchesSetting, messSavedGroupMealSearchesStats, orderPoolSetting, orderPoolStats, orderPoolStatusFilterSetting, orderPoolStatusFilterStats, messSavedOrderPoolSearchesSetting, messSavedOrderPoolSearchesStats, messSavedOrderPoolSearchStatusFilterSetting, messSavedOrderPoolSearchStatusFilterStats, mealTokenSetting, mealTokenStats, mealTokenMealFilterSetting, mealTokenMealFilterStats, messSavedMealTokenSearchesSetting, messSavedMealTokenSearchesStats, messSavedMealTokenMealFilterSetting, messSavedMealTokenMealFilterStats, couponWalletSetting, couponWalletStats, couponMealFilterSetting, couponMealFilterStats, messSavedCouponSearchesSetting, messSavedCouponSearchesStats, messSavedCouponMealFilterSetting, messSavedCouponMealFilterStats, messSavedDishSearchesSetting, messSavedDishSearchesStats, messSavedDishSearchMealFilterSetting, messSavedDishSearchMealFilterStats, mealTokenSlotsSetting] = await Promise.all([
+  const [shareSetting, shareStats, weekSearchSetting, weekSearchStats, favouritesSetting, favouritesStats, copyDaySetting, copyDayStats, copyWeekSetting, copyWeekStats, plannerSetting, plannerStats, copyPlanSetting, copyPlanStats, nutritionSetting, nutritionStats, copyNutritionSetting, copyNutritionStats, mealDiarySetting, mealDiaryStats, mealDiaryCopySetting, mealDiaryCopyStats, groupMealSetting, groupMealStats, groupMealCopySetting, groupMealCopyStats, messSavedGroupMealSearchesSetting, messSavedGroupMealSearchesStats, messSavedGroupMealSearchStatusFilterSetting, messSavedGroupMealSearchStatusFilterStats, orderPoolSetting, orderPoolStats, orderPoolStatusFilterSetting, orderPoolStatusFilterStats, messSavedOrderPoolSearchesSetting, messSavedOrderPoolSearchesStats, messSavedOrderPoolSearchStatusFilterSetting, messSavedOrderPoolSearchStatusFilterStats, mealTokenSetting, mealTokenStats, mealTokenMealFilterSetting, mealTokenMealFilterStats, messSavedMealTokenSearchesSetting, messSavedMealTokenSearchesStats, messSavedMealTokenMealFilterSetting, messSavedMealTokenMealFilterStats, couponWalletSetting, couponWalletStats, couponMealFilterSetting, couponMealFilterStats, messSavedCouponSearchesSetting, messSavedCouponSearchesStats, messSavedCouponMealFilterSetting, messSavedCouponMealFilterStats, messSavedDishSearchesSetting, messSavedDishSearchesStats, messSavedDishSearchMealFilterSetting, messSavedDishSearchMealFilterStats, mealTokenSlotsSetting] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.messMenuShareEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminMessMenuShareStats),
@@ -12291,6 +12333,9 @@ async function loadMessShareAdmin() {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.messSavedGroupMealSearchesEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminMessSavedGroupMealSearchStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.messSavedGroupMealSearchesStatusFilterEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminMessSavedGroupMealSearchStatusFilterStats),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.messOrderPoolEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminMessOrderPoolStats),
@@ -12490,6 +12535,17 @@ async function loadMessShareAdmin() {
     messSavedGroupMealSearchStatsBox.innerHTML = messSavedGroupMealSearchesStats.error ? "" : statCards(
       MESS_MENU.groupMealPlan.savedSearches.adminStats.map(
         ([key, label]) => [label, messSavedGroupMealSearchesStats.data?.[key] ?? 0]));
+  }
+  const messSavedGroupMealSearchStatusFilterToggle = byId("messSavedGroupMealSearchStatusFilterSetting");
+  if (messSavedGroupMealSearchStatusFilterToggle && !messSavedGroupMealSearchStatusFilterSetting.error) {
+    messSavedGroupMealSearchStatusFilterToggle.checked = messSavedGroupMealSearchStatusFilterSetting.data?.value !== "false";
+    syncToggleButtons(byId("messAdminPanel"));
+  }
+  const messSavedGroupMealSearchStatusFilterStatsBox = byId("messSavedGroupMealSearchStatusFilterStats");
+  if (messSavedGroupMealSearchStatusFilterStatsBox) {
+    messSavedGroupMealSearchStatusFilterStatsBox.innerHTML = messSavedGroupMealSearchStatusFilterStats.error ? "" : statCards(
+      MESS_MENU.groupMealPlan.savedSearches.statusFilter.adminStats.map(
+        ([key, label]) => [label, messSavedGroupMealSearchStatusFilterStats.data?.[key] ?? 0]));
   }
   const orderPoolToggle = byId("messOrderPoolSetting");
   if (orderPoolToggle && !orderPoolSetting.error) {
