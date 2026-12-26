@@ -21,8 +21,8 @@ html[data-theme="dusk"]{color-scheme:dark;--ink:var(--brand-paper);--paper:var(-
   --list-gap:var(--space-3);--control-gap:calc(var(--size-10) * var(--spacing-scale));
   --inline-gap:var(--space-2);
   /* type scale */
-  --text-xs:12px;--text-sm:12.5px;--text-base:13px;--text-md:13.5px;--text-body:14.5px;
-  --text-lg:15px;--text-xl:18px;--text-2xl:21px;--text-3xl:28px;
+  --text-xs:11px;--text-sm:11.5px;--text-base:12px;--text-md:12.5px;--text-body:13.5px;
+  --text-lg:14px;--text-xl:17px;--text-2xl:20px;--text-3xl:26px;
   /* z-index layers */
   --z-nav:40;--z-dropdown:60;--z-modal:100;--z-toast:110;--z-loader:120;
   /* transitions */
@@ -132,7 +132,7 @@ html[data-docklabels="hide"] .dayboard-quick-nav .dayboard-nav-label{display:non
    --measure was referenced but never defined (max-width fell back to
    none); defined as none to preserve the current render exactly.
    ============================================================ */
-:root{--unit:1px;--text-scale:1;--measure:none}
+:root{--unit:1px;--text-scale:.93;--measure:none}
 /* border */
 :root{--border-width-1-5:calc(var(--unit) * 1.5);--border-width-2:calc(var(--unit) * 2);--border-width-3:calc(var(--unit) * 3);}
 /* duration */

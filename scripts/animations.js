@@ -149,23 +149,6 @@
   const menu = document.querySelector(".campus-menu");
   menu?.addEventListener("toggle", () => root.classList.toggle("nav-drawer-open", menu.open));
 
-  const addSearch = () => {
-  const dock = document.querySelector(".dayboard-quick-nav");
-  if (dock && !dock.querySelector(".nav-search-dock")) {
-    const b = document.createElement("button"); b.type = "button"; b.className = "nav-search-dock";
-    b.setAttribute("aria-label", "Search");
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>SEARCH</span>';
-    b.addEventListener("click", () => import("/scripts/command-palette.js?v=20261225-revert732").then(m => m.openCommandPalette()).catch(() => {}));
-    dock.append(b);
-  }
-  };
-  addSearch();
-  if (!document.querySelector(".nav-search-dock")) {
-    const mo = new MutationObserver(() => { addSearch();
-      if (document.querySelector(".nav-search-dock")) mo.disconnect(); });
-    mo.observe(document.body, { childList: true });
-    setTimeout(() => mo.disconnect(), 8000);
-  }
 
   // Hold a tab for shortcuts (Open / Copy link); normal tap unchanged.
   let holdTimer = null, held = false, pop = null;
@@ -284,9 +267,8 @@
       plusTimer = setTimeout(() => {
         document.querySelector(".nav-shortcut-pop")?.remove();
         const pop = document.createElement("div"); pop.className = "nav-shortcut-pop";
-        [["Search", "/"], ["Home", "/"], ["Messages", "/people"], ["Jam", "/listen"]].forEach(([t, href]) => {
+        ["Home", "/"], ["Messages", "/people"], ["Jam", "/listen"]].forEach(([t, href]) => {
           const a = document.createElement("a"); a.textContent = t; a.href = href;
-          if (t === "Search") a.addEventListener("click", (ev) => { ev.preventDefault();
             import("/scripts/command-palette.js?v=20261225-revert732").then(m => m.openCommandPalette()).catch(() => {}); pop.remove(); });
           pop.append(a);
         });
@@ -313,7 +295,7 @@
   }, { passive: true }));
 })();
 
-/* Transitions v765: odometer, decode, drag lift, avatar fan, toast stack,
+/* Transitions v766: odometer, decode, drag lift, avatar fan, toast stack,
    swipe actions, checkmark draw, carousel depth, delete collapse */
 (() => {
   const root = document.documentElement;
