@@ -14,7 +14,12 @@
 // for you only. Nothing about a match
 // is stored and no alerts are sent.
 // Edit or delete your own, and search
-// your own saved searches. Nobody
+// your own saved searches, with a plain
+// All plus each stage in your own saved
+// searches filtering them by stage,
+// composing with the own-search text;
+// any-stage searches only under All
+// (v729 SMALL). Nobody
 // else sees them; no counts are
 // shown. Copy and limits central in
 // PLACEMENTS.savedDiarySearches. The
@@ -49,6 +54,23 @@ if (panel) {
       .some((value) => String(value ?? "").toLowerCase()
         .includes(key));
   }
+  function placementDiarySavedStageOptions(items,
+      stages, allLabel, allValue) {
+    const present = new Set((items ?? [])
+      .map((item) => item?.stage).filter(Boolean));
+    return [[allValue ?? "all", allLabel ?? "All"],
+      ...(stages ?? [])
+        .filter(([stage]) => present.has(stage))];
+  }
+  function placementDiarySavedStageMatches(item,
+      filter, allValue) {
+    const key = String(filter ?? allValue ?? "all")
+      .trim();
+    if (!key || key === (allValue ?? "all")) {
+      return true;
+    }
+    return String(item?.stage ?? "").trim() === key;
+  }
   function placementDiarySavedSortItems(items) {
     return [...(items ?? [])].sort((a, b) =>
       String(b.createdAt ?? "")
@@ -72,6 +94,9 @@ if (panel) {
   let loaded = false;
   let failed = false;
   let searchQuery = "";
+  let stageFilter =
+    SS.stageFilter?.allValue ?? "all";
+  let stageFilterEnabled = true;
   let messageText = "";
   let signature = "";
   let editingId = null;
@@ -272,6 +297,8 @@ if (panel) {
       panel.append(note(!enabled
         ? SS.featureOff : SS.diaryOff));
       searchQuery = "";
+      stageFilter =
+        SS.stageFilter?.allValue ?? "all";
     } else {
       if (editingId) panel.append(note(SS.editingLine));
       panel.append(renderForm());
@@ -296,15 +323,62 @@ if (panel) {
       const searchRow = formRow();
       searchRow.append(field(SS.searchLabel, search));
       panel.append(searchRow);
+      const GF = SS.stageFilter ?? {};
+      if (stageFilterEnabled) {
+        const options =
+          placementDiarySavedStageOptions(items,
+            STAGE_OPTIONS, GF.allLabel, GF.allValue);
+        if (!options.some(([value]) =>
+            value === stageFilter)) {
+          stageFilter = GF.allValue ?? "all";
+        }
+        const row = formRow();
+        const name = document.createElement("span");
+        name.textContent = GF.label ?? "";
+        row.append(name);
+        for (const [value, label] of options) {
+          const chip = btn(value === stageFilter
+            ? `${label} \u2713` : label, () => {
+            if (stageFilter === value) return;
+            stageFilter = value;
+            render();
+            if (RPCS
+                .recordPlacementSavedDiarySearchStageFilter) {
+              void supabase.rpc(RPCS
+                .recordPlacementSavedDiarySearchStageFilter)
+                .then(() => {}, () => {});
+            }
+          });
+          chip.setAttribute("aria-pressed",
+            String(value === stageFilter));
+          row.append(chip);
+        }
+        panel.append(row);
+      } else {
+        stageFilter = GF.allValue ?? "all";
+      }
     }
     const visible = placementDiarySavedSortItems(
       items.filter((item) =>
-        placementDiarySavedMatches(item,
+        placementDiarySavedStageMatches(item,
+          enabled && parentEnabled
+            && stageFilterEnabled
+            ? stageFilter
+            : (SS.stageFilter?.allValue ?? "all"),
+          SS.stageFilter?.allValue ?? "all")
+        && placementDiarySavedMatches(item,
           enabled && parentEnabled ? searchQuery : "",
           SS.anyStage)));
     if (!visible.length) {
       panel.append(note(items.length
-        ? SS.emptySearch : SS.empty));
+        ? (enabled && parentEnabled
+            && stageFilterEnabled
+            && stageFilter
+              !== (SS.stageFilter?.allValue ?? "all")
+            ? (SS.stageFilter?.empty
+              ?? SS.emptySearch)
+            : SS.emptySearch)
+        : SS.empty));
       return;
     }
     for (const item of visible) {
@@ -330,10 +404,20 @@ if (panel) {
         ? result.searches : [];
       const nextEnabled = result?.enabled !== false;
       const nextParent = result?.parentEnabled !== false;
+      const nextStageFilterEnabled =
+        result?.stageFilterEnabled !== false;
       const nextSignature = JSON.stringify(
-        [nextEnabled, nextParent, next]);
+        [nextEnabled, nextParent,
+          nextStageFilterEnabled, next]);
       enabled = nextEnabled;
       parentEnabled = nextParent;
+      stageFilterEnabled =
+        nextStageFilterEnabled;
+      if (!enabled || !parentEnabled
+          || !stageFilterEnabled) {
+        stageFilter =
+          SS.stageFilter?.allValue ?? "all";
+      }
       if (!enabled || !parentEnabled) searchQuery = "";
       items = next;
       loaded = true;

@@ -1,10 +1,10 @@
 import { supabase } from "./supabase.js";
 import { TABLES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, PEOPLE, CLUBS, GAMES, EXTERNAL_URLS } from "./config.js";
-import { fetchProfileStatuses, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261226-placementdiarysearchclubfilter728";
-import { ensureUsername } from "./username-gate.js?v=20261226-placementdiarysearchclubfilter728";
-import { fetchPresence, isPresenceOnline } from "./presence.js?v=20261226-placementdiarysearchclubfilter728";
+import { fetchProfileStatuses, isSafeAvatarUrl, profileStatusLabel } from "./profile-utils.js?v=20261226-vaultsearchplacementstage729";
+import { ensureUsername } from "./username-gate.js?v=20261226-vaultsearchplacementstage729";
+import { fetchPresence, isPresenceOnline } from "./presence.js?v=20261226-vaultsearchplacementstage729";
 import { mountPortfolio, searchPortfolios,
-  renderPortfolioSearch } from "./portfolio.js?v=20261226-placementdiarysearchclubfilter728";
+  renderPortfolioSearch } from "./portfolio.js?v=20261226-vaultsearchplacementstage729";
 
 const form = document.querySelector("#peopleSearchForm");
 if (form) {
