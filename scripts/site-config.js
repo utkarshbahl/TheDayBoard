@@ -11,12 +11,12 @@ export const SITE_CONFIG = {
   url: typeof window !== "undefined" ? window.location.origin : "",
   // Dome-and-bars logo: dark is primary (favicon/OG/PWA); light swaps
   // in automatically in light theme via scripts/site-shell.js.
-  logoDark: "assets/thedayboard-logo-square.svg?v=20261226-restore793",
-  logoLight: "assets/thedayboard-logo-light.svg?v=20261226-restore793",
-  logo: "assets/thedayboard-logo-square.svg?v=20261226-restore793",
-  icon: "assets/thedayboard-logo-square.svg?v=20261226-restore793",
-  footerLogo: "assets/thedayboard-logo-square.svg?v=20261226-restore793",
-  footerLogoLight: "assets/thedayboard-logo-light.svg?v=20261226-restore793",
+  logoDark: "assets/thedayboard-logo-square.svg?v=20261226-radius794",
+  logoLight: "assets/thedayboard-logo-light.svg?v=20261226-radius794",
+  logo: "assets/thedayboard-logo-square.svg?v=20261226-radius794",
+  icon: "assets/thedayboard-logo-square.svg?v=20261226-radius794",
+  footerLogo: "assets/thedayboard-logo-square.svg?v=20261226-radius794",
+  footerLogoLight: "assets/thedayboard-logo-light.svg?v=20261226-radius794",
   // PWA/home-screen PNG icon. The version query is load-bearing: the
   // unversioned URL was cached immutable for a year on phones, so a new
   // logo at the same URL never showed on fresh installs. Bump the

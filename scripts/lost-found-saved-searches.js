@@ -17,7 +17,7 @@ import { RPCS, TABLES, CHANNELS, LOST_FOUND }
   from "./config.js";
 import { supabase } from "./supabase.js";
 import { fetchAllRows }
-  from "./helpers.js?v=20261226-restore793";
+  from "./helpers.js?v=20261226-radius794";
 
 const SS = LOST_FOUND.savedSearches ?? {};
 const CATEGORIES = LOST_FOUND.filters?.categories ?? [];
