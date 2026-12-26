@@ -399,5 +399,5 @@ if (dashboard) {
   });
 }
 
-// Hang out: every section from central registry, never a hardcoded subset.
-{const grid=document.querySelector(".hang-grid");if(grid){grid.replaceChildren(...SITE_SECTIONS.filter(x=>x.homeCard&&x.path).map(x=>{const a=document.createElement("a");a.className="hang-tile";a.href=x.path;const icon=x.navigation?.iconPath||x.quickNavigation?.iconPath||x.verticalNavigation?.iconPath||"M12 5v14M5 12h14";a.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>`;const w=document.createElement("span"),t=document.createElement("strong"),d=document.createElement("small");t.textContent=x.homeCard.title;d.textContent=x.homeCard.description;w.append(t,d);a.append(w);return a;}));}}
+// Hang out: every section except top status cards (Laundry/Mess/Bus), from central registry.
+{const grid=document.querySelector(".hang-grid");if(grid){grid.replaceChildren(...SITE_SECTIONS.filter(x=>x.homeCard&&x.path&&!x.statusCard).map(x=>{const a=document.createElement("a");a.className="hang-tile";a.href=x.path;const icon=x.navigation?.iconPath||x.quickNavigation?.iconPath||x.verticalNavigation?.iconPath||"M12 5v14M5 12h14";a.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>`;const w=document.createElement("span"),t=document.createElement("strong"),d=document.createElement("small");t.textContent=x.homeCard.title;d.textContent=x.homeCard.description;w.append(t,d);a.append(w);return a;}));}}

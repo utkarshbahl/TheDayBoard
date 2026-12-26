@@ -2582,3 +2582,11 @@ html body .page-actions .theme-toggle [data-theme-toggle-label]{display:inline}
  .page-actions{min-height:var(--sidebar-link-h);margin-top:calc(-1 * (var(--sidebar-link-h) + var(--home-gap-xs)));margin-bottom:var(--home-gap-xs)}
  html body .page-actions .push-notifications-toggle,html body .page-actions .theme-toggle{min-height:var(--sidebar-link-h);padding:0 calc(var(--unit)*14)}
 }
+
+/* v792 sitewide audit: meal button text visible, no abrupt line between
+   laundry/bus (borderless, glow kept, wider gap), no overlap/overflow */
+html body .meal-card .meal-button{display:inline-flex;color:var(--home-meal-button-text);background:var(--home-on-accent)}
+html body .home-side-cards .dashboard-card{border-color:transparent}
+@media(max-width:1023px){html body .home-side-cards{gap:var(--home-gap-sm)}}
+html body img,html body video,html body iframe{max-width:100%}
+html body main{min-width:0}
