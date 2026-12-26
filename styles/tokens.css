@@ -387,3 +387,13 @@ html[data-motion="off"]{--orb-duration:0s;--fluid-type-ms:0;--depth-shift:0px;--
 :root{--craft-pop-scale:1.18;--craft-stagger:45ms;--craft-swap-shift:8px;--craft-confetti:14;--craft-gooey-scale:1.6;--craft-check-ms:450ms;--craft-shake:6px;--craft-toast-exit:140ms;--craft-particle:26px;--craft-arrow:4px}
 html[data-motion="gentle"]{--craft-pop-scale:1.08;--craft-stagger:30ms;--craft-swap-shift:4px;--craft-gooey-scale:1.25;--craft-shake:3px;--craft-particle:14px;--craft-arrow:2px}
 html[data-motion="off"]{--craft-pop-scale:1;--craft-stagger:0ms;--craft-swap-shift:0px;--craft-gooey-scale:1;--craft-check-ms:0ms;--craft-shake:0px;--craft-toast-exit:0ms;--craft-particle:0px;--craft-arrow:0px}
+
+/* Nav patterns v764 */
+:root{--nav-shrink-at:80;--nav-shrink-scale:.94;--nav-title-scale:.82;--nav-dock-lift:4px;--nav-icon-pop:1.18;--nav-icon-shift:3px;--nav-drawer-shift:18px;--nav-swipe-threshold:72;--nav-back-edge:36;--nav-hold-ms:520;--nav-menu-grow:.86}
+html[data-motion="gentle"]{--nav-shrink-scale:.97;--nav-title-scale:.92;--nav-dock-lift:2px;--nav-icon-pop:1.08;--nav-icon-shift:1px;--nav-drawer-shift:8px;--nav-menu-grow:.94}
+html[data-motion="off"]{--nav-shrink-scale:1;--nav-title-scale:1;--nav-dock-lift:0px;--nav-icon-pop:1;--nav-icon-shift:0px;--nav-drawer-shift:0px;--nav-menu-grow:1}
+
+/* Button patterns v764 */
+:root{--btn-buzz-ms:12;--btn-pop:1.22;--btn-flip-shift:8px;--btn-spin-size:16px;--btn-slide-threshold:64;--btn-card-grow:1.06;--btn-card-delay:180;--btn-liquid-shift:30%}
+html[data-motion="gentle"]{--btn-pop:1.1;--btn-flip-shift:4px;--btn-card-grow:1.03;--btn-liquid-shift:15%}
+html[data-motion="off"]{--btn-pop:1;--btn-flip-shift:0px;--btn-card-grow:1;--btn-card-delay:0;--btn-liquid-shift:0%}

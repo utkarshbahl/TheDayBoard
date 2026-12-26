@@ -2302,3 +2302,50 @@ input[type="checkbox"]{transition:transform var(--motion-fast) var(--ease-elasti
 input[type="checkbox"]:checked{animation:craft-pop var(--motion-page) var(--ease-elastic)}
 html[data-motion="off"] .craft-num,html[data-motion="off"] main h2,html[data-motion="off"] main h3,html[data-motion="off"] .craft-shake{animation:none}
 @media(prefers-reduced-motion:reduce){.craft-num,main h2,main h3,.craft-shake,.craft-confetti,.craft-particle{animation:none}}
+
+/* Nav patterns v764: shrink, floating pill dock, growing menu, animated icons,
+   bottom search, push-over drawer, hold shortcuts, collapsing title */
+body .nav{transition:transform var(--motion-page) var(--ease-out),border-radius var(--motion-page) var(--ease-out)}
+html.nav-scrolled body .nav{transform:scale(var(--nav-shrink-scale));transform-origin:top center}
+.nav-page-title{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;font-weight:var(--weight-extrabold);text-transform:var(--nav-tab-transform);transition:max-width var(--motion-page) var(--ease-out),opacity var(--motion-base) var(--ease-out)}
+html.nav-scrolled .nav-page-title{max-width:var(--size-160);opacity:1}
+main h1{transition:transform var(--motion-page) var(--ease-out);transform-origin:left center}
+html.nav-scrolled main h1{transform:scale(var(--nav-title-scale))}
+.dayboard-quick-nav a svg{transition:transform var(--motion-page) var(--ease-elastic),color var(--motion-base) var(--ease-out)}
+.dayboard-quick-nav a:hover svg,.dayboard-quick-nav a:focus-visible svg{transform:translateY(calc(var(--nav-icon-shift)*-1)) scale(var(--nav-icon-pop))}
+.dayboard-quick-nav a[aria-current="page"] svg{animation:nav-icon-pop var(--motion-page) var(--ease-elastic) both}
+@keyframes nav-icon-pop{50%{transform:translateY(calc(var(--nav-icon-shift)*-1)) scale(var(--nav-icon-pop))}}
+.campus-menu-bubble:not([hidden]){transform-origin:top left;animation:nav-menu-grow var(--motion-page) var(--ease-elastic) both}
+@keyframes nav-menu-grow{from{opacity:0;transform:scale(var(--nav-menu-grow)) translateY(calc(var(--space-2)*-1))}}
+.nav-search-dock{display:none}
+.nav-shortcut-pop{position:fixed;z-index:var(--z-dropdown);display:flex;gap:var(--space-2);padding:var(--space-2);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-pill);background:var(--glass-overlay-fill);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur-overlay);-webkit-backdrop-filter:var(--glass-blur-overlay);animation:nav-menu-grow var(--motion-page) var(--ease-elastic) both}
+.nav-shortcut-pop a,.nav-shortcut-pop button{padding:var(--space-2) var(--space-3);border:0;border-radius:var(--radius-pill);background:var(--brand-clear);color:var(--ink);font:inherit;font-weight:var(--weight-bold);text-decoration:none;cursor:pointer}
+@media(max-width:900px){
+  html body .dayboard-quick-nav{border-radius:var(--radius-pill)!important;transform:translateX(-50%) translateY(calc(var(--nav-dock-lift)*-1))}
+  .nav-search-dock{display:flex;flex:1 1 0;min-width:0;min-height:var(--size-56);flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--size-2)*var(--spacing-scale));padding:var(--space-1);border:0;border-radius:var(--radius-pill);background:var(--brand-clear);color:var(--muted);font:inherit;font-size:var(--text-9);font-weight:var(--weight-extrabold);cursor:pointer}
+  .nav-search-dock svg{width:var(--size-20);height:var(--size-20);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+  html.nav-drawer-open main,html.nav-drawer-open footer{transform:translateX(var(--nav-drawer-shift));transition:transform var(--motion-page) var(--ease-out)}
+  .campus-menu-bubble:not([hidden]){position:relative;z-index:var(--z-dropdown)}
+}
+html[data-motion="off"] .dayboard-quick-nav a[aria-current="page"] svg,html[data-motion="off"] .campus-menu-bubble:not([hidden]),html[data-motion="off"] .nav-shortcut-pop{animation:none}
+@media(prefers-reduced-motion:reduce){body .nav,main h1,.dayboard-quick-nav a svg{transition:none}.dayboard-quick-nav a[aria-current="page"] svg,.campus-menu-bubble:not([hidden]),.nav-shortcut-pop{animation:none}}
+
+/* Button patterns v764: existing buttons only */
+.btn-pop{animation:btn-pop var(--motion-page) var(--ease-elastic)}
+@keyframes btn-pop{50%{transform:scale(var(--btn-pop))}}
+.btn-copy-flip{transition:transform var(--motion-page) var(--ease-elastic),opacity var(--motion-fast) var(--ease-out)}
+.btn-copy-flipping{transform:rotateX(90deg) translateY(var(--btn-flip-shift));opacity:0}
+.toggle-button:active::before,input[type="checkbox"][role="switch"]:active{animation:btn-pop var(--motion-page) var(--ease-elastic)}
+button.anim-submitting::after{content:"";position:absolute;right:var(--space-3);top:50%;width:var(--btn-spin-size);height:var(--btn-spin-size);margin-top:calc(var(--btn-spin-size)/-2);border:var(--border-width-2) solid var(--glass-border);border-top-color:var(--accent);border-radius:var(--radius-pill);animation:btn-spin var(--duration-550) linear infinite}
+button.btn-done::after{content:"✓";border:0;animation:btn-pop var(--motion-page) var(--ease-elastic);color:var(--ok);font-weight:var(--weight-extrabold);text-align:center}
+@keyframes btn-spin{to{transform:rotate(360deg)}}
+input[aria-invalid="true"],input.btn-code-wrong{animation:craft-shake var(--duration-350) var(--ease-in-out);border-color:var(--danger)}
+.btn-missing-tip{position:fixed;z-index:var(--z-dropdown);padding:var(--space-2) var(--space-3);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-pill);background:var(--glass-overlay-fill);color:var(--ink);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur-overlay);-webkit-backdrop-filter:var(--glass-blur-overlay);font-size:var(--text-sm);font-weight:var(--weight-bold);animation:nav-menu-grow var(--motion-page) var(--ease-elastic) both}
+input[type="range"]{background:linear-gradient(90deg,var(--brand-blue) var(--range-fill,50%),color-mix(in srgb,var(--ink) 18%,var(--brand-clear)) var(--range-fill,50%));border-radius:var(--radius-pill)}
+.btn-slide-confirm{touch-action:pan-y}
+.btn-card-growing{transform:scale(var(--btn-card-grow))!important;transition:transform var(--motion-page) var(--ease-elastic);z-index:var(--z-raise)}
+button[type="submit"],.primary-button,.btn-primary,.admin-primary-btn{position:relative;overflow:hidden}
+button[type="submit"]::before,.primary-button::before,.btn-primary::before{content:"";position:absolute;inset:-40% -20%;background:radial-gradient(ellipse at 30% 20%,color-mix(in srgb,var(--brand-paper) 45%,var(--brand-clear)),var(--brand-clear) 60%);transform:translateX(calc(var(--btn-liquid-shift)*-1));transition:transform var(--motion-page) var(--ease-elastic);pointer-events:none}
+button[type="submit"]:hover::before,.primary-button:hover::before,.btn-primary:hover::before{transform:translateX(var(--btn-liquid-shift))}
+html[data-motion="off"] .btn-pop,html[data-motion="off"] button.anim-submitting::after{animation:none}
+@media(prefers-reduced-motion:reduce){.btn-pop,button.anim-submitting::after{animation:none}.btn-copy-flip{transition:none}}

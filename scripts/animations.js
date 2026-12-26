@@ -129,3 +129,186 @@
   document.addEventListener("invalid",e=>{e.target.classList?.add("craft-shake");setTimeout(()=>e.target.classList?.remove("craft-shake"),400)},true);
   document.querySelectorAll('input[type="search"],input[type="text"]').forEach(inp=>inp.addEventListener("keydown",e=>{if(e.key==="Escape"&&inp.value){inp.classList.add("craft-dissolve","craft-dissolving");setTimeout(()=>{inp.value="";inp.classList.remove("craft-dissolving");inp.dispatchEvent(new Event("input",{bubbles:true}))},180)}}));
 })();
+
+/* Nav patterns v764 (functional even when Motion off; animation via tokens) */
+(() => {
+  const root = document.documentElement;
+  const num = (n, f) => parseFloat(getComputedStyle(root).getPropertyValue(n)) || f;
+  const nav = document.querySelector(".nav");
+  const h1 = document.querySelector("main h1:not(.visually-hidden)");
+  if (nav && h1 && !nav.querySelector(".nav-page-title")) {
+    const t = document.createElement("span"); t.className = "nav-page-title";
+    t.textContent = h1.textContent.trim(); t.setAttribute("aria-hidden", "true");
+    nav.querySelector(".nav-actions")?.prepend(t);
+  }
+  let ticking = false;
+  const onScroll = () => { if (ticking) return; ticking = true;
+    requestAnimationFrame(() => { root.classList.toggle("nav-scrolled", scrollY > num("--nav-shrink-at", 80)); ticking = false; }); };
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  const menu = document.querySelector(".campus-menu");
+  menu?.addEventListener("toggle", () => root.classList.toggle("nav-drawer-open", menu.open));
+
+  const addSearch = () => {
+  const dock = document.querySelector(".dayboard-quick-nav");
+  if (dock && !dock.querySelector(".nav-search-dock")) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "nav-search-dock";
+    b.setAttribute("aria-label", "Search");
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>SEARCH</span>';
+    b.addEventListener("click", () => import("/scripts/command-palette.js?v=20261225-revert732").then(m => m.openCommandPalette()).catch(() => {}));
+    dock.append(b);
+  }
+  };
+  addSearch();
+  if (!document.querySelector(".nav-search-dock")) {
+    const mo = new MutationObserver(() => { addSearch();
+      if (document.querySelector(".nav-search-dock")) mo.disconnect(); });
+    mo.observe(document.body, { childList: true });
+    setTimeout(() => mo.disconnect(), 8000);
+  }
+
+  // Hold a tab for shortcuts (Open / Copy link); normal tap unchanged.
+  let holdTimer = null, held = false, pop = null;
+  const closePop = () => { pop?.remove(); pop = null; };
+  document.addEventListener("pointerdown", (e) => {
+    const a = e.target.closest?.(".dayboard-quick-nav a,.nav-links a"); if (!a) return;
+    held = false;
+    holdTimer = setTimeout(() => {
+      held = true; closePop();
+      pop = document.createElement("div"); pop.className = "nav-shortcut-pop"; pop.setAttribute("role", "menu");
+      const open = document.createElement("a"); open.href = a.href; open.textContent = "Open";
+      const copy = document.createElement("button"); copy.type = "button"; copy.textContent = "Copy link";
+      copy.addEventListener("click", () => { navigator.clipboard?.writeText(a.href); copy.textContent = "Copied"; setTimeout(closePop, 700); });
+      pop.append(open, copy); document.body.append(pop);
+      const r = a.getBoundingClientRect();
+      pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left)) + "px";
+      pop.style.top = (r.top > innerHeight / 2 ? r.top - pop.offsetHeight - 10 : r.bottom + 10) + "px";
+    }, num("--nav-hold-ms", 520));
+  }, { passive: true });
+  ["pointerup", "pointercancel", "pointermove"].forEach(ev =>
+    document.addEventListener(ev, () => clearTimeout(holdTimer), { passive: true }));
+  document.addEventListener("click", (e) => {
+    if (held && e.target.closest?.(".dayboard-quick-nav a,.nav-links a")) { e.preventDefault(); held = false; return; }
+    if (pop && !e.target.closest?.(".nav-shortcut-pop")) closePop();
+  }, true);
+
+  // Swipe between dock tabs (mobile, mid-screen) + swipe-back from left edge anywhere.
+  let sx = 0, sy = 0, tracking = false;
+  const blocked = (el) => el?.closest?.("input,textarea,select,[contenteditable],.nav-links,.dayboard-quick-nav,table,.jam-bar,.call-overlay,[data-no-swipe]");
+  document.addEventListener("touchstart", (e) => {
+    if (innerWidth > 900 || e.touches.length !== 1 || blocked(e.target)) { tracking = false; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    if (!tracking) return; tracking = false;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < num("--nav-swipe-threshold", 72) || Math.abs(dy) > Math.abs(dx) * .6) return;
+    if (dx > 0 && sx < num("--nav-back-edge", 36)) { history.back(); return; }
+    const links = [...document.querySelectorAll(".dayboard-quick-nav a[href]")];
+    const i = links.findIndex(a => a.getAttribute("aria-current") === "page");
+    if (i < 0) return;
+    const next = links[i + (dx < 0 ? 1 : -1)];
+    if (next) location.href = next.href;
+  }, { passive: true });
+})();
+
+/* Button patterns v764: existing buttons only */
+(() => {
+  const root = document.documentElement;
+  const num = (n, f) => parseFloat(getComputedStyle(root).getPropertyValue(n)) || f;
+  const label = (b) => (b.textContent || b.getAttribute("aria-label") || "").trim();
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.("button,a"); if (!b) return;
+    const text = label(b);
+    if (/like|heart|❤|♥/i.test(text)) {
+      b.classList.remove("btn-pop"); void b.offsetWidth; b.classList.add("btn-pop");
+      navigator.vibrate?.(num("--btn-buzz-ms", 12));
+    }
+    if (/copy|share/i.test(text) && !/copied/i.test(text)) {
+      const orig = b.innerHTML;
+      b.classList.add("btn-copy-flip", "btn-copy-flipping");
+      setTimeout(() => { b.textContent = "Copied"; b.classList.remove("btn-copy-flipping");
+        setTimeout(() => { b.innerHTML = orig; }, 1400); }, 160);
+    }
+    // Card grows into next screen
+    const card = b.closest?.(".dashboard-card,.service-card,.club-card");
+    const href = b.href || card?.querySelector("a[href]")?.href;
+    const delay = num("--btn-card-delay", 180);
+    if (card && href && delay && !e.metaKey && !e.ctrlKey && b.tagName === "A") {
+      e.preventDefault(); card.classList.add("btn-card-growing");
+      setTimeout(() => { location.href = href; }, delay);
+    }
+  }, { passive: false });
+
+  // Submit spin -> check
+  document.addEventListener("submit", (e) => {
+    const b = e.target.querySelector?.("button[type='submit'],button:not([type])"); if (!b) return;
+    setTimeout(() => { b.classList.add("btn-done"); setTimeout(() => b.classList.remove("btn-done"), 1200); }, 900);
+  }, true);
+
+  // Wrong code shake
+  document.addEventListener("invalid", (e) => {
+    if (e.target.matches?.("input")) { e.target.classList.add("btn-code-wrong");
+      setTimeout(() => e.target.classList.remove("btn-code-wrong"), 450); }
+  }, true);
+
+  // Disabled explains what's missing
+  document.addEventListener("pointerdown", (e) => {
+    const form = e.target.closest?.("form"); if (!form) return;
+    const b = form.querySelector("button:disabled[type='submit'],button:disabled:not([type])");
+    if (!b || !e.target.closest?.("button:disabled")) return;
+    const missing = [...form.querySelectorAll("[required]")].find(f => !String(f.value || "").trim());
+    document.querySelector(".btn-missing-tip")?.remove();
+    const tip = document.createElement("div"); tip.className = "btn-missing-tip"; tip.setAttribute("role", "status");
+    tip.textContent = missing ? `Add ${missing.getAttribute("aria-label") || missing.placeholder || missing.name || "the missing field"} first` : "Complete the form first";
+    document.body.append(tip);
+    const r = b.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left)) + "px";
+    tip.style.top = Math.max(8, r.top - tip.offsetHeight - 10) + "px";
+    setTimeout(() => tip.remove(), 2200);
+  }, { passive: true });
+
+  // Hold slider fill (range fill follows value)
+  const fill = (r) => { const p = (r.value - r.min) / ((r.max - r.min) || 1) * 100;
+    r.style.setProperty("--range-fill", p + "%"); };
+  document.querySelectorAll('input[type="range"]').forEach(fill);
+  document.addEventListener("input", (e) => { if (e.target.matches?.('input[type="range"]')) fill(e.target); }, { passive: true });
+
+  // Slide to confirm destructive + hold plus for shortcuts
+  let startX = null, slideBtn = null, plusTimer = null;
+  document.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest?.("button"); if (!b) return;
+    if (/delete|remove/i.test(label(b))) { startX = e.clientX; slideBtn = b; b.classList.add("btn-slide-confirm"); }
+    if (/^\+$|add/i.test(label(b))) {
+      plusTimer = setTimeout(() => {
+        document.querySelector(".nav-shortcut-pop")?.remove();
+        const pop = document.createElement("div"); pop.className = "nav-shortcut-pop";
+        [["Search", "/"], ["Home", "/"], ["Messages", "/people"], ["Jam", "/listen"]].forEach(([t, href]) => {
+          const a = document.createElement("a"); a.textContent = t; a.href = href;
+          if (t === "Search") a.addEventListener("click", (ev) => { ev.preventDefault();
+            import("/scripts/command-palette.js?v=20261225-revert732").then(m => m.openCommandPalette()).catch(() => {}); pop.remove(); });
+          pop.append(a);
+        });
+        document.body.append(pop);
+        const r = b.getBoundingClientRect();
+        pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left)) + "px";
+        pop.style.top = Math.max(8, r.top - pop.offsetHeight - 10) + "px";
+        setTimeout(() => pop.remove(), 4000);
+      }, num("--nav-hold-ms", 520));
+    }
+  }, { passive: true });
+  document.addEventListener("pointermove", (e) => {
+    if (slideBtn && startX !== null) {
+      const dx = Math.max(0, e.clientX - startX);
+      slideBtn.style.transform = `translateX(${Math.min(dx, num("--btn-slide-threshold", 64))}px)`;
+      if (dx >= num("--btn-slide-threshold", 64)) { const b = slideBtn; slideBtn = null; startX = null;
+        b.style.transform = ""; b.dataset.animHoldAt = "0"; b.click(); }
+    }
+  }, { passive: true });
+  ["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => {
+    clearTimeout(plusTimer);
+    if (slideBtn) slideBtn.style.transform = "";
+    slideBtn = null; startX = null;
+  }, { passive: true }));
+})();
