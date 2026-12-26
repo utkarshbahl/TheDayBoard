@@ -340,12 +340,8 @@
         .then((regs) => regs.forEach((r) => r.update()))
         .catch(() => {});
     };
-    // A new service worker taking over mid-session can leave old JS
-    // running against new assets (JS/CSS are network-first, so this is
-    // rare). Do NOT force a reload, especially not while hidden: a reload
-    // can interrupt Supabase token rotation and get the session revoked,
-    // suddenly logging the user out. The next natural navigation picks
-    // up the new worker.
+    // Reload-on-new-worker (once, guarded, deferred during
+    // call/Jam/composing) lives in scripts/offline-prompt.js.
     // Mobile keyboard: iOS overlays the keyboard without shrinking the
     // layout viewport, so the fixed dock/footer floated above it and the
     // message composer sat mid-screen with a huge gap below. Track the

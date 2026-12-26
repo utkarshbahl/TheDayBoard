@@ -1042,6 +1042,9 @@ export const LIVE = {
   // load, foreground return, shell): mirrors PUSH.swUpdateCheckMs and
   // STORAGE_KEYS.swLastUpdateCheck, which the classic scripts read.
   swUpdateCheckMs: 5 * 60 * 1000,
+  // Deferred auto-reload retry while call/Jam/composing is busy;
+  // mirrored in classic scripts/offline-prompt.js.
+  swReloadRetryMs: 30 * 1000,
   // Realtime-backed fallback polls (Messages list/presence, nav
   // unread): realtime is primary, these only catch missed events, and
   // every loader dedupes in-flight so polls never stack.

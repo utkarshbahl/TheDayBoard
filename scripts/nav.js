@@ -62,7 +62,7 @@ const mountPushNotifications = (session) => {
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261225-revert732").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261226-swupdate749").catch(() => null); });
 // Jam handy bar: only download it when this tab is in a room and the
 // current page is not the Jam page itself (which has full controls).
 try {

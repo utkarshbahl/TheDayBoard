@@ -21,9 +21,42 @@ if (!window.__dayboardOfflinePrompt) {
     // scripts/config.js (classic script: cannot import it).
     const UPDATE_CHECK_MS = 5 * 60 * 1000;
     const UPDATE_CHECK_KEY = "thedayboard-sw-update-check-v1";
-    // No forced reload on worker update: it can interrupt Supabase
-    // token rotation, Jam playback and message composing. The next
-    // natural navigation picks up the new worker.
+    // Reload once when a NEW worker takes control so the page never
+    // sits on the old version. Guards: only if this page already had
+    // a controller (not first install), once per tab session, and
+    // deferred while a call/Jam playback/composing is in progress
+    // (retried on the central LIVE.swReloadRetryMs mirror below).
+    const RELOAD_RETRY_MS = 30 * 1000;
+    const RELOAD_GUARD_KEY = "thedayboard-sw-reloaded-v1";
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloadPending = false;
+    const busy = () => {
+      const call = document.querySelector(".call-overlay");
+      if (call && !call.hidden && call.offsetParent !== null) return true;
+      if (document.querySelector(".jam-bar")) return true;
+      if (location.pathname === "/listen" && document.querySelector("iframe")) return true;
+      const el = document.activeElement;
+      return Boolean(el && (el.tagName === "TEXTAREA" || el.isContentEditable ||
+        (el.tagName === "INPUT" && el.value)));
+    };
+    const reloadWhenSafe = () => {
+      if (!reloadPending) return;
+      try {
+        if (sessionStorage.getItem(RELOAD_GUARD_KEY)) return;
+      } catch {}
+      if (busy() || document.visibilityState !== "visible") {
+        window.setTimeout(reloadWhenSafe, RELOAD_RETRY_MS);
+        return;
+      }
+      try { sessionStorage.setItem(RELOAD_GUARD_KEY, "1"); } catch {}
+      location.reload();
+    };
+    if (hadController) {
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        reloadPending = true;
+        reloadWhenSafe();
+      });
+    }
 
     const register = () => {
       navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" })
@@ -37,10 +70,14 @@ if (!window.__dayboardOfflinePrompt) {
             } catch {}
             registration.update().catch(() => {});
           };
-          check(false);
+          check(true);
           document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "visible") check(false);
           });
+          window.addEventListener("focus", () => check(false));
+          window.setInterval(() => {
+            if (document.visibilityState === "visible") check(false);
+          }, UPDATE_CHECK_MS);
         })
         .catch((error) => console.error("Offline support could not be enabled.", error));
     };
