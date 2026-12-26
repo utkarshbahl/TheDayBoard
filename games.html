@@ -18,55 +18,6 @@
     </header>
 
 
-    <section class="mp-panel" id="mpPanel" hidden aria-labelledby="mpTitle">
-      <div class="mp-panel-head">
-        <div><h2 id="mpTitle">Live challenge</h2><p id="mpIntro">Challenge a friend by @username. You both start together — highest score wins.</p></div>
-        <span class="mp-live-dot" aria-hidden="true"></span>
-      </div>
-      <form class="mp-form" id="mpForm">
-        <label><span id="mpGameLabel">Game</span><select id="mpGameSelect" aria-label="Challenge game"></select></label>
-        <label><span id="mpUsernameLabel">Opponent</span><input id="mpUsername" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@username" aria-label="Opponent username"></label>
-        <button type="submit" class="game-btn game-btn-primary" id="mpChallengeBtn">Challenge</button>
-      </form>
-      <p class="mp-status" id="mpStatus" role="status" aria-live="polite"></p>
-      <div class="mp-lists" id="mpLists"></div>
-    </section>
-    <section class="mp-live" id="mpLive" hidden>
-      <div class="mp-live-main">
-        <strong id="mpLiveTitle" role="status"></strong>
-        <span id="mpLiveStatus"></span>
-      </div>
-      <div class="mp-live-scores" id="mpLiveScores"></div>
-      <div class="mp-live-actions">
-        <button type="button" class="game-btn mp-accept" id="mpLiveFinish" hidden>Finish and submit score</button>
-        <button type="button" class="game-btn mp-accept" id="mpLiveAccept" hidden>Accept</button>
-        <button type="button" class="game-btn mp-decline" id="mpLiveDecline" hidden>Decline</button>
-        <button type="button" class="game-btn" id="mpRetrySubmit" hidden>Retry score</button>
-        <button type="button" class="mp-rematch" id="mpLiveRematch" hidden>Rematch</button>
-        <button type="button" class="game-btn" id="mpLiveDismiss" hidden>Dismiss</button>
-      </div>
-    </section>
-
-    <section class="tn-panel" id="tnPanel" hidden aria-labelledby="tnTitle">
-      <div class="mp-panel-head">
-        <div><h2 id="tnTitle">Weekly tournament</h2><p id="tnIntro"></p></div>
-        <span class="mp-live-dot" aria-hidden="true"></span>
-      </div>
-      <div class="tn-tabs" id="tnTabs" role="tablist" aria-label="Tournament game"></div>
-      <p class="tn-week" id="tnWeek"></p>
-      <div class="tn-actions">
-        <button type="button" class="game-btn game-btn-primary" id="tnEnter">Enter tournament</button>
-        <button type="button" class="game-btn" id="tnPlay">Play</button>
-        <button type="button" class="tn-withdraw" id="tnWithdraw" hidden>Withdraw</button>
-      </div>
-      <p class="mp-status" id="tnStatus" role="status" aria-live="polite"></p>
-      <div class="tn-list" id="tnList"></div>
-      <div class="tn-more">
-        <span id="tnShowing"></span>
-        <button type="button" class="tn-load-more" id="tnLoadMore" hidden>Load more</button>
-      </div>
-    </section>
-
     <p class="games-streak" id="gamesStreak" role="status" hidden></p>
     <p class="games-streak" id="gamesBests" role="status" hidden></p>
     <div class="games-hub" id="gamesHub"></div>

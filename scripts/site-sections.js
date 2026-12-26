@@ -76,7 +76,7 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Coding Leaderboard", description: "Connect coding profiles and compare campus progress." },
   },
   {
-    id: "games", publicSection: true, searchKind: "Games", homeCard: { title: "Games", description: "Nine quick games, live challenges and weekly tournaments." }, path: "/games", title: "Games Corner", about: "Nine quick games, live multiplayer challenges against a friend with a one-tap rematch after every result, a weekly tournament per game where your best score that week is your rank, a daily streak for playing on consecutive days, and your personal best score and plays on every game card.", trackTraffic: true,
+    id: "games", publicSection: true, searchKind: "Games", homeCard: { title: "Games", description: "Nine quick games to play." }, path: "/games", title: "Games Corner", about: "Nine quick games, a daily streak for playing on consecutive days, and your personal best score and plays on every game card.", trackTraffic: true,
     visibilityKey: "games", visibilityControl: true,
     navigation: { path: "/games", label: "Games", iconPath: "M6 9h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.2 2L15 15H9l-1.8 2A3 3 0 0 1 2 15v-2a4 4 0 0 1 4-4ZM7 12h4M9 10v4M16 11h.01M18.5 13.5h.01", orderable: true },
   },

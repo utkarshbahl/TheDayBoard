@@ -1615,15 +1615,6 @@ function createGamesStatsPanel() {
       <button type="button" id="refreshGamesStats">Refresh stats</button>
       <button type="button" id="exportGamesStats">Export CSV</button>
     </div>
-    <label class="settings-toggle-card"><input id="gamesMultiplayerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesMultiplayerSetting">Multiplayer</button><span><strong>Live multiplayer challenges</strong><small>Challenge another @username and play the same game at the same time.</small></span></label>
-    <p class="listen-status" id="gamesMultiplayerStatus" role="status"></p>
-    <div id="gamesMultiplayerStats"></div>
-    <label class="settings-toggle-card"><input id="gamesRematchSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesRematchSetting">Rematch</button><span><strong>Challenge rematch</strong><small>After a multiplayer result, a plain-text Rematch sends a fresh challenge for the same game to the same @username. Turning off hides Rematch; challenges themselves stay.</small></span></label>
-    <p class="listen-status" id="gamesRematchStatus" role="status"></p>
-    <div id="gamesRematchStats"></div>
-    <label class="settings-toggle-card"><input id="gamesTournamentsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesTournamentsSetting">Tournaments</button><span><strong>Weekly tournaments</strong><small>One tournament per game each week; best score that week ranks. Turning off hides the panel and blocks new entries; existing entries stay.</small></span></label>
-    <p class="listen-status" id="gamesTournamentsStatus" role="status"></p>
-    <div id="gamesTournamentStats"></div>
     <label class="settings-toggle-card"><input id="gamesStreaksSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="gamesStreaksSetting">${GAMES.streaks.labels.adminToggle}</button><span><strong>${GAMES.streaks.labels.adminTitle}</strong><small>${GAMES.streaks.labels.adminDetail}</small></span></label>
     <p class="listen-status" id="gamesStreaksStatus" role="status"></p>
     <div id="gamesStreakStats"></div>
@@ -1640,30 +1631,6 @@ function createGamesStatsPanel() {
   byId("exportGamesStats").addEventListener("click", exportGamesStats);
   byId("gamesStatsFilter").addEventListener("input", renderGamesStats);
   bindToggleButtons(panel);
-  byId("gamesMultiplayerSetting").addEventListener("change", async (event) => {
-    const status = byId("gamesMultiplayerStatus");
-    const error = await saveSiteSettingsPairs([
-      { key: SITE_SETTING_KEYS.gamesMultiplayerEnabled, value: String(event.target.checked) }]);
-    if (status) status.textContent = error ? "Multiplayer setting could not save. Try again."
-      : event.target.checked ? "Multiplayer challenges on." : "Multiplayer challenges off.";
-    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
-  });
-  byId("gamesRematchSetting").addEventListener("change", async (event) => {
-    const status = byId("gamesRematchStatus");
-    const error = await saveSiteSettingsPairs([
-      { key: SITE_SETTING_KEYS.gamesRematchEnabled, value: String(event.target.checked) }]);
-    if (status) status.textContent = error ? "Rematch setting could not save. Try again."
-      : event.target.checked ? "Challenge rematch on." : "Challenge rematch off.";
-    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
-  });
-  byId("gamesTournamentsSetting").addEventListener("change", async (event) => {
-    const status = byId("gamesTournamentsStatus");
-    const error = await saveSiteSettingsPairs([
-      { key: SITE_SETTING_KEYS.gamesTournamentsEnabled, value: String(event.target.checked) }]);
-    if (status) status.textContent = error ? "Tournaments setting could not save. Try again."
-      : event.target.checked ? "Weekly tournaments on." : "Weekly tournaments off.";
-    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
-  });
   byId("gamesBestsSetting").addEventListener("change", async (event) => {
     const status = byId("gamesBestsStatus");
     const error = await saveSiteSettingsPairs([
@@ -1754,20 +1721,10 @@ async function loadGamesStats(refresh = false) {
   list.innerHTML = "<p>Loading games stats...</p>";
   // Lifetime aggregates, not raw events: totals/leaderboards stay
   // unchanged even if old game detail is ever cleaned.
-  const [aggregateResult, lifetimeResult, multiplayerSetting, upgradeStats,
-    tournamentsSetting, tournamentStats, rematchSetting, rematchStats,
+  const [aggregateResult, lifetimeResult,
     streaksSetting, streakStats, bestsSetting, bestsStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminGamePlayerStats).range(from, to)),
     supabase.rpc(RPCS.adminLifetimeStats),
-    supabase.from(TABLES.siteSettings).select("value")
-      .eq("key", SITE_SETTING_KEYS.gamesMultiplayerEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminUpgradeStats),
-    supabase.from(TABLES.siteSettings).select("value")
-      .eq("key", SITE_SETTING_KEYS.gamesTournamentsEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminGameTournamentStats),
-    supabase.from(TABLES.siteSettings).select("value")
-      .eq("key", SITE_SETTING_KEYS.gamesRematchEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminGameRematchStats),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.gamesStreaksEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminGameStreakStats),
@@ -1775,42 +1732,6 @@ async function loadGamesStats(refresh = false) {
       .eq("key", SITE_SETTING_KEYS.gamesPersonalBestsEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminGamePersonalBestStats),
   ]);
-  const multiplayerToggle = byId("gamesMultiplayerSetting");
-  if (multiplayerToggle && !multiplayerSetting.error) {
-    multiplayerToggle.checked = multiplayerSetting.data?.value !== "false";
-    syncToggleButtons(byId("gamesStatsPanel"));
-  }
-  const tournamentsToggle = byId("gamesTournamentsSetting");
-  if (tournamentsToggle && !tournamentsSetting.error) {
-    tournamentsToggle.checked = tournamentsSetting.data?.value !== "false";
-    syncToggleButtons(byId("gamesStatsPanel"));
-  }
-  const tournamentStatsEl = byId("gamesTournamentStats");
-  if (tournamentStatsEl) {
-    const stats = tournamentStats.data ?? {};
-    tournamentStatsEl.innerHTML = tournamentStats.error ? "" : statCards([
-      ["Tournament entries", stats.tournamentEntriesTotal ?? 0],
-      ["Entries today", stats.tournamentEntriesToday ?? 0],
-      ["Entries this week", stats.tournamentEntriesThisWeek ?? 0],
-      ["Participants this week", stats.tournamentParticipantsThisWeek ?? 0],
-      ["Games entered this week", stats.tournamentGamesThisWeek ?? 0],
-    ]);
-  }
-  const rematchToggle = byId("gamesRematchSetting");
-  if (rematchToggle && !rematchSetting.error) {
-    rematchToggle.checked = rematchSetting.data?.value !== "false";
-    syncToggleButtons(byId("gamesStatsPanel"));
-  }
-  const rematchStatsEl = byId("gamesRematchStats");
-  if (rematchStatsEl) {
-    const stats = rematchStats.data ?? {};
-    rematchStatsEl.innerHTML = rematchStats.error ? "" : statCards([
-      ["Rematches", stats.rematchesTotal ?? 0],
-      ["Rematches today", stats.rematchesToday ?? 0],
-      ["Pending rematches", stats.rematchesPending ?? 0],
-      ["Players who rematched", stats.rematchPlayers ?? 0],
-    ]);
-  }
   const streaksToggle = byId("gamesStreaksSetting");
   if (streaksToggle && !streaksSetting.error) {
     streaksToggle.checked = streaksSetting.data?.value !== "false";
@@ -1832,16 +1753,6 @@ async function loadGamesStats(refresh = false) {
     const stats = bestsStats.data ?? {};
     bestsStatsEl.innerHTML = bestsStats.error ? "" : statCards(
       GAMES.personalBests.adminStats.map(([key, label]) => [label, stats[key] ?? 0]));
-  }
-  const multiplayerStats = byId("gamesMultiplayerStats");
-  if (multiplayerStats) {
-    const stats = upgradeStats.data ?? {};
-    multiplayerStats.innerHTML = upgradeStats.error ? "" : statCards([
-      ["Challenges", stats.challenges ?? 0], ["Challenges today", stats.challengesToday ?? 0],
-      ["Pending now", stats.challengesPending ?? 0], ["Live now", stats.challengesActive ?? 0],
-      ["Completed", stats.challengesCompleted ?? 0], ["Accepted", stats.challengesAccepted ?? 0],
-      ["Declined", stats.challengesDeclined ?? 0],
-    ]);
   }
   if (aggregateResult.error) {
     list.innerHTML = `<p>Games stats could not be loaded: ${escapeHtml(aggregateResult.error.message)}</p>`;
@@ -2096,7 +2007,6 @@ async function loadJamAdmin(refresh = false) {
       .eq("key", SITE_SETTING_KEYS.jamLiveRoomsEnabled).maybeSingle(),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.jamLyricsEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminUpgradeStats),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.jamQueueVotingEnabled).maybeSingle(),
     supabase.from(TABLES.siteSettings).select("value")
