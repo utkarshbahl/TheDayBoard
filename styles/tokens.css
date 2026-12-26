@@ -378,3 +378,6 @@ html[data-accent="blue"],html[data-accent="sky"],html[data-accent="mono"]{--game
 html[data-borders="soft"],html[data-borders="strong"]{--msg-action-divider:var(--glass-border);--glass-line:var(--line);--bubble-theirs-border:var(--glass-border-subtle);--bubble-mine-border:var(--glass-border-subtle)}
 html[data-contrast="soft"],html[data-contrast="high"]{--info:var(--muted);--on-glass-muted:var(--muted);--tint-muted-42:color-mix(in srgb,var(--muted) 42%,var(--brand-clear))}
 html[data-navcase="normal"] .dayboard-rail-label,html[data-navcase="normal"] .campus-dropdown-label{text-transform:none}
+:root{--bubble-swell:1.04;--bubble-press:.96;--fan-lift:-6px;--fan-tilt:.6deg;--enamel-ring:2px;--topo-opacity:.05;--cta-shine-opacity:.28;--shadow-tint:color-mix(in srgb,var(--brand-blue) 18%,var(--brand-clear));--focus-ring-offset:3px}
+html[data-motion="gentle"]{--bubble-swell:1.02;--bubble-press:.98;--fan-lift:-3px;--fan-tilt:.3deg}
+html[data-motion="off"]{--bubble-swell:1;--bubble-press:1;--fan-lift:0px;--fan-tilt:0deg}
