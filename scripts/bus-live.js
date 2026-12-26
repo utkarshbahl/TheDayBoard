@@ -1,9 +1,11 @@
 // Bus Live Share: a rider opts in to share their live location so
 // others can see where the bus is. Location exists only while sharing
-// (one row per rider, deleted on stop, auto-expires) — no history.
-import { TABLES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, BUS_LIVE, EXTERNAL_URLS, WEATHER, PUBLIC_COUNTS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261225-clubannouncementsjamhistory408";
-import { identityLabel } from "./profile-utils.js?v=20261225-clubannouncementsjamhistory408";
+// (one row per rider, deleted on stop, auto-expires). Starting to
+// share records only the route and time in the rider's own private
+// journey history (BUS.journeyHistory), never the location.
+import { TABLES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, BUS, BUS_LIVE, EXTERNAL_URLS, WEATHER, PUBLIC_COUNTS } from "./config.js";
+import { ensureUsername } from "./username-gate.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { identityLabel } from "./profile-utils.js?v=20261226-grouptripsearchgroupplanstatus725";
 
 const root = document.getElementById("busLiveShare");
 if (root) { wireDropdown(); void init(); }
@@ -28,7 +30,7 @@ async function init() {
       <div>
         <p class="next-bus-kicker">BUS LIVE SHARE</p>
         <h2>Where is the bus right now?</h2>
-        <p class="next-bus-detail">On the bus? Share your location so others can see it live. Only while you share — nothing is stored after.</p>
+        <p class="next-bus-detail">${BUS.journeyHistory.labels.liveNote}</p>
       </div>
       <span class="bus-live-count" data-live-count>No riders sharing</span>
     </div>
@@ -39,6 +41,7 @@ async function init() {
       <button type="button" class="bus-route-swap" data-route-swap hidden></button>
       <button type="button" class="bus-live-share" data-live-toggle>Share my bus location</button>
     </div>
+    <p class="next-bus-detail" data-share-duration hidden></p>
     <p class="bus-route-memory-hint" data-route-memory-hint hidden></p>
     <p class="bus-live-status" data-live-status aria-live="polite"></p>
     <div class="bus-group" data-bus-group hidden>
@@ -68,6 +71,33 @@ async function init() {
         </div>
       </div>
       <p class="bus-live-status" data-group-status aria-live="polite"></p>
+    </div>
+    <div class="bus-group" data-trip-board hidden>
+      <p class="bus-group-title">${BUS_LIVE.group.tripBoard.labels.title}</p>
+      <p class="bus-group-intro">${BUS_LIVE.group.tripBoard.labels.intro}</p>
+      <div class="bus-group-row">
+        <label class="bus-live-route">${BUS_LIVE.group.tripBoard.labels.route}
+          <select data-trip-route>${BUS_LIVE.routes.map((r) => `<option>${r}</option>`).join("")}</select>
+        </label>
+        <label class="bus-live-route">${BUS_LIVE.group.tripBoard.labels.meetingStop}
+          <select data-trip-stop>${BUS_LIVE.group.stops.map((stop) => `<option>${stop.name}</option>`).join("")}</select>
+        </label>
+      </div>
+      <div class="bus-group-row">
+        <label class="bus-live-route">${BUS_LIVE.group.tripBoard.labels.date}
+          <input type="date" class="bus-group-input" data-trip-date>
+        </label>
+        <label class="bus-live-route">${BUS_LIVE.group.tripBoard.labels.time}
+          <input type="time" class="bus-group-input" data-trip-time>
+        </label>
+        <button type="button" class="bus-group-btn" data-trip-create-btn>${BUS_LIVE.group.tripBoard.labels.create}</button>
+      </div>
+      <div class="bus-group-row">
+        <input type="text" class="bus-group-input" data-trip-code maxlength="${BUS_LIVE.group.tripBoard.codeLength}" placeholder="${BUS_LIVE.group.tripBoard.labels.joinPlaceholder}" autocomplete="off" autocapitalize="characters">
+        <button type="button" class="bus-group-btn" data-trip-join-btn>${BUS_LIVE.group.tripBoard.labels.join}</button>
+      </div>
+      <div data-trip-list></div>
+      <p class="bus-live-status" data-trip-status aria-live="polite"></p>
     </div>
     <div class="bus-live-map map-frame"><iframe title="Live bus location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-live-map></iframe></div>
     <ul class="bus-live-list" data-live-list></ul>`;
@@ -100,6 +130,33 @@ async function init() {
   const identityHandle = identityLabel({ username: profile?.username ?? ensuredProfile?.username }, "Rider");
 
   let watchId = null, expiresAt = 0, lastSent = 0, mapAnchor = null, shareGen = 0, sendChain = Promise.resolve();
+  // Share duration: plain-text choices (central BUS_LIVE.shareDuration).
+  const SD = BUS_LIVE.shareDuration;
+  let shareMinutes = SD.defaultMinutes, shareDurationEnabled = true;
+  const durationRow = root.querySelector("[data-share-duration]");
+  const renderDurations = () => {
+    durationRow.hidden = !shareDurationEnabled;
+    if (!shareDurationEnabled) { shareMinutes = SD.defaultMinutes; return; }
+    durationRow.innerHTML = `${SD.labels.title} ` + SD.options.map((option) =>
+      `<button type="button" class="bus-route-swap bus-share-duration" data-share-minutes="${option.minutes}" aria-pressed="${option.minutes === shareMinutes}" ${watchId !== null ? "disabled" : ""}>${option.label}</button>`).join(" ");
+    durationRow.querySelectorAll("[data-share-minutes]").forEach((button) => {
+      button.addEventListener("click", () => {
+        shareMinutes = Number(button.dataset.shareMinutes);
+        renderDurations();
+      });
+    });
+  };
+  renderDurations();
+  void (async () => {
+    try {
+      const { data, error } = await supabase.from(TABLES.siteSettings)
+        .select("value").eq("key", SITE_SETTING_KEYS.busLiveShareDurationEnabled)
+        .maybeSingle();
+      if (!error) shareDurationEnabled = data?.value !== "false";
+    } catch { /* keep the default-on choices */ }
+    renderDurations();
+  })();
+  const endedMessage = () => SD.labels.ended.replace("{minutes}", String(shareMinutes));
 
   // --- Bus group (friends on the same bus) ---
   const G = BUS_LIVE.group.labels;
@@ -301,7 +358,232 @@ async function init() {
       .maybeSingle();
     if (!error) groupEnabled = data?.value !== "false";
     renderGroup();
+    renderTrips();
     void refreshGroup();
+    void refreshTrips();
+  })();
+
+  // --- Group trip board (BUS_LIVE.group.tripBoard) ---
+  const TB = BUS_LIVE.group.tripBoard.labels;
+  const tripEls = {
+    box: root.querySelector("[data-trip-board]"),
+    route: root.querySelector("[data-trip-route]"),
+    stop: root.querySelector("[data-trip-stop]"),
+    date: root.querySelector("[data-trip-date]"),
+    time: root.querySelector("[data-trip-time]"),
+    createBtn: root.querySelector("[data-trip-create-btn]"),
+    codeInput: root.querySelector("[data-trip-code]"),
+    joinBtn: root.querySelector("[data-trip-join-btn]"),
+    list: root.querySelector("[data-trip-list]"),
+    status: root.querySelector("[data-trip-status]"),
+  };
+  let trips = [], tripEnabled = true, tripLoaded = false,
+    tripFailed = false, tripBusy = false, tripCounted = false,
+    tripCopyEnabled = true, tripCopyFeedback = {};
+  const tripDay = (iso) => iso ? new Date(`${iso}T00:00:00`)
+    .toLocaleDateString("en-IN",
+      { weekday: "short", day: "numeric", month: "short",
+        year: "numeric" }) : "";
+  const tripClock = (time) => {
+    const [h, m] = String(time ?? "").split(":").map(Number);
+    if (!Number.isFinite(h)) return String(time ?? "");
+    const d = new Date(); d.setHours(h, m || 0, 0, 0);
+    return d.toLocaleTimeString("en-IN",
+      { hour: "numeric", minute: "2-digit" });
+  };
+  function tripHtml(trip) {
+    const members = (trip.members ?? []).map((member) => {
+      const tags = [member.isMe ? TB.you : "",
+        member.isCreator ? TB.creator : ""].filter(Boolean)
+        .join(", ");
+      return `@${member.username ?? ""}${tags ? ` (${tags})` : ""}`;
+    }).join(", ");
+    const riders = (trip.liveRiders ?? []).map((rider) =>
+      fill(TB.riderLine, { username: rider.username ?? "",
+        route: rider.route })).join(", ");
+    const notes = (trip.notes ?? []).length
+      ? `<ul class="bus-group-members">${trip.notes.map((note) =>
+          `<li class="bus-group-member"><span>${escapeHtml(fill(
+            TB.noteLine, { username: note.username ?? "",
+              body: note.body }))}</span>${note.isMe
+            ? `<button type="button" class="bus-group-btn bus-group-btn--leave" data-trip-note-delete="${escapeHtml(note.id)}">${escapeHtml(TB.deleteNote)}</button>`
+            : ""}</li>`).join("")}</ul>`
+      : `<p class="bus-group-line">${escapeHtml(TB.notesEmpty)}</p>`;
+    const upcoming = trip.status === "upcoming";
+    return `<div class="bus-group" data-trip="${escapeHtml(trip.id)}">
+      <p class="bus-group-line"><strong>${escapeHtml(fill(TB.tripLine, {
+        route: trip.route, date: tripDay(trip.date),
+        time: tripClock(trip.time), stop: trip.meetingStop }))}</strong>${trip.status === "cancelled" ? ` \u00b7 ${escapeHtml(TB.cancelled)}` : ""}</p>
+      <p class="bus-group-line">${escapeHtml(fill(TB.codeLine, { code: trip.code }))}</p>
+      <p class="bus-group-line">${escapeHtml(fill(TB.membersLine, { members }))}</p>
+      <p class="bus-group-line">${escapeHtml(riders
+        ? fill(TB.liveLine, { riders }) : TB.liveNone)}</p>
+      <p class="bus-group-line"><strong>${escapeHtml(TB.notesTitle)}</strong></p>
+      ${notes}
+      ${upcoming ? `<div class="bus-group-row">
+        <input type="text" class="bus-group-input" data-trip-note-input maxlength="${BUS_LIVE.group.tripBoard.noteMax}" placeholder="${escapeHtml(TB.notePlaceholder)}" autocomplete="off">
+        <button type="button" class="bus-group-btn" data-trip-note-add>${escapeHtml(TB.addNote)}</button>
+      </div>` : ""}
+      <div class="bus-group-row">
+        ${tripCopyEnabled ? `<button type="button" class="bus-group-btn" data-trip-copy>${escapeHtml(tripCopyFeedback[trip.id] || BUS_LIVE.group.tripBoard.copy.label)}</button>` : ""}
+        ${trip.status !== "cancelled" ? `<button type="button" class="bus-group-btn bus-group-btn--leave" data-trip-leave>${escapeHtml(trip.isCreator ? TB.cancel : TB.leave)}</button>` : ""}
+      </div>
+    </div>`;
+  }
+  function renderTrips() {
+    tripEls.box.hidden = !tripEnabled || !groupEnabled;
+    if (tripEls.box.hidden) return;
+    if (!tripLoaded) {
+      tripEls.list.innerHTML = `<p class="bus-group-line">${escapeHtml(
+        tripFailed ? TB.failed : TB.loading)}</p>`;
+      return;
+    }
+    const { upcoming, past } = buildTripBoardSections(trips);
+    if (!upcoming.length && !past.length) {
+      tripEls.list.innerHTML =
+        `<p class="bus-group-line">${escapeHtml(TB.empty)}</p>`;
+      return;
+    }
+    tripEls.list.innerHTML =
+      (upcoming.length
+        ? `<p class="bus-group-title">${escapeHtml(TB.upcomingTitle)}</p>`
+          + upcoming.map(tripHtml).join("") : "")
+      + (past.length
+        ? `<p class="bus-group-title">${escapeHtml(TB.pastTitle)}</p>`
+          + past.map(tripHtml).join("") : "");
+  }
+  let tripRefreshInFlight = null;
+  function refreshTrips() {
+    if (!tripEnabled || !groupEnabled) return Promise.resolve();
+    if (tripRefreshInFlight) return tripRefreshInFlight;
+    tripRefreshInFlight = (async () => {
+      const { data, error } = await supabase.rpc(
+        RPCS.myBusGroupTrips, { p_count_view: !tripCounted });
+      if (error || !data) {
+        tripFailed = true; tripLoaded = true; renderTrips();
+        return;
+      }
+      if (data.enabled === false) {
+        tripEnabled = false; renderTrips(); return;
+      }
+      tripCounted = true;
+      tripCopyEnabled = data.copyEnabled !== false;
+      trips = data.trips ?? [];
+      tripLoaded = true; tripFailed = false;
+      // Never wipe a note being typed on a live refresh.
+      if (!tripEls.box.contains(document.activeElement)) {
+        renderTrips();
+      }
+    })().finally(() => { tripRefreshInFlight = null; });
+    return tripRefreshInFlight;
+  }
+  async function tripAction(button, busyLabel, run, done) {
+    if (tripBusy) return;
+    tripBusy = true;
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = busyLabel;
+    try {
+      const { data, error } = await run();
+      if (error) throw error;
+      tripEls.status.textContent = done(data);
+      if (data?.ok) await refreshTrips();
+    } catch {
+      tripEls.status.textContent = done(null);
+    } finally {
+      tripBusy = false;
+      button.disabled = false;
+      button.textContent = label;
+      renderTrips();
+    }
+  }
+  tripEls.createBtn.addEventListener("click", () => void tripAction(
+    tripEls.createBtn, TB.creating,
+    () => supabase.rpc(RPCS.createBusGroupTrip, {
+      p_route: tripEls.route.value,
+      p_date: tripEls.date.value || null,
+      p_time: tripEls.time.value || null,
+      p_meeting_stop: tripEls.stop.value }),
+    (data) => (data?.ok ? TB.created : TB.createFailed)));
+  tripEls.joinBtn.addEventListener("click", () => void tripAction(
+    tripEls.joinBtn, TB.joining,
+    () => supabase.rpc(RPCS.joinBusGroupTrip,
+      { p_code: tripEls.codeInput.value }),
+    (data) => (!data?.ok ? TB.joinFailed
+      : data.already ? TB.joinAlready : TB.joined)));
+  tripEls.list.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-trip]");
+    if (!card) return;
+    const trip = trips.find((item) => item.id === card.dataset.trip);
+    if (!trip) return;
+    const copyBtn = event.target.closest("[data-trip-copy]");
+    if (copyBtn) {
+      const COPY = BUS_LIVE.group.tripBoard.copy;
+      void (async () => {
+        try {
+          await navigator.clipboard.writeText(
+            buildTripCopyText(trip, tripDay, tripClock));
+          tripCopyFeedback[trip.id] = COPY.copiedLabel;
+          void supabase.rpc(RPCS.recordBusCopyTrip,
+            { p_trip: trip.id }).then(() => {}, () => {});
+        } catch {
+          tripCopyFeedback[trip.id] = COPY.failedLabel;
+        }
+        renderTrips();
+        setTimeout(() => {
+          delete tripCopyFeedback[trip.id];
+          renderTrips();
+        }, COPY.feedbackMs);
+      })();
+      return;
+    }
+    const noteDelete = event.target.closest(
+      "[data-trip-note-delete]");
+    if (noteDelete) {
+      void tripAction(noteDelete, TB.deleteNote,
+        () => supabase.rpc(RPCS.deleteBusGroupTripNote,
+          { p_note: noteDelete.dataset.tripNoteDelete }),
+        (data) => (data?.ok ? "" : TB.noteFailed));
+      return;
+    }
+    const noteAdd = event.target.closest("[data-trip-note-add]");
+    if (noteAdd) {
+      const input = card.querySelector("[data-trip-note-input]");
+      void tripAction(noteAdd, TB.addNote,
+        () => supabase.rpc(RPCS.addBusGroupTripNote, {
+          p_trip: trip.id, p_body: input?.value ?? "" }),
+        (data) => (data?.ok ? "" : TB.noteFailed));
+      return;
+    }
+    const leave = event.target.closest("[data-trip-leave]");
+    if (leave) {
+      if (!window.confirm(trip.isCreator
+        ? TB.cancelConfirm : TB.leaveConfirm)) return;
+      void tripAction(leave,
+        trip.isCreator ? TB.cancel : TB.leave,
+        () => supabase.rpc(RPCS.leaveBusGroupTrip,
+          { p_trip: trip.id }),
+        (data) => (!data?.ok ? TB.leaveFailed
+          : data.cancelled ? TB.cancelledDone : TB.left));
+    }
+  });
+  void (async () => {
+    const { data, error } = await supabase.from(TABLES.siteSettings)
+      .select("key,value")
+      .in("key", [SITE_SETTING_KEYS.busGroupTripBoardEnabled,
+        SITE_SETTING_KEYS.busCopyTripEnabled]);
+    if (!error && Array.isArray(data)) {
+      for (const row of data) {
+        if (row.key === SITE_SETTING_KEYS.busGroupTripBoardEnabled) {
+          tripEnabled = row.value !== "false";
+        }
+        if (row.key === SITE_SETTING_KEYS.busCopyTripEnabled) {
+          tripCopyEnabled = row.value !== "false";
+        }
+      }
+    }
+    renderTrips();
+    void refreshTrips();
   })();
 
   let refreshInFlight = null;
@@ -336,15 +618,16 @@ async function init() {
       const moved = !mapAnchor || Math.abs(fresh.latitude - mapAnchor[0]) > 0.002 || Math.abs(fresh.longitude - mapAnchor[1]) > 0.002;
       if (moved) { mapAnchor = [fresh.latitude, fresh.longitude]; setMap(fresh.latitude, fresh.longitude); }
     }
-    if (watchId !== null && now > expiresAt) void stopSharing("Sharing ended automatically after 90 minutes.");
+    if (watchId !== null && now > expiresAt) void stopSharing(endedMessage());
     void refreshGroup();
+    void refreshTrips();
   }
 
   async function sendPosition(pos) {
     const gen = shareGen;
     const now = Date.now();
     if (now - lastSent < BUS_LIVE.minUpdateMs) return;
-    if (now > expiresAt) { void stopSharing("Sharing ended automatically after 90 minutes."); return; }
+    if (now > expiresAt) { void stopSharing(endedMessage()); return; }
     lastSent = now;
     const { error } = await supabase.from(TABLES.busLiveShares).upsert({
       user_id: user.id, display_name: identityHandle, route: els.route.value,
@@ -370,6 +653,7 @@ async function init() {
     els.toggle.textContent = "Share my bus location";
     els.toggle.classList.remove("is-sharing");
     els.route.disabled = false;
+    renderDurations();
     const { error } = await supabase.from(TABLES.busLiveShares).delete().eq("user_id", user.id);
     els.status.textContent = error
       ? "Stopped sharing on this device, but the live row could not be deleted. It auto-expires."
@@ -381,11 +665,26 @@ async function init() {
     if (watchId !== null) { void stopSharing(); return; }
     if (!navigator.geolocation) { els.status.textContent = "Location is not available on this device."; return; }
     shareGen++;
-    expiresAt = Date.now() + BUS_LIVE.expiryMs;
+    expiresAt = Date.now() + shareMinutes * 60 * 1000;
+    if (shareDurationEnabled) {
+      void supabase.rpc(RPCS.recordBusLiveShareDuration,
+        { p_minutes: shareMinutes }).then(() => {}, () => {});
+    }
+    // Own private journey history: route + time only, no location.
+    {
+      const [from, to] = els.route.value.split("\u2192")
+        .map((part) => part.trim());
+      if (from && to && from !== to) {
+        void supabase.rpc(RPCS.recordBusJourney,
+          { p_kind: "live", p_from: from, p_to: to })
+          .then(() => {}, () => {});
+      }
+    }
     lastSent = 0;
     els.toggle.textContent = "Stop sharing";
     els.toggle.classList.add("is-sharing");
     els.route.disabled = true;
+    renderDurations();
     els.status.textContent = "Getting your location…";
     watchId = navigator.geolocation.watchPosition(
       (pos) => void sendPosition(pos),
@@ -405,4 +704,47 @@ async function init() {
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// Group trip board sections: upcoming soonest first, past and
+// cancelled newest first; every trip shown, no display cap.
+function buildTripBoardSections(trips) {
+  const key = (trip) => `${trip.date ?? ""} ${trip.time ?? ""}`;
+  const upcoming = (trips ?? [])
+    .filter((trip) => trip.status === "upcoming")
+    .sort((a, b) => key(a).localeCompare(key(b)));
+  const past = (trips ?? [])
+    .filter((trip) => trip.status !== "upcoming")
+    .sort((a, b) => key(b).localeCompare(key(a)));
+  return { upcoming, past };
+}
+
+// Copy trip text (BUS_LIVE.group.tripBoard.copy): trip,
+// members and notes as plain text, clipboard only. Pure
+// helper (unit-tested by extraction); day/clock formatters
+// are passed in so the text matches the board.
+function buildTripCopyText(trip, dayLabel, clockLabel) {
+  const COPY = BUS_LIVE.group.tripBoard.copy;
+  const fillCopy = (text, values) => Object.entries(values).reduce(
+    (out, [key, value]) => out.replaceAll(`{${key}}`, String(value)),
+    text ?? "");
+  const lines = [
+    fillCopy(COPY.heading, { route: trip.route }),
+    fillCopy(COPY.whenLine, { date: dayLabel(trip.date),
+      time: clockLabel(trip.time), stop: trip.meetingStop }),
+    fillCopy(COPY.codeLine, { code: trip.code }),
+  ];
+  if (trip.status === "cancelled") lines.push(COPY.cancelledLine);
+  lines.push("", COPY.membersHeading);
+  (trip.members ?? []).forEach((member) => lines.push(
+    fillCopy(COPY.memberLine, { username: member.username ?? "" })));
+  lines.push("", COPY.notesHeading);
+  if ((trip.notes ?? []).length) {
+    trip.notes.forEach((note) => lines.push(fillCopy(
+      COPY.noteLine, { username: note.username ?? "",
+        body: note.body })));
+  } else {
+    lines.push(COPY.notesNone);
+  }
+  return lines.join("\n");
 }
