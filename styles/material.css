@@ -2408,3 +2408,20 @@ html[data-motion="off"] .tr-odo-digit,html[data-motion="off"] .dayboard-message-
   html body main h1{margin-bottom:var(--space-2)}
   html body footer{min-height:0;padding-bottom:calc(var(--dock-height) + var(--space-6))}
 }
+
+/* Uniform control radius v794: every button/chip/tab/input, all pages, one token.
+   Round icon/avatar/logo/dot and toggle/switch keep their shape. */
+html body button:not([class*="-cell"]):not([class*="toggle"]):not([class*="switch"]):not([class*="avatar"]):not([class*="logo"]):not([class*="dot"]):not([class*="orb"]),
+html body [role="button"]:not([class*="toggle"]):not([class*="switch"]),
+html body select,html body textarea,
+html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html body a[class*="button"],html body a[class*="-btn"],html body a[class*="chip"],
+html body [class*="-chip"]:not([class*="chips"]),html body [class*="chip-"]:not([class*="chips"]),
+html body [class*="-tab"]:not([class*="tabs"]):not([class*="table"]),html body [class*="pill"]:not([class*="composer"]){
+  border-radius:var(--radius-control)!important;
+}
+/* Containers holding controls: concentric radius (control + padding), never sticking */
+html body [class*="-switch"]:not([class*="toggle"]),html body [class*="-tabs"]:not([class*="table"]),
+html body [class*="segmented"],html body [class*="-toolbar"]{border-radius:var(--radius-container)!important}
+html body [class*="-chips"],html body [class*="chip-row"],html body [class*="-tabs"]:not([class*="table"]),
+html body [class*="segmented"],html body [class*="-toolbar"]{gap:max(var(--space-2),var(--mobile-gap,0px))}
