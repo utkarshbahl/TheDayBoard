@@ -108,8 +108,6 @@
 .merge-cell{border-radius:var(--radius-md);background:var(--glass-fill);border:var(--border-width) solid var(--glass-border-subtle)}
 .merge-tiles{position:absolute;inset:var(--space-3)}
 .merge-tile{position:absolute;top:0;left:0;display:grid;place-items:center;width:calc((100% - var(--space-3)*3)/4);aspect-ratio:1;border-radius:var(--radius-md);font:800 var(--text-xl) var(--font-mono);transform:translate(calc(var(--col)*(100% + var(--space-3))),calc(var(--row)*(100% + var(--space-3))));transition:transform var(--game-merge-duration) var(--ease-out);will-change:transform}
-.merge-tile.is-new{animation:game-pop var(--game-pop-duration) var(--ease-out) backwards}
-.merge-tile.is-merged{animation:game-merge-pop var(--game-pop-duration) var(--ease-out)}
 .merge-v2{background:var(--merge-2-bg);color:var(--merge-2-ink)}.merge-v4{background:var(--merge-4-bg);color:var(--merge-4-ink)}
 .merge-v8{background:var(--merge-8-bg);color:var(--merge-8-ink)}.merge-v16{background:var(--merge-16-bg);color:var(--merge-16-ink)}
 .merge-v32{background:var(--merge-32-bg);color:var(--merge-32-ink)}.merge-v64{background:var(--merge-64-bg);color:var(--merge-64-ink)}
@@ -136,7 +134,7 @@
 .memory-card.is-matched{animation:game-merge-pop var(--game-pop-duration) var(--ease-out)}
 .mines-cell{transition:background var(--duration-150) var(--ease-default),color var(--duration-150) var(--ease-default)}
 .mines-cell.is-open{animation:game-pop var(--game-pop-duration) var(--ease-out) backwards}
-@media(prefers-reduced-motion:reduce){.hub-card,.game-panel:not([hidden]),.merge-tile.is-new,.merge-tile.is-merged,.word-cell.is-right,.word-cell.is-near,.word-cell.is-out,.memory-card.is-matched,.mines-cell.is-open{animation:none}.merge-tile,.memory-card,.trivia-option{transition:none}}
+@media(prefers-reduced-motion:reduce){.hub-card,.game-panel:not([hidden]),.word-cell.is-right,.word-cell.is-near,.word-cell.is-out,.memory-card.is-matched,.mines-cell.is-open{animation:none}.merge-tile,.memory-card,.trivia-option{transition:none}}
 .arcade-pad{display:grid;grid-template-columns:repeat(3,var(--size-64));gap:var(--space-2);justify-content:center;margin-top:var(--space-5)}
 .arcade-pad .game-btn{height:var(--size-52);font-size:var(--text-lg)}
 .snake-canvas{display:block;width:min(100%,var(--size-520),var(--game-stage-max-height));height:auto;aspect-ratio:1;border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-xl);background:var(--glass-fill);touch-action:none}
