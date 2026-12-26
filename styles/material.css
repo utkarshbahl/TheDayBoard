@@ -2564,3 +2564,21 @@ body.people-messages-page .conversation-item:hover,body.people-messages-page .co
  body.people-messages-page .messages-layout.is-mobile-thread .message-thread{display:flex}
 }
 @media(min-width:640px) and (max-width:1023px){body.people-messages-page main{padding-bottom:var(--home-pad)}body.people-messages-page .messages-layout{height:calc(100dvh - var(--menu-clearance) - var(--home-pad))}}
+
+/* v791: sidebar profile name+@ visible (old avatar-circle sign-in rule must
+   not collapse it); alerts/dark pills right-aligned on every section, same
+   pills as home */
+html body .site-sidebar .sidebar-profile.sign-in-link{width:100%;height:auto;min-width:0;min-height:calc(var(--unit)*56);gap:var(--home-gap-10);padding:calc(var(--unit)*8) var(--sidebar-link-pad);justify-content:flex-start;border-radius:var(--sidebar-link-radius);background:var(--ui-surface);color:var(--ui-text);border:var(--border-width) solid var(--ui-border);white-space:normal}
+html body .site-sidebar .sidebar-profile .sidebar-profile-text{flex:1 1 auto;min-width:0}
+html body .site-sidebar .sidebar-profile .sidebar-profile-text strong{color:var(--ui-text)}
+.page-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--home-gap-10);margin:0 0 var(--home-gap-sm)}
+.page-actions .push-notifications-toggle{order:1}
+.page-actions .theme-toggle{order:2}
+html body .page-actions .push-notifications-toggle,html body .page-actions .theme-toggle{display:inline-flex;align-items:center;gap:var(--home-gap-10);width:auto;min-height:var(--home-pill-h);height:auto;padding:0 calc(var(--unit)*18);border:var(--border-width) solid var(--home-border);border-radius:var(--radius-pill);background:var(--home-surface);color:var(--home-text);font-family:var(--font-sans);font-size:calc(var(--unit)*14);font-weight:700;letter-spacing:normal;text-transform:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html body .page-actions .theme-toggle-dot{display:none}
+html body .page-actions .theme-toggle [data-theme-toggle-label]{display:inline}
+.profile-device-actions{justify-content:flex-end}
+@media(max-width:1023px){
+ .page-actions{min-height:var(--sidebar-link-h);margin-top:calc(-1 * (var(--sidebar-link-h) + var(--home-gap-xs)));margin-bottom:var(--home-gap-xs)}
+ html body .page-actions .push-notifications-toggle,html body .page-actions .theme-toggle{min-height:var(--sidebar-link-h);padding:0 calc(var(--unit)*14)}
+}

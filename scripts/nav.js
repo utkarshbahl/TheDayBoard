@@ -212,7 +212,7 @@ function installHomeCards() {
   const hang = document.querySelector(".hang-grid");
   if (hang && hang.dataset.registryReady !== "true") {
     hang.dataset.registryReady = "true";
-    hang.replaceChildren(...HOME_PAGE_CARDS.map((entry) => {
+    hang.replaceChildren(...HOME_PAGE_CARDS.filter((entry) => !entry.statusCard).map((entry) => {
       const tile = document.createElement("a");
       tile.className = "hang-tile"; tile.href = entry.path;
       tile.dataset.feature = entry.visibilityKey;
@@ -304,7 +304,7 @@ const cachedNavOrder = normalizeNavigationOrder(readLocalSetting(NAV_ORDER_CACHE
 if (cachedNavOrder) applyNavigationOrder(cachedNavOrder);
 
 const themeToggle = document.querySelector(".theme-toggle");
-const themeHost = document.querySelector(".home-actions, .profile-device-actions");
+const themeHost = document.querySelector(".page-actions, .home-actions, .profile-device-actions");
 if (themeToggle && themeHost) themeHost.append(themeToggle);
 const themeLabel = themeToggle?.querySelector("[data-theme-toggle-label]");
 const applyTheme = (theme) => {

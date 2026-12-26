@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261226-fix790" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix790" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix790" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix791" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix791" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix791" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -186,11 +186,11 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix790">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix791">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261225-revert732">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=20261225-revert732">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix790">` +
-        `<script defer src="scripts/animations.js?v=20261226-fix790"><\/script>` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix791">` +
+        `<script defer src="scripts/animations.js?v=20261226-fix791"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -448,7 +448,8 @@
       group("Campus", [["/curriculum","Academics"],["/placements","Placements"],["/clubs","Clubs"],["/dates","Dates"],["/lost-found","Lost & Found"],["/split","Split"],["/about","About"]]) +
       (isHome ? "" : group("Social", [["/people","People"],["/listen","Jam"],["/games","Games"]])) +
       `<div class="sidebar-bottom"><div class="nav-actions">${themeToggle()}</div>` +
-      `<a class="sidebar-profile sign-in-link" href="/signin"><span class="sidebar-avatar" aria-hidden="true"></span><span>Profile</span></a></div></nav>`,
+      `<a class="sidebar-profile sign-in-link" href="/signin"><span class="sidebar-avatar" aria-hidden="true"></span><span class="sidebar-profile-text"><strong>Profile</strong></span></a></div></nav>` +
+      (isHome || /^\/(signin|offline|404)(?:\.html)?\/?$/i.test(location.pathname) ? "" : `<div class="page-actions home-meta-line"></div>`),
     );
     if (!/^\/(signin|offline|404)(?:\.html)?\/?$/i.test(location.pathname)) {
       const bar = document.createElement("nav");
