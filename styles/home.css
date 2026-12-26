@@ -479,3 +479,10 @@ html body .campus-dashboard{padding:0;border:0;border-radius:0;background:var(--
 }
 
 .dashboard-grid{grid-auto-rows:var(--grid-uniform-rows)}
+/* Compact home cards v770 */
+.service-card{min-height:0;padding:var(--space-4)}
+.service-card strong{min-height:0;margin-top:0}
+.service-card small{min-height:0}
+.dashboard-card{min-height:0;padding:var(--space-4)}
+.dashboard-card strong{margin-top:var(--space-2)}
+@media(max-width:700px){.service-card{min-height:0;padding:var(--space-3)}}
