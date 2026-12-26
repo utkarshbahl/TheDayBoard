@@ -14,6 +14,15 @@ export default async function handler(request, response) {
     try { if (new URL(origin).host !== request.headers.host) return response.status(403).json({ error: "Forbidden" }); }
     catch { return response.status(403).json({ error: "Forbidden" }); }
   }
+  if (String(request.query?.contests || "") === "1") {
+    try {
+      const contests = await fetchContests();
+      response.setHeader("Cache-Control", `s-maxage=${LIMITS.leetcodeCacheSeconds}, stale-while-revalidate=${LIMITS.leetcodeStaleSeconds}`);
+      return response.status(200).json({ contests });
+    } catch {
+      return response.status(502).json({ error: "LeetCode contests are temporarily unavailable" });
+    }
+  }
   const batch = String(request.query?.usernames || "").trim();
   if (batch) {
     const usernames = [...new Set(batch.split(",").map((name) => name.trim()).filter(Boolean))];
@@ -69,3 +78,21 @@ async function fetchStats(username) {
 }
 
 function userContestRating(value) { return value == null ? null : Math.round(Number(value)); }
+
+async function fetchContests() {
+  const upstream = await fetch(EXTERNAL_URLS.leetcodeGraphql, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "User-Agent": "TheDayBoard/1.0" },
+    signal: AbortSignal.timeout(TIMEOUTS.leetcodeUpstreamMs),
+    body: JSON.stringify({ query: "{ allContests { title titleSlug startTime duration } }" }),
+  });
+  if (!upstream.ok) throw new Error("LeetCode contests are temporarily unavailable");
+  const json = await upstream.json();
+  const now = Math.floor(Date.now() / 1000);
+  return (Array.isArray(json?.data?.allContests) ? json.data.allContests : [])
+    .filter((c) => Number(c?.startTime) > now - 3 * 60 * 60)
+    .sort((a, b) => a.startTime - b.startTime)
+    .map((c) => ({ title: String(c.title || ""), titleSlug: String(c.titleSlug || ""),
+      startTime: Number(c.startTime), duration: Number(c.duration) || null }))
+    .filter((c) => c.title && c.startTime);
+}
