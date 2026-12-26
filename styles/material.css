@@ -2479,3 +2479,14 @@ html body .meal-card{background:var(--ui-accent);color:var(--ui-on-accent);borde
 @media(max-width:639px){
  .site-sidebar{bottom:calc(var(--bottom-bar-clearance) - var(--bottom-bar-offset) + var(--home-gap-xs))}
 }
+
+/* v784: Menu/drawer clear status bar; 5-item bottom bar fits phone */
+@media(max-width:1023px){
+ .sidebar-menu-button{top:calc(var(--safe-top) + var(--home-phone-pad))}
+ .site-sidebar{top:calc(var(--safe-top) + var(--home-phone-pad))}
+ body:not(.admin-page):not(.staff-page) main{padding-top:calc(var(--safe-top) + var(--home-pad)*3)}
+}
+@media(max-width:639px){
+ body:not(.is-home):not(.admin-page):not(.staff-page) main{padding-top:calc(var(--safe-top) + var(--home-phone-pad)*4)}
+ .site-bottom-bar a{min-width:0;padding:0 calc(var(--unit)*2);font-size:calc(var(--unit)*14);white-space:nowrap}
+}

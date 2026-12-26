@@ -454,7 +454,7 @@
       const bar = document.createElement("nav");
       bar.className = "site-bottom-bar home-bottom-bar";
       bar.setAttribute("aria-label", "Primary");
-      [["/","Today"],["/people","Chat"],["/listen","Jam"],["/profile","Profile"]].forEach(([path,label]) => {
+      [["/","Today"],["/people","Chat"],["/listen","Jam"],["/coding-leaderboard","Coding"],["/profile","Profile"]].forEach(([path,label]) => {
         const a = document.createElement("a");
         a.href = path; a.textContent = label;
         if (path === "/people") a.dataset.feature = "people-messages";
