@@ -607,3 +607,12 @@ html[data-theme="light"] .hang-tile svg{stroke:var(--home-blue)}
  html body.is-home>.home-bottom-bar{display:flex!important;position:fixed!important;left:var(--home-phone-pad);right:var(--home-phone-pad);bottom:calc(var(--home-phone-pad) + env(safe-area-inset-bottom));z-index:58;margin:0;transform:none}
  html.keyboard-open body.is-home>.home-bottom-bar{display:flex!important}
 }
+
+/* Phone home header theme toggle visible (v783); Profile keeps its own */
+@media(max-width:639px){
+ .home-heading{flex-direction:row;align-items:flex-start;justify-content:space-between;flex-wrap:nowrap}
+ .home-actions{display:flex;flex:0 0 auto}
+ .home-actions .weather-bubble,.home-actions .push-notifications-toggle{display:none}
+ .home-actions .theme-toggle{display:inline-flex;width:auto;min-height:calc(var(--unit)*44);padding:0 calc(var(--unit)*16)}
+ .home-actions .theme-toggle [data-theme-toggle-label]{display:inline}
+}
