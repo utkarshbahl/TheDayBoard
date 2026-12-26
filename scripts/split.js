@@ -129,7 +129,7 @@ async function initSync() {
 function avatarHtml(person, small = false) {
   const cls = `split-avatar${small ? " split-avatar-sm" : ""}`;
   if (person?.avatar_url && isSafeAvatarUrl(person.avatar_url)) {
-    return `<span class="${cls}"><img src="${escapeHtml(person.avatar_url)}" alt=""></span>`;
+    return `<span class="${cls}"><img loading="lazy" decoding="async" src="${escapeHtml(person.avatar_url)}" alt=""></span>`;
   }
   return `<span class="${cls}" aria-hidden="true">${escapeHtml(getInitials(person?.name, person?.username))}</span>`;
 }

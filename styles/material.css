@@ -2210,7 +2210,7 @@ html[data-motion="off"] .skeleton::after,html[data-motion="off"] [role="menu"],h
 @media(prefers-reduced-motion:reduce){.skeleton::after,[role="menu"],.dropdown-menu,button.anim-submitting::before{animation:none}[data-tooltip]::after{transition:none}input[type="search"]:focus{transform:none}}
 
 /* Full-bleed square page edges (v747) */
-html,body,main,.wrap,.dayboard-loader{border-radius:0!important}
+html,body,main,.wrap:not(.nav),.dayboard-loader{border-radius:0!important}
 html,body{margin:0;overflow-x:clip}
 body::before{inset:0;border-radius:0}
 
@@ -2238,7 +2238,9 @@ blockquote{hanging-punctuation:first last}
 small,.text-xs{font-weight:var(--weight-medium)}
 
 /* Curved nav chrome (v751); page edges stay square full-bleed */
-html body .nav,html body .dayboard-quick-nav,html body .dayboard-rail,html body .dayboard-dock{border-radius:var(--radius-xl)}
+html body .nav,html body .dayboard-quick-nav,html body .dayboard-rail,html body .dayboard-dock{border-radius:var(--radius-xl)!important}
+html body .campus-trigger,html body .campus-dropdown{border-radius:var(--md-radius-medium)!important}
+html body .brand-mark{border-radius:var(--radius-brand)!important;overflow:hidden}
 html body .brand-mark,html body .site-logo,html body .nav-logo{border-radius:var(--radius-brand)}
 html body .nav-avatar,html body .profile-avatar,html body .nav-actions img{border-radius:var(--radius-round)}
 html body .theme-toggle{border-radius:var(--radius-pill)}
