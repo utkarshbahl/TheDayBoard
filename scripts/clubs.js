@@ -47,9 +47,9 @@ function card(club) {
   // Own toggle only: how many people are interested is never shown
   // publicly (Admin stats only), so signed-out cards show nothing here.
   const interest = interestEnabled && interestLoaded && interestUserId
-    ? `<div class="club-interest-row"><button type="button" class="club-interest-btn" data-club-interest="${escapeHtml(slug)}" aria-pressed="${mine}">${mine ? INTEREST.activeLabel : INTEREST.buttonLabel}</button></div>`
+    ? `<button type="button" class="club-interest-btn" data-club-interest="${escapeHtml(slug)}" aria-pressed="${mine}">${mine ? INTEREST.activeLabel : INTEREST.buttonLabel}</button>`
     : "";
-  return `<article class="club-card${slug === sharedClubSlug ? " is-shared-target" : ""}" data-club-slug="${escapeHtml(slug)}"><span class="club-card-category">${labels[type]}</span><h2>${name}</h2><p>${description}</p><p class="club-card-focus">${focus}</p>${interest}${shareEnabled ? `<button type="button" class="club-share-btn" data-club-share="${escapeHtml(slug)}">${SHARE.buttonLabel}</button>` : ""}</article>`;
+  return `<article class="club-card${slug === sharedClubSlug ? " is-shared-target" : ""}" data-club-slug="${escapeHtml(slug)}"><span class="club-card-category">${labels[type]}</span><h2>${name}</h2><p>${description}</p><p class="club-card-focus">${focus}</p><div class="club-card-actions">${interest}${shareEnabled ? `<button type="button" class="club-share-btn" data-club-share="${escapeHtml(slug)}">${SHARE.buttonLabel}</button>` : ""}</div></article>`;
 }
 
 function render(category) {

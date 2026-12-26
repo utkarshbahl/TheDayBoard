@@ -260,3 +260,6 @@ html[data-theme="dusk"] .club-filter.is-active {
 
 /* Shared-link target (?club=slug): same accent outline as Lost & Found. */
 .club-card.is-shared-target{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}
+
+.club-card-actions{display:flex;align-items:center;gap:var(--space-4);flex-wrap:wrap;margin-top:var(--space-1)}
+.club-card-actions .club-interest-btn,.club-card-actions .club-share-btn{min-height:0;padding:var(--space-1) 0}
