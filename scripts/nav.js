@@ -183,17 +183,11 @@ function installHomeCards() {
     card.dataset.feature = entry.visibilityKey;
     card.hidden = hiddenSections.has(entry.visibilityKey);
 
-    const number = document.createElement("span");
-    number.className = "service-number";
-    number.textContent = String(index + 1).padStart(2, "0");
     const title = document.createElement("strong");
     title.textContent = entry.title;
     const description = document.createElement("small");
     description.textContent = entry.description;
-    const arrow = document.createElement("i");
-    arrow.setAttribute("aria-hidden", "true");
-    arrow.textContent = "→";
-    card.append(number, title, description, arrow);
+    card.append(title, description);
     return card;
   }));
 }
@@ -236,10 +230,6 @@ const applyNavigationOrder = (value) => {
 const renumberHomeCards = () => {
   let visibleIndex = 0;
   document.querySelectorAll('.service-grid[aria-label="Pages"] > .service-card').forEach((card) => {
-    const number = card.querySelector(".service-number");
-    if (!number) return;
-    if (card.hidden) { number.textContent = ""; return; }
-    visibleIndex += 1;
     number.textContent = String(visibleIndex).padStart(2, "0");
   });
 };

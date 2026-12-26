@@ -267,9 +267,8 @@
       plusTimer = setTimeout(() => {
         document.querySelector(".nav-shortcut-pop")?.remove();
         const pop = document.createElement("div"); pop.className = "nav-shortcut-pop";
-        ["Home", "/"], ["Messages", "/people"], ["Jam", "/listen"]].forEach(([t, href]) => {
+        [["Home", "/"], ["Messages", "/people"], ["Jam", "/listen"]].forEach(([t, href]) => {
           const a = document.createElement("a"); a.textContent = t; a.href = href;
-            import("/scripts/command-palette.js?v=20261225-revert732").then(m => m.openCommandPalette()).catch(() => {}); pop.remove(); });
           pop.append(a);
         });
         document.body.append(pop);
@@ -295,7 +294,7 @@
   }, { passive: true }));
 })();
 
-/* Transitions v767: odometer, decode, drag lift, avatar fan, toast stack,
+/* Transitions v768: odometer, decode, drag lift, avatar fan, toast stack,
    swipe actions, checkmark draw, carousel depth, delete collapse */
 (() => {
   const root = document.documentElement;

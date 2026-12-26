@@ -53,52 +53,7 @@ const renderQuickAccess = () => {
   }));
 };
 
-const enhanceCard = (card) => {
-  if (card.dataset.enhanced === "true") return;
-  card.dataset.enhanced = "true";
-  const path = new URL(card.href, location.href).pathname;
-  const button = document.createElement("button");
-  button.className = "pin-service";
-  button.type = "button";
-  button.dataset.path = path;
-  const isPinned = readPinned().includes(path);
-  button.innerHTML = pinIcon(isPinned);
-  button.setAttribute("aria-pressed", String(isPinned));
-  button.setAttribute("aria-label", button.getAttribute("aria-pressed") === "true" ? "Unpin link" : "Pin link");
-  button.addEventListener("click", (event) => {
-    event.preventDefault();
-    const pinned = readPinned();
-    const next = pinned.includes(path) ? pinned.filter((item) => item !== path) : [...pinned, path].slice(-LIMITS.pinnedServicesMax);
-    writePinned(next);
-    syncPinButtons();
-    renderQuickAccess();
-  });
-  card.append(button);
-  const shareButton = document.createElement("button");
-  shareButton.className = "share-service";
-  shareButton.type = "button";
-  shareButton.innerHTML = shareIcon;
-  shareButton.setAttribute("aria-label", "Share link");
-  shareButton.addEventListener("click", async (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    const title = card.querySelector("strong")?.textContent.replace(/\s+/g, " ").trim() || "Campus link";
-    const url = new URL(card.href, location.href).href;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: `TheDayBoard — ${title}`, text: `Open ${title} on TheDayBoard`, url });
-      } else {
-        await navigator.clipboard.writeText(url);
-        shareButton.textContent = "✓";
-        window.setTimeout(() => { shareButton.innerHTML = shareIcon; }, TIMEOUTS.shareFeedbackMs);
-      }
-    } catch (error) {
-      if (error?.name !== "AbortError") console.error("Link could not be shared.", error);
-    }
-  });
-  card.append(shareButton);
-};
-cards().forEach(enhanceCard);
+
 const serviceGrid = document.querySelector(".service-grid");
 if (serviceGrid) {
   new MutationObserver((mutations) => {
