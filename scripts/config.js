@@ -151,6 +151,8 @@ export const TABLES = {
     "games_saved_tournament_searches",
   placementSavedDiarySearches:
     "placement_saved_diary_searches",
+  lostFoundSavedVaultSearches:
+    "lost_found_saved_vault_searches",
   placementSavedCompanySearches:
     "placement_saved_company_searches",
   placementSavedDocumentSearches:
@@ -1048,6 +1050,18 @@ export const RPCS = {
     "record_clubs_saved_diary_search_club_filter",
   adminClubsSavedDiarySearchClubFilterStats:
     "admin_clubs_saved_diary_search_club_filter_stats",
+  myLostFoundSavedVaultSearches:
+    "my_lost_found_saved_vault_searches",
+  saveLostFoundSavedVaultSearch:
+    "save_lost_found_saved_vault_search",
+  deleteLostFoundSavedVaultSearch:
+    "delete_lost_found_saved_vault_search",
+  adminLostFoundSavedVaultSearchStats:
+    "admin_lost_found_saved_vault_search_stats",
+  recordPlacementSavedDiarySearchStageFilter:
+    "record_placement_saved_diary_search_stage_filter",
+  adminPlacementSavedDiarySearchStageFilterStats:
+    "admin_placement_saved_diary_search_stage_filter_stats",
   myPlacementSavedCompanySearches:
     "my_placement_saved_company_searches",
   savePlacementSavedCompanySearch:
@@ -3541,6 +3555,8 @@ export const CHANNELS = {
     "games-saved-tournament-searches-live",
   placementSavedDiarySearchesLive:
     "placement-saved-diary-searches-live",
+  lostFoundSavedVaultSearchesLive:
+    "lost-found-saved-vault-searches-live",
   placementSavedCompanySearchesLive:
     "placement-saved-company-searches-live",
   placementSavedDocumentSearchesLive:
@@ -4349,6 +4365,8 @@ export const SITE_SETTING_KEYS = {
   lostFoundMatchesEnabled: "lost_found_matches_enabled",
   lostFoundVaultEnabled: "lost_found_vault_enabled",
   lostFoundVaultCopyEnabled: "lost_found_vault_copy_enabled",
+  lostFoundSavedVaultSearchesEnabled:
+    "lost_found_saved_vault_searches_enabled",
   lostFoundSearchPartyEnabled: "lost_found_search_party_enabled",
   lostFoundSearchPartyCopyEnabled: "lost_found_search_party_copy_enabled",
   lostFoundSavedSearchesEnabled: "lost_found_saved_searches_enabled",
@@ -4372,6 +4390,8 @@ export const SITE_SETTING_KEYS = {
   placementsApplicationDiaryCopyEnabled: "placements_application_diary_copy_enabled",
   placementsSavedDiarySearchesEnabled:
     "placements_saved_diary_searches_enabled",
+  placementsSavedDiarySearchesStageFilterEnabled:
+    "placements_saved_diary_searches_stage_filter_enabled",
   placementsPrepCircleEnabled: "placements_prep_circle_enabled",
   placementsPrepCircleCopyEnabled: "placements_prep_circle_copy_enabled",
   placementsSavedPrepCircleSearchesEnabled:
@@ -24958,6 +24978,86 @@ export const LOST_FOUND = {
       ["lostFoundVaultViews", "Vault views"],
       ["lostFoundVaultViewsToday", "Views today"],
     ],
+    // Saved vault searches (v729 BIG):
+    // your own saved searches only -- a
+    // keyword plus an optional central
+    // status (vault.statusLabels, same
+    // list, no duplicate). On open, each
+    // saved search shows a plain line
+    // naming only your own vault items
+    // that match (name, category and
+    // status only; keyword matches name,
+    // category, usual place or status,
+    // and your note and photo are never
+    // matched or in the payload), worked
+    // out on the server for you only.
+    // Nothing about a match is stored
+    // and no alerts are sent. Edit or
+    // delete your own, and search your
+    // own saved searches. Nobody else
+    // sees them; no counts are shown.
+    // Toggle: SITE_SETTING_KEYS
+    // .lostFoundSavedVaultSearchesEnabled
+    // (default on, needs the item vault
+    // on); off blocks adding and
+    // editing, deleting your own still
+    // works. Bounds mirror v729 migration.
+    savedSearches: {
+      title: "Your saved vault searches",
+      hint: "Save a keyword with an optional status, and see your own vault items that match when you open Lost & Found. Only you see your saved searches; no alerts are sent.",
+      loading: "Loading your saved searches\u2026",
+      unavailable: "Your saved searches could not load. Please try again.",
+      retryLabel: "Try again",
+      featureOff: "Saved vault searches are currently turned off. You can still delete your own below.",
+      vaultOff: "Item vault is currently turned off, so matches cannot be shown right now. You can still delete your own below.",
+      keywordLabel: "Keyword",
+      keywordPlaceholder: "e.g. bottle, keys, lost",
+      statusLabel: "Status (optional)",
+      anyStatus: "Any status",
+      addLabel: "Save search",
+      saveLabel: "Save changes",
+      added: "Search saved.",
+      saved: "Saved search updated.",
+      addFailed: "That search could not save. Add a keyword of at least 2 characters, then try again.",
+      cancelEditLabel: "Cancel editing",
+      editingLine: "Editing this saved search above.",
+      searchLabel: "Search your saved searches",
+      searchPlaceholder: "Keyword or status",
+      empty: "No saved searches yet. Save your first search above.",
+      emptySearch: "No saved searches match that search. Try another search.",
+      itemLine: "\u201c{keyword}\u201d",
+      metaLine: "{status}",
+      matchLine: "Matches your vault: {names}",
+      matchName: "{name} \u00b7 {category} \u00b7 {status}",
+      noMatchLine: "No vault items of yours match this search yet.",
+      matchJoin: "; ",
+      editLabel: "Edit",
+      deleteLabel: "Delete",
+      deleted: "Saved search deleted.",
+      deleteFailed: "That saved search could not delete. Try again.",
+      actionFailed: "That could not be done. Try again.",
+      keywordMinLength: 2,
+      keywordMaxLength: 80,
+      searchMaxLength: 80,
+      maxOwn: 100,
+      refreshMs: 30000,
+      adminToggleLabel: "Saved vault searches",
+      adminToggleTitle: "Lost & Found saved vault searches",
+      adminToggleDetail: "On Lost & Found, a signed-in person saves their own vault searches (a keyword plus an optional central status), sees a plain line naming only their own vault items \u2014 name, category and status only, with their note and photo never matched or included \u2014 when they open the page, and can edit or delete their own and search their own saved searches. Own-only, no alerts, no public counts, and Admin sees counts only, never keywords, statuses or vault items. Needs the item vault on. Off blocks adding and editing; deleting your own saved search still works.",
+      adminOn: "Saved vault searches on.",
+      adminOff: "Saved vault searches off.",
+      adminSaveFailed: "Saved vault searches setting could not save. Try again.",
+      adminStats: [
+        ["lostFoundSavedVaultSearchesNow", "Saved searches now"],
+        ["lostFoundSavedVaultSearchPeopleNow", "People with saved searches now"],
+        ["lostFoundSavedVaultSearchesAdded", "Searches saved"],
+        ["lostFoundSavedVaultSearchesAddedToday", "Saved today"],
+        ["lostFoundSavedVaultSearchesEdited", "Saved searches edited"],
+        ["lostFoundSavedVaultSearchesDeleted", "Saved searches deleted"],
+        ["lostFoundSavedVaultSearchViews", "Saved search views"],
+        ["lostFoundSavedVaultSearchViewsToday", "Views today"],
+      ],
+    },
     // Copy item vault (v536 SMALL): own vault summary + items
     // as plain text, clipboard only. Count-only (copies +
     // items in them clamped to real items, never names,
@@ -35632,6 +35732,35 @@ export const PLACEMENTS = {
     searchMaxLength: 80,
     maxOwn: 100,
     refreshMs: 30000,
+    // Stage filter (v729 SMALL): plain All
+    // plus each central stage present in
+    // your own saved diary searches
+    // (any-stage only under All,
+    // applicationDiary.stages order),
+    // composing with own-search. Only a
+    // count of uses is recorded, never
+    // which stage. Toggle:
+    // SITE_SETTING_KEYS
+    // .placementsSavedDiarySearchesStageFilterEnabled
+    // (default on, needs saved diary
+    // searches and application diary on);
+    // off hides it and resets.
+    stageFilter: {
+      allValue: "all",
+      allLabel: "All",
+      label: "Filter by stage",
+      empty: "No saved searches for that stage here. Try All or another search.",
+      adminToggleLabel: "Saved diary stage filter",
+      adminToggleTitle: "Placements saved diary search stage filter",
+      adminToggleDetail: "Plain All plus each central stage present in a person's own saved diary searches, in the central stage order, working together with searching their own saved searches; any-stage searches show only under All and it resets to All when saved diary searches, the application diary or this filter is off, or when that stage is no longer in their saved searches. Only a count of uses is recorded, never which stage or any saved search. Needs saved diary searches and the application diary on. Off hides the filter and shows every own saved search again; saved searches stay.",
+      adminOn: "Saved diary stage filter on.",
+      adminOff: "Saved diary stage filter off.",
+      adminSaveFailed: "Saved diary stage filter setting could not save. Try again.",
+      adminStats: [
+        ["placementSavedDiarySearchStageFilterUses", "Stage filter uses"],
+        ["placementSavedDiarySearchStageFilterUsesToday", "Uses today"],
+      ],
+    },
     adminToggleLabel: "Saved diary searches",
     adminToggleTitle: "Placements saved diary searches",
     adminToggleDetail: "On Placements, a signed-in person saves their own diary searches (a keyword plus an optional central stage), sees a plain line naming only their own application diary entries \u2014 company, date and stage only, with their diary note and next step matched on but never included \u2014 when they open the page, and can edit or delete their own and search their own saved searches. Own-only, no alerts, no public counts, and Admin sees counts only, never keywords, stages or diary entries. Needs the application diary on. Off blocks adding and editing; deleting your own saved search still works.",

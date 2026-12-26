@@ -1491,7 +1491,7 @@ void loadFavourites();
 void loadMealPlan();
 void loadMealDiary();
 void loadGroupMealPlans();
-import("./service-tables.js?v=20261226-placementdiarysearchclubfilter728");
+import("./service-tables.js?v=20261226-vaultsearchplacementstage729");
 loadSavedMessMenu().catch((error) => showLoadError("Saved mess menu request failed.", error));
 void watchTables([TABLES.siteSettings], async () => {
   await loadShareSetting();
