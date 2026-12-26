@@ -27,6 +27,32 @@ const root = document.documentElement;
 
 installSiteNavigation();
 
+// Returning signed-in users must never flash "Sign in" / "Hi, there." while
+// the session restores: paint the cached profile (pfp + greeting name)
+// immediately; the session sync below confirms or clears it.
+try {
+  const cachedProfile = JSON.parse(localStorage.getItem(STORAGE_KEYS.profileCache) || "null");
+  if (cachedProfile?.id) {
+    const firstName = String(cachedProfile.display_name || "").trim().split(/\s+/)[0];
+    if (firstName) document.querySelectorAll("[data-user-name]").forEach((el) => { el.textContent = firstName; });
+    if (cachedProfile.avatar_url && isSafeAvatarUrl(cachedProfile.avatar_url)) {
+      document.querySelectorAll(".sign-in-link").forEach((link) => {
+        link.setAttribute("href", "/profile");
+        link.classList.add("is-signed-in");
+        link.setAttribute("aria-label", "Profile");
+        const avatar = document.createElement("span");
+        avatar.className = "nav-profile-avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        const img = document.createElement("img");
+        img.src = cachedProfile.avatar_url;
+        img.alt = "";
+        avatar.append(img);
+        link.replaceChildren(avatar);
+      });
+    }
+  }
+} catch { /* no cached profile: session sync paints the real state */ }
+
 // Noncritical modules load at idle so first paint / first tap stay instant.
 const whenIdle = (fn) => {
   if ("requestIdleCallback" in window) requestIdleCallback(fn, { timeout: TIMEOUTS.idleTimeoutMs });
@@ -601,7 +627,11 @@ function logAuthenticatedPageFetch(supabase, session) {
   });
 }
 
-async function syncUserProfile(supabase, session) {
+async function syncUserProfile(supabase, session, authEvent = "") {
+  // A spurious null (INITIAL_SESSION before storage restore, token refresh
+  // in flight) must never overwrite a known signed-in pfp/greeting with
+  // "Sign in" / "there" — only a real sign-out clears it.
+  if (!session && activeNavSession && authEvent !== "SIGNED_OUT") return;
   activeNavSession = session;
   mountPushNotifications(session);
   if (!session) {
@@ -632,6 +662,7 @@ async function syncUserProfile(supabase, session) {
       .maybeSingle());
   }
 
+  if (activeNavSession?.user?.id !== session.user.id) return;
   if (error || !data) return;
   if ("wallpaper_theme" in data) applyPersonalWallpaperTheme(data.wallpaper_theme);
   writeCachedProfile(session.user.id, data);
@@ -652,7 +683,7 @@ async function initializeAuthentication() {
   supabase.auth.onAuthStateChange((event, session) => {
     mountGlobalCalls(supabase, session);
     if (session) startPresenceHeartbeat(supabase, session); else stopPresenceHeartbeat();
-    void syncUserProfile(supabase, session);
+    void syncUserProfile(supabase, session, event);
     if (event !== "INITIAL_SESSION") {
       window.setTimeout(() => watchPeopleUnreadBadge(supabase, session), 0);
     }

@@ -48,7 +48,7 @@
 
 
   // Text reveal: first h1 words slide up (text nodes only, keeps spans)
-  const h1 = document.querySelector("main h1:not(.visually-hidden)");
+  const h1 = document.querySelector("main h1:not(.visually-hidden):not(:has([data-user-name]))");
   if (h1 && !h1.querySelector(".anim-word")) {
     let i = 0;
     [...h1.childNodes].forEach((node) => {
@@ -135,7 +135,7 @@
   const root = document.documentElement;
   const num = (n, f) => parseFloat(getComputedStyle(root).getPropertyValue(n)) || f;
   const nav = document.querySelector(".nav");
-  const h1 = document.querySelector("main h1:not(.visually-hidden)");
+  const h1 = document.querySelector("main h1:not(.visually-hidden):not(:has([data-user-name]))");
   if (nav && h1 && !nav.querySelector(".nav-page-title")) {
     const t = document.createElement("span"); t.className = "nav-page-title";
     t.textContent = h1.textContent.trim(); t.setAttribute("aria-hidden", "true");
@@ -311,7 +311,7 @@
     el.innerHTML='<span class="tr-odo">'+[...t].map((c,i)=>`<span class="tr-odo-digit" style="--tr-i:${i}">${c}</span>`).join("")+"</span>";
   });
   // Text decode headline (h1, once, preserves final text)
-  const h1=document.querySelector("main h1:not(.visually-hidden)");
+  const h1=document.querySelector("main h1:not(.visually-hidden):not(:has([data-user-name]))");
   if(h1 && !h1.dataset.trDecoded){ h1.dataset.trDecoded="1";
     const final=h1.textContent, glyphs="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#*+";
     const dur=num("--tr-decode-ms",700), t0=performance.now();
