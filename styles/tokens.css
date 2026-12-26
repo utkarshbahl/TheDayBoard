@@ -389,9 +389,9 @@ html[data-motion="gentle"]{--craft-pop-scale:1.08;--craft-stagger:30ms;--craft-s
 html[data-motion="off"]{--craft-pop-scale:1;--craft-stagger:0ms;--craft-swap-shift:0px;--craft-gooey-scale:1;--craft-check-ms:0ms;--craft-shake:0px;--craft-toast-exit:0ms;--craft-particle:0px;--craft-arrow:0px}
 
 /* Nav patterns v764 */
-:root{--nav-shrink-at:80;--nav-shrink-scale:.94;--nav-title-scale:.82;--nav-dock-lift:4px;--nav-icon-pop:1.18;--nav-icon-shift:3px;--nav-drawer-shift:18px;--nav-swipe-threshold:72;--nav-back-edge:36;--nav-hold-ms:520;--nav-menu-grow:.86}
-html[data-motion="gentle"]{--nav-shrink-scale:.97;--nav-title-scale:.92;--nav-dock-lift:2px;--nav-icon-pop:1.08;--nav-icon-shift:1px;--nav-drawer-shift:8px;--nav-menu-grow:.94}
-html[data-motion="off"]{--nav-shrink-scale:1;--nav-title-scale:1;--nav-dock-lift:0px;--nav-icon-pop:1;--nav-icon-shift:0px;--nav-drawer-shift:0px;--nav-menu-grow:1}
+:root{--nav-shrink-at:80;--nav-shrink-scale:.94;--nav-dock-lift:4px;--nav-icon-pop:1.18;--nav-icon-shift:3px;--nav-drawer-shift:18px;--nav-swipe-threshold:72;--nav-back-edge:36;--nav-hold-ms:520;--nav-menu-grow:.86}
+html[data-motion="gentle"]{--nav-shrink-scale:.97;--nav-dock-lift:2px;--nav-icon-pop:1.08;--nav-icon-shift:1px;--nav-drawer-shift:8px;--nav-menu-grow:.94}
+html[data-motion="off"]{--nav-shrink-scale:1;--nav-dock-lift:0px;--nav-icon-pop:1;--nav-icon-shift:0px;--nav-drawer-shift:0px;--nav-menu-grow:1}
 
 /* Button patterns v764 */
 :root{--btn-buzz-ms:12;--btn-pop:1.22;--btn-flip-shift:8px;--btn-spin-size:16px;--btn-slide-threshold:64;--btn-card-grow:1.06;--btn-card-delay:180;--btn-liquid-shift:30%}
@@ -400,3 +400,9 @@ html[data-motion="off"]{--btn-pop:1;--btn-flip-shift:0px;--btn-card-grow:1;--btn
 :root{--tr-odo-ms:900;--tr-decode-ms:700;--tr-drag-lift:6px;--tr-drag-scale:1.03;--tr-fan-shift:10px;--tr-fan-rot:6deg;--tr-toast-shift:14px;--tr-swipe-threshold:56;--tr-swipe-shift:72px;--tr-check-ms:600;--tr-depth-rot:7deg;--tr-depth-shift:10px;--tr-collapse-ms:380}
 html[data-motion="gentle"]{--tr-drag-lift:3px;--tr-drag-scale:1.01;--tr-fan-shift:5px;--tr-fan-rot:3deg;--tr-depth-rot:3deg;--tr-depth-shift:5px}
 html[data-motion="off"]{--tr-odo-ms:0;--tr-decode-ms:0;--tr-drag-lift:0px;--tr-drag-scale:1;--tr-fan-shift:0px;--tr-fan-rot:0deg;--tr-toast-shift:0px;--tr-check-ms:0;--tr-depth-rot:0deg;--tr-depth-shift:0px;--tr-collapse-ms:0}
+
+/* Mobile fluid scale v776: ONE central system for every phone width
+   (320–430px and beyond). Gutter/card/gap/nav/dock all scale with vw
+   between token bounds, still multiplied by Admin Spacing customisation. */
+:root{--mobile-gutter:clamp(calc(12px * var(--spacing-scale)),4.6vw,calc(20px * var(--spacing-scale)));--mobile-card-pad:clamp(calc(14px * var(--spacing-scale)),4.2vw,calc(20px * var(--spacing-scale)));--mobile-gap:clamp(calc(10px * var(--spacing-scale)),3.2vw,calc(16px * var(--spacing-scale)));--mobile-nav-height:clamp(56px,16vw,64px);--mobile-dock-height:clamp(60px,17vw,68px);--mobile-dock-width:min(358px,calc(100vw - (2 * var(--mobile-gutter))));--mobile-touch:44px;--mobile-title-size:clamp(28px,8.6vw,38px);--mobile-home-title-size:clamp(30px,9.5vw,40px);--mobile-row-title:clamp(15px,4.8vw,18px)}
+@media(max-width:700px){:root{--page-pad-mobile:var(--mobile-gutter);--card-pad-mobile:var(--mobile-card-pad);--card-gap:var(--mobile-gap);--topbar-height-mobile:var(--mobile-nav-height);--topbar-inset-mobile:var(--mobile-gutter);--dock-height:var(--mobile-dock-height);--dock-width:var(--mobile-dock-width);--page-title-size:calc(var(--mobile-title-size) * var(--text-scale,1));--home-title-size-mobile:calc(var(--mobile-home-title-size) * var(--text-scale,1))}}

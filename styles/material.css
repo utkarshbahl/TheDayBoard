@@ -2304,13 +2304,9 @@ html[data-motion="off"] .craft-num,html[data-motion="off"] main h2,html[data-mot
 @media(prefers-reduced-motion:reduce){.craft-num,main h2,main h3,.craft-shake,.craft-confetti,.craft-particle{animation:none}}
 
 /* Nav patterns v764: shrink, floating pill dock, growing menu, animated icons,
-   bottom search, push-over drawer, hold shortcuts, collapsing title */
+   push-over drawer, hold shortcuts */
 body .nav{transition:transform var(--motion-page) var(--ease-out),border-radius var(--motion-page) var(--ease-out)}
 html.nav-scrolled body .nav{transform:scale(var(--nav-shrink-scale));transform-origin:top center}
-.nav-page-title{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;font-weight:var(--weight-extrabold);text-transform:var(--nav-tab-transform);transition:max-width var(--motion-page) var(--ease-out),opacity var(--motion-base) var(--ease-out)}
-html.nav-scrolled .nav-page-title{max-width:var(--size-160);opacity:1}
-main h1{transition:transform var(--motion-page) var(--ease-out);transform-origin:left center}
-html.nav-scrolled main h1{transform:scale(var(--nav-title-scale))}
 .dayboard-quick-nav a svg{transition:transform var(--motion-page) var(--ease-elastic),color var(--motion-base) var(--ease-out)}
 .dayboard-quick-nav a:hover svg,.dayboard-quick-nav a:focus-visible svg{transform:translateY(calc(var(--nav-icon-shift)*-1)) scale(var(--nav-icon-pop))}
 .dayboard-quick-nav a[aria-current="page"] svg{animation:nav-icon-pop var(--motion-page) var(--ease-elastic) both}
@@ -2379,3 +2375,16 @@ html[data-motion="off"] .tr-odo-digit,html[data-motion="off"] .dayboard-message-
 /* Empty containers never render as blank bars (v773, sitewide) */
 [hidden]{display:none!important}
 .listen-card:empty,.listen-live:empty,section:empty,.card:empty,.panel:empty{display:none}
+
+/* Mobile fluid layout v776 (central tokens, all pages, small phones) */
+@media(max-width:700px){
+  html,body{overflow-x:clip;max-width:100%}
+  body .wrap{padding-left:var(--mobile-gutter);padding-right:var(--mobile-gutter)}
+  main,section,article,aside,header,footer,form,fieldset{min-width:0}
+  img,video,canvas,iframe{max-width:100%;height:auto}
+  input,select,textarea{max-width:100%;font-size:max(var(--text-input),1em)}
+  button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  main h1,main h2,main h3{overflow-wrap:break-word}
+  pre{overflow-x:auto;max-width:100%}
+  .dayboard-quick-nav{width:var(--mobile-dock-width);max-width:calc(100vw - (2 * var(--mobile-gutter)))}
+}

@@ -500,3 +500,11 @@ html body .service-grid>.service-card small{display:block;max-width:30ch;min-hei
   html body .service-grid>.service-card strong{font-size:var(--text-lg)}
   html body .service-grid>.service-card small{max-width:24ch}
 }
+
+/* Mobile row titles never break mid-word (v776) */
+@media(max-width:700px){
+  html body .service-grid{padding:var(--space-1) var(--mobile-card-pad)}
+  html body .service-grid>.service-card{gap:var(--mobile-gap)}
+  html body .service-grid>.service-card strong{flex:0 1 44%;font-size:calc(var(--mobile-row-title) * var(--text-scale));overflow-wrap:normal;word-break:normal;hyphens:none}
+  html body .service-grid>.service-card small{flex:1 1 auto;max-width:none}
+}
