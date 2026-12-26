@@ -2220,7 +2220,7 @@ body{min-height:100svh}
 button,[role="button"],input[type="search"],.toggle,.switch{transition:transform var(--motion-fast) var(--ease-elastic),box-shadow var(--motion-base) var(--ease-out)}
 button:active,[role="button"]:active{transform:scale(var(--bubble-press))}
 @media(hover:hover){button:hover,[role="button"]:hover{transform:scale(var(--bubble-swell))}}
-button{white-space:nowrap}
+button{white-space:normal}.nav button,.dayboard-dock button,.dayboard-rail button{white-space:nowrap}
 .admin-primary-btn,.lf-submit,button[type="submit"]{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--brand-blue),color-mix(in srgb,var(--brand-blue) 70%,var(--brand-sky)) 55%,var(--brand-blue));box-shadow:0 var(--space-2) var(--space-5) var(--shadow-tint)}
 .admin-primary-btn::after,.lf-submit::after,button[type="submit"]::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,var(--brand-clear) 30%,color-mix(in srgb,var(--brand-paper) calc(var(--cta-shine-opacity)*100%),var(--brand-clear)) 50%,var(--brand-clear) 70%);transform:translateX(-120%);transition:transform var(--motion-page) var(--ease-out);pointer-events:none}
 @media(hover:hover){.admin-primary-btn:hover::after,.lf-submit:hover::after,button[type="submit"]:hover::after{transform:translateX(120%)}}
