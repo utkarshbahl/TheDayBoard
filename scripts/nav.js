@@ -207,10 +207,28 @@ const normalizeNavigationOrder = (value) => {
 };
 
 function installHomeCards() {
+  const hiddenSections = new Set((root.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
+  const hang = document.querySelector(".hang-grid");
+  if (hang && hang.dataset.registryReady !== "true") {
+    hang.dataset.registryReady = "true";
+    hang.replaceChildren(...HOME_PAGE_CARDS.map((entry) => {
+      const tile = document.createElement("a");
+      tile.className = "hang-tile"; tile.href = entry.path;
+      tile.dataset.feature = entry.visibilityKey;
+      tile.hidden = hiddenSections.has(entry.visibilityKey);
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", entry.iconPath); svg.append(path);
+      const copy = document.createElement("span");
+      const title = document.createElement("strong"); title.textContent = entry.title;
+      const description = document.createElement("small"); description.textContent = entry.description;
+      copy.append(title, description); tile.append(svg, copy); return tile;
+    }));
+  }
   const grid = document.querySelector('.service-grid[aria-label="Pages"]');
   if (!grid || grid.dataset.registryReady === "true") return;
   grid.dataset.registryReady = "true";
-  const hiddenSections = new Set((root.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
   grid.replaceChildren(...HOME_PAGE_CARDS.map((entry, index) => {
     const card = document.createElement("a");
     card.className = "service-card";

@@ -160,6 +160,7 @@ export const HOME_PAGE_CARDS = PUBLIC_SECTIONS
     visibilityKey: visibilityKeyOf(section),
     title: section.homeCard?.title ?? section.title,
     description: section.homeCard?.description ?? section.about ?? "",
+    iconPath: section.navigation?.iconPath ?? section.verticalNavigation?.iconPath ?? section.quickNavigation?.iconPath ?? "",
   }));
 
 export const SEARCH_PAGES = PUBLIC_SECTIONS.map((section) => ({
