@@ -15,7 +15,12 @@
 // Nothing about a match is stored
 // and no alerts are sent. Edit or
 // delete your own, and search your
-// own saved searches. Nobody else
+// own saved searches, with a plain
+// All plus each status in your own saved
+// searches filtering them by status,
+// composing with the own-search text;
+// any-status searches only under All
+// (v730 SMALL). Nobody else
 // sees them; no counts are shown.
 // Copy and limits central in
 // LOST_FOUND.vault.savedSearches.
@@ -48,6 +53,23 @@ if (panel) {
       .some((value) => String(value ?? "").toLowerCase()
         .includes(key));
   }
+  function lostVaultSavedStatusOptions(items,
+      statuses, allLabel, allValue) {
+    const present = new Set((items ?? [])
+      .map((item) => item?.status).filter(Boolean));
+    return [[allValue ?? "all", allLabel ?? "All"],
+      ...(statuses ?? [])
+        .filter(([status]) => present.has(status))];
+  }
+  function lostVaultSavedStatusMatches(item,
+      filter, allValue) {
+    const key = String(filter ?? allValue ?? "all")
+      .trim();
+    if (!key || key === (allValue ?? "all")) {
+      return true;
+    }
+    return String(item?.status ?? "").trim() === key;
+  }
   function lostVaultSavedSortItems(items) {
     return [...(items ?? [])].sort((a, b) =>
       String(b.createdAt ?? "")
@@ -71,6 +93,9 @@ if (panel) {
   let loaded = false;
   let failed = false;
   let searchQuery = "";
+  let statusFilter =
+    SS.statusFilter?.allValue ?? "all";
+  let statusFilterEnabled = true;
   let messageText = "";
   let signature = "";
   let editingId = null;
@@ -273,6 +298,8 @@ if (panel) {
       panel.append(note(!enabled
         ? SS.featureOff : SS.vaultOff));
       searchQuery = "";
+      statusFilter =
+        SS.statusFilter?.allValue ?? "all";
     } else {
       if (editingId) panel.append(note(SS.editingLine));
       panel.append(renderForm());
@@ -298,15 +325,62 @@ if (panel) {
       const searchRow = formRow();
       searchRow.append(field(SS.searchLabel, search));
       panel.append(searchRow);
+      const GF = SS.statusFilter ?? {};
+      if (statusFilterEnabled) {
+        const options =
+          lostVaultSavedStatusOptions(items,
+            STATUS_OPTIONS, GF.allLabel, GF.allValue);
+        if (!options.some(([value]) =>
+            value === statusFilter)) {
+          statusFilter = GF.allValue ?? "all";
+        }
+        const row = formRow();
+        const name = document.createElement("span");
+        name.textContent = GF.label ?? "";
+        row.append(name);
+        for (const [value, label] of options) {
+          const chip = btn(value === statusFilter
+            ? `${label} \u2713` : label, () => {
+            if (statusFilter === value) return;
+            statusFilter = value;
+            render();
+            if (RPCS
+                .recordLostFoundSavedVaultSearchStatusFilter) {
+              void supabase.rpc(RPCS
+                .recordLostFoundSavedVaultSearchStatusFilter)
+                .then(() => {}, () => {});
+            }
+          });
+          chip.setAttribute("aria-pressed",
+            String(value === statusFilter));
+          row.append(chip);
+        }
+        panel.append(row);
+      } else {
+        statusFilter = GF.allValue ?? "all";
+      }
     }
     const visible = lostVaultSavedSortItems(
       items.filter((item) =>
-        lostVaultSavedMatches(item,
+        lostVaultSavedStatusMatches(item,
+          enabled && parentEnabled
+            && statusFilterEnabled
+            ? statusFilter
+            : (SS.statusFilter?.allValue ?? "all"),
+          SS.statusFilter?.allValue ?? "all")
+        && lostVaultSavedMatches(item,
           enabled && parentEnabled ? searchQuery : "",
           SS.anyStatus)));
     if (!visible.length) {
       panel.append(note(items.length
-        ? SS.emptySearch : SS.empty));
+        ? (enabled && parentEnabled
+            && statusFilterEnabled
+            && statusFilter
+              !== (SS.statusFilter?.allValue ?? "all")
+            ? (SS.statusFilter?.empty
+              ?? SS.emptySearch)
+            : SS.emptySearch)
+        : SS.empty));
       return;
     }
     for (const item of visible) {
@@ -332,10 +406,20 @@ if (panel) {
         ? result.searches : [];
       const nextEnabled = result?.enabled !== false;
       const nextParent = result?.parentEnabled !== false;
+      const nextStatusFilterEnabled =
+        result?.statusFilterEnabled !== false;
       const nextSignature = JSON.stringify(
-        [nextEnabled, nextParent, next]);
+        [nextEnabled, nextParent,
+          nextStatusFilterEnabled, next]);
       enabled = nextEnabled;
       parentEnabled = nextParent;
+      statusFilterEnabled =
+        nextStatusFilterEnabled;
+      if (!enabled || !parentEnabled
+          || !statusFilterEnabled) {
+        statusFilter =
+          SS.statusFilter?.allValue ?? "all";
+      }
       if (!enabled || !parentEnabled) searchQuery = "";
       items = next;
       loaded = true;

@@ -153,6 +153,8 @@ export const TABLES = {
     "placement_saved_diary_searches",
   lostFoundSavedVaultSearches:
     "lost_found_saved_vault_searches",
+  homeSavedTodaySearches:
+    "home_saved_today_searches",
   placementSavedCompanySearches:
     "placement_saved_company_searches",
   placementSavedDocumentSearches:
@@ -1050,6 +1052,18 @@ export const RPCS = {
     "record_clubs_saved_diary_search_club_filter",
   adminClubsSavedDiarySearchClubFilterStats:
     "admin_clubs_saved_diary_search_club_filter_stats",
+  myHomeSavedTodaySearches:
+    "my_home_saved_today_searches",
+  saveHomeSavedTodaySearch:
+    "save_home_saved_today_search",
+  deleteHomeSavedTodaySearch:
+    "delete_home_saved_today_search",
+  adminHomeSavedTodaySearchStats:
+    "admin_home_saved_today_search_stats",
+  recordLostFoundSavedVaultSearchStatusFilter:
+    "record_lost_found_saved_vault_search_status_filter",
+  adminLostFoundSavedVaultSearchStatusFilterStats:
+    "admin_lost_found_saved_vault_search_status_filter_stats",
   myLostFoundSavedVaultSearches:
     "my_lost_found_saved_vault_searches",
   saveLostFoundSavedVaultSearch:
@@ -3557,6 +3571,8 @@ export const CHANNELS = {
     "placement-saved-diary-searches-live",
   lostFoundSavedVaultSearchesLive:
     "lost-found-saved-vault-searches-live",
+  homeSavedTodaySearchesLive:
+    "home-saved-today-searches-live",
   placementSavedCompanySearchesLive:
     "placement-saved-company-searches-live",
   placementSavedDocumentSearchesLive:
@@ -4367,6 +4383,8 @@ export const SITE_SETTING_KEYS = {
   lostFoundVaultCopyEnabled: "lost_found_vault_copy_enabled",
   lostFoundSavedVaultSearchesEnabled:
     "lost_found_saved_vault_searches_enabled",
+  lostFoundSavedVaultSearchesStatusFilterEnabled:
+    "lost_found_saved_vault_searches_status_filter_enabled",
   lostFoundSearchPartyEnabled: "lost_found_search_party_enabled",
   lostFoundSearchPartyCopyEnabled: "lost_found_search_party_copy_enabled",
   lostFoundSavedSearchesEnabled: "lost_found_saved_searches_enabled",
@@ -4430,6 +4448,7 @@ export const SITE_SETTING_KEYS = {
   homeDaySummaryEnabled: "home_day_summary_enabled",
   homeTodayCentreEnabled: "home_today_centre_enabled",
   homeTodayCopyEnabled: "home_today_copy_enabled",
+  homeSavedTodaySearchesEnabled: "home_saved_today_searches_enabled",
   homeDaySummaryCopyEnabled: "home_day_summary_copy_enabled",
   homeWeeklyReviewEnabled: "home_weekly_review_enabled",
   homeWeeklyGoalsEnabled: "home_weekly_goals_enabled",
@@ -25041,6 +25060,34 @@ export const LOST_FOUND = {
       searchMaxLength: 80,
       maxOwn: 100,
       refreshMs: 30000,
+      // Status filter (v730 SMALL): plain All
+      // plus each central status present in
+      // your own saved vault searches
+      // (any-status only under All,
+      // vault.statusLabels order), composing
+      // with own-search. Only a count of uses
+      // is recorded, never which status.
+      // Toggle: SITE_SETTING_KEYS
+      // .lostFoundSavedVaultSearchesStatusFilterEnabled
+      // (default on, needs saved vault
+      // searches and the item vault on); off
+      // hides it and resets.
+      statusFilter: {
+        allValue: "all",
+        allLabel: "All",
+        label: "Filter by status",
+        empty: "No saved searches for that status here. Try All or another search.",
+        adminToggleLabel: "Saved vault status filter",
+        adminToggleTitle: "Lost & Found saved vault search status filter",
+        adminToggleDetail: "Plain All plus each central status present in a person's own saved vault searches, in the central status order, working together with searching their own saved searches; any-status searches show only under All and it resets to All when saved vault searches, the item vault or this filter is off, or when that status is no longer in their saved searches. Only a count of uses is recorded, never which status or any saved search. Needs saved vault searches and the item vault on. Off hides the filter and shows every own saved search again; saved searches stay.",
+        adminOn: "Saved vault status filter on.",
+        adminOff: "Saved vault status filter off.",
+        adminSaveFailed: "Saved vault status filter setting could not save. Try again.",
+        adminStats: [
+          ["lostFoundSavedVaultSearchStatusFilterUses", "Status filter uses"],
+          ["lostFoundSavedVaultSearchStatusFilterUsesToday", "Uses today"],
+        ],
+      },
       adminToggleLabel: "Saved vault searches",
       adminToggleTitle: "Lost & Found saved vault searches",
       adminToggleDetail: "On Lost & Found, a signed-in person saves their own vault searches (a keyword plus an optional central status), sees a plain line naming only their own vault items \u2014 name, category and status only, with their note and photo never matched or included \u2014 when they open the page, and can edit or delete their own and search their own saved searches. Own-only, no alerts, no public counts, and Admin sees counts only, never keywords, statuses or vault items. Needs the item vault on. Off blocks adding and editing; deleting your own saved search still works.",
@@ -34571,6 +34618,93 @@ export const HOME = {
         ],
       },
       minLaundryCycles: 2,
+      // Saved today searches (v730 BIG; Dates
+      // saved calendar searches already exist
+      // as saved date searches, so this is the
+      // fallback): your own saved searches
+      // only -- a keyword plus an optional
+      // central scope below. On open, each
+      // saved search shows a plain line naming
+      // only your own or member today items
+      // that match (scope, name and detail
+      // only; keyword matches those, and
+      // notes, room codes, member lists and
+      // counts are never matched or in the
+      // payload), worked out on the server
+      // for you only. Nothing about a match
+      // is stored and no alerts are sent.
+      // Edit or delete your own, and search
+      // your own saved searches. Nobody else
+      // sees them; no counts are shown.
+      // Toggle: SITE_SETTING_KEYS
+      // .homeSavedTodaySearchesEnabled
+      // (default on, needs the Today panel
+      // on); off blocks adding and editing,
+      // deleting your own still works.
+      // Bounds mirror v730 migration.
+      savedSearches: {
+        title: "Your saved today searches",
+        hint: "Save a keyword with an optional scope, and see your own today items that match when you open Home. Only you see your saved searches; no alerts are sent.",
+        loading: "Loading your saved searches\u2026",
+        unavailable: "Your saved searches could not load. Please try again.",
+        retryLabel: "Try again",
+        featureOff: "Saved today searches are currently turned off. You can still delete your own below.",
+        todayOff: "Today panel is currently turned off, so matches cannot be shown right now. You can still delete your own below.",
+        keywordLabel: "Keyword",
+        keywordPlaceholder: "e.g. maths, assignment, jam",
+        scopeLabel: "Scope (optional)",
+        anyScope: "Any scope",
+        scopes: [
+          { id: "class", label: "Class" },
+          { id: "assignment", label: "Assignment" },
+          { id: "study", label: "Study slot" },
+          { id: "bus", label: "Bus" },
+          { id: "jam", label: "Jam room" },
+        ],
+        addLabel: "Save search",
+        saveLabel: "Save changes",
+        added: "Search saved.",
+        saved: "Saved search updated.",
+        addFailed: "That search could not save. Add a keyword of at least 2 characters, then try again.",
+        cancelEditLabel: "Cancel editing",
+        editingLine: "Editing this saved search above.",
+        searchLabel: "Search your saved searches",
+        searchPlaceholder: "Keyword or scope",
+        empty: "No saved searches yet. Save your first search above.",
+        emptySearch: "No saved searches match that search. Try another search.",
+        itemLine: "\u201c{keyword}\u201d",
+        metaLine: "{scope}",
+        matchLine: "Matches today: {names}",
+        matchName: "{scope} \u00b7 {name} \u00b7 {detail}",
+        noMatchLine: "Nothing of yours today matches this search yet.",
+        matchJoin: "; ",
+        editLabel: "Edit",
+        deleteLabel: "Delete",
+        deleted: "Saved search deleted.",
+        deleteFailed: "That saved search could not delete. Try again.",
+        actionFailed: "That could not be done. Try again.",
+        keywordMinLength: 2,
+        keywordMaxLength: 80,
+        searchMaxLength: 80,
+        maxOwn: 100,
+        refreshMs: 30000,
+        adminToggleLabel: "Saved today searches",
+        adminToggleTitle: "Home saved today searches",
+        adminToggleDetail: "On Home, a signed-in person saves their own today searches (a keyword plus an optional central scope), sees a plain line naming only their own or member today items \u2014 scope, name and detail only, with notes, room codes, member lists and counts never matched or included \u2014 when they open Home, and can edit or delete their own and search their own saved searches. Own-only, no alerts, no public counts, and Admin sees counts only, never keywords, scopes or today items. Needs the Today panel on. Off blocks adding and editing; deleting your own saved search still works.",
+        adminOn: "Saved today searches on.",
+        adminOff: "Saved today searches off.",
+        adminSaveFailed: "Saved today searches setting could not save. Try again.",
+        adminStats: [
+          ["homeSavedTodaySearchesNow", "Saved searches now"],
+          ["homeSavedTodaySearchPeopleNow", "People with saved searches now"],
+          ["homeSavedTodaySearchesAdded", "Searches saved"],
+          ["homeSavedTodaySearchesAddedToday", "Saved today"],
+          ["homeSavedTodaySearchesEdited", "Saved searches edited"],
+          ["homeSavedTodaySearchesDeleted", "Saved searches deleted"],
+          ["homeSavedTodaySearchViews", "Saved search views"],
+          ["homeSavedTodaySearchViewsToday", "Views today"],
+        ],
+      },
       adminToggleLabel: "Today command centre",
       adminToggleTitle: "Home personal command centre",
       adminToggleDetail: "Deepens the private Your day panel on Home into one Today panel for each signed-in person: next class, assignments due, flashcards due, accepted study slot today, laundry suggested slot from their own wash cycles, usual bus departure from their own commute diary, favourite dish on today's menu, Split owe/owed and a Jam recent-room rejoin line, each linking to its section with honest empty states and each part following its own feature toggle. Nobody else can see it and no counts are public; only a count of views and rows shown is recorded, never subjects, titles, dishes, routes or amounts. Needs the personal day summary on. Off falls back to the plain day summary lines.",
