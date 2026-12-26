@@ -2490,3 +2490,7 @@ html body .meal-card{background:var(--ui-accent);color:var(--ui-on-accent);borde
  body:not(.is-home):not(.admin-page):not(.staff-page) main{padding-top:calc(var(--safe-top) + var(--home-phone-pad)*4)}
  .site-bottom-bar a{min-width:0;padding:0 calc(var(--unit)*2);font-size:calc(var(--unit)*14);white-space:nowrap}
 }
+
+/* v785: no line/glow between home laundry/bus cards (or any card) */
+html body .campus-dashboard,html body .home-side-cards{border:0!important;box-shadow:none!important;outline:none!important;background:var(--brand-clear)!important}
+html body .dashboard-card,html body .dashboard-card:hover,html body .dashboard-card:focus,html body .dashboard-card:active,html body [class*="-card"],html body [class*="-card"]:hover{box-shadow:none!important}
