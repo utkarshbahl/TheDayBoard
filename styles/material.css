@@ -2507,3 +2507,13 @@ body:not(.admin-page):not(.staff-page) main .home-page,body:not(.admin-page):not
 @media(max-width:639px){
  body.is-home:not(.admin-page):not(.staff-page) main{padding-top:calc(var(--safe-top) + var(--home-phone-pad))}
 }
+
+/* v788: Close never overlaps drawer brand; footer visible desktop all pages */
+@media(max-width:1023px){
+ body.sidebar-open .sidebar-menu-button{top:calc(var(--safe-top) + var(--home-phone-pad) + var(--sidebar-pad))}
+ body.sidebar-open .sidebar-brand{padding-right:calc(var(--unit)*92)}
+}
+@media(min-width:1024px){
+ html body>footer.site-footer-update{display:flex!important;visibility:visible;opacity:1;box-sizing:border-box;width:auto;max-width:none;margin-right:var(--home-pad);padding-right:var(--home-pad)}
+ html body.is-home>footer.site-footer-update{display:flex!important}
+}
