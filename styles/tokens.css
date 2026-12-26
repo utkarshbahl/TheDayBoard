@@ -426,3 +426,8 @@ body{font-family:var(--font-sans);font-size:var(--text-body);line-height:1.5}
 button,input,select,textarea{font-family:inherit}
 h1,h2,h3,h4,h5,h6{font-family:var(--font-sans)}
 html[data-text="compact"],html[data-text="large"]{--text-xs:calc(11.5px * var(--text-scale));--text-sm:calc(12px * var(--text-scale));--text-base:calc(12.5px * var(--text-scale));--text-md:calc(13px * var(--text-scale));--text-body:calc(14px * var(--text-scale));--text-lg:calc(15px * var(--text-scale));--text-xl:calc(17px * var(--text-scale));--text-2xl:calc(20px * var(--text-scale));--text-3xl:calc(25px * var(--text-scale));--text-hero:calc(46px * var(--text-scale))}
+
+/* Footer + CTA polish v806: one central token set (Footer.design/CTA
+   Gallery inspiration only; existing credits/links/flat blue kept). */
+:root{--footer-pad-y:var(--space-5);--footer-gap:var(--space-4);--footer-credit-size:var(--text-sm);--footer-meta-size:var(--text-xs);--footer-link-pad:var(--space-2) var(--space-3);--cta-min-height:calc(var(--size-44));--cta-pad:var(--space-3) var(--space-5);--cta-bg:var(--brand-blue);--cta-bg-hover:color-mix(in srgb,var(--brand-blue) 86%,var(--brand-ink));--cta-ink:var(--brand-paper);--cta-size:var(--text-md);--cta-tracking:.01em}
+@media(max-width:700px){:root{--footer-pad-y:var(--space-4);--footer-gap:var(--space-3);--cta-pad:var(--space-3) var(--space-4)}}
