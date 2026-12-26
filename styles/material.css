@@ -1767,7 +1767,7 @@ body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),b
 /* Concentric segmented controls: outer radius = inner pill radius + padding */
 .academic-view-switch{border-radius:var(--radius-pill)!important}
 .academic-view-tab{border-radius:var(--radius-pill)!important}
-.campus-dropdown{border-radius:calc(var(--radius-md) + var(--radius-9))!important}
+.campus-dropdown{border-radius:var(--radius)!important}
 .campus-nav-link{border-radius:var(--radius-md)!important}
 
 /* ALL surfaces clear liquid glass: one token, one blur, both themes.
@@ -1805,16 +1805,16 @@ html body .split-card input,html body .split-card select,html body .split-card t
 html body .people-search .conversation-item:hover{background:var(--glass-inner-hover)}
 
 /* Concentric nested panels: outer radius = inner radius + padding */
-html body .campus-dashboard{border-radius:calc(var(--radius-md) + var(--radius-22))}
+html body .campus-dashboard{border-radius:var(--radius)}
 html body .campus-dashboard .dashboard-card{border-radius:var(--radius-md)}
-html body .academic-calendar{border-radius:calc(var(--radius-md) + var(--radius-24))}
+html body .academic-calendar{border-radius:var(--radius)}
 html body .academic-calendar .date-month,html body .calendar-highlights>div{border-radius:var(--radius-md)}
-html body .split-card{border-radius:calc(var(--radius-md) + var(--radius-22))}
+html body .split-card{border-radius:var(--radius)}
 html body .split-card .split-balance-row,html body .split-card .split-expense-row{border-radius:var(--radius-md)}
 @media(max-width:700px){
- html body .campus-dashboard{border-radius:calc(var(--radius-md) + var(--radius-16))}
- html body .academic-calendar{border-radius:calc(var(--radius-md) + var(--radius-17))}
- html body .split-card{border-radius:calc(var(--radius-md) + var(--radius-18))}
+ html body .campus-dashboard{border-radius:var(--radius)}
+ html body .academic-calendar{border-radius:var(--radius)}
+ html body .split-card{border-radius:var(--radius)}
 }
 
 /* Campus menu: fixed overlay bubble below the sticky top bar, above all
@@ -1824,7 +1824,7 @@ html body .campus-menu-bubble{position:fixed!important;z-index:var(--z-modal);to
 html body .campus-dropdown.in-flow{position:static;width:100%;max-height:none;overflow:visible;
  display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);padding:calc(var(--size-14) * var(--spacing-scale));
  background:var(--glass-fill);border:var(--border-width) solid var(--glass-border);
- border-radius:calc(var(--radius-md) + var(--radius-sm))!important;
+ border-radius:var(--radius)!important;
  box-shadow:var(--glass-highlight),var(--glass-shadow);
  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 html body .campus-dropdown.in-flow .campus-dropdown-label{grid-column:1/-1;margin:calc(var(--size-2) * var(--spacing-scale)) calc(var(--size-6) * var(--spacing-scale)) var(--space-1)}
@@ -2245,23 +2245,7 @@ html body .brand-mark,html body .site-logo,html body .nav-logo{border-radius:var
 html body .nav-avatar,html body .profile-avatar,html body .nav-actions img{border-radius:var(--radius-round)}
 html body .theme-toggle{border-radius:var(--radius-pill)}
 
-/* Crazy 3D theme switch (v757): circular wipe + dome sun + card flip, central tokens */
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-::view-transition-old(root){z-index:1}
-::view-transition-new(root){z-index:2}
-html.theme-switching{--theme-x:50%;--theme-y:50%}
-.theme-switch-sun{position:fixed;left:var(--theme-x);top:var(--theme-y);width:var(--theme-switch-sun);height:calc(var(--theme-switch-sun)*.62);z-index:var(--z-offline);pointer-events:none;transform:translate(-50%,30%) scale(.4);opacity:0}
-.theme-switch-sun::before{content:"";position:absolute;inset:0 0 32% 0;border-radius:var(--radius-pill) var(--radius-pill) 0 0;background:var(--brand-sky)}
-.theme-switch-sun::after{content:"";position:absolute;left:18%;right:18%;bottom:8%;height:14%;border-radius:var(--radius-pill);background:var(--brand-blue)}
-html.theme-switching .theme-switch-sun{animation:dayboard-sun-rise calc(var(--theme-switch-ms)*.7ms) var(--ease-elastic) calc(var(--theme-switch-ms)*.55ms) forwards}
-html.theme-switching[data-theme="dusk"] .theme-switch-sun{animation-name:dayboard-sun-set}
-@keyframes dayboard-sun-rise{35%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%) scale(1.15) rotate(-6deg)}}
-@keyframes dayboard-sun-set{35%{opacity:1}100%{opacity:0;transform:translate(-50%,60%) scale(.5) rotate(6deg)}}
-html.theme-switching main .dashboard-card,html.theme-switching main .service-card,html.theme-switching main .club-card,html.theme-switching main .card,html.theme-switching main .panel,html.theme-switching main .tile{animation:dayboard-theme-flip calc(var(--theme-switch-ms)*1ms) var(--ease-out) both;animation-delay:calc(var(--theme-i,0)*var(--theme-switch-stagger));transform-style:preserve-3d}
-@keyframes dayboard-theme-flip{0%{transform:perspective(var(--anim-perspective)) rotateX(var(--theme-switch-flip)) translateY(var(--anim-reveal-shift))}55%{transform:perspective(var(--anim-perspective)) rotateX(calc(var(--theme-switch-flip)*-.45)) translateY(calc(var(--anim-reveal-shift)*-.4))}100%{transform:none}}
-html.theme-switching body::before{animation:dayboard-doodle-parallax calc(var(--theme-switch-ms)*1ms) var(--ease-out)}
-@keyframes dayboard-doodle-parallax{50%{transform:scale(1.04) translateY(calc(var(--anim-reveal-shift)*-.5))}}
-@media(prefers-reduced-motion:reduce){.theme-switch-sun{display:none}html.theme-switching main .card,html.theme-switching main .panel{animation:none}}
+html.theme-instant *,html.theme-instant *::before,html.theme-instant *::after{transition:none!important}
 
 /* ReactDrops more (v758): orb, fluid typing, depth, physics, refraction, fractal — central tokens, Motion-gated, no cursor/glow/circles */
 @keyframes dayboard-caret{50%{opacity:0}}
