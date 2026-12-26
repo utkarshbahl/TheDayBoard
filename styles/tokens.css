@@ -360,3 +360,21 @@ html:not([data-theme="dusk"]){
   --tint-white-16:rgba(var(--brand-ink-rgb),.18);--tint-white-24:rgba(var(--brand-ink-rgb),.26);
   --tint-white-45:rgba(var(--brand-ink-rgb),.42);
 }
+
+/* Centralisation audit v740: every Admin Customisation control reaches
+   every surface. Defaults untouched; only non-default options gain the
+   surfaces they previously missed (inner/overlay glass, game overlay,
+   loader/durations, fluid text, offset shadows, accent derivatives). */
+html[data-glass="clear"],html[data-glass="solid"]{--glass-inner:var(--glass-fill);--glass-inner-hover:var(--glass-fill);--glass-overlay-fill:var(--glass-fill);--glass-tint:var(--glass-fill);--surface:var(--glass-fill);--surface-muted:var(--glass-fill);--menu-hover:var(--glass-fill);--accent-soft:var(--glass-fill);--md-primary-container:var(--glass-fill);--nav-glass:var(--glass-fill);--jam-bar-fill:var(--glass-fill)}
+html[data-blur="light"],html[data-blur="heavy"]{--glass-blur-overlay:var(--glass-blur);--rail-glass-blur:var(--glass-blur);--glass-blur-sm:var(--glass-blur);--jam-bar-blur:var(--glass-blur);--game-overlay-blur:var(--glass-blur)}
+html[data-glow="off"]{--shadow-offset-1:none;--shadow-offset-3:none;--shadow-offset-5-6:none;--shadow-offset-6-7:none;--shadow-offset-7-8:none;--shadow-offset-8-9:none;--shadow-offset-10-11:none;--jam-bar-shadow:var(--glass-highlight)}
+html[data-motion="off"]{--duration-88:0ms;--duration-150:0ms;--duration-160:0ms;--duration-176:0ms;--duration-220:0ms;--duration-240:0ms;--duration-250:0ms;--duration-264:0ms;--duration-350:0ms;--duration-352:0ms;--duration-440:0ms;--duration-528:0ms;--duration-550:0ms;--duration-616:0ms;--duration-704:0ms;--duration-792:0ms;--duration-800:0ms;--duration-850:0ms;--duration-880:0ms;--duration-1100:0ms;--duration-1450:0ms;--skeleton-duration:0s;--game-overlay-duration:0ms;--hover-lift:0px;--scale-hover:1;--scale-press:1}
+html[data-motion="gentle"]{--duration-88:132ms;--duration-150:225ms;--duration-160:240ms;--duration-176:264ms;--duration-220:330ms;--duration-240:360ms;--duration-250:375ms;--duration-264:396ms;--duration-350:525ms;--duration-352:528ms;--duration-440:660ms;--duration-528:792ms;--duration-550:825ms;--duration-616:924ms;--duration-704:1056ms;--duration-792:1188ms;--duration-800:1200ms;--duration-850:1275ms;--duration-880:1320ms;--duration-1100:1650ms;--duration-1450:2175ms;--skeleton-duration:1.8s}
+html[data-text="compact"],html[data-text="large"]{--page-title-size:calc(var(--text-fluid-32-4-8vw-52) * var(--text-scale));--page-subtitle-size:calc(var(--text-14));--service-title-size:clamp(calc(19px * var(--text-scale)),2.2vw,calc(24px * var(--text-scale)));--card-title-size:calc(var(--text-fluid-34-5-5vw-48) * var(--text-scale));--panel-title-size:calc(var(--text-fluid-24-3vw-30) * var(--text-scale));--home-title-size:clamp(var(--text-3xl),calc(6vw * var(--text-scale)),var(--text-hero))}
+html[data-corners="less"],html[data-corners="round"]{--msg-pane-radius:var(--md-radius-large);--toast-radius:var(--radius-lg);--jam-bar-radius:var(--radius-xl);--call-log-radius:var(--radius-pill)}
+html[data-buttons="rounded"]{--call-log-radius:18px;--toggle-check-width:56px}
+html[data-width="narrow"],html[data-width="wide"]{--call-group-card-width:min(var(--container),calc(100vw - var(--space-8)));--call-card-width-desktop:min(var(--container),calc(100vw - var(--space-8)))}
+html[data-accent="blue"],html[data-accent="sky"],html[data-accent="mono"]{--game-accent:var(--sky-deep);--date-break:var(--sky-deep);--date-registration:var(--sky-deep);--semantic-warn:var(--sky-deep);--warn:var(--sky-deep);--info:var(--sky-deep);--linkedin:var(--sky-deep)}
+html[data-borders="soft"],html[data-borders="strong"]{--msg-action-divider:var(--glass-border);--glass-line:var(--line);--bubble-theirs-border:var(--glass-border-subtle);--bubble-mine-border:var(--glass-border-subtle)}
+html[data-contrast="soft"],html[data-contrast="high"]{--info:var(--muted);--on-glass-muted:var(--muted);--tint-muted-42:color-mix(in srgb,var(--muted) 42%,var(--brand-clear))}
+html[data-navcase="normal"] .dayboard-rail-label,html[data-navcase="normal"] .campus-dropdown-label{text-transform:none}
