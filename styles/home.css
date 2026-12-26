@@ -486,3 +486,17 @@ html body .campus-dashboard{padding:0;border:0;border-radius:0;background:var(--
 .dashboard-card{min-height:0;padding:var(--space-4)}
 .dashboard-card strong{margin-top:var(--space-2)}
 @media(max-width:700px){.service-card{min-height:0;padding:var(--space-3)}}
+
+/* Home sections: one glass panel, clean rows (v775) */
+html body .service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-8);row-gap:0;margin-top:var(--space-2);padding:var(--space-2) var(--space-6);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-lg);background:var(--glass-fill);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+html body .service-grid>.service-card{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:var(--space-5);min-height:0;padding:var(--space-4) 0;border:0;border-bottom:var(--border-width) solid var(--line);border-radius:0;background:var(--brand-clear);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html body .service-grid>.service-card:hover,html body .service-grid>.service-card:focus-visible{border-bottom-color:var(--glass-border-hover);box-shadow:none;transform:none;outline:none}
+html body .service-grid>.service-card strong{display:block;min-height:0;margin:0;font-size:var(--text-xl);letter-spacing:var(--tracking-n0-7);line-height:var(--leading-1-15);transition:color var(--transition-base) var(--ease-default)}
+html body .service-grid>.service-card:hover strong,html body .service-grid>.service-card:focus-visible strong{color:var(--sky-deep)}
+html body .service-grid>.service-card small{display:block;max-width:30ch;min-height:0;margin:0;color:var(--muted);font-size:var(--text-sm);line-height:var(--leading-1-4);text-align:right}
+@media(max-width:700px){
+  html body .service-grid{grid-template-columns:1fr;padding:var(--space-1) var(--space-5)}
+  html body .service-grid>.service-card{gap:var(--space-4);padding:var(--space-4) 0}
+  html body .service-grid>.service-card strong{font-size:var(--text-lg)}
+  html body .service-grid>.service-card small{max-width:24ch}
+}
