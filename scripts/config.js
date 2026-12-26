@@ -364,6 +364,10 @@ export const TABLES = {
     "placement_referral_private_notes",
   placementSavedReferralSearches:
     "placement_saved_referral_searches",
+  messGroupMealPlans: "mess_group_meal_plans",
+  messGroupMealMembers: "mess_group_meal_members",
+  messSavedGroupMealSearches:
+    "mess_saved_group_meal_searches",
   messOrderPools: "mess_order_pools",
   messOrderPoolMembers: "mess_order_pool_members",
   messOrderPoolItems: "mess_order_pool_items",
@@ -2540,6 +2544,10 @@ export const RPCS = {
     "delete_bus_saved_group_trip_search",
   adminBusSavedGroupTripSearchStats:
     "admin_bus_saved_group_trip_search_stats",
+  recordBusSavedGroupTripSearchStatusFilter:
+    "record_bus_saved_group_trip_search_status_filter",
+  adminBusSavedGroupTripSearchStatusFilterStats:
+    "admin_bus_saved_group_trip_search_status_filter_stats",
   recordBusStopFavourite: "record_bus_stop_favourite",
   adminBusStopFavouriteStats: "admin_bus_stop_favourite_stats",
   recordBusArrivalBoardView: "record_bus_arrival_board_view",
@@ -2749,6 +2757,14 @@ export const RPCS = {
   adminMessGroupMealPlanStats: "admin_mess_group_meal_plan_stats",
   recordMessGroupMealCopy: "record_mess_group_meal_copy",
   adminMessGroupMealCopyStats: "admin_mess_group_meal_copy_stats",
+  myMessSavedGroupMealSearches:
+    "my_mess_saved_group_meal_searches",
+  saveMessSavedGroupMealSearch:
+    "save_mess_saved_group_meal_search",
+  deleteMessSavedGroupMealSearch:
+    "delete_mess_saved_group_meal_search",
+  adminMessSavedGroupMealSearchStats:
+    "admin_mess_saved_group_meal_search_stats",
   recordMessCopyMealPlan: "record_mess_copy_meal_plan",
   adminMessCopyMealPlanStats: "admin_mess_copy_meal_plan_stats",
   logCodingProblem: "log_coding_problem",
@@ -3345,6 +3361,8 @@ export const CHANNELS = {
   gamesAchievementDiaryLive: "games-achievement-diary-live",
   jamFollowedArtistsLive: "jam-followed-artists-live",
   codingSnippetVaultLive: "coding-snippet-vault-live",
+  messSavedGroupMealSearchesLive:
+    "mess-saved-group-meal-searches-live",
   messOrderPoolLive: "mess-order-pool-live",
   messSavedOrderPoolSearchesLive:
     "mess-saved-order-pool-searches-live",
@@ -3681,6 +3699,7 @@ export const SITE_SETTING_KEYS = {
   busCopyTripEnabled: "bus_copy_trip_enabled",
   busSavedGroupTripSearchesEnabled:
     "bus_saved_group_trip_searches_enabled",
+  busSavedGroupTripSearchesStatusFilterEnabled: "bus_saved_group_trip_searches_status_filter_enabled",
   busStopFavouritesEnabled: "bus_stop_favourites_enabled",
   busArrivalBoardEnabled: "bus_arrival_board_enabled",
   busCopyArrivalBoardEnabled: "bus_copy_arrival_board_enabled",
@@ -4217,6 +4236,8 @@ export const SITE_SETTING_KEYS = {
   messMealDiaryCopyEnabled: "mess_meal_diary_copy_enabled",
   messGroupMealPlanEnabled: "mess_group_meal_plan_enabled",
   messGroupMealCopyEnabled: "mess_group_meal_copy_enabled",
+  messSavedGroupMealSearchesEnabled:
+    "mess_saved_group_meal_searches_enabled",
   messOrderPoolEnabled: "mess_order_pool_enabled",
   messOrderPoolStatusFilterEnabled:
     "mess_order_pool_status_filter_enabled",
@@ -5130,6 +5151,37 @@ export const BUS_LIVE = {
         searchMaxLength: 80,
         maxOwn: 100,
         refreshMs: 30000,
+        // Status filter (v726 SMALL): plain
+        // All plus each central status
+        // present in your own saved
+        // searches, in central order,
+        // composing with the own-search
+        // text; any-status searches only
+        // under All; resets when the saved
+        // searches, group trip board or
+        // this filter is off, or the status
+        // is gone. Only a count of uses is
+        // recorded, never which status.
+        // Toggle: SITE_SETTING_KEYS
+        // .busSavedGroupTripSearchesStatusFilterEnabled
+        // (default on, needs the saved
+        // searches and group trip board on).
+        statusFilter: {
+          allValue: "all",
+          allLabel: "All",
+          label: "Filter by status",
+          empty: "No saved searches for that status here. Try All or another search.",
+          adminToggleLabel: "Saved group trip status filter",
+          adminToggleTitle: "Bus saved group trip search status filter",
+          adminToggleDetail: "Plain All plus each central status present in a person's own saved group trip searches, in the central status order, working together with searching their own saved searches; any-status searches show only under All and it resets to All when saved group trip searches, group trip board or this filter is off, or when that status is no longer in their saved searches. Only a count of uses is recorded, never which status or any saved search. Needs saved group trip searches and group trip board on. Off hides the filter and shows every own saved search again; saved searches stay.",
+          adminOn: "Saved group trip status filter on.",
+          adminOff: "Saved group trip status filter off.",
+          adminSaveFailed: "Saved group trip status filter setting could not save. Try again.",
+          adminStats: [
+            ["busSavedGroupTripSearchStatusFilterUses", "Status filter uses"],
+            ["busSavedGroupTripSearchStatusFilterUsesToday", "Uses today"],
+          ],
+        },
         adminToggleLabel: "Saved group trip searches",
         adminToggleTitle: "Bus saved group trip searches",
         adminToggleDetail: "On Bus, a signed-in person saves their own group trip searches (a keyword plus an optional Upcoming, Past or Cancelled status from the group trip status wording), sees a plain line naming only group trips they planned or are a member of \u2014 route, meeting stop, date, time and status only, with trip code, other members, notes and live riders never matched on or included \u2014 when they open the page, and can edit or delete their own and search their own saved searches. Own-only, no alerts, no public counts, and Admin sees counts only, never keywords, statuses or trips. Needs the group trip board on. Off blocks adding and editing; deleting your own saved search still works.",
@@ -25563,6 +25615,88 @@ export const MESS_MENU = {
         ["groupMealCopyMembers", "Members in copies"],
         ["groupMealCopyComing", "Coming in copies"],
         ["groupMealCopyNotes", "Notes in copies"],
+      ],
+    },
+    // Central status wording/order for
+    // group meal plans (upcoming/past/
+    // cancelled, as my_mess_group_meal_plans);
+    // saved group-meal searches scope by it.
+    statusLabels: {
+      upcoming: "Upcoming",
+      past: "Past",
+      cancelled: "Cancelled",
+    },
+    // Saved group-meal searches (v726
+    // BIG): own keyword + optional status
+    // scope from groupMealPlan.statusLabels
+    // above (no duplicate list); plain
+    // match line naming only meal groups
+    // you created or are a member of,
+    // meal, date and status only; code,
+    // other members, coming marks and
+    // notes never matched or included, no
+    // aggregate counts. Toggle:
+    // SITE_SETTING_KEYS
+    // .messSavedGroupMealSearchesEnabled
+    // (default on, needs the group meal
+    // plan on); off blocks add/edit,
+    // delete works. Bounds mirror the
+    // v726 migration.
+    savedSearches: {
+      title: "Your saved group meal searches",
+      hint: "Save a keyword with an optional status, and see meal groups you are in that match when you open Mess. Only you see your saved searches; no alerts are sent.",
+      loading: "Loading your saved searches\u2026",
+      unavailable: "Your saved searches could not load. Please try again.",
+      retryLabel: "Try again",
+      featureOff: "Saved group meal searches are currently turned off. You can still delete your own below.",
+      parentOff: "Group meal plan is currently turned off, so matches cannot be shown right now. You can still delete your own below.",
+      keywordLabel: "Keyword",
+      keywordPlaceholder: "e.g. lunch, dinner, upcoming",
+      statusLabel: "Status (optional)",
+      anyStatus: "Any status",
+      addLabel: "Save search",
+      saveLabel: "Save changes",
+      added: "Search saved.",
+      saved: "Saved search updated.",
+      addFailed: "That search could not save. Add a keyword of at least 2 characters, then try again.",
+      cancelEditLabel: "Cancel editing",
+      editingLine: "Editing this saved search above.",
+      searchLabel: "Search your saved searches",
+      searchPlaceholder: "Keyword or status",
+      empty: "No saved searches yet. Save your first search above.",
+      emptySearch: "No saved searches match that search. Try another search.",
+      itemLine: "\u201c{keyword}\u201d",
+      metaLine: "{status}",
+      matchLine: "Matches meal groups you are in: {names}",
+      matchName: "{meal} \u00b7 {date} \u00b7 {status}{own}",
+      ownSuffix: " \u00b7 Yours",
+      noMatchLine: "No meal group you are in matches this search yet.",
+      matchJoin: "; ",
+      editLabel: "Edit",
+      deleteLabel: "Delete",
+      deleted: "Saved search deleted.",
+      deleteFailed: "That saved search could not delete. Try again.",
+      actionFailed: "That could not be done. Try again.",
+      keywordMinLength: 2,
+      keywordMaxLength: 80,
+      searchMaxLength: 80,
+      maxOwn: 100,
+      refreshMs: 30000,
+      adminToggleLabel: "Saved group meal searches",
+      adminToggleTitle: "Mess saved group meal searches",
+      adminToggleDetail: "On Mess, a signed-in person saves their own group meal searches (a keyword plus an optional Upcoming, Past or Cancelled status from the group meal status wording), sees a plain line naming only meal groups they created or are a member of \u2014 meal, date and status only, with group code, other members, coming marks and notes never matched on or included \u2014 when they open the page, and can edit or delete their own and search their own saved searches. Own-only, no alerts, no public counts, and Admin sees counts only, never keywords, statuses or meal groups. Needs the group meal plan on. Off blocks adding and editing; deleting your own saved search still works.",
+      adminOn: "Saved group meal searches on.",
+      adminOff: "Saved group meal searches off.",
+      adminSaveFailed: "Saved group meal searches setting could not save. Try again.",
+      adminStats: [
+        ["messSavedGroupMealSearchesNow", "Saved searches now"],
+        ["messSavedGroupMealSearchPeopleNow", "People with saved searches now"],
+        ["messSavedGroupMealSearchesAdded", "Searches saved"],
+        ["messSavedGroupMealSearchesAddedToday", "Saved today"],
+        ["messSavedGroupMealSearchesEdited", "Saved searches edited"],
+        ["messSavedGroupMealSearchesDeleted", "Saved searches deleted"],
+        ["messSavedGroupMealSearchViews", "Saved search views"],
+        ["messSavedGroupMealSearchViewsToday", "Views today"],
       ],
     },
   },

@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 import { TABLES, BUCKETS, CHANNELS, SITE_SETTING_KEYS, RPCS, LOST_FOUND } from "./config.js";
-import { fetchAllRows, icsEscape, icsFold } from "./helpers.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { fetchAllRows, icsEscape, icsFold } from "./helpers.js?v=20261226-groupmealsearchgrouptripstatus726";
 
 const form = document.querySelector("#lostFoundForm");
 const status = document.querySelector("#lfFormStatus");
