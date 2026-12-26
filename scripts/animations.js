@@ -146,4 +146,17 @@
     dash.addEventListener("pointerleave", () =>
       dash.querySelectorAll(".dashboard-card").forEach((c) => { c.style.removeProperty("--depth-x"); c.style.removeProperty("--depth-y"); }));
   }
+
+  // High-craft v759
+  document.querySelectorAll("main strong").forEach((el,i)=>{if(/^\d/.test(el.textContent.trim())){el.classList.add("craft-num");el.style.setProperty("--craft-i",i%8)}});
+  document.addEventListener("click",e=>{
+    const b=e.target.closest?.("button,a");if(!b)return;
+    const label=(b.textContent||b.getAttribute("aria-label")||"").trim();
+    if(/publish|post|send|submit|save/i.test(label)){const r=b.getBoundingClientRect();for(let i=0;i<14;i++){const c=document.createElement("i");c.className="craft-confetti";c.style.left=r.left+r.width/2+"px";c.style.top=r.top+"px";c.style.background=i%2?"var(--brand-blue)":"var(--brand-sky)";c.style.setProperty("--craft-dx",(Math.random()*220-110)+"px");c.style.setProperty("--craft-dy",(Math.random()*-160-40)+"px");document.body.append(c);setTimeout(()=>c.remove(),1200)}}
+    if(/play|pause/i.test(label))b.classList.add("craft-icon-swap");
+    if(/like|heart/i.test(label)){const r=b.getBoundingClientRect();for(let i=0;i<6;i++){const c=document.createElement("span");c.className="craft-particle";c.textContent="\u2665";c.style.left=r.left+r.width/2+"px";c.style.top=r.top+"px";c.style.setProperty("--craft-dx",(Math.random()*60-30)+"px");document.body.append(c);setTimeout(()=>c.remove(),700)}}
+  },{passive:true});
+  document.addEventListener("input",e=>{if(e.target.matches?.('input[type="search"]')){e.target.classList.add("craft-searching");clearTimeout(e.target._craftT);e.target._craftT=setTimeout(()=>e.target.classList.remove("craft-searching"),700)}},{passive:true});
+  document.addEventListener("invalid",e=>{e.target.classList?.add("craft-shake");setTimeout(()=>e.target.classList?.remove("craft-shake"),400)},true);
+  document.querySelectorAll('input[type="search"],input[type="text"]').forEach(inp=>inp.addEventListener("keydown",e=>{if(e.key==="Escape"&&inp.value){inp.classList.add("craft-dissolve","craft-dissolving");setTimeout(()=>{inp.value="";inp.classList.remove("craft-dissolving");inp.dispatchEvent(new Event("input",{bubbles:true}))},180)}}));
 })();

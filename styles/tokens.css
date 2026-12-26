@@ -384,3 +384,6 @@ html[data-motion="off"]{--bubble-swell:1;--bubble-press:1;--fan-lift:0px;--fan-t
 :root{--orb-size:72px;--orb-duration:3.2s;--orb-morph:42% 58% 63% 37%/45% 42% 58% 55%;--fluid-type-ms:55;--fluid-caret-width:2px;--depth-shift:10px;--depth-scale:1.015;--physics-fall:26vmin;--physics-bounce:.35;--refract-shift:2px;--fractal-blur:14px;--fractal-saturate:1.35}
 html[data-motion="gentle"]{--orb-duration:4.8s;--fluid-type-ms:35;--depth-shift:4px;--depth-scale:1.006;--physics-fall:14vmin;--refract-shift:1px;--fractal-blur:8px}
 html[data-motion="off"]{--orb-duration:0s;--fluid-type-ms:0;--depth-shift:0px;--depth-scale:1;--physics-fall:0vmin;--refract-shift:0px;--fractal-blur:0px;--fractal-saturate:1}
+:root{--craft-pop-scale:1.18;--craft-stagger:45ms;--craft-swap-shift:8px;--craft-confetti:14;--craft-gooey-scale:1.6;--craft-check-ms:450ms;--craft-shake:6px;--craft-toast-exit:140ms;--craft-particle:26px;--craft-arrow:4px}
+html[data-motion="gentle"]{--craft-pop-scale:1.08;--craft-stagger:30ms;--craft-swap-shift:4px;--craft-gooey-scale:1.25;--craft-shake:3px;--craft-particle:14px;--craft-arrow:2px}
+html[data-motion="off"]{--craft-pop-scale:1;--craft-stagger:0ms;--craft-swap-shift:0px;--craft-gooey-scale:1;--craft-check-ms:0ms;--craft-shake:0px;--craft-toast-exit:0ms;--craft-particle:0px;--craft-arrow:0px}
