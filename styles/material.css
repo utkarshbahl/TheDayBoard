@@ -2469,3 +2469,13 @@ body .dayboard-quick-nav{display:none!important}
  .site-bottom-bar a:focus-visible{outline:var(--home-focus) solid var(--ui-accent);outline-offset:calc(var(--unit)*2)}
 }
 .sidebar-brand span{white-space:nowrap;min-width:0}
+
+/* v782: meal card keeps accent sky (blanket card rule must not flatten it);
+   drawer brand clears the fixed Menu button on phone/tablet */
+html body .meal-card{background:var(--ui-accent);color:var(--ui-on-accent);border-color:transparent}
+@media(max-width:1023px){
+ .site-sidebar{padding-top:calc(var(--sidebar-link-h) + var(--home-gap-xs))}
+}
+@media(max-width:639px){
+ .site-sidebar{bottom:calc(var(--bottom-bar-clearance) - var(--bottom-bar-offset) + var(--home-gap-xs))}
+}
