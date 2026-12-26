@@ -343,7 +343,7 @@ const supabasePromise = import("./supabase.js")
   });
 
 const setPeopleUnreadBadge = (count) => {
-  const link = document.querySelector('.dayboard-quick-nav [data-feature="people-messages"]');
+  const link = document.querySelector('.site-bottom-bar [data-feature="people-messages"],.dayboard-quick-nav [data-feature="people-messages"]');
   if (!link) return;
   const unreadCount = Number.isFinite(count) ? Math.max(0, count) : 0;
   const label = link.querySelector(".dayboard-nav-label");

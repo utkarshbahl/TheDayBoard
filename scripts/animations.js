@@ -148,7 +148,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   let holdTimer = null, held = false, pop = null;
   const closePop = () => { pop?.remove(); pop = null; };
   document.addEventListener("pointerdown", (e) => {
-    const a = e.target.closest?.(".dayboard-quick-nav a,.nav-links a"); if (!a) return;
+    const a = e.target.closest?.(".site-bottom-bar a,.dayboard-quick-nav a,.nav-links a"); if (!a) return;
     held = false;
     holdTimer = setTimeout(() => {
       held = true; closePop();
@@ -165,7 +165,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   ["pointerup", "pointercancel", "pointermove"].forEach(ev =>
     document.addEventListener(ev, () => clearTimeout(holdTimer), { passive: true }));
   document.addEventListener("click", (e) => {
-    if (held && e.target.closest?.(".dayboard-quick-nav a,.nav-links a")) { e.preventDefault(); held = false; return; }
+    if (held && e.target.closest?.(".site-bottom-bar a,.dayboard-quick-nav a,.nav-links a")) { e.preventDefault(); held = false; return; }
     if (pop && !e.target.closest?.(".nav-shortcut-pop")) closePop();
   }, true);
 
@@ -181,7 +181,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
     if (Math.abs(dx) < num("--nav-swipe-threshold", 72) || Math.abs(dy) > Math.abs(dx) * .6) return;
     if (dx > 0 && sx < num("--nav-back-edge", 36)) { history.back(); return; }
-    const links = [...document.querySelectorAll(".dayboard-quick-nav a[href]")];
+    const links = [...document.querySelectorAll(".site-bottom-bar a[href]")];
     const i = links.findIndex(a => a.getAttribute("aria-current") === "page");
     if (i < 0) return;
     const next = links[i + (dx < 0 ? 1 : -1)];

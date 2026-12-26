@@ -599,3 +599,11 @@ html[data-theme="light"] .hang-tile svg{stroke:var(--home-blue)}
 .home-side-cards .dashboard-card.is-unavailable strong{font-size:calc(var(--unit)*22);line-height:1.25}
 @media(max-width:639px){.home-heading{flex-direction:column}}
 .meal-card .dashboard-detail,.home-side-cards .dashboard-detail{text-align:left;padding:0;margin:0}
+
+/* Phone bottom bar always stuck to viewport (v781): body-level, safe-area,
+   content clearance = offset + bar height + gap. */
+@media(max-width:639px){
+ html body.is-home main{padding-bottom:var(--home-phone-pad)!important}
+ html body.is-home>.home-bottom-bar{display:flex!important;position:fixed!important;left:var(--home-phone-pad);right:var(--home-phone-pad);bottom:calc(var(--home-phone-pad) + env(safe-area-inset-bottom));z-index:58;margin:0;transform:none}
+ html.keyboard-open body.is-home>.home-bottom-bar{display:flex!important}
+}

@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261226-home780" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261226-home780" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261226-home780" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261226-bottom781" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261226-bottom781" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261226-bottom781" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -186,11 +186,11 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-home780">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-bottom781">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261225-revert732">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=20261225-revert732">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261226-home780">` +
-        `<script defer src="scripts/animations.js?v=20261226-home780"><\/script>` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261226-bottom781">` +
+        `<script defer src="scripts/animations.js?v=20261226-bottom781"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -450,6 +450,20 @@
       `<div class="sidebar-bottom"><div class="nav-actions">${themeToggle()}</div>` +
       `<a class="sidebar-profile sign-in-link" href="/signin"><span class="sidebar-avatar" aria-hidden="true"></span><span>Profile</span></a></div></nav>`,
     );
+    if (!/^\/(signin|offline|404)(?:\.html)?\/?$/i.test(location.pathname)) {
+      const bar = document.createElement("nav");
+      bar.className = "site-bottom-bar home-bottom-bar";
+      bar.setAttribute("aria-label", "Primary");
+      [["/","Today"],["/people","Chat"],["/listen","Jam"],["/profile","Profile"]].forEach(([path,label]) => {
+        const a = document.createElement("a");
+        a.href = path; a.textContent = label;
+        if (path === "/people") a.dataset.feature = "people-messages";
+        if (path === here || (path === "/people" && here === "/messages")) a.setAttribute("aria-current","page");
+        bar.append(a);
+      });
+      document.body.classList.add("has-bottom-bar");
+      document.body.append(bar);
+    }
     const menuButton = document.querySelector(".sidebar-menu-button");
     const sidebar = document.querySelector(".site-sidebar");
     const closeSidebar = () => { document.body.classList.remove("sidebar-open"); menuButton?.setAttribute("aria-expanded","false"); };
