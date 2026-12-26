@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261226-fix799" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix799" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix799" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix800" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix800" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix800" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -23,8 +23,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix799";
-  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix799"; // mirrors SITE_CONFIG.logoLight
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix800";
+  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix800"; // mirrors SITE_CONFIG.logoLight
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -131,7 +131,7 @@
     applyThemeBootstrap();
     const viewport = document.querySelector('meta[name="viewport"]');
     if (viewport && !viewport.content.includes("viewport-fit")) {
-      viewport.content += ",viewport-fit=cover";
+      viewport.content += ",viewport-fit=cover,interactive-widget=resizes-content";
     }
     // SEO/share tags are static in every HTML head (crawlers such as
     // WhatsApp do not run JS, so JS-injected OG tags never previewed).
@@ -155,7 +155,7 @@
         jamPreload =
           `<link rel="preconnect" href="https://www.youtube.com">` +
           `<link rel="preconnect" href="https://i.ytimg.com">` +
-          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix799">` +
+          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix800">` +
           `<script async src="https://www.youtube.com/iframe_api"><\/script>`;
       }
     } catch {}
@@ -186,11 +186,11 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix799">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix799">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix799">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix799">` +
-        `<script defer src="scripts/animations.js?v=20261226-fix799"><\/script>` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix800">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix800">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix800">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix800">` +
+        `<script defer src="scripts/animations.js?v=20261226-fix800"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -359,11 +359,13 @@
       if (!textFieldFocused) maxVisualHeight = Math.max(maxVisualHeight, visualHeight);
       const inset = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
       root.style.setProperty("--keyboard-inset", `${inset}px`);
+      root.style.setProperty("--visual-height", `${Math.round(visualHeight)}px`);
+      root.style.setProperty("--visual-top", `${Math.round(vv?.offsetTop || 0)}px`);
       const open = textFieldFocused &&
         (inset > KEYBOARD_MIN_INSET_PX || visualHeight < maxVisualHeight - KEYBOARD_MIN_INSET_PX);
       const wasOpen = root.classList.contains("keyboard-open");
       root.classList.toggle("keyboard-open", open);
-      if (open && !wasOpen) {
+      if (open) {
         const list = document.querySelector(".message-list");
         if (list) requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
       }
@@ -373,7 +375,9 @@
       textFieldFocused = true;
       syncKeyboard();
       requestAnimationFrame(syncKeyboard);
+      window.setTimeout(syncKeyboard, 100);
       window.setTimeout(syncKeyboard, 350);
+      window.setTimeout(syncKeyboard, 650);
     });
     document.addEventListener("focusout", (e) => {
       if (!isTextField(e.target) || isTextField(e.relatedTarget)) return;

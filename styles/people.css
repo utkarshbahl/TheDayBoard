@@ -320,10 +320,10 @@ body.people-messages-page .conversation-item,body.people-messages-page .conversa
     z-index: var(--z-nav);
     top:calc(var(--safe-top) + var(--topbar-offset-mobile) + var(--topbar-height-mobile) + var(--msg-gap));
     right:var(--msg-gap-mobile);
-    bottom:calc(var(--keyboard-inset) + var(--msg-gap));
+    bottom:auto;
     left:var(--msg-gap-mobile);
     width: auto;
-    height: auto;
+    height:calc(var(--visual-height) - var(--safe-top) - var(--topbar-offset-mobile) - var(--topbar-height-mobile) - var(--msg-gap) - var(--msg-gap));
     min-height: 0;
   }
   html.keyboard-open #messagesStatus { display: none; }
@@ -366,3 +366,8 @@ body.people-messages-page .send-message-form{margin-top:auto}
 .people-search button{flex:0 0 auto}
 .starred-list{width:100%;box-sizing:border-box}
 @media(max-width:700px){body.people-messages-page .message-thread{display:none}body.people-messages-page .messages-layout.is-mobile-thread .message-thread{display:flex}}
+
+/* v800 composer always above iOS keyboard: thread flexes, composer pinned */
+body.people-messages-page .send-message-form{flex:none}
+body.people-messages-page .message-thread{min-height:0;overflow:hidden}
+html.keyboard-open body.people-messages-page .message-thread{height:100%}

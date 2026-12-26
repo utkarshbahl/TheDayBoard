@@ -2407,3 +2407,19 @@ html body [class*="-switch"]:not([class*="toggle"]),html body [class*="-tabs"]:n
 html body [class*="segmented"],html body [class*="-toolbar"]{border-radius:var(--radius-container)!important}
 html body [class*="-chips"],html body [class*="chip-row"],html body [class*="-tabs"]:not([class*="table"]),
 html body [class*="segmented"],html body [class*="-toolbar"]{gap:max(var(--space-2),var(--mobile-gap,0px))}
+
+/* Spacing audit v800: one central rhythm everywhere (tokens only).
+   Page gutter, section stack and grid gap resolve through the same
+   --page-gutter/--section-stack/--grid-gap tokens on every page;
+   Admin Spacing (--spacing-scale) moves all of it together. */
+html body .wrap{padding-left:var(--page-gutter);padding-right:var(--page-gutter)}
+html body main>section{margin-top:0}
+html body main>section+section{margin-top:var(--section-stack)}
+html body main [class*="-grid"]{gap:var(--grid-gap)}
+html body main .card,html body main .panel{padding:var(--card-pad)}
+@media(max-width:700px){
+  html body .wrap{padding-left:var(--mobile-gutter);padding-right:var(--mobile-gutter)}
+  html body main>section+section{margin-top:var(--mobile-gap)}
+  html body main [class*="-grid"],html body main [class*="-list"]{gap:var(--mobile-gap)}
+  html body main .card,html body main .panel{padding:var(--mobile-card-pad)}
+}
