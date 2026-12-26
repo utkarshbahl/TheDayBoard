@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v744";
+const CACHE_NAME = "thedayboard-offline-v745";
 const OFFLINE_URL = "/offline";
 // Core shell only: precaching every page/feature (~780KB) competed with the
 // first page load. Other pages/assets are runtime-cached on first visit

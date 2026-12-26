@@ -2160,7 +2160,6 @@ main>*:nth-child(4){animation-delay:calc(var(--motion-fast)*1.5)}
 
 /* Cool animations (v744): central tokens, Motion off/gentle + reduced-motion respected */
 .anim-progress{position:fixed;inset:0 auto auto 0;height:var(--anim-progress-height);width:100%;transform-origin:0 50%;transform:scaleX(var(--anim-scroll,0));background:linear-gradient(90deg,var(--sky),var(--accent));z-index:var(--z-dock);pointer-events:none}
-.anim-cursor{position:fixed;left:0;top:0;width:var(--anim-cursor-size);height:var(--anim-cursor-size);border-radius:var(--radius-round);pointer-events:none;z-index:0;opacity:var(--anim-cursor-opacity);background:radial-gradient(circle,color-mix(in srgb,var(--sky) 70%,var(--accent)) 0,var(--brand-clear) 65%);transform:translate(calc(var(--anim-cursor-x,-100%) - 50%),calc(var(--anim-cursor-y,-100%) - 50%));will-change:transform}
 .anim-reveal{opacity:0;transform:translateY(var(--anim-reveal-shift));filter:blur(var(--anim-reveal-blur));transition:opacity var(--motion-page) var(--ease-out),transform var(--motion-page) var(--ease-out),filter var(--motion-page) var(--ease-out)}
 .anim-reveal.anim-in{opacity:1;transform:none;filter:none}
 .anim-word{display:inline-block;overflow:hidden;vertical-align:bottom}
@@ -2183,9 +2182,8 @@ button::after{content:"";position:absolute;inset:0;background:linear-gradient(11
 }
 .anim-marquee{display:flex;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,var(--brand-clear),var(--ink) 8%,var(--ink) 92%,var(--brand-clear));mask-image:linear-gradient(90deg,var(--brand-clear),var(--ink) 8%,var(--ink) 92%,var(--brand-clear))}
 .anim-marquee-track{display:flex;flex:none;animation:dayboard-marquee var(--anim-marquee-duration) linear infinite}
-html[data-motion="off"] .anim-progress,html[data-motion="off"] .anim-cursor{display:none}
-html[data-motion="off"] .anim-reveal{opacity:1;transform:none;filter:none}
+html[data-motion="off"] .anim-progress,html[data-motion="off"] html[data-motion="off"] .anim-reveal{opacity:1;transform:none;filter:none}
 html[data-motion="off"] .anim-word>span,html[data-motion="off"] .home-heading h1,html[data-motion="off"] main h1:first-of-type,html[data-motion="off"] .brand-mark,html[data-motion="off"] .anim-marquee-track{animation:none}
 html[data-motion="off"] .home-heading h1,html[data-motion="off"] main h1:first-of-type{color:var(--ink);background:none}
-@media(prefers-reduced-motion:reduce){.anim-progress,.anim-cursor{display:none}.anim-reveal{opacity:1;transform:none;filter:none;transition:none}.anim-word>span,.home-heading h1,main h1:first-of-type,.brand-mark,.anim-marquee-track{animation:none}.home-heading h1,main h1:first-of-type{color:var(--ink);background:none}button::after{display:none}}
-@media(max-width:700px){.anim-cursor{display:none}.anim-reveal{--anim-reveal-shift:12px}}
+@media(prefers-reduced-motion:reduce){.anim-progress,.anim-reveal{opacity:1;transform:none;filter:none;transition:none}.anim-word>span,.home-heading h1,main h1:first-of-type,.brand-mark,.anim-marquee-track{animation:none}.home-heading h1,main h1:first-of-type{color:var(--ink);background:none}button::after{display:none}}
+@media(max-width:700px){.anim-reveal{--anim-reveal-shift:12px}}

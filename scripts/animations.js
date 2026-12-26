@@ -16,15 +16,6 @@
     root.style.setProperty("--anim-scroll", max > 0 ? String(Math.min(1, scrollY / max)) : "0"); ticking = false; }); };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
-  // Cursor glow (desktop only)
-  if (fine) {
-    const glow = document.createElement("div"); glow.className = "anim-cursor"; glow.setAttribute("aria-hidden", "true");
-    document.body.append(glow);
-    addEventListener("pointermove", (e) => {
-      root.style.setProperty("--anim-cursor-x", e.clientX + "px");
-      root.style.setProperty("--anim-cursor-y", e.clientY + "px");
-    }, { passive: true });
-  }
 
   // Text reveal: first h1 words slide up (text nodes only, keeps spans)
   const h1 = document.querySelector("main h1");
