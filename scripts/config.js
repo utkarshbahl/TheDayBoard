@@ -284,7 +284,7 @@ export const STORAGE_KEYS = {
   jamRoom: "thedayboard-jam-room-v1",
   jamMultiSpeaker: "thedayboard-jam-multi-speaker-v1",
   jamRoomState: "thedayboard-jam-room-state-v1",
-  codingStatsCache: "thedayboard-coding-stats-v4",
+  codingStatsCache: "dayboard-coding-stats-v761",
   // Last push subscription state synced to the server (endpoint + user +
   // laundry token), so the home page does not re-POST it on every load.
   pushSync: "thedayboard-push-sync-v1",

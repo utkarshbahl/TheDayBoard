@@ -152,8 +152,7 @@ async function loadStatsNow(people, force = false) {
     const score = scores.get(person.user_id);
     const solvedEntry = cache[`cf:${person.codeforces_handle}`];
     if (!force && solvedEntry?.data?.cfSolved != null && Date.now() - solvedEntry.at < CODING.solvedCacheMs) {
-      save(`cf:${person.codeforces_handle}`, { cfRating: score.cfRating, cfLabel: score.cfLabel, cfSolved: score.cfSolved ?? solvedEntry.data.cfSolved });
-      continue;
+      continue; // do NOT re-save: renewing timestamp made stale solved count immortal
     }
     try {
       // Profile "problems solved for all time" = distinct problems
