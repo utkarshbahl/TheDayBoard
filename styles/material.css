@@ -2157,3 +2157,35 @@ main>*:nth-child(4){animation-delay:calc(var(--motion-fast)*1.5)}
   a:hover{opacity:var(--hover-opacity)}
 }
 :focus-visible{outline:var(--size-2) solid var(--accent);outline-offset:var(--size-2)}
+
+/* Cool animations (v744): central tokens, Motion off/gentle + reduced-motion respected */
+.anim-progress{position:fixed;inset:0 auto auto 0;height:var(--anim-progress-height);width:100%;transform-origin:0 50%;transform:scaleX(var(--anim-scroll,0));background:linear-gradient(90deg,var(--sky),var(--accent));z-index:var(--z-dock);pointer-events:none}
+.anim-cursor{position:fixed;left:0;top:0;width:var(--anim-cursor-size);height:var(--anim-cursor-size);border-radius:var(--radius-round);pointer-events:none;z-index:0;opacity:var(--anim-cursor-opacity);background:radial-gradient(circle,color-mix(in srgb,var(--sky) 70%,var(--accent)) 0,var(--brand-clear) 65%);transform:translate(calc(var(--anim-cursor-x,-100%) - 50%),calc(var(--anim-cursor-y,-100%) - 50%));will-change:transform}
+.anim-reveal{opacity:0;transform:translateY(var(--anim-reveal-shift));filter:blur(var(--anim-reveal-blur));transition:opacity var(--motion-page) var(--ease-out),transform var(--motion-page) var(--ease-out),filter var(--motion-page) var(--ease-out)}
+.anim-reveal.anim-in{opacity:1;transform:none;filter:none}
+.anim-word{display:inline-block;overflow:hidden;vertical-align:bottom}
+.anim-word>span{display:inline-block;transform:translateY(110%);animation:dayboard-word-in var(--motion-page) var(--ease-out) forwards;animation-delay:calc(var(--motion-fast)*var(--anim-i,0))}
+@keyframes dayboard-word-in{to{transform:none}}
+@keyframes dayboard-float{50%{transform:translateY(calc(var(--anim-float)*-1))}}
+@keyframes dayboard-hero-shift{50%{background-position:100% 50%}}
+@keyframes dayboard-marquee{to{transform:translateX(-50%)}}
+.home-heading h1,main h1:first-of-type{background:linear-gradient(100deg,var(--ink) 20%,var(--accent) 45%,var(--sky) 60%,var(--ink) 85%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:var(--brand-clear);animation:dayboard-hero-shift var(--anim-hero-duration) var(--ease-in-out) infinite}
+.brand-mark,.site-logo,.nav-logo{animation:dayboard-float var(--anim-float-duration) var(--ease-in-out) infinite}
+button{position:relative;overflow:hidden}
+button::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,var(--brand-clear) 35%,color-mix(in srgb,var(--paper) calc(var(--anim-shine-opacity)*100%),var(--brand-clear)) 50%,var(--brand-clear) 65%);transform:translateX(-120%);transition:transform var(--motion-page) var(--ease-out);pointer-events:none}
+@media(hover:hover) and (pointer:fine){
+  button:hover::after{transform:translateX(120%)}
+  .dashboard-card,.service-card,.club-card,.card,.panel,.tile{transform-style:preserve-3d;will-change:transform}
+  .anim-tilt{transform:perspective(var(--anim-perspective)) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateY(var(--hover-lift))}
+  .nav-links a,.dayboard-quick-nav a{position:relative}
+  .nav-links a::after,.dayboard-quick-nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--anim-progress-height);border-radius:var(--radius-pill);background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform var(--motion-base) var(--ease-out)}
+  .nav-links a:hover::after,.nav-links a[aria-current="page"]::after,.dayboard-quick-nav a:hover::after,.dayboard-quick-nav a[aria-current="page"]::after{transform:scaleX(1)}
+}
+.anim-marquee{display:flex;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,var(--brand-clear),var(--ink) 8%,var(--ink) 92%,var(--brand-clear));mask-image:linear-gradient(90deg,var(--brand-clear),var(--ink) 8%,var(--ink) 92%,var(--brand-clear))}
+.anim-marquee-track{display:flex;flex:none;animation:dayboard-marquee var(--anim-marquee-duration) linear infinite}
+html[data-motion="off"] .anim-progress,html[data-motion="off"] .anim-cursor{display:none}
+html[data-motion="off"] .anim-reveal{opacity:1;transform:none;filter:none}
+html[data-motion="off"] .anim-word>span,html[data-motion="off"] .home-heading h1,html[data-motion="off"] main h1:first-of-type,html[data-motion="off"] .brand-mark,html[data-motion="off"] .anim-marquee-track{animation:none}
+html[data-motion="off"] .home-heading h1,html[data-motion="off"] main h1:first-of-type{color:var(--ink);background:none}
+@media(prefers-reduced-motion:reduce){.anim-progress,.anim-cursor{display:none}.anim-reveal{opacity:1;transform:none;filter:none;transition:none}.anim-word>span,.home-heading h1,main h1:first-of-type,.brand-mark,.anim-marquee-track{animation:none}.home-heading h1,main h1:first-of-type{color:var(--ink);background:none}button::after{display:none}}
+@media(max-width:700px){.anim-cursor{display:none}.anim-reveal{--anim-reveal-shift:12px}}
