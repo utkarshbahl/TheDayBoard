@@ -1819,7 +1819,7 @@ html body .split-card .split-balance-row,html body .split-card .split-expense-ro
 
 /* Campus menu: fixed overlay bubble below the sticky top bar, above all
    page content at any scroll position (never opens off-screen at top) */
-html body .campus-menu-bubble{position:fixed;z-index:var(--z-dropdown);top:var(--menu-bubble-top);left:var(--menu-bubble-inset);right:var(--menu-bubble-inset);width:auto;max-width:var(--container);max-height:var(--menu-bubble-max-height);margin-inline:auto;padding:0;overflow-y:auto;overscroll-behavior:contain}
+html body .campus-menu-bubble{position:fixed!important;z-index:var(--z-modal);top:var(--menu-bubble-top);left:var(--menu-bubble-inset);right:var(--menu-bubble-inset);width:auto;max-width:var(--container);max-height:var(--menu-bubble-max-height);margin-inline:auto;padding:0;overflow-y:auto;overscroll-behavior:contain}
 .campus-menu-bubble[hidden]{display:none}
 html body .campus-dropdown.in-flow{position:static;width:100%;max-height:none;overflow:visible;
  display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);padding:calc(var(--size-14) * var(--spacing-scale));
@@ -2238,7 +2238,7 @@ blockquote{hanging-punctuation:first last}
 small,.text-xs{font-weight:var(--weight-medium)}
 
 /* Curved nav chrome (v751); page edges stay square full-bleed */
-html body .nav,html body .dayboard-quick-nav,html body .dayboard-rail,html body .dayboard-dock{border-radius:var(--radius-xl)!important}
+html body .nav,html body .dayboard-quick-nav,html body .dayboard-rail,html body .dayboard-dock{border-radius:var(--radius-nav)!important}
 html body .campus-trigger,html body .campus-dropdown{border-radius:var(--md-radius-medium)!important}
 html body .brand-mark{border-radius:var(--radius-brand)!important;overflow:hidden}
 html body .brand-mark,html body .site-logo,html body .nav-logo{border-radius:var(--radius-brand)}
@@ -2318,7 +2318,7 @@ html.nav-scrolled body .nav{transform:scale(var(--nav-shrink-scale));transform-o
 .nav-shortcut-pop{position:fixed;z-index:var(--z-dropdown);display:flex;gap:var(--space-2);padding:var(--space-2);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-pill);background:var(--glass-overlay-fill);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur-overlay);-webkit-backdrop-filter:var(--glass-blur-overlay);animation:nav-menu-grow var(--motion-page) var(--ease-elastic) both}
 .nav-shortcut-pop a,.nav-shortcut-pop button{padding:var(--space-2) var(--space-3);border:0;border-radius:var(--radius-pill);background:var(--brand-clear);color:var(--ink);font:inherit;font-weight:var(--weight-bold);text-decoration:none;cursor:pointer}
 @media(max-width:900px){
-  html body .dayboard-quick-nav{border-radius:var(--radius-pill)!important;transform:translateX(-50%) translateY(calc(var(--nav-dock-lift)*-1))}
+  html body .dayboard-quick-nav{border-radius:var(--radius-nav)!important;transform:translateX(-50%) translateY(calc(var(--nav-dock-lift)*-1))}
   .nav-search-dock{display:flex;flex:1 1 0;min-width:0;min-height:var(--size-56);flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--size-2)*var(--spacing-scale));padding:var(--space-1);border:0;border-radius:var(--radius-pill);background:var(--brand-clear);color:var(--muted);font:inherit;font-size:var(--text-9);font-weight:var(--weight-extrabold);cursor:pointer}
   .nav-search-dock svg{width:var(--size-20);height:var(--size-20);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
   .campus-menu-bubble:not([hidden]){position:fixed;z-index:var(--z-dropdown)}

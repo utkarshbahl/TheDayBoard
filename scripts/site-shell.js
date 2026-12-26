@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261226-fix796" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix796" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix796" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix797" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix797" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix797" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -23,8 +23,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix796";
-  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix796"; // mirrors SITE_CONFIG.logoLight
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix797";
+  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix797"; // mirrors SITE_CONFIG.logoLight
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -155,7 +155,7 @@
         jamPreload =
           `<link rel="preconnect" href="https://www.youtube.com">` +
           `<link rel="preconnect" href="https://i.ytimg.com">` +
-          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix796">` +
+          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix797">` +
           `<script async src="https://www.youtube.com/iframe_api"><\/script>`;
       }
     } catch {}
@@ -186,11 +186,11 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix796">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix796">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix796">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix796">` +
-        `<script defer src="scripts/animations.js?v=20261226-fix796"><\/script>` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix797">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix797">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix797">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix797">` +
+        `<script defer src="scripts/animations.js?v=20261226-fix797"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -448,6 +448,7 @@
     const menu = document.querySelector(".campus-menu");
     const bubble = document.querySelector(".campus-menu-bubble");
     if (menu && bubble) {
+      document.body.append(bubble);
       menu.addEventListener("toggle", () => { bubble.hidden = !menu.open; });
       bubble.addEventListener("click", (e) => { if (e.target.closest("a")) menu.open = false; });
     }

@@ -266,7 +266,8 @@ dialog.photo-viewer:not([open]){display:none!important;pointer-events:none!impor
 .dayboard-loader-word{
   display: flex;
   align-items: center;
-  font: var(--weight-extrabold) var(--text-fluid-32-9-5vw-78)/var(--leading-1) var(--font-display);
+  font: var(--weight-extrabold) var(--loader-word-size)/var(--leading-1) var(--font-display);
+  -webkit-text-stroke: var(--loader-word-stroke) currentColor;
   letter-spacing: var(--tracking-n0-065em);
   white-space: nowrap;
 }
