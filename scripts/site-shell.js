@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261226-greeting774" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261226-greeting774" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261226-greeting774" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261226-home780" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261226-home780" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261226-home780" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -186,11 +186,11 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-font779">` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-home780">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261225-revert732">` +
         `<link rel="stylesheet" href="styles/nav-rail.css?v=20261225-revert732">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261226-font779">` +
-        `<script defer src="scripts/animations.js?v=20261226-font779"><\/script>` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261226-home780">` +
+        `<script defer src="scripts/animations.js?v=20261226-home780"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -424,32 +424,44 @@
       return;
     }
     const isAdmin = variant === "admin";
-    const navClass = variant === "service" ? "nav wrap service-nav" : "nav wrap";
-    document.write(
-      `<nav class="${navClass}"><div class="nav-start">` +
-        `<a class="mobile-home-link" href="/" aria-label="Home" title="Home">` +
-        `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"></path></svg></a>` +
+    if (isAdmin) {
+      document.write(
+        `<nav class="nav wrap"><div class="nav-start">` +
         `<a class="brand brand-desktop" href="/" aria-label="${SITE_NAME} home"><img class="brand-mark" src="${ICON}" alt="" width="512" height="512" fetchpriority="high" decoding="async"></a>` +
-        `<details class="campus-menu"><summary class="campus-trigger">` +
-        `<img class="brand-mark" src="${ICON}" alt="${SITE_NAME}" width="512" height="512" fetchpriority="high" decoding="async">` +
-        `<span class="campus-chevron" aria-hidden="true"></span></summary></details>` +
         `<div class="nav-links" aria-label="Navigation"></div></div>` +
-        `<div class="nav-actions">${themeToggle(isAdmin ? 'id="adminThemeToggle" ' : "")}</div></nav>` +
-        `<div class="campus-menu-bubble wrap" hidden>` +
-        `<nav class="campus-dropdown in-flow" aria-label="${isAdmin ? "Admin navigation" : "Navigation"}">` +
-        `<span class="campus-dropdown-label">${isAdmin ? "Shortcuts" : "Menu"}</span></nav></div>`,
+        `<div class="nav-actions">${themeToggle('id="adminThemeToggle" ')}</div></nav>` +
+        `<div class="campus-menu-bubble wrap" hidden><nav class="campus-dropdown in-flow" aria-label="Admin navigation"><span class="campus-dropdown-label">Shortcuts</span></nav></div>`,
+      );
+      return;
+    }
+    const here = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
+    const isHome = here === "/";
+    document.body.classList.toggle("is-home", isHome);
+    const link = (path, label) => `<a class="sidebar-link" href="${path}"${path === here ? ' aria-current="page"' : ""}>${label}</a>`;
+    const group = (label, items) => `<p class="sidebar-group">${label}</p>` + items.map(([a,b]) => link(a,b)).join("");
+    document.write(
+      `<button class="sidebar-menu-button" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="siteSidebar">Menu</button>` +
+      `<nav class="site-sidebar" id="siteSidebar" aria-label="Navigation">` +
+      `<a class="sidebar-brand" href="/" aria-label="${SITE_NAME} home"><img class="brand-mark" src="${ICON}" alt="" width="512" height="512" fetchpriority="high" decoding="async"><span>${SITE_NAME}</span></a>` +
+      link("/", "Today") +
+      group("Daily", [["/laundry","Laundry"],["/mess-menu","Mess"],["/bus-timings","Bus"]]) +
+      group("Campus", [["/curriculum","Academics"],["/placements","Placements"],["/clubs","Clubs"],["/dates","Dates"],["/lost-found","Lost & Found"],["/split","Split"],["/about","About"]]) +
+      (isHome ? "" : group("Social", [["/people","People"],["/coding-leaderboard","Coding"],["/listen","Jam"],["/games","Games"]])) +
+      `<div class="sidebar-bottom"><div class="nav-actions">${themeToggle()}</div>` +
+      `<a class="sidebar-profile sign-in-link" href="/signin"><span class="sidebar-avatar" aria-hidden="true"></span><span>Profile</span></a></div></nav>`,
     );
+    const menuButton = document.querySelector(".sidebar-menu-button");
+    const sidebar = document.querySelector(".site-sidebar");
+    const closeSidebar = () => { document.body.classList.remove("sidebar-open"); menuButton?.setAttribute("aria-expanded","false"); };
+    menuButton?.addEventListener("click", () => {
+      const open = document.body.classList.toggle("sidebar-open");
+      menuButton.setAttribute("aria-expanded", String(open));
+    });
+    sidebar?.addEventListener("click", (e) => { if (e.target.closest("a")) closeSidebar(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSidebar(); });
   };
 
   if (shell === "head") { installInteractionGuard(); writeHead(); }
   else if (shell === "loader") writeLoader();
-  else if (shell === "nav") {
-    writeNav();
-    const menu = document.querySelector(".campus-menu");
-    const bubble = document.querySelector(".campus-menu-bubble");
-    if (menu && bubble) {
-      menu.addEventListener("toggle", () => { bubble.hidden = !menu.open; });
-      bubble.addEventListener("click", (e) => { if (e.target.closest("a")) menu.open = false; });
-    }
-  }
+  else if (shell === "nav") writeNav();
 })();

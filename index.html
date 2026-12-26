@@ -5,34 +5,35 @@
   <title>TheDayBoard — Student Tools</title>
   <meta name="description" content="TheDayBoard for students: laundry token, mess menu, bus timings, academics, clubs, Jam and more — everything on campus, right now.">
   <link rel="canonical" href="https://www.thedayboard.me/"><meta property="og:locale" content="en_IN"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="TheDayBoard — Student Tools"><meta property="og:description" content="TheDayBoard for students: laundry token, mess menu, bus timings, academics, clubs, Jam and more — everything on campus, right now."><meta property="og:url" content="https://www.thedayboard.me/"><meta property="og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261225-revert732"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="TheDayBoard logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="TheDayBoard — Student Tools"><meta name="twitter:description" content="TheDayBoard for students: laundry token, mess menu, bus timings, academics, clubs, Jam and more — everything on campus, right now."><meta name="twitter:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261225-revert732"><meta name="twitter:image:alt" content="TheDayBoard logo">
-  <script src="scripts/site-shell.js?v=20261226-font779" data-shell="head"></script>
+  <script src="scripts/site-shell.js?v=20261226-home780" data-shell="head"></script>
   
   
 
-  <link rel="stylesheet" href="styles/home.css?v=20261226-font779">  <link rel="stylesheet" href="styles/offline-prompt.css?v=20261225-revert732">
+  <link rel="stylesheet" href="styles/home.css?v=20261226-home780">  <link rel="stylesheet" href="styles/offline-prompt.css?v=20261225-revert732">
   <script defer src="scripts/offline-prompt.js?v=20261226-swupdate749"></script>
   
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TheDayBoard","url":"https://www.thedayboard.me/","description":"TheDayBoard for students: laundry token, mess menu, bus timings, academics, clubs, Jam and more.","publisher":{"@type":"Organization","name":"TheDayBoard","url":"https://www.thedayboard.me/","logo":"https://www.thedayboard.me/api/app-icon?size=512&v=20261225-revert732"}}</script></head>
-<body><script src="scripts/site-shell.js?v=20261226-font779" data-shell="loader"></script><main>
-  <script src="scripts/site-shell.js?v=20261226-font779" data-shell="nav"></script>
-  <section class="home-page wrap">
+<body><script src="scripts/site-shell.js?v=20261226-home780" data-shell="loader"></script><main>
+  <script src="scripts/site-shell.js?v=20261226-home780" data-shell="nav"></script>
+  <section class="home-page">
     <header class="home-heading">
-      <div>
-        <p class="section-kicker">CAMPUS DAYBOARD</p>
-        <h1>Hi, <span data-user-name>there</span>.</h1>
-        <p class="home-subtitle">Everything on campus, right now.</p><div class="home-meta-line"><div class="weather-bubble" id="weatherBubble" role="status" aria-live="polite" aria-label="Weather on campus Jamdoli Jaipur"><span class="weather-icon" id="weatherIcon" aria-hidden="true">◌</span><span class="weather-copy"><strong id="weatherTemp">--°</strong><small id="weatherDetail"></small></span></div><p class="dashboard-status" id="dashboardStatus" role="status" aria-live="polite"></p></div>
+      <div class="home-greeting"><h1>Hi, <span data-user-name>there</span>.</h1><p class="home-subtitle">Everything on campus, right now.</p><p class="home-phone-weather" id="homePhoneWeather"></p></div>
+      <div class="home-actions home-meta-line">
+        <div class="weather-bubble home-pill" id="weatherBubble" role="status" aria-live="polite"><span class="weather-copy"><strong id="weatherTemp">Checking…</strong><small id="weatherDetail"></small></span></div>
       </div>
     </header>
-    <section class="campus-dashboard" id="campusDashboard" aria-labelledby="dashboardTitle" aria-busy="true">
-      <h2 id="dashboardTitle" class="visually-hidden">Today on campus</h2>
-      <div class="dashboard-grid">
-        <a class="dashboard-card" data-feature="laundry" href="/laundry"><span class="dashboard-label"><span class="dashboard-dot dot-laundry" aria-hidden="true"></span>Laundry token</span><strong id="dashboardToken">Checking...</strong><span class="dashboard-detail" id="dashboardLaundryDetail">Loading live status</span></a>
-        <a class="dashboard-card" data-feature="mess" href="/mess-menu"><span class="dashboard-label"><span class="dashboard-dot dot-meal" aria-hidden="true"></span><span id="dashboardMealLabel">Next meal</span></span><strong id="dashboardMeal">Checking...</strong><span class="dashboard-detail" id="dashboardMealDetail">Loading today's meal</span></a>
-        <a class="dashboard-card" data-feature="bus" href="/bus-timings"><span class="dashboard-label"><span class="dashboard-dot dot-bus" aria-hidden="true"></span>Next bus</span><strong id="dashboardBus">Checking...</strong><span class="dashboard-detail" id="dashboardBusDetail">Loading departures</span></a>
+    <p class="dashboard-status" id="dashboardStatus" role="status" aria-live="polite"></p>
+    <section class="campus-dashboard" id="campusDashboard" aria-label="Today on campus" aria-busy="true">
+      <a class="meal-card" data-feature="mess" href="/mess-menu"><span class="dashboard-label meal-label">● <span id="dashboardMealLabel">NEXT MEAL</span></span><strong id="dashboardMeal">Checking…</strong><span class="meal-time" id="dashboardMealTime"></span><span class="dashboard-detail" id="dashboardMealDetail">Checking…</span><span class="meal-button">See full menu →</span></a>
+      <div class="home-side-cards">
+        <a class="dashboard-card" data-feature="laundry" href="/laundry"><span class="dashboard-label"><span class="dashboard-dot dot-laundry" aria-hidden="true"></span>LAUNDRY TOKEN</span><strong id="dashboardToken">Checking…</strong><span class="dashboard-detail" id="dashboardLaundryDetail">Checking…</span></a>
+        <a class="dashboard-card" data-feature="bus" href="/bus-timings"><span class="dashboard-label"><span class="dashboard-dot dot-bus" aria-hidden="true"></span>NEXT BUS</span><strong id="dashboardBus">Checking…</strong><span class="dashboard-detail" id="dashboardBusDetail">Checking…</span></a>
       </div>
-      </section>
-    <section class="quick-access" id="quickAccess" hidden><div class="quick-access-heading"><p class="section-kicker">YOUR SHORTCUTS</p><button type="button" id="clearQuickAccess">Clear all</button></div><div class="quick-access-grid" id="quickAccessGrid"></div></section><nav class="service-grid" aria-label="Pages"></nav>
+    </section>
+    <section class="hang-out" aria-labelledby="hangTitle"><h2 id="hangTitle">Hang out</h2><div class="hang-grid"><a class="hang-tile" href="/people"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg><span><strong>People & Messages</strong><small>Find people, message privately and call.</small></span></a><a class="hang-tile" href="/coding-leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8 4 12l4 4m8-8 4 4-4 4m-3-10-2 12"/></svg><span><strong>Coding Leaderboard</strong><small>Compare campus coding progress.</small></span></a><a class="hang-tile" href="/listen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg><span><strong>Jam</strong><small>Listen together in synced rooms with lyrics.</small></span></a><a class="hang-tile" href="/games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.2 2L15 15H9l-1.8 2A3 3 0 0 1 2 15v-2a4 4 0 0 1 4-4ZM7 12h4M9 10v4M16 11h.01M18.5 13.5h.01"/></svg><span><strong>Games</strong><small>Take a break between classes.</small></span></a></div></section>
+    <section class="home-campus" aria-labelledby="campusTitle"><h2 id="campusTitle">Campus</h2><div class="campus-grid"><a href="/curriculum">Academics</a><a href="/placements">Placements</a><a href="/clubs">Clubs</a><a href="/dates">Dates</a><a href="/lost-found">Lost & Found</a><a href="/games">Games</a><a href="/coding-leaderboard">Coding Leaderboard</a><a href="/about">About</a><a href="/split">Split</a></div></section>
   </section>
-</main><footer class="wrap site-footer-update" data-site-footer></footer><script type="module" src="scripts/home-dashboard.js?v=20261225-revert732"></script><script type="module" src="scripts/home-search.js?v=20261226-greeting774"></script><script type="module" src="scripts/nav.js?v=20261226-greeting774"></script>
+  <nav class="home-bottom-bar" aria-label="Primary"><a href="/" aria-current="page">Today</a><a href="/people">Chat</a><a href="/listen">Jam</a><a href="/profile">Profile</a></nav>
+</main><footer class="wrap site-footer-update" data-site-footer></footer><script type="module" src="scripts/home-dashboard.js?v=20261226-home780"></script><script type="module" src="scripts/home-search.js?v=20261226-home780"></script><script type="module" src="scripts/nav.js?v=20261226-home780"></script>
 </body>
 </html>

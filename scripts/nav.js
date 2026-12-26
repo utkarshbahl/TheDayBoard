@@ -12,7 +12,7 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261226-greeting774";
+} from "./profile-utils.js?v=20261226-home780";
 import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261225-revert732";
 import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
 import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261225-revert732";
@@ -50,7 +50,7 @@ try {
         img.src = cachedProfile.avatar_url;
         img.alt = "";
         avatar.append(img);
-        link.replaceChildren(avatar);
+        link.replaceChildren(avatar, ...(link.classList.contains("sidebar-profile") ? [Object.assign(document.createElement("span"), { textContent: "Profile" })] : []));
       });
     }
   }
@@ -137,7 +137,9 @@ const updateSignInState = (session, profile = null) => {
   document.querySelectorAll(".sign-in-link").forEach((link) => {
     if (!session) {
       link.setAttribute("href", "/signin");
-      link.textContent = "Sign in";
+      if (link.classList.contains("sidebar-profile")) {
+        link.replaceChildren(Object.assign(document.createElement("span"), { className: "sidebar-avatar" }), Object.assign(document.createElement("span"), { textContent: "Profile" }));
+      } else link.textContent = "Sign in";
       link.setAttribute("aria-label", "Sign in");
       link.classList.remove("is-signed-in");
       link.removeAttribute("title");
@@ -171,6 +173,7 @@ const updateSignInState = (session, profile = null) => {
     }
 
     link.append(avatar);
+    if (link.classList.contains("sidebar-profile")) link.append(Object.assign(document.createElement("span"), { textContent: "Profile" }));
     const titleLabel = username ? `${labelText} (@${username})` : email;
     link.setAttribute("aria-label", `Profile for ${titleLabel}`);
     link.title = `Edit profile (${titleLabel})`;
@@ -282,6 +285,8 @@ const cachedNavOrder = normalizeNavigationOrder(readLocalSetting(NAV_ORDER_CACHE
 if (cachedNavOrder) applyNavigationOrder(cachedNavOrder);
 
 const themeToggle = document.querySelector(".theme-toggle");
+const themeHost = document.querySelector(".home-actions, .profile-device-actions");
+if (themeToggle && themeHost) themeHost.append(themeToggle);
 const themeLabel = themeToggle?.querySelector("[data-theme-toggle-label]");
 const applyTheme = (theme) => {
   const dusk = theme === "dusk";

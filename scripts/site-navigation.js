@@ -118,6 +118,7 @@ function installQuickNavigation() {
 }
 
 function installHeaderActions() {
+  if (document.querySelector(".site-sidebar")) return;
   const actions = document.querySelector(".nav-actions");
   if (!actions) return;
   const entries = isAdmin ? ADMIN_ACTIONS : HEADER_ACTIONS;

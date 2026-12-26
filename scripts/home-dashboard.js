@@ -20,8 +20,8 @@ if (dashboard) {
 
   function showUnavailable(title, detail) {
     if (!title || !detail) return;
-    title.textContent = "Unavailable";
-    detail.textContent = navigator.onLine ? "Open this page to check again." : "Connect to refresh live status.";
+    title.textContent = "Not available right now"; title.closest(".dashboard-card")?.classList.add("is-unavailable");
+    detail.textContent = "";
   }
 
 
@@ -69,12 +69,9 @@ if (dashboard) {
     const meal = data.meals.find((item) => item.name === mealTime.name);
     if (!meal) throw new Error(`Menu details for ${mealTime.name} are unavailable.`);
     mealLabel.textContent = isCurrent ? "NOW SERVING" : "NEXT MEAL";
-    mealTarget.textContent = isCurrent ? `${meal.name} · now` : `${meal.name} ${formatDuration(waitMinutes)}`;
-    mealDetail.textContent = [
-      formatTime(mealTime.start),
-      meal.shared,
-      meal.dailyItems[menuDay],
-    ].filter(Boolean).join(" · ");
+    mealTarget.textContent = meal.name;
+    const mealTimeEl = byId("dashboardMealTime"); if (mealTimeEl) mealTimeEl.textContent = formatTime(mealTime.start);
+    mealDetail.textContent = [meal.dailyItems[menuDay], meal.shared].filter(Boolean).join(" · ");
   }
 
   // Live audit (v400): cards re-render on a central tick so the
@@ -143,8 +140,8 @@ if (dashboard) {
     }
     if (!next) throw new Error("No upcoming bus departure was found.");
     const minutes = Math.ceil((next.departure.getTime() - now.getTime()) / 60000);
-    busTarget.textContent = minutes < 1 ? "Leaving now" : formatDuration(minutes);
-    busDetail.textContent = `To ${next.to} \u00b7 ${formatTime(next.time)}`;
+    busTarget.textContent = minutes < 1 ? "Leaving now" : formatDuration(minutes).replace(/^in /, "");
+    busDetail.textContent = `${next.to} \u00b7 ${formatTime(next.time)}`;
   }
 
   function loadBus() {
@@ -327,12 +324,14 @@ if (dashboard) {
     95: ["↯", "Thunderstorm"], 96: ["↯", "Thunderstorm"], 99: ["↯", "Thunderstorm"],
   };
   function renderWeather(data, saved = false) {
-    if (!byId("weatherIcon")) return;
-    const [icon, label] = WEATHER_CONDITIONS[data.code] ?? ["◌", "Weather"];
-    byId("weatherIcon").textContent = icon;
+    if (!byId("weatherTemp")) return;
+    const [, label] = WEATHER_CONDITIONS[data.code] ?? ["◌", "Weather"];
+    
     byId("weatherTemp").textContent = `${Math.round(data.temp)}°C`;
-    byId("weatherDetail").textContent =
-      `${label} · feels ${Math.round(data.feels)}° · ${Math.round(data.humidity)}% · ${Math.round(data.wind)} km/h${saved ? " · saved" : ""}`;
+    byId("weatherDetail").textContent = `${label} · feels ${Math.round(data.feels)}°`;
+    const phoneWeather = byId("homePhoneWeather");
+    if (phoneWeather) phoneWeather.innerHTML = "";
+    if (phoneWeather) { const t=document.createElement("strong"); t.textContent=`${Math.round(data.temp)}°C`; phoneWeather.append(t, document.createTextNode(` · ${label} · feels ${Math.round(data.feels)}°`)); }
   }
   let weatherInFlight = null;
   function loadWeather() {
@@ -341,7 +340,7 @@ if (dashboard) {
     return weatherInFlight;
   }
   async function loadWeatherNow() {
-    if (!byId("weatherIcon")) return;
+    if (!byId("weatherTemp")) return;
     let cached = null;
     try { cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.weather) || "null"); } catch {}
     if (cached?.data) renderWeather(cached.data, Date.now() - cached.at > WEATHER.cacheMs);
@@ -366,9 +365,9 @@ if (dashboard) {
     } catch (error) {
       console.warn("Campus weather could not be loaded.", error);
       if (!cached?.data) {
-        byId("weatherIcon").textContent = "◌";
-        byId("weatherTemp").textContent = "--°";
-        byId("weatherDetail").textContent = "Weather unavailable";
+        
+        byId("weatherTemp").textContent = "";
+        byId("weatherDetail").textContent = "Not available right now";
       }
     }
   }
