@@ -847,7 +847,7 @@ if (list) {
   const loadConversationsOnce = async (refreshThread = true) => {
     const { data, error } = await fetchAllRows((from, to) => supabase.rpc(RPCS.listDirectConversations).range(from, to));
     if (error) { status.textContent = `Messages are unavailable: ${error.message}`; return; }
-    conversations = data ?? [];
+    conversations = (data ?? []).filter((c) => c.kind !== "group"); /* group chats removed v756, data kept */
     const [preferenceResult] = await Promise.all([
       fetchAllRows((from, to) => supabase.from(TABLES.directConversationPreferences).select("conversation_id,is_archived,is_muted").eq("user_id", session.user.id).range(from, to)),
     ]);
@@ -2222,7 +2222,7 @@ if (list) {
       threadSearch: messageSettings.private_message_thread_search_enabled !== "false",
       starred: messageSettings.private_message_starred_enabled !== "false",
       forward: messageSettings.private_message_forward_enabled !== "false",
-      groups: messageSettings.private_message_groups_enabled !== "false",
+      groups: false, /* group chats removed v756 */
       drafts: messageSettings.private_message_drafts_enabled !== "false",
       jamInChat: messageSettings.jam_in_chat_enabled !== "false"
         && messageSettings.private_messages_enabled !== "false",

@@ -3556,7 +3556,6 @@ function createSettingsPanel() {
           <label class="settings-toggle-card"><input id="messageForwardEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageForwardEnabledSetting">${MESSAGES.forward.labels.adminToggle}</button><span><strong>${MESSAGES.forward.labels.adminTitle}</strong><small>${MESSAGES.forward.labels.adminDetail}</small></span></label>
           <div id="messageStarredStats" class="admin-span-all"></div>
           <div id="messageForwardStats" class="admin-span-all"></div>
-          <label class="settings-toggle-card"><input id="messageGroupsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageGroupsEnabledSetting">${MESSAGES.groups.labels.adminToggle}</button><span><strong>${MESSAGES.groups.labels.adminTitle}</strong><small>${MESSAGES.groups.labels.adminDetail}</small></span></label>
           <div id="messageGroupStats" class="admin-span-all"></div>
           <label class="settings-toggle-card"><input id="messageDraftsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageDraftsEnabledSetting">${MESSAGES.drafts.labels.adminToggle}</button><span><strong>${MESSAGES.drafts.labels.adminTitle}</strong><small>${MESSAGES.drafts.labels.adminDetail}</small></span></label>
           <div id="messageDraftStats" class="admin-span-all"></div>
@@ -3855,7 +3854,6 @@ function loadMessageSettingStats() {
       [RPCS.adminMessageStarredStats, "messageStarredStats", MESSAGES.starred.adminStats],
       [RPCS.adminMessageForwardStats, "messageForwardStats", MESSAGES.forward.adminStats],
       [RPCS.adminMessageDraftStats, "messageDraftStats", MESSAGES.drafts.adminStats],
-      [RPCS.adminMessageGroupStats, "messageGroupStats", MESSAGES.groups.adminStats],
     ];
     const results = await Promise.all(jobs.map(([rpc]) => supabase.rpc(rpc)));
     jobs.forEach(([, hostId, adminStats], index) => {
@@ -3907,7 +3905,6 @@ async function loadSettings() {
       SITE_SETTING_KEYS.privateMessageThreadSearchEnabled,
       SITE_SETTING_KEYS.privateMessageStarredEnabled,
       SITE_SETTING_KEYS.privateMessageForwardEnabled,
-      SITE_SETTING_KEYS.privateMessageGroupsEnabled,
       SITE_SETTING_KEYS.pushNotificationsEnabled,
       SITE_SETTING_KEYS.announcementText,
       SITE_SETTING_KEYS.announcementVisible,
@@ -3947,7 +3944,6 @@ async function loadSettings() {
   byId("messageThreadSearchEnabledSetting").checked = values.private_message_thread_search_enabled !== "false";
   byId("messageStarredEnabledSetting").checked = values.private_message_starred_enabled !== "false";
   byId("messageForwardEnabledSetting").checked = values.private_message_forward_enabled !== "false";
-  byId("messageGroupsEnabledSetting").checked = values.private_message_groups_enabled !== "false";
   byId("messageDraftsEnabledSetting").checked = values.private_message_drafts_enabled !== "false";
   byId("pushNotificationsEnabledSetting").checked = values.push_notifications_enabled !== "false";
   byId("androidApkUrlSetting").value = values.android_apk_url || "";
@@ -4025,7 +4021,6 @@ async function saveSettings(event) {
     { key: SITE_SETTING_KEYS.privateMessageThreadSearchEnabled, value: String(byId("messageThreadSearchEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageStarredEnabled, value: String(byId("messageStarredEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageForwardEnabled, value: String(byId("messageForwardEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.privateMessageGroupsEnabled, value: String(byId("messageGroupsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageDraftsEnabled, value: String(byId("messageDraftsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.pushNotificationsEnabled, value: String(byId("pushNotificationsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.androidApkUrl, value: byId("androidApkUrlSetting").value.trim() },
