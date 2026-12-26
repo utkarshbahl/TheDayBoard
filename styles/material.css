@@ -2145,3 +2145,15 @@ html body .hub-card:hover,html body .hub-card:focus-visible{box-shadow:var(--gla
 /* Light mode: select chevron + photo-viewer edge stay visible (v377). */
 html:not([data-theme="dusk"]) body select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23111316' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),var(--glass-fill)!important}
 html:not([data-theme="dusk"]) .photo-viewer button{border-color:color-mix(in srgb,var(--brand-paper) 45%,var(--brand-clear))}
+
+/* Design polish: gentle reveal + hover, all via central motion tokens (Motion off zeroes them) */
+main>*{animation:dayboard-page-in var(--motion-page) var(--ease-out) both}
+main>*:nth-child(2){animation-delay:calc(var(--motion-fast)*.5)}
+main>*:nth-child(3){animation-delay:var(--motion-fast)}
+main>*:nth-child(4){animation-delay:calc(var(--motion-fast)*1.5)}
+@media(hover:hover) and (pointer:fine){
+  .card,.panel,.tile{transition:transform var(--motion-base) var(--ease-out)}
+  .card:hover,.panel:hover,.tile:hover{transform:translateY(var(--hover-lift))}
+  a:hover{opacity:var(--hover-opacity)}
+}
+:focus-visible{outline:var(--size-2) solid var(--accent);outline-offset:var(--size-2)}

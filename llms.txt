@@ -1,0 +1,20 @@
+# TheDayBoard
+
+> Student tools for campus life: laundry token status, mess menu, bus timings, academics, dates, clubs, placements, lost and found, coding leaderboard, games, Jam group listening, people and messages, and split expenses.
+
+## Pages
+- [Home](https://www.thedayboard.me/): Today's laundry, mess and next bus at a glance.
+- [Laundry](https://www.thedayboard.me/laundry): Live laundry token status.
+- [Mess menu](https://www.thedayboard.me/mess-menu): Today's mess menu and meal timings.
+- [Bus timings](https://www.thedayboard.me/bus-timings): Bus schedule and live sharing.
+- [Academics](https://www.thedayboard.me/curriculum): Courses and study material.
+- [Dates](https://www.thedayboard.me/dates): Important academic dates.
+- [Clubs](https://www.thedayboard.me/clubs): Campus clubs.
+- [Placements](https://www.thedayboard.me/placements): Placement updates.
+- [Lost & Found](https://www.thedayboard.me/lost-found): Lost and found listings.
+- [Coding](https://www.thedayboard.me/coding-leaderboard): Coding leaderboard.
+- [Games](https://www.thedayboard.me/games): Quick games to play with friends.
+- [Jam](https://www.thedayboard.me/listen): Listen to music together in a room.
+- [People](https://www.thedayboard.me/people): Find people and message them.
+- [Split](https://www.thedayboard.me/split): Split expenses with friends.
+- [About](https://www.thedayboard.me/about): What TheDayBoard offers and how to get the app.
