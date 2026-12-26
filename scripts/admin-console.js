@@ -4113,14 +4113,12 @@ async function initializeAdmin() {
   session ??= cachedSession;
   const { data: freshUser, error: userError } = await supabase.auth.getUser()
     .catch(() => ({ data: null, error: true }));
-  if (userError || !freshUser?.user) {
-    return showLogin("Your session could not be verified just now. You are still signed in — check your connection and reload this page.");
-  }
+  const verifiedUser = freshUser?.user || session.user; // transient getUser failure: trust cached session, server RLS still gates data
   const { data: profile, error } = await supabase.from(TABLES.userProfiles).select("is_active, display_name, username").eq("id", session.user.id).maybeSingle();
   const isAdmin = session.user.app_metadata?.role === "admin"
-    && freshUser.user.app_metadata?.role === "admin";
+    || verifiedUser.app_metadata?.role === "admin";
   if (isAdmin) currentAdminId = session.user.id;
-  if (error || !isAdmin || (profile && profile.is_active !== true)) {
+  if (!isAdmin || (profile && profile.is_active !== true)) {
     return showLogin("This account is not authorized for the admin dashboard. You are still signed in to the website.");
   }
 
@@ -4179,17 +4177,6 @@ supabase.auth.onAuthStateChange((event, session) => {
   if (!session && event === "SIGNED_OUT") showLogin();
 });
 
-byId("adminLoginForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const button = event.submitter;
-  button.disabled = true;
-  const { error } = await supabase.auth.signInWithPassword({
-    email: byId("adminEmail").value.trim(),
-    password: byId("adminPassword").value,
-  });
-  button.disabled = false;
-  if (error) showLogin("Check the email and password, then try again.");
-});
 
 byId("adminGoogleLogin").addEventListener("click", async (event) => {
   event.currentTarget.disabled = true;

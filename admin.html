@@ -21,15 +21,12 @@
 
 
   <main class="admin-main wrap">
-    <section class="admin-login" id="adminLogin">
+    <section class="admin-login hidden" id="adminLogin">
       <p class="section-kicker">ADMIN CONSOLE</p>
       <h1>Control center</h1>
-      <p class="admin-help">Sign in with an account that has the <code>admin</code> role to manage site content, user profiles, visibility, and live services.</p>
+      <p class="admin-help">Continue with Google using an account that has the <code>admin</code> role to manage site content, user profiles, visibility, and live services.</p>
       <form onsubmit="return false" id="adminLoginForm">
-        <label>Email<input id="adminEmail" type="email" autocomplete="username" required></label>
-        <label>Password<input id="adminPassword" type="password" autocomplete="current-password" required></label>
         <p id="adminMessage" class="admin-message" role="alert"></p>
-        <button type="submit" class="admin-primary-btn">Sign in</button>
         <button type="button" id="adminGoogleLogin" class="admin-google-login">Continue with Google</button>
       </form>
     </section>
@@ -153,5 +150,5 @@
       navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.update())).catch(() => {});
     }
   </script>
-</body>
+<script>setTimeout(()=>{var l=document.getElementById("adminLogin"),a=document.getElementById("analyticsPanel");if(l&&a&&a.classList.contains("hidden"))l.classList.remove("hidden")},4000)</script></body>
 </html>
