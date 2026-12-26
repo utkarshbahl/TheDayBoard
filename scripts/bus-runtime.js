@@ -2001,7 +2001,7 @@ await Promise.race([
   ),
   new Promise((resolve) => setTimeout(resolve, TIMEOUTS.busScheduleWaitMs)),
 ]);
-import("./service-tables.js?v=20261226-vaultsearchplacementstage729")
+import("./service-tables.js?v=20261226-todaysearchvaultstatus730")
   .then(() => { void loadFavouritesSetting(); });
 void watchTables([TABLES.siteSettings], async () => {
   await loadShareSetting();
