@@ -7,14 +7,6 @@
   const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
   const cssNum = (name, fallback) => parseFloat(getComputedStyle(root).getPropertyValue(name)) || fallback;
 
-  // Scroll progress
-  const bar = document.createElement("div"); bar.className = "anim-progress"; bar.setAttribute("aria-hidden", "true");
-  document.body.append(bar);
-  let ticking = false;
-  const onScroll = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    root.style.setProperty("--anim-scroll", max > 0 ? String(Math.min(1, scrollY / max)) : "0"); ticking = false; }); };
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
 
   // Text reveal: first h1 words slide up (text nodes only, keeps spans)
