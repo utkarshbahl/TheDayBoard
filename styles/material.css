@@ -2423,3 +2423,25 @@ html body main .card,html body main .panel{padding:var(--card-pad)}
   html body main [class*="-grid"],html body main [class*="-list"]{gap:var(--mobile-gap)}
   html body main .card,html body main .panel{padding:var(--mobile-card-pad)}
 }
+
+/* Micro-interactions v805 (reel Dgz3A-WSu2P): input feedback, elastic
+   overscroll, swipe reveal, selection toolbar, particle, empty/skeleton
+   transitions, connected progress. Theme wipe intentionally not restored
+   (removed v798 at Utkarsh's order); hold/swipe/skeleton already existed. */
+input.micro-valid,textarea.micro-valid{border-color:var(--ok)!important;box-shadow:0 0 0 var(--micro-ring) color-mix(in srgb,var(--ok) 35%,var(--brand-clear))}
+input.micro-invalid,textarea.micro-invalid{border-color:var(--danger)!important;box-shadow:0 0 0 var(--micro-ring) color-mix(in srgb,var(--danger) 30%,var(--brand-clear))}
+.micro-overscroll{transition:transform calc(var(--micro-ms)*1ms) var(--ease-elastic);will-change:transform}
+.micro-swipe-row{transition:transform calc(var(--micro-ms)*1ms) var(--ease-out)}
+.micro-selection-toolbar{position:fixed;z-index:var(--z-modal);display:flex;gap:var(--space-1);padding:var(--space-1);border-radius:var(--radius-control);background:var(--glass-bg);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));animation:micro-rise calc(var(--micro-ms)*1ms) var(--ease-out)}
+.micro-selection-toolbar button{min-height:var(--micro-tap);padding:0 var(--space-4);font:inherit;font-weight:var(--weight-bold);color:var(--ink);background:var(--brand-clear);border:0;cursor:pointer}
+@keyframes micro-rise{from{opacity:0;transform:translateY(var(--space-2))}to{opacity:1;transform:none}}
+.micro-empty-rise{animation:micro-rise calc(var(--micro-empty-ms)*1ms) var(--ease-out)}
+.micro-content-in{animation:micro-fade calc(var(--micro-skeleton-ms)*1ms) var(--ease-out)}
+@keyframes micro-fade{from{opacity:0}to{opacity:1}}
+.laundry-progress-track{position:relative;overflow:visible}
+.laundry-progress-fill{position:relative;transition:width calc(var(--micro-skeleton-ms)*1ms) var(--ease-out)}
+.laundry-progress-fill::after{content:"";position:absolute;right:0;top:50%;width:var(--dot-size);height:var(--dot-size);border-radius:var(--radius-round);background:var(--sky);box-shadow:var(--glass-shadow);transform:translate(50%,-50%)}
+.micro-particle{position:fixed;z-index:var(--z-modal);width:var(--space-2);height:var(--space-2);border-radius:var(--radius-round);pointer-events:none;animation:micro-particle calc(var(--micro-particle-ms)*1ms) var(--ease-out) forwards}
+@keyframes micro-particle{to{transform:translate(var(--micro-dx),var(--micro-dy)) scale(.4);opacity:0}}
+html[data-motion="off"] .micro-selection-toolbar,html[data-motion="off"] .micro-empty-rise,html[data-motion="off"] .micro-content-in,html[data-motion="off"] .micro-particle{animation:none}
+@media(prefers-reduced-motion:reduce){.micro-selection-toolbar,.micro-empty-rise,.micro-content-in,.micro-particle{animation:none}.micro-overscroll,.micro-swipe-row,.laundry-progress-fill{transition:none}}

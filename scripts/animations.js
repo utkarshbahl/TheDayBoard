@@ -73,6 +73,10 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
       b.classList.add("anim-heart", "anim-heart-pop"); setTimeout(() => b.classList.remove("anim-heart-pop"), 450);
     }
   }, { passive: true });
+  document.addEventListener("contextmenu", (e) => {
+    const b = e.target.closest?.("button");
+    if (b && (/delete|remove/i.test(b.textContent || "") || b.classList.contains("danger"))) e.preventDefault();
+  });
   document.addEventListener("click", (e) => {
     const b = e.target.closest?.("button.anim-hold"); if (!b || e.detail === 0) return;
     if (Date.now() - Number(b.dataset.animHoldAt || 0) < holdMs) { e.preventDefault(); e.stopImmediatePropagation(); b.classList.remove("anim-holding"); }
@@ -308,4 +312,88 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
         requestAnimationFrame(()=>item.classList.add("tr-collapsing"));}
     }
   },{passive:true});
+})();
+
+/* Micro-interactions v805: missing applicable reel items on existing surfaces */
+(() => {
+  const root=document.documentElement;
+  const off=()=>matchMedia("(prefers-reduced-motion: reduce)").matches||root.dataset.motion==="off";
+  const num=(n,f)=>parseFloat(getComputedStyle(root).getPropertyValue(n))||f;
+  // 04 Real-time input feedback: validity as you type, not on submit
+  document.addEventListener("input",e=>{
+    const f=e.target; if(!f.matches?.("input,textarea")||f.type==="search")return;
+    const v=String(f.value||"").trim();
+    if(!v){f.classList.remove("micro-valid","micro-invalid");return}
+    const ok=f.checkValidity?f.checkValidity():true;
+    f.classList.toggle("micro-valid",ok); f.classList.toggle("micro-invalid",!ok);
+  },{passive:true});
+  if(off())return;
+  // 05 Elastic overscroll on existing scrollable lists
+  let sc=null,sy=0;
+  document.addEventListener("touchstart",e=>{
+    sc=e.target.closest?.(".message-list,.conversation-list,.jam-queue,.listen-lyrics-lines,[class*='-list']");
+    if(sc&&(sc.scrollHeight<=sc.clientHeight))sc=null;
+    sy=e.touches[0]?.clientY||0;
+  },{passive:true});
+  document.addEventListener("touchmove",e=>{
+    if(!sc)return; const dy=(e.touches[0]?.clientY||0)-sy;
+    const atTop=sc.scrollTop<=0&&dy>0, atEnd=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1&&dy<0;
+    if(atTop||atEnd){const k=num("--micro-overscroll-k",.35),max=num("--micro-overscroll-max",28);
+      sc.classList.add("micro-overscroll");
+      sc.style.transform=`translateY(${Math.max(-max,Math.min(max,dy*k))}px)`;}
+  },{passive:true});
+  ["touchend","touchcancel"].forEach(ev=>document.addEventListener(ev,()=>{
+    if(sc){sc.style.transform="";const el=sc;setTimeout(()=>el.classList.remove("micro-overscroll"),num("--micro-ms",220));}
+    sc=null;
+  },{passive:true}));
+  // 06 Swipe reveal follows the finger (conversation/message rows)
+  let row=null,sx=0;
+  document.addEventListener("touchstart",e=>{
+    row=e.target.closest?.("[data-conversation-id],.conversation-row,.message-row");
+    sx=e.touches[0]?.clientX||0; row?.classList.add("micro-swipe-row");
+  },{passive:true});
+  document.addEventListener("touchmove",e=>{
+    if(!row)return; const dx=(e.touches[0]?.clientX||0)-sx;
+    if(dx<0)row.style.transform=`translateX(${Math.max(-num("--micro-swipe-max",72),dx)}px)`;
+  },{passive:true});
+  ["touchend","touchcancel"].forEach(ev=>document.addEventListener(ev,()=>{
+    if(row)row.style.transform=""; row=null;
+  },{passive:true}));
+  // 08 Selection-aware floating toolbar (Copy, anchored to selection)
+  let bar=null;
+  const hideBar=()=>{bar?.remove();bar=null};
+  document.addEventListener("selectionchange",()=>{
+    const sel=getSelection(), text=String(sel||"").trim();
+    if(!text||!sel.rangeCount){hideBar();return}
+    const node=sel.anchorNode, el=node?.nodeType===1?node:node?.parentElement;
+    if(!el?.closest?.("main")||el.closest("input,textarea")){hideBar();return}
+    const r=sel.getRangeAt(0).getBoundingClientRect();
+    if(!bar){bar=document.createElement("div");bar.className="micro-selection-toolbar";bar.setAttribute("role","toolbar");
+      const b=document.createElement("button");b.type="button";b.textContent="Copy";
+      b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(String(getSelection()||""));b.textContent="Copied";setTimeout(hideBar,700)}catch{hideBar()}});
+      bar.append(b);document.body.append(bar);}
+    bar.style.left=Math.max(8,Math.min(innerWidth-bar.offsetWidth-8,r.left+r.width/2-bar.offsetWidth/2))+"px";
+    bar.style.top=Math.max(8,r.top-bar.offsetHeight-num("--micro-toolbar-gap",10))+"px";
+  });
+  document.addEventListener("scroll",hideBar,{passive:true,capture:true});
+  // 09 Particle burst on completed actions (settle/claim/done/complete)
+  document.addEventListener("click",e=>{
+    const b=e.target.closest?.("button"); if(!b)return;
+    if(!/settle|claim|complete|done|found|resolved/i.test(b.textContent||""))return;
+    const r=b.getBoundingClientRect();
+    for(let i=0;i<10;i++){const p=document.createElement("i");p.className="micro-particle";
+      p.style.left=r.left+r.width/2+"px";p.style.top=r.top+r.height/2+"px";
+      p.style.background=i%2?"var(--brand-blue)":"var(--brand-sky)";
+      p.style.setProperty("--micro-dx",(Math.random()*120-60)+"px");
+      p.style.setProperty("--micro-dy",(Math.random()*-90-10)+"px");
+      document.body.append(p);setTimeout(()=>p.remove(),num("--micro-particle-ms",360)+50);}
+  },{passive:true});
+  // 03+11 Skeleton fade-out / empty-state rise when they appear
+  new MutationObserver(ms=>ms.forEach(m=>{
+    m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;
+      if(n.matches?.(".empty-state,[class*='empty']"))n.classList.add("micro-empty-rise");
+      n.querySelectorAll?.(".empty-state").forEach(el=>el.classList.add("micro-empty-rise"));});
+    m.removedNodes.forEach(n=>{if(n.nodeType===1&&n.matches?.(".skeleton,.loading-skeleton,[class*='skeleton']"))
+      m.target.classList?.add("micro-content-in");});
+  })).observe(document.body,{childList:true,subtree:true});
 })();
