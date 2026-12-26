@@ -57,9 +57,6 @@ const renderQuickAccess = () => {
 const serviceGrid = document.querySelector(".service-grid");
 if (serviceGrid) {
   new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => mutation.addedNodes.forEach((node) => {
-      if (node instanceof HTMLElement && node.matches(".service-card")) enhanceCard(node);
-    }));
     syncPinButtons();
     renderQuickAccess();
   }).observe(serviceGrid, { childList: true });

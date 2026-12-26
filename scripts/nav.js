@@ -12,7 +12,7 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261225-revert732";
+} from "./profile-utils.js?v=20261226-greeting774";
 import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261225-revert732";
 import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
 import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261225-revert732";
@@ -33,7 +33,10 @@ installSiteNavigation();
 try {
   const cachedProfile = JSON.parse(localStorage.getItem(STORAGE_KEYS.profileCache) || "null");
   if (cachedProfile?.id) {
-    const firstName = String(cachedProfile.display_name || "").trim().split(/\s+/)[0];
+    const cachedName = [cachedProfile.display_name, cachedProfile.name,
+      cachedProfile.username ? `@${String(cachedProfile.username).replace(/^@+/, "")}` : ""]
+      .map((v) => String(v || "").trim()).find(Boolean) || "";
+    const firstName = cachedName.startsWith("@") ? cachedName : cachedName.split(/\s+/).filter(Boolean)[0] || "";
     if (firstName) document.querySelectorAll("[data-user-name]").forEach((el) => { el.textContent = firstName; });
     if (cachedProfile.avatar_url && isSafeAvatarUrl(cachedProfile.avatar_url)) {
       document.querySelectorAll(".sign-in-link").forEach((link) => {
@@ -102,14 +105,17 @@ try {
 
 const getUserName = (session, profile = null) => {
   const metadata = session?.user?.user_metadata ?? {};
-  return (
-    profile?.display_name ||
-    (profile?.username ? `@${profile.username}` : "") ||
-    metadata.full_name ||
-    metadata.name ||
-    session?.user?.email?.split("@")[0] ||
-    "there"
-  );
+  const cached = session?.user?.id ? readCachedProfile(session.user.id) : null;
+  const candidates = [
+    profile?.display_name, profile?.name,
+    cached?.display_name, cached?.name,
+    metadata.full_name, metadata.name, metadata.given_name,
+    profile?.username ? `@${String(profile.username).replace(/^@+/, "")}` : "",
+    cached?.username ? `@${String(cached.username).replace(/^@+/, "")}` : "",
+    metadata.username ? `@${String(metadata.username).replace(/^@+/, "")}` : "",
+    session?.user?.email?.split("@")[0],
+  ];
+  return candidates.map((v) => String(v || "").trim()).find(Boolean) || "there";
 };
 
 const personalizeUserInterface = (session, profile = null) => {
@@ -122,7 +128,7 @@ const personalizeUserInterface = (session, profile = null) => {
 
   const name = getUserName(session, profile);
   document.querySelectorAll("[data-user-name]").forEach((element) => {
-    element.textContent = name.startsWith("@") ? name : name.split(/\s+/)[0];
+    element.textContent = name.startsWith("@") ? name : name.split(/\s+/).filter(Boolean)[0] || "there";
   });
 
 };
@@ -253,16 +259,7 @@ const applyNavigationOrder = (value) => {
   }
 };
 
-const renumberHomeCards = () => {
-  let visibleIndex = 0;
-  document.querySelectorAll('.service-grid[aria-label="Pages"] > .service-card').forEach((card) => {
-    number.textContent = String(visibleIndex).padStart(2, "0");
-  });
-};
 installHomeCards();
-renumberHomeCards();
-const homeGrid = document.querySelector('.service-grid[aria-label="Pages"]');
-if (homeGrid) new MutationObserver(renumberHomeCards).observe(homeGrid, { attributes: true, attributeFilter: ["hidden"], subtree: true });
 
 const readLocalSetting = (key) => {
   try {

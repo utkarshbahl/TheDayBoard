@@ -945,7 +945,11 @@ async function loadPulseSummary() {
   if (visibilityResult.status === "fulfilled" && !visibilityResult.value.error) {
     const rows = visibilityResult.value.data ?? [];
     const authRow = rows.find((r) => r.section_key === "auth");
-    const hiddenCount = rows.filter((r) => r.section_key !== "auth" && r.is_public === false).length;
+    // Count live from the registry only: stale DB rows for removed
+    // sections must not inflate the hidden count.
+    const knownKeys = new Set(sections.map(([key]) => key));
+    const visibility = new Map(rows.filter((r) => knownKeys.has(r.section_key)).map((r) => [r.section_key, r.is_public]));
+    const hiddenCount = sections.filter(([key]) => key !== "auth" && visibility.get(key) === false).length;
     byId("pulseAuthGate").textContent = authRow?.is_public === false ? "Required" : "Optional";
     byId("pulseSectionsMeta").textContent = hiddenCount ? `${hiddenCount} hidden section${hiddenCount === 1 ? "" : "s"}` : "All sections public";
   }

@@ -161,13 +161,14 @@ export function readCachedProfile(userId) {
 export function writeCachedProfile(userId, profile) {
   if (!userId || !profile) return;
   try {
+    const prev = readCachedProfile(userId) || {};
     localStorage.setItem(
       PROFILE_CACHE_KEY,
       JSON.stringify({
         id: userId,
-        display_name: profile.display_name || "",
-        username: profile.username || "",
-        avatar_url: profile.avatar_url || "",
+        display_name: String(profile.display_name || "").trim() || prev.display_name || "",
+        username: String(profile.username || "").trim() || prev.username || "",
+        avatar_url: profile.avatar_url || prev.avatar_url || "",
         updated_at: profile.updated_at || new Date().toISOString(),
       }),
     );

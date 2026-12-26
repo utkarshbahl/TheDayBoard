@@ -135,8 +135,12 @@
   const root = document.documentElement;
   const num = (n, f) => parseFloat(getComputedStyle(root).getPropertyValue(n)) || f;
   const nav = document.querySelector(".nav");
+  // Greeting stays in main only — never clone "Hi, …" into the nav bar.
+  nav?.querySelectorAll(".nav-page-title").forEach((el) => {
+    if (/^hi\b/i.test(el.textContent.trim())) el.remove();
+  });
   const h1 = document.querySelector("main h1:not(.visually-hidden):not(:has([data-user-name]))");
-  if (nav && h1 && !nav.querySelector(".nav-page-title")) {
+  if (nav && h1 && !/^hi\b/i.test(h1.textContent.trim()) && !nav.querySelector(".nav-page-title")) {
     const t = document.createElement("span"); t.className = "nav-page-title";
     t.textContent = h1.textContent.trim(); t.setAttribute("aria-hidden", "true");
     nav.querySelector(".nav-actions")?.prepend(t);
