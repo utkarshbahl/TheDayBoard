@@ -1,5 +1,5 @@
 import { TABLES, CHANNELS, CALLS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261226-recapsearchtodayscope731";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261225-revert732";
 
 // Voice/video calls, global across the whole signed-in website:
 // nav.js mounts this on every page so an incoming call rings wherever
@@ -2310,7 +2310,7 @@ function createCalls({ supabase, session, statusEl: initialStatusEl, resolvePeer
 
   syncButtons();
   const api = {
-    // Quick call from elsewhere (People): same direct
+    // Quick call from elsewhere (People close friends): same direct
     // call path as the thread Voice button, with the conversation
     // the caller ensured. Kind defaults to voice.
     async startCallTo(peer, kind = "voice") {

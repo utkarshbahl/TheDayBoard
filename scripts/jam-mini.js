@@ -7,7 +7,7 @@
 // All copy, tables, keys and timings come from scripts/config.js;
 // all visuals come from the central nav glass tokens.
 import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS, SITE_SETTING_KEYS, RPCS } from "./config.js";
-import { identityLabel } from "./profile-utils.js?v=20261226-recapsearchtodayscope731";
+import { identityLabel } from "./profile-utils.js?v=20261225-revert732";
 
 const M = LISTENING.mini;
 const esc = (v) => String(v ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -106,25 +106,6 @@ export async function mountJamMini() {
   const trackThumb = () => room?.track_thumbnail ||
     (room?.video_id ? `${EXTERNAL_URLS.youtubeThumbnail}${room.video_id}/hqdefault.jpg` : "");
 
-  // Per-song volume remembered on this device (LISTENING.transition)
-  // applies in the handy bar too, so leaving Jam never blasts full
-  // volume; the fade itself lives on the Jam page.
-  function targetVolume() {
-    const trans = LISTENING.transition ?? {};
-    const clamp = (v) => Math.max(trans.minVolume ?? 0,
-      Math.min(trans.maxVolume ?? 100, Math.round(Number(v) || 0)));
-    try {
-      const volumes = JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.jamSongVolumes) || "{}");
-      const perSong = room?.video_id ? volumes?.[room.video_id] : null;
-      if (perSong != null && Number.isFinite(Number(perSong)))
-        return clamp(perSong);
-      const saved = localStorage.getItem(STORAGE_KEYS.jamVolume);
-      if (saved != null && Number.isFinite(Number(saved)))
-        return clamp(saved);
-    } catch { /* storage unavailable */ }
-    return clamp(trans.defaultVolume ?? LISTENING.autoplay.resumeVolume);
-  }
   function markAudible() {
     audibleConfirmed = true;
     mutedResume = false;
@@ -135,7 +116,7 @@ export async function mountJamMini() {
     if (!playerReady || !room?.is_playing || unmuteBlocked || leaving) return;
     try {
       player.unMute();
-      player.setVolume(targetVolume());
+      player.setVolume(LISTENING.autoplay.resumeVolume);
     } catch { /* player not ready for volume yet */ }
     clearTimeout(unmuteCheckTimer);
     unmuteCheckTimer = setTimeout(() => {
@@ -157,7 +138,7 @@ export async function mountJamMini() {
     if (!mutedFirst && (force || gestureSeen || audibleConfirmed)) {
       try {
         player.unMute();
-        player.setVolume(targetVolume());
+        player.setVolume(LISTENING.autoplay.resumeVolume);
       } catch { /* player not ready for volume yet */ }
       if (room?.is_playing) mutedResume = false;
       return;
@@ -375,7 +356,6 @@ export async function mountJamMini() {
     if (error || !claimed?.length) { void refreshQueue(); return; }
     await clearSkipVotes();
     await setState({ provider: item.provider, video_id: item.video_id,
-      current_contributor_name: typeof item.added_by_name === "string" && item.added_by_name.startsWith("@") ? item.added_by_name : null,
       track_url: item.track_url, track_title: item.track_title ?? null,
       track_subtitle: item.track_subtitle ?? null, track_thumbnail: item.track_thumbnail ?? null,
       track_duration_seconds: item.duration_seconds ?? null,

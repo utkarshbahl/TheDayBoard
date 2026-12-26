@@ -6,24 +6,6 @@ export const escapeHtml = (value) =>
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   })[character]);
 
-// iCalendar (.ics) text helpers, shared by the Dates
-// exports and the revision timetable calendar export:
-// escape text values, format an ISO date, and fold long
-// lines at 75 characters with a leading-space continuation.
-export const icsEscape = (value) => String(value ?? "")
-  .replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,")
-  .replace(/\r\n|\r|\n/g, "\\n");
-export const icsDate = (iso) => String(iso ?? "").replaceAll("-", "");
-export const icsFold = (line) => {
-  const chars = Array.from(line);
-  if (chars.length <= 75) return line;
-  const parts = [chars.slice(0, 75).join("")];
-  for (let at = 75; at < chars.length; at += 74) {
-    parts.push(` ${chars.slice(at, at + 74).join("")}`);
-  }
-  return parts.join("\r\n");
-};
-
 export const formatMoney = (value) =>
   `₹${Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 

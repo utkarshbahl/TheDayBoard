@@ -1,14 +1,13 @@
-import { SITE_ORIGIN, TABLES, WALLPAPER_THEMES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE, PROFILE_STATUS, PEOPLE, HOME } from "./config.js";
+import { SITE_ORIGIN, TABLES, WALLPAPER_THEMES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE, PROFILE_STATUS } from "./config.js";
 import {
   applyPersonalWallpaperTheme,
   cachedPersonalWallpaperTheme,
   cachedSiteWallpaperTheme,
   loadSiteCustomisation,
   normalizePersonalWallpaperTheme,
-} from "./site-customisation.js?v=20261226-recapsearchtodayscope731";
+} from "./site-customisation.js?v=20261225-revert732";
 import { supabase } from "./supabase.js";
-import { FEATURE_SECTIONS } from "./site-sections.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-recapsearchtodayscope731";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261225-revert732";
 import {
   clearCachedProfile,
   getInitials,
@@ -21,7 +20,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261226-recapsearchtodayscope731";
+} from "./profile-utils.js?v=20261225-revert732";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;
@@ -45,55 +44,12 @@ const el = {
   statusNote: document.querySelector("#statusSectionNote"),
   statusIntro: document.querySelector("#statusIntro"),
   statusEmojis: document.querySelector("#profileStatusEmojis"),
-  statusPresets: document.querySelector("#profileStatusPresets"),
   statusLabel: document.querySelector("#profileStatusLabel"),
   statusInput: document.querySelector("#profileStatusInput"),
   statusCount: document.querySelector("#profileStatusCount"),
   saveStatusBtn: document.querySelector("#saveStatusBtn"),
   clearStatusBtn: document.querySelector("#clearStatusBtn"),
-  copyHandleStatusBtn: document.querySelector("#copyHandleStatusBtn"),
   statusMessage: document.querySelector("#profileStatusMessage"),
-  bestsSection: document.querySelector("#profileBestsSection"),
-  bestsTitle: document.querySelector("#bestsSectionTitle"),
-  bestsNote: document.querySelector("#bestsSectionNote"),
-  bestsIntro: document.querySelector("#bestsIntro"),
-  bestsToggle: document.querySelector("#profileBestsPublic"),
-  bestsToggleLabel: document.querySelector("#bestsToggleLabel"),
-  bestsMessage: document.querySelector("#profileBestsMessage"),
-  recapSection: document.querySelector("#profileRecapSection"),
-  recapTitle: document.querySelector("#recapSectionTitle"),
-  recapNote: document.querySelector("#recapSectionNote"),
-  recapIntro: document.querySelector("#recapIntro"),
-  recapPeriods: document.querySelector("#profileRecapPeriods"),
-  recapLines: document.querySelector("#profileRecapLines"),
-  recapCopyBtn: document.querySelector("#profileRecapCopyBtn"),
-  recapCopyStatus: document.querySelector("#profileRecapCopyStatus"),
-  groupSummarySection: document.querySelector("#profileGroupSummarySection"),
-  groupSummaryTitle: document.querySelector("#groupSummarySectionTitle"),
-  groupSummaryNote: document.querySelector("#groupSummarySectionNote"),
-  groupSummaryIntro: document.querySelector("#groupSummaryIntro"),
-  groupSummaryLines: document.querySelector("#profileGroupSummaryLines"),
-  groupSummaryCopyBtn: document.querySelector("#profileGroupSummaryCopyBtn"),
-  groupSummaryCopyStatus: document.querySelector("#profileGroupSummaryCopyStatus"),
-  shortcutsSection: document.querySelector("#profileShortcutsSection"),
-  shortcutsTitle: document.querySelector("#shortcutsSectionTitle"),
-  shortcutsNote: document.querySelector("#shortcutsSectionNote"),
-  shortcutsIntro: document.querySelector("#shortcutsIntro"),
-  shortcutsLines: document.querySelector("#profileShortcutsLines"),
-  shortcutsSearchHint: document.querySelector("#shortcutsSearchHint"),
-  shortcutsSearchLabel: document.querySelector("#shortcutsSearchLabel"),
-  shortcutsSearch: document.querySelector("#profileShortcutsSearch"),
-  shortcutsResults: document.querySelector("#profileShortcutsResults"),
-  shortcutsCopyBtn: document.querySelector("#profileShortcutsCopyBtn"),
-  shortcutsCopyStatus: document.querySelector("#profileShortcutsCopyStatus"),
-  shortcutsCodes: document.querySelector("#profileShortcutsCodes"),
-  shortcutsCodesTitle: document.querySelector("#shortcutsCodesTitle"),
-  shortcutsCodesIntro: document.querySelector("#shortcutsCodesIntro"),
-  shortcutsExportBtn: document.querySelector("#profileShortcutsExportBtn"),
-  shortcutsCodesLabel: document.querySelector("#shortcutsCodesLabel"),
-  shortcutsCodesInput: document.querySelector("#profileShortcutsCodesInput"),
-  shortcutsImportBtn: document.querySelector("#profileShortcutsImportBtn"),
-  shortcutsCodesStatus: document.querySelector("#profileShortcutsCodesStatus"),
   previewGreetingName: document.querySelector("#previewGreetingName"),
   previewMiniAvatarImg: document.querySelector("#previewMiniAvatarImg"),
   previewMiniAvatarInitials: document.querySelector("#previewMiniAvatarInitials"),
@@ -163,18 +119,6 @@ let usernameState = { state: "idle", checkedUsername: "" };
 let usernameCheckTimer = null;
 let usernameCheckSeq = 0;
 let profileStatusEnabled = true;
-let profileStatusPresetsEnabled = true;
-let profileCopyHandleStatusEnabled = true;
-let profilePagesEnabled = true;
-let profileRecapEnabled = true;
-let profileRecapCopyEnabled = true;
-let profileGroupSummaryEnabled = true;
-let profileGroupSummaryCopyEnabled = true;
-let profileShortcutsEnabled = true;
-let profileShortcutsCopyEnabled = true;
-let profileShortcutsCodesEnabled = true;
-let usernameCheckEnabled = true;
-const usernameCheckCountedFor = new Set();
 let savedStatus = { emoji: "", text: "" };
 let draftStatusEmoji = "";
 let personalWallpaperTheme = cachedPersonalWallpaperTheme();
@@ -262,36 +206,23 @@ function setUsernameStatus(state, badgeText, message, tone = "neutral") {
 }
 
 async function checkUsernameAvailability(normalized) {
-  const labels = PROFILE.usernameCheck.labels;
-  if (!usernameCheckEnabled) {
-    usernameCheckSeq += 1;
-    usernameState.checkedUsername = "";
-    setUsernameStatus("idle", labels.offBadge, labels.off);
-    return;
-  }
   const seq = ++usernameCheckSeq;
-  setUsernameStatus("checking", labels.checkingBadge,
-    labels.checking.replace("{username}", normalized));
+  setUsernameStatus("checking", "Checking...", `Checking @${normalized}...`);
 
   const { data, error } = await supabase.rpc(RPCS.checkUsernameAvailable, { candidate: normalized });
   if (seq !== usernameCheckSeq) return;
 
   if (!error && data && typeof data.available === "boolean") {
     usernameState.checkedUsername = normalized;
-    if (!usernameCheckCountedFor.has(normalized)) {
-      usernameCheckCountedFor.add(normalized);
-      void supabase.rpc(RPCS.recordProfileUsernameCheck);
-    }
     if (data.available) {
-      setUsernameStatus("available", labels.availableBadge,
-        labels.available.replace("{username}", normalized), "success");
+      setUsernameStatus("available", "Available", `@${normalized} is available.`, "success");
       el.usernameSuggestions.hidden = true;
     } else {
       const isFormatError = !validateUsername(normalized).valid;
       setUsernameStatus(
         isFormatError ? "invalid" : "taken",
-        isFormatError ? labels.invalidBadge : labels.takenBadge,
-        data.reason || labels.notAvailable.replace("{username}", normalized),
+        isFormatError ? "Invalid" : "Taken",
+        data.reason || `@${normalized} is not available.`,
         "error",
       );
       renderUsernameSuggestions(normalized);
@@ -309,37 +240,43 @@ async function checkUsernameAvailability(normalized) {
   if (seq !== usernameCheckSeq) return;
 
   if (fallback.error) {
-    setUsernameStatus("idle", labels.skippedBadge, labels.skipped, "neutral");
+    setUsernameStatus(
+      "idle",
+      "Check skipped",
+      "Username format looks good. Availability will be verified when saving.",
+      "neutral",
+    );
     return;
   }
 
   usernameState.checkedUsername = normalized;
   if (fallback.data && fallback.data.length > 0) {
-    setUsernameStatus("taken", labels.takenBadge,
-      labels.taken.replace("{username}", normalized), "error");
+    setUsernameStatus("taken", "Taken", `@${normalized} is already taken.`, "error");
     renderUsernameSuggestions(normalized);
   } else {
-    setUsernameStatus("available", labels.availableBadge,
-      labels.available.replace("{username}", normalized), "success");
+    setUsernameStatus("available", "Available", `@${normalized} is available.`, "success");
     el.usernameSuggestions.hidden = true;
   }
 }
 
 function scheduleUsernameCheck(immediate = false) {
-  const labels = PROFILE.usernameCheck.labels;
   window.clearTimeout(usernameCheckTimer);
   const check = validateUsername(draftState.username);
 
   if (!check.normalized) {
     usernameCheckSeq += 1;
-    setUsernameStatus("idle", labels.requiredBadge, labels.hint);
+    setUsernameStatus(
+      "idle",
+      "Required",
+      "3–24 characters: lowercase letters, numbers, and single dots, underscores, or hyphens.",
+    );
     renderUsernameSuggestions();
     return;
   }
 
   if (!check.valid) {
     usernameCheckSeq += 1;
-    setUsernameStatus("invalid", labels.invalidBadge, check.error, "error");
+    setUsernameStatus("invalid", "Invalid", check.error, "error");
     el.usernameSuggestions.hidden = true;
     return;
   }
@@ -347,26 +284,17 @@ function scheduleUsernameCheck(immediate = false) {
   if (savedState.username && check.normalized === savedState.username) {
     usernameCheckSeq += 1;
     usernameState.checkedUsername = check.normalized;
-    setUsernameStatus("available", labels.yoursBadge,
-      labels.yours.replace("{username}", check.normalized), "success");
+    setUsernameStatus("available", "Yours", `@${check.normalized} is your current handle.`, "success");
     el.usernameSuggestions.hidden = true;
     return;
   }
 
-  if (!usernameCheckEnabled) {
-    usernameCheckSeq += 1;
-    usernameState.checkedUsername = "";
-    setUsernameStatus("idle", labels.offBadge, labels.off);
-    el.usernameSuggestions.hidden = true;
-    return;
-  }
   if (immediate) {
     void checkUsernameAvailability(check.normalized);
     return;
   }
 
-  setUsernameStatus("checking", labels.checkingBadge,
-    labels.checking.replace("{username}", check.normalized));
+  setUsernameStatus("checking", "Checking...", `Checking @${check.normalized}...`);
   usernameCheckTimer = window.setTimeout(() => {
     void checkUsernameAvailability(check.normalized);
   }, TIMEOUTS.usernameCheckDebounceMs);
@@ -649,11 +577,6 @@ function renderProfileStatus() {
   el.statusInput.maxLength = PROFILE_STATUS.maxLength;
   el.saveStatusBtn.textContent = labels.save;
   el.clearStatusBtn.textContent = labels.clear;
-  if (el.copyHandleStatusBtn) {
-    el.copyHandleStatusBtn.hidden = !profileCopyHandleStatusEnabled;
-    el.copyHandleStatusBtn.textContent =
-      PROFILE_STATUS.copy?.buttonLabel ?? "";
-  }
   el.clearStatusBtn.disabled = !savedStatus.emoji && !savedStatus.text;
   el.statusCount.textContent =
     `${el.statusInput.value.length} / ${PROFILE_STATUS.maxLength}`;
@@ -675,37 +598,6 @@ function renderProfileStatus() {
       return button;
     }),
   );
-  // Quick status presets (PROFILE_STATUS.presets): plain text on
-  // your own Profile only; a tap fills the box, Save still decides.
-  if (el.statusPresets) {
-    const presets = PROFILE_STATUS.presets ?? {};
-    el.statusPresets.hidden = !profileStatusPresetsEnabled;
-    el.statusPresets.setAttribute("aria-label", presets.label ?? "");
-    if (profileStatusPresetsEnabled) {
-      const label = document.createElement("span");
-      label.className = "profile-status-presets-label";
-      label.textContent = presets.label ?? "";
-      el.statusPresets.replaceChildren(label,
-        ...(presets.items ?? []).map((item) => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "profile-status-preset";
-          button.textContent = item;
-          button.setAttribute("aria-pressed",
-            String(el.statusInput.value.trim() === item));
-          button.addEventListener("click", () => {
-            el.statusInput.value = item;
-            el.statusCount.textContent =
-              `${item.length} / ${PROFILE_STATUS.maxLength}`;
-            if (RPCS.recordProfileStatusPreset)
-              void supabase.rpc(RPCS.recordProfileStatusPreset)
-                .then(() => {}, () => {});
-            renderProfileStatus();
-          });
-          return button;
-        }));
-    }
-  }
 }
 
 async function saveProfileStatus(next) {
@@ -748,705 +640,6 @@ async function saveProfileStatus(next) {
   renderProfileStatus();
 }
 
-// Owner privacy toggle for Jam/Games bests on the plain People
-// profile (PEOPLE.profilePages). Off by default; server enforces.
-function renderProfileBests(publicValue) {
-  const labels = PEOPLE.profilePages;
-  if (!el.bestsSection) return;
-  el.bestsSection.hidden = !profilePagesEnabled;
-  if (!profilePagesEnabled) return;
-  el.bestsTitle.textContent = labels.ownToggleTitle;
-  el.bestsNote.textContent = labels.ownToggleNote;
-  el.bestsIntro.textContent = labels.ownToggleIntro;
-  el.bestsToggleLabel.textContent = labels.ownToggleLabel;
-  if (typeof publicValue === "boolean") el.bestsToggle.checked = publicValue;
-}
-
-
-// Personal recap (PROFILE.recap): own semester / year /
-// all-time activity as plain lines, own Profile only.
-const recapState = { period: PROFILE.recap?.defaultPeriod ?? "semester",
-  data: null, loading: false, failed: false, seq: 0 };
-// Pure line builder (unit-tested by extraction).
-function buildRecapLines(data, copy) {
-  const fill = (text, values) => Object.entries(values).reduce(
-    (out, [key, value]) => out.replaceAll(`{${key}}`,
-      String(value)), text ?? "");
-  const amount = (value) => Math.abs(Number(value) || 0)
-    .toLocaleString("en-IN",
-      { maximumFractionDigits: Number(value) % 1 ? 2 : 0 });
-  const lines = [];
-  if (data.startDate && data.endDate) {
-    const fmt = (iso) => new Date(`${iso}T00:00:00Z`)
-      .toLocaleDateString("en-IN", { timeZone: "UTC",
-        day: "numeric", month: "short", year: "numeric" });
-    lines.push(fill(copy.rangeLine,
-      { start: fmt(data.startDate), end: fmt(data.endDate) }));
-  } else {
-    lines.push(copy.allRange);
-  }
-  const body = [];
-  if (data.jam) {
-    body.push(fill(copy.jamLine, data.jam));
-    if (data.jam.topSong && Number(data.jam.topSongCount) > 0)
-      body.push(fill(copy.jamTopLine,
-        { song: data.jam.topSong, count: data.jam.topSongCount }));
-  }
-  if (data.games) body.push(fill(copy.gamesLine, data.games));
-  if (data.coding) body.push(fill(copy.codingLine, data.coding));
-  if (data.study) body.push(fill(copy.studyLine, data.study));
-  if (data.split) body.push(fill(copy.splitLine, {
-    count: data.split.count, paid: amount(data.split.paid),
-    received: amount(data.split.received) }));
-  if (data.clubs) body.push(fill(copy.clubsLine, data.clubs));
-  if (data.messages) body.push(fill(copy.messagesLine, data.messages));
-  const active = [data.jam?.plays, data.games?.plays,
-    data.coding?.problems, data.study?.sessions,
-    data.split?.count, data.clubs?.entries,
-    data.messages?.sent].some((n) => Number(n) > 0);
-  return [...lines, ...(active ? body : [copy.emptyLine])];
-}
-function renderProfileRecap() {
-  const copy = PROFILE.recap;
-  if (!el.recapSection || !copy) return;
-  el.recapSection.hidden = !profileRecapEnabled;
-  if (!profileRecapEnabled) return;
-  el.recapTitle.textContent = copy.title;
-  el.recapNote.textContent = copy.note;
-  el.recapIntro.textContent = copy.intro;
-  el.recapPeriods.setAttribute("aria-label", copy.title);
-  el.recapPeriods.replaceChildren(...copy.periods.map((period) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "profile-status-preset";
-    button.textContent = period.label;
-    button.setAttribute("aria-pressed",
-      String(recapState.period === period.id));
-    button.addEventListener("click", () => {
-      if (recapState.period === period.id) return;
-      recapState.period = period.id;
-      void loadProfileRecap();
-    });
-    return button;
-  }));
-  if (el.recapCopyBtn) {
-    el.recapCopyBtn.hidden = !(profileRecapCopyEnabled
-      && copy.copy && recapState.data && !recapState.loading
-      && !recapState.failed);
-    el.recapCopyBtn.textContent = copy.copy?.buttonLabel ?? "";
-  }
-  const lines = recapState.loading && !recapState.data
-    ? [copy.loading]
-    : recapState.failed ? [copy.failed]
-    : recapState.data ? buildRecapLines(recapState.data, copy)
-    : [copy.loading];
-  el.recapLines.replaceChildren(...lines.map((line) => {
-    const p = document.createElement("p");
-    p.className = "field-feedback";
-    p.textContent = line;
-    return p;
-  }));
-}
-async function loadProfileRecap() {
-  if (!currentSession || !profileRecapEnabled) {
-    renderProfileRecap();
-    return;
-  }
-  const seq = ++recapState.seq;
-  recapState.loading = true;
-  recapState.failed = false;
-  renderProfileRecap();
-  const { data, error } = await supabase.rpc(RPCS.myProfileRecap,
-    { p_period: recapState.period });
-  if (seq !== recapState.seq) return;
-  recapState.loading = false;
-  if (error || !data || data.enabled === false) {
-    if (data?.enabled === false) profileRecapEnabled = false;
-    else recapState.failed = true;
-    renderProfileRecap();
-    return;
-  }
-  recapState.data = data;
-  renderProfileRecap();
-  const rows = buildRecapLines(data, PROFILE.recap).length;
-  void supabase.rpc(RPCS.recordProfileRecapView,
-    { p_period: recapState.period, p_rows: rows })
-    .then(() => {}, () => {});
-}
-
-// Copy recap (PROFILE.recap.copy): selected period's lines to
-// the clipboard only, no link; count-only record.
-el.recapCopyBtn?.addEventListener("click", async () => {
-  const copy = PROFILE.recap?.copy;
-  if (!copy || !recapState.data || !profileRecapCopyEnabled) return;
-  const period = PROFILE.recap.periods
-    .find((item) => item.id === recapState.period);
-  const lines = buildRecapLines(recapState.data, PROFILE.recap);
-  const text = [copy.heading.replace("{period}",
-    period?.label ?? recapState.period), ...lines].join("\n");
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    if (el.recapCopyStatus) el.recapCopyStatus.textContent = copy.failed;
-    return;
-  }
-  if (el.recapCopyStatus) el.recapCopyStatus.textContent = copy.copied;
-  void supabase.rpc(RPCS.recordProfileRecapCopy,
-    { p_period: recapState.period, p_lines: lines.length })
-    .then(() => {}, () => {});
-});
-
-// Group plans recap (PROFILE.groupSummary): own active
-// group plans, clubs joined, next upcoming and own
-// contribution/session totals as plain lines linking to
-// each section; kind labels/links from HOME.groupPlans.
-const groupSummaryState = { data: null, loading: false,
-  failed: false, seq: 0, counted: false };
-// Pure line builder (unit-tested by extraction).
-function buildGroupSummaryLines(data, copy, kinds) {
-  const fill = (text, values) => Object.entries(values).reduce(
-    (out, [key, value]) => out.replaceAll(`{${key}}`,
-      String(value)), text ?? "");
-  const amount = (value) => Math.abs(Number(value) || 0)
-    .toLocaleString("en-IN",
-      { maximumFractionDigits: Number(value) % 1 ? 2 : 0 });
-  const active = Number(data.active) || 0;
-  const contributions = data.contributions ?? {};
-  const sessions = data.sessions ?? {};
-  if (!active && !(Number(contributions.count) > 0)
-      && !(Number(sessions.logs) > 0))
-    return [{ text: copy.emptyLine }];
-  const lines = [
-    { text: fill(copy.activeLine, { count: active }) },
-    { text: fill(copy.clubsLine,
-      { count: Number(data.clubs) || 0 }) },
-  ];
-  if (data.next) {
-    const kind = kinds?.[data.next.kind] ?? {};
-    const when = [data.next.date, data.next.time]
-      .filter(Boolean).join(" ");
-    const parts = [fill(copy.nextLine, {
-      label: kind.label ?? data.next.kind ?? "",
-      title: data.next.title || kind.label
-        || data.next.kind || "" })];
-    if (when) parts.push(when);
-    if (data.next.subtitle) parts.push(data.next.subtitle);
-    lines.push({ text: parts.join(" \u00b7 "),
-      href: kind.href ?? "/" });
-  } else {
-    lines.push({ text: copy.nextEmptyLine });
-  }
-  lines.push({ text: fill(copy.contributionsLine, {
-    amount: amount(contributions.amount),
-    count: Number(contributions.count) || 0 }) });
-  lines.push({ text: fill(copy.sessionsLine, {
-    logs: Number(sessions.logs) || 0,
-    listeningMinutes: Number(sessions.listeningMinutes) || 0,
-    revisionMinutes: Number(sessions.revisionMinutes) || 0,
-    problems: Number(sessions.problems) || 0,
-    plays: Number(sessions.plays) || 0 }) });
-  const byKind = Array.isArray(data.byKind) ? data.byKind : [];
-  Object.keys(kinds ?? {}).forEach((kindId) => {
-    const row = byKind.find((item) => item.kind === kindId);
-    if (!row || !(Number(row.count) > 0)) return;
-    lines.push({ text: fill(copy.kindLine, {
-      label: kinds[kindId].label, count: Number(row.count) }),
-      href: kinds[kindId].href });
-  });
-  return lines;
-}
-function renderProfileGroupSummary() {
-  const copy = PROFILE.groupSummary;
-  if (!el.groupSummarySection || !copy) return;
-  el.groupSummarySection.hidden = !profileGroupSummaryEnabled;
-  if (!profileGroupSummaryEnabled) return;
-  el.groupSummaryTitle.textContent = copy.title;
-  el.groupSummaryNote.textContent = copy.note;
-  el.groupSummaryIntro.textContent = copy.intro;
-  if (el.groupSummaryCopyBtn) {
-    el.groupSummaryCopyBtn.hidden =
-      !(profileGroupSummaryCopyEnabled && copy.copy
-        && groupSummaryState.data && !groupSummaryState.loading
-        && !groupSummaryState.failed
-        && groupSummaryState.data.copyEnabled !== false);
-    el.groupSummaryCopyBtn.textContent =
-      copy.copy?.buttonLabel ?? "";
-  }
-  const lines = groupSummaryState.loading
-      && !groupSummaryState.data
-    ? [{ text: copy.loading }]
-    : groupSummaryState.failed ? [{ text: copy.failed }]
-    : groupSummaryState.data
-      ? buildGroupSummaryLines(groupSummaryState.data, copy,
-          HOME.groupPlans?.kinds)
-      : [{ text: copy.loading }];
-  el.groupSummaryLines.replaceChildren(...lines.map((line) => {
-    const p = document.createElement("p");
-    p.className = "field-feedback";
-    if (line.href) {
-      const link = document.createElement("a");
-      link.href = line.href;
-      link.textContent = line.text;
-      p.append(link);
-    } else {
-      p.textContent = line.text;
-    }
-    return p;
-  }));
-}
-async function loadProfileGroupSummary() {
-  if (!currentSession || !profileGroupSummaryEnabled) {
-    renderProfileGroupSummary();
-    return;
-  }
-  const seq = ++groupSummaryState.seq;
-  groupSummaryState.loading = true;
-  groupSummaryState.failed = false;
-  renderProfileGroupSummary();
-  const { data, error } = await supabase.rpc(
-    RPCS.myProfileGroupSummary,
-    { p_count_view: !groupSummaryState.counted });
-  if (seq !== groupSummaryState.seq) return;
-  groupSummaryState.loading = false;
-  if (error || !data || data.enabled === false) {
-    if (data?.enabled === false)
-      profileGroupSummaryEnabled = false;
-    else if (!groupSummaryState.data)
-      groupSummaryState.failed = true;
-    renderProfileGroupSummary();
-    return;
-  }
-  groupSummaryState.counted = true;
-  groupSummaryState.data = data;
-  renderProfileGroupSummary();
-}
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && currentSession
-      && profileGroupSummaryEnabled)
-    void loadProfileGroupSummary();
-});
-
-// Copy group summary (PROFILE.groupSummary.copy): the
-// lines on screen to the clipboard only, no link;
-// count-only record from the real summary.
-el.groupSummaryCopyBtn?.addEventListener("click", async () => {
-  const copy = PROFILE.groupSummary?.copy;
-  if (!copy || !groupSummaryState.data
-      || !profileGroupSummaryCopyEnabled) return;
-  const lines = buildGroupSummaryLines(groupSummaryState.data,
-    PROFILE.groupSummary, HOME.groupPlans?.kinds);
-  const text = [copy.heading,
-    ...lines.map((line) => line.text)].join("\n");
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    if (el.groupSummaryCopyStatus)
-      el.groupSummaryCopyStatus.textContent = copy.failed;
-    return;
-  }
-  if (el.groupSummaryCopyStatus)
-    el.groupSummaryCopyStatus.textContent = copy.copied;
-  void supabase.rpc(RPCS.recordProfileGroupSummaryCopy)
-    .then(() => {}, () => {});
-});
-
-// Feature shortcuts manager (PROFILE.shortcutsManager,
-// v568 BIG): reorder/unpin pinned features, add from a
-// directory search over the central registry, recent list.
-// Copy my shortcuts (v568 SMALL) copies pinned + recent
-// lines clipboard-only. Own data only.
-const shortcutsState = { data: null, loading: false,
-  failed: false, seq: 0, counted: false, query: "",
-  status: "", signature: "", lastSearch: "",
-  codesStatus: "", importing: false };
-let shortcutsSearchTimer = null;
-// Pure row resolve (unit-tested by extraction).
-function resolveManagerRows(rows, sections) {
-  const byIdMap = new Map(sections.map((s) => [s.id, s]));
-  return (Array.isArray(rows) ? rows : [])
-    .map((row) => {
-      const section = byIdMap.get(row?.section);
-      if (!section || !section.features.includes(row?.feature))
-        return null;
-      return { section: section.id, feature: row.feature,
-        label: section.label, path: section.path,
-        visibilityKey: section.visibilityKey };
-    }).filter(Boolean);
-}
-// Pure directory search (unit-tested by extraction): query
-// matches feature or section label; empty query shows none.
-function filterManagerDirectory(sections, query) {
-  const q = String(query ?? "").trim().toLowerCase();
-  if (!q) return [];
-  const out = [];
-  for (const section of sections) {
-    const sectionHit = section.label.toLowerCase().includes(q);
-    for (const feature of section.features) {
-      if (sectionHit || feature.toLowerCase().includes(q))
-        out.push({ section: section.id, feature,
-          label: section.label, path: section.path,
-          visibilityKey: section.visibilityKey });
-    }
-  }
-  return out;
-}
-// Pure copy text (unit-tested by extraction).
-function buildManagerCopyText(pinned, recent, copy) {
-  const line = (row) => copy.line
-    .replace("{feature}", row.feature)
-    .replace("{section}", row.label);
-  const parts = [copy.heading];
-  if (pinned.length)
-    parts.push(copy.pinnedHeading, ...pinned.map(line));
-  if (recent.length)
-    parts.push(copy.recentHeading, ...recent.map(line));
-  return parts.join("\n");
-}
-// Pure shortcut codes text (unit-tested by extraction):
-// heading plus one "section :: feature" code per pin.
-function buildShortcutCodesText(pinned, codes) {
-  return [codes.heading, ...pinned.map((row) => codes.line
-    .replace("{section}", row.section)
-    .replace("{feature}", row.feature))].join("\n");
-}
-// Pure shortcut codes parse (unit-tested by extraction):
-// valid registry codes in pasted order, deduped; every
-// other non-empty, non-heading line counts as skipped.
-function parseShortcutCodesText(text, sections, codes) {
-  const byIdMap = new Map(sections.map((s) => [s.id, s]));
-  const rows = [];
-  const seen = new Set();
-  let skipped = 0;
-  for (const rawLine of String(text ?? "").split("\n")) {
-    const line = rawLine.trim().replace(/^-\s+/, "");
-    if (!line || line === codes.heading) continue;
-    const at = line.indexOf(codes.separator);
-    const section = at > 0
-      ? byIdMap.get(line.slice(0, at).trim()) : null;
-    const feature = at > 0
-      ? line.slice(at + codes.separator.length).trim() : "";
-    const key = section ? `${section.id}|${feature}` : "";
-    if (!section || !section.features.includes(feature)
-        || seen.has(key)) {
-      skipped += 1;
-      continue;
-    }
-    seen.add(key);
-    rows.push({ section: section.id, feature });
-  }
-  return { rows, skipped };
-}
-function managerRows() {
-  const copy = PROFILE.shortcutsManager;
-  const pinned = resolveManagerRows(
-    shortcutsState.data?.pinned, FEATURE_SECTIONS);
-  const pinnedKeys = new Set(pinned.map(
-    (row) => `${row.section}|${row.feature}`));
-  const recent = resolveManagerRows(
-    shortcutsState.data?.recent, FEATURE_SECTIONS)
-    .filter((row) => !pinnedKeys.has(
-      `${row.section}|${row.feature}`))
-    .slice(0, copy.recentLimit);
-  return { pinned, recent, pinnedKeys };
-}
-async function managerAction(rpc, args) {
-  const { data, error } = await supabase.rpc(rpc, args);
-  if (error || data?.ok === false) {
-    shortcutsState.status =
-      PROFILE.shortcutsManager.actionFailed;
-  } else {
-    shortcutsState.status = "";
-  }
-  shortcutsState.signature = "";
-  void loadProfileShortcuts();
-}
-function renderProfileShortcuts() {
-  const copy = PROFILE.shortcutsManager;
-  if (!el.shortcutsSection || !copy) return;
-  el.shortcutsSection.hidden = !profileShortcutsEnabled;
-  if (!profileShortcutsEnabled) return;
-  el.shortcutsTitle.textContent = copy.title;
-  el.shortcutsNote.textContent = copy.note;
-  el.shortcutsIntro.textContent = copy.intro;
-  el.shortcutsSearchLabel.textContent = copy.searchLabel;
-  el.shortcutsSearch.placeholder = copy.searchPlaceholder;
-  el.shortcutsSearchHint.textContent = copy.addTitle
-    + " \u00b7 " + copy.searchHint;
-  const { pinned, recent, pinnedKeys } = managerRows();
-  // Shortcut codes box (v569 SMALL): static nodes so a
-  // pasted import survives re-renders; labels from config.
-  const codes = copy.exportImport;
-  const codesOn = Boolean(codes && profileShortcutsCodesEnabled
-    && shortcutsState.data && !shortcutsState.loading
-    && !shortcutsState.failed
-    && shortcutsState.data.exportImportEnabled !== false);
-  if (el.shortcutsCodes) {
-    el.shortcutsCodes.hidden = !codesOn;
-    if (codesOn) {
-      el.shortcutsCodesTitle.textContent = codes.title;
-      el.shortcutsCodesIntro.textContent = codes.intro;
-      el.shortcutsCodesLabel.textContent = codes.importLabel;
-      el.shortcutsCodesInput.placeholder =
-        codes.importPlaceholder;
-      el.shortcutsCodesInput.rows = codes.importRows;
-      el.shortcutsExportBtn.hidden = !pinned.length;
-      el.shortcutsExportBtn.textContent = codes.exportButton;
-      el.shortcutsImportBtn.textContent =
-        shortcutsState.importing
-          ? codes.importing : codes.importButton;
-      el.shortcutsImportBtn.disabled =
-        shortcutsState.importing;
-      el.shortcutsCodesStatus.textContent =
-        shortcutsState.codesStatus;
-    }
-  }
-  const signature = JSON.stringify([pinned, recent,
-    shortcutsState.query, shortcutsState.status,
-    shortcutsState.loading, shortcutsState.failed,
-    Boolean(shortcutsState.data),
-    shortcutsState.data?.copyEnabled, codesOn]);
-  if (signature === shortcutsState.signature) return;
-  shortcutsState.signature = signature;
-  const plainBtn = (label, onClick, disabled) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "profile-status-preset";
-    button.textContent = label;
-    button.disabled = Boolean(disabled);
-    button.addEventListener("click", onClick);
-    return button;
-  };
-  const lineNode = (row, buttons) => {
-    const p = document.createElement("p");
-    p.className = "field-feedback";
-    if (row.visibilityKey) p.dataset.feature = row.visibilityKey;
-    const link = document.createElement("a");
-    link.href = row.path;
-    link.textContent = copy.line
-      .replace("{feature}", row.feature)
-      .replace("{section}", row.label);
-    link.addEventListener("click", () => {
-      void supabase.rpc(RPCS.recordFeatureShortcutOpen,
-        { p_section: row.section, p_feature: row.feature })
-        .then(() => {}, () => {});
-    });
-    p.append(link);
-    buttons.forEach((button) => p.append(" ", button));
-    return p;
-  };
-  const heading = (text) => {
-    const p = document.createElement("p");
-    p.className = "field-feedback";
-    const strong = document.createElement("strong");
-    strong.textContent = text;
-    p.append(strong);
-    return p;
-  };
-  const textLine = (text) => {
-    const p = document.createElement("p");
-    p.className = "field-feedback";
-    p.textContent = text;
-    return p;
-  };
-  const nodes = [];
-  if (shortcutsState.loading && !shortcutsState.data) {
-    nodes.push(textLine(copy.loading));
-  } else if (shortcutsState.failed && !shortcutsState.data) {
-    nodes.push(textLine(copy.failed));
-  } else if (shortcutsState.data) {
-    nodes.push(heading(copy.pinnedTitle));
-    if (pinned.length) {
-      pinned.forEach((row, index) => {
-        nodes.push(lineNode(row, [
-          plainBtn(copy.moveUp, () => void managerAction(
-            RPCS.moveFeatureShortcutPin,
-            { p_section: row.section, p_feature: row.feature,
-              p_direction: -1 }), index === 0),
-          plainBtn(copy.moveDown, () => void managerAction(
-            RPCS.moveFeatureShortcutPin,
-            { p_section: row.section, p_feature: row.feature,
-              p_direction: 1 }), index === pinned.length - 1),
-          plainBtn(copy.unpin, () => void managerAction(
-            RPCS.setFeatureShortcutPin,
-            { p_section: row.section, p_feature: row.feature,
-              p_pinned: false })),
-        ]));
-      });
-    } else {
-      nodes.push(textLine(copy.empty));
-    }
-    nodes.push(heading(copy.recentTitle));
-    if (recent.length) {
-      recent.forEach((row) => {
-        nodes.push(lineNode(row, [
-          plainBtn(copy.pin, () => void managerAction(
-            RPCS.setFeatureShortcutPin,
-            { p_section: row.section, p_feature: row.feature,
-              p_pinned: true })),
-        ]));
-      });
-    } else {
-      nodes.push(textLine(copy.recentEmpty));
-    }
-    if (shortcutsState.status)
-      nodes.push(textLine(shortcutsState.status));
-  } else {
-    nodes.push(textLine(copy.loading));
-  }
-  el.shortcutsLines.replaceChildren(...nodes);
-  // Directory search results (all matches, no cap).
-  const results = shortcutsState.data
-    ? filterManagerDirectory(FEATURE_SECTIONS,
-        shortcutsState.query) : [];
-  const resultNodes = shortcutsState.query.trim()
-    ? (results.length
-      ? results.map((row) => lineNode(row, [
-          plainBtn(
-            pinnedKeys.has(`${row.section}|${row.feature}`)
-              ? copy.pinned : copy.pin,
-            () => void managerAction(
-              RPCS.setFeatureShortcutPin,
-              { p_section: row.section,
-                p_feature: row.feature, p_pinned: true }),
-            pinnedKeys.has(`${row.section}|${row.feature}`)),
-        ]))
-      : [textLine(copy.searchEmpty)])
-    : [];
-  el.shortcutsResults.replaceChildren(...resultNodes);
-  if (el.shortcutsCopyBtn) {
-    el.shortcutsCopyBtn.hidden =
-      !(profileShortcutsCopyEnabled && copy.copy
-        && shortcutsState.data && !shortcutsState.loading
-        && !shortcutsState.failed
-        && shortcutsState.data.copyEnabled !== false
-        && (pinned.length || recent.length));
-    el.shortcutsCopyBtn.textContent =
-      copy.copy?.buttonLabel ?? "";
-  }
-}
-async function loadProfileShortcuts() {
-  if (!currentSession || !profileShortcutsEnabled) {
-    renderProfileShortcuts();
-    return;
-  }
-  const seq = ++shortcutsState.seq;
-  shortcutsState.loading = true;
-  shortcutsState.failed = false;
-  renderProfileShortcuts();
-  const { data, error } = await supabase.rpc(
-    RPCS.myProfileShortcutsManager,
-    { p_count_view: !shortcutsState.counted });
-  if (seq !== shortcutsState.seq) return;
-  shortcutsState.loading = false;
-  if (error || !data || data.enabled === false) {
-    if (data?.enabled === false)
-      profileShortcutsEnabled = false;
-    else if (!shortcutsState.data)
-      shortcutsState.failed = true;
-    renderProfileShortcuts();
-    return;
-  }
-  shortcutsState.counted = true;
-  shortcutsState.data = data;
-  renderProfileShortcuts();
-}
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && currentSession
-      && profileShortcutsEnabled)
-    void loadProfileShortcuts();
-});
-el.shortcutsSearch?.addEventListener("input", (event) => {
-  shortcutsState.query = event.target.value;
-  renderProfileShortcuts();
-  window.clearTimeout(shortcutsSearchTimer);
-  shortcutsSearchTimer = window.setTimeout(() => {
-    const q = shortcutsState.query.trim().toLowerCase();
-    if (!q || q === shortcutsState.lastSearch) return;
-    shortcutsState.lastSearch = q;
-    void supabase.rpc(RPCS.recordProfileShortcutsSearch)
-      .then(() => {}, () => {});
-  }, PROFILE.shortcutsManager.searchDebounceMs);
-});
-// Copy my shortcuts (PROFILE.shortcutsManager.copy):
-// pinned + recent lines, clipboard only, count-only.
-el.shortcutsCopyBtn?.addEventListener("click", async () => {
-  const copy = PROFILE.shortcutsManager?.copy;
-  if (!copy || !shortcutsState.data
-      || !profileShortcutsCopyEnabled) return;
-  const { pinned, recent } = managerRows();
-  if (!pinned.length && !recent.length) return;
-  const text = buildManagerCopyText(pinned, recent, copy);
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    if (el.shortcutsCopyStatus)
-      el.shortcutsCopyStatus.textContent = copy.failed;
-    return;
-  }
-  if (el.shortcutsCopyStatus)
-    el.shortcutsCopyStatus.textContent = copy.copied;
-  void supabase.rpc(RPCS.recordProfileShortcutsCopy,
-    { p_lines: text.split("\n").length,
-      p_features: pinned.length + recent.length })
-    .then(() => {}, () => {});
-});
-
-// Shortcut codes export (PROFILE.shortcutsManager
-// .exportImport): own pinned codes, clipboard only,
-// count-only. Import pins pasted codes for yourself.
-el.shortcutsExportBtn?.addEventListener("click", async () => {
-  const codes = PROFILE.shortcutsManager?.exportImport;
-  if (!codes || !shortcutsState.data
-      || !profileShortcutsCodesEnabled) return;
-  const { pinned } = managerRows();
-  if (!pinned.length) return;
-  const text = buildShortcutCodesText(pinned, codes);
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    shortcutsState.codesStatus = codes.exportFailed;
-    renderProfileShortcuts();
-    return;
-  }
-  shortcutsState.codesStatus = codes.exported;
-  renderProfileShortcuts();
-  void supabase.rpc(RPCS.recordProfileShortcutsExport,
-    { p_lines: text.split("\n").length,
-      p_features: pinned.length })
-    .then(() => {}, () => {});
-});
-el.shortcutsImportBtn?.addEventListener("click", async () => {
-  const codes = PROFILE.shortcutsManager?.exportImport;
-  if (!codes || !shortcutsState.data
-      || !profileShortcutsCodesEnabled
-      || shortcutsState.importing) return;
-  const { rows, skipped } = parseShortcutCodesText(
-    el.shortcutsCodesInput?.value, FEATURE_SECTIONS, codes);
-  if (!rows.length) {
-    shortcutsState.codesStatus = codes.importEmpty;
-    renderProfileShortcuts();
-    return;
-  }
-  shortcutsState.importing = true;
-  shortcutsState.codesStatus = codes.importing;
-  renderProfileShortcuts();
-  const { data, error } = await supabase.rpc(
-    RPCS.importProfileShortcuts,
-    { p_rows: rows, p_skipped: skipped });
-  shortcutsState.importing = false;
-  if (error || !data || data.ok === false) {
-    shortcutsState.codesStatus = codes.importFailed;
-    renderProfileShortcuts();
-    return;
-  }
-  shortcutsState.codesStatus = codes.importedLine
-    .replace("{imported}", data.imported ?? 0)
-    .replace("{skipped}", data.skipped ?? skipped);
-  if (el.shortcutsCodesInput) el.shortcutsCodesInput.value = "";
-  shortcutsState.signature = "";
-  void loadProfileShortcuts();
-});
-
 async function loadProfileForSession(session) {
   currentSession = session;
   if (!session) {
@@ -1469,7 +662,6 @@ async function loadProfileForSession(session) {
   let dbProfile = null;
   let error = null;
   for (const columns of [
-    "id, email, display_name, username, avatar_url, is_discoverable, wallpaper_theme, status_emoji, status_text, profile_bests_public, updated_at",
     "id, email, display_name, username, avatar_url, is_discoverable, wallpaper_theme, status_emoji, status_text, updated_at",
     "id, email, display_name, username, avatar_url, is_discoverable, wallpaper_theme, updated_at",
     "id, email, display_name, username, avatar_url, wallpaper_theme, updated_at",
@@ -1532,11 +724,6 @@ async function loadProfileForSession(session) {
   if (el.statusInput) el.statusInput.value = savedStatus.text;
   if (el.statusMessage) el.statusMessage.textContent = "";
   renderProfileStatus();
-  renderProfileBests(Boolean(dbProfile?.profile_bests_public));
-  void loadProfileRecap();
-  void loadProfileGroupSummary();
-  void loadProfileShortcuts();
-  if (el.bestsMessage) el.bestsMessage.textContent = "";
   renderWallpaperPicker();
   void loadSiteCustomisation(supabase).then((loaded) => {
     if (loaded) siteWallpaperTheme = loaded.wallpaperTheme;
@@ -1596,7 +783,7 @@ async function handleSave(event) {
 
   const handleCheck = validateUsername(draftState.username);
   if (!handleCheck.valid) {
-    setUsernameStatus("invalid", PROFILE.usernameCheck.labels.invalidBadge, handleCheck.error, "error");
+    setUsernameStatus("invalid", "Invalid", handleCheck.error, "error");
     el.usernameInput.focus();
     return;
   }
@@ -1651,8 +838,7 @@ async function handleSave(event) {
 
     if (error) {
       if (error.code === "23505") {
-        setUsernameStatus("taken", PROFILE.usernameCheck.labels.takenBadge,
-          PROFILE.usernameCheck.labels.justClaimed.replace("{username}", handleCheck.normalized), "error");
+        setUsernameStatus("taken", "Taken", `@${handleCheck.normalized} was just claimed. Try another.`, "error");
         renderUsernameSuggestions(handleCheck.normalized);
         el.usernameInput.focus();
         return;
@@ -1789,9 +975,6 @@ el.usernameInput?.addEventListener("input", () => {
 el.statusInput?.addEventListener("input", () => {
   el.statusCount.textContent =
     `${el.statusInput.value.length} / ${PROFILE_STATUS.maxLength}`;
-  el.statusPresets?.querySelectorAll(".profile-status-preset")
-    .forEach((button) => button.setAttribute("aria-pressed",
-      String(el.statusInput.value.trim() === button.textContent)));
 });
 
 el.saveStatusBtn?.addEventListener("click", () => {
@@ -1805,54 +988,8 @@ el.saveStatusBtn?.addEventListener("click", () => {
   void saveProfileStatus(next);
 });
 
-el.bestsToggle?.addEventListener("change", async () => {
-  const labels = PEOPLE.profilePages;
-  const next = el.bestsToggle.checked;
-  el.bestsToggle.disabled = true;
-  const { error } = await supabase.rpc(RPCS.setMyProfileBestsPublic, { p_public: next });
-  el.bestsToggle.disabled = false;
-  if (error) {
-    el.bestsToggle.checked = !next;
-    el.bestsMessage.textContent = labels.ownSaveFailed;
-    el.bestsMessage.dataset.tone = "error";
-    return;
-  }
-  el.bestsMessage.textContent = next ? labels.ownOn : labels.ownOff;
-  el.bestsMessage.dataset.tone = "success";
-});
-
 el.clearStatusBtn?.addEventListener("click", () => {
   void saveProfileStatus({ emoji: "", text: "" });
-});
-
-// Copy @username + status (PROFILE_STATUS.copy): saved handle and
-// saved status to the clipboard only, no link; count-only record.
-el.copyHandleStatusBtn?.addEventListener("click", async () => {
-  const copy = PROFILE_STATUS.copy ?? {};
-  const username = normalizeUsername(savedState.username);
-  if (!username) {
-    el.statusMessage.textContent = copy.noUsername ?? "";
-    el.statusMessage.dataset.tone = "error";
-    return;
-  }
-  const status = profileStatusLabel({
-    status_emoji: savedStatus.emoji, status_text: savedStatus.text });
-  const text = status
-    ? (copy.statusLine ?? "@{username} \u00b7 {status}")
-      .replace("{username}", username).replace("{status}", status)
-    : (copy.line ?? "@{username}").replace("{username}", username);
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    el.statusMessage.textContent = copy.failed ?? "";
-    el.statusMessage.dataset.tone = "error";
-    return;
-  }
-  el.statusMessage.textContent = copy.copied ?? "";
-  el.statusMessage.dataset.tone = "success";
-  if (RPCS.recordProfileCopyHandleStatus)
-    void supabase.rpc(RPCS.recordProfileCopyHandleStatus)
-      .then(() => {}, () => {});
 });
 
 el.form?.addEventListener("submit", handleSave);
@@ -1861,34 +998,12 @@ if (window.location.hash.includes("access_token") || window.location.search.incl
   history.replaceState(null, "", `${window.location.pathname}${safeReturnPath ? `?return=${encodeURIComponent(safeReturnPath)}` : ""}`);
 }
 
-const [{ data: { session } }, { data: uploadSetting }, { data: statusSetting }, { data: statusPresetsSetting }, { data: profilePagesSetting }, { data: usernameCheckSetting }, { data: copyHandleStatusSetting }, { data: recapSetting }, { data: recapCopySetting }, { data: groupSummarySetting }, { data: groupSummaryCopySetting }, { data: shortcutsSetting }, { data: shortcutsCopySetting }, { data: shortcutsCodesSetting }] = await Promise.all([
+const [{ data: { session } }, { data: uploadSetting }, { data: statusSetting }] = await Promise.all([
   supabase.auth.getSession(),
   supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileAvatarUploadsEnabled).maybeSingle(),
   supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileStatusEnabled).maybeSingle(),
-  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileStatusPresetsEnabled).maybeSingle(),
-  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.peopleProfilePagesEnabled).maybeSingle(),
-  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileUsernameCheckEnabled).maybeSingle(),
-  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileCopyHandleStatusEnabled).maybeSingle(),
-  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileRecapEnabled).maybeSingle(),
-  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileRecapCopyEnabled).maybeSingle(),
-  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileGroupSummaryEnabled).maybeSingle(),
-  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileGroupSummaryCopyEnabled).maybeSingle(),
-  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileShortcutsManagerEnabled).maybeSingle(),
-  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileShortcutsCopyEnabled).maybeSingle(),
-  supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileShortcutsExportImportEnabled).maybeSingle(),
 ]);
 profileStatusEnabled = statusSetting?.value !== "false";
-profileStatusPresetsEnabled = statusPresetsSetting?.value !== "false";
-profilePagesEnabled = profilePagesSetting?.value !== "false";
-usernameCheckEnabled = usernameCheckSetting?.value !== "false";
-profileCopyHandleStatusEnabled = copyHandleStatusSetting?.value !== "false";
-profileRecapEnabled = recapSetting?.value !== "false";
-profileRecapCopyEnabled = recapCopySetting?.value !== "false";
-profileGroupSummaryEnabled = groupSummarySetting?.value !== "false";
-profileGroupSummaryCopyEnabled = groupSummaryCopySetting?.value !== "false";
-profileShortcutsEnabled = shortcutsSetting?.value !== "false";
-profileShortcutsCopyEnabled = shortcutsCopySetting?.value !== "false";
-profileShortcutsCodesEnabled = shortcutsCodesSetting?.value !== "false";
 if (uploadSetting?.value === "false" && el.avatarDropzone) {
   el.avatarDropzone.hidden = true;
   const note = document.querySelector(".profile-section-note");

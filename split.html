@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en">
 <head><script>/* pre-paint theme (mirrors THEME in scripts/config.js): saved choice, else cached Admin default, else central default dusk — never light-then-flip */try{var s=localStorage.getItem("lnmiit-theme"),c=null;try{c=JSON.parse(localStorage.getItem("dayboard-site-settings-v1")||"null")}catch(e){}var t=(localStorage.getItem("dayboard-theme-enabled")==="false"||(c&&c.theme_enabled==="false"))?"light":(s==="dusk"||s==="light"?s:(c&&(c.default_theme==="dusk"||c.default_theme==="light")?c.default_theme:"dusk"));document.documentElement.dataset.theme=t;document.documentElement.style.backgroundColor=t==="dusk"?"#111316":"#f5f8fa";document.documentElement.style.colorScheme=t==="dusk"?"dark":"light"}catch(e){document.documentElement.dataset.theme="dusk";document.documentElement.style.backgroundColor="#111316";document.documentElement.style.colorScheme="dark"}</script><style>html{background:#111316;color-scheme:dark}html[data-theme="light"]{background:#f5f8fa;color-scheme:light}</style>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261226-recapsearchtodayscope731"><link rel="icon" href="assets/thedayboard-logo-square.svg?v=20261226-recapsearchtodayscope731" type="image/svg+xml"><link rel="icon" href="https://www.thedayboard.me/api/app-icon?size=192&amp;v=20261226-recapsearchtodayscope731" type="image/png" sizes="192x192"><link rel="apple-touch-icon" sizes="180x180" href="https://www.thedayboard.me/api/app-icon?size=180&amp;v=20261226-recapsearchtodayscope731">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261225-revert732"><link rel="icon" href="assets/thedayboard-logo-square.svg?v=20261225-revert732" type="image/svg+xml"><link rel="icon" href="https://www.thedayboard.me/api/app-icon?size=192&amp;v=20261225-revert732" type="image/png" sizes="192x192"><link rel="apple-touch-icon" sizes="180x180" href="https://www.thedayboard.me/api/app-icon?size=180&amp;v=20261225-revert732">
   <title>Split &amp; Spend | TheDayBoard</title>
   <meta name="description" content="Track spending, split bills with friends, and settle up manually.">
-  <link rel="canonical" href="https://www.thedayboard.me/split"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="Split &amp; Spend | TheDayBoard"><meta property="og:description" content="Track spending, split bills with friends, and settle up manually."><meta property="og:url" content="https://www.thedayboard.me/split"><meta property="og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261226-recapsearchtodayscope731"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="TheDayBoard logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Split &amp; Spend | TheDayBoard"><meta name="twitter:description" content="Track spending, split bills with friends, and settle up manually."><meta name="twitter:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261226-recapsearchtodayscope731"><meta name="twitter:image:alt" content="TheDayBoard logo">
-  <script src="scripts/site-shell.js?v=20261226-recapsearchtodayscope731" data-shell="head"></script>
-  <link rel="stylesheet" href="styles/split.css?v=20261226-recapsearchtodayscope731">
+  <link rel="canonical" href="https://www.thedayboard.me/split"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="Split &amp; Spend | TheDayBoard"><meta property="og:description" content="Track spending, split bills with friends, and settle up manually."><meta property="og:url" content="https://www.thedayboard.me/split"><meta property="og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261225-revert732"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="TheDayBoard logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Split &amp; Spend | TheDayBoard"><meta name="twitter:description" content="Track spending, split bills with friends, and settle up manually."><meta name="twitter:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261225-revert732"><meta name="twitter:image:alt" content="TheDayBoard logo">
+  <script src="scripts/site-shell.js?v=20261225-revert732" data-shell="head"></script>
+  <link rel="stylesheet" href="styles/split.css?v=20261225-revert732">
 </head>
 <body>
-  <script src="scripts/site-shell.js?v=20261226-recapsearchtodayscope731" data-shell="loader"></script><main>
-    <script src="scripts/site-shell.js?v=20261226-recapsearchtodayscope731" data-shell="nav"></script>
+  <script src="scripts/site-shell.js?v=20261225-revert732" data-shell="loader"></script><main>
+    <script src="scripts/site-shell.js?v=20261225-revert732" data-shell="nav"></script>
     <section class="split-page wrap">
       <header class="split-heading">
         <p class="section-kicker">SPLIT &amp; SPEND</p>
@@ -46,13 +46,6 @@
               <legend>Split with</legend>
               <div id="expenseSplitWith" class="split-chip-list"><p class="split-empty">Add friends below to split with them. Solo expenses still count towards your spending.</p></div>
             </fieldset>
-            <label class="split-check" id="expenseUnevenWrap" hidden><input id="expenseUneven" type="checkbox"> <span id="expenseUnevenLabel"></span></label>
-            <div id="expenseUnevenBox" hidden>
-              <p class="split-empty" id="expenseUnevenIntro"></p>
-              <div id="expenseUnevenInputs" class="split-form-row"></div>
-              <p class="split-empty" id="expenseUnevenTotal" role="status"></p>
-              <button type="button" class="split-text-btn" id="expenseEqualise" hidden></button>
-            </div>
             <label class="split-check"><input id="expenseRecurring" type="checkbox"> Repeat monthly (rent, subscriptions…)</label>
             <button type="submit" class="split-primary-btn">Add expense</button>
             <p id="splitFormMessage" role="status"></p>
@@ -64,8 +57,6 @@
             <h2 id="balancesTitle">Balances</h2>
             <div id="splitBalances"><p class="split-empty">No balances yet. Add a shared expense and who owes whom shows up here.</p></div>
             <button type="button" id="splitShareSettle" class="split-share-btn" hidden></button>
-            <div id="splitIouAging"></div>
-            <div id="splitSettleHistory"></div>
           </section>
 
           <section class="split-card" aria-labelledby="friendsTitle">
@@ -84,8 +75,6 @@
         </div>
       </div>
 
-      <section class="split-card" id="splitItemisedCard" hidden><div id="splitItemised"></div></section>
-
       <section class="split-card split-groups-card" id="splitGroupsCard" aria-labelledby="splitGroupsTitle" hidden>
         <h2 id="splitGroupsTitle"></h2>
         <p class="split-empty" id="splitGroupsIntro"></p>
@@ -98,140 +87,18 @@
         <div id="splitGroupsList"></div>
       </section>
 
-      <section class="split-card" id="splitSavedShoppingSearches" hidden></section>
-
-      <section class="split-card" id="splitRecurringCard" aria-labelledby="splitRecurringTitle" hidden>
-        <h2 id="splitRecurringTitle"></h2>
-        <p class="split-empty" id="splitRecurringIntro"></p>
-        <form onsubmit="return false" id="splitRecurringForm">
-          <h3 id="splitRecurringCreateTitle"></h3>
-          <div class="split-form-row">
-            <label><span id="splitRecurringTitleLabel"></span><input id="recurringTitle" maxlength="80" required></label>
-            <label><span id="splitRecurringAmountLabel"></span><input id="recurringAmount" type="number" min="1" step="0.01" required></label>
-          </div>
-          <div class="split-form-row">
-            <label><span id="splitRecurringCadenceLabel"></span><select id="recurringCadence"></select></label>
-            <label><span id="splitRecurringDueLabel"></span><input id="recurringFirstDue" type="date" required></label>
-          </div>
-          <div class="split-form-row">
-            <label><span id="splitRecurringPaidByLabel"></span><select id="recurringPaidBy"></select></label>
-            <label>Category<select id="recurringCategory"></select></label>
-          </div>
-          <fieldset class="split-friends-field">
-            <legend id="splitRecurringSplitWithLabel"></legend>
-            <div id="recurringSplitWith" class="split-chip-list"></div>
-          </fieldset>
-          <button type="submit" class="split-primary-btn" id="splitRecurringCreateBtn"></button>
-          <p id="splitRecurringStatus" role="status"></p>
-        </form>
-        <div id="splitRecurringList"></div>
-        <div id="splitRecurringForecast" hidden></div>
-      </section>
-
-      <section class="split-card split-budgets-card" id="splitBudgetsCard" aria-labelledby="splitBudgetsTitle" hidden>
-        <h2 id="splitBudgetsTitle"></h2>
-        <p class="split-empty" id="splitBudgetsIntro"></p>
-        <p class="split-budget-line" id="splitBudgetAlert" hidden></p>
-        <div id="splitBudgetForecast" hidden></div>
-        <div id="splitBudgetsList"></div>
-        <p id="splitBudgetsStatus" role="status"></p>
-      </section>
-
-      <section class="split-card" id="splitSubscriptionsCard" hidden><div id="splitSubscriptions"></div></section>
-
-      <section class="split-card" id="splitSavedSubscriptionSearches" hidden></section>
-
-      <section class="split-card" id="splitMoneyDiaryCard" hidden><div id="splitMoneyDiary"></div></section>
-
-      <section class="split-card split-budgets-card" id="splitGoalsCard" aria-labelledby="splitGoalsTitle" hidden>
-        <h2 id="splitGoalsTitle"></h2>
-        <p class="split-empty" id="splitGoalsIntro"></p>
-        <form onsubmit="return false" id="splitGoalForm">
-          <div class="split-form-row">
-            <label><span id="splitGoalNameLabel"></span><input id="splitGoalName" required></label>
-            <label><span id="splitGoalTargetLabel"></span><input id="splitGoalTarget" type="number" min="1" step="0.01" required></label>
-            <label><span id="splitGoalSavedLabel"></span><input id="splitGoalSaved" type="number" min="0" step="0.01"></label>
-          </div>
-          <button type="submit" class="split-primary-btn" id="splitGoalAdd"></button>
-        </form>
-        <div id="splitGoalsList"></div>
-        <div id="splitGoalsForecast"></div>
-        <p id="splitGoalsStatus" role="status"></p>
-      </section>
-
-      <section class="split-card" id="splitSavingsClubCard" hidden><div id="splitSavingsClub"></div></section>
-
-      <section class="split-card split-report-card" id="splitReportCard" aria-labelledby="splitReportTitle" hidden>
-        <h2 id="splitReportTitle"></h2>
-        <p class="split-empty" id="splitReportIntro"></p>
-        <label class="split-report-month"><span id="splitReportMonthLabel"></span><select id="splitReportMonth"></select></label>
-        <p class="split-report-copy"><button type="button" id="splitReportCopy" hidden></button> <span id="splitReportCopyStatus" role="status"></span></p>
-        <div id="splitReportBody"></div>
-      </section>
-
-      <section class="split-card split-report-card" id="splitInsightsCard" aria-labelledby="splitInsightsTitle" hidden>
-        <h2 id="splitInsightsTitle"></h2>
-        <p class="split-empty" id="splitInsightsIntro"></p>
-        <p class="split-report-copy"><button type="button" id="splitInsightsCopy" hidden></button> <span id="splitInsightsCopyStatus" role="status"></span></p>
-        <div id="splitInsightsBody"></div>
-      </section>
-
-      <section class="split-card split-report-card" id="splitAnomalyCard" aria-labelledby="splitAnomalyTitle" hidden>
-        <h2 id="splitAnomalyTitle"></h2>
-        <p class="split-empty" id="splitAnomalyIntro"></p>
-        <p class="split-report-copy"><button type="button" id="splitAnomalyCopy" hidden></button> <span id="splitAnomalyCopyStatus" role="status"></span></p>
-        <div id="splitAnomalyBody"></div>
-      </section>
-
-      <section class="split-card" id="splitSavedExpenseSearches" hidden></section>
-
-      <section class="split-card" id="splitSavedGroupSearches" hidden></section>
-
-      <section class="split-card" id="splitSavedBudgetSearches" hidden></section>
-
-      <section class="split-card" id="splitSavedBudgetChallengeSearches" hidden></section>
-
-      <section class="split-card" id="splitSavedSavingsSearches" hidden></section>
-
-      <section class="split-card" id="splitSavedSavingsClubSearches" hidden></section>
-
-      <section class="split-card" id="splitSavedRecurringSearches" hidden></section>
-
-      <section class="split-card" id="splitSavedSettlementSearches" hidden></section>
-
       <section class="split-card" aria-labelledby="expensesTitle">
         <div class="split-list-heading">
           <h2 id="expensesTitle">Recent expenses</h2>
           <select id="splitGroupFilter" aria-label="Filter by group"><option value="">All groups</option></select>
         </div>
         <div id="splitCategoryTotals" class="split-chip-list"></div>
-        <div id="splitSearchTools" class="split-search-tools" hidden>
-          <input id="splitExpenseSearch" type="search" autocomplete="off">
-          <select id="splitPersonFilter"></select>
-          <select id="splitCategoryFilter"></select>
-          <button type="button" id="splitSearchClear" class="split-search-clear" hidden></button>
-          <span id="splitSearchCount" class="split-search-count" role="status"></span>
-        </div>
-        <div id="splitExport"></div>
-        <p id="splitReceiptStatus" role="status"></p>
-        <input id="splitReceiptInput" type="file" hidden>
         <div id="splitExpenseList"><p class="split-empty">Nothing here yet — your first expense takes five seconds.</p></div>
       </section>
     </section>
   </main>
   <footer class="wrap site-footer-update" data-site-footer></footer>
-  <script type="module" src="scripts/nav.js?v=20261226-recapsearchtodayscope731"></script>
-  <script type="module" src="scripts/split.js?v=20261226-recapsearchtodayscope731"></script>
-  <script type="module" src="scripts/subscription-tracker.js?v=20261226-recapsearchtodayscope731"></script>
-  <script type="module" src="scripts/split-saved-subscription-searches.js?v=20261226-recapsearchtodayscope731"></script>
-  <script type="module" src="scripts/split-saved-expense-searches.js?v=20261226-recapsearchtodayscope731"></script>
-  <script type="module" src="scripts/split-saved-group-searches.js?v=20261226-recapsearchtodayscope731"></script>
-  <script type="module" src="scripts/split-saved-budget-searches.js?v=20261226-recapsearchtodayscope731"></script>
-  <script type="module" src="scripts/split-saved-savings-searches.js?v=20261226-recapsearchtodayscope731"></script>
-  <script type="module" src="scripts/split-saved-savings-club-searches.js?v=20261226-recapsearchtodayscope731"></script>
-  <script type="module" src="scripts/split-saved-recurring-searches.js?v=20261226-recapsearchtodayscope731"></script>
-  <script type="module" src="scripts/split-saved-settlement-searches.js?v=20261226-recapsearchtodayscope731"></script>
-  <script type="module" src="scripts/split-saved-shopping-searches.js?v=20261226-recapsearchtodayscope731"></script>
-  <script type="module" src="scripts/split-saved-budget-challenge-searches.js?v=20261226-recapsearchtodayscope731"></script>
+  <script type="module" src="scripts/nav.js?v=20261225-revert732"></script>
+  <script type="module" src="scripts/split.js?v=20261225-revert732"></script>
 </body>
 </html>
