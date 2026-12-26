@@ -1046,6 +1046,9 @@ export const LIVE = {
   // Deferred auto-reload retry while call/Jam/composing is busy;
   // mirrored in classic scripts/offline-prompt.js.
   swReloadRetryMs: 30 * 1000,
+  // Server-side session validation (deleted/suspended account check):
+  // on page load and at most this often on foreground return.
+  sessionValidateMs: 60 * 1000,
   // Realtime-backed fallback polls (Messages list/presence, nav
   // unread): realtime is primary, these only catch missed events, and
   // every loader dedupes in-flight so polls never stack.

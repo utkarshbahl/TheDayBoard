@@ -1,10 +1,10 @@
-import "./site-chrome.js?v=20261226-fix803";
-import "./section-visibility.js?v=20261226-fix803";
-import "./brand.js?v=20261226-fix803";
-import "./ui-polish.js?v=20261226-fix803";
-import "./traffic.js?v=20261226-fix803";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261226-fix803";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix803";
+import "./site-chrome.js?v=20261226-fix804";
+import "./section-visibility.js?v=20261226-fix804";
+import "./brand.js?v=20261226-fix804";
+import "./ui-polish.js?v=20261226-fix804";
+import "./traffic.js?v=20261226-fix804";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261226-fix804";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix804";
 import {
   clearCachedProfile,
   getInitials,
@@ -12,11 +12,11 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261226-fix803";
-import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix803";
+} from "./profile-utils.js?v=20261226-fix804";
+import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix804";
 import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix803";
-import { rememberLastGoogleAccount } from "./google-auth.js?v=20261226-fix803";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix804";
+import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261226-fix804";
 
 const THEME_KEY = STORAGE_KEYS.theme;
 const THEME_ENABLED_CACHE_KEY = STORAGE_KEYS.themeEnabled;
@@ -63,7 +63,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261226-fix803").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261226-fix804").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -76,7 +76,7 @@ let globalCallsUserId = null;
 const mountGlobalCalls = (supabase, session) => {
   if (!session?.user?.id || globalCallsUserId === session.user.id) return;
   globalCallsUserId = session.user.id;
-  void import("./message-calls.js?v=20261226-fix803")
+  void import("./message-calls.js?v=20261226-fix804")
     .then((mod) => mod.initGlobalCalls({ supabase, session }))
     .catch(() => { globalCallsUserId = null; });
 };
@@ -85,19 +85,19 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261226-fix803").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261226-fix804").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261226-fix803").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261226-fix804").catch(() => null); });
 // Jam handy bar: only download it when this tab is in a room and the
 // current page is not the Jam page itself (which has full controls).
 try {
   if (sessionStorage.getItem(STORAGE_KEYS.jamRoom) &&
       !/^\/(listen|signin)(?:\.html)?\/?$/i.test(location.pathname)) {
-    void import("./jam-mini.js?v=20261226-fix803")
+    void import("./jam-mini.js?v=20261226-fix804")
       .then((mod) => mod.mountJamMini()).catch(() => null);
   }
 } catch { /* storage unavailable: no handy bar */ }
@@ -624,6 +624,48 @@ function logAuthenticatedPageFetch(supabase, session) {
   });
 }
 
+// A deleted account's stored session still looks valid locally (the JWT
+// has not expired), so getSession() alone never logs them out. Validate
+// against the server: getUser() fails with an auth error once the auth
+// user is gone. Network/offline errors must never sign anyone out.
+let forcedSignOutStarted = false;
+async function forceSignOutRemovedAccount(supabase) {
+  if (forcedSignOutStarted) return;
+  forcedSignOutStarted = true;
+  activeNavSession = null;
+  clearCachedProfile();
+  // One Tap must not silently sign the removed account straight back in
+  // (that would recreate it); local scope clears this device's session
+  // without needing the deleted server session.
+  suppressGoogleOneTap();
+  try { await supabase.auth.signOut({ scope: "local" }); } catch { /* already gone */ }
+  if (!/^\/(signin|about)(?:\.html)?\/?$/i.test(location.pathname)) {
+    location.replace(new URL("/signin", location.href).href);
+  }
+}
+
+const AUTH_REJECTED_STATUSES = new Set([400, 401, 403, 404]);
+async function validateSessionWithServer(supabase, session) {
+  if (!session?.user?.id) return true;
+  try {
+    let { data, error } = await supabase.auth.getUser();
+    if (!data?.user && error && AUTH_REJECTED_STATUSES.has(error.status)) {
+      // Expired access token vs deleted user look alike: one refresh
+      // attempt separates them (a deleted user's refresh also fails).
+      const refreshed = await supabase.auth.refreshSession().catch(() => null);
+      if (refreshed?.data?.session) {
+        ({ data, error } = await supabase.auth.getUser());
+      }
+    }
+    if (data?.user) return true;
+    if (error && AUTH_REJECTED_STATUSES.has(error.status)) {
+      await forceSignOutRemovedAccount(supabase);
+      return false;
+    }
+  } catch { /* offline/transient: keep the session */ }
+  return true;
+}
+
 async function syncUserProfile(supabase, session, authEvent = "") {
   // A spurious null (INITIAL_SESSION before storage restore, token refresh
   // in flight) must never overwrite a known signed-in pfp/greeting with
@@ -648,19 +690,25 @@ async function syncUserProfile(supabase, session, authEvent = "") {
 
   let { data, error } = await supabase
     .from(TABLES.userProfiles)
-    .select("id, display_name, username, avatar_url, wallpaper_theme, updated_at")
+    .select("id, display_name, username, avatar_url, wallpaper_theme, is_active, updated_at")
     .eq("id", session.user.id)
     .maybeSingle();
   if (error?.code === "42703") {
     ({ data, error } = await supabase
       .from(TABLES.userProfiles)
-      .select("id, display_name, username, avatar_url, updated_at")
+      .select("id, display_name, username, avatar_url, is_active, updated_at")
       .eq("id", session.user.id)
       .maybeSingle());
   }
 
   if (activeNavSession?.user?.id !== session.user.id) return;
   if (error || !data) return;
+  // Suspended by an admin (Account active unchecked): sign out here too,
+  // not just block data access behind a still-signed-in shell.
+  if (data.is_active === false) {
+    await forceSignOutRemovedAccount(supabase);
+    return;
+  }
   if ("wallpaper_theme" in data) applyPersonalWallpaperTheme(data.wallpaper_theme);
   writeCachedProfile(session.user.id, data);
   updateSignInState(session, data);
@@ -715,9 +763,23 @@ async function initializeAuthentication() {
       session = refreshed.data?.session ?? null;
     } catch { session = null; }
   }
+  // Deleted accounts keep a locally-valid session; only the server
+  // check below logs them out on reload.
+  if (session && !(await validateSessionWithServer(supabase, session))) return;
   watchPeopleUnreadBadge(supabase, session);
   mountGlobalCalls(supabase, session);
   if (session) startPresenceHeartbeat(supabase, session);
+  // Returning to the app re-checks too (throttled), so a deletion or
+  // suspension lands without waiting for a manual reload.
+  let lastSessionValidateAt = Date.now();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || !activeNavSession) return;
+    if (Date.now() - lastSessionValidateAt < LIVE.sessionValidateMs) return;
+    lastSessionValidateAt = Date.now();
+    void validateSessionWithServer(supabase, activeNavSession).then((valid) => {
+      if (valid && activeNavSession) void syncUserProfile(supabase, activeNavSession);
+    });
+  });
   const isSignInPage = /^\/signin(?:\.html)?\/?$/i.test(location.pathname);
   if (!isSignInPage && authSettingResult.data?.is_public === false && !session && !sessionResult.error) {
     const returnPath = `${location.pathname}${location.search}`;
