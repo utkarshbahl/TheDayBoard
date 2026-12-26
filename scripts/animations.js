@@ -115,4 +115,35 @@
     b.classList.add("anim-submitting"); b.setAttribute("aria-busy", "true");
     setTimeout(() => { b.classList.remove("anim-submitting"); b.removeAttribute("aria-busy"); }, 1600);
   }, true);
+
+  // Fluid typing greeting (home subtitle only, no clutter) + depth-field parallax
+  const sub = document.querySelector(".home-subtitle");
+  const typeMs = cssNum("--fluid-type-ms", 55);
+  if (sub && typeMs > 0 && !sub.dataset.fluidDone) {
+    sub.dataset.fluidDone = "1";
+    const full = sub.textContent; sub.textContent = ""; sub.classList.add("fluid-typing");
+    sub.setAttribute("aria-label", full);
+    let n = 0;
+    const tick = () => { sub.textContent = full.slice(0, ++n);
+      if (n < full.length) setTimeout(tick, typeMs); else setTimeout(() => sub.classList.remove("fluid-typing"), 1600); };
+    setTimeout(tick, 250);
+  }
+  const dash = document.querySelector(".campus-dashboard");
+  if (dash && fine) {
+    let raf = 0;
+    dash.addEventListener("pointermove", (e) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0;
+        const r = dash.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        dash.querySelectorAll(".dashboard-card").forEach((c, i) => {
+          const d = (i + 1) / 3;
+          c.style.setProperty("--depth-x", (x * d).toFixed(3));
+          c.style.setProperty("--depth-y", (y * d).toFixed(3));
+        });
+      });
+    }, { passive: true });
+    dash.addEventListener("pointerleave", () =>
+      dash.querySelectorAll(".dashboard-card").forEach((c) => { c.style.removeProperty("--depth-x"); c.style.removeProperty("--depth-y"); }));
+  }
 })();

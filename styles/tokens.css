@@ -381,3 +381,6 @@ html[data-navcase="normal"] .dayboard-rail-label,html[data-navcase="normal"] .ca
 :root{--bubble-swell:1.04;--bubble-press:.96;--fan-lift:-6px;--fan-tilt:.6deg;--enamel-ring:2px;--cta-shine-opacity:.28;--shadow-tint:color-mix(in srgb,var(--brand-blue) 18%,var(--brand-clear));--focus-ring-offset:3px}
 html[data-motion="gentle"]{--bubble-swell:1.02;--bubble-press:.98;--fan-lift:-3px;--fan-tilt:.3deg}
 html[data-motion="off"]{--bubble-swell:1;--bubble-press:1;--fan-lift:0px;--fan-tilt:0deg}
+:root{--orb-size:72px;--orb-duration:3.2s;--orb-morph:42% 58% 63% 37%/45% 42% 58% 55%;--fluid-type-ms:55;--fluid-caret-width:2px;--depth-shift:10px;--depth-scale:1.015;--physics-fall:26vmin;--physics-bounce:.35;--refract-shift:2px;--fractal-blur:14px;--fractal-saturate:1.35}
+html[data-motion="gentle"]{--orb-duration:4.8s;--fluid-type-ms:35;--depth-shift:4px;--depth-scale:1.006;--physics-fall:14vmin;--refract-shift:1px;--fractal-blur:8px}
+html[data-motion="off"]{--orb-duration:0s;--fluid-type-ms:0;--depth-shift:0px;--depth-scale:1;--physics-fall:0vmin;--refract-shift:0px;--fractal-blur:0px;--fractal-saturate:1}
