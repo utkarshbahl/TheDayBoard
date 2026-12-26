@@ -109,6 +109,41 @@ html[data-theme=dusk] .split-primary-btn{background:var(--accent);color:var(--ac
 .split-group-action{padding:var(--space-1) 0;border:0;background:var(--brand-clear);color:var(--accent);font:var(--weight-bold) var(--text-xs) var(--font-sans);cursor:pointer;white-space:nowrap}
 .split-group-action:hover,.split-group-action:focus-visible{text-decoration:underline;outline:none}
 .split-group-action.is-danger{color:var(--danger)}
+.split-group-action[aria-pressed="false"]{color:var(--muted)}
+.split-group-action[aria-pressed="true"]{font-weight:var(--weight-extrabold);text-decoration:underline}
 .split-group-add-member{margin-top:var(--space-3)}
 .split-group-expense-form{display:grid;gap:calc(var(--size-14) * var(--spacing-scale));margin-top:var(--space-2)}
 .split-group-expense-form h4{margin-bottom:0}
+
+.split-search-tools{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin:calc(var(--size-14) * var(--spacing-scale)) 0 var(--space-2)}
+.split-search-tools[hidden]{display:none !important}
+.split-search-tools input,.split-search-tools select{flex:1 1 var(--size-150);width:auto;min-width:0}
+.split-search-clear{border:0;background:transparent;color:var(--accent);font:var(--weight-extrabold) var(--text-xs) var(--font-sans);cursor:pointer;padding:var(--space-1) 0}
+.split-search-count{color:var(--muted);font-size:var(--text-sm)}
+
+.split-receipt-actions{display:inline-flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-1)}
+.split-receipt-btn{border:0;background:transparent;color:var(--accent);font:var(--weight-extrabold) var(--text-xs) var(--font-sans);cursor:pointer;padding:var(--space-1) 0;white-space:nowrap}
+.split-receipt-btn:hover,.split-receipt-btn:focus-visible{text-decoration:underline;outline:none}
+.split-receipt-btn:disabled{color:var(--muted);cursor:default;text-decoration:none}
+
+/* Monthly budgets: plain-text spent-vs-budget rows. */
+.split-budgets-card{margin-bottom:var(--space-4)}
+.split-budgets-card>h2{margin-bottom:var(--space-2)}
+.split-budget-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);padding:var(--space-3) 0;border-top:var(--border-width) solid var(--line)}
+.split-budget-line{flex:1 1 var(--size-220);margin:0;color:var(--ink);font-size:var(--text-14)}
+.split-budget-controls{display:inline-flex;align-items:center;gap:var(--space-2)}
+.split-budget-controls input{width:var(--size-120)}
+.split-budget-btn{border:0;background:transparent;color:var(--accent);font:var(--weight-bold) var(--text-xs) var(--font-sans);cursor:pointer;padding:var(--space-1) 0;white-space:nowrap}
+
+/* Monthly report: plain-text own totals. */
+.split-report-card{margin-bottom:var(--space-4)}
+.split-report-card>h2{margin-bottom:var(--space-2)}
+.split-report-month{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin-top:var(--space-3);color:var(--muted);font-size:var(--text-sm);font-weight:var(--weight-extrabold)}
+.split-report-heading{margin:var(--space-4) 0 var(--space-1);font-size:var(--text-14)}
+.split-report-copy{margin:var(--space-2) 0 0;color:var(--muted);font-size:var(--text-sm)}
+.split-report-copy button{border:0;background:transparent;color:var(--accent);font:var(--weight-extrabold) var(--text-12) var(--font-sans);cursor:pointer;padding:0}
+.split-report-line{margin:0;padding:var(--space-2) 0;border-top:var(--border-width) solid var(--line);color:var(--ink);font-size:var(--text-14)}
+
+.split-settle-history-btn,.split-export-btn{display:inline-flex;min-height:var(--size-44);align-items:center;margin-top:var(--space-2);padding:var(--space-2) 0;border:0;background:transparent;color:var(--accent);font:var(--weight-extrabold) var(--text-13) var(--font-sans);cursor:pointer}.split-settle-history-btn:focus-visible,.split-export-btn:focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}.split-settle-history-line{margin:0;padding:var(--space-2) 0;border-top:var(--border-width) solid var(--line);color:var(--muted);font-size:var(--text-13);line-height:var(--leading-1-6)}
+
+.split-text-btn{background:none;border:0;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline}

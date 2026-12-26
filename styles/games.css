@@ -215,8 +215,10 @@
 .mp-status.is-error{color:var(--red)}
 .mp-lists{display:grid;gap:var(--space-4);margin-top:var(--space-4)}
 .mp-lists:empty{display:none}
-.mp-group{display:grid;gap:var(--space-2)}
-.mp-group h3{margin:0;color:var(--sky-deep);font-size:var(--text-sm);text-transform:uppercase;letter-spacing:var(--tracking-0-06em)}
+.mp-group,.mp-record{display:grid;gap:var(--space-2)}
+.mp-record{margin-top:var(--space-4)}
+.mp-record[hidden]{display:none}
+.mp-group h3,.mp-record h3{margin:0;color:var(--sky-deep);font-size:var(--text-sm);text-transform:uppercase;letter-spacing:var(--tracking-0-06em)}
 .mp-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-lg);background:var(--glass-fill)}
 .mp-row-main{display:grid;gap:var(--space-1);flex:1 1 var(--size-220);min-width:0}
 .mp-row-main strong{overflow-wrap:anywhere}
@@ -283,3 +285,21 @@
 .games-streak[hidden]{display:none}
 .hub-streak,.hub-best{color:var(--accent);font-size:var(--text-xs);font-weight:var(--weight-extrabold)}
 .hub-streak[hidden],.hub-best[hidden]{display:none}
+
+.games-hub-search{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:end;margin:var(--space-4) 0}
+.games-hub-search label{display:grid;gap:var(--space-1);font-size:var(--text-13);color:var(--muted);font-weight:var(--weight-bold)}
+.games-hub-search input{min-height:var(--size-44);border-radius:var(--radius-pill);border:var(--border-width) solid var(--glass-border-subtle);background:var(--glass-fill);color:var(--ink);padding:0 var(--space-4);font-size:var(--text-16)}
+.games-hub-search[hidden]{display:none}
+.hub-card[hidden]{display:none}
+
+/* Group play club (GAMES.playClub): same form/title
+   system as the coding club panels, central tokens. */
+.play-club-title{margin:0;font-weight:var(--weight-extrabold);color:var(--ink)}
+.play-club-intro{margin:0;color:var(--muted)}
+.play-club-form{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.play-club-form select,.play-club-form input{min-height:var(--size-38);padding:0 var(--space-2);border:var(--border-width) solid var(--line);border-radius:var(--radius-sm);background:var(--glass-fill);color:var(--ink);font:var(--weight-bold) var(--text-12) var(--font-sans)}
+.play-club-form input{flex:1 1 var(--size-180)}
+.play-club-form button{min-height:var(--size-38);padding:0 var(--space-2);border:0;background:transparent;color:var(--accent);font:var(--weight-extrabold) var(--text-12) var(--font-sans);cursor:pointer}
+.play-club-form button:disabled{opacity:var(--opacity-65);cursor:wait}
+.play-club-status{margin:0;color:var(--muted)}
+.play-club-empty{margin:0;color:var(--muted)}

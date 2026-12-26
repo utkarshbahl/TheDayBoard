@@ -268,3 +268,29 @@ html[data-theme="dusk"] .club-filter.is-active {
 .club-announcement-meta{margin-top:var(--space-1) !important;font-size:var(--text-12) !important}
 .club-announcement-input{display:block;width:100%;box-sizing:border-box;margin-top:var(--space-3);padding:var(--space-2) var(--space-3);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-md);background:var(--glass-fill);color:var(--ink);font:var(--weight-semibold) var(--text-base) var(--font-sans);resize:vertical}
 .club-announcement-input:focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}
+
+/* Club search (CLUBS.search): plain input, existing tokens only. */
+.club-search{margin-top:var(--space-8)}
+.club-search input{width:100%;min-height:var(--size-43);padding:0 var(--space-3);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-sm);background:var(--glass-fill);color:var(--ink);font:var(--weight-medium) var(--text-13) var(--font-sans);box-shadow:var(--glass-highlight);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+.club-search input:focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-3)}
+.club-search + .club-search{margin-top:var(--space-3)}
+.club-search + .club-controls{margin-top:var(--space-4)}
+.club-search-empty{margin:0;color:var(--muted);font-size:var(--text-base)}
+
+/* Personal club planner (CLUBS.planner): own digest, existing tokens only. */
+.club-planner{margin-top:var(--space-8);padding:calc(var(--size-18) * var(--spacing-scale));border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-16);background:var(--glass-fill);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+.club-planner[hidden]{display:none}
+.club-planner h2{margin:0;font-size:var(--text-24)}
+.club-planner-hint{margin:var(--space-2) 0 0;color:var(--muted);font-size:var(--text-base)}
+#clubPlannerList{display:grid;gap:var(--space-4);margin-top:var(--space-4)}
+.club-planner-item{padding-top:var(--space-4);border-top:var(--border-width) solid var(--line)}
+.club-planner-item h3{margin:0;font-size:var(--text-base)}
+.club-planner-item .club-announcement-list{margin-top:var(--space-2)}
+
+/* Club event planner (CLUBS.eventPlanner): own events, existing tokens only. */
+#clubEventList{display:grid;gap:var(--space-4);margin-top:var(--space-4)}
+.club-event-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--size-18) * 8),1fr));gap:var(--space-3);margin-top:var(--space-4);align-items:end}
+.club-event-form label{display:grid;gap:var(--space-1);color:var(--muted);font-size:var(--text-12);font-weight:var(--weight-semibold)}
+.club-event-form input,.club-event-form select{width:100%;box-sizing:border-box;min-height:var(--size-43);padding:0 var(--space-3);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-sm);background:var(--glass-fill);color:var(--ink);font:var(--weight-medium) var(--text-13) var(--font-sans)}
+.club-event-form input:focus-visible,.club-event-form select:focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}
+.club-event-group{margin:0;font-size:var(--text-base)}

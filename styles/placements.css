@@ -204,3 +204,42 @@
     grid-column: 1 / -1;
   }
 }
+
+.placement-tracker { margin-top:calc(var(--size-28) * var(--spacing-scale)); padding:calc(var(--size-18) * var(--spacing-scale)); border:var(--border-width) solid var(--glass-border); border-radius:var(--radius-16); background:var(--glass-fill); box-shadow:var(--glass-highlight),var(--glass-shadow); backdrop-filter:var(--glass-blur); -webkit-backdrop-filter:var(--glass-blur); }
+.placement-tracker[hidden] { display:none; }
+.placement-tracker-title { margin:0; font-size:var(--text-lg); font-weight:var(--weight-extrabold); }
+.placement-tracker-intro,.placement-tracker-empty,.placement-tracker-status { color:var(--muted); font-size:var(--text-sm); }
+.placement-tracker-form { display:flex; flex-wrap:wrap; gap:var(--space-3); margin-top:var(--space-3); }
+.placement-tracker-form input,.placement-tracker-form select,.placement-tracker-list select { min-height:var(--size-40); padding:calc(var(--size-9) * var(--spacing-scale)) var(--space-3); border:var(--border-width) solid var(--line); border-radius:var(--radius-sm); background:var(--glass-fill); color:var(--ink); font:var(--text-13) var(--font-sans); }
+.placement-tracker-form input { flex:1 1 var(--size-180); }
+.placement-tracker-form button { min-height:var(--size-40); padding:0 calc(var(--size-18) * var(--spacing-scale)); border:0; border-radius:var(--radius-sm); background:var(--accent); color:var(--active-ink); font-weight:var(--weight-extrabold); cursor:pointer; }
+.placement-tracker-form button:disabled { opacity:var(--opacity-50); cursor:not-allowed; }
+.placement-tracker-list { display:grid; gap:var(--space-2); margin:var(--space-3) 0 0; padding:0; list-style:none; }
+.placement-tracker-list li { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-3); }
+.placement-tracker-list li > span { flex:1 1 var(--size-150); font-weight:var(--weight-bold); overflow-wrap:anywhere; }
+.placement-tracker-list button { border:0; background:transparent; color:var(--accent); font:var(--weight-extrabold) var(--text-xs) var(--font-sans); cursor:pointer; padding:var(--space-1) 0; }
+
+.placement-prep-list li { align-items:flex-start; }
+.placement-notes-list li { align-items:flex-start; }
+.placement-tracker-form textarea,.placement-notes-list textarea { flex:1 1 100%; min-height:calc(var(--size-40) * 2); padding:calc(var(--size-9) * var(--spacing-scale)) var(--space-3); border:var(--border-width) solid var(--line); border-radius:var(--radius-sm); background:var(--glass-fill); color:var(--ink); font:var(--text-13) var(--font-sans); resize:vertical; }
+.placement-notes-updated { flex:1 1 100%; color:var(--muted); font-size:var(--text-sm); }
+.placement-prep-meta { flex:1 1 100%; color:var(--muted); font-size:var(--text-sm); }
+.placement-prep-topics { display:grid; gap:var(--space-2); flex:1 1 100%; }
+.placement-prep-topics label { display:flex; align-items:center; gap:var(--space-2); font-size:var(--text-13); cursor:pointer; }
+.placement-prep-topics input { width:var(--size-18); height:var(--size-18); accent-color:var(--accent); }
+.placement-prep-topics .is-done { color:var(--muted); text-decoration:line-through; }
+.placement-diary-company { margin-top:var(--space-3); }
+.placement-mock-tabs { display:flex; flex-wrap:wrap; gap:var(--space-3); margin:var(--space-3) 0; }
+.placement-mock-tabs button { border:0; background:transparent; color:var(--muted); font:var(--weight-extrabold) var(--text-xs) var(--font-sans); cursor:pointer; padding:0; }
+.placement-mock-tabs button.is-active { color:var(--accent); }
+.placement-mock-actions { display:flex; flex-wrap:wrap; gap:var(--space-3); margin:var(--space-2) 0 0; }
+.placement-mock-actions button { border:0; background:transparent; color:var(--accent); font:var(--weight-extrabold) var(--text-xs) var(--font-sans); cursor:pointer; padding:0; }
+.placement-mock-actions button:disabled { opacity:var(--opacity-50); cursor:not-allowed; }
+.placement-tracker-list .is-done { color:var(--muted); text-decoration:line-through; }
+.placement-diary-company-name { margin:0; font-weight:var(--weight-extrabold); overflow-wrap:anywhere; }
+
+.placement-offer-compare { overflow-x:auto; margin-top:var(--space-3); }
+.placement-offer-compare table { border-collapse:collapse; min-width:100%; }
+.placement-offer-compare th,.placement-offer-compare td { padding:calc(var(--size-9) * var(--spacing-scale)) var(--space-3); border:var(--border-width) solid var(--line); text-align:left; vertical-align:top; font-size:var(--text-sm); overflow-wrap:anywhere; }
+.placement-offer-compare th { color:var(--muted); font-weight:var(--weight-extrabold); white-space:nowrap; }
+.placement-offer-compare td.is-highest-ctc { color:var(--accent); font-weight:var(--weight-extrabold); }
