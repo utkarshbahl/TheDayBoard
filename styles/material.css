@@ -2187,3 +2187,29 @@ html[data-motion="off"] .anim-word>span,html[data-motion="off"] .home-heading h1
 html[data-motion="off"] .home-heading h1,html[data-motion="off"] main h1:first-of-type{color:var(--ink);background:none}
 @media(prefers-reduced-motion:reduce){.anim-progress,.anim-reveal{opacity:1;transform:none;filter:none;transition:none}.anim-word>span,.home-heading h1,main h1:first-of-type,.brand-mark,.anim-marquee-track{animation:none}.home-heading h1,main h1:first-of-type{color:var(--ink);background:none}button::after{display:none}}
 @media(max-width:700px){.anim-reveal{--anim-reveal-shift:12px}}
+
+/* Reel animations (v746): elastic toggle, hold-confirm, tabs, shimmer, progress, menu, search, tooltip, heart */
+.admin-page .settings-toggle-card>.toggle-button::before,input[type="checkbox"][role="switch"]{transition:left var(--motion-page) var(--ease-elastic),width var(--motion-page) var(--ease-elastic),height var(--motion-page) var(--ease-elastic),background var(--motion-base) var(--ease-out),transform var(--motion-page) var(--ease-elastic)}
+.toggle-button:active::before{transform:translateY(-50%) scaleX(1.25)}
+.anim-hold{isolation:isolate}
+.anim-hold::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--danger,red) 35%,var(--brand-clear));transform:scaleX(0);transform-origin:0 50%;z-index:-1}
+.anim-holding::before{transform:scaleX(1);transition:transform calc(var(--anim-hold-ms)*1ms) linear}
+[role="tab"],.tab-button,.tabs button{position:relative;transition:color var(--motion-base) var(--ease-out),transform var(--motion-base) var(--ease-elastic)}
+[role="tab"]::after,.tab-button::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:var(--anim-progress-height);border-radius:var(--radius-pill);background:var(--accent);transform:scaleX(0);transition:transform var(--motion-page) var(--ease-elastic)}
+[role="tab"][aria-selected="true"]::after,.tab-button[aria-selected="true"]::after,.tab-button.active::after{transform:scaleX(1)}
+.skeleton,.loading-skeleton,[class*="skeleton"]{position:relative;overflow:hidden}
+.skeleton::after,.loading-skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--brand-clear) 30%,color-mix(in srgb,var(--paper) 35%,var(--brand-clear)) 50%,var(--brand-clear) 70%);transform:translateX(-120%);animation:dayboard-shimmer var(--skeleton-duration) var(--ease-in-out) infinite}
+@keyframes dayboard-shimmer{to{transform:translateX(120%)}}
+button.anim-submitting{pointer-events:none;opacity:var(--hover-opacity)}
+button.anim-submitting::before{content:"";position:absolute;left:0;bottom:0;height:var(--anim-progress-height);width:40%;background:var(--accent);animation:dayboard-submit var(--motion-page) var(--ease-in-out) infinite alternate}
+@keyframes dayboard-submit{to{transform:translateX(150%)}}
+[role="menu"],.dropdown-menu,.menu-popover,.popover{transform-origin:top center;animation:dayboard-menu-grow var(--motion-page) var(--ease-elastic)}
+@keyframes dayboard-menu-grow{from{opacity:0;transform:scale(var(--anim-menu-scale)) translateY(calc(var(--anim-reveal-shift)*-.4))}}
+@media(min-width:701px){input[type="search"],input[placeholder*="Search" i]{transition:width var(--motion-page) var(--ease-elastic),transform var(--motion-page) var(--ease-elastic)}input[type="search"]:focus,input[placeholder*="Search" i]:focus{transform:scaleX(var(--anim-search-grow));transform-origin:left center}}
+[data-tooltip]{position:relative}
+[data-tooltip]::after{content:attr(data-tooltip);position:absolute;left:50%;bottom:calc(100% + var(--space-2));z-index:var(--z-tooltip);padding:var(--space-1) var(--space-2);border-radius:var(--radius-pill);background:var(--ink);color:var(--paper);font-size:var(--text-13);white-space:nowrap;opacity:0;pointer-events:none;transform:translate(-50%,var(--space-1)) rotate(calc(var(--anim-tooltip-tilt)*-1));transition:opacity var(--motion-base) var(--ease-out),transform var(--motion-page) var(--ease-elastic)}
+[data-tooltip]:hover::after,[data-tooltip]:focus-visible::after{opacity:1;transform:translate(-50%,0) rotate(var(--anim-tooltip-tilt))}
+.anim-heart{transition:transform var(--motion-page) var(--ease-elastic),filter var(--motion-base) var(--ease-out)}
+.anim-heart.anim-heart-pop{transform:scale(var(--anim-heart-scale));filter:saturate(1.6)}
+html[data-motion="off"] .skeleton::after,html[data-motion="off"] [role="menu"],html[data-motion="off"] .dropdown-menu,html[data-motion="off"] button.anim-submitting::before{animation:none}
+@media(prefers-reduced-motion:reduce){.skeleton::after,[role="menu"],.dropdown-menu,button.anim-submitting::before{animation:none}[data-tooltip]::after{transition:none}input[type="search"]:focus{transform:none}}

@@ -65,7 +65,7 @@
       }, { passive: true });
       el.addEventListener("pointerleave", () => { el.classList.remove("anim-tilt"); el.style.removeProperty("--tilt-x"); el.style.removeProperty("--tilt-y"); });
     });
-    document.querySelectorAll(".brand-mark, button[type='submit']").forEach((el) => {
+    document.querySelectorAll(".brand-mark, button[type='submit'],.primary-button,.btn-primary").forEach((el) => {
       el.addEventListener("pointermove", (e) => {
         const r = el.getBoundingClientRect(), k = cssNum("--anim-magnetic", 4);
         el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) / r.width * k}px, ${(e.clientY - r.top - r.height / 2) / r.height * k}px)`;
@@ -73,4 +73,26 @@
       el.addEventListener("pointerleave", () => { el.style.transform = ""; });
     });
   }
+
+  // Hold-to-confirm destructive buttons (keyboard bypasses), submit progress, liquid heart
+  const holdMs = cssNum("--anim-hold-ms", 650);
+  document.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest?.("button"); if (!b) return;
+    if (/delete|remove/i.test(b.textContent || "") || b.classList.contains("danger")) {
+      b.classList.add("anim-hold", "anim-holding"); b.dataset.animHoldAt = String(Date.now());
+      setTimeout(() => b.classList.remove("anim-holding"), holdMs + 50);
+    }
+    if (/❤|♥|heart/i.test(b.textContent || "") || b.getAttribute("aria-label")?.match(/heart|like/i)) {
+      b.classList.add("anim-heart", "anim-heart-pop"); setTimeout(() => b.classList.remove("anim-heart-pop"), 450);
+    }
+  }, { passive: true });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.("button.anim-hold"); if (!b || e.detail === 0) return;
+    if (Date.now() - Number(b.dataset.animHoldAt || 0) < holdMs) { e.preventDefault(); e.stopImmediatePropagation(); b.classList.remove("anim-holding"); }
+  }, true);
+  document.addEventListener("submit", (e) => {
+    const b = e.target.querySelector?.("button[type='submit'],button:not([type])"); if (!b) return;
+    b.classList.add("anim-submitting"); b.setAttribute("aria-busy", "true");
+    setTimeout(() => { b.classList.remove("anim-submitting"); b.removeAttribute("aria-busy"); }, 1600);
+  }, true);
 })();
