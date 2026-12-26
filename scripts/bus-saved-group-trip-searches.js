@@ -19,7 +19,13 @@
 // nothing about a match is stored
 // and no alerts are sent. Edit or
 // delete your own, and search your
-// own saved searches. Nobody else
+// own saved searches, with a plain
+// All plus each status in your own
+// saved searches filtering them by
+// status, composing with the
+// own-search text; any-status
+// searches only under All (v726
+// SMALL). Nobody else
 // sees them; no counts are shown.
 // Copy and limits central in
 // BUS_LIVE.group.tripBoard
@@ -80,9 +86,30 @@ if (panel) {
       }));
   }
 
+  function groupTripSavedStatusOptions(items,
+      scopes, allLabel, allValue) {
+    const present = new Set((items ?? [])
+      .map((item) => item?.status).filter(Boolean));
+    return [[allValue ?? "all", allLabel ?? "All"],
+      ...(scopes ?? [])
+        .filter(([id]) => present.has(id))];
+  }
+  function groupTripSavedStatusMatches(item,
+      filter, allValue) {
+    const key = String(filter ?? allValue ?? "all")
+      .trim();
+    if (!key || key === (allValue ?? "all")) {
+      return true;
+    }
+    return String(item?.status ?? "").trim() === key;
+  }
+
   let items = [];
   let enabled = true;
   let parentEnabled = true;
+  let statusFilter =
+    SS.statusFilter?.allValue ?? "all";
+  let statusFilterEnabled = true;
   let loaded = false;
   let failed = false;
   let searchQuery = "";
@@ -284,6 +311,8 @@ if (panel) {
       panel.append(note(!enabled
         ? SS.featureOff : SS.parentOff));
       searchQuery = "";
+      statusFilter =
+        SS.statusFilter?.allValue ?? "all";
     } else {
       if (editingId) panel.append(note(SS.editingLine));
       panel.append(renderForm());
@@ -308,15 +337,62 @@ if (panel) {
       const searchRow = formRow();
       searchRow.append(field(SS.searchLabel, search));
       panel.append(searchRow);
+      const GF = SS.statusFilter ?? {};
+      if (statusFilterEnabled) {
+        const options =
+          groupTripSavedStatusOptions(items,
+            STATUSES, GF.allLabel, GF.allValue);
+        if (!options.some(([value]) =>
+            value === statusFilter)) {
+          statusFilter = GF.allValue ?? "all";
+        }
+        const row = formRow();
+        const name = document.createElement("span");
+        name.textContent = GF.label ?? "";
+        row.append(name);
+        for (const [value, label] of options) {
+          const chip = btn(value === statusFilter
+            ? `${label} \u2713` : label, () => {
+            if (statusFilter === value) return;
+            statusFilter = value;
+            render();
+            if (RPCS
+                .recordBusSavedGroupTripSearchStatusFilter) {
+              void supabase.rpc(RPCS
+                .recordBusSavedGroupTripSearchStatusFilter)
+                .then(() => {}, () => {});
+            }
+          });
+          chip.setAttribute("aria-pressed",
+            String(value === statusFilter));
+          row.append(chip);
+        }
+        panel.append(row);
+      } else {
+        statusFilter = GF.allValue ?? "all";
+      }
     }
     const visible = groupTripSavedSortItems(
       items.filter((item) =>
-        groupTripSavedMatches(item,
+        groupTripSavedStatusMatches(item,
+          enabled && parentEnabled
+            && statusFilterEnabled
+            ? statusFilter
+            : (SS.statusFilter?.allValue ?? "all"),
+          SS.statusFilter?.allValue ?? "all")
+        && groupTripSavedMatches(item,
           enabled && parentEnabled ? searchQuery : "",
           STATUSES, SS.anyStatus)));
     if (!visible.length) {
       panel.append(note(items.length
-        ? SS.emptySearch : SS.empty));
+        ? (enabled && parentEnabled
+            && statusFilterEnabled
+            && statusFilter
+              !== (SS.statusFilter?.allValue ?? "all")
+            ? (SS.statusFilter?.empty
+              ?? SS.emptySearch)
+            : SS.emptySearch)
+        : SS.empty));
       return;
     }
     for (const item of visible) {
@@ -340,10 +416,20 @@ if (panel) {
         ? result.searches : [];
       const nextEnabled = result?.enabled !== false;
       const nextParent = result?.parentEnabled !== false;
+      const nextStatusFilterEnabled =
+        result?.statusFilterEnabled !== false;
       const nextSignature = JSON.stringify(
-        [nextEnabled, nextParent, next]);
+        [nextEnabled, nextParent,
+          nextStatusFilterEnabled, next]);
       enabled = nextEnabled;
       parentEnabled = nextParent;
+      statusFilterEnabled =
+        nextStatusFilterEnabled;
+      if (!enabled || !parentEnabled
+          || !statusFilterEnabled) {
+        statusFilter =
+          SS.statusFilter?.allValue ?? "all";
+      }
       if (!enabled || !parentEnabled) searchQuery = "";
       items = next;
       loaded = true;

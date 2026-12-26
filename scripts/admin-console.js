@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-grouptripsearchgroupplanstatus725";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-grouptripsearchgroupplanstatus725";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-groupmealsearchgrouptripstatus726";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-groupmealsearchgrouptripstatus726";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-groupmealsearchgrouptripstatus726";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -10,7 +10,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261226-grouptripsearchgroupplanstatus725";
+} from "./site-sections.js?v=20261226-groupmealsearchgrouptripstatus726";
 import {
   getInitials,
   identityLabel,
@@ -18,14 +18,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261226-grouptripsearchgroupplanstatus725";
-import "./brand.js?v=20261226-grouptripsearchgroupplanstatus725";
-import "./ui-polish.js?v=20261226-grouptripsearchgroupplanstatus725";
-import "./traffic.js?v=20261226-grouptripsearchgroupplanstatus725";
+} from "./profile-utils.js?v=20261226-groupmealsearchgrouptripstatus726";
+import "./brand.js?v=20261226-groupmealsearchgrouptripstatus726";
+import "./ui-polish.js?v=20261226-groupmealsearchgrouptripstatus726";
+import "./traffic.js?v=20261226-groupmealsearchgrouptripstatus726";
 import { ABOUT, APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, PROFILE, PROFILE_STATUS, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS, BUS_SHARE, BUS_LIVE, LAUNDRY_SHARE, LAUNDRY, LAUNDRY_HISTORY, CLUBS, CLUBS_SHARE, CLUBS_COPY_INFO, CLUBS_COPY_ANNOUNCEMENT, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, SPLIT_RECURRING, PEOPLE, PLACEMENTS, SPLIT_SEARCH, SPLIT, DATES, ACADEMICS, CODING, HOME, LIVE, SEARCH, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-grouptripsearchgroupplanstatus725";
-import { fetchAllRows } from "./helpers.js?v=20261226-grouptripsearchgroupplanstatus725";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-grouptripsearchgroupplanstatus725";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-groupmealsearchgrouptripstatus726";
+import { fetchAllRows } from "./helpers.js?v=20261226-groupmealsearchgrouptripstatus726";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-groupmealsearchgrouptripstatus726";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -11798,6 +11798,9 @@ function createMessPanel() {
     <label class="settings-toggle-card"><input id="messGroupMealCopySetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="messGroupMealCopySetting">${MESS_MENU.groupMealPlan.copy.adminToggleLabel}</button><span><strong>${MESS_MENU.groupMealPlan.copy.adminToggleTitle}</strong><small>${MESS_MENU.groupMealPlan.copy.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="messGroupMealCopyStatus" role="status"></p>
     <div id="messGroupMealCopyStats"></div>
+    <label class="settings-toggle-card"><input id="messSavedGroupMealSearchesSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="messSavedGroupMealSearchesSetting">${MESS_MENU.groupMealPlan.savedSearches.adminToggleLabel}</button><span><strong>${MESS_MENU.groupMealPlan.savedSearches.adminToggleTitle}</strong><small>${MESS_MENU.groupMealPlan.savedSearches.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="messSavedGroupMealSearchesStatus" role="status"></p>
+    <div id="messSavedGroupMealSearchStats"></div>
     <label class="settings-toggle-card"><input id="messOrderPoolSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="messOrderPoolSetting">${MESS_MENU.orderPool.adminToggleLabel}</button><span><strong>${MESS_MENU.orderPool.adminToggleTitle}</strong><small>${MESS_MENU.orderPool.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="messOrderPoolStatus" role="status"></p>
     <div id="messOrderPoolStats"></div>
@@ -11995,6 +11998,17 @@ function createMessPanel() {
       : event.target.checked
         ? MESS_MENU.groupMealPlan.copy.adminOn
         : MESS_MENU.groupMealPlan.copy.adminOff;
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
+  byId("messSavedGroupMealSearchesSetting").addEventListener("change", async (event) => {
+    const status = byId("messSavedGroupMealSearchesStatus");
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.messSavedGroupMealSearchesEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error
+      ? MESS_MENU.groupMealPlan.savedSearches.adminSaveFailed
+      : event.target.checked
+        ? MESS_MENU.groupMealPlan.savedSearches.adminOn
+        : MESS_MENU.groupMealPlan.savedSearches.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   byId("messOrderPoolSetting").addEventListener("change", async (event) => {
@@ -12234,7 +12248,7 @@ function renderMessSettings(data) {
 }
 
 async function loadMessShareAdmin() {
-  const [shareSetting, shareStats, weekSearchSetting, weekSearchStats, favouritesSetting, favouritesStats, copyDaySetting, copyDayStats, copyWeekSetting, copyWeekStats, plannerSetting, plannerStats, copyPlanSetting, copyPlanStats, nutritionSetting, nutritionStats, copyNutritionSetting, copyNutritionStats, mealDiarySetting, mealDiaryStats, mealDiaryCopySetting, mealDiaryCopyStats, groupMealSetting, groupMealStats, groupMealCopySetting, groupMealCopyStats, orderPoolSetting, orderPoolStats, orderPoolStatusFilterSetting, orderPoolStatusFilterStats, messSavedOrderPoolSearchesSetting, messSavedOrderPoolSearchesStats, messSavedOrderPoolSearchStatusFilterSetting, messSavedOrderPoolSearchStatusFilterStats, mealTokenSetting, mealTokenStats, mealTokenMealFilterSetting, mealTokenMealFilterStats, messSavedMealTokenSearchesSetting, messSavedMealTokenSearchesStats, messSavedMealTokenMealFilterSetting, messSavedMealTokenMealFilterStats, couponWalletSetting, couponWalletStats, couponMealFilterSetting, couponMealFilterStats, messSavedCouponSearchesSetting, messSavedCouponSearchesStats, messSavedCouponMealFilterSetting, messSavedCouponMealFilterStats, messSavedDishSearchesSetting, messSavedDishSearchesStats, messSavedDishSearchMealFilterSetting, messSavedDishSearchMealFilterStats, mealTokenSlotsSetting] = await Promise.all([
+  const [shareSetting, shareStats, weekSearchSetting, weekSearchStats, favouritesSetting, favouritesStats, copyDaySetting, copyDayStats, copyWeekSetting, copyWeekStats, plannerSetting, plannerStats, copyPlanSetting, copyPlanStats, nutritionSetting, nutritionStats, copyNutritionSetting, copyNutritionStats, mealDiarySetting, mealDiaryStats, mealDiaryCopySetting, mealDiaryCopyStats, groupMealSetting, groupMealStats, groupMealCopySetting, groupMealCopyStats, messSavedGroupMealSearchesSetting, messSavedGroupMealSearchesStats, orderPoolSetting, orderPoolStats, orderPoolStatusFilterSetting, orderPoolStatusFilterStats, messSavedOrderPoolSearchesSetting, messSavedOrderPoolSearchesStats, messSavedOrderPoolSearchStatusFilterSetting, messSavedOrderPoolSearchStatusFilterStats, mealTokenSetting, mealTokenStats, mealTokenMealFilterSetting, mealTokenMealFilterStats, messSavedMealTokenSearchesSetting, messSavedMealTokenSearchesStats, messSavedMealTokenMealFilterSetting, messSavedMealTokenMealFilterStats, couponWalletSetting, couponWalletStats, couponMealFilterSetting, couponMealFilterStats, messSavedCouponSearchesSetting, messSavedCouponSearchesStats, messSavedCouponMealFilterSetting, messSavedCouponMealFilterStats, messSavedDishSearchesSetting, messSavedDishSearchesStats, messSavedDishSearchMealFilterSetting, messSavedDishSearchMealFilterStats, mealTokenSlotsSetting] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.messMenuShareEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminMessMenuShareStats),
@@ -12274,6 +12288,9 @@ async function loadMessShareAdmin() {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.messGroupMealCopyEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminMessGroupMealCopyStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.messSavedGroupMealSearchesEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminMessSavedGroupMealSearchStats),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.messOrderPoolEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminMessOrderPoolStats),
@@ -12462,6 +12479,17 @@ async function loadMessShareAdmin() {
     groupMealCopyStatsBox.innerHTML = statCards(
       MESS_MENU.groupMealPlan.copy.adminStats.map(
         ([key, label]) => [label, groupMealCopyStats.data?.[key] ?? 0]));
+  }
+  const messSavedGroupMealSearchesToggle = byId("messSavedGroupMealSearchesSetting");
+  if (messSavedGroupMealSearchesToggle && !messSavedGroupMealSearchesSetting.error) {
+    messSavedGroupMealSearchesToggle.checked = messSavedGroupMealSearchesSetting.data?.value !== "false";
+    syncToggleButtons(byId("messAdminPanel"));
+  }
+  const messSavedGroupMealSearchStatsBox = byId("messSavedGroupMealSearchStats");
+  if (messSavedGroupMealSearchStatsBox) {
+    messSavedGroupMealSearchStatsBox.innerHTML = messSavedGroupMealSearchesStats.error ? "" : statCards(
+      MESS_MENU.groupMealPlan.savedSearches.adminStats.map(
+        ([key, label]) => [label, messSavedGroupMealSearchesStats.data?.[key] ?? 0]));
   }
   const orderPoolToggle = byId("messOrderPoolSetting");
   if (orderPoolToggle && !orderPoolSetting.error) {
@@ -12773,6 +12801,9 @@ function createBusPanel() {
     <label class="settings-toggle-card"><input id="busSavedGroupTripSearchesSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="busSavedGroupTripSearchesSetting">${BUS_LIVE.group.tripBoard.savedSearches.adminToggleLabel}</button><span><strong>${BUS_LIVE.group.tripBoard.savedSearches.adminToggleTitle}</strong><small>${BUS_LIVE.group.tripBoard.savedSearches.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="busSavedGroupTripSearchesStatus" role="status"></p>
     <div id="busSavedGroupTripSearchStats"></div>
+    <label class="settings-toggle-card"><input id="busSavedGroupTripSearchStatusFilterSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="busSavedGroupTripSearchStatusFilterSetting">${BUS_LIVE.group.tripBoard.savedSearches.statusFilter.adminToggleLabel}</button><span><strong>${BUS_LIVE.group.tripBoard.savedSearches.statusFilter.adminToggleTitle}</strong><small>${BUS_LIVE.group.tripBoard.savedSearches.statusFilter.adminToggleDetail}</small></span></label>
+    <p class="listen-status" id="busSavedGroupTripSearchStatusFilterStatus" role="status"></p>
+    <div id="busSavedGroupTripSearchStatusFilterStats"></div>
     <label class="settings-toggle-card"><input id="busFavouritesSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="busFavouritesSetting">${BUS_LIVE.favourites.labels.adminToggle}</button><span><strong>${BUS_LIVE.favourites.labels.adminTitle}</strong><small>${BUS_LIVE.favourites.labels.adminDetail}</small></span></label>
     <p class="listen-status" id="busFavouritesStatus" role="status"></p>
     <div id="busFavouritesStats"></div>
@@ -12893,6 +12924,8 @@ function createBusPanel() {
       BUS_LIVE.group.tripBoard.copy, "busCopyTripStatus"],
    ["busSavedGroupTripSearchesSetting", SITE_SETTING_KEYS.busSavedGroupTripSearchesEnabled,
       BUS_LIVE.group.tripBoard.savedSearches, "busSavedGroupTripSearchesStatus"],
+   ["busSavedGroupTripSearchStatusFilterSetting", SITE_SETTING_KEYS.busSavedGroupTripSearchesStatusFilterEnabled,
+      BUS_LIVE.group.tripBoard.savedSearches.statusFilter, "busSavedGroupTripSearchStatusFilterStatus"],
    ["busFavouritesSetting", SITE_SETTING_KEYS.busStopFavouritesEnabled,
       BUS_LIVE.favourites.labels, "busFavouritesStatus"],
    ["busArrivalBoardSetting", SITE_SETTING_KEYS.busArrivalBoardEnabled,
@@ -12976,6 +13009,7 @@ async function loadBusShareAdmin() {
     tripBoardSetting, tripBoardStats,
     copyTripSetting, copyTripStats,
     savedGroupTripSearchesSetting, savedGroupTripSearchStats,
+    savedGroupTripStatusFilterSetting, savedGroupTripStatusFilterStats,
     favouritesSetting, favouritesStats,
     routeMemorySetting, routeMemoryStats,
     shareDurationSetting, shareDurationStats,
@@ -13018,6 +13052,9 @@ async function loadBusShareAdmin() {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.busSavedGroupTripSearchesEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminBusSavedGroupTripSearchStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.busSavedGroupTripSearchesStatusFilterEnabled).maybeSingle(),
+    supabase.rpc(RPCS.adminBusSavedGroupTripSearchStatusFilterStats),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.busStopFavouritesEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminBusStopFavouriteStats),
@@ -13108,6 +13145,7 @@ async function loadBusShareAdmin() {
    ["busTripBoardSetting", tripBoardSetting],
    ["busCopyTripSetting", copyTripSetting],
    ["busSavedGroupTripSearchesSetting", savedGroupTripSearchesSetting],
+   ["busSavedGroupTripSearchStatusFilterSetting", savedGroupTripStatusFilterSetting],
    ["busFavouritesSetting", favouritesSetting],
    ["busRouteMemorySetting", routeMemorySetting],
    ["busShareDurationSetting", shareDurationSetting],
@@ -13147,6 +13185,7 @@ async function loadBusShareAdmin() {
    ["busTripBoardStats", BUS_LIVE.group.tripBoard.adminStats, tripBoardStats],
    ["busCopyTripStats", BUS_LIVE.group.tripBoard.copy.adminStats, copyTripStats],
    ["busSavedGroupTripSearchStats", BUS_LIVE.group.tripBoard.savedSearches.adminStats, savedGroupTripSearchStats],
+   ["busSavedGroupTripSearchStatusFilterStats", BUS_LIVE.group.tripBoard.savedSearches.statusFilter.adminStats, savedGroupTripStatusFilterStats],
    ["busFavouritesStats", BUS_LIVE.favourites.adminStats, favouritesStats],
    ["busRouteMemoryStats", BUS_LIVE.routeMemory.adminStats, routeMemoryStats],
    ["busShareDurationStats", BUS_LIVE.shareDuration.adminStats, shareDurationStats],
