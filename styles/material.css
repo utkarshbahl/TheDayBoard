@@ -1908,6 +1908,9 @@ main.section-enter,footer.section-enter{animation:dayboard-section-in var(--moti
 @view-transition{navigation:auto}
 ::view-transition-old(root){animation:dayboard-section-out var(--motion-base) var(--ease-in-out) both}
 ::view-transition-new(root){animation:dayboard-section-in var(--motion-page) var(--ease-out) both}
+/* Loader sits sharp on top of the section blur, never blurred itself */
+::view-transition-group(dayboard-loader){z-index:var(--z-loader)}
+::view-transition-old(dayboard-loader),::view-transition-new(dayboard-loader){animation:none;mix-blend-mode:normal}
 @keyframes dayboard-page-out{to{opacity:0;filter:blur(var(--section-blur));transform:translateY(calc(var(--page-enter-shift) * -1))}}
 /* Tap feedback: immediate, springy, transform-only */
 button,a,summary,[role="button"]{transition:transform var(--motion-fast) var(--ease-out),opacity var(--motion-fast) var(--ease-out)}
