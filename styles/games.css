@@ -170,7 +170,7 @@
 .game-stats span{color:var(--accent)}
 .game-card .game-btn-primary{background:var(--brand-sky);border-color:var(--brand-sky);color:var(--brand-ink)}
 .word-cell.is-right{background:var(--ok);border-color:var(--ok);color:var(--game-on-accent)}
-.word-cell.is-near{background:var(--brand-blue);border-color:var(--brand-blue);color:var(--brand-paper)}
+.word-cell.is-near{background:var(--blue-deep);border-color:var(--blue-deep);color:var(--brand-paper)}
 .word-cell.is-out{background:var(--glass-fill);color:var(--muted)}
 .trivia-option{border-left:calc(var(--border-width)*5) solid var(--brand-sky)}
 .trivia-option:nth-child(even){border-left-color:var(--brand-blue)}

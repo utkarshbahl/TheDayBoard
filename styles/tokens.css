@@ -478,3 +478,13 @@ html[data-motion="off"]{--fx2-link-line:0px;--fx2-input-lift:0px;--fx2-input-rin
    token, so the corner arc never cuts into text/content on any page,
    at any Corners setting. Date circles fill their cells. */
 :root{--corner-clearance:calc(var(--radius) * .42);--date-grid-gap:calc(var(--size-1) * var(--spacing-scale));--date-day-fill:color-mix(in srgb,var(--brand-sky) 18%,transparent);--date-day-fill-hover:color-mix(in srgb,var(--brand-sky) 34%,transparent)}
+
+/* v836 reel remainder: readable text on blue/sky (paper on brand blue
+   was 3.77:1), one-line buttons, slashed zeros, reserved space so
+   async content does not jump the page. Logo colours only, mixed. */
+:root{--blue-deep:color-mix(in srgb,var(--brand-blue) 82%,var(--brand-ink));--blue-deep-hover:color-mix(in srgb,var(--brand-blue) 70%,var(--brand-ink));--focus-ring-color:var(--blue-deep);--button-label-wrap:nowrap;--numeric-variant:slashed-zero tabular-nums;--reserve-list:min(62svh,35rem);--reserve-grid:min(50svh,28rem);--reserve-table:min(46svh,26rem);--error-ink:var(--semantic-danger);--sky-deep:var(--blue-deep);--cta-bg:var(--blue-deep);--cta-bg-hover:var(--blue-deep-hover);--on-blue-ink:var(--brand-paper);--cta-ink:var(--brand-paper);--bubble-mine-bg:var(--blue-deep);--bubble-mine-ink:var(--brand-paper);--badge-ink:var(--brand-paper)}
+html[data-theme="dusk"]{--focus-ring-color:var(--brand-sky);--sky-deep:var(--brand-sky);--bubble-mine-bg:var(--blue-deep)}
+html[data-theme="dusk"]:not([data-contrast]),html[data-theme="dusk"][data-accent="default"]{--cta-bg:var(--blue-deep);--bubble-mine-bg:var(--blue-deep)}
+html[data-accent="blue"]{--accent:var(--blue-deep);--sky-deep:var(--blue-deep);--bubble-mine-bg:var(--blue-deep)}
+html[data-theme="dusk"][data-accent="blue"]{--accent:var(--brand-sky);--sky-deep:var(--brand-sky)}
+html:not([data-theme="dusk"])[data-accent="sky"]{--accent:color-mix(in srgb,var(--brand-sky) 8%,var(--blue-deep));--sky-deep:color-mix(in srgb,var(--brand-sky) 8%,var(--blue-deep));--bubble-mine-bg:color-mix(in srgb,var(--brand-sky) 30%,var(--brand-blue));--bubble-mine-ink:var(--brand-ink);--on-glass-accent:color-mix(in srgb,var(--brand-sky) 8%,var(--blue-deep))}

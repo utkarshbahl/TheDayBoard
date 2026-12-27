@@ -428,9 +428,19 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   document.addEventListener("input",e=>{
     const f=e.target; if(!f.matches?.("input,textarea")||f.type==="search")return;
     const v=String(f.value||"").trim();
-    if(!v){f.classList.remove("micro-valid","micro-invalid");return}
+    // Errors in words, not red alone: inline message + aria wiring.
+    const note=()=>{let n=f.parentElement?.querySelector(":scope > .field-error");
+      if(!n&&f.parentElement){n=document.createElement("span");n.className="field-error";
+        n.setAttribute("role","alert");if(f.id)n.id=f.id+"-error";f.after(n)}return n};
+    if(!v){f.classList.remove("micro-valid","micro-invalid");f.removeAttribute("aria-invalid");
+      const n=f.parentElement?.querySelector(":scope > .field-error");if(n)n.textContent="";return}
     const ok=f.checkValidity?f.checkValidity():true;
     f.classList.toggle("micro-valid",ok); f.classList.toggle("micro-invalid",!ok);
+    const n=note();
+    if(ok){f.removeAttribute("aria-invalid");if(n)n.textContent=""}
+    else{f.setAttribute("aria-invalid","true");
+      if(n){n.textContent=f.validationMessage||"Check this field and try again.";
+        if(n.id)f.setAttribute("aria-describedby",n.id)}}
   },{passive:true});
   // 05 Elastic overscroll (decorative; gated below) on existing scrollable lists
   let sc=null,sy=0;

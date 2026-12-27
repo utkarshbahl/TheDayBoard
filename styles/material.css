@@ -2241,7 +2241,7 @@ button,[role="button"],input[type="search"],.toggle,.switch{transition:transform
 button:active,[role="button"]:active{transform:scale(var(--bubble-press))}
 @media(hover:hover){button:hover,[role="button"]:hover{transform:scale(var(--bubble-swell))}}
 button{white-space:normal}.nav button,.dayboard-dock button,.dayboard-rail button{white-space:nowrap}
-.admin-primary-btn,.lf-submit,button[type="submit"]{position:relative;overflow:hidden;background:var(--brand-blue);box-shadow:none}
+.admin-primary-btn,.lf-submit,button[type="submit"]{position:relative;overflow:hidden;background:var(--cta-bg);box-shadow:none}
 @media(hover:hover){.admin-primary-btn:hover::after,.lf-submit:hover::after,button[type="submit"]:hover::after{transform:translateX(120%)}}
 .dashboard-card{transition:transform var(--motion-base) var(--ease-elastic),box-shadow var(--motion-base) var(--ease-out)}
 @media(hover:hover){.dashboard-card:hover{transform:translateY(var(--fan-lift)) rotate(var(--fan-tilt));box-shadow:0 var(--space-4) var(--space-8) var(--shadow-tint)}.dashboard-grid .dashboard-card:nth-child(even):hover{transform:translateY(var(--fan-lift)) rotate(calc(var(--fan-tilt)*-1))}}
@@ -2650,3 +2650,22 @@ main .tile:hover img,main img[class*="avatar"]:hover,img.profile-avatar:hover,
 main tbody tr:hover,main .chip:hover,main [class*="-chip"]:hover,main .chip:active,
 .avatar-stack>*:hover,.avatar-group>*:hover,input[type="checkbox"]:checked{transform:none!important}
 .avatar-stack:hover>*+*,.avatar-group:hover>*+*{margin-left:calc(var(--space-3)*-1)!important}
+
+/* v836 reel remainder (5,7,9,11,14,15). */
+/* 5: button text never breaks into two lines; card-like buttons that
+   hold stacked content keep wrapping. */
+html body button,html body [role="button"],html body input[type="submit"],html body input[type="button"]{white-space:var(--button-label-wrap);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html body button.admin-pulse-card,html body button.game-stage,html body button.stop-display,html body button.reaction-pad,html body button.avatar-dropzone,html body button.customisation-choice,html body button.wallpaper-theme-choice,html body button.curriculum-compare-toggle,html body button.conversation-item{white-space:normal}
+/* 11: Tab focus outline is never killed (page rules removed it). */
+html body :focus-visible:not(.cmdk-input):not(.typing-hidden-input){outline:var(--focus-ring-width) solid var(--focus-ring-color)!important;outline-offset:var(--focus-ring-offset)}
+/* 7: slashed zeros + tabular figures wherever numbers are read. */
+code,kbd,time,td,input[type="number"],.room-code,[class*="code"],[class*="token"],[class*="stat"],[class*="count"],[class*="score"],[class*="rank"],[class*="otp"],[class*="pin-"]{font-variant-numeric:var(--numeric-variant)}
+/* 14: errors say what is wrong in words, not red alone. */
+.field-error{display:block;margin-top:var(--space-1);color:var(--error-ink);font-size:var(--text-sm);font-weight:var(--weight-bold);line-height:var(--leading-1-35)}
+.field-error::before{content:"! ";font-weight:var(--weight-extrabold)}
+[role="alert"],[data-tone="error"]{color:var(--error-ink)}
+/* 15: reserve space for async sections so content landing does not
+   jump the page (plain reserved height). */
+#clubDirectory,#lostFoundListings,#conversationList,#placementList,#gamesHub,#leaveCalendar,#aboutSections,#profileWallpaperGrid,#splitFriendList,#splitGroupList,#splitGroupsList,#peopleResult,#listenRoot{min-height:var(--reserve-list)}
+#placementStats,#adminSiteCounts,#trafficBreakdown,#quickAccessGrid,#campusDashboard,#leaveSummary,#upcomingHolidaysList{min-height:var(--reserve-grid)}
+.course-table-wrap,.coding-table-wrap,.grade-tracker-table-wrap{min-height:var(--reserve-table)}

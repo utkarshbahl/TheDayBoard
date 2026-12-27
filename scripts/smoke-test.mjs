@@ -121,5 +121,24 @@ check("monitoring migration exists",
     swVersion && versions.has(swVersion));
 }
 
+// 8. Reel remainder (v836): one-line buttons, slashed zeros, readable
+//    blue, Tab outline, errors in words, reserved async space.
+{
+  const tok = read("styles/tokens.css"), mat = read("styles/material.css");
+  check("buttons one line central", tok.includes("--button-label-wrap:nowrap")
+    && mat.includes("white-space:var(--button-label-wrap)"));
+  check("slashed zeros numeric", tok.includes("--numeric-variant:slashed-zero")
+    && mat.includes("font-variant-numeric:var(--numeric-variant)"));
+  check("readable blue-deep CTA/bubble", tok.includes("--blue-deep:color-mix")
+    && tok.includes("--cta-bg:var(--blue-deep)")
+    && tok.includes("--bubble-mine-bg:var(--blue-deep)"));
+  check("tab focus outline kept", mat.includes(":focus-visible:not(.cmdk-input)")
+    && mat.includes("var(--focus-ring-color)!important"));
+  check("errors in words", mat.includes(".field-error")
+    && read("scripts/animations.js").includes("validationMessage"));
+  check("async space reserved", tok.includes("--reserve-list:")
+    && mat.includes("min-height:var(--reserve-list)"));
+}
+
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
