@@ -2572,3 +2572,69 @@ main [class*="empty"] svg,main [class*="empty"] img{animation:fx2-float var(--fx
 main [class*="online-dot"],main [class*="live-dot"],main .presence-dot{animation:fx2-dot var(--fx2-dot-ms) var(--ease-in-out) infinite}
 @keyframes fx2-dot{50%{transform:scale(var(--fx2-dot-scale));opacity:.75}}
 @media(prefers-reduced-motion:reduce){main p a,main li a,footer a,main input,main select,main textarea,main .card img,main tbody tr,main .chip{transition:none}main details[open]>*:not(summary),main .badge,main [class*="-badge"],main [class*="empty"] svg,main [class*="online-dot"],main [class*="live-dot"]{animation:none}main tbody tr:hover,main input[type="checkbox"]:checked{transform:none}}
+
+/* v828: corners clipped on all pages. The corner arc (radius on
+   Extra round) was cutting into content on every compact
+   surface whose padding was smaller than the arc. One central
+   clearance token, derived from --radius, now floors the inset of
+   cards/panels/rows/headers/table edges/nav/controls sitewide.
+   Full-bleed containers keep their shape; only their header/content
+   inset moves inside the arc. */
+html body main .card,html body main .panel,html body main .tile,
+html body main .service-card,html body main .dashboard-card,
+html body main .club-card,html body main .placement-record,
+html body main .placement-stat,html body main .split-card,
+html body main .lf-form-card,html body main .about-card,
+html body main .profile-form-card,html body main .profile-id-card,
+html body main .settings-group,html body main .admin-pulse-card,
+html body main .notice-card,html body main .desk-card,
+html body main .signin-card,html body main .people-result,
+html body main .conversation-item,html body main .quick-access-link,
+html body main .date-break-card,html body main .dates-summary article,
+html body main .calendar-highlights>div,html body main .signin-highlight,
+html body main .cgpa-course,html body main .listen-live-room,
+html body main .admin-stat-card,html body main .academic-view-switch,
+html body main .cgpa-semester-direct,html body main .campus-dropdown{
+  padding:max(var(--corner-clearance),var(--space-4))}
+@media(max-width:700px){
+  html body main .card,html body main .panel,html body main .tile,
+  html body main .service-card,html body main .dashboard-card,
+  html body main .club-card,html body main .placement-record,
+  html body main .placement-stat,html body main .split-card,
+  html body main .lf-form-card,html body main .about-card,
+  html body main .profile-form-card,html body main .profile-id-card,
+  html body main .settings-group,html body main .admin-pulse-card,
+  html body main .notice-card,html body main .desk-card,
+  html body main .signin-card,html body main .people-result,
+  html body main .conversation-item,html body main .quick-access-link,
+  html body main .date-break-card,html body main .dates-summary article,
+  html body main .calendar-highlights>div,html body main .signin-highlight,
+  html body main .cgpa-course,html body main .listen-live-room,
+  html body main .admin-stat-card,html body main .academic-view-switch,
+  html body main .cgpa-semester-direct,html body main .campus-dropdown{
+    padding:max(var(--corner-clearance),var(--mobile-card-pad))}}
+/* Full-bleed card headers: text inset inside the arc, shape kept. */
+html body .course-panel-heading,html body .menu-day-header,
+html body .route-group-header,html body .curriculum-compare-side>header{
+  padding-inline:max(var(--corner-clearance),var(--space-4));
+  padding-top:max(var(--corner-clearance),var(--space-3))}
+/* Table corner cells: first/last column text clear of the arc. */
+html body main table th:first-child,html body main table td:first-child{padding-left:max(var(--corner-clearance),var(--space-3))}
+html body main table th:last-child,html body main table td:last-child{padding-right:max(var(--corner-clearance),var(--space-3))}
+/* Nav/dock/rail chrome: logo and end controls clear of the arc. */
+html body .nav{padding-inline:max(var(--corner-clearance),var(--space-3))}
+html body .dayboard-quick-nav{padding-inline:max(var(--corner-clearance),var(--space-2))}
+/* Controls: label text clear of the pill arc (icon/date/cell/toggle
+   shapes excluded, they are round by design). */
+html body main button:not(.date-day):not([class*="-cell"]):not([class*="toggle"]):not([class*="switch"]):not([class*="icon"]):not([class*="avatar"]):not([class*="dot"]),
+html body main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html body main select,html body main textarea{
+  padding-inline:max(var(--corner-clearance),var(--space-3))}
+/* Heading word-mask: clearance on every side so descenders and
+   first/last letters are never clipped by the reveal mask. */
+.anim-word{padding:.16em .09em;margin:-.16em -.09em}
+/* Card glow/border must not be clipped by section ancestors. */
+html body main>section,html body main article{overflow:visible}
+html body main .lf-item-card,html body main .course-panel,
+html body main .menu-day-card,html body main .route-group,
+html body main .messages-layout,html body main .game-card{overflow:hidden}

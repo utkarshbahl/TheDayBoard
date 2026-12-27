@@ -473,3 +473,8 @@ html[data-glassstyle="prism"],html[data-glassstyle="dome"],html[data-glassstyle=
 :root{--fx2-link-line:2px;--fx2-input-lift:-1px;--fx2-input-ring:3px;--fx2-check-pop:1.25;--fx2-img-scale:1.04;--fx2-avatar-pop:1.08;--fx2-row-shift:3px;--fx2-chevron-rot:90deg;--fx2-badge-pop:1.12;--fx2-chip-lift:-2px;--fx2-float-shift:-4px;--fx2-float-ms:2600ms;--fx2-dot-ms:1800ms;--fx2-dot-scale:1.35}
 html[data-motion="gentle"]{--fx2-input-lift:0px;--fx2-check-pop:1.1;--fx2-img-scale:1.02;--fx2-avatar-pop:1.04;--fx2-row-shift:1px;--fx2-badge-pop:1.05;--fx2-chip-lift:-1px;--fx2-float-shift:-2px;--fx2-float-ms:3400ms;--fx2-dot-ms:2400ms;--fx2-dot-scale:1.15}
 html[data-motion="off"]{--fx2-link-line:0px;--fx2-input-lift:0px;--fx2-input-ring:0px;--fx2-check-pop:1;--fx2-img-scale:1;--fx2-avatar-pop:1;--fx2-row-shift:0px;--fx2-chevron-rot:0deg;--fx2-badge-pop:1;--fx2-chip-lift:0px;--fx2-float-shift:0px;--fx2-float-ms:0ms;--fx2-dot-ms:0ms;--fx2-dot-scale:1}
+
+/* v828 corner clearance: content inset derived from the one radius
+   token, so the corner arc never cuts into text/content on any page,
+   at any Corners setting. Date circles fill their cells. */
+:root{--corner-clearance:calc(var(--radius) * .42);--date-grid-gap:calc(var(--size-1) * var(--spacing-scale));--date-day-fill:color-mix(in srgb,var(--brand-sky) 18%,transparent);--date-day-fill-hover:color-mix(in srgb,var(--brand-sky) 34%,transparent)}
