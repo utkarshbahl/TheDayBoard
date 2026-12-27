@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix834";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-fix834";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix834";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix835";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-fix835";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix835";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261226-fix834";
+} from "./site-sections.js?v=20261226-fix835";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261226-fix834";
-import "./brand.js?v=20261226-fix834";
-import "./ui-polish.js?v=20261226-fix834";
-import "./traffic.js?v=20261226-fix834";
+} from "./profile-utils.js?v=20261226-fix835";
+import "./brand.js?v=20261226-fix835";
+import "./ui-polish.js?v=20261226-fix835";
+import "./traffic.js?v=20261226-fix835";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix834";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix834";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix834";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix835";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix835";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix835";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -3646,6 +3646,24 @@ function createSettingsPanel() {
   byId("analyticsPanel").append(panel);
   byId("siteSettingsForm").addEventListener("submit", saveSettings);
   bindToggleButtons(panel);
+  // Privacy & Terms saves the moment it is toggled (no separate Save press,
+  // which is why it appeared to come back on after a reload).
+  byId("privacyTermsVisibleSetting")?.addEventListener("change", async (event) => {
+    const input = event.currentTarget;
+    const error = await saveSiteSettingsPairs([
+      { key: SITE_SETTING_KEYS.privacyTermsVisible, value: String(input.checked) },
+    ]);
+    const message = byId("siteSettingsMessage");
+    if (error) {
+      input.checked = !input.checked;
+      syncToggleButtons(panel);
+      if (message) message.textContent = `Privacy & Terms could not be saved: ${error.message}`;
+      return;
+    }
+    if (message) message.textContent = input.checked
+      ? "Privacy & Terms are now shown in the footer."
+      : "Privacy & Terms are now hidden everywhere.";
+  });
   byId("sendPushBroadcast")?.addEventListener("click", async (event) => {
     const button = event.currentTarget;
     const status = byId("pushBroadcastStatus");
