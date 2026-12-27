@@ -35,11 +35,62 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
       const dur = cssNum("--motion-base", 200); if (!dur) return;
       e.preventDefault(); leaving = true;
       try { sessionStorage.setItem(KEY, "1"); } catch {}
+      // Loader over the blur right away: no blank frame before the
+      // next page's own loader paints.
+      if (!document.querySelector(".section-loader")) {
+        const loader = document.createElement("div");
+        loader.className = "dayboard-loader section-loader";
+        loader.setAttribute("role", "status");
+        loader.setAttribute("aria-label", "Loading");
+        const word = document.createElement("span");
+        word.className = "dayboard-loader-word";
+        word.setAttribute("aria-hidden", "true");
+        "TheDayBoard".split("").forEach((letter) => {
+          const span = document.createElement("span");
+          span.textContent = letter;
+          word.append(span);
+        });
+        loader.append(word);
+        document.body.append(loader);
+      }
       parts().forEach((el) => el.classList.add("section-leaving"));
       setTimeout(() => { location.href = url.href; }, dur);
     });
     // Back/forward cache restore must not stay blurred
-    addEventListener("pageshow", (e) => { if (e.persisted) { leaving = false; parts().forEach((el) => el.classList.remove("section-leaving")); } });
+    addEventListener("pageshow", (e) => { if (e.persisted) { leaving = false; parts().forEach((el) => el.classList.remove("section-leaving")); document.querySelectorAll(".section-loader").forEach((el) => el.remove()); } });
+  })();
+
+  // Tab switches: sem / branch / subparts and similar tab groups get
+  // the same fade-to-blur language on their panel.
+  (() => {
+    const TAB = ".academic-view-tab,.filter-tab,.semester-tab,.mess-meal-tab,.club-filter,.users-filter-tab,[role='tab']";
+    let wasActive = false;
+    document.addEventListener("click", (e) => {
+      const tab = e.target.closest?.(TAB);
+      wasActive = Boolean(tab && (tab.classList.contains("is-active") || tab.classList.contains("active") || tab.getAttribute("aria-selected") === "true"));
+    }, true);
+    document.addEventListener("click", (e) => {
+      const tab = e.target.closest?.(TAB);
+      if (!tab || wasActive) return;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        let panel = null;
+        const controls = tab.getAttribute("aria-controls");
+        if (controls) panel = document.getElementById(controls);
+        if (!panel && tab.classList.contains("academic-view-tab"))
+          panel = document.querySelector(".academic-view-panel:not([hidden])");
+        if (!panel && (tab.classList.contains("filter-tab") || tab.classList.contains("semester-tab")))
+          panel = document.querySelector(".course-panel");
+        if (!panel) {
+          const scope = tab.closest("section,article,main") || document;
+          panel = scope.querySelector("[role='tabpanel']:not([hidden]),.tab-panel:not([hidden]),.academic-view-panel:not([hidden])");
+        }
+        if (!panel) return;
+        panel.classList.remove("tab-panel-enter");
+        void panel.offsetWidth;
+        panel.classList.add("tab-panel-enter");
+        panel.addEventListener("animationend", () => panel.classList.remove("tab-panel-enter"), { once: true });
+      }));
+    });
   })();
 
   // Text reveal: first h1 words slide up (text nodes only, keeps spans)
