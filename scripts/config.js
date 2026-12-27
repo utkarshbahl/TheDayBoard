@@ -979,14 +979,15 @@ export const GAMES = {
     ["H2O is better known as?",["Salt","Oxygen","Water","Hydrogen"],2],
     ["Which is the longest river in the world?",["Amazon","Nile","Yangtze","Mississippi"],1],
   ],
-  memoryPairs: 8, memorySymbols: ["★","♥","◆","●","▲","■","✿","☀"],
+  memoryPairs: 8, memorySymbols: ["⭐","❤️","🔷","🟢","🔺","🟪","🌸","☀️"],
   memoryFlipBackMs: 700,
   mergeSize: 4, mergeTarget: 2048, mergeAnimMs: 170, mergeSpawnFourChance: 0.1,
   snakeCells: 20, snakeStartMs: 170, snakeMinMs: 80, snakeSpeedUpMs: 4,
-  minesRows: 9, minesCols: 9, minesCount: 10,
+  minesRows: 9, minesCols: 9, minesCount: 10, minesMineIcon: "💣", minesFlagIcon: "🚩",
   // Central start/end overlay copy for every game (one system, all games).
   overlay: { readyLabel: "Ready", playLabel: "Play", againLabel: "Play again",
-    allGamesLabel: "All games", keepGoingLabel: "Keep going", burstPieces: 26 },
+    allGamesLabel: "All games", keepGoingLabel: "Keep going", burstPieces: 36,
+    burstMinDistanceVmin: 16, burstDistanceStepVmin: 5, burstRotationStepDeg: 47 },
   // Daily streaks: consecutive IST days with a finished game, from
   // game_events. Plain text on the hub and on each hub card; the
   // longest streak ever is stored server-side and never goes down.
@@ -1046,15 +1047,15 @@ export const GAMES = {
     ],
   },
   meta: {
-    typing: { hubText: "Type the endless passage. How fast are your fingers?", hubTag: "Solo · 30–60s", name: "Key Rush", unit: "WPM", icon: "⌨", tagline: "Type the endless passage. Green is right, red is wrong.", start: "Start typing", endIcon: "⚑" },
-    reaction: { hubText: "Wait for green, then tap before you can think.", hubTag: "Solo · reflex", name: "Blink Reflex", unit: "ms", lowerBetter: true, icon: "ϟ", tagline: "Wait for green, then tap as fast as you can. Early is a foul.", start: "Start", endIcon: "ϟ" },
-    stop: { hubText: "Stop the invisible timer dead on target. Pass the phone.", hubTag: "2–4 players · same phone", name: "Blind Stop", unit: "wins", winsBest: true, icon: "◷", tagline: "Stop the invisible timer dead on target. Pass the phone each turn.", start: "Set up players", endIcon: "★" },
-    word: { hubText: "Guess the secret 5-letter word in six tries — solo, or a friend sets it.", hubTag: "Solo / duel · word", name: "Word Duel", unit: "pts", icon: "Aa", tagline: "Guess the 5-letter word in six tries. Green right, blue near, grey out.", start: "New solo word", endIcon: "✦" },
-    trivia: { hubText: "Ten questions, fifteen seconds each. Fast answers score more.", hubTag: "Solo · trivia", name: "Brain Rush", unit: "pts", icon: "?", tagline: "Ten questions, fifteen seconds each. Fast answers score more.", start: "Start quiz", endIcon: "?" },
-    memory: { hubText: "Flip the cards and match all eight pairs in as few moves as you can.", hubTag: "Solo · memory", name: "Pair Up", unit: "pts", icon: "▦", tagline: "Flip cards and match all eight pairs in as few moves as you can.", start: "Shuffle & play", endIcon: "✦" },
-    merge: { hubText: "Slide the tiles, merge the numbers, chase the 2048 tile.", hubTag: "Solo · puzzle", name: "Merge 2048", unit: "pts", icon: "2⁴", tagline: "Slide tiles, merge same numbers, chase the 2048 tile.", start: "New game", endIcon: "2⁴" },
-    snake: { hubText: "Eat, grow, speed up — just do not bite yourself.", hubTag: "Solo · arcade", name: "Sky Snake", unit: "pts", icon: "∿", tagline: "Eat the red food, grow longer, do not bite yourself or the walls.", start: "Start", endIcon: "✹" },
-    mines: { hubText: "Clear the board without stepping on one of the ten mines.", hubTag: "Solo · logic", name: "Minefield", unit: "pts", icon: "✹", tagline: "Reveal every safe square. Numbers count neighbouring mines. Flag the rest.", start: "New board", endIcon: "✹" },
+    typing: { hubText: "Type the endless passage. How fast are your fingers?", hubTag: "Solo · 30–60s", name: "Key Rush", unit: "WPM", icon: "⌨️", tagline: "Type the endless passage. Green is right, red is wrong.", start: "Start typing", endIcon: "🏁" },
+    reaction: { hubText: "Wait for green, then tap before you can think.", hubTag: "Solo · reflex", name: "Blink Reflex", unit: "ms", lowerBetter: true, icon: "⚡", tagline: "Wait for green, then tap as fast as you can. Early is a foul.", start: "Start", endIcon: "⚡" },
+    stop: { hubText: "Stop the invisible timer dead on target. Pass the phone.", hubTag: "2–4 players · same phone", name: "Blind Stop", unit: "wins", winsBest: true, icon: "⏱️", tagline: "Stop the invisible timer dead on target. Pass the phone each turn.", start: "Set up players", endIcon: "🏆" },
+    word: { hubText: "Guess the secret 5-letter word in six tries — solo, or a friend sets it.", hubTag: "Solo / duel · word", name: "Word Duel", unit: "pts", icon: "🔤", tagline: "Guess the 5-letter word in six tries. Green right, blue near, grey out.", start: "New solo word", endIcon: "🎉" },
+    trivia: { hubText: "Ten questions, fifteen seconds each. Fast answers score more.", hubTag: "Solo · trivia", name: "Brain Rush", unit: "pts", icon: "🧠", tagline: "Ten questions, fifteen seconds each. Fast answers score more.", start: "Start quiz", endIcon: "🏆" },
+    memory: { hubText: "Flip the cards and match all eight pairs in as few moves as you can.", hubTag: "Solo · memory", name: "Pair Up", unit: "pts", icon: "🃏", tagline: "Flip cards and match all eight pairs in as few moves as you can.", start: "Shuffle & play", endIcon: "✨" },
+    merge: { hubText: "Slide the tiles, merge the numbers, chase the 2048 tile.", hubTag: "Solo · puzzle", name: "Merge 2048", unit: "pts", icon: "🧱", tagline: "Slide tiles, merge same numbers, chase the 2048 tile.", start: "New game", endIcon: "🧱" },
+    snake: { hubText: "Eat, grow, speed up — just do not bite yourself.", hubTag: "Solo · arcade", name: "Sky Snake", unit: "pts", icon: "🐍", tagline: "Eat the red food, grow longer, do not bite yourself or the walls.", start: "Start", endIcon: "💥" },
+    mines: { hubText: "Clear the board without stepping on one of the ten mines.", hubTag: "Solo · logic", name: "Minefield", unit: "pts", icon: "💣", tagline: "Reveal every safe square. Numbers count neighbouring mines. Flag the rest.", start: "New board", endIcon: "🚩" },
   },
   // Sentence bank: scripts/games-sentences.js (Games page only).
 };

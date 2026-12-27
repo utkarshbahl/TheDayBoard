@@ -1,7 +1,7 @@
 import { CHANNELS, GAMES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix838";
-import { identityLabel } from "./profile-utils.js?v=20261226-fix838";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix839";
+import { identityLabel } from "./profile-utils.js?v=20261226-fix839";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -173,10 +173,10 @@ function showGameOverlay(game, { icon, title, name, score = "", detail = "",
     for (let i = 0; i < GAMES.overlay.burstPieces; i++) {
       const piece = document.createElement("i");
       const angle = (i / GAMES.overlay.burstPieces) * Math.PI * 2;
-      const dist = 34 + (i % 5) * 9;
+      const dist = GAMES.overlay.burstMinDistanceVmin + (i % 5) * GAMES.overlay.burstDistanceStepVmin;
       piece.style.setProperty("--burst-x", `${Math.cos(angle) * dist}vmin`);
       piece.style.setProperty("--burst-y", `${Math.sin(angle) * dist}vmin`);
-      piece.style.setProperty("--burst-r", `${i * 47}deg`);
+      piece.style.setProperty("--burst-r", `${i * GAMES.overlay.burstRotationStepDeg}deg`);
       piece.style.setProperty("--burst-color", `var(${colors[i % colors.length]})`);
       burstEl.append(piece);
     }
@@ -386,7 +386,7 @@ $("reactionPad").addEventListener("click", () => {
   if (reaction.state === "waiting") {
     clearTimeout(reaction.timeout);
     setReactionPad("foul", "Too soon!", "Tap to try again.", "Foul — you tapped before green.");
-    showEndOverlay("reaction", { title: "Too soon! ", score: "Foul",
+    showEndOverlay("reaction", { title: "Too soon! 🚨", score: "Foul",
       detail: "You tapped before green. Wait for the green pad, then tap." });
     return;
   }
@@ -396,7 +396,7 @@ $("reactionPad").addEventListener("click", () => {
     void recordGameEvent({ game: "reaction", score: ms });
     renderReaction();
     setReactionPad("result", `${ms} ms`, "Tap to go again.", `Reaction time ${ms} ms.`);
-    showEndOverlay("reaction", { title: "Nice reflex!", score: `${ms} ms`,
+    showEndOverlay("reaction", { title: "Nice reflex! ⚡", score: `${ms} ms`,
       detail: `Best ${Math.min(...reaction.results)} ms · ${reaction.results.length} attempts` });
     return;
   }
@@ -553,7 +553,7 @@ function handleStopAction() {
         stop.phase = "again";
         setStopDisplayState("again", "Tap anywhere to play again", "Play again");
         renderStopBoard();
-        showEndOverlay("stop", { title: `${ranked[0].name} wins! `,
+        showEndOverlay("stop", { title: `${ranked[0].name} wins! 🏆`,
           name: ranked[0].name, score: `${ranked[0].points} pts`,
           detail: ranked.map((pl) => `${pl.name}: ${pl.points} pts`).join(" · "),
           altLabel: "Change players", onAlt: () => $("stopQuit").click() });
@@ -681,16 +681,16 @@ $("wordForm").addEventListener("submit", (e) => {
     word.over=true;
     const score=(GAMES.wordGuesses-word.guesses.length+1)*100;
     $("wordScore").textContent=String(score);
-    $("wordStatus").textContent=` Got it in ${word.guesses.length} — +${score} points!`;
+    $("wordStatus").textContent=`🎉 Got it in ${word.guesses.length} — +${score} points!`;
     showBest("wordBest", STORAGE_KEYS.gamesWordBest); setBest(STORAGE_KEYS.gamesWordBest, score); showBest("wordBest", STORAGE_KEYS.gamesWordBest);
     void recordGameEvent({game:"word", score, won:true, players: word.mode==="Duel"?2:1});
-    showEndOverlay("word", { title: "You got it! ", score: `+${score}`,
+    showEndOverlay("word", { title: "You got it! 🎉", score: `+${score}`,
       detail: `${word.secret} in ${word.guesses.length} ${word.guesses.length===1?"guess":"guesses"}.` });
   } else if (word.guesses.length >= GAMES.wordGuesses) {
     word.over=true; $("wordScore").textContent="0";
     $("wordStatus").textContent=`Out of guesses — it was ${word.secret}.`;
     void recordGameEvent({game:"word", score:0, won:false, players: word.mode==="Duel"?2:1});
-    showEndOverlay("word", { title: "Out of guesses ", score: word.secret,
+    showEndOverlay("word", { title: "Out of guesses 🤔", score: word.secret,
       detail: "That was the word. Six fresh tries next round." });
   } else $("wordStatus").textContent=`${GAMES.wordGuesses-word.guesses.length} guesses left.`;
 });
@@ -708,7 +708,7 @@ function triviaNext(){
     $("triviaStatus").textContent="Press Start to run it back.";
     setBest(STORAGE_KEYS.gamesTriviaBest, trivia.score); triviaStats();
     void recordGameEvent({game:"trivia", score:trivia.score});
-    showEndOverlay("trivia", { title: "Quiz done! ", score: `${trivia.score} pts`,
+    showEndOverlay("trivia", { title: "Quiz done! 🧠", score: `${trivia.score} pts`,
       detail: `Best ${readBest(STORAGE_KEYS.gamesTriviaBest) ?? trivia.score} pts across ${GAMES.triviaRounds} questions.` });
     return;
   }
@@ -760,7 +760,7 @@ function memoryFlip(card){
       memory.done=true; clearInterval(memory.timer);
       const seconds=Math.max(1,Math.round((Date.now()-memory.startedAt)/1000));
       const score=Math.max(100, 2000-memory.moves*40-seconds*5);
-      $("memoryStatus").textContent=` All pairs in ${memory.moves} moves, ${seconds}s — ${score} points!`;
+      $("memoryStatus").textContent=`🎉 All pairs in ${memory.moves} moves, ${seconds}s — ${score} points!`;
       setBest(STORAGE_KEYS.gamesMemoryBest, memory.moves, true);
       void recordGameEvent({game:"memory", score, duration_seconds:seconds, won:true});
       showEndOverlay("memory", { title: "All pairs! ✨", score: `${score} pts`,
@@ -863,8 +863,8 @@ function mergeMove(dir){
     const stuck=merge.tiles.length===n*n&&occupied.size===n*n&&!values.includes(0)
       &&!values.some((v,i)=>(i%n<n-1&&values[i+1]===v)||(i+n<n*n&&values[i+n]===v));
     mergeRender();
-    if(top>=GAMES.mergeTarget&&!merge.recorded){ merge.recorded=true; $("mergeStatus").textContent=` 2048! Score ${merge.score} — keep going or start again.`; void recordGameEvent({game:"merge",score:merge.score,won:true});
-      showEndOverlay("merge", { title: "2048! ", score: String(merge.score),
+    if(top>=GAMES.mergeTarget&&!merge.recorded){ merge.recorded=true; $("mergeStatus").textContent=`🧱 2048! Score ${merge.score} — keep going or start again.`; void recordGameEvent({game:"merge",score:merge.score,won:true});
+      showEndOverlay("merge", { title: "2048! 🧱", score: String(merge.score),
         detail: "You made the 2048 tile.", altLabel: GAMES.overlay.keepGoingLabel, onAlt: () => {} }); }
     else if(stuck){ merge.over=true; $("mergeStatus").textContent=`No moves left — final score ${merge.score}.`; if(!merge.recorded) void recordGameEvent({game:"merge",score:merge.score,won:false});
       showEndOverlay("merge", { title: "No moves left", score: String(merge.score),
@@ -906,10 +906,10 @@ function snakeStep(){
   const bodyToCheck=eating?snake.body:snake.body.slice(0,-1);
   if(head[0]<0||head[1]<0||head[0]>=n||head[1]>=n||bodyToCheck.some(([x,y])=>x===head[0]&&y===head[1])){
     snakeStop(); snake.paused=false; $("snakePause").textContent="Pause";
-    $("snakeStatus").textContent=` Game over — score ${snake.score}. Press Start to retry.`;
+    $("snakeStatus").textContent=`💥 Game over — score ${snake.score}. Press Start to retry.`;
     setBest(STORAGE_KEYS.gamesSnakeBest,snake.score); snakeDraw();
     void recordGameEvent({game:"snake",score:snake.score});
-    showEndOverlay("snake", { title: "Crash! ", score: String(snake.score),
+    showEndOverlay("snake", { title: "Crash! 💥", score: String(snake.score),
       detail: `Length ${snake.body.length}. Eat red food, avoid walls and yourself.` });
     return;
   }
@@ -959,7 +959,7 @@ function minesPaint(){
     const cell=mines.cells[i];
     b.classList.toggle("is-open",cell.open); b.classList.toggle("is-flag",cell.flag&&!cell.open);
     b.classList.toggle("is-mine",cell.open&&cell.mine);
-    b.textContent=cell.open?(cell.mine?"✹":cell.count||""):(cell.flag?"⚑":"");
+    b.textContent=cell.open?(cell.mine?GAMES.minesMineIcon:cell.count||""):(cell.flag?GAMES.minesFlagIcon:"");
     if(cell.open&&cell.count)b.dataset.count=cell.count; else delete b.dataset.count;
     b.setAttribute("aria-disabled",String(cell.open));
     b.setAttribute("aria-label",`Square ${i+1}${cell.open?(cell.mine?", mine":", revealed"):cell.flag?", flagged":""}`);
@@ -988,9 +988,9 @@ function minesTap(i){
   if(mines.cells[i].mine){
     mines.over=true; clearInterval(mines.timer);
     mines.cells.forEach((cell)=>{if(cell.mine)cell.open=true;});
-    minesPaint(); $("minesStatus").textContent=" Boom. New board to try again.";
+    minesPaint(); $("minesStatus").textContent="💥 Boom. New board to try again.";
     void recordGameEvent({game:"mines",score:mines.revealed,won:false});
-    showEndOverlay("mines", { title: "BOOM! ", score: `${mines.revealed} revealed`,
+    showEndOverlay("mines", { title: "BOOM! 💥", score: `${mines.revealed} revealed`,
       detail: "That square was a mine. Numbers count neighbouring mines — flag the suspects." });
     return;
   }
@@ -1000,15 +1000,15 @@ function minesTap(i){
     mines.over=true; clearInterval(mines.timer);
     const seconds=Math.max(1,Math.round((Date.now()-mines.startedAt)/1000));
     const score=Math.max(100,2000-seconds*10);
-    $("minesStatus").textContent=` Cleared in ${seconds}s — ${score} points!`;
+    $("minesStatus").textContent=`🚩 Cleared in ${seconds}s — ${score} points!`;
     setBest(STORAGE_KEYS.gamesMinesBest,seconds,true); minesStats();
     void recordGameEvent({game:"mines",score,duration_seconds:seconds,won:true});
-    showEndOverlay("mines", { title: "Field cleared! ", score: `${score} pts`,
+    showEndOverlay("mines", { title: "Field cleared! 🚩", score: `${score} pts`,
       detail: `Every safe square revealed in ${seconds}s.` });
   } else $("minesStatus").textContent=`${safeTotal-mines.revealed} safe squares left.`;
 }
 $("minesStart").addEventListener("click",minesStart);
-$("minesFlag").addEventListener("click",()=>{ mines.flagMode=!mines.flagMode; $("minesFlag").textContent=`⚑ Flag: ${mines.flagMode?"on":"off"}`; });
+$("minesFlag").addEventListener("click",()=>{ mines.flagMode=!mines.flagMode; $("minesFlag").textContent=`${GAMES.minesFlagIcon} Flag: ${mines.flagMode?"on":"off"}`; });
 minesStart();
 
 /* Keyboard + swipe for Merge / Sky Snake */

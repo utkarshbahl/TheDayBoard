@@ -140,6 +140,11 @@ check("monitoring migration exists",
     && !mat.includes("var(--reserve-"));
   check("games animations restored", mat.includes(".games-page .hub-card{animation-duration:var(--game-rise-duration)!important")
     && !tok.includes('html[data-motion="off"]{--game-merge-duration:0ms'));
+  check("games emoji restored", read("scripts/config.js").includes('icon: "🧱"')
+    && read("scripts/config.js").includes('minesFlagIcon: "🚩"')
+    && read("scripts/games.js").includes("GAMES.minesFlagIcon"));
+  check("games confetti restored", mat.includes(".games-page .game-burst i{animation-duration:var(--game-burst-duration)!important}")
+    && read("scripts/games.js").includes("GAMES.overlay.burstPieces"));
 }
 
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
