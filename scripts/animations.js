@@ -45,7 +45,9 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
         const word = document.createElement("span");
         word.className = "dayboard-loader-word";
         word.setAttribute("aria-hidden", "true");
-        "TheDayBoard".split("").forEach((letter,index) => {
+        const loaderName = "TheDayBoard";
+        word.style.setProperty("--loader-letter-count", loaderName.length);
+        loaderName.split("").forEach((letter,index) => {
           const span = document.createElement("span");
           span.textContent = letter; span.style.setProperty("--loader-letter-index", index);
           word.append(span);

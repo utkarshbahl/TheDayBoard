@@ -33,8 +33,10 @@ export function cachedPersonalWallpaperTheme() {
 }
 
 function paintWallpaper() {
-  document.documentElement.dataset.wallpaper =
-    cachedPersonalWallpaperTheme() ?? cachedSiteWallpaperTheme();
+  const next = cachedPersonalWallpaperTheme() ?? cachedSiteWallpaperTheme();
+  // No-op writes still churn style recalc mid-loader; only write changes.
+  if (document.documentElement.dataset.wallpaper !== next)
+    document.documentElement.dataset.wallpaper = next;
 }
 
 // Admin default: stored for everyone; a personal override still wins
@@ -71,7 +73,9 @@ export function normalizeCustomisation(value) {
 export function applyCustomisation(value) {
   const customisation = normalizeCustomisation(value);
   const root = document.documentElement;
-  for (const group of CUSTOMISATION_GROUPS) root.dataset[group.id] = customisation[group.id];
+  for (const group of CUSTOMISATION_GROUPS)
+    if (root.dataset[group.id] !== customisation[group.id])
+      root.dataset[group.id] = customisation[group.id];
   try { localStorage.setItem(STORAGE_KEYS.customisation, JSON.stringify(customisation)); } catch {}
   return customisation;
 }
