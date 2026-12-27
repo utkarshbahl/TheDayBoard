@@ -2493,3 +2493,7 @@ main h2,main h3{line-height:var(--leading-1-1)}
 main section>*+h2,main section>*+h3{margin-top:var(--heading-above)}
 main section>h2,main section>h3{margin-bottom:var(--heading-below)}
 .lf-empty,.placement-empty{display:grid;justify-items:start;gap:var(--space-3)}
+
+/* Scroll progress v821: shows how much of the page is scrolled. */
+.scroll-progress{position:fixed;top:0;left:0;right:0;height:var(--scroll-progress-height);background:var(--scroll-progress-fill);transform:scaleX(0);transform-origin:0 50%;z-index:var(--z-scroll-progress);pointer-events:none;will-change:transform}
+.scroll-progress[hidden]{display:none}
