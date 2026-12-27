@@ -439,3 +439,16 @@ html[data-text="compact"],html[data-text="large"]{--text-xs:calc(11.5px * var(--
 :root:not([data-contrast]):not([data-theme="dusk"]){--muted:color-mix(in srgb,var(--brand-ink) 76%,var(--brand-sky));--credit:color-mix(in srgb,var(--brand-ink) 64%,var(--brand-sky))}
 html[data-theme="dusk"]:not([data-contrast]){--muted:color-mix(in srgb,var(--brand-paper) 80%,var(--brand-sky));--credit:color-mix(in srgb,var(--brand-paper) 70%,var(--brand-sky));--cta-bg:color-mix(in srgb,var(--brand-blue) 88%,var(--brand-ink));--bubble-mine-bg:color-mix(in srgb,var(--brand-blue) 88%,var(--brand-ink))}
 :root:not([data-glow]){--glass-shadow:0 1px 2px var(--glass-depth),0 0 8px var(--glass-glow),0 0 30px var(--glass-depth);--nav-shadow:0 1px 2px var(--glass-depth),0 0 10px var(--glass-glow),0 0 32px var(--glass-depth)}
+/* v809 customisation audit: Corners must win over Buttons (both set the one
+   --radius token; the later Buttons rule was silently overriding Corners, so
+   changing Corners in Admin did nothing when Buttons=Rounded). Buttons only
+   shapes the Soft default. Also fix dead :not([data-*]) rules from v807 —
+   customisation attributes are always present, so match the default value. */
+html[data-corners="less"][data-buttons]{--radius:16px}
+html[data-corners="round"][data-buttons]{--radius:36px}
+html[data-corners="soft"][data-buttons="rounded"]{--radius:18px}
+html[data-corners="soft"][data-buttons="pill"]{--radius:28px}
+html[data-contrast="default"]:not([data-theme="dusk"]){--muted:color-mix(in srgb,var(--brand-ink) 76%,var(--brand-sky));--credit:color-mix(in srgb,var(--brand-ink) 64%,var(--brand-sky))}
+html[data-theme="dusk"][data-contrast="default"]{--muted:color-mix(in srgb,var(--brand-paper) 80%,var(--brand-sky));--credit:color-mix(in srgb,var(--brand-paper) 70%,var(--brand-sky))}
+html[data-theme="dusk"][data-accent="default"]{--cta-bg:color-mix(in srgb,var(--brand-blue) 88%,var(--brand-ink));--bubble-mine-bg:color-mix(in srgb,var(--brand-blue) 88%,var(--brand-ink))}
+html[data-glow="default"]{--glass-shadow:0 1px 2px var(--glass-depth),0 0 8px var(--glass-glow),0 0 30px var(--glass-depth);--nav-shadow:0 1px 2px var(--glass-depth),0 0 10px var(--glass-glow),0 0 32px var(--glass-depth)}
