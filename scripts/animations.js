@@ -163,7 +163,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   document.addEventListener("submit", (e) => {
     const b = e.target.querySelector?.("button[type='submit'],button:not([type])"); if (!b) return;
     b.classList.add("anim-submitting"); b.setAttribute("aria-busy", "true");
-    setTimeout(() => { b.classList.remove("anim-submitting"); b.removeAttribute("aria-busy"); }, 1600);
+    setTimeout(() => { b.classList.remove("anim-submitting"); b.removeAttribute("aria-busy"); }, cssNum("--btn-submit-ms", 600));
   }, true);
 
   // High-craft v759
@@ -267,12 +267,6 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
     }
   }, { passive: false });
 
-  // Submit spin -> check
-  document.addEventListener("submit", (e) => {
-    const b = e.target.querySelector?.("button[type='submit'],button:not([type])"); if (!b) return;
-    setTimeout(() => { b.classList.add("btn-done"); setTimeout(() => b.classList.remove("btn-done"), 1200); }, 900);
-  }, true);
-
   // Wrong code shake
   document.addEventListener("invalid", (e) => {
     if (e.target.matches?.("input")) { e.target.classList.add("btn-code-wrong");
@@ -346,7 +340,8 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   const num = (n, f) => parseFloat(getComputedStyle(root).getPropertyValue(n)) || f;
   window.DayboardTransitions = { check(el){ if(!el||el.querySelector(".tr-check"))return;
     const s=document.createElement("span");s.className="tr-check";s.setAttribute("aria-hidden","true");
-    s.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6"/></svg>';el.append(s);} };
+    s.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6"/></svg>';el.classList.remove("anim-submitting");el.removeAttribute("aria-busy");el.append(s);
+    setTimeout(()=>s.remove(), num("--tr-check-ms",600)+num("--tr-check-hold-ms",1200));} };
   if (off()) return;
   // Odometer numbers
   document.querySelectorAll("main strong").forEach(el=>{
