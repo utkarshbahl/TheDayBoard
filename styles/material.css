@@ -2667,5 +2667,5 @@ code,kbd,time,td,input[type="number"],.room-code,[class*="code"],[class*="token"
 /* 15: reserve space for async sections so content landing does not
    jump the page (plain reserved height). */
 #clubDirectory,#lostFoundListings,#conversationList,#placementList,#gamesHub,#leaveCalendar,#aboutSections,#profileWallpaperGrid,#splitFriendList,#splitGroupList,#splitGroupsList,#peopleResult,#listenRoot{min-height:var(--reserve-list)}
-#placementStats,#adminSiteCounts,#trafficBreakdown,#quickAccessGrid,#campusDashboard,#leaveSummary,#upcomingHolidaysList{min-height:var(--reserve-grid)}
+#placementStats,#adminSiteCounts,#trafficBreakdown,#leaveSummary,#upcomingHolidaysList{min-height:var(--reserve-grid)}
 .course-table-wrap,.coding-table-wrap,.grade-tracker-table-wrap{min-height:var(--reserve-table)}
