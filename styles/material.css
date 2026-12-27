@@ -2434,7 +2434,7 @@ html[data-motion="off"] .tr-odo-digit,html[data-motion="off"] .dayboard-message-
 
 /* Uniform control radius v794: every button/chip/tab/input, all pages, one token.
    Round icon/avatar/logo/dot and toggle/switch keep their shape. */
-html body button:not([class*="-cell"]):not([class*="toggle"]):not([class*="switch"]):not([class*="avatar"]):not([class*="logo"]):not([class*="dot"]):not([class*="orb"]),
+html body button:not(.date-day):not([class*="-cell"]):not([class*="toggle"]):not([class*="switch"]):not([class*="avatar"]):not([class*="logo"]):not([class*="dot"]):not([class*="orb"]),
 html body [role="button"]:not([class*="toggle"]):not([class*="switch"]),
 html body select,html body textarea,
 html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),

@@ -53,3 +53,12 @@ html[data-theme="dusk"] .date-day.is-other{color:var(--ink)}
 .dates-calendar-download:has(.calendar-link[hidden]){display:none}
 .dates-calendar-download .calendar-link{font-family:var(--font-sans);cursor:pointer}
 .dates-calendar-download .calendar-link[hidden]{display:none}
+
+/* Date circles utilise the full month-card space: tighter card padding
+   and grid gap, each day fills its whole cell as a true circle. */
+.dates-calendar{gap:var(--space-2)}
+.date-month{padding:calc(var(--size-8) * var(--spacing-scale))}
+.date-month-grid{gap:calc(var(--size-2) * var(--spacing-scale));width:100%}
+.date-weekday,.date-day{box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;justify-self:stretch;align-self:stretch}
+.date-day{aspect-ratio:1;border-radius:var(--radius-round);font-size:var(--text-13)}
+@media(max-width:700px){.date-month{padding:calc(var(--size-6) * var(--spacing-scale))}.date-month-grid{gap:calc(var(--size-1) * var(--spacing-scale))}.date-day{font-size:var(--text-sm)}}
