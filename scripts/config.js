@@ -392,6 +392,7 @@ export const SITE_SETTING_KEYS = {
   operationalRetentionEnabled: "operational_retention_enabled",
   operationalRetentionDays: "operational_retention_days",
   googleOneTapEnabled: "google_one_tap_enabled",
+  privacyTermsVisible: "privacy_terms_visible",
   profileAvatarUploadsEnabled: "profile_avatar_uploads_enabled",
   profileSetupRequired: "profile_setup_required",
   pushNotificationsEnabled: "push_notifications_enabled",

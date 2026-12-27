@@ -38,10 +38,11 @@ const renderFooter = (footer) => {
 
   footer.append(footerLogo, siteCredit, creatorCredit, lastUpdated);
 
-  SITE_CONFIG.footerLinks.forEach(({ label, href, className }) => {
+  SITE_CONFIG.footerLinks.forEach(({ label, href, className, legal }) => {
     const link = document.createElement("a");
     if (className) link.className = className;
     link.href = href;
+    if (legal) link.dataset.legalLink = "";
     link.textContent = label;
     footer.append(link);
   });

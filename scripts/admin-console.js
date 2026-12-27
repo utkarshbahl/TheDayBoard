@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix833";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-fix833";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix833";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix834";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-fix834";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix834";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261226-fix833";
+} from "./site-sections.js?v=20261226-fix834";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261226-fix833";
-import "./brand.js?v=20261226-fix833";
-import "./ui-polish.js?v=20261226-fix833";
-import "./traffic.js?v=20261226-fix833";
+} from "./profile-utils.js?v=20261226-fix834";
+import "./brand.js?v=20261226-fix834";
+import "./ui-polish.js?v=20261226-fix834";
+import "./traffic.js?v=20261226-fix834";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix833";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix833";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix833";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix834";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix834";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix834";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -3515,6 +3515,7 @@ function createSettingsPanel() {
             </select>
           </label>
           <label class="settings-toggle-card"><input id="googleOneTapEnabledSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="googleOneTapEnabledSetting">${AUTH.labels.adminTitle}</button><span><strong>${AUTH.labels.adminTitle}</strong><small>${AUTH.labels.adminDetail}</small></span></label>
+          <label class="settings-toggle-card"><input id="privacyTermsVisibleSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="privacyTermsVisibleSetting">Privacy &amp; Terms</button><span><strong>Show Privacy &amp; Terms</strong><small>Off hides both footer links everywhere and sends direct visits to Home.</small></span></label>
           <div id="signinAdminStats" class="admin-span-all"></div>
         </div>
       </section>
@@ -3921,6 +3922,7 @@ async function loadSettings() {
       SITE_SETTING_KEYS.announcementLink,
       SITE_SETTING_KEYS.announcementExpires,
       SITE_SETTING_KEYS.androidApkUrl,
+      SITE_SETTING_KEYS.privacyTermsVisible,
     ]);
 
   if (error) {
@@ -3956,6 +3958,7 @@ async function loadSettings() {
   byId("messageDraftsEnabledSetting").checked = values.private_message_drafts_enabled !== "false";
   byId("pushNotificationsEnabledSetting").checked = values.push_notifications_enabled !== "false";
   byId("androidApkUrlSetting").value = values.android_apk_url || "";
+  byId("privacyTermsVisibleSetting").checked = values.privacy_terms_visible !== "false";
   byId("announcementTextSetting").value = values.announcement_text || "";
   byId("announcementLinkSetting").value = values.announcement_link || "";
   if (values.announcement_expires) {
@@ -4008,6 +4011,7 @@ async function saveSettings(event) {
     { key: SITE_SETTING_KEYS.siteCredit, value: byId("siteCreditSetting").value.trim() },
     { key: SITE_SETTING_KEYS.defaultTheme, value: byId("defaultThemeSetting").value },
     { key: SITE_SETTING_KEYS.googleOneTapEnabled, value: String(byId("googleOneTapEnabledSetting").checked) },
+    { key: SITE_SETTING_KEYS.privacyTermsVisible, value: String(byId("privacyTermsVisibleSetting").checked) },
     { key: SITE_SETTING_KEYS.profileSetupRequired, value: String(byId("profileSetupRequiredSetting").checked) },
     { key: SITE_SETTING_KEYS.profileAvatarUploadsEnabled, value: String(byId("avatarUploadsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.privateMessageRetentionDays, value: String(messageSettings.retentionDays) },
