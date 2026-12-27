@@ -1897,13 +1897,18 @@ img,video,iframe{max-width:100%}
 img{height:auto}
 a,button,summary,[role="button"],input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:var(--brand-clear)}
 /* Instant shell: content eases in once, loader already covers first paint */
-@keyframes dayboard-page-in{from{opacity:0;transform:translateY(var(--page-enter-shift))}to{opacity:1;transform:none}}
+@keyframes dayboard-page-in{from{opacity:0;filter:blur(var(--section-blur));transform:translateY(var(--page-enter-shift)) scale(var(--section-scale))}to{opacity:1;filter:blur(0);transform:none}}
 main{animation:dayboard-page-in var(--motion-page) var(--ease-out) both}
+/* Section switch: fade to blur, then unblur into next section (central --section-* + Motion) */
+@keyframes dayboard-section-out{to{opacity:0;filter:blur(var(--section-blur));transform:scale(var(--section-scale))}}
+@keyframes dayboard-section-in{from{opacity:0;filter:blur(var(--section-blur));transform:scale(var(--section-scale))}to{opacity:1;filter:blur(0);transform:none}}
+main.section-leaving,footer.section-leaving{animation:dayboard-section-out var(--motion-base) var(--ease-in-out) both;pointer-events:none}
+main.section-enter,footer.section-enter{animation:dayboard-section-in var(--motion-page) var(--ease-out) both}
 /* Cross-document page transitions where supported (progressive enhancement) */
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:dayboard-page-out var(--motion-base) var(--ease-in-out) both}
-::view-transition-new(root){animation:dayboard-page-in var(--motion-page) var(--ease-out) both}
-@keyframes dayboard-page-out{to{opacity:0;transform:translateY(calc(var(--page-enter-shift) * -1))}}
+::view-transition-old(root){animation:dayboard-section-out var(--motion-base) var(--ease-in-out) both}
+::view-transition-new(root){animation:dayboard-section-in var(--motion-page) var(--ease-out) both}
+@keyframes dayboard-page-out{to{opacity:0;filter:blur(var(--section-blur));transform:translateY(calc(var(--page-enter-shift) * -1))}}
 /* Tap feedback: immediate, springy, transform-only */
 button,a,summary,[role="button"]{transition:transform var(--motion-fast) var(--ease-out),opacity var(--motion-fast) var(--ease-out)}
 button:active,summary:active,[role="button"]:active{transform:scale(var(--tap-scale))}

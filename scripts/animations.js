@@ -14,6 +14,43 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
   const cssNum = (name, fallback) => parseFloat(getComputedStyle(root).getPropertyValue(name)) || fallback;
 
+  // Section switch: fade to blur out, unblur in on next section.
+  // Cross-document view-transition handles Chrome; this covers Safari/iOS.
+  (() => {
+    const KEY = "dayboard-section-transition";
+    const parts = () => document.querySelectorAll("main, footer");
+    try {
+      if (sessionStorage.getItem(KEY)) {
+        sessionStorage.removeItem(KEY);
+        const enter = () => parts().forEach((el) => el.classList.add("section-enter"));
+        if (!document.querySelector(".dayboard-loader")) enter();
+        else {
+          const t0 = Date.now();
+          const iv = setInterval(() => {
+            if (!document.querySelector(".dayboard-loader") || Date.now() - t0 > 6000) { clearInterval(iv); enter(); }
+          }, 50);
+        }
+      }
+    } catch {}
+    let leaving = false;
+    document.addEventListener("click", (e) => {
+      if (leaving || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest?.("a[href]"); if (!a) return;
+      if (a.target && a.target !== "_self") return;
+      if (a.hasAttribute("download") || a.dataset.noTransition !== undefined) return;
+      let url; try { url = new URL(a.href, location.href); } catch { return; }
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.search === location.search) return; // hash/same page
+      const dur = cssNum("--motion-base", 200); if (!dur) return;
+      e.preventDefault(); leaving = true;
+      try { sessionStorage.setItem(KEY, "1"); } catch {}
+      parts().forEach((el) => el.classList.add("section-leaving"));
+      setTimeout(() => { location.href = url.href; }, dur);
+    });
+    // Back/forward cache restore must not stay blurred
+    addEventListener("pageshow", (e) => { if (e.persisted) { leaving = false; parts().forEach((el) => el.classList.remove("section-leaving")); } });
+  })();
+
   // Text reveal: first h1 words slide up (text nodes only, keeps spans)
   const h1 = document.querySelector("main h1:not(.visually-hidden):not(:has([data-user-name]))");
   if (h1 && !h1.querySelector(".anim-word")) {
