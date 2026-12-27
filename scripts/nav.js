@@ -1,10 +1,10 @@
-import "./site-chrome.js?v=20261226-fix832";
-import "./section-visibility.js?v=20261226-fix832";
-import "./brand.js?v=20261226-fix832";
-import "./ui-polish.js?v=20261226-fix832";
-import "./traffic.js?v=20261226-fix832";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261226-fix832";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix832";
+import "./site-chrome.js?v=20261226-fix833";
+import "./section-visibility.js?v=20261226-fix833";
+import "./brand.js?v=20261226-fix833";
+import "./ui-polish.js?v=20261226-fix833";
+import "./traffic.js?v=20261226-fix833";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261226-fix833";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix833";
 import {
   clearCachedProfile,
   getInitials,
@@ -12,11 +12,11 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261226-fix832";
-import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix832";
+} from "./profile-utils.js?v=20261226-fix833";
+import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix833";
 import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix832";
-import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261226-fix832";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix833";
+import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261226-fix833";
 
 const THEME_KEY = STORAGE_KEYS.theme;
 const THEME_ENABLED_CACHE_KEY = STORAGE_KEYS.themeEnabled;
@@ -63,7 +63,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261226-fix832").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261226-fix833").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -76,7 +76,7 @@ let globalCallsUserId = null;
 const mountGlobalCalls = (supabase, session) => {
   if (!session?.user?.id || globalCallsUserId === session.user.id) return;
   globalCallsUserId = session.user.id;
-  void import("./message-calls.js?v=20261226-fix832")
+  void import("./message-calls.js?v=20261226-fix833")
     .then((mod) => mod.initGlobalCalls({ supabase, session }))
     .catch(() => { globalCallsUserId = null; });
 };
@@ -85,19 +85,19 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261226-fix832").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261226-fix833").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261226-fix832").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261226-fix833").catch(() => null); });
 // Jam handy bar: only download it when this tab is in a room and the
 // current page is not the Jam page itself (which has full controls).
 try {
   if (sessionStorage.getItem(STORAGE_KEYS.jamRoom) &&
       !/^\/(listen|signin)(?:\.html)?\/?$/i.test(location.pathname)) {
-    void import("./jam-mini.js?v=20261226-fix832")
+    void import("./jam-mini.js?v=20261226-fix833")
       .then((mod) => mod.mountJamMini()).catch(() => null);
   }
 } catch { /* storage unavailable: no handy bar */ }
@@ -317,7 +317,7 @@ document.querySelectorAll(".campus-menu").forEach((menu) => {
 // Footer + its live clock are rendered centrally by scripts/site-chrome.js.
 
 const revealTargets = document.querySelectorAll(".service-card, .placement-stat, .placement-record, .club-card, .route-group, .course-panel, .notice-card");
-if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+if ("IntersectionObserver" in window && document.documentElement.dataset.motion !== "off" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const revealObserver = new IntersectionObserver((entries, observer) => entries.forEach((entry) => {
     if (!entry.isIntersecting) return;
     entry.target.classList.add("is-revealed");

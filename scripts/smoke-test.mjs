@@ -96,6 +96,15 @@ check("monitoring migration exists",
   check("no skeleton anywhere live", !live.includes("skeleton"));
   check("no cursor glow", !live.includes("cursor-glow"));
   check("no group chat UI", !live.includes("creategroupchat"));
+  check("animations removed: motion forced off",
+    read("scripts/site-shell.js").includes('root.dataset.motion = "off"'));
+  check("animations removed: no Motion customisation",
+    !read("scripts/config.js").includes('id: "motion"'));
+  check("animations removed: instant CSS",
+    read("styles/material.css").includes("animation-duration:0s!important"));
+  check("animations removed: no smooth scrolling live",
+    !["scripts/messages.js","scripts/games.js","scripts/listen.js","scripts/admin-console.js"]
+      .map(read).join("\n").includes('behavior: "smooth"'));
 }
 
 // 7. Asset version consistency: one fixNNN across pages + SW cache.

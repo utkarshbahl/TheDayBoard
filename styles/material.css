@@ -1953,7 +1953,7 @@ dialog[open],.admin-modal:not([hidden]),.cmdk-modal:not([hidden]){animation:dayb
    --glow-clearance of transparent room around glowing children. */
 body .quick-access{margin-bottom:var(--glow-clearance)}
 /* Smooth in-page anchor scrolling only when motion is welcome (below) */
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
 /* Reduced motion: everything settles instantly, no transitions/animations */
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -2630,3 +2630,23 @@ html body main .menu-day-card,html body main .route-group,
 html body main .messages-layout,html body main .game-card{overflow:hidden}
 
 @media(max-width:900px){html body footer.site-footer-update{padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-6) + env(safe-area-inset-bottom))}}
+
+/* Animations removed sitewide (v833): everything settles instantly.
+   Functional states (menus, toasts, toggles, chevrons, scroll progress)
+   keep their end state; only movement is gone. */
+html{scroll-behavior:auto!important}
+*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}
+button:hover,button:active,[role="button"]:hover,[role="button"]:active,summary:active,
+main .card:hover,main .panel:hover,main .tile:hover,main .dashboard-card:hover,
+main .service-card:hover,main .club-card:hover,main .lf-item-card:hover,main .split-card:hover,
+main .menu-day-card:hover,main .notice-card:hover,.dashboard-card:hover,.service-card:hover,
+.club-card:hover,.route-group:hover,.traffic-stat:hover,.brand:hover .brand-mark,
+.nav-link:hover,.theme-toggle:hover,.signin-google:hover,.footer-linkedin:hover,
+.dayboard-quick-nav a:hover svg,.nav-links a:hover svg,.dayboard-quick-nav a:active svg,
+.nav-links a:active svg,.nav-links a:active,.dayboard-quick-nav a:active,.campus-nav-link:active,
+main .card:active,main .tile:active,main .dashboard-card:active,main .service-card:active,
+main .club-card:active,main .card:hover img,main .club-card:hover img,main .lf-item-card:hover img,
+main .tile:hover img,main img[class*="avatar"]:hover,img.profile-avatar:hover,
+main tbody tr:hover,main .chip:hover,main [class*="-chip"]:hover,main .chip:active,
+.avatar-stack>*:hover,.avatar-group>*:hover,input[type="checkbox"]:checked{transform:none!important}
+.avatar-stack:hover>*+*,.avatar-group:hover>*+*{margin-left:calc(var(--space-3)*-1)!important}

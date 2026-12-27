@@ -11,12 +11,12 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const motion = () => root.dataset.motion || "full";
   const cssNum = (name, fallback) => parseFloat(getComputedStyle(root).getPropertyValue(name)) || fallback;
-  if (reduced || motion() === "off") return;
+  const off = reduced || motion() === "off";
   const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
 
   // Section switch: fade to blur out, unblur in on next section.
   // Cross-document view-transition handles Chrome; this covers Safari/iOS.
-  (() => {
+  if (!off) (() => {
     const KEY = "dayboard-section-transition";
     const parts = () => document.querySelectorAll("main, footer");
     try { sessionStorage.removeItem(KEY); } catch {}
@@ -64,7 +64,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
 
   // Tab switches: sem / branch / subparts and similar tab groups get
   // the same fade-to-blur language on their panel.
-  (() => {
+  if (!off) (() => {
     const TAB = ".academic-view-tab,.filter-tab,.semester-tab,.mess-meal-tab,.club-filter,.users-filter-tab,[role='tab']";
     let wasActive = false;
     document.addEventListener("click", (e) => {
@@ -97,7 +97,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
 
   // Text reveal: first h1 words slide up (text nodes only, keeps spans)
   const h1 = document.querySelector("main h1:not(.visually-hidden):not(:has([data-user-name]))");
-  if (h1 && !h1.querySelector(".anim-word")) {
+  if (!off && h1 && !h1.querySelector(".anim-word")) {
     let i = 0;
     [...h1.childNodes].forEach((node) => {
       if (node.nodeType !== 3 || !node.textContent.trim()) return;
@@ -129,11 +129,11 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
     e.target.classList.add("anim-in"); io.unobserve(e.target);
     e.target.querySelectorAll?.("strong").forEach(countUp);
   }), { threshold: 0, rootMargin: "0px 0px -6% 0px" });
-  targets.forEach((el) => { if (el.getBoundingClientRect().top > innerHeight * 0.92) { el.classList.add("anim-reveal"); io.observe(el); } });
+  if (!off) targets.forEach((el) => { if (el.getBoundingClientRect().top > innerHeight * 0.92) { el.classList.add("anim-reveal"); io.observe(el); } });
   setTimeout(() => document.querySelectorAll(".anim-reveal:not(.anim-in)").forEach((el) => el.classList.add("anim-in")), cssNum("--reveal-max-ms", 9000));
 
   // Card tilt + magnetic primary buttons (desktop, rAF-throttled)
-  if (fine) {
+  if (fine && !off) {
     document.querySelectorAll("button[type='submit'],.primary-button,.btn-primary").forEach((el) => {
       el.addEventListener("pointermove", (e) => {
         const r = el.getBoundingClientRect(), k = cssNum("--anim-magnetic", 4);
@@ -151,7 +151,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
       b.classList.add("anim-hold", "anim-holding"); b.dataset.animHoldAt = String(Date.now());
       setTimeout(() => b.classList.remove("anim-holding"), holdMs + 50);
     }
-    if (/❤|♥|heart/i.test(b.textContent || "") || b.getAttribute("aria-label")?.match(/heart|like/i)) {
+    if (!off && (/❤|♥|heart/i.test(b.textContent || "") || b.getAttribute("aria-label")?.match(/heart|like/i))) {
       b.classList.add("anim-heart", "anim-heart-pop"); setTimeout(() => b.classList.remove("anim-heart-pop"), 450);
     }
   }, { passive: true });
@@ -166,21 +166,21 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   document.addEventListener("submit", (e) => {
     const b = e.target.querySelector?.("button[type='submit'],button:not([type])"); if (!b) return;
     b.classList.add("anim-submitting"); b.setAttribute("aria-busy", "true");
-    setTimeout(() => { b.classList.remove("anim-submitting"); b.removeAttribute("aria-busy"); }, cssNum("--btn-submit-ms", 600));
+    setTimeout(() => { b.classList.remove("anim-submitting"); b.removeAttribute("aria-busy"); }, off ? 0 : cssNum("--btn-submit-ms", 600));
   }, true);
 
-  // High-craft v759
-  document.querySelectorAll("main strong").forEach((el,i)=>{if(/^\d/.test(el.textContent.trim())){el.classList.add("craft-num");el.style.setProperty("--craft-i",i%8)}});
-  document.addEventListener("click",e=>{
+  // High-craft v759 (decorative; off with animations removed)
+  if (!off) document.querySelectorAll("main strong").forEach((el,i)=>{if(/^\d/.test(el.textContent.trim())){el.classList.add("craft-num");el.style.setProperty("--craft-i",i%8)}});
+  if (!off) document.addEventListener("click",e=>{
     const b=e.target.closest?.("button,a");if(!b)return;
     const label=(b.textContent||b.getAttribute("aria-label")||"").trim();
     if(/publish|post|send|submit|save/i.test(label)){const r=b.getBoundingClientRect();for(let i=0;i<14;i++){const c=document.createElement("i");c.className="craft-confetti";c.style.left=r.left+r.width/2+"px";c.style.top=r.top+"px";c.style.background=i%2?"var(--brand-blue)":"var(--brand-sky)";c.style.setProperty("--craft-dx",(Math.random()*220-110)+"px");c.style.setProperty("--craft-dy",(Math.random()*-160-40)+"px");document.body.append(c);setTimeout(()=>c.remove(),1200)}}
     if(/play|pause/i.test(label))b.classList.add("craft-icon-swap");
     if(/like|heart/i.test(label)){const r=b.getBoundingClientRect();for(let i=0;i<6;i++){const c=document.createElement("span");c.className="craft-particle";c.textContent="\u2665";c.style.left=r.left+r.width/2+"px";c.style.top=r.top+"px";c.style.setProperty("--craft-dx",(Math.random()*60-30)+"px");document.body.append(c);setTimeout(()=>c.remove(),700)}}
   },{passive:true});
-  document.addEventListener("input",e=>{if(e.target.matches?.('input[type="search"]')){e.target.classList.add("craft-searching");clearTimeout(e.target._craftT);e.target._craftT=setTimeout(()=>e.target.classList.remove("craft-searching"),700)}},{passive:true});
-  document.addEventListener("invalid",e=>{e.target.classList?.add("craft-shake");setTimeout(()=>e.target.classList?.remove("craft-shake"),400)},true);
-  document.querySelectorAll('input[type="search"],input[type="text"]').forEach(inp=>inp.addEventListener("keydown",e=>{if(e.key==="Escape"&&inp.value){inp.classList.add("craft-dissolve","craft-dissolving");setTimeout(()=>{inp.value="";inp.classList.remove("craft-dissolving");inp.dispatchEvent(new Event("input",{bubbles:true}))},180)}}));
+  if (!off) document.addEventListener("input",e=>{if(e.target.matches?.('input[type="search"]')){e.target.classList.add("craft-searching");clearTimeout(e.target._craftT);e.target._craftT=setTimeout(()=>e.target.classList.remove("craft-searching"),700)}},{passive:true});
+  if (!off) document.addEventListener("invalid",e=>{e.target.classList?.add("craft-shake");setTimeout(()=>e.target.classList?.remove("craft-shake"),400)},true);
+  document.querySelectorAll('input[type="search"],input[type="text"]').forEach(inp=>inp.addEventListener("keydown",e=>{if(e.key==="Escape"&&inp.value){inp.classList.add("craft-dissolve","craft-dissolving");setTimeout(()=>{inp.value="";inp.classList.remove("craft-dissolving");inp.dispatchEvent(new Event("input",{bubbles:true}))},off?0:180)}}));
 })();
 
 /* Nav patterns v764 (functional even when Motion off; animation via tokens) */
@@ -292,7 +292,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
     // Card grows into next screen
     const card = b.closest?.(".dashboard-card,.service-card,.club-card");
     const href = b.href || card?.querySelector("a[href]")?.href;
-    const delay = num("--btn-card-delay", 180);
+    const delay = root.dataset.motion === "off" ? 0 : num("--btn-card-delay", 180);
     if (card && href && delay && !e.metaKey && !e.ctrlKey && b.tagName === "A") {
       e.preventDefault(); card.classList.add("btn-card-growing");
       setTimeout(() => { location.href = href; }, delay);
@@ -374,15 +374,14 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
     const s=document.createElement("span");s.className="tr-check";s.setAttribute("aria-hidden","true");
     s.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6"/></svg>';el.classList.remove("anim-submitting");el.removeAttribute("aria-busy");el.append(s);
     setTimeout(()=>s.remove(), num("--tr-check-ms",600)+num("--tr-check-hold-ms",1200));} };
-  if (off()) return;
-  // Odometer numbers
-  document.querySelectorAll("main strong").forEach(el=>{
+  // Odometer numbers (decorative)
+  if (!off()) document.querySelectorAll("main strong").forEach(el=>{
     const t=el.textContent.trim(); if(!/^[\d,]+$/.test(t)||el.querySelector(".tr-odo"))return;
     el.innerHTML='<span class="tr-odo">'+[...t].map((c,i)=>`<span class="tr-odo-digit" style="--tr-i:${i}">${c}</span>`).join("")+"</span>";
   });
   // Text decode headline (h1, once, preserves final text)
   const h1=document.querySelector("main h1:not(.visually-hidden):not(:has([data-user-name]))");
-  if(h1 && !h1.dataset.trDecoded){ h1.dataset.trDecoded="1";
+  if(!off() && h1 && !h1.dataset.trDecoded){ h1.dataset.trDecoded="1";
     const final=h1.textContent, glyphs="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#*+";
     const dur=num("--tr-decode-ms",700), t0=performance.now();
     const step=(t)=>{const p=Math.min(1,(t-t0)/dur), keep=Math.floor(final.length*p);
@@ -394,7 +393,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   document.addEventListener("dragstart",e=>e.target.closest?.('[draggable="true"]')?.classList.add("tr-dragging"),{passive:true});
   document.addEventListener("dragend",()=>document.querySelectorAll(".tr-dragging").forEach(el=>el.classList.remove("tr-dragging")),{passive:true});
   // Avatar fan-out: tag overlapping avatar groups
-  document.querySelectorAll("[class*='avatar']").forEach(el=>{
+  if (!off()) document.querySelectorAll("[class*='avatar']").forEach(el=>{
     if(el.children.length>1 && [...el.children].every(c=>c.querySelector?.("img")||c.tagName==="IMG")) el.classList.add("avatar-stack");
   });
   // Toast stack exit
@@ -411,7 +410,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   document.addEventListener("click",e=>{
     const b=e.target.closest?.("button"); if(!b)return;
     if(/save|submit|send|post|publish/i.test(b.textContent||""))
-      setTimeout(()=>window.DayboardTransitions.check(b), num("--tr-check-ms",600));
+      setTimeout(()=>window.DayboardTransitions.check(b), off() ? 0 : num("--tr-check-ms",600));
     if(/delete|remove/i.test(b.textContent||"")){
       const item=b.closest("li,.card,.panel,.tile,.message-row,[data-conversation-id]");
       if(item){item.classList.add("tr-collapse");item.style.height=item.offsetHeight+"px";
@@ -433,10 +432,10 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
     const ok=f.checkValidity?f.checkValidity():true;
     f.classList.toggle("micro-valid",ok); f.classList.toggle("micro-invalid",!ok);
   },{passive:true});
-  if(off())return;
-  // 05 Elastic overscroll on existing scrollable lists
+  // 05 Elastic overscroll (decorative; gated below) on existing scrollable lists
   let sc=null,sy=0;
   document.addEventListener("touchstart",e=>{
+    if(off())return;
     sc=e.target.closest?.(".message-list,.conversation-list,.jam-queue,.listen-lyrics-lines,[class*='-list']");
     if(sc&&(sc.scrollHeight<=sc.clientHeight))sc=null;
     sy=e.touches[0]?.clientY||0;
@@ -484,6 +483,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   document.addEventListener("scroll",hideBar,{passive:true,capture:true});
   // 09 Particle burst on completed actions (settle/claim/done/complete)
   document.addEventListener("click",e=>{
+    if(off())return;
     const b=e.target.closest?.("button"); if(!b)return;
     if(!/settle|claim|complete|done|found|resolved/i.test(b.textContent||""))return;
     const r=b.getBoundingClientRect();
@@ -495,7 +495,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
       document.body.append(p);setTimeout(()=>p.remove(),num("--micro-particle-ms",360)+50);}
   },{passive:true});
   // Empty-state rise when they appear
-  new MutationObserver(ms=>ms.forEach(m=>{
+  if(!off()) new MutationObserver(ms=>ms.forEach(m=>{
     m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;
       if(n.matches?.(".empty-state,[class*='empty']"))n.classList.add("micro-empty-rise");
       n.querySelectorAll?.(".empty-state").forEach(el=>el.classList.add("micro-empty-rise"));});

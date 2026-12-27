@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-fix832";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261226-fix832";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-fix833";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261226-fix833";
 import { TABLES, TIMEOUTS, MESSAGES, LISTENING, CALLS, PRESENCE, LIVE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261226-fix832";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix832";
-import { initMessageCalls } from "./message-calls.js?v=20261226-fix832";
-import { debounce, fetchAllRows } from "./helpers.js?v=20261226-fix832";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261226-fix833";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix833";
+import { initMessageCalls } from "./message-calls.js?v=20261226-fix833";
+import { debounce, fetchAllRows } from "./helpers.js?v=20261226-fix833";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -441,7 +441,7 @@ if (list) {
   groupVoiceButton?.addEventListener("click", closeSettingsMenu);
   groupVideoButton?.addEventListener("click", closeSettingsMenu);
   olderButton?.addEventListener("click", () => void loadOlderMessages());
-  jumpButton?.addEventListener("click", () => thread.scrollTo({ top: thread.scrollHeight, behavior: "smooth" }));
+  jumpButton?.addEventListener("click", () => thread.scrollTo({ top: thread.scrollHeight, behavior: "auto" }));
   thread.addEventListener("scroll", () => {
     const atBottom = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 72;
     if (atBottom) jumpButton.hidden = true;
@@ -898,7 +898,7 @@ if (list) {
       bubble = thread.querySelector(`[data-message-id="${messageId}"]`);
     }
     if (!bubble) { status.textContent = notLoadedLabel; return; }
-    bubble.scrollIntoView({ block: "center", behavior: "smooth" });
+    bubble.scrollIntoView({ block: "center", behavior: "auto" });
     bubble.classList.add("is-pinned-flash");
     window.setTimeout(() => bubble.classList.remove("is-pinned-flash"), MESSAGES.pinnedFlashMs);
   };
@@ -1087,7 +1087,7 @@ if (list) {
     thread.querySelectorAll(".message-bubble.is-search-match")
       .forEach((node) => node.classList.remove("is-search-match"));
     bubble.classList.add("is-search-match");
-    bubble.scrollIntoView({ block: "center", behavior: "smooth" });
+    bubble.scrollIntoView({ block: "center", behavior: "auto" });
   };
   const stepThreadSearch = (delta) => {
     const next = threadSearchIndex + delta;
@@ -2323,7 +2323,7 @@ if (list) {
       }
     });
     if (new URLSearchParams(location.search).has("c")) {
-      requestAnimationFrame(() => document.querySelector(".people-inbox")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+      requestAnimationFrame(() => document.querySelector(".people-inbox")?.scrollIntoView({ block: "start", behavior: "auto" }));
     }
     window.setInterval(() => { if (document.visibilityState === "visible") void loadConversations(); }, LIVE.conversationPollMs);
     window.setInterval(() => { if (document.visibilityState === "visible") void refreshPresence(); }, LIVE.presencePollMs);

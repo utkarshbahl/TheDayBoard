@@ -1,7 +1,7 @@
 import { CHANNELS, GAMES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix832";
-import { identityLabel } from "./profile-utils.js?v=20261226-fix832";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix833";
+import { identityLabel } from "./profile-utils.js?v=20261226-fix833";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -120,7 +120,7 @@ function selectGame(name) {
   if (name !== "stop") cancelStopTimer();
   if (name !== "hub") showStartOverlay(name);
   if (name !== "snake" && typeof snakeStop === "function") snakeStop();
-  if (name === "hub") window.scrollTo({ top: 0, behavior: "smooth" });
+  if (name === "hub") window.scrollTo({ top: 0, behavior: "auto" });
 }
 
 /* ---------- Central start / end / blast overlay (every game) ---------- */

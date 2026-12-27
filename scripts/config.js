@@ -470,19 +470,16 @@ export const CUSTOMISATION_GROUPS = [
   { id: "text", section: "Shape & layout", label: "Text size", hint: "Bigger or smaller words across the site.", options: [
     { id: "compact", label: "Compact" }, { id: "default", label: "Default" },
     { id: "large", label: "Large" } ] },
-  { id: "navcase", section: "Navigation & motion", label: "Top tabs", hint: "Capital letters or normal case in the top bar.", options: [
+  { id: "navcase", section: "Navigation", label: "Top tabs", hint: "Capital letters or normal case in the top bar.", options: [
     { id: "caps", label: "ALL CAPS" }, { id: "normal", label: "Normal" } ] },
-  { id: "docklabels", section: "Navigation & motion", label: "Dock labels", hint: "Words under the bottom dock icons on phones.", options: [
+  { id: "docklabels", section: "Navigation", label: "Dock labels", hint: "Words under the bottom dock icons on phones.", options: [
     { id: "show", label: "Show" }, { id: "hide", label: "Icons only" } ] },
-  { id: "motion", section: "Navigation & motion", label: "Motion", hint: "Animation speed, or none at all.", options: [
-    { id: "full", label: "Full" }, { id: "gentle", label: "Gentle" },
-    { id: "off", label: "Off" } ] },
 ];
 export const DEFAULT_CUSTOMISATION = Object.freeze({
   accent: "default", glass: "balanced", glassstyle: "default", blur: "default", borders: "default",
   contrast: "default", glow: "default", wallpaperdim: "none",
   corners: "soft", buttons: "pill", width: "default", spacing: "default",
-  text: "default", navcase: "caps", docklabels: "show", motion: "full",
+  text: "default", navcase: "caps", docklabels: "show",
 });
 // Web push (client side; server limits/TTLs live in api/push.js PUSH).
 // One global opt-in per device covers laundry readiness, direct
