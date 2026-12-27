@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix828";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-fix828";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix828";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix829";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-fix829";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix829";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261226-fix828";
+} from "./site-sections.js?v=20261226-fix829";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261226-fix828";
-import "./brand.js?v=20261226-fix828";
-import "./ui-polish.js?v=20261226-fix828";
-import "./traffic.js?v=20261226-fix828";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix828";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix828";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix828";
+} from "./profile-utils.js?v=20261226-fix829";
+import "./brand.js?v=20261226-fix829";
+import "./ui-polish.js?v=20261226-fix829";
+import "./traffic.js?v=20261226-fix829";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix829";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix829";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix829";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -291,7 +291,7 @@ const ADMIN_SECTION_LOADERS = {
   "profile-rules": () => loadSettings(),
   announcement: () => loadSettings(),
   push: () => loadSettings(),
-  health: () => { void loadSettings(); void loadRetentionAdmin(); },
+  health: () => { void loadSettings(); void loadRetentionAdmin(); void loadClientErrors(true); },
 };
 // Shared status/action rows follow the admin into whichever split
 // section they are using, so feedback is never hidden in another panel.
@@ -3636,6 +3636,10 @@ function createSettingsPanel() {
         <button type="button" id="clearBrowserCachesBtn">Clear local caches</button>
       </div>
       <div id="healthCheckGrid" class="health-check-grid"></div>
+      <div class="admin-panel-heading"><p class="section-kicker">MONITORING</p><h2>${MONITORING.labels.title}</h2><p>${MONITORING.labels.blurb}</p></div>
+      <div id="clientErrorStats" class="health-check-grid"></div>
+      <div id="clientErrorList"></div>
+      <div class="admin-data-actions"><button type="button" id="clientErrorMoreBtn" hidden>${MONITORING.labels.loadMore}</button></div>
     </section>
   `;
   byId("analyticsPanel").append(panel);
@@ -3719,6 +3723,7 @@ function createSettingsPanel() {
   });
 
   byId("runHealthCheckBtn")?.addEventListener("click", () => void runHealthCheck());
+  byId("clientErrorMoreBtn")?.addEventListener("click", () => void loadClientErrors(false));
   byId("saveRetentionSettings")?.addEventListener("click", () => void saveRetentionSettings());
   byId("runRetentionCleanup")?.addEventListener("click", () => void runRetentionCleanupNow());
   byId("clearBrowserCachesBtn")?.addEventListener("click", () => {
@@ -4086,6 +4091,41 @@ async function runHealthCheck() {
         `<div class="health-check-item"><span>${escapeHtml(item.label)}</span><span class="health-pill" data-ok="${item.ok}">${item.ok ? "OK" : "Missing"}</span></div>`,
     )
     .join("");
+}
+
+
+// Client error monitoring (v829): counts + recent reported errors,
+// paged with Load more against the total (never silently capped).
+let clientErrorOffset = 0;
+async function loadClientErrors(reset) {
+  const stats = byId("clientErrorStats");
+  const list = byId("clientErrorList");
+  const more = byId("clientErrorMoreBtn");
+  if (!stats || !list) return;
+  if (reset) { clientErrorOffset = 0; list.innerHTML = ""; }
+  const { data, error } = await supabase.rpc(RPCS.adminClientErrors, {
+    p_limit: MONITORING.adminPageSize, p_offset: clientErrorOffset,
+  });
+  if (error || !data) {
+    if (reset) list.innerHTML = `<p>${escapeHtml(MONITORING.labels.empty)}</p>`;
+    if (more) more.hidden = true;
+    return;
+  }
+  stats.innerHTML = [
+    [MONITORING.labels.today, data.today ?? 0],
+    [MONITORING.labels.week, data.week ?? 0],
+    [MONITORING.labels.total, data.total ?? 0],
+  ].map(([label, value]) =>
+    `<div class="health-check-item"><span>${escapeHtml(label)}</span><span class="health-pill">${escapeHtml(String(value))}</span></div>`,
+  ).join("");
+  const rows = Array.isArray(data.rows) ? data.rows : [];
+  if (reset && !rows.length)
+    list.innerHTML = `<p>${escapeHtml(MONITORING.labels.empty)}</p>`;
+  list.insertAdjacentHTML("beforeend", rows.map((row) =>
+    `<div class="health-check-item"><span>${escapeHtml(row.page_path)} · ${escapeHtml(row.message)}<br><small>${escapeHtml(new Date(row.created_at).toLocaleString())}</small></span><span class="health-pill">${escapeHtml(row.kind)}</span></div>`,
+  ).join(""));
+  clientErrorOffset += rows.length;
+  if (more) more.hidden = clientErrorOffset >= Number(data.total ?? 0);
 }
 
 // --- Bootstrap ---

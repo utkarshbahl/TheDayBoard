@@ -48,6 +48,7 @@ export const TABLES = {
   gamePersonalBestRecords: "game_personal_best_records",
   gameStreakRecords: "game_streak_records",
   jamChatRooms: "jam_chat_rooms",
+  clientErrorEvents: "client_error_events",
 };
 // Supabase RPC names, storage buckets and realtime channel names —
 // single source of truth, same rule as TABLES above.
@@ -157,6 +158,8 @@ export const RPCS = {
   adminJamInChatStats: "admin_jam_in_chat_stats",
   recordCodingCompare: "record_coding_compare",
   adminCodingCompareStats: "admin_coding_compare_stats",
+  recordClientError: "record_client_error",
+  adminClientErrors: "admin_client_errors",
 };
 export const BUCKETS = {
   avatars: "avatars",
@@ -555,6 +558,46 @@ export const EXTERNAL_URLS = {
   youtubeOembed: "https://www.youtube.com/oembed?format=json&url=",
 
   youtubeThumbnail: "https://i.ytimg.com/vi/",
+};
+// API rate limits (v829): per-client, per-minute abuse brake on every
+// server route. Serverless instances do not share memory, so this
+// stops hammering from one client/instance; it is not a hard quota.
+// Push mirrors these values server-side in api/push.js (CommonJS).
+export const RATE_LIMITS = {
+  windowMs: 60 * 1000,
+  maxBuckets: 5000,
+  routes: {
+    codeforcesStats: { limit: 60 },
+    leetcodeStats: { limit: 60 },
+    androidApp: { limit: 20 },
+    appIcon: { limit: 240 },
+    musicSearchIp: { limit: 120 },
+    pushStatus: { limit: 120 },
+    pushSubscribe: { limit: 30 },
+    pushMessage: { limit: 60 },
+    pushLaundry: { limit: 30 },
+    pushBroadcast: { limit: 10 },
+  },
+};
+// Client error monitoring (v829): uncaught errors + unhandled
+// rejections are reported (message/page/source only, never user
+// content) so breakage is visible in Admin > System Health instead
+// of only via screenshots. Deduped and capped per page load.
+export const MONITORING = {
+  maxReportsPerPage: 5,
+  messageMaxLength: 500,
+  sourceMaxLength: 300,
+  pageMaxLength: 200,
+  adminPageSize: 25,
+  labels: {
+    title: "Recent errors",
+    blurb: "Uncaught errors reported by open pages. Message, page and time only — no user content is collected.",
+    empty: "No errors reported. ",
+    loadMore: "Load more errors",
+    today: "Errors today",
+    week: "Errors (7 days)",
+    total: "Errors (all time)",
+  },
 };
 // Google sign-in. The client ID is a public OAuth identifier (the
 // secret stays in Supabase/Google only). One Tap uses Google Identity

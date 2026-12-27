@@ -35,6 +35,9 @@ const PUSH = {
     "push.apple.com",
     "push.services.mozilla.com",
   ],
+  // Mirrors RATE_LIMITS.routes in scripts/config.js (this file is
+  // CommonJS and cannot import it): per-client per-minute limits.
+  rateLimits: { status: 120, subscribe: 30, message: 60, laundry: 30, broadcast: 10 },
   endpointHostSuffixes: [
     ".push.apple.com",
     ".push.services.mozilla.com",
@@ -175,7 +178,14 @@ function rateLimited(req, action, limit) {
       if (!times.some((t) => now - t < 60000)) rateBuckets.delete(bucketKey);
     }
   }
-  return bucket.length > limit;
+  if (bucket.length > limit) return true;
+  return false;
+}
+function tooMany(req, res, action, limit) {
+  if (!rateLimited(req, action, limit)) return false;
+  res.setHeader("Retry-After", "60");
+  respond(res, 429, { error: "Too many requests. Wait a minute and try again.", code: "rate_limited" });
+  return true;
 }
 
 // Returns { token } with token null for "not provided", or null overall
@@ -241,6 +251,7 @@ module.exports = async function push(req, res) {
   if (!databaseConfigured()) return respond(res, 503, { error: "Push notifications are not configured on the server." });
 
   if (req.method === "GET") {
+    if (tooMany(req, res, "status", PUSH.rateLimits.status)) return;
     try {
       const pushEnabled = await enabled();
       return respond(res, 200, { enabled: pushEnabled, available: pushConfigured(), publicKey: VAPID_PUBLIC_KEY || null });
@@ -263,7 +274,7 @@ module.exports = async function push(req, res) {
     const action = String(body.action || "");
 
     if (action === "subscribe" || action === "unsubscribe") {
-      if (rateLimited(req, action, 30)) return respond(res, 429, { error: "Too many requests. Wait a minute and try again." });
+      if (tooMany(req, res, action, PUSH.rateLimits.subscribe)) return;
       if (action === "unsubscribe") {
         const endpoint = String(body.endpoint || "");
         if (!validEndpoint({ endpoint })) return respond(res, 400, { error: "A valid subscription endpoint is required." });
@@ -309,7 +320,7 @@ module.exports = async function push(req, res) {
     }
 
     if (action === "update-laundry-token") {
-      if (rateLimited(req, action, 30)) return respond(res, 429, { error: "Too many requests. Wait a minute and try again." });
+      if (tooMany(req, res, action, PUSH.rateLimits.subscribe)) return;
       const endpoint = String(body.endpoint || "");
       if (!validEndpoint({ endpoint })) return respond(res, 400, { error: "A valid subscription endpoint is required." });
       const parsed = parseLaundryToken(body.laundryToken);
@@ -334,6 +345,7 @@ module.exports = async function push(req, res) {
     if (!(await enabled())) return respond(res, 200, { ok: true, sent: 0, disabled: true });
     if (!pushConfigured()) return respond(res, 503, { error: "Push notifications are not configured on the server." });
     if (action === "message") {
+      if (tooMany(req, res, action, PUSH.rateLimits.message)) return;
       if (!user?.id) return respond(res, 401, { error: "Sign in to receive message notifications." });
       const messageId = Number(body.messageId);
       if (!Number.isSafeInteger(messageId) || messageId < 1) return respond(res, 400, { error: "A valid message is required." });
@@ -378,6 +390,7 @@ module.exports = async function push(req, res) {
     }
 
     if (action === "laundry") {
+      if (tooMany(req, res, action, PUSH.rateLimits.laundry)) return;
       if (!user?.id) return respond(res, 401, { error: "Sign in to send laundry notifications." });
       if (!["admin", "laundry_staff"].includes(user.app_metadata?.role)) return respond(res, 403, { error: "Laundry staff access is required." });
       const currentRows = await db("laundry_status?id=eq.1&select=ready_token");
@@ -424,6 +437,7 @@ module.exports = async function push(req, res) {
     }
 
     if (action === "broadcast") {
+      if (tooMany(req, res, action, PUSH.rateLimits.broadcast)) return;
       if (!user?.id) return respond(res, 401, { error: "Sign in as an admin to send a site update." });
       if (user.app_metadata?.role !== "admin") return respond(res, 403, { error: "Admin access is required." });
       const title = String(body.title || "").trim().slice(0, PUSH.maxTitleLength);

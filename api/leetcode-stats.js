@@ -1,4 +1,5 @@
 import { EXTERNAL_URLS, LIMITS, TIMEOUTS } from "../scripts/config.js";
+import { checkRateLimit } from "./_rate-limit.js";
 
 // Single: ?username=x -> { solved, rating }
 // Batch:  ?usernames=a,b,c -> { results: [{ username, solved, rating } | { username, error }] }
@@ -9,6 +10,7 @@ export default async function handler(request, response) {
     response.setHeader("Allow", "GET");
     return response.status(405).json({ error: "Method not allowed" });
   }
+  if (!checkRateLimit(request, response, "leetcodeStats")) return;
   const origin = request.headers.origin;
   if (origin) {
     try { if (new URL(origin).host !== request.headers.host) return response.status(403).json({ error: "Forbidden" }); }

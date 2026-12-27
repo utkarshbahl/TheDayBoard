@@ -3,6 +3,7 @@
 // and is never sent to the browser. Requests must come from a
 // signed-in user so the quota cannot be drained by anonymous traffic.
 import { EXTERNAL_URLS, LISTENING } from "../scripts/config.js";
+import { checkRateLimit } from "./_rate-limit.js";
 
 // Values are read through envValue() so a value pasted into Vercel
 // with surrounding quotes or stray whitespace still works instead
@@ -234,6 +235,7 @@ export function musicSearchHandler() {
       response.setHeader("Allow", "GET");
       return respond(response, 405, { error: "Method not allowed." });
     }
+    if (!checkRateLimit(request, response, "musicSearchIp")) return;
     const meta = LISTENING.search;
     const problems = credentialProblems();
     if (problems.missing.length || problems.malformed.length) {

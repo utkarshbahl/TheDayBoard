@@ -1,9 +1,11 @@
 import { EXTERNAL_URLS, LIMITS, TIMEOUTS } from "../scripts/config.js";
+import { checkRateLimit } from "./_rate-limit.js";
 // ?handle=x -> { solved } exact profile "problems solved for all time",
 // parsed server-side (primary + mirror, CF 403s some hosts); client
 // falls back to API distinct count. Never hardcode the number.
 export default async function handler(request, response) {
   if (request.method !== "GET") { response.setHeader("Allow", "GET"); return response.status(405).json({ error: "Method not allowed" }); }
+  if (!checkRateLimit(request, response, "codeforcesStats")) return;
   const origin = request.headers.origin;
   if (origin) { try { if (new URL(origin).host !== request.headers.host) return response.status(403).json({ error: "Forbidden" }); } catch { return response.status(403).json({ error: "Forbidden" }); } }
   const handle = String(request.query?.handle || "").trim();

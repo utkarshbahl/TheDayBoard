@@ -1,0 +1,116 @@
+// Smoke tests (v829): fast local checks before every push.
+// Run: npm test   (or: node scripts/smoke-test.mjs)
+// Covers the faults that kept reaching the live site: broken JS
+// syntax, asset-version drift (stale cache), login gate removal,
+// removed features creeping back, skeleton returning, and API
+// routes losing their rate limit.
+import { execFileSync } from "node:child_process";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { RATE_LIMITS, MONITORING, RPCS, TABLES } from "./config.js";
+import { createRateLimiter, checkRateLimit } from "../api/_rate-limit.js";
+
+let failures = 0;
+const check = (name, ok) => {
+  console.log(`${ok ? "ok" : "FAIL"} - ${name}`);
+  if (!ok) failures += 1;
+};
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+
+// 1. Syntax: every API route + the shared client core.
+for (const file of readdirSync(new URL("../api", import.meta.url))) {
+  if (!file.endsWith(".js")) continue;
+  try {
+    execFileSync(process.execPath, ["--check", `api/${file}`], { stdio: "pipe" });
+    check(`syntax api/${file}`, true);
+  } catch { check(`syntax api/${file}`, false); }
+}
+for (const file of ["scripts/config.js", "scripts/site-shell.js",
+  "scripts/error-monitor.js", "scripts/admin-console.js", "scripts/nav.js"]) {
+  try {
+    execFileSync(process.execPath, ["--check", file], { stdio: "pipe" });
+    check(`syntax ${file}`, true);
+  } catch { check(`syntax ${file}`, false); }
+}
+
+// 2. Rate limiter core: allows up to the limit, blocks after,
+//    separate clients do not share a bucket, window resets.
+{
+  const allow = createRateLimiter({ windowMs: 1000, maxBuckets: 10 });
+  check("rate limit allows within limit", allow("a", 2, 0) && allow("a", 2, 1));
+  check("rate limit blocks over limit", !allow("a", 2, 2));
+  check("rate limit is per client", allow("b", 2, 2));
+  check("rate limit window resets", allow("a", 2, 2000));
+  check("every API route has a central limit",
+    ["codeforcesStats", "leetcodeStats", "androidApp", "appIcon",
+     "musicSearchIp", "pushStatus", "pushBroadcast"]
+      .every((route) => RATE_LIMITS.routes[route]?.limit > 0));
+  // Handler-level: blocked request gets a 429 + Retry-After.
+  const headers = {};
+  const res = { setHeader: (k, v) => { headers[k] = v; }, end() {} };
+  const req = { headers: { "x-forwarded-for": "203.0.113.9" } };
+  let allowed = 0;
+  for (let i = 0; i < RATE_LIMITS.routes.androidApp.limit + 1; i += 1)
+    if (checkRateLimit(req, res, "androidApp")) allowed += 1;
+  check("rate limit handler 429s with Retry-After",
+    allowed === RATE_LIMITS.routes.androidApp.limit
+    && res.statusCode === 429 && headers["Retry-After"]);
+}
+
+// 3. Every API route actually calls the limiter (push mirrors it).
+for (const [file, needle] of [
+  ["api/codeforces-stats.js", "checkRateLimit"],
+  ["api/leetcode-stats.js", "checkRateLimit"],
+  ["api/android-app.js", "checkRateLimit"],
+  ["api/app-icon.js", "checkRateLimit"],
+  ["api/_music-search.js", "checkRateLimit"],
+  ["api/push.js", "tooMany"],
+]) check(`${file} is rate limited`, read(file).includes(needle));
+
+// 4. Monitoring wiring: config, client reporter, shell, Admin, SQL.
+check("monitoring config present",
+  MONITORING.maxReportsPerPage > 0 && RPCS.recordClientError
+  && RPCS.adminClientErrors && TABLES.clientErrorEvents);
+check("error monitor reports via RPC",
+  read("scripts/error-monitor.js").includes("recordClientError"));
+check("shell loads error monitor on every page",
+  read("scripts/site-shell.js").includes("error-monitor.js"));
+check("admin shows recent errors",
+  read("scripts/admin-console.js").includes("loadClientErrors"));
+check("monitoring migration exists",
+  existsSync(new URL(
+    "../database/migrations/supabase-migration-client-error-monitoring-20261227.sql",
+    import.meta.url)));
+
+// 5. Login gate intact: signed-out goes to sign-in, sign-in/about exempt.
+{
+  const shell = read("scripts/site-shell.js");
+  check("login gate redirects signed-out to sign-in",
+    shell.includes('new URL("/signin"') && shell.includes("signin|about"));
+}
+
+// 6. Removed things stay removed (live HTML/CSS/JS surfaces).
+{
+  const live = ["index.html", "messages.html", "styles/material.css",
+    "styles/tokens.css", "scripts/messages.js", "scripts/animations.js"]
+    .map(read).join("\n").toLowerCase();
+  check("no skeleton anywhere live", !live.includes("skeleton"));
+  check("no cursor glow", !live.includes("cursor-glow"));
+  check("no group chat UI", !live.includes("creategroupchat"));
+}
+
+// 7. Asset version consistency: one fixNNN across pages + SW cache.
+{
+  const pages = readdirSync(new URL("..", import.meta.url))
+    .filter((file) => file.endsWith(".html"));
+  const versions = new Set();
+  for (const page of pages)
+    for (const match of read(page).matchAll(/fix(\d+)/g)) versions.add(match[1]);
+  const sw = read("sw.js");
+  const swVersion = sw.match(/thedayboard-offline-v(\d+)/)?.[1];
+  check("one asset version across all pages", versions.size === 1);
+  check("service worker version matches assets",
+    swVersion && versions.has(swVersion));
+}
+
+console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
+process.exit(failures ? 1 : 0);
