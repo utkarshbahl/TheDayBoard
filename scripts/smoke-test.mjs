@@ -96,14 +96,15 @@ check("monitoring migration exists",
   check("no skeleton anywhere live", !live.includes("skeleton"));
   check("no cursor glow", !live.includes("cursor-glow"));
   check("no group chat UI", !live.includes("creategroupchat"));
-  check("animations removed: motion forced off",
-    read("scripts/site-shell.js").includes('root.dataset.motion = "off"'));
-  check("animations removed: no Motion customisation",
-    !read("scripts/config.js").includes('id: "motion"'));
-  check("animations removed: instant CSS",
-    read("styles/material.css").includes("animation-duration:0s!important"));
-  check("animations removed: no smooth scrolling live",
-    !["scripts/messages.js","scripts/games.js","scripts/listen.js","scripts/admin-console.js"]
+  check("animations restored: motion not forced off",
+    !read("scripts/site-shell.js").includes('root.dataset.motion = "off"'));
+  check("animations restored: Motion customisation back",
+    read("scripts/config.js").includes('id: "motion"')
+    && read("scripts/config.js").includes('motion: "full"'));
+  check("animations restored: no instant CSS block",
+    !read("styles/material.css").includes("animation-duration:0s!important"));
+  check("animations restored: smooth scrolling live",
+    ["scripts/messages.js","scripts/games.js","scripts/listen.js","scripts/admin-console.js"]
       .map(read).join("\n").includes('behavior: "smooth"'));
 }
 
@@ -138,12 +139,12 @@ check("monitoring migration exists",
     && read("scripts/animations.js").includes("validationMessage"));
   check("no reserved async space", !tok.includes("--reserve-list:")
     && !mat.includes("var(--reserve-"));
-  check("games animations restored", mat.includes(".games-page .hub-card{animation-duration:var(--game-rise-duration)!important")
+  check("games animations restored", read("styles/games.css").includes("var(--game-rise-duration)")
     && !tok.includes('html[data-motion="off"]{--game-merge-duration:0ms'));
   check("games emoji restored", read("scripts/config.js").includes('icon: "🧱"')
     && read("scripts/config.js").includes('minesFlagIcon: "🚩"')
     && read("scripts/games.js").includes("GAMES.minesFlagIcon"));
-  check("games confetti restored", mat.includes(".games-page .game-burst i{animation-duration:var(--game-burst-duration)!important}")
+  check("games confetti restored", read("styles/games.css").includes("var(--game-burst-duration)")
     && read("scripts/games.js").includes("GAMES.overlay.burstPieces"));
 }
 

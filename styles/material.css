@@ -2631,44 +2631,6 @@ html body main .messages-layout,html body main .game-card{overflow:hidden}
 
 @media(max-width:900px){html body footer.site-footer-update{padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-6) + env(safe-area-inset-bottom))}}
 
-/* Animations removed sitewide (v833): everything settles instantly.
-   Functional states (menus, toasts, toggles, chevrons, scroll progress)
-   keep their end state; only movement is gone. */
-html{scroll-behavior:auto!important}
-*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}
-button:hover,button:active,[role="button"]:hover,[role="button"]:active,summary:active,
-main .card:hover,main .panel:hover,main .tile:hover,main .dashboard-card:hover,
-main .service-card:hover,main .club-card:hover,main .lf-item-card:hover,main .split-card:hover,
-main .menu-day-card:hover,main .notice-card:hover,.dashboard-card:hover,.service-card:hover,
-.club-card:hover,.route-group:hover,.traffic-stat:hover,.brand:hover .brand-mark,
-.nav-link:hover,.theme-toggle:hover,.signin-google:hover,.footer-linkedin:hover,
-.dayboard-quick-nav a:hover svg,.nav-links a:hover svg,.dayboard-quick-nav a:active svg,
-.nav-links a:active svg,.nav-links a:active,.dayboard-quick-nav a:active,.campus-nav-link:active,
-main .card:active,main .tile:active,main .dashboard-card:active,main .service-card:active,
-main .club-card:active,main .card:hover img,main .club-card:hover img,main .lf-item-card:hover img,
-main .tile:hover img,main img[class*="avatar"]:hover,img.profile-avatar:hover,
-main tbody tr:hover,main .chip:hover,main [class*="-chip"]:hover,main .chip:active,
-.avatar-stack>*:hover,.avatar-group>*:hover,input[type="checkbox"]:checked{transform:none!important}
-.avatar-stack:hover>*+*,.avatar-group:hover>*+*{margin-left:calc(var(--space-3)*-1)!important}
-
-/* Games keep their animations (gameplay feedback); the sitewide
-   instant rule above does not apply inside .games-page. Durations
-   come from the central --game-* tokens; reduced-motion still
-   disables them in games.css. 2048 pop stays removed. */
-.games-page .hub-card{animation-duration:var(--game-rise-duration)!important;transition-duration:var(--duration-150)!important}
-.games-page .hub-card:nth-child(2){animation-delay:calc(var(--game-stagger)*1)!important}.games-page .hub-card:nth-child(3){animation-delay:calc(var(--game-stagger)*2)!important}.games-page .hub-card:nth-child(4){animation-delay:calc(var(--game-stagger)*3)!important}.games-page .hub-card:nth-child(5){animation-delay:calc(var(--game-stagger)*4)!important}.games-page .hub-card:nth-child(6){animation-delay:calc(var(--game-stagger)*5)!important}.games-page .hub-card:nth-child(7){animation-delay:calc(var(--game-stagger)*6)!important}.games-page .hub-card:nth-child(8){animation-delay:calc(var(--game-stagger)*7)!important}.games-page .hub-card:nth-child(9){animation-delay:calc(var(--game-stagger)*8)!important}
-.games-page .game-panel:not([hidden]){animation-duration:var(--game-rise-duration)!important}
-.games-page .word-cell.is-right,.games-page .word-cell.is-near,.games-page .word-cell.is-out,.games-page .memory-card.is-matched,.games-page .mines-cell.is-open{animation-duration:var(--game-pop-duration)!important}
-.games-page .game-overlay,.games-page .game-overlay-card{animation-duration:var(--game-overlay-duration)!important}
-.games-page .game-burst i{animation-duration:var(--game-burst-duration)!important}
-.games-page .typing-passage .is-current::before{animation-duration:var(--duration-1100)!important;animation-iteration-count:infinite!important}
-.games-page .merge-tile{transition-duration:var(--game-merge-duration)!important}
-.games-page .word-cell,.games-page .memory-card{transition-duration:var(--duration-220)!important}
-.games-page .trivia-option,.games-page .mines-cell,.games-page .typing-passage,.games-page .typing-hint{transition-duration:var(--duration-150)!important}
-.games-page .hub-card:hover,.games-page .hub-card:focus-visible{transform:translateY(calc(var(--space-1) * -1))!important}
-.games-page .hub-card:active,.games-page .trivia-option:active{transform:scale(var(--tap-scale))!important}
-.games-page .stop-display:active{transform:scale(var(--scale-press))!important}
-
 /* v836 reel remainder (5,7,9,11,14,15). */
 /* 5: button text never breaks into two lines; card-like buttons that
    hold stacked content keep wrapping. */

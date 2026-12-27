@@ -169,7 +169,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
     setTimeout(() => { b.classList.remove("anim-submitting"); b.removeAttribute("aria-busy"); }, off ? 0 : cssNum("--btn-submit-ms", 600));
   }, true);
 
-  // High-craft v759 (decorative; off with animations removed)
+  // High-craft v759 (decorative; Motion customisation gates it)
   if (!off) document.querySelectorAll("main strong").forEach((el,i)=>{if(/^\d/.test(el.textContent.trim())){el.classList.add("craft-num");el.style.setProperty("--craft-i",i%8)}});
   if (!off) document.addEventListener("click",e=>{
     const b=e.target.closest?.("button,a");if(!b)return;
