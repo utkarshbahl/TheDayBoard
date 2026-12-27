@@ -2548,3 +2548,49 @@ html body dialog[open],html body .admin-modal:not([hidden]) .admin-modal-card,ht
 html body .admin-modal:not([hidden]),html body .crop-modal:not([hidden]),html body .cmdk-modal:not([hidden]){animation:fx-backdrop-in var(--motion-base) var(--ease-out) both}
 @keyframes fx-backdrop-in{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.back-to-top,.fx-list-in,html body dialog[open],html body .admin-modal:not([hidden]) .admin-modal-card,html body .crop-modal:not([hidden]) .crop-modal-card,html body .cmdk-modal:not([hidden]) .cmdk-dialog{animation:none;transition:none}main .card:hover,main .panel:hover,main .tile:hover,button:hover,button:active{transform:none}}
+
+/* v824: more animations everywhere — links, inputs, toggles, images,
+   tables, accordions, progress, badges, chips, empty states, live dots.
+   Compositor-only, central --fx2-* tokens, Motion gentle/off +
+   reduced-motion respected. No cursor glow/tilt/shine/logo bounce. */
+/* Links: underline grows from left (content + footer only, not nav/cards). */
+main p a,main li a,main td a,footer a{background-image:linear-gradient(var(--accent),var(--accent));background-repeat:no-repeat;background-position:0 100%;background-size:0 var(--fx2-link-line);transition:background-size var(--motion-base) var(--ease-out),color var(--motion-fast) var(--ease-out)}
+@media(hover:hover){main p a:hover,main li a:hover,main td a:hover,footer a:hover{background-size:100% var(--fx2-link-line)}}
+main p a:focus-visible,main li a:focus-visible,footer a:focus-visible{background-size:100% var(--fx2-link-line)}
+/* Inputs/selects/textarea: lift + ring ease in on focus. */
+main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),main select,main textarea{transition:transform var(--motion-fast) var(--ease-out),box-shadow var(--motion-base) var(--ease-out),border-color var(--motion-base) var(--ease-out),background-color var(--motion-base) var(--ease-out)}
+main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,main select:focus,main textarea:focus{transform:translateY(var(--fx2-input-lift));box-shadow:0 0 0 var(--fx2-input-ring) color-mix(in srgb,var(--accent) 28%,transparent)}
+main label{transition:color var(--motion-fast) var(--ease-out)}
+main label:focus-within{color:var(--accent)}
+/* Checkbox/radio/switch: pop when checked. */
+main input[type="checkbox"],main input[type="radio"]{transition:transform var(--motion-base) var(--ease-elastic),background-color var(--motion-fast) var(--ease-out),border-color var(--motion-fast) var(--ease-out)}
+main input[type="checkbox"]:checked,main input[type="radio"]:checked{transform:scale(var(--fx2-check-pop))}
+main input[type="range"]{transition:opacity var(--motion-fast) var(--ease-out)}
+/* Images inside cards zoom gently; avatars pop on hover. */
+main .card img,main .club-card img,main .lf-item-card img,main .tile img{transition:transform var(--motion-page) var(--ease-out)}
+@media(hover:hover){main .card:hover img,main .club-card:hover img,main .lf-item-card:hover img,main .tile:hover img{transform:scale(var(--fx2-img-scale))}}
+main img[class*="avatar"],.nav-avatar img,img.profile-avatar{transition:transform var(--motion-base) var(--ease-elastic)}
+@media(hover:hover){main img[class*="avatar"]:hover,img.profile-avatar:hover{transform:scale(var(--fx2-avatar-pop))}}
+/* Table rows slide a touch + tint on hover. */
+main tbody tr{transition:transform var(--motion-fast) var(--ease-out),background-color var(--motion-fast) var(--ease-out)}
+@media(hover:hover){main tbody tr:hover{transform:translateX(var(--fx2-row-shift))}}
+/* Accordions: chevron rotates, content fades/slides in on open. */
+main details>summary{transition:color var(--motion-fast) var(--ease-out)}
+main details>summary::marker{transition:transform var(--motion-base) var(--ease-elastic)}
+main details[open]>summary::marker{transform:rotate(var(--fx2-chevron-rot))}
+main details[open]>*:not(summary){animation:fx2-accordion-in var(--motion-base) var(--ease-out) both}
+@keyframes fx2-accordion-in{from{opacity:0;transform:translate3d(0,var(--fx-list-shift),0)}}
+/* Progress/meter fills glide instead of jumping. */
+main progress,main meter,main [role="progressbar"]>*{transition:width var(--motion-page) var(--ease-out),transform var(--motion-page) var(--ease-out)}
+/* Badges/chips: pop in, lift on hover. */
+main .badge,main [class*="-badge"]{animation:fx2-badge-in var(--motion-base) var(--ease-elastic) both}
+@keyframes fx2-badge-in{from{opacity:0;transform:scale(calc(2 - var(--fx2-badge-pop)))}}
+main .chip,main [class*="-chip"]{transition:transform var(--motion-fast) var(--ease-elastic),background-color var(--motion-fast) var(--ease-out),color var(--motion-fast) var(--ease-out)}
+@media(hover:hover){main .chip:hover,main [class*="-chip"]:hover{transform:translateY(var(--fx2-chip-lift))}}
+main .chip:active,main [class*="-chip"]:active{transform:scale(var(--fx-btn-press))}
+/* Empty-state art floats gently; live/online dots pulse. */
+main [class*="empty"] svg,main [class*="empty"] img{animation:fx2-float var(--fx2-float-ms) var(--ease-in-out) infinite alternate}
+@keyframes fx2-float{to{transform:translateY(var(--fx2-float-shift))}}
+main [class*="online-dot"],main [class*="live-dot"],main .presence-dot{animation:fx2-dot var(--fx2-dot-ms) var(--ease-in-out) infinite}
+@keyframes fx2-dot{50%{transform:scale(var(--fx2-dot-scale));opacity:.75}}
+@media(prefers-reduced-motion:reduce){main p a,main li a,footer a,main input,main select,main textarea,main .card img,main tbody tr,main .chip{transition:none}main details[open]>*:not(summary),main .badge,main [class*="-badge"],main [class*="empty"] svg,main [class*="online-dot"],main [class*="live-dot"]{animation:none}main tbody tr:hover,main input[type="checkbox"]:checked{transform:none}}
