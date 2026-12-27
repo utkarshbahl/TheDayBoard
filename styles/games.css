@@ -206,4 +206,3 @@
 .game-burst i:nth-child(3n){border-radius:var(--radius-round)}
 .game-burst i:nth-child(4n){border-radius:var(--orb-morph)}
 @keyframes game-burst-fly{0%{transform:translate(0,0) rotate(0);opacity:1}55%{transform:translate(var(--burst-x),var(--burst-y)) rotate(var(--burst-r));opacity:1}78%{transform:translate(var(--burst-x),calc(var(--burst-y) + var(--physics-fall))) rotate(calc(var(--burst-r)*1.4));opacity:.9}90%{transform:translate(var(--burst-x),calc(var(--burst-y) + var(--physics-fall)*(1 - var(--physics-bounce)))) rotate(calc(var(--burst-r)*1.55));opacity:.7}100%{transform:translate(var(--burst-x),calc(var(--burst-y) + var(--physics-fall))) rotate(calc(var(--burst-r)*1.7));opacity:0}}
-html[data-motion="off"] .game-burst i{animation:none;opacity:0}

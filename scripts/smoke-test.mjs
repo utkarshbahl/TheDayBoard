@@ -136,8 +136,10 @@ check("monitoring migration exists",
     && mat.includes("var(--focus-ring-color)!important"));
   check("errors in words", mat.includes(".field-error")
     && read("scripts/animations.js").includes("validationMessage"));
-  check("async space reserved", tok.includes("--reserve-list:")
-    && mat.includes("min-height:var(--reserve-list)"));
+  check("no reserved async space", !tok.includes("--reserve-list:")
+    && !mat.includes("var(--reserve-"));
+  check("games animations restored", mat.includes(".games-page .hub-card{animation-duration:var(--game-rise-duration)!important")
+    && !tok.includes('html[data-motion="off"]{--game-merge-duration:0ms'));
 }
 
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");

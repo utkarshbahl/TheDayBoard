@@ -1,7 +1,7 @@
 import { CHANNELS, GAMES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix837";
-import { identityLabel } from "./profile-utils.js?v=20261226-fix837";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix838";
+import { identityLabel } from "./profile-utils.js?v=20261226-fix838";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -168,7 +168,7 @@ function showGameOverlay(game, { icon, title, name, score = "", detail = "",
   home.onclick = () => selectGame("hub");
   const burstEl = el.querySelector(".game-burst");
   burstEl.replaceChildren();
-  if (burst && document.documentElement.dataset.motion !== "off") {
+  if (burst && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const colors = ["--brand-sky","--brand-blue","--semantic-danger","--semantic-success","--brand-paper"];
     for (let i = 0; i < GAMES.overlay.burstPieces; i++) {
       const piece = document.createElement("i");
@@ -843,7 +843,7 @@ function mergeMove(dir){
   if(!pendingMerges.length && mergeValues().join(",")===before) return;
   merge.tiles.forEach((t)=>{ t.isNew=false; t.isMerged=false; });
   merge.score+=gained; merge.moves++; merge.animating=true; mergeRender();
-  const reduced=document.documentElement.dataset.motion==="off"||matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait=reduced?0:GAMES.mergeAnimMs;
   const generation=merge.generation;
   setTimeout(()=>{

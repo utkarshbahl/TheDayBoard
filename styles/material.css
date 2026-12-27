@@ -2651,6 +2651,24 @@ main tbody tr:hover,main .chip:hover,main [class*="-chip"]:hover,main .chip:acti
 .avatar-stack>*:hover,.avatar-group>*:hover,input[type="checkbox"]:checked{transform:none!important}
 .avatar-stack:hover>*+*,.avatar-group:hover>*+*{margin-left:calc(var(--space-3)*-1)!important}
 
+/* Games keep their animations (gameplay feedback); the sitewide
+   instant rule above does not apply inside .games-page. Durations
+   come from the central --game-* tokens; reduced-motion still
+   disables them in games.css. 2048 pop stays removed. */
+.games-page .hub-card{animation-duration:var(--game-rise-duration)!important;transition-duration:var(--duration-150)!important}
+.games-page .hub-card:nth-child(2){animation-delay:calc(var(--game-stagger)*1)!important}.games-page .hub-card:nth-child(3){animation-delay:calc(var(--game-stagger)*2)!important}.games-page .hub-card:nth-child(4){animation-delay:calc(var(--game-stagger)*3)!important}.games-page .hub-card:nth-child(5){animation-delay:calc(var(--game-stagger)*4)!important}.games-page .hub-card:nth-child(6){animation-delay:calc(var(--game-stagger)*5)!important}.games-page .hub-card:nth-child(7){animation-delay:calc(var(--game-stagger)*6)!important}.games-page .hub-card:nth-child(8){animation-delay:calc(var(--game-stagger)*7)!important}.games-page .hub-card:nth-child(9){animation-delay:calc(var(--game-stagger)*8)!important}
+.games-page .game-panel:not([hidden]){animation-duration:var(--game-rise-duration)!important}
+.games-page .word-cell.is-right,.games-page .word-cell.is-near,.games-page .word-cell.is-out,.games-page .memory-card.is-matched,.games-page .mines-cell.is-open{animation-duration:var(--game-pop-duration)!important}
+.games-page .game-overlay,.games-page .game-overlay-card{animation-duration:var(--game-overlay-duration)!important}
+.games-page .game-burst i{animation-duration:var(--game-burst-duration)!important}
+.games-page .typing-passage .is-current::before{animation-duration:var(--duration-1100)!important;animation-iteration-count:infinite!important}
+.games-page .merge-tile{transition-duration:var(--game-merge-duration)!important}
+.games-page .word-cell,.games-page .memory-card{transition-duration:var(--duration-220)!important}
+.games-page .trivia-option,.games-page .mines-cell,.games-page .typing-passage,.games-page .typing-hint{transition-duration:var(--duration-150)!important}
+.games-page .hub-card:hover,.games-page .hub-card:focus-visible{transform:translateY(calc(var(--space-1) * -1))!important}
+.games-page .hub-card:active,.games-page .trivia-option:active{transform:scale(var(--tap-scale))!important}
+.games-page .stop-display:active{transform:scale(var(--scale-press))!important}
+
 /* v836 reel remainder (5,7,9,11,14,15). */
 /* 5: button text never breaks into two lines; card-like buttons that
    hold stacked content keep wrapping. */
@@ -2664,8 +2682,3 @@ code,kbd,time,td,input[type="number"],.room-code,[class*="code"],[class*="token"
 .field-error{display:block;margin-top:var(--space-1);color:var(--error-ink);font-size:var(--text-sm);font-weight:var(--weight-bold);line-height:var(--leading-1-35)}
 .field-error::before{content:"! ";font-weight:var(--weight-extrabold)}
 [role="alert"],[data-tone="error"]{color:var(--error-ink)}
-/* 15: reserve space for async sections so content landing does not
-   jump the page (plain reserved height). */
-#clubDirectory,#lostFoundListings,#conversationList,#placementList,#gamesHub,#leaveCalendar,#aboutSections,#profileWallpaperGrid,#splitFriendList,#splitGroupList,#splitGroupsList,#peopleResult,#listenRoot{min-height:var(--reserve-list)}
-#placementStats,#adminSiteCounts,#trafficBreakdown,#leaveSummary,#upcomingHolidaysList{min-height:var(--reserve-grid)}
-.course-table-wrap,.coding-table-wrap,.grade-tracker-table-wrap{min-height:var(--reserve-table)}
