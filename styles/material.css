@@ -1899,12 +1899,14 @@ a,button,summary,[role="button"],input,select,textarea,label{touch-action:manipu
 /* Enter unblur starts exactly as the loader lifts: content is already
    blurred underneath it, then unblurs once. No opacity-0 restart after
    the loader is gone (that restart was the visible section flash). */
-main,footer{transition:filter var(--motion-page) var(--ease-out),transform var(--motion-page) var(--ease-out)}
-html:not(.dayboard-ready) main,html:not(.dayboard-ready) footer{filter:blur(var(--section-blur));transform:scale(var(--section-scale))}
+main,footer{transition:filter var(--motion-page) var(--ease-out),transform var(--motion-page) var(--ease-out);backface-visibility:hidden}
+html:not(.dayboard-ready) main,html:not(.dayboard-ready) footer,main.section-leaving,footer.section-leaving,.tab-panel-enter{will-change:transform,opacity,filter}
+.nav,.dayboard-quick-nav,.campus-menu-bubble,.dayboard-loader{backface-visibility:hidden}
+html:not(.dayboard-ready) main,html:not(.dayboard-ready) footer{filter:blur(var(--section-blur));transform:translateZ(0) scale(var(--section-scale))}
 html.dayboard-ready main,html.dayboard-ready footer{filter:none;transform:none}
 /* Section switch: fade to blur, then unblur into next section (central --section-* + Motion) */
-@keyframes dayboard-section-out{to{opacity:var(--section-out-opacity);filter:blur(var(--section-blur));transform:scale(var(--section-scale))}}
-@keyframes dayboard-section-in{from{opacity:0;filter:blur(var(--section-blur));transform:scale(var(--section-scale))}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes dayboard-section-out{to{opacity:var(--section-out-opacity);filter:blur(var(--section-blur));transform:translateZ(0) scale(var(--section-scale))}}
+@keyframes dayboard-section-in{from{opacity:0;filter:blur(var(--section-blur));transform:translateZ(0) scale(var(--section-scale))}to{opacity:1;filter:blur(0);transform:none}}
 main.section-leaving,footer.section-leaving{animation:dayboard-section-out var(--motion-base) var(--ease-in-out) both;pointer-events:none}
 /* Loader appears immediately over the blurring old section on click, so
    there is never a blank frame between sections: old content blurs
@@ -1913,7 +1915,7 @@ html.dayboard-ready body .dayboard-loader.section-loader{opacity:1;visibility:vi
 @keyframes dayboard-loader-in{from{opacity:0}to{opacity:1}}
 /* Tab switches (sem/branch/subparts + similar tab groups): the panel
    fades in from blur, same language as section switching. */
-@keyframes dayboard-tab-panel-in{from{opacity:var(--section-out-opacity);filter:blur(var(--tab-panel-blur));transform:scale(var(--section-scale))}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes dayboard-tab-panel-in{from{opacity:var(--section-out-opacity);filter:blur(var(--tab-panel-blur));transform:translateZ(0) scale(var(--section-scale))}to{opacity:1;filter:blur(0);transform:none}}
 .tab-panel-enter{animation:dayboard-tab-panel-in var(--motion-page) var(--ease-out) both}
 .academic-view-tab,.filter-tab,.semester-tab,.mess-meal-tab,.club-filter,.users-filter-tab,[role="tab"]{transition:background-color var(--motion-base) var(--ease-out),color var(--motion-base) var(--ease-out),border-color var(--motion-base) var(--ease-out),transform var(--motion-fast) var(--ease-out),box-shadow var(--motion-base) var(--ease-out)}
 /* No cross-document root view-transition: the JS section-leaving fade
