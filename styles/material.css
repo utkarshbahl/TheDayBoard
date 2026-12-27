@@ -2492,17 +2492,10 @@ main section>h2,main section>h3{margin-bottom:var(--heading-below)}
 .scroll-progress{position:fixed;top:0;left:0;right:0;height:var(--scroll-progress-height);background:var(--scroll-progress-fill);transform:scaleX(0);transform-origin:0 50%;z-index:var(--z-scroll-progress);pointer-events:none;will-change:transform}
 .scroll-progress[hidden]{display:none}
 
-/* v822: back-to-top + card/nav/button/list/modal motion.
+/* v822: card/nav/button/list/modal motion.
    Compositor-only (transform/opacity/filter) so it can run at the
    display's full refresh (120Hz where supported); all values central
    --fx-* tokens, Motion gentle/off + reduced-motion respected. */
-.back-to-top{position:fixed;right:var(--space-5);bottom:calc(var(--space-5) + env(safe-area-inset-bottom,0px));width:var(--to-top-size);height:var(--to-top-size);display:grid;place-items:center;border-radius:var(--radius-pill);background:var(--nav-glass-fill);color:var(--ink);border:var(--border-width) solid var(--glass-border);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);z-index:calc(var(--z-dock) + 1);cursor:pointer;opacity:0;transform:translate3d(0,var(--fx-list-shift),0) scale(var(--fx-modal-scale));pointer-events:none;transition:opacity var(--motion-base) var(--ease-out),transform var(--motion-base) var(--ease-elastic)}
-.back-to-top.is-visible{opacity:1;transform:translate3d(0,0,0) scale(1);pointer-events:auto}
-.back-to-top svg{width:calc(var(--to-top-size) * .44);height:calc(var(--to-top-size) * .44);fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--motion-fast) var(--ease-elastic)}
-@media(hover:hover){.back-to-top.is-visible:hover{transform:translate3d(0,var(--fx-card-lift),0) scale(1)}.back-to-top:hover svg{transform:translateY(var(--fx-nav-lift))}}
-.back-to-top:active{transform:scale(var(--fx-btn-press))}
-.back-to-top:focus-visible{outline:var(--focus-ring-width) solid var(--accent);outline-offset:var(--focus-ring-offset)}
-@media(max-width:900px){.back-to-top{right:var(--mobile-gutter);bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-3) + env(safe-area-inset-bottom,0px))}}
 /* Cards: lift + slight scale on hover, spring press. Reveal transition kept. */
 main .card,main .panel,main .tile,main .dashboard-card,main .service-card,main .club-card,main .lf-item-card,main .split-card,main .menu-day-card,main .notice-card{transition:opacity var(--motion-page) var(--ease-out),filter var(--motion-page) var(--ease-out),transform var(--motion-base) var(--ease-out)}
 @media(hover:hover){main .card:hover,main .panel:hover,main .tile:hover,main .dashboard-card:hover,main .service-card:hover,main .club-card:hover,main .lf-item-card:hover,main .split-card:hover,main .menu-day-card:hover,main .notice-card:hover{transform:translate3d(0,var(--fx-card-lift),0) scale(var(--fx-card-scale));will-change:transform}}
@@ -2525,7 +2518,7 @@ html body dialog[open],html body .admin-modal:not([hidden]) .admin-modal-card,ht
 @keyframes fx-modal-in{from{opacity:0;transform:translate3d(0,var(--fx-modal-shift),0) scale(var(--fx-modal-scale));filter:blur(var(--fx-modal-blur))}}
 html body .admin-modal:not([hidden]),html body .crop-modal:not([hidden]),html body .cmdk-modal:not([hidden]){animation:fx-backdrop-in var(--motion-base) var(--ease-out) both}
 @keyframes fx-backdrop-in{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){.back-to-top,.fx-list-in,html body dialog[open],html body .admin-modal:not([hidden]) .admin-modal-card,html body .crop-modal:not([hidden]) .crop-modal-card,html body .cmdk-modal:not([hidden]) .cmdk-dialog{animation:none;transition:none}main .card:hover,main .panel:hover,main .tile:hover,button:hover,button:active{transform:none}}
+@media(prefers-reduced-motion:reduce){.fx-list-in,html body dialog[open],html body .admin-modal:not([hidden]) .admin-modal-card,html body .crop-modal:not([hidden]) .crop-modal-card,html body .cmdk-modal:not([hidden]) .cmdk-dialog{animation:none;transition:none}main .card:hover,main .panel:hover,main .tile:hover,button:hover,button:active{transform:none}}
 
 /* v824: more animations everywhere — links, inputs, toggles, images,
    tables, accordions, progress, badges, chips, empty states, live dots.

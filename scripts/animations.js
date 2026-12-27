@@ -203,20 +203,6 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   const queueProgress = () => { if (!pTicking) { pTicking = true; requestAnimationFrame(paintProgress); } };
   addEventListener("scroll", queueProgress, { passive: true });
   addEventListener("resize", queueProgress, { passive: true }); paintProgress();
-  // Back to top: appears after scrolling, smooth unless Motion off/reduced.
-  const toTop = document.createElement("button");
-  toTop.type = "button"; toTop.className = "back-to-top"; toTop.setAttribute("aria-label", "Back to top");
-  toTop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>';
-  document.body.append(toTop);
-  let tTicking = false;
-  const paintToTop = () => { tTicking = false;
-    toTop.classList.toggle("is-visible", scrollY > num("--to-top-show-at", 600)); };
-  const queueToTop = () => { if (!tTicking) { tTicking = true; requestAnimationFrame(paintToTop); } };
-  addEventListener("scroll", queueToTop, { passive: true }); paintToTop();
-  toTop.addEventListener("click", () => {
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches || root.dataset.motion === "off";
-    scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
-  });
   // List stagger: existing + dynamically added rows rise in once.
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches && root.dataset.motion !== "off") {
     const maxI = num("--fx-stagger-max", 12);
