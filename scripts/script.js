@@ -110,7 +110,7 @@ async function initLaundryLive() {
     markUnavailable();
     return;
   }
-  // A hung connection must not leave the token skeleton up forever.
+  // A hung connection must not leave the token loading forever.
   const snapshotWait = window.setTimeout(() => {
     if (latestReadyToken === null) markUnavailable();
   }, TIMEOUTS.homeLaundryWaitMs);

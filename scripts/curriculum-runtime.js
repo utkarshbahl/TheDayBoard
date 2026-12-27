@@ -1,4 +1,4 @@
-﻿import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js?v=20261226-fix826";
+﻿import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js?v=20261226-fix827";
 import { TABLES, SITE_SETTING_KEYS } from "./config.js";
 
 let curriculumPromise;

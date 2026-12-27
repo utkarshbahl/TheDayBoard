@@ -1946,25 +1946,6 @@ button:active,summary:active,[role="button"]:active{transform:scale(var(--tap-sc
 @keyframes dayboard-pop-in{from{opacity:0;transform:translateY(calc(var(--page-enter-shift) * -1)) scale(var(--card-tap-scale))}to{opacity:1;transform:none}}
 .campus-menu-bubble:not([hidden]){animation:dayboard-pop-in var(--motion-base) var(--ease-out) both;transform-origin:top center}
 dialog[open],.admin-modal:not([hidden]),.cmdk-modal:not([hidden]){animation:dayboard-pop-in var(--motion-base) var(--ease-out) both}
-/* Skeleton feel while live data loads: pulse opacity, zero layout shift */
-@keyframes dayboard-skeleton{50%{opacity:var(--skeleton-opacity)}}
-/* Sitewide skeleton loading: tag any async container data-skeleton
-   (rows|cards|lines|line); while it is empty it shows shimmer placeholder
-   rows, and real content replacing or appending clears it automatically.
-   aria-busy cards (home/bus/mess/laundry) show skeleton bars over their
-   placeholder text until data lands. Central tokens only. */
-[data-skeleton]:empty{position:relative;overflow:hidden;min-height:calc(var(--skeleton-rows)*(var(--skeleton-row-h) + var(--skeleton-gap)) - var(--skeleton-gap))}
-[data-skeleton]:empty::before{content:"";position:absolute;top:0;left:0;width:100%;height:var(--skeleton-row-h);border-radius:var(--radius);background:color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear));box-shadow:0 calc(var(--skeleton-row-h) + var(--skeleton-gap)) 0 color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear)),0 calc(2*(var(--skeleton-row-h) + var(--skeleton-gap))) 0 color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear)),0 calc(3*(var(--skeleton-row-h) + var(--skeleton-gap))) 0 color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear)),0 calc(4*(var(--skeleton-row-h) + var(--skeleton-gap))) 0 color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear))}
-table:has(>tbody[data-skeleton]:empty){display:block}
-table:has(>tbody[data-skeleton]:empty)>thead{display:table;width:100%}
-[data-skeleton="cards"]:empty{--skeleton-row-h:var(--card-min-height);--skeleton-rows:3}
-[data-skeleton="lines"]:empty{--skeleton-row-h:var(--skeleton-line-h);--skeleton-rows:3}
-[data-skeleton="line"]:empty{display:block;--skeleton-row-h:var(--skeleton-line-h);--skeleton-rows:1;max-width:var(--skeleton-line-w)}
-[data-skeleton][hidden]:empty{display:none}
-[data-skeleton]:empty::after,[aria-busy="true"] :is(h2,strong,p,.dashboard-detail):not([class*="kicker"]):not([class*="label"]):not(.visually-hidden)::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--brand-clear) 30%,color-mix(in srgb,var(--paper) 30%,var(--brand-clear)) 50%,var(--brand-clear) 70%);transform:translateX(-120%);animation:dayboard-shimmer var(--skeleton-duration) var(--ease-in-out) infinite}
-[aria-busy="true"] :is(h2,strong,p,.dashboard-detail):not([class*="kicker"]):not([class*="label"]):not(.visually-hidden){position:relative;overflow:hidden;border-radius:var(--radius);color:transparent!important;background:color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear));min-height:1em;max-width:var(--skeleton-line-w)}
-html[data-motion="off"] [data-skeleton]:empty::after,html[data-motion="off"] [aria-busy="true"] :is(h2,strong,p,.dashboard-detail)::after{animation:none}
-@media(prefers-reduced-motion:reduce){[data-skeleton]:empty::after,[aria-busy="true"] :is(h2,strong,p,.dashboard-detail)::after{animation:none}}
 [aria-busy="true"]{cursor:progress}
 /* Glow must never be clipped: content-visibility/contain paint containment
    cuts child box-shadows flush at the container edge (bottom-row cards lost
@@ -2233,8 +2214,6 @@ html[data-motion="off"] .home-heading h1,html[data-motion="off"] main h1:first-o
 .anim-holding::before{transform:scaleX(1);transition:transform calc(var(--anim-hold-ms)*1ms) linear}
 [role="tab"],.tab-button,.tabs button{position:relative;transition:color var(--motion-base) var(--ease-out),transform var(--motion-base) var(--ease-elastic)}
 [role="tab"]::after,.tab-[role="tab"][aria-selected="true"]::after,.tab-button[aria-selected="true"]::after,.tab-button.active::after{transform:scaleX(1)}
-.skeleton,.loading-skeleton,[class*="skeleton"]{position:relative;overflow:hidden}
-.skeleton::after,.loading-skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--brand-clear) 30%,color-mix(in srgb,var(--paper) 35%,var(--brand-clear)) 50%,var(--brand-clear) 70%);transform:translateX(-120%);animation:dayboard-shimmer var(--skeleton-duration) var(--ease-in-out) infinite}
 @keyframes dayboard-shimmer{to{transform:translateX(120%)}}
 button.anim-submitting{pointer-events:none;opacity:var(--hover-opacity)}
 button.anim-submitting::before{content:"";position:absolute;left:0;bottom:0;height:var(--anim-progress-height);width:40%;background:var(--accent);animation:dayboard-submit var(--motion-page) var(--ease-in-out) infinite alternate}
@@ -2247,8 +2226,8 @@ button.anim-submitting::before{content:"";position:absolute;left:0;bottom:0;heig
 [data-tooltip]:hover::after,[data-tooltip]:focus-visible::after{opacity:1;transform:translate(-50%,0) rotate(var(--anim-tooltip-tilt))}
 .anim-heart{transition:transform var(--motion-page) var(--ease-elastic),filter var(--motion-base) var(--ease-out)}
 .anim-heart.anim-heart-pop{transform:scale(var(--anim-heart-scale));filter:saturate(1.6)}
-html[data-motion="off"] .skeleton::after,html[data-motion="off"] [role="menu"],html[data-motion="off"] .dropdown-menu,html[data-motion="off"] button.anim-submitting::before{animation:none}
-@media(prefers-reduced-motion:reduce){.skeleton::after,[role="menu"],.dropdown-menu,button.anim-submitting::before{animation:none}[data-tooltip]::after{transition:none}input[type="search"]:focus{transform:none}}
+html[data-motion="off"] html[data-motion="off"] [role="menu"],html[data-motion="off"] .dropdown-menu,html[data-motion="off"] button.anim-submitting::before{animation:none}
+@media(prefers-reduced-motion:reduce){[role="menu"],.dropdown-menu,button.anim-submitting::before{animation:none}[data-tooltip]::after{transition:none}input[type="search"]:focus{transform:none}}
 
 /* Full-bleed square page edges (v747) */
 html,body,main,.wrap:not(.nav),.dayboard-loader{border-radius:0!important}
@@ -2313,10 +2292,9 @@ main .card,main .panel{transition:transform var(--motion-page) var(--ease-elasti
 @keyframes craft-shake{20%,60%{transform:translateX(calc(var(--craft-shake)*-1))}40%,80%{transform:translateX(var(--craft-shake))}}
 .craft-dissolve{transition:opacity var(--motion-base) var(--ease-out),filter var(--motion-base) var(--ease-out)}
 .craft-dissolving{opacity:0;filter:blur(var(--anim-reveal-blur))}
-.skeleton,.loading-skeleton{transition:opacity var(--motion-page) var(--ease-out)}
 main h2,main h3{animation:craft-text-reveal var(--motion-page) var(--ease-out) both}
 @keyframes craft-text-reveal{from{opacity:0;transform:translateY(var(--craft-swap-shift));clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
-input[type="search"].craft-searching{background-image:linear-gradient(100deg,var(--brand-clear) 30%,color-mix(in srgb,var(--brand-sky) 35%,var(--brand-clear)) 50%,var(--brand-clear) 70%);background-size:200% 100%;animation:dayboard-shimmer var(--skeleton-duration) var(--ease-in-out) infinite}
+input[type="search"].craft-searching{background-image:linear-gradient(100deg,var(--brand-clear) 30%,color-mix(in srgb,var(--brand-sky) 35%,var(--brand-clear)) 50%,var(--brand-clear) 70%);background-size:200% 100%;animation:dayboard-shimmer var(--shimmer-duration) var(--ease-in-out) infinite}
 [role="menu"],.dropdown-menu,select{transform-origin:top center;transition:transform var(--motion-base) var(--ease-elastic),opacity var(--motion-fast) var(--ease-out)}
 .dayboard-message-toast,.toast{transition:opacity var(--craft-toast-exit) var(--ease-out),transform var(--craft-toast-exit) var(--ease-out)}
 .craft-particle{position:fixed;z-index:var(--z-offline);pointer-events:none;color:var(--accent);animation:craft-scatter var(--duration-550) var(--ease-out) forwards}
@@ -2397,7 +2375,7 @@ html[data-motion="off"] .tr-odo-digit,html[data-motion="off"] .dayboard-message-
 
 /* Empty containers never render as blank bars (v773, sitewide) */
 [hidden]{display:none!important}
-.listen-card:empty:not([data-skeleton]),.listen-live:empty:not([data-skeleton]),section:empty:not([data-skeleton]),.card:empty:not([data-skeleton]),.panel:empty:not([data-skeleton]){display:none}
+.listen-card:empty,.listen-live:empty,section:empty,.card:empty,.panel:empty{display:none}
 
 /* Mobile fluid layout v776 (central tokens, all pages, small phones) */
 @media(max-width:900px){
@@ -2466,9 +2444,9 @@ html body main .card,html body main .panel{padding:var(--card-pad)}
 }
 
 /* Micro-interactions v805 (reel Dgz3A-WSu2P): input feedback, elastic
-   overscroll, swipe reveal, selection toolbar, particle, empty/skeleton
+   overscroll, swipe reveal, selection toolbar, particle, empty-state
    transitions, connected progress. Theme wipe intentionally not restored
-   (removed v798 at Utkarsh's order); hold/swipe/skeleton already existed. */
+   (removed v798 at Utkarsh's order); hold/swipe already existed. */
 input.micro-valid,textarea.micro-valid{border-color:var(--ok)!important;box-shadow:0 0 0 var(--micro-ring) color-mix(in srgb,var(--ok) 35%,var(--brand-clear))}
 input.micro-invalid,textarea.micro-invalid{border-color:var(--danger)!important;box-shadow:0 0 0 var(--micro-ring) color-mix(in srgb,var(--danger) 30%,var(--brand-clear))}
 .micro-overscroll{transition:transform calc(var(--micro-ms)*1ms) var(--ease-elastic);will-change:transform}
@@ -2477,10 +2455,10 @@ input.micro-invalid,textarea.micro-invalid{border-color:var(--danger)!important;
 .micro-selection-toolbar button{min-height:var(--micro-tap);padding:0 var(--space-4);font:inherit;font-weight:var(--weight-bold);color:var(--ink);background:var(--brand-clear);border:0;cursor:pointer}
 @keyframes micro-rise{from{opacity:0;transform:translateY(var(--space-2))}to{opacity:1;transform:none}}
 .micro-empty-rise{animation:micro-rise calc(var(--micro-empty-ms)*1ms) var(--ease-out)}
-.micro-content-in{animation:micro-fade calc(var(--micro-skeleton-ms)*1ms) var(--ease-out)}
+.micro-content-in{animation:micro-fade calc(var(--micro-content-ms)*1ms) var(--ease-out)}
 @keyframes micro-fade{from{opacity:0}to{opacity:1}}
 .laundry-progress-track{position:relative;overflow:visible}
-.laundry-progress-fill{position:relative;transition:width calc(var(--micro-skeleton-ms)*1ms) var(--ease-out)}
+.laundry-progress-fill{position:relative;transition:width calc(var(--micro-content-ms)*1ms) var(--ease-out)}
 .laundry-progress-fill::after{content:"";position:absolute;right:0;top:50%;width:var(--dot-size);height:var(--dot-size);border-radius:var(--radius-round);background:var(--sky);box-shadow:var(--glass-shadow);transform:translate(50%,-50%)}
 .micro-particle{position:fixed;z-index:var(--z-modal);width:var(--space-2);height:var(--space-2);border-radius:var(--radius-round);pointer-events:none;animation:micro-particle calc(var(--micro-particle-ms)*1ms) var(--ease-out) forwards}
 @keyframes micro-particle{to{transform:translate(var(--micro-dx),var(--micro-dy)) scale(.4);opacity:0}}

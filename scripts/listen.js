@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix826";
-import { identityLabel } from "./profile-utils.js?v=20261226-fix826";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261226-fix826";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix826";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix827";
+import { identityLabel } from "./profile-utils.js?v=20261226-fix827";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261226-fix827";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix827";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -289,7 +289,7 @@ async function init() {
     publicRoomsSignature = signature;
     let body;
     if (publicRoomsState === "loading")
-      body = `<div data-skeleton="rows" role="status" aria-label="Loading rooms"></div>`;
+      body = `<p class="listen-status listen-status-flush" role="status">Loading rooms…</p>`;
     else if (publicRoomsState === "unavailable")
       body = `<p class="listen-status listen-status-flush" role="status">${esc(LIVE.unavailableText ?? LIVE.emptyText ?? "")}</p>`;
     else if (!publicRooms.length)

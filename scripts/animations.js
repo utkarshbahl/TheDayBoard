@@ -11,37 +11,6 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const motion = () => root.dataset.motion || "full";
   const cssNum = (name, fallback) => parseFloat(getComputedStyle(root).getPropertyValue(name)) || fallback;
-  // Skeleton failsafe: a container that never fills (hung request,
-  // error path, empty state) must not shimmer forever. After the
-  // central --skeleton-max-ms, drop the skeleton / busy state so the
-  // real placeholder or empty text shows. Hidden containers are
-  // re-armed when unhidden; dynamically added ones are watched too.
-  (() => {
-    const maxMs = cssNum("--skeleton-max-ms", 9000);
-    if (!maxMs) return;
-    const armed = new WeakSet();
-    const arm = (el) => {
-      if (!el || armed.has(el)) return;
-      armed.add(el);
-      setTimeout(() => {
-        armed.delete(el);
-        if (!el.isConnected || el.closest("[hidden]")) return;
-        if (el.hasAttribute("data-skeleton") && !el.childElementCount && !el.textContent.trim()) el.removeAttribute("data-skeleton");
-        if (el.getAttribute("aria-busy") === "true" && el.tagName !== "BUTTON") el.setAttribute("aria-busy", "false");
-      }, maxMs);
-    };
-    const scan = (root) => {
-      if (root.nodeType !== 1) return;
-      if (root.matches?.("[data-skeleton],[aria-busy='true']")) arm(root);
-      root.querySelectorAll?.("[data-skeleton],[aria-busy='true']").forEach(arm);
-    };
-    scan(document.body);
-    new MutationObserver((ms) => ms.forEach((mu) => {
-      mu.addedNodes.forEach(scan);
-      if (mu.type === "attributes" && mu.target.getAttribute?.("hidden") === null) scan(mu.target);
-    })).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
-  })();
-
   if (reduced || motion() === "off") return;
   const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
 
@@ -161,7 +130,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
     e.target.querySelectorAll?.("strong").forEach(countUp);
   }), { threshold: 0, rootMargin: "0px 0px -6% 0px" });
   targets.forEach((el) => { if (el.getBoundingClientRect().top > innerHeight * 0.92) { el.classList.add("anim-reveal"); io.observe(el); } });
-  setTimeout(() => document.querySelectorAll(".anim-reveal:not(.anim-in)").forEach((el) => el.classList.add("anim-in")), cssNum("--skeleton-max-ms", 9000));
+  setTimeout(() => document.querySelectorAll(".anim-reveal:not(.anim-in)").forEach((el) => el.classList.add("anim-in")), cssNum("--reveal-max-ms", 9000));
 
   // Card tilt + magnetic primary buttons (desktop, rAF-throttled)
   if (fine) {
@@ -539,12 +508,10 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
       p.style.setProperty("--micro-dy",(Math.random()*-90-10)+"px");
       document.body.append(p);setTimeout(()=>p.remove(),num("--micro-particle-ms",360)+50);}
   },{passive:true});
-  // 03+11 Skeleton fade-out / empty-state rise when they appear
+  // Empty-state rise when they appear
   new MutationObserver(ms=>ms.forEach(m=>{
     m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;
       if(n.matches?.(".empty-state,[class*='empty']"))n.classList.add("micro-empty-rise");
       n.querySelectorAll?.(".empty-state").forEach(el=>el.classList.add("micro-empty-rise"));});
-    m.removedNodes.forEach(n=>{if(n.nodeType===1&&n.matches?.(".skeleton,.loading-skeleton,[class*='skeleton']"))
-      m.target.classList?.add("micro-content-in");});
   })).observe(document.body,{childList:true,subtree:true});
 })();
