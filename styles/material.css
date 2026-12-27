@@ -1889,7 +1889,7 @@ html body .weather-icon{color:var(--sky-deep)}
 /* ===== Polish: speed feel, smoothness, micro-interactions =====
    Clear glass / zero tint / soft borders / subtle sky are unchanged.
    Animations use transform + opacity only (60fps, no layout thrash). */
-html{scroll-padding-top:var(--scroll-padding-top);scroll-padding-bottom:var(--scroll-padding-bottom);scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{scroll-padding-top:var(--scroll-padding-top);scroll-padding-bottom:var(--scroll-padding-bottom);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font-size:var(--text-body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-kerning:normal;overscroll-behavior-y:none;-webkit-tap-highlight-color:var(--brand-clear)}
 h1,h2,h3{text-wrap:balance}
 p,li{text-wrap:pretty}
@@ -1899,7 +1899,14 @@ a,button,summary,[role="button"],input,select,textarea,label{touch-action:manipu
 /* Enter unblur starts exactly as the loader lifts: content is already
    blurred underneath it, then unblurs once. No opacity-0 restart after
    the loader is gone (that restart was the visible section flash). */
-main,footer{transition:filter var(--motion-page) var(--ease-out),transform var(--motion-page) var(--ease-out);backface-visibility:hidden}
+main,footer{transition:filter var(--motion-page) var(--ease-out),transform var(--motion-page) var(--ease-out);backface-visibility:hidden;transform-origin:50% 0}
+/* Mobile loading jitter guards: stable large-viewport height for the
+   fixed wallpaper (iOS chrome collapsing must not rescale it), no
+   reserved scrollbar gutter on phones, empty-src images never paint
+   a broken-image box. */
+body::before{height:100lvh}
+img[src=""],img:not([src]){visibility:hidden}
+@media(min-width:701px){html{scrollbar-gutter:stable}}
 html:not(.dayboard-ready) main,html:not(.dayboard-ready) footer,main.section-leaving,footer.section-leaving,.tab-panel-enter{will-change:transform,opacity,filter}
 .nav,.dayboard-quick-nav,.campus-menu-bubble,.dayboard-loader{backface-visibility:hidden}
 html:not(.dayboard-ready) main,html:not(.dayboard-ready) footer{filter:blur(var(--section-blur));transform:translateZ(0) scale(var(--section-scale))}

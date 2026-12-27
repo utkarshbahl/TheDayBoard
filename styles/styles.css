@@ -246,6 +246,7 @@ footer .site-credit{display:none}
 .dayboard-loader{
   position: fixed;
   inset:0;
+  height:100lvh;
   z-index: var(--z-loader);
   view-transition-name: dayboard-loader;
   filter: none !important;
@@ -281,7 +282,7 @@ dialog.photo-viewer:not([open]){display:none!important;pointer-events:none!impor
    length in JS), so peaks travel continuously with no gap-and-restart.
    Duration is a fixed central token, not motion-scaled, so async
    customisation applying mid-load cannot jump the timeline. */
-.dayboard-loader-word span{display:inline-block;transform-origin:center 80%;backface-visibility:hidden;will-change:transform;animation:dayboard-letter-ripple var(--loader-letter-duration) var(--ease-in-out-kw) infinite;animation-delay:calc(var(--loader-letter-stagger) * var(--loader-letter-index,0) * -1)}
+.dayboard-loader-word span{display:inline-block;width:.70em;text-align:center;flex:none;transform-origin:center 80%;backface-visibility:hidden;will-change:transform;animation:dayboard-letter-ripple var(--loader-letter-duration) var(--ease-in-out-kw) infinite;animation-delay:calc(var(--loader-letter-stagger) * var(--loader-letter-index,0) * -1)}
 @keyframes dayboard-letter-ripple{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,var(--loader-letter-lift),0) scale(var(--loader-letter-scale))}}
 @media(prefers-reduced-motion:reduce){.dayboard-loader-word span{animation:none;will-change:auto}}
 html[data-motion="off"] .dayboard-loader-word span{animation:none;will-change:auto}

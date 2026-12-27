@@ -1,9 +1,4 @@
 import { EXTERNAL_URLS, TIMEOUTS, FIREBASE, TABLES, SITE_SETTING_KEYS, RPCS, LAUNDRY_SHARE } from "./config.js";
-const { initializeApp } = await import(EXTERNAL_URLS.firebaseApp);
-const { doc, getFirestore, onSnapshot } = await import(EXTERNAL_URLS.firebaseFirestore);
-
-const app = initializeApp(FIREBASE.laundry);
-const statusRef = doc(getFirestore(app), "laundry", "status");
 const readyNumber = document.getElementById("readyNumber");
 const rangeText = document.getElementById("rangeText");
 const updatedTime = document.getElementById("updatedTime");
@@ -102,7 +97,19 @@ function markUnavailable() {
   tokenCard.setAttribute("aria-busy", "false");
 }
 
-onSnapshot(
+async function initLaundryLive() {
+  let onSnapshot, statusRef;
+  try {
+    const { initializeApp } = await import(EXTERNAL_URLS.firebaseApp);
+    const firestore = await import(EXTERNAL_URLS.firebaseFirestore);
+    onSnapshot = firestore.onSnapshot;
+    statusRef = firestore.doc(firestore.getFirestore(initializeApp(FIREBASE.laundry)), "laundry", "status");
+  } catch (error) {
+    console.warn("Laundry live status could not connect.", error);
+    markUnavailable();
+    return;
+  }
+  onSnapshot(
   statusRef,
   (snapshot) => {
     const readyThrough = Number(snapshot.data()?.readyThrough);
@@ -133,7 +140,9 @@ onSnapshot(
     updatedTime.textContent = "unavailable";
     tokenCard.setAttribute("aria-busy", "false");
   },
-);
+  );
+}
+void initLaundryLive();
 
 setInterval(() => {
   if (latestUpdatedAt) {

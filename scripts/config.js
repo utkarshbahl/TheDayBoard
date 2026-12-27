@@ -545,6 +545,7 @@ export const EXTERNAL_URLS = {
   supabaseUrl: "https://xlepegdbvdrtyvjzhgxm.supabase.co",
   supabasePublishableKey: "sb_publishable_7ZGpCpVSNZsy0Y5D6pz7Ew_nPV-AJP2",
   supabaseLib: "https://esm.sh/@supabase/supabase-js@2",
+  supabaseLibFallbacks: ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm", "https://unpkg.com/@supabase/supabase-js@2/dist/module/index.js"],
   supabaseOrigin: "https://xlepegdbvdrtyvjzhgxm.supabase.co",
   googleIdentityScript: "https://accounts.google.com/gsi/client",
   googleAccountsOrigin: "https://accounts.google.com",

@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261226-fix817" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix817" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix817" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix818" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix818" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix818" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -23,8 +23,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix817";
-  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix817"; // mirrors SITE_CONFIG.logoLight
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix818";
+  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix818"; // mirrors SITE_CONFIG.logoLight
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -155,7 +155,7 @@
         jamPreload =
           `<link rel="preconnect" href="https://www.youtube.com">` +
           `<link rel="preconnect" href="https://i.ytimg.com">` +
-          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix817">` +
+          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix818">` +
           `<script async src="https://www.youtube.com/iframe_api"><\/script>`;
       }
     } catch {}
@@ -186,11 +186,11 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix817">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix817">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix817">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix817">` +
-        `<script defer src="scripts/animations.js?v=20261226-fix817"><\/script>` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix818">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix818">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix818">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix818">` +
+        `<script defer src="scripts/animations.js?v=20261226-fix818"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -358,9 +358,21 @@
       const visualHeight = vv?.height || window.innerHeight;
       if (!textFieldFocused) maxVisualHeight = Math.max(maxVisualHeight, visualHeight);
       const inset = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
-      root.style.setProperty("--keyboard-inset", `${inset}px`);
-      root.style.setProperty("--visual-height", `${Math.round(visualHeight)}px`);
-      root.style.setProperty("--visual-top", `${Math.round(vv?.offsetTop || 0)}px`);
+      // Only drive layout from the visual viewport while typing: on
+      // load, iOS chrome collapsing fires resize/scroll and rewriting
+      // --visual-height in px made the page visibly resize/jitter
+      // under the loader. Unfocused, the central 100dvh token stands.
+      const setVar = (name, value) => {
+        if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value);
+      };
+      setVar("--keyboard-inset", `${textFieldFocused ? inset : 0}px`);
+      if (textFieldFocused) {
+        setVar("--visual-height", `${Math.round(visualHeight)}px`);
+        setVar("--visual-top", `${Math.round(vv?.offsetTop || 0)}px`);
+      } else {
+        root.style.removeProperty("--visual-height");
+        root.style.removeProperty("--visual-top");
+      }
       const open = textFieldFocused &&
         (inset > KEYBOARD_MIN_INSET_PX || visualHeight < maxVisualHeight - KEYBOARD_MIN_INSET_PX);
       const wasOpen = root.classList.contains("keyboard-open");
