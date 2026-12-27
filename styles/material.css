@@ -1896,18 +1896,19 @@ p,li{text-wrap:pretty}
 img,video,iframe{max-width:100%}
 img{height:auto}
 a,button,summary,[role="button"],input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:var(--brand-clear)}
-/* Instant shell: content eases in once, loader already covers first paint */
-@keyframes dayboard-page-in{from{opacity:0;filter:blur(var(--section-blur));transform:translateY(var(--page-enter-shift)) scale(var(--section-scale))}to{opacity:1;filter:blur(0);transform:none}}
-main{animation:dayboard-page-in var(--motion-page) var(--ease-out) both}
+/* Enter unblur starts exactly as the loader lifts: content is already
+   blurred underneath it, then unblurs once. No opacity-0 restart after
+   the loader is gone (that restart was the visible section flash). */
+main,footer{transition:filter var(--motion-page) var(--ease-out),transform var(--motion-page) var(--ease-out)}
+html:not(.dayboard-ready) main,html:not(.dayboard-ready) footer{filter:blur(var(--section-blur));transform:scale(var(--section-scale))}
+html.dayboard-ready main,html.dayboard-ready footer{filter:none;transform:none}
 /* Section switch: fade to blur, then unblur into next section (central --section-* + Motion) */
 @keyframes dayboard-section-out{to{opacity:0;filter:blur(var(--section-blur));transform:scale(var(--section-scale))}}
 @keyframes dayboard-section-in{from{opacity:0;filter:blur(var(--section-blur));transform:scale(var(--section-scale))}to{opacity:1;filter:blur(0);transform:none}}
 main.section-leaving,footer.section-leaving{animation:dayboard-section-out var(--motion-base) var(--ease-in-out) both;pointer-events:none}
-main.section-enter,footer.section-enter{animation:dayboard-section-in var(--motion-page) var(--ease-out) both}
-/* Cross-document page transitions where supported (progressive enhancement) */
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:dayboard-section-out var(--motion-base) var(--ease-in-out) both}
-::view-transition-new(root){animation:dayboard-section-in var(--motion-page) var(--ease-out) both}
+/* No cross-document root view-transition: the JS section-leaving fade
+   plus loader-lift unblur already cover every browser, and running both
+   restarted the fade as a flash. Loader layer below stays for safety. */
 /* Loader sits sharp on top of the section blur, never blurred itself */
 ::view-transition-group(dayboard-loader){z-index:var(--z-loader)}
 ::view-transition-old(dayboard-loader),::view-transition-new(dayboard-loader){animation:none;mix-blend-mode:normal}
@@ -1942,6 +1943,7 @@ body .quick-access{margin-bottom:var(--glow-clearance)}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:var(--duration-instant)!important;animation-iteration-count:1!important;transition-duration:var(--duration-instant)!important}
   main,.campus-menu-bubble:not([hidden]),dialog[open]{animation:none}
+  main,footer{transition:none;filter:none;transform:none}
   button:active,a:active,summary:active,[role="button"]:active,.dashboard-card:active,.service-card:active{transform:none}
   ::view-transition-old(root),::view-transition-new(root){animation:none}
 }
@@ -2155,11 +2157,8 @@ html body .hub-card:hover,html body .hub-card:focus-visible{box-shadow:var(--gla
 html:not([data-theme="dusk"]) body select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23111316' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),var(--glass-fill)!important}
 html:not([data-theme="dusk"]) .photo-viewer button{border-color:color-mix(in srgb,var(--brand-paper) 45%,var(--brand-clear))}
 
-/* Design polish: gentle reveal + hover, all via central motion tokens (Motion off zeroes them) */
-main>*{animation:dayboard-page-in var(--motion-page) var(--ease-out) both}
-main>*:nth-child(2){animation-delay:calc(var(--motion-fast)*.5)}
-main>*:nth-child(3){animation-delay:var(--motion-fast)}
-main>*:nth-child(4){animation-delay:calc(var(--motion-fast)*1.5)}
+/* Design polish: hover only here; page enter is the single loader-lift
+   unblur above, never a second staggered restart. */
 @media(hover:hover) and (pointer:fine){
   .card,.panel,.tile{transition:transform var(--motion-base) var(--ease-out)}
   .card:hover,.panel:hover,.tile:hover{transform:translateY(var(--hover-lift))}

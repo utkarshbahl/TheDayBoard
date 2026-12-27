@@ -19,19 +19,10 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   (() => {
     const KEY = "dayboard-section-transition";
     const parts = () => document.querySelectorAll("main, footer");
-    try {
-      if (sessionStorage.getItem(KEY)) {
-        sessionStorage.removeItem(KEY);
-        const enter = () => parts().forEach((el) => el.classList.add("section-enter"));
-        if (!document.querySelector(".dayboard-loader")) enter();
-        else {
-          const t0 = Date.now();
-          const iv = setInterval(() => {
-            if (!document.querySelector(".dayboard-loader") || Date.now() - t0 > 6000) { clearInterval(iv); enter(); }
-          }, 50);
-        }
-      }
-    } catch {}
+    try { sessionStorage.removeItem(KEY); } catch {}
+    // Enter unblur is tied to the loader lifting in material.css
+    // (html.dayboard-ready), so it never restarts/flashes after the
+    // loading screen is already gone.
     let leaving = false;
     document.addEventListener("click", (e) => {
       if (leaving || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

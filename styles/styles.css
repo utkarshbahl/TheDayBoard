@@ -292,11 +292,7 @@ dialog.photo-viewer:not([open]){display:none!important;pointer-events:none!impor
 @keyframes dayboard-letter-ripple{0%,100%{transform:translateY(0) scale(1)}7%{transform:translateY(var(--loader-letter-lift)) scale(var(--loader-letter-scale))}16%{transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.dayboard-loader-word span{animation:none}}
 html[data-motion="off"] .dayboard-loader-word span{animation:none}
-/* Minimal hero reveal: greeting / sign-in card ease up once the loader
-   lifts (reel DggL9gwqxbW #1/#2, existing surfaces only). */
-html.dayboard-ready .home-heading,html.dayboard-ready .signin-card{animation:dayboard-hero-rise var(--hero-content-ms) var(--ease-reveal) both}
-@keyframes dayboard-hero-rise{from{opacity:0;transform:translateY(var(--hero-content-shift))}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){html.dayboard-ready .home-heading,html.dayboard-ready .signin-card{animation:none}}
+/* No hero restart on loader lift: it flashed from opacity 0. The single section unblur in material.css is the enter motion. */
 
 @media (min-width: 901px) {
   .enhanced-ui .nav { width: fit-content; max-width: calc(100% - var(--size-32)); justify-content: flex-start; gap:calc(var(--size-28) * var(--spacing-scale)); }
