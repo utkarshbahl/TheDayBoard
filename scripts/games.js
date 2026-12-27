@@ -1,7 +1,7 @@
 import { CHANNELS, GAMES, RPCS, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 import { TYPING_SENTENCES } from "./games-sentences.js";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix830";
-import { identityLabel } from "./profile-utils.js?v=20261226-fix830";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix831";
+import { identityLabel } from "./profile-utils.js?v=20261226-fix831";
 
 const $ = (id) => document.getElementById(id);
 let supabaseClientPromise = null;
@@ -867,7 +867,7 @@ function mergeMove(dir){
       showEndOverlay("merge", { title: "2048! ", score: String(merge.score),
         detail: "You made the 2048 tile.", altLabel: GAMES.overlay.keepGoingLabel, onAlt: () => {} }); }
     else if(stuck){ merge.over=true; $("mergeStatus").textContent=`No moves left — final score ${merge.score}.`; if(!merge.recorded) void recordGameEvent({game:"merge",score:merge.score,won:false});
-      showEndOverlay("merge", { title: "No moves left 🧱", score: String(merge.score),
+      showEndOverlay("merge", { title: "No moves left", score: String(merge.score),
         detail: `Top tile ${top}. The board is full and nothing merges.` }); }
     else $("mergeStatus").textContent="Keep merging.";
   },wait);
@@ -959,7 +959,7 @@ function minesPaint(){
     const cell=mines.cells[i];
     b.classList.toggle("is-open",cell.open); b.classList.toggle("is-flag",cell.flag&&!cell.open);
     b.classList.toggle("is-mine",cell.open&&cell.mine);
-    b.textContent=cell.open?(cell.mine?"✹":cell.count||""):(cell.flag?"🚩":"");
+    b.textContent=cell.open?(cell.mine?"✹":cell.count||""):(cell.flag?"⚑":"");
     if(cell.open&&cell.count)b.dataset.count=cell.count; else delete b.dataset.count;
     b.setAttribute("aria-disabled",String(cell.open));
     b.setAttribute("aria-label",`Square ${i+1}${cell.open?(cell.mine?", mine":", revealed"):cell.flag?", flagged":""}`);
@@ -1008,7 +1008,7 @@ function minesTap(i){
   } else $("minesStatus").textContent=`${safeTotal-mines.revealed} safe squares left.`;
 }
 $("minesStart").addEventListener("click",minesStart);
-$("minesFlag").addEventListener("click",()=>{ mines.flagMode=!mines.flagMode; $("minesFlag").textContent=`🚩 Flag: ${mines.flagMode?"on":"off"}`; });
+$("minesFlag").addEventListener("click",()=>{ mines.flagMode=!mines.flagMode; $("minesFlag").textContent=`⚑ Flag: ${mines.flagMode?"on":"off"}`; });
 minesStart();
 
 /* Keyboard + swipe for Merge / Sky Snake */

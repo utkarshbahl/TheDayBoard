@@ -2316,14 +2316,11 @@ html.nav-scrolled body .nav{transform:scale(var(--nav-shrink-scale));transform-o
 @keyframes nav-icon-pop{50%{transform:translateY(calc(var(--nav-icon-shift)*-1)) scale(var(--nav-icon-pop))}}
 .campus-menu-bubble:not([hidden]){transform-origin:top left;animation:nav-menu-grow var(--motion-page) var(--ease-elastic) both}
 @keyframes nav-menu-grow{from{opacity:0;transform:scale(var(--nav-menu-grow)) translateY(calc(var(--space-2)*-1))}}
-.nav-search-dock{display:none}
 .nav-shortcut-pop{position:fixed;z-index:var(--z-dropdown);display:flex;gap:var(--space-2);padding:var(--space-2);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-pill);background:var(--glass-overlay-fill);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur-overlay);-webkit-backdrop-filter:var(--glass-blur-overlay);animation:nav-menu-grow var(--motion-page) var(--ease-elastic) both}
 .nav-shortcut-pop a,.nav-shortcut-pop button{padding:var(--space-2) var(--space-3);border:0;border-radius:var(--radius-pill);background:var(--brand-clear);color:var(--ink);font:inherit;font-weight:var(--weight-bold);text-decoration:none;cursor:pointer}
 @media(max-width:900px){
   html body .dayboard-quick-nav{border-radius:var(--radius-nav)!important;transform:translateX(-50%) translateY(calc(var(--nav-dock-lift)*-1))}
-  .nav-search-dock{display:flex;flex:1 1 0;min-width:0;min-height:var(--size-56);flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--size-2)*var(--spacing-scale));padding:var(--space-1);border:0;border-radius:var(--radius-pill);background:var(--brand-clear);color:var(--muted);font:inherit;font-size:var(--text-9);font-weight:var(--weight-extrabold);cursor:pointer}
-  .nav-search-dock svg{width:var(--size-20);height:var(--size-20);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-  .campus-menu-bubble:not([hidden]){position:fixed;z-index:var(--z-dropdown)}
+    .campus-menu-bubble:not([hidden]){position:fixed;z-index:var(--z-dropdown)}
 }
 html[data-motion="off"] .dayboard-quick-nav a[aria-current="page"] svg,html[data-motion="off"] .campus-menu-bubble:not([hidden]),html[data-motion="off"] .nav-shortcut-pop{animation:none}
 @media(prefers-reduced-motion:reduce){body .nav,main h1,.dayboard-quick-nav a svg{transition:none}.dayboard-quick-nav a[aria-current="page"] svg,.campus-menu-bubble:not([hidden]),.nav-shortcut-pop{animation:none}}
@@ -2631,3 +2628,5 @@ html body main>section,html body main article{overflow:visible}
 html body main .lf-item-card,html body main .course-panel,
 html body main .menu-day-card,html body main .route-group,
 html body main .messages-layout,html body main .game-card{overflow:hidden}
+
+@media(max-width:900px){html body footer.site-footer-update{padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-6) + env(safe-area-inset-bottom))}}

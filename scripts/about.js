@@ -1,4 +1,3 @@
-import { supabase } from "./supabase.js";
 import { APP_DOWNLOAD, SITE_SETTING_KEYS, TABLES } from "./config.js";
 import { SITE_SECTIONS } from "./site-sections.js";
 
@@ -27,6 +26,7 @@ document.getElementById("iphoneSteps").innerHTML = APP_DOWNLOAD.iphoneSteps.map(
 button.textContent = APP_DOWNLOAD.androidComingSoon;
 
 try {
+  const { supabase } = await import("./supabase.js");
   const { data } = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.androidApkUrl).maybeSingle();
   const url = String(data?.value || "").trim() || APP_DOWNLOAD.androidUrl;
   if (/^https:\/\/\S+$/i.test(url) || /^\/\S+$/.test(url)) {
