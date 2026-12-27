@@ -434,6 +434,10 @@ export const CUSTOMISATION_GROUPS = [
   { id: "glass", section: "Colour & surface", label: "Glass", hint: "How see-through every card and nav bar is.", options: [
     { id: "clear", label: "Clear" }, { id: "balanced", label: "Balanced" },
     { id: "solid", label: "Solid" } ] },
+  { id: "glassstyle", section: "Colour & surface", label: "Glass style", hint: "Liquid glass look on every card and nav bar.", options: [
+    { id: "default", label: "Default" }, { id: "prism", label: "Prism Warp" },
+    { id: "dome", label: "Deep Dome" }, { id: "crystal", label: "Clear Crystal" },
+    { id: "frost", label: "Frost Veil" } ] },
   { id: "blur", section: "Colour & surface", label: "Blur", hint: "Frosting strength behind glass. Light is faster on phones.", options: [
     { id: "light", label: "Light" }, { id: "default", label: "Default" },
     { id: "heavy", label: "Heavy" } ] },
@@ -472,7 +476,7 @@ export const CUSTOMISATION_GROUPS = [
     { id: "off", label: "Off" } ] },
 ];
 export const DEFAULT_CUSTOMISATION = Object.freeze({
-  accent: "default", glass: "balanced", blur: "default", borders: "default",
+  accent: "default", glass: "balanced", glassstyle: "default", blur: "default", borders: "default",
   contrast: "default", glow: "default", wallpaperdim: "none",
   corners: "soft", buttons: "pill", width: "default", spacing: "default",
   text: "default", navcase: "caps", docklabels: "show", motion: "full",
