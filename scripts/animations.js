@@ -202,6 +202,35 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   const queueProgress = () => { if (!pTicking) { pTicking = true; requestAnimationFrame(paintProgress); } };
   addEventListener("scroll", queueProgress, { passive: true });
   addEventListener("resize", queueProgress, { passive: true }); paintProgress();
+  // Back to top: appears after scrolling, smooth unless Motion off/reduced.
+  const toTop = document.createElement("button");
+  toTop.type = "button"; toTop.className = "back-to-top"; toTop.setAttribute("aria-label", "Back to top");
+  toTop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>';
+  document.body.append(toTop);
+  let tTicking = false;
+  const paintToTop = () => { tTicking = false;
+    toTop.classList.toggle("is-visible", scrollY > num("--to-top-show-at", 600)); };
+  const queueToTop = () => { if (!tTicking) { tTicking = true; requestAnimationFrame(paintToTop); } };
+  addEventListener("scroll", queueToTop, { passive: true }); paintToTop();
+  toTop.addEventListener("click", () => {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches || root.dataset.motion === "off";
+    scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+  });
+  // List stagger: existing + dynamically added rows rise in once.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && root.dataset.motion !== "off") {
+    const maxI = num("--fx-stagger-max", 12);
+    const mark = (el, i) => { if (!el || el.dataset.fxDone) return; el.dataset.fxDone = "1";
+      el.style.setProperty("--fx-i", Math.min(i, maxI)); el.classList.add("fx-list-in");
+      el.addEventListener("animationend", () => el.classList.remove("fx-list-in"), { once: true }); };
+    const lists = document.querySelectorAll(".conversation-list,.message-list,.lf-listings,.placement-list,.club-grid,.games-grid,main ul,main ol");
+    const io2 = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return; io2.unobserve(e.target);
+      [...e.target.children].forEach((c, i) => mark(c, i));
+    }), { threshold: 0.05 });
+    lists.forEach((list) => { io2.observe(list);
+      new MutationObserver((ms) => ms.forEach((mu) => mu.addedNodes.forEach((n, i) => {
+        if (n.nodeType === 1) mark(n, i); }))).observe(list, { childList: true }); });
+  }
 
   const menu = document.querySelector(".campus-menu");
   menu?.addEventListener("toggle", () => root.classList.toggle("nav-drawer-open", menu.open));
