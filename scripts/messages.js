@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-fix818";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261226-fix818";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-fix819";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261226-fix819";
 import { TABLES, TIMEOUTS, MESSAGES, LISTENING, CALLS, PRESENCE, LIVE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261226-fix818";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix818";
-import { initMessageCalls } from "./message-calls.js?v=20261226-fix818";
-import { debounce, fetchAllRows } from "./helpers.js?v=20261226-fix818";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261226-fix819";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix819";
+import { initMessageCalls } from "./message-calls.js?v=20261226-fix819";
+import { debounce, fetchAllRows } from "./helpers.js?v=20261226-fix819";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -37,11 +37,6 @@ if (list) {
   const threadSearchNewer = document.querySelector("#threadSearchNewer");
   const starredToggle = document.querySelector("#starredToggle");
   const starredList = document.querySelector("#starredList");
-  const newGroupToggle = document.querySelector("#newGroupToggle");
-  const groupCreatePanel = document.querySelector("#groupCreatePanel");
-  const groupMembersBar = document.querySelector("#groupMembersBar");
-  const groupMembersButton = document.querySelector("#groupMembersButton");
-  const groupLeaveButton = document.querySelector("#groupLeaveButton");
   const jamInChatButton = document.querySelector("#jamInChatButton");
   const attachmentInput = document.querySelector("#messageAttachment");
   const attachmentName = document.querySelector("#attachmentName");
@@ -86,22 +81,11 @@ if (list) {
   // opening another conversation from the Starred list.
   let starredMessages = [];
   let starredOpen = false;
-  // Group chats share the direct thread; members of the open group
-  // drive sender/@username labels, presence and the members panel.
-  let groupMembers = [];
-  let groupMembersFor = null;
-  let groupPanelOpen = false;
   let jamInChatBusy = false;
-  const isGroup = (conversation) => conversation?.kind === "group";
-  const conversationLabel = (conversation) => (isGroup(conversation)
-    ? (conversation.group_name || conversation.display_name || MESSAGES.groups.labels.newGroup)
-    : identityLabel(conversation));
-  const memberLabel = (userId) => {
-    if (userId === session?.user?.id) return MESSAGES.labels.pinnedByYou;
-    const member = groupMembers.find((item) => item.user_id === userId);
-    if (member?.username) return `@${member.username}`;
-    return identityLabel(conversations.find((item) => item.conversation_id === currentId));
-  };
+  const conversationLabel = (conversation) => identityLabel(conversation);
+  const memberLabel = (userId) => (userId === session?.user?.id
+    ? MESSAGES.labels.pinnedByYou
+    : identityLabel(conversations.find((item) => item.conversation_id === currentId)));
   let pendingStarredJump = null;
   const attachmentDrafts = new Map();
   const signedAttachmentUrls = new Map();
@@ -129,7 +113,7 @@ if (list) {
     await Promise.race([Promise.allSettled(decodes), new Promise((resolve) => setTimeout(resolve, MESSAGES.photoDecodeWaitMs))]);
   };
   // Drafts (MESSAGES.drafts): unsent text per conversation on this
-  // device only, direct + group; restored on reopen/switch, cleared
+  // device only, restored on reopen/switch, cleared
   // on send. Admin toggle off stops saving/restoring. Only a count
   // is recorded server-side, once per chat per visit, never text.
   const countedDrafts = new Set();
@@ -293,9 +277,7 @@ if (list) {
       return;
     }
     const conversation = conversations.find((item) => item.conversation_id === typingConversationId);
-    const senderName = isGroup(conversation)
-      ? memberLabel(remoteStates[0].userId)
-      : identityLabel(conversation, "Someone");
+    const senderName = identityLabel(conversation, "Someone");
     typingIndicatorText.textContent = `${senderName} is ${mode === "overthinking" ? "overthinking" : "typing"}…`;
     typingIndicator.classList.toggle("is-overthinking", mode === "overthinking");
     typingIndicator.hidden = false;
@@ -388,7 +370,7 @@ if (list) {
       const conversation = conversations.find((item) => item.conversation_id === row.dataset.conversationId);
       const preference = conversationPreferences.get(row.dataset.conversationId) || {};
       const archived = Boolean(preference.is_archived);
-      const matchesQuery = !query || `${conversation?.display_name || ""} ${conversation?.username || ""} ${conversation?.group_name || ""} ${(conversation?.member_usernames || []).join(" ")} ${conversation?.last_message || ""}`.toLocaleLowerCase().includes(query);
+      const matchesQuery = !query || `${conversation?.display_name || ""} ${conversation?.username || ""} ${conversation?.last_message || ""}`.toLocaleLowerCase().includes(query);
       const matchesFilter = filter === "archived" ? archived : filter === "unread" ? !archived && Number(conversation?.unread_count) > 0 : !archived;
       row.hidden = !matchesQuery || !matchesFilter;
     });
@@ -410,12 +392,6 @@ if (list) {
     if (attachLabel) attachLabel.hidden = messageFeatures.attachments === false;
     syncThreadSearchBar();
     syncStarredToggle();
-    if (newGroupToggle) {
-      newGroupToggle.textContent = MESSAGES.groups.labels.newGroup;
-      newGroupToggle.hidden = messageFeatures.groups === false;
-      if (newGroupToggle.hidden && groupCreatePanel) groupCreatePanel.hidden = true;
-    }
-    syncGroupControls();
     if (jamInChatButton) {
       jamInChatButton.textContent = MESSAGES.jamInChat.labels.start;
       jamInChatButton.hidden = messageFeatures.jamInChat === false;
@@ -473,127 +449,6 @@ if (list) {
     if (thread.scrollTop <= 24 && hasOlderMessages && !loadingOlder) void loadOlderMessages();
   }, { passive: true });
   const currentConversation = () => conversations.find((item) => item.conversation_id === currentId) || null;
-  const syncGroupControls = () => {
-    const group = isGroup(currentConversation());
-    if (groupMembersButton) { groupMembersButton.hidden = !group; groupMembersButton.textContent = MESSAGES.groups.labels.members; }
-    if (groupLeaveButton) { groupLeaveButton.hidden = !group; groupLeaveButton.textContent = MESSAGES.groups.labels.leave; }
-    if (!group) { groupPanelOpen = false; if (groupMembersBar) { groupMembersBar.hidden = true; groupMembersBar.replaceChildren(); } }
-  };
-  const loadGroupMembers = async (conversationId) => {
-    if (!conversationId) { groupMembers = []; groupMembersFor = null; return groupMembers; }
-    const { data, error } = await supabase.rpc(RPCS.listGroupMembers, { p_conversation_id: conversationId });
-    if (error) { console.error("Group members could not be loaded.", error); return groupMembers; }
-    if (currentId === conversationId) { groupMembers = data || []; groupMembersFor = conversationId; }
-    return data || [];
-  };
-  const groupStatus = (text) => { status.textContent = text; };
-  const renderGroupPanel = () => {
-    if (!groupMembersBar) return;
-    const conversation = currentConversation();
-    groupMembersBar.hidden = !groupPanelOpen || !isGroup(conversation);
-    if (groupMembersBar.hidden) { groupMembersBar.replaceChildren(); return; }
-    const labels = MESSAGES.groups.labels;
-    const title = document.createElement("span");
-    title.className = "pinned-bar-label";
-    title.textContent = `${labels.members} · ${labels.memberCount.replace("{count}", String(groupMembers.length))}`;
-    const rows = groupMembers.map((member) => {
-      const item = document.createElement("span");
-      item.className = "pinned-item";
-      const name = document.createElement("strong");
-      name.textContent = member.user_id === session.user.id ? `${labels.you} (@${member.username})` : `@${member.username}`;
-      const meta = document.createElement("span");
-      const online = isPresenceOnline(presenceCache.get(member.user_id));
-      meta.textContent = [member.role === "creator" ? labels.creator : "", online ? labels.online : labels.offline].filter(Boolean).join(" · ");
-      item.append(name, meta);
-      if (conversation.is_creator && member.user_id !== session.user.id) {
-        const remove = document.createElement("button");
-        remove.type = "button"; remove.className = "pinned-unpin";
-        remove.textContent = labels.remove;
-        remove.addEventListener("click", async () => {
-          if (!window.confirm(labels.removeConfirm.replace("{name}", `@${member.username}`))) return;
-          remove.disabled = true;
-          const { data, error } = await supabase.rpc(RPCS.removeGroupMember, { p_conversation_id: currentId, p_user_id: member.user_id });
-          if (error || data?.status !== "removed") { remove.disabled = false; groupStatus(labels.removeFailed); return; }
-          groupStatus(labels.removed.replace("{name}", `@${member.username}`));
-          await loadGroupMembers(currentId); renderGroupPanel(); void loadConversations(false);
-        });
-        item.append(remove);
-      }
-      return item;
-    });
-    const controls = [];
-    if (conversation.is_creator && messageFeatures.groups !== false) {
-      const addInput = document.createElement("input");
-      addInput.type = "text"; addInput.placeholder = labels.addPlaceholder;
-      addInput.setAttribute("aria-label", labels.addPlaceholder);
-      const add = document.createElement("button");
-      add.type = "button"; add.className = "pinned-jump"; add.textContent = labels.add;
-      add.addEventListener("click", async () => {
-        const username = addInput.value.trim().replace(/^@+/, "").toLowerCase();
-        if (!username) return;
-        add.disabled = true;
-        const { data, error } = await supabase.rpc(RPCS.addGroupMember, { p_conversation_id: currentId, p_username: username });
-        add.disabled = false;
-        if (error) { groupStatus(labels.addFailed); return; }
-        if (data?.status === "added") {
-          groupStatus(labels.added.replace("{name}", `@${username}`));
-          await loadGroupMembers(currentId); renderGroupPanel(); void loadConversations(false);
-        } else if (data?.status === "already_member") groupStatus(labels.alreadyMember.replace("{name}", `@${username}`));
-        else if (data?.status === "unknown") groupStatus(labels.addUnknown.replace("{name}", `@${username}`));
-        else if (data?.status === "too_many") groupStatus(labels.tooMany.replace("{max}", String(MESSAGES.groups.maxMembers)));
-        else if (data?.status === "disabled") groupStatus(labels.off);
-        else groupStatus(labels.addFailed);
-      });
-      const renameInput = document.createElement("input");
-      renameInput.type = "text"; renameInput.value = conversation.group_name || "";
-      renameInput.maxLength = MESSAGES.groups.nameMaxLength;
-      renameInput.setAttribute("aria-label", labels.rename);
-      const rename = document.createElement("button");
-      rename.type = "button"; rename.className = "pinned-jump"; rename.textContent = labels.rename;
-      rename.addEventListener("click", async () => {
-        const name = renameInput.value.trim();
-        if (!name) { groupStatus(labels.invalidName); return; }
-        rename.disabled = true;
-        const { data, error } = await supabase.rpc(RPCS.renameGroupConversation, { p_conversation_id: currentId, p_name: name });
-        rename.disabled = false;
-        if (error || data?.status !== "renamed") { groupStatus(data?.status === "disabled" ? labels.off : labels.renameFailed); return; }
-        groupStatus(labels.renamed);
-        await loadConversations(false); renderGroupPanel();
-      });
-      const addRow = document.createElement("span"); addRow.className = "pinned-item"; addRow.append(addInput, add);
-      const renameRow = document.createElement("span"); renameRow.className = "pinned-item"; renameRow.append(renameInput, rename);
-      controls.push(addRow, renameRow);
-    }
-    groupMembersBar.replaceChildren(title, ...rows, ...controls);
-  };
-  const leaveCurrentGroup = async () => {
-    const conversation = currentConversation();
-    if (!isGroup(conversation)) return;
-    const labels = MESSAGES.groups.labels;
-    if (!window.confirm(labels.leaveConfirm.replace("{name}", conversationLabel(conversation)))) return;
-    const { data, error } = await supabase.rpc(RPCS.leaveGroupConversation, { p_conversation_id: currentId });
-    if (error || !["left", "left_deleted"].includes(data?.status)) { groupStatus(labels.leaveFailed); return; }
-    discardConversationDraft(currentId);
-    groupStatus(labels.left.replace("{name}", conversationLabel(conversation)));
-    currentId = ""; groupMembers = []; groupMembersFor = null; groupPanelOpen = false;
-    body.value = ""; selectedAttachments = []; renderAttachmentChips();
-    setTypingConversation("");
-    history.replaceState(null, "", "/people");
-    syncMobileView(); syncGroupControls();
-    window.dispatchEvent(new Event("dayboard:unread-messages-changed"));
-    await loadConversations();
-  };
-  groupMembersButton?.addEventListener("click", async () => {
-    closeSettingsMenu();
-    groupPanelOpen = !groupPanelOpen;
-    if (groupPanelOpen) await loadGroupMembers(currentId);
-    renderGroupPanel();
-  });
-  groupLeaveButton?.addEventListener("click", () => { closeSettingsMenu(); void leaveCurrentGroup(); });
-  // Jam in chat (MESSAGES.jamInChat): the server creates/reuses the
-  // host's one Jam room and posts the Join Jam message in this chat;
-  // the reply status is shown honestly (created / already hosting /
-  // already in another room / off).
   jamInChatButton?.addEventListener("click", async () => {
     closeSettingsMenu();
     const labels = MESSAGES.jamInChat.labels;
@@ -625,59 +480,6 @@ if (list) {
       jamInChatBusy = false;
       syncFeatureControls();
     }
-  });
-  const renderGroupCreatePanel = () => {
-    if (!groupCreatePanel) return;
-    const labels = MESSAGES.groups.labels;
-    const title = document.createElement("span");
-    title.className = "pinned-bar-label"; title.textContent = labels.createTitle;
-    const nameInput = document.createElement("input");
-    nameInput.type = "text"; nameInput.placeholder = labels.namePlaceholder;
-    nameInput.maxLength = MESSAGES.groups.nameMaxLength;
-    nameInput.setAttribute("aria-label", labels.namePlaceholder);
-    const membersInput = document.createElement("input");
-    membersInput.type = "text"; membersInput.placeholder = labels.membersPlaceholder;
-    membersInput.setAttribute("aria-label", labels.membersPlaceholder);
-    const hint = document.createElement("span"); hint.textContent = labels.membersHint;
-    const create = document.createElement("button");
-    create.type = "button"; create.className = "pinned-jump"; create.textContent = labels.create;
-    const cancel = document.createElement("button");
-    cancel.type = "button"; cancel.className = "pinned-unpin"; cancel.textContent = labels.cancel;
-    cancel.addEventListener("click", () => { groupCreatePanel.hidden = true; newGroupToggle?.setAttribute("aria-expanded", "false"); });
-    create.addEventListener("click", async () => {
-      const name = nameInput.value.trim();
-      const usernames = membersInput.value.split(/[\s,]+/).map((item) => item.trim().replace(/^@+/, "").toLowerCase()).filter(Boolean);
-      if (!name) { groupStatus(labels.invalidName); return; }
-      if (new Set(usernames).size < 2) { groupStatus(labels.tooFew); return; }
-      create.disabled = true; groupStatus(labels.creating);
-      const { data, error } = await supabase.rpc(RPCS.createGroupConversation, { p_name: name, p_usernames: usernames });
-      create.disabled = false;
-      if (error) { groupStatus(labels.failed); return; }
-      if (data?.status === "created") {
-        groupCreatePanel.hidden = true;
-        newGroupToggle?.setAttribute("aria-expanded", "false");
-        groupStatus(labels.created);
-        currentId = data.conversationId;
-        history.replaceState(null, "", `?c=${encodeURIComponent(currentId)}`);
-        await loadConversations();
-        syncMobileView();
-      } else if (data?.status === "unknown") groupStatus(labels.unknown.replace("{names}", (data.usernames || []).map((item) => `@${item}`).join(", ")));
-      else if (data?.status === "too_few") groupStatus(labels.tooFew);
-      else if (data?.status === "too_many") groupStatus(labels.tooMany.replace("{max}", String(MESSAGES.groups.maxMembers)));
-      else if (data?.status === "invalid_name") groupStatus(labels.invalidName);
-      else if (data?.status === "disabled") groupStatus(labels.off);
-      else groupStatus(labels.failed);
-    });
-    const nameRow = document.createElement("span"); nameRow.className = "pinned-item"; nameRow.append(nameInput);
-    const membersRow = document.createElement("span"); membersRow.className = "pinned-item"; membersRow.append(membersInput);
-    const actions = document.createElement("span"); actions.className = "pinned-item"; actions.append(create, cancel);
-    groupCreatePanel.replaceChildren(title, nameRow, membersRow, hint, actions);
-  };
-  newGroupToggle?.addEventListener("click", () => {
-    if (!groupCreatePanel) return;
-    groupCreatePanel.hidden = !groupCreatePanel.hidden;
-    newGroupToggle.setAttribute("aria-expanded", String(!groupCreatePanel.hidden));
-    if (!groupCreatePanel.hidden) renderGroupCreatePanel();
   });
   const isImageFile = (file) => file.type.startsWith("image/") || MESSAGES.imageExtensions.includes((file.name.split(".").pop() || "").toLowerCase());
   const renderAttachmentChips = () => {
@@ -811,7 +613,7 @@ if (list) {
     element.innerHTML = `<span class="presence-dot" aria-hidden="true"></span>${online ? PRESENCE.labels.online : PRESENCE.labels.offline}`;
   };
   const refreshPresenceOnce = async () => {
-    const presenceIds = conversations.flatMap((item) => isGroup(item) ? (item.member_ids || []) : [item.peer_id]);
+    const presenceIds = conversations.map((item) => item.peer_id);
     const presence = await fetchPresence(supabase, presenceIds);
     if (!presence) return;
     // A missing row means offline: drop any stale cached online
@@ -821,7 +623,6 @@ if (list) {
     }
     presence.forEach((row, peerId) => presenceCache.set(peerId, row));
     repaintPresence();
-    if (groupPanelOpen) renderGroupPanel();
   };
   // Realtime is primary; the LIVE presence poll is a fallback and
   // dedupes in-flight so polls/realtime never stack requests.
@@ -833,21 +634,13 @@ if (list) {
   };
   const repaintPresence = () => {
     list.querySelectorAll(".presence-status").forEach((element) => {
-      if (element.dataset.memberIds) {
-        const ids = element.dataset.memberIds.split(",").filter(Boolean);
-        const onlineCount = ids.filter((id) => id !== session?.user?.id && isPresenceOnline(presenceCache.get(id))).length;
-        element.classList.toggle("is-online", onlineCount > 0);
-        element.classList.toggle("is-offline", onlineCount === 0);
-        element.innerHTML = `<span class="presence-dot" aria-hidden="true"></span>${MESSAGES.groups.labels.memberCount.replace("{count}", String(ids.length))}${onlineCount ? ` · ${onlineCount} ${MESSAGES.groups.labels.online}` : ""}`;
-        return;
-      }
       applyPresence(element, presenceCache.get(element.dataset.peerId));
     });
   };
   const loadConversationsOnce = async (refreshThread = true) => {
     const { data, error } = await fetchAllRows((from, to) => supabase.rpc(RPCS.listDirectConversations).range(from, to));
     if (error) { status.textContent = `Messages are unavailable: ${error.message}`; return; }
-    conversations = (data ?? []).filter((c) => c.kind !== "group"); /* group chats removed v756, data kept */
+    conversations = (data ?? []).filter((c) => c.kind !== "group");
     const [preferenceResult] = await Promise.all([
       fetchAllRows((from, to) => supabase.from(TABLES.directConversationPreferences).select("conversation_id,is_archived,is_muted").eq("user_id", session.user.id).range(from, to)),
     ]);
@@ -861,7 +654,7 @@ if (list) {
       const avatar = document.createElement("span");
       avatar.className = "conversation-avatar";
       avatar.setAttribute("aria-hidden", "true");
-      const initials = getInitials(isGroup(conversation) ? conversation.group_name : conversation.display_name, conversation.username);
+      const initials = getInitials(conversation.display_name, conversation.username);
       if (isSafeAvatarUrl(conversation.avatar_url)) {
         preloadImage(conversation.avatar_url);
         const image = document.createElement("img");
@@ -877,27 +670,10 @@ if (list) {
       remove.type = "button";
       remove.className = "conversation-delete";
       remove.hidden = messageFeatures.conversationDeletion === false;
-      remove.setAttribute("aria-label", isGroup(conversation) ? `${MESSAGES.groups.labels.leave}: ${displayName}` : `Delete conversation with ${identityLabel(conversation)}`);
-      remove.title = isGroup(conversation) ? MESSAGES.groups.labels.leave : "Delete conversation";
+      remove.setAttribute("aria-label", `Delete conversation with ${identityLabel(conversation)}`);
+      remove.title = "Delete conversation";
       remove.textContent = "×";
       remove.addEventListener("click", async () => {
-        if (isGroup(conversation)) {
-          const labels = MESSAGES.groups.labels;
-          if (!window.confirm(labels.leaveConfirm.replace("{name}", displayName))) return;
-          remove.disabled = true;
-          const { data, error } = await supabase.rpc(RPCS.leaveGroupConversation, { p_conversation_id: conversation.conversation_id });
-          if (error || !["left", "left_deleted"].includes(data?.status)) { remove.disabled = false; window.alert(labels.leaveFailed); return; }
-          discardConversationDraft(conversation.conversation_id);
-          window.dispatchEvent(new Event("dayboard:unread-messages-changed"));
-          if (currentId === conversation.conversation_id) {
-            currentId = ""; groupMembers = []; groupMembersFor = null; groupPanelOpen = false;
-            body.value = ""; selectedAttachments = []; renderAttachmentChips();
-            setTypingConversation(""); history.replaceState(null, "", "/people"); syncMobileView(); syncGroupControls();
-          }
-          status.textContent = labels.left.replace("{name}", displayName);
-          await loadConversations();
-          return;
-        }
         const name = identityLabel(conversation);
         if (!window.confirm(`Do you want to delete messages with ${name}?`)) return;
         if (!window.confirm(`This permanently deletes the entire conversation and all its messages for both people. Delete the conversation with ${name}?`)) return;
@@ -926,7 +702,6 @@ if (list) {
       presenceStatus.className = "presence-status is-offline";
       presenceStatus.dataset.peerId = conversation.peer_id || "";
       presenceStatus.dataset.username = conversation.username || "";
-      if (isGroup(conversation)) presenceStatus.dataset.memberIds = (conversation.member_ids || []).join(",");
       applyPresence(presenceStatus, presenceCache.get(conversation.peer_id));
       const nameLine = document.createElement("span"); nameLine.className = "conversation-name-line";
       nameLine.append(name, presenceStatus);
@@ -940,9 +715,7 @@ if (list) {
         unreadSlot.append(unreadBadge);
       }
       const preview = document.createElement("small");
-      preview.textContent = conversation.last_message
-        ? (isGroup(conversation) && conversation.last_sender_username ? `@${conversation.last_sender_username}: ${conversation.last_message}` : conversation.last_message)
-        : "Start a conversation";
+      preview.textContent = conversation.last_message || "Start a conversation";
       const open = document.createElement("button");
       open.type = "button";
       open.className = "conversation-open";
@@ -977,7 +750,6 @@ if (list) {
     applyConversationFilters();
     repaintPresence();
     if (currentId && !conversations.some((c) => c.conversation_id === currentId)) currentId = "";
-    syncGroupControls();
     const activePreference = conversationPreferences.get(currentId) || {};
     archiveButton.disabled = !currentId; muteButton.disabled = !currentId; if (settingsButton) settingsButton.disabled = !currentId;
     archiveButton.textContent = activePreference.is_archived ? "Unarchive" : "Archive";
@@ -1199,7 +971,7 @@ if (list) {
       const conversation = conversations.find((entry) => entry.conversation_id === star.conversation_id);
       sender.textContent = star.message.sender_id === session.user.id
         ? MESSAGES.labels.pinnedByYou
-        : (isGroup(conversation) ? conversationLabel(conversation) : identityLabel(conversation));
+        : identityLabel(conversation);
       const text = document.createElement("span");
       text.textContent = star.message.body;
       jump.append(sender, text);
@@ -1489,12 +1261,6 @@ if (list) {
     if (message.id !== undefined) article.dataset.messageId = String(message.id);
     article.dataset.sourceState = bubbleSourceState(message);
     if (pending) article.dataset.pending = "true";
-    if (isGroup(currentConversation()) && message.sender_id !== session.user.id && !message.deleted_at) {
-      const sender = document.createElement("small");
-      sender.className = "message-edited";
-      sender.textContent = memberLabel(message.sender_id);
-      article.append(sender);
-    }
     const text = document.createElement("p");
     text.textContent = message.deleted_at ? "This message was deleted." : message.body;
     if (message.edited_at && !message.deleted_at) {
@@ -2007,9 +1773,7 @@ if (list) {
     const conversation = conversations.find((item) => item.conversation_id === currentId);
     const unreadCount = unreadCountAtOpen ?? (Number(conversation?.unread_count) || 0);
     heading.textContent = conversation
-      ? (isGroup(conversation)
-        ? `${conversationLabel(conversation)} · ${MESSAGES.groups.labels.memberCount.replace("{count}", String(conversation.member_count || groupMembers.length || 0))}`
-        : `${conversation.display_name ? `${conversation.display_name}${conversation.username ? ` · @${conversation.username}` : ""}` : identityLabel(conversation)}`)
+      ? `${conversation.display_name ? `${conversation.display_name}${conversation.username ? ` · @${conversation.username}` : ""}` : identityLabel(conversation)}`
       : "Choose a conversation";
     updateComposerState();
     if (!conversation) {
@@ -2061,9 +1825,6 @@ if (list) {
       console.error("Could not load call history.", callsResult.error);
     }
     const groupCallLogs = await fetchGroupCallLogs(conversationId, conversation.peer_id);
-    if (isGroup(conversation)) await loadGroupMembers(conversationId);
-    else { groupMembers = []; groupMembersFor = null; }
-    if (groupPanelOpen) renderGroupPanel();
     if (currentId !== conversationId) return;
     const messageRows = messagesResult.data ?? [];
     await Promise.all([loadMessageAttachments(messageRows), loadReplyContexts(messageRows),
@@ -2081,17 +1842,11 @@ if (list) {
     if (!isSameConversation) { oldestLoadedAt = messages[0]?.created_at || null; oldestLoadedId = messages[0]?.id || null; }
     syncOlderButtonVisibility();
     const conversationState = conversationResult.data;
-    const otherMemberReads = isGroup(conversation)
-      ? groupMembers.filter((member) => member.user_id !== session.user.id)
-        .map((member) => Date.parse(member.last_read_at)).filter(Number.isFinite)
-      : [];
-    const peerLastReadAt = isGroup(conversation)
-      ? (otherMemberReads.length ? Math.min(...otherMemberReads) : Number.NaN)
-      : (conversationState
-        ? Date.parse(conversationState.user_one === session.user.id
-          ? conversationState.last_read_two_at
-          : conversationState.last_read_one_at)
-        : Number.NaN);
+    const peerLastReadAt = conversationState
+      ? Date.parse(conversationState.user_one === session.user.id
+        ? conversationState.last_read_two_at
+        : conversationState.last_read_one_at)
+      : Number.NaN;
     if (!isSameConversation) {
       const unreadMessages = unreadCount > 0
         ? messages.filter((message) => message.sender_id !== session.user.id).slice(-unreadCount)
@@ -2222,7 +1977,6 @@ if (list) {
       threadSearch: messageSettings.private_message_thread_search_enabled !== "false",
       starred: messageSettings.private_message_starred_enabled !== "false",
       forward: messageSettings.private_message_forward_enabled !== "false",
-      groups: false, /* group chats removed v756 */
       drafts: messageSettings.private_message_drafts_enabled !== "false",
       jamInChat: messageSettings.jam_in_chat_enabled !== "false"
         && messageSettings.private_messages_enabled !== "false",
@@ -2491,15 +2245,6 @@ if (list) {
         carryPhotoPreviews(bubble, replacement);
         bubble.replaceWith(replacement);
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: TABLES.conversationMembers }, async ({ new: next, old: previous }) => {
-        const conversationId = next?.conversation_id ?? previous?.conversation_id;
-        if (conversationId === currentId) {
-          await loadGroupMembers(currentId);
-          if (groupPanelOpen) renderGroupPanel();
-          void renderThread();
-        }
-        void loadConversations(false);
-      })
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.directMessagePins }, async ({ new: next, old: previous }) => {
         const conversationId = next?.conversation_id ?? previous?.conversation_id;
         if (conversationId !== currentId) return;
@@ -2550,7 +2295,7 @@ if (list) {
       supabase,
       `${CHANNELS.userPresenceLive}:${session.user.id}`,
       (row) => {
-        if (!conversations.some((item) => item.peer_id === row.user_id || (item.member_ids || []).includes(row.user_id))) return;
+        if (!conversations.some((item) => item.peer_id === row.user_id)) return;
         presenceCache.set(row.user_id, row);
         repaintPresence();
       },
