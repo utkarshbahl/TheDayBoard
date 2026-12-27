@@ -7,10 +7,10 @@
 // (supabase-migration-split-shared.sql) so every participant sees
 // them on their own account, with shared settlements to match.
 // Until those migrations are run, everything falls back to local.
-import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261226-fix824";
+import { getInitials, isSafeAvatarUrl, readCachedProfile } from "./profile-utils.js?v=20261226-fix825";
 import { TABLES, STORAGE_KEYS, RPCS, CHANNELS, SITE_SETTING_KEYS, TIMEOUTS, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix824";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix824";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix825";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix825";
 
 const STORAGE_KEY = STORAGE_KEYS.splitSpend;
 
@@ -547,9 +547,11 @@ function render() {
         `<span class="split-chip">${avatarHtml(friend, true)}${friendLabel(friend)}
           <button type="button" data-remove-friend="${friend.id}" aria-label="Remove ${escapeHtml(friend.name)}">&times;</button></span>`).join("")
     : `<p class="split-empty">No friends yet.</p>`;
-  byId("splitGroupList").innerHTML = data.groups.map((group) =>
-    `<span class="split-chip">${escapeHtml(group.name)}
-      <button type="button" data-remove-group="${group.id}" aria-label="Remove group ${escapeHtml(group.name)}">&times;</button></span>`).join("");
+  byId("splitGroupList").innerHTML = data.groups.length
+    ? data.groups.map((group) =>
+      `<span class="split-chip">${escapeHtml(group.name)}
+        <button type="button" data-remove-group="${group.id}" aria-label="Remove group ${escapeHtml(group.name)}">&times;</button></span>`).join("")
+    : `<p class="split-empty">No groups yet.</p>`;
 
   const paidBy = byId("expensePaidBy");
   const paidByValue = paidBy.value;
@@ -582,10 +584,12 @@ function render() {
   const byCategory = new Map();
   monthExpenses.forEach((expense) =>
     byCategory.set(expense.category, (byCategory.get(expense.category) || 0) + myShare(expense)));
-  byId("splitCategoryTotals").innerHTML = [...byCategory.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .map(([category, total]) => `<span class="split-chip">${escapeHtml(category)} · ${money(total)}</span>`)
-    .join("");
+  byId("splitCategoryTotals").innerHTML = byCategory.size
+    ? [...byCategory.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([category, total]) => `<span class="split-chip">${escapeHtml(category)} · ${money(total)}</span>`)
+      .join("")
+    : `<p class="split-empty">No spending this month yet.</p>`;
 
   // Expense list
   const friendName = (id) =>

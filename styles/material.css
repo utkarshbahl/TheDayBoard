@@ -1953,16 +1953,16 @@ dialog[open],.admin-modal:not([hidden]),.cmdk-modal:not([hidden]){animation:dayb
    rows, and real content replacing or appending clears it automatically.
    aria-busy cards (home/bus/mess/laundry) show skeleton bars over their
    placeholder text until data lands. Central tokens only. */
-[data-skeleton]:empty{display:block;position:relative;overflow:hidden;min-height:calc(var(--skeleton-rows)*(var(--skeleton-row-h) + var(--skeleton-gap)) - var(--skeleton-gap))}
+[data-skeleton]:empty{position:relative;overflow:hidden;min-height:calc(var(--skeleton-rows)*(var(--skeleton-row-h) + var(--skeleton-gap)) - var(--skeleton-gap))}
 [data-skeleton]:empty::before{content:"";position:absolute;top:0;left:0;width:100%;height:var(--skeleton-row-h);border-radius:var(--radius);background:color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear));box-shadow:0 calc(var(--skeleton-row-h) + var(--skeleton-gap)) 0 color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear)),0 calc(2*(var(--skeleton-row-h) + var(--skeleton-gap))) 0 color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear)),0 calc(3*(var(--skeleton-row-h) + var(--skeleton-gap))) 0 color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear)),0 calc(4*(var(--skeleton-row-h) + var(--skeleton-gap))) 0 color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear))}
 table:has(>tbody[data-skeleton]:empty){display:block}
 table:has(>tbody[data-skeleton]:empty)>thead{display:table;width:100%}
 [data-skeleton="cards"]:empty{--skeleton-row-h:var(--card-min-height);--skeleton-rows:3}
 [data-skeleton="lines"]:empty{--skeleton-row-h:var(--skeleton-line-h);--skeleton-rows:3}
-[data-skeleton="line"]:empty{--skeleton-row-h:var(--skeleton-line-h);--skeleton-rows:1;max-width:var(--skeleton-line-w)}
+[data-skeleton="line"]:empty{display:block;--skeleton-row-h:var(--skeleton-line-h);--skeleton-rows:1;max-width:var(--skeleton-line-w)}
 [data-skeleton][hidden]:empty{display:none}
 [data-skeleton]:empty::after,[aria-busy="true"] :is(h2,strong,p,.dashboard-detail):not([class*="kicker"]):not([class*="label"]):not(.visually-hidden)::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--brand-clear) 30%,color-mix(in srgb,var(--paper) 30%,var(--brand-clear)) 50%,var(--brand-clear) 70%);transform:translateX(-120%);animation:dayboard-shimmer var(--skeleton-duration) var(--ease-in-out) infinite}
-[aria-busy="true"] :is(h2,strong,p,.dashboard-detail):not([class*="kicker"]):not([class*="label"]):not(.visually-hidden){position:relative;overflow:hidden;border-radius:var(--radius);color:transparent!important;background:color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear));min-height:1em}
+[aria-busy="true"] :is(h2,strong,p,.dashboard-detail):not([class*="kicker"]):not([class*="label"]):not(.visually-hidden){position:relative;overflow:hidden;border-radius:var(--radius);color:transparent!important;background:color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear));min-height:1em;max-width:var(--skeleton-line-w)}
 html[data-motion="off"] [data-skeleton]:empty::after,html[data-motion="off"] [aria-busy="true"] :is(h2,strong,p,.dashboard-detail)::after{animation:none}
 @media(prefers-reduced-motion:reduce){[data-skeleton]:empty::after,[aria-busy="true"] :is(h2,strong,p,.dashboard-detail)::after{animation:none}}
 [aria-busy="true"]{cursor:progress}
@@ -2397,7 +2397,7 @@ html[data-motion="off"] .tr-odo-digit,html[data-motion="off"] .dayboard-message-
 
 /* Empty containers never render as blank bars (v773, sitewide) */
 [hidden]{display:none!important}
-.listen-card:empty,.listen-live:empty,section:empty,.card:empty,.panel:empty{display:none}
+.listen-card:empty:not([data-skeleton]),.listen-live:empty:not([data-skeleton]),section:empty:not([data-skeleton]),.card:empty:not([data-skeleton]),.panel:empty:not([data-skeleton]){display:none}
 
 /* Mobile fluid layout v776 (central tokens, all pages, small phones) */
 @media(max-width:900px){

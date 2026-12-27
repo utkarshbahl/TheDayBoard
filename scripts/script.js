@@ -92,9 +92,10 @@ function markUnavailable() {
   latestReadyToken = null;
   syncShareButton();
   console.warn("Laundry status is unavailable or invalid.");
-  rangeText.textContent = "temporarily unavailable";
-  updatedTime.textContent = "unavailable";
-  tokenCard.setAttribute("aria-busy", "false");
+  if (readyNumber) readyNumber.textContent = "\u2014";
+  if (rangeText) rangeText.textContent = "temporarily unavailable";
+  if (updatedTime) updatedTime.textContent = "unavailable";
+  tokenCard?.setAttribute("aria-busy", "false");
 }
 
 async function initLaundryLive() {
@@ -109,9 +110,14 @@ async function initLaundryLive() {
     markUnavailable();
     return;
   }
+  // A hung connection must not leave the token skeleton up forever.
+  const snapshotWait = window.setTimeout(() => {
+    if (latestReadyToken === null) markUnavailable();
+  }, TIMEOUTS.homeLaundryWaitMs);
   onSnapshot(
   statusRef,
   (snapshot) => {
+    window.clearTimeout(snapshotWait);
     const readyThrough = Number(snapshot.data()?.readyThrough);
     if (
       !snapshot.exists() ||
@@ -126,19 +132,20 @@ async function initLaundryLive() {
     latestReadyToken = readyThrough;
     latestUpdatedAt = snapshot.updateTime?.toDate() ?? new Date();
     syncShareButton();
-    readyNumber.textContent = token;
-    rangeText.textContent = `${token} or lower`;
-    updatedTime.textContent = formatUpdatedTime(latestUpdatedAt);
-    dashboardToken.textContent = token;
-    tokenCard.setAttribute("aria-busy", "false");
+    if (readyNumber) readyNumber.textContent = token;
+    if (rangeText) rangeText.textContent = `${token} or lower`;
+    if (updatedTime) updatedTime.textContent = formatUpdatedTime(latestUpdatedAt);
+    if (dashboardToken) dashboardToken.textContent = token;
+    tokenCard?.setAttribute("aria-busy", "false");
   },
   (error) => {
     latestReadyToken = null;
     syncShareButton();
     console.warn("Laundry status could not be loaded.", error.message);
-    rangeText.textContent = "temporarily unavailable";
-    updatedTime.textContent = "unavailable";
-    tokenCard.setAttribute("aria-busy", "false");
+    if (readyNumber) readyNumber.textContent = "\u2014";
+    if (rangeText) rangeText.textContent = "temporarily unavailable";
+    if (updatedTime) updatedTime.textContent = "unavailable";
+    tokenCard?.setAttribute("aria-busy", "false");
   },
   );
 }
