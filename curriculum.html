@@ -2,11 +2,11 @@
 <html lang="en">
 <head><script>/* pre-paint theme (mirrors THEME in scripts/config.js): saved choice, else cached Admin default, else central default dusk — never light-then-flip */try{var s=localStorage.getItem("lnmiit-theme"),c=null;try{c=JSON.parse(localStorage.getItem("dayboard-site-settings-v1")||"null")}catch(e){}var t=(localStorage.getItem("dayboard-theme-enabled")==="false"||(c&&c.theme_enabled==="false"))?"light":(s==="dusk"||s==="light"?s:(c&&(c.default_theme==="dusk"||c.default_theme==="light")?c.default_theme:"dusk"));document.documentElement.dataset.theme=t;document.documentElement.style.backgroundColor=t==="dusk"?"#111316":"#f5f8fa";document.documentElement.style.colorScheme=t==="dusk"?"dark":"light"}catch(e){document.documentElement.dataset.theme="dusk";document.documentElement.style.backgroundColor="#111316";document.documentElement.style.colorScheme="dark"}</script><style>html{background:#111316;color-scheme:dark}html[data-theme="light"]{background:#f5f8fa;color-scheme:light}</style>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261226-fix822"><link rel="icon" href="assets/thedayboard-logo-square.svg?v=20261226-fix822" type="image/svg+xml"><link rel="icon" href="https://www.thedayboard.me/api/app-icon?size=192&amp;v=20261225-revert732" type="image/png" sizes="192x192"><link rel="apple-touch-icon" sizes="180x180" href="https://www.thedayboard.me/api/app-icon?size=180&amp;v=20261225-revert732">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261226-fix823"><link rel="icon" href="assets/thedayboard-logo-square.svg?v=20261226-fix823" type="image/svg+xml"><link rel="icon" href="https://www.thedayboard.me/api/app-icon?size=192&amp;v=20261225-revert732" type="image/png" sizes="192x192"><link rel="apple-touch-icon" sizes="180x180" href="https://www.thedayboard.me/api/app-icon?size=180&amp;v=20261225-revert732">
   <title>Academics | TheDayBoard</title>
   <meta name="description" content="Semester-wise B.Tech curriculum for students.">
   <link rel="canonical" href="https://www.thedayboard.me/curriculum"><meta property="og:locale" content="en_IN"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="Academics | TheDayBoard"><meta property="og:description" content="Semester-wise B.Tech curriculum for students."><meta property="og:url" content="https://www.thedayboard.me/curriculum"><meta property="og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261225-revert732"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="TheDayBoard logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Academics | TheDayBoard"><meta name="twitter:description" content="Semester-wise B.Tech curriculum for students."><meta name="twitter:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261225-revert732"><meta name="twitter:image:alt" content="TheDayBoard logo">
-  <script src="scripts/site-shell.js?v=20261226-fix822" data-shell="head"></script>
+  <script src="scripts/site-shell.js?v=20261226-fix823" data-shell="head"></script>
   
   
   
@@ -14,12 +14,12 @@
   
   
 
-  <link rel="stylesheet" href="styles/offline-prompt.css?v=20261226-fix822">
-  <link rel="stylesheet" href="styles/academic-view.css?v=20261226-fix822">
-<script defer src="scripts/offline-prompt.js?v=20261226-fix822"></script>  
+  <link rel="stylesheet" href="styles/offline-prompt.css?v=20261226-fix823">
+  <link rel="stylesheet" href="styles/academic-view.css?v=20261226-fix823">
+<script defer src="scripts/offline-prompt.js?v=20261226-fix823"></script>  
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Academics | TheDayBoard", "description": "Semester-wise B.Tech curriculum for students.", "url": "https://www.thedayboard.me/curriculum", "isPartOf": {"@type": "WebSite", "name": "TheDayBoard", "url": "https://www.thedayboard.me/"}, "inLanguage": "en-IN"}</script></head>
-<body><script src="scripts/site-shell.js?v=20261226-fix822" data-shell="loader"></script><main>
-    <script src="scripts/site-shell.js?v=20261226-fix822" data-shell="nav"></script>
+<body><script src="scripts/site-shell.js?v=20261226-fix823" data-shell="loader"></script><main>
+    <script src="scripts/site-shell.js?v=20261226-fix823" data-shell="nav"></script>
 
     <section class="curriculum-page wrap">
       <header class="curriculum-heading"><p class="section-kicker">B.TECH & INTEGRATED PROGRAMS</p><h1>Academic help</h1><p>Explore semester-wise curricula and calculate SGPA or CGPA.</p></header>
@@ -30,8 +30,8 @@
         <button id="gradeTrackerTab" class="academic-view-tab" type="button" role="tab" aria-selected="false" aria-controls="gradeTrackerView">Grade tracker</button>
       </div>
       <section id="curriculumView" class="academic-view-panel" role="tabpanel" aria-labelledby="curriculumTab">
-        <div class="curriculum-controls" aria-label="Curriculum filters"><div id="branchTabs" class="branch-tabs" role="tablist" aria-label="Degree programs"></div><div id="semesterTabs" class="semester-tabs" aria-label="Semesters"></div></div>
-        <section class="course-panel" aria-live="polite"><div class="course-panel-heading"><div><p id="courseBranch" class="section-kicker"></p><h2 id="courseSemester"></h2></div><p id="courseCredits" class="credit-total"></p></div><div class="course-table-wrap"><table class="course-table"><thead><tr><th>Code</th><th>Course</th><th>Credits</th></tr></thead><tbody id="courseRows"></tbody></table></div><p id="courseNote" class="course-note"></p></section>
+        <div class="curriculum-controls" aria-label="Curriculum filters"><div id="branchTabs" class="branch-tabs" role="tablist" aria-label="Degree programs" data-skeleton="line"></div><div id="semesterTabs" class="semester-tabs" aria-label="Semesters" data-skeleton="line"></div></div>
+        <section class="course-panel" aria-live="polite"><div class="course-panel-heading"><div><p id="courseBranch" class="section-kicker" data-skeleton="line"></p><h2 id="courseSemester" data-skeleton="line"></h2></div><p id="courseCredits" class="credit-total" data-skeleton="line"></p></div><div class="course-table-wrap"><table class="course-table"><thead><tr><th>Code</th><th>Course</th><th>Credits</th></tr></thead><tbody id="courseRows" data-skeleton="rows"></tbody></table></div><p id="courseNote" class="course-note"></p></section>
         <div class="curriculum-compare">
           <button id="compareCurriculumButton" class="curriculum-compare-toggle" type="button" aria-expanded="false" aria-controls="curriculumComparePanel">Compare branches and semesters</button>
           <div id="curriculumComparePanel" class="curriculum-compare-panel" role="region" aria-labelledby="curriculumCompareTitle" hidden>
@@ -44,7 +44,7 @@
           </div>
         </div>
       </section>
-      <section id="sgpaView" class="academic-view-panel academic-help" role="tabpanel" aria-labelledby="sgpaTab" hidden><div class="academic-help-heading"><div><p class="section-kicker">ACADEMIC HELP</p><h2 id="academicHelpTitle">Calculate your SGPA</h2></div><p>Pick a grade for each course. Credits are filled from the selected curriculum.</p></div><div class="grade-scale" aria-label="Grade point scale"><span>A <b>10</b></span><span>AB <b>9</b></span><span>B <b>8</b></span><span>BC <b>7</b></span><span>C <b>6</b></span><span>CD <b>5</b></span><span>D <b>4</b></span><span>F <b>0</b></span></div><div id="sgpaRows" class="sgpa-rows"></div><div class="sgpa-result"><div><span>SGPA</span><strong id="sgpaValue">0.00</strong></div><p id="sgpaSummary">Select grades to see your weighted average.</p></div></section>
+      <section id="sgpaView" class="academic-view-panel academic-help" role="tabpanel" aria-labelledby="sgpaTab" hidden><div class="academic-help-heading"><div><p class="section-kicker">ACADEMIC HELP</p><h2 id="academicHelpTitle">Calculate your SGPA</h2></div><p>Pick a grade for each course. Credits are filled from the selected curriculum.</p></div><div class="grade-scale" aria-label="Grade point scale"><span>A <b>10</b></span><span>AB <b>9</b></span><span>B <b>8</b></span><span>BC <b>7</b></span><span>C <b>6</b></span><span>CD <b>5</b></span><span>D <b>4</b></span><span>F <b>0</b></span></div><div id="sgpaRows" class="sgpa-rows" data-skeleton="rows"></div><div class="sgpa-result"><div><span>SGPA</span><strong id="sgpaValue">0.00</strong></div><p id="sgpaSummary">Select grades to see your weighted average.</p></div></section>
       <section id="cgpaView" class="academic-view-panel academic-help" role="tabpanel" aria-labelledby="cgpaTab" hidden><div class="academic-help-heading"><div><p class="section-kicker">CUMULATIVE GPA</p><h2>Calculate your CGPA</h2></div><label class="cgpa-branch-label">Branch<select id="cgpaBranch"></select></label></div><p class="cgpa-instructions">Enter grades course by course, or enter a semester SGPA directly. Your choices are saved on this device for each branch.</p><div class="grade-scale" aria-label="Grade point scale"><span>A <b>10</b></span><span>AB <b>9</b></span><span>B <b>8</b></span><span>BC <b>7</b></span><span>C <b>6</b></span><span>CD <b>5</b></span><span>D <b>4</b></span><span>F <b>0</b></span></div><div id="cgpaSemesters" class="cgpa-semesters"></div><div class="sgpa-result"><div><span>CGPA</span><strong id="cgpaValue">0.00</strong></div><p id="cgpaSummary">Enter course grades or a semester SGPA to calculate your cumulative GPA.</p></div><button id="cgpaClear" class="cgpa-clear" type="button">Clear saved grades for this branch</button></section>
       <section id="gradeTrackerView" class="academic-view-panel grade-tracker-panel" role="tabpanel" aria-labelledby="gradeTrackerTab" hidden>
         <div class="grade-tracker-heading"><p class="section-kicker">COMMUNITY REPORTS</p><h2>Reported grade cutoffs</h2><p>Minimum reported marks for each grade, updated live as new reports are added.</p></div>
@@ -70,13 +70,13 @@
     </section>
   </main>
   <footer class="wrap site-footer-update" data-site-footer></footer>
-  <script type="module" src="scripts/nav.js?v=20261226-fix822"></script>
-  <script type="module" src="scripts/academic-view.js?v=20261226-fix822"></script>
-  <script type="module" src="scripts/grade-tracker.js?v=20261226-fix822"></script>
-  <script type="module" src="scripts/curriculum.js?v=20261226-fix822"></script>
-  <script type="module" src="scripts/curriculum-compare.js?v=20261226-fix822"></script>
+  <script type="module" src="scripts/nav.js?v=20261226-fix823"></script>
+  <script type="module" src="scripts/academic-view.js?v=20261226-fix823"></script>
+  <script type="module" src="scripts/grade-tracker.js?v=20261226-fix823"></script>
+  <script type="module" src="scripts/curriculum.js?v=20261226-fix823"></script>
+  <script type="module" src="scripts/curriculum-compare.js?v=20261226-fix823"></script>
   <script type="module" src="scripts/sgpa.js"></script>
-  <script type="module" src="scripts/cgpa.js?v=20261226-fix822"></script>
+  <script type="module" src="scripts/cgpa.js?v=20261226-fix823"></script>
 
 </body>
 </html>

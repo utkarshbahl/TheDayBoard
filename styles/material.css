@@ -1948,7 +1948,23 @@ button:active,summary:active,[role="button"]:active{transform:scale(var(--tap-sc
 dialog[open],.admin-modal:not([hidden]),.cmdk-modal:not([hidden]){animation:dayboard-pop-in var(--motion-base) var(--ease-out) both}
 /* Skeleton feel while live data loads: pulse opacity, zero layout shift */
 @keyframes dayboard-skeleton{50%{opacity:var(--skeleton-opacity)}}
-[aria-busy="true"] .dashboard-card strong,[aria-busy="true"] .dashboard-card .dashboard-detail{animation:dayboard-skeleton var(--skeleton-duration) var(--ease-in-out) infinite}
+/* Sitewide skeleton loading: tag any async container data-skeleton
+   (rows|cards|lines|line); while it is empty it shows shimmer placeholder
+   rows, and real content replacing or appending clears it automatically.
+   aria-busy cards (home/bus/mess/laundry) show skeleton bars over their
+   placeholder text until data lands. Central tokens only. */
+[data-skeleton]:empty{display:block;position:relative;overflow:hidden;min-height:calc(var(--skeleton-rows)*(var(--skeleton-row-h) + var(--skeleton-gap)) - var(--skeleton-gap))}
+[data-skeleton]:empty::before{content:"";position:absolute;top:0;left:0;width:100%;height:var(--skeleton-row-h);border-radius:var(--radius);background:color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear));box-shadow:0 calc(var(--skeleton-row-h) + var(--skeleton-gap)) 0 color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear)),0 calc(2*(var(--skeleton-row-h) + var(--skeleton-gap))) 0 color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear)),0 calc(3*(var(--skeleton-row-h) + var(--skeleton-gap))) 0 color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear)),0 calc(4*(var(--skeleton-row-h) + var(--skeleton-gap))) 0 color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear))}
+table:has(>tbody[data-skeleton]:empty){display:block}
+table:has(>tbody[data-skeleton]:empty)>thead{display:table;width:100%}
+[data-skeleton="cards"]:empty{--skeleton-row-h:var(--card-min-height);--skeleton-rows:3}
+[data-skeleton="lines"]:empty{--skeleton-row-h:var(--skeleton-line-h);--skeleton-rows:3}
+[data-skeleton="line"]:empty{--skeleton-row-h:var(--skeleton-line-h);--skeleton-rows:1;max-width:var(--skeleton-line-w)}
+[data-skeleton][hidden]:empty{display:none}
+[data-skeleton]:empty::after,[aria-busy="true"] :is(h2,strong,p,.dashboard-detail):not([class*="kicker"]):not([class*="label"]):not(.visually-hidden)::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--brand-clear) 30%,color-mix(in srgb,var(--paper) 30%,var(--brand-clear)) 50%,var(--brand-clear) 70%);transform:translateX(-120%);animation:dayboard-shimmer var(--skeleton-duration) var(--ease-in-out) infinite}
+[aria-busy="true"] :is(h2,strong,p,.dashboard-detail):not([class*="kicker"]):not([class*="label"]):not(.visually-hidden){position:relative;overflow:hidden;border-radius:var(--radius);color:transparent!important;background:color-mix(in srgb,var(--brand-sky) 20%,var(--brand-clear));min-height:1em}
+html[data-motion="off"] [data-skeleton]:empty::after,html[data-motion="off"] [aria-busy="true"] :is(h2,strong,p,.dashboard-detail)::after{animation:none}
+@media(prefers-reduced-motion:reduce){[data-skeleton]:empty::after,[aria-busy="true"] :is(h2,strong,p,.dashboard-detail)::after{animation:none}}
 [aria-busy="true"]{cursor:progress}
 /* Glow must never be clipped: content-visibility/contain paint containment
    cuts child box-shadows flush at the container edge (bottom-row cards lost
