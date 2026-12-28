@@ -97,25 +97,36 @@ function sanitiseStatement(raw) {
   });
   return { html: html.trim(), limits };
 }
-async function statement(request, response, contestId, index) {
-  for (const base of EXTERNAL_URLS.codeforcesProblemMirrors) {
-    try {
-      const upstream = await fetch(`${base}${contestId}/${encodeURIComponent(index)}`, {
-        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36", Accept: "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9" },
-        signal: AbortSignal.timeout(TIMEOUTS.leetcodeUpstreamMs),
-      });
-      if (!upstream.ok) continue;
-      const raw = extractStatement(await upstream.text());
-      if (!raw) continue;
-      const { html, limits } = sanitiseStatement(raw);
-      if (!html || html.length < 40) continue;
-      response.setHeader("Cache-Control", `s-maxage=${LIMITS.leetcodeCacheSeconds}, stale-while-revalidate=${LIMITS.leetcodeStaleSeconds}`);
-      return response.status(200).json({ contestId: Number(contestId), index, limits, html });
-    } catch { /* try next mirror */ }
-  }
-  return response.status(502).json({ error: "unavailable" });
+async function fetchStatement(url, timeoutMs, extraHeaders = {}) {
+  const upstream = await fetch(url, {
+    headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36", Accept: "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9", ...extraHeaders },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!upstream.ok) throw new Error("upstream");
+  const raw = extractStatement(await upstream.text());
+  if (!raw) throw new Error("no statement");
+  const { html, limits } = sanitiseStatement(raw);
+  if (!html || html.length < 40) throw new Error("empty statement");
+  return { html, limits };
 }
-
+async function statement(request, response, contestId, index) {
+  const path = `${contestId}/${encodeURIComponent(index)}`;
+  // Mirrors in parallel, first real statement wins: Codeforces
+  // 403s some hosts, so sequential tries made opens hang.
+  const attempts = EXTERNAL_URLS.codeforcesProblemMirrors.map((base) =>
+    fetchStatement(`${base}${path}`, CODING.problems.mirrorTimeoutMs));
+  attempts.push(fetchStatement(
+    `${EXTERNAL_URLS.codeforcesProblemReader}${EXTERNAL_URLS.codeforcesProblem}${path}`,
+    CODING.problems.readerTimeoutMs,
+    { "X-Respond-With": "html", "X-Target-Selector": ".problem-statement" }));
+  try {
+    const { html, limits } = await Promise.any(attempts);
+    response.setHeader("Cache-Control", `s-maxage=${CODING.problems.statementCacheSeconds}, stale-while-revalidate=${CODING.problems.statementStaleSeconds}`);
+    return response.status(200).json({ contestId: Number(contestId), index, limits, html });
+  } catch {
+    return response.status(502).json({ error: "unavailable" });
+  }
+}
 export default async function handler(request, response) {
   if (request.method !== "GET") { response.setHeader("Allow", "GET"); return response.status(405).json({ error: "Method not allowed" }); }
   if (!checkRateLimit(request, response, "codeforcesProblems")) return;

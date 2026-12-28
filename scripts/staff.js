@@ -1,11 +1,11 @@
 import { TABLES, STORAGE_KEYS, ROLES } from "./config.js";
 import { supabase } from "./supabase.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix846";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix846";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-fix846";
-import "./brand.js?v=20261226-fix846";
-import "./ui-polish.js?v=20261226-fix846";
-import "./traffic.js?v=20261226-fix846";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix847";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix847";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-fix847";
+import "./brand.js?v=20261226-fix847";
+import "./ui-polish.js?v=20261226-fix847";
+import "./traffic.js?v=20261226-fix847";
 
 const byId = (id) => document.getElementById(id);
 void loadSiteCustomisation(supabase);
