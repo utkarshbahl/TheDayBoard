@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { CODING, EXTERNAL_URLS, RPCS, STORAGE_KEYS, TABLES, SITE_SETTING_KEYS, TIMEOUTS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix849";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix849";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix850";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix850";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
@@ -311,7 +311,7 @@ function renderCompare() {
 compareButton?.addEventListener("click", () => {
   compareOpen = !compareOpen;
   renderCompareOptions();
-  if (compareOpen) compareEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (compareOpen) compareEl.scrollIntoView({ behavior: "auto", block: "start" });
 });
 compareFirst?.addEventListener("change", renderCompare);
 compareSecond?.addEventListener("change", renderCompare);
@@ -338,7 +338,10 @@ let problemsEnabled = true;
 let problemsLoaded = false;
 let problemsOffset = 0;
 let problemsTotal = 0;
-let problemsInFlight = null;
+let problemsAbort = null;
+let problemsSeq = 0;
+const problemsCache = new Map();
+const problemCodeDrafts = new Map();
 let showSolved = false;
 const problemsByCode = new Map();
 let viewerReturnFocus = null;
@@ -349,7 +352,7 @@ function ownHandle() {
 }
 function problemParams(offset) {
   const params = new URLSearchParams({
-    offset: String(offset), limit: String(CODING.problems.pageSize),
+    offset: String(offset), limit: String(document.querySelector("#codingProblemsPerPage")?.value || CODING.problems.pageSize),
     sort: document.querySelector("#codingProblemsSort").value || "ratingAsc",
     showSolved: String(showSolved),
   });
@@ -378,7 +381,8 @@ function renderProblems(data, append) {
       <button type="button" class="coding-problem-open" data-open-problem="${escapeHTML(code)}">${escapeHTML(problemLabels.open)}</button>
     </article>`;
   }).join("");
-  list.innerHTML = append ? list.innerHTML + html : (html || `<p class="coding-problems-empty">${escapeHTML(problemLabels.empty)}</p>`);
+  if (append) list.insertAdjacentHTML("beforeend", html);
+  else list.innerHTML = html || `<p class="coding-problems-empty">${escapeHTML(problemLabels.empty)}</p>`;
   problemsTotal = data.total;
   problemsOffset = data.offset + data.problems.length;
   const more = document.querySelector("#codingProblemsMore");
@@ -431,6 +435,12 @@ async function openProblemViewer(problem, trigger) {
   const original = document.querySelector("#codingProblemViewerOriginal");
   original.href = `${EXTERNAL_URLS.codeforcesProblem}${encodeURIComponent(problem.contestId)}/${encodeURIComponent(problem.index)}`;
   original.textContent = problemLabels.viewOriginal;
+  document.querySelector("#codingProblemCodeLabel").textContent = problemLabels.yourCode;
+  document.querySelector("#codingProblemCodeHint").textContent = problemLabels.codeHint;
+  document.querySelector("#codingProblemCopyCode").textContent = problemLabels.copyCode;
+  const codeBox = document.querySelector("#codingProblemCode");
+  codeBox.value = problemCodeDrafts.get(code) || "";
+  codeBox.oninput = () => problemCodeDrafts.set(code, codeBox.value);
   const submit = document.querySelector("#codingProblemViewerSubmit");
   submit.href = EXTERNAL_URLS.codeforcesSubmit;
   submit.textContent = problemLabels.submit;
@@ -454,18 +464,34 @@ async function openProblemViewer(problem, trigger) {
 }
 
 async function loadProblems(append = false) {
-  if (problemsInFlight) return problemsInFlight;
   const status = document.querySelector("#codingProblemsStatus");
-  if (!append) status.textContent = problemLabels.loading;
-  problemsInFlight = (async () => {
-    const response = await fetch(`${EXTERNAL_URLS.codeforcesProblemsApi}?${problemParams(append ? problemsOffset : 0)}`,
-      { signal: AbortSignal.timeout(CODING.problems.requestTimeoutMs) });
-    if (!response.ok) throw new Error("Unavailable");
-    renderProblems(await response.json(), append);
+  const params = problemParams(append ? problemsOffset : 0);
+  const key = params.toString();
+  const cached = problemsCache.get(key);
+  if (cached && Date.now() - cached.at < CODING.problems.clientCacheMs) {
+    renderProblems(cached.data, append);
     problemsLoaded = true;
-  })().catch(() => { status.textContent = problemLabels.failed; })
-    .finally(() => { problemsInFlight = null; });
-  return problemsInFlight;
+    return;
+  }
+  // A newer filter supersedes any slow request still in flight, so
+  // changing rating/tag never waits behind the previous load.
+  problemsAbort?.abort();
+  const controller = new AbortController();
+  problemsAbort = controller;
+  const seq = ++problemsSeq;
+  if (!append) status.textContent = problemLabels.loading;
+  try {
+    const response = await fetch(`${EXTERNAL_URLS.codeforcesProblemsApi}?${params}`,
+      { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(CODING.problems.requestTimeoutMs)]) });
+    if (!response.ok) throw new Error("Unavailable");
+    const data = await response.json();
+    problemsCache.set(key, { at: Date.now(), data });
+    if (seq !== problemsSeq) return;
+    renderProblems(data, append);
+    problemsLoaded = true;
+  } catch (error) {
+    if (seq === problemsSeq && error?.name !== "AbortError") status.textContent = problemLabels.failed;
+  }
 }
 function initProblems() {
   if (!problemsEl || !problemsButton) return;
@@ -482,6 +508,8 @@ function initProblems() {
     ["ratingAsc", problemLabels.sortRatingAsc], ["ratingDesc", problemLabels.sortRatingDesc],
     ["solved", problemLabels.sortSolved], ["name", problemLabels.sortName],
   ].map(([value, label]) => `<option value="${value}">${escapeHTML(label)}</option>`).join("");
+  document.querySelector("#codingProblemsPerPage").innerHTML = CODING.problems.pageSizes
+    .map((size) => `<option value="${size}"${size === CODING.problems.pageSize ? " selected" : ""}>${format(size)}</option>`).join("");
   problemsButton.textContent = problemLabels.button;
   problemsButton.addEventListener("click", () => {
     const open = problemsEl.hidden;
@@ -492,14 +520,14 @@ function initProblems() {
       void supabase.rpc(RPCS.recordCodingProblems).then(() => {}, () => {});
       void loadProblems();
     }
-    if (open) problemsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (open) problemsEl.scrollIntoView({ behavior: "auto", block: "start" });
   });
   let searchTimer = null;
   document.querySelector("#codingProblemsSearch").addEventListener("input", () => {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => void loadProblems(), TIMEOUTS.debounceMs);
   });
-  for (const id of ["#codingProblemsRating", "#codingProblemsTag", "#codingProblemsSort"]) {
+  for (const id of ["#codingProblemsRating", "#codingProblemsTag", "#codingProblemsSort", "#codingProblemsPerPage"]) {
     document.querySelector(id).addEventListener("change", () => void loadProblems());
   }
   const showSolvedButton = document.querySelector("#codingProblemsShowSolved");
@@ -509,6 +537,9 @@ function initProblems() {
     void loadProblems();
   });
   document.querySelector("#codingProblemsMore").addEventListener("click", () => void loadProblems(true));
+  document.querySelector("#codingProblemCopyCode").addEventListener("click", async (event) => {
+    try { await navigator.clipboard.writeText(document.querySelector("#codingProblemCode").value); event.currentTarget.textContent = problemLabels.copied; } catch {}
+  });
   document.querySelector("#codingProblemsList").addEventListener("click", (event) => {
     const trigger = event.target.closest("[data-open-problem]");
     if (trigger) void openProblemViewer(problemsByCode.get(trigger.dataset.openProblem), trigger);

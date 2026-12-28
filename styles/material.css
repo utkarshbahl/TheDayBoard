@@ -2644,3 +2644,23 @@ code,kbd,time,td,input[type="number"],.room-code,[class*="code"],[class*="token"
 .field-error{display:block;margin-top:var(--space-1);color:var(--error-ink);font-size:var(--text-sm);font-weight:var(--weight-bold);line-height:var(--leading-1-35)}
 .field-error::before{content:"! ";font-weight:var(--weight-extrabold)}
 [role="alert"],[data-tone="error"]{color:var(--error-ink)}
+
+/* v850: animations removed everywhere except Games and the loading
+   screen. Motion is forced off pre-paint; this makes every other
+   surface instant too (buttons, search, cards, menus, toasts). */
+html{scroll-behavior:auto!important}
+html body *:not(.games-page):not(.games-page *):not(.dayboard-loader):not(.dayboard-loader *),
+html body *:not(.games-page):not(.games-page *):not(.dayboard-loader):not(.dayboard-loader *)::before,
+html body *:not(.games-page):not(.games-page *):not(.dayboard-loader):not(.dayboard-loader *)::after{
+  animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;
+  transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}
+html body button:not(.games-page *):hover,html body button:not(.games-page *):active,
+html body a:not(.games-page *):hover,html body a:not(.games-page *):active,
+html body input:not(.games-page *):focus,html body select:not(.games-page *):focus,
+html body textarea:not(.games-page *):focus,
+html body main [class*="-card"]:not(.games-page *):hover,
+html body main [class*="-chip"]:not(.games-page *):hover{transform:none!important}
+@media(prefers-reduced-motion:no-preference){
+  html[data-motion="off"] .dayboard-loader-word span{animation:dayboard-letter-ripple var(--loader-letter-duration) var(--ease-in-out-kw) infinite;animation-delay:calc(var(--loader-letter-stagger) * var(--loader-letter-index,0) * -1);will-change:transform}}
+html body .games-page{--duration-88:88ms;--duration-150:150ms;--duration-160:160ms;--duration-176:176ms;--duration-220:220ms;--duration-240:240ms;--duration-250:250ms;--duration-264:264ms;--duration-350:350ms;--duration-352:352ms;--duration-440:440ms;--duration-528:528ms;--duration-550:550ms;--duration-616:616ms;--duration-704:704ms;--duration-792:792ms;--duration-800:800ms;--duration-850:850ms;--duration-880:880ms;--duration-1100:1100ms;--duration-1450:1450ms;--game-overlay-duration:280ms;--motion-fast:140ms;--motion-base:220ms;--motion-page:320ms;--transition-fast:.15s;--transition-base:.22s;--transition-slow:.32s}
+.field-error:empty{display:none}

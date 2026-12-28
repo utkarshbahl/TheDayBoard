@@ -103,16 +103,27 @@ check("monitoring migration exists",
     && !read("scripts/site-config.js").includes("/privacy")
     && !read("scripts/config.js").includes("privacy_terms_visible")
     && !read("scripts/admin-console.js").includes("privacyTermsVisible"));
-  check("animations restored: motion not forced off",
-    !read("scripts/site-shell.js").includes('root.dataset.motion = "off"'));
-  check("animations restored: Motion customisation back",
-    read("scripts/config.js").includes('id: "motion"')
-    && read("scripts/config.js").includes('motion: "full"'));
-  check("animations restored: no instant CSS block",
-    !read("styles/material.css").includes("animation-duration:0s!important"));
-  check("animations restored: smooth scrolling live",
-    ["scripts/messages.js","scripts/games.js","scripts/listen.js","scripts/admin-console.js"]
+  check("animations removed: motion forced off, no Motion setting",
+    read("scripts/site-shell.js").includes('root.dataset.motion = "off"')
+    && !read("scripts/config.js").includes('id: "motion"'));
+  check("animations removed except games and loader",
+    read("styles/material.css").includes(':not(.games-page):not(.games-page *):not(.dayboard-loader):not(.dayboard-loader *)')
+    && read("styles/material.css").includes('html[data-motion="off"] .dayboard-loader-word span{animation:dayboard-letter-ripple')
+    && read("styles/material.css").includes('html body .games-page{--duration-88:88ms;--duration-150:150ms'));
+  check("empty field error shows no red mark",
+    read("styles/material.css").includes('.field-error:empty{display:none}'));
+  check("instant CSS outside games/loader",
+    read("styles/material.css").includes("animation-duration:0s!important"));
+  check("smooth scrolling only in games",
+    read("scripts/games.js").includes('behavior: "smooth"')
+    && !["scripts/messages.js","scripts/listen.js","scripts/admin-console.js","scripts/coding-leaderboard.js"]
       .map(read).join("\n").includes('behavior: "smooth"'));
+  check("cf problems fast: caches, per-page choice, one-line rows",
+    read("api/codeforces-problems.js").includes("problemsetCache")
+    && read("api/codeforces-problems.js").includes("solvedCache")
+    && read("coding-leaderboard.html").includes('id="codingProblemsPerPage"')
+    && read("styles/coding-leaderboard.css").includes("name + tags on ONE line")
+    && read("coding-leaderboard.html").includes('id="codingProblemCode"'));
 }
 
 // 7. Asset version consistency: one fixNNN across pages + SW cache.

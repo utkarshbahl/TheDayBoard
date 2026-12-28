@@ -11,6 +11,57 @@ import { checkRateLimit } from "./_rate-limit.js";
 // what left KR01's solved count as a dash when the browser fired
 // user.info and user.status back to back).
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Warm-instance caches: filtering used to refetch the 2MB problemset
+// plus the handle's whole submission history on every change (3s+).
+// Now the set is fetched once, presorted once, and solved sets are
+// reused briefly, so filter changes answer from memory.
+let problemsetCache = null;
+const solvedCache = new Map();
+async function problemset() {
+  if (problemsetCache && Date.now() - problemsetCache.at < CODING.problems.problemsetCacheMs) return problemsetCache;
+  const set = await cf("problemset.problems");
+  const stats = new Map((set.problemStatistics || []).map((s) => [`${s.contestId}:${s.index}`, s.solvedCount || 0]));
+  const all = (set.problems || []).map((p) => ({
+    contestId: p.contestId, index: p.index, name: p.name,
+    rating: p.rating || null, tags: p.tags || [],
+    solvedCount: stats.get(`${p.contestId}:${p.index}`) || 0,
+    nameLower: p.name.toLowerCase(),
+    codeLower: `${p.contestId}${p.index}`.toLowerCase(),
+    tagsLower: (p.tags || []).map((tag) => tag.toLowerCase()),
+  }));
+  const byRating = (dir) => (a, b) =>
+    dir * ((a.rating ?? Number.MAX_SAFE_INTEGER) - (b.rating ?? Number.MAX_SAFE_INTEGER))
+    || b.solvedCount - a.solvedCount || a.name.localeCompare(b.name);
+  problemsetCache = {
+    at: Date.now(), all,
+    tags: [...new Set(all.flatMap((p) => p.tags))].sort(),
+    ratings: [...new Set(all.map((p) => p.rating).filter(Boolean))].sort((a, b) => a - b),
+    sorted: {
+      ratingAsc: [...all].sort(byRating(1)),
+      ratingDesc: [...all].sort(byRating(-1)),
+      solved: [...all].sort((a, b) => b.solvedCount - a.solvedCount || byRating(1)(a, b)),
+      name: [...all].sort((a, b) => a.name.localeCompare(b.name)),
+    },
+  };
+  return problemsetCache;
+}
+async function solvedFor(handle) {
+  const hit = solvedCache.get(handle.toLowerCase());
+  if (hit && Date.now() - hit.at < CODING.problems.solvedCacheMs) return hit.set;
+  const solved = new Set();
+  for (let from = 1; ; from += CODING.codeforcesStatusPageSize) {
+    const page = await cf(`user.status?handle=${encodeURIComponent(handle)}&from=${from}&count=${CODING.codeforcesStatusPageSize}`);
+    for (const item of page) {
+      if (item.verdict !== "OK") continue;
+      const p = item.problem || {};
+      solved.add(`${p.contestId ?? item.contestId ?? ""}:${p.index || ""}`);
+    }
+    if (page.length < CODING.codeforcesStatusPageSize) break;
+    await pause(CODING.codeforcesStatusGapMs);
+  }
+  solvedCache.set(handle.toLowerCase(), { at: Date.now(), set: solved });
+  return solved;
+}
 async function cf(path) {
   const upstream = await fetch(`${EXTERNAL_URLS.codeforcesApi}${path}`, {
     headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" },
@@ -241,53 +292,27 @@ export default async function handler(request, response) {
   const sort = ["ratingAsc", "ratingDesc", "solved", "name"].includes(q.sort) ? q.sort : "ratingAsc";
   const showSolved = q.showSolved === "true";
   const offset = Math.max(0, Number(q.offset) || 0);
-  const limit = Math.min(CODING.problems.pageSize, Math.max(1, Number(q.limit) || CODING.problems.pageSize));
+  const limit = Math.min(CODING.problems.maxPageSize, Math.max(1, Number(q.limit) || CODING.problems.pageSize));
   try {
-    const solved = new Set();
-    if (handle) {
-      for (let from = 1; ; from += CODING.codeforcesStatusPageSize) {
-        const page = await cf(`user.status?handle=${encodeURIComponent(handle)}&from=${from}&count=${CODING.codeforcesStatusPageSize}`);
-        for (const item of page) {
-          if (item.verdict !== "OK") continue;
-          const p = item.problem || {};
-          solved.add(`${p.contestId ?? item.contestId ?? ""}:${p.index || ""}`);
-        }
-        if (page.length < CODING.codeforcesStatusPageSize) break;
-        await pause(CODING.codeforcesStatusGapMs);
-      }
+    const solved = handle ? await solvedFor(handle) : new Set();
+    if (handle && !(problemsetCache && Date.now() - problemsetCache.at < CODING.problems.problemsetCacheMs))
       await pause(CODING.codeforcesStatusGapMs);
-    }
-    const set = await cf("problemset.problems");
-    const stats = new Map((set.problemStatistics || []).map((s) => [`${s.contestId}:${s.index}`, s.solvedCount || 0]));
-    const all = (set.problems || []).map((p) => ({
-      contestId: p.contestId, index: p.index, name: p.name,
-      rating: p.rating || null, tags: p.tags || [],
-      solvedCount: stats.get(`${p.contestId}:${p.index}`) || 0,
-      solved: solved.has(`${p.contestId}:${p.index}`),
-    }));
-    const tags = [...new Set(all.flatMap((p) => p.tags))].sort();
-    const ratings = [...new Set(all.map((p) => p.rating).filter(Boolean))].sort((a, b) => a - b);
-    let filtered = all.filter((p) =>
-      (showSolved || !p.solved)
-      && (!rating || p.rating === rating)
-      && (!tag || p.tags.some((t) => t.toLowerCase() === tag))
-      && (!search || p.name.toLowerCase().includes(search)
-        || `${p.contestId}${p.index}`.toLowerCase().includes(search)));
-    const byRating = (dir) => (a, b) =>
-      dir * ((a.rating ?? Number.MAX_SAFE_INTEGER) - (b.rating ?? Number.MAX_SAFE_INTEGER))
-      || b.solvedCount - a.solvedCount || a.name.localeCompare(b.name);
-    filtered.sort(sort === "ratingDesc" ? byRating(-1)
-      : sort === "solved" ? (a, b) => b.solvedCount - a.solvedCount || byRating(1)(a, b)
-      : sort === "name" ? (a, b) => a.name.localeCompare(b.name)
-      : byRating(1));
+    const { tags, ratings, sorted } = await problemset();
+    const filtered = sorted[sort].filter((p) => {
+      p.solved = solved.has(`${p.contestId}:${p.index}`);
+      return (showSolved || !p.solved)
+        && (!rating || p.rating === rating)
+        && (!tag || p.tagsLower.includes(tag))
+        && (!search || p.nameLower.includes(search) || p.codeLower.includes(search));
+    });
     response.setHeader("Cache-Control", `s-maxage=${LIMITS.leetcodeCacheSeconds}, stale-while-revalidate=${LIMITS.leetcodeStaleSeconds}`);
     return response.status(200).json({
       total: filtered.length, offset, limit, tags, ratings,
       solvedTotal: solved.size, handle: handle || null,
-      problems: filtered.slice(offset, offset + limit),
+      problems: filtered.slice(offset, offset + limit)
+        .map(({ nameLower, codeLower, tagsLower, ...problem }) => problem),
     });
   } catch {
-    console.error("statement unavailable", contestId, index, diagnostics.join("; "));
-    return response.status(502).json({ error: "unavailable", diagnostics });
+    return response.status(502).json({ error: "unavailable" });
   }
 }
