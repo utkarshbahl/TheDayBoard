@@ -11,12 +11,12 @@ export const SITE_CONFIG = {
   url: typeof window !== "undefined" ? window.location.origin : "",
   // Dome-and-bars logo: dark is primary (favicon/OG/PWA); light swaps
   // in automatically in light theme via scripts/site-shell.js.
-  logoDark: "assets/thedayboard-logo-square.svg?v=20261226-fix840",
-  logoLight: "assets/thedayboard-logo-light.svg?v=20261226-fix840",
-  logo: "assets/thedayboard-logo-square.svg?v=20261226-fix840",
-  icon: "assets/thedayboard-logo-square.svg?v=20261226-fix840",
-  footerLogo: "assets/thedayboard-logo-square.svg?v=20261226-fix840",
-  footerLogoLight: "assets/thedayboard-logo-light.svg?v=20261226-fix840",
+  logoDark: "assets/thedayboard-logo-square.svg?v=20261226-fix841",
+  logoLight: "assets/thedayboard-logo-light.svg?v=20261226-fix841",
+  logo: "assets/thedayboard-logo-square.svg?v=20261226-fix841",
+  icon: "assets/thedayboard-logo-square.svg?v=20261226-fix841",
+  footerLogo: "assets/thedayboard-logo-square.svg?v=20261226-fix841",
+  footerLogoLight: "assets/thedayboard-logo-light.svg?v=20261226-fix841",
   // PWA/home-screen PNG icon. The version query is load-bearing: the
   // unversioned URL was cached immutable for a year on phones, so a new
   // logo at the same URL never showed on fresh installs. Bump the
@@ -26,8 +26,6 @@ export const SITE_CONFIG = {
   appIconVersion: "20261225-revert732",
   // Rendered in the footer of every page, in this order.
   footerLinks: [
-    { label: "Privacy", href: "/privacy", legal: true },
-    { label: "Terms", href: "/terms", legal: true },
     { label: "Admin", href: "/admin", className: "admin-access" },
   ],
   socials: [

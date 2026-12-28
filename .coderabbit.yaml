@@ -32,7 +32,7 @@ reviews:
           the room are fine). No ratings. Never cap a displayed list at any
           number; pagination/load-more with a total is fine, and
           total/lifetime counts must never be deleted by cleanup code.
-        - Login required everywhere except Sign-in, About, Privacy, Terms.
+        - Login required everywhere except Sign-in and About.
           Sign-in is Google-only. Never ask for sign-in except on the
           sign-in page; signed-in nav shows the profile picture.
         - Single-label identity places show @username, never the display

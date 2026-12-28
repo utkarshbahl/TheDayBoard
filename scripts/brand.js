@@ -88,15 +88,8 @@ const applyDefaultTheme = (settings = {}) => {
   });
 };
 
-const applyLegalVisibility = (settings = {}) => {
-  const visible = settings[SITE_SETTING_KEYS.privacyTermsVisible] !== "false";
-  document.querySelectorAll("[data-legal-link]").forEach((link) => { link.hidden = !visible; });
-  if (!visible && /^\/(privacy|terms)(?:\.html)?\/?$/i.test(location.pathname)) location.replace("/");
-};
-
 const applySiteSettings = (settings) => {
   applySiteIdentity(settings);
-  applyLegalVisibility(settings);
   if (!document.body.classList.contains("admin-page")) {
     showAnnouncement(settings);
     showPageNotice(settings);

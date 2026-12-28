@@ -96,6 +96,12 @@ check("monitoring migration exists",
   check("no skeleton anywhere live", !live.includes("skeleton"));
   check("no cursor glow", !live.includes("cursor-glow"));
   check("no group chat UI", !live.includes("creategroupchat"));
+  check("privacy/terms removed completely",
+    !existsSync(new URL("../privacy.html", import.meta.url))
+    && !existsSync(new URL("../terms.html", import.meta.url))
+    && !read("scripts/site-config.js").includes("/privacy")
+    && !read("scripts/config.js").includes("privacy_terms_visible")
+    && !read("scripts/admin-console.js").includes("privacyTermsVisible"));
   check("animations restored: motion not forced off",
     !read("scripts/site-shell.js").includes('root.dataset.motion = "off"'));
   check("animations restored: Motion customisation back",
