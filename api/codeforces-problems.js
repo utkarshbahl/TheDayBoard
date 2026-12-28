@@ -97,13 +97,47 @@ function sanitiseStatement(raw) {
   });
   return { html: html.trim(), limits };
 }
+
+// Reader fallback may return markdown instead of HTML: convert the
+// statement part to the same safe markup the sheet styles.
+function escapeText(value) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function markdownStatement(text) {
+  if (!text.includes("Markdown Content:") && !/^#{1,3}\s/m.test(text)) return null;
+  let body = text.split("Markdown Content:").pop().trim();
+  const cut = body.search(/\n#{1,3}\s*(?:Problem|Statement)\b/i);
+  if (cut > 0) body = body.slice(cut);
+  if (body.length < 80 || /just a moment|cloudflare|attention required/i.test(body.slice(0, 400))) return null;
+  const html = [];
+  let inCode = false;
+  for (const line of body.split("\n")) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("```")) { html.push(inCode ? "</pre>" : "<pre>"); inCode = !inCode; continue; }
+    if (inCode) { html.push(`${escapeText(line)}\n`); continue; }
+    if (!trimmed) continue;
+    const heading = trimmed.match(/^#{1,4}\s+(.*)$/);
+    if (heading) { html.push(`<div class="section-title">${escapeText(heading[1])}</div>`); continue; }
+    const clean = escapeText(trimmed)
+      .replace(/!\[([^\]]*)\]\((https?:[^)\s]+)\)/g, '<img src="$2" alt="$1" loading="lazy">')
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+      .replace(/\$\$\$([\s\S]*?)\$\$\$/g, (_, tex) => `<span class="cf-math">${cleanTex(tex)}</span>`)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    html.push(`<p>${clean}</p>`);
+  }
+  if (inCode) html.push("</pre>");
+  const joined = html.join("");
+  return joined.length > 80 ? joined : null;
+}
+
 async function fetchStatement(url, timeoutMs, extraHeaders = {}) {
   const upstream = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36", Accept: "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9", ...extraHeaders },
     signal: AbortSignal.timeout(timeoutMs),
   });
-  if (!upstream.ok) throw new Error("upstream");
-  const raw = extractStatement(await upstream.text());
+  if (!upstream.ok) throw new Error(`http ${upstream.status}`);
+  const text = await upstream.text();
+  const raw = extractStatement(text) || markdownStatement(text);
   if (!raw) throw new Error("no statement");
   const { html, limits } = sanitiseStatement(raw);
   if (!html || html.length < 40) throw new Error("empty statement");
@@ -113,18 +147,28 @@ async function statement(request, response, contestId, index) {
   const path = `${contestId}/${encodeURIComponent(index)}`;
   // Mirrors in parallel, first real statement wins: Codeforces
   // 403s some hosts, so sequential tries made opens hang.
-  const attempts = EXTERNAL_URLS.codeforcesProblemMirrors.map((base) =>
-    fetchStatement(`${base}${path}`, CODING.problems.mirrorTimeoutMs));
-  attempts.push(fetchStatement(
-    `${EXTERNAL_URLS.codeforcesProblemReader}${EXTERNAL_URLS.codeforcesProblem}${path}`,
-    CODING.problems.readerTimeoutMs,
-    { "X-Respond-With": "html", "X-Target-Selector": ".problem-statement" }));
+  const sources = EXTERNAL_URLS.codeforcesProblemMirrors.map((base) => ({
+    host: new URL(base).host,
+    run: () => fetchStatement(`${base}${path}`, CODING.problems.mirrorTimeoutMs),
+  }));
+  sources.push({
+    host: new URL(EXTERNAL_URLS.codeforcesProblemReader).host,
+    run: () => fetchStatement(
+      `${EXTERNAL_URLS.codeforcesProblemReader}${EXTERNAL_URLS.codeforcesProblem}${path}`,
+      CODING.problems.readerTimeoutMs,
+      { "X-Respond-With": "html", "X-Target-Selector": ".problem-statement" }),
+  });
+  const diagnostics = [];
+  const attempts = sources.map(({ host, run }) => run().catch((error) => {
+    diagnostics.push(`${host}: ${error.message}`);
+    throw error;
+  }));
   try {
     const { html, limits } = await Promise.any(attempts);
     response.setHeader("Cache-Control", `s-maxage=${CODING.problems.statementCacheSeconds}, stale-while-revalidate=${CODING.problems.statementStaleSeconds}`);
     return response.status(200).json({ contestId: Number(contestId), index, limits, html });
   } catch {
-    return response.status(502).json({ error: "unavailable" });
+    return response.status(502).json({ error: "unavailable", diagnostics });
   }
 }
 export default async function handler(request, response) {
@@ -195,6 +239,6 @@ export default async function handler(request, response) {
       problems: filtered.slice(offset, offset + limit),
     });
   } catch {
-    return response.status(502).json({ error: "unavailable" });
+    return response.status(502).json({ error: "unavailable", diagnostics });
   }
 }
