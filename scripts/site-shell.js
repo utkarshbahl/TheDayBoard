@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261226-fix852" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix852" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix852" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix853" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix853" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix853" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -23,8 +23,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix852";
-  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix852"; // mirrors SITE_CONFIG.logoLight
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix853";
+  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix853"; // mirrors SITE_CONFIG.logoLight
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -78,7 +78,7 @@
     // scripts/config.js; keep in sync) so choices never flash.
     try {
       const c = JSON.parse(localStorage.getItem("thedayboard-site-customisation-v1") || "null");
-      const allowed = { accent:["default","blue","sky","mono"], glass:["clear","balanced","solid"], glassstyle:["default","prism","dome","crystal","frost"], blur:["light","default","heavy"], borders:["soft","default","strong"], contrast:["soft","default","high"], glow:["off","soft","default","strong"], wallpaperdim:["none","soft","strong"], corners:["less","soft","round"], buttons:["pill","rounded"], width:["narrow","default","wide"], spacing:["compact","default","comfy"], text:["compact","default","large"], navcase:["caps","normal"], docklabels:["show","hide"] };
+      const allowed = { accent:["default","blue","sky","mono"], glass:["clear","balanced","solid"], glassstyle:["default","prism","dome","crystal","frost"], liquidchrome:["on","off"], blur:["light","default","heavy"], borders:["soft","default","strong"], contrast:["soft","default","high"], glow:["off","soft","default","strong"], wallpaperdim:["none","soft","strong"], corners:["less","soft","round"], buttons:["pill","rounded"], width:["narrow","default","wide"], spacing:["compact","default","comfy"], text:["compact","default","large"], navcase:["caps","normal"], docklabels:["show","hide"] };
       if (c && typeof c === "object") for (const k of Object.keys(allowed)) if (allowed[k].includes(c[k])) root.dataset[k] = c[k];
     } catch {}
     // Animations removed sitewide (games + loading screen kept):
@@ -158,7 +158,7 @@
         jamPreload =
           `<link rel="preconnect" href="https://www.youtube.com">` +
           `<link rel="preconnect" href="https://i.ytimg.com">` +
-          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix852">` +
+          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix853">` +
           `<script async src="https://www.youtube.com/iframe_api"><\/script>`;
       }
     } catch {}
@@ -189,12 +189,12 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix852">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix852">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix852">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix852">` +
-        `<script defer src="scripts/animations.js?v=20261226-fix852"><\/script>` +
-        `<script type="module" src="scripts/error-monitor.js?v=20261226-fix852"><\/script>` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix853">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix853">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix853">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix853">` +
+        `<script defer src="scripts/animations.js?v=20261226-fix853"><\/script>` +
+        `<script type="module" src="scripts/error-monitor.js?v=20261226-fix853"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();

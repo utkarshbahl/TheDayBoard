@@ -23,6 +23,8 @@
     "database/migrations/",
     "manifest.webmanifest",
     "scripts/check-ui-rules.mjs",
+    "scripts/vendor/",
+    "styles/vendor/",
     ".github/"
   ],
   "classicPaths": [

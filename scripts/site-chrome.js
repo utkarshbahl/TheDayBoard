@@ -87,3 +87,14 @@ const updateLiveTime = () => {
 
 updateLiveTime();
 window.setInterval(updateLiveTime, TIMEOUTS.clockTickMs);
+
+// Liquid glass chrome loads at idle; first paint stays instant and
+// any failure leaves the normal frosted glass in place.
+let liquidChromeRequested = false;
+const loadLiquidChrome = () => {
+  if (liquidChromeRequested) return;
+  liquidChromeRequested = true;
+  void import("./liquid-chrome.js?v=20261226-fix853").catch(() => {});
+};
+if ("requestIdleCallback" in window) requestIdleCallback(loadLiquidChrome, { timeout: TIMEOUTS.idleTimeoutMs });
+setTimeout(loadLiquidChrome, TIMEOUTS.idleTimeoutMs);
