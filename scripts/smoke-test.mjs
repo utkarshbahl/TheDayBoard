@@ -170,6 +170,13 @@ check("monitoring migration exists",
     && js.includes("compareOpen") && read("scripts/config.js").includes('hide: "Hide compare"'));
   check("exact CF profile solved parse", read("api/codeforces-stats.js").includes("solved for all time")
     && read("scripts/config.js").includes("nt.rbtree.workers.dev/profile/"));
+  check("problem opens in-site themed viewer", html.includes('id="codingProblemViewer"')
+    && js.includes("openProblemViewer") && js.includes("data-open-problem")
+    && !js.includes('class="coding-problem-open" href='));
+  check("statement sanitised server-side", read("api/codeforces-problems.js").includes("sanitiseStatement")
+    && read("api/codeforces-problems.js").includes("codeforcesProblemMirrors"));
+  check("show solved site pill switch", html.includes('role="switch"')
+    && read("styles/coding-leaderboard.css").includes(".coding-problems-check[aria-checked=\"true\"] .coding-problems-switch{background:var(--brand-blue)"));
 }
 
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");

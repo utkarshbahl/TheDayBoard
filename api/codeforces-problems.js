@@ -2,7 +2,10 @@ import { CODING, EXTERNAL_URLS, LIMITS, TIMEOUTS } from "../scripts/config.js";
 import { checkRateLimit } from "./_rate-limit.js";
 
 // Codeforces problem browser. The public API has no problem
-// statements/descriptions, so each row links to the full problem.
+// statements, so statement mode (?contestId=&index=) reads the
+// problem page server-side (primary + mirrors), sanitises it, and
+// the Coding page renders it in the site theme — problems open
+// inside TheDayBoard, not on Codeforces.
 // Server-side filtering keeps the 2MB+ problemset off phones and
 // lets us space Codeforces calls (their ~1 request / 2s limit is
 // what left KR01's solved count as a dash when the browser fired
@@ -18,12 +21,115 @@ async function cf(path) {
   if (data.status !== "OK") throw new Error("upstream");
   return data.result;
 }
+
+// --- Statement mode: extract + sanitise .problem-statement ---
+function extractStatement(html) {
+  const start = html.search(/<div[^>]*class="[^"]*problem-statement[^"]*"[^>]*>/i);
+  if (start < 0) return null;
+  const tagRe = /<\/?div\b[^>]*>/gi;
+  tagRe.lastIndex = start;
+  let depth = 0, match;
+  while ((match = tagRe.exec(html))) {
+    if (match[0].startsWith("</")) { depth -= 1; if (depth === 0) return html.slice(start, tagRe.lastIndex); }
+    else if (!match[0].endsWith("/>")) depth += 1;
+  }
+  return null;
+}
+function cleanTex(tex) {
+  let out = tex.trim();
+  for (let i = 0; i < 4; i += 1) {
+    out = out.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)");
+  }
+  return out
+    .replace(/\\le\b/g, "≤").replace(/\\ge\b/g, "≥").replace(/\\neq?\b/g, "≠")
+    .replace(/\\times\b/g, "×").replace(/\\cdot\b/g, "·").replace(/\\ldots\b/g, "…")
+    .replace(/\\dots\b/g, "…").replace(/\\infty\b/g, "∞").replace(/\\sum\b/g, "Σ")
+    .replace(/\\sqrt\{([^{}]+)\}/g, "√($1)")
+    .replace(/\\(?:text|mathrm|mathbf|mathit|operatorname)\{([^{}]+)\}/g, "$1")
+    .replace(/\\[,;:! ]/g, " ").replace(/[{}]/g, "");
+}
+function sanitiseStatement(raw) {
+  let html = raw
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<(iframe|object|embed|form|input|button|link|meta|noscript)[\s\S]*?(?:<\/\1>|\/?>)/gi, "");
+  // Header (title + limits) is rendered by our own sheet header.
+  const limits = [];
+  const headerStart = html.search(/<div[^>]*class="[^"]*\bheader\b[^"]*"[^>]*>/i);
+  if (headerStart >= 0) {
+    const tagRe = /<\/?div\b[^>]*>/gi;
+    tagRe.lastIndex = headerStart;
+    let depth = 0, match, headerEnd = -1;
+    while ((match = tagRe.exec(html))) {
+      if (match[0].startsWith("</")) { depth -= 1; if (depth === 0) { headerEnd = tagRe.lastIndex; break; } }
+      else if (!match[0].endsWith("/>")) depth += 1;
+    }
+    if (headerEnd > headerStart) {
+      const header = html.slice(headerStart, headerEnd);
+      for (const part of header.matchAll(/<div[^>]*class="[^"]*(?:time-limit|memory-limit)[^"]*"[^>]*>([\s\S]*?)<\/div>\s*(?=<div|<\/div>)/gi)) {
+        const text = part[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        if (text) limits.push(text);
+      }
+      html = html.slice(0, headerStart) + html.slice(headerEnd);
+    }
+  }
+  // Maths: $$$...$$$ / $$...$$ -> readable styled text, no MathJax.
+  html = html.replace(/\$\$\$([\s\S]*?)\$\$\$/g, (_, tex) => `<span class="cf-math">${cleanTex(tex)}</span>`)
+    .replace(/\$\$([\s\S]*?)\$\$/g, (_, tex) => `<span class="cf-math cf-math-block">${cleanTex(tex)}</span>`);
+  // Keep only safe attributes; resolve relative links/images.
+  html = html.replace(/<([a-zA-Z][\w-]*)\b([^>]*)>/g, (whole, tag, attrs) => {
+    const name = tag.toLowerCase();
+    const keep = [];
+    for (const attr of attrs.matchAll(/([a-zA-Z-]+)\s*=\s*"([^"]*)"|([a-zA-Z-]+)\s*=\s*'([^']*)'/g)) {
+      const key = (attr[1] || attr[3]).toLowerCase();
+      const value = attr[2] ?? attr[4] ?? "";
+      if (key === "class" && /^(sample-tests|sample-test|input|output|title|note|section-title|tex-font-style-\w+|epigraph|problem-statement|cf-math|cf-math cf-math-block|input-specification|output-specification)$/.test(value.trim())) keep.push(`class="${value.trim()}"`);
+      else if (name === "a" && key === "href" && !/^javascript:/i.test(value)) {
+        const href = value.startsWith("//") ? `https:${value}` : value.startsWith("/") ? `https://codeforces.com${value}` : value;
+        if (/^https?:\/\//i.test(href)) keep.push(`href="${href}" target="_blank" rel="noopener noreferrer"`);
+      } else if (name === "img" && key === "src") {
+        const src = value.startsWith("//") ? `https:${value}` : value.startsWith("/") ? `https://codeforces.com${value}` : value;
+        if (/^https?:\/\//i.test(src)) keep.push(`src="${src}" loading="lazy"`);
+      } else if (name === "img" && key === "alt") keep.push(`alt="${value.replace(/"/g, "")}"`);
+      else if ((key === "colspan" || key === "rowspan") && /^\d{1,2}$/.test(value)) keep.push(`${key}="${value}"`);
+    }
+    return `<${name}${keep.length ? ` ${keep.join(" ")}` : ""}>`;
+  });
+  return { html: html.trim(), limits };
+}
+async function statement(request, response, contestId, index) {
+  for (const base of EXTERNAL_URLS.codeforcesProblemMirrors) {
+    try {
+      const upstream = await fetch(`${base}${contestId}/${encodeURIComponent(index)}`, {
+        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36", Accept: "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9" },
+        signal: AbortSignal.timeout(TIMEOUTS.leetcodeUpstreamMs),
+      });
+      if (!upstream.ok) continue;
+      const raw = extractStatement(await upstream.text());
+      if (!raw) continue;
+      const { html, limits } = sanitiseStatement(raw);
+      if (!html || html.length < 40) continue;
+      response.setHeader("Cache-Control", `s-maxage=${LIMITS.leetcodeCacheSeconds}, stale-while-revalidate=${LIMITS.leetcodeStaleSeconds}`);
+      return response.status(200).json({ contestId: Number(contestId), index, limits, html });
+    } catch { /* try next mirror */ }
+  }
+  return response.status(502).json({ error: "unavailable" });
+}
+
 export default async function handler(request, response) {
   if (request.method !== "GET") { response.setHeader("Allow", "GET"); return response.status(405).json({ error: "Method not allowed" }); }
   if (!checkRateLimit(request, response, "codeforcesProblems")) return;
   const origin = request.headers.origin;
   if (origin) { try { if (new URL(origin).host !== request.headers.host) return response.status(403).json({ error: "Forbidden" }); } catch { return response.status(403).json({ error: "Forbidden" }); } }
   const q = request.query || {};
+  if (q.contestId || q.index) {
+    const contestId = String(q.contestId || "").trim();
+    const index = String(q.index || "").trim();
+    if (!/^\d{1,7}$/.test(contestId) || !/^[A-Za-z0-9]{1,4}$/.test(index)) {
+      return response.status(400).json({ error: "Invalid problem" });
+    }
+    return statement(request, response, contestId, index);
+  }
   const handle = String(q.handle || "").trim();
   if (handle && !/^[\w.-]{1,40}$/.test(handle)) return response.status(400).json({ error: "Invalid handle" });
   const rating = Number(q.rating) || null;

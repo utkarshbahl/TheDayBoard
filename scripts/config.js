@@ -543,6 +543,8 @@ export const EXTERNAL_URLS = {
   codeforcesStatsApi: "/api/codeforces-stats",
   codeforcesProblemsApi: "/api/codeforces-problems",
   codeforcesProblem: "https://codeforces.com/problemset/problem/",
+  codeforcesProblemMirrors: ["https://codeforces.com/problemset/problem/", "https://codeforces.me/problemset/problem/", "https://m1.codeforces.com/problemset/problem/", "https://nt.rbtree.workers.dev/problemset/problem/", "https://cf.m27.workers.dev/problemset/problem/"],
+  codeforcesSubmit: "https://codeforces.com/problemset/submit",
   firebaseApp: "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js",
   firebaseFirestore: "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js",
   firestoreLaundryStatus: "https://firestore.googleapis.com/v1/projects/laundry-lnm/databases/(default)/documents/laundry/status",
@@ -1147,6 +1149,7 @@ export const CODING = {
   problems: {
     pageSize: 50,
     requestTimeoutMs: 30000,
+    statementTimeoutMs: 30000,
     labels: {
       button: "Problems", hide: "Hide problems", title: "Codeforces problems",
       intro: "Unsolved problems first, easiest to hardest. Solved ones are hidden unless you show them.",
@@ -1156,7 +1159,10 @@ export const CODING = {
       sortSolved: "Most solved", sortName: "Name",
       showSolved: "Show solved", solved: "Solved", unsolved: "Unsolved",
       loading: "Loading problems…", loadMore: "Load more",
-      open: "Open ↗", solvedBy: "solved by", unrated: "Unrated",
+      open: "Open", solvedBy: "solved by", unrated: "Unrated",
+      close: "Close", loadingProblem: "Loading problem…",
+      problemFailed: "Could not load this problem here. Try again in a minute.",
+      submit: "Submit on Codeforces", viewOriginal: "View on Codeforces",
       noHandle: "Connect your Codeforces handle in Profile to hide problems you have already solved.",
       forHandle: "Hiding problems solved by",
       empty: "No problems match these filters.",

@@ -42,7 +42,7 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 *::-webkit-scrollbar-corner{background:transparent}
 
 /* Pill toggle dimensions (Reset-everyone pill design, sitewide) */
-:root{--toggle-height:44px;--toggle-pad-y:calc(12px * var(--spacing-scale));--toggle-pad-x:calc(22px * var(--spacing-scale));--toggle-height-sm:38px;--toggle-pad-y-sm:calc(8px * var(--spacing-scale));--toggle-pad-x-sm:calc(16px * var(--spacing-scale));--toggle-card-gap:calc(14px * var(--spacing-scale));--toggle-text-basis:240px;--toggle-min-width:104px;--toggle-nav-height:38px;--toggle-nav-height-mobile:34px;--toggle-check-width:56px;--toggle-check-height:32px;--toggle-knob:20px;--toggle-knob-off:5px;--toggle-knob-on:29px}
+:root{--toggle-height:44px;--toggle-pad-y:calc(12px * var(--spacing-scale));--toggle-pad-x:calc(22px * var(--spacing-scale));--toggle-height-sm:38px;--toggle-pad-y-sm:calc(8px * var(--spacing-scale));--toggle-pad-x-sm:calc(16px * var(--spacing-scale));--toggle-card-gap:calc(14px * var(--spacing-scale));--toggle-text-basis:240px;--toggle-min-width:104px;--toggle-nav-height:38px;--toggle-nav-height-mobile:34px;--toggle-check-width:56px;--problem-sheet-width:min(860px,100%);--problem-sheet-max-height:min(88dvh,100%);--toggle-check-height:32px;--toggle-knob:20px;--toggle-knob-off:5px;--toggle-knob-on:29px}
 :root{--select-height:var(--toggle-height);--select-pad-x:var(--space-4);--select-chevron-space:calc(var(--space-4) + var(--chevron-size) + var(--space-3));--select-radius:var(--radius);--select-min-width:calc(var(--space-12) * 2)}
 :root{--constructive:var(--ok);--constructive-bg:var(--ok-bg);--constructive-border:var(--ok-border)}
 

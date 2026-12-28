@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { CODING, EXTERNAL_URLS, RPCS, STORAGE_KEYS, TABLES, SITE_SETTING_KEYS, TIMEOUTS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix845";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix845";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix846";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix846";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
@@ -339,6 +339,9 @@ let problemsLoaded = false;
 let problemsOffset = 0;
 let problemsTotal = 0;
 let problemsInFlight = null;
+let showSolved = false;
+const problemsByCode = new Map();
+let viewerReturnFocus = null;
 let ownUserId = null;
 const problemLabels = CODING.problems.labels;
 function ownHandle() {
@@ -348,7 +351,7 @@ function problemParams(offset) {
   const params = new URLSearchParams({
     offset: String(offset), limit: String(CODING.problems.pageSize),
     sort: document.querySelector("#codingProblemsSort").value || "ratingAsc",
-    showSolved: String(document.querySelector("#codingProblemsShowSolved").checked),
+    showSolved: String(showSolved),
   });
   const handle = ownHandle();
   if (handle) params.set("handle", handle);
@@ -364,15 +367,15 @@ function renderProblems(data, append) {
   const list = document.querySelector("#codingProblemsList");
   const html = data.problems.map((problem) => {
     const code = `${problem.contestId}${problem.index}`;
-    const url = `${EXTERNAL_URLS.codeforcesProblem}${encodeURIComponent(problem.contestId)}/${encodeURIComponent(problem.index)}`;
+    problemsByCode.set(code, problem);
     return `<article class="coding-problem${problem.solved ? " is-solved" : ""}">
       <span class="coding-problem-code">${escapeHTML(code)}</span>
-      <span class="coding-problem-main"><a href="${url}" target="_blank" rel="noopener noreferrer">${escapeHTML(problem.name)}</a>
+      <span class="coding-problem-main"><button type="button" class="coding-problem-name" data-open-problem="${escapeHTML(code)}">${escapeHTML(problem.name)}</button>
       <small>${escapeHTML(problem.tags.join(", "))}</small></span>
       <span class="coding-problem-meta"><span class="coding-problem-rating">${problem.rating ? format(problem.rating) : escapeHTML(problemLabels.unrated)}</span>
       <small>${escapeHTML(problemLabels.solvedBy)} ${format(problem.solvedCount)}</small>
       <span class="coding-problem-state">${escapeHTML(problem.solved ? problemLabels.solved : problemLabels.unsolved)}</span></span>
-      <a class="coding-problem-open" href="${url}" target="_blank" rel="noopener noreferrer">${escapeHTML(problemLabels.open)}</a>
+      <button type="button" class="coding-problem-open" data-open-problem="${escapeHTML(code)}">${escapeHTML(problemLabels.open)}</button>
     </article>`;
   }).join("");
   list.innerHTML = append ? list.innerHTML + html : (html || `<p class="coding-problems-empty">${escapeHTML(problemLabels.empty)}</p>`);
@@ -401,6 +404,55 @@ function renderProblems(data, append) {
     tagSelect.value = keep;
   }
 }
+
+// Problem viewer: statement rendered inside TheDayBoard in the
+// site theme (sanitised server-side); only Submit leaves the site.
+function closeProblemViewer() {
+  const viewer = document.querySelector("#codingProblemViewer");
+  if (!viewer || viewer.hidden) return;
+  viewer.hidden = true;
+  document.body.classList.remove("coding-viewer-open");
+  viewerReturnFocus?.focus?.();
+}
+async function openProblemViewer(problem, trigger) {
+  const viewer = document.querySelector("#codingProblemViewer");
+  if (!viewer || !problem) return;
+  viewerReturnFocus = trigger || document.activeElement;
+  const code = `${problem.contestId}${problem.index}`;
+  document.querySelector("#codingProblemViewerCode").textContent = code;
+  document.querySelector("#codingProblemViewerTitle").textContent = problem.name;
+  document.querySelector("#codingProblemViewerMeta").textContent = [
+    problem.rating ? `${problemLabels.rating} ${format(problem.rating)}` : problemLabels.unrated,
+    problem.tags.join(", "),
+    problem.solved ? problemLabels.solved : problemLabels.unsolved,
+  ].filter(Boolean).join(" · ");
+  const body = document.querySelector("#codingProblemViewerBody");
+  body.innerHTML = `<p class="coding-problem-viewer-status">${escapeHTML(problemLabels.loadingProblem)}</p>`;
+  const original = document.querySelector("#codingProblemViewerOriginal");
+  original.href = `${EXTERNAL_URLS.codeforcesProblem}${encodeURIComponent(problem.contestId)}/${encodeURIComponent(problem.index)}`;
+  original.textContent = problemLabels.viewOriginal;
+  const submit = document.querySelector("#codingProblemViewerSubmit");
+  submit.href = EXTERNAL_URLS.codeforcesSubmit;
+  submit.textContent = problemLabels.submit;
+  viewer.hidden = false;
+  document.body.classList.add("coding-viewer-open");
+  document.querySelector("#codingProblemViewerClose").focus();
+  try {
+    const params = new URLSearchParams({ contestId: String(problem.contestId), index: problem.index });
+    const response = await fetch(`${EXTERNAL_URLS.codeforcesProblemsApi}?${params}`,
+      { signal: AbortSignal.timeout(CODING.problems.statementTimeoutMs) });
+    if (!response.ok) throw new Error("Unavailable");
+    const data = await response.json();
+    if (viewer.hidden || document.querySelector("#codingProblemViewerCode").textContent !== code) return;
+    const limits = (data.limits || []).length
+      ? `<p class="coding-problem-limits">${data.limits.map((limit) => escapeHTML(limit)).join(" · ")}</p>` : "";
+    body.innerHTML = limits + data.html;
+    body.scrollTop = 0;
+  } catch {
+    if (!viewer.hidden) body.innerHTML = `<p class="coding-problem-viewer-status">${escapeHTML(problemLabels.problemFailed)}</p>`;
+  }
+}
+
 async function loadProblems(append = false) {
   if (problemsInFlight) return problemsInFlight;
   const status = document.querySelector("#codingProblemsStatus");
@@ -447,10 +499,30 @@ function initProblems() {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => void loadProblems(), TIMEOUTS.debounceMs);
   });
-  for (const id of ["#codingProblemsRating", "#codingProblemsTag", "#codingProblemsSort", "#codingProblemsShowSolved"]) {
+  for (const id of ["#codingProblemsRating", "#codingProblemsTag", "#codingProblemsSort"]) {
     document.querySelector(id).addEventListener("change", () => void loadProblems());
   }
+  const showSolvedButton = document.querySelector("#codingProblemsShowSolved");
+  showSolvedButton.addEventListener("click", () => {
+    showSolved = !showSolved;
+    showSolvedButton.setAttribute("aria-checked", String(showSolved));
+    void loadProblems();
+  });
   document.querySelector("#codingProblemsMore").addEventListener("click", () => void loadProblems(true));
+  document.querySelector("#codingProblemsList").addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-open-problem]");
+    if (trigger) void openProblemViewer(problemsByCode.get(trigger.dataset.openProblem), trigger);
+  });
+  // Fixed sheet must escape transformed section ancestors.
+  document.body.append(document.querySelector("#codingProblemViewer"));
+  document.querySelector("#codingProblemViewerClose").textContent = problemLabels.close;
+  document.querySelector("#codingProblemViewerClose").addEventListener("click", closeProblemViewer);
+  document.querySelector("#codingProblemViewer").addEventListener("click", (event) => {
+    if (event.target.closest("[data-close-problem]")) closeProblemViewer();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeProblemViewer();
+  });
 }
 initProblems();
 void supabase.from(TABLES.siteSettings).select("value")
