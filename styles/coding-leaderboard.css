@@ -115,3 +115,6 @@ body.coding-viewer-open{overflow:hidden}
 .coding-problem-name{flex:0 1 auto}.coding-problem-main small{flex:1 1 auto;min-width:0}
 @media(max-width:700px){.coding-problem-open{grid-column:auto;grid-row:auto}.coding-problem-name{max-width:none}}
 .coding-problem-name{flex:1 1 auto}.coding-problem-main small{flex:0 1 42%}
+
+/* v852: first/last problem rows clear the list border arc. */
+.coding-problem{padding-inline:var(--compact-row-pad-x)}

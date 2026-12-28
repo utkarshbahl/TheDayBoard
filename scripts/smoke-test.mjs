@@ -190,5 +190,9 @@ check("monitoring migration exists",
     && read("styles/coding-leaderboard.css").includes(".coding-problems-check[aria-checked=\"true\"] .coding-problems-switch{background:var(--brand-blue)"));
 }
 
+check("border clearance compact v852", read("styles/tokens.css").includes("--corner-clearance:calc(var(--radius) * .45)")
+  && read("styles/tokens.css").includes("--compact-row-pad-x:max(var(--corner-clearance),var(--space-3))")
+  && read("styles/tokens.css").includes("--compact-row-pad-y:var(--space-2)"));
+
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);

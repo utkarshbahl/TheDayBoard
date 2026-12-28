@@ -2707,3 +2707,16 @@ html body main button:not(.date-day):not([class*="-cell"]):not([class*="toggle"]
 html body main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
 html body main select,html body main textarea{
   padding-inline:min(max(var(--corner-clearance),var(--space-3)),var(--space-4))}
+
+/* v852: border clipping back after v851 compacting. Block padding
+   stays tight (no fat cards); only the inline inset clears the
+   corner arc again. At Extra round the arc needs more
+   inline room at a compact row's top edge than rows had, so avatars/
+   chips/headings crossed the border. --corner-clearance is now
+   .45 of --radius and compact rows actually consume it.
+   Glow/border room inside clipping scroll containers: rows keep
+   a central gap so neighbouring borders/glow are not cut. */
+html body main .conversation-list,html body main .starred-list{
+  gap:var(--list-gap)}
+html body main .messages-layout aside{
+  padding-inline:max(var(--corner-clearance),var(--space-3))}
