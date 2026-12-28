@@ -545,6 +545,8 @@ export const EXTERNAL_URLS = {
   codeforcesProblem: "https://codeforces.com/problemset/problem/",
   codeforcesProblemMirrors: ["https://cfll.rbtree.workers.dev/problemset/problem/", "https://nt.rbtree.workers.dev/problemset/problem/", "https://cf.m27.workers.dev/problemset/problem/", "https://m1.codeforces.com/problemset/problem/", "https://m2.codeforces.com/problemset/problem/", "https://m3.codeforces.com/problemset/problem/", "https://mirror.codeforces.com/problemset/problem/", "https://codeforces.com/problemset/problem/", "https://codeforces.me/problemset/problem/"],
   codeforcesProblemReader: "https://r.jina.ai/",
+  codeforcesProblemArchive: "https://web.archive.org/web/2025/https://codeforces.com/problemset/problem/",
+  codeforcesStatementDataset: "https://datasets-server.huggingface.co/filter?dataset=open-r1/codeforces&config=default&split=train&offset=0&length=1&where=",
   codeforcesSubmit: "https://codeforces.com/problemset/submit",
   firebaseApp: "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js",
   firebaseFirestore: "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js",

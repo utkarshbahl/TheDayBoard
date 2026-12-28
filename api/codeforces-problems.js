@@ -143,6 +143,45 @@ async function fetchStatement(url, timeoutMs, extraHeaders = {}) {
   if (!html || html.length < 40) throw new Error("empty statement");
   return { html, limits };
 }
+
+// Dataset source (open-r1/codeforces): structured statement fields
+// for most of the archive, used when every page mirror is blocked.
+function datasetSection(title, text) {
+  if (!text) return "";
+  const paragraphs = String(text).split(/\n{2,}/).map((part) => {
+    const clean = escapeText(part.trim())
+      .replace(/\$\$\$([\s\S]*?)\$\$\$/g, (_, tex) => `<span class="cf-math">${cleanTex(tex)}</span>`)
+      .replace(/\n/g, "<br>");
+    return clean ? `<p>${clean}</p>` : "";
+  }).join("");
+  return paragraphs ? `${title ? `<div class="section-title">${escapeText(title)}</div>` : ""}${paragraphs}` : "";
+}
+async function datasetStatement(contestId, index) {
+  const where = encodeURIComponent(`"id"='${contestId}/${index}'`);
+  const upstream = await fetch(`${EXTERNAL_URLS.codeforcesStatementDataset}${where}`, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(CODING.problems.readerTimeoutMs),
+  });
+  if (!upstream.ok) throw new Error(`http ${upstream.status}`);
+  const data = await upstream.json();
+  const row = data.rows?.[0]?.row;
+  if (!row?.description) throw new Error("not in dataset");
+  const examples = (row.examples || []).map((example) =>
+    `<div class="sample-test"><div class="input"><div class="title">Input</div><pre>${escapeText(String(example.input || ""))}</pre></div>`
+    + `<div class="output"><div class="title">Output</div><pre>${escapeText(String(example.output || ""))}</pre></div></div>`).join("");
+  const html = datasetSection("", row.description)
+    + datasetSection("Input", row.input_format)
+    + datasetSection("Output", row.output_format)
+    + datasetSection("Interaction", row.interaction_format)
+    + (examples ? `<div class="section-title">Examples</div><div class="sample-tests">${examples}</div>` : "")
+    + datasetSection("Note", row.note);
+  const limits = [
+    row.time_limit ? `time limit per test ${row.time_limit} seconds` : "",
+    row.memory_limit ? `memory limit per test ${row.memory_limit} megabytes` : "",
+  ].filter(Boolean);
+  return { html, limits };
+}
+
 async function statement(request, response, contestId, index) {
   const path = `${contestId}/${encodeURIComponent(index)}`;
   // Mirrors in parallel, first real statement wins: Codeforces
@@ -151,6 +190,14 @@ async function statement(request, response, contestId, index) {
     host: new URL(base).host,
     run: () => fetchStatement(`${base}${path}`, CODING.problems.mirrorTimeoutMs),
   }));
+  sources.push({
+    host: new URL(EXTERNAL_URLS.codeforcesProblemArchive).host,
+    run: () => fetchStatement(`${EXTERNAL_URLS.codeforcesProblemArchive}${path}`, CODING.problems.readerTimeoutMs),
+  });
+  sources.push({
+    host: new URL(EXTERNAL_URLS.codeforcesStatementDataset).host,
+    run: () => datasetStatement(contestId, index),
+  });
   sources.push({
     host: new URL(EXTERNAL_URLS.codeforcesProblemReader).host,
     run: () => fetchStatement(
@@ -168,6 +215,7 @@ async function statement(request, response, contestId, index) {
     response.setHeader("Cache-Control", `s-maxage=${CODING.problems.statementCacheSeconds}, stale-while-revalidate=${CODING.problems.statementStaleSeconds}`);
     return response.status(200).json({ contestId: Number(contestId), index, limits, html });
   } catch {
+    console.error("statement unavailable", contestId, index, diagnostics.join("; "));
     return response.status(502).json({ error: "unavailable", diagnostics });
   }
 }
@@ -239,6 +287,7 @@ export default async function handler(request, response) {
       problems: filtered.slice(offset, offset + limit),
     });
   } catch {
+    console.error("statement unavailable", contestId, index, diagnostics.join("; "));
     return response.status(502).json({ error: "unavailable", diagnostics });
   }
 }
