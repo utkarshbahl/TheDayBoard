@@ -454,7 +454,6 @@ export const CUSTOMISATION_GROUPS = [
     { id: "soft", label: "Soft" }, { id: "default", label: "Default" },
     { id: "high", label: "High" } ] },
   { id: "glow", section: "Colour & surface", label: "Glow", hint: "The soft halo around glass surfaces.", options: [
-    { id: "off", label: "Off" }, { id: "soft", label: "Soft" },
     { id: "default", label: "Default" }, { id: "strong", label: "Strong" } ] },
   { id: "wallpaperdim", section: "Colour & surface", label: "Wallpaper dim", hint: "Calms the wallpaper behind everything.", options: [
     { id: "none", label: "None" }, { id: "soft", label: "Soft" },
@@ -473,19 +472,16 @@ export const CUSTOMISATION_GROUPS = [
   { id: "text", section: "Shape & layout", label: "Text size", hint: "Bigger or smaller words across the site.", options: [
     { id: "compact", label: "Compact" }, { id: "default", label: "Default" },
     { id: "large", label: "Large" } ] },
-  { id: "navcase", section: "Navigation & motion", label: "Top tabs", hint: "Capital letters or normal case in the top bar.", options: [
+  { id: "navcase", section: "Navigation", label: "Top tabs", hint: "Capital letters or normal case in the top bar.", options: [
     { id: "caps", label: "ALL CAPS" }, { id: "normal", label: "Normal" } ] },
-  { id: "docklabels", section: "Navigation & motion", label: "Dock labels", hint: "Words under the bottom dock icons on phones.", options: [
+  { id: "docklabels", section: "Navigation", label: "Dock labels", hint: "Words under the bottom dock icons on phones.", options: [
     { id: "show", label: "Show" }, { id: "hide", label: "Icons only" } ] },
-  { id: "motion", section: "Navigation & motion", label: "Motion", hint: "Animations across the site: full, gentler, or off.", options: [
-    { id: "full", label: "Full" }, { id: "gentle", label: "Gentle" },
-    { id: "off", label: "Off" } ] },
 ];
 export const DEFAULT_CUSTOMISATION = Object.freeze({
   accent: "default", glass: "balanced", glassstyle: "default", blur: "default", borders: "default",
   contrast: "default", glow: "default", wallpaperdim: "none",
   corners: "soft", buttons: "pill", width: "default", spacing: "default",
-  text: "default", navcase: "caps", docklabels: "show", motion: "full",
+  text: "default", navcase: "caps", docklabels: "show",
 });
 // Web push (client side; server limits/TTLs live in api/push.js PUSH).
 // One global opt-in per device covers laundry readiness, direct
@@ -1151,6 +1147,11 @@ export const CODING = {
   // rows only; only a count is recorded for Admin.
   problems: {
     pageSize: 50,
+    pageSizes: [25, 50, 100, 200],
+    maxPageSize: 200,
+    problemsetCacheMs: 600000,
+    solvedCacheMs: 120000,
+    clientCacheMs: 60000,
     requestTimeoutMs: 30000,
     statementTimeoutMs: 30000,
     mirrorTimeoutMs: 5000,
@@ -1164,12 +1165,12 @@ export const CODING = {
       tag: "Tag", allTags: "All tags", sort: "Sort",
       sortRatingAsc: "Rating: low to high", sortRatingDesc: "Rating: high to low",
       sortSolved: "Most solved", sortName: "Name",
-      showSolved: "Show solved", solved: "Solved", unsolved: "Unsolved",
+      showSolved: "Show solved", perPage: "Show", solved: "Solved", unsolved: "Unsolved",
       loading: "Loading problems…", loadMore: "Load more",
       open: "Open", solvedBy: "solved by", unrated: "Unrated",
       close: "Close", loadingProblem: "Loading problem…",
       problemFailed: "Could not load this problem here. Try again in a minute.",
-      submit: "Submit on Codeforces", viewOriginal: "View on Codeforces",
+      submit: "Submit on Codeforces", yourCode: "Your code", copyCode: "Copy code", copied: "Copied", codeHint: "Write it here, then submit \u2014 Codeforces only accepts submissions on its own site, signed in as you.", viewOriginal: "View on Codeforces",
       noHandle: "Connect your Codeforces handle in Profile to hide problems you have already solved.",
       forHandle: "Hiding problems solved by",
       empty: "No problems match these filters.",
