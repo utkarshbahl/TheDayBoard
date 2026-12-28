@@ -12,7 +12,11 @@ const applied = new Map();
 let loadPromise = null;
 let refreshTimer = null;
 
+// Chromium only: Safari/iPhone cannot do displacement and the
+// package blur fallback washed nav/dock content into blobs.
+const chromium = Boolean(window.chrome) && !/(iPhone|iPad|iPod)/.test(navigator.userAgent);
 const enabled = () =>
+  chromium &&
   root.dataset.liquidchrome !== "off" &&
   (!root.dataset.glassstyle || root.dataset.glassstyle === "default");
 

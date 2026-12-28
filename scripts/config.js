@@ -489,8 +489,8 @@ export const DEFAULT_CUSTOMISATION = Object.freeze({
    // scripts/vendor/liquid-glass.LICENSE.txt). Floating chrome only,
    // never cards/bubbles/rows. Neutral tint lives in tokens.css.
 export const LIQUID_CHROME = Object.freeze({
-  scriptUrl: "scripts/vendor/liquid-glass.umd.min.js?v=20261226-fix853",
-  styleUrl: "styles/vendor/liquid-glass.css?v=20261226-fix853",
+  scriptUrl: "scripts/vendor/liquid-glass.umd.min.js?v=20261226-fix854",
+  styleUrl: "styles/vendor/liquid-glass.css?v=20261226-fix854",
   selectors: [".nav", ".dayboard-quick-nav", ".campus-dropdown:not(.in-flow)", ".campus-menu-bubble > .campus-dropdown", ".jam-bar", ".cmdk-dialog", ".dayboard-message-toast", ".admin-modal-card", ".crop-modal-card"],
   options: Object.freeze({ bezelWidth: 14, glassThickness: 55, refractiveIndex: 1.4, blur: 2.2, saturation: 1.05, specularSlope: 0.75, profile: "convexSquircle" }),
   resizeTolerancePx: 2,
