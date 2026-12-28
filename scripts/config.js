@@ -1156,7 +1156,7 @@ export const CODING = {
       sortSolved: "Most solved", sortName: "Name",
       showSolved: "Show solved", solved: "Solved", unsolved: "Unsolved",
       loading: "Loading problems…", loadMore: "Load more",
-      open: "Open problem", solvedBy: "solved by", unrated: "Unrated",
+      open: "Open ↗", solvedBy: "solved by", unrated: "Unrated",
       noHandle: "Connect your Codeforces handle in Profile to hide problems you have already solved.",
       forHandle: "Hiding problems solved by",
       empty: "No problems match these filters.",

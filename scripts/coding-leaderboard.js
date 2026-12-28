@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { CODING, EXTERNAL_URLS, RPCS, STORAGE_KEYS, TABLES, SITE_SETTING_KEYS, TIMEOUTS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix842";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix842";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix843";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix843";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
@@ -356,9 +356,9 @@ function renderProblems(data, append) {
       <span class="coding-problem-code">${escapeHTML(code)}</span>
       <span class="coding-problem-main"><a href="${url}" target="_blank" rel="noopener noreferrer">${escapeHTML(problem.name)}</a>
       <small>${escapeHTML(problem.tags.join(", "))}</small></span>
-      <span class="coding-problem-meta"><strong>${problem.rating ? format(problem.rating) : escapeHTML(problemLabels.unrated)}</strong>
+      <span class="coding-problem-meta"><span class="coding-problem-rating">${problem.rating ? format(problem.rating) : escapeHTML(problemLabels.unrated)}</span>
       <small>${escapeHTML(problemLabels.solvedBy)} ${format(problem.solvedCount)}</small>
-      <small>${escapeHTML(problem.solved ? problemLabels.solved : problemLabels.unsolved)}</small></span>
+      <span class="coding-problem-state">${escapeHTML(problem.solved ? problemLabels.solved : problemLabels.unsolved)}</span></span>
       <a class="coding-problem-open" href="${url}" target="_blank" rel="noopener noreferrer">${escapeHTML(problemLabels.open)}</a>
     </article>`;
   }).join("");
