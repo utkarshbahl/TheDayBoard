@@ -158,6 +158,8 @@ export const RPCS = {
   adminJamInChatStats: "admin_jam_in_chat_stats",
   recordCodingCompare: "record_coding_compare",
   adminCodingCompareStats: "admin_coding_compare_stats",
+  recordCodingProblems: "record_coding_problems",
+  adminCodingProblemsStats: "admin_coding_problems_stats",
   recordClientError: "record_client_error",
   adminClientErrors: "admin_client_errors",
 };
@@ -347,6 +349,7 @@ export const SITE_SETTING_KEYS = {
   jamQueuePlayNextEnabled: "jam_queue_play_next_enabled",
   jamInChatEnabled: "jam_in_chat_enabled",
   codingCompareEnabled: "coding_compare_enabled",
+  codingProblemsEnabled: "coding_problems_enabled",
   gamesStreaksEnabled: "games_streaks_enabled",
   splitGroupsEnabled: "split_groups_enabled",
   gamesPersonalBestsEnabled: "games_personal_bests_enabled",
@@ -538,6 +541,8 @@ export const EXTERNAL_URLS = {
   leetcodeGraphql: "https://leetcode.com/graphql/",
   leetcodeStatsApi: "/api/leetcode-stats",
   codeforcesStatsApi: "/api/codeforces-stats",
+  codeforcesProblemsApi: "/api/codeforces-problems",
+  codeforcesProblem: "https://codeforces.com/problemset/problem/",
   firebaseApp: "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js",
   firebaseFirestore: "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js",
   firestoreLaundryStatus: "https://firestore.googleapis.com/v1/projects/laundry-lnm/databases/(default)/documents/laundry/status",
@@ -568,6 +573,7 @@ export const RATE_LIMITS = {
   maxBuckets: 5000,
   routes: {
     codeforcesStats: { limit: 60 },
+    codeforcesProblems: { limit: 60 },
     leetcodeStats: { limit: 60 },
     androidApp: { limit: 20 },
     appIcon: { limit: 240 },
@@ -1138,6 +1144,32 @@ export const CODING = {
   // Compare two people side by side by @username, reusing the live
   // board values (profile-total solved counts included). Plain-text
   // rows only; only a count is recorded for Admin.
+  problems: {
+    pageSize: 50,
+    requestTimeoutMs: 30000,
+    labels: {
+      button: "Problems", hide: "Hide problems", title: "Codeforces problems",
+      intro: "Unsolved problems first, easiest to hardest. Solved ones are hidden unless you show them.",
+      search: "Search name or code", rating: "Rating", allRatings: "All ratings",
+      tag: "Tag", allTags: "All tags", sort: "Sort",
+      sortRatingAsc: "Rating: low to high", sortRatingDesc: "Rating: high to low",
+      sortSolved: "Most solved", sortName: "Name",
+      showSolved: "Show solved", solved: "Solved", unsolved: "Unsolved",
+      loading: "Loading problems…", loadMore: "Load more",
+      open: "Open problem", solvedBy: "solved by", unrated: "Unrated",
+      noHandle: "Connect your Codeforces handle in Profile to hide problems you have already solved.",
+      forHandle: "Hiding problems solved by",
+      empty: "No problems match these filters.",
+      failed: "Could not load problems. Try again in a minute.",
+      showing: "Showing", of: "of", problems: "problems",
+      adminTitle: "Codeforces problems",
+      adminDetail: "Problem browser beside Refresh on Coding: rating/tag/search filters, easiest first, solved hidden for the connected handle. Off hides the button and section.",
+    },
+    adminStats: [
+      ["problemsTotal", "Problem browser opens"],
+      ["problemsToday", "Problem browser opens today"],
+    ],
+  },
   compare: {
     labels: {
       title: "Compare",

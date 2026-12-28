@@ -1,4 +1,4 @@
-import { EXTERNAL_URLS, LIMITS, TIMEOUTS } from "../scripts/config.js";
+import { CODING, EXTERNAL_URLS, LIMITS, TIMEOUTS } from "../scripts/config.js";
 import { checkRateLimit } from "./_rate-limit.js";
 // ?handle=x -> { solved } exact profile "problems solved for all time",
 // parsed server-side (primary + mirror, CF 403s some hosts); client
@@ -23,7 +23,35 @@ export default async function handler(request, response) {
       if (match) break;
     } catch { /* try next mirror */ }
   }
-  if (!match) return response.status(502).json({ error: "unavailable" });
+  if (!match) {
+    // Profile pages 403 from some hosts (KR01 showed a dash). Fall
+    // back to distinct OK problems from the public API, fetched
+    // server-side so browser rate limits cannot blank the count.
+    try {
+      const solved = new Set();
+      for (let from = 1; ; from += CODING.codeforcesStatusPageSize) {
+        const upstream = await fetch(`${EXTERNAL_URLS.codeforcesApi}user.status?handle=${encodeURIComponent(handle)}&from=${from}&count=${CODING.codeforcesStatusPageSize}`, {
+          headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" },
+          signal: AbortSignal.timeout(TIMEOUTS.leetcodeUpstreamMs * 3),
+        });
+        if (!upstream.ok) throw new Error("upstream");
+        const page = await upstream.json();
+        if (page.status !== "OK" || !Array.isArray(page.result)) throw new Error("upstream");
+        for (const item of page.result) {
+          if (item.verdict !== "OK") continue;
+          const problem = item.problem || {};
+          solved.add(`${problem.contestId ?? item.contestId ?? ""}:${problem.index || problem.name || ""}`);
+        }
+        if (page.result.length < CODING.codeforcesStatusPageSize) break;
+        await new Promise((resolve) => setTimeout(resolve, CODING.codeforcesStatusGapMs));
+      }
+      if (solved.size) {
+        response.setHeader("Cache-Control", `s-maxage=${LIMITS.leetcodeCacheSeconds}, stale-while-revalidate=${LIMITS.leetcodeStaleSeconds}`);
+        return response.status(200).json({ solved: solved.size });
+      }
+    } catch { /* unavailable below */ }
+    return response.status(502).json({ error: "unavailable" });
+  }
   response.setHeader("Cache-Control", `s-maxage=${LIMITS.leetcodeCacheSeconds}, stale-while-revalidate=${LIMITS.leetcodeStaleSeconds}`);
   return response.status(200).json({ solved: Number(match[1].replace(/,/g, "")) });
 }

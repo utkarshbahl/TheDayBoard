@@ -41,7 +41,7 @@ for (const file of ["scripts/config.js", "scripts/site-shell.js",
   check("rate limit is per client", allow("b", 2, 2));
   check("rate limit window resets", allow("a", 2, 2000));
   check("every API route has a central limit",
-    ["codeforcesStats", "leetcodeStats", "androidApp", "appIcon",
+    ["codeforcesStats", "codeforcesProblems", "leetcodeStats", "androidApp", "appIcon",
      "musicSearchIp", "pushStatus", "pushBroadcast"]
       .every((route) => RATE_LIMITS.routes[route]?.limit > 0));
   // Handler-level: blocked request gets a 429 + Retry-After.
@@ -59,6 +59,7 @@ for (const file of ["scripts/config.js", "scripts/site-shell.js",
 // 3. Every API route actually calls the limiter (push mirrors it).
 for (const [file, needle] of [
   ["api/codeforces-stats.js", "checkRateLimit"],
+  ["api/codeforces-problems.js", "checkRateLimit"],
   ["api/leetcode-stats.js", "checkRateLimit"],
   ["api/android-app.js", "checkRateLimit"],
   ["api/app-icon.js", "checkRateLimit"],
@@ -152,6 +153,18 @@ check("monitoring migration exists",
     && read("scripts/games.js").includes("GAMES.minesFlagIcon"));
   check("games confetti restored", read("styles/games.css").includes("var(--game-burst-duration)")
     && read("scripts/games.js").includes("GAMES.overlay.burstPieces"));
+}
+
+// 9. Codeforces problems (v842): button beside Refresh, unsolved
+//    easiest-first, filters, KR01 solved fallback.
+{
+  const html = read("coding-leaderboard.html"), js = read("scripts/coding-leaderboard.js");
+  check("problems button beside refresh", html.indexOf('id="toggleCodingProblems"') > -1
+    && html.indexOf('id="toggleCodingProblems"') < html.indexOf('id="refreshCodingBoard"')
+    && html.includes('id="codingProblemsRating"') && html.includes('id="codingProblemsTag"'));
+  check("problems unsolved easiest first", read("api/codeforces-problems.js").includes("showSolved || !p.solved")
+    && read("scripts/config.js").includes('sortRatingAsc: "Rating: low to high"'));
+  check("KR01 solved fallback server-side", read("api/codeforces-stats.js").includes("user.status?handle="));
 }
 
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
