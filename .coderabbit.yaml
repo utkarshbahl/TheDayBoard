@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "en-US"
+tone_instructions: "Be direct and brief. Only flag real bugs, broken user paths, security issues, and violations of the project rules below. No praise, no style nitpicks, no generic suggestions."
+reviews:
+  profile: "assertive"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  collapse_walkthrough: true
+  path_filters:
+    - "!delete/**"
+    - "!package-lock.json"
+    - "!**/*.min.js"
+  path_instructions:
+    - path: "**/*.{js,css,html}"
+      instructions: |
+        TheDayBoard project rules — flag any violation:
+        - Centralised system, zero hardcoding: values (colours, spacing, radius,
+          font sizes, caps, motion, glass, glow) must come from the central
+          tokens/config, never hardcoded per surface. A fix applied to one
+          page but not sitewide is incomplete.
+        - Only the logo colours sitewide in both light and dusk modes:
+          ink #111316, paper #f5f8fa, sky #bfe6f7, blue #007aff (plus opacity /
+          color-mix of these). Meaningful red/green only (delete, games
+          right/wrong, unread badge). Flag any other colour.
+        - Manrope is the only font family. Top tabs, mobile dropdown and
+          rail/dock labels are ALL CAPITAL from one central token.
+        - No internal/backend wording in public copy (no Supabase, Vercel,
+          backend, migration, API key, deploy, Xcode, signing).
+        - Never write the college name in site copy, except bus route data.
+        - No public counts anywhere (functional counts like Jam members in
+          the room are fine). No ratings. Never cap a displayed list at any
+          number; pagination/load-more with a total is fine, and
+          total/lifetime counts must never be deleted by cleanup code.
+        - Login required everywhere except Sign-in, About, Privacy, Terms.
+          Sign-in is Google-only. Never ask for sign-in except on the
+          sign-in page; signed-in nav shows the profile picture.
+        - Single-label identity places show @username, never the display
+          name. Usernames are auto-assigned, never prompted/gated.
+        - Every new feature/change needs its Admin controls/stats; flag a
+          feature shipped without them, and flag dead/useless Admin settings.
+        - Do not reintroduce removed things: skeleton loading, layout-reserve
+          min-heights, back-to-top, cursor glow, card tilt, button shine,
+          voice notes/input, group chat, Spotify in Jam, Watch Party,
+          sidebar/bottom-bar redesign, colourful/modern themes, public
+          counts, ratings. Games emoji and confetti must stay.
+        - Check both light and dusk modes and mobile + desktop; flag fixes
+          that only cover one.
+    - path: "api/**"
+      instructions: |
+        Verify auth/authorization on every handler before reading or writing
+        data, check rate limiting, and flag any secret or service key exposed
+        to the client or logged.
+    - path: "database/**"
+      instructions: |
+        Migrations must be idempotent and must never delete total/lifetime
+        counts, messages, accounts or profiles. Flag destructive statements
+        (DROP/TRUNCATE/DELETE without a tight WHERE) as critical.
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "main"
+chat:
+  auto_reply: true
+knowledge_base:
+  learnings:
+    scope: "local"
