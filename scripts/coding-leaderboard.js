@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { CODING, EXTERNAL_URLS, RPCS, STORAGE_KEYS, TABLES, SITE_SETTING_KEYS, TIMEOUTS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix843";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix843";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix844";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix844";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
@@ -233,6 +233,8 @@ const compareFirst = document.querySelector("#codingCompareFirst");
 const compareSecond = document.querySelector("#codingCompareSecond");
 const compareClear = document.querySelector("#codingCompareClear");
 const compareResult = document.querySelector("#codingCompareResult");
+const compareButton = document.querySelector("#toggleCodingCompare");
+let compareOpen = false;
 function compareSelection() {
   if (!compareEnabled || !compareFirst?.value || !compareSecond?.value) return null;
   if (compareFirst.value === compareSecond.value) return null;
@@ -251,7 +253,12 @@ function renderCompareOptions() {
   compareFirst.innerHTML = options(labels.pickFirst);
   compareSecond.innerHTML = options(labels.pickSecond);
   compareFirst.value = keep[0]; compareSecond.value = keep[1];
-  compareEl.hidden = !compareEnabled || people.length < 2;
+  if (compareButton) {
+    compareButton.hidden = !compareEnabled || people.length < 2;
+    compareButton.textContent = compareOpen ? labels.hide : labels.button;
+    compareButton.setAttribute("aria-expanded", String(compareOpen));
+  }
+  compareEl.hidden = !compareEnabled || people.length < 2 || !compareOpen;
   renderCompare();
 }
 function compareValue(person, key) {
@@ -301,6 +308,11 @@ function renderCompare() {
   }).join("");
   compareResult.innerHTML = header + rowsHtml;
 }
+compareButton?.addEventListener("click", () => {
+  compareOpen = !compareOpen;
+  renderCompareOptions();
+  if (compareOpen) compareEl.scrollIntoView({ behavior: "smooth", block: "start" });
+});
 compareFirst?.addEventListener("change", renderCompare);
 compareSecond?.addEventListener("change", renderCompare);
 compareClear?.addEventListener("click", () => {
@@ -311,6 +323,7 @@ void supabase.from(TABLES.siteSettings).select("value")
   .eq("key", SITE_SETTING_KEYS.codingCompareEnabled).maybeSingle()
   .then(({ data }) => {
     compareEnabled = data?.value !== "false";
+    if (!compareEnabled) compareOpen = false;
     renderCompareOptions();
   }).catch(() => {});
 

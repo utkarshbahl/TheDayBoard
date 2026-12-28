@@ -281,7 +281,7 @@ export const STORAGE_KEYS = {
   jamRoom: "thedayboard-jam-room-v1",
   jamMultiSpeaker: "thedayboard-jam-multi-speaker-v1",
   jamRoomState: "thedayboard-jam-room-state-v1",
-  codingStatsCache: "dayboard-coding-stats-v761",
+  codingStatsCache: "dayboard-coding-stats-v844",
   // Last push subscription state synced to the server (endpoint + user +
   // laundry token), so the home page does not re-POST it on every load.
   pushSync: "thedayboard-push-sync-v1",
@@ -535,7 +535,7 @@ export const SITE_ORIGIN = typeof window !== "undefined" ? window.location.origi
 // import from here instead of repeating literals.
 export const EXTERNAL_URLS = {
   codeforcesProfile: "https://codeforces.com/profile/",
-  codeforcesProfileMirrors: ["https://codeforces.com/profile/", "https://codeforces.me/profile/"],
+  codeforcesProfileMirrors: ["https://codeforces.com/profile/", "https://codeforces.me/profile/", "https://m1.codeforces.com/profile/", "https://nt.rbtree.workers.dev/profile/"],
   codeforcesApi: "https://codeforces.com/api/",
   leetcodeProfile: "https://leetcode.com/",
   leetcodeGraphql: "https://leetcode.com/graphql/",
@@ -1172,6 +1172,7 @@ export const CODING = {
   },
   compare: {
     labels: {
+      button: "Compare", hide: "Hide compare",
       title: "Compare",
       pickFirst: "Pick @username",
       pickSecond: "Pick @username",

@@ -165,6 +165,11 @@ check("monitoring migration exists",
   check("problems unsolved easiest first", read("api/codeforces-problems.js").includes("showSolved || !p.solved")
     && read("scripts/config.js").includes('sortRatingAsc: "Rating: low to high"'));
   check("KR01 solved fallback server-side", read("api/codeforces-stats.js").includes("user.status?handle="));
+  check("compare button beside problems", html.indexOf('id="toggleCodingCompare"') > -1
+    && html.indexOf('id="toggleCodingCompare"') < html.indexOf('id="toggleCodingProblems"')
+    && js.includes("compareOpen") && read("scripts/config.js").includes('hide: "Hide compare"'));
+  check("exact CF profile solved parse", read("api/codeforces-stats.js").includes("solved for all time")
+    && read("scripts/config.js").includes("nt.rbtree.workers.dev/profile/"));
 }
 
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");

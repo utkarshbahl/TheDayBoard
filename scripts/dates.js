@@ -1,5 +1,5 @@
 import { TABLES, TIMEOUTS, LIMITS, RPCS, SITE_SETTING_KEYS, ACADEMIC_DATES } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix843";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix844";
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 

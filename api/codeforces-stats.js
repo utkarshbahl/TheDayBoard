@@ -14,12 +14,20 @@ export default async function handler(request, response) {
   for (const base of EXTERNAL_URLS.codeforcesProfileMirrors) {
     try {
       const upstream = await fetch(`${base}${encodeURIComponent(handle)}`, {
-        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36", "Accept-Language": "en-US,en;q=0.9" },
+        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36", "Accept": "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9" },
         signal: AbortSignal.timeout(TIMEOUTS.leetcodeUpstreamMs),
       });
       if (!upstream.ok) continue;
       const html = await upstream.text();
-      match = html.match(/([\d,]+)\s*problems?\s+solved/i) || html.match(/problems?\s+solved[^0-9]{0,40}([\d,]+)/i);
+      // Exact profile number: "N problems solved for all time".
+      // Number and words sit in separate elements, so strip tags
+      // first or the count is missed and a derived count is shown.
+      const text = html.replace(/<script[\s\S]*?<\/script>/gi, " ")
+        .replace(/<style[\s\S]*?<\/style>/gi, " ")
+        .replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ")
+        .replace(/\s+/g, " ");
+      match = text.match(/([\d,]+)\s*problems?\s+solved for all time/i)
+        || text.match(/([\d,]+)\s*problems?\s+solved/i);
       if (match) break;
     } catch { /* try next mirror */ }
   }
