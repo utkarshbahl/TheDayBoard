@@ -535,7 +535,7 @@ export const SITE_ORIGIN = typeof window !== "undefined" ? window.location.origi
 // import from here instead of repeating literals.
 export const EXTERNAL_URLS = {
   codeforcesProfile: "https://codeforces.com/profile/",
-  codeforcesProfileMirrors: ["https://codeforces.com/profile/", "https://codeforces.me/profile/", "https://m1.codeforces.com/profile/", "https://nt.rbtree.workers.dev/profile/"],
+  codeforcesProfileMirrors: ["https://codeforces.com/profile/", "https://codeforces.me/profile/", "https://m1.codeforces.com/profile/", "https://nt.rbtree.workers.dev/profile/", "https://cf.m27.workers.dev/profile/"],
   codeforcesApi: "https://codeforces.com/api/",
   leetcodeProfile: "https://leetcode.com/",
   leetcodeGraphql: "https://leetcode.com/graphql/",
