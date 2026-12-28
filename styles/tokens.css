@@ -18,8 +18,8 @@ html[data-theme="dusk"]{color-scheme:dark;--ink:var(--brand-paper);--paper:var(-
   --space-1:calc(4px * var(--spacing-scale));--space-2:calc(8px * var(--spacing-scale));--space-3:calc(12px * var(--spacing-scale));--space-4:calc(16px * var(--spacing-scale));
   --space-5:calc(20px * var(--spacing-scale));--nav-avatar-size:34px;--nav-avatar-img:26px;--space-6:calc(24px * var(--spacing-scale));--space-8:calc(32px * var(--spacing-scale));--space-10:calc(40px * var(--spacing-scale));--space-12:calc(48px * var(--spacing-scale));
   /* Semantic gaps: stacked surfaces never touch. */
-  --stack-gap:var(--space-3);--stack-gap-sm:var(--space-2);--surface-gap:var(--space-3);
-  --list-gap:var(--space-3);--control-gap:calc(var(--size-10) * var(--spacing-scale));
+  --stack-gap:var(--space-2);--stack-gap-sm:var(--space-1);--surface-gap:var(--space-2);
+  --list-gap:var(--space-2);--control-gap:calc(var(--size-10) * var(--spacing-scale));
   --inline-gap:var(--space-2);
   /* type scale */
   --text-xs:12px;--text-sm:12.5px;--text-base:13px;--text-md:13.5px;--text-body:14.5px;
@@ -29,7 +29,7 @@ html[data-theme="dusk"]{color-scheme:dark;--ink:var(--brand-paper);--paper:var(-
   /* transitions */
   --transition-fast:.12s;--transition-base:.18s;--transition-slow:.28s;
   /* container */
-  --container:1160px;--page-pad:calc(32px * var(--spacing-scale));--page-pad-mobile:calc(18px * var(--spacing-scale));--card-pad:var(--space-6);--card-pad-mobile:var(--space-5);--card-gap:var(--space-5);--section-gap:var(--space-10);
+  --container:1160px;--page-pad:calc(32px * var(--spacing-scale));--page-pad-mobile:calc(18px * var(--spacing-scale));--card-pad:var(--space-4);--card-pad-mobile:var(--space-3);--card-gap:var(--space-3);--section-gap:var(--space-6);
 }
 
 /* Custom scrollbars everywhere: thin grey pill thumb, transparent track. */
@@ -52,7 +52,7 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 @media(max-width:480px){:root{--topbar-inset-mobile:var(--space-4)}}
 
 /* Motion + interaction polish (single source; transform/opacity only) */
-:root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-in-out:cubic-bezier(.65,0,.35,1);--motion-fast:120ms;--motion-base:200ms;--motion-page:320ms;--tap-scale:.97;--card-tap-scale:.985;--hover-lift:-2px;--page-enter-shift:8px;--shimmer-duration:1.2s;--reveal-max-ms:9000;--hover-opacity:.92;--glow-clearance:var(--space-10);--text-hero:56px;--dot-size:8px;--card-min-height:132px;--scroll-padding-top:calc(var(--safe-top) + var(--topbar-height) + var(--space-6));--scroll-padding-bottom:var(--space-6);--anim-reveal-shift:22px;--anim-reveal-blur:6px;--anim-tilt:5deg;--anim-magnetic:4px;--anim-marquee-duration:22s;--anim-shine-opacity:.35;--anim-count-ms:900;--anim-progress-height:3px;--anim-perspective:900px;--anim-hero-duration:7s;--ease-elastic:cubic-bezier(.34,1.8,.4,1);--anim-hold-ms:650;--anim-tooltip-tilt:4deg;--anim-heart-scale:1.35;--anim-search-grow:1.18;--anim-menu-scale:.92;--micro-ms:220;--micro-empty-ms:220;--micro-content-ms:320;--micro-overscroll-max:28;--micro-overscroll-k:.35;--micro-swipe-max:72;--micro-particle-ms:360;--micro-toolbar-gap:10;--micro-ring:2px;--micro-tap:44px;--hero-reveal-ms:640ms;--hero-reveal-step:45ms;--hero-reveal-shift:110%;--hero-reveal-clip-pad:.14em;--hero-content-ms:560ms;--hero-content-shift:18px;--section-blur:14px;--section-scale:.99;--section-out-opacity:.45;--tab-panel-blur:10px;--fx-card-lift:-4px;--fx-card-scale:1.01;--fx-nav-pop:1.18;--fx-nav-lift:-2px;--fx-btn-press:.94;--fx-btn-lift:-1px;--fx-list-shift:14px;--fx-list-step:45ms;--fx-modal-scale:.94;--fx-modal-shift:16px;--fx-modal-blur:8px;--fx-stagger-max:12}
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-in-out:cubic-bezier(.65,0,.35,1);--motion-fast:120ms;--motion-base:200ms;--motion-page:320ms;--tap-scale:.97;--card-tap-scale:.985;--hover-lift:-2px;--page-enter-shift:8px;--shimmer-duration:1.2s;--reveal-max-ms:9000;--hover-opacity:.92;--glow-clearance:var(--space-10);--text-hero:56px;--dot-size:8px;--card-min-height:96px;--scroll-padding-top:calc(var(--safe-top) + var(--topbar-height) + var(--space-6));--scroll-padding-bottom:var(--space-6);--anim-reveal-shift:22px;--anim-reveal-blur:6px;--anim-tilt:5deg;--anim-magnetic:4px;--anim-marquee-duration:22s;--anim-shine-opacity:.35;--anim-count-ms:900;--anim-progress-height:3px;--anim-perspective:900px;--anim-hero-duration:7s;--ease-elastic:cubic-bezier(.34,1.8,.4,1);--anim-hold-ms:650;--anim-tooltip-tilt:4deg;--anim-heart-scale:1.35;--anim-search-grow:1.18;--anim-menu-scale:.92;--micro-ms:220;--micro-empty-ms:220;--micro-content-ms:320;--micro-overscroll-max:28;--micro-overscroll-k:.35;--micro-swipe-max:72;--micro-particle-ms:360;--micro-toolbar-gap:10;--micro-ring:2px;--micro-tap:44px;--hero-reveal-ms:640ms;--hero-reveal-step:45ms;--hero-reveal-shift:110%;--hero-reveal-clip-pad:.14em;--hero-content-ms:560ms;--hero-content-shift:18px;--section-blur:14px;--section-scale:.99;--section-out-opacity:.45;--tab-panel-blur:10px;--fx-card-lift:-4px;--fx-card-scale:1.01;--fx-nav-pop:1.18;--fx-nav-lift:-2px;--fx-btn-press:.94;--fx-btn-lift:-1px;--fx-list-shift:14px;--fx-list-step:45ms;--fx-modal-scale:.94;--fx-modal-shift:16px;--fx-modal-blur:8px;--fx-stagger-max:12}
 @media(max-width:700px){:root{--scroll-padding-top:calc(var(--safe-top) + var(--topbar-height-mobile) + var(--space-5));--scroll-padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-5) + env(safe-area-inset-bottom))}}
 :root{--border-width:1px;--focus-ring-width:3px;--weight-semibold:600;--weight-bold:700;--weight-extrabold:800;--tracking-tight:-.04em;--tracking-code:.18em;--disabled-opacity:.55;--text-input:16px;--chevron-size:9px;--chevron-width:2px;--grid-card-min:280px;--grid-uniform-rows:1fr;--admin-stat-columns:5;--form-field-basis:180px;--range-basis:160px;--player-ratio:16/9;--search-thumb-width:96px;--search-thumb-height:54px;--search-thumb-width-mobile:76px;--search-thumb-height-mobile:44px;--typing-lines:2;--typing-leading:1.8;--z-dock:40}
 
@@ -403,7 +403,7 @@ html[data-motion="off"]{--tr-odo-ms:0;--tr-decode-ms:0;--tr-drag-lift:0px;--tr-d
 /* Mobile fluid scale v776: ONE central system for every phone width
    (320–430px and beyond). Gutter/card/gap/nav/dock all scale with vw
    between token bounds, still multiplied by Admin Spacing customisation. */
-:root{--mobile-gutter:clamp(calc(8px * var(--spacing-scale)),2.6vw,calc(12px * var(--spacing-scale)));--mobile-card-pad:clamp(calc(12px * var(--spacing-scale)),3.4vw,calc(16px * var(--spacing-scale)));--mobile-gap:clamp(calc(8px * var(--spacing-scale)),2.4vw,calc(12px * var(--spacing-scale)));--mobile-nav-height:clamp(52px,14vw,58px);--mobile-dock-height:clamp(56px,15vw,62px);--mobile-dock-width:calc(100vw - (2 * var(--mobile-gutter)));--mobile-touch:44px;--mobile-title-size:clamp(28px,8.6vw,38px);--mobile-home-title-size:clamp(30px,9.5vw,40px);--mobile-row-title:clamp(15px,4.8vw,18px)}
+:root{--mobile-gutter:clamp(calc(8px * var(--spacing-scale)),2.6vw,calc(12px * var(--spacing-scale)));--mobile-card-pad:clamp(calc(10px * var(--spacing-scale)),3vw,calc(12px * var(--spacing-scale)));--mobile-gap:clamp(calc(8px * var(--spacing-scale)),2.4vw,calc(12px * var(--spacing-scale)));--mobile-nav-height:clamp(52px,14vw,58px);--mobile-dock-height:clamp(56px,15vw,62px);--mobile-dock-width:calc(100vw - (2 * var(--mobile-gutter)));--mobile-touch:44px;--mobile-title-size:clamp(28px,8.6vw,38px);--mobile-home-title-size:clamp(30px,9.5vw,40px);--mobile-row-title:clamp(15px,4.8vw,18px)}
 @media(max-width:700px){:root{--page-pad-mobile:var(--mobile-gutter);--card-pad-mobile:var(--mobile-card-pad);--card-gap:var(--mobile-gap);--topbar-height-mobile:var(--mobile-nav-height);--topbar-inset-mobile:var(--mobile-gutter);--dock-height:var(--mobile-dock-height);--dock-width:var(--mobile-dock-width);--page-title-size:calc(var(--mobile-title-size) * var(--text-scale,1));--home-title-size-mobile:calc(var(--mobile-home-title-size) * var(--text-scale,1));--section-gap:calc(var(--space-6) * var(--spacing-scale));--dock-offset:calc(6px * var(--spacing-scale));--topbar-offset-mobile:calc(12px * var(--spacing-scale))}}
 
 /* Typography v779: ONE Manrope scale everywhere. Every semantic,
@@ -475,7 +475,7 @@ html[data-motion="off"]{--fx2-link-line:0px;--fx2-input-lift:0px;--fx2-input-rin
 /* v828 corner clearance: content inset derived from the one radius
    token, so the corner arc never cuts into text/content on any page,
    at any Corners setting. Date circles fill their cells. */
-:root{--corner-clearance:calc(var(--radius) * .42);--date-grid-gap:calc(var(--size-1) * var(--spacing-scale));--date-day-fill:color-mix(in srgb,var(--brand-sky) 18%,transparent);--date-day-fill-hover:color-mix(in srgb,var(--brand-sky) 34%,transparent)}
+:root{--corner-clearance:calc(var(--radius) * .3);--compact-pad-y:var(--space-3);--compact-pad-x:max(var(--corner-clearance),var(--space-3));--compact-row-pad-y:var(--space-2);--compact-row-pad-x:var(--space-3);--date-grid-gap:calc(var(--size-1) * var(--spacing-scale));--date-day-fill:color-mix(in srgb,var(--brand-sky) 18%,transparent);--date-day-fill-hover:color-mix(in srgb,var(--brand-sky) 34%,transparent)}
 
 /* v836 reel remainder: readable text on blue/sky (paper on brand blue
    was 3.77:1), one-line buttons, slashed zeros. Logo colours only, mixed. */

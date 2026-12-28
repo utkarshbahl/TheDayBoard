@@ -2664,3 +2664,46 @@ html body main [class*="-chip"]:not(.games-page *):hover{transform:none!importan
   html[data-motion="off"] .dayboard-loader-word span{animation:dayboard-letter-ripple var(--loader-letter-duration) var(--ease-in-out-kw) infinite;animation-delay:calc(var(--loader-letter-stagger) * var(--loader-letter-index,0) * -1);will-change:transform}}
 html body .games-page{--duration-88:88ms;--duration-150:150ms;--duration-160:160ms;--duration-176:176ms;--duration-220:220ms;--duration-240:240ms;--duration-250:250ms;--duration-264:264ms;--duration-350:350ms;--duration-352:352ms;--duration-440:440ms;--duration-528:528ms;--duration-550:550ms;--duration-616:616ms;--duration-704:704ms;--duration-792:792ms;--duration-800:800ms;--duration-850:850ms;--duration-880:880ms;--duration-1100:1100ms;--duration-1450:1450ms;--game-overlay-duration:280ms;--motion-fast:140ms;--motion-base:220ms;--motion-page:320ms;--transition-fast:.15s;--transition-base:.22s;--transition-slow:.32s}
 .field-error:empty{display:none}
+
+/* v851: compact everywhere. Corner clearance only needs to clear
+   the arc sideways; forcing it on every side made every
+   card/row fat. Block padding is tight, inline keeps arc clearance. */
+html body main .card,html body main .panel,html body main .tile,
+html body main .service-card,html body main .dashboard-card,
+html body main .club-card,html body main .placement-record,
+html body main .split-card,html body main .lf-form-card,
+html body main .about-card,html body main .profile-form-card,
+html body main .profile-id-card,html body main .settings-group,
+html body main .notice-card,html body main .desk-card,
+html body main .signin-card,html body main .date-break-card,
+html body main .cgpa-course,html body main .listen-live-room,
+html body main .academic-view-switch,html body main .cgpa-semester-direct,
+html body main .campus-dropdown{
+  padding:var(--compact-pad-y) var(--compact-pad-x)}
+html body main .people-result,html body main .conversation-item,
+html body main .quick-access-link,html body main .admin-pulse-card,
+html body main .placement-stat,html body main .admin-stat-card,
+html body main .dates-summary article,html body main .calendar-highlights>div,
+html body main .signin-highlight{
+  padding:var(--compact-row-pad-y) var(--compact-row-pad-x)}
+@media(max-width:700px){
+  html body main .card,html body main .panel,html body main .tile,
+  html body main .service-card,html body main .dashboard-card,
+  html body main .club-card,html body main .placement-record,
+  html body main .split-card,html body main .lf-form-card,
+  html body main .about-card,html body main .profile-form-card,
+  html body main .profile-id-card,html body main .settings-group,
+  html body main .notice-card,html body main .desk-card,
+  html body main .signin-card,html body main .date-break-card,
+  html body main .cgpa-course,html body main .listen-live-room,
+  html body main .academic-view-switch,html body main .cgpa-semester-direct,
+  html body main .campus-dropdown{
+    padding:var(--compact-row-pad-y) var(--compact-pad-x)}}
+html body .course-panel-heading,html body .menu-day-header,
+html body .route-group-header,html body .curriculum-compare-side>header{
+  padding:var(--compact-row-pad-y) var(--compact-pad-x)}
+html body main table th,html body main table td{padding-block:var(--compact-row-pad-y)}
+html body main button:not(.date-day):not([class*="-cell"]):not([class*="toggle"]):not([class*="switch"]):not([class*="icon"]):not([class*="avatar"]):not([class*="dot"]):not(.conversation-item),
+html body main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html body main select,html body main textarea{
+  padding-inline:min(max(var(--corner-clearance),var(--space-3)),var(--space-4))}

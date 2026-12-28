@@ -268,10 +268,10 @@ button.message-reaction { cursor: pointer; }
   .people-sidebar-title { display: block !important; margin-bottom:calc(var(--size-9) * var(--spacing-scale)) !important; }
   .conversation-list-title { display: block; margin:var(--space-4) var(--space-2) calc(var(--size-6) * var(--spacing-scale)) !important; }
   .conversation-list { display: grid; max-height: none; overflow: visible; }
-  .conversation-item { width: 100%; min-width: 0; min-height: var(--size-68); grid-template-columns: var(--size-40) minmax(0,1fr) var(--size-24) var(--size-32); align-items: center; padding:calc(var(--size-7) * var(--spacing-scale)) calc(var(--size-5) * var(--spacing-scale)); border-radius:var(--radius-sm); }
+  .conversation-item { width: 100%; min-width: 0; min-height: var(--size-56); grid-template-columns: var(--size-40) minmax(0,1fr) var(--size-24) var(--size-32); align-items: center; padding:calc(var(--size-7) * var(--spacing-scale)) calc(var(--size-5) * var(--spacing-scale)); border-radius:var(--radius-sm); }
   .conversation-avatar { width: var(--size-38); height: var(--size-38); font-size: var(--text-sm); }
   .conversation-delete { width: var(--size-32); height: var(--size-32); }
-  .conversation-open { min-height: var(--size-52); align-content: center; gap:var(--space-1); }
+  .conversation-open { min-height: var(--size-44); align-content: center; gap:var(--space-1); }
   .conversation-open strong { font-size: var(--text-13); }
   .conversation-open small { max-width: 100%; font-size: var(--text-sm); }
   .message-bubble { min-width: min(var(--size-150),50%); max-width: calc(92% - var(--size-40)); }
