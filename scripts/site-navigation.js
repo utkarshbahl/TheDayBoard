@@ -1,6 +1,6 @@
-import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261226-fix900";
+import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261226-fix901";
 
-import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261226-fix900";
+import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261226-fix901";
 
 const pageFile = () => location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 const isAdmin = document.body.classList.contains("admin-page");
@@ -163,12 +163,23 @@ export function installSiteNavigation() {
   // as Utilities) for the light-blue active state.
   const current = pageFile();
   const utilityPaths = ["/laundry", "/mess-menu", "/bus-timings", "/curriculum", "/academic-dates", "/placements", "/clubs", "/lost-found"];
-  document.querySelectorAll(".nav-links > a[href]").forEach((link) => {
+  document.querySelectorAll(".nav-links a[href]").forEach((link) => {
     const path = link.getAttribute("href");
     if (path === current || (path === "/" && utilityPaths.includes(current))) {
       link.setAttribute("aria-current", "page");
     }
   });
+  const caret = document.querySelector(".nav-caret");
+  const dropdown = document.querySelector(".nav-dropdown");
+  if (caret && dropdown) {
+    const setOpen = (open) => { dropdown.classList.toggle("is-open", open); caret.setAttribute("aria-expanded", String(open)); };
+    caret.addEventListener("click", () => setOpen(!dropdown.classList.contains("is-open")));
+    dropdown.addEventListener("mouseenter", () => setOpen(true));
+    dropdown.addEventListener("mouseleave", () => setOpen(false));
+    dropdown.addEventListener("focusout", (e) => { if (!dropdown.contains(e.relatedTarget)) setOpen(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setOpen(false); caret.focus(); } });
+    document.addEventListener("click", (e) => { if (!dropdown.contains(e.target)) setOpen(false); });
+  }
   installNavigationLinks();
   installInFlowMenu();
   installQuickNavigation();

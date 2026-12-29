@@ -559,3 +559,14 @@ html body .course-note{background:none!important;padding-inline:0!important}
 /* v900 Utilities name+live tight, no reserved description space */
 html body .service-grid>.service-card{gap:calc(var(--clean-dot) * .4)!important;padding-block:calc(var(--clean-row-pad) * .55)!important;min-height:0!important}
 html body .service-grid>.service-card .home-live-line{line-height:var(--leading-1-3);margin:0}
+
+/* v901 Utilities caret dropdown, flat translucent */
+html body .nav-dropdown{position:relative;display:inline-flex;align-items:center;gap:2px}
+html body .nav-caret{background:none;border:0;color:inherit;font:inherit;font-size:11px;line-height:1;padding:4px 2px;cursor:pointer}
+html body .nav-menu{position:absolute;top:calc(100% + 10px);left:0;min-width:210px;display:none;flex-direction:column;padding:8px 0;z-index:60;
+ background:color-mix(in srgb,var(--clean-bg) 90%,transparent);backdrop-filter:var(--clean-topbar-blur);-webkit-backdrop-filter:var(--clean-topbar-blur);
+ border:var(--border-width) solid var(--clean-line);border-radius:var(--clean-radius-control)}
+html body .nav-dropdown.is-open .nav-menu,html body .nav-dropdown:focus-within .nav-menu{display:flex}
+html body .nav-menu a{padding:8px 16px;color:var(--clean-text);text-decoration:none;font-size:var(--clean-row);white-space:nowrap}
+html body .nav-menu a:hover,html body .nav-menu a:focus-visible,html body .nav-menu a[aria-current="page"]{color:var(--clean-sky)}
+html[data-theme="light"] body .nav-menu a:hover,html[data-theme="light"] body .nav-menu a[aria-current="page"]{color:var(--clean-accent)}
