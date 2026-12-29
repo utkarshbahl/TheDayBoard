@@ -2970,3 +2970,8 @@ html body .nav,html body .clean-topbar{background:color-mix(in srgb,var(--clean-
 }
 html body .theme-toggle{background:var(--clean-ink)!important;color:var(--clean-paper)!important}
 html[data-theme="light"] body .theme-toggle{background:var(--clean-paper)!important;color:var(--clean-ink)!important;border:var(--border-width) solid var(--clean-line)!important}
+@media(min-width:901px){
+ html body .nav-start{flex:1!important;display:flex!important;align-items:center}
+ html body .nav-links{margin-left:auto!important}
+ html body .sign-in-link{display:none!important}
+}
