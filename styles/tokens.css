@@ -626,7 +626,7 @@ html{scroll-behavior:auto!important}
 html body .utility-bar{display:none!important;justify-content:center!important;text-align:center}
 html body.utility-section .utility-bar{display:flex!important;justify-content:center!important}
 
-/* v911 utility subpages offset below both bars (design restored v915) */
+/* v911 utility subpages offset below both bars (design restored v916) */
 html body.utility-section main{padding-top:calc(var(--clean-topbar-h) + var(--clean-utilitybar-h) + var(--clean-why-gap))!important}
 @media(max-width:900px){html body.utility-section main{padding-top:var(--space-4)!important}}
 
@@ -638,7 +638,7 @@ html body:has(.home-page) main,html body:has(.signin-page) main :is(.people-side
 
 html body:has(.home-page) main,html body:has(.signin-page) main :is(.game-card,.hub-card,.club-card,.placement-record,.menu-day-card,.route-group){padding:var(--space-5)!important}
 
-/* v915 warm surfaces, clean pages only (v915) */
+/* v916 warm surfaces, clean pages only (v916) */
 html body:has(.home-page) main,html body:has(.signin-page) main :is(input,select,textarea){background:var(--clean-bg)!important;border:var(--border-width) solid var(--clean-line)!important;border-radius:var(--clean-radius-control)!important;box-shadow:none!important}
 html body:has(.home-page) main,html body:has(.signin-page) main :is(button,.btn,.chip,.pill,[class*="-chip"],[class*="-pill"],[class*="-tab"]){border-radius:var(--clean-radius-control)!important;box-shadow:none!important}
 html body:has(.home-page) main,html body:has(.signin-page) main table{border-collapse:collapse;width:100%}

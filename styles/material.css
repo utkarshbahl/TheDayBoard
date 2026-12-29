@@ -2843,7 +2843,7 @@ html[data-theme="light"] .signin-why strong{color:var(--clean-accent-deep)}
 .signin-links a{color:var(--clean-muted);text-decoration:none;font-weight:600}
 .signin-links a:hover{color:var(--clean-accent)}
 
-.signin-features{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--clean-gap)}
+.signin-features{display:grid;grid-template-columns:repeat(3,1fr);column-gap:var(--clean-gap)}
 .signin-features .signin-row{flex-direction:column;gap:calc(var(--clean-dot)/2);padding:var(--clean-dot-gap) 0}
 .signin-features .signin-row strong{width:auto}
 @media(max-width:760px){.signin-features{grid-template-columns:1fr 1fr;column-gap:var(--clean-row-gap)}}
