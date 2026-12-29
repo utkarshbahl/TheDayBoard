@@ -2,9 +2,9 @@
 // home page links are derived below so the same section cannot drift by area.
 export const SITE_SECTIONS = [
   {
-    id: "home", publicSection: true, searchKind: "Page", path: "/", title: "Home", about: "Laundry, next meal, next bus, weather.", trackTraffic: true,
-    dockOrder: 1, quickNavigation: { path: "/", label: "Home", iconPath: "M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6" },
-    adminShortcut: { path: "/", label: "Public Home" },
+    id: "home", publicSection: true, searchKind: "Page", path: "/", title: "Utilities", about: "Laundry, next meal, next bus, weather.", trackTraffic: true,
+    dockOrder: 1, quickNavigation: { path: "/", label: "Utilities", iconPath: "M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6" },
+    adminShortcut: { path: "/", label: "Public Utilities" },
   },
   { id: "signin", path: "/signin", title: "Sign in", trackTraffic: true, headerAction: { path: "/signin", label: "Sign in", className: "sign-in-link" } },
   { id: "admin", path: "/admin", title: "Admin console", trackTraffic: true },
@@ -81,7 +81,7 @@ export const SITE_SECTIONS = [
     navigation: { path: "/games", label: "Games", iconPath: "M6 9h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.2 2L15 15H9l-1.8 2A3 3 0 0 1 2 15v-2a4 4 0 0 1 4-4ZM7 12h4M9 10v4M16 11h.01M18.5 13.5h.01", orderable: true },
   },
   {
-    id: "about", publicSection: true, searchKind: "Page", homeCard: { title: "About", description: "Sections and the app." }, path: "/about", title: "About", about: "What each section does, plus the app.", trackTraffic: true,
+    id: "about", publicSection: true, searchKind: "Page", homeCard: { title: "About", description: "What each section does." }, path: "/about", title: "About", about: "What each section does, plus the app.", trackTraffic: true,
     visibilityKey: "about", visibilityControl: true,
     navigation: { path: "/about", label: "About", iconPath: "M12 11v6M12 7h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z", orderable: true },
   },
