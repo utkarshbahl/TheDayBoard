@@ -117,12 +117,7 @@ check("monitoring migration exists",
     read("scripts/games.js").includes('behavior: "smooth"')
     && !["scripts/messages.js","scripts/listen.js","scripts/admin-console.js","scripts/coding-leaderboard.js"]
       .map(read).join("\n").includes('behavior: "smooth"'));
-  check("cf problems fast: caches, per-page choice, one-line rows",
-    read("api/codeforces-problems.js").includes("problemsetCache")
-    && read("api/codeforces-problems.js").includes("solvedCache")
-    && read("coding-leaderboard.html").includes('id="codingProblemsPerPage"')
-    && read("styles/coding-leaderboard.css").includes("name + tags on ONE line")
-    && read("coding-leaderboard.html").includes('id="codingProblemCode"'));
+  check("cf problems removed v908", !read("coding-leaderboard.html").includes('id="toggleCodingProblems"'));
 }
 
 // 7. Asset version consistency: one fixNNN across pages + SW cache.
@@ -169,24 +164,17 @@ check("monitoring migration exists",
 //    easiest-first, filters, KR01 solved fallback.
 {
   const html = read("coding-leaderboard.html"), js = read("scripts/coding-leaderboard.js");
-  check("problems button beside refresh", html.indexOf('id="toggleCodingProblems"') > -1
-    && html.indexOf('id="toggleCodingProblems"') < html.indexOf('id="refreshCodingBoard"')
-    && html.includes('id="codingProblemsRating"') && html.includes('id="codingProblemsTag"'));
+  check("problems button removed", !html.includes('id="toggleCodingProblems"'));
   check("problems unsolved easiest first", read("api/codeforces-problems.js").includes("showSolved || !p.solved")
     && read("scripts/config.js").includes('sortRatingAsc: "Rating: low-high"'));
   check("KR01 solved fallback server-side", read("api/codeforces-stats.js").includes("user.status?handle="));
-  check("compare button beside problems", html.indexOf('id="toggleCodingCompare"') > -1
-    && html.indexOf('id="toggleCodingCompare"') < html.indexOf('id="toggleCodingProblems"')
-    && js.includes("compareOpen") && read("scripts/config.js").includes('hide: "Hide compare"'));
+  check("compare button kept", html.indexOf('id="toggleCodingCompare"') > -1 && js.includes("compareOpen"));
   check("exact CF profile solved parse", read("api/codeforces-stats.js").includes("solved for all time")
     && read("scripts/config.js").includes("nt.rbtree.workers.dev/profile/"));
-  check("problem opens in-site themed viewer", html.includes('id="codingProblemViewer"')
-    && js.includes("openProblemViewer") && js.includes("data-open-problem")
-    && !js.includes('class="coding-problem-open" href='));
+  check("problem viewer removed", !html.includes('id="codingProblemViewer"'));
   check("statement sanitised server-side", read("api/codeforces-problems.js").includes("sanitiseStatement")
     && read("api/codeforces-problems.js").includes("codeforcesProblemMirrors"));
-  check("show solved site pill switch", html.includes('role="switch"')
-    && read("styles/coding-leaderboard.css").includes(".coding-problems-check[aria-checked=\"true\"] .coding-problems-switch{background:var(--brand-blue)"));
+  check("show solved removed", !html.includes('id="codingProblemsShowSolved"'));
 }
 
 check("corner geometry even v853", read("styles/tokens.css").includes("--corner-clearance:calc(var(--radius) * .5)")

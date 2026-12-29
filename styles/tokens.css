@@ -659,3 +659,17 @@ html body main :is(.people-sidebar,.message-thread,.panel,.card,.tile,.course-pa
 html body .people-sidebar{padding:var(--space-5)}
 html body .message-thread{padding:var(--space-5)}
 html body main :is(.game-card,.hub-card,.club-card,.placement-record,.menu-day-card,.route-group){padding:var(--space-5)!important}
+
+/* v913 full audit: warm neutral surfaces, no blue tint fills */
+:root{--clean-surface:color-mix(in srgb,var(--clean-ink) 4%,var(--clean-paper));
+ --glass-fill:var(--clean-surface);--glass:var(--clean-surface);--surface:var(--clean-surface);
+ --surface-muted:var(--clean-surface);--glass-inner:var(--clean-surface);--accent-soft:var(--clean-surface)}
+html[data-theme="dusk"]{--clean-surface:color-mix(in srgb,var(--clean-paper) 5%,var(--clean-ink));
+ --glass-fill:var(--clean-surface);--glass:var(--clean-surface);--surface:var(--clean-surface);--surface-muted:var(--clean-surface)}
+html body main :is(input,select,textarea){background:var(--clean-bg)!important;border:var(--border-width) solid var(--clean-line)!important;border-radius:var(--clean-radius-control)!important;box-shadow:none!important}
+html body main :is(button,.btn,.chip,.pill,[class*="-chip"],[class*="-pill"],[class*="-tab"]){border-radius:var(--clean-radius-control)!important;box-shadow:none!important}
+html body main table{border-collapse:collapse;width:100%}
+html body main :is(th,td){background:none!important;border-bottom:var(--border-width) solid var(--clean-line)}
+html body main thead th{color:var(--clean-muted);text-align:left}
+html body .send-message-form{border-radius:var(--clean-radius-control)!important}
+html body main :is(.people-sidebar,.message-thread){background:var(--clean-surface)!important;border:var(--border-width) solid var(--clean-line)!important;border-radius:var(--clean-radius-panel)!important}

@@ -67,7 +67,7 @@ export const SITE_SECTIONS = [
     id: "coding-leaderboard", publicSection: true, searchKind: "Community", dockOrder: 4, path: "/coding-leaderboard", title: "Coding leaderboard", about: "Codeforces and LeetCode, ranked.", trackTraffic: true,
     visibilityKey: "coding-leaderboard", visibilityControl: true,
     verticalNavigation: { path: "/coding-leaderboard", label: "Coding", iconPath: "M8 8 4 12l4 4m8-8 4 4-4 4m-3-10-2 12", featureKey: "coding-leaderboard", activePaths: ["/coding-leaderboard"] },
-    homeCard: { title: "Coding Leaderboard", description: "Leaderboard, compare, problems." },
+    homeCard: { title: "Coding Leaderboard", description: "Leaderboard and compare." },
   },
   {
     id: "games", publicSection: true, searchKind: "Games", homeCard: { title: "Games", description: "Quick games." }, path: "/games", title: "Games", about: "Nine quick games.", trackTraffic: true,

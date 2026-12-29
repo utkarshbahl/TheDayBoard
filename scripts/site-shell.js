@@ -399,6 +399,9 @@
     }
     const isAdmin = variant === "admin";
     const navClass = variant === "service" ? "nav wrap service-nav" : "nav wrap";
+    const utilityPaths = ["/", "/index", "/laundry", "/mess-menu", "/bus-timings", "/curriculum", "/academics", "/dates", "/placements", "/clubs", "/lost-found"];
+    const showUtilityBar = utilityPaths.includes(location.pathname.replace(/\.html$/, ""));
+    if (showUtilityBar && document.body) document.body.classList.add("utility-section");
     document.write(
       `<nav class="${navClass}"><div class="nav-start">` +
         `<a class="mobile-home-link" href="/" aria-label="Home" title="Home">` +
@@ -409,7 +412,7 @@
         `<span class="campus-chevron" aria-hidden="true"></span></summary></details>` +
         `<div class="nav-links" aria-label="Navigation"><a class="nav-link" href="/">Utilities</a><a class="nav-link" href="/people">People</a><a class="nav-link" href="/coding-leaderboard">Coding</a><a class="nav-link" href="/listen">Jam</a><a class="nav-link" href="/games">Games</a><a class="nav-link" href="/profile">Profile</a></div></div>` +
         `<div class="nav-actions"><button class="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false"><span data-theme-toggle-label>Dark</span></button></div></nav>` +
-        `<nav class="utility-bar" aria-label="Utility sections"><a href="/laundry">Laundry</a><a href="/mess-menu">Mess Menu</a><a href="/bus-timings">Bus Timings</a><a href="/curriculum">Academics</a><a href="/academic-dates">Academic Dates</a><a href="/placements">Placements</a><a href="/clubs">Campus Clubs</a><a href="/lost-found">Lost &amp; Found</a></nav>` +
+        (showUtilityBar ? `<nav class="utility-bar" aria-label="Utility sections"><a href="/laundry">Laundry</a><a href="/mess-menu">Mess Menu</a><a href="/bus-timings">Bus Timings</a><a href="/curriculum">Academics</a><a href="/dates">Academic Dates</a><a href="/placements">Placements</a><a href="/clubs">Campus Clubs</a><a href="/lost-found">Lost &amp; Found</a></nav>` : "") +
         `<div class="campus-menu-bubble wrap" hidden>` +
         `<nav class="campus-dropdown in-flow" aria-label="${isAdmin ? "Admin navigation" : "Navigation"}">` +
         `<span class="campus-dropdown-label">${isAdmin ? "Shortcuts" : "Menu"}</span></nav></div>`,
