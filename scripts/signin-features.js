@@ -1,4 +1,4 @@
-import { HOME_PAGE_CARDS, SITE_SECTIONS } from "./site-sections.js?v=20261226-fix867";
+import { HOME_PAGE_CARDS, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261226-fix868";
 
 // All-features list derives from the central section registry — never a page-local copy.
 const featuresEl = document.querySelector("#signinFeatures");
@@ -12,5 +12,18 @@ if (featuresEl) {
     desc.textContent = entry.description;
     row.append(name, desc);
     return row;
+  }));
+}
+
+// Standing vertical nav rail, from the central registry.
+const railEl = document.querySelector("#signinRail");
+if (railEl) {
+  railEl.replaceChildren(...QUICK_NAVIGATION.map((item) => {
+    const a = document.createElement("a");
+    a.href = item.path;
+    a.className = "signin-rail-item";
+    a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${item.iconPath}"/></svg><span></span>`;
+    a.querySelector("span").textContent = item.label;
+    return a;
   }));
 }
