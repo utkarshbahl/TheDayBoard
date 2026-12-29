@@ -2896,3 +2896,11 @@ html body .clean-topbar .clean-top-signin{padding:var(--clean-topbar-btn-pad);bo
 html body .clean-topbar .clean-top-google{padding:var(--clean-topbar-btn-pad);border:var(--border-width,1px) solid var(--clean-text);border-radius:var(--clean-radius-control) !important;background:var(--clean-text);color:var(--clean-bg);font-size:var(--clean-row);font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:none}
 .signin-features .signin-row{padding:calc(var(--clean-row-pad) * 0.62) 0}
 @media(max-width:760px){.clean-topbar{padding:0 var(--clean-edge-mobile);gap:var(--clean-row-gap)}.clean-topnav{display:none}.clean-top-google{display:none}}
+
+/* v871 sign-in wider, vertically balanced in viewport */
+html body main .signin-page{min-height:100dvh;box-sizing:border-box;align-items:center;align-content:center}
+.signin-features{column-gap:calc(var(--clean-gap) * .72)}
+.signin-features .signin-row{padding:calc(var(--clean-row-pad) * .9) 0;gap:calc(var(--clean-dot) * .8);line-height:1.45}
+.signin-point{padding:calc(var(--clean-row-pad) * 1.65) 0;line-height:1.45}
+.signin-lede{margin-bottom:calc(var(--clean-why-gap) * 1.15)}
+@media(max-width:760px){html body main .signin-page{min-height:0;align-items:start;padding-top:calc(var(--clean-topbar-h) + var(--clean-why-gap))}}

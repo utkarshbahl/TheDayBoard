@@ -247,5 +247,6 @@ check("v862 sign-in columns balanced", read("signin.html").includes("clean-logo"
 check("v863 sign-in all features", read("signin.html").includes("signin-features") && read("scripts/signin-features.js").includes("HOME_PAGE_CARDS") && read("scripts/site-sections.js").includes("Placements"));
 check("v866 logo lockup, no repetition", read("signin.html").includes("clean-logo") && !read("signin.html").includes("Get the app") && !read("signin.html").includes("Why sign in") && !read("signin.html").includes("<h2>TheDayBoard</h2>"));
 check("v870 plain top bar, no rail", read("signin.html").includes("clean-topbar") && read("signin.html").includes("signinTopNav") && !read("signin.html").includes("signin-rail") && !read("styles/material.css").includes(".signin-rail") && read("scripts/signin-features.js").includes("QUICK_NAVIGATION"));
+check("v871 sign-in wider balanced", read("styles/tokens.css").includes("--clean-page-max:1400px") && read("styles/tokens.css").includes("--clean-col:480px") && read("styles/material.css").includes("v871 sign-in wider"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
