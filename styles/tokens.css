@@ -485,3 +485,7 @@ html[data-theme="dusk"]:not([data-contrast]),html[data-theme="dusk"][data-accent
 html[data-accent="blue"]{--accent:var(--blue-deep);--sky-deep:var(--blue-deep);--bubble-mine-bg:var(--blue-deep)}
 html[data-theme="dusk"][data-accent="blue"]{--accent:var(--brand-sky);--sky-deep:var(--brand-sky)}
 html:not([data-theme="dusk"])[data-accent="sky"]{--accent:color-mix(in srgb,var(--brand-sky) 8%,var(--blue-deep));--sky-deep:color-mix(in srgb,var(--brand-sky) 8%,var(--blue-deep));--bubble-mine-bg:color-mix(in srgb,var(--brand-sky) 30%,var(--brand-blue));--bubble-mine-ink:var(--brand-ink);--on-glass-accent:color-mix(in srgb,var(--brand-sky) 8%,var(--blue-deep))}
+
+/* v954 corner fix: concentric inner radius derived from the one
+   central --radius, so inner surfaces never cross the outer arc. */
+:root{--radius-inner:max(0px,calc(var(--radius) - var(--space-2)));--corner-clearance-y:calc(var(--radius) * .34)}

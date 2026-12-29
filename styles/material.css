@@ -2720,3 +2720,57 @@ html body main .conversation-list,html body main .starred-list{
   gap:var(--list-gap)}
 html body main .messages-layout aside{
   padding-inline:max(var(--corner-clearance),var(--space-3))}
+
+/* v954: corner problem fixed properly, central only.
+   1) Glass blur/background clipped to the rounded corner on every
+      glass surface (Safari renders backdrop-filter square unless
+      the surface clips). overflow:clip, not hidden, so sticky
+      children and scroll containers keep working.
+   2) Inner surfaces use concentric --radius-inner instead of the
+      full outer radius, so their arc never crosses the panel arc.
+   3) Flush first/last children and images inherit the panel
+      corners; tables clip to their wrapper.
+   4) Compact cards clear the arc vertically too, not just inline. */
+html body .nav,html body .dayboard-quick-nav,html body .dayboard-dock,
+html body .dayboard-rail,html body .campus-dropdown,html body .campus-menu-bubble,
+html body main .service-card,html body main .signin-card,html body main .split-card,
+html body main .lf-form-card,html body main .lf-item-card,html body main .lf-report-cta,
+html body main .club-card,html body main .dashboard-card,html body main .desk-card,
+html body main .profile-form-card,html body main .profile-id-card,
+html body main .page-notices-card,html body main .laundry-admin-controls-card,
+html body main .laundry-admin-live-card,html body main .menu-day-card,
+html body main .route-group,html body main .notice-card,html body main .panel,
+html body main .course-panel,html body main .people-result,html body main .about-card,
+html body main .settings-group,html body main .date-break-card,
+html body main .date-month,html body main .token-card,html body main .game-card,
+html body main .campus-dashboard,html body main .academic-calendar{
+  overflow:clip;background-clip:padding-box}
+html body main .service-card>:first-child,html body main .panel>:first-child,
+html body main .menu-day-card>:first-child,html body main .route-group>:first-child,
+html body main .lf-item-card>:first-child,html body main .club-card>:first-child,
+html body main .course-panel>:first-child,html body main .date-month>:first-child{
+  border-start-start-radius:inherit;border-start-end-radius:inherit}
+html body main .service-card>:last-child,html body main .panel>:last-child,
+html body main .menu-day-card>:last-child,html body main .route-group>:last-child,
+html body main .lf-item-card>:last-child,html body main .club-card>:last-child,
+html body main .course-panel>:last-child,html body main .date-month>:last-child{
+  border-end-start-radius:inherit;border-end-end-radius:inherit}
+html body main .lf-item-card img,html body main .club-card img,
+html body main .people-result img,html body main .dashboard-card img{
+  border-radius:var(--radius-inner)}
+html body main table{border-radius:var(--radius-inner);overflow:clip}
+html body main .panel input,html body main .panel button,
+html body main .signin-card input,html body main .signin-card button,
+html body main .split-card button,html body main .lf-form-card input,
+html body main .lf-form-card select,html body main .lf-form-card textarea,
+html body main .profile-form-card input,html body main .profile-form-card select,
+html body main .profile-form-card textarea,html body main .settings-group input,
+html body main .settings-group select,html body main .course-panel button{
+  border-radius:var(--radius-inner)}
+@media (max-width:767px){
+  html body main .split-card,html body main .lf-form-card,
+  html body main .about-card,html body main .profile-form-card,
+  html body main .profile-id-card,html body main .settings-group,
+  html body main .notice-card,html body main .desk-card,
+  html body main .signin-card,html body main .date-break-card{
+    padding-block:max(var(--compact-pad-y),var(--corner-clearance-y))}}
