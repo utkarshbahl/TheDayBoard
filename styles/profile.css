@@ -582,7 +582,7 @@
 .crop-modal {
   position: fixed;
   inset:0;
-  z-index: var(--z-loader);
+  z-index: var(--z-top);
   display: grid;
   place-items: center;
   padding:var(--space-5);

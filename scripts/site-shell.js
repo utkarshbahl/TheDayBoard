@@ -1,11 +1,10 @@
-// Shared page shell: the <head> boilerplate, first-paint loader and nav
+// Shared page shell: the <head> boilerplate, nav
 // bar that used to be copy-pasted into every HTML page (in 17 nav
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261226-fix881" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix881" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix881" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix882" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix882" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -23,8 +22,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix881";
-  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix881"; // mirrors SITE_CONFIG.logoLight
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix882";
+  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix882"; // mirrors SITE_CONFIG.logoLight
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -157,7 +156,7 @@
         jamPreload =
           `<link rel="preconnect" href="https://www.youtube.com">` +
           `<link rel="preconnect" href="https://i.ytimg.com">` +
-          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix881">` +
+          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix882">` +
           `<script async src="https://www.youtube.com/iframe_api"><\/script>`;
       }
     } catch {}
@@ -188,12 +187,12 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix881">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix881">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix881">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix881">` +
-        `<script defer src="scripts/animations.js?v=20261226-fix881"><\/script>` +
-        `<script type="module" src="scripts/error-monitor.js?v=20261226-fix881"><\/script>` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix882">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix882">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix882">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix882">` +
+        `<script defer src="scripts/animations.js?v=20261226-fix882"><\/script>` +
+        `<script type="module" src="scripts/error-monitor.js?v=20261226-fix882"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -207,12 +206,11 @@
 
   // Interaction guard: a resumed/restored mobile PWA must never come back
   // with taps dead while scrolling still works. That symptom is a
-  // full-screen layer (loader, modal, scrim) left over the page, or stale
+  // full-screen layer (modal, scrim) left over the page, or stale
   // JS after a service-worker update. This classic script runs on every
   // page before any module, so the failsafes live here, not in nav.js
-  // (whose import chain can stall on a slow network and leave the loader
-  // up forever).
-  const LOADER_MAX_MS = 6000; // mirrors TIMEOUTS.loaderMaxMs in scripts/config.js
+  // (whose import chain can stall on a slow network and leave auth pending forever).
+  const AUTH_MAX_MS = 6000;
   const OVERLAY_SELECTOR =
     ".cmdk-modal,.admin-modal,.crop-modal,.campus-menu-bubble";
   const installInteractionGuard = () => {
@@ -220,21 +218,19 @@
     window.__dayboardInteractionGuard = true;
     const root = document.documentElement;
 
-    const dismissLoader = () => {
+    const dismissAuthWait = () => {
       root.classList.remove("auth-check-pending");
       root.classList.add("dayboard-ready");
-      document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
     };
-    // Loader failsafe: reveal the page even if auth/module loading hangs,
+    // Auth failsafe: reveal the page even if auth/module loading hangs,
     // and remove the loader node once the page is ready so it can never
     // sit invisibly over the content intercepting taps.
-    const loaderDeadline = Date.now() + LOADER_MAX_MS;
-    const watchLoader = () => {
+    const authDeadline = Date.now() + AUTH_MAX_MS;
+    const watchAuth = () => {
       if (root.classList.contains("dayboard-ready")) {
-        document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
         return;
       }
-      if (Date.now() >= loaderDeadline) {
+      if (Date.now() >= authDeadline) {
         // Auth never settled: if there is no stored session and sign-in
         // is required, redirect instead of revealing the signed-out page.
         let hasSession = false;
@@ -249,12 +245,12 @@
             }
           } catch {}
         }
-        dismissLoader();
+        dismissAuthWait();
         return;
       }
-      window.setTimeout(watchLoader, 400);
+      window.setTimeout(watchAuth, 400);
     };
-    window.setTimeout(watchLoader, 400);
+    window.setTimeout(watchAuth, 400);
 
     const closeOverlays = () => {
       document.querySelectorAll(OVERLAY_SELECTOR).forEach((el) => { el.hidden = true; });
@@ -280,7 +276,7 @@
         closeOverlays();
         // Only dismiss if auth already settled; a bfcache restore of a
         // signed-out page must stay covered until nav.js redirects.
-        if (root.classList.contains("dayboard-ready")) dismissLoader();
+        if (root.classList.contains("dayboard-ready")) dismissAuthWait();
       }
       neutraliseInvisibleOverlays();
     });
@@ -364,7 +360,7 @@
       // Only drive layout from the visual viewport while typing: on
       // load, iOS chrome collapsing fires resize/scroll and rewriting
       // --visual-height in px made the page visibly resize/jitter
-      // under the loader. Unfocused, the central 100dvh token stands.
+      // under it. Unfocused, the central 100dvh token stands.
       const setVar = (name, value) => {
         if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value);
       };
@@ -410,28 +406,12 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) return;
       if (root.classList.contains("dayboard-ready")) {
-        document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
       }
       neutraliseInvisibleOverlays();
       checkForSwUpdate();
     });
   };
 
-  const writeLoader = () => {
-    const letters = SITE_NAME.split("")
-      .map((letter,index) => `<span style="--loader-letter-index:${index}">${letter}</span>`)
-      .join("");
-    document.write(
-      `<div class="dayboard-loader" role="status" aria-label="Loading ${SITE_NAME}">` +
-        `<span class="dayboard-loader-word" aria-hidden="true" style="--loader-letter-count:${SITE_NAME.length}">${letters}</span></div>` +
-        // Prism Warp displacement filter (backdrop-filter url() in tokens).
-        `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>` +
-        `<filter id="dayboard-prism" x="-5%" y="-5%" width="110%" height="110%">` +
-        `<feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="noise"/>` +
-        `<feDisplacementMap in="SourceGraphic" in2="noise" scale="26" xChannelSelector="R" yChannelSelector="G"/>` +
-        `</filter></defs></svg>`,
-    );
-  };
 
   const themeToggle = (extra = "") =>
     `<button class="theme-toggle" ${extra}type="button" aria-label="Toggle theme" aria-pressed="false">` +
@@ -467,7 +447,6 @@
   };
 
   if (shell === "head") { installInteractionGuard(); writeHead(); }
-  else if (shell === "loader") writeLoader();
   else if (shell === "nav") {
     writeNav();
     const menu = document.querySelector(".campus-menu");

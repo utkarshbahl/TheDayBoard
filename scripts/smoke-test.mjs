@@ -106,9 +106,8 @@ check("monitoring migration exists",
   check("animations removed: motion forced off, no Motion setting",
     read("scripts/site-shell.js").includes('root.dataset.motion = "off"')
     && !read("scripts/config.js").includes('id: "motion"'));
-  check("animations removed except games and loader",
-    read("styles/material.css").includes(':not(.games-page):not(.games-page *):not(.dayboard-loader):not(.dayboard-loader *)')
-    && read("styles/material.css").includes('html[data-motion="off"] .dayboard-loader-word span{animation:dayboard-letter-ripple')
+  check("animations removed except games",
+    read("styles/material.css").includes(':not(.games-page)')
     && read("styles/material.css").includes('html body .games-page{--duration-88:88ms;--duration-150:150ms'));
   check("empty field error shows no red mark",
     read("styles/material.css").includes('.field-error:empty{display:none}'));
@@ -261,3 +260,4 @@ console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
 
 check("v881 top nav flat bg no doodle onetap anchor", read("styles/material.css").includes("v881 clean remake") && !read("styles/tokens.css").includes("wallpaper") && !read("scripts/config.js").includes("WALLPAPER") && read("signin.html").includes("googleOneTapPrompt") && read("scripts/google-auth.js").includes("prompt_parent_id"));
+check("v882 loader removed", !read("scripts/site-shell.js").includes("dayboard-loader") && !read("styles/styles.css").includes("dayboard-loader") && !read("index.html").includes('data-shell="loader"'));

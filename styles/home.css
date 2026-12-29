@@ -537,3 +537,7 @@ html body .service-grid>.service-card strong,html body .service-grid>.service-ca
  html body .service-grid>.service-card i,html body .service-grid .pin-service{display:none}
 }
 html body .alerts-button,html body [data-alerts-button]{border-radius:var(--clean-radius-control)!important}
+@media(min-width:901px){
+ html body main .home-page.wrap{width:min(var(--clean-page-max),100%);max-width:var(--clean-page-max);box-sizing:border-box;margin-inline:auto}
+ html body .home-page .service-grid{width:100%}
+}

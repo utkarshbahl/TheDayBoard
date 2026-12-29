@@ -20,9 +20,6 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
     const KEY = "dayboard-section-transition";
     const parts = () => document.querySelectorAll("main, footer");
     try { sessionStorage.removeItem(KEY); } catch {}
-    // Enter unblur is tied to the loader lifting in material.css
-    // (html.dayboard-ready), so it never restarts/flashes after the
-    // loading screen is already gone.
     let leaving = false;
     document.addEventListener("click", (e) => {
       if (leaving || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -35,31 +32,11 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
       const dur = cssNum("--motion-base", 200); if (!dur) return;
       e.preventDefault(); leaving = true;
       try { sessionStorage.setItem(KEY, "1"); } catch {}
-      // Loader over the blur right away: no blank frame before the
-      // next page's own loader paints.
-      if (!document.querySelector(".section-loader")) {
-        const loader = document.createElement("div");
-        loader.className = "dayboard-loader section-loader";
-        loader.setAttribute("role", "status");
-        loader.setAttribute("aria-label", "Loading");
-        const word = document.createElement("span");
-        word.className = "dayboard-loader-word";
-        word.setAttribute("aria-hidden", "true");
-        const loaderName = "TheDayBoard";
-        word.style.setProperty("--loader-letter-count", loaderName.length);
-        loaderName.split("").forEach((letter,index) => {
-          const span = document.createElement("span");
-          span.textContent = letter; span.style.setProperty("--loader-letter-index", index);
-          word.append(span);
-        });
-        loader.append(word);
-        document.body.append(loader);
-      }
       parts().forEach((el) => el.classList.add("section-leaving"));
       setTimeout(() => { location.href = url.href; }, dur);
     });
     // Back/forward cache restore must not stay blurred
-    addEventListener("pageshow", (e) => { if (e.persisted) { leaving = false; parts().forEach((el) => el.classList.remove("section-leaving")); document.querySelectorAll(".section-loader").forEach((el) => el.remove()); } });
+    addEventListener("pageshow", (e) => { if (e.persisted) { leaving = false; parts().forEach((el) => el.classList.remove("section-leaving")); } });
   })();
 
   // Tab switches: sem / branch / subparts and similar tab groups get

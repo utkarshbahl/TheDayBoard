@@ -243,50 +243,13 @@ footer .site-credit{display:none}
 .brand-copy{display:none}
 @media(max-width:700px){.brand-mark{width:var(--logo-nav-size-mobile);height:var(--logo-nav-size-mobile);flex-basis:var(--logo-nav-size-mobile)}.campus-trigger .brand-mark{width:var(--logo-nav-size-mobile);height:var(--logo-nav-size-mobile);flex-basis:var(--logo-nav-size-mobile)}}
 
-.dayboard-loader{
-  position: fixed;
-  inset:0;
-  height:100lvh;
-  z-index: var(--z-loader);
-  view-transition-name: dayboard-loader;
-  filter: none !important;
-  display: grid;
-  place-items: center;
-  opacity: 1;
-  visibility: visible;
-  /* Opaque cover: the page behind (signed-out home, empty menu) must
-     never show through while auth is still being checked. */
-  background:var(--clean-bg);
-  color: var(--ink);
-}
-/* Until auth settles, nothing but the loader paints — no "Hi, there."
-   home, no empty MENU bubble, on any page. */
-html.auth-check-pending body > *:not(.dayboard-loader){visibility:hidden}
-html.dayboard-ready .dayboard-loader{opacity:0;visibility:hidden;pointer-events:none}
+html.auth-check-pending body{visibility:hidden}
 /* A hidden element must never intercept taps, even when a component rule
    sets display:grid/flex on it (that overrides the UA [hidden] rule).
    This is the sitewide guard against invisible overlays eating taps on
    mobile while scrolling still works. */
 [hidden]{display:none!important;pointer-events:none!important}
 dialog.photo-viewer:not([open]){display:none!important;pointer-events:none!important}
-.dayboard-loader-word{
-  display: flex;
-  align-items: center;
-  font: var(--weight-extrabold) var(--loader-word-size)/var(--leading-1) var(--font-display);
-  -webkit-text-stroke: var(--loader-word-stroke) currentColor;
-  letter-spacing: var(--loader-word-tracking);
-  gap: var(--loader-letter-gap);
-  white-space: nowrap;
-}
-/* Seamless wave: stagger = duration / letter count (set from the name
-   length in JS), so peaks travel continuously with no gap-and-restart.
-   Duration is a fixed central token, not motion-scaled, so async
-   customisation applying mid-load cannot jump the timeline. */
-.dayboard-loader-word span{display:inline-block;flex:none;transform-origin:center 80%;backface-visibility:hidden;will-change:transform;animation:dayboard-letter-ripple var(--loader-letter-duration) var(--ease-in-out-kw) infinite;animation-delay:calc(var(--loader-letter-stagger) * var(--loader-letter-index,0) * -1)}
-@keyframes dayboard-letter-ripple{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,var(--loader-letter-lift),0) scale(var(--loader-letter-scale))}}
-@media(prefers-reduced-motion:reduce){.dayboard-loader-word span{animation:none;will-change:auto}}
-html[data-motion="off"] .dayboard-loader-word span{animation:none;will-change:auto}
-/* No hero restart on loader lift: it flashed from opacity 0. The single section unblur in material.css is the enter motion. */
 
 @media (min-width: 901px) {
   .enhanced-ui .nav { width: fit-content; max-width: calc(100% - var(--size-32)); justify-content: flex-start; gap:calc(var(--size-28) * var(--spacing-scale)); }

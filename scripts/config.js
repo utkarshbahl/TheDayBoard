@@ -1055,7 +1055,7 @@ export const GAMES = {
   // Sentence bank: scripts/games-sentences.js (Games page only).
 };
 export const TIMEOUTS = {
-  debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000,
+  debounceMs: 250, toastMs: 3200,
   messageActionsHideMs: 900, messageActionsTouchHideMs: 2500, messageToastMs: 8000,
   adminOverviewRefreshMs: 30000, adminAuthRetryMs: 800, adminRequestMs: 20000,
   busScheduleWaitMs: 2500, idleTimeoutMs: 2500, idleFallbackMs: 1200,
