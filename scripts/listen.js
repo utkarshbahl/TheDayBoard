@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix954";
-import { identityLabel } from "./profile-utils.js?v=20261226-fix954";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261226-fix954";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix954";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix955";
+import { identityLabel } from "./profile-utils.js?v=20261226-fix955";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261226-fix955";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix955";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -117,7 +117,7 @@ async function init() {
       const snapshot = {};
       for (const field of ["code", "host_id", "provider", "video_id", "track_url",
         "track_title", "track_subtitle", "track_thumbnail", "track_duration_seconds",
-        "is_playing", "position_seconds", "state_updated_at", "expires_at", "is_public"])
+        "is_playing", "position_seconds", "state_updated_at", "expires_at"])
         snapshot[field] = room[field] ?? null;
       sessionStorage.setItem(STORAGE_KEYS.jamRoomState,
         JSON.stringify({ code: room.code, savedAt: Date.now(), room: snapshot }));
@@ -180,29 +180,20 @@ async function init() {
     (playerReady && player?.getVideoData?.().video_id === room?.video_id
       ? player.getDuration?.() : 0) || room?.track_duration_seconds || 0;
 
-  // --- Jam Live Rooms + synced lyrics ---------------------------------
-  // Copy/URLs/timings: LISTENING.liveRooms / LISTENING.lyrics in
+  // --- Synced lyrics ---------------------------------
+  // Copy/URLs/timings: LISTENING.lyrics in
   // config.js. Admin toggles live in site_settings; a missing setting
   // row (pre-migration) means ENABLED, and a missing RPC surfaces an
   // honest unavailable/failed state instead of hiding the feature.
-  const LIVE = LISTENING.liveRooms ?? {};
   const LYRICS = LISTENING.lyrics ?? {};
   const SLEEP = LISTENING.sleepTimer ?? {};
-  let liveRoomsEnabled = true, lyricsEnabled = true;
+  let lyricsEnabled = true;
   let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true, sleepTimerEnabled = true, queuePlayNextEnabled = true;
   let sleepTimerBusy = false, sleepTimerHandledKey = null;
-  let publicRooms = [], publicRoomsState = "loading", publicRoomsSignature = null;
-  let publicRoomsInFlight = false, settingsInFlight = false;
-  let createVisibility = "private", createVisibilityChosen = false;
-  let visibilityBusy = false, visibilityTarget = null;
-  const hostHandle = (value) => {
-    const raw = String(value ?? "").trim().replace(/^@+/, "");
-    return /^[A-Za-z0-9._-]{1,40}$/.test(raw) ? `@${raw}` : "Listener";
-  };
+  let settingsInFlight = false;
 
   async function refreshFeatureSettings() {
-    const keys = [SITE_SETTING_KEYS.jamLiveRoomsEnabled,
-      SITE_SETTING_KEYS.jamLyricsEnabled,
+    const keys = [      SITE_SETTING_KEYS.jamLyricsEnabled,
       SITE_SETTING_KEYS.jamQueueVotingEnabled,
       SITE_SETTING_KEYS.jamQueueDragEnabled,
       SITE_SETTING_KEYS.jamQueueAgainEnabled,
@@ -216,7 +207,6 @@ async function init() {
         .select("key, value").in("key", keys));
       if (error || !data) return false; // keep last known / enabled fallback
       const values = new Map(data.map((row) => [row.key, String(row.value)]));
-      const nextLive = values.get(SITE_SETTING_KEYS.jamLiveRoomsEnabled) !== "false";
       const nextLyrics = values.get(SITE_SETTING_KEYS.jamLyricsEnabled) !== "false";
       const nextVoting = values.get(SITE_SETTING_KEYS.jamQueueVotingEnabled) !== "false";
       const nextDrag = values.get(SITE_SETTING_KEYS.jamQueueDragEnabled) !== "false";
@@ -224,11 +214,10 @@ async function init() {
       const nextReplay = values.get(SITE_SETTING_KEYS.jamReplayEnabled) !== "false";
       const nextSleep = values.get(SITE_SETTING_KEYS.jamSleepTimerEnabled) !== "false";
       const nextPlayNext = values.get(SITE_SETTING_KEYS.jamQueuePlayNextEnabled) !== "false";
-      const changed = nextLive !== liveRoomsEnabled || nextLyrics !== lyricsEnabled
+      const changed = nextLyrics !== lyricsEnabled
         || nextVoting !== queueVotingEnabled || nextDrag !== queueDragEnabled
         || nextAgain !== queueAgainEnabled || nextReplay !== replayEnabled
         || nextPlayNext !== queuePlayNextEnabled;
-      liveRoomsEnabled = nextLive;
       lyricsEnabled = nextLyrics;
       queueVotingEnabled = nextVoting;
       queueDragEnabled = nextDrag;
@@ -238,158 +227,6 @@ async function init() {
       queuePlayNextEnabled = nextPlayNext;
       return changed;
     } finally { settingsInFlight = false; }
-  }
-
-  async function refreshPublicRooms() {
-    if (!liveRoomsEnabled || room || publicRoomsInFlight || document.hidden) return;
-    if (!RPCS.listPublicJamRooms) {
-      publicRoomsState = "unavailable";
-      renderLiveRooms(true);
-      return;
-    }
-    publicRoomsInFlight = true;
-    try {
-      const { data, error } = await withTimeout(supabase.rpc(RPCS.listPublicJamRooms));
-      if (room) return; // joined a room while the list was loading
-      if (error) {
-        // Keep a previously loaded list on a transient failure; only
-        // claim unavailable when there is nothing honest to show.
-        if (!publicRooms.length) {
-          publicRoomsState = "unavailable";
-          renderLiveRooms(true);
-        }
-        return;
-      }
-      const rows = Array.isArray(data) ? data
-        : (Array.isArray(data?.rooms) ? data.rooms : []);
-      const seen = new Set();
-      const now = Date.now();
-      publicRooms = rows
-        .filter((row) => row && /^\d+$/.test(String(row.code ?? ""))
-          && !seen.has(String(row.code)) && seen.add(String(row.code)))
-        .filter((row) => !row.expires_at
-          || new Date(row.expires_at).getTime() > now)
-        .filter((row) => String(row.code) !== String(myRoom?.code ?? ""))
-        .sort((a, b) => (Boolean(b.is_playing) - Boolean(a.is_playing))
-          || ((Number(b.member_count) || 0) - (Number(a.member_count) || 0)));
-      publicRoomsState = "ready";
-      renderLiveRooms();
-    } finally { publicRoomsInFlight = false; }
-  }
-
-  function renderLiveRooms(force = false) {
-    const el = root.querySelector("[data-live-rooms]");
-    if (!el) return;
-    if (!liveRoomsEnabled) { el.hidden = true; return; }
-    el.hidden = false;
-    const signature = JSON.stringify([publicRoomsState, joiningCode,
-      publicRooms.map((row) => [row.code, row.host_username, row.track_title,
-        row.track_subtitle, row.track_thumbnail, row.is_playing, row.member_count])]);
-    if (!force && signature === publicRoomsSignature && el.children.length) return;
-    publicRoomsSignature = signature;
-    let body;
-    if (publicRoomsState === "loading")
-      body = `<p class="listen-status listen-status-flush" role="status">Loading rooms…</p>`;
-    else if (publicRoomsState === "unavailable")
-      body = `<p class="listen-status listen-status-flush" role="status">${esc(LIVE.unavailableText ?? LIVE.emptyText ?? "")}</p>`;
-    else if (!publicRooms.length)
-      body = `<p class="listen-status listen-status-flush">${esc(LIVE.emptyText ?? "")}</p>`;
-    else
-      body = `<ul class="listen-live-list">${publicRooms.map((row) => {
-        const host = hostHandle(row.host_username);
-        const title = row.track_title || host;
-        const meta = [host,
-          `${Math.max(0, Number(row.member_count) || 0)} ${LIVE.membersLabel ?? ""}`.trim(),
-          row.is_playing ? LIVE.playingLabel : LIVE.pausedLabel,
-          row.track_subtitle].filter(Boolean).join(" · ");
-        const joining = joiningCode === String(row.code);
-        return `<li class="listen-live-room">
-          <span class="listen-live-main">
-            ${row.track_thumbnail
-              ? `<img class="listen-thumb" src="${esc(row.track_thumbnail)}" alt="" loading="lazy">`
-              : `<span class="listen-thumb listen-thumb-empty" aria-hidden="true"></span>`}
-            <span class="listen-result-text"><strong>${esc(title)}</strong>
-            <small>${esc(meta)}</small></span>
-          </span>
-          <button type="button" class="listen-btn listen-btn-primary" data-live-join="${esc(row.code)}"
-            aria-label="${esc(`${LIVE.joinLabel ?? ""} ${host}`)}" ${joiningCode ? "disabled" : ""}>${esc(joining ? "Joining…" : (LIVE.joinLabel ?? ""))}</button>
-        </li>`;
-      }).join("")}</ul>`;
-    el.innerHTML = `<div class="listen-live-head"><h2>${esc(LIVE.title ?? "")}</h2><span class="listen-live-dot" aria-hidden="true"></span></div>${body}`;
-    el.querySelectorAll("[data-live-join]").forEach((btn) =>
-      btn.addEventListener("click", () => void joinRoom(btn.dataset.liveJoin)));
-  }
-
-  function renderVisibility() {
-    const isPublic = visibilityBusy ? Boolean(visibilityTarget)
-      : Boolean(room?.is_public);
-    const label = root.querySelector("[data-visibility-label]");
-    if (label)
-      label.textContent = liveRoomsEnabled && room
-        ? ` · ${isPublic ? (LIVE.publicLabel ?? "") : (LIVE.privateLabel ?? "")}` : "";
-    const btn = root.querySelector("[data-visibility]");
-    if (btn) {
-      btn.hidden = !liveRoomsEnabled || !isHost();
-      btn.disabled = visibilityBusy;
-      btn.setAttribute("aria-pressed", String(isPublic));
-      btn.textContent = isPublic ? (LIVE.makePrivateLabel ?? "")
-        : (LIVE.makePublicLabel ?? "");
-    }
-  }
-  const rpcMissing = (error) => Boolean(error)
-    && (error.code === "PGRST202" || error.code === "42883"
-      || /could not find the function|function .* does not exist|schema cache/i
-        .test(error.message ?? ""));
-  async function directVisibilityUpdate(code, next) {
-    const { data, error } = await withTimeout(supabase.from(TABLES.listeningRooms)
-      .update({ is_public: next }).eq("code", code).eq("host_id", user.id)
-      .select("is_public").maybeSingle());
-    return !error && Boolean(data) && Boolean(data.is_public) === next;
-  }
-  // Host-only Public/Private toggle: optimistic, reverted with an
-  // honest status if the server refuses. A direct table update is
-  // only a fallback for a genuinely missing RPC (pre-migration) —
-  // never a way around a server-side refusal.
-  async function setRoomVisibility(next) {
-    if (!room || !isHost() || visibilityBusy) return false;
-    const code = room.code;
-    const previous = Boolean(room.is_public);
-    if (previous === next) { renderVisibility(); return true; }
-    visibilityBusy = true;
-    visibilityTarget = next;
-    room = { ...room, is_public: next };
-    renderVisibility();
-    let ok = false;
-    try {
-      if (RPCS.setJamRoomVisibility) {
-        const { data, error } = await withTimeout(supabase.rpc(
-          RPCS.setJamRoomVisibility, { p_code: code, p_is_public: next }));
-        if (!error && data !== false) ok = true;
-        else if (error && rpcMissing(error))
-          ok = await directVisibilityUpdate(code, next);
-      } else ok = await directVisibilityUpdate(code, next);
-    } catch { ok = false; }
-    visibilityBusy = false;
-    visibilityTarget = null;
-    if (room?.code !== code) return ok;
-    room = { ...room, is_public: ok ? next : previous };
-    saveRoomSnapshot();
-    renderVisibility();
-    setStatus(ok
-      ? (LIVE.visibilitySavedText
-        ?? (next ? (LIVE.publicLabel ?? "") : (LIVE.privateLabel ?? "")))
-      : (LIVE.visibilityFailedText ?? "Could not change room visibility."));
-    return ok;
-  }
-  // Create-form privacy choice: applied once the new room exists.
-  // Only an explicit tap counts, so a room returned by the server
-  // (created on another device) is never silently flipped.
-  async function enterCreatedRoom(data) {
-    await enterRoom(data);
-    if (createVisibilityChosen && liveRoomsEnabled && room?.code === data.code
-        && Boolean(room.is_public) !== (createVisibility === "public"))
-      await setRoomVisibility(createVisibility === "public");
-    createVisibilityChosen = false;
   }
 
   // --- Synced lyrics / karaoke (LRCLIB: no key, CORS-open) ----------
@@ -835,7 +672,7 @@ async function init() {
         </div>
         <div class="listen-my-room-meta">
           <p>${esc(track)}</p>
-          <p>${myRoomMembers} in room${liveRoomsEnabled ? ` · ${esc(myRoom.is_public ? (LIVE.publicLabel ?? "") : (LIVE.privateLabel ?? ""))}` : ""} · ${esc(expiryText(myRoom))}</p>
+          <p>${myRoomMembers} in room · ${esc(expiryText(myRoom))}</p>
           <p>You can create a new room after this one ends or expires.</p>
         </div>
         <div class="listen-my-room-actions">
@@ -846,7 +683,7 @@ async function init() {
   }
 
   const myRoomSignature = () => myRoom
-    ? [myRoom.code, myRoomMembers, myRoom.track_url, myRoom.track_title, myRoom.is_playing, myRoom.is_public,
+    ? [myRoom.code, myRoomMembers, myRoom.track_url, myRoom.track_title, myRoom.is_playing,
        Math.round((new Date(myRoom.expires_at) - Date.now()) / 60000)].join("|")
     : "";
   // A room created on another device (same account) must appear here
@@ -861,25 +698,20 @@ async function init() {
       const typed = root.querySelector("[data-join-code]")?.value ?? "";
       const status = root.querySelector(".listen-lobby + .listen-status")?.textContent ?? "";
       const createOpen = root.querySelector(".listen-create")?.open ?? false;
-      await Promise.all([refreshMyRoom(), refreshFeatureSettings(),
-        refreshPublicRooms()]);
+      await Promise.all([refreshMyRoom(), refreshFeatureSettings()]);
       if (room) return;
       if (myRoomSignature() === before) {
-        renderLiveRooms(); // in place: typed code / Create stay untouched
         return;
       }
-      renderLobby(status, { code: typed, skipLiveFetch: true });
-      // Settings may have just switched Live Rooms on during the
-      // parallel refresh above, before the section existed.
-      if (liveRoomsEnabled) void refreshPublicRooms();
+      renderLobby(status, { code: typed });
       const details = root.querySelector(".listen-create");
       if (details && createOpen) details.open = true;
     } finally { lobbyRefreshing = false; }
   }
 
-  function renderLobby(status = "", { autoJoin = false, code = "", skipLiveFetch = false } = {}) {
+  function renderLobby(status = "", { autoJoin = false, code = "" } = {}) {
     clearInterval(lobbyTimer);
-    lobbyTimer = setInterval(() => void refreshLobby(), LIVE.refreshMs ?? LISTENING.lobbyRefreshMs);
+    lobbyTimer = setInterval(() => void refreshLobby(), LISTENING.lobbyRefreshMs);
     // Expired rooms are hidden by RLS; do not delete from the client
     // (a skewed device clock could match live host rooms).
     root.innerHTML = `
@@ -889,11 +721,6 @@ async function init() {
         <summary><span>Create a room</span><span class="listen-chevron" aria-hidden="true"></span></summary>
         <p>You become the host. Everyone in the room can add, drag to reorder, vote for queued songs, remove, play, pause, seek and skip. A random 6 digit room code is generated for you to share. Rooms auto-close after 60 minutes of inactivity.</p>
         <form class="listen-form" data-create>
-          ${liveRoomsEnabled ? `<div class="listen-visibility-choice" role="group" aria-label="${esc(LIVE.title ?? "")}">
-            <button class="listen-btn" type="button" data-create-visibility="private" aria-pressed="${createVisibility === "private"}">${esc(LIVE.privateLabel ?? "")}</button>
-            <button class="listen-btn" type="button" data-create-visibility="public" aria-pressed="${createVisibility === "public"}">${esc(LIVE.publicLabel ?? "")}</button>
-          </div>
-          <p class="listen-status listen-visibility-note">${esc(LIVE.privateLabel ?? "")} rooms need the code. ${esc(LIVE.publicLabel ?? "")} rooms appear in ${esc(LIVE.title ?? "")} for anyone to join.</p>` : ""}
           <button class="listen-btn listen-btn-primary" type="submit" data-create-btn>Create room</button>
         </form>
       </details>`}
@@ -904,21 +731,11 @@ async function init() {
           <button class="listen-btn listen-btn-primary" type="submit" data-join-btn>Join</button>
         </form>
       </section>
-      ${liveRoomsEnabled ? `<section class="listen-card listen-live" data-live-rooms aria-label="${esc(LIVE.title ?? "")}"></section>` : ""}
       <div data-multi-speaker></div>
     </div>
     <p class="listen-status" role="status">${esc(status)}</p>
     `;
     root.querySelector("[data-create]")?.addEventListener("submit", (e) => { e.preventDefault(); void createRoom(); });
-    root.querySelectorAll("[data-create-visibility]").forEach((btn) =>
-      btn.addEventListener("click", () => {
-        createVisibility = btn.dataset.createVisibility;
-        createVisibilityChosen = true;
-        root.querySelectorAll("[data-create-visibility]").forEach((other) =>
-          other.setAttribute("aria-pressed", String(other === btn)));
-      }));
-    renderLiveRooms(true);
-    if (!skipLiveFetch) void refreshPublicRooms();
     root.querySelector("[data-enter-my-room]")?.addEventListener("click", () => { if (myRoom) void enterRoom(myRoom); });
     root.querySelector("[data-end-my-room]")?.addEventListener("click", () => void endMyRoom());
     const joinInput = root.querySelector("[data-join-code]");
@@ -975,14 +792,14 @@ async function init() {
           pollInFlight,
           new Promise((resolve) => setTimeout(resolve, LISTENING.createPollMs)),
         ]);
-        if (myRoom && seq === enterSeq && !room) { await enterCreatedRoom(myRoom); return; }
+        if (myRoom && seq === enterSeq && !room) { await enterRoom(myRoom); return; }
         if (rpcResult) break;
       }
       if (room || seq !== enterSeq) return;
       const { data, error } = rpcResult ?? await rpc;
       if (data && !error) {
         myRoom = data;
-        await enterCreatedRoom(data);
+        await enterRoom(data);
         return;
       }
       // RPC timed out / errored: the room may still exist. Check
@@ -993,7 +810,7 @@ async function init() {
         new Promise((resolve) => setTimeout(resolve, LISTENING.createPollMs * 3)),
       ]);
       if (room || seq !== enterSeq) return;
-      if (myRoom) { await enterCreatedRoom(myRoom); return; }
+      if (myRoom) { await enterRoom(myRoom); return; }
       renderLobby(error?.message === "timeout"
         ? "Creating timed out. Check your connection and try again."
         : `Could not create a room (${error?.message ?? "no room returned"}). Try again.`);
@@ -1108,7 +925,6 @@ async function init() {
     saveRoomCode(room.code);
     saveRoomSnapshot();
     void refreshFeatureSettings().then(() => {
-      renderVisibility();
       syncLyricsPanel();
       renderQueue();
       renderHistory();
@@ -1173,15 +989,13 @@ async function init() {
             "is_playing", "position_seconds", "state_updated_at"]
             .some((key) => payload.new[key] !== room[key]);
           const metaChanged = !room || ["host_name", "track_title",
-            "track_subtitle", "track_thumbnail", "is_public",
-            "sleep_timer_ends_at", "sleep_timer_set_by",
+            "track_subtitle", "track_thumbnail",             "sleep_timer_ends_at", "sleep_timer_set_by",
             "sleep_timer_set_by_name", "sleep_timer_minutes"]
             .some((key) => payload.new[key] !== room[key]);
           room = payload.new;
           saveRoomSnapshot();
           if (hostChanged) { renderRoom(); void heartbeatMember(); }
           else if (playbackChanged || metaChanged) { renderRoomState(); }
-          renderVisibility();
           if (playbackChanged) syncPlayer();
         })
       .on("postgres_changes", { event: "*", schema: "public", table: TABLES.listeningQueue, filter: `room_code=eq.${room.code}` },
@@ -1230,12 +1044,11 @@ async function init() {
     <section class="listen-card">
       <div class="listen-room-head">
         <div><p class="section-kicker">ROOM CODE</p><div class="listen-code">${esc(room.code)}</div>
-        <p class="listen-status">Host: ${esc(safeLabel(room.host_name))}${isHost() ? " (you)" : ""}<span data-visibility-label></span> · Share the code or this page link. Auto-closes after 60 minutes of inactivity.</p>
+        <p class="listen-status">Host: ${esc(safeLabel(room.host_name))}${isHost() ? " (you)" : ""} · Share the code or this page link. Auto-closes after 60 minutes of inactivity.</p>
         <div class="listen-members" data-members></div></div>
         <div class="listen-controls listen-controls-flush listen-room-actions">
           <button type="button" class="listen-btn" data-copy>Copy invite link</button>
           <button type="button" class="listen-btn" data-leave>Leave</button>
-          ${isHost() && liveRoomsEnabled ? `<button type="button" class="listen-btn" data-visibility aria-pressed="${Boolean(room.is_public)}">${esc(room.is_public ? (LIVE.makePrivateLabel ?? "") : (LIVE.makePublicLabel ?? ""))}</button>` : ""}
           ${isHost() ? `<button type="button" class="listen-btn" data-end>End room</button>` : ""}
         </div>
       </div>
@@ -1286,8 +1099,6 @@ async function init() {
       catch { setStatus("Copy the room code instead: " + room.code); }
     });
     root.querySelector("[data-leave]")?.addEventListener("click", () => void leave());
-    root.querySelector("[data-visibility]")?.addEventListener("click",
-      () => void setRoomVisibility(!room.is_public));
     root.querySelector("[data-lyrics-toggle]")?.addEventListener("click", () => {
       lyricsOpen = !lyricsOpen;
       lyricsScrollPauseUntil = 0;
@@ -1403,7 +1214,6 @@ async function init() {
     const controls = root.querySelector("[data-controls]");
     if (!now || !controls || !room) return;
     syncLyricsPanel();
-    renderVisibility();
     if (!room.track_url) {
       controlsSignature = null; nowMetaSignature = null;
       destroyYouTubePlayer();

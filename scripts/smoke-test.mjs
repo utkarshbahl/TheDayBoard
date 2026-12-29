@@ -41,7 +41,7 @@ for (const file of ["scripts/config.js", "scripts/site-shell.js",
   check("rate limit is per client", allow("b", 2, 2));
   check("rate limit window resets", allow("a", 2, 2000));
   check("every API route has a central limit",
-    ["codeforcesStats", "codeforcesProblems", "leetcodeStats", "androidApp", "appIcon",
+    ["codeforcesStats", "leetcodeStats", "androidApp", "appIcon",
      "musicSearchIp", "pushStatus", "pushBroadcast"]
       .every((route) => RATE_LIMITS.routes[route]?.limit > 0));
   // Handler-level: blocked request gets a 429 + Retry-After.
@@ -59,7 +59,6 @@ for (const file of ["scripts/config.js", "scripts/site-shell.js",
 // 3. Every API route actually calls the limiter (push mirrors it).
 for (const [file, needle] of [
   ["api/codeforces-stats.js", "checkRateLimit"],
-  ["api/codeforces-problems.js", "checkRateLimit"],
   ["api/leetcode-stats.js", "checkRateLimit"],
   ["api/android-app.js", "checkRateLimit"],
   ["api/app-icon.js", "checkRateLimit"],
@@ -118,12 +117,7 @@ check("monitoring migration exists",
     read("scripts/games.js").includes('behavior: "smooth"')
     && !["scripts/messages.js","scripts/listen.js","scripts/admin-console.js","scripts/coding-leaderboard.js"]
       .map(read).join("\n").includes('behavior: "smooth"'));
-  check("cf problems fast: caches, per-page choice, one-line rows",
-    read("api/codeforces-problems.js").includes("problemsetCache")
-    && read("api/codeforces-problems.js").includes("solvedCache")
-    && read("coding-leaderboard.html").includes('id="codingProblemsPerPage"')
-    && read("styles/coding-leaderboard.css").includes("name + tags on ONE line")
-    && read("coding-leaderboard.html").includes('id="codingProblemCode"'));
+  check("coding problems removed", !read("coding-leaderboard.html").includes("toggleCodingProblems"));
 }
 
 // 7. Asset version consistency: one fixNNN across pages + SW cache.
@@ -166,28 +160,15 @@ check("monitoring migration exists",
     && read("scripts/games.js").includes("GAMES.overlay.burstPieces"));
 }
 
-// 9. Codeforces problems (v842): button beside Refresh, unsolved
-//    easiest-first, filters, KR01 solved fallback.
+// 9. Removed: Coding Problems, public Jam rooms, Bus live share.
 {
-  const html = read("coding-leaderboard.html"), js = read("scripts/coding-leaderboard.js");
-  check("problems button beside refresh", html.indexOf('id="toggleCodingProblems"') > -1
-    && html.indexOf('id="toggleCodingProblems"') < html.indexOf('id="refreshCodingBoard"')
-    && html.includes('id="codingProblemsRating"') && html.includes('id="codingProblemsTag"'));
-  check("problems unsolved easiest first", read("api/codeforces-problems.js").includes("showSolved || !p.solved")
-    && read("scripts/config.js").includes('sortRatingAsc: "Rating: low to high"'));
-  check("KR01 solved fallback server-side", read("api/codeforces-stats.js").includes("user.status?handle="));
-  check("compare button beside problems", html.indexOf('id="toggleCodingCompare"') > -1
-    && html.indexOf('id="toggleCodingCompare"') < html.indexOf('id="toggleCodingProblems"')
-    && js.includes("compareOpen") && read("scripts/config.js").includes('hide: "Hide compare"'));
-  check("exact CF profile solved parse", read("api/codeforces-stats.js").includes("solved for all time")
-    && read("scripts/config.js").includes("nt.rbtree.workers.dev/profile/"));
-  check("problem opens in-site themed viewer", html.includes('id="codingProblemViewer"')
-    && js.includes("openProblemViewer") && js.includes("data-open-problem")
-    && !js.includes('class="coding-problem-open" href='));
-  check("statement sanitised server-side", read("api/codeforces-problems.js").includes("sanitiseStatement")
-    && read("api/codeforces-problems.js").includes("codeforcesProblemMirrors"));
-  check("show solved site pill switch", html.includes('role="switch"')
-    && read("styles/coding-leaderboard.css").includes(".coding-problems-check[aria-checked=\"true\"] .coding-problems-switch{background:var(--brand-blue)"));
+  const html = read("coding-leaderboard.html");
+  check("coding problems gone", !html.includes("toggleCodingProblems") && !html.includes("codingProblems")
+    && html.includes('id="toggleCodingCompare"') && html.includes('id="refreshCodingBoard"'));
+  check("public jam rooms gone", !read("scripts/listen.js").includes("publicRooms")
+    && !read("scripts/listen.js").includes("data-visibility"));
+  check("bus live share gone", !read("bus-timings.html").includes("busLiveShare")
+    && !read("bus-timings.html").includes("bus-live.js"));
 }
 
 check("border clearance compact v852", read("styles/tokens.css").includes("--corner-clearance:calc(var(--radius) * .45)")

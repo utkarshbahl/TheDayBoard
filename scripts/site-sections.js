@@ -25,10 +25,6 @@ export const SITE_SECTIONS = [
     navigation: { path: "/bus-timings", label: "Bus", iconPath: "M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11H4zM4 10h16M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4", orderable: true },
   },
   {
-    id: "bus-live", title: "Bus Live Share", trackTraffic: false,
-    visibilityKey: "bus-live", visibilityControl: true,
-  },
-  {
     id: "curriculum", publicSection: true, searchKind: "Academics", path: "/curriculum", title: "Academics", about: "Course curriculum, credits and CGPA tools for your branch and semester.", trackTraffic: true,
     visibilityKey: "curriculum", visibilityControl: true,
     navigation: { path: "/curriculum", label: "Academics", iconPath: "M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h14", orderable: true },

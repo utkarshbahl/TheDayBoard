@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix954";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-fix954";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix954";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix955";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-fix955";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix955";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261226-fix954";
+} from "./site-sections.js?v=20261226-fix955";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261226-fix954";
-import "./brand.js?v=20261226-fix954";
-import "./ui-polish.js?v=20261226-fix954";
-import "./traffic.js?v=20261226-fix954";
+} from "./profile-utils.js?v=20261226-fix955";
+import "./brand.js?v=20261226-fix955";
+import "./ui-polish.js?v=20261226-fix955";
+import "./traffic.js?v=20261226-fix955";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix954";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix954";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix954";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix955";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix955";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix955";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -465,7 +465,6 @@ const FEATURE_PANELS = [
   ]},
   { id: "coding", label: "Coding leaderboard", blurb: "Campus Codeforces and LeetCode board.", toggles: [
     [SITE_SETTING_KEYS.codingCompareEnabled, CODING.compare.labels.adminTitle, CODING.compare.labels.adminDetail],
-    [SITE_SETTING_KEYS.codingProblemsEnabled, CODING.problems.labels.adminTitle, CODING.problems.labels.adminDetail],
   ]},
 ];
 
@@ -586,11 +585,9 @@ async function loadFeaturePanel(id) {
       const host = byId("codingCompareStats");
       const [stats, problemStats] = await Promise.all([
         supabase.rpc(RPCS.adminCodingCompareStats),
-        supabase.rpc(RPCS.adminCodingProblemsStats),
       ]);
       if (host) host.innerHTML =
         (stats.error || !stats.data ? "" : statCards(CODING.compare.adminStats.map(([key, label]) => [label, stats.data[key] ?? 0])))
-        + (problemStats.error || !problemStats.data ? "" : statCards(CODING.problems.adminStats.map(([key, label]) => [label, problemStats.data[key] ?? 0])));
     }
   } catch (error) {
     if (message) message.textContent = error.message;
@@ -1885,8 +1882,6 @@ function createJamPanel() {
     <p class="listen-status" id="jamMiniPlayerStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamMultiSpeakerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamMultiSpeakerSetting">Surround</button><span><strong>Jam Surround</strong><small>Embedded YouTube search/player below Create/Join, with advanced all-speaker playback and EQ.</small></span></label>
     <p class="listen-status" id="jamMultiSpeakerStatus" role="status"></p>
-    <label class="settings-toggle-card"><input id="jamLiveRoomsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamLiveRoomsSetting">Live rooms</button><span><strong>Jam Live Rooms</strong><small>Hosts can make a room public so anyone signed in can discover and join it.</small></span></label>
-    <p class="listen-status" id="jamLiveRoomsStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamLyricsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamLyricsSetting">Lyrics</button><span><strong>Jam synced lyrics / karaoke</strong><small>Free LRCLIB lyrics highlighted in time with the room song.</small></span></label>
     <p class="listen-status" id="jamLyricsStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamQueueVotingSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamQueueVotingSetting">Queue voting</button><span><strong>Jam queue song voting</strong><small>Members vote for queued songs; the most-voted song plays next.</small></span></label>
@@ -1931,7 +1926,6 @@ function createJamPanel() {
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   for (const [id, statusId, key, label] of [
-    ["jamLiveRoomsSetting", "jamLiveRoomsStatus", SITE_SETTING_KEYS.jamLiveRoomsEnabled, "Live rooms"],
     ["jamLyricsSetting", "jamLyricsStatus", SITE_SETTING_KEYS.jamLyricsEnabled, "Lyrics"],
     ["jamQueueVotingSetting", "jamQueueVotingStatus", SITE_SETTING_KEYS.jamQueueVotingEnabled, "Queue voting"],
     ["jamQueueDragSetting", "jamQueueDragStatus", SITE_SETTING_KEYS.jamQueueDragEnabled, "Drag reorder"],
@@ -1972,7 +1966,7 @@ async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");
   const summary = byId("jamStatsSummary");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
-  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, liveRoomsResult, lyricsResult, upgradeStats, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, playNextResult, playNextStats, jamInChatResult, jamInChatStats] = await Promise.all([
+  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, lyricsResult, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, playNextResult, playNextStats, jamInChatResult, jamInChatStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminJamRooms).range(from, to)),
     supabase.rpc(RPCS.adminJamStats),
     supabase.from(TABLES.siteSettings).select("value")
@@ -1980,8 +1974,6 @@ async function loadJamAdmin(refresh = false) {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.jamMultiSpeakerEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminJamMultiSpeakerStats),
-    supabase.from(TABLES.siteSettings).select("value")
-      .eq("key", SITE_SETTING_KEYS.jamLiveRoomsEnabled).maybeSingle(),
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.jamLyricsEnabled).maybeSingle(),
     supabase.from(TABLES.siteSettings).select("value")
@@ -2005,7 +1997,7 @@ async function loadJamAdmin(refresh = false) {
       .eq("key", SITE_SETTING_KEYS.jamInChatEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminJamInChatStats),
   ]);
-  for (const [id, result] of [["jamLiveRoomsSetting", liveRoomsResult], ["jamLyricsSetting", lyricsResult],
+  for (const [id, result] of [["jamLyricsSetting", lyricsResult],
     ["jamQueueVotingSetting", queueVotingResult], ["jamQueueDragSetting", queueDragResult],
     ["jamQueueAgainSetting", queueAgainResult], ["jamReplaySetting", replayResult],
     ["jamSleepTimerSetting", sleepTimerResult],
@@ -2051,11 +2043,6 @@ async function loadJamAdmin(refresh = false) {
       ["Surround file", multiStatsResult.data?.fileUses ?? 0],
       ["Surround tab audio", multiStatsResult.data?.tabUses ?? 0],
       ["Surround outputs", multiStatsResult.data?.outputsTotal ?? 0],
-      ["Public rooms now", upgradeStats.data?.publicRoomsNow ?? 0],
-      ["Rooms made public", upgradeStats.data?.roomsMadePublic ?? 0],
-      ["Lyrics uses", upgradeStats.data?.lyricsUses ?? 0],
-      ["Lyrics found", upgradeStats.data?.lyricsFound ?? 0],
-      ["Lyrics not found", upgradeStats.data?.lyricsNotFound ?? 0],
       ["Queue song votes", queueVoteStats.data?.queueVotesTotal ?? 0],
       ["Queue votes today", queueVoteStats.data?.queueVotesToday ?? 0],
       ["Queue votes now", queueVoteStats.data?.queueVotesNow ?? 0],
@@ -2097,7 +2084,7 @@ async function loadJamAdmin(refresh = false) {
           <strong>Room ${escapeHtml(room.code)}</strong>
           <span class="admin-username-pill">Host: ${escapeHtml(room.host_name)}</span>
           <span class="access-log-path">${room.is_playing ? "Playing" : "Paused"}${room.provider ? ` · ${escapeHtml(JAM_PROVIDER_LABEL)}` : ""}</span>
-          <span class="access-log-path">${room.is_public ? "Public" : "Private"}</span>
+          <span class="access-log-path">Private</span>
         </div>
         <small>${room.track_url ? escapeHtml(room.track_title || room.track_url) : "Nothing playing yet"}
           · ${room.queued_tracks} queued · ${room.messages} messages

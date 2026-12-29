@@ -29,7 +29,6 @@ export const TABLES = {
   splitSharedSettlements: "split_shared_settlements",
   codingProfiles: "coding_profiles",
   sitePageViews: "site_page_views",
-  busLiveShares: "bus_live_shares",
   gameEvents: "game_events",
   listeningRooms: "listening_rooms",
   listeningQueue: "listening_queue",
@@ -136,8 +135,6 @@ export const RPCS = {
   markDirectConversationRead: "mark_direct_conversation_read",
   transferListeningHost: "transfer_listening_host",
   createListeningRoom: "create_listening_room",
-  listPublicJamRooms: "list_public_jam_rooms",
-  setJamRoomVisibility: "set_jam_room_visibility",
   recordJamLyricsUse: "record_jam_lyrics_use",
   mySplitGroups: "my_split_groups",
   createSplitGroup: "create_split_group",
@@ -158,8 +155,6 @@ export const RPCS = {
   adminJamInChatStats: "admin_jam_in_chat_stats",
   recordCodingCompare: "record_coding_compare",
   adminCodingCompareStats: "admin_coding_compare_stats",
-  recordCodingProblems: "record_coding_problems",
-  adminCodingProblemsStats: "admin_coding_problems_stats",
   recordClientError: "record_client_error",
   adminClientErrors: "admin_client_errors",
 };
@@ -181,7 +176,6 @@ export const CHANNELS = {
   peopleUnreadMessageCount: "people-unread-message-count",
   splitShared: "split-shared",
   splitGroups: "split-groups",
-  jamLiveRooms: "jam-live-rooms",
   lostFoundWatchLive: "lost-found-watch-live",
 };
 // Account roles live in auth app_metadata (server-set only). The laundry
@@ -339,7 +333,6 @@ export const SITE_SETTING_KEYS = {
   homeDashboardEnabled: "home_dashboard_enabled",
   jamMiniPlayerEnabled: "jam_mini_player_enabled",
   jamMultiSpeakerEnabled: "jam_multi_speaker_enabled",
-  jamLiveRoomsEnabled: "jam_live_rooms_enabled",
   jamLyricsEnabled: "jam_lyrics_enabled",
   jamQueueVotingEnabled: "jam_queue_voting_enabled",
   jamQueueDragEnabled: "jam_queue_drag_enabled",
@@ -349,7 +342,6 @@ export const SITE_SETTING_KEYS = {
   jamQueuePlayNextEnabled: "jam_queue_play_next_enabled",
   jamInChatEnabled: "jam_in_chat_enabled",
   codingCompareEnabled: "coding_compare_enabled",
-  codingProblemsEnabled: "coding_problems_enabled",
   gamesStreaksEnabled: "games_streaks_enabled",
   splitGroupsEnabled: "split_groups_enabled",
   gamesPersonalBestsEnabled: "games_personal_bests_enabled",
@@ -425,7 +417,6 @@ export const APP_DOWNLOAD = {
     ["callsLive", "Calls live"],
     ["gamesPlaysToday", "Game plays today"],
     ["lostFoundOpen", "Lost & Found open"],
-    ["busLiveNow", "Bus Live sharing"],
   ],
   androidNote: "The Android app runs the live website, so it updates as soon as the website does. Push notifications work after you allow them in the app.",
   iphoneSteps: ["Open this site in Safari.", "Tap Share.", "Tap Add to Home Screen, then Add."],
@@ -537,13 +528,8 @@ export const EXTERNAL_URLS = {
   leetcodeGraphql: "https://leetcode.com/graphql/",
   leetcodeStatsApi: "/api/leetcode-stats",
   codeforcesStatsApi: "/api/codeforces-stats",
-  codeforcesProblemsApi: "/api/codeforces-problems",
-  codeforcesProblem: "https://codeforces.com/problemset/problem/",
-  codeforcesProblemMirrors: ["https://cfll.rbtree.workers.dev/problemset/problem/", "https://nt.rbtree.workers.dev/problemset/problem/", "https://cf.m27.workers.dev/problemset/problem/", "https://m1.codeforces.com/problemset/problem/", "https://m2.codeforces.com/problemset/problem/", "https://m3.codeforces.com/problemset/problem/", "https://mirror.codeforces.com/problemset/problem/", "https://codeforces.com/problemset/problem/", "https://codeforces.me/problemset/problem/"],
   codeforcesProblemReader: "https://r.jina.ai/",
-  codeforcesProblemArchive: "https://web.archive.org/web/2025/https://codeforces.com/problemset/problem/",
   codeforcesStatementDataset: "https://datasets-server.huggingface.co/filter?dataset=open-r1/codeforces&config=default&split=train&offset=0&length=1&where=",
-  codeforcesSubmit: "https://codeforces.com/problemset/submit",
   firebaseApp: "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js",
   firebaseFirestore: "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js",
   firestoreLaundryStatus: "https://firestore.googleapis.com/v1/projects/laundry-lnm/databases/(default)/documents/laundry/status",
@@ -636,17 +622,6 @@ export const AUTH = {
     ["oauth_started", "Google redirect started"],
     ["oauth_success", "Google redirect success"],
   ],
-};
-// Bus Live Share: opt-in rider location, no history kept.
-export const BUS_LIVE = {
-  routes: ["LNMIIT \u2192 Raja Park", "LNMIIT \u2192 Ajmeri Gate", "Raja Park \u2192 LNMIIT", "Ajmeri Gate \u2192 LNMIIT"],
-  expiryMs: 90 * 60 * 1000,
-  staleMs: 2 * 60 * 1000,
-  pollMs: 15 * 1000,
-  minUpdateMs: 10 * 1000,
-  mapZoom: 14,
-  geoTimeoutMs: 20000,
-  geoMaximumAgeMs: 5000,
 };
 
 // Jam: host-synced playback, rooms auto-expire.
@@ -851,14 +826,6 @@ export const LISTENING = {
     testToneGain: 0.15,
     maxDelayMs: 500,
     defaultVolume: 1,
-  },
-  liveRooms: {
-    title: "Live now", emptyText: "No public rooms right now. Create one and make it public.",
-    joinLabel: "Join", publicLabel: "Public", privateLabel: "Private",
-    makePublicLabel: "Make public", makePrivateLabel: "Make private",
-    refreshMs: 5000, membersLabel: "in room", playingLabel: "Playing", pausedLabel: "Paused",
-    hostLabel: "Host", unavailableText: "Live rooms are currently unavailable.",
-    visibilitySavedText: "Room visibility saved.", visibilityFailedText: "Could not change room visibility.",
   },
   lyrics: {
     title: "Lyrics", showLabel: "Show lyrics", hideLabel: "Hide lyrics",
@@ -1145,45 +1112,6 @@ export const CODING = {
   // Compare two people side by side by @username, reusing the live
   // board values (profile-total solved counts included). Plain-text
   // rows only; only a count is recorded for Admin.
-  problems: {
-    pageSize: 50,
-    pageSizes: [25, 50, 100, 200],
-    maxPageSize: 200,
-    problemsetCacheMs: 600000,
-    solvedCacheMs: 120000,
-    clientCacheMs: 60000,
-    requestTimeoutMs: 30000,
-    statementTimeoutMs: 30000,
-    mirrorTimeoutMs: 5000,
-    readerTimeoutMs: 15000,
-    statementCacheSeconds: 86400,
-    statementStaleSeconds: 604800,
-    labels: {
-      button: "Problems", hide: "Hide problems", title: "Codeforces problems",
-      intro: "Unsolved problems first, easiest to hardest. Solved ones are hidden unless you show them.",
-      search: "Search name or code", rating: "Rating", allRatings: "All ratings",
-      tag: "Tag", allTags: "All tags", sort: "Sort",
-      sortRatingAsc: "Rating: low to high", sortRatingDesc: "Rating: high to low",
-      sortSolved: "Most solved", sortName: "Name",
-      showSolved: "Show solved", perPage: "Show", solved: "Solved", unsolved: "Unsolved",
-      loading: "Loading problems…", loadMore: "Load more",
-      open: "Open", solvedBy: "solved by", unrated: "Unrated",
-      close: "Close", loadingProblem: "Loading problem…",
-      problemFailed: "Could not load this problem here. Try again in a minute.",
-      submit: "Submit on Codeforces", yourCode: "Your code", copyCode: "Copy code", copied: "Copied", codeHint: "Write it here, then submit \u2014 Codeforces only accepts submissions on its own site, signed in as you.", viewOriginal: "View on Codeforces",
-      noHandle: "Connect your Codeforces handle in Profile to hide problems you have already solved.",
-      forHandle: "Hiding problems solved by",
-      empty: "No problems match these filters.",
-      failed: "Could not load problems. Try again in a minute.",
-      showing: "Showing", of: "of", problems: "problems",
-      adminTitle: "Codeforces problems",
-      adminDetail: "Problem browser beside Refresh on Coding: rating/tag/search filters, easiest first, solved hidden for the connected handle. Off hides the button and section.",
-    },
-    adminStats: [
-      ["problemsTotal", "Problem browser opens"],
-      ["problemsToday", "Problem browser opens today"],
-    ],
-  },
   compare: {
     labels: {
       button: "Compare", hide: "Hide compare",
@@ -1611,7 +1539,6 @@ export const RETENTION = {
     ["presence", "Stale presence"],
     ["pushSubscriptions", "Stale push subscriptions"],
     ["gamePresence", "Stale game presence"],
-    ["busLiveShares", "Expired Bus Live shares"],
     ["directCallSignals", "Direct call signals"],
     ["groupCallSignals", "Group call signals"],
     ["directCallLogs", "Direct call logs"],
@@ -1640,7 +1567,6 @@ export const RETENTION = {
     ["push_subscriptions", "Push subscriptions ever"],
     ["lost_found_items", "Lost & Found items"],
     ["split_expenses", "Split expenses"],
-    ["bus_live_shares", "Bus Live shares"],
   ],
 };
 // Firebase client config (public web config, already shipped in the
@@ -2108,5 +2034,5 @@ export const SPLIT_GROUPS = {
 };
 
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, GAMES, LISTENING, PUSH };
 }
