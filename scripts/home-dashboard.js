@@ -1,6 +1,6 @@
 import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
-import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE, LIVE, CLUBS } from "./config.js";
+import { TABLES, RPCS, PRESENCE, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE, LIVE, CLUBS } from "./config.js";
 
 const MESS_CACHE_KEY = STORAGE_KEYS.messMenuCache;
 const BUS_CACHE_KEY = STORAGE_KEYS.busScheduleCache;
@@ -394,4 +394,55 @@ if (document.getElementById("weatherBubble")) {
   }
   window.setTimeout(() => { try { updateMeal(DEFAULT_MESS_MENU); } catch {} try { renderBus(DEFAULT_BUS_SCHEDULE); } catch {} Promise.allSettled([loadMeal(), loadBus(), loadLaundry()]);
     (window.requestIdleCallback || ((fn) => window.setTimeout(fn, 800)))(() => { void loadUtilityLines(); }, { timeout: 2500 }); }, 0);
+
+  // Live now (left column): Jam rooms, unread messages, people online.
+  const liveNowEl = document.getElementById("liveNow");
+  const escLive = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  async function loadLiveNow() {
+    if (!liveNowEl || document.hidden) return;
+    try {
+      const { supabase } = await import("./supabase.js");
+      const since = new Date(Date.now() - PRESENCE.onlineWindowMs).toISOString();
+      const [roomsRes, unreadRes, presenceRes] = await Promise.allSettled([
+        supabase.rpc(RPCS.listPublicJamRooms),
+        supabase.rpc(RPCS.getUnreadDirectMessageCount),
+        supabase.from(TABLES.userPresence).select("user_id,last_seen_at,is_online,offline_at").gt("last_seen_at", since),
+      ]);
+      const lines = [];
+      const rooms = roomsRes.status === "fulfilled" && !roomsRes.value.error
+        ? (Array.isArray(roomsRes.value.data) ? roomsRes.value.data : roomsRes.value.data?.rooms || []) : null;
+      if (rooms?.length) rooms.slice(0, 3).forEach((room) => {
+        const host = room.host_username ? `@${room.host_username}` : "Jam room";
+        const song = room.track_title || "Listening together";
+        const members = Number(room.member_count) || 0;
+        lines.push(`<p><a href="/listen">Jam · ${escLive(host)}</a> — ${escLive(song)}${members ? ` · ${members} in room` : ""}</p>`);
+      }); else lines.push(`<p><a href="/listen">Jam</a> — no live rooms right now.</p>`);
+      const unread = unreadRes.status === "fulfilled" && !unreadRes.value.error ? Number(unreadRes.value.data) || 0 : null;
+      lines.push(unread === null
+        ? `<p><a href="/people">Messages</a> — unread status unavailable.</p>`
+        : unread ? `<p><a href="/people">${unread} unread message${unread === 1 ? "" : "s"}</a></p>`
+        : `<p><a href="/people">Messages</a> — all caught up.</p>`);
+      let onlineNames = [];
+      if (presenceRes.status === "fulfilled" && !presenceRes.value.error) {
+        const now = Date.now();
+        const ids = (presenceRes.value.data || []).filter((row) => {
+          if (now - new Date(row.last_seen_at).getTime() >= PRESENCE.onlineWindowMs) return false;
+          if (row.is_online === false) return now - new Date(row.offline_at || 0).getTime() < PRESENCE.leaveGraceMs;
+          return true;
+        }).map((row) => row.user_id);
+        if (ids.length) {
+          const { data: profiles } = await supabase.from(TABLES.userProfiles).select("id,username").in("id", ids);
+          onlineNames = (profiles || []).map((profile) => profile.username).filter(Boolean);
+        }
+      }
+      lines.push(onlineNames.length
+        ? `<p>Online now: ${onlineNames.map((name) => `<a href="/people">@${escLive(name)}</a>`).join(" · ")}</p>`
+        : `<p>Nobody else online right now.</p>`);
+      liveNowEl.innerHTML = lines.join("");
+    } catch {
+      liveNowEl.innerHTML = `<p>Live status unavailable right now.</p>`;
+    }
+  }
+  (window.requestIdleCallback || ((fn) => window.setTimeout(fn, 800)))(() => { void loadLiveNow(); }, { timeout: 2500 });
+  window.setInterval(() => { void loadLiveNow(); }, LIVE.homeTickMs || 30000);
 }
