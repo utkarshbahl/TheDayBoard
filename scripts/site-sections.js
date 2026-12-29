@@ -20,13 +20,9 @@ export const SITE_SECTIONS = [
     navigation: { path: "/mess-menu", label: "Mess", iconPath: "M7 3v8M4 3v4a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 0-3 3-3 6 0 2 1 3 3 3v9", orderable: true },
   },
   {
-    id: "bus", publicSection: true, searchKind: "Service", homeCard: { title: "Bus Timings", description: "Routes, departures and Live Share." }, path: "/bus-timings", title: "Bus timings", about: "Timetables, next buses and Live Share.", trackTraffic: true,
+    id: "bus", publicSection: true, searchKind: "Service", homeCard: { title: "Bus Timings", description: "Routes and departures." }, path: "/bus-timings", title: "Bus timings", about: "Timetables and next buses.", trackTraffic: true,
     visibilityKey: "bus", visibilityControl: true,
     navigation: { path: "/bus-timings", label: "Bus", iconPath: "M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11H4zM4 10h16M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4", orderable: true },
-  },
-  {
-    id: "bus-live", title: "Bus Live Share", trackTraffic: false,
-    visibilityKey: "bus-live", visibilityControl: true,
   },
   {
     id: "curriculum", publicSection: true, searchKind: "Academics", path: "/curriculum", title: "Academics", about: "Curriculum, credits and GPA tools.", trackTraffic: true,

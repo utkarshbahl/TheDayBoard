@@ -29,7 +29,6 @@ export const TABLES = {
   splitSharedSettlements: "split_shared_settlements",
   codingProfiles: "coding_profiles",
   sitePageViews: "site_page_views",
-  busLiveShares: "bus_live_shares",
   gameEvents: "game_events",
   listeningRooms: "listening_rooms",
   listeningQueue: "listening_queue",
@@ -414,7 +413,6 @@ export const APP_DOWNLOAD = {
     ["callsLive", "Calls live"],
     ["gamesPlaysToday", "Game plays today"],
     ["lostFoundOpen", "Lost & Found open"],
-    ["busLiveNow", "Bus Live sharing"],
   ],
   androidNote: "The Android app runs the live website, so it updates as soon as the website does. Push notifications work after you allow them in the app.",
   iphoneSteps: ["Open this site in Safari.", "Tap Share.", "Tap Add to Home Screen, then Add."],
@@ -623,17 +621,6 @@ export const AUTH = {
     ["oauth_started", "Google redirect started"],
     ["oauth_success", "Google redirect success"],
   ],
-};
-// Bus Live Share: opt-in rider location, no history kept.
-export const BUS_LIVE = {
-  routes: ["LNMIIT \u2192 Raja Park", "LNMIIT \u2192 Ajmeri Gate", "Raja Park \u2192 LNMIIT", "Ajmeri Gate \u2192 LNMIIT"],
-  expiryMs: 90 * 60 * 1000,
-  staleMs: 2 * 60 * 1000,
-  pollMs: 15 * 1000,
-  minUpdateMs: 10 * 1000,
-  mapZoom: 14,
-  geoTimeoutMs: 20000,
-  geoMaximumAgeMs: 5000,
 };
 
 // Jam: host-synced playback, rooms auto-expire.
@@ -1628,7 +1615,6 @@ export const RETENTION = {
     ["presence", "Stale presence"],
     ["pushSubscriptions", "Stale push subscriptions"],
     ["gamePresence", "Stale game presence"],
-    ["busLiveShares", "Expired Bus Live shares"],
     ["directCallSignals", "Direct call signals"],
     ["groupCallSignals", "Group call signals"],
     ["directCallLogs", "Direct call logs"],
@@ -2125,5 +2111,5 @@ export const SPLIT_GROUPS = {
 };
 
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, GAMES, LISTENING, PUSH };
 }
