@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix955";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-fix955";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix955";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix956";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-fix956";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix956";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261226-fix955";
+} from "./site-sections.js?v=20261226-fix956";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261226-fix955";
-import "./brand.js?v=20261226-fix955";
-import "./ui-polish.js?v=20261226-fix955";
-import "./traffic.js?v=20261226-fix955";
+} from "./profile-utils.js?v=20261226-fix956";
+import "./brand.js?v=20261226-fix956";
+import "./ui-polish.js?v=20261226-fix956";
+import "./traffic.js?v=20261226-fix956";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix955";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix955";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix955";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix956";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix956";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix956";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);

@@ -2682,14 +2682,14 @@ html body main table th,html body main table td{padding-block:var(--compact-row-
 html body main button:not(.date-day):not([class*="-cell"]):not([class*="toggle"]):not([class*="switch"]):not([class*="icon"]):not([class*="avatar"]):not([class*="dot"]):not(.conversation-item),
 html body main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
 html body main select,html body main textarea{
-  padding-inline:min(max(var(--corner-clearance),var(--space-3)),var(--space-4))}
+  padding-inline:min(max(var(--corner-clearance),var(--space-3)),var(--space-5))}
 
 /* v852: border clipping back after v851 compacting. Block padding
    stays tight (no fat cards); only the inline inset clears the
    corner arc again. At Extra round the arc needs more
    inline room at a compact row's top edge than rows had, so avatars/
    chips/headings crossed the border. --corner-clearance is now
-   .45 of --radius and compact rows actually consume it.
+   .72 of --radius and compact rows actually consume it.
    Glow/border room inside clipping scroll containers: rows keep
    a central gap so neighbouring borders/glow are not cut. */
 html body main .conversation-list,html body main .starred-list{
@@ -2749,4 +2749,21 @@ html body main .settings-group select,html body main .course-panel button{
   html body main .profile-id-card,html body main .settings-group,
   html body main .notice-card,html body main .desk-card,
   html body main .signin-card,html body main .date-break-card{
+    padding-block:max(var(--compact-pad-y),var(--corner-clearance-y))}}
+
+/* v956: bubble corner text clearance, radius unchanged.
+   Clearance raised .45->.72 of --radius (y .34->.46); surfaces
+   that bypassed the token now consume it so text never sits
+   on the corner arc. */
+html body .service-grid{
+  padding-inline:max(var(--corner-clearance),var(--space-5))}
+html body main .lf-item-content,html body main .game-card,
+html body main .menu-meal,html body main .route-group-entry,
+html body main .course-note{
+  padding-inline:max(var(--corner-clearance),var(--space-4))}
+@media (max-width:767px){
+  html body .service-grid{
+    padding-inline:max(var(--corner-clearance),var(--mobile-card-pad));
+    padding-block:max(var(--space-1),var(--corner-clearance-y))}
+  html body main .dashboard-card,html body main .service-card{
     padding-block:max(var(--compact-pad-y),var(--corner-clearance-y))}}

@@ -171,7 +171,7 @@ check("monitoring migration exists",
     && !read("bus-timings.html").includes("bus-live.js"));
 }
 
-check("border clearance compact v852", read("styles/tokens.css").includes("--corner-clearance:calc(var(--radius) * .45)")
+check("border clearance compact v852", read("styles/tokens.css").includes("--corner-clearance:calc(var(--radius) * .72)")
   && read("styles/tokens.css").includes("--compact-row-pad-x:max(var(--corner-clearance),var(--space-3))")
   && read("styles/tokens.css").includes("--compact-row-pad-y:var(--space-2)"));
 
