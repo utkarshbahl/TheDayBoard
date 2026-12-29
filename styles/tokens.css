@@ -694,3 +694,22 @@ html body>footer.site-footer-update{margin-top:auto;width:100%!important;max-wid
 
 /* v940 mess tokens (alias laundry/clean, black & white) */
 :root{--mess-bg:var(--clean-bg);--mess-card:var(--clean-bg);--mess-border:var(--clean-line);--mess-text:var(--clean-text);--mess-secondary:var(--clean-muted);--mess-title:40px;--mess-radius:16px;--mess-card-pad:24px;--mess-card-pad-mobile:20px;--mess-gap:10px;--mess-btn-h:44px}
+
+/* v941 new radius + no old glow/glass (locked home/sign-in/logo untouched) */
+:root{--radius-panel-new:16px}
+html body:not(:has(.home-page)):not(:has(.signin-page)){
+ --glass:var(--clean-bg);--glass-fill:var(--clean-bg);--glass-strong:var(--clean-bg);--glass-subtle:var(--clean-bg);
+ --glass-inner:var(--clean-bg);--glass-inner-hover:var(--clean-bg);--glass-overlay:var(--clean-bg);--glass-overlay-fill:var(--clean-bg);
+ --nav-glass:var(--clean-bg);--nav-glass-fill:var(--clean-bg);--surface:var(--clean-bg);--surface-muted:var(--clean-bg);
+ --glass-blur:none;--glass-blur-sm:none;--glass-blur-overlay:none;--rail-glass-blur:none;--clean-topbar-blur:none;
+ --glass-shadow:none;--glass-shadow-hover:none;--nav-shadow:none;--nav-glass-shadow:none;--glass-highlight:none;--glass-liquid-highlight:none;
+ --radius:var(--radius-panel-new);--bubble-radius:var(--radius-panel-new);--radius-md:var(--radius-panel-new);
+ --radius-lg:var(--radius-panel-new);--radius-xl:var(--radius-panel-new);--radius-container:var(--radius-panel-new);
+ --md-radius-medium:var(--radius-panel-new);--md-radius-large:var(--radius-panel-new);
+}
+html body:not(:has(.home-page)):not(:has(.signin-page)) *:not(img):not(svg):not([class*="logo"]){
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;
+}
+html body:not(:has(.home-page)):not(:has(.signin-page)) :is(.panel,.card,[class*="-card"],[class*="-panel"],[class*="-bubble"],[class*="-sheet"],[class*="-modal"],[class*="-dropdown"],[class*="-menu"]:not(.menu-toggle),.menu-wrap,.notice,.route-group):not([class*="avatar"]):not([class*="logo"]){
+ border-radius:var(--radius-panel-new)!important;
+}

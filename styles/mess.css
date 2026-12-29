@@ -36,3 +36,8 @@ html body main .mess-page .next-meal-card,html body main .mess-page .menu-today{
  html body main .mess-page .next-meal-card,html body main .mess-page .menu-today{padding:var(--mess-card-pad-mobile)!important;height:auto}
  .mess-page #nextMealHeading{font-size:28px}
 }
+
+/* v941 whole-menu dropdown centred below cards */
+.mess-page .menu-view-controls{display:flex;justify-content:center;margin-top:16px}
+.mess-page .menu-toggle{width:auto!important;min-width:min(320px,100%);justify-content:center;text-align:center;margin-inline:auto}
+.mess-page .menu-weekly{margin-inline:auto}
