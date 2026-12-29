@@ -642,3 +642,12 @@ html{scroll-behavior:auto!important}
 /* v910 utility bar root fix: centred, Utilities section only */
 html body .utility-bar{display:none!important;justify-content:center!important;text-align:center}
 html body.utility-section .utility-bar{display:flex!important;justify-content:center!important}
+
+/* v911 utility subpages: offset, flat, whole width, breathing */
+html body.utility-section main{padding-top:calc(var(--clean-topbar-h) + var(--clean-utilitybar-h) + var(--clean-why-gap))!important}
+@media(max-width:900px){html body.utility-section main{padding-top:var(--space-4)!important}}
+html body.utility-section main .wrap{width:min(var(--clean-page-max),100%)!important;max-width:var(--clean-page-max)!important}
+html body.utility-section main :is(section,article,aside){background:none!important;box-shadow:none!important}
+html body.utility-section main :is(h1,h2){text-align:left}
+html body.utility-section main :is(button,.btn){border-radius:var(--clean-radius-control)!important;min-height:40px}
+html body.utility-section main section{margin-bottom:var(--space-8)}
