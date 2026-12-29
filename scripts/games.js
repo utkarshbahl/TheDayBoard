@@ -1221,3 +1221,16 @@ void (async () => {
     else bestsSyncVisibility();
   } catch { /* personal bests are additive */ }
 })();
+
+/* If the session restores after first load, fetch real stats then. */
+void (async () => {
+  try {
+    const supabase = await getSupabaseClient();
+    supabase?.auth?.onAuthStateChange((_event, session) => {
+      if (!session?.user) return;
+      streakState.signedIn = true; bestsState.signedIn = true;
+      if (!streakState.data) void streakLoad();
+      if (!bestsState.data) void bestsLoad();
+    });
+  } catch { /* additive */ }
+})();

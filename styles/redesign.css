@@ -112,7 +112,7 @@ html body main>.wrap:is(.listen-page,.coding-page){width:100%!important;max-widt
 .listen-lobby .listen-multi{padding:18px var(--rd-card-pad)!important}
 .listen-lobby .listen-multi summary{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px;cursor:pointer;list-style:none;color:var(--clean-text)}
 .listen-lobby .listen-multi summary::-webkit-details-marker{display:none}
-.listen-lobby .listen-multi .listen-chevron{border:1px solid var(--clean-line);border-radius:var(--clean-radius-control);padding:7px 16px;font-size:var(--rd-small);font-weight:700}
+.listen-lobby .listen-multi .listen-chevron{width:auto;height:auto;transform:none;border:1px solid var(--clean-line);border-radius:var(--clean-radius-control);padding:7px 16px;font-size:var(--rd-small);font-weight:700}
 .listen-lobby .listen-multi .listen-chevron::after{content:"Open"}
 .listen-lobby .listen-multi[open] .listen-chevron::after{content:"Close"}
 .listen-form{display:flex;gap:var(--rd-gap);flex-wrap:wrap;align-items:center}
