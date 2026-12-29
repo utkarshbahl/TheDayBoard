@@ -3008,3 +3008,10 @@ html body:has(.home-page) input:not([type="checkbox"]):not([type="radio"]),html 
  .signin-bubble{background:var(--clean-bg)}
  .signin-features{grid-template-columns:repeat(3,1fr);column-gap:var(--clean-row-gap)}
 }
+
+/* v918 sign-in true centre: top bar counted once, equal top/bottom */
+@media(min-width:761px){
+ html body main:has(>.signin-page){padding-top:0!important}
+ html body main .signin-page{box-sizing:border-box;height:calc(100dvh - var(--clean-topbar-h));margin-top:var(--clean-topbar-h);padding:0}
+ html body main .signin-card,html body main .signin-intro{justify-content:center;padding-top:var(--clean-why-gap);padding-bottom:var(--clean-why-gap)}
+}
