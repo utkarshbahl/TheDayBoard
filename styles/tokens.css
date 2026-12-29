@@ -602,3 +602,22 @@ html body .live-now p{margin-bottom:var(--space-3)}
 html body .service-grid>.service-card{padding-block:calc(var(--clean-row-pad) * 1.15)!important;gap:calc(var(--clean-dot) * .8)!important}
 html body .home-about{margin-top:calc(var(--clean-gap) * 1.6);padding-top:calc(var(--clean-row-gap) * 1.6);padding-bottom:var(--space-8)}
 html body .home-about h2{margin-bottom:var(--space-6)}
+
+/* v907 no big bubbles anywhere; People flat; Utilities columns balanced */
+html body main :is([class*="-panel"],[class*="-card"],[class*="-bubble"],.people-sidebar,.message-thread,.messages-layout,.people-inbox,.people-result,.pinned-bar,.dashboard-grid):not(.message-bubble):not(.bubble){
+ background:none!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body main :is(.service-card,.game-card,.hub-card,.club-card,.placement-record,.course-panel,.route-group,.menu-day-card,.split-card,.profile-card,.admin-card,.stat-card,.tile){
+ border-top:var(--border-width) solid var(--clean-line)!important}
+@media(min-width:901px){
+ html body .people-sidebar{border-right:var(--border-width) solid var(--clean-line)!important;padding-right:var(--space-6)}
+ html body .message-thread{padding-left:var(--space-6)}
+}
+html body .send-message-form{background:none!important;border:var(--border-width) solid var(--clean-line)!important;border-radius:var(--clean-radius-control)!important;box-shadow:none!important;backdrop-filter:none!important}
+html body .send-message-form textarea{border-radius:var(--clean-radius-control)!important;background:none!important}
+@media(min-width:901px){
+ html body main .home-page.wrap{align-items:stretch!important}
+ html body .home-heading{display:flex;flex-direction:column;height:100%}
+ html body .home-heading .live-now{margin-top:auto;padding-top:var(--space-8)}
+ html body .home-page .service-grid{height:100%;align-content:space-between;grid-auto-rows:1fr}
+ html body .home-page .service-grid>.service-card{justify-content:center}
+}
