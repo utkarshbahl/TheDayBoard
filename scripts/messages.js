@@ -1,11 +1,11 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-fix854";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261226-fix854";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-fix855";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261226-fix855";
 import { TABLES, TIMEOUTS, MESSAGES, LISTENING, CALLS, PRESENCE, LIVE, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261226-fix854";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix854";
-import { initMessageCalls } from "./message-calls.js?v=20261226-fix854";
-import { debounce, fetchAllRows } from "./helpers.js?v=20261226-fix854";
+import { fetchPresence, isPresenceOnline, subscribePresence } from "./presence.js?v=20261226-fix855";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix855";
+import { initMessageCalls } from "./message-calls.js?v=20261226-fix855";
+import { debounce, fetchAllRows } from "./helpers.js?v=20261226-fix855";
 
 const list = document.querySelector("#conversationList");
 if (list) {
@@ -1951,7 +1951,6 @@ if (list) {
   if (!session) {
     status.textContent = "Loading…"; // nav guard handles signed-out -> /signin
   } else {
-    const settingsResult = await supabase.from(TABLES.siteSettings).select("key,value").in("key", [SITE_SETTING_KEYS.privateMessagesEnabled, SITE_SETTING_KEYS.privateMessageRetentionDays, SITE_SETTING_KEYS.privateMessageHistoryPageSize, SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, SITE_SETTING_KEYS.privateMessageEditWindowMinutes, SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, SITE_SETTING_KEYS.privateMessageRepliesEnabled, SITE_SETTING_KEYS.privateMessageEditingEnabled, SITE_SETTING_KEYS.privateMessageDeletionEnabled, SITE_SETTING_KEYS.privateMessageArchiveEnabled, SITE_SETTING_KEYS.privateMessageMuteEnabled, SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, SITE_SETTING_KEYS.privateMessageCallsEnabled, SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, SITE_SETTING_KEYS.privateMessageCallLogEnabled, SITE_SETTING_KEYS.privateMessageReactionsEnabled, SITE_SETTING_KEYS.privateMessagePinnedEnabled, SITE_SETTING_KEYS.privateMessageThreadSearchEnabled, SITE_SETTING_KEYS.privateMessageStarredEnabled, SITE_SETTING_KEYS.privateMessageForwardEnabled, SITE_SETTING_KEYS.privateMessageGroupsEnabled, SITE_SETTING_KEYS.privateMessageDraftsEnabled, SITE_SETTING_KEYS.jamInChatEnabled]);
     const messageSettings = Object.fromEntries((settingsResult.data || []).map((setting) => [setting.key, setting.value]));
     const enabledResult = { data: { value: messageSettings.private_messages_enabled } };
     messageRetentionDays = Math.max(1, Number(messageSettings.private_message_retention_days) || MESSAGES.defaults.retentionDays);

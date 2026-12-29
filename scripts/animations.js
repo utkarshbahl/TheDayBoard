@@ -406,17 +406,6 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   document.addEventListener("touchstart",e=>{row=e.target.closest?.("[data-conversation-id],.conversation-row,.message-row");sx=e.touches[0]?.clientX||0;if(row)row.classList.add("tr-swipe")},{passive:true});
   document.addEventListener("touchend",e=>{if(!row)return;const dx=(e.changedTouches[0]?.clientX||0)-sx;
     row.classList.toggle("tr-swipe-open",dx<-num("--tr-swipe-threshold",56));row=null},{passive:true});
-  // Checkmark on success buttons + delete collapse
-  document.addEventListener("click",e=>{
-    const b=e.target.closest?.("button"); if(!b)return;
-    if(/save|submit|send|post|publish/i.test(b.textContent||""))
-      setTimeout(()=>window.DayboardTransitions.check(b), off() ? 0 : num("--tr-check-ms",600));
-    if(/delete|remove/i.test(b.textContent||"")){
-      const item=b.closest("li,.card,.panel,.tile,.message-row,[data-conversation-id]");
-      if(item){item.classList.add("tr-collapse");item.style.height=item.offsetHeight+"px";
-        requestAnimationFrame(()=>item.classList.add("tr-collapsing"));}
-    }
-  },{passive:true});
 })();
 
 /* Micro-interactions v805: missing applicable reel items on existing surfaces */

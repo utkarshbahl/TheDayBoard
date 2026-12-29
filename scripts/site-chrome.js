@@ -94,7 +94,7 @@ let liquidChromeRequested = false;
 const loadLiquidChrome = () => {
   if (liquidChromeRequested) return;
   liquidChromeRequested = true;
-  void import("./liquid-chrome.js?v=20261226-fix854").catch(() => {});
+  void import("./liquid-chrome.js?v=20261226-fix855").catch(() => {});
 };
 if ("requestIdleCallback" in window) requestIdleCallback(loadLiquidChrome, { timeout: TIMEOUTS.idleTimeoutMs });
 setTimeout(loadLiquidChrome, TIMEOUTS.idleTimeoutMs);

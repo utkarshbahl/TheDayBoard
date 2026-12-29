@@ -5,9 +5,9 @@ import {
   cachedSiteWallpaperTheme,
   loadSiteCustomisation,
   normalizePersonalWallpaperTheme,
-} from "./site-customisation.js?v=20261226-fix854";
+} from "./site-customisation.js?v=20261226-fix855";
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix854";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix855";
 import {
   clearCachedProfile,
   getInitials,
@@ -18,7 +18,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261226-fix854";
+} from "./profile-utils.js?v=20261226-fix855";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;
@@ -93,6 +93,8 @@ if (params.get("setup") === "1" && el.kicker) {
 
 let currentSession = null;
 let googleAvatarUrl = "";
+el.displayNameInput.maxLength = PROFILE.displayNameMax;
+el.usernameInput.maxLength = PROFILE.usernameMax;
 let savedState = { displayName: "", username: "", avatarUrl: "" };
 let draftState = {
   displayName: "",
@@ -145,7 +147,7 @@ function refreshPreview() {
   el.previewUsername.textContent = cleanHandle ? `@${cleanHandle}` : "@username";
   el.previewGreetingName.textContent = cleanName || cleanHandle || "there";
   el.previewNavName.textContent = cleanName || (cleanHandle ? `@${cleanHandle}` : "Profile");
-  el.displayNameCount.textContent = `${draftState.displayName.length} / 40`;
+  el.displayNameCount.textContent = `${draftState.displayName.length} / ${PROFILE.displayNameMax}`;
 
   const dirty = isDirty();
   el.syncState.textContent = dirty ? "Unsaved changes" : "Saved";

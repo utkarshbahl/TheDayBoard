@@ -2629,13 +2629,13 @@ html body main .lf-item-card,html body main .course-panel,
 html body main .menu-day-card,html body main .route-group,
 html body main .messages-layout,html body main .game-card{overflow:hidden}
 
-@media(max-width:900px){html body footer.site-footer-update{padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-6) + env(safe-area-inset-bottom))}}
+@media(max-width:900px){html body footer.site-footer-update{padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-3) + env(safe-area-inset-bottom))}}
 
 /* v836 reel remainder (5,7,9,11,14,15). */
 /* 5: button text never breaks into two lines; card-like buttons that
    hold stacked content keep wrapping. */
 html body button,html body [role="button"],html body input[type="submit"],html body input[type="button"]{white-space:var(--button-label-wrap);max-width:100%;overflow:hidden;text-overflow:ellipsis}
-html body button.admin-pulse-card,html body button.game-stage,html body button.stop-display,html body button.reaction-pad,html body button.avatar-dropzone,html body button.customisation-choice,html body button.wallpaper-theme-choice,html body button.curriculum-compare-toggle,html body button.conversation-item{white-space:normal}
+html body button.admin-pulse-card,html body button.game-stage,html body button.stop-display,html body button.reaction-pad,html body button.avatar-dropzone,html body button.customisation-choice,html body button.wallpaper-theme-choice,html body button.curriculum-compare-toggle,html body button.conversation-item,html body button.hub-card,html body button.club-card,html body button.dashboard-card,html body button.service-card{white-space:normal}
 /* 11: Tab focus outline is never killed (page rules removed it). */
 html body :focus-visible:not(.cmdk-input):not(.typing-hidden-input){outline:var(--focus-ring-width) solid var(--focus-ring-color)!important;outline-offset:var(--focus-ring-offset)}
 /* 7: slashed zeros + tabular figures wherever numbers are read. */
@@ -2720,3 +2720,75 @@ html body main .conversation-list,html body main .starred-list{
   gap:var(--list-gap)}
 html body main .messages-layout aside{
   padding-inline:max(var(--corner-clearance),var(--space-3))}
+
+/* v853: corner look made even again + liquid glass chrome.
+   Clearance is .38 of --radius (was .45): with block padding back
+   to the card token on mobile, content clears the arc diagonally
+   (even at Soft, slightly wider sides at Extra round) without the
+   lopsided wide-sides/thin-top look. Rows stay compact. Nested
+   pills inside a padded container use the concentric inner radius. */
+@media(max-width:700px){
+  html body main .card,html body main .panel,html body main .tile,
+  html body main .service-card,html body main .dashboard-card,
+  html body main .club-card,html body main .placement-record,
+  html body main .split-card,html body main .lf-form-card,
+  html body main .about-card,html body main .profile-form-card,
+  html body main .profile-id-card,html body main .settings-group,
+  html body main .admin-pulse-card,html body main .notice-card,
+  html body main .desk-card,html body main .signin-card,
+  html body main .date-break-card,html body main .cgpa-course,
+  html body main .listen-live-room,html body main .academic-view-switch,
+  html body main .cgpa-semester-direct,html body main .campus-dropdown{
+    padding:var(--compact-pad-y) var(--compact-pad-x)}}
+html body .campus-dropdown .campus-nav-link{border-radius:var(--radius-inner)!important;min-width:0}
+html body .campus-dropdown.in-flow .campus-nav-link{gap:var(--space-2);padding-inline:var(--space-2)}
+html body .campus-dropdown .campus-link-arrow{flex:none}
+/* Liquid chrome: clearer neutral fill so refraction shows at the
+   rim; frostier than the preview so labels stay readable. Only
+   elements the script actually applied to get this. */
+html body .liquid-chrome-applied{
+  background:var(--liquid-chrome-fill);
+  border-color:var(--liquid-chrome-border)}
+html body .liquid-chrome-applied>.lg-inner{z-index:0}
+html body .liquid-chrome-applied>*:not(.lg-inner):not(.lg-clone){
+  position:relative;z-index:1}
+
+/* v854: nav bars crisp (liquid gated to Chromium in JS), footer
+   compact, LinkedIn concentric not oversized circle. */
+html body footer.site-footer-update .footer-linkedin{border-radius:var(--radius-inner)}
+
+/* v855 sitewide uniformity + visible liquid glass on every device.
+   Chrome only, neutral paper/ink, no tint: clear centre, bright
+   specular rim, strong blur. Chromium adds Avenra refraction on
+   top (.liquid-chrome-applied); Safari/iPhone gets this same
+   clear-glass look via -webkit-backdrop-filter (no blobs: the
+   filter is on the surface, never over its own labels). Admin
+   liquid-chrome off or a non-Default glass style disables it. */
+html:not([data-liquidchrome="off"]):not([data-glassstyle="prism"]):not([data-glassstyle="dome"]):not([data-glassstyle="crystal"]):not([data-glassstyle="frost"]) body .nav,
+html:not([data-liquidchrome="off"]):not([data-glassstyle="prism"]):not([data-glassstyle="dome"]):not([data-glassstyle="crystal"]):not([data-glassstyle="frost"]) body .dayboard-quick-nav,
+html:not([data-liquidchrome="off"]):not([data-glassstyle="prism"]):not([data-glassstyle="dome"]):not([data-glassstyle="crystal"]):not([data-glassstyle="frost"]) body .jam-bar{
+  background:var(--liquid-chrome-fill);border-color:var(--liquid-chrome-border);
+  -webkit-backdrop-filter:var(--liquid-chrome-blur);backdrop-filter:var(--liquid-chrome-blur);
+  box-shadow:var(--liquid-chrome-rim),var(--nav-glass-shadow)}
+html:not([data-liquidchrome="off"]):not([data-glassstyle="prism"]):not([data-glassstyle="dome"]):not([data-glassstyle="crystal"]):not([data-glassstyle="frost"]) body .campus-dropdown,
+html:not([data-liquidchrome="off"]):not([data-glassstyle="prism"]):not([data-glassstyle="dome"]):not([data-glassstyle="crystal"]):not([data-glassstyle="frost"]) body .cmdk-dialog,
+html:not([data-liquidchrome="off"]):not([data-glassstyle="prism"]):not([data-glassstyle="dome"]):not([data-glassstyle="crystal"]):not([data-glassstyle="frost"]) body .dayboard-message-toast,
+html:not([data-liquidchrome="off"]):not([data-glassstyle="prism"]):not([data-glassstyle="dome"]):not([data-glassstyle="crystal"]):not([data-glassstyle="frost"]) body .admin-modal-card,
+html:not([data-liquidchrome="off"]):not([data-glassstyle="prism"]):not([data-glassstyle="dome"]):not([data-glassstyle="crystal"]):not([data-glassstyle="frost"]) body .crop-modal-card{
+  background:var(--liquid-chrome-menu-fill);border-color:var(--liquid-chrome-border);
+  -webkit-backdrop-filter:var(--liquid-chrome-blur);backdrop-filter:var(--liquid-chrome-blur);
+  box-shadow:var(--liquid-chrome-rim),var(--glass-shadow)}
+html body .liquid-chrome-applied{box-shadow:var(--liquid-chrome-rim),var(--nav-glass-shadow)}
+/* Vendor classes inherit the central type scale, not literal rem. */
+html body .lg-inner,html body .lg-clone{font-family:var(--font-sans);font-size:var(--text-base)}
+/* Inputs never below the central input size: iOS zooms the page on focus otherwise.
+   Central floor beats per-page class sizes. */
+html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html body select,html body textarea{font-size:max(var(--text-input),var(--size-16))!important}
+/* Small labels are plain text, not pills/bubbles (settled rule). */
+html body .signin-badge,html body .listen-member,html body .profile-id-tag,
+html body .profile-sync-pill,html body .username-status-badge,html body .suggestion-chip,
+html body .admin-username-pill,html body .admin-status-pill,html body .health-pill,
+html body .admin-role-pill,html body .weather-bubble{
+  background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+  padding-inline:0;font-weight:700}

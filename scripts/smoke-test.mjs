@@ -190,9 +190,30 @@ check("monitoring migration exists",
     && read("styles/coding-leaderboard.css").includes(".coding-problems-check[aria-checked=\"true\"] .coding-problems-switch{background:var(--brand-blue)"));
 }
 
-check("border clearance compact v852", read("styles/tokens.css").includes("--corner-clearance:calc(var(--radius) * .45)")
+check("corner geometry even v853", read("styles/tokens.css").includes("--corner-clearance:calc(var(--radius) * .38)")
+  && read("styles/tokens.css").includes("--radius-inner:max(calc(var(--radius) - var(--compact-pad-x))")
+  && read("styles/material.css").includes("border-radius:var(--radius-inner)")
   && read("styles/tokens.css").includes("--compact-row-pad-x:max(var(--corner-clearance),var(--space-3))")
   && read("styles/tokens.css").includes("--compact-row-pad-y:var(--space-2)"));
 
+check("liquid glass chrome v854 chromium-gated", read("scripts/config.js").includes("liquidchrome: \"on\"")
+  && read("scripts/config.js").includes("scripts/vendor/liquid-glass.umd.min.js")
+  && read("scripts/liquid-chrome.js").includes("createLiquidGlass")
+  && !read("scripts/liquid-chrome.js").includes("createLiquidButton")
+  && read("styles/tokens.css").includes("--liquid-chrome-fill")
+  && read("scripts/liquid-chrome.js").includes("window.chrome")
+  && read("styles/home.css").includes("text-overflow:ellipsis")
+  && read("scripts/vendor/liquid-glass.LICENSE.txt").includes("MIT License"));
+check("v855 visible liquid glass all devices", read("styles/material.css").includes("--liquid-chrome-blur")
+  && read("styles/material.css").includes("-webkit-backdrop-filter:var(--liquid-chrome-blur)")
+  && read("styles/tokens.css").includes("--liquid-chrome-rim")
+  && read("scripts/config.js").includes("bezelWidth: 18"));
+check("v855 uniformity fixes", read("styles/material.css").includes("font-size:max(var(--text-input),var(--size-16))!important")
+  && !read("staff.html").includes("type=password")
+  && !read("scripts/staff.js").includes("signInWithPassword")
+  && !read("scripts/config.js").includes("privateMessageGroupsEnabled")
+  && !read("scripts/clubs.js").includes("clubs shown")
+  && !read("games.html").includes("No API")
+  && !read("scripts/animations.js").includes("Checkmark on success"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
