@@ -706,3 +706,9 @@ html body .nav-links{margin-left:auto!important}
 @media(max-width:767px){html body:has(.home-page) main .nav,html body:has(.home-page) main .utility-bar{padding-inline:20px!important}}
 html body.utility-section:has(.home-page) main .utility-bar{justify-content:center!important;padding-inline:32px!important}
 html body .push-notifications-toggle{display:none!important}
+
+/* v929 card key large, detail grey */
+html body:has(.home-page) main .home-live-line{display:flex!important;flex-direction:column!important;gap:4px!important}
+html body:has(.home-page) main .home-live-line .home-key{font-size:var(--home-key-size)!important;font-weight:700!important;color:var(--clean-text)!important;line-height:1.3!important}
+html body:has(.home-page) main .home-live-line .home-detail{font-size:var(--home-body)!important;font-weight:400!important;color:var(--home-secondary)!important;line-height:1.45!important}
+html body:has(.home-page) main .service-grid>.service-card:nth-child(n+4) .home-key{font-size:16px!important}

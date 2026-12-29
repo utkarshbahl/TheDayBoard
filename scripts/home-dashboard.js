@@ -13,8 +13,20 @@ if (document.getElementById("weatherBubble")) {
   const pendingLive = new Map();
   const setLive = (id, text) => {
     const el = liveLine(id);
-    if (el) { el.textContent = text; pendingLive.delete(id); }
-    else pendingLive.set(id, text);
+    if (el) {
+      const [key, ...rest] = String(text).split(" \u00b7 ");
+      const keyEl = document.createElement("span");
+      keyEl.className = "home-key";
+      keyEl.textContent = key;
+      el.replaceChildren(keyEl);
+      if (rest.length) {
+        const detailEl = document.createElement("span");
+        detailEl.className = "home-detail";
+        detailEl.textContent = rest.join(" \u00b7 ");
+        el.append(detailEl);
+      }
+      pendingLive.delete(id);
+    } else pendingLive.set(id, text);
   };
   // nav.js may render the items after live data arrives; apply pending
   // lines as soon as they appear.
@@ -74,7 +86,6 @@ if (document.getElementById("weatherBubble")) {
     if (!meal) throw new Error(`Menu details for ${mealTime.name} are unavailable.`);
     setLive("mess", [
       isCurrent ? `Now serving ${meal.name}` : `Next meal ${meal.name} ${formatDuration(waitMinutes)}`,
-      formatTime(mealTime.start),
       meal.dailyItems[menuDay],
     ].filter(Boolean).join(" · "));
   }
