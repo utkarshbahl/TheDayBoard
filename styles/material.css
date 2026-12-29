@@ -2968,3 +2968,5 @@ html body .nav,html body .clean-topbar{background:color-mix(in srgb,var(--clean-
  html body .nav-links{position:static!important;margin-left:auto!important;height:auto;flex:none}
  html body .nav-actions{position:static!important;height:auto;flex:none;margin-left:0}
 }
+html body .theme-toggle{background:var(--clean-ink)!important;color:var(--clean-paper)!important}
+html[data-theme="light"] body .theme-toggle{background:var(--clean-paper)!important;color:var(--clean-ink)!important;border:var(--border-width) solid var(--clean-line)!important}
