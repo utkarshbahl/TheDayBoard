@@ -540,3 +540,19 @@ html body .hub-card :is(svg,img,.hub-icon){width:22px!important;height:22px!impo
  html body main .wrap{padding-left:var(--clean-pad-x)!important;padding-right:var(--clean-pad-x)!important}
  html body main :is(.service-grid,.club-grid,.placements-grid,.route-schedule,.menu-weekly,.games-hub){width:100%!important}
 }
+
+/* v899 middle align short pages + Academics central flat type */
+@media(min-width:901px){
+ html body main:has(>.home-page),html body main:has(>.signin-page),html body main:has(>.about-page),html body main:has(>.games-page){
+  display:flex;flex-direction:column;justify-content:center;min-height:calc(100dvh - var(--clean-topbar-h))}
+ html body .home-page,html body .signin-page{align-items:center!important;width:100%}
+ html body .home-page .home-heading,html body .home-page .service-grid{align-self:center}
+}
+html body .curriculum-heading{max-width:none!important}
+html body .curriculum-heading h1{font-size:var(--page-title-size)!important}
+html body .course-panel{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;width:100%}
+html body .course-panel-heading{background:none!important;color:var(--clean-text)!important;padding-inline:0!important}
+html body .course-panel-heading h2{font-size:var(--text-xl)!important;letter-spacing:0!important}
+html body .course-table th{background:none!important;color:var(--clean-muted)!important;font-size:var(--text-xs)!important;padding-inline:0 var(--space-4)!important}
+html body .course-table td{font-size:var(--text-sm)!important;padding-inline:0 var(--space-4)!important;background:none!important}
+html body .course-note{background:none!important;padding-inline:0!important}
