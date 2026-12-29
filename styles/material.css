@@ -2952,3 +2952,4 @@ html[data-theme="light"] body .nav-links a[aria-current="page"],html[data-theme=
 html body .theme-toggle{display:inline-flex!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;color:var(--clean-muted);font-size:var(--clean-row);font-weight:600;padding:0;cursor:pointer;text-transform:none;letter-spacing:0}
 html body .theme-toggle:hover{color:var(--clean-text)}
 html body .theme-toggle-dot{display:none}
+html body .nav-profile-avatar{display:none!important}

@@ -1,10 +1,10 @@
-import "./site-chrome.js?v=20261226-fix887";
-import "./section-visibility.js?v=20261226-fix887";
-import "./brand.js?v=20261226-fix887";
-import "./ui-polish.js?v=20261226-fix887";
-import "./traffic.js?v=20261226-fix887";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261226-fix887";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix887";
+import "./site-chrome.js?v=20261226-fix888";
+import "./section-visibility.js?v=20261226-fix888";
+import "./brand.js?v=20261226-fix888";
+import "./ui-polish.js?v=20261226-fix888";
+import "./traffic.js?v=20261226-fix888";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261226-fix888";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix888";
 import {
   clearCachedProfile,
   getInitials,
@@ -12,11 +12,11 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261226-fix887";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix887";
+} from "./profile-utils.js?v=20261226-fix888";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix888";
 import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix887";
-import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261226-fix887";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix888";
+import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261226-fix888";
 
 const THEME_KEY = STORAGE_KEYS.theme;
 const THEME_ENABLED_CACHE_KEY = STORAGE_KEYS.themeEnabled;
@@ -38,21 +38,6 @@ try {
       .map((v) => String(v || "").trim()).find(Boolean) || "";
     const firstName = cachedName.startsWith("@") ? cachedName : cachedName.split(/\s+/).filter(Boolean)[0] || "";
     if (firstName) document.querySelectorAll("[data-user-name]").forEach((el) => { el.textContent = firstName; });
-    if (cachedProfile.avatar_url && isSafeAvatarUrl(cachedProfile.avatar_url)) {
-      document.querySelectorAll(".sign-in-link").forEach((link) => {
-        link.setAttribute("href", "/profile");
-        link.classList.add("is-signed-in");
-        link.setAttribute("aria-label", "Profile");
-        const avatar = document.createElement("span");
-        avatar.className = "nav-profile-avatar";
-        avatar.setAttribute("aria-hidden", "true");
-        const img = document.createElement("img");
-        img.src = cachedProfile.avatar_url;
-        img.alt = "";
-        avatar.append(img);
-        link.replaceChildren(avatar);
-      });
-    }
   }
 } catch { /* no cached profile: session sync paints the real state */ }
 
@@ -63,7 +48,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261226-fix887").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261226-fix888").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -76,7 +61,7 @@ let globalCallsUserId = null;
 const mountGlobalCalls = (supabase, session) => {
   if (!session?.user?.id || globalCallsUserId === session.user.id) return;
   globalCallsUserId = session.user.id;
-  void import("./message-calls.js?v=20261226-fix887")
+  void import("./message-calls.js?v=20261226-fix888")
     .then((mod) => mod.initGlobalCalls({ supabase, session }))
     .catch(() => { globalCallsUserId = null; });
 };
@@ -85,19 +70,19 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261226-fix887").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261226-fix888").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261226-fix887").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261226-fix888").catch(() => null); });
 // Jam handy bar: only download it when this tab is in a room and the
 // current page is not the Jam page itself (which has full controls).
 try {
   if (sessionStorage.getItem(STORAGE_KEYS.jamRoom) &&
       !/^\/(listen|signin)(?:\.html)?\/?$/i.test(location.pathname)) {
-    void import("./jam-mini.js?v=20261226-fix887")
+    void import("./jam-mini.js?v=20261226-fix888")
       .then((mod) => mod.mountJamMini()).catch(() => null);
   }
 } catch { /* storage unavailable: no handy bar */ }
@@ -158,19 +143,7 @@ const updateSignInState = (session, profile = null) => {
     link.setAttribute("href", "/profile");
     link.replaceChildren();
 
-    const avatar = document.createElement("span");
-    avatar.className = "nav-profile-avatar";
-    avatar.setAttribute("aria-hidden", "true");
-    if (avatarUrl && isSafeAvatarUrl(avatarUrl)) {
-      const img = document.createElement("img");
-      img.src = avatarUrl;
-      img.alt = "";
-      avatar.append(img);
-    } else {
-      avatar.textContent = initials;
-    }
-
-    link.append(avatar);
+    link.textContent = "Profile";
     const titleLabel = username ? `${labelText} (@${username})` : email;
     link.setAttribute("aria-label", `Profile for ${titleLabel}`);
     link.title = `Edit profile (${titleLabel})`;
