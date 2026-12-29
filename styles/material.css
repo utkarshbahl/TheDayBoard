@@ -2998,3 +2998,13 @@ html body .nav,html body .clean-topbar{background:color-mix(in srgb,var(--clean-
 html body:has(.home-page) button,html body:has(.signin-page) button,html body:has(.home-page) input,html body:has(.signin-page) input,html body:has(.home-page) select,html body:has(.signin-page) select,html body:has(.home-page) textarea,html body:has(.signin-page) textarea{border-radius:var(--clean-radius-control)}
 html body .theme-toggle{border-radius:var(--clean-radius-control)!important;padding:calc(var(--clean-dot-gap) * .9) var(--clean-row-gap)!important}
 html body:has(.home-page) input:not([type="checkbox"]):not([type="radio"]),html body:has(.signin-page) input:not([type="checkbox"]):not([type="radio"]),html body:has(.home-page) select,html body:has(.signin-page) select,html body:has(.home-page) textarea,html body:has(.signin-page) textarea{border-radius:var(--clean-radius-control)!important}
+
+/* v917 sign-in: whole page two vertical halves, same flat bg */
+@media(min-width:761px){
+ html body main .signin-page{max-width:none;width:100%;margin:0;padding:var(--clean-topbar-h) 0 0;display:grid;grid-template-columns:1fr 1fr;gap:0;height:100dvh;align-items:stretch;background:var(--clean-bg)}
+ html body main .signin-card,html body main .signin-intro{display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--clean-bg);min-width:0;padding:var(--clean-why-gap) var(--clean-pad-x)}
+ html body main .signin-card>*{width:min(var(--clean-col),100%)}
+ html body main .signin-intro>*{width:min(calc(var(--clean-col) * 1.55),100%)}
+ .signin-bubble{background:var(--clean-bg)}
+ .signin-features{grid-template-columns:repeat(3,1fr);column-gap:var(--clean-row-gap)}
+}
