@@ -581,3 +581,9 @@ html body .live-now p{margin:0 0 8px;font-size:var(--clean-row-desc);color:var(-
 html body .live-now a{color:var(--clean-text);text-decoration:none}
 html body .live-now a:hover{color:var(--clean-sky)}
 html[data-theme="light"] body .live-now a:hover{color:var(--clean-accent)}
+
+/* v904 About below Utilities, flat whole width */
+html body .home-about{grid-column:1/-1;margin-top:calc(var(--clean-gap) * .8);padding-top:var(--clean-row-gap);border-top:var(--border-width) solid var(--clean-line);text-align:left}
+html body .home-about h2{font-size:var(--text-xl);font-weight:700;letter-spacing:var(--page-title-tracking);margin:0 0 14px;color:var(--clean-text)}
+html body .home-about-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:var(--clean-row-gap)}
+html body .home-about p{margin:0;font-size:var(--clean-row);color:var(--clean-muted);line-height:var(--leading-1-6)}
