@@ -6,7 +6,7 @@ export const SITE_SECTIONS = [
     dockOrder: 1, quickNavigation: { path: "/", label: "Utilities", iconPath: "M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6" },
     adminShortcut: { path: "/", label: "Public Utilities" },
   },
-  { id: "signin", path: "/signin", title: "Sign in", trackTraffic: true, headerAction: { path: "/signin", label: "Sign in", className: "sign-in-link" } },
+  { id: "signin", path: "/signin", title: "Sign in", trackTraffic: true },
   { id: "admin", path: "/admin", title: "Admin console", trackTraffic: true },
   { id: "staff", path: "/staff", title: "Laundry staff", trackTraffic: true, navigationIconPath: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", adminShortcut: { path: "/staff", label: "Staff Desk" }, adminAction: { path: "/staff", label: "Staff Desk" } },
   {

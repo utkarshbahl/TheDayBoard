@@ -2975,3 +2975,6 @@ html[data-theme="light"] body .theme-toggle{background:var(--clean-paper)!import
  html body .nav-links{margin-left:auto!important}
  html body .sign-in-link{display:none!important}
 }
+html body .sign-in-link{display:none!important}
+html body button[class*="alert"],html body .push-alerts-button,html body .enable-alerts{border-radius:var(--clean-radius-control)!important}
+@media(min-width:901px){html body .nav{justify-content:space-between}html body .nav-start{flex:1!important}html body .nav-links{margin-left:auto!important}}

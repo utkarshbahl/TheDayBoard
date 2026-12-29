@@ -1,4 +1,4 @@
-import { HOME_PAGE_CARDS, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261226-fix894";
+import { HOME_PAGE_CARDS, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261226-fix895";
 
 // All-features list derives from the central section registry — never a page-local copy.
 const featuresEl = document.querySelector("#signinFeatures");
