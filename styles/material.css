@@ -2861,3 +2861,14 @@ html[data-theme="light"] body main .signin-bubble #googleSignIn.signin-google{ba
 html[data-theme="light"] .signin-why strong{color:var(--clean-accent-deep)}
 .signin-why span{color:var(--clean-muted)}
 @media(max-width:760px){html body main .signin-page{grid-template-columns:1fr;gap:var(--clean-title);padding:13vh var(--clean-edge-mobile) var(--clean-pad-bottom)}.signin-card h1{font-size:var(--clean-title-mobile)}.signin-bubble{padding:var(--clean-bubble-pad-mobile);border-radius:calc(var(--clean-radius-panel) - 2px)}.signin-logo{left:var(--clean-edge-mobile);top:calc(var(--clean-top) - var(--clean-dot))}.signin-foot{left:var(--clean-edge-mobile)}}
+
+.signin-wordmark{font-size:var(--clean-lede);font-weight:800;letter-spacing:-.01em;color:var(--clean-text);margin:0 0 var(--clean-why-gap)}
+.signin-sub{color:var(--clean-muted);font-size:var(--clean-lede);margin:calc(var(--clean-row-gap) * -0.6) 0 var(--clean-row-gap)}
+.signin-points{margin-top:var(--clean-why-gap);border-top:var(--border-width,1px) solid var(--clean-line)}
+.signin-point{display:flex;gap:var(--clean-row-gap);padding:var(--clean-row-pad) 0;border-bottom:var(--border-width,1px) solid var(--clean-line);font-size:var(--clean-row);align-items:baseline;text-align:left}
+.signin-point strong{width:calc(var(--clean-row-label) + var(--clean-dot-gap));flex:none;font-weight:700;color:var(--clean-text)}
+.signin-point strong::before{content:"";display:inline-block;width:var(--clean-dot);height:var(--clean-dot);border-radius:50%;background:var(--clean-clay);margin-right:var(--clean-dot-gap);vertical-align:calc(var(--clean-dot)/3)}
+.signin-point span{color:var(--clean-muted)}
+.signin-links{display:flex;gap:var(--clean-row-gap);margin:var(--clean-why-gap) 0 0;font-size:var(--clean-row)}
+.signin-links a{color:var(--clean-muted);text-decoration:none;font-weight:600}
+.signin-links a:hover{color:var(--clean-accent)}

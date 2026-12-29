@@ -243,5 +243,6 @@ check("v861 clean sign-in palette B", read("styles/tokens.css").includes("--clea
   && read("signin.html").includes("#4285F4")
   && !read("signin.html").includes("signin-highlights")
   && !read("signin.html").includes("DAYBOARD ACCOUNT"));
+check("v862 sign-in columns balanced", read("signin.html").includes("signin-wordmark") && read("signin.html").includes("signin-points") && read("signin.html").includes("Get the app"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
