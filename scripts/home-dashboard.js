@@ -18,9 +18,12 @@ if (document.getElementById("weatherBubble")) {
   };
   // nav.js may render the items after live data arrives; apply pending
   // lines as soon as they appear.
-  new MutationObserver(() => {
+  const liveObserver = new MutationObserver(() => {
     pendingLive.forEach((text, id) => setLive(id, text));
-  }).observe(document.body, { childList: true, subtree: true });
+    if (!pendingLive.size && liveLine("laundry")) liveObserver.disconnect();
+  });
+  liveObserver.observe(document.body, { childList: true, subtree: true });
+  window.setTimeout(() => liveObserver.disconnect(), 10000);
   function showUnavailable(id) {
     setLive(id, navigator.onLine ? "Live status unavailable right now." : "Connect to refresh live status.");
   }
@@ -341,7 +344,17 @@ if (document.getElementById("weatherBubble")) {
 
   // Factual latest state for the remaining Utilities items, from the
   // same data their pages use. No counts, nothing invented.
+  const UTIL_CACHE_KEY = "tdb-utility-lines-v1";
+  function renderCachedUtilityLines() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(UTIL_CACHE_KEY) || "null");
+      if (!cached?.lines) return false;
+      Object.entries(cached.lines).forEach(([id, text]) => setLive(id, text));
+      return Date.now() - cached.at < 600000;
+    } catch { return false; }
+  }
   async function loadUtilityLines() {
+    const fresh = renderCachedUtilityLines();
     setLive("clubs", Object.values(CLUBS.labels).join(" · "));
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.splitSpend) || "null");
@@ -349,6 +362,7 @@ if (document.getElementById("weatherBubble")) {
       const latest = expenses[expenses.length - 1];
       setLive("split", latest?.title ? `Latest expense: ${latest.title}` : "No expenses yet.");
     } catch { setLive("split", "Open to see your balances."); }
+    if (fresh) return;
     try {
       const { supabase } = await import("./supabase.js");
       const today = new Date().toISOString().slice(0, 10);
@@ -358,11 +372,14 @@ if (document.getElementById("weatherBubble")) {
       ]);
       const fmt = (value) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(new Date(`${value}T00:00:00`));
       const next = dates?.[0];
-      setLive("dates", next ? `Next: ${next.title} · ${fmt(next.starts_on)}` : "No upcoming dates listed.");
+      const lines = {};
+      lines.dates = next ? `Next: ${next.title} · ${fmt(next.starts_on)}` : "No upcoming dates listed.";
       const exam = dates?.find((item) => item.date_type === "exam" || item.date_type === "registration") || next;
-      setLive("curriculum", exam ? `Next: ${exam.title} · ${fmt(exam.starts_on)}` : "Courses and credits for your semester.");
+      lines.curriculum = exam ? `Next: ${exam.title} · ${fmt(exam.starts_on)}` : "Courses and credits for your semester.";
       const item = lost?.[0];
-      setLive("lost-found", item ? `Latest ${String(item.item_type).toLowerCase()}: ${item.title}` : "No open listings right now.");
+      lines["lost-found"] = item ? `Latest ${String(item.item_type).toLowerCase()}: ${item.title}` : "No open listings right now.";
+      Object.entries(lines).forEach(([id, text]) => setLive(id, text));
+      try { const prev = JSON.parse(localStorage.getItem(UTIL_CACHE_KEY) || "null"); localStorage.setItem(UTIL_CACHE_KEY, JSON.stringify({ at: Date.now(), lines: { ...(prev?.lines || {}), ...lines } })); } catch {}
     } catch {
       ["dates", "curriculum", "lost-found"].forEach((id) => showUnavailable(id));
     }
@@ -370,8 +387,11 @@ if (document.getElementById("weatherBubble")) {
       const response = await fetch(`${EXTERNAL_URLS.placementsApi}/placements`);
       const payload = await response.json();
       const latest = payload?.success ? payload.data?.[payload.data.length - 1] : null;
-      setLive("placements", latest?.companyName ? `Latest record: ${latest.companyName}${latest.role ? ` · ${latest.role}` : ""}` : "No placement records yet.");
+      const placementsLine = latest?.companyName ? `Latest record: ${latest.companyName}${latest.role ? ` · ${latest.role}` : ""}` : "No placement records yet.";
+      setLive("placements", placementsLine);
+      try { const prev = JSON.parse(localStorage.getItem(UTIL_CACHE_KEY) || "null"); localStorage.setItem(UTIL_CACHE_KEY, JSON.stringify({ at: Date.now(), lines: { ...(prev?.lines || {}), placements: placementsLine } })); } catch {}
     } catch { showUnavailable("placements"); }
   }
-  window.setTimeout(() => { try { updateMeal(DEFAULT_MESS_MENU); } catch {} try { renderBus(DEFAULT_BUS_SCHEDULE); } catch {} Promise.allSettled([loadMeal(), loadBus(), loadLaundry(), loadUtilityLines()]); }, 0);
+  window.setTimeout(() => { try { updateMeal(DEFAULT_MESS_MENU); } catch {} try { renderBus(DEFAULT_BUS_SCHEDULE); } catch {} Promise.allSettled([loadMeal(), loadBus(), loadLaundry()]);
+    (window.requestIdleCallback || ((fn) => window.setTimeout(fn, 800)))(() => { void loadUtilityLines(); }, { timeout: 2500 }); }, 0);
 }

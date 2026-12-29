@@ -2994,7 +2994,7 @@ html body::before,html body::after{display:none!important}
  html body main{padding-top:calc(var(--clean-topbar-h) + var(--clean-why-gap))}
  html body .wrap{width:min(var(--clean-page-max),100%)}
 }
-html body .nav,html body .clean-topbar{background:color-mix(in srgb,var(--clean-bg) 78%,transparent)!important;backdrop-filter:var(--clean-topbar-blur)!important;-webkit-backdrop-filter:var(--clean-topbar-blur)!important;border-bottom:var(--border-width) solid var(--clean-line)!important;box-shadow:none!important}
+html body .nav,html body .clean-topbar{background:color-mix(in srgb,var(--clean-bg) 88%,transparent)!important;backdrop-filter:var(--clean-topbar-blur)!important;-webkit-backdrop-filter:var(--clean-topbar-blur)!important;border-bottom:var(--border-width) solid var(--clean-line)!important;box-shadow:none!important}
 html body button,html body input,html body select,html body textarea{border-radius:var(--clean-radius-control)}
 html body .theme-toggle{border-radius:var(--clean-radius-control)!important;padding:calc(var(--clean-dot-gap) * .9) var(--clean-row-gap)!important}
 html body input:not([type="checkbox"]):not([type="radio"]),html body select,html body textarea{border-radius:var(--clean-radius-control)!important}

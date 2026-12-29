@@ -1,10 +1,10 @@
-import "./site-chrome.js?v=20261226-fix896";
-import "./section-visibility.js?v=20261226-fix896";
-import "./brand.js?v=20261226-fix896";
-import "./ui-polish.js?v=20261226-fix896";
-import "./traffic.js?v=20261226-fix896";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261226-fix896";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix896";
+import "./site-chrome.js?v=20261226-fix897";
+import "./section-visibility.js?v=20261226-fix897";
+import "./brand.js?v=20261226-fix897";
+import "./ui-polish.js?v=20261226-fix897";
+import "./traffic.js?v=20261226-fix897";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261226-fix897";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix897";
 import {
   clearCachedProfile,
   getInitials,
@@ -12,11 +12,11 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261226-fix896";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix896";
+} from "./profile-utils.js?v=20261226-fix897";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix897";
 import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix896";
-import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261226-fix896";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix897";
+import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261226-fix897";
 
 const THEME_KEY = STORAGE_KEYS.theme;
 const THEME_ENABLED_CACHE_KEY = STORAGE_KEYS.themeEnabled;
@@ -48,7 +48,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261226-fix896").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261226-fix897").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -61,7 +61,7 @@ let globalCallsUserId = null;
 const mountGlobalCalls = (supabase, session) => {
   if (!session?.user?.id || globalCallsUserId === session.user.id) return;
   globalCallsUserId = session.user.id;
-  void import("./message-calls.js?v=20261226-fix896")
+  void import("./message-calls.js?v=20261226-fix897")
     .then((mod) => mod.initGlobalCalls({ supabase, session }))
     .catch(() => { globalCallsUserId = null; });
 };
@@ -70,19 +70,19 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261226-fix896").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261226-fix897").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261226-fix896").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261226-fix897").catch(() => null); });
 // Jam handy bar: only download it when this tab is in a room and the
 // current page is not the Jam page itself (which has full controls).
 try {
   if (sessionStorage.getItem(STORAGE_KEYS.jamRoom) &&
       !/^\/(listen|signin)(?:\.html)?\/?$/i.test(location.pathname)) {
-    void import("./jam-mini.js?v=20261226-fix896")
+    void import("./jam-mini.js?v=20261226-fix897")
       .then((mod) => mod.mountJamMini()).catch(() => null);
   }
 } catch { /* storage unavailable: no handy bar */ }
@@ -190,12 +190,10 @@ function installHomeCards() {
 
     const title = document.createElement("strong");
     title.textContent = entry.title;
-    const description = document.createElement("small");
-    description.textContent = entry.description;
     const live = document.createElement("small");
     live.className = "home-live-line";
     live.dataset.liveFor = entry.id;
-    card.append(title, description, live);
+    card.append(title, live);
     return card;
   }));
 }
