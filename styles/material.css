@@ -2929,3 +2929,6 @@ html body main .signin-page{height:100dvh;min-height:0;overflow:hidden;padding-t
 .signin-points{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
 .signin-point{flex:1;align-items:center}
 .signin-message:empty{display:none}
+
+.signin-features .signin-row span{font-size:var(--clean-row-desc);color:var(--clean-muted)}
+.signin-features .signin-row strong{font-weight:600}

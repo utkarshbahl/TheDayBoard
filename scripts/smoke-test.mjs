@@ -256,5 +256,6 @@ check("v876 topbar moderate", read("styles/tokens.css").includes("--clean-topbar
 check("v877 clean font scale refined", read("styles/tokens.css").includes("--clean-title:48px") && read("styles/tokens.css").includes("--clean-row:14px"));
 check("v878 top About only", !read("signin.html").includes("clean-top-google"));
 check("v879 bubble fills", read("styles/material.css").includes("v879 bubble rows"));
+check("v880 feature desc smaller", read("styles/tokens.css").includes("--clean-row-desc:13px"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
