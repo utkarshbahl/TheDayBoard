@@ -649,3 +649,5 @@ html body:has(.home-page) main,html body:has(.signin-page) main :is(.people-side
 /* v919 sign-in spec tokens */
 :root{--signin-max:1280px;--signin-pad:32px;--signin-gap:96px;--signin-title:48px;--signin-campus:32px;--signin-head-gap:32px;--signin-body:15px;--signin-grey:#B3B3B0;--signin-mobile-pad:20px;--signin-google-h:48px;--signin-group-gap:28px;--signin-item-gap:18px;--signin-group-head-pad:10px;--signin-group-head-gap:16px}
 body:has(.signin-page){--clean-bg:#121212;--clean-text:#F5F2EC;--clean-surface:#1C1C1E;--clean-line:color-mix(in srgb,#F5F2EC 14%,transparent);--clean-muted:var(--signin-grey)}
+/* v920 home spec tokens */
+:root{--home-max:1280px;--home-pad:32px;--home-pad-mobile:20px;--home-gap:16px;--home-card-pad:20px;--home-card-radius:12px;--home-secondary:#B3B3B0;--home-body:14px;--home-title:48px;--home-title-mobile:32px;--home-space:32px;--home-key-size:22px;--home-toggle-size:36px}

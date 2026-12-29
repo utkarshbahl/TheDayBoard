@@ -362,7 +362,7 @@ if (document.getElementById("weatherBubble")) {
       const today = new Date().toISOString().slice(0, 10);
       const [{ data: dates }, { data: lost }] = await Promise.all([
         supabase.from(TABLES.academicDates).select("title, starts_on, date_type").gte("starts_on", today).order("starts_on").limit(5),
-        supabase.from(TABLES.lostFoundItems).select("item_type,title,created_at").eq("status", "approved").order("created_at", { ascending: false }).limit(1),
+        supabase.from(TABLES.lostFoundItems).select("item_type,title,description,created_at").eq("status", "approved").order("created_at", { ascending: false }).limit(1),
       ]);
       const fmt = (value) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(new Date(`${value}T00:00:00`));
       const next = dates?.[0];
@@ -371,7 +371,7 @@ if (document.getElementById("weatherBubble")) {
       const exam = dates?.find((item) => item.date_type === "exam" || item.date_type === "registration") || next;
       lines.curriculum = exam ? `Next: ${exam.title} · ${fmt(exam.starts_on)}` : "Courses and credits for your semester.";
       const item = lost?.[0];
-      lines["lost-found"] = item ? `Latest ${String(item.item_type).toLowerCase()}: ${item.title}` : "No open listings right now.";
+      lines["lost-found"] = item ? [item.title, item.description].filter(Boolean).join(" · ") : "No open listings right now.";
       Object.entries(lines).forEach(([id, text]) => setLive(id, text));
       try { const prev = JSON.parse(localStorage.getItem(UTIL_CACHE_KEY) || "null"); localStorage.setItem(UTIL_CACHE_KEY, JSON.stringify({ at: Date.now(), lines: { ...(prev?.lines || {}), ...lines } })); } catch {}
     } catch {

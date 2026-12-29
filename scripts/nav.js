@@ -92,9 +92,9 @@ const getUserName = (session, profile = null) => {
   const metadata = session?.user?.user_metadata ?? {};
   const cached = session?.user?.id ? readCachedProfile(session.user.id) : null;
   const candidates = [
+    metadata.given_name, metadata.full_name, metadata.name,
     profile?.display_name, profile?.name,
     cached?.display_name, cached?.name,
-    metadata.full_name, metadata.name, metadata.given_name,
     profile?.username ? `@${String(profile.username).replace(/^@+/, "")}` : "",
     cached?.username ? `@${String(cached.username).replace(/^@+/, "")}` : "",
     metadata.username ? `@${String(metadata.username).replace(/^@+/, "")}` : "",
@@ -234,6 +234,7 @@ const applyTheme = (theme) => {
   const dusk = theme === "dusk";
   root.dataset.theme = dusk ? "dusk" : "light";
   themeToggle?.setAttribute("aria-pressed", String(dusk));
+  themeToggle?.setAttribute("aria-label", dusk ? "Switch to light theme" : "Switch to dark theme");
   if (themeLabel) themeLabel.textContent = dusk ? "Dark" : "Light";
 };
 
