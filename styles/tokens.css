@@ -484,7 +484,7 @@ html[data-theme="dusk"]{--clean-bg:#121212;--clean-surface:#1C1C1E;--clean-text:
 /* v896 clean remake everywhere: legacy tokens remapped centrally to
    Palette B flat background, thin borders, no glass/glow, bubble
    large radius, controls 10px. Every page inherits this. */
-:root,html[data-theme="dusk"]{
+body:has(.home-page),body:has(.signin-page){
  --paper:var(--clean-bg);--paper-alt:var(--clean-surface);--ink:var(--clean-text);
  --muted:var(--clean-muted);--credit:var(--clean-muted);--line:var(--clean-line);
  --sky:var(--clean-sky);--sky-deep:var(--clean-accent);--accent:var(--clean-accent);
@@ -525,37 +525,29 @@ html[data-theme="light"]{--sky-deep:color-mix(in srgb,var(--clean-sky) 62%,var(-
 /* v898 flat everywhere: no bubbles/panels, full-width space use,
    no text overflow. Exceptions: inputs, buttons, message bubbles. */
 :root{--clean-pad-x:40px}
-html body .wrap{width:min(var(--clean-page-max),100%)!important;max-width:var(--clean-page-max)!important}
-html body main :is(.panel,.card,.tile,.course-panel,.route-group,.menu-day-card,.dashboard-card,.service-card,.club-card,.placement-record,.notice-card,.game-card,.hub-card,.signin-bubble,.signin-card,.profile-card,.split-card,.people-card,.message-list-panel,.chat-panel,.jam-panel,.admin-card,.stat-card,.next-meal-card,.token-card){
+html body:has(.home-page) .wrap,html body:has(.signin-page) .wrap{width:min(var(--clean-page-max),100%)!important;max-width:var(--clean-page-max)!important}
+html body:has(.home-page) main,html body:has(.signin-page) main :is(.panel,.card,.tile,.course-panel,.route-group,.menu-day-card,.dashboard-card,.service-card,.club-card,.placement-record,.notice-card,.game-card,.hub-card,.signin-bubble,.signin-card,.profile-card,.split-card,.people-card,.message-list-panel,.chat-panel,.jam-panel,.admin-card,.stat-card,.next-meal-card,.token-card){
  background:none!important;background-color:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important}
-html body main :is(.panel,.card,.tile,.course-panel,.route-group,.menu-day-card,.club-card,.placement-record,.notice-card,.game-card,.hub-card,.profile-card,.split-card,.people-card,.admin-card,.stat-card){
+html body:has(.home-page) main,html body:has(.signin-page) main :is(.panel,.card,.tile,.course-panel,.route-group,.menu-day-card,.club-card,.placement-record,.notice-card,.game-card,.hub-card,.profile-card,.split-card,.people-card,.admin-card,.stat-card){
  border-top:var(--border-width) solid var(--clean-line)!important;padding-inline:0!important}
 html body .signin-bubble,html body .signin-card{border:0!important;background:none!important;padding-inline:0!important}
-html body main :is(p,small,strong,span,li,td,th,h1,h2,h3){overflow-wrap:break-word}
-html body .games-hub{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))!important;gap:var(--space-5) var(--space-6)!important;width:100%!important}
-html body .hub-card{min-width:0!important;overflow:visible!important;white-space:normal!important}
-html body .hub-card :is(strong,small,p,span){white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;max-width:100%}
-html body .hub-card :is(svg,img,.hub-icon){width:22px!important;height:22px!important;font-size:20px!important}
+html body:has(.home-page) main,html body:has(.signin-page) main :is(p,small,strong,span,li,td,th,h1,h2,h3){overflow-wrap:break-word}
+html body:has(.home-page) .games-hub{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))!important;gap:var(--space-5) var(--space-6)!important;width:100%!important}
+html body:has(.home-page) .hub-card{min-width:0!important;overflow:visible!important;white-space:normal!important}
+html body:has(.home-page) .hub-card :is(strong,small,p,span){white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;max-width:100%}
+html body:has(.home-page) .hub-card :is(svg,img,.hub-icon){width:22px!important;height:22px!important;font-size:20px!important}
 @media(min-width:901px){
- html body main .wrap{padding-left:var(--clean-pad-x)!important;padding-right:var(--clean-pad-x)!important}
- html body main :is(.service-grid,.club-grid,.placements-grid,.route-schedule,.menu-weekly,.games-hub){width:100%!important}
+ html body:has(.home-page) main,html body:has(.signin-page) main .wrap{padding-left:var(--clean-pad-x)!important;padding-right:var(--clean-pad-x)!important}
+ html body:has(.home-page) main,html body:has(.signin-page) main :is(.service-grid,.club-grid,.placements-grid,.route-schedule,.menu-weekly,.games-hub){width:100%!important}
 }
 
 /* v899 middle align short pages + Academics central flat type */
 @media(min-width:901px){
- html body main:has(>.home-page),html body main:has(>.signin-page),html body main:has(>.about-page),html body main:has(>.games-page){
+ html body:has(.home-page) main,html body:has(.signin-page) main:has(>.home-page),html body:has(.home-page) main,html body:has(.signin-page) main:has(>.signin-page),html body:has(.home-page) main,html body:has(.signin-page) main:has(>.about-page),html body:has(.home-page) main,html body:has(.signin-page) main:has(>.games-page){
   display:flex;flex-direction:column;justify-content:center;min-height:calc(100dvh - var(--clean-topbar-h))}
  html body .home-page,html body .signin-page{align-items:center!important;width:100%}
  html body .home-page .home-heading,html body .home-page .service-grid{align-self:center}
 }
-html body .curriculum-heading{max-width:none!important}
-html body .curriculum-heading h1{font-size:var(--page-title-size)!important}
-html body .course-panel{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;width:100%}
-html body .course-panel-heading{background:none!important;color:var(--clean-text)!important;padding-inline:0!important}
-html body .course-panel-heading h2{font-size:var(--text-xl)!important;letter-spacing:0!important}
-html body .course-table th{background:none!important;color:var(--clean-muted)!important;font-size:var(--text-xs)!important;padding-inline:0 var(--space-4)!important}
-html body .course-table td{font-size:var(--text-sm)!important;padding-inline:0 var(--space-4)!important;background:none!important}
-html body .course-note{background:none!important;padding-inline:0!important}
 /* v900 Utilities name+live tight, no reserved description space */
 html body .service-grid>.service-card{gap:calc(var(--clean-dot) * .4)!important;padding-block:calc(var(--clean-row-pad) * .55)!important;min-height:0!important}
 html body .service-grid>.service-card .home-live-line{line-height:var(--leading-1-3);margin:0}
@@ -604,16 +596,8 @@ html body .home-about{margin-top:calc(var(--clean-gap) * 1.6);padding-top:calc(v
 html body .home-about h2{margin-bottom:var(--space-6)}
 
 /* v907 no big bubbles anywhere; People flat; Utilities columns balanced */
-html body main :is([class*="-panel"],[class*="-card"],[class*="-bubble"],.people-sidebar,.message-thread,.messages-layout,.people-inbox,.people-result,.pinned-bar,.dashboard-grid):not(.message-bubble):not(.bubble){
+html body:has(.home-page) main :is([class*="-panel"],[class*="-card"],[class*="-bubble"],.people-sidebar,.message-thread,.messages-layout,.people-inbox,.people-result,.pinned-bar,.dashboard-grid):not(.message-bubble):not(.bubble){
  background:none!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html body main :is(.service-card,.game-card,.hub-card,.club-card,.placement-record,.course-panel,.route-group,.menu-day-card,.split-card,.profile-card,.admin-card,.stat-card,.tile){
- border-top:var(--border-width) solid var(--clean-line)!important}
-@media(min-width:901px){
- html body .people-sidebar{border-right:var(--border-width) solid var(--clean-line)!important;padding-right:var(--space-6)}
- html body .message-thread{padding-left:var(--space-6)}
-}
-html body .send-message-form{background:none!important;border:var(--border-width) solid var(--clean-line)!important;border-radius:var(--clean-radius-control)!important;box-shadow:none!important;backdrop-filter:none!important}
-html body .send-message-form textarea{border-radius:var(--clean-radius-control)!important;background:none!important}
 @media(min-width:901px){
  html body main .home-page.wrap{align-items:stretch!important}
  html body .home-heading{display:flex;flex-direction:column;height:100%}
@@ -623,7 +607,7 @@ html body .send-message-form textarea{border-radius:var(--clean-radius-control)!
 }
 
 /* v908 Palette B tastefully + Jam Join visible */
-html body .section-kicker{color:var(--clean-clay)}
+html body:has(.home-page) .section-kicker{color:var(--clean-clay)}
 html body .dashboard-dot,html body .service-grid>.service-card strong::before{background:var(--clean-clay)}
 html body .live-now h2::before{content:"";display:inline-block;width:var(--clean-dot);height:var(--clean-dot);border-radius:50%;background:var(--clean-clay);margin-right:var(--clean-dot-gap)}
 html body .utility-bar a[aria-current="page"]{color:var(--clean-sky)}
@@ -643,33 +627,22 @@ html{scroll-behavior:auto!important}
 html body .utility-bar{display:none!important;justify-content:center!important;text-align:center}
 html body.utility-section .utility-bar{display:flex!important;justify-content:center!important}
 
-/* v911 utility subpages: offset, flat, whole width, breathing */
+/* v911 utility subpages offset below both bars (design restored v914) */
 html body.utility-section main{padding-top:calc(var(--clean-topbar-h) + var(--clean-utilitybar-h) + var(--clean-why-gap))!important}
 @media(max-width:900px){html body.utility-section main{padding-top:var(--space-4)!important}}
-html body.utility-section main .wrap{width:min(var(--clean-page-max),100%)!important;max-width:var(--clean-page-max)!important}
-html body.utility-section main :is(section,article,aside){background:none!important;box-shadow:none!important}
-html body.utility-section main :is(h1,h2){text-align:left}
-html body.utility-section main :is(button,.btn){border-radius:var(--clean-radius-control)!important;min-height:40px}
-html body.utility-section main section{margin-bottom:var(--space-8)}
 
 /* v912 subtle grouped panels back */
-html body main :is(.people-sidebar,.message-thread,.panel,.card,.tile,.course-panel,.route-group,.menu-day-card,.club-card,.placement-record,.game-card,.hub-card,.profile-card,.admin-card,.stat-card,.dashboard-grid,.listen-card,.split-card,.jam-panel,.chat-panel,.message-list-panel){
+html body:has(.home-page) main,html body:has(.signin-page) main :is(.people-sidebar,.message-thread,.panel,.card,.tile,.course-panel,.route-group,.menu-day-card,.club-card,.placement-record,.game-card,.hub-card,.profile-card,.admin-card,.stat-card,.dashboard-grid,.listen-card,.split-card,.jam-panel,.chat-panel,.message-list-panel){
  background:var(--clean-surface)!important;border:var(--border-width) solid var(--clean-line)!important;
  border-radius:var(--clean-radius-panel)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html body .people-sidebar{padding:var(--space-5)}
-html body .message-thread{padding:var(--space-5)}
-html body main :is(.game-card,.hub-card,.club-card,.placement-record,.menu-day-card,.route-group){padding:var(--space-5)!important}
 
-/* v913 full audit: warm neutral surfaces, no blue tint fills */
-:root{--clean-surface:color-mix(in srgb,var(--clean-ink) 4%,var(--clean-paper));
- --glass-fill:var(--clean-surface);--glass:var(--clean-surface);--surface:var(--clean-surface);
- --surface-muted:var(--clean-surface);--glass-inner:var(--clean-surface);--accent-soft:var(--clean-surface)}
-html[data-theme="dusk"]{--clean-surface:color-mix(in srgb,var(--clean-paper) 5%,var(--clean-ink));
- --glass-fill:var(--clean-surface);--glass:var(--clean-surface);--surface:var(--clean-surface);--surface-muted:var(--clean-surface)}
-html body main :is(input,select,textarea){background:var(--clean-bg)!important;border:var(--border-width) solid var(--clean-line)!important;border-radius:var(--clean-radius-control)!important;box-shadow:none!important}
-html body main :is(button,.btn,.chip,.pill,[class*="-chip"],[class*="-pill"],[class*="-tab"]){border-radius:var(--clean-radius-control)!important;box-shadow:none!important}
-html body main table{border-collapse:collapse;width:100%}
-html body main :is(th,td){background:none!important;border-bottom:var(--border-width) solid var(--clean-line)}
-html body main thead th{color:var(--clean-muted);text-align:left}
-html body .send-message-form{border-radius:var(--clean-radius-control)!important}
-html body main :is(.people-sidebar,.message-thread){background:var(--clean-surface)!important;border:var(--border-width) solid var(--clean-line)!important;border-radius:var(--clean-radius-panel)!important}
+
+html body:has(.home-page) main,html body:has(.signin-page) main :is(.game-card,.hub-card,.club-card,.placement-record,.menu-day-card,.route-group){padding:var(--space-5)!important}
+
+/* v914 warm surfaces, clean pages only (v914) */
+html body:has(.home-page) main,html body:has(.signin-page) main :is(input,select,textarea){background:var(--clean-bg)!important;border:var(--border-width) solid var(--clean-line)!important;border-radius:var(--clean-radius-control)!important;box-shadow:none!important}
+html body:has(.home-page) main,html body:has(.signin-page) main :is(button,.btn,.chip,.pill,[class*="-chip"],[class*="-pill"],[class*="-tab"]){border-radius:var(--clean-radius-control)!important;box-shadow:none!important}
+html body:has(.home-page) main,html body:has(.signin-page) main table{border-collapse:collapse;width:100%}
+html body:has(.home-page) main,html body:has(.signin-page) main :is(th,td){background:none!important;border-bottom:var(--border-width) solid var(--clean-line)}
+html body:has(.home-page) main,html body:has(.signin-page) main thead th{color:var(--clean-muted);text-align:left}
+html body:has(.home-page) main,html body:has(.signin-page) main :is(.people-sidebar,.message-thread){background:var(--clean-surface)!important;border:var(--border-width) solid var(--clean-line)!important;border-radius:var(--clean-radius-panel)!important}

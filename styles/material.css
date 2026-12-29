@@ -2907,8 +2907,8 @@ html body main .signin-page{height:100dvh;min-height:0;overflow:hidden;padding-t
 .signin-features .signin-row strong{font-weight:600}
 
 /* v881 clean remake: plain top bar + same flat background everywhere */
-html body{background:var(--clean-bg);color:var(--clean-text)}
-html body::before,html body::after{display:none!important}
+html body:has(.home-page),html body:has(.signin-page){background:var(--clean-bg);color:var(--clean-text)}
+html body:has(.home-page)::before,html body:has(.home-page)::after,html body:has(.signin-page)::before,html body:has(.signin-page)::after{display:none!important}
 .google-one-tap-prompt{position:relative;z-index:20}
 .google-one-tap-prompt iframe{max-width:100%}
 @media(min-width:901px){
@@ -2976,15 +2976,15 @@ html[data-theme="light"] body .theme-toggle{background:var(--clean-paper)!import
  html body .sign-in-link{display:none!important}
 }
 html body .sign-in-link{display:none!important}
-html body button[class*="alert"],html body .push-alerts-button,html body .enable-alerts{border-radius:var(--clean-radius-control)!important}
+html body:has(.home-page) button[class*="alert"],html body:has(.home-page) .push-alerts-button,html body:has(.home-page) .enable-alerts{border-radius:var(--clean-radius-control)!important}
 @media(min-width:901px){html body .nav{justify-content:space-between}html body .nav-start{flex:1!important}html body .nav-links{margin-left:auto!important}}
 /* v896 Dark/Light button visible thin border both modes */
 html body .theme-toggle,html[data-theme="light"] body .theme-toggle{border:var(--border-width) solid color-mix(in srgb,currentColor 40%,transparent)!important}
 
 /* v896 clean everywhere: full-width translucent top bar, sections
    right, no rail/dock/glass/glow desktop, plain controls. */
-html body{background:var(--clean-bg)!important;color:var(--clean-text)}
-html body::before,html body::after{display:none!important}
+html body:has(.home-page),html body:has(.signin-page){background:var(--clean-bg)!important;color:var(--clean-text)}
+html body:has(.home-page)::before,html body:has(.home-page)::after,html body:has(.signin-page)::before,html body:has(.signin-page)::after{display:none!important}
 @media(min-width:901px){
  html body .nav{position:fixed!important;top:0;left:0;right:0;width:100vw!important;max-width:none!important;box-sizing:border-box;height:var(--clean-topbar-h);min-height:var(--clean-topbar-h);margin:0!important;padding:0 var(--clean-edge)!important;display:flex!important;align-items:center;gap:var(--clean-row-gap);z-index:var(--z-nav);border-radius:0!important;transform:none!important}
  html body .nav-start{flex:1 1 auto!important;display:flex!important;align-items:center;min-width:0}
@@ -2992,9 +2992,9 @@ html body::before,html body::after{display:none!important}
  html body .nav-actions{position:static!important;display:flex!important;align-items:center;flex:none;margin-left:0!important;height:auto}
  html body .dayboard-quick-nav,html body .campus-menu,html body .mobile-home-link,html body .sign-in-link,html body .nav-profile-avatar{display:none!important}
  html body main{padding-top:calc(var(--clean-topbar-h) + var(--clean-why-gap))}
- html body .wrap{width:min(var(--clean-page-max),100%)}
+ html body:has(.home-page) .wrap,html body:has(.signin-page) .wrap{width:min(var(--clean-page-max),100%)}
 }
 html body .nav,html body .clean-topbar{background:color-mix(in srgb,var(--clean-bg) 88%,transparent)!important;backdrop-filter:var(--clean-topbar-blur)!important;-webkit-backdrop-filter:var(--clean-topbar-blur)!important;border-bottom:var(--border-width) solid var(--clean-line)!important;box-shadow:none!important}
-html body button,html body input,html body select,html body textarea{border-radius:var(--clean-radius-control)}
+html body:has(.home-page) button,html body:has(.signin-page) button,html body:has(.home-page) input,html body:has(.signin-page) input,html body:has(.home-page) select,html body:has(.signin-page) select,html body:has(.home-page) textarea,html body:has(.signin-page) textarea{border-radius:var(--clean-radius-control)}
 html body .theme-toggle{border-radius:var(--clean-radius-control)!important;padding:calc(var(--clean-dot-gap) * .9) var(--clean-row-gap)!important}
-html body input:not([type="checkbox"]):not([type="radio"]),html body select,html body textarea{border-radius:var(--clean-radius-control)!important}
+html body:has(.home-page) input:not([type="checkbox"]):not([type="radio"]),html body:has(.signin-page) input:not([type="checkbox"]):not([type="radio"]),html body:has(.home-page) select,html body:has(.signin-page) select,html body:has(.home-page) textarea,html body:has(.signin-page) textarea{border-radius:var(--clean-radius-control)!important}

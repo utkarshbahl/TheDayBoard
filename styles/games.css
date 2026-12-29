@@ -209,3 +209,6 @@
 
 /* v896 game card descriptions wrap, never clip */
 html body .game-card p{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+/* v914 restored hub: descriptions wrap, never clip */
+html body .hub-card{min-width:0;overflow:visible;white-space:normal}
+html body .hub-card :is(strong,small,p,span){white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;max-width:100%}
