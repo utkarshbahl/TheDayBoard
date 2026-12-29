@@ -235,5 +235,13 @@ check("v860 coding user dropdown all CF API info", read("scripts/config.js").inc
   && read("scripts/coding-leaderboard.js").includes("coding-detail-row")
   && read("scripts/coding-leaderboard.js").includes("recordCodingUserDropdown")
   && read("styles/coding-leaderboard.css").includes("v860 user dropdown"));
+check("v861 clean sign-in palette B", read("styles/tokens.css").includes("--clean-clay:#C4704F")
+  && read("styles/tokens.css").includes("--clean-radius-panel:26px")
+  && read("styles/tokens.css").includes("--clean-radius-control:10px")
+  && read("signin.html").includes("signin-bubble")
+  && read("signin.html").includes("signin-intro")
+  && read("signin.html").includes("#4285F4")
+  && !read("signin.html").includes("signin-highlights")
+  && !read("signin.html").includes("DAYBOARD ACCOUNT"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);

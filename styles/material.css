@@ -2829,3 +2829,35 @@ html body main h2,html body main h3{letter-spacing:var(--tracking-n0-3);text-wra
 html body main p{text-wrap:pretty}
 html body main table,html body main time,html body main [class*="stat"],html body main [class*="count"],html body main [class*="score"],html body main [class*="token"]{font-variant-numeric:tabular-nums}
 html body main hr{border:0;border-top:var(--border-width) solid var(--line)}
+
+/* v861 clean sign-in: flat, whitespace, no doodle/glass/glow/nav */
+body:has(.signin-page){background:var(--clean-bg) !important;color:var(--clean-text)}
+body:has(.signin-page)::before,body:has(.signin-page)::after{display:none !important}
+body:has(.signin-page) .nav,body:has(.signin-page) .dayboard-quick-nav,body:has(.signin-page) .site-footer-update,body:has(.signin-page) .campus-dropdown{display:none !important}
+.signin-logo{position:fixed;top:var(--clean-top);left:var(--clean-edge);z-index:5;display:block}
+.signin-logo img{width:var(--clean-logo-size);height:var(--clean-logo-size);display:block;border-radius:var(--clean-logo-radius)}
+.signin-foot{position:fixed;left:var(--clean-edge);bottom:var(--clean-top);font-size:var(--clean-foot);color:var(--clean-muted);text-decoration:none}
+.signin-foot:hover{color:var(--clean-accent)}
+html body main .signin-page{max-width:var(--clean-page-max);margin:0 auto;padding:var(--clean-pad-top) var(--clean-pad-x) var(--clean-pad-bottom);display:grid;grid-template-columns:var(--clean-col) 1fr;gap:var(--clean-gap);align-items:start;background:none}
+html body main .signin-card{background:none !important;border:none !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding:0 !important;border-radius:0 !important}
+.signin-card h1{font-size:var(--clean-title);font-weight:800;letter-spacing:-.02em;color:var(--clean-text);margin:0 0 var(--clean-row-gap)}
+.signin-bubble{border:var(--border-width,1px) solid var(--clean-line);background:var(--clean-surface);border-radius:var(--clean-radius-panel);padding:var(--clean-bubble-pad)}
+html body main .signin-bubble #googleSignIn.signin-google{width:100% !important;background:var(--clean-paper) !important;color:var(--clean-ink) !important;border:var(--border-width,1px) solid var(--clean-line) !important;border-radius:var(--clean-radius-control) !important;padding:var(--clean-btn-pad);font-size:var(--clean-btn-size);font-weight:600;display:flex;align-items:center;justify-content:center;gap:var(--clean-dot-gap);box-shadow:none;backdrop-filter:none}
+html[data-theme="light"] body main .signin-bubble #googleSignIn.signin-google{background:var(--clean-btn-light) !important}
+.signin-google .google-g-icon{width:calc(var(--clean-dot)*4);height:calc(var(--clean-dot)*4);flex:none}
+.signin-help{color:var(--clean-muted);font-size:var(--clean-help);line-height:1.55;text-align:center;margin:var(--clean-row-pad) var(--clean-dot) 0}
+.signin-privacy-note{color:var(--clean-muted);font-size:var(--clean-note);text-align:center;margin:var(--clean-dot-gap) var(--clean-dot) 0}
+.signin-message{color:var(--clean-muted);font-size:var(--clean-help);text-align:center}
+.signin-message:not(:empty){margin:var(--clean-row-pad) var(--clean-dot) 0}
+.signin-intro{padding-top:var(--clean-dot-gap)}
+.signin-intro h2{font-size:var(--clean-intro-title);font-weight:800;letter-spacing:-.02em;margin:0 0 var(--clean-logo-radius);color:var(--clean-text)}
+.signin-lede{color:var(--clean-muted);font-size:var(--clean-lede);margin:0 0 var(--clean-why-gap)}
+.signin-row{display:flex;gap:var(--clean-row-gap);padding:var(--clean-row-pad) 0;border-top:1px solid var(--clean-line);font-size:var(--clean-row);align-items:baseline}
+.signin-row strong{width:var(--clean-row-label);flex:none;font-weight:700;color:var(--clean-text)}
+.signin-row strong::before{content:"";display:inline-block;width:var(--clean-dot);height:var(--clean-dot);border-radius:50%;background:var(--clean-clay);margin-right:var(--clean-dot-gap);vertical-align:calc(var(--clean-dot)/3)}
+.signin-row span{color:var(--clean-muted)}
+.signin-why{margin:var(--clean-why-gap) 0 0;font-size:var(--clean-row);line-height:1.6}
+.signin-why strong{display:block;margin-bottom:var(--clean-dot);color:var(--clean-accent)}
+html[data-theme="light"] .signin-why strong{color:var(--clean-accent-deep)}
+.signin-why span{color:var(--clean-muted)}
+@media(max-width:760px){html body main .signin-page{grid-template-columns:1fr;gap:var(--clean-title);padding:13vh var(--clean-edge-mobile) var(--clean-pad-bottom)}.signin-card h1{font-size:var(--clean-title-mobile)}.signin-bubble{padding:var(--clean-bubble-pad-mobile);border-radius:calc(var(--clean-radius-panel) - 2px)}.signin-logo{left:var(--clean-edge-mobile);top:calc(var(--clean-top) - var(--clean-dot))}.signin-foot{left:var(--clean-edge-mobile)}}
