@@ -89,3 +89,8 @@ html body main .laundry-page .laundry-watcher-form input{font-size:18px!importan
  .laundry-share-row{margin-top:10px}
  .laundry-watcher-note{margin-top:6px}
 }
+
+/* v939 centre content vertically between navbars and footer */
+@media(min-width:768px){
+ html body main .laundry-page.wrap{justify-content:center!important}
+}
