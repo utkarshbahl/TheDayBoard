@@ -284,7 +284,7 @@ html[data-theme="dusk"]{--game-overlay-scrim:rgba(var(--brand-ink-rgb),.58);--mi
 
 /* Page titles: ONE central size/weight/tracking/leading for every
    section h1; home greeting and card titles have their own tokens. */
-:root{--page-title-size:var(--text-fluid-32-4-8vw-52);--page-title-weight:var(--weight-extrabold);--page-title-tracking:var(--tracking-n0-045em);--page-title-leading:var(--leading-1-03);--page-subtitle-size:var(--text-14);--page-subtitle-leading:var(--leading-1-6);--page-kicker-size:var(--text-sm);--page-kicker-tracking:var(--tracking-p1-6);--home-title-size:clamp(var(--text-3xl),6vw,var(--text-hero));--home-title-size-mobile:clamp(var(--text-2xl),10vw,var(--text-3xl));--card-title-size:var(--text-fluid-34-5-5vw-48);--panel-title-size:var(--text-fluid-24-3vw-30)}
+:root{--page-title-size:var(--text-fluid-32-4-8vw-52);--page-title-weight:var(--weight-bold);--page-title-tracking:var(--tracking-n0-04em);--page-title-leading:var(--leading-1-08);--page-subtitle-size:var(--text-14);--page-subtitle-leading:var(--leading-1-5);--page-kicker-size:var(--text-xs);--page-kicker-tracking:var(--tracking-p1-6);--home-title-size:clamp(var(--text-3xl),6vw,var(--text-hero));--home-title-size-mobile:clamp(var(--text-2xl),10vw,var(--text-3xl));--card-title-size:var(--text-fluid-34-5-5vw-48);--panel-title-size:var(--text-fluid-24-3vw-30)}
 
 /* Light-mode optimisation (v377): paper glass on a paper wallpaper read
    washed out (empty-looking pills/cards, faint borders/muted text).
@@ -411,7 +411,7 @@ html[data-motion="off"]{--tr-odo-ms:0;--tr-decode-ms:0;--tr-drag-lift:0px;--tr-d
    genuinely smaller (was ~4% on semantic text vs 10% elsewhere). */
 :root{--text-scale:.94;--font-sans:"Manrope","Manrope Fallback",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--font-mono:var(--font-sans);--font-display:var(--font-sans);
 --text-xs:calc(11.5px * var(--text-scale));--text-sm:calc(12px * var(--text-scale));--text-base:calc(12.5px * var(--text-scale));--text-md:calc(13px * var(--text-scale));--text-body:calc(14px * var(--text-scale));--text-lg:calc(15px * var(--text-scale));--text-xl:calc(17px * var(--text-scale));--text-2xl:calc(20px * var(--text-scale));--text-3xl:calc(25px * var(--text-scale));--text-hero:calc(46px * var(--text-scale));
---page-title-size:clamp(calc(27px * var(--text-scale)),calc(4.2vw * var(--text-scale)),calc(42px * var(--text-scale)));--page-subtitle-size:var(--text-14);--page-kicker-size:var(--text-sm);
+--page-title-size:clamp(calc(27px * var(--text-scale)),calc(4.2vw * var(--text-scale)),calc(42px * var(--text-scale)));--page-subtitle-size:var(--text-14);--page-kicker-size:var(--text-xs);
 --home-title-size:clamp(calc(30px * var(--text-scale)),calc(5vw * var(--text-scale)),calc(44px * var(--text-scale)));--home-title-size-mobile:clamp(calc(28px * var(--text-scale)),calc(8.8vw * var(--text-scale)),calc(36px * var(--text-scale)));
 --card-title-size:clamp(calc(17px * var(--text-scale)),calc(2vw * var(--text-scale)),calc(21px * var(--text-scale)));--panel-title-size:clamp(calc(17px * var(--text-scale)),calc(2vw * var(--text-scale)),calc(21px * var(--text-scale)));
 --service-title-size:clamp(calc(16px * var(--text-scale)),calc(1.8vw * var(--text-scale)),calc(19px * var(--text-scale)));--service-desc-size:var(--text-base);

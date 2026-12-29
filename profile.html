@@ -1,28 +1,28 @@
 <!doctype html>
 <html lang="en">
 <head><script>/* pre-paint theme (mirrors THEME in scripts/config.js): saved choice, else cached Admin default, else central default dusk — never light-then-flip */try{var s=localStorage.getItem("lnmiit-theme"),c=null;try{c=JSON.parse(localStorage.getItem("dayboard-site-settings-v1")||"null")}catch(e){}var t=(localStorage.getItem("dayboard-theme-enabled")==="false"||(c&&c.theme_enabled==="false"))?"light":(s==="dusk"||s==="light"?s:(c&&(c.default_theme==="dusk"||c.default_theme==="light")?c.default_theme:"dusk"));document.documentElement.dataset.theme=t;document.documentElement.style.backgroundColor=t==="dusk"?"#111316":"#f5f8fa";document.documentElement.style.colorScheme=t==="dusk"?"dark":"light"}catch(e){document.documentElement.dataset.theme="dusk";document.documentElement.style.backgroundColor="#111316";document.documentElement.style.colorScheme="dark"}</script><style>html{background:#111316;color-scheme:dark}html[data-theme="light"]{background:#f5f8fa;color-scheme:light}</style>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261226-fix858"><link rel="icon" href="assets/thedayboard-logo-square.svg?v=20261226-fix858" type="image/svg+xml"><link rel="icon" href="https://www.thedayboard.me/api/app-icon?size=192&amp;v=20261225-revert732" type="image/png" sizes="192x192"><link rel="apple-touch-icon" sizes="180x180" href="https://www.thedayboard.me/api/app-icon?size=180&amp;v=20261225-revert732">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261226-fix859"><link rel="icon" href="assets/thedayboard-logo-square.svg?v=20261226-fix859" type="image/svg+xml"><link rel="icon" href="https://www.thedayboard.me/api/app-icon?size=192&amp;v=20261225-revert732" type="image/png" sizes="192x192"><link rel="apple-touch-icon" sizes="180x180" href="https://www.thedayboard.me/api/app-icon?size=180&amp;v=20261225-revert732">
   <title>Profile | TheDayBoard</title>
-  <meta name="description" content="Personalize your profile photo, display name, and unique username on TheDayBoard.">
-  <link rel="canonical" href="https://www.thedayboard.me/profile"><meta name="robots" content="noindex, nofollow"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="Profile | TheDayBoard"><meta property="og:description" content="Personalize your profile photo, display name, and unique username on TheDayBoard."><meta property="og:url" content="https://www.thedayboard.me/profile"><meta property="og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261225-revert732"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="TheDayBoard logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Profile | TheDayBoard"><meta name="twitter:description" content="Personalize your profile photo, display name, and unique username on TheDayBoard."><meta name="twitter:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261225-revert732"><meta name="twitter:image:alt" content="TheDayBoard logo">
-  <link rel="preconnect" href="https://accounts.google.com"><link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co"><link rel="preconnect" href="https://esm.sh"><script src="scripts/site-shell.js?v=20261226-fix858" data-shell="head"></script>
-  <link rel="stylesheet" href="styles/profile.css?v=20261226-fix858">
-  <link rel="stylesheet" href="styles/offline-prompt.css?v=20261226-fix858">
-  <script defer src="scripts/offline-prompt.js?v=20261226-fix858"></script>
+  <meta name="description" content="Profile photo, display name, and unique username on TheDayBoard.">
+  <link rel="canonical" href="https://www.thedayboard.me/profile"><meta name="robots" content="noindex, nofollow"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="Profile | TheDayBoard"><meta property="og:description" content="Profile photo, display name, and unique username on TheDayBoard."><meta property="og:url" content="https://www.thedayboard.me/profile"><meta property="og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261225-revert732"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="TheDayBoard logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Profile | TheDayBoard"><meta name="twitter:description" content="Profile photo, display name, and unique username on TheDayBoard."><meta name="twitter:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261225-revert732"><meta name="twitter:image:alt" content="TheDayBoard logo">
+  <link rel="preconnect" href="https://accounts.google.com"><link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co"><link rel="preconnect" href="https://esm.sh"><script src="scripts/site-shell.js?v=20261226-fix859" data-shell="head"></script>
+  <link rel="stylesheet" href="styles/profile.css?v=20261226-fix859">
+  <link rel="stylesheet" href="styles/offline-prompt.css?v=20261226-fix859">
+  <script defer src="scripts/offline-prompt.js?v=20261226-fix859"></script>
   
 </head>
 <body>
-  <script src="scripts/site-shell.js?v=20261226-fix858" data-shell="loader"></script><main>
-    <script src="scripts/site-shell.js?v=20261226-fix858" data-shell="nav"></script>
+  <script src="scripts/site-shell.js?v=20261226-fix859" data-shell="loader"></script><main>
+    <script src="scripts/site-shell.js?v=20261226-fix859" data-shell="nav"></script>
 
     <section class="profile-page wrap">
       <div id="profileAuthGate" class="profile-gate" hidden>
         <div class="signin-card">
           <div class="signin-badge-row">
-            <span class="signin-badge">YOUR DAYBOARD IDENTITY</span>
+            <span class="signin-badge">PROFILE</span>
           </div>
           <h1>Create your profile</h1>
-          <p class="signin-help">Sign in with your Google account to personalize your profile photo, display name, and unique <code>@username</code>.</p>
+          <p class="signin-help">Sign in with Google to set your photo, name and unique <code>@username</code>.</p>
           <div class="signin-highlights">
             <div class="signin-highlight">
               <strong>Photo</strong>
@@ -30,11 +30,11 @@
             </div>
             <div class="signin-highlight">
               <strong>Display Name</strong>
-              <span>Personalized home greeting</span>
+              <span>Shown in your greeting</span>
             </div>
             <div class="signin-highlight">
               <strong>@Username</strong>
-              <span>Unique handle across campus</span>
+              <span>Your handle everywhere</span>
             </div>
           </div>
           <button id="profileGoogleSignIn" class="signin-google" type="button">
@@ -47,16 +47,16 @@
             <span>Continue with Google</span>
           </button>
           <p id="profileGateMessage" class="signin-message" role="status" aria-live="polite"></p>
-          <p class="signin-privacy-note">Ready in under 30 seconds.</p>
+          <p class="signin-privacy-note"></p>
         </div>
       </div>
 
       <div id="profileStudio" class="profile-studio" hidden>
         <header class="profile-header">
           <div>
-            <p class="section-kicker" id="profileKicker">PROFILE STUDIO</p>
-            <h1>Personalize your profile</h1>
-            <p class="profile-subtitle">Set your profile photo, display name, and a unique handle for TheDayBoard.</p>
+            <p class="section-kicker" id="profileKicker">PROFILE</p>
+            <h1>Profile</h1>
+            <p class="profile-subtitle"></p>
           </div>
           <div class="profile-header-actions">
             <a id="profileBackLink" class="profile-back-link" href="/">← Back to home</a>
@@ -110,7 +110,7 @@
                 <h2 id="codingProfilesTitle">Coding profiles</h2>
                 <span class="profile-section-note">Optional</span>
               </div>
-              <p class="field-feedback">Enter a handle or paste a public profile link. Saved handles appear on the campus leaderboard.</p>
+              <p class="field-feedback">Handles appear on the leaderboard.</p>
               <div class="profile-field">
                 <label for="codeforcesHandleInput">Codeforces handle or profile link</label>
                 <input id="codeforcesHandleInput" form="profileForm" type="text" maxlength="160" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="codeforces.com/profile/tourist">
@@ -136,7 +136,7 @@
                 </div>
                 <div class="avatar-dropzone-copy">
                   <strong>Upload a photo</strong>
-                  <span>Drag &amp; drop an image here, or choose a file to crop and frame.</span>
+                  <span>Drop an image, or choose a file.</span>
                 </div>
                 <span class="avatar-upload-cta">Choose file</span>
                 <input id="avatarFileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif" hidden>
@@ -157,7 +157,7 @@
                   <span id="displayNameCount" class="profile-char-count">0 / 40</span>
                 </div>
                 <input id="displayNameInput" name="displayName" type="text" maxlength="40" autocomplete="name" placeholder="e.g. Arjun Sharma" required>
-                <p id="displayNameFeedback" class="field-feedback" aria-live="polite">Shown in your DayBoard greeting and header badge.</p>
+                <p id="displayNameFeedback" class="field-feedback" aria-live="polite">Shown in your greeting.</p>
               </div>
 
               <div class="profile-field">
@@ -183,7 +183,7 @@
                 <h2 id="wallpaperSectionTitle">Wallpaper theme</h2>
                 <span class="profile-section-note">Just for you</span>
               </div>
-              <p class="field-feedback">Pick your own background, or use the site default set in Admin. Applies instantly, only for you.</p>
+              <p class="field-feedback">Applies instantly, only for you.</p>
               <div class="wallpaper-theme-grid" id="profileWallpaperGrid" role="group" aria-label="Your wallpaper theme"></div>
               <p id="profileWallpaperMessage" class="field-feedback" role="status" aria-live="polite"></p>
             </section>
@@ -226,8 +226,8 @@
 
   <footer class="wrap site-footer-update" data-site-footer></footer>
 
-  <script type="module" src="scripts/nav.js?v=20261226-fix858"></script>
-  <script type="module" src="scripts/profile.js?v=20261226-fix858"></script>
+  <script type="module" src="scripts/nav.js?v=20261226-fix859"></script>
+  <script type="module" src="scripts/profile.js?v=20261226-fix859"></script>
 
 </body>
 </html>

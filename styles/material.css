@@ -2819,3 +2819,13 @@ html body main table thead th:first-child{border-top-left-radius:var(--radius-in
 html body main table thead th:last-child{border-top-right-radius:var(--radius-inner)}
 html body main table tbody tr:last-child td:first-child{border-bottom-left-radius:var(--radius-inner)}
 html body main table tbody tr:last-child td:last-child{border-bottom-right-radius:var(--radius-inner)}
+
+/* v859 elegant polish: quieter hierarchy, same theme. No new colours,
+   fonts or effects; copy trimmed sitewide alongside this block. */
+html body .section-kicker::before{content:none}
+html body .section-kicker{color:var(--muted);font-weight:var(--weight-semibold)}
+html body main h1{font-weight:var(--page-title-weight);letter-spacing:var(--page-title-tracking);line-height:var(--page-title-leading);text-wrap:balance}
+html body main h2,html body main h3{letter-spacing:var(--tracking-n0-3);text-wrap:balance}
+html body main p{text-wrap:pretty}
+html body main table,html body main time,html body main [class*="stat"],html body main [class*="count"],html body main [class*="score"],html body main [class*="token"]{font-variant-numeric:tabular-nums}
+html body main hr{border:0;border-top:var(--border-width) solid var(--line)}

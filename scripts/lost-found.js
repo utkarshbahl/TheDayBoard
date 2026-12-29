@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 import { TABLES, BUCKETS, CHANNELS, SITE_SETTING_KEYS, LIMITS, RPCS, LOST_FOUND } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix858";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix859";
 
 const form = document.querySelector("#lostFoundForm");
 const status = document.querySelector("#lfFormStatus");
@@ -35,7 +35,7 @@ const escapeHtml = (value) => String(value ?? "").replace(/[&<>\'"]/g, (ch) => (
 function renderListings() {
   const items = activeFilter === "all" ? approvedItems : approvedItems.filter((item) => item.item_type === activeFilter);
   if (!items.length) {
-    listings.innerHTML = `<p class="lf-empty">${approvedItems.length ? "No listings in this category." : "No approved listings yet. Be the first to post."}<button type="button" class="primary-button" data-lf-report>Report an item</button></p>`;
+    listings.innerHTML = `<p class="lf-empty">${approvedItems.length ? "No listings in this category." : "No listings yet."}<button type="button" class="primary-button" data-lf-report>Report an item</button></p>`;
     listings.querySelector("[data-lf-report]")?.addEventListener("click", () => document.getElementById("toggleReportForm")?.click());
     return;
   }
@@ -191,7 +191,7 @@ form.addEventListener("submit", async (event) => {
     const { error } = await supabase.from(TABLES.lostFoundItems).insert({ item_type: values.get("item_type"), title: String(values.get("title")).trim(), description: String(values.get("description")).trim(), contact: String(values.get("contact")).trim(), photo_url: photoUrl });
     if (error) throw error;
     form.reset(); form.querySelector(".lf-photo-preview")?.remove(); if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl); photoPreviewUrl = "";
-    status.textContent = "Thanks! Your post is awaiting admin approval and will appear here once approved.";
+    status.textContent = "Sent for approval.";
   } catch (error) {
     status.textContent = error.message?.includes("lost_found_items") || error.message?.includes("lost-found-photos") ? "Lost & Found setup is not complete yet. Please contact the site admin." : (error.message || "Your post could not be submitted. Please try again.");
   } finally {
