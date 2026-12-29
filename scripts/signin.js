@@ -35,7 +35,7 @@ const returnPath = returnUrl
   : "/";
 // Central resolution only — resetting to light here overshadowed the
 // pre-paint/Admin default and caused the light/dark flash on sign-in.
-let currentTheme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dusk"; // sign-in: system default only
+let currentTheme = "dusk"; // sign-in: dark theme
 
 const applyTheme = (theme) => {
   currentTheme = theme;

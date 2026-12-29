@@ -232,9 +232,9 @@ check("v861 clean sign-in palette B", read("styles/tokens.css").includes("--clea
   && !read("signin.html").includes("signin-highlights")
   && !read("signin.html").includes("DAYBOARD ACCOUNT"));
 check("v862 sign-in columns balanced", read("signin.html").includes("clean-logo"));
-check("v863 sign-in all features", read("signin.html").includes("signin-features") && read("scripts/signin-features.js").includes("HOME_PAGE_CARDS") && read("scripts/site-sections.js").includes("Placements"));
+check("v919 sign-in grouped features, no Utilities", read("scripts/signin-features.js").includes("\"Daily\"") && read("scripts/signin-features.js").includes("\"Community\"") && !read("scripts/signin-features.js").includes("\"Utilities\""));
 check("v866 logo lockup, no repetition", read("signin.html").includes("clean-logo") && !read("signin.html").includes("Get the app") && !read("signin.html").includes("Why sign in") && !read("signin.html").includes("<h2>TheDayBoard</h2>"));
-check("v870 plain top bar, no rail", read("signin.html").includes("clean-topbar") && read("signin.html").includes("signinTopNav") && !read("signin.html").includes("signin-rail") && !read("styles/material.css").includes(".signin-rail") && read("scripts/signin-features.js").includes("QUICK_NAVIGATION"));
+check("v919 sign-in navbar logo only", read("signin.html").includes("clean-topbar") && !read("signin.html").includes("signinTopNav") && !read("signin.html").includes("signin-rail"));
 check("v871 sign-in wider balanced", read("styles/tokens.css").includes("--clean-page-max:1600px") && read("styles/tokens.css").includes("--clean-col:480px") && read("styles/material.css").includes("v871 sign-in wider"));
 check("v872 bubble fill is page bg", read("styles/material.css").includes("v872 sign-in bubble fill"));
 check("v873 topbar plain About", read("styles/material.css").includes("v873 top bar"));

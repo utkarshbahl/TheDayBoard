@@ -3021,3 +3021,30 @@ html body:has(.home-page) input:not([type="checkbox"]):not([type="radio"]),html 
 html body *:hover{outline:none!important}
 html body *:focus:not(:focus-visible){outline:none!important}
 html body *:focus-visible:not(.cmdk-input):not(.typing-hidden-input){outline:var(--border-width-2) solid var(--focus-ring-color)!important;outline-offset:var(--focus-ring-offset)}
+
+/* v919 sign-in spec: shared 1280 container, logo-only navbar, grouped features */
+html:has(.signin-page),body:has(.signin-page),body:has(.signin-page) main{height:auto;overflow:visible}
+body:has(.signin-page) .clean-topbar{max-width:var(--signin-max);margin:0 auto;padding:0 var(--signin-pad);box-sizing:border-box}
+body:has(.signin-page) .clean-topbar .clean-topnav,body:has(.signin-page) .clean-topbar .theme-toggle{display:none!important}
+html body main .signin-page{max-width:var(--signin-max);width:100%;margin:var(--clean-topbar-h) auto 0;padding:0 var(--signin-pad);box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:var(--signin-gap);align-items:start;align-content:center;min-height:calc(100dvh - var(--clean-topbar-h));height:auto;overflow:visible;background:var(--clean-bg)}
+html body main .signin-card,html body main .signin-intro{display:block;padding:0;min-width:0;background:var(--clean-bg)}
+html body main .signin-card>*,html body main .signin-intro>*{width:auto}
+.signin-card h1{font-size:var(--signin-title);line-height:1.1;margin:0 0 var(--signin-head-gap)}
+.signin-lede{font-size:var(--signin-campus);line-height:1.1;margin:0 0 var(--signin-head-gap);color:var(--clean-text)}
+.signin-features{display:grid;grid-template-columns:repeat(3,1fr);column-gap:var(--signin-group-gap);align-items:start}
+.signin-group h3{font-size:var(--signin-body);font-weight:700;color:var(--signin-grey);margin:0 0 var(--signin-group-head-gap);padding-bottom:var(--signin-group-head-pad);border-bottom:var(--border-width,1px) solid var(--clean-line)}
+.signin-features .signin-row{display:flex;flex-direction:column;gap:calc(var(--clean-dot)*.8);padding:0;border:0;margin-bottom:var(--signin-item-gap);font-size:var(--signin-body);line-height:1.45}
+.signin-features .signin-row strong,.signin-point strong{font-size:var(--signin-body)}
+.signin-features .signin-row span,.signin-point span{font-size:var(--signin-body);color:var(--signin-grey)}
+.signin-features .signin-row strong::before,.signin-point strong::before{background:var(--brand-blue)}
+.signin-point{font-size:var(--signin-body)}
+.signin-privacy-note{font-size:var(--signin-body);color:var(--signin-grey)}
+html body main .signin-bubble #googleSignIn.signin-google{width:100%!important;min-height:var(--signin-google-h)}
+@media(max-width:767px){
+ body:has(.signin-page) .clean-topbar{padding:0 var(--signin-mobile-pad)}
+ html body main .signin-page{grid-template-columns:1fr;gap:calc(var(--signin-head-gap)*1.5);padding:var(--signin-head-gap) var(--signin-mobile-pad) calc(var(--signin-head-gap)*1.5);min-height:0;align-content:start}
+ .signin-features{grid-template-columns:1fr;row-gap:var(--signin-head-gap)}
+}
+.signin-card h1{line-height:var(--signin-title)}
+.signin-lede{line-height:var(--signin-title);margin-top:calc((var(--signin-campus) - var(--signin-title))/2)}
+body:has(.signin-page){background:var(--clean-bg)!important;color:var(--clean-text)}

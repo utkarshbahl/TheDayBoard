@@ -1,33 +1,36 @@
-import { HOME_PAGE_CARDS, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261226-fix904";
+import { SITE_SECTIONS } from "./site-sections.js?v=20261226-fix919";
 
-// All-features list derives from the central section registry — never a page-local copy.
+// Grouped sign-in features derive from the central section registry.
+const byId = (id) => SITE_SECTIONS.find((s) => s.id === id);
+const item = (id, title, described = true) => {
+  const section = byId(id);
+  return { title, description: described ? (section?.homeCard?.description ?? section?.about ?? "") : "" };
+};
+const GROUPS = [
+  { heading: "Daily", items: [item("laundry", "Laundry"), item("mess", "Mess"), item("bus", "Bus")] },
+  { heading: "Academics", items: [item("curriculum", "Courses & GPA"), item("dates", "Academic Dates"), item("placements", "Placements")] },
+  { heading: "Community", items: [item("people", "People", false), item("clubs", "Campus Clubs", false), item("lost-found", "Lost & Found", false), item("coding-leaderboard", "Coding", false), item("games", "Games", false), item("listen", "Jam", false)] },
+];
 const featuresEl = document.querySelector("#signinFeatures");
 if (featuresEl) {
-  featuresEl.replaceChildren(...[{ id: "home", title: SITE_SECTIONS.find((s) => s.id === "home")?.title ?? "Utilities", description: SITE_SECTIONS.find((s) => s.id === "home")?.about ?? "" }, ...HOME_PAGE_CARDS.filter((entry) => entry.id !== "about" && entry.id !== "profile")].map((entry) => {
-    const row = document.createElement("div");
-    row.className = "signin-row";
-    const name = document.createElement("strong");
-    name.textContent = entry.title;
-    const desc = document.createElement("span");
-    desc.textContent = entry.description;
-    row.append(name, desc);
-    return row;
+  featuresEl.replaceChildren(...GROUPS.map((group) => {
+    const section = document.createElement("section");
+    section.className = "signin-group";
+    const heading = document.createElement("h3");
+    heading.textContent = group.heading;
+    section.append(heading, ...group.items.map((entry) => {
+      const row = document.createElement("div");
+      row.className = "signin-row";
+      const name = document.createElement("strong");
+      name.textContent = entry.title;
+      row.append(name);
+      if (entry.description) {
+        const desc = document.createElement("span");
+        desc.textContent = entry.description;
+        row.append(desc);
+      }
+      return row;
+    }));
+    return section;
   }));
 }
-
-// Plain top nav bar items, from the central registry.
-const topNavEl = document.querySelector("#signinTopNav");
-if (topNavEl) {
-  topNavEl.replaceChildren(...QUICK_NAVIGATION.map((item) => {
-    const a = document.createElement("a");
-    a.href = item.path;
-    a.className = "clean-topnav-item";
-    a.textContent = item.label;
-    return a;
-  }));
-}
-
-// Top-bar Google button runs the same sign-in as the panel button.
-document.querySelector("[data-google-signin]")?.addEventListener("click", () => {
-  document.querySelector("#googleSignIn")?.click();
-});
