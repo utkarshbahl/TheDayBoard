@@ -2953,3 +2953,8 @@ html body .theme-toggle{display:inline-flex!important;background:none!important;
 html body .theme-toggle:hover{color:var(--clean-text)}
 html body .theme-toggle-dot{display:none}
 html body .nav-profile-avatar{display:none!important}
+/* v889 filled theme button, compact */
+html body .nav-actions{gap:var(--clean-row-gap)}
+html body .theme-toggle{background:var(--clean-paper)!important;color:var(--clean-ink)!important;border:0!important;border-radius:var(--clean-radius-control)!important;padding:calc(var(--clean-dot-gap) * .9) var(--clean-row-gap)!important;font-size:var(--clean-row);font-weight:600;line-height:1}
+html[data-theme="light"] body .theme-toggle{background:var(--clean-ink)!important;color:var(--clean-paper)!important}
+@media(min-width:901px){html body .nav-links{right:calc(var(--clean-edge) + var(--clean-gap) + var(--clean-row-gap))}}
