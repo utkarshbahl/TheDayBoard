@@ -271,3 +271,20 @@ html body .placements-page .placement-status.is-completed{background:transparent
 html body main .curriculum-page .academic-view-switch .academic-view-tab{position:relative!important;border-radius:0!important;border-bottom:0!important;background:transparent!important;box-shadow:none!important}
 html body main .curriculum-page .academic-view-switch .academic-view-tab.is-active{color:var(--clean-text)!important;border-bottom:0!important}
 html body main .curriculum-page .academic-view-switch .academic-view-tab.is-active::after{content:""!important;position:absolute!important;left:0!important;right:0!important;bottom:-1px!important;height:2px!important;background:var(--clean-accent)!important;border-radius:0!important}
+
+/* v948: straight coloured tab line everywhere, Lost screenshot, clean composer, coding row expand */
+:is(.academic-view-tabs,.coding-review-tabs,.mess-meal-tabs,.placement-mock-tabs,.tabs,[role="tablist"]) :is(button,[role="tab"]),.academic-view-tab,.mess-meal-tab,.filter-tab{background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;color:var(--clean-muted)!important}
+:is(.academic-view-tab.is-active,.mess-meal-tab.is-active,.filter-tab.is-active,[role="tab"][aria-selected="true"],.tabs button.is-active,.coding-review-tabs button.is-active,.placement-mock-tabs button.is-active){color:var(--clean-text)!important;border-bottom:2px solid var(--clean-accent)!important;border-radius:0!important}
+.lostfound-page .other-heading{position:relative}
+.lostfound-page .other-heading p{color:var(--clean-muted)}
+.lf-report-section{position:absolute;top:0;right:0;margin:0}
+.lf-report-toggle{background:var(--clean-sky)!important;color:var(--clean-ink)!important;border:0!important;padding:11px 20px;font-weight:700;cursor:pointer;border-radius:var(--clean-radius-control)!important}
+.lf-form-card{position:absolute;top:56px;right:0;width:min(480px,90vw);z-index:5;background:var(--clean-bg);border:1px solid var(--clean-line);border-radius:var(--rd-radius);padding:24px}
+.lf-listings{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:900px}
+.lf-item-card{border:1px solid var(--clean-line)!important;border-radius:var(--rd-radius)!important;background:var(--clean-bg)!important;box-shadow:none!important}
+.lf-item-actions{display:flex;gap:14px;align-items:center;margin-top:14px}
+body.people-messages-page .send-message-form{background:transparent!important;border:0!important;border-top:1px solid var(--clean-line)!important;border-radius:0!important;box-shadow:none!important;padding:16px 24px!important;gap:8px!important}
+body.people-messages-page .send-message-form textarea{background:transparent!important;border:1px solid var(--clean-line)!important;border-radius:var(--clean-radius-control)!important;box-shadow:none!important;color:var(--clean-text)!important;padding:12px 14px!important;min-height:44px!important}
+body.people-messages-page .send-message-form :is(button,.attachment-button){border-radius:var(--clean-radius-control)!important;box-shadow:none!important}
+.coding-table-wrap tbody tr[data-user]{cursor:pointer}
+@media(max-width:767px){.lf-listings{grid-template-columns:minmax(0,1fr)!important}.lf-report-section{position:static;margin:16px 0}.lf-form-card{position:static;width:auto}}

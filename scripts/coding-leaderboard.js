@@ -34,7 +34,7 @@ async function loadProfilesNow(force = false) {
     rows.innerHTML = '<tr><td colspan="7">No coding profiles yet.</td></tr>';
     return;
   }
-  rows.innerHTML = profiles.map((p) => `<tr data-user="${escapeHTML(p.user_id)}"><td>—</td><td class="coding-student"><span class="coding-student-copy${p.username ? " has-username" : ""}"><span class="coding-rank" aria-label="Rank pending">—</span><strong>${escapeHTML(p.display_name || (p.username ? `@${p.username}` : "Student"))}</strong>${p.display_name && p.username ? `<small>@${escapeHTML(p.username)}</small>` : ""}</span><button class="coding-detail-toggle" type="button" aria-expanded="false" aria-label="Show coding details for ${escapeHTML(p.display_name || p.username || "student")}">${dropdownLabels.details}</button></td><td class="campus-rating">\u2014</td><td>${p.codeforces_handle ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.codeforcesProfile}${encodeURIComponent(p.codeforces_handle)}">${escapeHTML(p.codeforces_handle)}</a>` : "—"}${p.codeforces_handle ? '<small class="cf-rating">—</small>' : ""}</td><td class="cf-solved">—</td><td>${p.leetcode_username ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.leetcodeProfile}${encodeURIComponent(p.leetcode_username)}/">${escapeHTML(p.leetcode_username)}</a>` : "—"}${p.leetcode_username ? '<small class="lc-rating">—</small>' : ""}</td><td class="lc-solved">—</td></tr><tr class="coding-detail-row" data-detail-for="${escapeHTML(p.user_id)}" hidden><td colspan="7"><div class="coding-dropdown" role="region" aria-label="Codeforces info"></div></td></tr>`).join("");
+  rows.innerHTML = profiles.map((p) => `<tr data-user="${escapeHTML(p.user_id)}"><td>—</td><td class="coding-student"><span class="coding-student-copy${p.username ? " has-username" : ""}"><span class="coding-rank" aria-label="Rank pending">—</span><strong>${escapeHTML(p.display_name || (p.username ? `@${p.username}` : "Student"))}</strong>${p.display_name && p.username ? `<small>@${escapeHTML(p.username)}</small>` : ""}</span></td><td class="campus-rating">\u2014</td><td>${p.codeforces_handle ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.codeforcesProfile}${encodeURIComponent(p.codeforces_handle)}">${escapeHTML(p.codeforces_handle)}</a>` : "—"}${p.codeforces_handle ? '<small class="cf-rating">—</small>' : ""}</td><td class="cf-solved">—</td><td>${p.leetcode_username ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.leetcodeProfile}${encodeURIComponent(p.leetcode_username)}/">${escapeHTML(p.leetcode_username)}</a>` : "—"}${p.leetcode_username ? '<small class="lc-rating">—</small>' : ""}</td><td class="lc-solved">—</td></tr><tr class="coding-detail-row" data-detail-for="${escapeHTML(p.user_id)}" hidden><td colspan="7"><div class="coding-dropdown" role="region" aria-label="Codeforces info"></div></td></tr>`).join("");
   renderCompareOptions();
   boardStatus.textContent = CODING.labels.updating;
   void loadStats(profiles, force);
@@ -117,18 +117,15 @@ async function openDropdown(person) {
 }
 rows.addEventListener("click", (event) => {
   if (!dropdownEnabled) return;
-  const toggle = event.target.closest(".coding-detail-toggle");
   const row = event.target.closest("tr[data-user]");
-  if (!row || (!toggle && event.target.closest("a,button"))) return;
+  if (!row || event.target.closest("a,button")) return;
   const person = profiles.find((entry) => entry.user_id === row.dataset.user);
   if (!person) return;
   const detail = detailRowFor(person);
   const expanded = detail.hidden;
   detail.hidden = !expanded;
   row.classList.toggle("coding-expanded", expanded);
-  const button = row.querySelector(".coding-detail-toggle");
-  button?.setAttribute("aria-expanded", String(expanded));
-  if (button) button.textContent = expanded ? dropdownLabels.hide : dropdownLabels.details;
+  row.setAttribute("aria-expanded", String(expanded));
   if (expanded) void openDropdown(person);
 });
 
@@ -648,7 +645,6 @@ void supabase.from(TABLES.siteSettings).select("value")
   .eq("key", SITE_SETTING_KEYS.codingUserDropdownEnabled).maybeSingle()
   .then(({ data }) => {
     dropdownEnabled = data?.value !== "false";
-    document.querySelectorAll(".coding-detail-toggle").forEach((el) => { el.hidden = !dropdownEnabled; });
     if (!dropdownEnabled) document.querySelectorAll(".coding-detail-row").forEach((el) => { el.hidden = true; });
   }).catch(() => {});
 void supabase.from(TABLES.siteSettings).select("value")
