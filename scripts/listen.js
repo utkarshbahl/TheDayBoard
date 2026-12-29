@@ -885,9 +885,9 @@ async function init() {
     root.innerHTML = `
     <div class="listen-lobby">
       ${myRoomHtml()}
-      ${myRoom ? "" : `<details class="listen-card listen-create">
-        <summary><span>Create a room</span><span class="listen-chevron" aria-hidden="true"></span></summary>
-        <p>You become the host. Everyone in the room can add, drag to reorder, vote for queued songs, remove, play, pause, seek and skip. A random 6 digit room code is generated for you to share. Rooms auto-close after 60 minutes of inactivity.</p>
+      ${myRoom ? "" : `<section class="listen-card listen-create">
+        <h2>Create a room</h2>
+        <p>Listen together with synced lyrics.</p>
         <form class="listen-form" data-create>
           ${liveRoomsEnabled ? `<div class="listen-visibility-choice" role="group" aria-label="${esc(LIVE.title ?? "")}">
             <button class="listen-btn" type="button" data-create-visibility="private" aria-pressed="${createVisibility === "private"}">${esc(LIVE.privateLabel ?? "")}</button>
@@ -896,11 +896,11 @@ async function init() {
           <p class="listen-status listen-visibility-note">${esc(LIVE.privateLabel ?? "")} rooms need the code. ${esc(LIVE.publicLabel ?? "")} rooms appear in ${esc(LIVE.title ?? "")} for anyone to join.</p>` : ""}
           <button class="listen-btn listen-btn-primary" type="submit" data-create-btn>Create room</button>
         </form>
-      </details>`}
+      </section>`}
       <section class="listen-card"><h2>Join a room</h2>
         <p>Enter the 6 digit code your friend shared.</p>
         <form class="listen-form" data-join>
-          <input name="code" data-join-code maxlength="${LISTENING.codeLength}" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="go" placeholder="Room code (6 digits)" aria-label="Room code" value="${esc(code)}" required>
+          <input name="code" data-join-code maxlength="${LISTENING.codeLength}" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="go" placeholder="Room code" aria-label="Room code" value="${esc(code)}" required>
           <button class="listen-btn listen-btn-primary" type="submit" data-join-btn>Join</button>
         </form>
       </section>
