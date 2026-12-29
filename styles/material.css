@@ -2932,3 +2932,6 @@ html body::before,html body::after{display:none!important}
  html body main{padding-top:var(--clean-topbar-h)}
  html body .campus-menu-bubble{display:none!important}
 }
+
+/* v883 active nav light blue, colour only no shift */
+@media(min-width:901px){html body .dayboard-quick-nav a,html body .clean-topnav-item{font-weight:600;letter-spacing:0}html body .dayboard-quick-nav a[aria-current="page"],html body .clean-topnav-item[aria-current="page"]{color:var(--clean-sky)!important;font-weight:600}html[data-theme="light"] body .dayboard-quick-nav a[aria-current="page"]{color:var(--clean-accent-deep)!important}}

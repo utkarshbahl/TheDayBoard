@@ -1,7 +1,7 @@
 import { SITE_ORIGIN, TABLES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE } from "./config.js";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix882";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix883";
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix882";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix883";
 import {
   clearCachedProfile,
   getInitials,
@@ -12,7 +12,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261226-fix882";
+} from "./profile-utils.js?v=20261226-fix883";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;
