@@ -6,7 +6,7 @@
   <meta name="description" content="Profile photo, display name, and unique username on TheDayBoard.">
   <link rel="canonical" href="https://www.thedayboard.me/profile"><meta name="robots" content="noindex, nofollow"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="Profile | TheDayBoard"><meta property="og:description" content="Profile photo, display name, and unique username on TheDayBoard."><meta property="og:url" content="https://www.thedayboard.me/profile"><meta property="og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261225-revert732"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="TheDayBoard logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Profile | TheDayBoard"><meta name="twitter:description" content="Profile photo, display name, and unique username on TheDayBoard."><meta name="twitter:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261225-revert732"><meta name="twitter:image:alt" content="TheDayBoard logo">
   <link rel="preconnect" href="https://accounts.google.com"><link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co"><link rel="preconnect" href="https://esm.sh"><script src="scripts/site-shell.js?v=20261226-fix937" data-shell="head"></script>
-  <link rel="stylesheet" href="styles/profile.css?v=20261226-fix937">
+  <link rel="stylesheet" href="styles/profile.css?v=20261226-fix937"><link rel="stylesheet" href="styles/redesign.css?v=20261226-fix945">
   <link rel="stylesheet" href="styles/offline-prompt.css?v=20261226-fix937">
   <script defer src="scripts/offline-prompt.js?v=20261226-fix937"></script>
   
@@ -64,26 +64,11 @@
               </div>
 
               <div class="profile-account-footer">
-                <span id="profileEmail" class="profile-email">Signed in</span>
+                <span id="profileEmail" class="profile-email">Signed in · Saved</span>
                 <button id="profileSignOut" type="button" class="profile-secondary-btn profile-signout-btn">Sign out</button>
               </div>
             </div>
 
-            <section class="profile-section profile-coding-card" aria-labelledby="codingProfilesTitle">
-              <div class="profile-section-head">
-                <h2 id="codingProfilesTitle">Coding profiles</h2>
-                <span class="profile-section-note">Optional</span>
-              </div>
-              <p class="field-feedback">Handles appear on the leaderboard.</p>
-              <div class="profile-field">
-                <label for="codeforcesHandleInput">Codeforces handle or profile link</label>
-                <input id="codeforcesHandleInput" form="profileForm" type="text" maxlength="160" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="codeforces.com/profile/tourist">
-              </div>
-              <div class="profile-field">
-                <label for="leetcodeUsernameInput">LeetCode username or profile link</label>
-                <input id="leetcodeUsernameInput" form="profileForm" type="text" maxlength="160" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="leetcode.com/u/leetcoder/">
-              </div>
-            </section>
           </aside>
 
           <form onsubmit="return false" id="profileForm" class="profile-form-card" novalidate>
@@ -113,7 +98,7 @@
             </section>
 
             <section class="profile-section" aria-labelledby="identitySectionTitle">
-              <h2 id="identitySectionTitle">Name &amp; unique username</h2>
+              <h2 id="identitySectionTitle">Name &amp; username</h2>
 
               <div class="profile-field">
                 <div class="profile-field-head">
@@ -141,8 +126,24 @@
               </div>
             </section>
 
+
+            <section class="profile-section profile-coding-card" aria-labelledby="codingProfilesTitle">
+              <div class="profile-section-head">
+                <h2 id="codingProfilesTitle">Coding profiles</h2>
+                <span class="profile-section-note">Optional</span>
+              </div>
+              <p class="field-feedback">Handles appear on the leaderboard.</p>
+              <div class="profile-field">
+                <label for="codeforcesHandleInput">Codeforces handle or profile link</label>
+                <input id="codeforcesHandleInput" type="text" maxlength="160" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="codeforces.com/profile/tourist">
+              </div>
+              <div class="profile-field">
+                <label for="leetcodeUsernameInput">LeetCode username or profile link</label>
+                <input id="leetcodeUsernameInput" type="text" maxlength="160" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="leetcode.com/u/leetcoder/">
+              </div>
+            </section>
             <div class="profile-submit-bar">
-              <button id="saveProfileBtn" type="submit" class="profile-save-btn">Save profile</button>
+              <button id="saveProfileBtn" type="submit" class="profile-save-btn">Save changes</button>
               <p id="profileSaveMessage" class="profile-save-message" role="status" aria-live="polite"></p>
             </div>
           </form>

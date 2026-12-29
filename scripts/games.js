@@ -47,9 +47,9 @@ if (gamesHub) gamesHub.replaceChildren(...Object.entries(GAMES.meta)
     const text = document.createElement("small"); text.textContent = meta.hubText ?? meta.tagline;
     const tag = document.createElement("span"); tag.className = "hub-tag"; tag.textContent = meta.hubTag ?? "";
     const streak = document.createElement("span"); streak.className = "hub-streak"; streak.hidden = true;
-    const best = document.createElement("span"); best.className = "hub-best"; best.hidden = true;
+    const best = document.createElement("span"); best.className = "hub-best";
     const play = document.createElement("span"); play.className = "hub-play"; play.textContent = "Play →";
-    card.append(icon, title, text, tag, streak, best, play); return card;
+    best.textContent = "Not played yet"; card.append(icon, title, tag, text, streak, best, play); return card;
   }));
 let currentGame = "hub";
 async function heartbeatPresence() {
@@ -1038,8 +1038,10 @@ const ST = GAMES.streaks;
 const streakState = { enabled: false, signedIn: false, data: null, loading: false };
 function streakSyncVisibility() {
   const el = $("gamesStreak");
-  if (el) el.hidden = !(streakState.enabled && streakState.signedIn
-    && currentGame === "hub" && streakState.data);
+  if (el) el.hidden = true;
+  const stats = $("gamesStats");
+  if (stats) stats.hidden = !(currentGame === "hub" && streakState.signedIn
+    && (streakState.data || bestsState.data));
   document.querySelectorAll(".hub-streak").forEach((node) => {
     node.hidden = !(streakState.enabled && streakState.signedIn
       && node.textContent);
@@ -1063,6 +1065,12 @@ function streakRender() {
     parts.push(data.playedToday ? ST.labels.playedToday
       : current > 0 ? ST.labels.playToday : ST.labels.startToday);
     el.textContent = parts.join(" · ");
+    const cur = $("gamesStatStreak"), lon = $("gamesStatLongest");
+    if (cur) cur.textContent = data.playedToday && current > 0
+      ? `${current} ${current === 1 ? "day" : "days"} · played today`
+      : current > 0 ? `${current} ${current === 1 ? "day" : "days"}`
+      : "Play today to start";
+    if (lon) lon.textContent = longest > 0 ? `${longest} ${longest === 1 ? "day" : "days"}` : "—";
   }
   const perGame = new Map((data?.games || [])
     .map((entry) => [entry.game, entry]));
@@ -1129,13 +1137,11 @@ const PB = GAMES.personalBests;
 const bestsState = { enabled: false, signedIn: false, data: null, loading: false };
 function bestsSyncVisibility() {
   const el = $("gamesBests");
-  if (el) el.hidden = !(bestsState.enabled && bestsState.signedIn
-    && currentGame === "hub" && bestsState.data
-    && Number(bestsState.data.totalPlays) > 0);
-  document.querySelectorAll(".hub-best").forEach((node) => {
-    node.hidden = !(bestsState.enabled && bestsState.signedIn
-      && node.textContent);
-  });
+  if (el) el.hidden = true;
+  const stats = $("gamesStats");
+  if (stats) stats.hidden = !(currentGame === "hub" && bestsState.signedIn
+    && (streakState.data || bestsState.data));
+  document.querySelectorAll(".hub-best").forEach((node) => { node.hidden = false; });
 }
 function bestsRender() {
   const data = bestsState.data;
@@ -1146,6 +1152,10 @@ function bestsRender() {
     el.textContent = `${PB.labels.title} · ${template
       .replace("{plays}", String(Number(data.totalPlays) || 0))
       .replace("{games}", String(games.length))}`;
+    const tot = $("gamesStatTotal"), plays = Number(data.totalPlays) || 0;
+    if (tot) tot.textContent = plays > 0
+      ? `${plays} ${plays === 1 ? "play" : "plays"} · ${games.length} ${games.length === 1 ? "game" : "games"}`
+      : "No plays yet";
   }
   const perGame = new Map((data?.games || [])
     .map((entry) => [entry.game, entry]));
@@ -1154,7 +1164,7 @@ function bestsRender() {
     if (!node) return;
     const entry = perGame.get(card.dataset.openGame);
     const plays = Number(entry?.plays) || 0;
-    if (!plays) { node.textContent = ""; return; }
+    if (!plays) { node.textContent = "Not played yet"; return; }
     const meta = GAMES.meta[card.dataset.openGame] || {};
     if (entry.best == null) {
       node.textContent = PB.labels.cardNoBest

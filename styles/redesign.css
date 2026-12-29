@@ -168,3 +168,81 @@ html body.people-messages-page main{padding-top:var(--clean-topbar-h)!important;
  .messages-layout{grid-template-columns:minmax(0,1fr);height:auto}
  .people-sidebar{border-right:0}
 }
+/* v945 Games + Profile */
+html body main:has(>.wrap:is(.games-page,.profile-page)){width:100%!important;max-width:var(--rd-max)!important;margin:0 auto!important;padding:calc(var(--clean-topbar-h) + 32px) var(--rd-pad) 48px!important;box-sizing:border-box!important;background:var(--clean-bg)!important;color:var(--clean-text)!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-align:left!important}
+html body main>.wrap:is(.games-page,.profile-page){width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+:is(.games-heading,.profile-header) h1{font-size:var(--rd-title)!important;font-weight:800;line-height:1.1;letter-spacing:-.04em;margin:0;color:var(--clean-text)}
+.games-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--rd-gap);margin:28px 0 var(--rd-gap)}
+.games-stats[hidden]{display:none!important}
+.games-stat{background:var(--clean-bg);border:1px solid var(--clean-line);border-radius:var(--rd-radius);padding:20px;box-sizing:border-box}
+.games-stat span{display:block;color:var(--clean-muted);font-size:var(--rd-small);margin-bottom:8px}
+.games-stat strong{font-size:24px;font-weight:800;color:var(--clean-text)}
+.games-hub{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--rd-gap)!important;margin-top:28px}
+.games-stats:not([hidden])+.games-streak+.games-streak+.games-hub{margin-top:0}
+.hub-card{display:grid!important;grid-template-columns:40px minmax(0,1fr);grid-template-areas:"icon title" "icon tag" "text text" "streak streak" "best play";column-gap:12px;row-gap:4px;text-align:left;background:var(--clean-bg)!important;border:1px solid var(--clean-line)!important;border-radius:var(--rd-radius)!important;box-shadow:none!important;backdrop-filter:none!important;padding:20px!important;color:var(--clean-text)!important;cursor:pointer;font:inherit;min-height:190px;box-sizing:border-box}
+.hub-icon{grid-area:icon;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--clean-line);border-radius:var(--clean-radius-control);font-size:18px}
+.hub-card strong{grid-area:title;font-size:17px;align-self:end}
+.hub-tag{grid-area:tag;color:var(--clean-muted);font-size:12px;align-self:start}
+.hub-card small{grid-area:text;color:var(--clean-muted);font-size:var(--rd-small);line-height:1.55;margin-top:12px}
+.hub-streak{grid-area:streak;color:var(--clean-muted);font-size:12px}
+.hub-best{grid-area:best;font-size:var(--rd-small);font-weight:700;align-self:end;margin-top:14px}
+.hub-play{grid-area:play;justify-self:end;align-self:end;font-size:var(--rd-small);font-weight:700;color:var(--clean-sky);margin-top:14px}
+.game-card{background:var(--clean-bg)!important;border:1px solid var(--clean-line)!important;border-radius:var(--rd-radius)!important;box-shadow:none!important;backdrop-filter:none!important}
+:is(.games-page,.profile-page) :is(button,input,select,textarea){border-radius:var(--clean-radius-control)!important;box-shadow:none!important}
+.profile-header{display:block!important;margin-bottom:28px}
+.profile-header :is(.section-kicker,.profile-subtitle,.profile-header-actions){display:none!important}
+.profile-layout{display:grid!important;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:var(--rd-gap)!important;align-items:start}
+.profile-id-card,.profile-form-card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.profile-id-card{background:var(--clean-bg)!important;border:1px solid var(--clean-line)!important;border-radius:var(--rd-radius)!important;padding:24px!important;box-sizing:border-box}
+.profile-id-top,.profile-mini-preview:last-child{display:none!important}
+.profile-id-hero{display:flex!important;gap:16px;align-items:center}
+.profile-avatar-lg{width:64px!important;height:64px!important;border-radius:50%!important;overflow:hidden;flex:none}
+.profile-id-text h2{font-size:20px;margin:0;color:var(--clean-text)}
+.profile-handle{color:var(--clean-muted);margin:4px 0 0;font-size:var(--rd-small)}
+.profile-surface-previews{margin-top:20px}
+.profile-mini-label{display:none}
+.profile-mini-greeting{color:var(--clean-muted);font-size:var(--rd-small);margin:0}
+.profile-mini-greeting::before{content:"Home greeting: "}
+.profile-account-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--clean-line);margin-top:20px;padding-top:16px}
+.profile-email{color:var(--clean-muted);font-size:var(--rd-small)}
+.profile-form-card{display:grid;gap:var(--rd-gap)}
+.profile-section{background:var(--clean-bg)!important;border:1px solid var(--clean-line)!important;border-radius:var(--rd-radius)!important;box-shadow:none!important;padding:24px!important;box-sizing:border-box}
+.profile-section h2{font-size:18px;margin:0 0 16px;color:var(--clean-text)}
+.profile-section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.profile-section-note{color:var(--clean-muted);font-size:var(--rd-small)}
+.avatar-dropzone{display:flex!important;align-items:center;gap:14px;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
+.profile-avatar-md{display:none!important}
+.avatar-dropzone-copy{display:none!important}
+.avatar-upload-cta{background:var(--clean-text)!important;color:var(--clean-bg)!important;border-radius:var(--clean-radius-control);padding:11px 20px;font-weight:700;font-size:var(--rd-body)}
+.avatar-actions{display:flex;gap:10px;flex-wrap:wrap}
+.profile-secondary-btn{background:transparent!important;color:var(--clean-text)!important;border:1px solid var(--clean-line)!important;padding:10px 18px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+.profile-field{display:grid;gap:8px;margin-top:16px}
+.profile-field label{font-size:var(--rd-small);font-weight:700;color:var(--clean-text)}
+.profile-field :is(input){background:var(--clean-bg)!important;color:var(--clean-text)!important;border:1px solid var(--clean-line)!important;padding:12px 14px;font:inherit;font-size:var(--rd-body);box-sizing:border-box;width:100%}
+.username-input-wrap{display:flex;align-items:center;gap:6px;border:1px solid var(--clean-line);border-radius:var(--clean-radius-control);padding:0 14px}
+.username-input-wrap input{border:0!important;padding:12px 0!important}
+.field-feedback{color:var(--clean-muted);font-size:var(--rd-small);margin:0}
+.profile-char-count,.username-status-badge{color:var(--clean-muted);font-size:12px}
+.profile-field-head{display:flex;justify-content:space-between;gap:12px}
+.profile-submit-bar{display:flex;align-items:center;gap:16px}
+.profile-save-btn{background:var(--clean-text)!important;color:var(--clean-bg)!important;border:0!important;padding:12px 24px;min-height:44px;font:inherit;font-weight:800;cursor:pointer}
+.profile-save-message{color:var(--clean-muted);font-size:var(--rd-small);margin:0}
+@media(max-width:1023px){.games-hub{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){
+ html body main:has(>.wrap:is(.games-page,.profile-page)){padding:calc(var(--clean-topbar-h) + 24px) var(--home-pad-mobile) 40px!important}
+ .games-stats{grid-template-columns:minmax(0,1fr)}
+ .games-hub{grid-template-columns:minmax(0,1fr)}
+ .profile-layout{grid-template-columns:minmax(0,1fr)}
+}
+.hub-icon{background:transparent!important;color:var(--clean-text)}
+.hub-tag{text-transform:none!important;letter-spacing:0!important}
+.profile-mini-preview{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
+.profile-avatar-frame{border:1px solid var(--clean-line)!important;background:transparent!important;box-shadow:none!important}
+.username-input-wrap{box-sizing:border-box;width:100%}
+.username-input-wrap input{flex:1;min-width:0;width:auto!important}
+html body .profile-save-btn{background:var(--clean-text)!important;color:var(--clean-bg)!important}
+.avatar-upload-cta{padding:11px 20px!important;min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box}
+.avatar-actions{margin-top:12px}
+.hub-card{grid-template-columns:40px minmax(0,1fr) auto!important;grid-template-areas:"icon title title" "icon tag tag" "text text text" "streak streak streak" "best best play"!important}
+.hub-best{color:var(--clean-text)!important}
+html body main .profile-save-btn{background:var(--clean-text)!important;color:var(--clean-bg)!important}
