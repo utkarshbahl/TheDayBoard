@@ -620,8 +620,8 @@ html body .home-page section,html body .home-page aside{scroll-margin-top:calc(v
  html body .home-page .service-grid{grid-template-columns:1fr!important}
 }
 /* v920 specificity: beat legacy grid placement / flat-card rules */
-html body:has(.home-page) main .nav{max-width:var(--home-max)!important;margin-inline:auto!important;padding-inline:var(--home-pad)!important;border-radius:0!important}
-html body.utility-section:has(.home-page) main .utility-bar{max-width:var(--home-max)!important;margin-inline:auto!important;padding-inline:var(--home-pad)!important;justify-content:flex-start!important}
+html body:has(.home-page) main .nav{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:max(var(--home-pad),calc((100% - var(--home-max))/2 + var(--home-pad)))!important;border-radius:0!important}
+html body.utility-section:has(.home-page) main .utility-bar{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:max(var(--home-pad),calc((100% - var(--home-max))/2 + var(--home-pad)))!important;justify-content:flex-start!important}
 html body:has(.home-page) main .home-main .service-grid{grid-column:auto!important;grid-row:auto!important;order:1}
 html body:has(.home-page) main .home-main .live-now{grid-column:auto!important;grid-row:auto!important;order:2}
 html body:has(.home-page) main .home-main .service-grid>.service-card{flex-direction:column!important;align-items:flex-start!important;background:var(--clean-surface)!important;border:var(--border-width) solid var(--clean-line)!important;border-radius:var(--home-card-radius)!important;padding:var(--home-card-pad)!important}
@@ -679,3 +679,8 @@ html:not([data-theme="dusk"]) body .theme-toggle .theme-icon-moon{display:block}
 /* v925 full bleed wrapper */
 html body>main{border:0!important;border-radius:0!important;background:var(--clean-bg)!important;box-shadow:none!important}
 html body .theme-toggle{color:var(--clean-text)!important;opacity:1!important}
+
+/* v927 alerts in nav */
+html body .nav-actions .push-notifications-toggle{min-height:36px;padding:8px 14px;font-size:var(--home-body);white-space:nowrap}
+html body:has(.home-page) main{padding-top:0!important}
+html body:has(.home-page) main .nav,html body:has(.home-page) main .utility-bar{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:max(var(--home-pad),calc((100% - var(--home-max))/2 + var(--home-pad)))!important}

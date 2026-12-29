@@ -105,15 +105,15 @@ const syncSubscription = async (session, subscription) => {
 
 export function mountPushNotifications(session) {
   document.querySelectorAll(`.${CONTROL_CLASS}`).forEach((button) => button.remove());
-  // Alerts button lives in the home hero meta line, not in the top bar.
-  const host = document.querySelector(".home-meta-line");
+  // Alerts button lives in the top nav bar.
+  const host = document.querySelector(".nav-actions");
   if (!host) return;
 
   const button = document.createElement("button");
   button.type = "button";
   button.className = CONTROL_CLASS;
   button.setAttribute("aria-label", "Manage push notifications");
-  host.append(button); // below the weather line
+  host.prepend(button);
 
   // iOS Safari only exposes PushManager inside an installed PWA; say so
   // instead of silently showing no button at all.
