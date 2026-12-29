@@ -659,3 +659,6 @@ html body :is(a,button,[tabindex]):focus-visible{outline:2px solid var(--clean-m
 html body :is(input,select,textarea):focus-visible{outline:none!important;border-color:var(--clean-line)!important;box-shadow:none!important}
 
 :root{--nav-inner-max:1280px;--nav-inner-pad:32px;--nav-inner-pad-mobile:20px;--nav-action-gap:14px;--nav-signout-pad:6px 2px}
+
+/* v931 laundry spec tokens */
+:root{--laundry-bg:#121315;--laundry-card:var(--laundry-bg);--laundry-border:#2C2F35;--laundry-text:#F5F4EF;--laundry-secondary:#B3B3B0;--laundry-accent:#8FAFD1;--laundry-green:#8FB5A0;--laundry-title:40px;--laundry-number:128px;--laundry-number-mobile:96px;--laundry-radius:16px;--laundry-card-pad:32px;--laundry-card-pad-mobile:20px;--laundry-gap:16px;--laundry-btn-h:44px;--laundry-dot:8px}

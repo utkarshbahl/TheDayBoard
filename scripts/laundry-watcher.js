@@ -1,10 +1,10 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-fix930";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-fix931";
 import { PUSH, STORAGE_KEYS } from "./config.js";
 
 const MY_TOKEN_KEY = STORAGE_KEYS.laundryToken;
 
-const hero = document.querySelector(".hero");
+const hero = document.getElementById("laundryWatcherMount") || document.querySelector(".hero");
 const readyNumberEl = document.getElementById("readyNumber");
 
 if (hero && readyNumberEl) {
@@ -12,29 +12,26 @@ if (hero && readyNumberEl) {
   card.className = "laundry-watcher-card";
   card.setAttribute("aria-label", "Personal laundry token watcher");
   card.innerHTML = `
-    <div class="laundry-watcher-head">
-      <h2>My token watcher</h2>
-      <span id="myTokenBadge" class="laundry-watcher-badge" data-ready="false">Not set</span>
-    </div>
-    <button type="button" id="myTokenSetup" class="laundry-watcher-save">Set token reminder</button>
-    <form id="myTokenForm" class="laundry-watcher-form" autocomplete="off" hidden>
-      <input id="myTokenInput" type="number" min="0" max="${PUSH.maxLaundryToken}" inputmode="numeric" placeholder="Enter your token (e.g. 142)" aria-label="Your laundry token number">
-      <button type="submit" class="laundry-watcher-save">Track token</button>
+    <h2>My token watcher</h2>
+    <form id="myTokenForm" class="laundry-watcher-form" autocomplete="off">
+      <label for="myTokenInput">Your token number</label>
+      <input id="myTokenInput" type="number" min="0" max="${PUSH.maxLaundryToken}" inputmode="numeric" placeholder="e.g. 214">
+      <p id="myTokenStatus" class="laundry-watcher-status" data-ready="false">Not set</p>
+      <button type="submit" id="myTokenSave" class="laundry-watcher-save">Alert me</button>
       <button type="button" id="myTokenClear" class="laundry-watcher-clear" hidden>Clear</button>
     </form>
     <div id="myTokenProgress" class="laundry-progress-track" hidden>
       <div id="myTokenProgressFill" class="laundry-progress-fill" style="width:0%"></div>
     </div>
-    <p id="myTokenStatus" class="laundry-watcher-status">Save your slip token number to see how many tokens away you are.</p>
-    <p id="myTokenAlertsHint" class="laundry-watcher-status" hidden>Alerts are off on this device, so no push will arrive. Enable alerts on the <a href="/">home page</a> to get notified when your token is ready.</p>
+    <p class="laundry-watcher-note">We\u2019ll alert you when the counter reaches your token.</p>
+    <p id="myTokenAlertsHint" class="laundry-watcher-note" hidden>Alerts are off on this device, so no push will arrive.</p>
   `;
   hero.append(card);
 
   const input = card.querySelector("#myTokenInput");
-  const setupBtn = card.querySelector("#myTokenSetup");
+  const saveBtn = card.querySelector("#myTokenSave");
   const form = card.querySelector("#myTokenForm");
   const clearBtn = card.querySelector("#myTokenClear");
-  const badge = card.querySelector("#myTokenBadge");
   const track = card.querySelector("#myTokenProgress");
   const fill = card.querySelector("#myTokenProgressFill");
   const statusEl = card.querySelector("#myTokenStatus");
@@ -55,47 +52,29 @@ if (hero && readyNumberEl) {
     const saved = getSavedToken();
     const current = Number(readyNumberEl.textContent.trim());
     clearBtn.hidden = saved === null;
-    setupBtn.textContent = saved === null ? "Set token reminder" : "Change my token";
-
+    saveBtn.textContent = saved === null ? "Alert me" : "Watching";
     if (saved === null) {
-      badge.dataset.ready = "false";
-      badge.textContent = "Not set";
       track.hidden = true;
-      statusEl.textContent = "Save your slip token number to see how many tokens away you are.";
+      statusEl.dataset.ready = "false";
+      statusEl.textContent = "Not set";
       return;
     }
-
-    input.value = String(saved);
+    if (document.activeElement !== input) input.value = String(saved);
     track.hidden = false;
-
     if (!Number.isInteger(current) || current < 0) {
-      badge.dataset.ready = "false";
-      badge.textContent = `Token #${String(saved).padStart(3, "0")}`;
+      statusEl.dataset.ready = "false";
+      statusEl.textContent = "Waiting for live counter\u2026";
       fill.style.width = "0%";
-      statusEl.textContent = "Waiting for live counter...";
       return;
     }
-
     const isReady = current >= saved;
     const pct = saved === 0 ? 100 : Math.min(100, Math.round((current / saved) * 100));
-    fill.style.width = `${pct}%`;
+    fill.style.width = pct + "%";
     fill.dataset.ready = String(isReady);
-    badge.dataset.ready = String(isReady);
-
-    if (isReady) {
-      badge.textContent = `#${String(saved).padStart(3, "0")} READY`;
-      statusEl.textContent = `Token #${String(saved).padStart(3, "0")} is ready for pickup! (Board at #${String(current).padStart(3, "0")})`;
-    } else {
-      const diff = saved - current;
-      badge.textContent = `${diff} away`;
-      statusEl.textContent = `Your token #${String(saved).padStart(3, "0")} is ${diff} token${diff === 1 ? "" : "s"} away (board at #${String(current).padStart(3, "0")}).`;
-    }
+    statusEl.dataset.ready = String(isReady);
+    statusEl.textContent = isReady ? "Ready \u2014 collect your laundry" : (saved - current) + " to go";
   }
 
-  setupBtn.addEventListener("click", () => {
-    form.hidden = false;
-    input.focus();
-  });
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -106,7 +85,6 @@ if (hero && readyNumberEl) {
       localStorage.setItem(MY_TOKEN_KEY, String(val));
     } catch {}
     refreshWatcher();
-    form.hidden = true;
     // sendPushEvent resolves null when this device has no push
     // subscription; surface that instead of implying a push is coming.
     void sendPushEvent(supabase, { action: "update-laundry-token", laundryToken: val })
@@ -119,7 +97,6 @@ if (hero && readyNumberEl) {
     } catch {}
     input.value = "";
     refreshWatcher();
-    form.hidden = true;
     alertsHint.hidden = true;
     void sendPushEvent(supabase, { action: "update-laundry-token", laundryToken: null });
   });
