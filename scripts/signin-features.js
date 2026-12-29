@@ -1,4 +1,4 @@
-import { HOME_PAGE_CARDS, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261226-fix869";
+import { HOME_PAGE_CARDS, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261226-fix870";
 
 // All-features list derives from the central section registry — never a page-local copy.
 const featuresEl = document.querySelector("#signinFeatures");
@@ -15,15 +15,19 @@ if (featuresEl) {
   }));
 }
 
-// Standing vertical nav rail, from the central registry.
-const railEl = document.querySelector("#signinRail");
-if (railEl) {
-  railEl.replaceChildren(...QUICK_NAVIGATION.map((item) => {
+// Plain top nav bar items, from the central registry.
+const topNavEl = document.querySelector("#signinTopNav");
+if (topNavEl) {
+  topNavEl.replaceChildren(...QUICK_NAVIGATION.map((item) => {
     const a = document.createElement("a");
     a.href = item.path;
-    a.className = "signin-rail-item";
-    a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${item.iconPath}"/></svg><span></span>`;
-    a.querySelector("span").textContent = item.label;
+    a.className = "clean-topnav-item";
+    a.textContent = item.label;
     return a;
   }));
 }
+
+// Top-bar Google button runs the same sign-in as the panel button.
+document.querySelector("[data-google-signin]")?.addEventListener("click", () => {
+  document.querySelector("#googleSignIn")?.click();
+});
