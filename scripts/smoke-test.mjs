@@ -242,7 +242,7 @@ check("v872 bubble fill is page bg", read("styles/material.css").includes("v872 
 check("v873 topbar plain About", read("styles/material.css").includes("v873 top bar"));
 check("v874 sign-in no scroll", read("styles/material.css").includes("v874 sign-in locked"));
 check("v875 scroll progress removed sitewide", !read("scripts/animations.js").includes("scroll-progress") && !read("styles/material.css").includes("scroll-progress") && !read("styles/tokens.css").includes("scroll-progress"));
-check("v876 topbar moderate", read("styles/tokens.css").includes("--clean-topbar-h:60px"));
+check("v876 topbar moderate", read("styles/tokens.css").includes("--clean-topbar-base:60px"));
 check("v877 clean font scale refined", read("styles/tokens.css").includes("--clean-title:48px") && read("styles/tokens.css").includes("--clean-row:14px"));
 check("v878 top About only", !read("signin.html").includes("clean-top-google"));
 check("v879 bubble fills", read("styles/material.css").includes("v879 bubble rows"));

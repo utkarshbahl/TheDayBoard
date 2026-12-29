@@ -3069,3 +3069,27 @@ html body .push-notifications-toggle{display:none!important}
 /* v933 one background colour page/card/nav; theme icon no box */
 html,html body,html body main,html body .nav,html body .utility-bar,html body .clean-topbar,html body footer,html body .service-card,html body .signin-bubble,html body .panel,html body .card,html body [class*="-card"],html body [class*="-panel"],html body .token-card{background:var(--clean-bg)!important;background-color:var(--clean-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
 html body .theme-toggle,html body .theme-toggle:hover,html body .theme-toggle:focus,html body .theme-toggle:focus-visible,html body .theme-toggle:active{background:var(--clean-bg)!important;border:0!important;outline:none!important;box-shadow:none!important;border-radius:0!important}
+
+/* v952 top bar fits mobile: safe-area inside the bar, flush
+   end-to-end, utility bar scrolls from its first item. Bar height
+   token already includes --safe-top, so every content offset that
+   uses --clean-topbar-h clears the status bar too. Sign-in/home
+   design and logo otherwise untouched. */
+html body{padding-top:0!important}
+html body .nav,html body .clean-topbar,html body:has(.home-page) main nav.nav,html body:has(.signin-page) header.clean-topbar{padding-top:var(--safe-top)!important;box-sizing:border-box!important}
+@media(max-width:900px){
+ html body .nav{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;max-width:none!important;height:var(--clean-topbar-h)!important;min-height:var(--clean-topbar-h)!important;margin:0!important;padding-inline:var(--home-pad-mobile)!important;display:flex!important;align-items:center!important;gap:var(--space-3)!important;flex-wrap:nowrap!important;border:0!important;border-bottom:var(--border-width) solid var(--clean-line)!important;border-radius:0!important;background:var(--clean-bg)!important;z-index:var(--z-nav)}
+ html body .clean-topbar{height:var(--clean-topbar-h)!important;padding-inline:var(--home-pad-mobile)!important;gap:var(--space-3)!important}
+ html body .nav-start{display:flex!important;align-items:center!important;gap:var(--size-10)!important;flex:1 1 auto!important;min-width:0!important;margin-right:0!important}
+ html body .nav-links,html body .brand-desktop{display:none!important}
+ html body .mobile-home-link{flex:0 0 var(--size-40)!important;width:var(--size-40)!important;height:var(--size-40)!important}
+ html body .campus-menu{flex:none!important;min-width:0!important}
+ html body .campus-trigger{display:flex!important;align-items:center!important;gap:var(--size-4)!important;min-height:var(--size-44)!important;padding:var(--size-4)!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important}
+ html body .campus-trigger .brand-mark{width:var(--clean-logo-size)!important;height:var(--clean-logo-size)!important;flex:0 0 var(--clean-logo-size)!important}
+ html body .nav-actions{margin-left:auto!important;gap:var(--space-2)!important;flex:none!important;display:flex!important;align-items:center!important}
+ html[data-theme] body nav.nav .theme-toggle{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;width:var(--size-40)!important;height:var(--size-44)!important;min-height:var(--size-44)!important;padding:var(--space-2)!important}
+ html body.utility-section .utility-bar,html body.utility-section:has(.home-page)>main nav.utility-bar{position:fixed!important;top:var(--clean-topbar-h)!important;left:0!important;right:0!important;width:100%!important;max-width:none!important;height:var(--clean-utilitybar-h)!important;margin:0!important;padding-inline:var(--home-pad-mobile)!important;justify-content:flex-start!important;text-align:left!important;overflow-x:auto!important;scrollbar-width:none;background:var(--clean-bg)!important;border-bottom:var(--border-width) solid var(--clean-line)!important;z-index:calc(var(--z-nav) - 1)}
+ html body .campus-menu-bubble{top:calc(var(--clean-topbar-h) + var(--space-2))!important}
+ html body:not(:has(.signin-page))>main{padding-top:calc(var(--clean-topbar-h) + var(--space-6))}
+ html body>main.offline-page{padding-top:calc(var(--safe-top) + var(--size-56))}
+}
