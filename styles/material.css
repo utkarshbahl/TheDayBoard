@@ -2906,3 +2906,8 @@ html body main .signin-page{min-height:100dvh;box-sizing:border-box;align-items:
 @media(max-width:760px){html body main .signin-page{min-height:0;align-items:start;padding-top:calc(var(--clean-topbar-h) + var(--clean-why-gap))}}
 
 /* v872 sign-in bubble fill matches page background */
+
+/* v873 top bar breathing room, About plain text */
+html body .clean-topbar .clean-top-signin{border:0;background:none;padding:var(--clean-dot-gap) var(--clean-dot);border-radius:0;color:var(--clean-muted)}
+html body .clean-topbar .clean-top-signin:hover{color:var(--clean-text)}
+.clean-topbar{padding-top:var(--clean-dot);padding-bottom:var(--clean-dot)}
