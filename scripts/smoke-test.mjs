@@ -190,24 +190,21 @@ check("monitoring migration exists",
     && read("styles/coding-leaderboard.css").includes(".coding-problems-check[aria-checked=\"true\"] .coding-problems-switch{background:var(--brand-blue)"));
 }
 
-check("corner geometry even v853", read("styles/tokens.css").includes("--corner-clearance:calc(var(--radius) * .38)")
+check("corner geometry even v853", read("styles/tokens.css").includes("--corner-clearance:calc(var(--radius) * .5)")
   && read("styles/tokens.css").includes("--radius-inner:max(calc(var(--radius) - var(--compact-pad-x))")
   && read("styles/material.css").includes("border-radius:var(--radius-inner)")
   && read("styles/tokens.css").includes("--compact-row-pad-x:max(var(--corner-clearance),var(--space-3))")
+  && read("styles/tokens.css").includes("--compact-pad-y:max(var(--space-3),calc(var(--radius) * .42))")
   && read("styles/tokens.css").includes("--compact-row-pad-y:var(--space-2)"));
 
-check("liquid glass chrome v854 chromium-gated", read("scripts/config.js").includes("liquidchrome: \"on\"")
-  && read("scripts/config.js").includes("scripts/vendor/liquid-glass.umd.min.js")
-  && read("scripts/liquid-chrome.js").includes("createLiquidGlass")
-  && !read("scripts/liquid-chrome.js").includes("createLiquidButton")
-  && read("styles/tokens.css").includes("--liquid-chrome-fill")
-  && read("scripts/liquid-chrome.js").includes("window.chrome")
-  && read("styles/home.css").includes("text-overflow:ellipsis")
-  && read("scripts/vendor/liquid-glass.LICENSE.txt").includes("MIT License"));
-check("v855 visible liquid glass all devices", read("styles/material.css").includes("--liquid-chrome-blur")
-  && read("styles/material.css").includes("-webkit-backdrop-filter:var(--liquid-chrome-blur)")
-  && read("styles/tokens.css").includes("--liquid-chrome-rim")
-  && read("scripts/config.js").includes("bezelWidth: 18"));
+check("v856 original frosted glass, liquid layer removed", !read("scripts/config.js").includes("liquidchrome")
+  && !read("scripts/config.js").includes("LIQUID_CHROME")
+  && !read("scripts/site-chrome.js").includes("liquid-chrome")
+  && !read("scripts/site-shell.js").includes("liquidchrome")
+  && !read("styles/tokens.css").includes("--liquid-chrome")
+  && !read("styles/material.css").includes("--liquid-chrome")
+  && !read("styles/material.css").includes("liquid-chrome-applied")
+  && read("styles/home.css").includes("text-overflow"));
 check("v855 uniformity fixes", read("styles/material.css").includes("font-size:max(var(--text-input),var(--size-16))!important")
   && !read("staff.html").includes("type=password")
   && !read("scripts/staff.js").includes("signInWithPassword")

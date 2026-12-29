@@ -443,8 +443,6 @@ export const CUSTOMISATION_GROUPS = [
     { id: "default", label: "Default" }, { id: "prism", label: "Prism Warp" },
     { id: "dome", label: "Deep Dome" }, { id: "crystal", label: "Clear Crystal" },
     { id: "frost", label: "Frost Veil" } ] },
-  { id: "liquidchrome", section: "Colour & surface", label: "Liquid glass chrome", hint: "Refractive glass on nav, dock and menus only. Cards stay frosted.", options: [
-    { id: "on", label: "On" }, { id: "off", label: "Off" } ] },
   { id: "blur", section: "Colour & surface", label: "Blur", hint: "Frosting strength behind glass. Light is faster on phones.", options: [
     { id: "light", label: "Light" }, { id: "default", label: "Default" },
     { id: "heavy", label: "Heavy" } ] },
@@ -479,21 +477,10 @@ export const CUSTOMISATION_GROUPS = [
     { id: "show", label: "Show" }, { id: "hide", label: "Icons only" } ] },
 ];
 export const DEFAULT_CUSTOMISATION = Object.freeze({
-  accent: "default", glass: "balanced", glassstyle: "default", liquidchrome: "on", blur: "default", borders: "default",
+  accent: "default", glass: "balanced", glassstyle: "default", blur: "default", borders: "default",
   contrast: "default", glow: "default", wallpaperdim: "none",
   corners: "soft", buttons: "pill", width: "default", spacing: "default",
   text: "default", navcase: "caps", docklabels: "show",
-});
-// Liquid glass chrome (vendored @avenra/liquid-glass v1.2.0, MIT;
-   // scripts/vendor/liquid-glass.LICENSE.txt). Floating chrome only,
-   // never cards/bubbles/rows. Neutral tint lives in tokens.css.
-export const LIQUID_CHROME = Object.freeze({
-  scriptUrl: "scripts/vendor/liquid-glass.umd.min.js?v=20261226-fix855",
-  styleUrl: "styles/vendor/liquid-glass.css?v=20261226-fix855",
-  selectors: [".nav", ".dayboard-quick-nav", ".campus-dropdown:not(.in-flow)", ".campus-menu-bubble > .campus-dropdown", ".jam-bar", ".cmdk-dialog", ".dayboard-message-toast", ".admin-modal-card", ".crop-modal-card"],
-  options: Object.freeze({ bezelWidth: 18, glassThickness: 85, refractiveIndex: 1.5, blur: 1.2, saturation: 1.12, specularSlope: 0.9, profile: "convexSquircle" }),
-  resizeTolerancePx: 2,
-  refreshDebounceMs: 120,
 });
 // Web push (client side; server limits/TTLs live in api/push.js PUSH).
 // One global opt-in per device covers laundry readiness, direct
