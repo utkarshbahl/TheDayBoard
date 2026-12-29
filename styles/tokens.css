@@ -651,3 +651,9 @@ html body:has(.home-page) main,html body:has(.signin-page) main :is(.people-side
 body:has(.signin-page){--clean-bg:#121212;--clean-text:#F5F2EC;--clean-surface:#1C1C1E;--clean-line:color-mix(in srgb,#F5F2EC 14%,transparent);--clean-muted:var(--signin-grey)}
 /* v920 home spec tokens */
 :root{--home-max:1280px;--home-pad:32px;--home-pad-mobile:20px;--home-gap:16px;--home-card-pad:20px;--home-card-radius:12px;--home-secondary:#B3B3B0;--home-body:14px;--home-title:48px;--home-title-mobile:32px;--home-space:32px;--home-key-size:22px;--home-toggle-size:36px}
+
+/* v921 no hover/focus border, outline or shadow colour change sitewide */
+html body :is(a,button,input,select,textarea,[tabindex],.service-card,.card,.tile,[class*="-card"],[class*="-btn"],.btn,.chip,.pill):hover{outline:none!important;box-shadow:none!important}
+html body :is(a,button,input,select,textarea,[tabindex]):focus{outline:none!important;box-shadow:none!important}
+html body :is(a,button,[tabindex]):focus-visible{outline:2px solid var(--clean-muted)!important;outline-offset:2px!important;box-shadow:none!important}
+html body :is(input,select,textarea):focus-visible{outline:none!important;border-color:var(--clean-line)!important;box-shadow:none!important}

@@ -344,7 +344,7 @@ if (document.getElementById("weatherBubble")) {
 
   // Factual latest state for the remaining Utilities items, from the
   // same data their pages use. No counts, nothing invented.
-  const UTIL_CACHE_KEY = "tdb-utility-lines-v1";
+  const UTIL_CACHE_KEY = "tdb-utility-lines-v1-v921";
   function renderCachedUtilityLines() {
     try {
       const cached = JSON.parse(localStorage.getItem(UTIL_CACHE_KEY) || "null");
