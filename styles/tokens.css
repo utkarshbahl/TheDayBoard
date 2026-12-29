@@ -665,3 +665,23 @@ html body :is(input,select,textarea):focus-visible{outline:none!important;border
 
 /* v932 central control radius: no pill buttons anywhere */
 html body :is(button,.btn,.chip,.pill,[class*="-btn"],[class*="-chip"],[class*="-pill"],[class*="-tab"],input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea):not([class*="toggle"]):not(.fab){border-radius:var(--clean-radius-control)!important}
+
+/* v934 black & white only: greyscale tokens, no blue/clay/green.
+   Google logo official colours are the only exception. */
+:root,html[data-theme="light"],html[data-theme="dusk"],html[data-accent]{
+ --brand-ink:#111111;--brand-paper:#FAFAFA;--brand-sky:#E5E5E5;--brand-blue:#D4D4D4;
+ --brand-ink-rgb:17,17,17;--brand-paper-rgb:250,250,250;--brand-sky-rgb:229,229,229;--brand-blue-rgb:212,212,212;
+ --clean-ink:#111111;--clean-paper:#FAFAFA;--clean-grey:#8A8A8A;--clean-accent:#E5E5E5;--clean-accent-deep:#D4D4D4;--clean-clay:#8A8A8A;--clean-sky:#E5E5E5;
+ --sky:#E5E5E5;--sky-deep:#D4D4D4;--accent:#D4D4D4;--blue-deep:#E5E5E5;--blue-deep-hover:#D4D4D4;
+ --cta-bg:#E5E5E5;--cta-bg-hover:#D4D4D4;--cta-ink:#111111;--on-blue-ink:#111111;--active-ink:#111111;
+ --bubble-mine-bg:#E5E5E5;--bubble-mine-ink:#111111;--linkedin:#D4D4D4;
+ --date-break:#D4D4D4;--date-other:#B3B3B0;--date-academic:#8A8A8A;--date-registration:#D4D4D4;--date-exam:#B3B3B0;--date-weekend:#8A8A8A;
+ --semantic-danger:#404040;--semantic-danger-rgb:64,64,64;--semantic-success:#737373;--semantic-success-rgb:115,115,115;--semantic-warn:#8A8A8A;
+ --red:#404040;--danger:#404040;--danger-bg:rgba(64,64,64,.11);--danger-border:rgba(64,64,64,.38);
+ --ok:#737373;--success:#737373;--ok-bg:rgba(115,115,115,.13);--ok-border:rgba(115,115,115,.38);--warn:#8A8A8A;--warn-bg:rgba(138,138,138,.13);--badge-bg:#404040;
+ --laundry-accent:#E5E5E5;--laundry-green:#B3B3B0;--radius-control:var(--clean-radius-control);--radius-pill:var(--clean-radius-control);--radius-chip:var(--clean-radius-control);--radius-sm:var(--clean-radius-control);--focus-ring-color:#B3B3B0;--on-glass-accent:#E5E5E5;
+ --paper-alt:#F0F0F0;--viewer-bg:#111111;--viewer-ink:#FAFAFA;--profile-dark:#111111;--sky-ink:#111111;--accent-soft:#F0F0F0;
+}
+html[data-theme="dusk"]{--clean-bg:#121212;--clean-surface:#121212;--clean-text:#F5F5F5;--clean-muted:#B3B3B0;--clean-line:rgba(245,245,245,.14)}
+html[data-theme="light"]{--clean-bg:#FAFAFA;--clean-surface:#FAFAFA;--clean-text:#111111;--clean-muted:#737373;--clean-line:rgba(17,17,17,.14);--sky-deep:#737373;--accent:#737373;--clean-accent:#737373;--clean-accent-deep:#737373;--focus-ring-color:#737373}
+body:has(.signin-page){--clean-bg:#121212;--clean-text:#F5F5F5;--clean-surface:#121212;--clean-line:rgba(245,245,245,.14);--clean-muted:#B3B3B0}

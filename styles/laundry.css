@@ -22,8 +22,8 @@ html body main .laundry-page .laundry-watcher-form input{background:var(--laundr
 .laundry-page input::placeholder{color:var(--laundry-secondary)}
 .laundry-watcher-status{font-size:18px;font-weight:700;color:var(--laundry-text);margin:4px 0 0}
 .laundry-watcher-status[data-ready="true"]{color:var(--laundry-green)}
-.laundry-page .laundry-watcher-save{background:var(--laundry-accent)!important;color:#121315!important;border:1px solid var(--laundry-accent)!important;width:100%}
-.laundry-page .laundry-watcher-clear{background:transparent!important;color:var(--laundry-secondary)!important;border:1px solid var(--laundry-border)!important;width:100%}
+.laundry-page .laundry-watcher-save{border-radius:var(--clean-radius-control)!important;background:var(--laundry-accent)!important;color:#121315!important;border:1px solid var(--laundry-accent)!important;width:100%}
+.laundry-page .laundry-watcher-clear{border-radius:var(--clean-radius-control)!important;background:transparent!important;color:var(--laundry-secondary)!important;border:1px solid var(--laundry-border)!important;width:100%}
 .laundry-watcher-note{font-size:13px;line-height:1.5;color:var(--laundry-secondary);margin:14px 0 0}
 .laundry-watcher-note a{color:var(--laundry-accent)}
 .laundry-progress-track{height:4px;border-radius:2px;background:var(--laundry-border);overflow:hidden;margin-top:14px}
@@ -35,4 +35,20 @@ html body main .laundry-page .laundry-watcher-form input{background:var(--laundr
  .laundry-grid{grid-template-columns:1fr}
  .laundry-page #readyNumber{font-size:var(--laundry-number-mobile)}
  html body main .laundry-page .token-card,html body main .laundry-page .laundry-watcher-card{padding:var(--laundry-card-pad-mobile)!important;height:auto}
+}
+
+/* v934 desktop: fit viewport below navbars, no scroll */
+@media(min-width:768px){
+ html:has(.laundry-page),html body:has(.laundry-page){height:100dvh;overflow:hidden}
+ html body:has(.laundry-page)>main{height:100dvh;box-sizing:border-box}
+ html body:has(.laundry-page)>footer{display:none!important}
+ html body main .laundry-page.wrap{height:100%;display:flex;flex-direction:column;padding:20px var(--home-pad) 20px!important}
+ .laundry-live{margin:6px 0 14px}
+ .laundry-grid{flex:1;min-height:0}
+ html body main .laundry-page .token-card,html body main .laundry-page .laundry-watcher-card{padding:24px!important;overflow:hidden}
+ .laundry-page #readyNumber{font-size:min(var(--laundry-number),22dvh)}
+ .laundry-page .pickup-note{margin-top:12px}
+ .laundry-share-row{margin-top:14px}
+ .laundry-watcher-note{margin-top:8px}
+ .laundry-progress-track{margin-top:8px}
 }
