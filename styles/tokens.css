@@ -743,3 +743,26 @@ html body:not(:has(.home-page)):not(:has(.signin-page)) main :is(button,input,se
 html body main .about-page{max-width:var(--section-max);margin-inline:auto;padding-inline:var(--section-pad);box-sizing:border-box}
 @media(max-width:767px){:root{--section-title:var(--section-title-mobile);--section-pad:var(--home-pad-mobile)}}
 html body:has(.mess-page)>main{padding-top:var(--section-top)!important}
+
+/* v951 mobile pass all sections (signin/home/logo locked) */
+@media(max-width:767px){
+:root{--section-title:32px;--section-title-mobile:32px;--mobile-pad:20px;--mobile-touch:44px;--mobile-input:16px}
+html body:not(:has(.home-page)):not(:has(.signin-page)){overflow-x:hidden}
+html body:not(:has(.home-page)):not(:has(.signin-page)) main{max-width:100%;box-sizing:border-box;padding-inline:var(--mobile-pad)}
+html body:not(:has(.home-page)):not(:has(.signin-page)) :is(img,video,table){max-width:100%}
+html body:not(:has(.home-page)):not(:has(.signin-page)) :is(input,select,textarea){font-size:var(--mobile-input)!important;min-height:48px;box-sizing:border-box;max-width:100%}
+html body:not(:has(.home-page)):not(:has(.signin-page)) :is(button,.btn,[role="button"]){min-height:var(--mobile-touch)}
+html body:not(:has(.home-page)):not(:has(.signin-page)) main h1{font-size:32px!important;line-height:1.1;overflow-wrap:break-word}
+html body .utility-bar{height:44px;min-height:44px;padding-inline:var(--mobile-pad);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html body .utility-bar a{min-height:44px;display:inline-flex;align-items:center;flex:none}
+html body .nav-links{overflow-x:auto;scrollbar-width:none;max-width:100%}
+html body .nav-links a{min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+/* stack grids/cards */
+html body:not(:has(.home-page)):not(:has(.signin-page)) main :is([class*="-grid"],[class*="-cards"],[class*="-row"],[class*="-cols"]){max-width:100%}
+html body:has(.mess-page) main :is([class*="day"],[class*="pill"]){min-width:0}
+html body:has(.mess-page) .mess-days,html body:has(.mess-page) [class*="day-pills"]{display:grid!important;grid-template-columns:repeat(7,1fr);gap:4px}
+html body:has(.mess-page) .mess-days button{padding-inline:2px;font-size:13px;white-space:nowrap}
+html body:not(:has(.home-page)):not(:has(.signin-page)) main :is([class*="filter"],[class*="tabs"],[class*="branch"],[class*="semester"]){overflow-x:auto;scrollbar-width:none;max-width:100%}
+html body:not(:has(.home-page)):not(:has(.signin-page)) main :is([class*="filter"],[class*="tabs"]) :is(button,a){flex:none;white-space:nowrap}
+html body>footer.site-footer-update{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important;padding-inline:var(--mobile-pad)!important}
+}
