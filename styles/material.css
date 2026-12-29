@@ -2923,3 +2923,9 @@ html body main .signin-page{height:100dvh;min-height:0;overflow:hidden;padding-t
 /* v878 top bar About only */
 
 .clean-topnav{margin-left:auto}
+
+/* v879 bubble rows fill evenly, no dead top space */
+.signin-bubble{display:flex;flex-direction:column;padding-top:calc(var(--clean-dot-gap) * 1.4)}
+.signin-points{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+.signin-point{flex:1;align-items:center}
+.signin-message:empty{display:none}

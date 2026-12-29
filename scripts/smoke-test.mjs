@@ -255,5 +255,6 @@ check("v875 scroll progress removed sitewide", !read("scripts/animations.js").in
 check("v876 topbar moderate", read("styles/tokens.css").includes("--clean-topbar-h:60px"));
 check("v877 clean font scale refined", read("styles/tokens.css").includes("--clean-title:48px") && read("styles/tokens.css").includes("--clean-row:14px"));
 check("v878 top About only", !read("signin.html").includes("clean-top-google"));
+check("v879 bubble fills", read("styles/material.css").includes("v879 bubble rows"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
