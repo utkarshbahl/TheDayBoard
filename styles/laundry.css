@@ -56,3 +56,19 @@ html body main .laundry-page .laundry-watcher-form input{background:var(--laundr
 /* v936 token input compact */
 .laundry-watcher-form label{text-align:left;align-self:flex-start}
 html body main .laundry-page .laundry-watcher-form input{height:48px!important;min-height:48px!important;max-height:48px!important;font-size:16px!important;padding:0 14px!important;line-height:48px}
+
+/* v937 tighter card spacing (not zero), bigger input font */
+.laundry-watcher-form label{font-size:14px}
+html body main .laundry-page .laundry-watcher-form input{font-size:18px!important}
+.laundry-page .token-card h2,.laundry-page .laundry-watcher-card h2{margin-bottom:10px}
+.laundry-page .pickup-note{margin-top:10px}
+.laundry-share-row{margin-top:14px}
+.laundry-watcher-form{gap:8px}
+.laundry-watcher-status{margin-top:2px}
+.laundry-watcher-note{margin-top:8px}
+@media(min-width:768px){
+ html body main .laundry-page .token-card,html body main .laundry-page .laundry-watcher-card{padding:20px!important}
+ .laundry-live{margin:4px 0 10px}
+ .laundry-page .pickup-note{margin-top:8px}
+ .laundry-share-row{margin-top:10px}
+}
