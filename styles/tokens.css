@@ -556,3 +556,6 @@ html body .course-panel-heading h2{font-size:var(--text-xl)!important;letter-spa
 html body .course-table th{background:none!important;color:var(--clean-muted)!important;font-size:var(--text-xs)!important;padding-inline:0 var(--space-4)!important}
 html body .course-table td{font-size:var(--text-sm)!important;padding-inline:0 var(--space-4)!important;background:none!important}
 html body .course-note{background:none!important;padding-inline:0!important}
+/* v900 Utilities name+live tight, no reserved description space */
+html body .service-grid>.service-card{gap:calc(var(--clean-dot) * .4)!important;padding-block:calc(var(--clean-row-pad) * .55)!important;min-height:0!important}
+html body .service-grid>.service-card .home-live-line{line-height:var(--leading-1-3);margin:0}
