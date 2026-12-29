@@ -154,7 +154,7 @@ if (document.getElementById("weatherBubble")) {
     }
     if (!next) throw new Error("No upcoming bus departure was found.");
     const minutes = Math.ceil((next.departure.getTime() - now.getTime()) / 60000);
-    setLive("bus", `Next bus ${minutes < 1 ? "leaving now" : formatDuration(minutes)} \u00b7 to ${next.to} ${formatTime(next.time)}`);
+    setLive("bus", `Next bus ${minutes < 1 ? "leaving now" : formatDuration(minutes)} \u00b7 to ${next.to}`);
   }
 
   function loadBus() {
@@ -215,15 +215,15 @@ if (document.getElementById("weatherBubble")) {
 
   function renderLaundry(token, saved = false) {
     const formattedToken = String(token).padStart(3, "0");
-    let detail = `${saved ? "Saved · " : ""}Ready through token ${formattedToken}`;
+    let detail = `Token ${formattedToken} \u00b7 ${saved ? "Saved ready-through token" : "Ready through"}`;
     try {
       const myRaw = localStorage.getItem(STORAGE_KEYS.laundryToken);
       const myToken = myRaw !== null && myRaw !== "" ? Number(myRaw) : NaN;
       if (Number.isInteger(myToken) && myToken >= 0) {
         const myFmt = String(myToken).padStart(3, "0");
         detail = token >= myToken
-          ? `Your #${myFmt} is READY!`
-          : `Your #${myFmt} · ${myToken - token} away`;
+          ? `Token ${formattedToken} \u00b7 Your #${myFmt} is READY!`
+          : `Token ${formattedToken} \u00b7 Your #${myFmt} is ${myToken - token} away`;
       }
     } catch {}
     setLive("laundry", detail);
