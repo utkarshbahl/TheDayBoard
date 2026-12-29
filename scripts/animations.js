@@ -467,6 +467,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   let bar=null;
   const hideBar=()=>{bar?.remove();bar=null};
   document.addEventListener("selectionchange",()=>{
+    if(document.querySelector(".signin-page")){hideBar();return}
     const sel=getSelection(), text=String(sel||"").trim();
     if(!text||!sel.rangeCount){hideBar();return}
     const node=sel.anchorNode, el=node?.nodeType===1?node:node?.parentElement;

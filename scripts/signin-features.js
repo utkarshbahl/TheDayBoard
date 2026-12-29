@@ -1,9 +1,9 @@
-import { HOME_PAGE_CARDS, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261226-fix868";
+import { HOME_PAGE_CARDS, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261226-fix869";
 
 // All-features list derives from the central section registry — never a page-local copy.
 const featuresEl = document.querySelector("#signinFeatures");
 if (featuresEl) {
-  featuresEl.replaceChildren(...[{ id: "home", title: SITE_SECTIONS.find((s) => s.id === "home")?.title ?? "Utilities", description: SITE_SECTIONS.find((s) => s.id === "home")?.about ?? "" }, ...HOME_PAGE_CARDS].map((entry) => {
+  featuresEl.replaceChildren(...[{ id: "home", title: SITE_SECTIONS.find((s) => s.id === "home")?.title ?? "Utilities", description: SITE_SECTIONS.find((s) => s.id === "home")?.about ?? "" }, ...HOME_PAGE_CARDS.filter((entry) => entry.id !== "about" && entry.id !== "profile")].map((entry) => {
     const row = document.createElement("div");
     row.className = "signin-row";
     const name = document.createElement("strong");

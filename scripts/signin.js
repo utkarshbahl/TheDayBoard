@@ -1,10 +1,10 @@
 import { supabase } from "./supabase.js";
-import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js?v=20261226-fix868";
-import "./brand.js?v=20261226-fix868";
-import "./ui-polish.js?v=20261226-fix868";
+import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js?v=20261226-fix869";
+import "./brand.js?v=20261226-fix869";
+import "./ui-polish.js?v=20261226-fix869";
 import { TABLES, SITE_ORIGIN, STORAGE_KEYS, SITE_SETTING_KEYS, resolveInitialTheme } from "./config.js";
-import { initGoogleOneTap, recordSigninStat, rememberLastGoogleAccount, signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix868";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix868";
+import { initGoogleOneTap, recordSigninStat, rememberLastGoogleAccount, signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix869";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix869";
 
 const button = document.querySelector("#googleSignIn");
 const message = document.querySelector("#signinMessage");
@@ -35,7 +35,7 @@ const returnPath = returnUrl
   : "/";
 // Central resolution only — resetting to light here overshadowed the
 // pre-paint/Admin default and caused the light/dark flash on sign-in.
-let currentTheme = resolveInitialTheme();
+let currentTheme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dusk"; // sign-in: system default only
 
 const applyTheme = (theme) => {
   currentTheme = theme;
@@ -55,7 +55,7 @@ themeToggle?.addEventListener("click", () => {
   applyTheme(nextTheme);
 });
 
-const applyThemeAvailability = (themeAvailability) => {
+const applyThemeAvailability = (themeAvailability) => { return; // sign-in ignores customisation
   if (themeAvailability.error) console.error("Theme availability could not be loaded.", themeAvailability.error);
   if (themeAvailability.data?.value === "false") {
     applyTheme("light");
