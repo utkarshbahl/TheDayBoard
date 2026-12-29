@@ -526,11 +526,10 @@ html[data-theme="light"]{--sky-deep:color-mix(in srgb,var(--clean-sky) 62%,var(-
    no text overflow. Exceptions: inputs, buttons, message bubbles. */
 :root{--clean-pad-x:40px}
 html body:has(.home-page) .wrap,html body:has(.signin-page) .wrap{width:min(var(--clean-page-max),100%)!important;max-width:var(--clean-page-max)!important}
-html body:has(.home-page) main,html body:has(.signin-page) main :is(.panel,.card,.tile,.course-panel,.route-group,.menu-day-card,.dashboard-card,.service-card,.club-card,.placement-record,.notice-card,.game-card,.hub-card,.signin-bubble,.signin-card,.profile-card,.split-card,.people-card,.message-list-panel,.chat-panel,.jam-panel,.admin-card,.stat-card,.next-meal-card,.token-card){
+html body:has(.home-page) main,html body:has(.signin-page) main :is(.panel,.card,.tile,.course-panel,.route-group,.menu-day-card,.dashboard-card,.service-card,.club-card,.placement-record,.notice-card,.game-card,.hub-card,.profile-card,.split-card,.people-card,.message-list-panel,.chat-panel,.jam-panel,.admin-card,.stat-card,.next-meal-card,.token-card){
  background:none!important;background-color:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important}
 html body:has(.home-page) main,html body:has(.signin-page) main :is(.panel,.card,.tile,.course-panel,.route-group,.menu-day-card,.club-card,.placement-record,.notice-card,.game-card,.hub-card,.profile-card,.split-card,.people-card,.admin-card,.stat-card){
  border-top:var(--border-width) solid var(--clean-line)!important;padding-inline:0!important}
-html body .signin-bubble,html body .signin-card{border:0!important;background:none!important;padding-inline:0!important}
 html body:has(.home-page) main,html body:has(.signin-page) main :is(p,small,strong,span,li,td,th,h1,h2,h3){overflow-wrap:break-word}
 html body:has(.home-page) .games-hub{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))!important;gap:var(--space-5) var(--space-6)!important;width:100%!important}
 html body:has(.home-page) .hub-card{min-width:0!important;overflow:visible!important;white-space:normal!important}
@@ -627,7 +626,7 @@ html{scroll-behavior:auto!important}
 html body .utility-bar{display:none!important;justify-content:center!important;text-align:center}
 html body.utility-section .utility-bar{display:flex!important;justify-content:center!important}
 
-/* v911 utility subpages offset below both bars (design restored v914) */
+/* v911 utility subpages offset below both bars (design restored v915) */
 html body.utility-section main{padding-top:calc(var(--clean-topbar-h) + var(--clean-utilitybar-h) + var(--clean-why-gap))!important}
 @media(max-width:900px){html body.utility-section main{padding-top:var(--space-4)!important}}
 
@@ -639,7 +638,7 @@ html body:has(.home-page) main,html body:has(.signin-page) main :is(.people-side
 
 html body:has(.home-page) main,html body:has(.signin-page) main :is(.game-card,.hub-card,.club-card,.placement-record,.menu-day-card,.route-group){padding:var(--space-5)!important}
 
-/* v914 warm surfaces, clean pages only (v914) */
+/* v915 warm surfaces, clean pages only (v915) */
 html body:has(.home-page) main,html body:has(.signin-page) main :is(input,select,textarea){background:var(--clean-bg)!important;border:var(--border-width) solid var(--clean-line)!important;border-radius:var(--clean-radius-control)!important;box-shadow:none!important}
 html body:has(.home-page) main,html body:has(.signin-page) main :is(button,.btn,.chip,.pill,[class*="-chip"],[class*="-pill"],[class*="-tab"]){border-radius:var(--clean-radius-control)!important;box-shadow:none!important}
 html body:has(.home-page) main,html body:has(.signin-page) main table{border-collapse:collapse;width:100%}

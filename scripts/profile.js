@@ -1,7 +1,7 @@
 import { SITE_ORIGIN, TABLES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE } from "./config.js";
 import { loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix904";
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix904";
+import { signOutGoogle } from "./google-auth.js?v=20261226-fix904";
 import {
   clearCachedProfile,
   getInitials,
@@ -19,9 +19,6 @@ const CROP_STAGE_SIZE = PROFILE.cropStagePx;
 const EXPORT_AVATAR_SIZE = PROFILE.exportAvatarPx;
 
 const el = {
-  authGate: document.querySelector("#profileAuthGate"),
-  googleSignInBtn: document.querySelector("#profileGoogleSignIn"),
-  gateMessage: document.querySelector("#profileGateMessage"),
   studio: document.querySelector("#profileStudio"),
   kicker: document.querySelector("#profileKicker"),
   backLink: document.querySelector("#profileBackLink"),
@@ -477,12 +474,13 @@ async function uploadAvatarIfPending(userId) {
 async function loadProfileForSession(session) {
   currentSession = session;
   if (!session) {
-    el.authGate.hidden = false;
-    el.studio.hidden = true;
+    // No Create-profile state: signed out goes to sign-in. A stored
+    // auth token means session is still resolving — never redirect.
+    const hasToken = Object.keys(localStorage).some((k) => k.includes("auth-token"));
+    if (!hasToken) location.replace("/signin?return=/profile");
     return;
   }
 
-  el.authGate.hidden = true;
   el.studio.hidden = false;
   el.email.textContent = session.user.email || "Signed in";
 
@@ -712,17 +710,6 @@ async function handleSave(event) {
 
 wireCropperEvents();
 
-el.googleSignInBtn?.addEventListener("click", async () => {
-  el.googleSignInBtn.disabled = true;
-  el.gateMessage.textContent = "";
-  const returnQuery = safeReturnPath ? `?return=${encodeURIComponent(safeReturnPath)}` : "";
-  const { error } = await startGoogleOAuth(supabase, `${SITE_ORIGIN}/profile${returnQuery}`);
-  if (error) {
-    el.googleSignInBtn.disabled = false;
-    el.gateMessage.textContent = error.message || "Google sign-in could not be started.";
-  }
-});
-
 el.signOutBtn?.addEventListener("click", async () => {
   const { error } = await signOutGoogle(supabase);
   if (error) {
@@ -732,8 +719,7 @@ el.signOutBtn?.addEventListener("click", async () => {
   }
   clearCachedProfile();
   currentSession = null;
-  el.authGate.hidden = false;
-  el.studio.hidden = true;
+  location.replace("/signin");
 });
 
 el.avatarDropzone?.addEventListener("click", () => el.avatarFileInput?.click());
@@ -805,18 +791,19 @@ supabase.auth.onAuthStateChange((event, nextSession) => {
   else if (nextSession && (!currentSession || currentSession.user.id !== nextSession.user.id)) void loadProfileForSession(nextSession);
 });
 // Cached profile = signed in recently: paint studio, never flash Create gate
-try { const c = JSON.parse(localStorage.getItem("dayboard-user-profile-v1") || "null"); if (c?.id) { el.authGate.hidden = true; el.studio.hidden = false; } } catch {}
+try { const c = JSON.parse(localStorage.getItem("dayboard-user-profile-v1") || "null"); if (c?.id || Object.keys(localStorage).some((k) => k.includes("auth-token"))) el.studio.hidden = false; } catch {}
 let session = null;
 for (let i = 0; i < 3 && !session; i++) {
   try { session = (await supabase.auth.getSession()).data?.session ?? null; } catch {}
   if (!session && i < 2) await new Promise((r) => setTimeout(r, 400 * (i + 1)));
 }
-const { data: uploadSetting } = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileAvatarUploadsEnabled).maybeSingle();
-if (uploadSetting?.value === "false" && el.avatarDropzone) {
-  el.avatarDropzone.hidden = true;
-  const note = document.querySelector(".profile-section-note");
-  if (note) note.textContent = "Custom uploads disabled by admin · Use your Google photo or initials";
-}
+void supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileAvatarUploadsEnabled).maybeSingle().then(({ data: uploadSetting }) => {
+  if (uploadSetting?.value === "false" && el.avatarDropzone) {
+    el.avatarDropzone.hidden = true;
+    const note = document.querySelector(".profile-section-note");
+    if (note) note.textContent = "Custom uploads disabled by admin · Use your Google photo or initials";
+  }
+}).catch(() => {});
 let resolvedSession = session;
 if (!resolvedSession) { try { const r = await supabase.auth.refreshSession(); resolvedSession = r.data?.session ?? null; } catch {} }
 if (!resolvedSession) { try { const u = await supabase.auth.getUser(); if (u.data?.user) resolvedSession = { user: u.data.user }; } catch {} }
