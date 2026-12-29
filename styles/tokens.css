@@ -633,3 +633,8 @@ html body .listen-btn-primary,html body [data-join-btn],html body [data-live-joi
  background:var(--clean-sky)!important;color:var(--clean-ink)!important;border:var(--border-width) solid var(--clean-line)!important;
  border-radius:var(--clean-radius-control)!important;min-height:40px;padding:8px 18px;font-weight:700;box-shadow:none!important}
 html body .listen-btn{border-radius:var(--clean-radius-control)!important}
+
+/* v909 all animations off everywhere, instant */
+html body *,html body *::before,html body *::after{
+ animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html{scroll-behavior:auto!important}
