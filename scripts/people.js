@@ -1,8 +1,8 @@
 import { supabase } from "./supabase.js";
 import { TABLES, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { isSafeAvatarUrl } from "./profile-utils.js?v=20261226-fix875";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix875";
-import { fetchPresence, isPresenceOnline } from "./presence.js?v=20261226-fix875";
+import { isSafeAvatarUrl } from "./profile-utils.js?v=20261226-fix876";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix876";
+import { fetchPresence, isPresenceOnline } from "./presence.js?v=20261226-fix876";
 
 const form = document.querySelector("#peopleSearchForm");
 if (form) {
