@@ -638,3 +638,7 @@ html body .listen-btn{border-radius:var(--clean-radius-control)!important}
 html body *,html body *::before,html body *::after{
  animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html{scroll-behavior:auto!important}
+
+/* v910 utility bar root fix: centred, Utilities section only */
+html body .utility-bar{display:none!important;justify-content:center!important;text-align:center}
+html body.utility-section .utility-bar{display:flex!important;justify-content:center!important}
