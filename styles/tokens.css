@@ -587,3 +587,18 @@ html body .home-about{grid-column:1/-1;margin-top:calc(var(--clean-gap) * .8);pa
 html body .home-about h2{font-size:var(--text-xl);font-weight:700;letter-spacing:var(--page-title-tracking);margin:0 0 14px;color:var(--clean-text)}
 html body .home-about-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:var(--clean-row-gap)}
 html body .home-about p{margin:0;font-size:var(--clean-row);color:var(--clean-muted);line-height:var(--leading-1-6)}
+
+/* v906 utility bar centred, Utilities pages only; Utilities breathing room */
+html body .utility-bar{justify-content:center}
+@media(min-width:901px){
+ html body main{padding-top:calc(var(--clean-topbar-h) + var(--clean-why-gap))!important}
+ html body main:has(.utility-bar){padding-top:calc(var(--clean-topbar-h) + var(--clean-utilitybar-h) + var(--clean-why-gap))!important}
+ html body .home-page{row-gap:calc(var(--clean-gap) * .9)}
+}
+html body .home-heading{gap:var(--space-6)}
+html body .home-meta-line{gap:var(--space-5);margin-top:var(--space-7)}
+html body .live-now{margin-top:var(--space-8)}
+html body .live-now p{margin-bottom:var(--space-3)}
+html body .service-grid>.service-card{padding-block:calc(var(--clean-row-pad) * 1.15)!important;gap:calc(var(--clean-dot) * .8)!important}
+html body .home-about{margin-top:calc(var(--clean-gap) * 1.6);padding-top:calc(var(--clean-row-gap) * 1.6);padding-bottom:var(--space-8)}
+html body .home-about h2{margin-bottom:var(--space-6)}
