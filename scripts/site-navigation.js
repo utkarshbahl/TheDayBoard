@@ -1,6 +1,6 @@
-import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261226-fix883";
+import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261226-fix884";
 
-import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261226-fix883";
+import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261226-fix884";
 
 const pageFile = () => location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 const isAdmin = document.body.classList.contains("admin-page");
@@ -70,7 +70,7 @@ const createAdminShortcut = ({ path, label }, className) => {
 
 function installNavigationLinks() {
   const hiddenSections = new Set((document.documentElement.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
-  document.querySelectorAll(".nav-links, .campus-dropdown").forEach((nav) => {
+  document.querySelectorAll(".campus-dropdown").forEach((nav) => {
     let label = [...nav.children].find((child) => child.classList.contains("campus-dropdown-label"));
     if (nav.classList.contains("campus-dropdown")) {
       if (!label) {

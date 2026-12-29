@@ -1,6 +1,5 @@
 import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
-import { watchTables } from "./live-updates.js";
 import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE, LIVE } from "./config.js";
 
 const MESS_CACHE_KEY = STORAGE_KEYS.messMenuCache;
@@ -25,6 +24,8 @@ if (dashboard) {
   }
 
 
+  try { updateMeal(DEFAULT_MESS_MENU); } catch {}
+  try { renderBus(DEFAULT_BUS_SCHEDULE); } catch {}
   function formatTime(value) {
     const [hour, minute] = value.split(":").map(Number);
     return `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${hour >= 12 ? "PM" : "AM"}`;
@@ -381,7 +382,7 @@ if (dashboard) {
     void loadWeather();
   }, LIVE.homeTickMs);
 
-  void watchTables([TABLES.siteSettings], () => Promise.allSettled([loadMeal(), loadBus()]));
+  void import("./live-updates.js").then(({watchTables}) => watchTables([TABLES.siteSettings], () => Promise.allSettled([loadMeal(), loadBus()]))).catch(() => {});
   import("./supabase.js").then(({ supabase }) =>
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.homeDashboardEnabled).maybeSingle(),
   ).then(({ data }) => {

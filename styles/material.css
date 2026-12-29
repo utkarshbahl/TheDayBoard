@@ -2935,3 +2935,11 @@ html body::before,html body::after{display:none!important}
 
 /* v883 active nav light blue, colour only no shift */
 @media(min-width:901px){html body .dayboard-quick-nav a,html body .clean-topnav-item{font-weight:600;letter-spacing:0}html body .dayboard-quick-nav a[aria-current="page"],html body .clean-topnav-item[aria-current="page"]{color:var(--clean-sky)!important;font-weight:600}html[data-theme="light"] body .dayboard-quick-nav a[aria-current="page"]{color:var(--clean-accent-deep)!important}}
+/* v884 system default only, static top sections */
+html body .theme-toggle{display:none!important}
+@media(min-width:901px){
+ html body .dayboard-quick-nav{display:none!important}
+ html body .nav-links{display:flex!important;position:fixed;top:0;right:calc(var(--clean-edge) + var(--clean-gap) * 2);height:var(--clean-topbar-h);align-items:center;gap:var(--clean-row-gap);margin:0}
+ html body .nav-links a{color:var(--clean-muted);font-size:var(--clean-row);font-weight:600;text-transform:none;text-decoration:none}
+ html body .nav-links a:hover{color:var(--clean-text)}
+}
