@@ -661,7 +661,7 @@ html body :is(input,select,textarea):focus-visible{outline:none!important;border
 :root{--nav-inner-max:1280px;--nav-inner-pad:32px;--nav-inner-pad-mobile:20px;--nav-action-gap:14px;--nav-signout-pad:6px 2px}
 
 /* v931 laundry spec tokens */
-:root{--laundry-bg:var(--clean-bg);--laundry-card:var(--clean-bg);--laundry-border:var(--clean-line);--laundry-text:var(--clean-text);--laundry-secondary:var(--clean-muted);--laundry-accent:#8FAFD1;--laundry-green:#8FB5A0;--laundry-title:40px;--laundry-number:128px;--laundry-number-mobile:96px;--laundry-radius:16px;--laundry-card-pad:32px;--laundry-card-pad-mobile:20px;--laundry-gap:16px;--laundry-btn-h:44px;--laundry-dot:8px}
+:root{--laundry-bg:var(--clean-bg);--laundry-card:var(--clean-bg);--laundry-border:var(--clean-line);--laundry-text:var(--clean-text);--laundry-secondary:var(--clean-muted);--laundry-accent:#8FAFD1;--laundry-green:#8FB5A0;--laundry-title:40px;--laundry-number:128px;--laundry-number-mobile:96px;--laundry-radius:16px;--laundry-card-pad:32px;--laundry-card-pad-mobile:20px;--laundry-gap:10px;--laundry-btn-h:44px;--laundry-dot:8px}
 
 /* v932 central control radius: no pill buttons anywhere */
 html body :is(button,.btn,.chip,.pill,[class*="-btn"],[class*="-chip"],[class*="-pill"],[class*="-tab"],input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea):not([class*="toggle"]):not(.fab){border-radius:var(--clean-radius-control)!important}
@@ -691,3 +691,6 @@ html body{min-height:100dvh;display:flex;flex-direction:column;margin:0}
 html body>main{flex:1 0 auto;width:100%}
 html body>footer.site-footer-update{margin-top:auto;width:100%!important;max-width:none!important;box-sizing:border-box;padding-inline:max(var(--home-pad),calc((100% - var(--home-max))/2 + var(--home-pad)))!important;background:var(--clean-bg)!important}
 @media(max-width:767px){html body>footer.site-footer-update{padding-inline:var(--home-pad-mobile)!important}}
+
+/* v940 mess tokens (alias laundry/clean, black & white) */
+:root{--mess-bg:var(--clean-bg);--mess-card:var(--clean-bg);--mess-border:var(--clean-line);--mess-text:var(--clean-text);--mess-secondary:var(--clean-muted);--mess-title:40px;--mess-radius:16px;--mess-card-pad:24px;--mess-card-pad-mobile:20px;--mess-gap:10px;--mess-btn-h:44px}
