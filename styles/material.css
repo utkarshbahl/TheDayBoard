@@ -730,7 +730,7 @@ footer,
 .bus-live-count { border: var(--border-width) solid var(--glass-border-subtle); border-radius: var(--radius-pill); padding:var(--space-2) var(--space-3); font-size: var(--text-13); color: var(--muted); white-space: nowrap; }
 .bus-live-controls { display: flex; gap:var(--space-3); flex-wrap: wrap; align-items: end; margin-top:var(--space-4); }
 .bus-live-route { display: grid; gap:var(--space-1); font-size: var(--text-13); color: var(--muted); flex: 1 1 var(--size-220); }
-.bus-live-route select { min-height: var(--size-44); border-radius: var(--radius-pill); border: var(--border-width) solid var(--glass-border-subtle); background: var(--glass-fill); color: var(--ink); padding:0 var(--space-4); font-size: var(--text-16); backdrop-filter: var(--glass-blur-sm); -webkit-backdrop-filter: var(--glass-blur-sm); }
+.bus-live-route select { min-height: var(--size-44); border-radius: var(--radius-pill); border: var(--border-width) solid var(--glass-border-subtle); background: var(--glass-fill); color: var(--ink); padding:0 var(--space-4); font-size: var(--text-input); backdrop-filter: var(--glass-blur-sm); -webkit-backdrop-filter: var(--glass-blur-sm); }
 .bus-live-share { min-height: var(--size-44); border-radius: var(--radius-pill); border: var(--border-width) solid var(--ok-border); background: var(--ok-bg); color: var(--ok); padding:0 var(--space-5); font-weight: var(--weight-bold); cursor: pointer; }
 .bus-live-share.is-sharing { border-color: var(--danger-border); background: var(--danger-bg); color: var(--red); }
 .bus-live-share:disabled { opacity: var(--opacity-50); cursor: default; }
@@ -819,7 +819,7 @@ footer,
   width: 100%;
   margin-top:calc(var(--size-7) * var(--spacing-scale));
   padding:calc(var(--size-13) * var(--spacing-scale)) calc(var(--size-14) * var(--spacing-scale));
-  font-size: var(--text-lg);
+  font-size: var(--text-input);
 }
 .desk-card button:not(#signOut) {
   width: 100%;
@@ -847,7 +847,7 @@ footer,
   border: var(--border-width-2) solid var(--line);
   border-radius:var(--radius-md);
   padding:var(--space-3) var(--space-4);
-  font: var(--weight-bold) var(--text-72)/var(--leading-1) var(--font-mono);
+  font: var(--weight-semibold) var(--text-72)/var(--leading-1) var(--font-mono);
   letter-spacing: var(--tracking-n5);
   color: var(--ink);
 }
@@ -905,7 +905,7 @@ footer,
   min-width: var(--size-140);
   min-height: var(--size-40);
   padding:var(--space-2) var(--space-3);
-  font: var(--weight-semibold) var(--text-14) var(--font-mono);
+  font: var(--weight-semibold) var(--text-input) var(--font-mono);
 }
 .laundry-watcher-save,
 .laundry-watcher-clear {
@@ -971,7 +971,7 @@ footer,
   background: var(--brand-clear) !important;
   box-shadow: none !important;
   color: var(--ink);
-  font: var(--weight-medium) var(--text-14) var(--font-sans);
+  font: var(--weight-medium) var(--text-input) var(--font-sans);
   outline: none !important;
 }
 .cmdk-close {
@@ -1147,7 +1147,7 @@ html[data-theme="dusk"] .admin-page .settings-toggle-card > .toggle-button[data-
   background: var(--glass-fill);
   color: var(--ink);
   box-shadow: var(--glass-highlight);
-  font: var(--weight-bold) var(--text-13)/var(--leading-1-2) var(--font-sans);
+  font: var(--weight-semibold) var(--text-13)/var(--leading-1-2) var(--font-sans);
   white-space: normal;
 }
 .admin-page .admin-primary-btn,
@@ -1393,7 +1393,7 @@ body select{min-height:var(--size-44)}
 body button:disabled,body input:disabled,body select:disabled,body textarea:disabled{opacity:var(--opacity-55);cursor:not-allowed}
 @media(max-width:700px){
   body input:not([type=checkbox]):not([type=radio]):not([type=file]),
-  body select,body textarea{font-size:var(--text-16)}
+  body select,body textarea{font-size:var(--text-input)}
 }
 
 /* Phase 5 spacing, safe areas, wrapping */
@@ -2144,7 +2144,7 @@ html body .hub-card:hover,html body .hub-card:focus-visible{box-shadow:var(--gla
 .call-invite-panel{display:grid;width:var(--call-invite-width);gap:var(--space-3);text-align:left}
 .call-invite-panel h3{margin:0;color:var(--ink);font-size:var(--text-md);text-align:center}
 .call-invite-search{display:flex;gap:var(--space-2)}
-.call-invite-search input{min-width:0;flex:1;min-height:var(--size-44);padding:0 var(--space-3);border:var(--border-width) solid var(--line);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font:var(--weight-bold) var(--text-sm) var(--font-sans)}
+.call-invite-search input{min-width:0;flex:1;min-height:var(--size-44);padding:0 var(--space-3);border:var(--border-width) solid var(--line);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font:var(--weight-semibold) var(--text-sm) var(--font-sans)}
 .call-invite-search button,.call-invite-actions button{min-height:var(--size-44);padding:0 var(--space-4);border:var(--border-width) solid var(--line);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font:var(--weight-bold) var(--text-xs) var(--font-sans);cursor:pointer}
 .call-invite-list{display:grid;gap:var(--space-2);max-height:var(--call-invite-list-max-height);overflow-y:auto;padding-right:var(--space-1)}
 .call-invite-person{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-3);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-md);background:var(--glass-fill);color:var(--ink);cursor:pointer}
@@ -2385,7 +2385,7 @@ html[data-motion="off"] .tr-odo-digit,html[data-motion="off"] .dayboard-message-
   body .wrap{padding-left:var(--mobile-gutter);padding-right:var(--mobile-gutter)}
   main,section,article,aside,header,footer,form,fieldset{min-width:0}
   img,video,canvas,iframe{max-width:100%;height:auto}
-  input,select,textarea{max-width:100%;font-size:max(var(--text-input),1em)}
+  input,select,textarea{max-width:100%;font-size:var(--text-input)}
   button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   main h1,main h2,main h3{overflow-wrap:break-word}
   pre{overflow-x:auto;max-width:100%}
@@ -2749,10 +2749,16 @@ html body .campus-dropdown .campus-link-arrow{flex:none}
    compact, LinkedIn concentric not oversized circle. */
 html body footer.site-footer-update .footer-linkedin{border-radius:var(--radius-inner)}
 
-/* Inputs never below the central input size: iOS zooms the page on focus otherwise.
-   Central floor beats per-page class sizes. */
+/* One central input type token, tied to the type scale + text-size
+   customisation. Per-page class sizes still win; no blanket floor.
+   iOS only: minimum floor, otherwise Safari zooms the page on focus. */
 html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
-html body select,html body textarea{font-size:max(var(--text-input),var(--size-16))!important}
+html body select,html body textarea{font-size:var(--text-input);font-weight:var(--weight-medium)}
+html body button{font-size:var(--text-sm);font-weight:var(--weight-semibold)}
+html body input::placeholder,html body textarea::placeholder{font-size:1em;font-weight:var(--weight-medium)}
+@supports (-webkit-touch-callout:none){@media(pointer:coarse){
+html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html body select,html body textarea{font-size:max(var(--text-input),var(--text-input-ios))!important}}}
 /* Small labels are plain text, not pills/bubbles (settled rule). */
 html body .signin-badge,html body .listen-member,html body .profile-id-tag,
 html body .profile-sync-pill,html body .username-status-badge,html body .suggestion-chip,
@@ -2760,3 +2766,17 @@ html body .admin-username-pill,html body .admin-status-pill,html body .health-pi
 html body .admin-role-pill,html body .weather-bubble{
   background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
   padding-inline:0;font-weight:700}
+
+/* v857: no square glass boxes. Nested headers/tables inside rounded
+   panels use the concentric inner radius, never square outlines. */
+html body .course-panel .course-panel-heading,
+html body .menu-day-card .menu-day-header,
+html body .route-group .route-group-header,
+html body .curriculum-compare-side>header{border-radius:var(--radius-inner)}
+html body .table-wrap,html body .menu-wrap,
+html body .curriculum-compare-side,html body .grade-tracker-table-wrap,
+html body .course-table-wrap{border-radius:var(--radius);overflow-x:auto;overflow-y:hidden}
+html body main table thead th:first-child{border-top-left-radius:var(--radius-inner)}
+html body main table thead th:last-child{border-top-right-radius:var(--radius-inner)}
+html body main table tbody tr:last-child td:first-child{border-bottom-left-radius:var(--radius-inner)}
+html body main table tbody tr:last-child td:last-child{border-bottom-right-radius:var(--radius-inner)}

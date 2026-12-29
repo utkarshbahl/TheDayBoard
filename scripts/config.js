@@ -1162,7 +1162,7 @@ export const CODING = {
       intro: "Unsolved problems first, easiest to hardest. Solved ones are hidden unless you show them.",
       search: "Search name or code", rating: "Rating", allRatings: "All ratings",
       tag: "Tag", allTags: "All tags", sort: "Sort",
-      sortRatingAsc: "Rating: low to high", sortRatingDesc: "Rating: high to low",
+      sortRatingAsc: "Rating: low-high", sortRatingDesc: "Rating: high-low",
       sortSolved: "Most solved", sortName: "Name",
       showSolved: "Show solved", perPage: "Show", solved: "Solved", unsolved: "Unsolved",
       loading: "Loading problems…", loadMore: "Load more",

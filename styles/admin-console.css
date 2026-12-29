@@ -62,7 +62,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   border-radius:var(--radius-sm);
   background: var(--glass-fill);
   color: var(--ink);
-  font: var(--text-14) var(--font-sans);
+  font: var(--text-input) var(--font-sans);
 }
 
 .admin-message {
@@ -201,7 +201,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   border-radius:var(--radius-pill);
   background: var(--glass-fill);
   color: var(--ink);
-  font: var(--weight-bold) var(--text-12) var(--font-sans);
+  font: var(--weight-semibold) var(--text-12) var(--font-sans);
   cursor: pointer;
   white-space: nowrap;
   box-shadow: var(--glass-highlight);
@@ -701,7 +701,7 @@ html[data-theme-enabled="false"] .admin-page .nav-actions {
   border-radius:var(--radius-sm);
   background: var(--glass-fill);
   color: var(--ink);
-  font: var(--text-14) var(--font-sans);
+  font: var(--text-input) var(--font-sans);
 }
 
 /* Visibility & Page Notices */

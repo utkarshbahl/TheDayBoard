@@ -417,7 +417,7 @@
 
 .profile-field input[type="text"] {
   padding:var(--space-3) calc(var(--size-14) * var(--spacing-scale));
-  font: var(--weight-medium) var(--text-14) var(--font-sans);
+  font: var(--weight-medium) var(--text-input) var(--font-sans);
 }
 
 .username-input-wrap {

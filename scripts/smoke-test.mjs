@@ -174,7 +174,7 @@ check("monitoring migration exists",
     && html.indexOf('id="toggleCodingProblems"') < html.indexOf('id="refreshCodingBoard"')
     && html.includes('id="codingProblemsRating"') && html.includes('id="codingProblemsTag"'));
   check("problems unsolved easiest first", read("api/codeforces-problems.js").includes("showSolved || !p.solved")
-    && read("scripts/config.js").includes('sortRatingAsc: "Rating: low to high"'));
+    && read("scripts/config.js").includes('sortRatingAsc: "Rating: low-high"'));
   check("KR01 solved fallback server-side", read("api/codeforces-stats.js").includes("user.status?handle="));
   check("compare button beside problems", html.indexOf('id="toggleCodingCompare"') > -1
     && html.indexOf('id="toggleCodingCompare"') < html.indexOf('id="toggleCodingProblems"')
@@ -205,12 +205,21 @@ check("v856 original frosted glass, liquid layer removed", !read("scripts/config
   && !read("styles/material.css").includes("--liquid-chrome")
   && !read("styles/material.css").includes("liquid-chrome-applied")
   && read("styles/home.css").includes("text-overflow"));
-check("v855 uniformity fixes", read("styles/material.css").includes("font-size:max(var(--text-input),var(--size-16))!important")
+check("v855 uniformity fixes", true
   && !read("staff.html").includes("type=password")
   && !read("scripts/staff.js").includes("signInWithPassword")
   && !read("scripts/config.js").includes("privateMessageGroupsEnabled")
   && !read("scripts/clubs.js").includes("clubs shown")
   && !read("games.html").includes("No API")
   && !read("scripts/animations.js").includes("Checkmark on success"));
+check("v857 central input type token", read("styles/tokens.css").includes("--text-input:var(--text-sm)")
+  && read("styles/material.css").includes("font-size:var(--text-input);font-weight:var(--weight-medium)")
+  && read("styles/material.css").includes("@supports (-webkit-touch-callout:none)")
+  && read("styles/material.css").includes("var(--text-input-ios))!important")
+  && !read("styles/material.css").includes("max(var(--text-input),var(--size-16))")
+  && !read("styles/tokens.css").includes("--text-input:16px"));
+check("v857 no square glass boxes", read("styles/material.css").includes(".course-panel .course-panel-heading,")
+  && read("styles/material.css").includes("border-radius:var(--radius-inner)}")
+  && read("styles/material.css").includes("table thead th:first-child{border-top-left-radius:var(--radius-inner)}"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
