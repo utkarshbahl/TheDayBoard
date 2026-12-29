@@ -72,3 +72,20 @@ html body main .laundry-page .laundry-watcher-form input{font-size:18px!importan
  .laundry-page .pickup-note{margin-top:8px}
  .laundry-share-row{margin-top:10px}
 }
+
+/* v938 slimmer boxes, footer visible, fit viewport no scroll desktop */
+@media(min-width:768px){
+ html body:has(.laundry-page){display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+ html body:has(.laundry-page)>main{flex:1;min-height:0;height:auto}
+ html body:has(.laundry-page)>footer{display:flex!important;flex:none}
+ html body main .laundry-page.wrap{padding:14px var(--home-pad) 14px!important}
+ .laundry-head h1{font-size:34px!important}
+ .laundry-live{margin:2px 0 10px}
+ .laundry-grid{flex:none;align-items:stretch}
+ html body main .laundry-page .token-card,html body main .laundry-page .laundry-watcher-card{padding:18px 22px!important;height:auto}
+ .laundry-page #readyNumber{font-size:min(104px,17dvh)}
+ .laundry-page .token-card h2,.laundry-page .laundry-watcher-card h2{margin-bottom:8px}
+ .laundry-page .pickup-note{margin-top:8px}
+ .laundry-share-row{margin-top:10px}
+ .laundry-watcher-note{margin-top:6px}
+}
