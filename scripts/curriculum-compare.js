@@ -1,5 +1,5 @@
 import { STORAGE_KEYS } from "./config.js";
-import { curriculumOrder } from "./curriculum-data.js?v=20261226-fix925";
+import { curriculumOrder } from "./curriculum-data.js?v=20261226-fix926";
 import { loadCurriculum } from "./curriculum-runtime.js";
 import { escapeHtml } from "./helpers.js";
 

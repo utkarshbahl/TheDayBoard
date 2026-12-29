@@ -678,3 +678,4 @@ html:not([data-theme="dusk"]) body .theme-toggle .theme-icon-moon{display:block}
 
 /* v925 full bleed wrapper */
 html body>main{border:0!important;border-radius:0!important;background:var(--clean-bg)!important;box-shadow:none!important}
+html body .theme-toggle{color:var(--clean-text)!important;opacity:1!important}
