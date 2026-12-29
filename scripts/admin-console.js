@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix859";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-fix859";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix859";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix860";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-fix860";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix860";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261226-fix859";
+} from "./site-sections.js?v=20261226-fix860";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261226-fix859";
-import "./brand.js?v=20261226-fix859";
-import "./ui-polish.js?v=20261226-fix859";
-import "./traffic.js?v=20261226-fix859";
+} from "./profile-utils.js?v=20261226-fix860";
+import "./brand.js?v=20261226-fix860";
+import "./ui-polish.js?v=20261226-fix860";
+import "./traffic.js?v=20261226-fix860";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix859";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix859";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix859";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix860";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix860";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix860";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -466,6 +466,7 @@ const FEATURE_PANELS = [
   { id: "coding", label: "Coding leaderboard", blurb: "Campus Codeforces and LeetCode board.", toggles: [
     [SITE_SETTING_KEYS.codingCompareEnabled, CODING.compare.labels.adminTitle, CODING.compare.labels.adminDetail],
     [SITE_SETTING_KEYS.codingProblemsEnabled, CODING.problems.labels.adminTitle, CODING.problems.labels.adminDetail],
+    [SITE_SETTING_KEYS.codingUserDropdownEnabled, CODING.dropdown.labels.adminTitle, CODING.dropdown.labels.adminDetail],
   ]},
 ];
 
@@ -584,13 +585,15 @@ async function loadFeaturePanel(id) {
     }
     if (id === "coding") {
       const host = byId("codingCompareStats");
-      const [stats, problemStats] = await Promise.all([
+      const [stats, problemStats, dropdownStats] = await Promise.all([
         supabase.rpc(RPCS.adminCodingCompareStats),
         supabase.rpc(RPCS.adminCodingProblemsStats),
+        supabase.rpc(RPCS.adminCodingUserDropdownStats),
       ]);
       if (host) host.innerHTML =
         (stats.error || !stats.data ? "" : statCards(CODING.compare.adminStats.map(([key, label]) => [label, stats.data[key] ?? 0])))
-        + (problemStats.error || !problemStats.data ? "" : statCards(CODING.problems.adminStats.map(([key, label]) => [label, problemStats.data[key] ?? 0])));
+        + (problemStats.error || !problemStats.data ? "" : statCards(CODING.problems.adminStats.map(([key, label]) => [label, problemStats.data[key] ?? 0])))
+        + (dropdownStats.error || !dropdownStats.data ? "" : statCards(CODING.dropdown.adminStats.map(([key, label]) => [label, dropdownStats.data[key] ?? 0])));
     }
   } catch (error) {
     if (message) message.textContent = error.message;

@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { CODING, EXTERNAL_URLS, RPCS, STORAGE_KEYS, TABLES, SITE_SETTING_KEYS, TIMEOUTS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix859";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix859";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix860";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix860";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
@@ -10,6 +10,9 @@ let compareEnabled = true;
 let lastScores = new Map();
 let lastCampus = new Map();
 let compareCountedKey = "";
+let dropdownEnabled = true;
+const dropdownCache = new Map();
+const dropdownLabels = CODING.dropdown.labels;
 const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const format = (value) => value == null || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString();
 
@@ -31,19 +34,102 @@ async function loadProfilesNow(force = false) {
     rows.innerHTML = '<tr><td colspan="7">No coding profiles yet.</td></tr>';
     return;
   }
-  rows.innerHTML = profiles.map((p) => `<tr data-user="${escapeHTML(p.user_id)}"><td>—</td><td class="coding-student"><span class="coding-student-copy${p.username ? " has-username" : ""}"><span class="coding-rank" aria-label="Rank pending">—</span><strong>${escapeHTML(p.display_name || (p.username ? `@${p.username}` : "Student"))}</strong>${p.display_name && p.username ? `<small>@${escapeHTML(p.username)}</small>` : ""}</span><button class="coding-detail-toggle" type="button" aria-expanded="false" aria-label="Show coding details for ${escapeHTML(p.display_name || p.username || "student")}">Details</button></td><td class="campus-rating">\u2014</td><td>${p.codeforces_handle ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.codeforcesProfile}${encodeURIComponent(p.codeforces_handle)}">${escapeHTML(p.codeforces_handle)}</a>` : "—"}${p.codeforces_handle ? '<small class="cf-rating">—</small>' : ""}</td><td class="cf-solved">—</td><td>${p.leetcode_username ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.leetcodeProfile}${encodeURIComponent(p.leetcode_username)}/">${escapeHTML(p.leetcode_username)}</a>` : "—"}${p.leetcode_username ? '<small class="lc-rating">—</small>' : ""}</td><td class="lc-solved">—</td></tr>`).join("");
+  rows.innerHTML = profiles.map((p) => `<tr data-user="${escapeHTML(p.user_id)}"><td>—</td><td class="coding-student"><span class="coding-student-copy${p.username ? " has-username" : ""}"><span class="coding-rank" aria-label="Rank pending">—</span><strong>${escapeHTML(p.display_name || (p.username ? `@${p.username}` : "Student"))}</strong>${p.display_name && p.username ? `<small>@${escapeHTML(p.username)}</small>` : ""}</span><button class="coding-detail-toggle" type="button" aria-expanded="false" aria-label="Show coding details for ${escapeHTML(p.display_name || p.username || "student")}">${dropdownLabels.details}</button></td><td class="campus-rating">\u2014</td><td>${p.codeforces_handle ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.codeforcesProfile}${encodeURIComponent(p.codeforces_handle)}">${escapeHTML(p.codeforces_handle)}</a>` : "—"}${p.codeforces_handle ? '<small class="cf-rating">—</small>' : ""}</td><td class="cf-solved">—</td><td>${p.leetcode_username ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.leetcodeProfile}${encodeURIComponent(p.leetcode_username)}/">${escapeHTML(p.leetcode_username)}</a>` : "—"}${p.leetcode_username ? '<small class="lc-rating">—</small>' : ""}</td><td class="lc-solved">—</td></tr><tr class="coding-detail-row" data-detail-for="${escapeHTML(p.user_id)}" hidden><td colspan="7"><div class="coding-dropdown" role="region" aria-label="Codeforces info"></div></td></tr>`).join("");
   renderCompareOptions();
   boardStatus.textContent = CODING.labels.updating;
   void loadStats(profiles, force);
 }
 
+const detailRowFor = (person) => rows.querySelector(`[data-detail-for="${CSS.escape(person.user_id)}"]`);
+const dateText = (seconds) => seconds ? new Date(seconds * 1000).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
+const dateTimeText = (seconds) => seconds ? new Date(seconds * 1000).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+function dropdownRows(pairs) {
+  return pairs.filter(([, value]) => value !== "" && value != null)
+    .map(([label, value]) => `<div class="coding-dropdown-row"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`).join("");
+}
+function submissionLine(item) {
+  const code = item.contestId && item.index ? `${item.contestId}${item.index} ` : "";
+  const meta = [item.verdict, item.rating ? format(item.rating) : "", item.language, dateTimeText(item.at)].filter(Boolean).join(" · ");
+  return `<div class="coding-dropdown-row"><span>${escapeHTML(code + item.name)}</span><strong>${escapeHTML(meta)}</strong></div>`;
+}
+function renderDropdown(person, data, shown) {
+  const host = detailRowFor(person)?.querySelector(".coding-dropdown");
+  if (!host) return;
+  const u = data.user;
+  const name = [u.firstName, u.lastName].filter(Boolean).join(" ");
+  const place = [u.city, u.country].filter(Boolean).join(", ");
+  const head = `<div class="coding-dropdown-head">${u.avatar ? `<img src="${escapeHTML(u.avatar)}" alt="" loading="lazy">` : ""}<div><strong>${escapeHTML(u.handle)}</strong>${name ? `<small>${escapeHTML(name)}</small>` : ""}</div><a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.codeforcesProfile}${encodeURIComponent(u.handle)}">${escapeHTML(dropdownLabels.profile)}</a></div>`;
+  const profile = dropdownRows([
+    [dropdownLabels.rank, u.rank], [dropdownLabels.rating, u.rating == null ? "" : format(u.rating)],
+    [dropdownLabels.maxRank, u.maxRank], [dropdownLabels.maxRating, u.maxRating == null ? "" : format(u.maxRating)],
+    [dropdownLabels.contribution, u.contribution == null ? "" : format(u.contribution)],
+    [dropdownLabels.friends, u.friendOfCount == null ? "" : format(u.friendOfCount)],
+    [dropdownLabels.registered, dateText(u.registeredAt)],
+    [dropdownLabels.lastOnline, dateTimeText(u.lastOnlineAt)],
+    [dropdownLabels.organisation, u.organization], [dropdownLabels.place, place],
+  ]);
+  const stats = dropdownRows([
+    [dropdownLabels.solved, format(data.solved)],
+    [dropdownLabels.submissions, format(data.submissionsTotal)],
+    [dropdownLabels.accepted, format(data.accepted)],
+    [dropdownLabels.acceptance, data.acceptance == null ? "" : `${data.acceptance}%`],
+    [dropdownLabels.lastSubmission, data.lastSubmission ? `${data.lastSubmission.name} · ${data.lastSubmission.verdict} · ${dateTimeText(data.lastSubmission.at)}` : ""],
+    [dropdownLabels.contests, format(data.contests)],
+    [dropdownLabels.bestPlace, data.bestPlace == null ? "" : format(data.bestPlace)],
+    [dropdownLabels.worstPlace, data.worstPlace == null ? "" : format(data.worstPlace)],
+    [dropdownLabels.biggestGain, data.biggestGain == null ? "" : `+${format(data.biggestGain)}`],
+    [dropdownLabels.biggestDrop, data.biggestDrop == null ? "" : format(data.biggestDrop)],
+  ]);
+  const byRating = data.byRating.length ? `<h3>${escapeHTML(dropdownLabels.byRating)}</h3>` + dropdownRows(
+    data.byRating.map((entry) => [entry.band === "unrated" ? dropdownLabels.unrated : `${entry.band}+`, format(entry.count)])) : "";
+  const topTags = data.topTags.length ? `<h3>${escapeHTML(dropdownLabels.topTags)}</h3><p class="coding-dropdown-tags">${data.topTags.map((entry) => `${escapeHTML(entry.tag)} ${format(entry.count)}`).join(" · ")}</p>` : "";
+  const recent = data.submissions.length ? `<h3>${escapeHTML(dropdownLabels.recent)}</h3>`
+    + data.submissions.slice(0, shown).map(submissionLine).join("")
+    + `<p class="coding-dropdown-note">${escapeHTML(dropdownLabels.showing)} ${format(Math.min(shown, data.submissionsTotal))} ${escapeHTML(dropdownLabels.of)} ${format(data.submissionsTotal)}</p>`
+    + (shown < data.submissionsTotal ? `<button type="button" class="coding-dropdown-more">${escapeHTML(dropdownLabels.loadMore)}</button>` : "") : "";
+  const history = data.ratingHistory.length ? `<h3>${escapeHTML(dropdownLabels.ratingHistory)}</h3>`
+    + data.ratingHistory.map((entry) => `<div class="coding-dropdown-row"><span>${escapeHTML(entry.contestName)} · ${escapeHTML(dateText(entry.at))}</span><strong>#${format(entry.rank)} · ${format(entry.oldRating)} to ${format(entry.newRating)}</strong></div>`).join("") : "";
+  host.innerHTML = head + profile + stats
+    + `<p class="coding-dropdown-note">${escapeHTML(dropdownLabels.solvedNote)}</p>`
+    + byRating + topTags + recent + history;
+  host.querySelector(".coding-dropdown-more")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget; button.disabled = true;
+    try {
+      const next = await fetchJSON(`${EXTERNAL_URLS.codeforcesStatsApi}?handle=${encodeURIComponent(person.codeforces_handle)}&detail=1&subOffset=${shown}&subLimit=${CODING.dropdown.pageSize}`);
+      data.submissions.push(...next.submissions);
+      renderDropdown(person, data, shown + CODING.dropdown.pageSize);
+    } catch { button.disabled = false; }
+  });
+}
+async function openDropdown(person) {
+  const host = detailRowFor(person)?.querySelector(".coding-dropdown");
+  if (!host) return;
+  if (!person.codeforces_handle) { host.textContent = dropdownLabels.noHandle; return; }
+  const cached = dropdownCache.get(person.user_id);
+  if (cached) { renderDropdown(person, cached, CODING.dropdown.pageSize); return; }
+  host.textContent = dropdownLabels.loading;
+  void supabase.rpc(RPCS.recordCodingUserDropdown).then(() => {}, () => {});
+  try {
+    const data = await fetchJSON(`${EXTERNAL_URLS.codeforcesStatsApi}?handle=${encodeURIComponent(person.codeforces_handle)}&detail=1&subLimit=${CODING.dropdown.pageSize}`);
+    dropdownCache.set(person.user_id, data);
+    renderDropdown(person, data, CODING.dropdown.pageSize);
+  } catch { host.textContent = dropdownLabels.failed; }
+}
 rows.addEventListener("click", (event) => {
+  if (!dropdownEnabled) return;
   const toggle = event.target.closest(".coding-detail-toggle");
-  if (!toggle) return;
-  const row = toggle.closest("tr[data-user]");
-  const expanded = row.classList.toggle("coding-expanded");
-  toggle.setAttribute("aria-expanded", String(expanded));
-  toggle.textContent = expanded ? "Hide" : "Details";
+  const row = event.target.closest("tr[data-user]");
+  if (!row || (!toggle && event.target.closest("a,button"))) return;
+  const person = profiles.find((entry) => entry.user_id === row.dataset.user);
+  if (!person) return;
+  const detail = detailRowFor(person);
+  const expanded = detail.hidden;
+  detail.hidden = !expanded;
+  row.classList.toggle("coding-expanded", expanded);
+  const button = row.querySelector(".coding-detail-toggle");
+  button?.setAttribute("aria-expanded", String(expanded));
+  if (button) button.textContent = expanded ? dropdownLabels.hide : dropdownLabels.details;
+  if (expanded) void openDropdown(person);
 });
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -217,6 +303,8 @@ function rankPeople(people, scores) {
     const inlineRank = row.querySelector(".coding-rank");
     if (inlineRank) { inlineRank.textContent = rankLabel; inlineRank.setAttribute("aria-label", `Rank ${rank}`); }
     rows.append(row);
+    const detail = detailRowFor(entry.person);
+    if (detail) rows.append(detail);
     lastCampus.set(entry.person.user_id, entry.score);
     row.querySelector(".campus-rating").innerHTML = entry.score == null
       ? "Unranked"
@@ -556,6 +644,13 @@ function initProblems() {
   });
 }
 initProblems();
+void supabase.from(TABLES.siteSettings).select("value")
+  .eq("key", SITE_SETTING_KEYS.codingUserDropdownEnabled).maybeSingle()
+  .then(({ data }) => {
+    dropdownEnabled = data?.value !== "false";
+    document.querySelectorAll(".coding-detail-toggle").forEach((el) => { el.hidden = !dropdownEnabled; });
+    if (!dropdownEnabled) document.querySelectorAll(".coding-detail-row").forEach((el) => { el.hidden = true; });
+  }).catch(() => {});
 void supabase.from(TABLES.siteSettings).select("value")
   .eq("key", SITE_SETTING_KEYS.codingProblemsEnabled).maybeSingle()
   .then(({ data }) => {

@@ -229,5 +229,11 @@ check("v859 elegant polish, generic copy removed", read("styles/material.css").i
   && !read("index.html").includes("Everything on campus, right now")
   && !read("games.html").includes("perfectly good break")
   && !read("scripts/site-sections.js").includes("discover public live rooms"));
+check("v860 coding user dropdown all CF API info", read("scripts/config.js").includes("codingUserDropdownEnabled")
+  && read("api/codeforces-stats.js").includes("checkHistoricHandles=true")
+  && read("api/codeforces-stats.js").includes("user.rating")
+  && read("scripts/coding-leaderboard.js").includes("coding-detail-row")
+  && read("scripts/coding-leaderboard.js").includes("recordCodingUserDropdown")
+  && read("styles/coding-leaderboard.css").includes("v860 user dropdown"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);

@@ -160,6 +160,8 @@ export const RPCS = {
   adminCodingCompareStats: "admin_coding_compare_stats",
   recordCodingProblems: "record_coding_problems",
   adminCodingProblemsStats: "admin_coding_problems_stats",
+  recordCodingUserDropdown: "record_coding_user_dropdown",
+  adminCodingUserDropdownStats: "admin_coding_user_dropdown_stats",
   recordClientError: "record_client_error",
   adminClientErrors: "admin_client_errors",
 };
@@ -350,6 +352,7 @@ export const SITE_SETTING_KEYS = {
   jamInChatEnabled: "jam_in_chat_enabled",
   codingCompareEnabled: "coding_compare_enabled",
   codingProblemsEnabled: "coding_problems_enabled",
+  codingUserDropdownEnabled: "coding_user_dropdown_enabled",
   gamesStreaksEnabled: "games_streaks_enabled",
   splitGroupsEnabled: "split_groups_enabled",
   gamesPersonalBestsEnabled: "games_personal_bests_enabled",
@@ -1181,6 +1184,36 @@ export const CODING = {
     adminStats: [
       ["problemsTotal", "Problem browser opens"],
       ["problemsToday", "Problem browser opens today"],
+    ],
+  },
+  // User dropdown: every public Codeforces API field for one
+  // person, fetched live only when their row is opened.
+  dropdown: {
+    pageSize: 10,
+    labels: {
+      details: "Details", hide: "Hide", loading: "Loading Codeforces info…",
+      failed: "Could not load Codeforces info. Try again in a minute.",
+      noHandle: "No Codeforces handle connected.",
+      solvedNote: "Distinct problems with an accepted verdict, from the Codeforces API. Codeforces does not publish its exact profile total through the API.",
+      profile: "Codeforces profile", rank: "Rank", rating: "Rating",
+      maxRank: "Best rank", maxRating: "Best rating",
+      contribution: "Contribution", friends: "Friends of",
+      registered: "Registered", lastOnline: "Last online",
+      organisation: "Organisation", place: "Place",
+      solved: "Problems solved", submissions: "Submissions",
+      accepted: "Accepted", acceptance: "Acceptance",
+      lastSubmission: "Last submission", recent: "Recent submissions",
+      contests: "Contests", bestPlace: "Best place",
+      worstPlace: "Worst place", biggestGain: "Biggest gain",
+      biggestDrop: "Biggest drop", ratingHistory: "Rating history",
+      byRating: "Solved by rating", topTags: "Top tags",
+      loadMore: "Load more", showing: "Showing", of: "of",
+      unrated: "Unrated", adminTitle: "Coding user dropdown",
+      adminDetail: "Tap a leaderboard row for every public Codeforces API field for that person: profile, solved and submission stats, rating history, solved by rating and top tags. Off hides the dropdown; the board stays.",
+    },
+    adminStats: [
+      ["dropdownTotal", "User dropdown opens"],
+      ["dropdownToday", "User dropdown opens today"],
     ],
   },
   compare: {

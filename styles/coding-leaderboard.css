@@ -118,3 +118,23 @@ body.coding-viewer-open{overflow:hidden}
 
 /* v852: first/last problem rows clear the list border arc. */
 .coding-problem{padding-inline:var(--compact-row-pad-x)}
+
+/* v860 user dropdown: plain rows, no inner boxes or pills. */
+.coding-detail-toggle{display:inline-flex;align-items:center;min-height:var(--size-38);margin-left:var(--space-2);padding:0 var(--space-2);border:0;background:transparent;color:var(--accent);font:var(--weight-extrabold) var(--text-12) var(--font-sans);cursor:pointer}
+.coding-table-wrap tbody tr[data-user]{cursor:pointer}
+.coding-detail-row[hidden]{display:none}
+.coding-detail-row td{white-space:normal}
+.coding-dropdown{display:grid;gap:var(--space-1);padding:var(--space-2) 0;color:var(--muted);font-size:var(--text-sm)}
+.coding-dropdown-head{display:flex;align-items:center;gap:var(--space-3);padding-bottom:var(--space-2)}
+.coding-dropdown-head img{width:var(--size-42);height:var(--size-42);border-radius:var(--radius-round);object-fit:cover}
+.coding-dropdown-head strong{color:var(--ink);font-size:var(--text-base)}
+.coding-dropdown-head small{display:block;color:var(--muted)}
+.coding-dropdown-head a{margin-left:auto;color:var(--accent);font-weight:var(--weight-extrabold)}
+.coding-dropdown h3{margin:var(--space-3) 0 var(--space-1);color:var(--ink);font-size:var(--text-sm);letter-spacing:var(--tracking-p0-6);text-transform:uppercase}
+.coding-dropdown-row{display:flex;justify-content:space-between;gap:var(--space-4);padding:var(--space-1) 0;border-bottom:var(--border-width) solid var(--line)}
+.coding-dropdown-row strong{color:var(--ink);text-align:right;overflow-wrap:anywhere}
+.coding-dropdown-note{margin:var(--space-2) 0 0;color:var(--muted);font-size:var(--text-xs);line-height:var(--leading-1-45)}
+.coding-dropdown-tags{margin:0;line-height:var(--leading-1-6)}
+.coding-dropdown-more{justify-self:start;min-height:var(--size-38);padding:0;border:0;background:transparent;color:var(--accent);font:var(--weight-extrabold) var(--text-12) var(--font-sans);cursor:pointer}
+@media(max-width:700px){.coding-table-wrap tbody tr.coding-detail-row{display:block}.coding-table-wrap tbody tr.coding-detail-row td{display:block}.coding-dropdown-row{gap:var(--space-3)}}
+@media(max-width:700px){.coding-table-wrap tbody tr.coding-detail-row:not([hidden]){display:block}.coding-table-wrap tbody tr.coding-detail-row td{display:block!important}}
