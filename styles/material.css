@@ -3062,3 +3062,11 @@ html body .nav-sign-out[hidden]{display:none!important}
 html,html body,html body main,html body .nav,html body .utility-bar,html body .clean-topbar,html body footer{background:var(--clean-bg)!important}
 html body::before,html body::after{display:none!important}
 html body .service-card,html body .signin-bubble,html body .panel,html body .card,html body [class*="-card"],html body [class*="-panel"],html body .course-panel-heading,html body .menu-day-header,html body .route-group-header,html body .token-card,html body .next-meal-card,html body .sgpa-result,html body .staff-section,html body .academic-calendar,html body .notice-card,html body .live-now,html body .home-about{background:var(--clean-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+
+/* v924 theme toggle clean sun/moon svg, no circle */
+html body .theme-toggle{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;width:36px;height:36px;min-height:36px;padding:6px!important;display:inline-flex!important;align-items:center;justify-content:center;color:var(--clean-muted);cursor:pointer}
+html body .theme-toggle:hover{color:var(--clean-text)}
+html body .theme-toggle::before{content:none!important}
+html body .theme-toggle .theme-icon{width:20px;height:20px;display:none}
+html[data-theme="dusk"] body .theme-toggle .theme-icon-sun{display:block}
+html:not([data-theme="dusk"]) body .theme-toggle .theme-icon-moon{display:block}
