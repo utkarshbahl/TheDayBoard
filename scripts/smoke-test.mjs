@@ -250,5 +250,6 @@ check("v870 plain top bar, no rail", read("signin.html").includes("clean-topbar"
 check("v871 sign-in wider balanced", read("styles/tokens.css").includes("--clean-page-max:1400px") && read("styles/tokens.css").includes("--clean-col:480px") && read("styles/material.css").includes("v871 sign-in wider"));
 check("v872 bubble fill is page bg", read("styles/material.css").includes("v872 sign-in bubble fill"));
 check("v873 topbar plain About", read("styles/material.css").includes("v873 top bar") && read("styles/tokens.css").includes("--clean-topbar-h:76px"));
+check("v874 sign-in no scroll", read("styles/material.css").includes("v874 sign-in locked"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);

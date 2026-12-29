@@ -2911,3 +2911,15 @@ html body main .signin-page{min-height:100dvh;box-sizing:border-box;align-items:
 html body .clean-topbar .clean-top-signin{border:0;background:none;padding:var(--clean-dot-gap) var(--clean-dot);border-radius:0;color:var(--clean-muted)}
 html body .clean-topbar .clean-top-signin:hover{color:var(--clean-text)}
 .clean-topbar{padding-top:var(--clean-dot);padding-bottom:var(--clean-dot)}
+
+/* v874 sign-in locked to viewport, no scroll desktop */
+@media(min-width:761px){
+html:has(.signin-page),body:has(.signin-page){height:100dvh;overflow:hidden}
+body:has(.signin-page) main{height:100dvh;overflow:hidden}
+html body main .signin-page{height:100dvh;min-height:0;overflow:hidden;padding-top:calc(var(--clean-topbar-h) + var(--clean-why-gap));padding-bottom:var(--clean-why-gap)}
+}
+
+.signin-bubble #googleSignIn{margin-top:var(--clean-why-gap)}
+.signin-points{margin-top:0;border-top:0}
+
+body:has(.signin-page) .scroll-progress{display:none !important}
