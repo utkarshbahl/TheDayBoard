@@ -733,3 +733,13 @@ html body>footer.site-footer-update .creator-credit{order:2;margin-right:auto}
 html body>footer.site-footer-update .site-credit{display:none}
 html body>footer.site-footer-update [data-last-updated]{order:3}
 html body>footer.site-footer-update a{order:4}
+
+/* v950 central section system: nav active light blue, uniform headings (signin/home/logo locked) */
+:root{--brand-blue:#8FD3F4;--brand-blue-rgb:143,211,244;--nav-active:#8FD3F4;--section-title:40px;--section-title-mobile:34px;--section-max:var(--home-max);--section-pad:var(--home-pad);--section-top:calc(var(--clean-topbar-h) + var(--clean-utilitybar-h) + 32px);--section-top-plain:calc(var(--clean-topbar-h) + 32px);--section-radius:var(--radius-panel-new);--section-gap:10px}
+html[data-theme="light"]{--nav-active:color-mix(in srgb,#8FD3F4 55%,#111316)}
+html body .utility-bar a[aria-current="page"],html body .utility-bar a:hover,html body .nav-links a[aria-current="page"],html body .clean-topnav-item[aria-current="page"],html body .dayboard-quick-nav a[aria-current="page"],html body .campus-nav-link[aria-current="page"]{color:var(--nav-active)!important}
+html body:not(:has(.home-page)):not(:has(.signin-page)) main :is(.service-heading,.curriculum-heading,.dates-heading,.placements-heading,.clubs-heading,.other-heading,.listen-heading,.coding-heading,.games-heading,.profile-header,.about-heading,.mess-heading,.laundry-heading) h1{font-size:var(--section-title)!important;font-weight:800;line-height:1.1;letter-spacing:-.04em;margin:0;color:var(--clean-text)}
+html body:not(:has(.home-page)):not(:has(.signin-page)) main :is(button,input,select,textarea){border-radius:var(--clean-radius-control)}
+html body main .about-page{max-width:var(--section-max);margin-inline:auto;padding-inline:var(--section-pad);box-sizing:border-box}
+@media(max-width:767px){:root{--section-title:var(--section-title-mobile);--section-pad:var(--home-pad-mobile)}}
+html body:has(.mess-page)>main{padding-top:var(--section-top)!important}
