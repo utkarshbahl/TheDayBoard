@@ -541,3 +541,8 @@ html body .alerts-button,html body [data-alerts-button]{border-radius:var(--clea
  html body main .home-page.wrap{width:min(var(--clean-page-max),100%);max-width:var(--clean-page-max);box-sizing:border-box;margin-inline:auto}
  html body .home-page .service-grid{width:100%}
 }
+@media(min-width:901px){
+ html body main{width:100%}
+ html body main .home-page.wrap{display:grid!important;width:min(var(--clean-page-max),100vw)!important;max-width:var(--clean-page-max)!important;grid-template-columns:var(--clean-col) minmax(0,1fr)!important;column-gap:var(--clean-gap)!important;box-sizing:border-box}
+ html body .home-page .service-grid{display:grid!important;grid-template-columns:1fr 1fr!important;width:100%!important}
+}
