@@ -1,6 +1,6 @@
-import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261226-fix895";
+import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261226-fix896";
 
-import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261226-fix895";
+import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261226-fix896";
 
 const pageFile = () => location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 const isAdmin = document.body.classList.contains("admin-page");
@@ -132,7 +132,7 @@ function installHeaderActions() {
 }
 
 export function updateSiteNavigationOrder(order) {
-  document.querySelectorAll(".nav-links, .campus-dropdown, .dayboard-quick-nav").forEach((nav) => {
+  document.querySelectorAll(".campus-dropdown, .dayboard-quick-nav").forEach((nav) => {
     const links = new Map([...nav.querySelectorAll(":scope > a[href]")].map((link) => [link.getAttribute("href"), link]));
     order.forEach((path) => {
       const link = links.get(path);
@@ -159,6 +159,16 @@ function installInFlowMenu() {
 }
 
 export function installSiteNavigation() {
+  // Clean top bar: mark the current section (utility subpages count
+  // as Utilities) for the light-blue active state.
+  const current = pageFile();
+  const utilityPaths = ["/laundry", "/mess-menu", "/bus-timings", "/curriculum", "/academic-dates", "/placements", "/clubs", "/lost-found"];
+  document.querySelectorAll(".nav-links > a[href]").forEach((link) => {
+    const path = link.getAttribute("href");
+    if (path === current || (path === "/" && utilityPaths.includes(current))) {
+      link.setAttribute("aria-current", "page");
+    }
+  });
   installNavigationLinks();
   installInFlowMenu();
   installQuickNavigation();

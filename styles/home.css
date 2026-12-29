@@ -546,3 +546,14 @@ html body .alerts-button,html body [data-alerts-button]{border-radius:var(--clea
  html body main .home-page.wrap{display:grid!important;width:min(var(--clean-page-max),100vw)!important;max-width:var(--clean-page-max)!important;grid-template-columns:var(--clean-col) minmax(0,1fr)!important;column-gap:var(--clean-gap)!important;box-sizing:border-box}
  html body .home-page .service-grid{display:grid!important;grid-template-columns:1fr 1fr!important;width:100%!important}
 }
+
+/* v896 live line under each Utilities item */
+html body .service-grid>.service-card .home-live-line{display:block;color:var(--clean-muted);font-size:var(--clean-row-desc);line-height:var(--leading-1-4);text-align:left}
+html body .service-grid>.service-card .home-live-line:empty{display:none}
+@media(max-width:900px){
+ html body .service-grid>.service-card{flex-wrap:wrap}
+ html body .service-grid>.service-card .home-live-line{flex:1 1 100%;text-align:left}
+}
+@media(min-width:901px){
+ html body .service-grid>.service-card small{text-align:left;max-width:none}
+}

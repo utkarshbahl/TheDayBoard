@@ -476,7 +476,36 @@ html:not([data-theme="dusk"])[data-accent="sky"]{--accent:color-mix(in srgb,var(
 
 /* v861 clean direction (one-by-one, sign-in first): warm neutrals,
    blue main accent sparingly, clay tiny highlights only. */
-:root{--clean-ink:#111316;--clean-paper:#F7F5F0;--clean-grey:#8A8680;--clean-accent:#007AFF;--clean-accent-deep:#0B3D91;--clean-clay:#C4704F;--clean-sky:#BFE6F7;--clean-bg:var(--clean-paper);--clean-surface:color-mix(in srgb,var(--clean-ink) 3%,var(--clean-paper));--clean-text:var(--clean-ink);--clean-muted:var(--clean-grey);--clean-line:color-mix(in srgb,var(--clean-ink) 14%,transparent);--clean-radius-panel:26px;--clean-radius-control:10px}
+:root{--clean-ink:#111316;--clean-paper:#F7F5F0;--clean-grey:#8A8680;--clean-accent:#007AFF;--clean-accent-deep:#0B3D91;--clean-clay:#C4704F;--clean-sky:#BFE6F7;--clean-bg:var(--clean-paper);--clean-surface:color-mix(in srgb,var(--clean-ink) 3%,var(--clean-paper));--clean-text:var(--clean-ink);--clean-muted:var(--clean-grey);--clean-line:color-mix(in srgb,var(--clean-ink) 14%,transparent);--clean-radius-panel:26px;--clean-radius-control:10px;--clean-topbar-blur:blur(16px) saturate(1.2)}
 html[data-theme="dusk"]{--clean-bg:#121212;--clean-surface:#1C1C1E;--clean-text:#F5F2EC;--clean-muted:color-mix(in srgb,#F5F2EC 60%,transparent);--clean-line:color-mix(in srgb,#F5F2EC 14%,transparent)}
 :root{--clean-logo-size:34px;--clean-logo-radius:8px;--clean-page-max:1400px;--clean-col:480px;--clean-gap:76px;--clean-pad-top:calc(var(--clean-topbar-h) + 44px);--clean-topbar-h:60px;--clean-avatar:30px;--clean-topbar-btn-pad:9px 16px;--clean-pad-x:56px;--clean-pad-bottom:48px;--clean-title:48px;--clean-title-mobile:44px;--clean-intro-title:27px;--clean-lede:15px;--clean-row:14px;--clean-row-desc:13px;--clean-row-pad:11px;--clean-row-gap:34px;--clean-row-label:104px;--clean-dot:5px;--clean-dot-gap:9px;--clean-bubble-pad:32px 34px 26px;--clean-bubble-pad-mobile:24px 20px 22px;--clean-btn-pad:16px 22px;--clean-btn-size:15.5px;--clean-help:12.5px;--clean-note:11.5px;--clean-foot:13px;--clean-edge:48px;--clean-edge-mobile:22px;--clean-top:20px;--clean-why-gap:22px}
 :root{--clean-btn-light:#fff}
+
+/* v896 clean remake everywhere: legacy tokens remapped centrally to
+   Palette B flat background, thin borders, no glass/glow, bubble
+   large radius, controls 10px. Every page inherits this. */
+:root,html[data-theme="dusk"]{
+ --paper:var(--clean-bg);--paper-alt:var(--clean-surface);--ink:var(--clean-text);
+ --muted:var(--clean-muted);--credit:var(--clean-muted);--line:var(--clean-line);
+ --sky:var(--clean-sky);--sky-deep:var(--clean-accent);--accent:var(--clean-accent);
+ --surface-solid:var(--clean-bg);--surface:var(--clean-bg);--surface-muted:var(--clean-surface);
+ --glass:var(--clean-bg);--glass-fill:var(--clean-bg);--glass-strong:var(--clean-bg);
+ --glass-subtle:var(--clean-bg);--glass-inner:var(--clean-bg);--glass-inner-hover:var(--clean-surface);
+ --glass-overlay:var(--clean-bg);--glass-overlay-fill:var(--clean-bg);
+ --nav-glass:var(--clean-bg);--nav-glass-fill:var(--clean-bg);
+ --glass-tint:var(--clean-bg);--glass-border:var(--clean-line);
+ --glass-border-hover:color-mix(in srgb,var(--clean-text) 28%,transparent);
+ --glass-border-subtle:var(--clean-line);--glass-line:var(--clean-line);
+ --glass-highlight:none;--glass-shadow:none;--glass-shadow-hover:none;
+ --nav-shadow:none;--nav-glass-shadow:none;--glass-glow:transparent;--glass-depth:transparent;
+ --glass-blur:none;--glass-blur-sm:none;--glass-blur-overlay:none;--rail-glass-blur:none;
+ --menu-hover:var(--clean-surface);--accent-soft:var(--clean-surface);
+ --radius:var(--clean-radius-panel);--bubble-radius:var(--clean-radius-panel);
+ --radius-sm:var(--clean-radius-control);--radius-md:var(--clean-radius-panel);
+ --radius-lg:var(--clean-radius-panel);--radius-xl:var(--clean-radius-panel);
+ --radius-pill:var(--clean-radius-control);--radius-control:var(--clean-radius-control);
+ --radius-chip:var(--clean-radius-control);--radius-container:var(--clean-radius-panel);
+ --container:var(--clean-page-max);--on-glass:var(--clean-text);--on-glass-muted:var(--clean-muted);
+ --on-glass-accent:var(--clean-accent);--active-ink:var(--clean-paper);
+ --bubble-theirs-bg:var(--clean-surface);--bubble-theirs-ink:var(--clean-text);
+}

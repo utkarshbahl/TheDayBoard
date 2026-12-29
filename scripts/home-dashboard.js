@@ -1,31 +1,32 @@
 import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
-import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE, LIVE } from "./config.js";
+import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE, LIVE, CLUBS } from "./config.js";
 
 const MESS_CACHE_KEY = STORAGE_KEYS.messMenuCache;
 const BUS_CACHE_KEY = STORAGE_KEYS.busScheduleCache;
 const LAUNDRY_CACHE_KEY = STORAGE_KEYS.laundryReadyTokenCache;
-const dashboard = document.querySelector("#campusDashboard");
-if (dashboard) {
+if (document.getElementById("weatherBubble")) {
   const byId = (id) => document.getElementById(id);
-  const tokenTarget = byId("dashboardToken");
-  const laundryDetail = byId("dashboardLaundryDetail");
-  const mealTarget = byId("dashboardMeal");
-  const mealLabel = byId("dashboardMealLabel");
-  const mealDetail = byId("dashboardMealDetail");
-  const busTarget = byId("dashboardBus");
-  const busDetail = byId("dashboardBusDetail");
-  const dashboardStatus = byId("dashboardStatus");
-
-  function showUnavailable(title, detail) {
-    if (!title || !detail) return;
-    title.textContent = "Unavailable";
-    detail.textContent = navigator.onLine ? "Open this page to check again." : "Connect to refresh live status.";
+  // Live line under each Utilities item (rendered by nav.js after this
+  // module, so look it up lazily on every render).
+  const liveLine = (id) => document.querySelector(`[data-live-for="${id}"]`);
+  const pendingLive = new Map();
+  const setLive = (id, text) => {
+    const el = liveLine(id);
+    if (el) { el.textContent = text; pendingLive.delete(id); }
+    else pendingLive.set(id, text);
+  };
+  // nav.js may render the items after live data arrives; apply pending
+  // lines as soon as they appear.
+  new MutationObserver(() => {
+    pendingLive.forEach((text, id) => setLive(id, text));
+  }).observe(document.body, { childList: true, subtree: true });
+  function showUnavailable(id) {
+    setLive(id, navigator.onLine ? "Live status unavailable right now." : "Connect to refresh live status.");
   }
 
 
-  try { updateMeal(DEFAULT_MESS_MENU); } catch {}
-  try { renderBus(DEFAULT_BUS_SCHEDULE); } catch {}
+  // Deferred: nav.js renders the Utilities items after this module.
   function formatTime(value) {
     const [hour, minute] = value.split(":").map(Number);
     return `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${hour >= 12 ? "PM" : "AM"}`;
@@ -40,7 +41,6 @@ if (dashboard) {
   }
 
   function updateMeal(data) {
-    if (!mealTarget || !mealLabel || !mealDetail) return;
     const now = new Date();
     const todayIndex = (now.getDay() + 6) % 7;
     const period = now.getDay() === 0 || now.getDay() === 6 ? "weekend" : "weekday";
@@ -69,13 +69,11 @@ if (dashboard) {
     }
     const meal = data.meals.find((item) => item.name === mealTime.name);
     if (!meal) throw new Error(`Menu details for ${mealTime.name} are unavailable.`);
-    mealLabel.textContent = isCurrent ? "NOW SERVING" : "NEXT MEAL";
-    mealTarget.textContent = isCurrent ? `${meal.name} · now` : `${meal.name} ${formatDuration(waitMinutes)}`;
-    mealDetail.textContent = [
+    setLive("mess", [
+      isCurrent ? `Now serving ${meal.name}` : `Next meal ${meal.name} ${formatDuration(waitMinutes)}`,
       formatTime(mealTime.start),
-      meal.shared,
       meal.dailyItems[menuDay],
-    ].filter(Boolean).join(" · ");
+    ].filter(Boolean).join(" · "));
   }
 
   // Live audit (v400): cards re-render on a central tick so the
@@ -92,7 +90,6 @@ if (dashboard) {
     return mealInFlight;
   }
   async function loadMealNow() {
-    if (!mealTarget) return;
     let data = DEFAULT_MESS_MENU;
     try {
       const cachedMenu = JSON.parse(localStorage.getItem(MESS_CACHE_KEY) || "null");
@@ -121,7 +118,6 @@ if (dashboard) {
   }
 
   function renderBus(schedule) {
-    if (!busTarget || !busDetail) return;
     const entries = [...schedule.weekday, ...schedule.weekend]
       .filter((entry) => entry.from === "LNMIIT" && (entry.to === "Raja Park" || entry.to === "Ajmeri Gate"))
       .map((entry) => {
@@ -144,8 +140,7 @@ if (dashboard) {
     }
     if (!next) throw new Error("No upcoming bus departure was found.");
     const minutes = Math.ceil((next.departure.getTime() - now.getTime()) / 60000);
-    busTarget.textContent = minutes < 1 ? "Leaving now" : formatDuration(minutes);
-    busDetail.textContent = `To ${next.to} \u00b7 ${formatTime(next.time)}`;
+    setLive("bus", `Next bus ${minutes < 1 ? "leaving now" : formatDuration(minutes)} \u00b7 to ${next.to} ${formatTime(next.time)}`);
   }
 
   function loadBus() {
@@ -154,7 +149,6 @@ if (dashboard) {
     return busInFlight;
   }
   async function loadBusNow() {
-    if (!busTarget || !busDetail) return;
     let schedule = DEFAULT_BUS_SCHEDULE;
     try {
       const cached = JSON.parse(localStorage.getItem(BUS_CACHE_KEY) || "null");
@@ -206,9 +200,7 @@ if (dashboard) {
   }
 
   function renderLaundry(token, saved = false) {
-    if (!tokenTarget || !laundryDetail) return;
     const formattedToken = String(token).padStart(3, "0");
-    tokenTarget.textContent = formattedToken;
     let detail = `${saved ? "Saved · " : ""}Ready through token ${formattedToken}`;
     try {
       const myRaw = localStorage.getItem(STORAGE_KEYS.laundryToken);
@@ -220,7 +212,7 @@ if (dashboard) {
           : `Your #${myFmt} · ${myToken - token} away`;
       }
     } catch {}
-    laundryDetail.textContent = detail;
+    setLive("laundry", detail);
     if (saved) return;
     try {
       localStorage.setItem(LAUNDRY_CACHE_KEY, String(token));
@@ -229,14 +221,10 @@ if (dashboard) {
     }
   }
 
-  function renderLaundryUnavailable() {
-    showUnavailable(tokenTarget, laundryDetail);
-  }
+  function renderLaundryUnavailable() { showUnavailable("laundry"); }
 
   function loadLaundry() {
-    if (!tokenTarget || !laundryDetail) return Promise.resolve();
     return new Promise((resolve) => {
-      const initialToken = Number(tokenTarget.textContent.trim());
       let cachedToken = NaN;
       try {
         const savedToken = localStorage.getItem(LAUNDRY_CACHE_KEY);
@@ -261,45 +249,12 @@ if (dashboard) {
         else renderLaundryUnavailable();
         finish();
       }, TIMEOUTS.homeLaundryWaitMs);
-      const observer = new MutationObserver(() => {
-        const token = Number(byId("dashboardToken")?.textContent.trim());
-        if (Number.isInteger(token) && token >= 0) {
-          renderLaundry(token);
-          observer.disconnect();
-          window.clearTimeout(timeout);
-          finish();
-          return;
-        }
-        if (byId("rangeText")?.textContent.includes("temporarily unavailable")) {
-          if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
-          else renderLaundryUnavailable();
-          observer.disconnect();
-          window.clearTimeout(timeout);
-          finish();
-        }
-      });
-      if (byId("readyNumber")) {
-        const dashboardToken = byId("dashboardToken");
-        const rangeText = byId("rangeText");
-        if (dashboardToken) observer.observe(dashboardToken, { childList: true, characterData: true, subtree: true });
-        if (rangeText) observer.observe(rangeText, { childList: true, characterData: true, subtree: true });
-        if (Number.isInteger(initialToken) && initialToken >= 0) {
-          renderLaundry(initialToken);
-          observer.disconnect();
-          window.clearTimeout(timeout);
-          finish();
-        }
-        return;
-      }
-
       watchLaundryStatus((token) => {
           renderLaundry(token);
-          observer.disconnect();
           window.clearTimeout(timeout);
           finish();
         }, (error) => {
           console.warn("Live laundry status could not be loaded.", error);
-          observer.disconnect();
           window.clearTimeout(timeout);
           if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
           else renderLaundryUnavailable();
@@ -383,19 +338,40 @@ if (dashboard) {
   }, LIVE.homeTickMs);
 
   void import("./live-updates.js").then(({watchTables}) => watchTables([TABLES.siteSettings], () => Promise.allSettled([loadMeal(), loadBus()]))).catch(() => {});
-  import("./supabase.js").then(({ supabase }) =>
-    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.homeDashboardEnabled).maybeSingle(),
-  ).then(({ data }) => {
-    if (data?.value === "false") dashboard.hidden = true;
-  }).catch(() => {});
-  Promise.allSettled([loadMeal(), loadBus(), loadLaundry()]).then((results) => {
-    dashboard.setAttribute("aria-busy", "false");
-    const failures = results.filter((result) => result.status === "rejected");
-    if (failures.length) {
-      failures.forEach((result) => console.warn("A campus dashboard item could not be loaded.", result.reason));
-      if (dashboardStatus) dashboardStatus.textContent = "Some live details are unavailable. Open a card to try again.";
-    } else if (new URL(location.href).searchParams.get("offline") === "1") {
-      if (dashboardStatus) dashboardStatus.textContent = "Offline copy: menus and timetables may be out of date.";
+
+  // Factual latest state for the remaining Utilities items, from the
+  // same data their pages use. No counts, nothing invented.
+  async function loadUtilityLines() {
+    setLive("clubs", Object.values(CLUBS.labels).join(" · "));
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.splitSpend) || "null");
+      const expenses = Array.isArray(saved?.expenses) ? saved.expenses : [];
+      const latest = expenses[expenses.length - 1];
+      setLive("split", latest?.title ? `Latest expense: ${latest.title}` : "No expenses yet.");
+    } catch { setLive("split", "Open to see your balances."); }
+    try {
+      const { supabase } = await import("./supabase.js");
+      const today = new Date().toISOString().slice(0, 10);
+      const [{ data: dates }, { data: lost }] = await Promise.all([
+        supabase.from(TABLES.academicDates).select("title, starts_on, date_type").gte("starts_on", today).order("starts_on").limit(5),
+        supabase.from(TABLES.lostFoundItems).select("item_type,title,created_at").eq("status", "approved").order("created_at", { ascending: false }).limit(1),
+      ]);
+      const fmt = (value) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(new Date(`${value}T00:00:00`));
+      const next = dates?.[0];
+      setLive("dates", next ? `Next: ${next.title} · ${fmt(next.starts_on)}` : "No upcoming dates listed.");
+      const exam = dates?.find((item) => item.date_type === "exam" || item.date_type === "registration") || next;
+      setLive("curriculum", exam ? `Next: ${exam.title} · ${fmt(exam.starts_on)}` : "Courses and credits for your semester.");
+      const item = lost?.[0];
+      setLive("lost-found", item ? `Latest ${String(item.item_type).toLowerCase()}: ${item.title}` : "No open listings right now.");
+    } catch {
+      ["dates", "curriculum", "lost-found"].forEach((id) => showUnavailable(id));
     }
-  });
+    try {
+      const response = await fetch(`${EXTERNAL_URLS.placementsApi}/placements`);
+      const payload = await response.json();
+      const latest = payload?.success ? payload.data?.[payload.data.length - 1] : null;
+      setLive("placements", latest?.companyName ? `Latest record: ${latest.companyName}${latest.role ? ` · ${latest.role}` : ""}` : "No placement records yet.");
+    } catch { showUnavailable("placements"); }
+  }
+  window.setTimeout(() => { try { updateMeal(DEFAULT_MESS_MENU); } catch {} try { renderBus(DEFAULT_BUS_SCHEDULE); } catch {} Promise.allSettled([loadMeal(), loadBus(), loadLaundry(), loadUtilityLines()]); }, 0);
 }
