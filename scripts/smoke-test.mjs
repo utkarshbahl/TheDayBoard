@@ -145,6 +145,7 @@ check("monitoring migration exists",
   check("readable blue-deep CTA/bubble", tok.includes("--blue-deep:color-mix")
     && tok.includes("--cta-bg:var(--blue-deep)")
     && tok.includes("--bubble-mine-bg:var(--blue-deep)"));
+  check("no hover outline, keyboard ring kept", mat.includes("html body *:hover{outline:none!important}") && mat.includes("*:focus:not(:focus-visible){outline:none!important}"));
   check("tab focus outline kept", mat.includes(":focus-visible:not(.cmdk-input)")
     && mat.includes("var(--focus-ring-color)!important"));
   check("errors in words", mat.includes(".field-error")

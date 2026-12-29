@@ -3015,3 +3015,9 @@ html body:has(.home-page) input:not([type="checkbox"]):not([type="radio"]),html 
  html body main .signin-page{box-sizing:border-box;height:calc(100dvh - var(--clean-topbar-h));margin-top:var(--clean-topbar-h);padding:0}
  html body main .signin-card,html body main .signin-intro{justify-content:center;padding-top:var(--clean-why-gap);padding-bottom:var(--clean-why-gap)}
 }
+
+/* v919: no outline border on hover or mouse focus, sitewide.
+   Keyboard focus-visible keeps a subtle ring. Layout untouched. */
+html body *:hover{outline:none!important}
+html body *:focus:not(:focus-visible){outline:none!important}
+html body *:focus-visible:not(.cmdk-input):not(.typing-hidden-input){outline:var(--border-width-2) solid var(--focus-ring-color)!important;outline-offset:var(--focus-ring-offset)}
