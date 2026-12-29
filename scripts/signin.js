@@ -1,10 +1,10 @@
 import { supabase } from "./supabase.js";
-import { writeCachedProfile } from "./profile-utils.js?v=20261226-fix934";
-import "./brand.js?v=20261226-fix934";
-import "./ui-polish.js?v=20261226-fix934";
+import { writeCachedProfile } from "./profile-utils.js?v=20261226-fix935";
+import "./brand.js?v=20261226-fix935";
+import "./ui-polish.js?v=20261226-fix935";
 import { TABLES, SITE_ORIGIN, STORAGE_KEYS, SITE_SETTING_KEYS, resolveInitialTheme } from "./config.js";
-import { initGoogleOneTap, recordSigninStat, rememberLastGoogleAccount, startGoogleOAuth } from "./google-auth.js?v=20261226-fix934";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix934";
+import { initGoogleOneTap, recordSigninStat, rememberLastGoogleAccount, startGoogleOAuth } from "./google-auth.js?v=20261226-fix935";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix935";
 
 const button = document.querySelector("#googleSignIn");
 const message = document.querySelector("#signinMessage");

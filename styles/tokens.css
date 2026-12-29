@@ -685,3 +685,9 @@ html body :is(button,.btn,.chip,.pill,[class*="-btn"],[class*="-chip"],[class*="
 html[data-theme="dusk"]{--clean-bg:#121212;--clean-surface:#121212;--clean-text:#F5F5F5;--clean-muted:#B3B3B0;--clean-line:rgba(245,245,245,.14)}
 html[data-theme="light"]{--clean-bg:#FAFAFA;--clean-surface:#FAFAFA;--clean-text:#111111;--clean-muted:#737373;--clean-line:rgba(17,17,17,.14);--sky-deep:#737373;--accent:#737373;--clean-accent:#737373;--clean-accent-deep:#737373;--focus-ring-color:#737373}
 body:has(.signin-page){--clean-bg:#121212;--clean-text:#F5F5F5;--clean-surface:#121212;--clean-line:rgba(245,245,245,.14);--clean-muted:#B3B3B0}
+
+/* v935 sticky footer: bottom at any zoom, end-to-end, container aligned */
+html body{min-height:100dvh;display:flex;flex-direction:column;margin:0}
+html body>main{flex:1 0 auto;width:100%}
+html body>footer.site-footer-update{margin-top:auto;width:100%!important;max-width:none!important;box-sizing:border-box;padding-inline:max(var(--home-pad),calc((100% - var(--home-max))/2 + var(--home-pad)))!important;background:var(--clean-bg)!important}
+@media(max-width:767px){html body>footer.site-footer-update{padding-inline:var(--home-pad-mobile)!important}}
