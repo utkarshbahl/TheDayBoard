@@ -90,67 +90,11 @@ shareButton?.addEventListener("click", async () => {
   }
 });
 
-
-// v942 cards UI: day pills + 2x2 meal cards from real menu data.
-let selectedDay = (new Date().getDay() + 6) % 7;
-const esc = (v) => v.replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function splitLimited(text) {
-  return { main: text.trim(), limited: [] };
-}
-function nextMealInfo(menu) {
-  const now = new Date();
-  const dayIndex = (now.getDay() + 6) % 7;
-  const period = dayIndex >= 5 ? "weekend" : "weekday";
-  const mins = now.getHours() * 60 + now.getMinutes();
-  for (const t of menu.timings[period]) {
-    const [sh, sm] = t.start.split(":").map(Number);
-    const [eh, em] = t.end.split(":").map(Number);
-    if (mins < eh * 60 + em) {
-      const serving = mins >= sh * 60 + sm;
-      const diff = serving ? eh * 60 + em - mins : sh * 60 + sm - mins;
-      const label = diff >= 60 ? `${Math.floor(diff / 60)}h ${diff % 60}m` : `${diff}m`;
-      return { name: t.name, label: serving ? `ends in ${label}` : `in ${label}`, serving };
-    }
-  }
-  return null;
-}
-function renderMessCards() {
-  const daysEl = document.getElementById("messDays");
-  const cardsEl = document.getElementById("messCards");
-  if (!daysEl || !cardsEl || !isValidMessMenuData(currentMenu)) return;
-  const todayIndex = (new Date().getDay() + 6) % 7;
-  daysEl.innerHTML = MESS_DAYS.map((day, i) =>
-    `<button type="button" class="mess-day" data-day="${i}" aria-pressed="${i === selectedDay}">${day.slice(0, 3)}</button>`).join("");
-  daysEl.querySelectorAll(".mess-day").forEach((btn) => btn.addEventListener("click", () => {
-    selectedDay = Number(btn.dataset.day); renderMessCards();
-  }));
-  const period = selectedDay >= 5 ? "weekend" : "weekday";
-  const next = selectedDay === todayIndex ? nextMealInfo(currentMenu) : null;
-  cardsEl.innerHTML = currentMenu.meals.map((meal) => {
-    const timing = currentMenu.timings[period].find((t) => t.name === meal.name);
-    const time = timing ? `${formatShareTime(timing.start)}\u2013${formatShareTime(timing.end)}` : "";
-    const daily = splitLimited(meal.dailyItems[selectedDay] || "");
-    const always = splitLimited(meal.shared || "");
-    const limited = [...daily.limited, ...always.limited];
-    const badge = next && next.name === meal.name
-      ? `<div class="mess-next"><span>${next.serving ? "Now serving" : "Next"}</span>${esc(next.label)}</div>` : "";
-    const chips = limited.length
-      ? `<div class="mess-chips">${limited.map((item) => `<span class="mess-chip"><b>Limited</b> ${esc(item)}</span>`).join("")}</div>` : "";
-    return `<section class="mess-card"><div class="mess-card-top"><div><h2>${esc(meal.name)}</h2><p class="mess-card-time">${esc(time)}</p></div>${badge}</div>`
-      + (daily.main ? `<p class="mess-main">${esc(daily.main)}</p>` : "")
-      + chips
-      + (always.main ? `<p class="mess-always"><strong>Always:</strong> ${esc(always.main)}</p>` : "")
-      + `</section>`;
-  }).join("");
-}
-setInterval(renderMessCards, 60000);
-
 function applySavedMenu(menu) {
   currentMenu = menu;
   renderMessMenuTable(table, menu);
   hasSavedMenu = true;
   document.dispatchEvent(new Event("mess-menu-updated"));
-  renderMessCards();
 }
 
 function showLoadError(message, error) {
@@ -212,10 +156,10 @@ if (table) renderMessMenuTable(table, DEFAULT_MESS_MENU);
 restoreCachedMenu();
 syncShareButton();
 void loadShareSetting();
-renderMessCards();
+import("./service-tables.js?v=20261226-fix852");
 loadSavedMessMenu().catch((error) => showLoadError("Saved mess menu request failed.", error));
 void watchTables([TABLES.siteSettings], async () => {
   await loadShareSetting();
   await loadSavedMessMenu();
-  renderMessCards();
+  await rebuildServiceViews();
 });

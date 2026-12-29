@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix937";
-import { identityLabel } from "./profile-utils.js?v=20261226-fix937";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261226-fix937";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix937";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix852";
+import { identityLabel } from "./profile-utils.js?v=20261226-fix852";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261226-fix852";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix852";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -188,7 +188,7 @@ async function init() {
   const LIVE = LISTENING.liveRooms ?? {};
   const LYRICS = LISTENING.lyrics ?? {};
   const SLEEP = LISTENING.sleepTimer ?? {};
-  let liveRoomsEnabled = false, lyricsEnabled = true;
+  let liveRoomsEnabled = true, lyricsEnabled = true;
   let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true, sleepTimerEnabled = true, queuePlayNextEnabled = true;
   let sleepTimerBusy = false, sleepTimerHandledKey = null;
   let publicRooms = [], publicRoomsState = "loading", publicRoomsSignature = null;
@@ -216,7 +216,7 @@ async function init() {
         .select("key, value").in("key", keys));
       if (error || !data) return false; // keep last known / enabled fallback
       const values = new Map(data.map((row) => [row.key, String(row.value)]));
-      const nextLive = false;
+      const nextLive = values.get(SITE_SETTING_KEYS.jamLiveRoomsEnabled) !== "false";
       const nextLyrics = values.get(SITE_SETTING_KEYS.jamLyricsEnabled) !== "false";
       const nextVoting = values.get(SITE_SETTING_KEYS.jamQueueVotingEnabled) !== "false";
       const nextDrag = values.get(SITE_SETTING_KEYS.jamQueueDragEnabled) !== "false";
@@ -885,9 +885,9 @@ async function init() {
     root.innerHTML = `
     <div class="listen-lobby">
       ${myRoomHtml()}
-      ${myRoom ? "" : `<section class="listen-card listen-create">
-        <h2>Create a room</h2>
-        <p>Listen together with synced lyrics.</p>
+      ${myRoom ? "" : `<details class="listen-card listen-create">
+        <summary><span>Create a room</span><span class="listen-chevron" aria-hidden="true"></span></summary>
+        <p>You become the host. Everyone in the room can add, drag to reorder, vote for queued songs, remove, play, pause, seek and skip. A random 6 digit room code is generated for you to share. Rooms auto-close after 60 minutes of inactivity.</p>
         <form class="listen-form" data-create>
           ${liveRoomsEnabled ? `<div class="listen-visibility-choice" role="group" aria-label="${esc(LIVE.title ?? "")}">
             <button class="listen-btn" type="button" data-create-visibility="private" aria-pressed="${createVisibility === "private"}">${esc(LIVE.privateLabel ?? "")}</button>
@@ -896,11 +896,11 @@ async function init() {
           <p class="listen-status listen-visibility-note">${esc(LIVE.privateLabel ?? "")} rooms need the code. ${esc(LIVE.publicLabel ?? "")} rooms appear in ${esc(LIVE.title ?? "")} for anyone to join.</p>` : ""}
           <button class="listen-btn listen-btn-primary" type="submit" data-create-btn>Create room</button>
         </form>
-      </section>`}
+      </details>`}
       <section class="listen-card"><h2>Join a room</h2>
         <p>Enter the 6 digit code your friend shared.</p>
         <form class="listen-form" data-join>
-          <input name="code" data-join-code maxlength="${LISTENING.codeLength}" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="go" placeholder="Room code" aria-label="Room code" value="${esc(code)}" required>
+          <input name="code" data-join-code maxlength="${LISTENING.codeLength}" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="go" placeholder="Room code (6 digits)" aria-label="Room code" value="${esc(code)}" required>
           <button class="listen-btn listen-btn-primary" type="submit" data-join-btn>Join</button>
         </form>
       </section>

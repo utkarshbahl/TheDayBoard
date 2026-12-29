@@ -106,8 +106,9 @@ check("monitoring migration exists",
   check("animations removed: motion forced off, no Motion setting",
     read("scripts/site-shell.js").includes('root.dataset.motion = "off"')
     && !read("scripts/config.js").includes('id: "motion"'));
-  check("animations removed except games",
-    read("styles/material.css").includes(':not(.games-page)')
+  check("animations removed except games and loader",
+    read("styles/material.css").includes(':not(.games-page):not(.games-page *):not(.dayboard-loader):not(.dayboard-loader *)')
+    && read("styles/material.css").includes('html[data-motion="off"] .dayboard-loader-word span{animation:dayboard-letter-ripple')
     && read("styles/material.css").includes('html body .games-page{--duration-88:88ms;--duration-150:150ms'));
   check("empty field error shows no red mark",
     read("styles/material.css").includes('.field-error:empty{display:none}'));
@@ -117,7 +118,12 @@ check("monitoring migration exists",
     read("scripts/games.js").includes('behavior: "smooth"')
     && !["scripts/messages.js","scripts/listen.js","scripts/admin-console.js","scripts/coding-leaderboard.js"]
       .map(read).join("\n").includes('behavior: "smooth"'));
-  check("cf problems removed v908", !read("coding-leaderboard.html").includes('id="toggleCodingProblems"'));
+  check("cf problems fast: caches, per-page choice, one-line rows",
+    read("api/codeforces-problems.js").includes("problemsetCache")
+    && read("api/codeforces-problems.js").includes("solvedCache")
+    && read("coding-leaderboard.html").includes('id="codingProblemsPerPage"')
+    && read("styles/coding-leaderboard.css").includes("name + tags on ONE line")
+    && read("coding-leaderboard.html").includes('id="codingProblemCode"'));
 }
 
 // 7. Asset version consistency: one fixNNN across pages + SW cache.
@@ -145,8 +151,6 @@ check("monitoring migration exists",
   check("readable blue-deep CTA/bubble", tok.includes("--blue-deep:color-mix")
     && tok.includes("--cta-bg:var(--blue-deep)")
     && tok.includes("--bubble-mine-bg:var(--blue-deep)"));
-  check("no hover outline, keyboard ring kept", mat.includes("html body *:hover{outline:none!important}") && mat.includes("*:focus:not(:focus-visible){outline:none!important}"));
-  check("v920 home spec", read("index.html").includes("home-main") && read("index.html").includes("Hi <span data-user-name>there</span>") && read("styles/home.css").includes("v920 home spec"));
   check("tab focus outline kept", mat.includes(":focus-visible:not(.cmdk-input)")
     && mat.includes("var(--focus-ring-color)!important"));
   check("errors in words", mat.includes(".field-error")
@@ -166,89 +170,29 @@ check("monitoring migration exists",
 //    easiest-first, filters, KR01 solved fallback.
 {
   const html = read("coding-leaderboard.html"), js = read("scripts/coding-leaderboard.js");
-  check("problems button removed", !html.includes('id="toggleCodingProblems"'));
+  check("problems button beside refresh", html.indexOf('id="toggleCodingProblems"') > -1
+    && html.indexOf('id="toggleCodingProblems"') < html.indexOf('id="refreshCodingBoard"')
+    && html.includes('id="codingProblemsRating"') && html.includes('id="codingProblemsTag"'));
   check("problems unsolved easiest first", read("api/codeforces-problems.js").includes("showSolved || !p.solved")
-    && read("scripts/config.js").includes('sortRatingAsc: "Rating: low-high"'));
+    && read("scripts/config.js").includes('sortRatingAsc: "Rating: low to high"'));
   check("KR01 solved fallback server-side", read("api/codeforces-stats.js").includes("user.status?handle="));
-  check("compare button kept", html.indexOf('id="toggleCodingCompare"') > -1 && js.includes("compareOpen"));
+  check("compare button beside problems", html.indexOf('id="toggleCodingCompare"') > -1
+    && html.indexOf('id="toggleCodingCompare"') < html.indexOf('id="toggleCodingProblems"')
+    && js.includes("compareOpen") && read("scripts/config.js").includes('hide: "Hide compare"'));
   check("exact CF profile solved parse", read("api/codeforces-stats.js").includes("solved for all time")
     && read("scripts/config.js").includes("nt.rbtree.workers.dev/profile/"));
-  check("problem viewer removed", !html.includes('id="codingProblemViewer"'));
+  check("problem opens in-site themed viewer", html.includes('id="codingProblemViewer"')
+    && js.includes("openProblemViewer") && js.includes("data-open-problem")
+    && !js.includes('class="coding-problem-open" href='));
   check("statement sanitised server-side", read("api/codeforces-problems.js").includes("sanitiseStatement")
     && read("api/codeforces-problems.js").includes("codeforcesProblemMirrors"));
-  check("show solved removed", !html.includes('id="codingProblemsShowSolved"'));
+  check("show solved site pill switch", html.includes('role="switch"')
+    && read("styles/coding-leaderboard.css").includes(".coding-problems-check[aria-checked=\"true\"] .coding-problems-switch{background:var(--brand-blue)"));
 }
 
-check("corner geometry even v853", read("styles/tokens.css").includes("--corner-clearance:calc(var(--radius) * .5)")
-  && read("styles/tokens.css").includes("--radius-inner:max(calc(var(--radius) - var(--compact-pad-x))")
-  && read("styles/material.css").includes("border-radius:var(--radius-inner)")
+check("border clearance compact v852", read("styles/tokens.css").includes("--corner-clearance:calc(var(--radius) * .45)")
   && read("styles/tokens.css").includes("--compact-row-pad-x:max(var(--corner-clearance),var(--space-3))")
-  && read("styles/tokens.css").includes("--compact-pad-y:max(var(--space-3),calc(var(--radius) * .42))")
   && read("styles/tokens.css").includes("--compact-row-pad-y:var(--space-2)"));
 
-check("v856 original frosted glass, liquid layer removed", !read("scripts/config.js").includes("liquidchrome")
-  && !read("scripts/config.js").includes("LIQUID_CHROME")
-  && !read("scripts/site-chrome.js").includes("liquid-chrome")
-  && !read("scripts/site-shell.js").includes("liquidchrome")
-  && !read("styles/tokens.css").includes("--liquid-chrome")
-  && !read("styles/material.css").includes("--liquid-chrome")
-  && !read("styles/material.css").includes("liquid-chrome-applied")
-  && read("styles/home.css").includes("text-overflow"));
-check("v855 uniformity fixes", true
-  && !read("staff.html").includes("type=password")
-  && !read("scripts/staff.js").includes("signInWithPassword")
-  && !read("scripts/config.js").includes("privateMessageGroupsEnabled")
-  && !read("scripts/clubs.js").includes("clubs shown")
-  && !read("games.html").includes("No API")
-  && !read("scripts/animations.js").includes("Checkmark on success"));
-check("v857 central input type token", read("styles/tokens.css").includes("--text-input:var(--text-sm)")
-  && read("styles/material.css").includes("font-size:var(--text-input);font-weight:var(--weight-medium)")
-  && read("styles/material.css").includes("@supports (-webkit-touch-callout:none)")
-  && read("styles/material.css").includes("var(--text-input-ios))!important")
-  && !read("styles/material.css").includes("max(var(--text-input),var(--size-16))")
-  && !read("styles/tokens.css").includes("--text-input:16px"));
-check("v858 inner boxes removed entirely", read("styles/material.css").includes("v858: inner rectangle boxes removed entirely")
-  && read("styles/material.css").includes(".curriculum-compare-side>header,")
-  && read("styles/material.css").includes("background:transparent;border:0;box-shadow:none")
-  && !read("styles/material.css").includes(".route-group .route-group-header,\nhtml body .curriculum-compare-side>header{border-radius:var(--radius-inner)}")
-  && read("styles/material.css").includes("table thead th:first-child{border-top-left-radius:var(--radius-inner)}"));
-check("v859 elegant polish, generic copy removed", read("styles/material.css").includes("v859 elegant polish")
-  && read("styles/tokens.css").includes("--page-title-weight:var(--weight-bold)")
-  && !read("clubs.html").includes("waiting for your curiosity")
-  && !read("index.html").includes("Everything on campus, right now")
-  && !read("games.html").includes("perfectly good break")
-  && !read("scripts/site-sections.js").includes("discover public live rooms"));
-check("v860 coding user dropdown all CF API info", read("scripts/config.js").includes("codingUserDropdownEnabled")
-  && read("api/codeforces-stats.js").includes("checkHistoricHandles=true")
-  && read("api/codeforces-stats.js").includes("user.rating")
-  && read("scripts/coding-leaderboard.js").includes("coding-detail-row")
-  && read("scripts/coding-leaderboard.js").includes("recordCodingUserDropdown")
-  && read("styles/coding-leaderboard.css").includes("v860 user dropdown"));
-check("v861 clean sign-in palette B", read("styles/tokens.css").includes("--clean-clay:#C4704F")
-  && read("styles/tokens.css").includes("--clean-radius-panel:26px")
-  && read("styles/tokens.css").includes("--clean-radius-control:10px")
-  && read("signin.html").includes("signin-bubble")
-  && read("signin.html").includes("signin-intro")
-  && read("signin.html").includes("#4285F4")
-  && !read("signin.html").includes("signin-highlights")
-  && !read("signin.html").includes("DAYBOARD ACCOUNT"));
-check("v932 central control radius no pill buttons", read("styles/tokens.css").includes("v932 central control radius") && read("styles/laundry.css").includes("border-radius:var(--clean-radius-control)"));
-check("v862 sign-in columns balanced", read("signin.html").includes("clean-logo"));
-check("v919 sign-in grouped features, no Utilities", read("scripts/signin-features.js").includes("\"Daily\"") && read("scripts/signin-features.js").includes("\"Community\"") && !read("scripts/signin-features.js").includes("\"Utilities\""));
-check("v866 logo lockup, no repetition", read("signin.html").includes("clean-logo") && !read("signin.html").includes("Get the app") && !read("signin.html").includes("Why sign in") && !read("signin.html").includes("<h2>TheDayBoard</h2>"));
-check("v919 sign-in navbar logo only", read("signin.html").includes("clean-topbar") && !read("signin.html").includes("signinTopNav") && !read("signin.html").includes("signin-rail"));
-check("v871 sign-in wider balanced", read("styles/tokens.css").includes("--clean-page-max:1600px") && read("styles/tokens.css").includes("--clean-col:480px") && read("styles/material.css").includes("v871 sign-in wider"));
-check("v872 bubble fill is page bg", read("styles/material.css").includes("v872 sign-in bubble fill"));
-check("v873 topbar plain About", read("styles/material.css").includes("v873 top bar"));
-check("v874 sign-in no scroll", read("styles/material.css").includes("v874 sign-in locked"));
-check("v875 scroll progress removed sitewide", !read("scripts/animations.js").includes("scroll-progress") && !read("styles/material.css").includes("scroll-progress") && !read("styles/tokens.css").includes("scroll-progress"));
-check("v876 topbar moderate", read("styles/tokens.css").includes("--clean-topbar-base:60px"));
-check("v877 clean font scale refined", read("styles/tokens.css").includes("--clean-title:48px") && read("styles/tokens.css").includes("--clean-row:14px"));
-check("v878 top About only", !read("signin.html").includes("clean-top-google"));
-check("v879 bubble fills", read("styles/material.css").includes("v879 bubble rows"));
-check("v880 feature desc smaller", read("styles/tokens.css").includes("--clean-row-desc:13px"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
-
-check("v881 top nav flat bg no doodle onetap anchor", read("styles/material.css").includes("v881 clean remake") && !read("styles/tokens.css").includes("wallpaper") && !read("scripts/config.js").includes("WALLPAPER") && read("signin.html").includes("googleOneTapPrompt") && read("scripts/google-auth.js").includes("prompt_parent_id"));
-check("v882 loader removed", !read("scripts/site-shell.js").includes("dayboard-loader") && !read("styles/styles.css").includes("dayboard-loader") && !read("index.html").includes('data-shell="loader"'));

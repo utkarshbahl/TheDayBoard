@@ -1,11 +1,11 @@
 import { TABLES, STORAGE_KEYS, ROLES } from "./config.js";
 import { supabase } from "./supabase.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix937";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix937";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-fix937";
-import "./brand.js?v=20261226-fix937";
-import "./ui-polish.js?v=20261226-fix937";
-import "./traffic.js?v=20261226-fix937";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix852";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix852";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-fix852";
+import "./brand.js?v=20261226-fix852";
+import "./ui-polish.js?v=20261226-fix852";
+import "./traffic.js?v=20261226-fix852";
 
 const byId = (id) => document.getElementById(id);
 void loadSiteCustomisation(supabase);
@@ -82,6 +82,24 @@ async function loadCurrentToken() {
   const { data } = await supabase.from(TABLES.laundryStatus).select("ready_token").eq("id", 1).single();
   if (data) byId("newNumber").value = data.ready_token;
 }
+
+byId("loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  button.textContent = "Signing in...";
+  const { error } = await supabase.auth.signInWithPassword({
+    email: byId("staffEmail").value.trim(),
+    password: byId("staffPassword").value,
+  });
+  button.disabled = false;
+  button.textContent = "Sign in";
+  if (error) {
+    showLoginPanel("Check the email and password, then try again.");
+    return;
+  }
+  await enterDeskIfStaff();
+});
 
 byId("updateForm").addEventListener("submit", async (event) => {
   event.preventDefault();

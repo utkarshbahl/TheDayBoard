@@ -1,47 +1,30 @@
 import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
-import { TABLES, RPCS, PRESENCE, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE, LIVE, CLUBS } from "./config.js";
+import { watchTables } from "./live-updates.js";
+import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE, LIVE } from "./config.js";
 
 const MESS_CACHE_KEY = STORAGE_KEYS.messMenuCache;
 const BUS_CACHE_KEY = STORAGE_KEYS.busScheduleCache;
 const LAUNDRY_CACHE_KEY = STORAGE_KEYS.laundryReadyTokenCache;
-if (document.getElementById("weatherBubble")) {
+const dashboard = document.querySelector("#campusDashboard");
+if (dashboard) {
   const byId = (id) => document.getElementById(id);
-  // Live line under each Utilities item (rendered by nav.js after this
-  // module, so look it up lazily on every render).
-  const liveLine = (id) => document.querySelector(`[data-live-for="${id}"]`);
-  const pendingLive = new Map();
-  const setLive = (id, text) => {
-    const el = liveLine(id);
-    if (el) {
-      const [key, ...rest] = String(text).split(" \u00b7 ");
-      const keyEl = document.createElement("span");
-      keyEl.className = "home-key";
-      keyEl.textContent = key;
-      el.replaceChildren(keyEl);
-      if (rest.length) {
-        const detailEl = document.createElement("span");
-        detailEl.className = "home-detail";
-        detailEl.textContent = rest.join(" \u00b7 ");
-        el.append(detailEl);
-      }
-      pendingLive.delete(id);
-    } else pendingLive.set(id, text);
-  };
-  // nav.js may render the items after live data arrives; apply pending
-  // lines as soon as they appear.
-  const liveObserver = new MutationObserver(() => {
-    pendingLive.forEach((text, id) => setLive(id, text));
-    if (!pendingLive.size && liveLine("laundry")) liveObserver.disconnect();
-  });
-  liveObserver.observe(document.body, { childList: true, subtree: true });
-  window.setTimeout(() => liveObserver.disconnect(), 10000);
-  function showUnavailable(id) {
-    setLive(id, navigator.onLine ? "Live status unavailable right now." : "Connect to refresh live status.");
+  const tokenTarget = byId("dashboardToken");
+  const laundryDetail = byId("dashboardLaundryDetail");
+  const mealTarget = byId("dashboardMeal");
+  const mealLabel = byId("dashboardMealLabel");
+  const mealDetail = byId("dashboardMealDetail");
+  const busTarget = byId("dashboardBus");
+  const busDetail = byId("dashboardBusDetail");
+  const dashboardStatus = byId("dashboardStatus");
+
+  function showUnavailable(title, detail) {
+    if (!title || !detail) return;
+    title.textContent = "Unavailable";
+    detail.textContent = navigator.onLine ? "Open this page to check again." : "Connect to refresh live status.";
   }
 
 
-  // Deferred: nav.js renders the Utilities items after this module.
   function formatTime(value) {
     const [hour, minute] = value.split(":").map(Number);
     return `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${hour >= 12 ? "PM" : "AM"}`;
@@ -56,6 +39,7 @@ if (document.getElementById("weatherBubble")) {
   }
 
   function updateMeal(data) {
+    if (!mealTarget || !mealLabel || !mealDetail) return;
     const now = new Date();
     const todayIndex = (now.getDay() + 6) % 7;
     const period = now.getDay() === 0 || now.getDay() === 6 ? "weekend" : "weekday";
@@ -84,10 +68,13 @@ if (document.getElementById("weatherBubble")) {
     }
     const meal = data.meals.find((item) => item.name === mealTime.name);
     if (!meal) throw new Error(`Menu details for ${mealTime.name} are unavailable.`);
-    setLive("mess", [
-      isCurrent ? `Now serving ${meal.name}` : `Next meal ${meal.name} ${formatDuration(waitMinutes)}`,
+    mealLabel.textContent = isCurrent ? "NOW SERVING" : "NEXT MEAL";
+    mealTarget.textContent = isCurrent ? `${meal.name} · now` : `${meal.name} ${formatDuration(waitMinutes)}`;
+    mealDetail.textContent = [
+      formatTime(mealTime.start),
+      meal.shared,
       meal.dailyItems[menuDay],
-    ].filter(Boolean).join(" · "));
+    ].filter(Boolean).join(" · ");
   }
 
   // Live audit (v400): cards re-render on a central tick so the
@@ -104,6 +91,7 @@ if (document.getElementById("weatherBubble")) {
     return mealInFlight;
   }
   async function loadMealNow() {
+    if (!mealTarget) return;
     let data = DEFAULT_MESS_MENU;
     try {
       const cachedMenu = JSON.parse(localStorage.getItem(MESS_CACHE_KEY) || "null");
@@ -132,6 +120,7 @@ if (document.getElementById("weatherBubble")) {
   }
 
   function renderBus(schedule) {
+    if (!busTarget || !busDetail) return;
     const entries = [...schedule.weekday, ...schedule.weekend]
       .filter((entry) => entry.from === "LNMIIT" && (entry.to === "Raja Park" || entry.to === "Ajmeri Gate"))
       .map((entry) => {
@@ -154,7 +143,8 @@ if (document.getElementById("weatherBubble")) {
     }
     if (!next) throw new Error("No upcoming bus departure was found.");
     const minutes = Math.ceil((next.departure.getTime() - now.getTime()) / 60000);
-    setLive("bus", `Next bus ${minutes < 1 ? "leaving now" : formatDuration(minutes)} \u00b7 to ${next.to}`);
+    busTarget.textContent = minutes < 1 ? "Leaving now" : formatDuration(minutes);
+    busDetail.textContent = `To ${next.to} \u00b7 ${formatTime(next.time)}`;
   }
 
   function loadBus() {
@@ -163,6 +153,7 @@ if (document.getElementById("weatherBubble")) {
     return busInFlight;
   }
   async function loadBusNow() {
+    if (!busTarget || !busDetail) return;
     let schedule = DEFAULT_BUS_SCHEDULE;
     try {
       const cached = JSON.parse(localStorage.getItem(BUS_CACHE_KEY) || "null");
@@ -214,19 +205,21 @@ if (document.getElementById("weatherBubble")) {
   }
 
   function renderLaundry(token, saved = false) {
+    if (!tokenTarget || !laundryDetail) return;
     const formattedToken = String(token).padStart(3, "0");
-    let detail = `Token ${formattedToken} \u00b7 ${saved ? "Saved ready-through token" : "Ready through"}`;
+    tokenTarget.textContent = formattedToken;
+    let detail = `${saved ? "Saved · " : ""}Ready through token ${formattedToken}`;
     try {
       const myRaw = localStorage.getItem(STORAGE_KEYS.laundryToken);
       const myToken = myRaw !== null && myRaw !== "" ? Number(myRaw) : NaN;
       if (Number.isInteger(myToken) && myToken >= 0) {
         const myFmt = String(myToken).padStart(3, "0");
         detail = token >= myToken
-          ? `Token ${formattedToken} \u00b7 Your #${myFmt} is READY!`
-          : `Token ${formattedToken} \u00b7 Your #${myFmt} is ${myToken - token} away`;
+          ? `Your #${myFmt} is READY!`
+          : `Your #${myFmt} · ${myToken - token} away`;
       }
     } catch {}
-    setLive("laundry", detail);
+    laundryDetail.textContent = detail;
     if (saved) return;
     try {
       localStorage.setItem(LAUNDRY_CACHE_KEY, String(token));
@@ -235,10 +228,14 @@ if (document.getElementById("weatherBubble")) {
     }
   }
 
-  function renderLaundryUnavailable() { showUnavailable("laundry"); }
+  function renderLaundryUnavailable() {
+    showUnavailable(tokenTarget, laundryDetail);
+  }
 
   function loadLaundry() {
+    if (!tokenTarget || !laundryDetail) return Promise.resolve();
     return new Promise((resolve) => {
+      const initialToken = Number(tokenTarget.textContent.trim());
       let cachedToken = NaN;
       try {
         const savedToken = localStorage.getItem(LAUNDRY_CACHE_KEY);
@@ -263,12 +260,45 @@ if (document.getElementById("weatherBubble")) {
         else renderLaundryUnavailable();
         finish();
       }, TIMEOUTS.homeLaundryWaitMs);
+      const observer = new MutationObserver(() => {
+        const token = Number(byId("dashboardToken")?.textContent.trim());
+        if (Number.isInteger(token) && token >= 0) {
+          renderLaundry(token);
+          observer.disconnect();
+          window.clearTimeout(timeout);
+          finish();
+          return;
+        }
+        if (byId("rangeText")?.textContent.includes("temporarily unavailable")) {
+          if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
+          else renderLaundryUnavailable();
+          observer.disconnect();
+          window.clearTimeout(timeout);
+          finish();
+        }
+      });
+      if (byId("readyNumber")) {
+        const dashboardToken = byId("dashboardToken");
+        const rangeText = byId("rangeText");
+        if (dashboardToken) observer.observe(dashboardToken, { childList: true, characterData: true, subtree: true });
+        if (rangeText) observer.observe(rangeText, { childList: true, characterData: true, subtree: true });
+        if (Number.isInteger(initialToken) && initialToken >= 0) {
+          renderLaundry(initialToken);
+          observer.disconnect();
+          window.clearTimeout(timeout);
+          finish();
+        }
+        return;
+      }
+
       watchLaundryStatus((token) => {
           renderLaundry(token);
+          observer.disconnect();
           window.clearTimeout(timeout);
           finish();
         }, (error) => {
           console.warn("Live laundry status could not be loaded.", error);
+          observer.disconnect();
           window.clearTimeout(timeout);
           if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
           else renderLaundryUnavailable();
@@ -351,103 +381,20 @@ if (document.getElementById("weatherBubble")) {
     void loadWeather();
   }, LIVE.homeTickMs);
 
-  void import("./live-updates.js").then(({watchTables}) => watchTables([TABLES.siteSettings], () => Promise.allSettled([loadMeal(), loadBus()]))).catch(() => {});
-
-  // Factual latest state for the remaining Utilities items, from the
-  // same data their pages use. No counts, nothing invented.
-  const UTIL_CACHE_KEY = "tdb-utility-lines-v1-v921";
-  function renderCachedUtilityLines() {
-    try {
-      const cached = JSON.parse(localStorage.getItem(UTIL_CACHE_KEY) || "null");
-      if (!cached?.lines) return false;
-      Object.entries(cached.lines).forEach(([id, text]) => setLive(id, text));
-      return Date.now() - cached.at < 600000;
-    } catch { return false; }
-  }
-  async function loadUtilityLines() {
-    const fresh = renderCachedUtilityLines();
-    setLive("clubs", Object.values(CLUBS.labels).join(" · "));
-    if (fresh) return;
-    try {
-      const { supabase } = await import("./supabase.js");
-      const today = new Date().toISOString().slice(0, 10);
-      const [{ data: dates }, { data: lost }] = await Promise.all([
-        supabase.from(TABLES.academicDates).select("title, starts_on, date_type").gte("starts_on", today).order("starts_on").limit(5),
-        supabase.from(TABLES.lostFoundItems).select("item_type,title,description,created_at").eq("status", "approved").order("created_at", { ascending: false }).limit(1),
-      ]);
-      const fmt = (value) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(new Date(`${value}T00:00:00`));
-      const next = dates?.[0];
-      const lines = {};
-      lines.dates = next ? `Next: ${next.title} · ${fmt(next.starts_on)}` : "No upcoming dates listed.";
-      const exam = dates?.find((item) => item.date_type === "exam" || item.date_type === "registration") || next;
-      lines.curriculum = exam ? `Next: ${exam.title} · ${fmt(exam.starts_on)}` : "Courses and credits for your semester.";
-      const item = lost?.[0];
-      lines["lost-found"] = item ? [item.title, item.description].filter(Boolean).join(" · ") : "No open listings right now.";
-      Object.entries(lines).forEach(([id, text]) => setLive(id, text));
-      try { const prev = JSON.parse(localStorage.getItem(UTIL_CACHE_KEY) || "null"); localStorage.setItem(UTIL_CACHE_KEY, JSON.stringify({ at: Date.now(), lines: { ...(prev?.lines || {}), ...lines } })); } catch {}
-    } catch {
-      ["dates", "curriculum", "lost-found"].forEach((id) => showUnavailable(id));
+  void watchTables([TABLES.siteSettings], () => Promise.allSettled([loadMeal(), loadBus()]));
+  import("./supabase.js").then(({ supabase }) =>
+    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.homeDashboardEnabled).maybeSingle(),
+  ).then(({ data }) => {
+    if (data?.value === "false") dashboard.hidden = true;
+  }).catch(() => {});
+  Promise.allSettled([loadMeal(), loadBus(), loadLaundry()]).then((results) => {
+    dashboard.setAttribute("aria-busy", "false");
+    const failures = results.filter((result) => result.status === "rejected");
+    if (failures.length) {
+      failures.forEach((result) => console.warn("A campus dashboard item could not be loaded.", result.reason));
+      if (dashboardStatus) dashboardStatus.textContent = "Some live details are unavailable. Open a card to try again.";
+    } else if (new URL(location.href).searchParams.get("offline") === "1") {
+      if (dashboardStatus) dashboardStatus.textContent = "Offline copy: menus and timetables may be out of date.";
     }
-    try {
-      const response = await fetch(`${EXTERNAL_URLS.placementsApi}/placements`);
-      const payload = await response.json();
-      const latest = payload?.success ? payload.data?.[payload.data.length - 1] : null;
-      const placementsLine = latest?.companyName ? `Latest record: ${latest.companyName}${latest.role ? ` · ${latest.role}` : ""}` : "No placement records yet.";
-      setLive("placements", placementsLine);
-      try { const prev = JSON.parse(localStorage.getItem(UTIL_CACHE_KEY) || "null"); localStorage.setItem(UTIL_CACHE_KEY, JSON.stringify({ at: Date.now(), lines: { ...(prev?.lines || {}), placements: placementsLine } })); } catch {}
-    } catch { showUnavailable("placements"); }
-  }
-  window.setTimeout(() => { try { updateMeal(DEFAULT_MESS_MENU); } catch {} try { renderBus(DEFAULT_BUS_SCHEDULE); } catch {} Promise.allSettled([loadMeal(), loadBus(), loadLaundry()]);
-    (window.requestIdleCallback || ((fn) => window.setTimeout(fn, 800)))(() => { void loadUtilityLines(); }, { timeout: 2500 }); }, 0);
-
-  // Live now (left column): Jam rooms, unread messages, people online.
-  const liveNowEl = document.getElementById("liveNow");
-  const escLive = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  async function loadLiveNow() {
-    if (!liveNowEl || document.hidden) return;
-    try {
-      const { supabase } = await import("./supabase.js");
-      const since = new Date(Date.now() - PRESENCE.onlineWindowMs).toISOString();
-      const [roomsRes, unreadRes, presenceRes] = await Promise.allSettled([
-        supabase.rpc(RPCS.listPublicJamRooms),
-        supabase.rpc(RPCS.getUnreadDirectMessageCount),
-        supabase.from(TABLES.userPresence).select("user_id,last_seen_at,is_online,offline_at").gt("last_seen_at", since),
-      ]);
-      const lines = [];
-      const rooms = roomsRes.status === "fulfilled" && !roomsRes.value.error
-        ? (Array.isArray(roomsRes.value.data) ? roomsRes.value.data : roomsRes.value.data?.rooms || []) : null;
-      if (rooms?.length) rooms.slice(0, 3).forEach((room) => {
-        const host = room.host_username ? `@${room.host_username}` : "Jam room";
-        const song = room.track_title || "Listening together";
-        const members = Number(room.member_count) || 0;
-        lines.push(`<p><a href="/listen">Jam · ${escLive(host)}</a> — ${escLive(song)}${members ? ` · ${members} in room` : ""}</p>`);
-      }); else lines.push(`<p><a href="/listen">Jam</a> — no live rooms right now.</p>`);
-      const unread = unreadRes.status === "fulfilled" && !unreadRes.value.error ? Number(unreadRes.value.data) || 0 : null;
-      lines.push(unread === null
-        ? `<p><a href="/people">Messages</a> — unread status unavailable.</p>`
-        : unread ? `<p><a href="/people">${unread} unread message${unread === 1 ? "" : "s"}</a></p>`
-        : `<p><a href="/people">Messages</a> — all caught up.</p>`);
-      let onlineNames = [];
-      if (presenceRes.status === "fulfilled" && !presenceRes.value.error) {
-        const now = Date.now();
-        const ids = (presenceRes.value.data || []).filter((row) => {
-          if (now - new Date(row.last_seen_at).getTime() >= PRESENCE.onlineWindowMs) return false;
-          if (row.is_online === false) return now - new Date(row.offline_at || 0).getTime() < PRESENCE.leaveGraceMs;
-          return true;
-        }).map((row) => row.user_id);
-        if (ids.length) {
-          const { data: profiles } = await supabase.from(TABLES.userProfiles).select("id,username").in("id", ids);
-          onlineNames = (profiles || []).map((profile) => profile.username).filter(Boolean);
-        }
-      }
-      lines.push(onlineNames.length
-        ? `<p>Online now: ${onlineNames.map((name) => `<a href="/people">@${escLive(name)}</a>`).join(" · ")}</p>`
-        : `<p>Nobody else online right now.</p>`);
-      liveNowEl.innerHTML = lines.join("");
-    } catch {
-      liveNowEl.innerHTML = `<p>Live status unavailable right now.</p>`;
-    }
-  }
-  (window.requestIdleCallback || ((fn) => window.setTimeout(fn, 800)))(() => { void loadLiveNow(); }, { timeout: 2500 });
-  window.setInterval(() => { void loadLiveNow(); }, LIVE.homeTickMs || 30000);
+  });
 }

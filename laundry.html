@@ -3,11 +3,11 @@
 
 <head><script>/* pre-paint theme (mirrors THEME in scripts/config.js): saved choice, else cached Admin default, else central default dusk — never light-then-flip */try{var s=localStorage.getItem("lnmiit-theme"),c=null;try{c=JSON.parse(localStorage.getItem("dayboard-site-settings-v1")||"null")}catch(e){}var t=(localStorage.getItem("dayboard-theme-enabled")==="false"||(c&&c.theme_enabled==="false"))?"light":(s==="dusk"||s==="light"?s:(c&&(c.default_theme==="dusk"||c.default_theme==="light")?c.default_theme:"dusk"));document.documentElement.dataset.theme=t;document.documentElement.style.backgroundColor=t==="dusk"?"#111316":"#f5f8fa";document.documentElement.style.colorScheme=t==="dusk"?"dark":"light"}catch(e){document.documentElement.dataset.theme="dusk";document.documentElement.style.backgroundColor="#111316";document.documentElement.style.colorScheme="dark"}</script><style>html{background:#111316;color-scheme:dark}html[data-theme="light"]{background:#f5f8fa;color-scheme:light}</style>
     <meta charset=UTF-8>
-    <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261226-fix937"><link rel="icon" href="assets/thedayboard-logo-square.svg?v=20261226-fix937" type="image/svg+xml"><link rel="icon" href="https://www.thedayboard.me/api/app-icon?size=192&amp;v=20261225-revert732" type="image/png" sizes="192x192"><link rel="apple-touch-icon" sizes="180x180" href="https://www.thedayboard.me/api/app-icon?size=180&amp;v=20261225-revert732">
+    <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261226-fix852"><link rel="icon" href="assets/thedayboard-logo-square.svg?v=20261226-fix852" type="image/svg+xml"><link rel="icon" href="https://www.thedayboard.me/api/app-icon?size=192&amp;v=20261225-revert732" type="image/png" sizes="192x192"><link rel="apple-touch-icon" sizes="180x180" href="https://www.thedayboard.me/api/app-icon?size=180&amp;v=20261225-revert732">
     <title>Laundry Status | TheDayBoard</title>
     <meta name="description" content="Live laundry token status on TheDayBoard — check which token is ready before you go.">
   <link rel="canonical" href="https://www.thedayboard.me/laundry"><meta property="og:locale" content="en_IN"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="Laundry Status | TheDayBoard"><meta property="og:description" content="Live laundry token status on TheDayBoard — check which token is ready before you go."><meta property="og:url" content="https://www.thedayboard.me/laundry"><meta property="og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261225-revert732"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="TheDayBoard logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Laundry Status | TheDayBoard"><meta name="twitter:description" content="Live laundry token status on TheDayBoard — check which token is ready before you go."><meta name="twitter:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261225-revert732"><meta name="twitter:image:alt" content="TheDayBoard logo">
-    <script src="scripts/site-shell.js?v=20261226-fix937" data-shell="head"></script>
+    <script src="scripts/site-shell.js?v=20261226-fix852" data-shell="head"></script>
     
     
     
@@ -20,33 +20,29 @@
 
     
     
-    <link rel="stylesheet" href="styles/home.css?v=20261226-fix937">
-    <link rel="stylesheet" href="styles/laundry.css?v=20261226-fix952">
-    <link rel="stylesheet" href="styles/offline-prompt.css?v=20261226-fix937">
-    <script defer src="scripts/offline-prompt.js?v=20261226-fix937"></script>
+    <link rel="stylesheet" href="styles/home.css?v=20261226-fix852">
+    <link rel="stylesheet" href="styles/offline-prompt.css?v=20261226-fix852">
+    <script defer src="scripts/offline-prompt.js?v=20261226-fix852"></script>
   
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Laundry Status | TheDayBoard", "description": "Live laundry token status on TheDayBoard \u2014 check which token is ready before you go.", "url": "https://www.thedayboard.me/laundry", "isPartOf": {"@type": "WebSite", "name": "TheDayBoard", "url": "https://www.thedayboard.me/"}, "inLanguage": "en-IN"}</script></head>
 
-<body><main>
-        <script src="scripts/site-shell.js?v=20261226-fix937" data-shell="nav"></script>
-        <section class="laundry-page wrap" id=top>
-            <header class=laundry-head>
-                <h1>Laundry</h1>
-                <p class=laundry-live><span class=laundry-live-dot aria-hidden=true></span> <span>Live &middot; updated <span id=updatedTime>Loading...</span></span></p>
-            </header>
-            <div class=laundry-grid>
-                <section class=token-card aria-live=polite aria-busy=true id=tokenCard>
-                    <h2>Ready for collection up to token</h2>
-                    <strong id=readyNumber>...</strong>
-                    <p class=pickup-note>If your token is <b id=rangeText>Loading...</b>, please collect your laundry.</p>
-                    <div class=laundry-share-row><button class=laundry-share-btn id=laundryShareStatus type=button hidden></button></div>
-                </section>
-                <div class=laundry-watcher-mount id=laundryWatcherMount></div>
+<body><script src="scripts/site-shell.js?v=20261226-fix852" data-shell="loader"></script><main><h1 class="visually-hidden">Laundry status</h1>
+        <script src="scripts/site-shell.js?v=20261226-fix852" data-shell="nav"></script>
+        <section class="hero wrap" id=top>
+            <div class=eyebrow><i></i> Live collection counter</div>
+            <p class=intro>Your clothes are ready for collection up to token</p>
+            <div class=token-card aria-live=polite aria-busy=true id=tokenCard> <span class=token-label>CURRENTLY
+                    READY</span> <strong id=readyNumber>...</strong> <span class=token-word>TOKEN NUMBER</span>
+                <div class=shine></div>
             </div>
+            <p class=pickup-note><span class=check>✓</span> If your token is <b id=rangeText>Loading...</b>, please
+                collect your laundry.</p>
+            <p class=updated>Last updated <span id=updatedTime>Loading...</span></p>
+            <div class=laundry-share-row><button class=laundry-share-btn id=laundryShareStatus type=button hidden></button></div>
         </section>
     </main>
     <footer class="wrap site-footer-update" data-site-footer></footer>
-    <script type=module src="scripts/nav.js?v=20261226-fix937"></script> <script type=module src="scripts/script.js?v=20261226-fix937"></script> <script type=module src="scripts/laundry-watcher.js?v=20261226-fix937"></script>
+    <script type=module src="scripts/nav.js?v=20261226-fix852"></script> <script type=module src="scripts/script.js?v=20261226-fix852"></script> <script type=module src="scripts/laundry-watcher.js?v=20261226-fix852"></script>
 
 </body>
 

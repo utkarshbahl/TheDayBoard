@@ -1,10 +1,11 @@
-// Shared page shell: the <head> boilerplate, nav
+// Shared page shell: the <head> boilerplate, first-paint loader and nav
 // bar that used to be copy-pasted into every HTML page (in 17 nav
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261226-fix937" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix937" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix852" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix852" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix852" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -22,8 +23,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix937";
-  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix937"; // mirrors SITE_CONFIG.logoLight
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix852";
+  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix852"; // mirrors SITE_CONFIG.logoLight
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -43,13 +44,41 @@
     // Mirrors resolveInitialTheme() in scripts/config.js (classic script
     // cannot import it): saved choice, else cached Admin default, else
     // central default dusk. Never reset to light and flip later.
-    const saved = (() => { try { return localStorage.getItem("lnmiit-theme"); } catch { return null; } })(); const theme = saved === "light" || saved === "dusk" ? saved : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dusk";
+    let theme = "dusk";
+    try {
+      const savedTheme = localStorage.getItem("lnmiit-theme");
+      let cachedSettings = null;
+      try { cachedSettings = JSON.parse(localStorage.getItem("dayboard-site-settings-v1") || "null"); } catch {}
+      if (localStorage.getItem("dayboard-theme-enabled") === "false" || cachedSettings?.theme_enabled === "false") {
+        theme = "light";
+        root.dataset.themeEnabled = "false";
+      } else if (savedTheme === "dusk" || savedTheme === "light") {
+        theme = savedTheme;
+      } else if (cachedSettings?.default_theme === "dusk" || cachedSettings?.default_theme === "light") {
+        theme = cachedSettings.default_theme;
+      }
+      const cachedSections = minimal
+        ? null
+        : localStorage.getItem("dayboard-section-visibility-v1");
+      if (cachedSections) {
+        const rows = JSON.parse(cachedSections);
+        if (Array.isArray(rows)) {
+          const hidden = rows
+            .filter((row) => row && row.is_public === false && typeof row.section_key === "string")
+            .map((row) => row.section_key);
+          if (hidden.length) root.dataset.hiddenSections = hidden.join(" ");
+        }
+      }
+    } catch (error) {
+      console.error("Theme preference could not be read.", error);
+    }
     root.dataset.theme = theme;
+    try { const allowedW = ["doodle","plain","sky","sage","blush"]; const personalW = localStorage.getItem("thedayboard-personal-wallpaper-v1"); const siteW = localStorage.getItem("thedayboard-site-wallpaper-v1"); const w = allowedW.includes(personalW) ? personalW : siteW; if (allowedW.includes(w)) root.dataset.wallpaper = w; } catch {}
     // Sitewide customisation pre-paint (Admin-set, cached) (mirrors CUSTOMISATION_GROUPS in
     // scripts/config.js; keep in sync) so choices never flash.
     try {
       const c = JSON.parse(localStorage.getItem("thedayboard-site-customisation-v1") || "null");
-      const allowed = { accent:["default","blue","sky","mono"], glass:["clear","balanced","solid"], glassstyle:["default","prism","dome","crystal","frost"], blur:["light","default","heavy"], borders:["soft","default","strong"], contrast:["soft","default","high"], glow:["off","soft","default","strong"], corners:["less","soft","round"], buttons:["pill","rounded"], width:["narrow","default","wide"], spacing:["compact","default","comfy"], text:["compact","default","large"], navcase:["caps","normal"], docklabels:["show","hide"] };
+      const allowed = { accent:["default","blue","sky","mono"], glass:["clear","balanced","solid"], glassstyle:["default","prism","dome","crystal","frost"], blur:["light","default","heavy"], borders:["soft","default","strong"], contrast:["soft","default","high"], glow:["off","soft","default","strong"], wallpaperdim:["none","soft","strong"], corners:["less","soft","round"], buttons:["pill","rounded"], width:["narrow","default","wide"], spacing:["compact","default","comfy"], text:["compact","default","large"], navcase:["caps","normal"], docklabels:["show","hide"] };
       if (c && typeof c === "object") for (const k of Object.keys(allowed)) if (allowed[k].includes(c[k])) root.dataset[k] = c[k];
     } catch {}
     // Animations removed sitewide (games + loading screen kept):
@@ -81,7 +110,7 @@
   // bar itself is black-translucent via static metas in every HTML
   // head (iOS reads those at install/launch; JS-injected ones were
   // ignored and left an opaque black bar over the page).
-  const THEME_COLORS = { light: "#F7F5F0", dusk: "#121212" }; // ui-rules-ignore: theme-color literals; match --paper tokens
+  const THEME_COLORS = { light: "#f5f8fa", dusk: "#111316" }; // ui-rules-ignore: theme-color literals; match --paper tokens
   const syncThemeColor = () => {
     const root = document.documentElement;
     const theme = root.dataset.theme === "dusk" ? "dusk" : "light";
@@ -129,7 +158,7 @@
         jamPreload =
           `<link rel="preconnect" href="https://www.youtube.com">` +
           `<link rel="preconnect" href="https://i.ytimg.com">` +
-          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix937">` +
+          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix852">` +
           `<script async src="https://www.youtube.com/iframe_api"><\/script>`;
       }
     } catch {}
@@ -160,12 +189,12 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix952">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix937">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix937">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix952">` +
-        `<script defer src="scripts/animations.js?v=20261226-fix937"><\/script>` +
-        `<script type="module" src="scripts/error-monitor.js?v=20261226-fix937"><\/script>` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix852">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix852">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix852">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix852">` +
+        `<script defer src="scripts/animations.js?v=20261226-fix852"><\/script>` +
+        `<script type="module" src="scripts/error-monitor.js?v=20261226-fix852"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -179,11 +208,12 @@
 
   // Interaction guard: a resumed/restored mobile PWA must never come back
   // with taps dead while scrolling still works. That symptom is a
-  // full-screen layer (modal, scrim) left over the page, or stale
+  // full-screen layer (loader, modal, scrim) left over the page, or stale
   // JS after a service-worker update. This classic script runs on every
   // page before any module, so the failsafes live here, not in nav.js
-  // (whose import chain can stall on a slow network and leave auth pending forever).
-  const AUTH_MAX_MS = 6000;
+  // (whose import chain can stall on a slow network and leave the loader
+  // up forever).
+  const LOADER_MAX_MS = 6000; // mirrors TIMEOUTS.loaderMaxMs in scripts/config.js
   const OVERLAY_SELECTOR =
     ".cmdk-modal,.admin-modal,.crop-modal,.campus-menu-bubble";
   const installInteractionGuard = () => {
@@ -191,19 +221,21 @@
     window.__dayboardInteractionGuard = true;
     const root = document.documentElement;
 
-    const dismissAuthWait = () => {
+    const dismissLoader = () => {
       root.classList.remove("auth-check-pending");
       root.classList.add("dayboard-ready");
+      document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
     };
-    // Auth failsafe: reveal the page even if auth/module loading hangs,
+    // Loader failsafe: reveal the page even if auth/module loading hangs,
     // and remove the loader node once the page is ready so it can never
     // sit invisibly over the content intercepting taps.
-    const authDeadline = Date.now() + AUTH_MAX_MS;
-    const watchAuth = () => {
+    const loaderDeadline = Date.now() + LOADER_MAX_MS;
+    const watchLoader = () => {
       if (root.classList.contains("dayboard-ready")) {
+        document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
         return;
       }
-      if (Date.now() >= authDeadline) {
+      if (Date.now() >= loaderDeadline) {
         // Auth never settled: if there is no stored session and sign-in
         // is required, redirect instead of revealing the signed-out page.
         let hasSession = false;
@@ -218,12 +250,12 @@
             }
           } catch {}
         }
-        dismissAuthWait();
+        dismissLoader();
         return;
       }
-      window.setTimeout(watchAuth, 400);
+      window.setTimeout(watchLoader, 400);
     };
-    window.setTimeout(watchAuth, 400);
+    window.setTimeout(watchLoader, 400);
 
     const closeOverlays = () => {
       document.querySelectorAll(OVERLAY_SELECTOR).forEach((el) => { el.hidden = true; });
@@ -249,7 +281,7 @@
         closeOverlays();
         // Only dismiss if auth already settled; a bfcache restore of a
         // signed-out page must stay covered until nav.js redirects.
-        if (root.classList.contains("dayboard-ready")) dismissAuthWait();
+        if (root.classList.contains("dayboard-ready")) dismissLoader();
       }
       neutraliseInvisibleOverlays();
     });
@@ -333,7 +365,7 @@
       // Only drive layout from the visual viewport while typing: on
       // load, iOS chrome collapsing fires resize/scroll and rewriting
       // --visual-height in px made the page visibly resize/jitter
-      // under it. Unfocused, the central 100dvh token stands.
+      // under the loader. Unfocused, the central 100dvh token stands.
       const setVar = (name, value) => {
         if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value);
       };
@@ -379,13 +411,33 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) return;
       if (root.classList.contains("dayboard-ready")) {
+        document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
       }
       neutraliseInvisibleOverlays();
       checkForSwUpdate();
     });
   };
 
+  const writeLoader = () => {
+    const letters = SITE_NAME.split("")
+      .map((letter,index) => `<span style="--loader-letter-index:${index}">${letter}</span>`)
+      .join("");
+    document.write(
+      `<div class="dayboard-loader" role="status" aria-label="Loading ${SITE_NAME}">` +
+        `<span class="dayboard-loader-word" aria-hidden="true" style="--loader-letter-count:${SITE_NAME.length}">${letters}</span></div>` +
+        // Prism Warp displacement filter (backdrop-filter url() in tokens).
+        `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>` +
+        `<filter id="dayboard-prism" x="-5%" y="-5%" width="110%" height="110%">` +
+        `<feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="noise"/>` +
+        `<feDisplacementMap in="SourceGraphic" in2="noise" scale="26" xChannelSelector="R" yChannelSelector="G"/>` +
+        `</filter></defs></svg>`,
+    );
+  };
 
+  const themeToggle = (extra = "") =>
+    `<button class="theme-toggle" ${extra}type="button" aria-label="Toggle theme" aria-pressed="false">` +
+    `<span class="theme-toggle-dot" aria-hidden="true"></span>` +
+    `<span data-theme-toggle-label>Light</span></button>`;
 
   const writeNav = () => {
     if (variant === "staff") {
@@ -393,15 +445,12 @@
         `<nav class="nav wrap">` +
           `<a class="brand" href="/" aria-label="${SITE_NAME} home"><img class="brand-mark" src="${ICON}" alt="" width="512" height="512" fetchpriority="high" decoding="async"></a>` +
           `<div class="nav-actions"><a class="staff-link" href="/laundry">View board <span>-&gt;</span></a>` +
-          `</div></nav>`,
+          `${themeToggle()}</div></nav>`,
       );
       return;
     }
     const isAdmin = variant === "admin";
     const navClass = variant === "service" ? "nav wrap service-nav" : "nav wrap";
-    const utilityPaths = ["/", "/index", "/laundry", "/mess-menu", "/bus-timings", "/curriculum", "/academics", "/dates", "/placements", "/clubs", "/lost-found"];
-    const showUtilityBar = utilityPaths.includes(location.pathname.replace(/\.html$/, ""));
-    if (showUtilityBar && document.body) document.body.classList.add("utility-section");
     document.write(
       `<nav class="${navClass}"><div class="nav-start">` +
         `<a class="mobile-home-link" href="/" aria-label="Home" title="Home">` +
@@ -410,9 +459,8 @@
         `<details class="campus-menu"><summary class="campus-trigger">` +
         `<img class="brand-mark" src="${ICON}" alt="${SITE_NAME}" width="512" height="512" fetchpriority="high" decoding="async">` +
         `<span class="campus-chevron" aria-hidden="true"></span></summary></details>` +
-        `<div class="nav-links" aria-label="Navigation"><a class="nav-link" href="/">Utilities</a><a class="nav-link" href="/people">People</a><a class="nav-link" href="/coding-leaderboard">Coding</a><a class="nav-link" href="/listen">Jam</a><a class="nav-link" href="/games">Games</a><a class="nav-link" href="/profile">Profile</a></div></div>` +
-        `<div class="nav-actions"><button class="nav-sign-out" type="button" data-nav-sign-out hidden>Sign out</button><button class="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span data-theme-toggle-label hidden>Dark</span></button></div></nav>` +
-        (showUtilityBar ? `<nav class="utility-bar" aria-label="Utility sections"><a href="/laundry">Laundry</a><a href="/mess-menu">Mess Menu</a><a href="/bus-timings">Bus Timings</a><a href="/curriculum">Academics</a><a href="/dates">Calendar</a><a href="/placements">Placements</a><a href="/clubs">Campus Clubs</a><a href="/lost-found">Lost &amp; Found</a></nav>` : "") +
+        `<div class="nav-links" aria-label="Navigation"></div></div>` +
+        `<div class="nav-actions">${themeToggle(isAdmin ? 'id="adminThemeToggle" ' : "")}</div></nav>` +
         `<div class="campus-menu-bubble wrap" hidden>` +
         `<nav class="campus-dropdown in-flow" aria-label="${isAdmin ? "Admin navigation" : "Navigation"}">` +
         `<span class="campus-dropdown-label">${isAdmin ? "Shortcuts" : "Menu"}</span></nav></div>`,
@@ -420,6 +468,7 @@
   };
 
   if (shell === "head") { installInteractionGuard(); writeHead(); }
+  else if (shell === "loader") writeLoader();
   else if (shell === "nav") {
     writeNav();
     const menu = document.querySelector(".campus-menu");

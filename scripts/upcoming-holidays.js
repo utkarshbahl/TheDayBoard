@@ -24,7 +24,7 @@ function renderHolidays(holidays) {
   if (!upcoming.length) {
     const empty = document.createElement("li");
     empty.className = "upcoming-holidays-empty";
-    empty.textContent = "No holidays listed yet.";
+    empty.textContent = "The holiday list will appear here when dates are added to the academic calendar.";
     list.append(empty);
     return;
   }

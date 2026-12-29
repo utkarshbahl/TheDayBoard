@@ -26,7 +26,7 @@
 /* Forms */
 .split-card form{display:grid;gap:calc(var(--size-14) * var(--spacing-scale))}
 .split-card label{display:grid;gap:calc(var(--size-7) * var(--spacing-scale));color:var(--ink);font-size:var(--text-base);font-weight:var(--weight-extrabold)}
-.split-card input:not([type=checkbox]),.split-card select,.split-card textarea{width:100%;min-height:var(--size-44);padding:calc(var(--size-11) * var(--spacing-scale)) calc(var(--size-13) * var(--spacing-scale));border:var(--border-width) solid var(--line);border-radius:var(--radius-sm);background:var(--glass-fill);color:var(--ink);font:var(--weight-medium) var(--text-input) var(--font-sans)}
+.split-card input:not([type=checkbox]),.split-card select,.split-card textarea{width:100%;min-height:var(--size-44);padding:calc(var(--size-11) * var(--spacing-scale)) calc(var(--size-13) * var(--spacing-scale));border:var(--border-width) solid var(--line);border-radius:var(--radius-sm);background:var(--glass-fill);color:var(--ink);font:var(--weight-medium) var(--text-14) var(--font-sans)}
 .split-form-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
 .split-friends-field{padding:0;border:0;margin:0;min-width:0}
 .split-friends-field legend{margin-bottom:var(--space-2);color:var(--ink);font-size:var(--text-base);font-weight:var(--weight-extrabold)}

@@ -1,10 +1,10 @@
-import "./site-chrome.js?v=20261226-fix937";
-import "./section-visibility.js?v=20261226-fix937";
-import "./brand.js?v=20261226-fix937";
-import "./ui-polish.js?v=20261226-fix937";
-import "./traffic.js?v=20261226-fix937";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261226-fix937";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix937";
+import "./site-chrome.js?v=20261226-fix852";
+import "./section-visibility.js?v=20261226-fix852";
+import "./brand.js?v=20261226-fix852";
+import "./ui-polish.js?v=20261226-fix852";
+import "./traffic.js?v=20261226-fix852";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261226-fix852";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix852";
 import {
   clearCachedProfile,
   getInitials,
@@ -12,11 +12,11 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261226-fix937";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix937";
+} from "./profile-utils.js?v=20261226-fix852";
+import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix852";
 import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix937";
-import { rememberLastGoogleAccount, signOutGoogle, suppressGoogleOneTap } from "./google-auth.js?v=20261226-fix937";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix852";
+import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261226-fix852";
 
 const THEME_KEY = STORAGE_KEYS.theme;
 const THEME_ENABLED_CACHE_KEY = STORAGE_KEYS.themeEnabled;
@@ -38,6 +38,21 @@ try {
       .map((v) => String(v || "").trim()).find(Boolean) || "";
     const firstName = cachedName.startsWith("@") ? cachedName : cachedName.split(/\s+/).filter(Boolean)[0] || "";
     if (firstName) document.querySelectorAll("[data-user-name]").forEach((el) => { el.textContent = firstName; });
+    if (cachedProfile.avatar_url && isSafeAvatarUrl(cachedProfile.avatar_url)) {
+      document.querySelectorAll(".sign-in-link").forEach((link) => {
+        link.setAttribute("href", "/profile");
+        link.classList.add("is-signed-in");
+        link.setAttribute("aria-label", "Profile");
+        const avatar = document.createElement("span");
+        avatar.className = "nav-profile-avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        const img = document.createElement("img");
+        img.src = cachedProfile.avatar_url;
+        img.alt = "";
+        avatar.append(img);
+        link.replaceChildren(avatar);
+      });
+    }
   }
 } catch { /* no cached profile: session sync paints the real state */ }
 
@@ -48,7 +63,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261226-fix937").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261226-fix852").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -61,26 +76,28 @@ let globalCallsUserId = null;
 const mountGlobalCalls = (supabase, session) => {
   if (!session?.user?.id || globalCallsUserId === session.user.id) return;
   globalCallsUserId = session.user.id;
-  void import("./message-calls.js?v=20261226-fix937")
+  void import("./message-calls.js?v=20261226-fix852")
     .then((mod) => mod.initGlobalCalls({ supabase, session }))
     .catch(() => { globalCallsUserId = null; });
 };
 let pushModulePromise = null;
 const mountPushNotifications = (session) => {
-  if (!document.querySelector(".nav-actions")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261226-fix937").catch(() => null);
+  // The alerts button only lives on the home page; do not download the
+  // push module on every other page just to find no host for it.
+  if (!document.querySelector(".home-meta-line")) return;
+  pushModulePromise ??= import("./push-notifications.js?v=20261226-fix852").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261226-fix937").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261226-fix852").catch(() => null); });
 // Jam handy bar: only download it when this tab is in a room and the
 // current page is not the Jam page itself (which has full controls).
 try {
   if (sessionStorage.getItem(STORAGE_KEYS.jamRoom) &&
       !/^\/(listen|signin)(?:\.html)?\/?$/i.test(location.pathname)) {
-    void import("./jam-mini.js?v=20261226-fix937")
+    void import("./jam-mini.js?v=20261226-fix852")
       .then((mod) => mod.mountJamMini()).catch(() => null);
   }
 } catch { /* storage unavailable: no handy bar */ }
@@ -90,9 +107,9 @@ const getUserName = (session, profile = null) => {
   const metadata = session?.user?.user_metadata ?? {};
   const cached = session?.user?.id ? readCachedProfile(session.user.id) : null;
   const candidates = [
-    metadata.given_name, metadata.full_name, metadata.name,
     profile?.display_name, profile?.name,
     cached?.display_name, cached?.name,
+    metadata.full_name, metadata.name, metadata.given_name,
     profile?.username ? `@${String(profile.username).replace(/^@+/, "")}` : "",
     cached?.username ? `@${String(cached.username).replace(/^@+/, "")}` : "",
     metadata.username ? `@${String(metadata.username).replace(/^@+/, "")}` : "",
@@ -117,7 +134,6 @@ const personalizeUserInterface = (session, profile = null) => {
 };
 
 const updateSignInState = (session, profile = null) => {
-  document.querySelectorAll("[data-nav-sign-out]").forEach((b)=>{b.hidden=!session;});
   document.querySelectorAll(".sign-in-link").forEach((link) => {
     if (!session) {
       link.setAttribute("href", "/signin");
@@ -142,7 +158,19 @@ const updateSignInState = (session, profile = null) => {
     link.setAttribute("href", "/profile");
     link.replaceChildren();
 
-    link.textContent = "Profile";
+    const avatar = document.createElement("span");
+    avatar.className = "nav-profile-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    if (avatarUrl && isSafeAvatarUrl(avatarUrl)) {
+      const img = document.createElement("img");
+      img.src = avatarUrl;
+      img.alt = "";
+      avatar.append(img);
+    } else {
+      avatar.textContent = initials;
+    }
+
+    link.append(avatar);
     const titleLabel = username ? `${labelText} (@${username})` : email;
     link.setAttribute("aria-label", `Profile for ${titleLabel}`);
     link.title = `Edit profile (${titleLabel})`;
@@ -180,7 +208,7 @@ function installHomeCards() {
   if (!grid || grid.dataset.registryReady === "true") return;
   grid.dataset.registryReady = "true";
   const hiddenSections = new Set((root.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
-  grid.replaceChildren(...HOME_PAGE_CARDS.filter((entry) => ["laundry","mess","bus","curriculum","dates","placements","clubs","lost-found","split"].includes(entry.id)).map((entry, index) => {
+  grid.replaceChildren(...HOME_PAGE_CARDS.map((entry, index) => {
     const card = document.createElement("a");
     card.className = "service-card";
     card.href = entry.path;
@@ -189,10 +217,9 @@ function installHomeCards() {
 
     const title = document.createElement("strong");
     title.textContent = entry.title;
-    const live = document.createElement("small");
-    live.className = "home-live-line";
-    live.dataset.liveFor = entry.id;
-    card.append(title, live);
+    const description = document.createElement("small");
+    description.textContent = entry.description;
+    card.append(title, description);
     return card;
   }));
 }
@@ -203,6 +230,33 @@ const applyNavigationOrder = (value) => {
 
   updateSiteNavigationOrder(order);
 
+  const grid = document.querySelector('.service-grid[aria-label="Pages"]');
+  if (grid) {
+    const cards = new Map([...grid.querySelectorAll(":scope > .service-card")].map((card) => [
+      new URL(card.href, location.href).pathname.replace(/\.html$/, ""),
+      card,
+    ]));
+    order.forEach((path) => {
+      const card = cards.get(path);
+      if (card) grid.append(card);
+    });
+    [...grid.querySelectorAll(":scope > .service-card")].forEach((card, index) => {
+      const number = card.querySelector(".service-number");
+      if (number) number.textContent = String(index + 1).padStart(2, "0");
+    });
+  }
+
+  const dashboard = document.querySelector(".campus-dashboard .dashboard-grid");
+  if (dashboard) {
+    const cards = new Map([...dashboard.querySelectorAll(":scope > .dashboard-card")].map((card) => [
+      new URL(card.href, location.href).pathname.replace(/\.html$/, ""),
+      card,
+    ]));
+    order.forEach((path) => {
+      const card = cards.get(path);
+      if (card) dashboard.append(card);
+    });
+  }
 };
 
 installHomeCards();
@@ -233,7 +287,6 @@ const applyTheme = (theme) => {
   const dusk = theme === "dusk";
   root.dataset.theme = dusk ? "dusk" : "light";
   themeToggle?.setAttribute("aria-pressed", String(dusk));
-  themeToggle?.setAttribute("aria-label", dusk ? "Switch to light theme" : "Switch to dark theme");
   if (themeLabel) themeLabel.textContent = dusk ? "Dark" : "Light";
 };
 
@@ -283,8 +336,6 @@ const supabasePromise = import("./supabase.js")
     console.error("Supabase client could not be loaded.", error);
     return null;
   });
-
-document.querySelectorAll("[data-nav-sign-out]").forEach((button)=>button.addEventListener("click",async()=>{button.disabled=true;const supabase=await supabasePromise;if(supabase)await signOutGoogle(supabase);location.replace("/signin");}));
 
 const setPeopleUnreadBadge = (count) => {
   const link = document.querySelector('.dayboard-quick-nav [data-feature="people-messages"]');
@@ -623,6 +674,7 @@ async function syncUserProfile(supabase, session, authEvent = "") {
   activeNavSession = session;
   mountPushNotifications(session);
   if (!session) {
+    applyPersonalWallpaperTheme(null);
     clearCachedProfile();
     updateSignInState(null, null);
     personalizeUserInterface(null, null);
@@ -638,7 +690,7 @@ async function syncUserProfile(supabase, session, authEvent = "") {
 
   let { data, error } = await supabase
     .from(TABLES.userProfiles)
-    .select("id, display_name, username, avatar_url, is_active, updated_at")
+    .select("id, display_name, username, avatar_url, wallpaper_theme, is_active, updated_at")
     .eq("id", session.user.id)
     .maybeSingle();
   if (error?.code === "42703") {
@@ -657,6 +709,7 @@ async function syncUserProfile(supabase, session, authEvent = "") {
     await forceSignOutRemovedAccount(supabase);
     return;
   }
+  if ("wallpaper_theme" in data) applyPersonalWallpaperTheme(data.wallpaper_theme);
   writeCachedProfile(session.user.id, data);
   updateSignInState(session, data);
   personalizeUserInterface(session, data);

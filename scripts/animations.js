@@ -20,6 +20,9 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
     const KEY = "dayboard-section-transition";
     const parts = () => document.querySelectorAll("main, footer");
     try { sessionStorage.removeItem(KEY); } catch {}
+    // Enter unblur is tied to the loader lifting in material.css
+    // (html.dayboard-ready), so it never restarts/flashes after the
+    // loading screen is already gone.
     let leaving = false;
     document.addEventListener("click", (e) => {
       if (leaving || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -32,11 +35,31 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
       const dur = cssNum("--motion-base", 200); if (!dur) return;
       e.preventDefault(); leaving = true;
       try { sessionStorage.setItem(KEY, "1"); } catch {}
+      // Loader over the blur right away: no blank frame before the
+      // next page's own loader paints.
+      if (!document.querySelector(".section-loader")) {
+        const loader = document.createElement("div");
+        loader.className = "dayboard-loader section-loader";
+        loader.setAttribute("role", "status");
+        loader.setAttribute("aria-label", "Loading");
+        const word = document.createElement("span");
+        word.className = "dayboard-loader-word";
+        word.setAttribute("aria-hidden", "true");
+        const loaderName = "TheDayBoard";
+        word.style.setProperty("--loader-letter-count", loaderName.length);
+        loaderName.split("").forEach((letter,index) => {
+          const span = document.createElement("span");
+          span.textContent = letter; span.style.setProperty("--loader-letter-index", index);
+          word.append(span);
+        });
+        loader.append(word);
+        document.body.append(loader);
+      }
       parts().forEach((el) => el.classList.add("section-leaving"));
       setTimeout(() => { location.href = url.href; }, dur);
     });
     // Back/forward cache restore must not stay blurred
-    addEventListener("pageshow", (e) => { if (e.persisted) { leaving = false; parts().forEach((el) => el.classList.remove("section-leaving")); } });
+    addEventListener("pageshow", (e) => { if (e.persisted) { leaving = false; parts().forEach((el) => el.classList.remove("section-leaving")); document.querySelectorAll(".section-loader").forEach((el) => el.remove()); } });
   })();
 
   // Tab switches: sem / branch / subparts and similar tab groups get
@@ -168,6 +191,18 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   const onScroll = () => { if (ticking) return; ticking = true;
     requestAnimationFrame(() => { root.classList.toggle("nav-scrolled", scrollY > num("--nav-shrink-at", 80)); ticking = false; }); };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  // Scroll progress bar: fills as the page scrolls (rAF, transform only).
+  const progress = document.createElement("div");
+  progress.className = "scroll-progress"; progress.setAttribute("aria-hidden", "true");
+  document.body.append(progress);
+  let pTicking = false;
+  const paintProgress = () => { pTicking = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.hidden = max <= 0;
+    progress.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0})`; };
+  const queueProgress = () => { if (!pTicking) { pTicking = true; requestAnimationFrame(paintProgress); } };
+  addEventListener("scroll", queueProgress, { passive: true });
+  addEventListener("resize", queueProgress, { passive: true }); paintProgress();
   // List stagger: existing + dynamically added rows rise in once.
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches && root.dataset.motion !== "off") {
     const maxI = num("--fx-stagger-max", 12);
@@ -200,7 +235,9 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
       held = true; closePop();
       pop = document.createElement("div"); pop.className = "nav-shortcut-pop"; pop.setAttribute("role", "menu");
       const open = document.createElement("a"); open.href = a.href; open.textContent = "Open";
-      pop.append(open); document.body.append(pop);
+      const copy = document.createElement("button"); copy.type = "button"; copy.textContent = "Copy link";
+      copy.addEventListener("click", () => { navigator.clipboard?.writeText(a.href); copy.textContent = "Copied"; setTimeout(closePop, 700); });
+      pop.append(open, copy); document.body.append(pop);
       const r = a.getBoundingClientRect();
       pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left)) + "px";
       pop.style.top = (r.top > innerHeight / 2 ? r.top - pop.offsetHeight - 10 : r.bottom + 10) + "px";
@@ -369,6 +406,17 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   document.addEventListener("touchstart",e=>{row=e.target.closest?.("[data-conversation-id],.conversation-row,.message-row");sx=e.touches[0]?.clientX||0;if(row)row.classList.add("tr-swipe")},{passive:true});
   document.addEventListener("touchend",e=>{if(!row)return;const dx=(e.changedTouches[0]?.clientX||0)-sx;
     row.classList.toggle("tr-swipe-open",dx<-num("--tr-swipe-threshold",56));row=null},{passive:true});
+  // Checkmark on success buttons + delete collapse
+  document.addEventListener("click",e=>{
+    const b=e.target.closest?.("button"); if(!b)return;
+    if(/save|submit|send|post|publish/i.test(b.textContent||""))
+      setTimeout(()=>window.DayboardTransitions.check(b), off() ? 0 : num("--tr-check-ms",600));
+    if(/delete|remove/i.test(b.textContent||"")){
+      const item=b.closest("li,.card,.panel,.tile,.message-row,[data-conversation-id]");
+      if(item){item.classList.add("tr-collapse");item.style.height=item.offsetHeight+"px";
+        requestAnimationFrame(()=>item.classList.add("tr-collapsing"));}
+    }
+  },{passive:true});
 })();
 
 /* Micro-interactions v805: missing applicable reel items on existing surfaces */
@@ -426,6 +474,23 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   ["touchend","touchcancel"].forEach(ev=>document.addEventListener(ev,()=>{
     if(row)row.style.transform=""; row=null;
   },{passive:true}));
+  // 08 Selection-aware floating toolbar (Copy, anchored to selection)
+  let bar=null;
+  const hideBar=()=>{bar?.remove();bar=null};
+  document.addEventListener("selectionchange",()=>{
+    const sel=getSelection(), text=String(sel||"").trim();
+    if(!text||!sel.rangeCount){hideBar();return}
+    const node=sel.anchorNode, el=node?.nodeType===1?node:node?.parentElement;
+    if(!el?.closest?.("main")||el.closest("input,textarea")){hideBar();return}
+    const r=sel.getRangeAt(0).getBoundingClientRect();
+    if(!bar){bar=document.createElement("div");bar.className="micro-selection-toolbar";bar.setAttribute("role","toolbar");
+      const b=document.createElement("button");b.type="button";b.textContent="Copy";
+      b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(String(getSelection()||""));b.textContent="Copied";setTimeout(hideBar,700)}catch{hideBar()}});
+      bar.append(b);document.body.append(bar);}
+    bar.style.left=Math.max(8,Math.min(innerWidth-bar.offsetWidth-8,r.left+r.width/2-bar.offsetWidth/2))+"px";
+    bar.style.top=Math.max(8,r.top-bar.offsetHeight-num("--micro-toolbar-gap",10))+"px";
+  });
+  document.addEventListener("scroll",hideBar,{passive:true,capture:true});
   // 09 Particle burst on completed actions (settle/claim/done/complete)
   document.addEventListener("click",e=>{
     if(off())return;

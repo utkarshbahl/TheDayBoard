@@ -87,4 +87,3 @@ const updateLiveTime = () => {
 
 updateLiveTime();
 window.setInterval(updateLiveTime, TIMEOUTS.clockTickMs);
-

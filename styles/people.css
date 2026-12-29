@@ -25,7 +25,7 @@
 .people-search label { color: var(--ink); font-size: var(--text-base); font-weight: var(--weight-extrabold); }
 .people-search > div { display: flex; min-width: 0; align-items: center; gap:calc(var(--size-10) * var(--spacing-scale)); }
 .people-search > div > span { flex: 0 0 auto; color: var(--muted); font: var(--weight-bold) var(--text-15) var(--font-mono); }
-.people-search input { min-width: 0; height: var(--size-46); flex: 1; padding:0 calc(var(--size-13) * var(--spacing-scale)); border: var(--border-width) solid var(--line); border-radius:var(--radius-sm); outline-color: var(--accent); background: var(--glass-fill); color: var(--ink); font: var(--weight-semibold) var(--text-input) var(--font-sans); }
+.people-search input { min-width: 0; height: var(--size-46); flex: 1; padding:0 calc(var(--size-13) * var(--spacing-scale)); border: var(--border-width) solid var(--line); border-radius:var(--radius-sm); outline-color: var(--accent); background: var(--glass-fill); color: var(--ink); font: var(--weight-semibold) var(--text-14) var(--font-sans); }
 .people-search button,.people-result button,.send-message-form button { display: inline-flex; min-height: var(--size-44); align-items: center; justify-content: center; padding:0 calc(var(--size-18) * var(--spacing-scale)); border: 0; border-radius:var(--radius-sm); background: var(--card-dark); color: var(--on-dark); font: var(--weight-extrabold) var(--text-12) var(--font-sans); cursor: pointer; transition: transform var(--duration-160) var(--ease-default),opacity var(--duration-160) var(--ease-default); }
 .people-search button:hover,.people-result button:hover,.send-message-form button:hover { transform: translateY(var(--size-n1)); }
 .people-result button:disabled,.people-search button:disabled,.send-message-form button:disabled { opacity: var(--opacity-50); cursor: not-allowed; transform: none; }
@@ -285,7 +285,7 @@ button.message-reaction { cursor: pointer; }
   .message-bubble:not(.is-mine):hover::after,.message-bubble:not(.is-mine):focus-within::after,.message-bubble:not(.is-mine).show-actions::after { left:0; }
   .message-bubble.is-mine:hover::after,.message-bubble.is-mine:focus-within::after,.message-bubble.is-mine.show-actions::after { right:0; }
   .reaction-picker { bottom:calc(100% + var(--msg-action-gap) + var(--msg-action-size) + var(--msg-action-gap)); }
-  .send-message-form textarea { min-height: var(--size-42); padding:calc(var(--size-9) * var(--spacing-scale)) var(--space-3); font-size: var(--text-input); }
+  .send-message-form textarea { min-height: var(--size-42); padding:calc(var(--size-9) * var(--spacing-scale)) var(--space-3); font-size: var(--text-16); }
   .send-message-form button { min-height: var(--size-48); }
 }
 @media (prefers-reduced-motion:reduce) {
@@ -344,7 +344,7 @@ body.people-messages-page .send-message-form textarea{border:0;background:var(--
 body.people-messages-page .send-message-form .attachment-button{border-radius:var(--radius-pill)}
 body.people-messages-page .send-message-form button[type="submit"]{border-radius:var(--radius-pill);padding:0 var(--space-5)}
 .message-edit-form{display:grid;gap:var(--space-2);min-width:min(var(--msg-edit-width),70vw)}
-.message-edit-form textarea{width:100%;padding:var(--space-2) var(--space-3);border:var(--border-width) solid var(--line);border-radius:var(--radius-md);background:var(--glass-fill);color:var(--ink);font:var(--text-input)/1.4 var(--font-sans);resize:vertical}
+.message-edit-form textarea{width:100%;padding:var(--space-2) var(--space-3);border:var(--border-width) solid var(--line);border-radius:var(--radius-md);background:var(--glass-fill);color:var(--ink);font:var(--text-body)/1.4 var(--font-sans);resize:vertical}
 .message-edit-form button{justify-self:end;padding:var(--space-1) var(--space-3);border:0;border-radius:var(--radius-pill);background:var(--brand-clear);color:inherit;font:700 var(--text-sm) var(--font-sans);cursor:pointer}
 .message-edit-form button[type="submit"]{background:var(--bubble-mine-bg);color:var(--bubble-mine-ink)}
 @media(max-width:700px){body.people-messages-page .message-thread{padding:var(--space-4)}}

@@ -1,7 +1,13 @@
-import { SITE_ORIGIN, TABLES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE } from "./config.js";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix937";
+import { SITE_ORIGIN, TABLES, WALLPAPER_THEMES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE } from "./config.js";
+import {
+  applyPersonalWallpaperTheme,
+  cachedPersonalWallpaperTheme,
+  cachedSiteWallpaperTheme,
+  loadSiteCustomisation,
+  normalizePersonalWallpaperTheme,
+} from "./site-customisation.js?v=20261226-fix852";
 import { supabase } from "./supabase.js";
-import { signOutGoogle } from "./google-auth.js?v=20261226-fix937";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix852";
 import {
   clearCachedProfile,
   getInitials,
@@ -12,13 +18,16 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261226-fix937";
+} from "./profile-utils.js?v=20261226-fix852";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;
 const EXPORT_AVATAR_SIZE = PROFILE.exportAvatarPx;
 
 const el = {
+  authGate: document.querySelector("#profileAuthGate"),
+  googleSignInBtn: document.querySelector("#profileGoogleSignIn"),
+  gateMessage: document.querySelector("#profileGateMessage"),
   studio: document.querySelector("#profileStudio"),
   kicker: document.querySelector("#profileKicker"),
   backLink: document.querySelector("#profileBackLink"),
@@ -50,6 +59,8 @@ const el = {
   usernameFeedback: document.querySelector("#usernameFeedback"),
   usernameSuggestions: document.querySelector("#usernameSuggestions"),
   usernameSuggestionsList: document.querySelector("#usernameSuggestionsList"),
+  wallpaperGrid: document.querySelector("#profileWallpaperGrid"),
+  wallpaperMessage: document.querySelector("#profileWallpaperMessage"),
   saveBtn: document.querySelector("#saveProfileBtn"),
   saveMessage: document.querySelector("#profileSaveMessage"),
   cropModal: document.querySelector("#avatarCropModal"),
@@ -82,8 +93,6 @@ if (params.get("setup") === "1" && el.kicker) {
 
 let currentSession = null;
 let googleAvatarUrl = "";
-el.displayNameInput.maxLength = PROFILE.displayNameMax;
-el.usernameInput.maxLength = PROFILE.usernameMax;
 let savedState = { displayName: "", username: "", avatarUrl: "" };
 let draftState = {
   displayName: "",
@@ -95,6 +104,8 @@ let draftState = {
 let usernameState = { state: "idle", checkedUsername: "" };
 let usernameCheckTimer = null;
 let usernameCheckSeq = 0;
+let personalWallpaperTheme = cachedPersonalWallpaperTheme();
+let siteWallpaperTheme = cachedSiteWallpaperTheme();
 
 let cropSession = null;
 
@@ -134,7 +145,7 @@ function refreshPreview() {
   el.previewUsername.textContent = cleanHandle ? `@${cleanHandle}` : "@username";
   el.previewGreetingName.textContent = cleanName || cleanHandle || "there";
   el.previewNavName.textContent = cleanName || (cleanHandle ? `@${cleanHandle}` : "Profile");
-  el.displayNameCount.textContent = `${draftState.displayName.length} / ${PROFILE.displayNameMax}`;
+  el.displayNameCount.textContent = `${draftState.displayName.length} / 40`;
 
   const dirty = isDirty();
   el.syncState.textContent = dirty ? "Unsaved changes" : "Saved";
@@ -470,17 +481,69 @@ async function uploadAvatarIfPending(userId) {
   return draftState.pendingAvatarDataUrl || draftState.avatarUrl;
 }
 
+function renderWallpaperPicker() {
+  if (!el.wallpaperGrid) return;
+  const choices = [
+    { id: null, label: "Site default", swatch: siteWallpaperTheme },
+    ...WALLPAPER_THEMES.map((theme) => ({ id: theme.id, label: theme.label, swatch: theme.id })),
+  ];
+  el.wallpaperGrid.replaceChildren(...choices.map((choice) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "wallpaper-theme-choice";
+    button.setAttribute("aria-pressed", String(personalWallpaperTheme === choice.id));
+    const swatch = document.createElement("span");
+    swatch.className = "wallpaper-theme-swatch";
+    swatch.dataset.wallpaperSwatch = choice.swatch;
+    const label = document.createElement("span");
+    label.textContent = choice.label;
+    button.append(swatch, label);
+    button.addEventListener("click", () => void choosePersonalWallpaper(choice.id));
+    return button;
+  }));
+}
+
+async function choosePersonalWallpaper(themeId) {
+  if (!currentSession || themeId === personalWallpaperTheme) return;
+  const previous = personalWallpaperTheme;
+  personalWallpaperTheme = applyPersonalWallpaperTheme(themeId);
+  renderWallpaperPicker();
+  if (el.wallpaperMessage) el.wallpaperMessage.textContent = "Saving…";
+  let { data, error } = await supabase
+    .from(TABLES.userProfiles)
+    .update({ wallpaper_theme: personalWallpaperTheme })
+    .eq("id", currentSession.user.id)
+    .select("id")
+    .maybeSingle();
+  if (!error && !data) {
+    ({ error } = await supabase.from(TABLES.userProfiles).upsert({
+      id: currentSession.user.id,
+      email: currentSession.user.email || null,
+      wallpaper_theme: personalWallpaperTheme,
+    }, { onConflict: "id" }));
+  }
+  if (error) {
+    personalWallpaperTheme = applyPersonalWallpaperTheme(previous);
+    renderWallpaperPicker();
+    if (el.wallpaperMessage) el.wallpaperMessage.textContent = `Could not save wallpaper: ${error.message}`;
+    return;
+  }
+  if (el.wallpaperMessage) {
+    el.wallpaperMessage.textContent = personalWallpaperTheme
+      ? "Your wallpaper is saved — only you see it."
+      : "Using the site default wallpaper.";
+  }
+}
 
 async function loadProfileForSession(session) {
   currentSession = session;
   if (!session) {
-    // No Create-profile state: signed out goes to sign-in. A stored
-    // auth token means session is still resolving — never redirect.
-    const hasToken = Object.keys(localStorage).some((k) => k.includes("auth-token"));
-    if (!hasToken) location.replace("/signin?return=/profile");
+    el.authGate.hidden = false;
+    el.studio.hidden = true;
     return;
   }
 
+  el.authGate.hidden = true;
   el.studio.hidden = false;
   el.email.textContent = session.user.email || "Signed in";
 
@@ -494,8 +557,8 @@ async function loadProfileForSession(session) {
   let dbProfile = null;
   let error = null;
   for (const columns of [
-        "id, email, display_name, username, avatar_url, is_discoverable, updated_at",
-    "id, email, display_name, username, avatar_url, updated_at",
+        "id, email, display_name, username, avatar_url, is_discoverable, wallpaper_theme, updated_at",
+    "id, email, display_name, username, avatar_url, wallpaper_theme, updated_at",
     "id, email, display_name, username, avatar_url, updated_at",
   ]) {
     ({ data: dbProfile, error } = await supabase
@@ -547,7 +610,14 @@ async function loadProfileForSession(session) {
   if (codingProfileError) console.warn("Could not load coding handles.", codingProfileError);
   if (el.codeforcesHandleInput) el.codeforcesHandleInput.value = codingProfile?.codeforces_handle || "";
   if (el.leetcodeUsernameInput) el.leetcodeUsernameInput.value = codingProfile?.leetcode_username || "";
-  void loadSiteCustomisation(supabase).catch(() => {});
+  if (dbProfile && "wallpaper_theme" in dbProfile) {
+    personalWallpaperTheme = applyPersonalWallpaperTheme(normalizePersonalWallpaperTheme(dbProfile.wallpaper_theme));
+  }
+  renderWallpaperPicker();
+  void loadSiteCustomisation(supabase).then((loaded) => {
+    if (loaded) siteWallpaperTheme = loaded.wallpaperTheme;
+    renderWallpaperPicker();
+  }).catch(() => {});
   el.saveMessage.textContent = "";
   refreshPreview();
   scheduleUsernameCheck(true);
@@ -710,6 +780,17 @@ async function handleSave(event) {
 
 wireCropperEvents();
 
+el.googleSignInBtn?.addEventListener("click", async () => {
+  el.googleSignInBtn.disabled = true;
+  el.gateMessage.textContent = "";
+  const returnQuery = safeReturnPath ? `?return=${encodeURIComponent(safeReturnPath)}` : "";
+  const { error } = await startGoogleOAuth(supabase, `${SITE_ORIGIN}/profile${returnQuery}`);
+  if (error) {
+    el.googleSignInBtn.disabled = false;
+    el.gateMessage.textContent = error.message || "Google sign-in could not be started.";
+  }
+});
+
 el.signOutBtn?.addEventListener("click", async () => {
   const { error } = await signOutGoogle(supabase);
   if (error) {
@@ -719,7 +800,8 @@ el.signOutBtn?.addEventListener("click", async () => {
   }
   clearCachedProfile();
   currentSession = null;
-  location.replace("/signin");
+  el.authGate.hidden = false;
+  el.studio.hidden = true;
 });
 
 el.avatarDropzone?.addEventListener("click", () => el.avatarFileInput?.click());
@@ -791,19 +873,18 @@ supabase.auth.onAuthStateChange((event, nextSession) => {
   else if (nextSession && (!currentSession || currentSession.user.id !== nextSession.user.id)) void loadProfileForSession(nextSession);
 });
 // Cached profile = signed in recently: paint studio, never flash Create gate
-try { const c = JSON.parse(localStorage.getItem("dayboard-user-profile-v1") || "null"); if (c?.id || Object.keys(localStorage).some((k) => k.includes("auth-token"))) el.studio.hidden = false; } catch {}
+try { const c = JSON.parse(localStorage.getItem("dayboard-user-profile-v1") || "null"); if (c?.id) { el.authGate.hidden = true; el.studio.hidden = false; } } catch {}
 let session = null;
 for (let i = 0; i < 3 && !session; i++) {
   try { session = (await supabase.auth.getSession()).data?.session ?? null; } catch {}
   if (!session && i < 2) await new Promise((r) => setTimeout(r, 400 * (i + 1)));
 }
-void supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileAvatarUploadsEnabled).maybeSingle().then(({ data: uploadSetting }) => {
-  if (uploadSetting?.value === "false" && el.avatarDropzone) {
-    el.avatarDropzone.hidden = true;
-    const note = document.querySelector(".profile-section-note");
-    if (note) note.textContent = "Custom uploads disabled by admin · Use your Google photo or initials";
-  }
-}).catch(() => {});
+const { data: uploadSetting } = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.profileAvatarUploadsEnabled).maybeSingle();
+if (uploadSetting?.value === "false" && el.avatarDropzone) {
+  el.avatarDropzone.hidden = true;
+  const note = document.querySelector(".profile-section-note");
+  if (note) note.textContent = "Custom uploads disabled by admin · Use your Google photo or initials";
+}
 let resolvedSession = session;
 if (!resolvedSession) { try { const r = await supabase.auth.refreshSession(); resolvedSession = r.data?.session ?? null; } catch {} }
 if (!resolvedSession) { try { const u = await supabase.auth.getUser(); if (u.data?.user) resolvedSession = { user: u.data.user }; } catch {} }

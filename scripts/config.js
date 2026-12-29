@@ -29,6 +29,7 @@ export const TABLES = {
   splitSharedSettlements: "split_shared_settlements",
   codingProfiles: "coding_profiles",
   sitePageViews: "site_page_views",
+  busLiveShares: "bus_live_shares",
   gameEvents: "game_events",
   listeningRooms: "listening_rooms",
   listeningQueue: "listening_queue",
@@ -122,6 +123,7 @@ export const RPCS = {
   leaveUserPresence: "leave_user_presence",
   adminSetUserRole: "admin_set_user_role",
   adminUpdateUserProfile: "admin_update_user_profile",
+  adminWallpaperThemeStats: "admin_wallpaper_theme_stats",
   checkUsernameAvailable: "check_username_available",
   codingLeaderboardProfiles: "coding_leaderboard_profiles",
   deleteDirectConversation: "delete_direct_conversation",
@@ -158,8 +160,6 @@ export const RPCS = {
   adminCodingCompareStats: "admin_coding_compare_stats",
   recordCodingProblems: "record_coding_problems",
   adminCodingProblemsStats: "admin_coding_problems_stats",
-  recordCodingUserDropdown: "record_coding_user_dropdown",
-  adminCodingUserDropdownStats: "admin_coding_user_dropdown_stats",
   recordClientError: "record_client_error",
   adminClientErrors: "admin_client_errors",
 };
@@ -285,8 +285,9 @@ export const STORAGE_KEYS = {
   // Last push subscription state synced to the server (endpoint + user +
   // laundry token), so the home page does not re-POST it on every load.
   pushSync: "thedayboard-push-sync-v1",
-  pushAutoAttempted: "thedayboard-push-auto-attempted-v1",
   swLastUpdateCheck: "thedayboard-sw-update-check-v1",
+  wallpaper: "thedayboard-site-wallpaper-v1",
+  wallpaperPersonal: "thedayboard-personal-wallpaper-v1",
   customisation: "thedayboard-site-customisation-v1",
   academicHelpView: "academic-help-view",
   adminSection: "dayboard-admin-section",
@@ -307,8 +308,19 @@ export const STORAGE_KEYS = {
   profileCache: "dayboard-user-profile-v1",
   messageDraftPrefix: "dayboard-message-draft-v1",
 };
+// Wallpaper presets: Admin sets the site default; each person may
+// override it in Profile (null = site default). Visuals in tokens.css.
+export const WALLPAPER_THEMES = [
+  { id: "doodle", label: "Doodle" },
+  { id: "plain", label: "Plain" },
+  { id: "sky", label: "Sky" },
+  { id: "sage", label: "Blue" },
+  { id: "blush", label: "Ink" },
+];
+export const DEFAULT_WALLPAPER_THEME = "doodle";
 // site_settings keys holding the Admin-set sitewide customisation.
 export const SITE_SETTING_KEYS = {
+  wallpaperTheme: "site_wallpaper_theme",
   customisation: "site_customisation",
   announcementExpires: "announcement_expires",
   announcementImportant: "announcement_important",
@@ -338,7 +350,6 @@ export const SITE_SETTING_KEYS = {
   jamInChatEnabled: "jam_in_chat_enabled",
   codingCompareEnabled: "coding_compare_enabled",
   codingProblemsEnabled: "coding_problems_enabled",
-  codingUserDropdownEnabled: "coding_user_dropdown_enabled",
   gamesStreaksEnabled: "games_streaks_enabled",
   splitGroupsEnabled: "split_groups_enabled",
   gamesPersonalBestsEnabled: "games_personal_bests_enabled",
@@ -377,6 +388,7 @@ export const SITE_SETTING_KEYS = {
   privateMessageThreadSearchEnabled: "private_message_thread_search_enabled",
   privateMessageStarredEnabled: "private_message_starred_enabled",
   privateMessageForwardEnabled: "private_message_forward_enabled",
+  privateMessageGroupsEnabled: "private_message_groups_enabled",
   privateMessageDraftsEnabled: "private_message_drafts_enabled",
   privateMessageRetentionDays: "private_message_retention_days",
   privateMessagesEnabled: "private_messages_enabled",
@@ -413,6 +425,7 @@ export const APP_DOWNLOAD = {
     ["callsLive", "Calls live"],
     ["gamesPlaysToday", "Game plays today"],
     ["lostFoundOpen", "Lost & Found open"],
+    ["busLiveNow", "Bus Live sharing"],
   ],
   androidNote: "The Android app runs the live website, so it updates as soon as the website does. Push notifications work after you allow them in the app.",
   iphoneSteps: ["Open this site in Safari.", "Tap Share.", "Tap Add to Home Screen, then Add."],
@@ -442,6 +455,9 @@ export const CUSTOMISATION_GROUPS = [
     { id: "high", label: "High" } ] },
   { id: "glow", section: "Colour & surface", label: "Glow", hint: "The soft halo around glass surfaces.", options: [
     { id: "default", label: "Default" }, { id: "strong", label: "Strong" } ] },
+  { id: "wallpaperdim", section: "Colour & surface", label: "Wallpaper dim", hint: "Calms the wallpaper behind everything.", options: [
+    { id: "none", label: "None" }, { id: "soft", label: "Soft" },
+    { id: "strong", label: "Strong" } ] },
   { id: "corners", section: "Shape & layout", label: "Corners", hint: "Roundness of cards, buttons and bubbles.", options: [
     { id: "less", label: "Less round" }, { id: "soft", label: "Soft" },
     { id: "round", label: "Extra round" } ] },
@@ -463,7 +479,7 @@ export const CUSTOMISATION_GROUPS = [
 ];
 export const DEFAULT_CUSTOMISATION = Object.freeze({
   accent: "default", glass: "balanced", glassstyle: "default", blur: "default", borders: "default",
-  contrast: "default", glow: "default",
+  contrast: "default", glow: "default", wallpaperdim: "none",
   corners: "soft", buttons: "pill", width: "default", spacing: "default",
   text: "default", navcase: "caps", docklabels: "show",
 });
@@ -606,7 +622,6 @@ export const AUTH = {
     useFedcmForPrompt: true,
     itpSupport: true,
     context: "signin",
-    promptParentId: "googleOneTapPrompt",
   },
   labels: {
     oneTapFailed: "One Tap could not finish. Use Continue with Google.",
@@ -621,6 +636,17 @@ export const AUTH = {
     ["oauth_started", "Google redirect started"],
     ["oauth_success", "Google redirect success"],
   ],
+};
+// Bus Live Share: opt-in rider location, no history kept.
+export const BUS_LIVE = {
+  routes: ["LNMIIT \u2192 Raja Park", "LNMIIT \u2192 Ajmeri Gate", "Raja Park \u2192 LNMIIT", "Ajmeri Gate \u2192 LNMIIT"],
+  expiryMs: 90 * 60 * 1000,
+  staleMs: 2 * 60 * 1000,
+  pollMs: 15 * 1000,
+  minUpdateMs: 10 * 1000,
+  mapZoom: 14,
+  geoTimeoutMs: 20000,
+  geoMaximumAgeMs: 5000,
 };
 
 // Jam: host-synced playback, rooms auto-expire.
@@ -1043,7 +1069,7 @@ export const GAMES = {
   // Sentence bank: scripts/games-sentences.js (Games page only).
 };
 export const TIMEOUTS = {
-  debounceMs: 250, toastMs: 3200,
+  debounceMs: 250, toastMs: 3200, loaderMaxMs: 6000,
   messageActionsHideMs: 900, messageActionsTouchHideMs: 2500, messageToastMs: 8000,
   adminOverviewRefreshMs: 30000, adminAuthRetryMs: 800, adminRequestMs: 20000,
   busScheduleWaitMs: 2500, idleTimeoutMs: 2500, idleFallbackMs: 1200,
@@ -1137,7 +1163,7 @@ export const CODING = {
       intro: "Unsolved problems first, easiest to hardest. Solved ones are hidden unless you show them.",
       search: "Search name or code", rating: "Rating", allRatings: "All ratings",
       tag: "Tag", allTags: "All tags", sort: "Sort",
-      sortRatingAsc: "Rating: low-high", sortRatingDesc: "Rating: high-low",
+      sortRatingAsc: "Rating: low to high", sortRatingDesc: "Rating: high to low",
       sortSolved: "Most solved", sortName: "Name",
       showSolved: "Show solved", perPage: "Show", solved: "Solved", unsolved: "Unsolved",
       loading: "Loading problems…", loadMore: "Load more",
@@ -1156,36 +1182,6 @@ export const CODING = {
     adminStats: [
       ["problemsTotal", "Problem browser opens"],
       ["problemsToday", "Problem browser opens today"],
-    ],
-  },
-  // User dropdown: every public Codeforces API field for one
-  // person, fetched live only when their row is opened.
-  dropdown: {
-    pageSize: 10,
-    labels: {
-      details: "Details", hide: "Hide", loading: "Loading Codeforces info…",
-      failed: "Could not load Codeforces info. Try again in a minute.",
-      noHandle: "No Codeforces handle connected.",
-      solvedNote: "Distinct problems with an accepted verdict, from the Codeforces API. Codeforces does not publish its exact profile total through the API.",
-      profile: "Codeforces profile", rank: "Rank", rating: "Rating",
-      maxRank: "Best rank", maxRating: "Best rating",
-      contribution: "Contribution", friends: "Friends of",
-      registered: "Registered", lastOnline: "Last online",
-      organisation: "Organisation", place: "Place",
-      solved: "Problems solved", submissions: "Submissions",
-      accepted: "Accepted", acceptance: "Acceptance",
-      lastSubmission: "Last submission", recent: "Recent submissions",
-      contests: "Contests", bestPlace: "Best place",
-      worstPlace: "Worst place", biggestGain: "Biggest gain",
-      biggestDrop: "Biggest drop", ratingHistory: "Rating history",
-      byRating: "Solved by rating", topTags: "Top tags",
-      loadMore: "Load more", showing: "Showing", of: "of",
-      unrated: "Unrated", adminTitle: "Coding user dropdown",
-      adminDetail: "Tap a leaderboard row for every public Codeforces API field for that person: profile, solved and submission stats, rating history, solved by rating and top tags. Off hides the dropdown; the board stays.",
-    },
-    adminStats: [
-      ["dropdownTotal", "User dropdown opens"],
-      ["dropdownToday", "User dropdown opens today"],
     ],
   },
   compare: {
@@ -1615,6 +1611,7 @@ export const RETENTION = {
     ["presence", "Stale presence"],
     ["pushSubscriptions", "Stale push subscriptions"],
     ["gamePresence", "Stale game presence"],
+    ["busLiveShares", "Expired Bus Live shares"],
     ["directCallSignals", "Direct call signals"],
     ["groupCallSignals", "Group call signals"],
     ["directCallLogs", "Direct call logs"],
@@ -2111,5 +2108,5 @@ export const SPLIT_GROUPS = {
 };
 
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }
