@@ -3,8 +3,8 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261226-fix886" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix886" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix887" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix887" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -22,8 +22,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix886";
-  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix886"; // mirrors SITE_CONFIG.logoLight
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix887";
+  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix887"; // mirrors SITE_CONFIG.logoLight
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -43,7 +43,7 @@
     // Mirrors resolveInitialTheme() in scripts/config.js (classic script
     // cannot import it): saved choice, else cached Admin default, else
     // central default dusk. Never reset to light and flip later.
-    const theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dusk";
+    const saved = (() => { try { return localStorage.getItem("lnmiit-theme"); } catch { return null; } })(); const theme = saved === "light" || saved === "dusk" ? saved : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dusk";
     root.dataset.theme = theme;
     // Sitewide customisation pre-paint (Admin-set, cached) (mirrors CUSTOMISATION_GROUPS in
     // scripts/config.js; keep in sync) so choices never flash.
@@ -129,7 +129,7 @@
         jamPreload =
           `<link rel="preconnect" href="https://www.youtube.com">` +
           `<link rel="preconnect" href="https://i.ytimg.com">` +
-          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix886">` +
+          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix887">` +
           `<script async src="https://www.youtube.com/iframe_api"><\/script>`;
       }
     } catch {}
@@ -160,12 +160,12 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix886">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix886">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix886">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix886">` +
-        `<script defer src="scripts/animations.js?v=20261226-fix886"><\/script>` +
-        `<script type="module" src="scripts/error-monitor.js?v=20261226-fix886"><\/script>` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix887">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix887">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix887">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix887">` +
+        `<script defer src="scripts/animations.js?v=20261226-fix887"><\/script>` +
+        `<script type="module" src="scripts/error-monitor.js?v=20261226-fix887"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -408,7 +408,7 @@
         `<img class="brand-mark" src="${ICON}" alt="${SITE_NAME}" width="512" height="512" fetchpriority="high" decoding="async">` +
         `<span class="campus-chevron" aria-hidden="true"></span></summary></details>` +
         `<div class="nav-links" aria-label="Navigation"><a class="nav-link" href="/">Utilities</a><a class="nav-link" href="/people">People</a><a class="nav-link" href="/split">Split</a><a class="nav-link" href="/coding-leaderboard">Coding</a><a class="nav-link" href="/listen">Jam</a><a class="nav-link" href="/games">Games</a><a class="nav-link" href="/profile">Profile</a></div></div>` +
-        `<div class="nav-actions"></div></nav>` +
+        `<div class="nav-actions"><button class="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false"><span data-theme-toggle-label>Dark</span></button></div></nav>` +
         `<div class="campus-menu-bubble wrap" hidden>` +
         `<nav class="campus-dropdown in-flow" aria-label="${isAdmin ? "Admin navigation" : "Navigation"}">` +
         `<span class="campus-dropdown-label">${isAdmin ? "Shortcuts" : "Menu"}</span></nav></div>`,
