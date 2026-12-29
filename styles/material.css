@@ -2943,3 +2943,8 @@ html body .theme-toggle{display:none!important}
  html body .nav-links a{color:var(--clean-muted);font-size:var(--clean-row);font-weight:600;text-transform:none;text-decoration:none}
  html body .nav-links a:hover{color:var(--clean-text)}
 }
+/* v885 nav active light blue, identical metrics all states */
+html body .nav-links a,html body .clean-topnav-item,html body .dayboard-quick-nav a{font-size:var(--clean-row)!important;font-weight:600!important;letter-spacing:0!important;padding:0!important;transform:none!important;transition:none!important}
+html body .nav-links a::after,html body .dayboard-quick-nav a::after{content:none!important}
+html body .nav-links a[aria-current="page"],html body .clean-topnav-item[aria-current="page"],html body .dayboard-quick-nav a[aria-current="page"]{color:var(--clean-sky)!important;font-size:var(--clean-row)!important;font-weight:600!important;background:none!important}
+html[data-theme="light"] body .nav-links a[aria-current="page"],html[data-theme="light"] body .clean-topnav-item[aria-current="page"]{color:color-mix(in srgb,var(--clean-sky) 55%,var(--clean-accent))!important}
