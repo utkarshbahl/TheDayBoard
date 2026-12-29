@@ -3,8 +3,8 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261226-fix927" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix927" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix928" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix928" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -22,8 +22,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix927";
-  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix927"; // mirrors SITE_CONFIG.logoLight
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix928";
+  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix928"; // mirrors SITE_CONFIG.logoLight
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -129,7 +129,7 @@
         jamPreload =
           `<link rel="preconnect" href="https://www.youtube.com">` +
           `<link rel="preconnect" href="https://i.ytimg.com">` +
-          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix927">` +
+          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix928">` +
           `<script async src="https://www.youtube.com/iframe_api"><\/script>`;
       }
     } catch {}
@@ -160,12 +160,12 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix927">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix927">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix927">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix927">` +
-        `<script defer src="scripts/animations.js?v=20261226-fix927"><\/script>` +
-        `<script type="module" src="scripts/error-monitor.js?v=20261226-fix927"><\/script>` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix928">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix928">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix928">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix928">` +
+        `<script defer src="scripts/animations.js?v=20261226-fix928"><\/script>` +
+        `<script type="module" src="scripts/error-monitor.js?v=20261226-fix928"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -412,7 +412,7 @@
         `<span class="campus-chevron" aria-hidden="true"></span></summary></details>` +
         `<div class="nav-links" aria-label="Navigation"><a class="nav-link" href="/">Utilities</a><a class="nav-link" href="/people">People</a><a class="nav-link" href="/coding-leaderboard">Coding</a><a class="nav-link" href="/listen">Jam</a><a class="nav-link" href="/games">Games</a><a class="nav-link" href="/profile">Profile</a></div></div>` +
         `<div class="nav-actions"><button class="nav-sign-out" type="button" data-nav-sign-out hidden>Sign out</button><button class="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span data-theme-toggle-label hidden>Dark</span></button></div></nav>` +
-        (showUtilityBar ? `<nav class="utility-bar" aria-label="Utility sections"><a href="/laundry">Laundry</a><a href="/mess-menu">Mess Menu</a><a href="/bus-timings">Bus Timings</a><a href="/curriculum">Academics</a><a href="/dates">Academic Dates</a><a href="/placements">Placements</a><a href="/clubs">Campus Clubs</a><a href="/lost-found">Lost &amp; Found</a></nav>` : "") +
+        (showUtilityBar ? `<nav class="utility-bar" aria-label="Utility sections"><a href="/laundry">Laundry</a><a href="/mess-menu">Mess Menu</a><a href="/bus-timings">Bus Timings</a><a href="/curriculum">Academics</a><a href="/dates">Calendar</a><a href="/placements">Placements</a><a href="/clubs">Campus Clubs</a><a href="/lost-found">Lost &amp; Found</a></nav>` : "") +
         `<div class="campus-menu-bubble wrap" hidden>` +
         `<nav class="campus-dropdown in-flow" aria-label="${isAdmin ? "Admin navigation" : "Navigation"}">` +
         `<span class="campus-dropdown-label">${isAdmin ? "Shortcuts" : "Menu"}</span></nav></div>`,

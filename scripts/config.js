@@ -286,6 +286,7 @@ export const STORAGE_KEYS = {
   // Last push subscription state synced to the server (endpoint + user +
   // laundry token), so the home page does not re-POST it on every load.
   pushSync: "thedayboard-push-sync-v1",
+  pushAutoAttempted: "thedayboard-push-auto-attempted-v1",
   swLastUpdateCheck: "thedayboard-sw-update-check-v1",
   customisation: "thedayboard-site-customisation-v1",
   academicHelpView: "academic-help-view",

@@ -3077,3 +3077,16 @@ html body,html body>main,html body main.wrap,html body>footer{width:100%!importa
 /* v926 theme icon visible */
 html body .theme-toggle{color:var(--clean-text)!important;opacity:1!important}
 html body .theme-toggle .theme-icon{stroke:currentColor!important;opacity:1!important}
+
+/* v928 nav edges: logo far left, sections far right; utility centred */
+html body .nav,html body .clean-topbar{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:32px!important;box-sizing:border-box!important;border-radius:0!important;justify-content:space-between!important}
+html body .nav-start{flex:none!important;margin-right:auto!important}
+html body .nav-links{margin-left:auto!important;justify-content:flex-end!important}
+html body .nav-actions{margin-left:0!important;justify-content:flex-end!important}
+html body .utility-bar{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:32px!important;box-sizing:border-box!important;justify-content:center!important;text-align:center!important;border-radius:0!important}
+@media(max-width:767px){html body .nav,html body .clean-topbar,html body .utility-bar{padding-inline:20px!important}}
+html body .nav-start{flex:1 1 auto!important;display:flex!important;align-items:center!important;min-width:0!important}
+html body .nav-links{margin-left:auto!important}
+html body.utility-section .utility-bar{justify-content:center!important;padding-inline:32px!important}
+html body .push-notifications-toggle{display:none!important}
+@media(max-width:767px){html body.utility-section .utility-bar{padding-inline:20px!important}}

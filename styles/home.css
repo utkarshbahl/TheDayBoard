@@ -684,3 +684,25 @@ html body .theme-toggle{color:var(--clean-text)!important;opacity:1!important}
 html body .nav-actions .push-notifications-toggle{min-height:36px;padding:8px 14px;font-size:var(--home-body);white-space:nowrap}
 html body:has(.home-page) main{padding-top:0!important}
 html body:has(.home-page) main .nav,html body:has(.home-page) main .utility-bar{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:max(var(--home-pad),calc((100% - var(--home-max))/2 + var(--home-pad)))!important}
+
+/* v928 home: no inset bubble, one colour, nav edges, alerts in nav */
+html:has(.home-page),html body:has(.home-page),html body:has(.home-page)>main,html body:has(.home-page)>footer{background:var(--clean-bg)!important}
+html body:has(.home-page){margin:0!important;padding:0!important;width:100%!important;max-width:none!important}
+html body:has(.home-page)>main{display:block!important;width:100%!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;justify-content:flex-start!important}
+html body:has(.home-page) main .home-page.wrap{background:var(--clean-bg)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body:has(.home-page) main .home-main .service-grid>.service-card{background:var(--clean-bg)!important}
+html body:has(.home-page) .home-meta-line .push-notifications-toggle{display:none!important}
+html body:has(.home-page)>main{padding-top:calc(var(--clean-topbar-h) + var(--clean-utilitybar-h))!important}
+html body main .nav,html body .nav{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:32px!important;box-sizing:border-box!important;justify-content:space-between!important;border-radius:0!important}
+html body .nav-start{flex:none!important;margin-right:auto!important}
+html body .nav-links{margin-left:auto!important;justify-content:flex-end!important}
+html body .nav-actions{margin-left:0!important;justify-content:flex-end!important}
+html body main .utility-bar,html body .utility-bar{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:32px!important;box-sizing:border-box!important;justify-content:center!important;text-align:center!important;border-radius:0!important}
+@media(max-width:767px){html body main .nav,html body .nav,html body main .utility-bar,html body .utility-bar{padding-inline:20px!important}}
+html body:has(.home-page) main .nav{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;max-width:none!important;margin:0!important;padding-inline:32px!important;box-sizing:border-box!important;background:var(--clean-bg)!important}
+html body:has(.home-page) main .utility-bar{position:fixed!important;top:var(--clean-topbar-h)!important;left:0!important;right:0!important;width:100%!important;max-width:none!important;margin:0!important;padding-inline:32px!important;box-sizing:border-box!important;justify-content:center!important;background:var(--clean-bg)!important}
+html body .nav-start{flex:1 1 auto!important;display:flex!important;align-items:center!important;min-width:0!important}
+html body .nav-links{margin-left:auto!important}
+@media(max-width:767px){html body:has(.home-page) main .nav,html body:has(.home-page) main .utility-bar{padding-inline:20px!important}}
+html body.utility-section:has(.home-page) main .utility-bar{justify-content:center!important;padding-inline:32px!important}
+html body .push-notifications-toggle{display:none!important}

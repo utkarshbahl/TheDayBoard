@@ -35,10 +35,10 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Academics", description: "Courses, grades and GPA." },
   },
   {
-    id: "dates", publicSection: true, searchKind: "Academics", path: "/dates", title: "Academic Dates", about: "Holidays, exams and academic dates.", trackTraffic: true,
+    id: "dates", publicSection: true, searchKind: "Academics", path: "/dates", title: "Calendar", about: "Holidays, exams and academic dates.", trackTraffic: true,
     visibilityKey: "dates", visibilityControl: true,
-    navigation: { path: "/dates", label: "Dates", iconPath: "M5 5h14v16H5zM5 10h14M9 3v4M15 3v4", orderable: true },
-    homeCard: { title: "Academic Dates", description: "Academic calendar and holidays." },
+    navigation: { path: "/dates", label: "Calendar", iconPath: "M5 5h14v16H5zM5 10h14M9 3v4M15 3v4", orderable: true },
+    homeCard: { title: "Calendar", description: "Academic calendar and holidays." },
   },
   {
     id: "placements", publicSection: true, searchKind: "Service", path: "/placements", title: "Placements", about: "Companies, roles and packages.", trackTraffic: true,

@@ -104,161 +104,41 @@ const syncSubscription = async (session, subscription) => {
 };
 
 export function mountPushNotifications(session) {
+  // Alerts auto-enable on sign-in/first visit: no button anywhere.
+  // Browser permission prompt is still required; granted subscribes
+  // silently, denied/default is handled silently and not re-asked
+  // every visit (one automatic attempt per device).
   document.querySelectorAll(`.${CONTROL_CLASS}`).forEach((button) => button.remove());
-  // Alerts button lives in the top nav bar.
-  const host = document.querySelector(".nav-actions");
-  if (!host) return;
-
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = CONTROL_CLASS;
-  button.setAttribute("aria-label", "Manage push notifications");
-  host.prepend(button);
-
-  // iOS Safari only exposes PushManager inside an installed PWA; say so
-  // instead of silently showing no button at all.
-  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-    const isIos = /iP(hone|ad|od)/.test(navigator.userAgent)
-      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    if (!isIos) { button.remove(); return; }
-    button.textContent = PUSH.labels.addApp;
-    button.title = "Add TheDayBoard to your Home Screen, then enable alerts from the installed app.";
-    button.disabled = true;
-    return;
-  }
-
-  button.textContent = PUSH.labels.loading;
-  let config = null;
-  let subscription = null;
-  let busy = false;
-
-  const setState = (label, title, disabled, pressed = false) => {
-    button.textContent = label;
-    button.title = title;
-    button.disabled = disabled;
-    button.setAttribute("aria-pressed", String(pressed));
-  };
-  let lastPermission = notificationPermission();
-
-  const refresh = async () => {
+  if (!session?.user?.id) return;
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+  void (async () => {
     try {
-      config = await apiRequest(session);
-      subscription = await getExistingSubscription();
+      const config = await apiRequest(session);
+      if (!config.enabled || !config.available || !config.publicKey) return;
+      let subscription = await getExistingSubscription();
       const permission = notificationPermission();
-      lastPermission = permission;
-      // Permission first: without "granted" nothing can arrive, whatever
-      // subscription object is still lying around.
       if (permission === "denied") {
         await discardStaleSubscription(session, subscription);
-        subscription = null;
-        setState(PUSH.labels.blocked,
-          "Notifications are blocked for TheDayBoard. Allow them in your browser or device settings, then reopen the app.",
-          true);
         return;
       }
-      if (permission !== "granted" && subscription) {
-        await discardStaleSubscription(session, subscription);
-        subscription = null;
+      if (permission !== "granted") {
+        if (subscription) { await discardStaleSubscription(session, subscription); subscription = null; }
+        let attempted = false;
+        try { attempted = localStorage.getItem(STORAGE_KEYS.pushAutoAttempted) === "1"; } catch {}
+        if (attempted) return;
+        try { localStorage.setItem(STORAGE_KEYS.pushAutoAttempted, "1"); } catch {}
+        if (await Notification.requestPermission() !== "granted") return;
       }
-      if (!config.enabled) {
-        setState(subscription ? PUSH.labels.paused : PUSH.labels.off,
-          subscription
-            ? "The administrator paused push. Tap to turn off notifications on this device."
-            : "Push notifications are turned off by the site administrator.",
-          !subscription);
-        return;
-      }
-      if (subscription) {
-        if (session?.access_token && config.available) {
-          await syncSubscription(session, subscription);
-        }
-        setState(PUSH.labels.on, "Turn off push notifications on this device.", false, true);
-        return;
-      }
-      if (!config.available || !config.publicKey) throw new Error("Push notifications are not configured on the server.");
-      setState(PUSH.labels.enable, "Enable push notifications on this device.", false);
-    } catch (error) {
-      // A denied permission is a known state, not "unavailable".
-      if (notificationPermission() === "denied") {
-        setState(PUSH.labels.blocked,
-          "Notifications are blocked for TheDayBoard. Allow them in your browser or device settings, then reopen the app.",
-          true);
-        return;
-      }
-      setState(PUSH.labels.unavailable, error.message, true);
-    }
-  };
-
-  // Permission can change in browser/device settings while the page is
-  // open; re-derive the label instead of staying stale until reload.
-  try {
-    navigator.permissions?.query({ name: "notifications" })
-      .then((status) => { status.onchange = () => { if (!busy) void refresh(); }; })
-      .catch(() => {});
-  } catch {}
-  const refreshIfPermissionChanged = () => {
-    if (!busy && notificationPermission() !== lastPermission) void refresh();
-  };
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") refreshIfPermissionChanged();
-  });
-  window.addEventListener("focus", refreshIfPermissionChanged);
-
-  button.addEventListener("click", async () => {
-    if (busy) return;
-    busy = true;
-    button.disabled = true;
-    try {
-      if (!config) config = await apiRequest(session);
-      subscription = await getExistingSubscription();
-      if (subscription && notificationPermission() !== "granted") {
-        await discardStaleSubscription(session, subscription);
-        subscription = null;
-      }
-      if (subscription) {
-        const endpoint = subscription.endpoint;
-        await apiRequest(session, { action: "unsubscribe", endpoint });
-        await subscription.unsubscribe();
-        subscription = null;
-        writeSyncState(null);
-      } else {
-        if (!config.enabled) throw new Error("Push notifications are turned off by the site administrator.");
-        if (!config.available || !config.publicKey) throw new Error("Push notifications are not configured on the server.");
+      if (!subscription) {
         const registration = await getPushWorker();
-        const permission = await Notification.requestPermission();
-        lastPermission = permission;
-        if (permission !== "granted") throw new Error("Notification permission was not granted.");
-        const newSubscription = await registration.pushManager.subscribe({
+        subscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey: decodeKey(config.publicKey),
         });
-        try {
-          await apiRequest(session, { action: "subscribe", subscription: newSubscription.toJSON(), laundryToken: readLaundryToken() });
-          subscription = newSubscription;
-          writeSyncState(syncStateFor(session, subscription));
-        } catch (error) {
-          await newSubscription.unsubscribe();
-          throw error;
-        }
       }
-      // Re-derive label/disabled from the real state (paused, blocked,
-      // unavailable) instead of assuming enable/disable succeeded.
-      await refresh();
-    } catch (error) {
-      if (notificationPermission() === "denied") {
-        await refresh();
-      } else {
-        button.title = error.message;
-        button.textContent = PUSH.labels.retry;
-        button.disabled = false;
-        button.setAttribute("aria-pressed", "false");
-      }
-    } finally {
-      busy = false;
-    }
-  });
-
-  void refresh();
+      await syncSubscription(session, subscription);
+    } catch { /* silent: alerts are best-effort */ }
+  })();
 }
 
 export async function sendPushEvent(supabase, payload) {
