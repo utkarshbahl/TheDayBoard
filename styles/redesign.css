@@ -267,3 +267,7 @@ html body .dates-page .date-day.is-break{background:var(--clean-muted)!important
 html body .dates-page .date-day.is-weekend:not(.is-holiday):not(.is-break):not(.is-exam){background:transparent!important;color:var(--clean-muted)!important;border:1px solid transparent!important}
 html body .placements-page .placement-status{background:transparent!important;color:var(--clean-text)!important;border:1px solid var(--clean-line)!important;border-radius:var(--clean-radius-control)!important;padding:5px 10px!important;font:700 var(--rd-small) inherit!important;white-space:nowrap}
 html body .placements-page .placement-status.is-completed{background:transparent!important;color:var(--clean-text)!important}
+/* v947: academics active tab = straight coloured line only, no pill/curve */
+html body main .curriculum-page .academic-view-switch .academic-view-tab{position:relative!important;border-radius:0!important;border-bottom:0!important;background:transparent!important;box-shadow:none!important}
+html body main .curriculum-page .academic-view-switch .academic-view-tab.is-active{color:var(--clean-text)!important;border-bottom:0!important}
+html body main .curriculum-page .academic-view-switch .academic-view-tab.is-active::after{content:""!important;position:absolute!important;left:0!important;right:0!important;bottom:-1px!important;height:2px!important;background:var(--clean-accent)!important;border-radius:0!important}
