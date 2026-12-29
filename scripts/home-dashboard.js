@@ -356,12 +356,6 @@ if (document.getElementById("weatherBubble")) {
   async function loadUtilityLines() {
     const fresh = renderCachedUtilityLines();
     setLive("clubs", Object.values(CLUBS.labels).join(" · "));
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.splitSpend) || "null");
-      const expenses = Array.isArray(saved?.expenses) ? saved.expenses : [];
-      const latest = expenses[expenses.length - 1];
-      setLive("split", latest?.title ? `Latest expense: ${latest.title}` : "No expenses yet.");
-    } catch { setLive("split", "Open to see your balances."); }
     if (fresh) return;
     try {
       const { supabase } = await import("./supabase.js");

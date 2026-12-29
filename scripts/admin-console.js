@@ -1830,8 +1830,6 @@ function createJamPanel() {
     <p class="listen-status" id="jamMiniPlayerStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamMultiSpeakerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamMultiSpeakerSetting">Surround</button><span><strong>Jam Surround</strong><small>Embedded YouTube search/player below Create/Join, with advanced all-speaker playback and EQ.</small></span></label>
     <p class="listen-status" id="jamMultiSpeakerStatus" role="status"></p>
-    <label class="settings-toggle-card"><input id="jamLiveRoomsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamLiveRoomsSetting">Live rooms</button><span><strong>Jam Live Rooms</strong><small>Hosts can make a room public so anyone signed in can discover and join it.</small></span></label>
-    <p class="listen-status" id="jamLiveRoomsStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamLyricsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamLyricsSetting">Lyrics</button><span><strong>Jam synced lyrics / karaoke</strong><small>Free LRCLIB lyrics highlighted in time with the room song.</small></span></label>
     <p class="listen-status" id="jamLyricsStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamQueueVotingSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamQueueVotingSetting">Queue voting</button><span><strong>Jam queue song voting</strong><small>Members vote for queued songs; the most-voted song plays next.</small></span></label>
@@ -1876,7 +1874,6 @@ function createJamPanel() {
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
   for (const [id, statusId, key, label] of [
-    ["jamLiveRoomsSetting", "jamLiveRoomsStatus", SITE_SETTING_KEYS.jamLiveRoomsEnabled, "Live rooms"],
     ["jamLyricsSetting", "jamLyricsStatus", SITE_SETTING_KEYS.jamLyricsEnabled, "Lyrics"],
     ["jamQueueVotingSetting", "jamQueueVotingStatus", SITE_SETTING_KEYS.jamQueueVotingEnabled, "Queue voting"],
     ["jamQueueDragSetting", "jamQueueDragStatus", SITE_SETTING_KEYS.jamQueueDragEnabled, "Drag reorder"],
@@ -1950,7 +1947,7 @@ async function loadJamAdmin(refresh = false) {
       .eq("key", SITE_SETTING_KEYS.jamInChatEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminJamInChatStats),
   ]);
-  for (const [id, result] of [["jamLiveRoomsSetting", liveRoomsResult], ["jamLyricsSetting", lyricsResult],
+  for (const [id, result] of [["jamLyricsSetting", lyricsResult],
     ["jamQueueVotingSetting", queueVotingResult], ["jamQueueDragSetting", queueDragResult],
     ["jamQueueAgainSetting", queueAgainResult], ["jamReplaySetting", replayResult],
     ["jamSleepTimerSetting", sleepTimerResult],

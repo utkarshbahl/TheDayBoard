@@ -621,3 +621,15 @@ html body .send-message-form textarea{border-radius:var(--clean-radius-control)!
  html body .home-page .service-grid{height:100%;align-content:space-between;grid-auto-rows:1fr}
  html body .home-page .service-grid>.service-card{justify-content:center}
 }
+
+/* v908 Palette B tastefully + Jam Join visible */
+html body .section-kicker{color:var(--clean-clay)}
+html body .dashboard-dot,html body .service-grid>.service-card strong::before{background:var(--clean-clay)}
+html body .live-now h2::before{content:"";display:inline-block;width:var(--clean-dot);height:var(--clean-dot);border-radius:50%;background:var(--clean-clay);margin-right:var(--clean-dot-gap)}
+html body .utility-bar a[aria-current="page"]{color:var(--clean-sky)}
+html[data-theme="light"] body .utility-bar a[aria-current="page"]{color:var(--clean-accent)}
+html body .home-about h2{color:var(--clean-text)}
+html body .listen-btn-primary,html body [data-join-btn],html body [data-live-join]{
+ background:var(--clean-sky)!important;color:var(--clean-ink)!important;border:var(--border-width) solid var(--clean-line)!important;
+ border-radius:var(--clean-radius-control)!important;min-height:40px;padding:8px 18px;font-weight:700;box-shadow:none!important}
+html body .listen-btn{border-radius:var(--clean-radius-control)!important}

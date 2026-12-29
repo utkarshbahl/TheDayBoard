@@ -188,7 +188,7 @@ async function init() {
   const LIVE = LISTENING.liveRooms ?? {};
   const LYRICS = LISTENING.lyrics ?? {};
   const SLEEP = LISTENING.sleepTimer ?? {};
-  let liveRoomsEnabled = true, lyricsEnabled = true;
+  let liveRoomsEnabled = false, lyricsEnabled = true;
   let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true, sleepTimerEnabled = true, queuePlayNextEnabled = true;
   let sleepTimerBusy = false, sleepTimerHandledKey = null;
   let publicRooms = [], publicRoomsState = "loading", publicRoomsSignature = null;
@@ -216,7 +216,7 @@ async function init() {
         .select("key, value").in("key", keys));
       if (error || !data) return false; // keep last known / enabled fallback
       const values = new Map(data.map((row) => [row.key, String(row.value)]));
-      const nextLive = values.get(SITE_SETTING_KEYS.jamLiveRoomsEnabled) !== "false";
+      const nextLive = false;
       const nextLyrics = values.get(SITE_SETTING_KEYS.jamLyricsEnabled) !== "false";
       const nextVoting = values.get(SITE_SETTING_KEYS.jamQueueVotingEnabled) !== "false";
       const nextDrag = values.get(SITE_SETTING_KEYS.jamQueueDragEnabled) !== "false";

@@ -53,12 +53,6 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Campus Clubs", description: "Campus clubs and societies." },
   },
   {
-    id: "split", publicSection: true, searchKind: "Money", dockOrder: 3, path: "/split", title: "Split & Spend", about: "Split bills, track spending, settle up.", trackTraffic: true,
-    visibilityKey: "split", visibilityControl: true,
-    verticalNavigation: { path: "/split", label: "Split", iconPath: "M12 3v18M7 7.5c0-1.7 2.2-3 5-3s5 1.3 5 3-2 2.6-5 3.2-5 1.5-5 3.3 2.2 3 5 3 5-1.3 5-3", featureKey: "split", activePaths: ["/split"] },
-    homeCard: { title: "Split & Spend", description: "Shared expenses, settled up." },
-  },
-  {
     id: "lost-found", publicSection: true, searchKind: "Community", path: "/lost-found", title: "Lost & Found", about: "Report and find lost items.", trackTraffic: true,
     visibilityKey: "lost-found", visibilityControl: true,
     navigation: { path: "/lost-found", label: "Lost & Found", iconPath: "M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M20 20l-4-4", orderable: true },
