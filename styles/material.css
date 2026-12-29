@@ -2485,9 +2485,6 @@ main section>*+h2,main section>*+h3{margin-top:var(--heading-above)}
 main section>h2,main section>h3{margin-bottom:var(--heading-below)}
 .lf-empty,.placement-empty{display:grid;justify-items:start;gap:var(--space-3)}
 
-/* Scroll progress v821: shows how much of the page is scrolled. */
-.scroll-progress{position:fixed;top:0;left:0;right:0;height:var(--scroll-progress-height);background:var(--scroll-progress-fill);transform:scaleX(0);transform-origin:0 50%;z-index:var(--z-scroll-progress);pointer-events:none;will-change:transform}
-.scroll-progress[hidden]{display:none}
 
 /* v822: card/nav/button/list/modal motion.
    Compositor-only (transform/opacity/filter) so it can run at the
@@ -2922,4 +2919,3 @@ html body main .signin-page{height:100dvh;min-height:0;overflow:hidden;padding-t
 .signin-bubble #googleSignIn{margin-top:var(--clean-why-gap)}
 .signin-points{margin-top:0;border-top:0}
 
-body:has(.signin-page) .scroll-progress{display:none !important}

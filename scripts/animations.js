@@ -191,18 +191,6 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   const onScroll = () => { if (ticking) return; ticking = true;
     requestAnimationFrame(() => { root.classList.toggle("nav-scrolled", scrollY > num("--nav-shrink-at", 80)); ticking = false; }); };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
-  // Scroll progress bar: fills as the page scrolls (rAF, transform only).
-  const progress = document.createElement("div");
-  progress.className = "scroll-progress"; progress.setAttribute("aria-hidden", "true");
-  document.body.append(progress);
-  let pTicking = false;
-  const paintProgress = () => { pTicking = false;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    progress.hidden = max <= 0;
-    progress.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0})`; };
-  const queueProgress = () => { if (!pTicking) { pTicking = true; requestAnimationFrame(paintProgress); } };
-  addEventListener("scroll", queueProgress, { passive: true });
-  addEventListener("resize", queueProgress, { passive: true }); paintProgress();
   // List stagger: existing + dynamically added rows rise in once.
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches && root.dataset.motion !== "off") {
     const maxI = num("--fx-stagger-max", 12);

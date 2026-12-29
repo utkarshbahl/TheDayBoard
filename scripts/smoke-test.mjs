@@ -251,5 +251,6 @@ check("v871 sign-in wider balanced", read("styles/tokens.css").includes("--clean
 check("v872 bubble fill is page bg", read("styles/material.css").includes("v872 sign-in bubble fill"));
 check("v873 topbar plain About", read("styles/material.css").includes("v873 top bar") && read("styles/tokens.css").includes("--clean-topbar-h:76px"));
 check("v874 sign-in no scroll", read("styles/material.css").includes("v874 sign-in locked"));
+check("v875 scroll progress removed sitewide", !read("scripts/animations.js").includes("scroll-progress") && !read("styles/material.css").includes("scroll-progress") && !read("styles/tokens.css").includes("scroll-progress"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
