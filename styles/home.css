@@ -561,3 +561,11 @@ html body .service-grid>.service-card .home-live-line:empty{display:none}
 /* v897 name + live line only, compact */
 html body .service-grid>.service-card{gap:calc(var(--clean-dot) * .55)}
 @media(max-width:900px){html body .service-grid>.service-card{padding-block:calc(var(--clean-row-pad) * .62)}}
+
+/* v905 Utilities left column left-aligned */
+html body .home-heading{align-items:flex-start;text-align:left}
+html body .home-heading .section-kicker{justify-content:flex-start}
+html body .home-meta-line{align-items:flex-start;justify-content:flex-start;text-align:left}
+html body .home-meta-line .weather-bubble{justify-content:flex-start;text-align:left}
+html body .home-heading .live-now{align-self:stretch;text-align:left}
+html body .home-heading .live-now h2,html body .home-heading .live-now p,html body .home-heading .live-now li{text-align:left}
