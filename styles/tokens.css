@@ -657,3 +657,5 @@ html body :is(a,button,input,select,textarea,[tabindex],.service-card,.card,.til
 html body :is(a,button,input,select,textarea,[tabindex]):focus{outline:none!important;box-shadow:none!important}
 html body :is(a,button,[tabindex]):focus-visible{outline:2px solid var(--clean-muted)!important;outline-offset:2px!important;box-shadow:none!important}
 html body :is(input,select,textarea):focus-visible{outline:none!important;border-color:var(--clean-line)!important;box-shadow:none!important}
+
+:root{--nav-inner-max:1280px;--nav-inner-pad:32px;--nav-inner-pad-mobile:20px;--nav-action-gap:14px;--nav-signout-pad:6px 2px}

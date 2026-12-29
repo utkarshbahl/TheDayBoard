@@ -3048,3 +3048,12 @@ html body main .signin-bubble #googleSignIn.signin-google{width:100%!important;m
 .signin-card h1{line-height:var(--signin-title)}
 .signin-lede{line-height:var(--signin-title);margin-top:calc((var(--signin-campus) - var(--signin-title))/2)}
 body:has(.signin-page){background:var(--clean-bg)!important;color:var(--clean-text)}
+
+/* v922 navbars end-to-end, inner aligned 1280/32, Sign out */
+html body main .nav,html body .nav{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:max(var(--nav-inner-pad),calc((100% - var(--nav-inner-max))/2 + var(--nav-inner-pad)))!important;box-sizing:border-box!important;border-radius:0!important}
+html body main .utility-bar,html body .utility-bar{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:max(var(--nav-inner-pad),calc((100% - var(--nav-inner-max))/2 + var(--nav-inner-pad)))!important;box-sizing:border-box!important;justify-content:flex-start!important;text-align:left!important;border-radius:0!important}
+html body .nav-actions{position:static!important;height:auto!important;margin-left:auto!important;display:flex!important;align-items:center;gap:var(--nav-action-gap);flex:none}
+html body .nav-sign-out{background:none;border:0;padding:var(--nav-signout-pad);color:var(--clean-muted);font:inherit;font-size:var(--home-body);font-weight:600;cursor:pointer;white-space:nowrap}
+html body .nav-sign-out:hover{color:var(--clean-text)}
+html body .nav-sign-out[hidden]{display:none!important}
+@media(max-width:767px){html body main .nav,html body .nav,html body main .utility-bar,html body .utility-bar{padding-inline:var(--nav-inner-pad-mobile)!important}}
