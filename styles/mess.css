@@ -1,43 +1,33 @@
-/* v940 Mess redesign: two parallel cards, same bg page/cards, border only */
+/* v942 Mess: title+share, day pills, 2x2 meal cards. Same bg, B/W, new radius. */
 html:has(.mess-page),html body:has(.mess-page),html body:has(.mess-page)>main,html body:has(.mess-page)>footer{background:var(--mess-bg)!important}
 html body:has(.mess-page)>main{padding-top:calc(var(--clean-topbar-h) + var(--clean-utilitybar-h))!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 html body main.mess-page.wrap{width:100%!important;max-width:var(--home-max)!important;margin:0 auto!important;padding:32px var(--home-pad) 48px!important;box-sizing:border-box!important;background:var(--mess-bg)!important;color:var(--mess-text)!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-align:left!important}
-.mess-page .service-heading h1{font-size:var(--mess-title)!important;font-weight:800;line-height:1.1;letter-spacing:var(--tracking-n0-04em);margin:0;color:var(--mess-text)}
-.mess-page .meal-note{margin:10px 0 24px;font-size:var(--home-body);color:var(--mess-secondary)}
+.mess-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.mess-head h1{font-size:var(--mess-title)!important;font-weight:800;line-height:1.1;letter-spacing:var(--tracking-n0-04em);margin:0;color:var(--mess-text)}
+.mess-page .meal-note{margin:10px 0 20px;font-size:var(--home-body);color:var(--mess-secondary)}
 .mess-page .mess-menu-status:empty{display:none}
-.mess-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--mess-gap);align-items:stretch}
-html body main .mess-page .next-meal-card,html body main .mess-page .menu-today{background:var(--mess-card)!important;border:1px solid var(--mess-border)!important;border-radius:var(--mess-radius)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:var(--mess-card-pad)!important;margin:0!important;height:100%;box-sizing:border-box;text-align:left!important}
-/* left: live up next */
-.mess-page .next-meal-kicker,.mess-page .next-meal-menu-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mess-secondary)!important;margin:0}
-.mess-page #nextMealHeading{font-size:36px;font-weight:800;line-height:1.15;letter-spacing:var(--tracking-n0-04em);margin:12px 0 8px;color:var(--mess-text)}
-.mess-page .next-meal-time{font-size:var(--home-body);color:var(--mess-secondary)!important;margin:0}
-.mess-page .next-meal-menu{margin-top:24px;border-top:1px solid var(--mess-border);padding-top:20px}
-.mess-page #nextMealMenu{margin:10px 0 0;font-size:16px;line-height:1.6;color:var(--mess-text)}
-.mess-page #nextMealMenu span{display:block}
-.mess-page .next-meal-detail{color:var(--mess-secondary)}
-/* right: today's menu */
-.mess-page .menu-today-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.mess-page #todayMenuTitle{font-size:20px;font-weight:800;margin:0;color:var(--mess-text)}
-.mess-page .menu-day-card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
-.mess-page .menu-day-header{display:none}
-.mess-page .menu-meal{padding:14px 0;border-bottom:1px solid var(--mess-border)}
-.mess-page .menu-meal:last-child{border-bottom:0;padding-bottom:0}
-.mess-page .menu-meal-name{font-size:16px;font-weight:700;margin:0 0 4px;color:var(--mess-text)}
-.mess-page .menu-meal-shared,.mess-page .menu-meal-detail{font-size:var(--home-body);line-height:1.55;color:var(--mess-secondary)!important;margin:0}
 .mess-page button{min-height:var(--mess-btn-h);border-radius:var(--clean-radius-control);font:inherit;font-size:var(--home-body);font-weight:600;cursor:pointer;padding:10px 18px}
-.mess-page .mess-share-btn{background:transparent!important;color:var(--mess-text)!important;border:1px solid var(--mess-border)!important;box-shadow:none!important}
-.mess-page .menu-view-controls{margin-top:var(--mess-gap)}
-.mess-page .menu-toggle{background:transparent!important;color:var(--mess-text)!important;border:1px solid var(--mess-border)!important;box-shadow:none!important;width:100%}
-.mess-page .menu-weekly{margin-top:var(--mess-gap)}
+.mess-share-btn{background:transparent!important;color:var(--mess-text)!important;border:1px solid var(--mess-border)!important;box-shadow:none!important;flex:none}
+.mess-days{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.mess-day{background:transparent!important;color:var(--mess-secondary)!important;border:1px solid var(--mess-border)!important;box-shadow:none!important;padding:8px 16px!important;min-height:40px!important}
+.mess-day[aria-pressed="true"]{background:var(--mess-text)!important;color:var(--mess-bg)!important;border-color:var(--mess-text)!important}
+.mess-cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--mess-gap)}
+.mess-card{background:var(--mess-card)!important;border:1px solid var(--mess-border)!important;border-radius:var(--mess-radius)!important;box-shadow:none!important;padding:var(--mess-card-pad)!important;min-width:0;box-sizing:border-box}
+.mess-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.mess-card h2{font-size:20px;font-weight:800;margin:0;color:var(--mess-text)}
+.mess-card-time{font-size:var(--home-body);color:var(--mess-secondary);margin:4px 0 0}
+.mess-next{flex:none;text-align:right;font-size:var(--home-body);font-weight:700;color:var(--mess-text)}
+.mess-next span{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mess-secondary)}
+.mess-main{font-size:16px;line-height:1.6;color:var(--mess-text);margin:16px 0 0}
+.mess-always{font-size:var(--home-body);line-height:1.55;color:var(--mess-secondary);margin:14px 0 0;border-top:1px solid var(--mess-border);padding-top:12px}
+.mess-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mess-chip{font-size:13px;font-weight:600;color:var(--mess-text);border:1px solid var(--mess-border);border-radius:var(--clean-radius-control);padding:5px 10px}
+.mess-chip b{color:var(--mess-secondary);font-weight:700}
 .mess-page :is(button,a):focus-visible{outline:2px solid var(--mess-secondary)!important;outline-offset:2px!important}
 @media(max-width:767px){
  html body main.mess-page.wrap{padding:24px var(--home-pad-mobile) 40px!important}
- .mess-grid{grid-template-columns:1fr}
- html body main .mess-page .next-meal-card,html body main .mess-page .menu-today{padding:var(--mess-card-pad-mobile)!important;height:auto}
- .mess-page #nextMealHeading{font-size:28px}
+ .mess-cards{grid-template-columns:minmax(0,1fr)}
+ .mess-card{padding:var(--mess-card-pad-mobile)!important}
+ .mess-days{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .mess-days::-webkit-scrollbar{display:none}
 }
-
-/* v941 whole-menu dropdown centred below cards */
-.mess-page .menu-view-controls{display:flex;justify-content:center;margin-top:16px}
-.mess-page .menu-toggle{width:auto!important;min-width:min(320px,100%);justify-content:center;text-align:center;margin-inline:auto}
-.mess-page .menu-weekly{margin-inline:auto}
