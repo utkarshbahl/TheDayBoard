@@ -664,3 +664,6 @@ html body .nav-sign-out{background:none;border:0;padding:var(--nav-signout-pad);
 html body .nav-sign-out:hover{color:var(--clean-text)}
 html body .nav-sign-out[hidden]{display:none!important}
 @media(max-width:767px){html body main .nav,html body .nav,html body main .utility-bar,html body .utility-bar{padding-inline:var(--nav-inner-pad-mobile)!important}}
+
+/* v923 single background */
+html body .home-page,html body .home-page .service-card{background:var(--clean-bg)!important;box-shadow:none!important}

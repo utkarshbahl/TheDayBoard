@@ -3057,3 +3057,8 @@ html body .nav-sign-out{background:none;border:0;padding:var(--nav-signout-pad);
 html body .nav-sign-out:hover{color:var(--clean-text)}
 html body .nav-sign-out[hidden]{display:none!important}
 @media(max-width:767px){html body main .nav,html body .nav,html body main .utility-bar,html body .utility-bar{padding-inline:var(--nav-inner-pad-mobile)!important}}
+
+/* v923 single background sitewide, cards border only */
+html,html body,html body main,html body .nav,html body .utility-bar,html body .clean-topbar,html body footer{background:var(--clean-bg)!important}
+html body::before,html body::after{display:none!important}
+html body .service-card,html body .signin-bubble,html body .panel,html body .card,html body [class*="-card"],html body [class*="-panel"],html body .course-panel-heading,html body .menu-day-header,html body .route-group-header,html body .token-card,html body .next-meal-card,html body .sgpa-result,html body .staff-section,html body .academic-calendar,html body .notice-card,html body .live-now,html body .home-about{background:var(--clean-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
