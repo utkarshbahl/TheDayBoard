@@ -232,6 +232,7 @@ check("v861 clean sign-in palette B", read("styles/tokens.css").includes("--clea
   && read("signin.html").includes("#4285F4")
   && !read("signin.html").includes("signin-highlights")
   && !read("signin.html").includes("DAYBOARD ACCOUNT"));
+check("v932 central control radius no pill buttons", read("styles/tokens.css").includes("v932 central control radius") && read("styles/laundry.css").includes("border-radius:var(--clean-radius-control)"));
 check("v862 sign-in columns balanced", read("signin.html").includes("clean-logo"));
 check("v919 sign-in grouped features, no Utilities", read("scripts/signin-features.js").includes("\"Daily\"") && read("scripts/signin-features.js").includes("\"Community\"") && !read("scripts/signin-features.js").includes("\"Utilities\""));
 check("v866 logo lockup, no repetition", read("signin.html").includes("clean-logo") && !read("signin.html").includes("Get the app") && !read("signin.html").includes("Why sign in") && !read("signin.html").includes("<h2>TheDayBoard</h2>"));

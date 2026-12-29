@@ -13,12 +13,12 @@ html body main .laundry-page .token-card,html body main .laundry-page .laundry-w
 .laundry-page .pickup-note{margin:20px 0 0;font-size:var(--home-body);line-height:1.5;color:var(--laundry-secondary)}
 .laundry-page .pickup-note b{color:var(--laundry-text);font-weight:600}
 .laundry-share-row{margin-top:24px}
-.laundry-page button{min-height:var(--laundry-btn-h);border-radius:10px;font:inherit;font-size:var(--home-body);font-weight:600;cursor:pointer;padding:10px 18px}
+.laundry-page button{min-height:var(--laundry-btn-h);border-radius:var(--clean-radius-control);font:inherit;font-size:var(--home-body);font-weight:600;cursor:pointer;padding:10px 18px}
 .laundry-page .laundry-share-btn{background:transparent!important;color:var(--laundry-text)!important;border:1px solid var(--laundry-border)!important;box-shadow:none!important}
 .laundry-page .laundry-share-btn:hover{border-color:var(--laundry-secondary)!important}
 .laundry-watcher-form{display:flex;flex-direction:column;gap:10px}
 .laundry-watcher-form label{font-size:13px;color:var(--laundry-secondary)}
-html body main .laundry-page .laundry-watcher-form input{background:var(--laundry-bg)!important;border:1px solid var(--laundry-border)!important;border-radius:10px!important;color:var(--laundry-text)!important;min-height:var(--laundry-btn-h);padding:10px 14px;font:inherit;font-size:16px;box-sizing:border-box;width:100%;box-shadow:none!important}
+html body main .laundry-page .laundry-watcher-form input{background:var(--laundry-bg)!important;border:1px solid var(--laundry-border)!important;border-radius:var(--clean-radius-control)!important;color:var(--laundry-text)!important;min-height:var(--laundry-btn-h);padding:10px 14px;font:inherit;font-size:16px;box-sizing:border-box;width:100%;box-shadow:none!important}
 .laundry-page input::placeholder{color:var(--laundry-secondary)}
 .laundry-watcher-status{font-size:18px;font-weight:700;color:var(--laundry-text);margin:4px 0 0}
 .laundry-watcher-status[data-ready="true"]{color:var(--laundry-green)}

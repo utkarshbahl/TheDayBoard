@@ -662,3 +662,6 @@ html body :is(input,select,textarea):focus-visible{outline:none!important;border
 
 /* v931 laundry spec tokens */
 :root{--laundry-bg:#121315;--laundry-card:var(--laundry-bg);--laundry-border:#2C2F35;--laundry-text:#F5F4EF;--laundry-secondary:#B3B3B0;--laundry-accent:#8FAFD1;--laundry-green:#8FB5A0;--laundry-title:40px;--laundry-number:128px;--laundry-number-mobile:96px;--laundry-radius:16px;--laundry-card-pad:32px;--laundry-card-pad-mobile:20px;--laundry-gap:16px;--laundry-btn-h:44px;--laundry-dot:8px}
+
+/* v932 central control radius: no pill buttons anywhere */
+html body :is(button,.btn,.chip,.pill,[class*="-btn"],[class*="-chip"],[class*="-pill"],[class*="-tab"],input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),select,textarea):not([class*="toggle"]):not(.fab){border-radius:var(--clean-radius-control)!important}
