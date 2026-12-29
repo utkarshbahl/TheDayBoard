@@ -244,5 +244,6 @@ check("v861 clean sign-in palette B", read("styles/tokens.css").includes("--clea
   && !read("signin.html").includes("signin-highlights")
   && !read("signin.html").includes("DAYBOARD ACCOUNT"));
 check("v862 sign-in columns balanced", read("signin.html").includes("signin-wordmark") && read("signin.html").includes("signin-points") && read("signin.html").includes("Get the app"));
+check("v863 sign-in all features", read("signin.html").includes("signin-features") && read("scripts/signin-features.js").includes("HOME_PAGE_CARDS") && read("scripts/site-sections.js").includes("Placements"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
