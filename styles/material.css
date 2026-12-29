@@ -3070,3 +3070,6 @@ html body .theme-toggle::before{content:none!important}
 html body .theme-toggle .theme-icon{width:20px;height:20px;display:none}
 html[data-theme="dusk"] body .theme-toggle .theme-icon-sun{display:block}
 html:not([data-theme="dusk"]) body .theme-toggle .theme-icon-moon{display:block}
+
+/* v925 no big page bubble wrapper, full bleed */
+html body,html body>main,html body main.wrap,html body>footer{width:100%!important;max-width:none!important;margin-inline:0!important;border:0!important;border-radius:0!important;background:var(--clean-bg)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
