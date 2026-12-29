@@ -3090,3 +3090,7 @@ html body .nav-links{margin-left:auto!important}
 html body.utility-section .utility-bar{justify-content:center!important;padding-inline:32px!important}
 html body .push-notifications-toggle{display:none!important}
 @media(max-width:767px){html body.utility-section .utility-bar{padding-inline:20px!important}}
+
+/* v933 one background colour page/card/nav; theme icon no box */
+html,html body,html body main,html body .nav,html body .utility-bar,html body .clean-topbar,html body footer,html body .service-card,html body .signin-bubble,html body .panel,html body .card,html body [class*="-card"],html body [class*="-panel"],html body .token-card{background:var(--clean-bg)!important;background-color:var(--clean-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+html body .theme-toggle,html body .theme-toggle:hover,html body .theme-toggle:focus,html body .theme-toggle:focus-visible,html body .theme-toggle:active{background:var(--clean-bg)!important;border:0!important;outline:none!important;box-shadow:none!important;border-radius:0!important}
