@@ -253,5 +253,6 @@ check("v873 topbar plain About", read("styles/material.css").includes("v873 top 
 check("v874 sign-in no scroll", read("styles/material.css").includes("v874 sign-in locked"));
 check("v875 scroll progress removed sitewide", !read("scripts/animations.js").includes("scroll-progress") && !read("styles/material.css").includes("scroll-progress") && !read("styles/tokens.css").includes("scroll-progress"));
 check("v876 topbar moderate", read("styles/tokens.css").includes("--clean-topbar-h:60px"));
+check("v877 clean font scale refined", read("styles/tokens.css").includes("--clean-title:48px") && read("styles/tokens.css").includes("--clean-row:14px"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
