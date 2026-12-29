@@ -1,0 +1,97 @@
+/* v943 queued redesigns: Bus, Academics, Calendar, Placements, Clubs, Lost.
+   Central tokens only, same bg, new radius, no glow/glass. */
+:root{--rd-max:var(--home-max);--rd-pad:var(--home-pad);--rd-gap:10px;--rd-radius:16px;--rd-card-pad:24px;--rd-title:40px;--rd-body:15px;--rd-small:13px;--rd-btn-h:44px}
+html body main:has(>.wrap:is(.curriculum-page,.dates-page,.placements-page,.clubs-page,.lostfound-page)),html body main.service-page.wrap{width:100%!important;max-width:var(--rd-max)!important;margin:0 auto!important;padding:calc(var(--clean-topbar-h) + var(--clean-utilitybar-h) + 32px) var(--rd-pad) 48px!important;box-sizing:border-box!important;background:var(--clean-bg)!important;color:var(--clean-text)!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-align:left!important}
+html body main>.wrap:is(.curriculum-page,.dates-page,.placements-page,.clubs-page,.lostfound-page){width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+:is(.service-heading,.curriculum-heading,.dates-heading,.placements-heading,.clubs-heading,.other-heading) h1{font-size:var(--rd-title)!important;font-weight:800;line-height:1.1;letter-spacing:var(--tracking-n0-04em,-.04em);margin:0;color:var(--clean-text)}
+:is(.service-heading,.dates-heading,.placements-heading,.other-heading) p{color:var(--clean-muted);font-size:var(--rd-body);margin:10px 0 0}
+:is(.curriculum-page,.dates-page,.placements-page,.clubs-page,.lostfound-page,.service-page) :is(button,input,select,textarea){font:inherit;font-size:var(--rd-body);border-radius:var(--clean-radius-control)!important;box-shadow:none!important}
+:is(.curriculum-page,.dates-page,.placements-page,.clubs-page,.lostfound-page,.service-page) button{min-height:var(--rd-btn-h);cursor:pointer}
+:is(.curriculum-page,.dates-page,.placements-page,.clubs-page,.lostfound-page,.service-page) :is(input,select,textarea){background:var(--clean-bg)!important;color:var(--clean-text)!important;border:1px solid var(--clean-line)!important;padding:11px 14px;box-sizing:border-box}
+.rd-card,.next-bus,.course-panel,.academic-view-panel,.placement-stat,.placement-list,.club-card,.lf-item-card,.lf-form-card,.dates-summary>* ,.dates-calendar>* ,.academic-calendar,.menu-weekly,.bus-live{/* shared below */}
+.next-bus,.course-panel,.placement-stat,.club-card,.lf-item-card,.lf-form-card,.academic-calendar,.menu-weekly,.bus-live{background:var(--clean-bg)!important;border:1px solid var(--clean-line)!important;border-radius:var(--rd-radius)!important;box-shadow:none!important;backdrop-filter:none!important;padding:var(--rd-card-pad)!important;box-sizing:border-box}
+/* Bus */
+.service-page{position:relative}.bus-share-row{position:absolute;top:calc(var(--clean-topbar-h) + var(--clean-utilitybar-h) + 32px);right:var(--rd-pad);margin:0!important}
+.bus-share-btn,.lf-report-toggle{background:var(--clean-sky)!important;color:var(--clean-ink)!important;border:1px solid var(--clean-line)!important;padding:10px 18px;font-weight:700}
+.next-bus-grid{display:grid!important;grid-template-columns:1fr 1fr;gap:var(--rd-gap)!important;margin:28px 0 var(--rd-gap)!important}
+.next-bus-kicker{color:var(--clean-muted);font-size:var(--rd-small);margin:0}
+.next-bus h2{font-size:40px!important;font-weight:800;margin:14px 0 10px;color:var(--clean-text)}
+.next-bus-detail{color:var(--clean-muted);font-size:var(--rd-body);line-height:1.6;margin:0}
+.bus-toggle-stack{display:grid;gap:var(--rd-gap)}
+.menu-weekly[hidden],.bus-live[hidden]{display:block!important}
+.menu-toggle{background:transparent!important;color:var(--clean-text)!important;border:0!important;padding:8px 2px!important;font-weight:800;font-size:20px!important;text-align:left}
+.route-schedule table,.service-page table{width:100%;border-collapse:collapse}
+.service-page :is(th,td){padding:13px 8px;border-bottom:1px solid var(--clean-line);text-align:left;background:transparent!important}
+.service-page th{color:var(--clean-muted);font-size:var(--rd-small)}
+.schedule-source{display:none!important}
+/* Academics */
+.academic-view-switch{display:flex;gap:28px;flex-wrap:wrap;border-bottom:1px solid var(--clean-line);margin:28px 0 24px}
+.academic-view-tab{background:transparent!important;color:var(--clean-muted)!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;padding:10px 2px!important;font-weight:700}
+.academic-view-tab.is-active{color:var(--clean-text)!important;border-bottom-color:var(--clean-text)!important}
+.curriculum-controls{display:grid;gap:14px;margin-bottom:20px}
+.branch-tabs,.semester-tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.branch-tabs::before{content:"Branch";color:var(--clean-muted);font-size:var(--rd-body);width:76px}
+.semester-tabs::before{content:"Semester";color:var(--clean-muted);font-size:var(--rd-body);width:76px}
+:is(.branch-tabs,.semester-tabs) button{background:transparent!important;color:var(--clean-text)!important;border:1px solid var(--clean-line)!important;padding:8px 16px;min-height:40px}
+:is(.branch-tabs,.semester-tabs) button:is(.is-active,[aria-selected="true"],[aria-pressed="true"]){background:var(--clean-text)!important;color:var(--clean-bg)!important}
+.course-panel-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.course-panel-heading h2{font-size:28px;margin:4px 0 0}.section-kicker{color:var(--clean-muted);font-size:var(--rd-small);margin:0}
+.credit-total{font-size:20px;font-weight:800;margin:0}
+.course-table{width:100%;border-collapse:collapse;margin-top:18px}
+.course-table :is(th,td){padding:14px 8px;border-bottom:1px solid var(--clean-line);text-align:left;background:transparent!important}
+.course-table th{color:var(--clean-muted);font-size:var(--rd-small);font-weight:600}
+.course-table :is(th,td):last-child{text-align:right}
+/* Calendar */
+.dates-page{position:relative}.dates-calendar-download{position:absolute;top:4px;right:0;margin:0!important}
+.calendar-link{background:transparent!important;color:var(--clean-text)!important;border:1px solid var(--clean-line)!important;border-radius:var(--clean-radius-control)!important;padding:10px 18px;font-weight:700;text-decoration:none;display:inline-block}
+.dates-summary{display:grid!important;grid-template-columns:repeat(3,1fr);gap:var(--rd-gap)!important;margin:24px 0!important}
+.dates-summary>*{background:var(--clean-bg)!important;border:1px solid var(--clean-line)!important;border-radius:var(--rd-radius)!important;padding:20px!important;box-shadow:none!important}
+.dates-calendar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--rd-gap)!important}
+.dates-calendar>*{background:var(--clean-bg)!important;border:1px solid var(--clean-line)!important;border-radius:var(--rd-radius)!important;padding:18px!important;box-shadow:none!important;min-width:0}
+.dates-legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--clean-muted);font-size:var(--rd-small);margin:18px 0}
+.dates-calendar :is(table){width:100%;border-collapse:collapse}
+.dates-calendar :is(th,td){text-align:center;padding:6px 2px;background:transparent!important;border:0!important;font-size:var(--rd-small)}
+.academic-calendar{margin-top:var(--rd-gap)}
+/* Placements */
+.placements-page{position:relative}.placements-heading .section-kicker{display:none}
+.placement-toolbar{display:grid!important;grid-template-columns:2fr 1fr 1fr;gap:16px;align-items:end;margin:20px 0}
+.placement-toolbar label{display:grid;gap:8px;color:var(--clean-muted);font-size:var(--rd-small)}
+.placement-toolbar>a{position:absolute;top:12px;right:0;color:var(--clean-sky);font-weight:700;text-decoration:none}
+.placement-stats{display:grid!important;grid-template-columns:repeat(4,1fr);gap:var(--rd-gap)!important;margin-top:28px}
+.placement-stat{padding:20px!important}.placement-stat strong{font-size:32px;display:block;margin-top:8px}
+.placement-list{padding:8px var(--rd-card-pad)!important}
+.placement-record{display:grid;grid-template-columns:2fr 2fr 1fr 1fr auto;gap:16px;align-items:center;padding:18px 0;border-bottom:1px solid var(--clean-line)}
+.placement-record:last-child{border-bottom:0}.placement-company{font-weight:800}
+.placement-field{color:var(--clean-muted);font-size:var(--rd-small)}
+.placement-status{border:1px solid var(--clean-line);border-radius:var(--clean-radius-control);padding:5px 10px;font-size:var(--rd-small);white-space:nowrap}
+/* Clubs */
+.club-controls{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 24px}
+.club-filter{background:transparent!important;color:var(--clean-text)!important;border:1px solid var(--clean-line)!important;padding:9px 18px}
+.club-filter.is-active{background:var(--clean-text)!important;color:var(--clean-bg)!important}
+.club-group-heading{font-size:24px;margin:28px 0 16px}
+.club-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--rd-gap)!important}
+.club-card h3{font-size:20px;margin:0 0 8px}.club-card-focus{color:var(--clean-sky);font-size:var(--rd-small);font-weight:700;margin:0 0 10px}
+.club-card-category{display:none}.club-card p{color:var(--clean-muted);line-height:1.55}
+.club-card-actions{display:flex;gap:14px;align-items:center;margin-top:18px}
+.club-interest-btn{background:transparent!important;color:var(--clean-text)!important;border:1px solid var(--clean-line)!important;padding:9px 16px}
+.club-share-btn{background:transparent!important;color:var(--clean-muted)!important;border:0!important;padding:9px 2px}
+/* Lost */
+.lostfound-page{position:relative}.lf-listing-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:24px 0 16px}
+.lf-listing-heading h2{display:none}.lf-filters{display:flex;gap:8px}
+.lf-filters button{background:transparent!important;color:var(--clean-text)!important;border:1px solid var(--clean-line)!important;padding:9px 18px}
+.lf-filters button[aria-pressed="true"]{background:var(--clean-text)!important;color:var(--clean-bg)!important}
+.lf-listings{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--rd-gap)!important}
+.lf-item-card{padding:0!important;overflow:hidden}.lf-item-photo{aspect-ratio:16/9;background:color-mix(in srgb,var(--clean-text) 6%,var(--clean-bg));display:grid;place-items:center;color:var(--clean-muted);overflow:hidden}
+.lf-item-photo img{width:100%;height:100%;object-fit:cover}.lf-item-content{padding:20px}
+.lf-item-badge{color:var(--clean-sky);font-size:var(--rd-small);font-weight:800;text-transform:capitalize}
+.lf-item-content h3{font-size:20px;margin:8px 0}.lf-item-content p{color:var(--clean-muted);line-height:1.55}
+.lf-report-section{margin-top:var(--rd-gap)}.lf-report-cta{display:flex;justify-content:flex-end}
+.lf-form-card{margin-top:var(--rd-gap)}.lf-form-card label{display:grid;gap:8px;margin:16px 0;color:var(--clean-muted);font-size:var(--rd-small)}
+@media(max-width:1023px){.dates-calendar{grid-template-columns:repeat(2,minmax(0,1fr))}.club-grid,.lf-listings{grid-template-columns:repeat(2,minmax(0,1fr))}.placement-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:767px){
+ html body main:has(>.wrap:is(.curriculum-page,.dates-page,.placements-page,.clubs-page,.lostfound-page)),html body main.service-page.wrap{padding:calc(var(--clean-topbar-h) + var(--clean-utilitybar-h) + 24px) var(--home-pad-mobile) 40px!important}
+ .next-bus-grid,.dates-summary,.dates-calendar,.club-grid,.lf-listings,.placement-toolbar{grid-template-columns:minmax(0,1fr)!important}
+ .bus-share-row{position:static;margin:16px 0 0!important}.placement-toolbar>a{position:static}
+ .placement-record{grid-template-columns:1fr auto}.dates-calendar-download{position:static;margin-top:16px!important}
+ :is(.service-heading,.curriculum-heading,.dates-heading,.placements-heading,.clubs-heading,.other-heading) h1{font-size:34px!important}
+}

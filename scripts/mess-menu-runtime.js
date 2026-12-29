@@ -95,12 +95,7 @@ shareButton?.addEventListener("click", async () => {
 let selectedDay = (new Date().getDay() + 6) % 7;
 const esc = (v) => v.replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function splitLimited(text) {
-  const limited = [];
-  const main = text.split(",").map((part) => part.trim()).filter(Boolean).filter((part) => {
-    if (/\(L\)/.test(part)) { limited.push(part.replace(/\s*\(L\)/g, "").replace(/\*$/, "").trim()); return false; }
-    return true;
-  }).join(", ");
-  return { main, limited };
+  return { main: text.trim(), limited: [] };
 }
 function nextMealInfo(menu) {
   const now = new Date();

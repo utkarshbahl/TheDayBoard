@@ -713,3 +713,23 @@ html body:not(:has(.home-page)):not(:has(.signin-page)) *:not(img):not(svg):not(
 html body:not(:has(.home-page)):not(:has(.signin-page)) :is(.panel,.card,[class*="-card"],[class*="-panel"],[class*="-bubble"],[class*="-sheet"],[class*="-modal"],[class*="-dropdown"],[class*="-menu"]:not(.menu-toggle),.menu-wrap,.notice,.route-group):not([class*="avatar"]):not([class*="logo"]){
  border-radius:var(--radius-panel-new)!important;
 }
+
+/* v943 colours back (Palette B), laundry gap lesser, footer together, theme icon no box */
+:root,html[data-theme="light"],html[data-theme="dusk"],html[data-accent]{
+ --brand-sky:#BFE6F7;--brand-blue:#007AFF;--brand-sky-rgb:191,230,247;--brand-blue-rgb:0,122,255;
+ --clean-sky:#BFE6F7;--clean-clay:#C4704F;--clean-accent:#8FD3F4;--clean-accent-deep:#007AFF;
+ --sky:#BFE6F7;--sky-deep:#8FD3F4;--accent:#8FD3F4;--blue-deep:#007AFF;--blue-deep-hover:#007AFF;
+ --cta-bg:#BFE6F7;--cta-bg-hover:#8FD3F4;--bubble-mine-bg:#BFE6F7;--linkedin:#007AFF;
+ --date-break:#8FB5A0;--date-holiday:#BFE6F7;--date-registration:#8FD3F4;--date-exam:#C4704F;--date-academic:#8FAFD1;
+ --semantic-success:#8FB5A0;--ok:#8FB5A0;--success:#8FB5A0;--laundry-accent:#8FAFD1;--laundry-green:#8FB5A0;
+ --laundry-gap:6px;--mess-gap:10px;
+}
+html[data-theme="light"]{--sky-deep:#007AFF;--accent:#007AFF;--clean-accent:#007AFF;--clean-accent-deep:#007AFF}
+html body .theme-toggle{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important}
+html body .theme-toggle:focus-visible{outline:2px solid var(--clean-muted)!important;outline-offset:2px!important;box-shadow:none!important}
+html body>footer.site-footer-update{display:flex!important;align-items:center;gap:12px;flex-wrap:wrap}
+html body>footer.site-footer-update .footer-logo{order:1;flex:none}
+html body>footer.site-footer-update .creator-credit{order:2;margin-right:auto}
+html body>footer.site-footer-update .site-credit{display:none}
+html body>footer.site-footer-update [data-last-updated]{order:3}
+html body>footer.site-footer-update a{order:4}

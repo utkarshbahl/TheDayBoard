@@ -19,7 +19,7 @@ html body main.mess-page.wrap{width:100%!important;max-width:var(--home-max)!imp
 .mess-next{flex:none;text-align:right;font-size:var(--home-body);font-weight:700;color:var(--mess-text)}
 .mess-next span{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mess-secondary)}
 .mess-main{font-size:16px;line-height:1.6;color:var(--mess-text);margin:16px 0 0}
-.mess-always{font-size:var(--home-body);line-height:1.55;color:var(--mess-secondary);margin:14px 0 0;border-top:1px solid var(--mess-border);padding-top:12px}
+.mess-always{font-size:12px;line-height:1.55;color:var(--mess-secondary);margin:14px 0 0;border-top:1px solid var(--mess-border);padding-top:12px}
 .mess-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .mess-chip{font-size:13px;font-weight:600;color:var(--mess-text);border:1px solid var(--mess-border);border-radius:var(--clean-radius-control);padding:5px 10px}
 .mess-chip b{color:var(--mess-secondary);font-weight:700}
