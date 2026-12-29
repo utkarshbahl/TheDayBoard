@@ -2958,3 +2958,6 @@ html body .nav-actions{gap:var(--clean-row-gap)}
 html body .theme-toggle{background:var(--clean-paper)!important;color:var(--clean-ink)!important;border:0!important;border-radius:var(--clean-radius-control)!important;padding:calc(var(--clean-dot-gap) * .9) var(--clean-row-gap)!important;font-size:var(--clean-row);font-weight:600;line-height:1}
 html[data-theme="light"] body .theme-toggle{background:var(--clean-ink)!important;color:var(--clean-paper)!important}
 @media(min-width:901px){html body .nav-links{right:calc(var(--clean-edge) + var(--clean-gap) + var(--clean-row-gap))}}
+/* v891 tinted translucent top bar, content clears it */
+html body .nav,html body .clean-topbar{background:color-mix(in srgb,var(--clean-bg) 72%,transparent)!important;backdrop-filter:blur(16px) saturate(1.2)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important;border-bottom:var(--border-width) solid var(--clean-line)!important}
+@media(min-width:901px){html body main{padding-top:calc(var(--clean-topbar-h) + var(--clean-why-gap))!important}html body main .home-page.wrap{padding-top:var(--clean-why-gap)}}
