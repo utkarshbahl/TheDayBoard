@@ -1,5 +1,5 @@
 import { TABLES, CHANNELS, CALLS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261226-fix877";
+import { getInitials, identityLabel, isSafeAvatarUrl } from "./profile-utils.js?v=20261226-fix878";
 
 // Voice/video calls, global across the whole signed-in website:
 // nav.js mounts this on every page so an incoming call rings wherever
