@@ -2767,12 +2767,51 @@ html body .admin-role-pill,html body .weather-bubble{
   background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
   padding-inline:0;font-weight:700}
 
-/* v857: no square glass boxes. Nested headers/tables inside rounded
-   panels use the concentric inner radius, never square outlines. */
+/* v858: inner rectangle boxes removed entirely. Nested headers and
+   redundant inner stat/note/badge boxes are plain content on the outer
+   panel surface; hierarchy is type, spacing and one divider only.
+   Outer cards/panels and functional controls keep their surfaces. */
 html body .course-panel .course-panel-heading,
 html body .menu-day-card .menu-day-header,
 html body .route-group .route-group-header,
-html body .curriculum-compare-side>header{border-radius:var(--radius-inner)}
+html body .curriculum-compare-side>header,
+html body .course-panel .course-table-wrap,
+html body .curriculum-compare-side,
+html body .dates-summary article,html body .split-summary article,
+html body .placement-stat,html body .traffic-stat,
+html body .users-admin-total,html body .admin-stat-card,
+html body .games-stats-section,html body .game-stats>div,
+html body .dates-source-note,html body .meal-note,
+html body .course-note,html body .offline-page-note,
+html body .lf-item-badge,html body .placement-status,
+html body .laundry-watcher-badge,
+html body main table thead th{
+  background:transparent;border:0;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink)}
+html body .course-panel .course-panel-heading,
+html body .menu-day-card .menu-day-header,
+html body .route-group .route-group-header,
+html body .curriculum-compare-side>header{
+  border-radius:0;padding:var(--compact-pad-y) var(--compact-pad-x) var(--space-3);
+  border-bottom:var(--border-width) solid var(--line)}
+html body .curriculum-compare-side>header{padding:0 var(--space-3) var(--space-3)}
+html body .curriculum-compare-list li.is-shared{background:transparent}
+html body .course-panel .course-note{padding-inline:var(--compact-pad-x)}
+html body .curriculum-compare-side{border-radius:0;overflow:visible}
+html body .course-panel .course-table-wrap{border-radius:0}
+html body .dates-summary article,html body .split-summary article,
+html body .placement-stat,html body .traffic-stat,
+html body .users-admin-total,html body .admin-stat-card,
+html body .games-stats-section,html body .game-stats>div{
+  border-radius:0;padding-inline:0}
+html body .dates-source-note,html body .meal-note,
+html body .course-note,html body .offline-page-note{
+  border-radius:0;padding-inline:0}
+html body .lf-item-badge,html body .placement-status,
+html body .laundry-watcher-badge{
+  border-radius:0;padding-inline:0;font-weight:700}
+html body .placement-status.is-completed{color:var(--accent)}
+html body .laundry-watcher-badge[data-ready="true"]{color:var(--ok)}
 html body .table-wrap,html body .menu-wrap,
 html body .curriculum-compare-side,html body .grade-tracker-table-wrap,
 html body .course-table-wrap{border-radius:var(--radius);overflow-x:auto;overflow-y:hidden}

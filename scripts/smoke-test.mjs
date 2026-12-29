@@ -218,8 +218,10 @@ check("v857 central input type token", read("styles/tokens.css").includes("--tex
   && read("styles/material.css").includes("var(--text-input-ios))!important")
   && !read("styles/material.css").includes("max(var(--text-input),var(--size-16))")
   && !read("styles/tokens.css").includes("--text-input:16px"));
-check("v857 no square glass boxes", read("styles/material.css").includes(".course-panel .course-panel-heading,")
-  && read("styles/material.css").includes("border-radius:var(--radius-inner)}")
+check("v858 inner boxes removed entirely", read("styles/material.css").includes("v858: inner rectangle boxes removed entirely")
+  && read("styles/material.css").includes(".curriculum-compare-side>header,")
+  && read("styles/material.css").includes("background:transparent;border:0;box-shadow:none")
+  && !read("styles/material.css").includes(".route-group .route-group-header,\nhtml body .curriculum-compare-side>header{border-radius:var(--radius-inner)}")
   && read("styles/material.css").includes("table thead th:first-child{border-top-left-radius:var(--radius-inner)}"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
