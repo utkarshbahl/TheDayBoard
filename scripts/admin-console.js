@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix880";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-fix880";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix880";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix881";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-fix881";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix881";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261226-fix880";
+} from "./site-sections.js?v=20261226-fix881";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261226-fix880";
-import "./brand.js?v=20261226-fix880";
-import "./ui-polish.js?v=20261226-fix880";
-import "./traffic.js?v=20261226-fix880";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix880";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix880";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix880";
+} from "./profile-utils.js?v=20261226-fix881";
+import "./brand.js?v=20261226-fix881";
+import "./ui-polish.js?v=20261226-fix881";
+import "./traffic.js?v=20261226-fix881";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, SITE_SETTING_KEYS, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix881";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix881";
+import { applyCustomisation, loadSiteCustomisation, normalizeCustomisation } from "./site-customisation.js?v=20261226-fix881";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -601,42 +601,12 @@ async function loadFeaturePanel(id) {
 }
 
 
-// --- Customisation (Admin default wallpaper + sitewide choices) -----
+// --- Customisation (sitewide choices) -----
 let siteCustomisationState = {
-  wallpaperTheme: DEFAULT_WALLPAPER_THEME,
   customisation: { ...DEFAULT_CUSTOMISATION },
 };
-let wallpaperStats = null;
 
 function renderCustomisationAdmin() {
-  const wallpaperGrid = byId("adminWallpaperGrid");
-  if (wallpaperGrid) {
-    wallpaperGrid.replaceChildren(...WALLPAPER_THEMES.map((theme) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "wallpaper-theme-choice";
-      button.dataset.wallpaperChoice = theme.id;
-      button.setAttribute("aria-pressed", String(siteCustomisationState.wallpaperTheme === theme.id));
-      const swatch = document.createElement("span");
-      swatch.className = "wallpaper-theme-swatch";
-      swatch.dataset.wallpaperSwatch = theme.id;
-      const label = document.createElement("span");
-      label.textContent = theme.label;
-      button.append(swatch, label);
-      button.addEventListener("click", () => void chooseSiteWallpaper(theme.id));
-      return button;
-    }));
-  }
-  const statsHost = byId("adminWallpaperStats");
-  if (statsHost) {
-    if (!wallpaperStats) statsHost.textContent = "Personal wallpaper counts could not be loaded.";
-    else {
-      const counts = new Map(wallpaperStats.map((row) => [row.wallpaper_theme, Number(row.users) || 0]));
-      const parts = [`Site default: ${counts.get("site-default") || 0}`];
-      for (const theme of WALLPAPER_THEMES) parts.push(`${theme.label}: ${counts.get(theme.id) || 0}`);
-      statsHost.textContent = `People using — ${parts.join(" · ")}`;
-    }
-  }
   const groupsHost = byId("adminCustomisationGroups");
   if (groupsHost) {
     const groupNodes = [];
@@ -682,23 +652,12 @@ function renderCustomisationAdmin() {
 
 async function saveSiteCustomisation(message) {
   const error = await saveSiteSettingsPairs([
-    { key: SITE_SETTING_KEYS.wallpaperTheme, value: siteCustomisationState.wallpaperTheme },
     { key: SITE_SETTING_KEYS.customisation, value: JSON.stringify(siteCustomisationState.customisation) },
   ]);
   if (message) message.textContent = error
     ? `Could not save: ${error.message}`
-    : "Saved. People with their own wallpaper keep theirs; everyone else picks this up on next load.";
+    : "Saved. Everyone picks this up on next load.";
   return error;
-}
-
-async function chooseSiteWallpaper(themeId) {
-  const previous = siteCustomisationState.wallpaperTheme;
-  siteCustomisationState.wallpaperTheme = applySiteWallpaperTheme(themeId);
-  renderCustomisationAdmin();
-  if (await saveSiteCustomisation(byId("adminCustomisationMessage"))) {
-    siteCustomisationState.wallpaperTheme = applySiteWallpaperTheme(previous);
-    renderCustomisationAdmin();
-  }
 }
 
 async function chooseSiteCustomisation(groupId, optionId) {
@@ -712,13 +671,10 @@ async function chooseSiteCustomisation(groupId, optionId) {
 }
 
 async function loadCustomisationAdmin() {
-  const { data: stats, error: statsError } = await supabase.rpc(RPCS.adminWallpaperThemeStats);
-  wallpaperStats = statsError ? null : (stats ?? []);
   const loaded = await loadSiteCustomisation(supabase);
   if (loaded) siteCustomisationState = loaded;
   else {
     siteCustomisationState = {
-      wallpaperTheme: normalizeWallpaperTheme(localStorage.getItem(STORAGE_KEYS.wallpaper)),
       customisation: normalizeCustomisation(Object.fromEntries(
         CUSTOMISATION_GROUPS.map((group) => [group.id, document.documentElement.dataset[group.id]]),
       )),
@@ -736,18 +692,13 @@ function createCustomisationPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">WEBSITE LOOK</p>
       <h2>Customisation</h2>
-      <p>Default look for the entire website. The wallpaper is the site default — anyone can pick their own in Profile. Every other choice applies to everyone, in light and dark mode.</p>
+      <p>Default look for the entire website. Every choice applies to everyone, in light and dark mode.</p>
     </div>
     <div class="customisation-preview" aria-hidden="true">
       <span class="customisation-preview-dot"></span>
       <span class="customisation-preview-text">Aa</span>
       <span class="customisation-preview-bubble">Sender bubble</span>
       <span class="customisation-preview-link">Accent link</span>
-    </div>
-    <div class="customisation-group">
-      <div class="customisation-group-head"><strong>Default wallpaper theme</strong><small>For everyone who has not picked their own in Profile.</small></div>
-      <div class="wallpaper-theme-grid" id="adminWallpaperGrid" role="group" aria-label="Default wallpaper theme"></div>
-      <p class="settings-admin-message" id="adminWallpaperStats" role="status"></p>
     </div>
     <div id="adminCustomisationGroups"></div>
     <div class="customisation-actions">
@@ -756,20 +707,11 @@ function createCustomisationPanel() {
     </div>`;
   byId("analyticsPanel").append(panel);
   panel.querySelector("#adminCustomisationReset").addEventListener("click", async () => {
-    const previous = {
-      wallpaperTheme: siteCustomisationState.wallpaperTheme,
-      customisation: { ...siteCustomisationState.customisation },
-    };
-    siteCustomisationState = {
-      wallpaperTheme: applySiteWallpaperTheme(DEFAULT_WALLPAPER_THEME),
-      customisation: applyCustomisation(DEFAULT_CUSTOMISATION),
-    };
+    const previous = { customisation: { ...siteCustomisationState.customisation } };
+    siteCustomisationState = { customisation: applyCustomisation(DEFAULT_CUSTOMISATION) };
     renderCustomisationAdmin();
     if (await saveSiteCustomisation(byId("adminCustomisationMessage"))) {
-      siteCustomisationState = {
-        wallpaperTheme: applySiteWallpaperTheme(previous.wallpaperTheme),
-        customisation: applyCustomisation(previous.customisation),
-      };
+      siteCustomisationState = { customisation: applyCustomisation(previous.customisation) };
       renderCustomisationAdmin();
     }
   });

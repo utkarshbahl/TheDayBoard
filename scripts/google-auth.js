@@ -116,11 +116,14 @@ export async function initGoogleOneTap({ supabase, onSuccess, onError }) {
       use_fedcm_for_prompt: AUTH.oneTap.useFedcmForPrompt,
       itp_support: AUTH.oneTap.itpSupport,
       context: AUTH.oneTap.context,
+      prompt_parent_id: AUTH.oneTap.promptParentId,
       ...(hint ? { login_hint: hint } : {}),
     });
     google.accounts.id.prompt((notification) => {
       if (notification.isDisplayed?.() || notification.isSkippedMoment?.()) {
         recordSigninStat(supabase, "one_tap", "shown");
+      } else if (notification.isNotDisplayed?.() || notification.isDismissedMoment?.()) {
+        console.debug("Google One Tap not displayed:", notification.getNotDisplayedReason?.() || notification.getDismissedReason?.() || "unknown");
       }
     });
     return true;

@@ -1,63 +1,6 @@
-// Customisation set in Admin -> Customisation. The wallpaper there is
-// the site default: a person's own Profile choice overrides it for
-// them only. The other choices apply to everyone. Last known values
-// are cached locally so site-shell.js can paint before first paint.
-import {
-  CUSTOMISATION_GROUPS,
-  DEFAULT_CUSTOMISATION,
-  DEFAULT_WALLPAPER_THEME,
-  SITE_SETTING_KEYS,
-  STORAGE_KEYS,
-  TABLES,
-  WALLPAPER_THEMES,
-} from "./config.js";
-
-export function normalizeWallpaperTheme(value) {
-  return WALLPAPER_THEMES.some((theme) => theme.id === value) ? value : DEFAULT_WALLPAPER_THEME;
-}
-
-export function normalizePersonalWallpaperTheme(value) {
-  return WALLPAPER_THEMES.some((theme) => theme.id === value) ? value : null;
-}
-
-function cachedWallpaper(key) {
-  try { return normalizePersonalWallpaperTheme(localStorage.getItem(key)); } catch { return null; }
-}
-
-export function cachedSiteWallpaperTheme() {
-  return cachedWallpaper(STORAGE_KEYS.wallpaper) ?? DEFAULT_WALLPAPER_THEME;
-}
-
-export function cachedPersonalWallpaperTheme() {
-  return cachedWallpaper(STORAGE_KEYS.wallpaperPersonal);
-}
-
-function paintWallpaper() {
-  const next = cachedPersonalWallpaperTheme() ?? cachedSiteWallpaperTheme();
-  // No-op writes still churn style recalc mid-loader; only write changes.
-  if (document.documentElement.dataset.wallpaper !== next)
-    document.documentElement.dataset.wallpaper = next;
-}
-
-// Admin default: stored for everyone; a personal override still wins
-// on this device.
-export function applySiteWallpaperTheme(value) {
-  const theme = normalizeWallpaperTheme(value);
-  try { localStorage.setItem(STORAGE_KEYS.wallpaper, theme); } catch {}
-  paintWallpaper();
-  return theme;
-}
-
-// Personal override: null clears it and falls back to the Admin default.
-export function applyPersonalWallpaperTheme(value) {
-  const theme = normalizePersonalWallpaperTheme(value);
-  try {
-    if (theme) localStorage.setItem(STORAGE_KEYS.wallpaperPersonal, theme);
-    else localStorage.removeItem(STORAGE_KEYS.wallpaperPersonal);
-  } catch {}
-  paintWallpaper();
-  return theme;
-}
+// Customisation set in Admin -> Customisation. Choices apply to
+// everyone. Background is one flat colour everywhere.
+import { CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES } from "./config.js";
 
 export function normalizeCustomisation(value) {
   let parsed = value;
@@ -81,10 +24,7 @@ export function applyCustomisation(value) {
 }
 
 export function applySiteCustomisation(settings = {}) {
-  return {
-    wallpaperTheme: applySiteWallpaperTheme(settings[SITE_SETTING_KEYS.wallpaperTheme]),
-    customisation: applyCustomisation(settings[SITE_SETTING_KEYS.customisation]),
-  };
+  return { customisation: applyCustomisation(settings[SITE_SETTING_KEYS.customisation]) };
 }
 
 // Fetch the Admin-set values and apply them. On any failure the
@@ -94,7 +34,7 @@ export async function loadSiteCustomisation(supabase) {
   const { data, error } = await supabase
     .from(TABLES.siteSettings)
     .select("key, value")
-    .in("key", [SITE_SETTING_KEYS.wallpaperTheme, SITE_SETTING_KEYS.customisation]);
+    .in("key", [SITE_SETTING_KEYS.customisation]);
   if (error) {
     console.error("Site customisation could not be loaded.", error);
     return null;

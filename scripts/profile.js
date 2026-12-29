@@ -1,13 +1,7 @@
-import { SITE_ORIGIN, TABLES, WALLPAPER_THEMES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE } from "./config.js";
-import {
-  applyPersonalWallpaperTheme,
-  cachedPersonalWallpaperTheme,
-  cachedSiteWallpaperTheme,
-  loadSiteCustomisation,
-  normalizePersonalWallpaperTheme,
-} from "./site-customisation.js?v=20261226-fix880";
+import { SITE_ORIGIN, TABLES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE } from "./config.js";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix881";
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix880";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix881";
 import {
   clearCachedProfile,
   getInitials,
@@ -18,7 +12,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261226-fix880";
+} from "./profile-utils.js?v=20261226-fix881";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;
@@ -59,8 +53,6 @@ const el = {
   usernameFeedback: document.querySelector("#usernameFeedback"),
   usernameSuggestions: document.querySelector("#usernameSuggestions"),
   usernameSuggestionsList: document.querySelector("#usernameSuggestionsList"),
-  wallpaperGrid: document.querySelector("#profileWallpaperGrid"),
-  wallpaperMessage: document.querySelector("#profileWallpaperMessage"),
   saveBtn: document.querySelector("#saveProfileBtn"),
   saveMessage: document.querySelector("#profileSaveMessage"),
   cropModal: document.querySelector("#avatarCropModal"),
@@ -106,8 +98,6 @@ let draftState = {
 let usernameState = { state: "idle", checkedUsername: "" };
 let usernameCheckTimer = null;
 let usernameCheckSeq = 0;
-let personalWallpaperTheme = cachedPersonalWallpaperTheme();
-let siteWallpaperTheme = cachedSiteWallpaperTheme();
 
 let cropSession = null;
 
@@ -483,59 +473,6 @@ async function uploadAvatarIfPending(userId) {
   return draftState.pendingAvatarDataUrl || draftState.avatarUrl;
 }
 
-function renderWallpaperPicker() {
-  if (!el.wallpaperGrid) return;
-  const choices = [
-    { id: null, label: "Site default", swatch: siteWallpaperTheme },
-    ...WALLPAPER_THEMES.map((theme) => ({ id: theme.id, label: theme.label, swatch: theme.id })),
-  ];
-  el.wallpaperGrid.replaceChildren(...choices.map((choice) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "wallpaper-theme-choice";
-    button.setAttribute("aria-pressed", String(personalWallpaperTheme === choice.id));
-    const swatch = document.createElement("span");
-    swatch.className = "wallpaper-theme-swatch";
-    swatch.dataset.wallpaperSwatch = choice.swatch;
-    const label = document.createElement("span");
-    label.textContent = choice.label;
-    button.append(swatch, label);
-    button.addEventListener("click", () => void choosePersonalWallpaper(choice.id));
-    return button;
-  }));
-}
-
-async function choosePersonalWallpaper(themeId) {
-  if (!currentSession || themeId === personalWallpaperTheme) return;
-  const previous = personalWallpaperTheme;
-  personalWallpaperTheme = applyPersonalWallpaperTheme(themeId);
-  renderWallpaperPicker();
-  if (el.wallpaperMessage) el.wallpaperMessage.textContent = "Saving…";
-  let { data, error } = await supabase
-    .from(TABLES.userProfiles)
-    .update({ wallpaper_theme: personalWallpaperTheme })
-    .eq("id", currentSession.user.id)
-    .select("id")
-    .maybeSingle();
-  if (!error && !data) {
-    ({ error } = await supabase.from(TABLES.userProfiles).upsert({
-      id: currentSession.user.id,
-      email: currentSession.user.email || null,
-      wallpaper_theme: personalWallpaperTheme,
-    }, { onConflict: "id" }));
-  }
-  if (error) {
-    personalWallpaperTheme = applyPersonalWallpaperTheme(previous);
-    renderWallpaperPicker();
-    if (el.wallpaperMessage) el.wallpaperMessage.textContent = `Could not save wallpaper: ${error.message}`;
-    return;
-  }
-  if (el.wallpaperMessage) {
-    el.wallpaperMessage.textContent = personalWallpaperTheme
-      ? "Your wallpaper is saved — only you see it."
-      : "Using the site default wallpaper.";
-  }
-}
 
 async function loadProfileForSession(session) {
   currentSession = session;
@@ -559,8 +496,8 @@ async function loadProfileForSession(session) {
   let dbProfile = null;
   let error = null;
   for (const columns of [
-        "id, email, display_name, username, avatar_url, is_discoverable, wallpaper_theme, updated_at",
-    "id, email, display_name, username, avatar_url, wallpaper_theme, updated_at",
+        "id, email, display_name, username, avatar_url, is_discoverable, updated_at",
+    "id, email, display_name, username, avatar_url, updated_at",
     "id, email, display_name, username, avatar_url, updated_at",
   ]) {
     ({ data: dbProfile, error } = await supabase
@@ -612,14 +549,7 @@ async function loadProfileForSession(session) {
   if (codingProfileError) console.warn("Could not load coding handles.", codingProfileError);
   if (el.codeforcesHandleInput) el.codeforcesHandleInput.value = codingProfile?.codeforces_handle || "";
   if (el.leetcodeUsernameInput) el.leetcodeUsernameInput.value = codingProfile?.leetcode_username || "";
-  if (dbProfile && "wallpaper_theme" in dbProfile) {
-    personalWallpaperTheme = applyPersonalWallpaperTheme(normalizePersonalWallpaperTheme(dbProfile.wallpaper_theme));
-  }
-  renderWallpaperPicker();
-  void loadSiteCustomisation(supabase).then((loaded) => {
-    if (loaded) siteWallpaperTheme = loaded.wallpaperTheme;
-    renderWallpaperPicker();
-  }).catch(() => {});
+  void loadSiteCustomisation(supabase).catch(() => {});
   el.saveMessage.textContent = "";
   refreshPreview();
   scheduleUsernameCheck(true);

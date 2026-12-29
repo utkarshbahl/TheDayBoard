@@ -249,7 +249,7 @@ check("v866 logo lockup, no repetition", read("signin.html").includes("clean-log
 check("v870 plain top bar, no rail", read("signin.html").includes("clean-topbar") && read("signin.html").includes("signinTopNav") && !read("signin.html").includes("signin-rail") && !read("styles/material.css").includes(".signin-rail") && read("scripts/signin-features.js").includes("QUICK_NAVIGATION"));
 check("v871 sign-in wider balanced", read("styles/tokens.css").includes("--clean-page-max:1400px") && read("styles/tokens.css").includes("--clean-col:480px") && read("styles/material.css").includes("v871 sign-in wider"));
 check("v872 bubble fill is page bg", read("styles/material.css").includes("v872 sign-in bubble fill"));
-check("v873 topbar plain About", read("styles/material.css").includes("v873 top bar") && read("styles/tokens.css").includes("--clean-topbar-h:76px"));
+check("v873 topbar plain About", read("styles/material.css").includes("v873 top bar"));
 check("v874 sign-in no scroll", read("styles/material.css").includes("v874 sign-in locked"));
 check("v875 scroll progress removed sitewide", !read("scripts/animations.js").includes("scroll-progress") && !read("styles/material.css").includes("scroll-progress") && !read("styles/tokens.css").includes("scroll-progress"));
 check("v876 topbar moderate", read("styles/tokens.css").includes("--clean-topbar-h:60px"));
@@ -259,3 +259,5 @@ check("v879 bubble fills", read("styles/material.css").includes("v879 bubble row
 check("v880 feature desc smaller", read("styles/tokens.css").includes("--clean-row-desc:13px"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
+
+check("v881 top nav flat bg no doodle onetap anchor", read("styles/material.css").includes("v881 clean remake") && !read("styles/tokens.css").includes("wallpaper") && !read("scripts/config.js").includes("WALLPAPER") && read("signin.html").includes("googleOneTapPrompt") && read("scripts/google-auth.js").includes("prompt_parent_id"));

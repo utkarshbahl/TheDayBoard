@@ -184,7 +184,7 @@ await Promise.race([
   ),
   new Promise((resolve) => setTimeout(resolve, TIMEOUTS.busScheduleWaitMs)),
 ]);
-import("./service-tables.js?v=20261226-fix880");
+import("./service-tables.js?v=20261226-fix881");
 void watchTables([TABLES.siteSettings], async () => {
   await loadShareSetting();
   await loadSavedSchedule();

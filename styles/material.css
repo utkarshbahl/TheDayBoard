@@ -1901,7 +1901,7 @@ a,button,summary,[role="button"],input,select,textarea,label{touch-action:manipu
    the loader is gone (that restart was the visible section flash). */
 main,footer{transition:filter var(--motion-page) var(--ease-out),transform var(--motion-page) var(--ease-out);backface-visibility:hidden;transform-origin:50% 0}
 /* Mobile loading jitter guards: stable large-viewport height for the
-   fixed wallpaper (iOS chrome collapsing must not rescale it), no
+   flat background, no
    reserved scrollbar gutter on phones, empty-src images never paint
    a broken-image box. */
 body::before{height:100lvh}
@@ -2037,9 +2037,9 @@ html body select:disabled{opacity:var(--disabled-opacity);cursor:not-allowed}
 html body select option{background:var(--surface-solid);color:var(--ink)}
 @media(max-width:700px){html body select{font-size:var(--text-input)}}
 
-/* Doodle wallpaper as-is: single fixed full-screen image, no tile, no blur. */
-body::before{content:"";position:fixed;inset:0;z-index:var(--z-under);pointer-events:none;background:linear-gradient(var(--wallpaper-dim),var(--wallpaper-dim)),var(--wallpaper-image) center/var(--wallpaper-size) no-repeat var(--paper)}
-body .dayboard-loader{background:linear-gradient(var(--wallpaper-dim),var(--wallpaper-dim)),var(--wallpaper-image) center/var(--wallpaper-size) no-repeat var(--paper)}
+/* Flat background everywhere. */
+body::before{content:none}
+body .dayboard-loader{background:var(--clean-bg)}
 html{background:var(--paper)}
 body,.staff-page{background:var(--brand-clear) !important}
 
@@ -2050,17 +2050,6 @@ html body .dayboard-quick-nav a:focus-visible{background:var(--brand-clear);outl
 /* Nav section names: all capital everywhere (one central token) */
 html body .nav-links a,html body .campus-nav-link,html body .campus-nav-link>span,html body .campus-dropdown-label,html body .dayboard-quick-nav .dayboard-nav-label{text-transform:var(--nav-tab-transform)}
 /* Wallpaper preset picker (Profile personal + Admin default; central tokens only) */
-.wallpaper-theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--space-12) * 2),1fr));gap:var(--space-3)}
-.wallpaper-theme-choice{display:grid;gap:var(--space-2);padding:var(--space-2);border:var(--border-width) solid var(--line);border-radius:var(--radius-md);background:var(--glass-fill);color:var(--ink);font:700 var(--text-sm) var(--font-sans);cursor:pointer;text-align:center}
-.wallpaper-theme-choice:hover,.wallpaper-theme-choice:focus-visible{border-color:var(--glass-border-hover);outline:none}
-.wallpaper-theme-choice[aria-pressed="true"]{border-color:var(--accent);box-shadow:var(--glass-highlight),var(--glass-shadow)}
-.wallpaper-theme-swatch{display:block;height:var(--wallpaper-swatch-height);border-radius:var(--radius-sm);border:var(--border-width) solid var(--glass-border)}
-.wallpaper-theme-swatch[data-wallpaper-swatch="doodle"]{background:var(--wallpaper-preview-doodle)}
-.wallpaper-theme-swatch[data-wallpaper-swatch="plain"]{background:var(--wallpaper-preview-plain)}
-.wallpaper-theme-swatch[data-wallpaper-swatch="sky"]{background:var(--wallpaper-preview-sky)}
-.wallpaper-theme-swatch[data-wallpaper-swatch="sage"]{background:var(--wallpaper-preview-sage)}
-.wallpaper-theme-swatch[data-wallpaper-swatch="blush"]{background:var(--wallpaper-preview-blush)}
-.wallpaper-theme-grid{grid-auto-rows:var(--grid-uniform-rows)}
 
 
 /* Central card border + glow registry: EVERY card surface consumes the same
@@ -2632,8 +2621,7 @@ html body main .messages-layout,html body main .game-card{overflow:hidden}
 /* 5: button text never breaks into two lines; card-like buttons that
    hold stacked content keep wrapping. */
 html body button,html body [role="button"],html body input[type="submit"],html body input[type="button"]{white-space:var(--button-label-wrap);max-width:100%;overflow:hidden;text-overflow:ellipsis}
-html body button.admin-pulse-card,html body button.game-stage,html body button.stop-display,html body button.reaction-pad,html body button.avatar-dropzone,html body button.customisation-choice,html body button.wallpaper-theme-choice,html body button.curriculum-compare-toggle,html body button.conversation-item,html body button.hub-card,html body button.club-card,html body button.dashboard-card,html body button.service-card{white-space:normal}
-/* 11: Tab focus outline is never killed (page rules removed it). */
+html body button.admin-pulse-card,html body button.game-stage,html body button.stop-display,html body button.reaction-pad,html body button.avatar-dropzone,html body button.customisation-choice,html body button/* 11: Tab focus outline is never killed (page rules removed it). */
 html body :focus-visible:not(.cmdk-input):not(.typing-hidden-input){outline:var(--focus-ring-width) solid var(--focus-ring-color)!important;outline-offset:var(--focus-ring-offset)}
 /* 7: slashed zeros + tabular figures wherever numbers are read. */
 code,kbd,time,td,input[type="number"],.room-code,[class*="code"],[class*="token"],[class*="stat"],[class*="count"],[class*="score"],[class*="rank"],[class*="otp"],[class*="pin-"]{font-variant-numeric:var(--numeric-variant)}
@@ -2827,7 +2815,7 @@ html body main p{text-wrap:pretty}
 html body main table,html body main time,html body main [class*="stat"],html body main [class*="count"],html body main [class*="score"],html body main [class*="token"]{font-variant-numeric:tabular-nums}
 html body main hr{border:0;border-top:var(--border-width) solid var(--line)}
 
-/* v861 clean sign-in: flat, whitespace, no doodle/glass/glow/nav */
+/* v861 clean sign-in: flat, whitespace, flat, no glass/glow/nav */
 body:has(.signin-page){background:var(--clean-bg) !important;color:var(--clean-text)}
 body:has(.signin-page)::before,body:has(.signin-page)::after{display:none !important}
 body:has(.signin-page) .nav,body:has(.signin-page) .dayboard-quick-nav,body:has(.signin-page) .site-footer-update,body:has(.signin-page) .campus-dropdown{display:none !important}
@@ -2932,3 +2920,31 @@ html body main .signin-page{height:100dvh;min-height:0;overflow:hidden;padding-t
 
 .signin-features .signin-row span{font-size:var(--clean-row-desc);color:var(--clean-muted)}
 .signin-features .signin-row strong{font-weight:600}
+
+/* v881 clean remake: plain top bar + same flat background everywhere */
+html body{background:var(--clean-bg);color:var(--clean-text)}
+html body::before,html body::after{display:none!important}
+html body .dayboard-loader{background:var(--clean-bg)}
+.google-one-tap-prompt{position:relative;z-index:20}
+.google-one-tap-prompt iframe{max-width:100%}
+@media(min-width:901px){
+ html body .campus-menu,html body .mobile-home-link,html body .nav-links{display:none!important}
+ html body .dayboard-quick-nav{position:fixed!important;top:0;left:auto!important;right:calc(var(--clean-edge) + var(--clean-gap) * 2);z-index:calc(var(--z-nav) + 1);height:var(--clean-topbar-h);display:flex;align-items:center;gap:var(--clean-row-gap);width:auto;padding:0;transform:none!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+ html body .dayboard-quick-nav a{width:auto;min-height:0;margin:0;padding:0;border-radius:0;color:var(--clean-muted);font-size:var(--clean-row);font-weight:600;background:none}
+ html body .dayboard-quick-nav a svg{display:none}
+ html body .dayboard-quick-nav .dayboard-nav-label{position:static;text-transform:none!important;opacity:1;visibility:visible;transform:none;padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none;color:inherit;font-size:var(--clean-row)}
+ html body .dayboard-quick-nav a:hover,html body .dayboard-quick-nav a[aria-current="page"]{color:var(--clean-accent);background:none}
+ html body .nav{position:fixed!important;top:0;left:0;right:0;z-index:var(--z-nav);width:100%;max-width:none;height:var(--clean-topbar-h);min-height:var(--clean-topbar-h);margin:0;padding:0 var(--clean-edge);display:flex;align-items:center;gap:var(--clean-row-gap);background:var(--clean-bg)!important;border:0!important;border-bottom:var(--border-width) solid var(--clean-line);border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important}
+ html body .nav-start{display:flex!important;align-items:center;gap:var(--clean-row-gap);flex:1;min-width:0}
+ html body .brand{display:flex;align-items:center;gap:var(--clean-dot-gap);text-decoration:none;color:var(--clean-text);flex:none}
+ html body .brand::after{content:"TheDayBoard";font-size:var(--clean-lede);font-weight:700;letter-spacing:-.01em}
+ html body .brand-mark{width:var(--clean-logo-size);height:var(--clean-logo-size);border-radius:var(--clean-logo-radius)}
+ html body .nav-links{display:flex;align-items:center;gap:var(--clean-row-gap);margin-left:auto;overflow:visible}
+ html body .nav-links a{padding:0;background:none!important;border-radius:0;color:var(--clean-muted);font-size:var(--clean-row);font-weight:600;text-transform:none;box-shadow:none}
+ html body .nav-links a:hover{color:var(--clean-text)}
+ html body .nav-links a[aria-current="page"]{color:var(--clean-accent)}
+ html body .nav-actions{position:fixed;right:var(--clean-edge);top:0;height:var(--clean-topbar-h);margin-left:auto;display:flex;align-items:center;gap:var(--clean-dot-gap);flex:none}
+ html body .nav-actions img{width:var(--clean-avatar);height:var(--clean-avatar);border-radius:50%}
+ html body main{padding-top:var(--clean-topbar-h)}
+ html body .campus-menu-bubble{display:none!important}
+}

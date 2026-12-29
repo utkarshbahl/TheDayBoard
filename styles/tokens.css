@@ -58,18 +58,8 @@ html,body,*{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transpar
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 
-/* Doodle wallpaper as-is: one full-screen image, no tile, no blur (dark = uploaded, light = similar) */
-:root{--wallpaper-image:url("../assets/wallpaper-doodle-light.svg?v=20261225-revert732");--wallpaper-size:cover}
-html[data-theme="dusk"]{--wallpaper-image:url("../assets/wallpaper-doodle-dark.svg?v=20261225-revert732")}
-/* Sitewide wallpaper presets (Admin-set): one token set, light + dusk variants. */
-:root{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-light.svg?v=20261225-revert732") center/cover;--wallpaper-preview-plain:linear-gradient(160deg,var(--paper),var(--paper-alt));--wallpaper-preview-sky:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper));--wallpaper-preview-sage:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper));--wallpaper-preview-blush:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper))}
-html[data-theme="dusk"]{--wallpaper-preview-doodle:url("../assets/wallpaper-doodle-dark.svg?v=20261225-revert732") center/cover}
-html[data-wallpaper="plain"]{--wallpaper-image:none}
-html[data-wallpaper="sky"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--sky) 72%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
-html[data-wallpaper="sage"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--brand-blue) 34%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
-html[data-wallpaper="blush"]{--wallpaper-image:linear-gradient(160deg,color-mix(in srgb,var(--brand-ink) 24%,var(--paper)),var(--paper) 72%);--wallpaper-size:cover}
-:root{--msg-pane-gap:var(--msg-gap);--msg-pane-radius:var(--radius);--msg-composer-radius:var(--radius);--msg-edit-width:320px;--msg-action-size:calc(var(--space-8) + var(--space-1));--msg-action-icon:calc(var(--space-4) + var(--space-1));--msg-action-gap:var(--space-1);--msg-action-hover:color-mix(in srgb,var(--ink) 8%,transparent);--msg-action-divider:var(--glass-border);--msg-action-bridge:calc(var(--msg-action-gap) + var(--space-3));--msg-action-bridge-height:calc(var(--msg-action-size) + var(--space-4));--wallpaper-swatch-height:calc(var(--space-12) + var(--space-4))}
-:root{--logo-nav-size:38px;--logo-nav-size-mobile:34px;--wallpaper-dim:transparent}
+:root{--msg-pane-gap:var(--msg-gap);--msg-pane-radius:var(--radius);--msg-composer-radius:var(--radius);--msg-edit-width:320px;--msg-action-size:calc(var(--space-8) + var(--space-1));--msg-action-icon:calc(var(--space-4) + var(--space-1));--msg-action-gap:var(--space-1);--msg-action-hover:color-mix(in srgb,var(--ink) 8%,transparent);--msg-action-divider:var(--glass-border);--msg-action-bridge:calc(var(--msg-action-gap) + var(--space-3));--msg-action-bridge-height:calc(var(--msg-action-size) + var(--space-4));--swatch-height:calc(var(--space-12) + var(--space-4))}
+:root{--logo-nav-size:38px;--logo-nav-size-mobile:34px}
 /* Message toast: compact fit-content row (copy | dismiss); whole toast opens the chat. */
 :root{--toast-width:320px;--toast-inset:var(--space-4);--toast-mobile-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-6));--toast-gap:var(--space-2);--toast-pad-y:var(--space-2);--toast-pad-x:var(--space-3);--toast-radius:var(--radius);--toast-title-size:var(--text-md);--toast-body-size:var(--text-sm);--toast-body-leading:1.4;--toast-body-lines:2;--toast-action-size:var(--text-sm);--toast-action-pad-y:var(--space-2);--toast-action-pad-x:var(--space-2);--toast-dismiss-size:calc(var(--space-6) + var(--space-1));--toast-dismiss-icon:var(--text-xl);--toast-enter-shift:var(--space-2)}
 :root{--call-log-gap:var(--space-2);--call-log-pad-y:calc(var(--size-6) * var(--spacing-scale));--call-log-pad-x:var(--space-3);--call-log-radius:var(--radius);--call-log-size:var(--text-xs);--call-log-time-size:var(--text-9);--presence-status-width:var(--size-72);--message-image-max-width:var(--size-420);--message-image-max-height:var(--size-340);--message-image-bubble-max-width:calc(var(--message-image-max-width) + var(--bubble-pad-x) + var(--bubble-pad-x));--message-reply-max-width:var(--message-image-max-width);--msg-attachment-preview-width:var(--size-96);--msg-attachment-preview-height:var(--size-72);--msg-attachment-list-max-height:var(--size-116);--msg-attachment-list-pad-y:calc(var(--size-7) * var(--spacing-scale));--msg-attachment-list-pad-x:calc(var(--size-10) * var(--spacing-scale))}
@@ -112,8 +102,6 @@ html[data-borders="soft"]{--line:color-mix(in srgb,var(--ink) 7%,transparent);--
 html[data-borders="strong"]{--line:color-mix(in srgb,var(--ink) 30%,transparent);--glass-border:color-mix(in srgb,var(--ink) 26%,transparent);--glass-border-hover:color-mix(in srgb,var(--ink) 40%,transparent);--glass-border-subtle:color-mix(in srgb,var(--ink) 18%,transparent)}
 html[data-contrast="soft"]{--muted:color-mix(in srgb,var(--ink) 50%,var(--paper));--credit:color-mix(in srgb,var(--ink) 46%,var(--paper));--on-glass-muted:var(--muted)}
 html[data-contrast="high"]{--muted:color-mix(in srgb,var(--ink) 86%,var(--paper));--credit:color-mix(in srgb,var(--ink) 80%,var(--paper));--on-glass-muted:var(--muted)}
-html[data-wallpaperdim="soft"]{--wallpaper-dim:color-mix(in srgb,var(--paper) 38%,transparent)}
-html[data-wallpaperdim="strong"]{--wallpaper-dim:color-mix(in srgb,var(--paper) 66%,transparent)}
 html[data-buttons="rounded"]{--radius:18px}
 html[data-width="narrow"]{--container:980px}
 html[data-width="wide"]{--container:1360px}
@@ -286,11 +274,11 @@ html[data-theme="dusk"]{--game-overlay-scrim:rgba(var(--brand-ink-rgb),.58);--mi
    section h1; home greeting and card titles have their own tokens. */
 :root{--page-title-size:var(--text-fluid-32-4-8vw-52);--page-title-weight:var(--weight-bold);--page-title-tracking:var(--tracking-n0-04em);--page-title-leading:var(--leading-1-08);--page-subtitle-size:var(--text-14);--page-subtitle-leading:var(--leading-1-5);--page-kicker-size:var(--text-xs);--page-kicker-tracking:var(--tracking-p1-6);--home-title-size:clamp(var(--text-3xl),6vw,var(--text-hero));--home-title-size-mobile:clamp(var(--text-2xl),10vw,var(--text-3xl));--card-title-size:var(--text-fluid-34-5-5vw-48);--panel-title-size:var(--text-fluid-24-3vw-30)}
 
-/* Light-mode optimisation (v377): paper glass on a paper wallpaper read
+/* Light-mode optimisation (v377): paper glass read
    washed out (empty-looking pills/cards, faint borders/muted text).
    Light only — every rule is :not(dusk), so dusk is byte-identical in
    effect. Same central tokens, palette only; Admin Customisation
-   (glass/borders/contrast/glow/wallpaper-dim/accent) still composes
+   (glass/borders/contrast/glow/accent) still composes
    on top via the light variants below. */
 html:not([data-theme="dusk"]){
   --paper-alt:color-mix(in srgb,var(--brand-sky) 52%,var(--brand-paper));
@@ -456,7 +444,7 @@ html[data-glow="default"]{--glass-shadow:0 1px 2px var(--glass-depth),0 0 8px va
    prism splits sky/blue at edges (no rainbow, settled colour rule). */
 /* Prism Warp v821: real refraction, not a border. Diagonal sky/blue
    split bands run through the whole glass surface (--glass-fill), the
-   backdrop is saturated/contrasted so the doodle behind bends in colour,
+   backdrop is saturated/contrasted,
    and Chromium additionally applies the SVG displacement filter
    (#dayboard-prism, injected by site-shell) that physically warps the
    backdrop. Safari drops the url() layer and keeps bands+blur. */
@@ -490,5 +478,5 @@ html:not([data-theme="dusk"])[data-accent="sky"]{--accent:color-mix(in srgb,var(
    blue main accent sparingly, clay tiny highlights only. */
 :root{--clean-ink:#111316;--clean-paper:#F7F5F0;--clean-grey:#8A8680;--clean-accent:#007AFF;--clean-accent-deep:#0B3D91;--clean-clay:#C4704F;--clean-bg:var(--clean-paper);--clean-surface:color-mix(in srgb,var(--clean-ink) 3%,var(--clean-paper));--clean-text:var(--clean-ink);--clean-muted:var(--clean-grey);--clean-line:color-mix(in srgb,var(--clean-ink) 14%,transparent);--clean-radius-panel:26px;--clean-radius-control:10px}
 html[data-theme="dusk"]{--clean-bg:#121212;--clean-surface:#1C1C1E;--clean-text:#F5F2EC;--clean-muted:color-mix(in srgb,#F5F2EC 60%,transparent);--clean-line:color-mix(in srgb,#F5F2EC 14%,transparent)}
-:root{--clean-logo-size:34px;--clean-logo-radius:8px;--clean-page-max:1400px;--clean-col:480px;--clean-gap:76px;--clean-pad-top:calc(var(--clean-topbar-h) + 44px);--clean-topbar-h:60px;--clean-topbar-btn-pad:9px 16px;--clean-pad-x:56px;--clean-pad-bottom:48px;--clean-title:48px;--clean-title-mobile:44px;--clean-intro-title:27px;--clean-lede:15px;--clean-row:14px;--clean-row-desc:13px;--clean-row-pad:11px;--clean-row-gap:34px;--clean-row-label:104px;--clean-dot:5px;--clean-dot-gap:9px;--clean-bubble-pad:32px 34px 26px;--clean-bubble-pad-mobile:24px 20px 22px;--clean-btn-pad:16px 22px;--clean-btn-size:15.5px;--clean-help:12.5px;--clean-note:11.5px;--clean-foot:13px;--clean-edge:48px;--clean-edge-mobile:22px;--clean-top:20px;--clean-why-gap:22px}
+:root{--clean-logo-size:34px;--clean-logo-radius:8px;--clean-page-max:1400px;--clean-col:480px;--clean-gap:76px;--clean-pad-top:calc(var(--clean-topbar-h) + 44px);--clean-topbar-h:60px;--clean-avatar:30px;--clean-topbar-btn-pad:9px 16px;--clean-pad-x:56px;--clean-pad-bottom:48px;--clean-title:48px;--clean-title-mobile:44px;--clean-intro-title:27px;--clean-lede:15px;--clean-row:14px;--clean-row-desc:13px;--clean-row-pad:11px;--clean-row-gap:34px;--clean-row-label:104px;--clean-dot:5px;--clean-dot-gap:9px;--clean-bubble-pad:32px 34px 26px;--clean-bubble-pad-mobile:24px 20px 22px;--clean-btn-pad:16px 22px;--clean-btn-size:15.5px;--clean-help:12.5px;--clean-note:11.5px;--clean-foot:13px;--clean-edge:48px;--clean-edge-mobile:22px;--clean-top:20px;--clean-why-gap:22px}
 :root{--clean-btn-light:#fff}

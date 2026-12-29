@@ -81,7 +81,7 @@ export const SITE_SECTIONS = [
     navigation: { path: "/games", label: "Games", iconPath: "M6 9h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.2 2L15 15H9l-1.8 2A3 3 0 0 1 2 15v-2a4 4 0 0 1 4-4ZM7 12h4M9 10v4M16 11h.01M18.5 13.5h.01", orderable: true },
   },
   {
-    id: "about", publicSection: true, searchKind: "Page", homeCard: { title: "About", description: "What each section does." }, path: "/about", title: "About", about: "What each section does, plus the app.", trackTraffic: true,
+    id: "about", publicSection: true, searchKind: "Page", path: "/about", title: "About", about: "What each section does, plus the app.", trackTraffic: true,
     visibilityKey: "about", visibilityControl: true,
     navigation: { path: "/about", label: "About", iconPath: "M12 11v6M12 7h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z", orderable: true },
   },
@@ -91,7 +91,7 @@ export const SITE_SECTIONS = [
     verticalNavigation: { path: "/listen", label: "Jam", iconPath: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z", featureKey: "listen", activePaths: ["/listen"] },
   },
   {
-    id: "profile", publicSection: true, searchKind: "Account", dockOrder: 6, homeCard: { title: "Profile", description: "Name, photo and wallpaper." }, path: "/profile", title: "User profiles", about: "Name, @username, photo, wallpaper.", trackTraffic: true,
+    id: "profile", publicSection: true, searchKind: "Account", dockOrder: 6, path: "/profile", title: "User profiles", about: "Name, @username and photo.", trackTraffic: true,
     quickNavigation: { path: "/profile", label: "Profile", iconPath: "M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
     adminShortcut: { path: "/profile", label: "My Profile" },
   },

@@ -123,7 +123,6 @@ export const RPCS = {
   leaveUserPresence: "leave_user_presence",
   adminSetUserRole: "admin_set_user_role",
   adminUpdateUserProfile: "admin_update_user_profile",
-  adminWallpaperThemeStats: "admin_wallpaper_theme_stats",
   checkUsernameAvailable: "check_username_available",
   codingLeaderboardProfiles: "coding_leaderboard_profiles",
   deleteDirectConversation: "delete_direct_conversation",
@@ -288,8 +287,6 @@ export const STORAGE_KEYS = {
   // laundry token), so the home page does not re-POST it on every load.
   pushSync: "thedayboard-push-sync-v1",
   swLastUpdateCheck: "thedayboard-sw-update-check-v1",
-  wallpaper: "thedayboard-site-wallpaper-v1",
-  wallpaperPersonal: "thedayboard-personal-wallpaper-v1",
   customisation: "thedayboard-site-customisation-v1",
   academicHelpView: "academic-help-view",
   adminSection: "dayboard-admin-section",
@@ -310,19 +307,8 @@ export const STORAGE_KEYS = {
   profileCache: "dayboard-user-profile-v1",
   messageDraftPrefix: "dayboard-message-draft-v1",
 };
-// Wallpaper presets: Admin sets the site default; each person may
-// override it in Profile (null = site default). Visuals in tokens.css.
-export const WALLPAPER_THEMES = [
-  { id: "doodle", label: "Doodle" },
-  { id: "plain", label: "Plain" },
-  { id: "sky", label: "Sky" },
-  { id: "sage", label: "Blue" },
-  { id: "blush", label: "Ink" },
-];
-export const DEFAULT_WALLPAPER_THEME = "doodle";
 // site_settings keys holding the Admin-set sitewide customisation.
 export const SITE_SETTING_KEYS = {
-  wallpaperTheme: "site_wallpaper_theme",
   customisation: "site_customisation",
   announcementExpires: "announcement_expires",
   announcementImportant: "announcement_important",
@@ -457,9 +443,6 @@ export const CUSTOMISATION_GROUPS = [
     { id: "high", label: "High" } ] },
   { id: "glow", section: "Colour & surface", label: "Glow", hint: "The soft halo around glass surfaces.", options: [
     { id: "default", label: "Default" }, { id: "strong", label: "Strong" } ] },
-  { id: "wallpaperdim", section: "Colour & surface", label: "Wallpaper dim", hint: "Calms the wallpaper behind everything.", options: [
-    { id: "none", label: "None" }, { id: "soft", label: "Soft" },
-    { id: "strong", label: "Strong" } ] },
   { id: "corners", section: "Shape & layout", label: "Corners", hint: "Roundness of cards, buttons and bubbles.", options: [
     { id: "less", label: "Less round" }, { id: "soft", label: "Soft" },
     { id: "round", label: "Extra round" } ] },
@@ -481,7 +464,7 @@ export const CUSTOMISATION_GROUPS = [
 ];
 export const DEFAULT_CUSTOMISATION = Object.freeze({
   accent: "default", glass: "balanced", glassstyle: "default", blur: "default", borders: "default",
-  contrast: "default", glow: "default", wallpaperdim: "none",
+  contrast: "default", glow: "default",
   corners: "soft", buttons: "pill", width: "default", spacing: "default",
   text: "default", navcase: "caps", docklabels: "show",
 });
@@ -624,6 +607,7 @@ export const AUTH = {
     useFedcmForPrompt: true,
     itpSupport: true,
     context: "signin",
+    promptParentId: "googleOneTapPrompt",
   },
   labels: {
     oneTapFailed: "One Tap could not finish. Use Continue with Google.",
@@ -2140,5 +2124,5 @@ export const SPLIT_GROUPS = {
 };
 
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CLUBS_SHARE, CLUBS_INTEREST, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, BUS_LIVE, GAMES, LISTENING, PUSH };
 }

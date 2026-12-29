@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261226-fix880" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix880" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261226-fix880" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix881" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix881" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261226-fix881" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -23,8 +23,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix880";
-  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix880"; // mirrors SITE_CONFIG.logoLight
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261226-fix881";
+  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261226-fix881"; // mirrors SITE_CONFIG.logoLight
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -73,12 +73,11 @@
       console.error("Theme preference could not be read.", error);
     }
     root.dataset.theme = theme;
-    try { const allowedW = ["doodle","plain","sky","sage","blush"]; const personalW = localStorage.getItem("thedayboard-personal-wallpaper-v1"); const siteW = localStorage.getItem("thedayboard-site-wallpaper-v1"); const w = allowedW.includes(personalW) ? personalW : siteW; if (allowedW.includes(w)) root.dataset.wallpaper = w; } catch {}
     // Sitewide customisation pre-paint (Admin-set, cached) (mirrors CUSTOMISATION_GROUPS in
     // scripts/config.js; keep in sync) so choices never flash.
     try {
       const c = JSON.parse(localStorage.getItem("thedayboard-site-customisation-v1") || "null");
-      const allowed = { accent:["default","blue","sky","mono"], glass:["clear","balanced","solid"], glassstyle:["default","prism","dome","crystal","frost"], blur:["light","default","heavy"], borders:["soft","default","strong"], contrast:["soft","default","high"], glow:["off","soft","default","strong"], wallpaperdim:["none","soft","strong"], corners:["less","soft","round"], buttons:["pill","rounded"], width:["narrow","default","wide"], spacing:["compact","default","comfy"], text:["compact","default","large"], navcase:["caps","normal"], docklabels:["show","hide"] };
+      const allowed = { accent:["default","blue","sky","mono"], glass:["clear","balanced","solid"], glassstyle:["default","prism","dome","crystal","frost"], blur:["light","default","heavy"], borders:["soft","default","strong"], contrast:["soft","default","high"], glow:["off","soft","default","strong"], corners:["less","soft","round"], buttons:["pill","rounded"], width:["narrow","default","wide"], spacing:["compact","default","comfy"], text:["compact","default","large"], navcase:["caps","normal"], docklabels:["show","hide"] };
       if (c && typeof c === "object") for (const k of Object.keys(allowed)) if (allowed[k].includes(c[k])) root.dataset[k] = c[k];
     } catch {}
     // Animations removed sitewide (games + loading screen kept):
@@ -110,7 +109,7 @@
   // bar itself is black-translucent via static metas in every HTML
   // head (iOS reads those at install/launch; JS-injected ones were
   // ignored and left an opaque black bar over the page).
-  const THEME_COLORS = { light: "#f5f8fa", dusk: "#111316" }; // ui-rules-ignore: theme-color literals; match --paper tokens
+  const THEME_COLORS = { light: "#F7F5F0", dusk: "#121212" }; // ui-rules-ignore: theme-color literals; match --paper tokens
   const syncThemeColor = () => {
     const root = document.documentElement;
     const theme = root.dataset.theme === "dusk" ? "dusk" : "light";
@@ -158,7 +157,7 @@
         jamPreload =
           `<link rel="preconnect" href="https://www.youtube.com">` +
           `<link rel="preconnect" href="https://i.ytimg.com">` +
-          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix880">` +
+          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261226-fix881">` +
           `<script async src="https://www.youtube.com/iframe_api"><\/script>`;
       }
     } catch {}
@@ -189,12 +188,12 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix880">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix880">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix880">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix880">` +
-        `<script defer src="scripts/animations.js?v=20261226-fix880"><\/script>` +
-        `<script type="module" src="scripts/error-monitor.js?v=20261226-fix880"><\/script>` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261226-fix881">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261226-fix881">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261226-fix881">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261226-fix881">` +
+        `<script defer src="scripts/animations.js?v=20261226-fix881"><\/script>` +
+        `<script type="module" src="scripts/error-monitor.js?v=20261226-fix881"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
