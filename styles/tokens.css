@@ -478,7 +478,7 @@ html:not([data-theme="dusk"])[data-accent="sky"]{--accent:color-mix(in srgb,var(
    blue main accent sparingly, clay tiny highlights only. */
 :root{--clean-ink:#111316;--clean-paper:#F7F5F0;--clean-grey:#8A8680;--clean-accent:#8FD3F4;--clean-accent-deep:#8FD3F4;--clean-clay:#C4704F;--clean-sky:#BFE6F7;--clean-bg:var(--clean-paper);--clean-surface:color-mix(in srgb,var(--clean-ink) 3%,var(--clean-paper));--clean-text:var(--clean-ink);--clean-muted:var(--clean-grey);--clean-line:color-mix(in srgb,var(--clean-ink) 14%,transparent);--clean-radius-panel:26px;--clean-radius-control:10px;--clean-topbar-blur:blur(8px)}
 html[data-theme="dusk"]{--clean-bg:#121212;--clean-surface:#1C1C1E;--clean-text:#F5F2EC;--clean-muted:color-mix(in srgb,#F5F2EC 60%,transparent);--clean-line:color-mix(in srgb,#F5F2EC 14%,transparent)}
-:root{--clean-logo-size:34px;--clean-logo-radius:8px;--clean-page-max:1400px;--clean-col:480px;--clean-gap:76px;--clean-pad-top:calc(var(--clean-topbar-h) + 44px);--clean-topbar-h:60px;--clean-avatar:30px;--clean-topbar-btn-pad:9px 16px;--clean-pad-x:56px;--clean-pad-bottom:48px;--clean-title:48px;--clean-title-mobile:44px;--clean-intro-title:27px;--clean-lede:15px;--clean-row:14px;--clean-row-desc:13px;--clean-row-pad:11px;--clean-row-gap:34px;--clean-row-label:104px;--clean-dot:5px;--clean-dot-gap:9px;--clean-bubble-pad:32px 34px 26px;--clean-bubble-pad-mobile:24px 20px 22px;--clean-btn-pad:16px 22px;--clean-btn-size:15.5px;--clean-help:12.5px;--clean-note:11.5px;--clean-foot:13px;--clean-edge:48px;--clean-edge-mobile:22px;--clean-top:20px;--clean-why-gap:22px}
+:root{--clean-logo-size:34px;--clean-logo-radius:8px;--clean-page-max:1600px;--clean-col:480px;--clean-gap:76px;--clean-pad-top:calc(var(--clean-topbar-h) + 44px);--clean-topbar-h:60px;--clean-avatar:30px;--clean-topbar-btn-pad:9px 16px;--clean-pad-x:56px;--clean-pad-bottom:48px;--clean-title:48px;--clean-title-mobile:44px;--clean-intro-title:27px;--clean-lede:15px;--clean-row:14px;--clean-row-desc:13px;--clean-row-pad:11px;--clean-row-gap:34px;--clean-row-label:104px;--clean-dot:5px;--clean-dot-gap:9px;--clean-bubble-pad:32px 34px 26px;--clean-bubble-pad-mobile:24px 20px 22px;--clean-btn-pad:16px 22px;--clean-btn-size:15.5px;--clean-help:12.5px;--clean-note:11.5px;--clean-foot:13px;--clean-edge:48px;--clean-edge-mobile:22px;--clean-top:20px;--clean-why-gap:22px}
 :root{--clean-btn-light:#fff}
 
 /* v896 clean remake everywhere: legacy tokens remapped centrally to
@@ -521,3 +521,22 @@ html[data-theme="dusk"]{--clean-bg:#121212;--clean-surface:#1C1C1E;--clean-text:
  --date-break:var(--clean-sky);--date-registration:var(--clean-sky);
 }
 html[data-theme="light"]{--sky-deep:color-mix(in srgb,var(--clean-sky) 62%,var(--clean-ink));--accent:color-mix(in srgb,var(--clean-sky) 62%,var(--clean-ink));--clean-accent:color-mix(in srgb,var(--clean-sky) 62%,var(--clean-ink));--clean-accent-deep:color-mix(in srgb,var(--clean-sky) 62%,var(--clean-ink));--focus-ring-color:color-mix(in srgb,var(--clean-sky) 62%,var(--clean-ink))}
+
+/* v898 flat everywhere: no bubbles/panels, full-width space use,
+   no text overflow. Exceptions: inputs, buttons, message bubbles. */
+:root{--clean-pad-x:40px}
+html body .wrap{width:min(var(--clean-page-max),100%)!important;max-width:var(--clean-page-max)!important}
+html body main :is(.panel,.card,.tile,.course-panel,.route-group,.menu-day-card,.dashboard-card,.service-card,.club-card,.placement-record,.notice-card,.game-card,.hub-card,.signin-bubble,.signin-card,.profile-card,.split-card,.people-card,.message-list-panel,.chat-panel,.jam-panel,.admin-card,.stat-card,.next-meal-card,.token-card){
+ background:none!important;background-color:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important}
+html body main :is(.panel,.card,.tile,.course-panel,.route-group,.menu-day-card,.club-card,.placement-record,.notice-card,.game-card,.hub-card,.profile-card,.split-card,.people-card,.admin-card,.stat-card){
+ border-top:var(--border-width) solid var(--clean-line)!important;padding-inline:0!important}
+html body .signin-bubble,html body .signin-card{border:0!important;background:none!important;padding-inline:0!important}
+html body main :is(p,small,strong,span,li,td,th,h1,h2,h3){overflow-wrap:break-word}
+html body .games-hub{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))!important;gap:var(--space-5) var(--space-6)!important;width:100%!important}
+html body .hub-card{min-width:0!important;overflow:visible!important;white-space:normal!important}
+html body .hub-card :is(strong,small,p,span){white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;max-width:100%}
+html body .hub-card :is(svg,img,.hub-icon){width:22px!important;height:22px!important;font-size:20px!important}
+@media(min-width:901px){
+ html body main .wrap{padding-left:var(--clean-pad-x)!important;padding-right:var(--clean-pad-x)!important}
+ html body main :is(.service-grid,.club-grid,.placements-grid,.route-schedule,.menu-weekly,.games-hub){width:100%!important}
+}
