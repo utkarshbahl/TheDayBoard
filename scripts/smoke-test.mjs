@@ -172,6 +172,8 @@ check("bus live share gone", !read("bus-timings.html").includes("busLiveShare")
     && !read("bus-timings.html").includes("bus-live.js"));
 }
 
+check("scroll progress gone", !read("scripts/animations.js").includes("scroll-progress") && !read("styles/material.css").includes(".scroll-progress") && !read("styles/tokens.css").includes("--scroll-progress"));
+check("rail icons centred", read("styles/material.css").includes("html body .dayboard-quick-nav{padding-inline:var(--space-2);justify-items:center}"));
 check("border clearance compact v852", read("styles/tokens.css").includes("--corner-clearance:calc(var(--radius) * .72)")
   && read("styles/tokens.css").includes("--compact-row-pad-x:max(var(--corner-clearance),var(--space-3))")
   && read("styles/tokens.css").includes("--compact-row-pad-y:var(--space-2)"));

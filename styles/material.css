@@ -2424,7 +2424,7 @@ input.micro-valid,textarea.micro-valid{border-color:var(--ok)!important;box-shad
 input.micro-invalid,textarea.micro-invalid{border-color:var(--danger)!important;box-shadow:0 0 0 var(--micro-ring) color-mix(in srgb,var(--danger) 30%,var(--brand-clear))}
 .micro-overscroll{transition:transform calc(var(--micro-ms)*1ms) var(--ease-elastic);will-change:transform}
 .micro-swipe-row{transition:transform calc(var(--micro-ms)*1ms) var(--ease-out)}
-.micro-selection-toolbar{position:fixed;z-index:var(--z-modal);display:flex;gap:var(--space-1);padding:var(--space-1);border-radius:var(--radius-control);background:var(--glass-bg);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));animation:micro-rise calc(var(--micro-ms)*1ms) var(--ease-out)}
+.micro-selection-toolbar{position:fixed;z-index:var(--z-modal);display:flex;gap:var(--space-1);padding:var(--space-1);border-radius:var(--radius-control);background:var(--glass-bg);border:var(--border-width) solid var(--glass-border);box-shadow:var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);animation:micro-rise calc(var(--micro-ms)*1ms) var(--ease-out)}
 .micro-selection-toolbar button{min-height:var(--micro-tap);padding:0 var(--space-4);font:inherit;font-weight:var(--weight-bold);color:var(--ink);background:var(--brand-clear);border:0;cursor:pointer}
 @keyframes micro-rise{from{opacity:0;transform:translateY(var(--space-2))}to{opacity:1;transform:none}}
 .micro-empty-rise{animation:micro-rise calc(var(--micro-empty-ms)*1ms) var(--ease-out)}
@@ -2460,10 +2460,6 @@ main h2,main h3{line-height:var(--leading-1-1)}
 main section>*+h2,main section>*+h3{margin-top:var(--heading-above)}
 main section>h2,main section>h3{margin-bottom:var(--heading-below)}
 .lf-empty,.placement-empty{display:grid;justify-items:start;gap:var(--space-3)}
-
-/* Scroll progress v821: shows how much of the page is scrolled. */
-.scroll-progress{position:fixed;top:0;left:0;right:0;height:var(--scroll-progress-height);background:var(--scroll-progress-fill);transform:scaleX(0);transform-origin:0 50%;z-index:var(--z-scroll-progress);pointer-events:none;will-change:transform}
-.scroll-progress[hidden]{display:none}
 
 /* v822: card/nav/button/list/modal motion.
    Compositor-only (transform/opacity/filter) so it can run at the
@@ -2589,7 +2585,8 @@ html body main table th:first-child,html body main table td:first-child{padding-
 html body main table th:last-child,html body main table td:last-child{padding-right:max(var(--corner-clearance),var(--space-3))}
 /* Nav/dock/rail chrome: logo and end controls clear of the arc. */
 html body .nav{padding-inline:max(var(--corner-clearance),var(--space-3))}
-html body .dayboard-quick-nav{padding-inline:max(var(--corner-clearance),var(--space-2))}
+/* Rail/dock pill: centred icons, no corner-clearance (it collapsed the rail and pushed icons right). */
+html body .dayboard-quick-nav{padding-inline:var(--space-2);justify-items:center}
 /* Controls: label text clear of the pill arc (icon/date/cell/toggle
    shapes excluded, they are round by design). */
 html body main button:not(.date-day):not([class*="-cell"]):not([class*="toggle"]):not([class*="switch"]):not([class*="icon"]):not([class*="avatar"]):not([class*="dot"]),

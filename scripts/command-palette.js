@@ -1,5 +1,5 @@
 import { CLUBS, TIMEOUTS } from "./config.js";
-import { SEARCH_PAGES } from "./site-sections.js?v=20261226-fix959";
+import { SEARCH_PAGES } from "./site-sections.js?v=20261226-fix960";
 const CLUB_ITEMS = CLUBS.items.map(([, name, focus]) => ({
   title: `${name} Club`, subtitle: focus, href: "/clubs", kind: "Club", key: "clubs",
 }));
