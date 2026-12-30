@@ -85,7 +85,6 @@ export const RPCS = {
   getSiteTrafficAnalytics: "get_site_traffic_analytics",
   listDirectConversations: "list_direct_conversations",
   logUserAccess: "log_user_access",
-  lookupProfileByUsername: "lookup_profile_by_username",
   markDirectConversationRead: "mark_direct_conversation_read",
   transferListeningHost: "transfer_listening_host",
   createListeningRoom: "create_listening_room",
@@ -110,7 +109,6 @@ export const CHANNELS = {
   callCaptionsLive: "call-captions-live",
   userPresenceLive: "user-presence-live",
   adminPresenceLive: "admin-presence-live",
-  peopleUnreadMessageCount: "people-unread-message-count",
   lostFoundWatchLive: "lost-found-watch-live",
 };
 // Account roles live in auth app_metadata (server-set only). The laundry

@@ -55,11 +55,6 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Lost & Found", description: "Report and find lost items on campus." },
   },
   {
-    id: "people", publicSection: true, searchKind: "Community", dockOrder: 2, homeCard: { title: "People", description: "Find people, message privately and call." }, path: "/people", title: "People", about: "Find people by name or @username.", trackTraffic: true,
-    visibilityKey: "people", visibilityControl: true,
-    quickNavigation: { path: "/people", label: "People", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", featureKey: "people", activePaths: ["/people"] },
-  },
-  {
     id: "coding-leaderboard", publicSection: true, searchKind: "Community", dockOrder: 4, path: "/coding-leaderboard", title: "Coding leaderboard", about: "Connect your coding profiles and compare progress on the campus leaderboard, with ratings and solved counts fetched live when you open it or tap Refresh, and compare two @usernames side by side.", trackTraffic: true,
     visibilityKey: "coding-leaderboard", visibilityControl: true,
     verticalNavigation: { path: "/coding-leaderboard", label: "Coding", iconPath: "M8 8 4 12l4 4m8-8 4 4-4 4m-3-10-2 12", featureKey: "coding-leaderboard", activePaths: ["/coding-leaderboard"] },

@@ -323,7 +323,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
       plusTimer = setTimeout(() => {
         document.querySelector(".nav-shortcut-pop")?.remove();
         const pop = document.createElement("div"); pop.className = "nav-shortcut-pop";
-        [["Home", "/"], ["Messages", "/people"], ["Jam", "/listen"]].forEach(([t, href]) => {
+        [["Home", "/"], ["Jam", "/listen"]].forEach(([t, href]) => {
           const a = document.createElement("a"); a.textContent = t; a.href = href;
           pop.append(a);
         });

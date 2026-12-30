@@ -59,8 +59,7 @@ code, pre, kbd, .section-kicker {
 .placements-heading h1,
 .profile-header h1,
 .curriculum-page .curriculum-heading h1,
-.service-heading h1,
-.people-heading h1 {
+.service-heading h1 {
   font-family: var(--font-sans);
   font-weight: var(--weight-extrabold);
   font-size:var(--page-title-size);
@@ -352,8 +351,6 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 .placement-stat,
 .placement-toolbar,
 .placement-record,
-.people-search,
-.people-result,
 .messages-layout,
 .laundry-watcher-card,
 .offline-page-links a,
@@ -540,8 +537,6 @@ select:-webkit-autofill {
 .lf-submit,
 .lf-report-toggle,
 .laundry-watcher-save,
-.people-search button,
-.people-result button,
 .send-message-form button,
 .admin-modal-actions .admin-primary-btn {
   border-radius: var(--radius-pill);
@@ -561,8 +556,6 @@ html[data-theme="dusk"] .calendar-link:not(.calendar-link-secondary),
 html[data-theme="dusk"] .lf-submit,
 html[data-theme="dusk"] .lf-report-toggle,
 html[data-theme="dusk"] .laundry-watcher-save,
-html[data-theme="dusk"] .people-search button,
-html[data-theme="dusk"] .people-result button,
 html[data-theme="dusk"] .send-message-form button,
 
 .panel button:not(#signOut):hover,
@@ -1732,7 +1725,7 @@ body .dayboard-quick-nav{-webkit-backdrop-filter:var(--rail-glass-blur);backdrop
 /* Rounder edges everywhere: radius tokens increased in tokens.css;
    these explicit surfaces had hardcoded radii, now token-driven. */
 body .nav,body .dayboard-quick-nav{border-radius:var(--radius-xl)}
-body .service-card,body .signin-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .dashboard-card,body .desk-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .page-notices-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .people-search,body .people-result,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
+body .service-card,body .signin-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .dashboard-card,body .desk-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .page-notices-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
 body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{border-radius:var(--radius-md)}
 
 /* Concentric segmented controls: outer radius = inner pill radius + padding */
@@ -1747,7 +1740,7 @@ body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),b
    primary/active/destructive/constructive controls keep solid fills. */
 body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{background:var(--glass-fill);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 body .course-panel-heading,body .menu-day-header,body .route-group-header,body .schedule thead th,body .menu thead th,body .grade-tracker-table th,body .curriculum-compare-side>header,body .token-card,body .next-meal-card,body .sgpa-result,body .staff-section,body .academic-calendar,body .service-card-featured,body .notice-card-featured,body .date-tooltip{background:var(--glass-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-body .admin-modal-card,body .people-search,body .people-result,body .club-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .admin-modal-card,body .club-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 
 /* Overlays: clear glass, stronger blur + slight opacity for readable text */
 html body .campus-dropdown,html body .cmdk-dialog,html body .admin-modal-card,html body .crop-modal-card,html body .dayboard-quick-nav .dayboard-nav-label,html body .date-tooltip{background:var(--glass-overlay-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur-overlay);backdrop-filter:var(--glass-blur-overlay)}
@@ -1766,7 +1759,7 @@ html body .course-panel .course-panel-heading,
 html body .menu-day-card .menu-day-header,
 html body .route-group .route-group-header,
 html body .split-card .split-balance-row,html body .split-card .split-expense-row,
-html body .people-search .conversation-item,html body .message-bubble,
+html body .message-bubble,
 html body .admin-modal-card .admin-pulse-card,
 html body .signin-card input,html body .panel input,html body .panel select,html body .panel textarea,
   background:var(--glass-inner);border-color:var(--glass-border);
@@ -2533,8 +2526,7 @@ html body main .lf-form-card,html body main .about-card,
 html body main .profile-form-card,html body main .profile-id-card,
 html body main .settings-group,html body main .admin-pulse-card,
 html body main .notice-card,html body main .desk-card,
-html body main .signin-card,html body main .people-result,
-html body main .conversation-item,html body main .quick-access-link,
+html body main .signin-card,html body main .conversation-item,html body main .quick-access-link,
 html body main .date-break-card,html body main .dates-summary article,
 html body main .calendar-highlights>div,html body main .signin-highlight,
 html body main .cgpa-course,html body main .listen-live-room,
@@ -2550,8 +2542,7 @@ html body main .cgpa-semester-direct,html body main .campus-dropdown{
   html body main .profile-form-card,html body main .profile-id-card,
   html body main .settings-group,html body main .admin-pulse-card,
   html body main .notice-card,html body main .desk-card,
-  html body main .signin-card,html body main .people-result,
-  html body main .conversation-item,html body main .quick-access-link,
+  html body main .signin-card,  html body main .conversation-item,html body main .quick-access-link,
   html body main .date-break-card,html body main .dates-summary article,
   html body main .calendar-highlights>div,html body main .signin-highlight,
   html body main .cgpa-course,html body main .listen-live-room,
@@ -2634,7 +2625,7 @@ html body main .cgpa-course,html body main .listen-live-room,
 html body main .academic-view-switch,html body main .cgpa-semester-direct,
 html body main .campus-dropdown{
   padding:var(--compact-pad-y) var(--compact-pad-x)}
-html body main .people-result,html body main .conversation-item,
+html body main .conversation-item,
 html body main .quick-access-link,html body main .admin-pulse-card,
 html body main .placement-stat,html body main .admin-stat-card,
 html body main .dates-summary article,html body main .calendar-highlights>div,
@@ -2692,7 +2683,7 @@ html body main .profile-form-card,html body main .profile-id-card,
 html body main .page-notices-card,html body main .laundry-admin-controls-card,
 html body main .laundry-admin-live-card,html body main .menu-day-card,
 html body main .route-group,html body main .notice-card,html body main .panel,
-html body main .course-panel,html body main .people-result,html body main .about-card,
+html body main .course-panel,html body main .about-card,
 html body main .settings-group,html body main .date-break-card,
 html body main .date-month,html body main .token-card,html body main .game-card,
 html body main .campus-dashboard,html body main .academic-calendar{
@@ -2708,7 +2699,7 @@ html body main .lf-item-card>:last-child,html body main .club-card>:last-child,
 html body main .course-panel>:last-child,html body main .date-month>:last-child{
   border-end-start-radius:inherit;border-end-end-radius:inherit}
 html body main .lf-item-card img,html body main .club-card img,
-html body main .people-result img,html body main .dashboard-card img{
+html body main .dashboard-card img{
   border-radius:var(--radius-inner)}
 html body main table{border-radius:var(--radius-inner);overflow:clip}
 html body main .panel input,html body main .panel button,
@@ -2765,5 +2756,5 @@ html body main .course-table td:last-child{
 
 
 /* Very thin border on everything, central hairline token (v970) */
-.panel,.card,button,input,select,textarea,.nav,.dayboard-quick-nav,.dashboard-card,.service-card,.club-card,.lf-item-card,.game-card,.route-group,.course-panel,.notice-card,.people-search,.people-result,.admin-modal-card,.cmdk-dialog,.profile-form-card,.profile-id-card{border:var(--border-width) solid var(--hairline)}
+.panel,.card,button,input,select,textarea,.nav,.dayboard-quick-nav,.dashboard-card,.service-card,.club-card,.lf-item-card,.game-card,.route-group,.course-panel,.notice-card,.admin-modal-card,.cmdk-dialog,.profile-form-card,.profile-id-card{border:var(--border-width) solid var(--hairline)}
 html body :focus-visible:not(.cmdk-input){outline:var(--focus-ring-width) solid var(--focus-ring-color)!important;outline-offset:var(--focus-ring-offset)}

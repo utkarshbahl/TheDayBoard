@@ -127,6 +127,10 @@ check("monitoring migration exists",
     && !read("scripts/config.js").includes("MESSAGES")
     && !read("index.html").includes("dashboard-pin")
     && read("split.html").includes("/404") && read("messages.html").includes("/404"));
+  check("people tab/search removed completely",
+    !read("scripts/site-sections.js").includes('id: "people"')
+    && !read("scripts/config.js").includes("lookup_profile_by_username")
+    && read("people.html").includes("/404"));
 }
 
 // 7. Asset version consistency: one fixNNN across pages + SW cache.

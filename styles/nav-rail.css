@@ -157,8 +157,8 @@
 }
 .dayboard-quick-nav a:hover .dayboard-nav-label,.dayboard-quick-nav a:focus-visible .dayboard-nav-label { transform: translate(0,-50%); opacity: 1; visibility: visible; }
 @media (min-width: 901px) and (max-width: 1360px) {
-  body:not(.admin-page) main > .wrap:not(.people-page),
-  body:not(.admin-page) main.wrap:not(.people-page),
+  body:not(.admin-page) main > .wrap,
+  body:not(.admin-page) main.wrap,
   body:not(.admin-page) > footer.wrap {
     padding-left:calc(var(--size-98) * var(--spacing-scale));
   }

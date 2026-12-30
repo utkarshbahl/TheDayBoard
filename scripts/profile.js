@@ -5,9 +5,9 @@ import {
   cachedSiteWallpaperTheme,
   loadSiteCustomisation,
   normalizePersonalWallpaperTheme,
-} from "./site-customisation.js?v=20261226-fix970";
+} from "./site-customisation.js?v=20261226-fix971";
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix970";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix971";
 import {
   clearCachedProfile,
   getInitials,
@@ -18,7 +18,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261226-fix970";
+} from "./profile-utils.js?v=20261226-fix971";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;
@@ -557,7 +557,7 @@ async function loadProfileForSession(session) {
   let dbProfile = null;
   let error = null;
   for (const columns of [
-        "id, email, display_name, username, avatar_url, is_discoverable, wallpaper_theme, updated_at",
+        "id, email, display_name, username, avatar_url, wallpaper_theme, updated_at",
     "id, email, display_name, username, avatar_url, wallpaper_theme, updated_at",
     "id, email, display_name, username, avatar_url, updated_at",
   ]) {
