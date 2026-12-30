@@ -748,6 +748,8 @@ export const LISTENING = {
     againAlreadyLabel: "Already queued",
     againFailedLabel: "Could not queue",
     sortStep: 1000,
+    etaLabel: "in ~{time}",
+    nextEtaLabel: "up next",
   },
   // One-tap replay of the current song for the whole room:
   // restarts it from 0, synced, instead of re-queueing it.

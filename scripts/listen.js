@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261230-fix972";
-import { identityLabel } from "./profile-utils.js?v=20261230-fix972";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261230-fix972";
-import { fetchAllRows } from "./helpers.js?v=20261230-fix972";
+import { ensureUsername } from "./username-gate.js?v=20261230-fix973";
+import { identityLabel } from "./profile-utils.js?v=20261230-fix973";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261230-fix973";
+import { fetchAllRows } from "./helpers.js?v=20261230-fix973";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -1741,7 +1741,16 @@ async function init() {
     const el = root.querySelector("[data-queue]");
     if (!el) return;
     const nextItem = nextQueueItem();
+    const remaining = room?.is_playing && knownDuration()
+      ? Math.max(0, knownDuration() - expectedPosition()) : 0;
+    let etaSeconds = remaining;
+    let etaKnown = Boolean(remaining) || !room?.is_playing;
     el.innerHTML = queue.map((item, index) => {
+      const eta = etaKnown
+        ? (nextItem?.id === item.id && index === 0 ? LISTENING.queue.nextEtaLabel
+          : LISTENING.queue.etaLabel.replace("{time}", fmtTotal(Math.round(etaSeconds))))
+        : "";
+      if (item.duration_seconds) etaSeconds += item.duration_seconds; else etaKnown = false;
       const votes = queueVotes.filter((v) => v.queue_id === item.id);
       const mine = votes.some((v) => v.user_id === user.id);
       const designated = queuePlayNextEnabled && Boolean(item.play_next_at);
@@ -1749,7 +1758,7 @@ async function init() {
       const designatedNote = designated
         ? ` · ${esc(LISTENING.queue.playNext.designatedLabel)}${item.play_next_by_name ? ` · ${esc(LISTENING.queue.playNext.setByLabel)} ${esc(safeLabel(item.play_next_by_name))}` : ""}` : "";
       return `<li data-queue-item="${item.id}">
-      <span class="listen-queue-main">${queueDragEnabled && queue.length > 1 ? `<button type="button" class="listen-drag-handle" data-drag-queued="${item.id}" aria-label="${esc(LISTENING.queue.dragLabel)}">⠿</button>` : ""}${trackMetaHtml(item, `${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""} · added by ${esc(safeLabel(item.added_by_name))}${playsNext ? ` · ${esc(LISTENING.queue.playsNextLabel)}` : ""}${designatedNote}`)}</span>
+      <span class="listen-queue-main"><span class="listen-queue-pos" aria-label="Queue position ${index + 1}">${index + 1}</span>${queueDragEnabled && queue.length > 1 ? `<button type="button" class="listen-drag-handle" data-drag-queued="${item.id}" aria-label="${esc(LISTENING.queue.dragLabel)}">⠿</button>` : ""}${trackMetaHtml(item, `${item.duration_seconds ? ` · ${fmt(item.duration_seconds)}` : ""}${eta ? ` · ${esc(eta)}` : ""} · added by ${esc(safeLabel(item.added_by_name))}${playsNext ? ` · ${esc(LISTENING.queue.playsNextLabel)}` : ""}${designatedNote}`)}</span>
       <span class="listen-queue-actions">
         ${queueVotingEnabled ? `<button type="button" class="listen-btn" data-vote-queued="${item.id}" aria-pressed="${mine}">${esc(LISTENING.queue.voteLabel)}${votes.length ? ` · ${votes.length}` : ""}</button>` : ""}
         ${queuePlayNextEnabled && queue.length > 1 ? `<button type="button" class="listen-play-next" data-play-next-queued="${item.id}" aria-pressed="${designated}" ${designated ? "disabled" : ""}>${esc(designated ? LISTENING.queue.playNext.activeLabel : LISTENING.queue.playNext.label)}</button>` : ""}
