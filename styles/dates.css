@@ -79,3 +79,9 @@ html body .date-day.is-empty{background:var(--brand-clear)}
   html body .date-month{padding:var(--space-1)}
   html body .date-month h2{margin-left:var(--space-2)}
   html body .date-day{font-size:var(--text-sm)}}
+
+/* v959: normal days plain, only special days and today highlighted. */
+html body .date-day{background:var(--brand-clear);box-shadow:none}
+html body .date-day.is-weekend{background:var(--brand-clear);color:var(--muted)}
+html body button.date-day:not(.is-holiday):not(.is-break):not(.is-exam):not(.is-registration):not(.is-academic):not(.is-other):hover{background:var(--brand-clear)}
+html body .date-day.is-today{box-shadow:inset 0 0 0 var(--border-width-2) var(--accent);font-weight:var(--weight-extrabold)}

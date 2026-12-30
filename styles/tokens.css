@@ -475,7 +475,7 @@ html[data-motion="off"]{--fx2-link-line:0px;--fx2-input-lift:0px;--fx2-input-rin
 /* v828 corner clearance: content inset derived from the one radius
    token, so the corner arc never cuts into text/content on any page,
    at any Corners setting. Date circles fill their cells. */
-:root{--corner-clearance:calc(var(--radius) * .72);--compact-pad-y:var(--space-3);--compact-pad-x:max(var(--corner-clearance),var(--space-3));--compact-row-pad-y:var(--space-2);--compact-row-pad-x:max(var(--corner-clearance),var(--space-3));--date-grid-gap:calc(var(--size-1) * var(--spacing-scale));--date-day-fill:color-mix(in srgb,var(--brand-sky) 18%,transparent);--date-day-fill-hover:color-mix(in srgb,var(--brand-sky) 34%,transparent)}
+:root{--corner-clearance:calc(var(--radius) * .72);--compact-pad-y:var(--space-3);--compact-pad-x:max(var(--corner-clearance),var(--space-3));--compact-row-pad-y:var(--space-2);--compact-row-pad-x:max(var(--corner-clearance),var(--space-3));--date-grid-gap:calc(var(--size-4) * var(--spacing-scale));--date-day-fill:color-mix(in srgb,var(--brand-sky) 18%,transparent);--date-day-fill-hover:color-mix(in srgb,var(--brand-sky) 34%,transparent)}
 
 /* v836 reel remainder: readable text on blue/sky (paper on brand blue
    was 3.77:1), one-line buttons, slashed zeros. Logo colours only, mixed. */

@@ -167,7 +167,8 @@ check("monitoring migration exists",
     && html.includes('id="toggleCodingCompare"') && html.includes('id="refreshCodingBoard"'));
   check("public jam rooms gone", !read("scripts/listen.js").includes("publicRooms")
     && !read("scripts/listen.js").includes("data-visibility"));
-  check("bus live share gone", !read("bus-timings.html").includes("busLiveShare")
+  check("club interest/share gone", !/CLUBS_SHARE|CLUBS_INTEREST|club-interest-btn|club-share-btn|Share club|I\\u2019m interested/.test(read("scripts/clubs.js") + read("scripts/config.js") + read("scripts/admin-console.js") + read("styles/clubs.css") + read("styles/styles.css") + read("clubs.html")));
+check("bus live share gone", !read("bus-timings.html").includes("busLiveShare")
     && !read("bus-timings.html").includes("bus-live.js"));
 }
 
