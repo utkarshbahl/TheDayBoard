@@ -12,13 +12,13 @@
 .game-stage{margin-inline:auto}
 .game-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-5)}
 .game-head h2{margin:0 0 var(--space-2);font-size:var(--text-xl)}
-.game-head p{margin:0;color:var(--muted);font-size:var(--text-base)}
+.game-head>div{min-width:0}.game-head h2,.game-head p{overflow-wrap:break-word}.game-head p{margin:0;color:var(--muted);font-size:var(--text-base)}
 .game-controls{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)}
 .game-controls label{display:flex;align-items:center;gap:var(--space-2);color:var(--muted);font-size:var(--text-sm);font-weight:var(--weight-extrabold);line-height:var(--leading-1)}
 .stop-settings label{display:grid;gap:var(--space-2);color:var(--muted);font-size:var(--text-sm);font-weight:var(--weight-extrabold)}
 .game-controls select,.stop-settings select{min-width:var(--select-min-width);text-align:center;padding-left:var(--select-chevron-space)!important}.game-controls select,.stop-settings select,.stop-names input{box-sizing:border-box;height:var(--toggle-height);min-height:var(--toggle-height);padding:var(--space-2) var(--space-4);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font:700 var(--text-md) var(--font-sans)}
 .game-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3);margin-bottom:var(--space-5)}
-.game-stats>div{display:grid;gap:var(--space-1);padding:var(--space-4);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-lg);background:var(--glass-fill);text-align:center}
+.game-stats>div{display:grid;min-width:0;overflow:hidden;gap:var(--space-1);padding:var(--space-4);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-lg);background:var(--glass-fill);text-align:center}
 .game-stats span{font:800 var(--text-2xl) var(--font-mono);color:var(--accent)}
 .game-stats small{color:var(--muted);font-size:var(--text-xs);text-transform:uppercase;letter-spacing:var(--tracking-0-06em)}
 .typing-stage{position:relative;box-sizing:border-box;overflow:hidden;padding:var(--space-5);border:var(--border-width) solid var(--glass-border-subtle);border-radius:var(--radius-lg);background:var(--glass-fill);cursor:text;-webkit-tap-highlight-color:var(--brand-clear)}
@@ -66,7 +66,7 @@
   .games-page{padding-top:var(--space-4)}
   .game-card{padding:var(--space-4)}
   .games-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
-  .games-tabs button{padding:var(--space-3) var(--space-2);font-size:var(--text-sm)}
+  .games-tabs button{min-width:0;height:auto;padding:var(--space-3) var(--space-2);font-size:var(--text-sm);white-space:normal;overflow-wrap:break-word}
   .game-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .reaction-pad{min-height:min(var(--size-240),var(--game-stage-max-height))}
   .stop-display{min-height:min(calc(var(--space-12) * 4 + var(--space-2)),var(--game-stage-max-height))}.stop-display-value{font-size:calc(var(--text-3xl) + var(--space-6))}.stop-actions .stop-action-main{flex:2}
@@ -74,12 +74,12 @@
   .game-controls .game-btn,.stop-actions .game-btn:not(.stop-action-main){flex:1}
 }
 
-.games-hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--size-220),1fr));gap:var(--space-4)}
-.hub-card{display:grid;gap:var(--space-2);justify-items:start;text-align:left;padding:var(--space-6);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-xl);background:var(--glass-fill);color:var(--ink);cursor:pointer;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);transition:transform var(--duration-150) var(--ease-default),border-color var(--duration-150) var(--ease-default),box-shadow var(--duration-150) var(--ease-default)}
+.games-hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--size-220)),1fr));gap:var(--space-4)}
+.hub-card{display:grid;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;gap:var(--space-2);justify-items:start;text-align:left;padding:var(--space-6);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-xl);background:var(--glass-fill);color:var(--ink);cursor:pointer;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);transition:transform var(--duration-150) var(--ease-default),border-color var(--duration-150) var(--ease-default),box-shadow var(--duration-150) var(--ease-default)}
 .hub-card:hover,.hub-card:focus-visible{transform:translateY(calc(var(--space-1) * -1));border-color:var(--glass-border-hover)}
 .hub-icon{display:grid;place-items:center;width:var(--size-56);height:var(--size-56);border-radius:var(--radius-lg);background:var(--sky);color:var(--sky-ink);font-size:var(--text-2xl);font-weight:var(--weight-extrabold)}
-.hub-card strong{font-size:var(--text-xl)}
-.hub-card small{color:var(--muted);font-size:var(--text-base)}
+.hub-card strong{max-width:100%;font-size:var(--text-xl);overflow-wrap:break-word}
+.hub-card small{max-width:100%;color:var(--muted);font-size:var(--text-base);overflow-wrap:break-word}
 .hub-tag{color:var(--accent);font-size:var(--text-xs);font-weight:var(--weight-extrabold);text-transform:uppercase;letter-spacing:var(--tracking-0-06em)}
 .hub-play{font-weight:var(--weight-extrabold);color:var(--accent)}
 .games-back{margin-bottom:var(--space-4)}
