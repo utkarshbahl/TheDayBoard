@@ -1,6 +1,7 @@
 import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
 import { watchTables } from "./live-updates.js";
+import { istParts, nextMeal, nextBuses } from "./home-time.js";
 import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE, LIVE } from "./config.js";
 
 const MESS_CACHE_KEY = STORAGE_KEYS.messMenuCache;
@@ -17,6 +18,24 @@ if (dashboard) {
   const busTarget = byId("dashboardBus");
   const busDetail = byId("dashboardBusDetail");
   const dashboardStatus = byId("dashboardStatus");
+  // Pin cards to top, saved on device; real buttons (touch/mouse/keyboard).
+  const pinned = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.pinnedCards) || "[]"); } catch { return []; } };
+  function applyPins() {
+    const list = pinned();
+    document.querySelectorAll(".dashboard-card[data-feature]").forEach((card) => {
+      const i = list.indexOf(card.dataset.feature);
+      card.style.order = i === -1 ? "" : String(i - list.length);
+      const btn = card.querySelector("[data-pin]");
+      if (btn) { btn.setAttribute("aria-pressed", String(i !== -1)); btn.textContent = i === -1 ? "Pin" : "Pinned"; }
+    });
+  }
+  document.querySelectorAll("[data-pin]").forEach((btn) => btn.addEventListener("click", () => {
+    const list = pinned(); const f = btn.dataset.pin;
+    const next = list.includes(f) ? list.filter((x) => x !== f) : [...list, f];
+    try { localStorage.setItem(STORAGE_KEYS.pinnedCards, JSON.stringify(next)); } catch {}
+    applyPins();
+  }));
+  applyPins();
 
   // Loading/offline states: saved data instantly + Updated label,
   // background refresh (8s timeout), failure keeps old data + Retry.
@@ -80,41 +99,32 @@ if (dashboard) {
 
   function updateMeal(data) {
     if (!mealTarget || !mealLabel || !mealDetail) return;
-    const now = new Date();
-    const todayIndex = (now.getDay() + 6) % 7;
-    const period = now.getDay() === 0 || now.getDay() === 6 ? "weekend" : "weekday";
-    const minuteOfDay = now.getHours() * 60 + now.getMinutes();
-    const schedule = data.timings?.[period] ?? DEFAULT_MESS_TIMINGS[period];
-    let mealTime = schedule.find(({ start, end }) => {
-      const startMinute = Number(start.slice(0, 2)) * 60 + Number(start.slice(3));
-      const endMinute = Number(end.slice(0, 2)) * 60 + Number(end.slice(3));
-      return minuteOfDay >= startMinute && minuteOfDay < endMinute;
-    });
-    const isCurrent = Boolean(mealTime);
-    let menuDay = todayIndex;
-    let waitMinutes = 0;
-    if (!mealTime) {
-      mealTime = schedule.find(({ start }) => {
-        const startMinute = Number(start.slice(0, 2)) * 60 + Number(start.slice(3));
-        return startMinute > minuteOfDay;
-      });
-      if (mealTime) {
-        waitMinutes = Number(mealTime.start.slice(0, 2)) * 60 + Number(mealTime.start.slice(3)) - minuteOfDay;
-      } else {
-        mealTime = schedule[0];
-        menuDay = (todayIndex + 1) % 7;
-        waitMinutes = 24 * 60 - minuteOfDay + Number(mealTime.start.slice(0, 2)) * 60 + Number(mealTime.start.slice(3));
-      }
-    }
+    const ist = istParts();
+    const timings = data.timings ?? DEFAULT_MESS_TIMINGS;
+    const mealTime = nextMeal(timings, ist);
+    const menuDay = ((ist.day + 6) % 7 + mealTime.dayOffset) % 7;
     const meal = data.meals.find((item) => item.name === mealTime.name);
     if (!meal) throw new Error(`Menu details for ${mealTime.name} are unavailable.`);
-    mealLabel.textContent = isCurrent ? "NOW SERVING" : "NEXT MEAL";
-    mealTarget.textContent = isCurrent ? `${meal.name} · now` : `${meal.name} ${formatDuration(waitMinutes)}`;
-    mealDetail.textContent = [
-      formatTime(mealTime.start),
-      meal.shared,
-      meal.dailyItems[menuDay],
-    ].filter(Boolean).join(" · ");
+    mealLabel.textContent = mealTime.isCurrent ? "NOW SERVING" : "NEXT MEAL";
+    // Answer is the biggest text on the card.
+    mealTarget.textContent = mealTime.isCurrent
+      ? `${meal.name} till ${formatTime(mealTime.end)}`
+      : `${meal.name} ${formatDuration(mealTime.waitMinutes)}`;
+    mealDetail.textContent = [formatTime(mealTime.start), meal.shared, meal.dailyItems[menuDay]].filter(Boolean).join(" \u00b7 ");
+    const urgent = byId("dashboardMealUrgent");
+    const closing = mealTime.isCurrent && mealTime.closesIn <= 15;
+    if (urgent) { urgent.hidden = !closing; urgent.textContent = closing ? `Closing soon \u00b7 ${mealTime.closesIn} min left` : ""; }
+    mealTarget.closest(".dashboard-card")?.classList.toggle("is-urgent", closing);
+    const list = byId("todayMenuList");
+    if (list) {
+      const today = (ist.day + 6) % 7;
+      list.replaceChildren(...data.meals.map((m) => {
+        const li = document.createElement("li");
+        const t = (timings[ist.day === 0 || ist.day === 6 ? "weekend" : "weekday"] || []).find((x) => x.name === m.name);
+        li.textContent = `${m.name}${t ? ` ${formatTime(t.start)}\u2013${formatTime(t.end)}` : ""}: ${[m.shared, m.dailyItems[today]].filter(Boolean).join(" \u00b7 ")}`;
+        return li;
+      }));
+    }
   }
 
   // Live audit (v400): cards re-render on a central tick so the
@@ -160,30 +170,21 @@ if (dashboard) {
 
   function renderBus(schedule) {
     if (!busTarget || !busDetail) return;
-    const entries = [...schedule.weekday, ...schedule.weekend]
-      .filter((entry) => entry.from === "LNMIIT" && (entry.to === "Raja Park" || entry.to === "Ajmeri Gate"))
-      .map((entry) => {
-        const [hour, minute] = entry.time.split(":").map(Number);
-        return { ...entry, minutes: hour * 60 + minute };
-      });
-    const now = new Date();
-    let next = null;
-    for (let offset = 0; offset <= 7 && !next; offset += 1) {
-      const day = new Date(now);
-      day.setHours(0, 0, 0, 0);
-      day.setDate(day.getDate() + offset);
-      entries.forEach((entry) => {
-        if (!entry.days.includes(day.getDay())) return;
-        const departure = new Date(day);
-        departure.setHours(Math.floor(entry.minutes / 60), entry.minutes % 60, 0, 0);
-        if (departure <= now || (next && departure >= next.departure)) return;
-        next = { ...entry, departure };
-      });
-    }
-    if (!next) throw new Error("No upcoming bus departure was found.");
-    const minutes = Math.ceil((next.departure.getTime() - now.getTime()) / 60000);
-    busTarget.textContent = minutes < 1 ? "Leaving now" : formatDuration(minutes);
-    busDetail.textContent = `To ${next.to} \u00b7 ${formatTime(next.time)}`;
+    const buses = nextBuses(schedule, istParts(), 3);
+    if (!buses.length) throw new Error("No upcoming bus departure was found.");
+    const next = buses[0];
+    busTarget.textContent = next.waitMinutes < 1 ? "Bus leaving now" : `Bus ${formatDuration(next.waitMinutes)}`;
+    busDetail.textContent = `To ${next.to} \u00b7 ${formatTime(next.time)}${next.dayOffset ? " \u00b7 tomorrow" : ""}`;
+    const urgent = byId("dashboardBusUrgent");
+    const soon = next.waitMinutes <= 10;
+    if (urgent) { urgent.hidden = !soon; urgent.textContent = soon ? "Leaving soon" : ""; }
+    busTarget.closest(".dashboard-card")?.classList.toggle("is-urgent", soon);
+    const list = byId("nextBusesList");
+    if (list) list.replaceChildren(...buses.map((b) => {
+      const li = document.createElement("li");
+      li.textContent = `${formatTime(b.time)}${b.dayOffset ? " tomorrow" : ""} to ${b.to} \u00b7 ${formatDuration(b.waitMinutes)}`;
+      return li;
+    }));
   }
 
   function loadBus() {
@@ -245,7 +246,7 @@ if (dashboard) {
   function renderLaundry(token, saved = false) {
     if (!tokenTarget || !laundryDetail) return;
     const formattedToken = String(token).padStart(3, "0");
-    tokenTarget.textContent = formattedToken;
+    tokenTarget.textContent = `Token ${formattedToken}`;
     let detail = `${saved ? "Last known · " : ""}Ready through token ${formattedToken}`;
     try {
       const myRaw = localStorage.getItem(STORAGE_KEYS.laundryToken);
@@ -288,7 +289,7 @@ if (dashboard) {
   function loadLaundry() {
     if (!tokenTarget || !laundryDetail) return Promise.resolve();
     return new Promise((resolve) => {
-      const initialToken = Number(tokenTarget.textContent.trim());
+      const initialToken = Number(tokenTarget.textContent.replace(/\D/g, "")) || NaN;
       let cachedToken = NaN;
       try {
         const savedToken = localStorage.getItem(LAUNDRY_CACHE_KEY);
@@ -313,7 +314,7 @@ if (dashboard) {
         finish();
       }, TIMEOUTS.homeLaundryWaitMs);
       const observer = new MutationObserver(() => {
-        const token = Number(byId("dashboardToken")?.textContent.trim());
+        const token = Number(byId("dashboardToken")?.textContent.replace(/\D/g, "")) || NaN;
         if (Number.isInteger(token) && token >= 0) {
           renderLaundry(token);
           observer.disconnect();

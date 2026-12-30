@@ -289,6 +289,7 @@ export const STORAGE_KEYS = {
   messMenuCacheAt: "thedayboard-mess-menu-at-v1",
   busScheduleCacheAt: "thedayboard-bus-schedule-at-v1",
   laundryReadyTokenCacheAt: "thedayboard-laundry-ready-token-at-v1",
+  pinnedCards: "thedayboard-pinned-cards-v1",
   cgpaGrades: "thedayboard-cgpa-grades-v1",
   gradeCutoffsCache: "thedayboard-grade-cutoffs-v1",
   pinnedServices: "dayboard-pinned-services",

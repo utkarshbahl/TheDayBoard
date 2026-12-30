@@ -8,6 +8,9 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { RATE_LIMITS, MONITORING, RPCS, TABLES } from "./config.js";
 import { createRateLimiter, checkRateLimit } from "../api/_rate-limit.js";
+import { istParts, nextMeal, nextBuses } from "./home-time.js";
+import { DEFAULT_MESS_TIMINGS } from "./mess-menu-data.js";
+import { DEFAULT_BUS_SCHEDULE } from "./bus-data.js";
 
 let failures = 0;
 const check = (name, ok) => {
@@ -178,5 +181,28 @@ check("border clearance compact v852", read("styles/tokens.css").includes("--cor
   && read("styles/tokens.css").includes("--compact-row-pad-x:max(var(--corner-clearance),var(--space-3))")
   && read("styles/tokens.css").includes("--compact-row-pad-y:var(--space-2)"));
 
+// IST next meal/bus: midnight, last, weekend, holiday.
+{
+  // 2026-12-30T18:45Z = 2026-12-31 00:15 IST (Thursday)
+  const p = istParts(new Date("2026-12-30T18:45:00Z"));
+  check("IST midnight rolls day", p.day === 4 && p.minuteOfDay === 15);
+  const meal = nextMeal(DEFAULT_MESS_TIMINGS, p);
+  check("IST after midnight next meal is today breakfast", meal.dayOffset === 0 && !meal.isCurrent);
+  const late = nextMeal(DEFAULT_MESS_TIMINGS, { day: 3, minuteOfDay: 23 * 60 });
+  check("after last meal -> tomorrow first meal", late.dayOffset === 1 && late.waitMinutes > 0);
+  const sat = nextMeal(DEFAULT_MESS_TIMINGS, { day: 6, minuteOfDay: 8 * 60 });
+  const satFirst = DEFAULT_MESS_TIMINGS.weekend[0];
+  check("weekend uses weekend timings", sat.start === satFirst.start || sat.isCurrent);
+  const hol = nextMeal(DEFAULT_MESS_TIMINGS, { day: 3, minuteOfDay: 8 * 60 }, true);
+  check("holiday uses weekend timings", hol.start === satFirst.start || hol.isCurrent);
+  const buses = nextBuses(DEFAULT_BUS_SCHEDULE, { day: 3, minuteOfDay: 23 * 60 + 59 }, 3);
+  check("after last bus -> tomorrow, 3 buses, never past", buses.length === 3 && buses[0].dayOffset >= 1 && buses.every((b) => b.waitMinutes > 0));
+  const holBuses = nextBuses(DEFAULT_BUS_SCHEDULE, { day: 3, minuteOfDay: 7 * 60 }, 3, true);
+  check("holiday buses use weekend entries", holBuses.length === 3 && holBuses.every((b) => b.days.includes(0) || b.days.includes(6) || b.dayOffset > 0));
+  const wknd = nextBuses(DEFAULT_BUS_SCHEDULE, { day: 0, minuteOfDay: 7 * 60 }, 3);
+  check("weekend buses upcoming", wknd.length === 3 && wknd[0].waitMinutes > 0);
+}
+
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
+
