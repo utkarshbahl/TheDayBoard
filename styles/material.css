@@ -2,6 +2,12 @@
 
 html { scroll-behavior: smooth; }
 
+body {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+body > main { flex: 1 0 auto; width: 100%; }
 body,
 .staff-page {
   min-height: 100dvh;
