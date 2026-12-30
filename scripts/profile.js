@@ -5,9 +5,9 @@ import {
   cachedSiteWallpaperTheme,
   loadSiteCustomisation,
   normalizePersonalWallpaperTheme,
-} from "./site-customisation.js?v=20261226-fix971";
+} from "./site-customisation.js?v=20261230-fix972";
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix971";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261230-fix972";
 import {
   clearCachedProfile,
   getInitials,
@@ -18,7 +18,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261226-fix971";
+} from "./profile-utils.js?v=20261230-fix972";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;
@@ -53,7 +53,6 @@ const el = {
   displayNameCount: document.querySelector("#displayNameCount"),
   displayNameFeedback: document.querySelector("#displayNameFeedback"),
   codeforcesHandleInput: document.querySelector("#codeforcesHandleInput"),
-  leetcodeUsernameInput: document.querySelector("#leetcodeUsernameInput"),
   usernameInput: document.querySelector("#usernameInput"),
   usernameStatusBadge: document.querySelector("#usernameStatusBadge"),
   usernameFeedback: document.querySelector("#usernameFeedback"),
@@ -604,12 +603,11 @@ async function loadProfileForSession(session) {
   el.usernameInput.value = draftState.username;
   const { data: codingProfile, error: codingProfileError } = await supabase
     .from(TABLES.codingProfiles)
-    .select("codeforces_handle, leetcode_username")
+    .select("codeforces_handle")
     .eq("user_id", session.user.id)
     .maybeSingle();
   if (codingProfileError) console.warn("Could not load coding handles.", codingProfileError);
   if (el.codeforcesHandleInput) el.codeforcesHandleInput.value = codingProfile?.codeforces_handle || "";
-  if (el.leetcodeUsernameInput) el.leetcodeUsernameInput.value = codingProfile?.leetcode_username || "";
   if (dbProfile && "wallpaper_theme" in dbProfile) {
     personalWallpaperTheme = applyPersonalWallpaperTheme(normalizePersonalWallpaperTheme(dbProfile.wallpaper_theme));
   }
@@ -628,24 +626,19 @@ async function loadProfileForSession(session) {
 
 }
 
-function normalizeCodingProfileInput(value, platform) {
+function normalizeCodingProfileInput(value) {
   const input = String(value || "").trim();
   if (!input) return { valid: true, handle: "" };
 
-  const isUrl = /^https?:\/\//i.test(input) || /^www\./i.test(input) || /^(?:codeforces\.com|leetcode\.com)\//i.test(input);
+  const isUrl = /^https?:\/\//i.test(input) || /^www\./i.test(input) || /^codeforces\.com\//i.test(input);
   let handle = input;
   if (isUrl) {
     try {
       const url = new URL(/^https?:\/\//i.test(input) ? input : `https://${input}`);
       const host = url.hostname.toLowerCase().replace(/^www\./, "");
       const segments = url.pathname.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
-      if (platform === "codeforces") {
-        if (host !== "codeforces.com" || segments.length !== 2 || segments[0].toLowerCase() !== "profile") return { valid: false };
-        handle = segments[1];
-      } else {
-        if (host !== "leetcode.com" || segments.length !== 2 || segments[0].toLowerCase() !== "u") return { valid: false };
-        handle = segments[1];
-      }
+      if (host !== "codeforces.com" || segments.length !== 2 || segments[0].toLowerCase() !== "profile") return { valid: false };
+      handle = segments[1];
     } catch {
       return { valid: false };
     }
@@ -685,16 +678,14 @@ async function handleSave(event) {
     return;
   }
 
-  const codeforcesInput = normalizeCodingProfileInput(el.codeforcesHandleInput?.value, "codeforces");
-  const leetcodeInput = normalizeCodingProfileInput(el.leetcodeUsernameInput?.value, "leetcode");
-  if (!codeforcesInput.valid || !leetcodeInput.valid) {
+  const codeforcesInput = normalizeCodingProfileInput(el.codeforcesHandleInput?.value);
+  if (!codeforcesInput.valid) {
     el.saveMessage.textContent = "Enter a valid handle or the matching platform profile link.";
     el.saveMessage.dataset.tone = "error";
-    (!codeforcesInput.valid ? el.codeforcesHandleInput : el.leetcodeUsernameInput)?.focus();
+    el.codeforcesHandleInput?.focus();
     return;
   }
   const codeforcesHandle = codeforcesInput.handle;
-  const leetcodeUsername = leetcodeInput.handle;
 
   el.saveBtn.disabled = true;
   el.saveBtn.textContent = "Saving...";
@@ -738,7 +729,6 @@ async function handleSave(event) {
     const { error: codingSaveError } = await supabase.from(TABLES.codingProfiles).upsert({
       user_id: currentSession.user.id,
       codeforces_handle: codeforcesHandle || null,
-      leetcode_username: leetcodeUsername || null,
       updated_at: new Date().toISOString(),
     }, { onConflict: "user_id" });
     if (codingSaveError) throw new Error(`Profile saved, but coding handles could not be saved: ${codingSaveError.message}`);

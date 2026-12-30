@@ -164,7 +164,7 @@ export function mountPortfolio(container, options) {
     if (pf.skills?.length) present.push("skills");
     if (pf.projects?.length) present.push("projects");
     if (pf.clubs?.length) present.push("clubs");
-    if (coding?.codeforces || coding?.leetcode) {
+    if (coding?.codeforces) {
       present.push("coding");
     }
     return portfolioOrderedSections(present,
@@ -235,9 +235,6 @@ export function mountPortfolio(container, options) {
           [PEOPLE.profilePages.codeforcesLabel,
             coding.codeforces,
             EXTERNAL_URLS.codeforcesProfile, ""],
-          [PEOPLE.profilePages.leetcodeLabel,
-            coding.leetcode,
-            EXTERNAL_URLS.leetcodeProfile, "/"],
         ]) {
           if (!handle) continue;
           const row = line(`${label}: `);

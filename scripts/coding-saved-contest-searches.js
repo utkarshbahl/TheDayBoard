@@ -397,10 +397,6 @@ if (panel) {
           .map((c) => ({ platform: "Codeforces",
             title: c.name, own: false,
             startsAtMs: c.startTimeSeconds * 1000 }))),
-      fetchJSON(`${EXTERNAL_URLS.leetcodeStatsApi}?contests=1`)
-        .then((json) => (json?.contests ?? []).map((c) => ({
-          platform: "LeetCode", title: c.title, own: false,
-          startsAtMs: c.startTime * 1000 }))),
     ];
     const settled = await Promise.allSettled(jobs);
     publicContests = settled.flatMap((r) =>

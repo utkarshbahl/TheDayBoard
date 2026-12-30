@@ -15,7 +15,7 @@ export default async function handler(request, response) {
     try {
       const upstream = await fetch(`${base}${encodeURIComponent(handle)}`, {
         headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36", "Accept": "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9" },
-        signal: AbortSignal.timeout(TIMEOUTS.leetcodeUpstreamMs),
+        signal: AbortSignal.timeout(TIMEOUTS.codingUpstreamMs),
       });
       if (!upstream.ok) continue;
       const html = await upstream.text();
@@ -40,7 +40,7 @@ export default async function handler(request, response) {
       for (let from = 1; ; from += CODING.codeforcesStatusPageSize) {
         const upstream = await fetch(`${EXTERNAL_URLS.codeforcesApi}user.status?handle=${encodeURIComponent(handle)}&from=${from}&count=${CODING.codeforcesStatusPageSize}`, {
           headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" },
-          signal: AbortSignal.timeout(TIMEOUTS.leetcodeUpstreamMs * 3),
+          signal: AbortSignal.timeout(TIMEOUTS.codingUpstreamMs * 3),
         });
         if (!upstream.ok) throw new Error("upstream");
         const page = await upstream.json();
@@ -54,12 +54,12 @@ export default async function handler(request, response) {
         await new Promise((resolve) => setTimeout(resolve, CODING.codeforcesStatusGapMs));
       }
       if (solved.size) {
-        response.setHeader("Cache-Control", `s-maxage=${LIMITS.leetcodeCacheSeconds}, stale-while-revalidate=${LIMITS.leetcodeStaleSeconds}`);
+        response.setHeader("Cache-Control", `s-maxage=${LIMITS.codingCacheSeconds}, stale-while-revalidate=${LIMITS.codingStaleSeconds}`);
         return response.status(200).json({ solved: solved.size });
       }
     } catch { /* unavailable below */ }
     return response.status(502).json({ error: "unavailable" });
   }
-  response.setHeader("Cache-Control", `s-maxage=${LIMITS.leetcodeCacheSeconds}, stale-while-revalidate=${LIMITS.leetcodeStaleSeconds}`);
+  response.setHeader("Cache-Control", `s-maxage=${LIMITS.codingCacheSeconds}, stale-while-revalidate=${LIMITS.codingStaleSeconds}`);
   return response.status(200).json({ solved: Number(match[1].replace(/,/g, "")) });
 }

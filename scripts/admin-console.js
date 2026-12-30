@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix971";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-fix971";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix971";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261230-fix972";
+import { sendPushEvent } from "./push-notifications.js?v=20261230-fix972";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261230-fix972";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261226-fix971";
+} from "./site-sections.js?v=20261230-fix972";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261226-fix971";
-import "./brand.js?v=20261226-fix971";
-import "./ui-polish.js?v=20261226-fix971";
-import "./traffic.js?v=20261226-fix971";
+} from "./profile-utils.js?v=20261230-fix972";
+import "./brand.js?v=20261230-fix972";
+import "./ui-polish.js?v=20261230-fix972";
+import "./traffic.js?v=20261230-fix972";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix971";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix971";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix971";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261230-fix972";
+import { fetchAllRows } from "./helpers.js?v=20261230-fix972";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261230-fix972";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -431,7 +431,7 @@ const FEATURE_PANELS = [
   { id: "home", label: "Home Page", blurb: "Home dashboard and first-visit experience.", toggles: [
     ["home_dashboard_enabled", "Campus dashboard", "Show the live meal / bus / laundry dashboard on Home."],
   ]},
-  { id: "coding", label: "Coding leaderboard", blurb: "Campus Codeforces and LeetCode board.", toggles: [
+  { id: "coding", label: "Coding leaderboard", blurb: "Campus Codeforces board.", toggles: [
     [SITE_SETTING_KEYS.codingCompareEnabled, CODING.compare.labels.adminTitle, CODING.compare.labels.adminDetail],
   ]},
 ];

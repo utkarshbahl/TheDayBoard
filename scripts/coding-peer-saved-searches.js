@@ -41,18 +41,13 @@ if (panel) {
         && !String(peer?.codeforcesHandle ?? "").trim()) {
       return false;
     }
-    if (saved?.platform === "LeetCode"
-        && !String(peer?.leetcodeUsername ?? "").trim()) {
-      return false;
-    }
     if (saved?.topic && !(peer?.publicTitles ?? [])
         .some((title) => String(title ?? "")
           .toLowerCase().includes(
             String(saved.topic).toLowerCase()))) {
       return false;
     }
-    return [peer?.username, peer?.codeforcesHandle,
-      peer?.leetcodeUsername]
+    return [peer?.username, peer?.codeforcesHandle]
       .some((value) => String(value ?? "").toLowerCase()
         .includes(key));
   }

@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { CODING, EXTERNAL_URLS, RPCS, STORAGE_KEYS, TABLES, SITE_SETTING_KEYS, TIMEOUTS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix971";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix971";
+import { ensureUsername } from "./username-gate.js?v=20261230-fix972";
+import { fetchAllRows } from "./helpers.js?v=20261230-fix972";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
@@ -23,15 +23,15 @@ function loadProfiles(force = false) {
   return profilesInFlight;
 }
 async function loadProfilesNow(force = false) {
-  rows.innerHTML = `<tr><td colspan="7">${CODING.labels.loading}</td></tr>`;
+  rows.innerHTML = `<tr><td colspan="5">${CODING.labels.loading}</td></tr>`;
   const { data, error } = await fetchAllRows((from, to) => supabase.rpc(RPCS.codingLeaderboardProfiles).range(from, to));
   if (error) throw error;
   profiles = data || [];
   if (!profiles.length) {
-    rows.innerHTML = '<tr><td colspan="7">No coding profiles yet. Be the first to connect yours.</td></tr>';
+    rows.innerHTML = '<tr><td colspan="5">No coding profiles yet. Be the first to connect yours.</td></tr>';
     return;
   }
-  rows.innerHTML = profiles.map((p) => `<tr data-user="${escapeHTML(p.user_id)}"><td>—</td><td class="coding-student"><span class="coding-student-copy${p.username ? " has-username" : ""}"><span class="coding-rank" aria-label="Rank pending">—</span><strong>${escapeHTML(p.display_name || (p.username ? `@${p.username}` : "Student"))}</strong>${p.display_name && p.username ? `<small>@${escapeHTML(p.username)}</small>` : ""}</span><button class="coding-detail-toggle" type="button" aria-expanded="false" aria-label="Show coding details for ${escapeHTML(p.display_name || p.username || "student")}">Details</button></td><td class="campus-rating">\u2014</td><td>${p.codeforces_handle ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.codeforcesProfile}${encodeURIComponent(p.codeforces_handle)}">${escapeHTML(p.codeforces_handle)}</a>` : "—"}${p.codeforces_handle ? '<small class="cf-rating">—</small>' : ""}</td><td class="cf-solved">—</td><td>${p.leetcode_username ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.leetcodeProfile}${encodeURIComponent(p.leetcode_username)}/">${escapeHTML(p.leetcode_username)}</a>` : "—"}${p.leetcode_username ? '<small class="lc-rating">—</small>' : ""}</td><td class="lc-solved">—</td></tr>`).join("");
+  rows.innerHTML = profiles.map((p) => `<tr data-user="${escapeHTML(p.user_id)}"><td>—</td><td class="coding-student"><span class="coding-student-copy${p.username ? " has-username" : ""}"><span class="coding-rank" aria-label="Rank pending">—</span><strong>${escapeHTML(p.display_name || (p.username ? `@${p.username}` : "Student"))}</strong>${p.display_name && p.username ? `<small>@${escapeHTML(p.username)}</small>` : ""}</span><button class="coding-detail-toggle" type="button" aria-expanded="false" aria-label="Show coding details for ${escapeHTML(p.display_name || p.username || "student")}">Details</button></td><td class="campus-rating">\u2014</td><td>${p.codeforces_handle ? `<a target="_blank" rel="noopener noreferrer" href="${EXTERNAL_URLS.codeforcesProfile}${encodeURIComponent(p.codeforces_handle)}">${escapeHTML(p.codeforces_handle)}</a>` : "—"}${p.codeforces_handle ? '<small class="cf-rating">—</small>' : ""}</td><td class="cf-solved">—</td></tr>`).join("");
   renderCompareOptions();
   boardStatus.textContent = CODING.labels.updating;
   void loadStats(profiles, force);
@@ -65,8 +65,6 @@ function paint(person, score) {
   if (!row) return;
   if (person.codeforces_handle && score.cfLabel) row.querySelector(".cf-rating").textContent = score.cfLabel;
   if (score.cfSolved != null) row.querySelector(".cf-solved").textContent = format(score.cfSolved);
-  if (person.leetcode_username && score.lcLabel) row.querySelector(".lc-rating").textContent = score.lcLabel;
-  if (score.lcSolved != null) row.querySelector(".lc-solved").textContent = format(score.lcSolved);
   if (compareSelection()) renderCompare();
 }
 let statsInFlight = null;
@@ -83,20 +81,16 @@ async function loadStatsNow(people, force = false) {
   lastScores = scores;
   const fresh = (key) => !force && cache[key] && Date.now() - cache[key].at < CODING.statsCacheMs;
   for (const person of people) {
-    const score = { cfRating: null, lcRating: null };
+    const score = { cfRating: null };
     const cf = cache[`cf:${person.codeforces_handle}`];
-    const lc = cache[`lc:${person.leetcode_username}`];
     if (cf) Object.assign(score, cf.data);
-    if (lc) Object.assign(score, lc.data);
     scores.set(person.user_id, score);
     paint(person, score);
   }
   const save = (key, data) => { cache[key] = { at: Date.now(), data }; writeCache(cache); };
 
-  // Ratings (what ranking needs) all in parallel: ONE batched Codeforces
-  // user.info for every handle + every LeetCode profile at once.
+  // Ratings: ONE batched Codeforces user.info for every handle.
   const cfPeople = people.filter((person) => person.codeforces_handle && !fresh(`cf:${person.codeforces_handle}`));
-  const lcPeople = people.filter((person) => person.leetcode_username && !fresh(`lc:${person.leetcode_username}`));
   const cfInfo = (async () => {
     if (!cfPeople.length) return;
     try {
@@ -118,31 +112,7 @@ async function loadStatsNow(people, force = false) {
       for (const person of cfPeople) { scores.get(person.user_id).cfLabel = "Unavailable"; paint(person, scores.get(person.user_id)); }
     }
   })();
-  // ONE batched LeetCode request for everyone (server fans out in
-  // parallel + CDN-caches), instead of one serverless call per person.
-  const lcAll = (async () => {
-    if (!lcPeople.length) return;
-    try {
-      const names = lcPeople.map((person) => encodeURIComponent(person.leetcode_username)).join(",");
-      const batch = await fetchJSON(`${EXTERNAL_URLS.leetcodeStatsApi}?usernames=${names}`);
-      const byName = new Map((batch.results || []).map((entry) => [String(entry.username).toLowerCase(), entry]));
-      for (const person of lcPeople) {
-        const score = scores.get(person.user_id);
-        const stats = byName.get(person.leetcode_username.toLowerCase());
-        if (!stats || stats.error) { score.lcLabel = "Unavailable"; }
-        else {
-          score.lcRating = stats.rating == null || !Number.isFinite(Number(stats.rating)) ? null : Number(stats.rating);
-          score.lcLabel = score.lcRating != null ? format(score.lcRating) : "No contest rating";
-          score.lcSolved = Number(stats.solved || 0);
-          save(`lc:${person.leetcode_username}`, { lcRating: score.lcRating, lcLabel: score.lcLabel, lcSolved: score.lcSolved });
-        }
-        paint(person, score);
-      }
-    } catch {
-      for (const person of lcPeople) { scores.get(person.user_id).lcLabel = "Unavailable"; paint(person, scores.get(person.user_id)); }
-    }
-  })();
-  await Promise.all([cfInfo, lcAll]);
+  await cfInfo;
   rankPeople(people, scores);
 
   // Solved counts are context only, so they never block ranking. Codeforces
@@ -184,7 +154,7 @@ async function loadStatsNow(people, force = false) {
   boardStatus.textContent = CODING.labels.ranked;
 }
 function rankPeople(people, scores) {
-  const percentiles = { cfRating: new Map(), lcRating: new Map() };
+  const percentiles = { cfRating: new Map() };
   for (const key of Object.keys(percentiles)) {
     const rated = people
       .map((person) => ({ id: person.user_id, rating: scores.get(person.user_id)?.[key] }))
@@ -220,7 +190,7 @@ function rankPeople(people, scores) {
     lastCampus.set(entry.person.user_id, entry.score);
     row.querySelector(".campus-rating").innerHTML = entry.score == null
       ? "Unranked"
-      : `${entry.score.toFixed(1)}<small>${Object.values(percentiles).filter((map) => map.has(entry.person.user_id)).length} platform${Object.values(percentiles).filter((map) => map.has(entry.person.user_id)).length === 1 ? "" : "s"}</small>`;
+      : `${entry.score.toFixed(1)}<small>Codeforces</small>`;
   });
   boardStatus.textContent = CODING.labels.updating;
   if (compareSelection()) renderCompare();
@@ -269,8 +239,6 @@ function compareValue(person, key) {
   }
   if (key === "cfRating") return person.codeforces_handle ? score.cfRating ?? null : null;
   if (key === "cfSolved") return person.codeforces_handle ? score.cfSolved ?? null : null;
-  if (key === "lcRating") return person.leetcode_username ? score.lcRating ?? null : null;
-  if (key === "lcSolved") return person.leetcode_username ? score.lcSolved ?? null : null;
   return null;
 }
 function renderCompare() {
@@ -296,8 +264,7 @@ function renderCompare() {
   const rowsHtml = CODING.compare.rows.map(([key, label]) => {
     const values = pair.map((person) => compareValue(person, key));
     const cells = pair.map((person, index) => {
-      const hasProfile = key.startsWith("cf") ? person.codeforces_handle
-        : key.startsWith("lc") ? person.leetcode_username : true;
+      const hasProfile = key.startsWith("cf") ? person.codeforces_handle : true;
       const text = !hasProfile ? labels.noProfile
         : values[index] == null ? labels.loading : format(values[index]);
       const ahead = values[0] != null && values[1] != null
@@ -332,7 +299,7 @@ let ownUserId = null;
 document.querySelector("#refreshCodingBoard").addEventListener("click", () => {
   const button = document.querySelector("#refreshCodingBoard");
   // Rate-safe: a Refresh inside the central min gap reuses the live
-  // values just fetched instead of hammering Codeforces/LeetCode.
+  // values just fetched instead of hammering Codeforces.
   if (!profilesInFlight && Date.now() - lastStatsAt < CODING.refreshMinGapMs) {
     boardStatus.textContent = CODING.labels.justUpdated;
     return;
@@ -340,7 +307,7 @@ document.querySelector("#refreshCodingBoard").addEventListener("click", () => {
   button.disabled = true;
   button.textContent = CODING.labels.refreshing;
   loadProfiles(true)
-    .catch((error) => { rows.innerHTML = `<tr><td colspan="7">Could not load leaderboard: ${escapeHTML(error.message)}</td></tr>`; })
+    .catch((error) => { rows.innerHTML = `<tr><td colspan="5">Could not load leaderboard: ${escapeHTML(error.message)}</td></tr>`; })
     .finally(() => { button.disabled = false; button.textContent = CODING.labels.refresh; });
 });
 
@@ -349,5 +316,5 @@ void supabase.auth.getSession().then(({ data: { session } }) => {
   if (session?.user) void ensureUsername({ supabase, user: session.user });
 });
 {
-  await loadProfiles().catch((error) => { rows.innerHTML = `<tr><td colspan="7">Could not load leaderboard: ${escapeHTML(error.message)}</td></tr>`; });
+  await loadProfiles().catch((error) => { rows.innerHTML = `<tr><td colspan="5">Could not load leaderboard: ${escapeHTML(error.message)}</td></tr>`; });
 }

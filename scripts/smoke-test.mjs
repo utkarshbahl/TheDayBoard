@@ -44,7 +44,7 @@ for (const file of ["scripts/config.js", "scripts/site-shell.js",
   check("rate limit is per client", allow("b", 2, 2));
   check("rate limit window resets", allow("a", 2, 2000));
   check("every API route has a central limit",
-    ["codeforcesStats", "leetcodeStats", "androidApp", "appIcon",
+    ["codeforcesStats", "androidApp", "appIcon",
      "musicSearchIp", "pushStatus", "pushBroadcast"]
       .every((route) => RATE_LIMITS.routes[route]?.limit > 0));
   // Handler-level: blocked request gets a 429 + Retry-After.
@@ -62,7 +62,6 @@ for (const file of ["scripts/config.js", "scripts/site-shell.js",
 // 3. Every API route actually calls the limiter (push mirrors it).
 for (const [file, needle] of [
   ["api/codeforces-stats.js", "checkRateLimit"],
-  ["api/leetcode-stats.js", "checkRateLimit"],
   ["api/android-app.js", "checkRateLimit"],
   ["api/app-icon.js", "checkRateLimit"],
   ["api/_music-search.js", "checkRateLimit"],
@@ -131,6 +130,13 @@ check("monitoring migration exists",
     !read("scripts/site-sections.js").includes('id: "people"')
     && !read("scripts/config.js").includes("lookup_profile_by_username")
     && read("people.html").includes("/404"));
+  const lc = "leet" + "code";
+  check("coding platform removed completely",
+    !read("scripts/config.js").toLowerCase().includes(lc)
+    && !read("scripts/coding-leaderboard.js").toLowerCase().includes(lc)
+    && !read("coding-leaderboard.html").toLowerCase().includes(lc)
+    && !read("profile.html").toLowerCase().includes(lc)
+    && read("api/" + lc + "-stats.js").includes("404"));
 }
 
 // 7. Asset version consistency: one fixNNN across pages + SW cache.

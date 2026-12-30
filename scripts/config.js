@@ -399,7 +399,7 @@ export const WEATHER = {
 // invite links must return to whichever host served the page
 // (custom domain, Vercel, Cloudflare, localhost). This module is
 // also imported by serverless routes (api/_music-search.js,
-// api/leetcode-stats.js), where there is no window — an unguarded
+// api/codeforces-stats.js), where there is no window — an unguarded
 // read crashed those functions at import time, so search failed
 // with a bare 500 on every host. Server code never uses the origin.
 export const SITE_ORIGIN = typeof window !== "undefined" ? window.location.origin : "";
@@ -409,9 +409,6 @@ export const EXTERNAL_URLS = {
   codeforcesProfile: "https://codeforces.com/profile/",
   codeforcesProfileMirrors: ["https://codeforces.com/profile/", "https://codeforces.me/profile/", "https://m1.codeforces.com/profile/", "https://nt.rbtree.workers.dev/profile/", "https://cf.m27.workers.dev/profile/"],
   codeforcesApi: "https://codeforces.com/api/",
-  leetcodeProfile: "https://leetcode.com/",
-  leetcodeGraphql: "https://leetcode.com/graphql/",
-  leetcodeStatsApi: "/api/leetcode-stats",
   codeforcesStatsApi: "/api/codeforces-stats",
   codeforcesProblemReader: "https://r.jina.ai/",
   codeforcesStatementDataset: "https://datasets-server.huggingface.co/filter?dataset=open-r1/codeforces&config=default&split=train&offset=0&length=1&where=",
@@ -446,7 +443,6 @@ export const RATE_LIMITS = {
   routes: {
     codeforcesStats: { limit: 60 },
     codeforcesProblems: { limit: 60 },
-    leetcodeStats: { limit: 60 },
     androidApp: { limit: 20 },
     appIcon: { limit: 240 },
     musicSearchIp: { limit: 120 },
@@ -917,7 +913,7 @@ export const TIMEOUTS = {
   adminOverviewRefreshMs: 30000, adminAuthRetryMs: 800, adminRequestMs: 20000,
   busScheduleWaitMs: 2500, idleTimeoutMs: 2500, idleFallbackMs: 1200,
   commandPaletteFocusMs: 20, datesRequestMs: 8000, placementsRequestMs: 15000,
-  leetcodeUpstreamMs: 8000, homeLaundryWaitMs: 8000, homeRequestMs: 8000, shareFeedbackMs: 1400,
+  codingUpstreamMs: 8000, homeLaundryWaitMs: 8000, homeRequestMs: 8000, shareFeedbackMs: 1400,
   liveReloadDebounceMs: 400, usernameCheckDebounceMs: 320,
   navStaggerMs: 45, navStaggerCapMs: 225,
 };
@@ -962,7 +958,7 @@ export const CODING = {
   // Live board: ratings + solved are fetched fresh on page open and
   // on Refresh. The cache only paints instantly while fresh values
   // load and dedupes repeat opens inside this short window, so
-  // Codeforces/LeetCode are never hammered. Cache key v4.
+  // Codeforces is never hammered. Cache key v5.
   statsCacheMs: 60 * 1000,
   codeforcesStatusGapMs: 2100,
   codeforcesStatusPageSize: 1000,
@@ -975,12 +971,9 @@ export const CODING = {
     justUpdated: "Live coding stats are already up to date.",
     refresh: "Refresh data",
     refreshing: "Refreshing…",
-    ranked: "Ranked by the average campus percentile of each available platform rating. A missing or unrated platform is skipped; solved counts are shown for context.",
+    ranked: "Ranked by campus percentile of Codeforces rating. Solved counts are shown for context.",
   },
-  // Solved = the profile total (every accepted submission), never a
-  // unique-problem count. Codeforces counts OK verdicts in
-  // user.status; LeetCode's "All" accepted count is already that
-  // total. Cache key bumped to v2 so stale unique counts are gone.
+  // Solved = distinct problems with an OK verdict in user.status.
   // Rank shows once per row: first column on desktop, inline next
   // to @username on mobile (styles/coding-leaderboard.css).
   rankPadLength: 2,
@@ -1003,14 +996,12 @@ export const CODING = {
       off: "Compare is currently turned off.",
       adminToggle: "Coding compare",
       adminTitle: "Compare two @usernames on Coding",
-      adminDetail: "Pick two people on the Coding leaderboard and see Codeforces and LeetCode rating and solved counts side by side, from the same live values as the board. Off hides compare; the board stays.",
+      adminDetail: "Pick two people on the Coding leaderboard and see Codeforces rating and solved counts side by side, from the same live values as the board. Off hides compare; the board stays.",
     },
     rows: [
       ["campus", "Campus rating"],
       ["cfRating", "Codeforces rating"],
       ["cfSolved", "Codeforces solved"],
-      ["lcRating", "LeetCode rating"],
-      ["lcSolved", "LeetCode solved"],
     ],
     adminStats: [
       ["comparesTotal", "Coding compares"],
@@ -1027,7 +1018,7 @@ export const LIMITS = {
   toastPreviewChars: 240, navStaggerSteps: 6, tooltipFlipPx: 115,
   tooltipGapPx: 8, tooltipEdgePx: 8, tooltipHalfPadPx: 10,
   lostFoundPhotoMaxBytes: 2 * 1024 * 1024,
-  leetcodeCacheSeconds: 60, leetcodeBatchMax: 100, leetcodeStaleSeconds: 120,
+  codingCacheSeconds: 60, codingStaleSeconds: 120,
   // maxlength for Admin/curriculum form fields (template attributes).
   fieldMax: { short: 40, credits: 50, name: 80, title: 120, courseName: 160,
     notice: 200, announcement: 240, link: 300, details: 500 },
