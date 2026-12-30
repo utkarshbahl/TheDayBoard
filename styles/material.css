@@ -2377,7 +2377,7 @@ html[data-motion="off"] .tr-odo-digit,html[data-motion="off"] .dayboard-message-
   html body .nav{min-height:var(--mobile-nav-height);padding-top:var(--space-1);padding-bottom:var(--space-1)}
   html body main section{margin-top:var(--mobile-gap)}
   html body main h1{margin-bottom:var(--space-2)}
-  html body footer{min-height:0;padding-bottom:calc(var(--dock-height) + var(--space-6))}
+  html body footer{min-height:0}
 }
 
 /* Uniform control radius v794: every button/chip/tab/input, all pages, one token.
@@ -2598,7 +2598,6 @@ html body main .lf-item-card,html body main .course-panel,
 html body main .menu-day-card,html body main .route-group,
 html body main .messages-layout,html body main .game-card{overflow:hidden}
 
-@media(max-width:900px){html body footer.site-footer-update{padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-6) + env(safe-area-inset-bottom))}}
 
 /* v836 reel remainder (5,7,9,11,14,15). */
 /* 5: button text never breaks into two lines; card-like buttons that
