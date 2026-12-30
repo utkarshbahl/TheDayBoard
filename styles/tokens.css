@@ -488,3 +488,8 @@ html:not([data-theme="dusk"])[data-accent="sky"]{--accent:color-mix(in srgb,var(
 /* v954 corner fix: concentric inner radius derived from the one
    central --radius, so inner surfaces never cross the outer arc. */
 :root{--radius-inner:max(0px,calc(var(--radius) - var(--space-2)));--corner-clearance-y:calc(var(--radius) * .46)}
+
+/* v963 glow off wins last: after light-mode and glass-style blocks
+   that redefine highlight/shadow tokens, both themes. Transparent
+   zero shadows keep combined box-shadow lists valid. */
+html[data-glow="off"]{--glass-glow:var(--brand-clear);--glass-depth:var(--brand-clear);--glass-glow-hover:var(--brand-clear);--glass-depth-hover:var(--brand-clear);--glass-shadow:0 0 0 var(--brand-clear);--glass-shadow-hover:0 0 0 var(--brand-clear);--nav-shadow:0 0 0 var(--brand-clear);--nav-glass-shadow:0 0 0 var(--brand-clear);--glass-highlight:inset 0 0 0 var(--brand-clear);--glass-liquid-highlight:inset 0 0 0 var(--brand-clear);--jam-bar-shadow:inset 0 0 0 var(--brand-clear)}
