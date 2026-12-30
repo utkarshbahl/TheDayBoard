@@ -22,14 +22,15 @@ begin
 
   -- Uploaded files: avatars under <user_id>/..., message attachments owned.
   perform set_config('storage.allow_delete_query', 'true', true);
-  delete from storage.objects
+  select set_config('storage.allow_delete_query','true',true);
+delete from storage.objects
    where owner = p_user_id
       or (bucket_id = 'avatars' and name like p_user_id::text || '/%');
 
   -- Auth delete cascades profile/messages/Jam/games/split/bus/push/logs.
   delete from auth.users where id = p_user_id;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_site_counts()
  RETURNS jsonb
@@ -55,7 +56,7 @@ begin
     'lostFoundOpen', (select count(*) from public.lost_found_items where status = 'approved'),
     'busLiveNow', (select count(*) from public.bus_live_shares where expires_at > now())
   );
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.backfill_lifetime_stats()
  RETURNS void
@@ -69,8 +70,6 @@ begin
     ('page_views', (select count(*) from public.site_page_views)),
     ('access_logs', (select count(*) from public.user_access_logs)),
     ('users', (select count(*) from public.user_profiles)),
-    ('screen_shares',
-    ('call_logs',
     ('jam_rooms', (select count(*) from public.listening_events where event_type = 'room_created')),
     ('jam_joins', (select count(*) from public.listening_events where event_type = 'listener_joined')),
     ('jam_tracks_queued', (select count(*) from public.listening_events where event_type = 'track_queued')),
@@ -150,7 +149,7 @@ begin
     min_score = least(public.game_player_totals.min_score, excluded.min_score),
     max_score = greatest(public.game_player_totals.max_score, excluded.max_score),
     last_played_at = greatest(public.game_player_totals.last_played_at, excluded.last_played_at);
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.cleanup_expired_site_data()
  RETURNS void
@@ -163,7 +162,7 @@ begin
   delete from public.bus_live_shares where expires_at <= now();
   delete from public.game_presence where last_seen_at < now() - interval '1 day';
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.lifetime_simple_insert_trigger()
  RETURNS trigger
@@ -185,7 +184,7 @@ begin
   perform public.bump_lifetime_stat(key);
   perform public.bump_daily_stat(key, at);
   return new;
-end $function$
+end $function$;
 
 CREATE OR REPLACE FUNCTION public.run_retention_cleanup(p_trigger text)
  RETURNS jsonb
@@ -229,14 +228,6 @@ begin
     get diagnostics removed = row_count; run_details := run_details || jsonb_build_object('gamePresence', removed); total_removed := total_removed + removed;
     delete from public.bus_live_shares where expires_at <= now() or updated_at < cutoff;
     get diagnostics removed = row_count; run_details := run_details || jsonb_build_object('busLiveShares', removed); total_removed := total_removed + removed;
-    get diagnostics removed = row_count; run_details := run_details || jsonb_build_object('directCallSignals', removed); total_removed := total_removed + removed;
-    get diagnostics removed = row_count; run_details := run_details || jsonb_build_object('groupCallSignals', removed); total_removed := total_removed + removed;
-      where status in ('declined', 'cancelled', 'missed', 'ended', 'failed')
-        and coalesce(ended_at, created_at) < cutoff;
-    get diagnostics removed = row_count; run_details := run_details || jsonb_build_object('directCallLogs', removed); total_removed := total_removed + removed;
-      where status in ('cancelled', 'ended', 'failed')
-        and coalesce(ended_at, created_at) < cutoff;
-    get diagnostics removed = row_count; run_details := run_details || jsonb_build_object('groupCallLogs', removed); total_removed := total_removed + removed;
   exception when others then
     update public.retention_cleanup_runs
       set status = 'failed', error = sqlerrm, finished_at = now(),
@@ -252,10 +243,10 @@ begin
     'id', run_id, 'trigger', p_trigger, 'retention_days', days,
     'rows_cleaned', total_removed, 'details', run_details
   );
-end $function$
+end $function$;
 
 delete from public.site_settings where key like 'private_message%' or key like 'split_%' or key in ('jam_in_chat_enabled');
-delete from public.section_visibility where section_key in ('split','people-messages','messages');
+delete from public.site_section_visibility where section_key in ('split','people-messages','messages');
 do $$ declare r record; begin
   for r in select p.oid::regprocedure as sig from pg_proc p where p.pronamespace='public'::regnamespace
     and (p.proname like '%message%' or p.proname like '%conversation%' or p.proname like '%direct_call%' or p.proname like '%group_call%' or p.proname like '%split%' or p.proname in ('start_jam_in_chat','record_jam_chat_join','admin_jam_in_chat_stats','cleanup_expired_direct_messages'))
@@ -267,5 +258,6 @@ do $$ declare r record; begin
     and (tablename like 'direct_%' or tablename like 'group_call%' or tablename like 'message_%' or tablename like 'split_%' or tablename in ('conversation_members','call_caption_daily'))
   loop execute 'drop table if exists public.'||quote_ident(r.tablename)||' cascade'; end loop;
 end $$;
+select set_config('storage.allow_delete_query','true',true);
 delete from storage.objects where bucket_id='direct-message-attachments';
 delete from storage.buckets where id='direct-message-attachments';
