@@ -219,6 +219,8 @@ check("border clearance compact v852", read("styles/tokens.css").includes("--cor
   check("weekend buses upcoming", wknd.length === 3 && wknd[0].waitMinutes > 0);
 }
 
+check("jam qr recent sleep present", read("scripts/listen.js").includes("data-qr") && read("scripts/listen.js").includes("data-rejoin") && read("scripts/config.js").includes("sleepTimer"));
+check("laundry notify + bus leave-by present", read("scripts/laundry-watcher.js").includes("laundryNotify") && read("scripts/bus-runtime.js").includes("renderLeaveBy"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
 

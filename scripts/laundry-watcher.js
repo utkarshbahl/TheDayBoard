@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent } from "./push-notifications.js?v=20261230-fix973";
-import { PUSH, STORAGE_KEYS } from "./config.js";
+import { sendPushEvent, mountPushNotifications } from "./push-notifications.js?v=20261230-fix974";
+import { PUSH, STORAGE_KEYS, LAUNDRY_NOTIFY, TABLES, SITE_SETTING_KEYS } from "./config.js";
 
 const MY_TOKEN_KEY = STORAGE_KEYS.laundryToken;
 
@@ -26,9 +26,19 @@ if (hero && readyNumberEl) {
       <div id="myTokenProgressFill" class="laundry-progress-fill" style="width:0%"></div>
     </div>
     <p id="myTokenStatus" class="laundry-watcher-status">Save your slip token number to see how many tokens away you are.</p>
+    <div class="laundry-notify" id="laundryNotify" hidden><strong>${LAUNDRY_NOTIFY.title}</strong><p class="laundry-watcher-status">${LAUNDRY_NOTIFY.detail}</p><div id="laundryNotifyHost"></div></div>
     <p id="myTokenAlertsHint" class="laundry-watcher-status" hidden>Alerts are off on this device, so no push will arrive. Enable alerts on the <a href="/">home page</a> to get notified when your token is ready.</p>
   `;
   hero.append(card);
+  void (async () => {
+    try {
+      const { data } = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.laundryNotifyEnabled).maybeSingle();
+      if (data?.value === "false") return;
+    } catch {}
+    const { data: { session } } = await supabase.auth.getSession();
+    card.querySelector("#laundryNotify").hidden = false;
+    mountPushNotifications(session, card.querySelector("#laundryNotifyHost"));
+  })();
 
   const input = card.querySelector("#myTokenInput");
   const setupBtn = card.querySelector("#myTokenSetup");

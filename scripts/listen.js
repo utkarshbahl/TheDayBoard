@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261230-fix973";
-import { identityLabel } from "./profile-utils.js?v=20261230-fix973";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261230-fix973";
-import { fetchAllRows } from "./helpers.js?v=20261230-fix973";
+import { ensureUsername } from "./username-gate.js?v=20261230-fix974";
+import { identityLabel } from "./profile-utils.js?v=20261230-fix974";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261230-fix974";
+import { fetchAllRows } from "./helpers.js?v=20261230-fix974";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -108,6 +108,14 @@ async function init() {
   const savedRoomCode = () => { try { return sessionStorage.getItem(STORAGE_KEYS.jamRoom); } catch { return null; } };
   const saveRoomCode = (code) => { try { sessionStorage.setItem(STORAGE_KEYS.jamRoom, code); } catch { /* storage unavailable */ } };
   const clearSavedRoomCode = () => { try { sessionStorage.removeItem(STORAGE_KEYS.jamRoom); sessionStorage.removeItem(STORAGE_KEYS.jamRoomState); } catch { /* storage unavailable */ } };
+  const recentRooms = () => { try { const v = JSON.parse(localStorage.getItem(STORAGE_KEYS.jamRecentRooms) || "[]"); return Array.isArray(v) ? v.filter((r) => /^\d{6}$/.test(r?.code ?? "")) : []; } catch { return []; } };
+  const saveRecentRoom = (r) => { try { const list = [{ code: r.code, host: safeLabel(r.host_name), at: Date.now() }, ...recentRooms().filter((x) => x.code !== r.code)].slice(0, LISTENING.recentRooms.max); localStorage.setItem(STORAGE_KEYS.jamRecentRooms, JSON.stringify(list)); } catch {} };
+  const recentRoomsHtml = () => {
+    if (!recentRoomsEnabled) return "";
+    const list = recentRooms().filter((r) => r.code !== myRoom?.code);
+    if (!list.length) return "";
+    return `<section class="listen-card"><div class="listen-my-room-head"><h2>${esc(LISTENING.recentRooms.title)}</h2><button class="listen-btn" type="button" data-clear-recent>${esc(LISTENING.recentRooms.clearLabel)}</button></div><ul class="listen-recent">${list.map((r) => `<li><span><strong>${esc(r.code)}</strong> · ${esc(LISTENING.recentRooms.hostLabel.replace("{host}", r.host || "Listener"))}</span><button class="listen-btn" type="button" data-rejoin="${esc(r.code)}">${esc(LISTENING.recentRooms.rejoinLabel)}</button></li>`).join("")}</ul></section>`;
+  };
   // Cache the last known room state for this tab so the handy bar on
   // other sections can resume playback instantly on navigation,
   // before it re-fetches and reconciles the room row.
@@ -188,7 +196,7 @@ async function init() {
   const LYRICS = LISTENING.lyrics ?? {};
   const SLEEP = LISTENING.sleepTimer ?? {};
   let lyricsEnabled = true;
-  let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true, sleepTimerEnabled = true, queuePlayNextEnabled = true;
+  let queueVotingEnabled = true, queueDragEnabled = true, queueAgainEnabled = true, replayEnabled = true, sleepTimerEnabled = true, queuePlayNextEnabled = true, qrEnabled = true, recentRoomsEnabled = true;
   let sleepTimerBusy = false, sleepTimerHandledKey = null;
   let settingsInFlight = false;
 
@@ -199,7 +207,7 @@ async function init() {
       SITE_SETTING_KEYS.jamQueueAgainEnabled,
       SITE_SETTING_KEYS.jamReplayEnabled,
       SITE_SETTING_KEYS.jamSleepTimerEnabled,
-      SITE_SETTING_KEYS.jamQueuePlayNextEnabled].filter(Boolean);
+      SITE_SETTING_KEYS.jamQueuePlayNextEnabled, SITE_SETTING_KEYS.jamQrEnabled, SITE_SETTING_KEYS.jamRecentRoomsEnabled].filter(Boolean);
     if (!keys.length || settingsInFlight) return false;
     settingsInFlight = true;
     try {
@@ -214,17 +222,19 @@ async function init() {
       const nextReplay = values.get(SITE_SETTING_KEYS.jamReplayEnabled) !== "false";
       const nextSleep = values.get(SITE_SETTING_KEYS.jamSleepTimerEnabled) !== "false";
       const nextPlayNext = values.get(SITE_SETTING_KEYS.jamQueuePlayNextEnabled) !== "false";
+      const nextQr = values.get(SITE_SETTING_KEYS.jamQrEnabled) !== "false";
+      const nextRecent = values.get(SITE_SETTING_KEYS.jamRecentRoomsEnabled) !== "false";
       const changed = nextLyrics !== lyricsEnabled
         || nextVoting !== queueVotingEnabled || nextDrag !== queueDragEnabled
         || nextAgain !== queueAgainEnabled || nextReplay !== replayEnabled
-        || nextPlayNext !== queuePlayNextEnabled;
+        || nextPlayNext !== queuePlayNextEnabled || nextQr !== qrEnabled || nextRecent !== recentRoomsEnabled;
       lyricsEnabled = nextLyrics;
       queueVotingEnabled = nextVoting;
       queueDragEnabled = nextDrag;
       queueAgainEnabled = nextAgain;
       replayEnabled = nextReplay;
       sleepTimerEnabled = nextSleep;
-      queuePlayNextEnabled = nextPlayNext;
+      queuePlayNextEnabled = nextPlayNext; qrEnabled = nextQr; recentRoomsEnabled = nextRecent;
       return changed;
     } finally { settingsInFlight = false; }
   }
@@ -731,6 +741,7 @@ async function init() {
           <button class="listen-btn listen-btn-primary" type="submit" data-join-btn>Join</button>
         </form>
       </section>
+      ${recentRoomsHtml()}
       <div data-multi-speaker></div>
     </div>
     <p class="listen-status" role="status">${esc(status)}</p>
@@ -738,6 +749,8 @@ async function init() {
     root.querySelector("[data-create]")?.addEventListener("submit", (e) => { e.preventDefault(); void createRoom(); });
     root.querySelector("[data-enter-my-room]")?.addEventListener("click", () => { if (myRoom) void enterRoom(myRoom); });
     root.querySelector("[data-end-my-room]")?.addEventListener("click", () => void endMyRoom());
+    root.querySelectorAll("[data-rejoin]").forEach((b) => b.addEventListener("click", () => void joinRoom(b.dataset.rejoin)));
+    root.querySelector("[data-clear-recent]")?.addEventListener("click", () => { try { localStorage.removeItem(STORAGE_KEYS.jamRecentRooms); } catch {} renderLobby(); });
     const joinInput = root.querySelector("[data-join-code]");
     joinInput.addEventListener("input", () => {
       joinInput.value = joinInput.value.replace(/\D/g, "").slice(0, LISTENING.codeLength);
@@ -922,7 +935,7 @@ async function init() {
         <button type="button" class="listen-btn" data-leave>Leave</button></section>`;
       root.querySelector("[data-leave]")?.addEventListener("click", () => void leave());
     }
-    saveRoomCode(room.code);
+    saveRoomCode(room.code); saveRecentRoom(room);
     saveRoomSnapshot();
     void refreshFeatureSettings().then(() => {
       syncLyricsPanel();
@@ -1039,10 +1052,12 @@ async function init() {
         <div class="listen-members" data-members></div></div>
         <div class="listen-controls listen-controls-flush listen-room-actions">
           <button type="button" class="listen-btn" data-copy>Copy invite link</button>
+          ${qrEnabled ? `<button type="button" class="listen-btn" data-qr aria-expanded="false">${esc(LISTENING.qr.label)}</button>` : ""}
           <button type="button" class="listen-btn" data-leave>Leave</button>
           ${isHost() ? `<button type="button" class="listen-btn" data-end>End room</button>` : ""}
         </div>
       </div>
+      <div class="listen-qr" data-qr-panel hidden></div>
       <div class="listen-room-main">
           <div data-now></div>
           <div class="listen-controls listen-playback" data-controls></div>
@@ -1088,6 +1103,16 @@ async function init() {
     root.querySelector("[data-copy]")?.addEventListener("click", async (e) => {
       try { await navigator.clipboard.writeText(`${SITE_ORIGIN}/listen?room=${room.code}`); e.target.textContent = "Copied"; }
       catch { setStatus("Copy the room code instead: " + room.code); }
+    });
+    root.querySelector("[data-qr]")?.addEventListener("click", async (e) => {
+      const panel = root.querySelector("[data-qr-panel]");
+      if (!panel.hidden) { panel.hidden = true; e.target.textContent = LISTENING.qr.label; e.target.setAttribute("aria-expanded", "false"); return; }
+      try {
+        if (!window.qrcode) await new Promise((resolve, reject) => { const sc = document.createElement("script"); sc.src = "scripts/vendor/qrcode.min.js"; sc.onload = resolve; sc.onerror = reject; document.head.append(sc); });
+        const qr = window.qrcode(0, "M"); qr.addData(`${SITE_ORIGIN}/listen?room=${room.code}`); qr.make();
+        panel.innerHTML = `${qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true })}<p>${esc(LISTENING.qr.hint)} · ${esc(room.code)}</p>`;
+        panel.hidden = false; e.target.textContent = LISTENING.qr.hideLabel; e.target.setAttribute("aria-expanded", "true");
+      } catch { setStatus(LISTENING.qr.failedText); }
     });
     root.querySelector("[data-leave]")?.addEventListener("click", () => void leave());
     root.querySelector("[data-lyrics-toggle]")?.addEventListener("click", () => {

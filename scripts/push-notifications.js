@@ -103,10 +103,11 @@ const syncSubscription = async (session, subscription) => {
   writeSyncState(state);
 };
 
-export function mountPushNotifications(session) {
-  document.querySelectorAll(`.${CONTROL_CLASS}`).forEach((button) => button.remove());
-  // Alerts button lives in the home hero meta line, not in the top bar.
-  const host = document.querySelector(".home-meta-line");
+export function mountPushNotifications(session, hostEl = null) {
+  if (!hostEl) document.querySelectorAll(`.${CONTROL_CLASS}`).forEach((button) => button.remove());
+  // Alerts button lives in the home hero meta line, not in the top bar;
+  // the laundry watcher passes its own host for "notify when ready".
+  const host = hostEl || document.querySelector(".home-meta-line");
   if (!host) return;
 
   const button = document.createElement("button");

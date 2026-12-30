@@ -197,6 +197,8 @@ export const STORAGE_KEYS = {
   gamesSnakeBest: "thedayboard-games-snake-best-v1",
   gamesMinesBest: "thedayboard-games-mines-best-v1",
   jamRoom: "thedayboard-jam-room-v1",
+  jamRecentRooms: "thedayboard-jam-recent-rooms-v1",
+  busWalkBuffer: "thedayboard-bus-walk-buffer-v1",
   jamMultiSpeaker: "thedayboard-jam-multi-speaker-v1",
   jamRoomState: "thedayboard-jam-room-state-v1",
   codingStatsCache: "dayboard-coding-stats-v844",
@@ -264,6 +266,10 @@ export const SITE_SETTING_KEYS = {
   jamReplayEnabled: "jam_replay_enabled",
   jamSleepTimerEnabled: "jam_sleep_timer_enabled",
   jamQueuePlayNextEnabled: "jam_queue_play_next_enabled",
+  jamQrEnabled: "jam_qr_enabled",
+  jamRecentRoomsEnabled: "jam_recent_rooms_enabled",
+  busLeaveByEnabled: "bus_leave_by_enabled",
+  laundryNotifyEnabled: "laundry_notify_enabled",
   codingCompareEnabled: "coding_compare_enabled",
   gamesStreaksEnabled: "games_streaks_enabled",
   gamesPersonalBestsEnabled: "games_personal_bests_enabled",
@@ -759,6 +765,8 @@ export const LISTENING = {
     doneText: "Playing again from the start for everyone.",
     failedText: "Could not restart the song. Try again.",
   },
+  qr: { label: "Show QR", hideLabel: "Hide QR", hint: "Scan to join this room", failedText: "QR could not load. Share the code instead." },
+  recentRooms: { title: "Recent rooms", clearLabel: "Clear", rejoinLabel: "Rejoin", hostLabel: "Host {host}", max: 5 },
   // Sleep timer: anyone in the room can set it; the countdown is
   // shared on the room row, but only the setter's own device
   // pauses playback when it ends, and only while they are still
@@ -1318,6 +1326,21 @@ export const BUS_SHARE = {
   ],
 };
 
+export const BUS_LEAVE_BY = {
+  title: "Leave by {time}",
+  detail: "For the {bus} bus to {to} · {buffer} min walk buffer",
+  tomorrowDetail: "Tomorrow · for the {bus} bus to {to} · {buffer} min walk buffer",
+  leaveNow: "Leave now",
+  bufferLabel: "Walk buffer",
+  bufferOptions: [5, 10, 15, 20],
+  bufferOptionLabel: "{minutes} min",
+  defaultBuffer: 10,
+  refreshMs: 30000,
+};
+export const LAUNDRY_NOTIFY = {
+  title: "Notify me when ready",
+  detail: "Get a push on this device when your token is ready.",
+};
 // Laundry "Share laundry status": share-sheet/copy text of the live
 // ready token. Copy lives here, visuals in styles/styles.css
 // (.laundry-share-btn, shared with .mess-share-btn / .bus-share-btn).
@@ -1350,5 +1373,5 @@ export const LAUNDRY_SHARE = {
 
 
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, BUS_LEAVE_BY, LAUNDRY_NOTIFY, LAUNDRY_SHARE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, GAMES, LISTENING, PUSH };
 }

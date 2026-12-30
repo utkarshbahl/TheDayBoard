@@ -10,7 +10,8 @@ import {
   renderBusTables,
 } from "./bus-data.js";
 import { rebuildServiceViews, watchTables } from "./live-updates.js";
-import { TABLES, STORAGE_KEYS, SITE_SETTING_KEYS, TIMEOUTS, RPCS, BUS_SHARE } from "./config.js";
+import { TABLES, STORAGE_KEYS, SITE_SETTING_KEYS, TIMEOUTS, RPCS, BUS_SHARE, BUS_LEAVE_BY } from "./config.js";
+import { istParts, nextBuses } from "./home-time.js";
 
 const weekdayTable = document.getElementById("weekdayScheduleSource");
 const weekendTable = document.getElementById("weekendScheduleSource");
@@ -23,6 +24,7 @@ const shareButton = document.getElementById("busShareNext");
 function applySchedule(schedule) {
   currentSchedule = schedule;
   renderBusTables(weekdayTable, weekendTable, schedule);
+  if (typeof renderLeaveBy === "function") renderLeaveBy();
 }
 
 function formatShareTime(value) {
@@ -171,7 +173,45 @@ async function loadSavedSchedule() {
   }
 }
 
+
+// Leave-by: next campus bus minus the walk buffer saved on this device.
+let leaveByEnabled = true;
+const leaveByEl = document.createElement("section");
+leaveByEl.className = "next-bus bus-leave-by";
+leaveByEl.setAttribute("aria-label", "Leave by");
+function walkBuffer() {
+  const saved = Number(localStorage.getItem(STORAGE_KEYS.busWalkBuffer));
+  return BUS_LEAVE_BY.bufferOptions.includes(saved) ? saved : BUS_LEAVE_BY.defaultBuffer;
+}
+function renderLeaveBy() {
+  const grid = document.querySelector(".next-bus-grid");
+  if (!grid) return;
+  if (!leaveByEnabled) { leaveByEl.remove(); return; }
+  const [next] = nextBuses(currentSchedule, istParts(), 1);
+  if (!next) { leaveByEl.remove(); return; }
+  const buffer = walkBuffer();
+  const leaveIn = next.waitMinutes - buffer;
+  const leaveMinute = ((next.dayOffset * 1440 + Number(next.time.slice(0,2))*60 + Number(next.time.slice(3,5)) - buffer) % 1440 + 1440) % 1440;
+  const lh = Math.floor(leaveMinute/60), lm = leaveMinute % 60;
+  const leaveTime = `${lh % 12 || 12}:${String(lm).padStart(2,"0")} ${lh >= 12 ? "PM" : "AM"}`;
+  const detail = (next.dayOffset ? BUS_LEAVE_BY.tomorrowDetail : BUS_LEAVE_BY.detail)
+    .replace("{bus}", formatShareTime(next.time)).replace("{to}", next.to).replace("{buffer}", String(buffer));
+  leaveByEl.innerHTML = `<p class="next-bus-kicker">${BUS_LEAVE_BY.bufferLabel.toUpperCase()}</p><h2>${leaveIn <= 0 && !next.dayOffset ? BUS_LEAVE_BY.leaveNow : BUS_LEAVE_BY.title.replace("{time}", leaveTime)}</h2><p class="next-bus-detail">${detail}</p><div class="bus-leave-by-options" role="group" aria-label="${BUS_LEAVE_BY.bufferLabel}">${BUS_LEAVE_BY.bufferOptions.map((m)=>`<button type="button" class="bus-leave-by-option" data-buffer="${m}" aria-pressed="${m===buffer}">${BUS_LEAVE_BY.bufferOptionLabel.replace("{minutes}", String(m))}</button>`).join("")}</div>`;
+  leaveByEl.querySelectorAll("[data-buffer]").forEach((b)=>b.addEventListener("click",()=>{ try{localStorage.setItem(STORAGE_KEYS.busWalkBuffer,b.dataset.buffer);}catch{} renderLeaveBy(); }));
+  if (!leaveByEl.isConnected) grid.after(leaveByEl);
+}
+async function loadLeaveBySetting() {
+  try {
+    const { supabase } = await import("./supabase.js");
+    const { data, error } = await supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.busLeaveByEnabled).maybeSingle();
+    if (!error) leaveByEnabled = data?.value !== "false";
+  } catch {}
+  renderLeaveBy();
+}
 applySchedule(DEFAULT_BUS_SCHEDULE);
+renderLeaveBy();
+void loadLeaveBySetting();
+setInterval(renderLeaveBy, BUS_LEAVE_BY.refreshMs);
 restoreCachedSchedule();
 syncShareButton();
 void loadShareSetting();
@@ -185,9 +225,10 @@ await Promise.race([
   ),
   new Promise((resolve) => setTimeout(resolve, TIMEOUTS.busScheduleWaitMs)),
 ]);
-import("./service-tables.js?v=20261230-fix973");
+import("./service-tables.js?v=20261230-fix974");
 void watchTables([TABLES.siteSettings], async () => {
   await loadShareSetting();
+  await loadLeaveBySetting();
   await loadSavedSchedule();
   await rebuildServiceViews();
 });

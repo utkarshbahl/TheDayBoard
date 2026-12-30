@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261230-fix973";
-import { sendPushEvent } from "./push-notifications.js?v=20261230-fix973";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261230-fix973";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261230-fix974";
+import { sendPushEvent } from "./push-notifications.js?v=20261230-fix974";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261230-fix974";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261230-fix973";
+} from "./site-sections.js?v=20261230-fix974";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261230-fix973";
-import "./brand.js?v=20261230-fix973";
-import "./ui-polish.js?v=20261230-fix973";
-import "./traffic.js?v=20261230-fix973";
+} from "./profile-utils.js?v=20261230-fix974";
+import "./brand.js?v=20261230-fix974";
+import "./ui-polish.js?v=20261230-fix974";
+import "./traffic.js?v=20261230-fix974";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261230-fix973";
-import { fetchAllRows } from "./helpers.js?v=20261230-fix973";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261230-fix973";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261230-fix974";
+import { fetchAllRows } from "./helpers.js?v=20261230-fix974";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261230-fix974";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1838,6 +1838,10 @@ function createJamPanel() {
     <p class="listen-status" id="jamSleepTimerStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamQueuePlayNextSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamQueuePlayNextSetting">Play next</button><span><strong>Jam queue Play next</strong><small>Any member can tap Play next on a queued song so it plays after the current one, ahead of queue votes for that one song; voting picks up again after it. Off hides Play next and a set song no longer jumps ahead.</small></span></label>
     <p class="listen-status" id="jamQueuePlayNextStatus" role="status"></p>
+    <label class="settings-toggle-card"><input id="jamQrSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamQrSetting">QR invite</button><span><strong>Jam QR invite</strong><small>Show QR button in a room; scanning joins the room. Off hides it.</small></span></label>
+    <p class="listen-status" id="jamQrStatus" role="status"></p>
+    <label class="settings-toggle-card"><input id="jamRecentRoomsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamRecentRoomsSetting">Recent rooms</button><span><strong>Jam recent rooms</strong><small>Device-saved recent rooms in the lobby with one-tap rejoin. Off hides the list.</small></span></label>
+    <p class="listen-status" id="jamRecentRoomsStatus" role="status"></p>
     <div class="admin-data-actions">
       <button type="button" id="refreshJamAdmin">Refresh</button>
     </div>
@@ -1873,6 +1877,8 @@ function createJamPanel() {
     ["jamReplaySetting", "jamReplayStatus", SITE_SETTING_KEYS.jamReplayEnabled, "Play again"],
     ["jamSleepTimerSetting", "jamSleepTimerStatus", SITE_SETTING_KEYS.jamSleepTimerEnabled, "Sleep timer"],
     ["jamQueuePlayNextSetting", "jamQueuePlayNextStatus", SITE_SETTING_KEYS.jamQueuePlayNextEnabled, "Play next"],
+    ["jamQrSetting", "jamQrStatus", SITE_SETTING_KEYS.jamQrEnabled, "QR invite"],
+    ["jamRecentRoomsSetting", "jamRecentRoomsStatus", SITE_SETTING_KEYS.jamRecentRoomsEnabled, "Recent rooms"],
   ]) {
     byId(id).addEventListener("change", async (event) => {
       const status = byId(statusId);
@@ -1905,7 +1911,7 @@ async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");
   const summary = byId("jamStatsSummary");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
-  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, lyricsResult, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, playNextResult, playNextStats] = await Promise.all([
+  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, lyricsResult, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, playNextResult, playNextStats, qrResult, recentResult] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminJamRooms).range(from, to)),
     supabase.rpc(RPCS.adminJamStats),
     supabase.from(TABLES.siteSettings).select("value")
@@ -1932,12 +1938,14 @@ async function loadJamAdmin(refresh = false) {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.jamQueuePlayNextEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminJamQueuePlayNextStats),
+    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.jamQrEnabled).maybeSingle(),
+    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.jamRecentRoomsEnabled).maybeSingle(),
   ]);
   for (const [id, result] of [["jamLyricsSetting", lyricsResult],
     ["jamQueueVotingSetting", queueVotingResult], ["jamQueueDragSetting", queueDragResult],
     ["jamQueueAgainSetting", queueAgainResult], ["jamReplaySetting", replayResult],
     ["jamSleepTimerSetting", sleepTimerResult],
-    ["jamQueuePlayNextSetting", playNextResult]]) {
+    ["jamQueuePlayNextSetting", playNextResult], ["jamQrSetting", qrResult], ["jamRecentRoomsSetting", recentResult]]) {
     const toggle = byId(id);
     if (toggle && !result.error) toggle.checked = result.data?.value !== "false";
   }
@@ -2060,6 +2068,8 @@ function createLaundryPanel() {
     </div>
     <label class="settings-toggle-card"><input id="laundryShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="laundryShareSetting">${LAUNDRY_SHARE.adminToggleLabel}</button><span><strong>${LAUNDRY_SHARE.adminToggleTitle}</strong><small>${LAUNDRY_SHARE.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="laundryShareStatus" role="status"></p>
+    <label class="settings-toggle-card"><input id="laundryNotifySetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="laundryNotifySetting">Notify when ready</button><span><strong>Laundry notify</strong><small>Notify-me push control in the token watcher. Off hides it.</small></span></label>
+    <p class="listen-status" id="laundryNotifyStatus" role="status"></p>
     <div id="laundryShareStats"></div>
     <div class="laundry-admin-grid">
       <div class="laundry-admin-live-card">
@@ -2106,6 +2116,12 @@ function createLaundryPanel() {
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
 
+  byId("laundryNotifySetting").addEventListener("change", async (event) => {
+    const status = byId("laundryNotifyStatus");
+    const error = await saveSiteSettingsPairs([{ key: SITE_SETTING_KEYS.laundryNotifyEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error ? "Laundry notify setting could not save. Try again." : event.target.checked ? "Laundry notify on." : "Laundry notify off.";
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   panel.querySelectorAll("[data-token-delta]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const input = byId("adminLaundryInput");
@@ -2123,11 +2139,15 @@ function createLaundryPanel() {
 }
 
 async function loadLaundryShareAdmin() {
-  const [shareSetting, shareStats] = await Promise.all([
+  const [shareSetting, shareStats, notifySetting] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.laundryShareEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminLaundryShareStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.laundryNotifyEnabled).maybeSingle(),
   ]);
+  const notifyToggle = byId("laundryNotifySetting");
+  if (notifyToggle && !notifySetting.error) notifyToggle.checked = notifySetting.data?.value !== "false";
   const shareToggle = byId("laundryShareSetting");
   if (shareToggle && !shareSetting.error) {
     shareToggle.checked = shareSetting.data?.value !== "false";
@@ -2460,6 +2480,8 @@ function createBusPanel() {
     </div>
     <label class="settings-toggle-card"><input id="busShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="busShareSetting">${BUS_SHARE.adminToggleLabel}</button><span><strong>${BUS_SHARE.adminToggleTitle}</strong><small>${BUS_SHARE.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="busShareStatus" role="status"></p>
+    <label class="settings-toggle-card"><input id="busLeaveBySetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="busLeaveBySetting">Leave by</button><span><strong>Bus leave-by</strong><small>Leave-by card with walk buffer on the Bus page. Off hides it.</small></span></label>
+    <p class="listen-status" id="busLeaveByStatus" role="status"></p>
     <div id="busShareStats"></div>
     <form id="busSettingsForm" class="bus-admin-form">
       <details class="admin-collapsible"><summary>Bus departures editor</summary>
@@ -2487,6 +2509,12 @@ function createBusPanel() {
         : BUS_SHARE.adminOff;
     if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
   });
+  byId("busLeaveBySetting").addEventListener("change", async (event) => {
+    const status = byId("busLeaveByStatus");
+    const error = await saveSiteSettingsPairs([{ key: SITE_SETTING_KEYS.busLeaveByEnabled, value: String(event.target.checked) }]);
+    if (status) status.textContent = error ? "Bus leave-by setting could not save. Try again." : event.target.checked ? "Bus leave-by on." : "Bus leave-by off.";
+    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
+  });
   byId("busSettingsForm").addEventListener("submit", saveBusSettings);
   byId("resetBusDefault").addEventListener("click", () => {
     renderBusSettings(structuredClone(DEFAULT_BUS_SCHEDULE));
@@ -2501,11 +2529,15 @@ function renderBusSettings(schedule) {
 }
 
 async function loadBusShareAdmin() {
-  const [shareSetting, shareStats] = await Promise.all([
+  const [shareSetting, shareStats, leaveBySetting] = await Promise.all([
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.busShareEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminBusShareStats),
+    supabase.from(TABLES.siteSettings).select("value")
+      .eq("key", SITE_SETTING_KEYS.busLeaveByEnabled).maybeSingle(),
   ]);
+  const leaveByToggle = byId("busLeaveBySetting");
+  if (leaveByToggle && !leaveBySetting.error) leaveByToggle.checked = leaveBySetting.data?.value !== "false";
   const shareToggle = byId("busShareSetting");
   if (shareToggle && !shareSetting.error) {
     shareToggle.checked = shareSetting.data?.value !== "false";
