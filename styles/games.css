@@ -75,11 +75,11 @@
 }
 
 .games-hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--size-220)),1fr));gap:var(--space-4)}
-.hub-card{display:grid;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;gap:var(--space-2);justify-items:start;text-align:left;padding:var(--space-6);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-xl);background:var(--glass-fill);color:var(--ink);cursor:pointer;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);transition:transform var(--duration-150) var(--ease-default),border-color var(--duration-150) var(--ease-default),box-shadow var(--duration-150) var(--ease-default)}
+.hub-card{display:grid;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;gap:var(--space-2);justify-items:stretch;text-align:left;padding:var(--space-6);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-xl);background:var(--glass-fill);color:var(--ink);cursor:pointer;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);transition:transform var(--duration-150) var(--ease-default),border-color var(--duration-150) var(--ease-default),box-shadow var(--duration-150) var(--ease-default)}
 .hub-card:hover,.hub-card:focus-visible{transform:translateY(calc(var(--space-1) * -1));border-color:var(--glass-border-hover)}
-.hub-icon{display:grid;place-items:center;width:var(--size-56);height:var(--size-56);border-radius:var(--radius-lg);background:var(--sky);color:var(--sky-ink);font-size:var(--text-2xl);font-weight:var(--weight-extrabold)}
+.hub-icon{justify-self:start;display:grid;place-items:center;width:var(--size-56);height:var(--size-56);border-radius:var(--radius-lg);background:var(--sky);color:var(--sky-ink);font-size:var(--text-2xl);font-weight:var(--weight-extrabold)}
 .hub-card strong{max-width:100%;font-size:var(--text-xl);overflow-wrap:break-word}
-.hub-card small{max-width:100%;color:var(--muted);font-size:var(--text-base);overflow-wrap:break-word}
+.hub-card small{width:100%;min-width:0;max-width:100%;color:var(--muted);font-size:var(--text-base);white-space:normal;overflow-wrap:break-word}
 .hub-tag{color:var(--accent);font-size:var(--text-xs);font-weight:var(--weight-extrabold);text-transform:uppercase;letter-spacing:var(--tracking-0-06em)}
 .hub-play{font-weight:var(--weight-extrabold);color:var(--accent)}
 .games-back{margin-bottom:var(--space-4)}

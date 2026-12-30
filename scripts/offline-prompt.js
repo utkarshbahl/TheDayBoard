@@ -6,7 +6,16 @@ if (!window.__dayboardOfflinePrompt) {
 
   const isOfflineCopy = new URL(location.href).searchParams.get("offline") === "1";
 
-  if (isOfflineCopy) {
+  // Mess/bus open offline from saved data: small label, live toggling.
+  if (["/mess-menu", "/bus-timings"].includes(location.pathname)) {
+    const label = document.createElement("p");
+    label.className = "offline-copy-banner";
+    label.textContent = "Offline · saved data";
+    const sync = () => { label.hidden = navigator.onLine && !isOfflineCopy; };
+    document.body.prepend(label); sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+  } else if (isOfflineCopy) {
     const banner = document.createElement("p");
     banner.className = "offline-copy-banner";
     banner.textContent = "Saved offline copy. Live service updates and Google Maps need an internet connection.";

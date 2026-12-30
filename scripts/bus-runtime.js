@@ -165,6 +165,7 @@ async function loadSavedSchedule() {
   applySchedule(schedule);
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify(schedule));
+      try { localStorage.setItem(STORAGE_KEYS.busScheduleCacheAt, String(Date.now())); } catch {}
   } catch (error) {
     console.warn("Live bus schedule could not be saved for offline viewing.", error);
   }
@@ -184,7 +185,7 @@ await Promise.race([
   ),
   new Promise((resolve) => setTimeout(resolve, TIMEOUTS.busScheduleWaitMs)),
 ]);
-import("./service-tables.js?v=20261226-fix967");
+import("./service-tables.js?v=20261226-fix968");
 void watchTables([TABLES.siteSettings], async () => {
   await loadShareSetting();
   await loadSavedSchedule();

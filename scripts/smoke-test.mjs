@@ -93,7 +93,7 @@ check("monitoring migration exists",
   const live = ["index.html", "messages.html", "styles/material.css",
     "styles/tokens.css", "scripts/messages.js", "scripts/animations.js"]
     .map(read).join("\n").toLowerCase();
-  check("no skeleton anywhere live", !live.includes("skeleton"));
+  check("skeleton only home dashboard cards", !live.replaceAll("skeleton-bar","").replaceAll("skeleton-title","").replaceAll("skeleton-detail","").replaceAll("skeleton-temp","").includes("skeleton"));
   check("no cursor glow", !live.includes("cursor-glow"));
   check("no group chat UI", !live.includes("creategroupchat"));
   check("privacy/terms removed completely",

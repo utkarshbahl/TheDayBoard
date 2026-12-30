@@ -140,6 +140,7 @@ async function loadSavedMessMenu() {
     applySavedMenu(menu);
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify(menu));
+      try { localStorage.setItem(STORAGE_KEYS.messMenuCacheAt, String(Date.now())); } catch {}
     } catch (error) {
       console.warn("Live mess menu could not be saved for offline viewing.", error);
     }
@@ -156,7 +157,7 @@ if (table) renderMessMenuTable(table, DEFAULT_MESS_MENU);
 restoreCachedMenu();
 syncShareButton();
 void loadShareSetting();
-import("./service-tables.js?v=20261226-fix967");
+import("./service-tables.js?v=20261226-fix968");
 loadSavedMessMenu().catch((error) => showLoadError("Saved mess menu request failed.", error));
 void watchTables([TABLES.siteSettings], async () => {
   await loadShareSetting();

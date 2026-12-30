@@ -18,6 +18,46 @@ if (dashboard) {
   const busDetail = byId("dashboardBusDetail");
   const dashboardStatus = byId("dashboardStatus");
 
+  // Loading/offline states: saved data instantly + Updated label,
+  // background refresh (8s timeout), failure keeps old data + Retry.
+  const cacheAt = (key) => { try { return Number(localStorage.getItem(key)) || null; } catch { return null; } };
+  const stamp = (key) => { try { localStorage.setItem(key, String(Date.now())); } catch {} };
+  function updatedLabel(at) {
+    if (!at) return "";
+    const d = new Date(at);
+    const time = d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const day = new Date(d); day.setHours(0, 0, 0, 0);
+    const date = day.getTime() === today.getTime() ? ""
+      : `${d.toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · `;
+    return `Updated ${date}${time}`;
+  }
+  function setState(id, text, retry) {
+    const el = byId(id); if (!el) return;
+    el.replaceChildren();
+    if (!text && !retry) { el.hidden = true; return; }
+    if (text) el.append(document.createTextNode(text));
+    if (retry) {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "dashboard-retry"; btn.textContent = "Retry";
+      btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); retry(); });
+      el.append(btn);
+    }
+    el.hidden = false;
+  }
+  const savedState = (at, extra = "") => [navigator.onLine ? "" : "Offline · saved data", extra, updatedLabel(at)].filter(Boolean).join(" · ");
+  function withTimeout(promise, ms = TIMEOUTS.homeRequestMs) {
+    return Promise.race([promise, new Promise((_, reject) =>
+      window.setTimeout(() => reject(new Error("Request timed out")), ms))]);
+  }
+  async function fetchSetting(key) {
+    const { supabase } = await withTimeout(import("./supabase.js"));
+    const { data, error } = await withTimeout(
+      supabase.from(TABLES.siteSettings).select("value").eq("key", key).maybeSingle());
+    if (error) throw error;
+    return data?.value ?? null;
+  }
+
   function showUnavailable(title, detail) {
     if (!title || !detail) return;
     title.textContent = "Unavailable";
@@ -92,31 +132,30 @@ if (dashboard) {
   }
   async function loadMealNow() {
     if (!mealTarget) return;
-    let data = DEFAULT_MESS_MENU;
+    let cached = null;
     try {
-      const cachedMenu = JSON.parse(localStorage.getItem(MESS_CACHE_KEY) || "null");
-      if (isValidMessMenuData(cachedMenu)) data = cachedMenu;
-    } catch (error) {
-      console.warn("Saved offline meal details could not be read.", error);
+      const raw = JSON.parse(localStorage.getItem(MESS_CACHE_KEY) || "null");
+      if (isValidMessMenuData(raw)) cached = raw;
+    } catch {}
+    if (cached) { // recalculated from saved timetable at current time
+      lastMealData = cached; updateMeal(cached);
+      setState("dashboardMealState", savedState(cacheAt(STORAGE_KEYS.messMenuCacheAt)));
     }
-    lastMealData = data;
-    updateMeal(data);
-    await import("./supabase.js")
-      .then(({ supabase }) => supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.messMenuData).maybeSingle())
-      .then(({ data: setting, error }) => {
-        if (error) throw error;
-        if (!setting?.value) return;
-        const savedMenu = JSON.parse(setting.value);
-        if (!isValidMessMenuData(savedMenu)) throw new Error("Saved mess menu has an invalid format.");
-        lastMealData = savedMenu;
-        updateMeal(savedMenu);
-        try {
-          localStorage.setItem(MESS_CACHE_KEY, JSON.stringify(savedMenu));
-        } catch (error) {
-          console.warn("Live meal details could not be saved for offline viewing.", error);
-        }
-      })
-      .catch((error) => console.warn("Live mess settings could not be loaded; showing the built-in menu.", error));
+    try {
+      const value = await fetchSetting(SITE_SETTING_KEYS.messMenuData);
+      const data = value ? JSON.parse(value) : DEFAULT_MESS_MENU;
+      if (!isValidMessMenuData(data)) throw new Error("Saved mess menu has an invalid format.");
+      lastMealData = data; updateMeal(data);
+      try { localStorage.setItem(MESS_CACHE_KEY, JSON.stringify(data)); } catch {}
+      stamp(STORAGE_KEYS.messMenuCacheAt);
+      setState("dashboardMealState", navigator.onLine ? "" : "Offline · saved data");
+    } catch (error) {
+      console.warn("Live mess settings could not be loaded.", error);
+      if (cached) setState("dashboardMealState",
+        [navigator.onLine ? "Couldn't refresh" : "Offline · saved data", updatedLabel(cacheAt(STORAGE_KEYS.messMenuCacheAt))].filter(Boolean).join(" · "),
+        () => void loadMeal());
+      else { showUnavailable(mealTarget, mealDetail); setState("dashboardMealState", "Unavailable", () => void loadMeal()); }
+    }
   }
 
   function renderBus(schedule) {
@@ -154,31 +193,30 @@ if (dashboard) {
   }
   async function loadBusNow() {
     if (!busTarget || !busDetail) return;
-    let schedule = DEFAULT_BUS_SCHEDULE;
+    let cached = null;
     try {
-      const cached = JSON.parse(localStorage.getItem(BUS_CACHE_KEY) || "null");
-      if (isValidBusSchedule(cached)) schedule = cached;
-    } catch (error) {
-      console.warn("Saved offline bus schedule could not be read.", error);
+      const raw = JSON.parse(localStorage.getItem(BUS_CACHE_KEY) || "null");
+      if (isValidBusSchedule(raw)) cached = raw;
+    } catch {}
+    if (cached) {
+      lastBusSchedule = cached; renderBus(cached);
+      setState("dashboardBusState", savedState(cacheAt(STORAGE_KEYS.busScheduleCacheAt)));
     }
-    lastBusSchedule = schedule;
-    renderBus(schedule);
-    await import("./supabase.js")
-      .then(({ supabase }) => supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.busScheduleData).maybeSingle())
-      .then(({ data: setting, error }) => {
-        if (error) throw error;
-        if (!setting?.value) return;
-        const saved = JSON.parse(setting.value);
-        if (!isValidBusSchedule(saved)) throw new Error("Saved bus schedule has an invalid format.");
-        lastBusSchedule = saved;
-        renderBus(saved);
-        try {
-          localStorage.setItem(BUS_CACHE_KEY, JSON.stringify(saved));
-        } catch (error) {
-          console.warn("Live bus schedule could not be saved for offline viewing.", error);
-        }
-      })
-      .catch((error) => console.warn("Live bus schedule could not be loaded; showing the built-in schedule.", error));
+    try {
+      const value = await fetchSetting(SITE_SETTING_KEYS.busScheduleData);
+      const schedule = value ? JSON.parse(value) : DEFAULT_BUS_SCHEDULE;
+      if (!isValidBusSchedule(schedule)) throw new Error("Saved bus schedule has an invalid format.");
+      lastBusSchedule = schedule; renderBus(schedule);
+      try { localStorage.setItem(BUS_CACHE_KEY, JSON.stringify(schedule)); } catch {}
+      stamp(STORAGE_KEYS.busScheduleCacheAt);
+      setState("dashboardBusState", navigator.onLine ? "" : "Offline · saved data");
+    } catch (error) {
+      console.warn("Live bus schedule could not be loaded.", error);
+      if (cached) setState("dashboardBusState",
+        [navigator.onLine ? "Couldn't refresh" : "Offline · saved data", updatedLabel(cacheAt(STORAGE_KEYS.busScheduleCacheAt))].filter(Boolean).join(" · "),
+        () => void loadBus());
+      else { showUnavailable(busTarget, busDetail); setState("dashboardBusState", "Unavailable", () => void loadBus()); }
+    }
   }
 
   // Live laundry token: subscribe instead of one read, so the Home
@@ -208,7 +246,7 @@ if (dashboard) {
     if (!tokenTarget || !laundryDetail) return;
     const formattedToken = String(token).padStart(3, "0");
     tokenTarget.textContent = formattedToken;
-    let detail = `${saved ? "Saved · " : ""}Ready through token ${formattedToken}`;
+    let detail = `${saved ? "Last known · " : ""}Ready through token ${formattedToken}`;
     try {
       const myRaw = localStorage.getItem(STORAGE_KEYS.laundryToken);
       const myToken = myRaw !== null && myRaw !== "" ? Number(myRaw) : NaN;
@@ -220,7 +258,12 @@ if (dashboard) {
       }
     } catch {}
     laundryDetail.textContent = detail;
-    if (saved) return;
+    if (saved) {
+      setState("dashboardLaundryState", savedState(cacheAt(STORAGE_KEYS.laundryReadyTokenCacheAt), "Last known"));
+      return;
+    }
+    setState("dashboardLaundryState", navigator.onLine ? "" : "Offline · saved data");
+    stamp(STORAGE_KEYS.laundryReadyTokenCacheAt);
     try {
       localStorage.setItem(LAUNDRY_CACHE_KEY, String(token));
     } catch (error) {
@@ -230,6 +273,16 @@ if (dashboard) {
 
   function renderLaundryUnavailable() {
     showUnavailable(tokenTarget, laundryDetail);
+    setState("dashboardLaundryState", "Unavailable", () => void loadLaundry());
+  }
+  function laundryFailed(cachedToken) {
+    if (Number.isInteger(cachedToken) && cachedToken >= 0) {
+      renderLaundry(cachedToken, true);
+      setState("dashboardLaundryState",
+        [navigator.onLine ? "Couldn't refresh" : "Offline · saved data", "Last known",
+         updatedLabel(cacheAt(STORAGE_KEYS.laundryReadyTokenCacheAt))].filter(Boolean).join(" · "),
+        () => void loadLaundry());
+    } else renderLaundryUnavailable();
   }
 
   function loadLaundry() {
@@ -245,7 +298,7 @@ if (dashboard) {
       }
       if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
       if (!navigator.onLine) {
-        if (!Number.isInteger(cachedToken) || cachedToken < 0) renderLaundryUnavailable();
+        laundryFailed(cachedToken);
         resolve();
         return;
       }
@@ -256,8 +309,7 @@ if (dashboard) {
         resolve();
       };
       const timeout = window.setTimeout(() => {
-        if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
-        else renderLaundryUnavailable();
+        laundryFailed(cachedToken);
         finish();
       }, TIMEOUTS.homeLaundryWaitMs);
       const observer = new MutationObserver(() => {
@@ -270,8 +322,7 @@ if (dashboard) {
           return;
         }
         if (byId("rangeText")?.textContent.includes("temporarily unavailable")) {
-          if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
-          else renderLaundryUnavailable();
+          laundryFailed(cachedToken);
           observer.disconnect();
           window.clearTimeout(timeout);
           finish();
@@ -300,13 +351,11 @@ if (dashboard) {
           console.warn("Live laundry status could not be loaded.", error);
           observer.disconnect();
           window.clearTimeout(timeout);
-          if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
-          else renderLaundryUnavailable();
+          laundryFailed(cachedToken);
           finish();
         }).catch((error) => {
           console.warn("Live laundry status could not be loaded.", error);
-          if (Number.isInteger(cachedToken) && cachedToken >= 0) renderLaundry(cachedToken, true);
-          else renderLaundryUnavailable();
+          laundryFailed(cachedToken);
           finish();
         });
     });
@@ -332,7 +381,7 @@ if (dashboard) {
     byId("weatherIcon").textContent = icon;
     byId("weatherTemp").textContent = `${Math.round(data.temp)}°C`;
     byId("weatherDetail").textContent =
-      `${label} · feels ${Math.round(data.feels)}° · ${Math.round(data.humidity)}% · ${Math.round(data.wind)} km/h${saved ? " · saved" : ""}`;
+      `${label} · feels ${Math.round(data.feels)}° · ${Math.round(data.humidity)}% · ${Math.round(data.wind)} km/h`;
   }
   let weatherInFlight = null;
   function loadWeather() {
@@ -344,13 +393,19 @@ if (dashboard) {
     if (!byId("weatherIcon")) return;
     let cached = null;
     try { cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.weather) || "null"); } catch {}
-    if (cached?.data) renderWeather(cached.data, Date.now() - cached.at > WEATHER.cacheMs);
-    if (cached && Date.now() - cached.at < WEATHER.cacheMs) return;
+    if (cached?.data) {
+      renderWeather(cached.data, true);
+      setState("weatherState", savedState(cached.at));
+    }
+    if (cached && Date.now() - cached.at < WEATHER.cacheMs && navigator.onLine) {
+      setState("weatherState", updatedLabel(cached.at));
+      return;
+    }
     const url = `${WEATHER.apiUrl}?latitude=${WEATHER.latitude}&longitude=${WEATHER.longitude}`
       + `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m`
       + `&timezone=${encodeURIComponent(WEATHER.timezone)}`;
     try {
-      const response = await fetch(url);
+      const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUTS.homeRequestMs) });
       if (!response.ok) throw new Error(`Weather ${response.status}`);
       const current = (await response.json())?.current;
       const data = {
@@ -362,13 +417,19 @@ if (dashboard) {
         throw new Error("Weather data invalid");
       }
       renderWeather(data);
+      setState("weatherState", navigator.onLine ? "" : "Offline · saved data");
       try { localStorage.setItem(STORAGE_KEYS.weather, JSON.stringify({ at: Date.now(), data })); } catch {}
     } catch (error) {
       console.warn("Campus weather could not be loaded.", error);
-      if (!cached?.data) {
+      if (cached?.data) {
+        setState("weatherState",
+          [navigator.onLine ? "Couldn't refresh" : "Offline · saved data", updatedLabel(cached.at)].filter(Boolean).join(" · "),
+          () => void loadWeather());
+      } else {
         byId("weatherIcon").textContent = "◌";
-        byId("weatherTemp").textContent = "--°";
-        byId("weatherDetail").textContent = "Weather unavailable";
+        byId("weatherTemp").textContent = "Unavailable";
+        byId("weatherDetail").textContent = "";
+        setState("weatherState", "Unavailable", () => void loadWeather());
       }
     }
   }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "thedayboard-offline-v967";
+const CACHE_NAME = "thedayboard-offline-v968";
 const OFFLINE_URL = "/offline";
 // Core shell only: precaching every page/feature (~780KB) competed with the
 // first page load. Other pages/assets are runtime-cached on first visit
@@ -10,41 +10,43 @@ const OFFLINE_URL = "/offline";
 // matching entry here in the same commit.
 const PRECACHE_URLS = [
   "/",
+  "/mess-menu",
+  "/bus-timings",
   OFFLINE_URL,
-  "/styles/tokens.css?v=20261226-fix967",
-  "/styles/styles.css?v=20261226-fix967",
-  "/styles/material.css?v=20261226-fix967",
-  "/styles/home.css?v=20261226-fix967",
-  "/styles/nav-rail.css?v=20261226-fix967",
-  "/styles/offline-prompt.css?v=20261226-fix967",
-  "/assets/thedayboard-logo-square.svg?v=20261226-fix967",
-  "/assets/thedayboard-logo-light.svg?v=20261226-fix967",
-  "/scripts/offline-prompt.js?v=20261226-fix967",
-  "/scripts/nav.js?v=20261226-fix967",
+  "/styles/tokens.css?v=20261226-fix968",
+  "/styles/styles.css?v=20261226-fix968",
+  "/styles/material.css?v=20261226-fix968",
+  "/styles/home.css?v=20261226-fix968",
+  "/styles/nav-rail.css?v=20261226-fix968",
+  "/styles/offline-prompt.css?v=20261226-fix968",
+  "/assets/thedayboard-logo-square.svg?v=20261226-fix968",
+  "/assets/thedayboard-logo-light.svg?v=20261226-fix968",
+  "/scripts/offline-prompt.js?v=20261226-fix968",
+  "/scripts/nav.js?v=20261226-fix968",
   "/scripts/site-config.js",
-  "/scripts/site-chrome.js?v=20261226-fix967",
-  "/scripts/site-shell.js?v=20261226-fix967",
-  "/scripts/site-sections.js?v=20261226-fix967",
+  "/scripts/site-chrome.js?v=20261226-fix968",
+  "/scripts/site-shell.js?v=20261226-fix968",
+  "/scripts/site-sections.js?v=20261226-fix968",
   "/scripts/supabase.js",
   "/scripts/config.js",
-  "/scripts/home-dashboard.js?v=20261226-fix967",
-  "/scripts/section-visibility.js?v=20261226-fix967",
-  "/scripts/brand.js?v=20261226-fix967",
-  "/scripts/ui-polish.js?v=20261226-fix967",
-  "/scripts/traffic.js?v=20261226-fix967",
-  "/scripts/site-navigation.js?v=20261226-fix967",
-  "/scripts/profile-utils.js?v=20261226-fix967",
-  "/scripts/profile-utils.js?v=20261226-fix967",
-  "/scripts/animations.js?v=20261226-fix967",
-  "/scripts/site-customisation.js?v=20261226-fix967",
-  "/scripts/home-search.js?v=20261226-fix967",
-  "/scripts/username-gate.js?v=20261226-fix967",
+  "/scripts/home-dashboard.js?v=20261226-fix968",
+  "/scripts/section-visibility.js?v=20261226-fix968",
+  "/scripts/brand.js?v=20261226-fix968",
+  "/scripts/ui-polish.js?v=20261226-fix968",
+  "/scripts/traffic.js?v=20261226-fix968",
+  "/scripts/site-navigation.js?v=20261226-fix968",
+  "/scripts/profile-utils.js?v=20261226-fix968",
+  "/scripts/profile-utils.js?v=20261226-fix968",
+  "/scripts/animations.js?v=20261226-fix968",
+  "/scripts/site-customisation.js?v=20261226-fix968",
+  "/scripts/home-search.js?v=20261226-fix968",
+  "/scripts/username-gate.js?v=20261226-fix968",
   "/scripts/helpers.js",
   "/scripts/data.js",
-  "/scripts/data.js?v=20261226-fix967",
+  "/scripts/data.js?v=20261226-fix968",
   "/scripts/live-updates.js",
-  "/assets/wallpaper-doodle-light.svg?v=20261226-fix967",
-  "/assets/wallpaper-doodle-dark.svg?v=20261226-fix967",
+  "/assets/wallpaper-doodle-light.svg?v=20261226-fix968",
+  "/assets/wallpaper-doodle-dark.svg?v=20261226-fix968",
   "/manifest.webmanifest",
 ];
 
@@ -61,7 +63,7 @@ self.addEventListener("install", (event) => {
         // Core shell must be cached before taking over; otherwise keep
         // the old worker/cache instead of destroying the offline copy.
         const cached = new Set(results.filter((r) => r.status === "fulfilled").map((r) => r.value));
-        if (!cached.has("/") || !cached.has(OFFLINE_URL)) throw new Error("Core precache failed");
+        if (!cached.has("/") || !cached.has(OFFLINE_URL) || !cached.has("/mess-menu") || !cached.has("/bus-timings")) throw new Error("Core precache failed");
         await self.skipWaiting();
       }),
   );
