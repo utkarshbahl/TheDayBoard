@@ -2772,3 +2772,16 @@ html body main .course-note{
   html body .dayboard-quick-nav a{width:var(--size-44);min-width:var(--size-44);height:var(--size-44);margin-inline:auto}
   html body .dayboard-quick-nav a svg{display:block;margin:auto}
 }
+
+/* v961: nav underline tight under text; credits column aligned
+   right header+value with normal inset (corner-clearance made
+   it float); table radius/clip removed inside panel (panel
+   already clips) — it cut a black line into the right border. */
+@media(hover:hover) and (pointer:fine){
+  .nav-links a::after{bottom:calc(var(--size-6) * var(--spacing-scale))}}
+html body main .course-panel table{border-radius:0;overflow:visible}
+html body main .course-table th:last-child,
+html body main .course-table td:last-child{
+  text-align:right;padding-right:var(--space-4)}
+@media(min-width:701px){
+  html body main .course-table-wrap{overflow:clip}}
