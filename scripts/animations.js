@@ -178,7 +178,6 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
     if(/play|pause/i.test(label))b.classList.add("craft-icon-swap");
     if(/like|heart/i.test(label)){const r=b.getBoundingClientRect();for(let i=0;i<6;i++){const c=document.createElement("span");c.className="craft-particle";c.textContent="\u2665";c.style.left=r.left+r.width/2+"px";c.style.top=r.top+"px";c.style.setProperty("--craft-dx",(Math.random()*60-30)+"px");document.body.append(c);setTimeout(()=>c.remove(),700)}}
   },{passive:true});
-  if (!off) document.addEventListener("input",e=>{if(e.target.matches?.('input[type="search"]')){e.target.classList.add("craft-searching");clearTimeout(e.target._craftT);e.target._craftT=setTimeout(()=>e.target.classList.remove("craft-searching"),700)}},{passive:true});
   if (!off) document.addEventListener("invalid",e=>{e.target.classList?.add("craft-shake");setTimeout(()=>e.target.classList?.remove("craft-shake"),400)},true);
   document.querySelectorAll('input[type="search"],input[type="text"]').forEach(inp=>inp.addEventListener("keydown",e=>{if(e.key==="Escape"&&inp.value){inp.classList.add("craft-dissolve","craft-dissolving");setTimeout(()=>{inp.value="";inp.classList.remove("craft-dissolving");inp.dispatchEvent(new Event("input",{bubbles:true}))},off?0:180)}}));
 })();

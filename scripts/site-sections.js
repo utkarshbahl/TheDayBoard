@@ -20,7 +20,7 @@ export const SITE_SECTIONS = [
     navigation: { path: "/mess-menu", label: "Mess", iconPath: "M7 3v8M4 3v4a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 0-3 3-3 6 0 2 1 3 3 3v9", orderable: true },
   },
   {
-    id: "bus", publicSection: true, searchKind: "Service", homeCard: { title: "Bus Timings", description: "Every route, departures and Live Share." }, path: "/bus-timings", title: "Bus timings", about: "Bus timetable for every route, share the next buses in one tap, plus Live Share to see a bus moving in real time.", trackTraffic: true,
+    id: "bus", publicSection: true, searchKind: "Service", homeCard: { title: "Bus Timings", description: "Every route and next departures." }, path: "/bus-timings", title: "Bus timings", about: "Bus timetable for every route, with the next departures first.", trackTraffic: true,
     visibilityKey: "bus", visibilityControl: true,
     navigation: { path: "/bus-timings", label: "Bus", iconPath: "M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11H4zM4 10h16M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4", orderable: true },
   },
@@ -28,7 +28,7 @@ export const SITE_SECTIONS = [
     id: "curriculum", publicSection: true, searchKind: "Academics", path: "/curriculum", title: "Academics", about: "Course curriculum, credits and CGPA tools for your branch and semester.", trackTraffic: true,
     visibilityKey: "curriculum", visibilityControl: true,
     navigation: { path: "/curriculum", label: "Academics", iconPath: "M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h14", orderable: true },
-    homeCard: { title: "Academics", description: "Explore curriculum resources." },
+    homeCard: { title: "Academics", description: "Curriculum, SGPA and CGPA." },
   },
   {
     id: "dates", publicSection: true, searchKind: "Academics", path: "/dates", title: "Academic Dates", about: "Holidays, exams, registration and every important academic date in one calendar — download the year straight to your own calendar.", trackTraffic: true,
@@ -46,7 +46,7 @@ export const SITE_SECTIONS = [
     id: "clubs", publicSection: true, searchKind: "Community", path: "/clubs", title: "Campus clubs", about: "Every campus club and society, what they do and how to join.", trackTraffic: true,
     visibilityKey: "clubs", visibilityControl: true,
     navigation: { path: "/clubs", label: "Clubs", iconPath: "M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-3 3-5 6-5s6 2 6 5M16 4a4 4 0 0 1 0 7M22 21c0-3-2-4-4-5", orderable: true },
-    homeCard: { title: "Campus Clubs", description: "Find a community to join." },
+    homeCard: { title: "Campus Clubs", description: "Science, cultural and sports clubs." },
   },
   {
     id: "split", publicSection: true, searchKind: "Money", dockOrder: 3, path: "/split", title: "Split & Spend", about: "Split bills with friends, track spending and settle up manually. Make named split groups with friends by @username, add shared group expenses, and see group balances with a settle-all summary of who pays whom.", trackTraffic: true,
@@ -82,7 +82,7 @@ export const SITE_SECTIONS = [
     navigation: { path: "/about", label: "About", iconPath: "M12 11v6M12 7h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z", orderable: true },
   },
   {
-    id: "listen", publicSection: true, searchKind: "Music", dockOrder: 5, homeCard: { title: "Jam", description: "Listen together in synced rooms with lyrics." }, path: "/listen", title: "Jam", about: "Jam rooms — discover public live rooms or play music together synced, with a drag-to-reorder queue, song voting, Play next (one song jumps ahead of the votes, then voting picks up again), queue-again from recently played, one-tap play-again for everyone, a sleep timer that pauses the room, rooms started straight from a Messages chat with a one-tap Join Jam link, chat and karaoke lyrics.", trackTraffic: true,
+    id: "listen", publicSection: true, searchKind: "Music", dockOrder: 5, homeCard: { title: "Jam", description: "Listen together in synced rooms with lyrics." }, path: "/listen", title: "Jam", about: "Jam rooms — join with a code and listen together synced, with a drag-to-reorder queue, song voting, Play next (one song jumps ahead of the votes, then voting picks up again), queue-again from recently played, one-tap play-again for everyone, a sleep timer that pauses the room, rooms started straight from a Messages chat with a one-tap Join Jam link, chat and karaoke lyrics.", trackTraffic: true,
     visibilityKey: "listen", visibilityControl: true,
     verticalNavigation: { path: "/listen", label: "Jam", iconPath: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z", featureKey: "listen", activePaths: ["/listen"] },
   },
