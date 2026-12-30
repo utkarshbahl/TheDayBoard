@@ -436,8 +436,9 @@ export const CUSTOMISATION_GROUPS = [
   { id: "contrast", section: "Colour & surface", label: "Text contrast", hint: "How strong secondary text reads.", options: [
     { id: "soft", label: "Soft" }, { id: "default", label: "Default" },
     { id: "high", label: "High" } ] },
-  { id: "glow", section: "Colour & surface", label: "Glow", hint: "The soft halo around glass surfaces.", options: [
-    { id: "default", label: "Default" }, { id: "strong", label: "Strong" } ] },
+  { id: "glow", section: "Colour & surface", label: "Border glow", hint: "The soft halo and lit edge around glass surfaces.", options: [
+    { id: "off", label: "Off" }, { id: "default", label: "Default" },
+    { id: "strong", label: "Strong" } ] },
   { id: "wallpaperdim", section: "Colour & surface", label: "Wallpaper dim", hint: "Calms the wallpaper behind everything.", options: [
     { id: "none", label: "None" }, { id: "soft", label: "Soft" },
     { id: "strong", label: "Strong" } ] },
