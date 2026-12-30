@@ -5,6 +5,7 @@ Disallow: /staff
 Disallow: /offline
 Disallow: /profile
 Disallow: /messages
+Disallow: /split
 Disallow: /api/
 
 Sitemap: https://www.thedayboard.me/sitemap.xml

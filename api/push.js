@@ -2,7 +2,7 @@ const webpush = require("web-push");
 
 // Central push config (server side; client mirror is PUSH in
 // scripts/config.js). One global opt-in per device covers laundry
-// readiness, direct messages and admin broadcasts, gated by the
+// readiness and admin broadcasts, gated by the
 // push_notifications_enabled site setting (Admin > Settings > Push).
 // Admin list/reset of subscriptions live in Supabase RPCs
 // (admin_list/reset_push_subscriptions) so they work on any host;
@@ -23,13 +23,10 @@ const PUSH = {
   // instead of silently notifying only the first page.
   pageSize: 1000,
   sendConcurrency: 50,
-  // A message push is only sent for a just-sent message. The client
-  // calls immediately after sending; anything older is a replay.
-  messageFreshMs: 10 * 60 * 1000,
   // Delivery windows: a laundry/message alert delivered days later
   // (web-push default TTL is 4 weeks) is worse than none.
-  ttlSeconds: { laundry: 12 * 60 * 60, message: 24 * 60 * 60, announcement: 24 * 60 * 60 },
-  urgency: { laundry: "high", message: "high", announcement: "normal" },
+  ttlSeconds: { laundry: 12 * 60 * 60, announcement: 24 * 60 * 60 },
+  urgency: { laundry: "high", announcement: "normal" },
   endpointHosts: [
     "fcm.googleapis.com",
     "push.apple.com",
@@ -37,7 +34,7 @@ const PUSH = {
   ],
   // Mirrors RATE_LIMITS.routes in scripts/config.js (this file is
   // CommonJS and cannot import it): per-client per-minute limits.
-  rateLimits: { status: 120, subscribe: 30, message: 60, laundry: 30, broadcast: 10 },
+  rateLimits: { status: 120, subscribe: 30, laundry: 30, broadcast: 10 },
   endpointHostSuffixes: [
     ".push.apple.com",
     ".push.services.mozilla.com",
@@ -344,51 +341,6 @@ module.exports = async function push(req, res) {
 
     if (!(await enabled())) return respond(res, 200, { ok: true, sent: 0, disabled: true });
     if (!pushConfigured()) return respond(res, 503, { error: "Push notifications are not configured on the server." });
-    if (action === "message") {
-      if (tooMany(req, res, action, PUSH.rateLimits.message)) return;
-      if (!user?.id) return respond(res, 401, { error: "Sign in to receive message notifications." });
-      const messageId = Number(body.messageId);
-      if (!Number.isSafeInteger(messageId) || messageId < 1) return respond(res, 400, { error: "A valid message is required." });
-      const messages = await db(`direct_messages?id=eq.${messageId}&sender_id=eq.${user.id}&select=id,conversation_id,sender_id,body,deleted_at,created_at`);
-      if (!messages?.length) return respond(res, 404, { error: "Message not found." });
-      const message = messages[0];
-      if (message.deleted_at) return respond(res, 200, { ok: true, sent: 0, deleted: true });
-      if (Date.now() - Date.parse(message.created_at) > PUSH.messageFreshMs) {
-        return respond(res, 200, { ok: true, sent: 0, stale: true });
-      }
-      const profiles = await db(`user_profiles?id=eq.${user.id}&select=display_name,username,email`);
-      const sender = profiles?.[0];
-      const senderName = String(sender?.display_name || sender?.username || sender?.email?.split("@")[0] || "Someone").slice(0, 60);
-      const conversations = await db(`direct_conversations?id=eq.${message.conversation_id}&select=id,user_one,user_two,kind`);
-      const conversation = conversations?.[0];
-      if (conversation?.kind === "group") return respond(res, 403, { error: "You cannot notify this conversation." });
-      let recipients = [];
-      if (!conversation || ![conversation.user_one, conversation.user_two].includes(user.id)) return respond(res, 403, { error: "You cannot notify this conversation." });
-      recipients = [conversation.user_one === user.id ? conversation.user_two : conversation.user_one];
-      const prefs = await db(`direct_conversation_preferences?conversation_id=eq.${conversation.id}&select=user_id,is_muted,is_archived`);
-      const silenced = new Set((prefs || []).filter((pref) => pref.is_muted || pref.is_archived).map((pref) => pref.user_id));
-      recipients = recipients.filter((recipient) => !silenced.has(recipient));
-      if (!recipients.length) return respond(res, 200, { ok: true, sent: 0, muted: true });
-      // One-time claim: replaying this action must not re-push.
-      const claimed = await db(`direct_messages?id=eq.${message.id}&push_claimed_at=is.null`, {
-        method: "PATCH",
-        headers: { Prefer: "return=representation" },
-        body: JSON.stringify({ push_claimed_at: new Date().toISOString() }),
-      });
-      if (!claimed?.length) return respond(res, 200, { ok: true, sent: 0, duplicate: true });
-      const rows = await subscriptionsForUsers(recipients);
-      const delivered = await sendToRows(rows, {
-        title: senderName,
-        body: String(message.body && message.body !== "Message deleted"
-          ? message.body
-          : "You have a new message.").slice(0, PUSH.maxBodyLength),
-        url: `/people?c=${encodeURIComponent(conversation.id)}`,
-        tag: `message-${message.id}`,
-        type: "message",
-      });
-      return respond(res, 200, { ok: true, sent: delivered.length });
-    }
-
     if (action === "laundry") {
       if (tooMany(req, res, action, PUSH.rateLimits.laundry)) return;
       if (!user?.id) return respond(res, 401, { error: "Sign in to send laundry notifications." });

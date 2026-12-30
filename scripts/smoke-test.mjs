@@ -121,6 +121,12 @@ check("monitoring migration exists",
     && !["scripts/messages.js","scripts/listen.js","scripts/admin-console.js","scripts/coding-leaderboard.js"]
       .map(read).join("\n").includes('behavior: "smooth"'));
   check("coding problems removed", !read("coding-leaderboard.html").includes("toggleCodingProblems"));
+  check("split/messages/dashboard pin removed completely",
+    !read("scripts/site-sections.js").includes('id: "split"')
+    && !read("scripts/site-sections.js").includes('id: "messages"')
+    && !read("scripts/config.js").includes("MESSAGES")
+    && !read("index.html").includes("dashboard-pin")
+    && read("split.html").includes("/404") && read("messages.html").includes("/404"));
 }
 
 // 7. Asset version consistency: one fixNNN across pages + SW cache.

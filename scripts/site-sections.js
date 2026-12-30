@@ -49,21 +49,15 @@ export const SITE_SECTIONS = [
     homeCard: { title: "Campus Clubs", description: "Science, cultural and sports clubs." },
   },
   {
-    id: "split", publicSection: true, searchKind: "Money", dockOrder: 3, path: "/split", title: "Split & Spend", about: "Split bills with friends, track spending and settle up manually. Make named split groups with friends by @username, add shared group expenses, and see group balances with a settle-all summary of who pays whom.", trackTraffic: true,
-    visibilityKey: "split", visibilityControl: true,
-    verticalNavigation: { path: "/split", label: "Split", iconPath: "M12 3v18M7 7.5c0-1.7 2.2-3 5-3s5 1.3 5 3-2 2.6-5 3.2-5 1.5-5 3.3 2.2 3 5 3 5-1.3 5-3", featureKey: "split", activePaths: ["/split"] },
-    homeCard: { title: "Split & Spend", description: "Track spending, split bills, settle up manually." },
-  },
-  {
     id: "lost-found", publicSection: true, searchKind: "Community", path: "/lost-found", title: "Lost & Found", about: "Report something lost or found, share a listing link, watch a listing for updates, and help it get back to its owner.", trackTraffic: true,
     visibilityKey: "lost-found", visibilityControl: true,
     navigation: { path: "/lost-found", label: "Lost & Found", iconPath: "M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M20 20l-4-4", orderable: true },
     homeCard: { title: "Lost & Found", description: "Report and find lost items on campus." },
   },
   {
-    id: "people", publicSection: true, searchKind: "Messages", dockOrder: 2, homeCard: { title: "People & Messages", description: "Find people, message privately and call." }, path: "/people", title: "People & Messages", about: "Find people by name or @username, message privately, search inside a chat, star messages to find them again, forward a message to another chat, keep unsent drafts per chat on your device, start a Jam room from any chat and join it in one tap from the message, and voice/video call with live captions.", trackTraffic: true,
-    visibilityKey: "people-messages", visibilityControl: true,
-    quickNavigation: { path: "/people", label: "People", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", featureKey: "people-messages", activePaths: ["/people", "/messages"] },
+    id: "people", publicSection: true, searchKind: "Community", dockOrder: 2, homeCard: { title: "People", description: "Find people, message privately and call." }, path: "/people", title: "People", about: "Find people by name or @username.", trackTraffic: true,
+    visibilityKey: "people", visibilityControl: true,
+    quickNavigation: { path: "/people", label: "People", iconPath: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 0 1 0 8m4 5v-2a4 4 0 0 0-3-3.87M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", featureKey: "people", activePaths: ["/people"] },
   },
   {
     id: "coding-leaderboard", publicSection: true, searchKind: "Community", dockOrder: 4, path: "/coding-leaderboard", title: "Coding leaderboard", about: "Connect your coding profiles and compare progress on the campus leaderboard, with ratings and solved counts fetched live when you open it or tap Refresh, and compare two @usernames side by side.", trackTraffic: true,
@@ -82,7 +76,7 @@ export const SITE_SECTIONS = [
     navigation: { path: "/about", label: "About", iconPath: "M12 11v6M12 7h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z", orderable: true },
   },
   {
-    id: "listen", publicSection: true, searchKind: "Music", dockOrder: 5, homeCard: { title: "Jam", description: "Listen together in synced rooms with lyrics." }, path: "/listen", title: "Jam", about: "Jam rooms — join with a code and listen together synced, with a drag-to-reorder queue, song voting, Play next (one song jumps ahead of the votes, then voting picks up again), queue-again from recently played, one-tap play-again for everyone, a sleep timer that pauses the room, rooms started straight from a Messages chat with a one-tap Join Jam link, chat and karaoke lyrics.", trackTraffic: true,
+    id: "listen", publicSection: true, searchKind: "Music", dockOrder: 5, homeCard: { title: "Jam", description: "Listen together in synced rooms with lyrics." }, path: "/listen", title: "Jam", about: "Jam rooms — join with a code and listen together synced, with a drag-to-reorder queue, song voting, Play next (one song jumps ahead of the votes, then voting picks up again), queue-again from recently played, one-tap play-again for everyone, a sleep timer that pauses the room, chat and karaoke lyrics.", trackTraffic: true,
     visibilityKey: "listen", visibilityControl: true,
     verticalNavigation: { path: "/listen", label: "Jam", iconPath: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z", featureKey: "listen", activePaths: ["/listen"] },
   },
@@ -91,7 +85,6 @@ export const SITE_SECTIONS = [
     quickNavigation: { path: "/profile", label: "Profile", iconPath: "M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
     adminShortcut: { path: "/profile", label: "My Profile" },
   },
-  { id: "messages", path: "/messages", title: "Private messages", trackTraffic: false, visibilityKey: "people-messages" },
   { id: "retired-study", path: "/study", title: "Retired page (historical visits)", trackTraffic: false },
   { id: "auth", title: "Sign-in requirement", visibilityKey: "auth", visibilityControl: true },
 ];

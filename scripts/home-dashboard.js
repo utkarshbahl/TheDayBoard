@@ -18,24 +18,6 @@ if (dashboard) {
   const busTarget = byId("dashboardBus");
   const busDetail = byId("dashboardBusDetail");
   const dashboardStatus = byId("dashboardStatus");
-  // Pin cards to top, saved on device; real buttons (touch/mouse/keyboard).
-  const pinned = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.pinnedCards) || "[]"); } catch { return []; } };
-  function applyPins() {
-    const list = pinned();
-    document.querySelectorAll(".dashboard-card[data-feature]").forEach((card) => {
-      const i = list.indexOf(card.dataset.feature);
-      card.style.order = i === -1 ? "" : String(i - list.length);
-      const btn = card.querySelector("[data-pin]");
-      if (btn) { btn.setAttribute("aria-pressed", String(i !== -1)); btn.textContent = i === -1 ? "Pin" : "Pinned"; }
-    });
-  }
-  document.querySelectorAll("[data-pin]").forEach((btn) => btn.addEventListener("click", () => {
-    const list = pinned(); const f = btn.dataset.pin;
-    const next = list.includes(f) ? list.filter((x) => x !== f) : [...list, f];
-    try { localStorage.setItem(STORAGE_KEYS.pinnedCards, JSON.stringify(next)); } catch {}
-    applyPins();
-  }));
-  applyPins();
 
   // Loading/offline states: saved data instantly + Updated label,
   // background refresh (8s timeout), failure keeps old data + Retry.

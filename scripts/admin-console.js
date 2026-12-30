@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix969";
-import { sendPushEvent } from "./push-notifications.js?v=20261226-fix969";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix969";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261226-fix970";
+import { sendPushEvent } from "./push-notifications.js?v=20261226-fix970";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix970";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261226-fix969";
+} from "./site-sections.js?v=20261226-fix970";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261226-fix969";
-import "./brand.js?v=20261226-fix969";
-import "./ui-polish.js?v=20261226-fix969";
-import "./traffic.js?v=20261226-fix969";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, MESSAGES, CALLS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix969";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix969";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix969";
+} from "./profile-utils.js?v=20261226-fix970";
+import "./brand.js?v=20261226-fix970";
+import "./ui-polish.js?v=20261226-fix970";
+import "./traffic.js?v=20261226-fix970";
+import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261226-fix970";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix970";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261226-fix970";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -266,10 +266,6 @@ const ADMIN_SECTION_LOADERS = {
   users: () => loadUsers(true),
   roles: () => loadUsers(true),
   logs: () => loadAccessLogs(true),
-  messages: () => loadPrivateMessagesAdmin(),
-  calls: () => loadPrivateMessagesAdmin(),
-  "message-list": () => loadPrivateMessagesAdmin(),
-  "message-rules": () => loadSettings(),
   jam: () => loadJamAdmin(true),
   "jam-controls": () => loadJamAdmin(true),
   "jam-stats": () => loadJamAdmin(true),
@@ -278,7 +274,6 @@ const ADMIN_SECTION_LOADERS = {
   mess: () => loadMessSettings(),
   bus: () => loadBusSettings(),
   "lost-found": () => loadLostFoundAdmin(),
-  split: () => loadSplitAdmin(),
   curriculum: () => loadCurriculumAdmin(),
   dates: () => loadAcademicDatesAdmin(),
   visibility: () => { void loadVisibility(byId("sectionVisibilityPanel")); },
@@ -295,8 +290,7 @@ const ADMIN_SECTION_LOADERS = {
 // Shared status/action rows follow the admin into whichever split
 // section they are using, so feedback is never hidden in another panel.
 const ADMIN_SHARED_ROWS = [
-  { elementId: "privateMessagesAdminMessage", sections: ["messages", "calls", "message-list"] },
-  { elementId: "settingsAdminActions", sections: ["identity", "profile-rules", "message-rules", "announcement", "push"] },
+  { elementId: "settingsAdminActions", sections: ["identity", "profile-rules", "announcement", "push"] },
 ];
 
 function setSection(section) {
@@ -388,26 +382,6 @@ function splitMixedAdminPanels() {
     retitlePanel(jam, "JAM", "Jam rooms", "Every active room and everyone in it, live. Close a room to end it for all listeners.");
   }
   // Messages: Controls / Calls & Stats / List.
-  const messages = byId("privateMessagesAdminPanel");
-  if (messages) {
-    const calls = makeSplitPanel(messages, "callAdminPanel", "MESSAGES", "Calls & stats", "Voice/video call switches and call usage.");
-    const callControls = document.createElement("div");
-    callControls.className = "private-messages-admin-controls";
-    ["messageCallsToggle", "groupCallsToggle", "callScreenShareToggle", "callRingtoneToggle", "callLogToggle", "callTurnToggle", "callCaptionsToggle"]
-      .forEach((id) => { const button = byId(id); if (button) callControls.append(button); });
-    calls.append(callControls);
-    const callStats = byId("messageCallStats");
-    if (callStats) calls.append(callStats);
-    const listPanel = makeSplitPanel(messages, "messageListAdminPanel", "MESSAGES", "Message list", "Recent private messages. Remove messages that break the rules.");
-    const lifetimeBlock = byId("messageLifetimeStats");
-    if (lifetimeBlock) listPanel.append(lifetimeBlock);
-    const listBlock = byId("privateMessagesAdminList");
-    if (listBlock) listPanel.append(listBlock);
-    const loadMore = byId("privateMessagesLoadMore");
-    if (loadMore) listPanel.append(loadMore);
-    retitlePanel(messages, "MESSAGES", "Message controls", "Master switch for direct messages.");
-  }
-  // Page Access vs Page Notices vs Feature Toggles.
   const visibility = byId("sectionVisibilityPanel");
   if (visibility) {
     const notices = makeSplitPanel(visibility, "noticesAdminPanel", "WEBSITE", "Page notices", "Short banner on individual pages. Leave blank to hide.");
@@ -425,7 +399,6 @@ function splitMixedAdminPanels() {
     const targets = [
       null,
       ["profileRulesAdminPanel", "WEBSITE", "Profile rules", "How students create and customise their profile."],
-      ["messageRulesAdminPanel", "MESSAGES", "Message rules", "Chat history, editing, attachments and message tools. The master private-messages switch is in Message Controls."],
       ["announcementAdminPanel", "WEBSITE", "Announcement", "Dismissible banner at the top of public pages."],
       ["pushAdminPanel", "WEBSITE", "Push notifications", "Web push switch, broadcast, and opted-in devices. Each person must opt in on their device."],
       ["healthAdminPanel", "WEBSITE", "System health", "Database, RPC and storage diagnostics, plus local cache clearing."],
@@ -451,14 +424,10 @@ function splitMixedAdminPanels() {
 }
 
 // --- Feature toggles (rendered inside Pages & Notices) ----------------
-// Split & Spend / Home Page toggles stored in site_settings and
+// Home Page toggles stored in site_settings and
 // enforced by the client pages. Page public/hidden lives in the
 // visibility list in the same panel.
 const FEATURE_PANELS = [
-  { id: "split", label: "Split & Spend", blurb: "Expense tracking and bill splitting.", toggles: [
-    ["split_enabled", "Split & Spend enabled", "Turn the whole feature off for everyone."],
-    ["split_shared_enabled", "Shared expenses", "Expenses split with @username friends appear on their accounts."],
-  ]},
   { id: "home", label: "Home Page", blurb: "Home dashboard and first-visit experience.", toggles: [
     ["home_dashboard_enabled", "Campus dashboard", "Show the live meal / bus / laundry dashboard on Home."],
   ]},
@@ -492,32 +461,6 @@ function createFeaturePanels() {
       const stats = document.createElement("div");
       stats.id = "codingCompareStats";
       panel.append(stats);
-    }
-    if (config.id === "split") {
-      const danger = document.createElement("div");
-      danger.className = "settings-toggle-card split-reset-card";
-      danger.innerHTML = `<div><strong>Reset all splits &amp; spends</strong>
-        <small>Permanently deletes every expense, shared split and settlement for all users. This cannot be undone.</small></div>
-        <button type="button" class="admin-danger-btn" id="splitResetAll">Reset everyone</button>`;
-      panel.append(danger);
-      danger.querySelector("#splitResetAll").addEventListener("click", async (event) => {
-        const message = byId("featureMessage-split");
-        if (!confirm("Delete ALL Split & Spend data for every user? This cannot be undone.")) return;
-        if (!confirm("Are you absolutely sure? Every expense and balance will be wiped.")) return;
-        event.target.disabled = true;
-        message.textContent = "Resetting…";
-        const results = await Promise.all([
-          supabase.from(TABLES.splitSharedExpenses).delete().not("id", "is", null),
-          supabase.from(TABLES.splitSharedSettlements).delete().not("id", "is", null),
-          supabase.from(TABLES.splitExpenses).delete().not("owner", "is", null),
-        ]);
-        event.target.disabled = false;
-        await saveSiteSettingsPairs([{ key: SITE_SETTING_KEYS.splitResetAt, value: new Date().toISOString() }]);
-        const failed = results.find((result) => result.error);
-        message.textContent = failed
-          ? `Reset failed: ${failed.error.message} (run supabase-migration-split-admin-reset.sql if you have not yet).`
-          : "All Split & Spend data has been reset for everyone.";
-      });
     }
     const visibilityHost = byId("sectionVisibilityPanel");
     (visibilityHost || byId("analyticsPanel")).append(panel);
@@ -1895,8 +1838,6 @@ function createJamPanel() {
     <p class="listen-status" id="jamSleepTimerStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamQueuePlayNextSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamQueuePlayNextSetting">Play next</button><span><strong>Jam queue Play next</strong><small>Any member can tap Play next on a queued song so it plays after the current one, ahead of queue votes for that one song; voting picks up again after it. Off hides Play next and a set song no longer jumps ahead.</small></span></label>
     <p class="listen-status" id="jamQueuePlayNextStatus" role="status"></p>
-    <label class="settings-toggle-card"><input id="jamInChatSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamInChatSetting">${MESSAGES.jamInChat.labels.adminToggle}</button><span><strong>${MESSAGES.jamInChat.labels.adminTitle}</strong><small>${MESSAGES.jamInChat.labels.adminDetail}</small></span></label>
-    <p class="listen-status" id="jamInChatStatus" role="status"></p>
     <div class="admin-data-actions">
       <button type="button" id="refreshJamAdmin">Refresh</button>
     </div>
@@ -1932,7 +1873,6 @@ function createJamPanel() {
     ["jamReplaySetting", "jamReplayStatus", SITE_SETTING_KEYS.jamReplayEnabled, "Play again"],
     ["jamSleepTimerSetting", "jamSleepTimerStatus", SITE_SETTING_KEYS.jamSleepTimerEnabled, "Sleep timer"],
     ["jamQueuePlayNextSetting", "jamQueuePlayNextStatus", SITE_SETTING_KEYS.jamQueuePlayNextEnabled, "Play next"],
-    ["jamInChatSetting", "jamInChatStatus", SITE_SETTING_KEYS.jamInChatEnabled, MESSAGES.jamInChat.labels.adminToggle],
   ]) {
     byId(id).addEventListener("change", async (event) => {
       const status = byId(statusId);
@@ -1965,7 +1905,7 @@ async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");
   const summary = byId("jamStatsSummary");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
-  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, lyricsResult, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, playNextResult, playNextStats, jamInChatResult, jamInChatStats] = await Promise.all([
+  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, lyricsResult, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, playNextResult, playNextStats] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminJamRooms).range(from, to)),
     supabase.rpc(RPCS.adminJamStats),
     supabase.from(TABLES.siteSettings).select("value")
@@ -1992,16 +1932,12 @@ async function loadJamAdmin(refresh = false) {
     supabase.from(TABLES.siteSettings).select("value")
       .eq("key", SITE_SETTING_KEYS.jamQueuePlayNextEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminJamQueuePlayNextStats),
-    supabase.from(TABLES.siteSettings).select("value")
-      .eq("key", SITE_SETTING_KEYS.jamInChatEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminJamInChatStats),
   ]);
   for (const [id, result] of [["jamLyricsSetting", lyricsResult],
     ["jamQueueVotingSetting", queueVotingResult], ["jamQueueDragSetting", queueDragResult],
     ["jamQueueAgainSetting", queueAgainResult], ["jamReplaySetting", replayResult],
     ["jamSleepTimerSetting", sleepTimerResult],
-    ["jamQueuePlayNextSetting", playNextResult],
-    ["jamInChatSetting", jamInChatResult]]) {
+    ["jamQueuePlayNextSetting", playNextResult]]) {
     const toggle = byId(id);
     if (toggle && !result.error) toggle.checked = result.data?.value !== "false";
   }
@@ -2057,8 +1993,6 @@ async function loadJamAdmin(refresh = false) {
       ["Play next today", playNextStats.data?.playNextToday ?? 0],
       ["Play next set now", playNextStats.data?.playNextNow ?? 0],
       ["Rooms with Play next", playNextStats.data?.roomsWithPlayNextNow ?? 0],
-      ...MESSAGES.jamInChat.adminStats.map(([key, label]) =>
-        [label, jamInChatStats.data?.[key] ?? 0]),
     ])}
     <h3 class="admin-subheading">Top tracks</h3>
     <div class="admin-chip-row">${(stats.top_tracks ?? []).map((row) =>
@@ -2110,115 +2044,6 @@ async function loadJamAdmin(refresh = false) {
       void loadJamAdmin(true);
     }));
   list.dataset.loaded = "true";
-}
-
-// --- Split & Spend share control ---
-
-function createSplitPanel() {
-  if (byId("splitAdminPanel")) return byId("splitAdminPanel");
-  const panel = document.createElement("section");
-  panel.id = "splitAdminPanel";
-  panel.className = "split-admin is-admin-section-hidden";
-  panel.innerHTML = `
-    <div class="admin-panel-heading">
-      <p class="section-kicker">SPLIT &amp; SPEND</p>
-      <h2>Split &amp; Spend control</h2>
-      <p>Share/copy button for the settle-up summary, the settle nudge in the Balances list, and named split groups with group balances. Whole-feature and shared-expense switches stay in Feature Toggles.</p>
-    </div>
-    <label class="settings-toggle-card"><input id="splitShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="splitShareSetting">${SPLIT_SHARE.adminToggleLabel}</button><span><strong>${SPLIT_SHARE.adminToggleTitle}</strong><small>${SPLIT_SHARE.adminToggleDetail}</small></span></label>
-    <p class="listen-status" id="splitShareStatus" role="status"></p>
-    <div id="splitShareStats"></div>
-    <label class="settings-toggle-card"><input id="splitNudgeSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="splitNudgeSetting">${SPLIT_NUDGE.adminToggleLabel}</button><span><strong>${SPLIT_NUDGE.adminToggleTitle}</strong><small>${SPLIT_NUDGE.adminToggleDetail}</small></span></label>
-    <p class="listen-status" id="splitNudgeStatus" role="status"></p>
-    <div id="splitNudgeStats"></div>
-    <label class="settings-toggle-card"><input id="splitGroupsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="splitGroupsSetting">${SPLIT_GROUPS.labels.adminToggle}</button><span><strong>${SPLIT_GROUPS.labels.adminTitle}</strong><small>${SPLIT_GROUPS.labels.adminDetail}</small></span></label>
-    <p class="listen-status" id="splitGroupsStatus" role="status"></p>
-    <div id="splitGroupsStats"></div>
-  `;
-  byId("analyticsPanel").append(panel);
-  bindToggleButtons(panel);
-  byId("splitShareSetting").addEventListener("change", async (event) => {
-    const status = byId("splitShareStatus");
-    const error = await saveSiteSettingsPairs([
-      { key: SITE_SETTING_KEYS.splitShareEnabled, value: String(event.target.checked) }]);
-    if (status) status.textContent = error
-      ? SPLIT_SHARE.adminSaveFailed
-      : event.target.checked
-        ? SPLIT_SHARE.adminOn
-        : SPLIT_SHARE.adminOff;
-    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
-  });
-  byId("splitNudgeSetting").addEventListener("change", async (event) => {
-    const status = byId("splitNudgeStatus");
-    const error = await saveSiteSettingsPairs([
-      { key: SITE_SETTING_KEYS.splitNudgeEnabled, value: String(event.target.checked) }]);
-    if (status) status.textContent = error
-      ? SPLIT_NUDGE.adminSaveFailed
-      : event.target.checked
-        ? SPLIT_NUDGE.adminOn
-        : SPLIT_NUDGE.adminOff;
-    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
-  });
-  byId("splitGroupsSetting").addEventListener("change", async (event) => {
-    const status = byId("splitGroupsStatus");
-    const error = await saveSiteSettingsPairs([
-      { key: SITE_SETTING_KEYS.splitGroupsEnabled, value: String(event.target.checked) }]);
-    if (status) status.textContent = error
-      ? SPLIT_GROUPS.labels.adminSaveFailed
-      : event.target.checked
-        ? SPLIT_GROUPS.labels.adminOn
-        : SPLIT_GROUPS.labels.adminOff;
-    if (error) { event.target.checked = !event.target.checked; syncToggleButtons(panel); }
-  });
-  return panel;
-}
-
-async function loadSplitAdmin() {
-  const [shareSetting, shareStats, nudgeSetting, nudgeStats,
-    groupsSetting, groupsStats] = await Promise.all([
-    supabase.from(TABLES.siteSettings).select("value")
-      .eq("key", SITE_SETTING_KEYS.splitShareEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminSplitShareStats),
-    supabase.from(TABLES.siteSettings).select("value")
-      .eq("key", SITE_SETTING_KEYS.splitNudgeEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminSplitNudgeStats),
-    supabase.from(TABLES.siteSettings).select("value")
-      .eq("key", SITE_SETTING_KEYS.splitGroupsEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminSplitGroupStats),
-  ]);
-  const shareToggle = byId("splitShareSetting");
-  if (shareToggle && !shareSetting.error) {
-    shareToggle.checked = shareSetting.data?.value !== "false";
-    syncToggleButtons(byId("splitAdminPanel"));
-  }
-  const shareStatsBox = byId("splitShareStats");
-  if (shareStatsBox) {
-    shareStatsBox.innerHTML = statCards(
-      SPLIT_SHARE.adminStats.map(
-        ([key, label]) => [label, shareStats.data?.[key] ?? 0]));
-  }
-  const nudgeToggle = byId("splitNudgeSetting");
-  if (nudgeToggle && !nudgeSetting.error) {
-    nudgeToggle.checked = nudgeSetting.data?.value !== "false";
-    syncToggleButtons(byId("splitAdminPanel"));
-  }
-  const nudgeStatsBox = byId("splitNudgeStats");
-  if (nudgeStatsBox) {
-    nudgeStatsBox.innerHTML = statCards(
-      SPLIT_NUDGE.adminStats.map(
-        ([key, label]) => [label, nudgeStats.data?.[key] ?? 0]));
-  }
-  const groupsToggle = byId("splitGroupsSetting");
-  if (groupsToggle && !groupsSetting.error) {
-    groupsToggle.checked = groupsSetting.data?.value !== "false";
-    syncToggleButtons(byId("splitAdminPanel"));
-  }
-  const groupsStatsBox = byId("splitGroupsStats");
-  if (groupsStatsBox) {
-    groupsStatsBox.innerHTML = statCards(
-      SPLIT_GROUPS.adminStats.map(
-        ([key, label]) => [label, groupsStats.data?.[key] ?? 0]));
-  }
 }
 
 // --- Laundry Live Control ---
@@ -2772,188 +2597,6 @@ async function saveBusSettings(event) {
   message.textContent = "Bus timings saved.";
 }
 
-function createPrivateMessagesAdminPanel() {
-  if (byId("privateMessagesAdminPanel")) return;
-  const panel = document.createElement("section");
-  panel.id = "privateMessagesAdminPanel";
-  panel.className = "private-messages-admin is-admin-section-hidden";
-  panel.innerHTML = `<div class="admin-panel-heading"><p class="section-kicker">PRIVATE MESSAGES</p><h2>Message controls</h2><p>Enable or disable direct messages, review recent messages, and remove messages that break the rules.</p></div><div class="private-messages-admin-controls"><div><strong id="privateMessagesState">Loading…</strong><small>Changes apply immediately.</small></div><button type="button" class="admin-secondary-btn" id="privateMessagesToggle">Loading…</button><button type="button" class="admin-danger-btn" id="privateMessagesClear">Clear all messages</button><button type="button" class="admin-secondary-btn" id="privateMessagesRefresh">Refresh</button><button type="button" class="admin-secondary-btn" id="messageCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callScreenShareToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callRingtoneToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callLogToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callTurnToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="groupCallsToggle">Loading…</button><button type="button" class="admin-secondary-btn" id="callCaptionsToggle">Loading…</button></div><div id="messageCallStats"></div><div id="messageLifetimeStats"></div><p id="privateMessagesAdminMessage" class="settings-admin-message" role="status"></p><div class="private-messages-admin-list" id="privateMessagesAdminList"></div><button type="button" class="admin-secondary-btn" id="privateMessagesLoadMore" hidden></button>`;
-  byId("analyticsPanel").append(panel);
-  byId("privateMessagesToggle").addEventListener("click", togglePrivateMessages);
-  byId("privateMessagesClear").addEventListener("click", clearPrivateMessages);
-  byId("privateMessagesRefresh").addEventListener("click", () => void loadPrivateMessagesAdmin());
-  byId("messageCallsToggle").addEventListener("click", toggleMessageCalls);
-  byId("callScreenShareToggle").addEventListener("click", () => void toggleCallFeature("callScreenShareToggle", SITE_SETTING_KEYS.privateMessageCallScreenShareEnabled, "Call screen sharing"));
-  byId("callRingtoneToggle").addEventListener("click", () => void toggleCallFeature("callRingtoneToggle", SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled, "Incoming call ringtone"));
-  byId("callLogToggle").addEventListener("click", () => void toggleCallFeature("callLogToggle", SITE_SETTING_KEYS.privateMessageCallLogEnabled, "Call log in chat"));
-  byId("callTurnToggle").addEventListener("click", () => void toggleCallFeature("callTurnToggle", SITE_SETTING_KEYS.privateMessageCallTurnEnabled, "Free TURN relay for calls"));
-  byId("groupCallsToggle").addEventListener("click", () => void toggleCallFeature("groupCallsToggle", SITE_SETTING_KEYS.privateMessageGroupCallsEnabled, "Group calls"));
-  byId("callCaptionsToggle").addEventListener("click", () => void toggleCallFeature("callCaptionsToggle", SITE_SETTING_KEYS.privateMessageCallCaptionsEnabled, "Call captions"));
-  const loadMoreMessages = byId("privateMessagesLoadMore");
-  loadMoreMessages.textContent = "Load more messages";
-  loadMoreMessages.addEventListener("click", () => void loadMoreAdminMessages());
-}
-
-async function loadPrivateMessagesAdmin() {
-  const state = byId("privateMessagesState");
-  const toggle = byId("privateMessagesToggle");
-  const message = byId("privateMessagesAdminMessage");
-  const [setting, result, callsSetting, callStats, screenShareSetting, ringtoneSetting, callLogSetting, callTurnSetting, groupCallsSetting, lifetimeStats, captionsSetting, captionStats] = await Promise.all([
-    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessagesEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminListDirectMessages, { p_limit: LIMITS.fetchPageSize, p_offset: 0 }),
-    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallsEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminDirectCallStats),
-    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallScreenShareEnabled).maybeSingle(),
-    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallRingtoneEnabled).maybeSingle(),
-    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallLogEnabled).maybeSingle(),
-    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallTurnEnabled).maybeSingle(),
-    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageGroupCallsEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminLifetimeStats),
-    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.privateMessageCallCaptionsEnabled).maybeSingle(),
-    supabase.rpc(RPCS.adminCallCaptionStats),
-  ]);
-  for (const [id, row, label] of [["callScreenShareToggle", screenShareSetting, "screen share"], ["callRingtoneToggle", ringtoneSetting, "ringtone"], ["callLogToggle", callLogSetting, "call log"], ["callTurnToggle", callTurnSetting, "TURN relay"], ["groupCallsToggle", groupCallsSetting, "group calls"], ["callCaptionsToggle", captionsSetting, "call captions"]]) {
-    const button = byId(id);
-    if (!button) continue;
-    const featureEnabled = row.data?.value !== "false";
-    button.textContent = featureEnabled ? `Disable ${label}` : `Enable ${label}`;
-    button.dataset.enabled = String(featureEnabled);
-    button.disabled = Boolean(row.error);
-  }
-  const callsToggle = byId("messageCallsToggle");
-  if (callsToggle) {
-    const callsEnabled = callsSetting.data?.value !== "false";
-    callsToggle.textContent = callsEnabled ? "Disable calls" : "Enable calls";
-    callsToggle.dataset.enabled = String(callsEnabled);
-    callsToggle.disabled = Boolean(callsSetting.error);
-  }
-  const lifetimeHost = byId("messageLifetimeStats");
-  if (lifetimeHost) {
-    const counters = lifetimeStats.data?.counters ?? {};
-    lifetimeHost.innerHTML = lifetimeStats.error ? "" : statCards([
-      ["Lifetime messages", counters.messages ?? 0],
-      ["Lifetime conversations", counters.conversations ?? 0],
-      ["Lifetime direct calls", counters.calls ?? 0],
-      ["Lifetime group calls", counters.group_calls ?? 0],
-    ]);
-  }
-  const callStatsHost = byId("messageCallStats");
-  if (callStatsHost) {
-    callStatsHost.innerHTML = callStats.error || !callStats.data
-      ? ""
-      : statCards(CALLS.adminStats.map(([key, label]) => [label, { ...callStats.data, ...(captionStats.data || {}) }[key] ?? 0]));
-  }
-  if (setting.error || !setting.data) { state.textContent = "Controls unavailable"; message.textContent = "Run supabase-migration-private-messages.sql in Supabase first."; toggle.disabled = true; return; }
-  const enabled = setting.data.value === "true";
-  state.textContent = enabled ? "Private messages are enabled" : "Private messages are disabled";
-  toggle.textContent = enabled ? "Disable messaging" : "Enable messaging";
-  toggle.dataset.enabled = String(enabled); toggle.disabled = false;
-  if (result.error) { message.textContent = `Messages could not be loaded: ${result.error.message}`; return; }
-  adminMessageRows = result.data ?? [];
-  adminMessageTotal = Number(adminMessageRows[0]?.total_count ?? adminMessageRows.length);
-  renderAdminMessageGroups();
-}
-
-
-let adminMessageRows = [];
-let adminMessageTotal = 0;
-// Messages sorted who-to-who: one dropdown per conversation,
-// newest conversation first, messages oldest-to-newest inside.
-function renderAdminMessageGroups() {
-  const host = byId("privateMessagesAdminList");
-  const message = byId("privateMessagesAdminMessage");
-  if (!host) return;
-  const groups = new Map();
-  adminMessageRows.forEach((item) => {
-    if (!groups.has(item.conversation_id)) {
-      groups.set(item.conversation_id, {
-        pair: [item.sender_name, item.recipient_name].sort().join(" ↔ "),
-        latest: item.created_at,
-        rows: [],
-      });
-    }
-    const group = groups.get(item.conversation_id);
-    group.rows.push(item);
-    if (item.created_at > group.latest) group.latest = item.created_at;
-  });
-  const sorted = [...groups.values()].sort((a, b) => b.latest.localeCompare(a.latest));
-  host.replaceChildren(...sorted.map((group) => {
-    const details = document.createElement("details");
-    details.className = "admin-collapsible admin-conversation-group";
-    const summary = document.createElement("summary");
-    summary.textContent = `${group.pair} · ${group.rows.length} message${group.rows.length === 1 ? "" : "s"} · ${new Date(group.latest).toLocaleString()}`;
-    details.append(summary);
-    [...group.rows].reverse().forEach((item) => {
-      const row = document.createElement("article"); row.className = "private-messages-admin-row";
-      const copy = document.createElement("div"); const meta = document.createElement("small");
-      meta.textContent = `${item.sender_name} → ${item.recipient_name} · ${new Date(item.created_at).toLocaleString()}`;
-      const body = document.createElement("p"); body.textContent = item.body; copy.append(meta, body);
-      const remove = document.createElement("button"); remove.type = "button"; remove.className = "admin-secondary-btn"; remove.textContent = "Delete";
-      remove.addEventListener("click", async () => { remove.disabled = true; const { error } = await supabase.from(TABLES.directMessages).delete().eq("id", item.id); if (error) { if (message) message.textContent = `Could not delete message: ${error.message}`; remove.disabled = false; return; } void loadPrivateMessagesAdmin(); });
-      row.append(copy, remove); details.append(row);
-    });
-    return details;
-  }));
-  if (message) message.textContent = `Showing ${adminMessageRows.length} of ${adminMessageTotal} messages in ${sorted.length} conversations.`;
-  const loadMore = byId("privateMessagesLoadMore");
-  if (loadMore) loadMore.hidden = adminMessageRows.length >= adminMessageTotal;
-}
-async function loadMoreAdminMessages() {
-  const button = byId("privateMessagesLoadMore");
-  if (button) button.disabled = true;
-  const { data, error } = await supabase.rpc(RPCS.adminListDirectMessages, {
-    p_limit: LIMITS.fetchPageSize,
-    p_offset: adminMessageRows.length,
-  });
-  if (button) button.disabled = false;
-  if (error) {
-    const message = byId("privateMessagesAdminMessage");
-    if (message) message.textContent = `More messages could not be loaded: ${error.message}`;
-    return;
-  }
-  adminMessageRows = [...adminMessageRows, ...(data ?? [])];
-  adminMessageTotal = Number(data?.[0]?.total_count ?? adminMessageTotal);
-  renderAdminMessageGroups();
-}
-
-async function togglePrivateMessages() {
-  const button = byId("privateMessagesToggle"); const enabled = button.dataset.enabled !== "true";
-  button.disabled = true;
-  const { error } = await supabase.from(TABLES.siteSettings).update({ value: String(enabled) }).eq("key", SITE_SETTING_KEYS.privateMessagesEnabled);
-  button.disabled = false;
-  byId("privateMessagesAdminMessage").textContent = error ? `Setting could not be saved: ${error.message}` : `Private messages ${enabled ? "enabled" : "disabled"}.`;
-  if (!error) void loadPrivateMessagesAdmin();
-}
-
-async function toggleMessageCalls() {
-  const button = byId("messageCallsToggle"); const enabled = button.dataset.enabled !== "true";
-  button.disabled = true;
-  const { error } = await supabase.from(TABLES.siteSettings)
-    .upsert({ key: SITE_SETTING_KEYS.privateMessageCallsEnabled, value: String(enabled) }, { onConflict: "key" });
-  button.disabled = false;
-  byId("privateMessagesAdminMessage").textContent = error ? `Setting could not be saved: ${error.message}` : `Voice/video calls ${enabled ? "enabled" : "disabled"}.`;
-  if (!error) void loadPrivateMessagesAdmin();
-}
-
-async function toggleCallFeature(buttonId, key, label) {
-  const button = byId(buttonId); const enabled = button.dataset.enabled !== "true";
-  button.disabled = true;
-  const { error } = await supabase.from(TABLES.siteSettings)
-    .upsert({ key, value: String(enabled) }, { onConflict: "key" });
-  button.disabled = false;
-  byId("privateMessagesAdminMessage").textContent = error ? `Setting could not be saved: ${error.message}` : `${label} ${enabled ? "enabled" : "disabled"}.`;
-  if (!error) void loadPrivateMessagesAdmin();
-}
-
-async function clearPrivateMessages() {
-  if (!confirm("Delete every direct message? This cannot be undone.")) return;
-  const button = byId("privateMessagesClear"); button.disabled = true;
-  const { data, error } = await supabase.rpc(RPCS.adminClearDirectMessages);
-  button.disabled = false;
-  byId("privateMessagesAdminMessage").textContent = error ? `Messages could not be cleared: ${error.message}` : `Deleted ${data} messages.`;
-  if (!error) void loadPrivateMessagesAdmin();
-}
-
 function createDatesAdminPanel() {
   if (byId("datesAdminPanel")) return byId("datesAdminPanel");
   const panel = document.createElement("section");
@@ -3446,33 +3089,6 @@ function createSettingsPanel() {
 
       <section class="settings-group">
         <div class="settings-fields">
-          <label for="messageRetentionDaysSetting">Message retention (days)<input id="messageRetentionDaysSetting" type="number" min="1" max="3650" step="1" required><small>Older messages are removed by the scheduled retention cleanup.</small></label>
-          <label for="messageHistoryPageSizeSetting">Messages loaded per page<input id="messageHistoryPageSizeSetting" type="number" min="10" step="1" required></label>
-          <label for="messageEditWindowSetting">Message edit window (minutes)<input id="messageEditWindowSetting" type="number" min="1" max="1440" step="1" required></label>
-          <label for="messageAttachmentMaxMbSetting">Maximum attachment size (MiB)<input id="messageAttachmentMaxMbSetting" type="number" min="0.1" max="1024" step="0.1" required></label>
-          <label for="messageAttachmentCountSetting">Maximum attachments per message<input id="messageAttachmentCountSetting" type="number" min="1" max="20" step="1" required></label>
-          <label for="messageAttachmentTypesSetting" class="admin-span-all">Allowed attachment MIME types<input id="messageAttachmentTypesSetting" type="text" maxlength="${LIMITS.fieldMax.details}" required><small>Comma-separated MIME types, for example image/jpeg, image/png, application/pdf.</small></label>
-          <label for="messageAttachmentUrlTtlSetting">Attachment link lifetime (seconds)<input id="messageAttachmentUrlTtlSetting" type="number" min="300" max="604800" step="1" required></label>
-          <label class="settings-toggle-card"><input id="messageAttachmentsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageAttachmentsEnabledSetting">Attachments</button><span><strong>Allow message attachments</strong><small>Existing attachments remain viewable when turned off.</small></span></label>
-          <label class="settings-toggle-card"><input id="messageRepliesEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageRepliesEnabledSetting">Replies</button><span><strong>Allow replies to messages</strong></span></label>
-          <label class="settings-toggle-card"><input id="messageEditingEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageEditingEnabledSetting">Editing</button><span><strong>Allow message editing</strong></span></label>
-          <label class="settings-toggle-card"><input id="messageDeletionEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageDeletionEnabledSetting">Message deletion</button><span><strong>Allow senders to delete their messages</strong></span></label>
-          <label class="settings-toggle-card"><input id="messageArchiveEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageArchiveEnabledSetting">Archive</button><span><strong>Allow conversation archiving</strong></span></label>
-          <label class="settings-toggle-card"><input id="messageMuteEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageMuteEnabledSetting">Mute</button><span><strong>Allow conversation muting</strong></span></label>
-          <label class="settings-toggle-card"><input id="messageConversationDeletionEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageConversationDeletionEnabledSetting">Conversation deletion</button><span><strong>Allow people to delete conversations</strong><small>Deletion removes the conversation and messages for both participants.</small></span></label>
-          <label class="settings-toggle-card"><input id="messageInboxSearchEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageInboxSearchEnabledSetting">Inbox search</button><span><strong>Allow inbox search and filters</strong></span></label>
-          <label class="settings-toggle-card"><input id="messageReactionsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageReactionsEnabledSetting">${MESSAGES.labels.adminReactionsToggle}</button><span><strong>${MESSAGES.labels.adminReactionsTitle}</strong><small>${MESSAGES.labels.adminReactionsDetail}</small></span></label>
-          <label class="settings-toggle-card"><input id="messagePinnedEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messagePinnedEnabledSetting">${MESSAGES.labels.adminPinnedToggle}</button><span><strong>${MESSAGES.labels.adminPinnedTitle}</strong><small>${MESSAGES.labels.adminPinnedDetail}</small></span></label>
-          <label class="settings-toggle-card"><input id="messageThreadSearchEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageThreadSearchEnabledSetting">${MESSAGES.threadSearch.labels.adminToggle}</button><span><strong>${MESSAGES.threadSearch.labels.adminTitle}</strong><small>${MESSAGES.threadSearch.labels.adminDetail}</small></span></label>
-          <label class="settings-toggle-card"><input id="messageStarredEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageStarredEnabledSetting">${MESSAGES.starred.labels.adminToggle}</button><span><strong>${MESSAGES.starred.labels.adminTitle}</strong><small>${MESSAGES.starred.labels.adminDetail}</small></span></label>
-          <div id="messageReactionPinStats" class="admin-span-all"></div>
-          <div id="messageThreadSearchStats" class="admin-span-all"></div>
-          <label class="settings-toggle-card"><input id="messageForwardEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageForwardEnabledSetting">${MESSAGES.forward.labels.adminToggle}</button><span><strong>${MESSAGES.forward.labels.adminTitle}</strong><small>${MESSAGES.forward.labels.adminDetail}</small></span></label>
-          <div id="messageStarredStats" class="admin-span-all"></div>
-          <div id="messageForwardStats" class="admin-span-all"></div>
-          <div id="messageGroupStats" class="admin-span-all"></div>
-          <label class="settings-toggle-card"><input id="messageDraftsEnabledSetting" class="toggle-input" type="checkbox"><button class="toggle-button" type="button" data-toggle-for="messageDraftsEnabledSetting">${MESSAGES.drafts.labels.adminToggle}</button><span><strong>${MESSAGES.drafts.labels.adminTitle}</strong><small>${MESSAGES.drafts.labels.adminDetail}</small></span></label>
-          <div id="messageDraftStats" class="admin-span-all"></div>
         </div>
       </section>
 
@@ -3760,39 +3376,11 @@ async function loadSigninAdmin() {
 }
 
 
-// Live audit (v400): message-rule stats refresh every time the
-// section is opened (and in parallel), instead of freezing at
-// first load. Form fields are not touched, so unsaved edits stay.
-let messageSettingStatsInFlight = null;
-function loadMessageSettingStats() {
-  if (messageSettingStatsInFlight) return messageSettingStatsInFlight;
-  messageSettingStatsInFlight = (async () => {
-    const jobs = [
-      [RPCS.adminMessageReactionPinStats, "messageReactionPinStats", MESSAGES.adminStats],
-      [RPCS.adminMessageThreadSearchStats, "messageThreadSearchStats", MESSAGES.threadSearch.adminStats],
-      [RPCS.adminMessageStarredStats, "messageStarredStats", MESSAGES.starred.adminStats],
-      [RPCS.adminMessageForwardStats, "messageForwardStats", MESSAGES.forward.adminStats],
-      [RPCS.adminMessageDraftStats, "messageDraftStats", MESSAGES.drafts.adminStats],
-    ];
-    const results = await Promise.all(jobs.map(([rpc]) => supabase.rpc(rpc)));
-    jobs.forEach(([, hostId, adminStats], index) => {
-      const host = byId(hostId);
-      const result = results[index];
-      if (host) {
-        host.innerHTML = result.error || !result.data ? ""
-          : statCards(adminStats.map(([key, label]) =>
-              [label, result.data[key] ?? 0]));
-      }
-    });
-  })().finally(() => { messageSettingStatsInFlight = null; });
-  return messageSettingStatsInFlight;
-}
 
 async function loadSettings() {
   const nameInput = byId("siteNameSetting");
   if (!nameInput) return;
   if (nameInput.dataset.loaded === "true") {
-    await loadMessageSettingStats();
     return;
   }
   const { data, error } = await supabase
@@ -3804,26 +3392,6 @@ async function loadSettings() {
       SITE_SETTING_KEYS.defaultTheme,
       SITE_SETTING_KEYS.profileSetupRequired,
       SITE_SETTING_KEYS.profileAvatarUploadsEnabled,
-      SITE_SETTING_KEYS.privateMessageRetentionDays,
-      SITE_SETTING_KEYS.privateMessageHistoryPageSize,
-      SITE_SETTING_KEYS.privateMessageEditWindowMinutes,
-      SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes,
-      SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes,
-      SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage,
-      SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds,
-      SITE_SETTING_KEYS.privateMessageAttachmentsEnabled,
-      SITE_SETTING_KEYS.privateMessageRepliesEnabled,
-      SITE_SETTING_KEYS.privateMessageEditingEnabled,
-      SITE_SETTING_KEYS.privateMessageDeletionEnabled,
-      SITE_SETTING_KEYS.privateMessageArchiveEnabled,
-      SITE_SETTING_KEYS.privateMessageMuteEnabled,
-      SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled,
-      SITE_SETTING_KEYS.privateMessageInboxSearchEnabled,
-      SITE_SETTING_KEYS.privateMessageReactionsEnabled,
-      SITE_SETTING_KEYS.privateMessagePinnedEnabled,
-      SITE_SETTING_KEYS.privateMessageThreadSearchEnabled,
-      SITE_SETTING_KEYS.privateMessageStarredEnabled,
-      SITE_SETTING_KEYS.privateMessageForwardEnabled,
       SITE_SETTING_KEYS.pushNotificationsEnabled,
       SITE_SETTING_KEYS.announcementText,
       SITE_SETTING_KEYS.announcementVisible,
@@ -3843,27 +3411,6 @@ async function loadSettings() {
   byId("defaultThemeSetting").value = values.default_theme === "light" ? "light" : THEME.default;
   byId("profileSetupRequiredSetting").checked = values.profile_setup_required !== "false";
   byId("avatarUploadsEnabledSetting").checked = values.profile_avatar_uploads_enabled !== "false";
-  byId("messageRetentionDaysSetting").value = values.private_message_retention_days || String(MESSAGES.defaults.retentionDays);
-  byId("messageHistoryPageSizeSetting").value = values.private_message_history_page_size || String(MESSAGES.defaults.historyPageSize);
-  byId("messageEditWindowSetting").value = values.private_message_edit_window_minutes || String(MESSAGES.defaults.editWindowMinutes);
-  byId("messageAttachmentMaxMbSetting").value = (Number(values.private_message_attachment_max_bytes || MESSAGES.defaults.attachmentMaxBytes) / 1048576).toString();
-  byId("messageAttachmentCountSetting").value = values.private_message_max_attachments_per_message || String(MESSAGES.defaults.maxAttachments);
-  byId("messageAttachmentTypesSetting").value = values.private_message_attachment_mime_types || MESSAGES.defaults.attachmentMimeTypes;
-  byId("messageAttachmentUrlTtlSetting").value = values.private_message_attachment_url_ttl_seconds || String(MESSAGES.defaults.attachmentUrlTtlSeconds);
-  byId("messageAttachmentsEnabledSetting").checked = values.private_message_attachments_enabled !== "false";
-  byId("messageRepliesEnabledSetting").checked = values.private_message_replies_enabled !== "false";
-  byId("messageEditingEnabledSetting").checked = values.private_message_editing_enabled !== "false";
-  byId("messageDeletionEnabledSetting").checked = values.private_message_deletion_enabled !== "false";
-  byId("messageArchiveEnabledSetting").checked = values.private_message_archive_enabled !== "false";
-  byId("messageMuteEnabledSetting").checked = values.private_message_mute_enabled !== "false";
-  byId("messageConversationDeletionEnabledSetting").checked = values.private_message_conversation_deletion_enabled !== "false";
-  byId("messageInboxSearchEnabledSetting").checked = values.private_message_inbox_search_enabled !== "false";
-  byId("messageReactionsEnabledSetting").checked = values.private_message_reactions_enabled !== "false";
-  byId("messagePinnedEnabledSetting").checked = values.private_message_pinned_enabled !== "false";
-  byId("messageThreadSearchEnabledSetting").checked = values.private_message_thread_search_enabled !== "false";
-  byId("messageStarredEnabledSetting").checked = values.private_message_starred_enabled !== "false";
-  byId("messageForwardEnabledSetting").checked = values.private_message_forward_enabled !== "false";
-  byId("messageDraftsEnabledSetting").checked = values.private_message_drafts_enabled !== "false";
   byId("pushNotificationsEnabledSetting").checked = values.push_notifications_enabled !== "false";
   byId("androidApkUrlSetting").value = values.android_apk_url || "";
   byId("announcementTextSetting").value = values.announcement_text || "";
@@ -3881,7 +3428,6 @@ async function loadSettings() {
   syncToggleButtons(byId("settingsAdminPanel"));
   updateAnnouncementPreview();
   nameInput.dataset.loaded = "true";
-  await loadMessageSettingStats();
   void runHealthCheck();
 }
 
@@ -3895,13 +3441,6 @@ async function saveSettings(event) {
     return;
   }
   const messageSettings = {
-    retentionDays: Number(byId("messageRetentionDaysSetting").value),
-    historyPageSize: Number(byId("messageHistoryPageSizeSetting").value),
-    editWindowMinutes: Number(byId("messageEditWindowSetting").value),
-    attachmentMaxBytes: Math.round(Number(byId("messageAttachmentMaxMbSetting").value) * 1048576),
-    attachmentCount: Number(byId("messageAttachmentCountSetting").value),
-    attachmentUrlTtl: Number(byId("messageAttachmentUrlTtlSetting").value),
-    attachmentTypes: byId("messageAttachmentTypesSetting").value.split(",").map((type) => type.trim()).filter(Boolean),
   };
   if (!Number.isInteger(messageSettings.retentionDays) || messageSettings.retentionDays < 1 || messageSettings.retentionDays > 3650
     || !Number.isInteger(messageSettings.historyPageSize) || messageSettings.historyPageSize < 10
@@ -3920,27 +3459,6 @@ async function saveSettings(event) {
     { key: SITE_SETTING_KEYS.googleOneTapEnabled, value: String(byId("googleOneTapEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.profileSetupRequired, value: String(byId("profileSetupRequiredSetting").checked) },
     { key: SITE_SETTING_KEYS.profileAvatarUploadsEnabled, value: String(byId("avatarUploadsEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.privateMessageRetentionDays, value: String(messageSettings.retentionDays) },
-    { key: SITE_SETTING_KEYS.privateMessageHistoryPageSize, value: String(messageSettings.historyPageSize) },
-    { key: SITE_SETTING_KEYS.privateMessageEditWindowMinutes, value: String(messageSettings.editWindowMinutes) },
-    { key: SITE_SETTING_KEYS.privateMessageAttachmentMaxBytes, value: String(messageSettings.attachmentMaxBytes) },
-    { key: SITE_SETTING_KEYS.privateMessageAttachmentMimeTypes, value: messageSettings.attachmentTypes.join(",") },
-    { key: SITE_SETTING_KEYS.privateMessageMaxAttachmentsPerMessage, value: String(messageSettings.attachmentCount) },
-    { key: SITE_SETTING_KEYS.privateMessageAttachmentUrlTtlSeconds, value: String(messageSettings.attachmentUrlTtl) },
-    { key: SITE_SETTING_KEYS.privateMessageAttachmentsEnabled, value: String(byId("messageAttachmentsEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.privateMessageRepliesEnabled, value: String(byId("messageRepliesEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.privateMessageEditingEnabled, value: String(byId("messageEditingEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.privateMessageDeletionEnabled, value: String(byId("messageDeletionEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.privateMessageArchiveEnabled, value: String(byId("messageArchiveEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.privateMessageMuteEnabled, value: String(byId("messageMuteEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.privateMessageConversationDeletionEnabled, value: String(byId("messageConversationDeletionEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.privateMessageInboxSearchEnabled, value: String(byId("messageInboxSearchEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.privateMessageReactionsEnabled, value: String(byId("messageReactionsEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.privateMessagePinnedEnabled, value: String(byId("messagePinnedEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.privateMessageThreadSearchEnabled, value: String(byId("messageThreadSearchEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.privateMessageStarredEnabled, value: String(byId("messageStarredEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.privateMessageForwardEnabled, value: String(byId("messageForwardEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.privateMessageDraftsEnabled, value: String(byId("messageDraftsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.pushNotificationsEnabled, value: String(byId("pushNotificationsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.androidApkUrl, value: byId("androidApkUrlSetting").value.trim() },
     { key: SITE_SETTING_KEYS.announcementText, value: byId("announcementTextSetting").value.trim() },
@@ -4094,9 +3612,7 @@ async function initializeAdmin() {
   createMessPanel();
   createBusPanel();
   createLostFoundAdminPanel();
-  createSplitPanel();
   addPanelToggle("lostFoundAdminPanel", "lost_found_submissions_enabled", "Submissions open", "When off, users cannot report new lost/found items.");
-  createPrivateMessagesAdminPanel();
   createDatesAdminPanel();
   initializeCurriculumAdmin();
   const visibilityPanel = byId("sectionVisibilityPanel") || createVisibilityPanel();

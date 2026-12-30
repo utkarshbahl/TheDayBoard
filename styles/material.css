@@ -1231,7 +1231,6 @@ body .site-footer-update{
 .settings-group + .settings-group{margin-top:var(--stack-gap)}
 .settings-toggle-grid{display:grid;gap:var(--list-gap)}
 .settings-toggle-grid > .settings-toggle-card{margin-top:0}
-.split-card + .split-card{margin-top:var(--space-4)}
 .lf-form-card,.lf-report-cta{margin-top:var(--space-4)}
 :where(main section,main article) > :where(div,details,ul,ol,table,form,button,p) + :where(button,p,details,[class*="-actions"],[class*="-status"],[class*="-message"],[class*="-note"]){margin-top:var(--stack-gap)}
 /* Admin split panels are plain block stacks (heading / controls /
@@ -1349,11 +1348,9 @@ body .feature-admin .settings-toggle-grid .settings-toggle-card{grid-template-co
 body .feature-admin .settings-toggle-grid .settings-toggle-card{
   display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:calc(var(--size-14) * var(--spacing-scale));
 }
-body .feature-admin .split-reset-card{
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--space-4);
 }
 @media(max-width:640px){
-  body .feature-admin .split-reset-card{grid-template-columns:minmax(0,1fr)}
 }
 
 /* Phase 4.1 uniform container + page padding */
@@ -1583,8 +1580,6 @@ html body input[type="checkbox"]:not(.toggle-input):not([hidden]):disabled{
   opacity:var(--disabled-opacity);
   cursor:not-allowed;
 }
-html body .split-chip-check{ position:relative; }
-html body .split-chip-check input[type="checkbox"]{
   position:absolute!important;
   width:var(--size-1)!important;
   height:var(--size-1)!important;
@@ -1737,7 +1732,7 @@ body .dayboard-quick-nav{-webkit-backdrop-filter:var(--rail-glass-blur);backdrop
 /* Rounder edges everywhere: radius tokens increased in tokens.css;
    these explicit surfaces had hardcoded radii, now token-driven. */
 body .nav,body .dayboard-quick-nav{border-radius:var(--radius-xl)}
-body .service-card,body .signin-card,body .split-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .dashboard-card,body .desk-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .page-notices-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .people-search,body .people-result,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
+body .service-card,body .signin-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .dashboard-card,body .desk-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .page-notices-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .people-search,body .people-result,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
 body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{border-radius:var(--radius-md)}
 
 /* Concentric segmented controls: outer radius = inner pill radius + padding */
@@ -1751,13 +1746,13 @@ body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),b
    this covers inputs and former dark-slab headers/cards. Semantic
    primary/active/destructive/constructive controls keep solid fills. */
 body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{background:var(--glass-fill);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-body .course-panel-heading,body .menu-day-header,body .route-group-header,body .schedule thead th,body .menu thead th,body .grade-tracker-table th,body .curriculum-compare-side>header,body .token-card,body .next-meal-card,body .sgpa-result,body .staff-section,body .academic-calendar,body .service-card-featured,body .notice-card-featured,body .message-bubble.is-mine,body .date-tooltip{background:var(--glass-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-body .admin-modal-card,body .people-search,body .people-result,body .message-bubble,body .conversation-item,body .split-card,body .club-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .course-panel-heading,body .menu-day-header,body .route-group-header,body .schedule thead th,body .menu thead th,body .grade-tracker-table th,body .curriculum-compare-side>header,body .token-card,body .next-meal-card,body .sgpa-result,body .staff-section,body .academic-calendar,body .service-card-featured,body .notice-card-featured,body .date-tooltip{background:var(--glass-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .admin-modal-card,body .people-search,body .people-result,body .club-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 
 /* Overlays: clear glass, stronger blur + slight opacity for readable text */
-html body .campus-dropdown,html body .cmdk-dialog,html body .admin-modal-card,html body .crop-modal-card,html body .dayboard-message-toast,html body .dayboard-quick-nav .dayboard-nav-label,html body .date-tooltip{background:var(--glass-overlay-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur-overlay);backdrop-filter:var(--glass-blur-overlay)}
+html body .campus-dropdown,html body .cmdk-dialog,html body .admin-modal-card,html body .crop-modal-card,html body .dayboard-quick-nav .dayboard-nav-label,html body .date-tooltip{background:var(--glass-overlay-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur-overlay);backdrop-filter:var(--glass-blur-overlay)}
 /* Unify card blur with nav (was 18px override) */
-html body .dashboard-card,html body .service-card,html body .signin-card,html body .panel,html body .notice-card,html body .menu-day-card,html body .route-group,html body .split-card,html body .club-card,html body .settings-toggle-card{-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+html body .dashboard-card,html body .service-card,html body .signin-card,html body .panel,html body .notice-card,html body .menu-day-card,html body .route-group,html body .club-card,html body .settings-toggle-card{-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 
 /* Nested glass: inner cards inside a glass panel must NOT stack tint+blur
    (that reads as grey). Transparent fill, border + edge highlight only.
@@ -1774,23 +1769,18 @@ html body .split-card .split-balance-row,html body .split-card .split-expense-ro
 html body .people-search .conversation-item,html body .message-bubble,
 html body .admin-modal-card .admin-pulse-card,
 html body .signin-card input,html body .panel input,html body .panel select,html body .panel textarea,
-html body .split-card input,html body .split-card select,html body .split-card textarea{
   background:var(--glass-inner);border-color:var(--glass-border);
   box-shadow:var(--glass-highlight);
   -webkit-backdrop-filter:none;backdrop-filter:none}
-html body .people-search .conversation-item:hover{background:var(--glass-inner-hover)}
 
 /* Concentric nested panels: outer radius = inner radius + padding */
 html body .campus-dashboard{border-radius:var(--radius)}
 html body .campus-dashboard .dashboard-card{border-radius:var(--radius-md)}
 html body .academic-calendar{border-radius:var(--radius)}
 html body .academic-calendar .date-month,html body .calendar-highlights>div{border-radius:var(--radius-md)}
-html body .split-card{border-radius:var(--radius)}
-html body .split-card .split-balance-row,html body .split-card .split-expense-row{border-radius:var(--radius-md)}
 @media(max-width:700px){
  html body .campus-dashboard{border-radius:var(--radius)}
  html body .academic-calendar{border-radius:var(--radius)}
- html body .split-card{border-radius:var(--radius)}
 }
 
 /* Campus menu: fixed overlay bubble below the sticky top bar, above all
@@ -1830,8 +1820,6 @@ html[data-theme="dusk"] body .dayboard-quick-nav{backdrop-filter:var(--rail-glas
 html body .campus-dropdown,html body .campus-trigger,html body .theme-toggle{background:var(--glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
 
 /* Messaging bubbles: solid sender blue / receiver grey, large uniform radius */
-html body .message-bubble{background:var(--bubble-theirs-bg);color:var(--bubble-theirs-ink);border:0;border-radius:var(--bubble-radius);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-html body .message-bubble.is-mine{background:var(--bubble-mine-bg);color:var(--bubble-mine-ink)}
 
 /* Sky-blue accents (logo colour var(--sky)), subtle: dots, active text,
    icons, selected pills. Clear glass stays zero-tint. */
@@ -2147,7 +2135,6 @@ html body .hub-card:hover,html body .hub-card:focus-visible{box-shadow:var(--gla
 
 /* Light mode: select chevron + photo-viewer edge stay visible (v377). */
 html:not([data-theme="dusk"]) body select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23111316' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),var(--glass-fill)!important}
-html:not([data-theme="dusk"]) .photo-viewer button{border-color:color-mix(in srgb,var(--brand-paper) 45%,var(--brand-clear))}
 
 /* Design polish: hover only here; page enter is the single loader-lift
    unblur above, never a second staggered restart. */
@@ -2271,7 +2258,7 @@ main .card,main .panel{transition:transform var(--motion-page) var(--ease-elasti
 main h2,main h3{animation:craft-text-reveal var(--motion-page) var(--ease-out) both}
 @keyframes craft-text-reveal{from{opacity:0;transform:translateY(var(--craft-swap-shift));clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
 [role="menu"],.dropdown-menu,select{transform-origin:top center;transition:transform var(--motion-base) var(--ease-elastic),opacity var(--motion-fast) var(--ease-out)}
-.dayboard-message-toast,.toast{transition:opacity var(--craft-toast-exit) var(--ease-out),transform var(--craft-toast-exit) var(--ease-out)}
+.toast{transition:opacity var(--craft-toast-exit) var(--ease-out),transform var(--craft-toast-exit) var(--ease-out)}
 .craft-particle{position:fixed;z-index:var(--z-offline);pointer-events:none;color:var(--accent);animation:craft-scatter var(--duration-550) var(--ease-out) forwards}
 @keyframes craft-scatter{to{transform:translate(var(--craft-dx),calc(var(--craft-particle)*-1));opacity:0}}
 a .craft-arrow,.learn-more::after{content:"→";display:inline-block;margin-left:var(--space-1);transition:transform var(--motion-base) var(--ease-elastic)}
@@ -2327,7 +2314,7 @@ html body .tr-odo-digit{display:inline-block;animation:tr-odo calc(var(--tr-odo-
 .avatar-stack,.avatar-group{display:inline-flex}
 .avatar-stack>* ,.avatar-group>*{transition:transform var(--motion-page) var(--ease-elastic)}
 @media(hover:hover){.avatar-stack:hover>*:nth-child(odd),.avatar-group:hover>*:nth-child(odd){transform:translateX(calc(var(--tr-fan-shift)*-1)) rotate(calc(var(--tr-fan-rot)*-1))}.avatar-stack:hover>*:nth-child(even),.avatar-group:hover>*:nth-child(even){transform:translateX(var(--tr-fan-shift)) rotate(var(--tr-fan-rot))}}
-.dayboard-message-toast,.toast{animation:tr-toast-in var(--motion-page) var(--ease-elastic) both}
+.toast{animation:tr-toast-in var(--motion-page) var(--ease-elastic) both}
 @keyframes tr-toast-in{from{opacity:0;transform:translateY(var(--tr-toast-shift)) scale(.96)}}
 .tr-toast-out{opacity:0!important;transform:translateY(calc(var(--tr-toast-shift)*-.6)) scale(.97)!important;transition:opacity var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
 .tr-swipe{transition:transform var(--motion-page) var(--ease-elastic)}
@@ -2340,7 +2327,7 @@ main .service-card,main .club-card{transition:transform var(--motion-page) var(-
 @media(hover:hover){main .service-card:hover,main .club-card:hover{transform:perspective(var(--anim-perspective)) rotateY(var(--tr-depth-rot)) translateY(calc(var(--tr-depth-shift)*-1))}}
 .tr-collapse{overflow:hidden;transition:height calc(var(--tr-collapse-ms)*1ms) var(--ease-in-out),opacity calc(var(--tr-collapse-ms)*1ms) var(--ease-out),margin calc(var(--tr-collapse-ms)*1ms) var(--ease-in-out),padding calc(var(--tr-collapse-ms)*1ms) var(--ease-in-out)}
 .tr-collapsing{height:0!important;opacity:0;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important}
-html[data-motion="off"] .tr-odo-digit,html[data-motion="off"] .dayboard-message-toast,html[data-motion="off"] .toast,html[data-motion="off"] .tr-check path{animation:none;stroke-dashoffset:0}
+html[data-motion="off"] .tr-odo-digit,html[data-motion="off"] .toast,html[data-motion="off"] .tr-check path{animation:none;stroke-dashoffset:0}
 @media(prefers-reduced-motion:reduce){.tr-odo-digit,.dayboard-message-toast,.toast,.tr-check path{animation:none;stroke-dashoffset:0}.tr-swipe,.tr-collapse{transition:none}}
 
 /* Empty containers never render as blank bars (v773, sitewide) */
@@ -2444,10 +2431,10 @@ html body footer.site-footer-update .admin-access{padding:var(--footer-link-pad)
 @media(hover:hover){html body footer.site-footer-update .admin-access:hover{color:var(--ink);background:var(--glass-fill)}}
 html body footer.site-footer-update .admin-access:focus-visible,html body footer.site-footer-update .footer-linkedin:focus-visible{outline:var(--focus-ring-width) solid var(--accent);outline-offset:var(--focus-ring-offset)}
 @media(max-width:900px){html body footer.site-footer-update .creator-credit{font-size:var(--footer-meta-size)}html body footer.site-footer-update [data-last-updated]{font-size:var(--footer-meta-size)}}
-html body .admin-primary-btn,html body .lf-submit,html body .lf-report-toggle,html body .primary-button,html body .btn-primary,html body .profile-save-btn,html body .split-primary-btn,html body .game-btn-primary,html body .signin-primary-link,html body .avatar-upload-cta{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--cta-min-height);padding:var(--cta-pad);background:var(--cta-bg);color:var(--cta-ink);border:var(--border-width) solid var(--brand-clear);box-shadow:none;font-size:var(--cta-size);font-weight:var(--weight-extrabold);letter-spacing:var(--cta-tracking);line-height:1.2;text-align:center;text-decoration:none;transition:background-color var(--motion-base) var(--ease-out),transform var(--motion-fast) var(--ease-elastic)}
+html body .admin-primary-btn,html body .lf-submit,html body .lf-report-toggle,html body .primary-button,html body .btn-primary,html body .profile-save-btn,html body .game-btn-primary,html body .signin-primary-link,html body .avatar-upload-cta{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--cta-min-height);padding:var(--cta-pad);background:var(--cta-bg);color:var(--cta-ink);border:var(--border-width) solid var(--brand-clear);box-shadow:none;font-size:var(--cta-size);font-weight:var(--weight-extrabold);letter-spacing:var(--cta-tracking);line-height:1.2;text-align:center;text-decoration:none;transition:background-color var(--motion-base) var(--ease-out),transform var(--motion-fast) var(--ease-elastic)}
 @media(hover:hover){html body .admin-primary-btn:hover,html body .lf-submit:hover,html body .lf-report-toggle:hover,html body .primary-button:hover,html body .btn-primary:hover,html body .profile-save-btn:hover,html body .split-primary-btn:hover,html body .game-btn-primary:hover,html body .signin-primary-link:hover,html body .avatar-upload-cta:hover{background:var(--cta-bg-hover)}}
-html body .admin-primary-btn:focus-visible,html body .lf-submit:focus-visible,html body .lf-report-toggle:focus-visible,html body .primary-button:focus-visible,html body .btn-primary:focus-visible,html body .profile-save-btn:focus-visible,html body .split-primary-btn:focus-visible,html body .game-btn-primary:focus-visible,html body .signin-primary-link:focus-visible,html body .avatar-upload-cta:focus-visible{outline:var(--focus-ring-width) solid var(--accent);outline-offset:var(--focus-ring-offset)}
-html body .admin-primary-btn:disabled,html body .lf-submit:disabled,html body .primary-button:disabled,html body .btn-primary:disabled,html body .profile-save-btn:disabled,html body .split-primary-btn:disabled,html body .game-btn-primary:disabled{opacity:var(--disabled-opacity);cursor:not-allowed}
+html body .admin-primary-btn:focus-visible,html body .lf-submit:focus-visible,html body .lf-report-toggle:focus-visible,html body .primary-button:focus-visible,html body .btn-primary:focus-visible,html body .profile-save-btn:focus-visible,html body .game-btn-primary:focus-visible,html body .signin-primary-link:focus-visible,html body .avatar-upload-cta:focus-visible{outline:var(--focus-ring-width) solid var(--accent);outline-offset:var(--focus-ring-offset)}
+html body .admin-primary-btn:disabled,html body .lf-submit:disabled,html body .primary-button:disabled,html body .btn-primary:disabled,html body .profile-save-btn:disabled,html body .game-btn-primary:disabled{opacity:var(--disabled-opacity);cursor:not-allowed}
 
 /* 20 design tips v807: regular body weight, tabular numbers,
    tight sub-headings with more space above than below. */
@@ -2462,7 +2449,7 @@ main section>h2,main section>h3{margin-bottom:var(--heading-below)}
    display's full refresh (120Hz where supported); all values central
    --fx-* tokens, Motion gentle/off + reduced-motion respected. */
 /* Cards: lift + slight scale on hover, spring press. Reveal transition kept. */
-main .card,main .panel,main .tile,main .dashboard-card,main .service-card,main .club-card,main .lf-item-card,main .split-card,main .menu-day-card,main .notice-card{transition:opacity var(--motion-page) var(--ease-out),filter var(--motion-page) var(--ease-out),transform var(--motion-base) var(--ease-out)}
+main .card,main .panel,main .tile,main .dashboard-card,main .service-card,main .club-card,main .lf-item-card,main .menu-day-card,main .notice-card{transition:opacity var(--motion-page) var(--ease-out),filter var(--motion-page) var(--ease-out),transform var(--motion-base) var(--ease-out)}
 @media(hover:hover){main .card:hover,main .panel:hover,main .tile:hover,main .dashboard-card:hover,main .service-card:hover,main .club-card:hover,main .lf-item-card:hover,main .split-card:hover,main .menu-day-card:hover,main .notice-card:hover{transform:translate3d(0,var(--fx-card-lift),0) scale(var(--fx-card-scale));will-change:transform}}
 main .card:active,main .tile:active,main .dashboard-card:active,main .service-card:active,main .club-card:active{transform:scale(var(--card-tap-scale))}
 /* Nav: icon pop on press, lift on hover, link spring. */
@@ -2596,16 +2583,15 @@ html body main select,html body main textarea{
 html body main>section,html body main article{overflow:visible}
 html body main .lf-item-card,html body main .course-panel,
 html body main .menu-day-card,html body main .route-group,
-html body main .messages-layout,html body main .game-card{overflow:hidden}
+html body main .game-card{overflow:hidden}
 
 
 /* v836 reel remainder (5,7,9,11,14,15). */
 /* 5: button text never breaks into two lines; card-like buttons that
    hold stacked content keep wrapping. */
 html body button,html body [role="button"],html body input[type="submit"],html body input[type="button"]{white-space:var(--button-label-wrap);max-width:100%;overflow:hidden;text-overflow:ellipsis}
-html body button.admin-pulse-card,html body button.game-stage,html body button.stop-display,html body button.reaction-pad,html body button.avatar-dropzone,html body button.customisation-choice,html body button.wallpaper-theme-choice,html body button.curriculum-compare-toggle,html body button.conversation-item{white-space:normal}
+html body button.admin-pulse-card,html body button.game-stage,html body button.stop-display,html body button.reaction-pad,html body button.avatar-dropzone,html body button.customisation-choice,html body button.wallpaper-theme-choice,html body button.curriculum-compare-toggle{white-space:normal}
 /* 11: Tab focus outline is never killed (page rules removed it). */
-html body :focus-visible:not(.cmdk-input):not(.typing-hidden-input){outline:var(--focus-ring-width) solid var(--focus-ring-color)!important;outline-offset:var(--focus-ring-offset)}
 /* 7: slashed zeros + tabular figures wherever numbers are read. */
 code,kbd,time,td,input[type="number"],.room-code,[class*="code"],[class*="token"],[class*="stat"],[class*="count"],[class*="score"],[class*="rank"],[class*="otp"],[class*="pin-"]{font-variant-numeric:var(--numeric-variant)}
 /* 14: errors say what is wrong in words, not red alone. */
@@ -2684,9 +2670,7 @@ html body main select,html body main textarea{
    .72 of --radius and compact rows actually consume it.
    Glow/border room inside clipping scroll containers: rows keep
    a central gap so neighbouring borders/glow are not cut. */
-html body main .conversation-list,html body main .starred-list{
   gap:var(--list-gap)}
-html body main .messages-layout aside{
   padding-inline:max(var(--corner-clearance),var(--space-3))}
 
 /* v954: corner problem fixed properly, central only.
@@ -2779,3 +2763,7 @@ html body main .course-table td:last-child{
 @media(min-width:701px){
   html body main .course-table-wrap{overflow:clip}}
 
+
+/* Very thin border on everything, central hairline token (v970) */
+.panel,.card,button,input,select,textarea,.nav,.dayboard-quick-nav,.dashboard-card,.service-card,.club-card,.lf-item-card,.game-card,.route-group,.course-panel,.notice-card,.people-search,.people-result,.admin-modal-card,.cmdk-dialog,.profile-form-card,.profile-id-card{border:var(--border-width) solid var(--hairline)}
+html body :focus-visible:not(.cmdk-input){outline:var(--focus-ring-width) solid var(--focus-ring-color)!important;outline-offset:var(--focus-ring-offset)}

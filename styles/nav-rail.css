@@ -39,7 +39,6 @@
 .dayboard-quick-nav a::before,.dayboard-quick-nav a::after { content: none; display: none; }
 .dayboard-quick-nav a[aria-current="page"] { background:var(--brand-clear); border-color: var(--brand-clear); box-shadow: none; color: var(--sky-deep); outline: none; text-decoration: none; }
 .dayboard-quick-nav a[aria-current="page"] svg { color: var(--sky-deep); }
-.dayboard-quick-nav .dayboard-unread-badge {
   position: absolute;
   top:calc(var(--size-1) * var(--spacing-scale));
   right:calc(50% - calc(var(--size-18) * var(--spacing-scale)));
@@ -58,7 +57,6 @@
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-.dayboard-message-toast-host {
   position: fixed;
   right:var(--toast-inset);
   bottom:var(--toast-inset);
@@ -74,7 +72,6 @@
    The Open link stretches over the whole toast (see ::after), so pressing
    anywhere on the popup opens the message; dismiss sits above that layer.
    No fixed width: a short message must not leave a long empty run to ×. */
-.dayboard-message-toast {
   position: relative;
   display: flex;
   align-items: center;
@@ -91,10 +88,6 @@
   cursor: pointer;
   animation: dayboard-message-toast-in var(--motion-base) var(--ease-out) both;
 }
-.dayboard-message-toast:focus-within { outline: var(--border-width-2) solid var(--accent); outline-offset: var(--size-2); }
-.dayboard-message-toast-copy { display: grid; min-width: 0; flex: 0 1 auto; gap:var(--space-1); }
-.dayboard-message-toast-copy strong { font-size: var(--toast-title-size); line-height: var(--toast-body-leading); }
-.dayboard-message-toast-copy span {
   display: -webkit-box;
   overflow: hidden;
   color: var(--muted);
@@ -105,9 +98,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--toast-body-lines);
 }
-.dayboard-message-toast-actions { display: flex; flex: 0 0 auto; align-items: center; align-self: center; gap:var(--space-2); }
 .dayboard-message-toast-actions a,
-.dayboard-message-toast-actions button {
   display: inline-flex;
   align-items: center;
   padding:var(--toast-action-pad-y) var(--toast-action-pad-x);
@@ -120,16 +111,12 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.dayboard-message-toast-actions a::after {
   content: "";
   position: absolute;
   inset:0;
   border-radius: var(--toast-radius);
 }
 .dayboard-message-toast-actions a:hover,
-.dayboard-message-toast-actions button:hover { background:var(--brand-clear); }
-.dayboard-message-toast-actions button:disabled { color: var(--muted); cursor: default; }
-.dayboard-message-toast-dismiss {
   position: relative;
   z-index: var(--z-raise);
   flex: 0 0 auto;
@@ -145,8 +132,6 @@
   font: var(--toast-dismiss-icon)/1 var(--font-sans);
   cursor: pointer;
 }
-.dayboard-message-toast-dismiss:hover { background: var(--surface-muted); color: var(--ink); }
-@keyframes dayboard-message-toast-in {
   from { opacity: 0; transform: translateY(var(--toast-enter-shift)); }
   to { opacity: 1; transform: translateY(0); }
 }
@@ -179,7 +164,6 @@
   }
 }
 @media (max-width: 900px) {
-  .dayboard-message-toast-host { bottom:calc(var(--toast-mobile-bottom) + env(safe-area-inset-bottom)); }
   .dayboard-quick-nav {
     top:auto;
     right:auto;
@@ -211,7 +195,6 @@
     align-items: stretch;
   }
   @media (prefers-reduced-motion: reduce) {
-    .dayboard-message-toast { animation: none; }
   }
   .enhanced-ui .dayboard-quick-nav a {
     flex: 1 1 0;

@@ -1,10 +1,10 @@
-import "./site-chrome.js?v=20261226-fix969";
-import "./section-visibility.js?v=20261226-fix969";
-import "./brand.js?v=20261226-fix969";
-import "./ui-polish.js?v=20261226-fix969";
-import "./traffic.js?v=20261226-fix969";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261226-fix969";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix969";
+import "./site-chrome.js?v=20261226-fix970";
+import "./section-visibility.js?v=20261226-fix970";
+import "./brand.js?v=20261226-fix970";
+import "./ui-polish.js?v=20261226-fix970";
+import "./traffic.js?v=20261226-fix970";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261226-fix970";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261226-fix970";
 import {
   clearCachedProfile,
   getInitials,
@@ -12,11 +12,11 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261226-fix969";
-import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix969";
+} from "./profile-utils.js?v=20261226-fix970";
+import { applyPersonalWallpaperTheme, loadSiteCustomisation } from "./site-customisation.js?v=20261226-fix970";
 import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix969";
-import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261226-fix969";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261226-fix970";
+import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261226-fix970";
 
 const THEME_KEY = STORAGE_KEYS.theme;
 const THEME_ENABLED_CACHE_KEY = STORAGE_KEYS.themeEnabled;
@@ -63,41 +63,31 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261226-fix969").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261226-fix970").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
 document.addEventListener("keydown", (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") void loadCommandPalette();
 }, { passive: true });
-// Incoming calls ring on every signed-in page, not only People:
-// mount the global call overlay as soon as a session is known.
-let globalCallsUserId = null;
-const mountGlobalCalls = (supabase, session) => {
-  if (!session?.user?.id || globalCallsUserId === session.user.id) return;
-  globalCallsUserId = session.user.id;
-  void import("./message-calls.js?v=20261226-fix969")
-    .then((mod) => mod.initGlobalCalls({ supabase, session }))
-    .catch(() => { globalCallsUserId = null; });
-};
 let pushModulePromise = null;
 const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261226-fix969").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261226-fix970").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261226-fix969").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261226-fix970").catch(() => null); });
 // Jam handy bar: only download it when this tab is in a room and the
 // current page is not the Jam page itself (which has full controls).
 try {
   if (sessionStorage.getItem(STORAGE_KEYS.jamRoom) &&
       !/^\/(listen|signin)(?:\.html)?\/?$/i.test(location.pathname)) {
-    void import("./jam-mini.js?v=20261226-fix969")
+    void import("./jam-mini.js?v=20261226-fix970")
       .then((mod) => mod.mountJamMini()).catch(() => null);
   }
 } catch { /* storage unavailable: no handy bar */ }
@@ -337,215 +327,6 @@ const supabasePromise = import("./supabase.js")
     return null;
   });
 
-const setPeopleUnreadBadge = (count) => {
-  const link = document.querySelector('.dayboard-quick-nav [data-feature="people-messages"]');
-  if (!link) return;
-  const unreadCount = Number.isFinite(count) ? Math.max(0, count) : 0;
-  const label = link.querySelector(".dayboard-nav-label");
-  let badge = link.querySelector(".dayboard-unread-badge");
-  if (!unreadCount) {
-    badge?.remove();
-    link.setAttribute("aria-label", "People");
-    link.title = "People";
-    if (label) label.textContent = "People";
-    return;
-  }
-  if (!badge) {
-    badge = document.createElement("span");
-    badge.className = "dayboard-unread-badge";
-    badge.setAttribute("aria-hidden", "true");
-    link.append(badge);
-  }
-  badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
-  const personLabel = `${unreadCount} ${unreadCount === 1 ? "person" : "people"} sent you unread messages`;
-  link.setAttribute("aria-label", personLabel);
-  link.title = personLabel;
-  if (label) label.textContent = `People (${unreadCount > 99 ? "99+" : unreadCount})`;
-};
-
-let unreadCountRefreshVersion = 0;
-let unreadRefreshInFlight = null;
-const refreshPeopleUnreadBadge = (supabase, session) => {
-  // Realtime is primary; the LIVE unread poll dedupes in-flight.
-  unreadRefreshInFlight ??= refreshPeopleUnreadBadgeOnce(supabase, session)
-    .finally(() => { unreadRefreshInFlight = null; });
-  return unreadRefreshInFlight;
-};
-const refreshPeopleUnreadBadgeOnce = async (supabase, session) => {
-  const refreshVersion = ++unreadCountRefreshVersion;
-  if (!session) {
-    setPeopleUnreadBadge(0);
-    return;
-  }
-  const { data, error } = await supabase.rpc(RPCS.getUnreadDirectMessageCount);
-  if (refreshVersion !== unreadCountRefreshVersion) return;
-  if (error) {
-    console.error("Unread direct-message count could not be loaded.", error);
-    return;
-  }
-  setPeopleUnreadBadge(Number(data) || 0);
-};
-
-let messageToastHost = null;
-let pendingMessageNotifications = [];
-const isViewingMessages = () => (
-  Boolean(document.querySelector("#conversationList"))
-  && document.visibilityState === "visible"
-  && document.hasFocus()
-);
-
-const getConversationUrl = (conversationId) => (
-  conversationId ? `/people?c=${encodeURIComponent(conversationId)}` : "/people"
-);
-
-const getMessagePreview = (messageBody) => {
-  const preview = String(messageBody ?? "").replace(/\s+/g, " ").trim();
-  return preview.length > LIMITS.toastPreviewChars ? `${preview.slice(0, LIMITS.toastPreviewChars - 3)}...` : preview;
-};
-
-const showMessageToast = (conversationId = null, messageBody = "", senderName = "Someone") => {
-  if (!messageToastHost) {
-    messageToastHost = document.createElement("div");
-    messageToastHost.className = "dayboard-message-toast-host";
-    messageToastHost.setAttribute("role", "status");
-    messageToastHost.setAttribute("aria-live", "polite");
-    messageToastHost.setAttribute("aria-relevant", "additions");
-    document.body.append(messageToastHost);
-  }
-  const toast = document.createElement("article");
-  toast.className = "dayboard-message-toast";
-  const copy = document.createElement("div");
-  copy.className = "dayboard-message-toast-copy";
-  const title = document.createElement("strong");
-  title.textContent = senderName;
-  const description = document.createElement("span");
-  description.textContent = getMessagePreview(messageBody) || "Someone sent you a message.";
-  copy.append(title, description);
-  const actions = document.createElement("div");
-  actions.className = "dayboard-message-toast-actions";
-  const open = document.createElement("a");
-  open.href = conversationId ? getConversationUrl(conversationId) : "/people";
-  // Whole toast is the tap target; a visible "Open" only stretched
-  // the popup and pushed × far away from a short message.
-  open.className = "sr-only";
-  open.textContent = `Open message from ${senderName}`;
-  actions.append(open);
-  const dismiss = document.createElement("button");
-  dismiss.type = "button";
-  dismiss.className = "dayboard-message-toast-dismiss";
-  dismiss.setAttribute("aria-label", "Dismiss message notification");
-  dismiss.textContent = "×";
-  dismiss.addEventListener("click", (event) => { event.stopPropagation(); toast.remove(); });
-  toast.append(copy, actions, dismiss);
-  messageToastHost.append(toast);
-  while (messageToastHost.children.length > LIMITS.messageToastsMax) messageToastHost.firstElementChild?.remove();
-  window.setTimeout(() => toast.remove(), TIMEOUTS.messageToastMs);
-};
-
-const getMessageSenderName = async (supabase, conversationId) => {
-  const { data, error } = await supabase.rpc(RPCS.listDirectConversations);
-  if (error) {
-    console.error("Message sender name could not be loaded.", error);
-    return "Someone";
-  }
-  const conversation = data?.find((item) => item.conversation_id === conversationId);
-  if (!conversation) {
-    console.warn("Message sender was not present in the conversation list.", conversationId);
-    return "Someone";
-  }
-  return identityLabel(conversation, "Someone");
-};
-
-const notifyIncomingMessage = async (supabase, conversationId, messageBody) => {
-  if (isViewingMessages()) return;
-  const senderName = await getMessageSenderName(supabase, conversationId);
-  if (isViewingMessages()) return;
-  if (document.visibilityState !== "visible" || !document.hasFocus()) {
-    pendingMessageNotifications.push({
-      conversationId,
-      messageBody: getMessagePreview(messageBody),
-      senderName,
-    });
-    if (pendingMessageNotifications.length > 3) pendingMessageNotifications.shift();
-    return;
-  }
-  showMessageToast(conversationId, messageBody, senderName);
-};
-
-const showPendingMessageNotifications = () => {
-  if (!pendingMessageNotifications.length || document.visibilityState !== "visible") return;
-  if (isViewingMessages()) {
-    pendingMessageNotifications = [];
-    return;
-  }
-  const queuedMessages = pendingMessageNotifications;
-  pendingMessageNotifications = [];
-  queuedMessages.forEach(({ conversationId, messageBody, senderName }) => {
-    showMessageToast(conversationId, messageBody, senderName);
-  });
-};
-
-document.addEventListener("visibilitychange", showPendingMessageNotifications);
-window.addEventListener("focus", showPendingMessageNotifications);
-
-let unreadMessageChannel = null;
-let unreadMessagePoll = null;
-let unreadMessageUserId = null;
-const watchPeopleUnreadBadge = (supabase, session) => {
-  if (!session) {
-    setPeopleUnreadBadge(0);
-    if (unreadMessageChannel) void supabase.removeChannel(unreadMessageChannel);
-    unreadMessageChannel = null;
-    unreadMessageUserId = null;
-    if (unreadMessagePoll !== null) window.clearInterval(unreadMessagePoll);
-    unreadMessagePoll = null;
-    return;
-  }
-  if (unreadMessageChannel && unreadMessageUserId !== session.user.id) {
-    void supabase.removeChannel(unreadMessageChannel);
-    unreadMessageChannel = null;
-    unreadMessageUserId = null;
-  }
-  void refreshPeopleUnreadBadge(supabase, session);
-  if (!unreadMessageChannel) {
-    unreadMessageUserId = session.user.id;
-    unreadMessageChannel = supabase
-      .channel(CHANNELS.peopleUnreadMessageCount)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: TABLES.directMessages }, ({ new: message }) => {
-        if (message.sender_id !== session.user.id) {
-          void refreshPeopleUnreadBadge(supabase, session);
-          void notifyIncomingMessage(supabase, message.conversation_id, message.body);
-        }
-      })
-      .subscribe((channelStatus) => {
-        if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {
-          console.error(`Unread message count live updates are unavailable (${channelStatus}); periodic refresh remains enabled.`);
-        }
-      });
-    window.addEventListener("pagehide", () => {
-      if (unreadMessageChannel) void supabase.removeChannel(unreadMessageChannel);
-    }, { once: true });
-  }
-  if (unreadMessagePoll === null) {
-    unreadMessagePoll = window.setInterval(() => {
-      if (document.visibilityState === "visible") void refreshPeopleUnreadBadge(supabase, session);
-    }, LIVE.unreadPollMs);
-  }
-};
-
-window.addEventListener("dayboard:unread-messages-changed", () => {
-  void supabasePromise.then((supabase) => {
-    if (!supabase) return;
-    return supabase.auth.getSession().then(({ data, error }) => {
-      if (error) {
-        console.error("Unread message count could not be refreshed.", error);
-        return;
-      }
-      return refreshPeopleUnreadBadge(supabase, data.session ?? null);
-    });
-  });
-});
-
 async function loadNavigationOrder() {
   const supabase = await supabasePromise;
   if (!supabase) return;
@@ -726,11 +507,9 @@ async function initializeAuthentication() {
   if (!supabase) return;
 
   supabase.auth.onAuthStateChange((event, session) => {
-    mountGlobalCalls(supabase, session);
     if (session) startPresenceHeartbeat(supabase, session); else stopPresenceHeartbeat();
     void syncUserProfile(supabase, session, event);
     if (event !== "INITIAL_SESSION") {
-      window.setTimeout(() => watchPeopleUnreadBadge(supabase, session), 0);
     }
   });
 
@@ -766,8 +545,6 @@ async function initializeAuthentication() {
   // Deleted accounts keep a locally-valid session; only the server
   // check below logs them out on reload.
   if (session && !(await validateSessionWithServer(supabase, session))) return;
-  watchPeopleUnreadBadge(supabase, session);
-  mountGlobalCalls(supabase, session);
   if (session) startPresenceHeartbeat(supabase, session);
   // Returning to the app re-checks too (throttled), so a deletion or
   // suspension lands without waiting for a manual reload.

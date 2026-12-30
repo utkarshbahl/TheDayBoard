@@ -5,27 +5,13 @@ export const TABLES = {
   siteSettings: "site_settings",
   userProfiles: "user_profiles",
   sectionVisibility: "site_section_visibility",
-  directMessages: "direct_messages",
-  directConversations: "direct_conversations",
-  directMessageAttachments: "direct_message_attachments",
-  directMessageReactions: "direct_message_reactions",
-  directMessagePins: "direct_message_pins",
-  directMessageStars: "direct_message_stars",
   directConversationPreferences: "direct_conversation_preferences",
-  directCalls: "direct_calls",
-  directCallSignals: "direct_call_signals",
-  groupCalls: "group_calls",
-  groupCallParticipants: "group_call_participants",
-  groupCallSignals: "group_call_signals",
   retentionCleanupRuns: "retention_cleanup_runs",
   lifetimeStatCounters: "lifetime_stat_counters",
   lostFoundItems: "lost_found_items",
   lostFoundWatches: "lost_found_watches",
   academicDates: "academic_dates",
   laundryStatus: "laundry_status",
-  splitExpenses: "split_expenses",
-  splitSharedExpenses: "split_shared_expenses",
-  splitSharedSettlements: "split_shared_settlements",
   codingProfiles: "coding_profiles",
   sitePageViews: "site_page_views",
   gameEvents: "game_events",
@@ -39,10 +25,6 @@ export const TABLES = {
   listeningQueueVotes: "listening_queue_votes",
   gamePresence: "game_presence",
   userPresence: "user_presence",
-  splitGroups: "split_groups",
-  splitGroupMembers: "split_group_members",
-  splitGroupExpenses: "split_group_expenses",
-  splitGroupSettlements: "split_group_settlements",
   gamePersonalBestRecords: "game_personal_best_records",
   gameStreakRecords: "game_streak_records",
   jamChatRooms: "jam_chat_rooms",
@@ -51,7 +33,6 @@ export const TABLES = {
 // Supabase RPC names, storage buckets and realtime channel names —
 // single source of truth, same rule as TABLES above.
 export const RPCS = {
-  adminClearDirectMessages: "admin_clear_direct_messages",
   adminCloseJamRoom: "admin_close_jam_room",
   adminDeleteUser: "admin_delete_user",
   adminJamRooms: "admin_jam_rooms",
@@ -67,8 +48,6 @@ export const RPCS = {
   recordJamSleepTimer: "record_jam_sleep_timer",
   adminJamSleepTimerStats: "admin_jam_sleep_timer_stats",
   loadJamPlaylist: "load_jam_playlist",
-  recordMessageDraftSaved: "record_message_draft_saved",
-  adminMessageDraftStats: "admin_message_draft_stats",
   adminJamReplayStats: "admin_jam_replay_stats",
   recordDatesCalendarDownload: "record_dates_calendar_download",
   adminDatesCalendarStats: "admin_dates_calendar_stats",
@@ -81,26 +60,7 @@ export const RPCS = {
   adminBusShareStats: "admin_bus_share_stats",
   recordLaundryShare: "record_laundry_share",
   adminLaundryShareStats: "admin_laundry_share_stats",
-  recordSplitShare: "record_split_share",
-  adminSplitShareStats: "admin_split_share_stats",
-  sendSplitNudge: "send_split_nudge",
-  adminSplitNudgeStats: "admin_split_nudge_stats",
   adminListAccessLogs: "admin_list_access_logs",
-  adminListDirectMessages: "admin_list_direct_messages",
-  adminMessageReactionPinStats: "admin_message_reaction_pin_stats",
-  recordMessageThreadSearch: "record_message_thread_search",
-  adminMessageThreadSearchStats: "admin_message_thread_search_stats",
-  adminMessageStarredStats: "admin_message_starred_stats",
-  forwardDirectMessage: "forward_direct_message",
-  adminMessageForwardStats: "admin_message_forward_stats",
-  adminDirectCallStats: "admin_direct_call_stats",
-  recordCallCaptionUse: "record_call_caption_use",
-  adminCallCaptionStats: "admin_call_caption_stats",
-  createGroupCall: "create_group_call",
-  inviteGroupCall: "invite_group_call",
-  respondGroupCall: "respond_group_call",
-  groupCallParticipantProfiles: "group_call_participant_profiles",
-  cleanupGroupCalls: "cleanup_group_calls",
   adminRetentionStats: "admin_retention_stats",
   adminRunRetentionCleanup: "admin_run_retention_cleanup",
   adminLifetimeStats: "admin_lifetime_stats",
@@ -123,7 +83,6 @@ export const RPCS = {
   deleteDirectConversation: "delete_direct_conversation",
   ensureMyUsername: "ensure_my_username",
   getSiteTrafficAnalytics: "get_site_traffic_analytics",
-  getUnreadDirectMessageCount: "get_unread_direct_message_count",
   listDirectConversations: "list_direct_conversations",
   logUserAccess: "log_user_access",
   lookupProfileByUsername: "lookup_profile_by_username",
@@ -131,23 +90,12 @@ export const RPCS = {
   transferListeningHost: "transfer_listening_host",
   createListeningRoom: "create_listening_room",
   recordJamLyricsUse: "record_jam_lyrics_use",
-  mySplitGroups: "my_split_groups",
-  createSplitGroup: "create_split_group",
-  addSplitGroupMember: "add_split_group_member",
-  removeSplitGroupMember: "remove_split_group_member",
-  leaveSplitGroup: "leave_split_group",
-  deleteSplitGroup: "delete_split_group",
-  addSplitGroupExpense: "add_split_group_expense",
-  deleteSplitGroupExpense: "delete_split_group_expense",
-  settleSplitGroupTransfer: "settle_split_group_transfer",
-  adminSplitGroupStats: "admin_split_group_stats",
   myGamePersonalBests: "my_game_personal_bests",
   adminGamePersonalBestStats: "admin_game_personal_best_stats",
   myGameStreak: "my_game_streak",
   adminGameStreakStats: "admin_game_streak_stats",
   startJamInChat: "start_jam_in_chat",
   recordJamChatJoin: "record_jam_chat_join",
-  adminJamInChatStats: "admin_jam_in_chat_stats",
   recordCodingCompare: "record_coding_compare",
   adminCodingCompareStats: "admin_coding_compare_stats",
   recordClientError: "record_client_error",
@@ -155,22 +103,14 @@ export const RPCS = {
 };
 export const BUCKETS = {
   avatars: "avatars",
-  directMessageAttachments: "direct-message-attachments",
   lostFoundPhotos: "lost-found-photos",
 };
 export const CHANNELS = {
   adminJam: "admin-jam",
-  directMessageReadReceipts: "direct-message-read-receipts",
-  directMessagesLive: "direct-messages-live",
-  directCallsLive: "direct-calls-live",
-  directCallLogsLive: "direct-call-logs-live",
-  groupCallsLive: "group-calls-live",
   callCaptionsLive: "call-captions-live",
   userPresenceLive: "user-presence-live",
   adminPresenceLive: "admin-presence-live",
   peopleUnreadMessageCount: "people-unread-message-count",
-  splitShared: "split-shared",
-  splitGroups: "split-groups",
   lostFoundWatchLive: "lost-found-watch-live",
 };
 // Account roles live in auth app_metadata (server-set only). The laundry
@@ -189,12 +129,6 @@ export const ADMIN_SECTION_GROUPS = [
     { id: "roles", label: "Roles", panelId: "rolesAdminPanel" },
     { id: "logs", label: "Access Logs", panelId: "accessLogsPanel" },
   ] },
-  { label: "Messages", sections: [
-    { id: "messages", label: "Message Controls", panelId: "privateMessagesAdminPanel" },
-    { id: "calls", label: "Calls & Stats", panelId: "callAdminPanel" },
-    { id: "message-list", label: "Message List", panelId: "messageListAdminPanel" },
-    { id: "message-rules", label: "Message Rules", panelId: "messageRulesAdminPanel" },
-  ] },
   { label: "Social", sections: [
     { id: "jam", label: "Jam Rooms", panelId: "jamAdminPanel" },
     { id: "jam-controls", label: "Jam Controls", panelId: "jamControlsAdminPanel" },
@@ -206,7 +140,6 @@ export const ADMIN_SECTION_GROUPS = [
     { id: "mess", label: "Mess", panelId: "messAdminPanel" },
     { id: "bus", label: "Bus", panelId: "busAdminPanel" },
     { id: "lost-found", label: "Lost & Found", panelId: "lostFoundAdminPanel" },
-    { id: "split", label: "Split & Spend", panelId: "splitAdminPanel" },
   ] },
   { label: "Academics", sections: [
     { id: "curriculum", label: "Curriculum", panelId: "curriculumAdminPanel" },
@@ -257,7 +190,6 @@ export const STORAGE_KEYS = {
   laundryToken: "dayboard-my-laundry-token-v1",
   curriculumBranch: "curriculum-branch",
   curriculumSemester: "curriculum-semester",
-  splitSpend: "thedayboard-split-spend-v1",
   weather: "thedayboard-lnmiit-weather-v1",
   gamesTypingBest: "thedayboard-games-typing-best-v1",
   gamesWordBest: "thedayboard-games-word-best-v1",
@@ -289,7 +221,6 @@ export const STORAGE_KEYS = {
   messMenuCacheAt: "thedayboard-mess-menu-at-v1",
   busScheduleCacheAt: "thedayboard-bus-schedule-at-v1",
   laundryReadyTokenCacheAt: "thedayboard-laundry-ready-token-at-v1",
-  pinnedCards: "thedayboard-pinned-cards-v1",
   cgpaGrades: "thedayboard-cgpa-grades-v1",
   gradeCutoffsCache: "thedayboard-grade-cutoffs-v1",
   pinnedServices: "dayboard-pinned-services",
@@ -298,7 +229,6 @@ export const STORAGE_KEYS = {
   authRequired: "dayboard-auth-required",
   campusSessionId: "lnmiit-campus-session-id",
   profileCache: "dayboard-user-profile-v1",
-  messageDraftPrefix: "dayboard-message-draft-v1",
 };
 // Wallpaper presets: Admin sets the site default; each person may
 // override it in Profile (null = site default). Visuals in tokens.css.
@@ -336,10 +266,8 @@ export const SITE_SETTING_KEYS = {
   jamReplayEnabled: "jam_replay_enabled",
   jamSleepTimerEnabled: "jam_sleep_timer_enabled",
   jamQueuePlayNextEnabled: "jam_queue_play_next_enabled",
-  jamInChatEnabled: "jam_in_chat_enabled",
   codingCompareEnabled: "coding_compare_enabled",
   gamesStreaksEnabled: "games_streaks_enabled",
-  splitGroupsEnabled: "split_groups_enabled",
   gamesPersonalBestsEnabled: "games_personal_bests_enabled",
   laundryNotice: "laundry_notice",
   laundryShareEnabled: "laundry_share_enabled",
@@ -350,36 +278,6 @@ export const SITE_SETTING_KEYS = {
   messMenuShareEnabled: "mess_menu_share_enabled",
   navOrder: "nav_order",
   placementsNotice: "placements_notice",
-  privateMessageArchiveEnabled: "private_message_archive_enabled",
-  privateMessageCallsEnabled: "private_message_calls_enabled",
-  privateMessageGroupCallsEnabled: "private_message_group_calls_enabled",
-  privateMessageCallScreenShareEnabled: "private_message_call_screen_share_enabled",
-  privateMessageCallRingtoneEnabled: "private_message_call_ringtone_enabled",
-  privateMessageCallLogEnabled: "private_message_call_log_enabled",
-  privateMessageCallTurnEnabled: "private_message_call_turn_enabled",
-  privateMessageCallCaptionsEnabled: "private_message_call_captions_enabled",
-  privateMessageAttachmentMaxBytes: "private_message_attachment_max_bytes",
-  privateMessageAttachmentMimeTypes: "private_message_attachment_mime_types",
-  privateMessageAttachmentUrlTtlSeconds: "private_message_attachment_url_ttl_seconds",
-  privateMessageAttachmentsEnabled: "private_message_attachments_enabled",
-  privateMessageConversationDeletionEnabled: "private_message_conversation_deletion_enabled",
-  privateMessageDeletionEnabled: "private_message_deletion_enabled",
-  privateMessageEditWindowMinutes: "private_message_edit_window_minutes",
-  privateMessageEditingEnabled: "private_message_editing_enabled",
-  privateMessageHistoryPageSize: "private_message_history_page_size",
-  privateMessageInboxSearchEnabled: "private_message_inbox_search_enabled",
-  privateMessageMaxAttachmentsPerMessage: "private_message_max_attachments_per_message",
-  privateMessageMuteEnabled: "private_message_mute_enabled",
-  privateMessageRepliesEnabled: "private_message_replies_enabled",
-  privateMessageReactionsEnabled: "private_message_reactions_enabled",
-  privateMessagePinnedEnabled: "private_message_pinned_enabled",
-  privateMessageThreadSearchEnabled: "private_message_thread_search_enabled",
-  privateMessageStarredEnabled: "private_message_starred_enabled",
-  privateMessageForwardEnabled: "private_message_forward_enabled",
-  privateMessageGroupsEnabled: "private_message_groups_enabled",
-  privateMessageDraftsEnabled: "private_message_drafts_enabled",
-  privateMessageRetentionDays: "private_message_retention_days",
-  privateMessagesEnabled: "private_messages_enabled",
   operationalRetentionEnabled: "operational_retention_enabled",
   operationalRetentionDays: "operational_retention_days",
   googleOneTapEnabled: "google_one_tap_enabled",
@@ -388,11 +286,6 @@ export const SITE_SETTING_KEYS = {
   pushNotificationsEnabled: "push_notifications_enabled",
   siteCredit: "site_credit",
   siteName: "site_name",
-  splitEnabled: "split_enabled",
-  splitShareEnabled: "split_share_enabled",
-  splitNudgeEnabled: "split_nudge_enabled",
-  splitResetAt: "split_reset_at",
-  splitSharedEnabled: "split_shared_enabled",
   themeEnabled: "theme_enabled",
 };
 // About page app-download copy. Android APK is hosted by this site
@@ -408,9 +301,6 @@ export const APP_DOWNLOAD = {
     ["onlineNow", "Online now"],
     ["pushDevices", "Alerts devices"],
     ["activeJamRooms", "Jam rooms live"],
-    ["messagesToday", "Messages today"],
-    ["callsToday", "Calls today"],
-    ["callsLive", "Calls live"],
     ["gamesPlaysToday", "Game plays today"],
     ["lostFoundOpen", "Lost & Found open"],
   ],
@@ -897,15 +787,6 @@ export const LISTENING = {
   },
 
   hostTransferStaleMs: 5 * 60 * 1000,
-  // Jam rooms started from a Messages chat (MESSAGES.jamInChat copy):
-  // the join link is the existing room link, tagged from=chat so a
-  // join that started in a chat is counted once per person per day.
-  jamInChat: {
-    joinPath: "/listen?room={code}&from=chat",
-    roomLinkPattern: "\\/listen\\?room=(\\d{6})",
-    fromParam: "from",
-    fromValue: "chat",
-  },
 };
 
 // Games Corner settings.
@@ -1040,7 +921,6 @@ export const TIMEOUTS = {
   commandPaletteFocusMs: 20, datesRequestMs: 8000, placementsRequestMs: 15000,
   leetcodeUpstreamMs: 8000, homeLaundryWaitMs: 8000, homeRequestMs: 8000, shareFeedbackMs: 1400,
   liveReloadDebounceMs: 400, usernameCheckDebounceMs: 320,
-  splitSyncDebounceMs: 800, laundryUpdatedTickMs: 60000, clockTickMs: 60000,
   navStaggerMs: 45, navStaggerCapMs: 225,
 };
 // Live-data refresh (v400 audit): open pages must not sit on stale
@@ -1156,344 +1036,6 @@ export const LIMITS = {
 };
 // Chat photos: compress on selection so send + receive are fast; decode-wait
 // cap so photos paint with the messages without ever hanging the thread.
-export const MESSAGES = {
-  photoMaxDimension: 1600, photoCompressAboveBytes: 350 * 1024,
-  photoQuality: 0.82, photoDecodeWaitMs: 1500,
-  imageExtensions: ["jpg","jpeg","png","webp","gif","heic","heif","avif"],
-  webSafeImageTypes: ["image/jpeg","image/png","image/webp","image/gif"],
-  typingOverthinkingMs: 7000, typingIdleMs: 10000, longPressMs: 450,
-  replyPreviewChars: 90, editMaxLength: 2000,
-  composerMaxHeightPx: 160, signedUrlRefreshMarginMs: 60000,
-  // One reaction per person per message; the database check constraint
-  // mirrors this exact set, so change both together.
-  reactionEmojis: ["❤️", "😂", "👍", "😮", "😢", "🙏"],
-  pinnedMaxPerConversation: 3,
-  pinnedJumpLoadAttempts: 10, pinnedFlashMs: 1600,
-  // Search inside one conversation: full-history text match (same
-  // retention window as the thread), jump to a match loading older
-  // pages as needed. Only the search count is recorded for Admin
-  // stats; the query text is never stored anywhere.
-  threadSearch: {
-    minChars: 2,
-    loadAttempts: 40,
-    labels: {
-      placeholder: "Search in this chat",
-      ariaLabel: "Search in this chat",
-      older: "Older",
-      newer: "Newer",
-      count: "{current} of {total}",
-      noMatches: "No matches",
-      failed: "Search could not run. Please try again.",
-      notLoaded: "That message could not be loaded. Load older messages and try again.",
-      adminToggle: "Chat search",
-      adminTitle: "Allow searching inside a chat",
-      adminDetail: "Find a word in the open conversation and jump to it. Only how many searches happen is counted, never what was searched.",
-    },
-    adminStats: [
-      ["threadSearchesTotal", "Chat searches"],
-      ["threadSearchesToday", "Chat searches today"],
-    ],
-  },
-  // Starred messages: star any message for yourself only (own-only
-  // rows, the other person never sees them), then jump back to it
-  // from the Starred list in the inbox. Copy lives here; the list
-  // reuses the pinned-bar rows and the action pill gains one icon.
-  starred: {
-    jumpLoadAttempts: 40,
-    labels: {
-      star: "Star message",
-      unstar: "Unstar message",
-      toggle: "Starred",
-      empty: "No starred messages yet. Star a message and it will show up here.",
-      failed: "Message could not be starred. Please try again.",
-      unstarFailed: "Message could not be unstarred. Please try again.",
-      notLoaded: "That starred message could not be loaded. Load older messages and try again.",
-      adminToggle: "Starred messages",
-      adminTitle: "Allow starring messages",
-      adminDetail: "Star a message for yourself only and jump back to it from the Starred list. Existing stars stay visible and can still be removed when turned off.",
-    },
-    adminStats: [
-      ["starredTotal", "Messages starred"],
-      ["starredToday", "Starred today"],
-      ["starredNow", "Starred now"],
-      ["starredUsers", "People with stars"],
-    ],
-  },
-  // Forward a text message to another existing conversation from
-  // the message action pill. The picker is plain-text rows (pinned
-  // pattern) labelled by @username only; attachments never move.
-  forward: {
-    labels: {
-      forward: "Forward message",
-      pickerLabel: "Forward to",
-      cancel: "Cancel forwarding",
-      empty: "No other conversations yet. Start another chat first, then forward here.",
-      textOnly: "Text only — attachments are not forwarded.",
-      done: "Forwarded to {name}.",
-      failed: "Message could not be forwarded. Please try again.",
-      off: "Forwarding is turned off.",
-      adminToggle: "Forward messages",
-      adminTitle: "Allow forwarding messages",
-      adminDetail: "Forward a text message to another existing conversation from the message actions. Attachments are never forwarded.",
-    },
-    adminStats: [
-      ["forwardedTotal", "Messages forwarded"],
-      ["forwardedToday", "Forwarded today"],
-    ],
-  },
-  // Drafts: unsent composer text saved per conversation on this
-  // device only restored on reopen/switch and
-  // cleared on send. Draft text never leaves the device; only a
-  // count is recorded for Admin, once per chat per visit.
-  drafts: {
-    labels: {
-      adminToggle: "Message drafts",
-      adminTitle: "Keep unsent drafts per chat",
-      adminDetail: "Unsent text is kept per conversation on the person's own device only and restored when they reopen that chat; sending clears it. Draft text is never stored on the server. Off stops saving and restoring drafts.",
-    },
-    adminStats: [
-      ["draftsSaved", "Message drafts saved"],
-      ["draftsSavedToday", "Message drafts saved today"],
-    ],
-  },
-  // Jam in chat: start a Jam room from a direct/group thread
-  // (plain-text item in the thread settings menu). The room is the
-  // existing one-room-per-host Jam room; a plain message with the
-  // room link is posted in the chat and renders a one-tap Join Jam
-  // link under it. The message template mirrors the SQL in
-  // supabase-migration-jam-in-chat-coding-compare-20261225.sql —
-  // change both together.
-  jamInChat: {
-    messageTemplate: "Jam room started by @{username} — tap Join Jam to listen together: /listen?room={code}",
-    labels: {
-      start: "Start Jam",
-      starting: "Starting Jam…",
-      created: "Jam room {code} started — Join Jam link posted in this chat. Tap it to open your room.",
-      alreadyHosting: "You are already hosting Jam room {code} — Join Jam link posted in this chat again.",
-      alreadyPosted: "Jam room {code} link is already in this chat — tap Join Jam on that message.",
-      inOtherRoom: "You are already in Jam room {code}. Leave that room first, then start Jam here.",
-      join: "Join Jam",
-      openOwn: "Open your Jam room",
-      inThisRoom: "You are in this Jam · Open room",
-      off: "Jam in chat is currently turned off.",
-      failed: "Jam could not be started. Please try again.",
-      adminToggle: "Jam in chat",
-      adminTitle: "Start Jam from a chat",
-      adminDetail: "Start Jam in the thread settings of a direct chat posts a one-tap Join Jam link in that chat, using the host's one Jam room. Off hides Start Jam and blocks starting; existing rooms and links keep working.",
-    },
-    adminStats: [
-      ["jamChatStarted", "Jam rooms started from chat"],
-      ["jamChatStartedToday", "Started from chat today"],
-      ["jamChatInvites", "Join Jam links posted"],
-      ["jamChatInvitesToday", "Join Jam links today"],
-      ["jamChatJoins", "Joins from chat"],
-      ["jamChatJoinsToday", "Joins from chat today"],
-      ["jamChatActiveNow", "Chat Jam rooms live now"],
-      ["jamChatConversations", "Chats with Jam"],
-    ],
-  },
-  labels: {
-    react: "React",
-    reactWith: "React with",
-    removeReaction: "Remove your reaction",
-    reactionFailed: "Reaction could not be saved. Please try again.",
-    pin: "Pin message",
-    unpin: "Unpin message",
-    pinned: "Pinned",
-    pinnedByYou: "You",
-    pinFailed: "Message could not be pinned. Please try again.",
-    unpinFailed: "Message could not be unpinned. Please try again.",
-    pinLimit: "Only 3 messages can be pinned in one conversation. Unpin one first.",
-    pinnedNotLoaded: "That pinned message could not be loaded. Load older messages and try again.",
-    adminReactionsToggle: "Reactions",
-    adminReactionsTitle: "Allow message reactions",
-    adminReactionsDetail: "One emoji reaction per person per message. Existing reactions stay visible when turned off.",
-    adminPinnedToggle: "Pinned messages",
-    adminPinnedTitle: "Allow pinned messages",
-    adminPinnedDetail: "Up to 3 pinned messages per conversation, shown at the top of the chat. Existing pins stay visible and can still be unpinned when turned off.",
-  },
-  adminStats: [
-    ["reactionsTotal", "Reactions total"], ["reactionsToday", "Reactions today"],
-    ["pinnedTotal", "Pinned messages"], ["pinnedConversations", "Chats with pins"],
-  ],
-  // Fallbacks when the private_message_* site settings are unset; Admin
-  // shows these same defaults, so both read from here.
-  defaults: {
-    retentionDays: 7, historyPageSize: 50, historyPageSizeMin: 10,
-    editWindowMinutes: 15, maxAttachments: 5,
-    maxAttachmentsMax: 20, attachmentMaxBytes: 10 * 1024 * 1024,
-    attachmentMimeTypes: "image/jpeg,image/png,image/webp,application/pdf",
-    attachmentUrlTtlSeconds: 3600, attachmentUrlTtlMinSeconds: 300,
-    attachmentUrlTtlMaxSeconds: 604800,
-  },
-};
-// Voice/video calls in Messages (WebRTC; Supabase rows carry
-// offer/answer + ICE candidates only). Media is peer-to-peer when a
-// direct path exists. The free public Open Relay TURN entries below
-// are only a fallback for strict NAT/firewall pairs: shared public
-// credentials, no SLA, and the provider can rate-limit/revoke them,
-// so Admin can switch the relay off. A private TURN account would
-// replace those entries; no paid service is assumed here.
-export const CALLS = {
-  ringTimeoutMs: 45000,
-  connectTimeoutMs: 30000,
-  iceCandidatePoolSize: 4,
-  iceRestartAfterMs: 8000,
-  iceRestartGraceMs: 5000,
-  iceRestartMaxAttempts: 2,
-  terminalStatuses: ["declined", "cancelled", "missed", "ended", "failed"],
-  qualityPollMs: 3000,
-  qualityWeakRttMs: 400,
-  qualityWeakLossRatio: 0.08,
-  ringtone: { frequencyHz: 880, beepMs: 700, gapMs: 1300, gain: 0.04, vibratePattern: [350, 250, 350] },
-  featureDefaults: { screenShare: true, ringtone: true, turnRelay: true, groupCalls: true, captions: true },
-  // Live captions: each person who turns them on transcribes their
-  // own microphone in their browser and shares the text live with
-  // the call. Caption text is never stored anywhere.
-  captions: { clearAfterMs: 4000, restartDelayMs: 300, broadcastThrottleMs: 250, maxChars: 240 },
-  group: { maxParticipants: 8, minInviteesToStart: 2, conversionDelayMs: 1500 },
-  // Flip camera only where a front/rear pair can actually exist: a
-  // coarse-pointer (touch) device reporting both facing modes, or —
-  // where capabilities are unavailable — more than one camera. A
-  // laptop's single webcam (or extra USB cams) never shows it.
-  flipCamera: { coarsePointerQuery: "(pointer: coarse)", facingModes: ["user", "environment"] },
-  iceServers: [
-    { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302", "stun:stun.cloudflare.com:3478"] },
-    {
-      urls: [
-        "turn:openrelay.metered.ca:80",
-        "turn:openrelay.metered.ca:443",
-        "turn:openrelay.metered.ca:443?transport=tcp",
-        "turns:openrelay.metered.ca:443?transport=tcp",
-      ],
-      username: "openrelayproject",
-      credential: "openrelayproject",
-    },
-  ],
-  media: {
-    audio: { echoCancellation: true, noiseSuppression: true },
-    video: { facingMode: "user" },
-  },
-  labels: {
-    voice: "Voice call",
-    video: "Video call",
-    calling: "Calling",
-    incomingVoice: "Incoming voice call",
-    incomingVideo: "Incoming video call",
-    connecting: "Connecting…",
-    accept: "Accept",
-    decline: "Decline",
-    cancel: "Cancel",
-    end: "End call",
-    mute: "Mute",
-    unmute: "Unmute",
-    cameraOff: "Camera off",
-    cameraOn: "Camera on",
-    flipCamera: "Flip camera",
-    speaker: "Speaker",
-    earpiece: "Earpiece",
-    shareScreen: "Share screen",
-    captions: "Captions",
-    captionsUnsupported: "Captions are not supported on this browser.",
-    captionsBlocked: "Captions need microphone access in this browser.",
-    captionsFailed: "Captions could not start on this device.",
-    stopSharing: "Stop sharing",
-    minimise: "Minimise",
-    expand: "Expand call",
-    qualityGood: "Connection good",
-    qualityWeak: "Connection weak",
-    cameraOffState: "Camera off",
-    screenShareFailed: "Screen sharing could not start on this device.",
-    you: "You",
-    unavailable: "Calls are currently unavailable.",
-    busy: "One of you is already in a call.",
-    noAnswer: "No answer.",
-    declined: "Call declined.",
-    ended: "Call ended.",
-    failed: "Call could not connect. Check your network and try again.",
-    permission: "Allow microphone/camera access to make calls.",
-    permissionBlocked: "Microphone/camera is blocked for this site. Allow it in your browser site settings, then try again.",
-    noDevice: "No microphone/camera found on this device.",
-    unsupported: "Calls are not supported in this browser.",
-    reconnecting: "Reconnecting…",
-    addPeople: "Add people",
-    groupVoice: "Group voice call",
-    groupVideo: "Group video call",
-    incomingGroupVoice: "Incoming group voice call",
-    incomingGroupVideo: "Incoming group video call",
-    groupCalling: "Calling",
-    groupWaiting: "Waiting for people to join…",
-    groupPeople: "people",
-    groupPerson: "person",
-    leave: "Leave call",
-    invitePeople: "Invite people",
-    choosePeople: "Choose people",
-    startGroupCall: "Start group call",
-    sendInvites: "Send invites",
-    cancelInvite: "Cancel",
-    searchUsername: "Exact @username",
-    addByUsername: "Add",
-    noInviteCandidates: "No conversations yet. Add someone by exact @username.",
-    usernameNotFound: "No person found with that @username.",
-    alreadySelected: "Already selected.",
-    cannotInviteSelf: "You cannot invite yourself.",
-    alreadyInCall: "Already in this call.",
-    groupFull: "This group call is full (8 people).",
-    chooseMorePeople: "Choose at least 2 people for a group call.",
-    chooseOnePerson: "Choose at least 1 person.",
-    invitesSent: "Invites sent.",
-    someBusy: "Some people are already in a call and were not invited.",
-    everyoneBusy: "Everyone invited is already in a call.",
-    groupUnavailable: "Group calls are currently unavailable.",
-    addingPeople: "Adding people…",
-    ringing: "Ringing",
-    joined: "In call",
-    declinedState: "Declined",
-    missedState: "No answer",
-    leftState: "Left",
-    failedState: "Could not connect",
-    youState: "You",
-  },
-  logLabels: {
-    incomingVoice: "Incoming voice call",
-    incomingVideo: "Incoming video call",
-    outgoingVoice: "Outgoing voice call",
-    outgoingVideo: "Outgoing video call",
-    missedVoice: "Missed voice call",
-    missedVideo: "Missed video call",
-    declinedVoice: "Voice call declined",
-    declinedVideo: "Video call declined",
-    cancelledVoice: "Cancelled voice call",
-    cancelledVideo: "Cancelled video call",
-    noAnswerVoice: "Voice call · No answer",
-    noAnswerVideo: "Video call · No answer",
-    failedVoice: "Voice call could not connect",
-    failedVideo: "Video call could not connect",
-    groupVoice: "Group voice call",
-    groupVideo: "Group video call",
-    groupDeclinedVoice: "Group voice call declined",
-    groupDeclinedVideo: "Group video call declined",
-    groupMissedVoice: "Missed group voice call",
-    groupMissedVideo: "Missed group video call",
-    groupFailedVoice: "Group voice call could not connect",
-    groupFailedVideo: "Group video call could not connect",
-  },
-  adminStats: [
-    ["total", "Calls total"], ["today", "Calls today"], ["live", "Calls live"],
-    ["voice", "Voice calls"], ["video", "Video calls"], ["answered", "Answered"],
-    ["missedOrDeclined", "Missed / declined"], ["avgSeconds", "Avg seconds"],
-    ["screenShares", "Screen shares"], ["callLogs", "Call logs in chat"],
-    ["groupTotal", "Group calls total"], ["groupToday", "Group calls today"],
-    ["groupLive", "Group calls live"], ["groupParticipants", "Group participants"],
-    ["groupAvgSeconds", "Group avg seconds"], ["groupMaxParticipants", "Largest group"],
-    ["captionsTotal", "Captions turned on"], ["captionsToday", "Captions today"],
-  ],
-};
-// Operational retention cleanup. Detail rows older than the Admin
-// period may be removed, but lifetime/daily aggregate counters are
-// maintained by database triggers and are never deleted, so every
-// Admin total stays unchanged. User messages, accounts and profiles
-// are never touched by this cleanup.
 export const RETENTION = {
   defaultEnabled: true,
   defaultDays: 90,
@@ -1546,7 +1088,6 @@ export const RETENTION = {
     ["unique_visitors", "Unique visitors"],
     ["access_logs", "Access logs"],
     ["users", "Users ever"],
-    ["messages", "Messages"],
     ["conversations", "Conversations"],
     ["calls", "Direct calls"],
     ["group_calls", "Group calls"],
@@ -1816,160 +1357,7 @@ export const LAUNDRY_SHARE = {
   ],
 };
 
-// Split & Spend "Share settle-up summary": share-sheet/copy text of
-// who owes whom from the Balances list. Copy lives here, visuals in
-// styles/styles.css (.split-share-btn, shared plain-text share style).
-// The Admin toggle key is SITE_SETTING_KEYS.splitShareEnabled
-// (default on); off hides the button and blocks share counting. The
-// button only shows when real balances exist. Linked friends are
-// named by @username only; name-only friends keep their typed name.
-export const SPLIT_SHARE = {
-  buttonLabel: "Share settle-up summary",
-  copiedLabel: "Summary copied \u2713",
-  sharedLabel: "Shared \u2713",
-  failedLabel: "Could not share",
-  feedbackMs: 2500,
-  path: "/split",
-  title: "Settle-up summary",
-  heading: "Settle-up summary",
-  owesYouLine: "{name} owes you {amount}",
-  youOweLine: "You owe {name} {amount}",
-  footer: "Settle up: {url}",
-  adminToggleLabel: "Settle-up share",
-  adminToggleTitle: "Settle-up summary share",
-  adminToggleDetail: "Share/copy button for who owes whom on the Split & Spend page; off hides the button.",
-  adminOn: "Settle-up share on.",
-  adminOff: "Settle-up share off.",
-  adminSaveFailed: "Settle-up share setting could not save. Try again.",
-  adminStats: [
-    ["splitSharesTotal", "Summaries shared"],
-    ["splitSharesToday", "Summaries shared today"],
-  ],
-};
-
-// Split settle nudge: plain-text button on a Balances row where a
-// linked @username friend owes you. It sends one existing-system
-// direct message (amount + settle link) via the send_split_nudge RPC,
-// which enforces rateLimitPerDayPerPair per IST day server-side.
-// Name-only friends never get a nudge. Admin toggle key is
-// SITE_SETTING_KEYS.splitNudgeEnabled (default on).
-export const SPLIT_NUDGE = {
-  buttonLabel: "Nudge",
-  sendingLabel: "Nudging\u2026",
-  sentLabel: "Nudged \u2713",
-  rateLimitedLabel: "Already nudged today",
-  failedLabel: "Could not nudge",
-  disabledLabel: "Nudges are off",
-  feedbackMs: 2500,
-  rateLimitPerDayPerPair: 1,
-  path: "/split",
-  messageTemplate: "Hi @{username}, gentle nudge from Split & Spend: you owe me {amount}. Settle up here: {url}",
-  adminToggleLabel: "Settle nudge",
-  adminToggleTitle: "Split settle nudge",
-  adminToggleDetail: "Nudge button on Balances rows where a linked @username friend owes you; sends them a message with the amount and settle link, once per day per pair. Off hides the button and blocks sending.",
-  adminOn: "Settle nudge on.",
-  adminOff: "Settle nudge off.",
-  adminSaveFailed: "Settle nudge setting could not save. Try again.",
-  adminStats: [
-    ["splitNudgesTotal", "Nudges sent"],
-    ["splitNudgesToday", "Nudges sent today"],
-  ],
-};
-
-// Split groups: named groups of linked @username members sharing
-// expenses. Who paid + split among chosen members (default everyone),
-// per-member group balances and a settle-all summary (fewest
-// transfers). Only the person owed money marks a transfer settled,
-// same as personal Split. Leaving/removing needs a settled balance;
-// the creator deleting a group removes it for everyone. Copy lives
-// here, visuals reuse styles/split.css. Admin toggle key is
-// SITE_SETTING_KEYS.splitGroupsEnabled (default on); off hides the
-// section and blocks changes, leaving always works.
-export const SPLIT_GROUPS = {
-  maxMembers: 50,
-  categories: ["Food", "Travel", "Groceries", "Entertainment", "Shopping", "Bills", "Other"],
-  nameMax: 40,
-  labels: {
-    title: "Split groups",
-    intro: "Named groups for shared expenses — roommates, trips, anything. Everyone in the group sees its expenses and balances.",
-    createTitle: "New group",
-    namePlaceholder: "Group name (e.g. Roommates)",
-    membersPlaceholder: "@usernames, separated by spaces or commas",
-    create: "Create group",
-    creating: "Creating…",
-    created: "Group created.",
-    createFailed: "Group could not be created. Check the name and @usernames.",
-    empty: "No split groups yet. Create one with friends by @username.",
-    signedOut: "Sign in to use split groups with friends by @username.",
-    off: "Split groups are currently turned off.",
-    unavailable: "Split groups are unavailable right now.",
-    members: "{count} members",
-    memberOne: "1 member",
-    creator: "creator",
-    you: "You",
-    addMemberPlaceholder: "Add by @username",
-    addMember: "Add member",
-    memberAdded: "Member added.",
-    memberAlready: "Already in this group.",
-    memberAddFailed: "Member could not be added. Check the @username.",
-    removeMember: "Remove",
-    removeConfirm: "Remove @{username} from {name}? Only possible once their group balance is settled.",
-    memberRemoved: "Member removed.",
-    memberRemoveFailed: "Member could not be removed. Their group balance must be settled first.",
-    leave: "Leave group",
-    leaveConfirm: "Leave {name}? Only possible once your group balance is settled. Past group expenses stay for the others.",
-    left: "You left the group.",
-    leaveFailed: "You could not leave. Settle your group balance first.",
-    deleteGroup: "Delete group",
-    deleteConfirm: "Delete {name} for everyone? Its expenses and settlements are removed from every member's balances. This cannot be undone.",
-    deleted: "Group deleted for everyone.",
-    deleteFailed: "Group could not be deleted.",
-    balancesTitle: "Group balances",
-    allSettled: "All settled up in this group.",
-    isOwed: "is owed {amount}",
-    owes: "owes {amount}",
-    settled: "settled up",
-    settleAllTitle: "Settle all",
-    settleAllLine: "@{from} pays @{to} {amount}",
-    settleAllDone: "Nothing to settle — everyone is even.",
-    markSettled: "Mark settled",
-    transferSettled: "Marked settled.",
-    transferFailed: "Could not mark that settled. Try again.",
-    onlyOwedMarks: "Only @{username} can mark this settled",
-    addExpenseTitle: "Add group expense",
-    expenseTitlePlaceholder: "What for? (e.g. Groceries)",
-    amountPlaceholder: "Amount (₹)",
-    paidBy: "Paid by",
-    splitAmong: "Split among",
-    addExpense: "Add to group",
-    expenseAdded: "Added — now visible to the whole group.",
-    expenseFailed: "Group expense could not be added. Try again.",
-    expensesTitle: "Group expenses",
-    noExpenses: "No group expenses yet.",
-    paidByLine: "paid by @{username}",
-    splitAmongLine: "split among {count}",
-    deleteExpense: "Delete",
-    expenseDeleted: "Group expense deleted.",
-    expenseDeleteFailed: "Group expense could not be deleted.",
-    adminToggle: "Split groups",
-    adminTitle: "Split groups",
-    adminDetail: "Named groups of @username members sharing expenses, with group balances and a settle-all summary. Turning off hides groups and blocks changes; existing groups stay saved and leaving always works.",
-    adminOn: "Split groups on.",
-    adminOff: "Split groups off.",
-    adminSaveFailed: "Split groups setting could not save. Try again.",
-  },
-  adminStats: [
-    ["splitGroupsCreated", "Groups created"],
-    ["splitGroupsToday", "Groups created today"],
-    ["splitGroupsNow", "Groups now"],
-    ["splitGroupMembersNow", "Group members now"],
-    ["splitGroupExpenses", "Group expenses"],
-    ["splitGroupExpensesToday", "Group expenses today"],
-    ["splitGroupSettlements", "Group settlements"],
-    ["splitGroupSettlementsToday", "Group settlements today"],
-  ],
-};
 
 if (typeof window !== "undefined") {
-  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, SPLIT_SHARE, SPLIT_NUDGE, SPLIT_GROUPS, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, MESSAGES, CALLS, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, GAMES, LISTENING, PUSH };
+  window.DayBoardConfig = { TABLES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, FIREBASE, WALLPAPER_THEMES, DEFAULT_WALLPAPER_THEME, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, TIMEOUTS, LIMITS, CODING, RETENTION, AUTH, WEATHER, EXTERNAL_URLS, GAMES, LISTENING, PUSH };
 }
