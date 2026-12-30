@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { CODING, EXTERNAL_URLS, RPCS, STORAGE_KEYS, TABLES, SITE_SETTING_KEYS, TIMEOUTS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261226-fix956";
-import { fetchAllRows } from "./helpers.js?v=20261226-fix956";
+import { ensureUsername } from "./username-gate.js?v=20261226-fix957";
+import { fetchAllRows } from "./helpers.js?v=20261226-fix957";
 
 const rows = document.querySelector("#codingRows");
 const boardStatus = document.querySelector("#codingBoardStatus");
