@@ -35,7 +35,7 @@ const escapeHtml = (value) => String(value ?? "").replace(/[&<>\'"]/g, (ch) => (
 function renderListings() {
   const items = activeFilter === "all" ? approvedItems : approvedItems.filter((item) => item.item_type === activeFilter);
   if (!items.length) {
-    listings.innerHTML = `<p class="lf-empty">${approvedItems.length ? "No listings in this category." : "No approved listings yet. Be the first to post."}<button type="button" class="primary-button btn-primary" data-lf-report>Report an item</button></p>`;
+    listings.innerHTML = `<p class="lf-empty">${approvedItems.length ? "No listings in this category." : "No approved listings yet. Be the first to post."}<button type="button" class="btn-primary" data-lf-report>Report an item</button></p>`;
     listings.querySelector("[data-lf-report]")?.addEventListener("click", () => document.getElementById("toggleReportForm")?.click());
     return;
   }

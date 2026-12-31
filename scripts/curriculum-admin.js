@@ -30,7 +30,7 @@ export function initializeCurriculumAdmin() {
     </div>
     <div class="curriculum-admin-course-heading"><h3>Courses in this semester</h3><button id="curriculumAdminAddCourse" class="admin-secondary-btn" type="button">Add course</button></div>
     <div id="curriculumAdminCourses" class="curriculum-admin-courses"></div>
-    <div class="settings-admin-actions curriculum-admin-actions"><button id="curriculumAdminSave" class="admin-primary-btn btn-primary" type="button">Save curriculum changes</button><p id="curriculumAdminMessage" class="settings-admin-message" role="status"></p></div>`;
+    <div class="settings-admin-actions curriculum-admin-actions"><button id="curriculumAdminSave" class="btn-primary" type="button">Save curriculum changes</button><p id="curriculumAdminMessage" class="settings-admin-message" role="status"></p></div>`;
   byId("analyticsPanel").append(panel);
 
   byId("curriculumAdminBranch").innerHTML = curriculumOrder.map((branch) =>

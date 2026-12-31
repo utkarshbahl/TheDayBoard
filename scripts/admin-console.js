@@ -792,7 +792,7 @@ async function loadLostFoundAdmin() {
     return;
   }
   if (!data?.length) { list.innerHTML = "<p>No submissions yet.</p>"; return; }
-  list.innerHTML = data.map((item) => `<article class="lost-found-admin-row"><div class="lost-found-admin-body">${item.photo_url ? `<img loading="lazy" decoding="async" src="${escapeHtml(item.photo_url)}" alt="">` : ""}<div><div class="lost-found-admin-meta"><span>${escapeHtml(item.item_type.toUpperCase())}</span><span data-status="${escapeHtml(item.status)}">${escapeHtml(item.status.toUpperCase())}</span><time>${new Date(item.created_at).toLocaleString()}</time></div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><p><strong>Contact:</strong> ${escapeHtml(item.contact)}</p></div></div><div class="lost-found-admin-actions">${item.status === "pending" ? `<button class="admin-primary-btn btn-primary" type="button" data-lf-action="approved" data-id="${escapeHtml(item.id)}">Approve</button><button class="admin-danger-btn" type="button" data-lf-action="rejected" data-id="${escapeHtml(item.id)}">Reject</button>` : ""}<button class="admin-danger-btn" type="button" data-lf-delete="${escapeHtml(item.id)}">${item.status === "approved" ? "Delete (found &amp; returned)" : "Delete"}</button></div></article>`).join("");
+  list.innerHTML = data.map((item) => `<article class="lost-found-admin-row"><div class="lost-found-admin-body">${item.photo_url ? `<img loading="lazy" decoding="async" src="${escapeHtml(item.photo_url)}" alt="">` : ""}<div><div class="lost-found-admin-meta"><span>${escapeHtml(item.item_type.toUpperCase())}</span><span data-status="${escapeHtml(item.status)}">${escapeHtml(item.status.toUpperCase())}</span><time>${new Date(item.created_at).toLocaleString()}</time></div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><p><strong>Contact:</strong> ${escapeHtml(item.contact)}</p></div></div><div class="lost-found-admin-actions">${item.status === "pending" ? `<button class="btn-primary" type="button" data-lf-action="approved" data-id="${escapeHtml(item.id)}">Approve</button><button class="admin-danger-btn" type="button" data-lf-action="rejected" data-id="${escapeHtml(item.id)}">Reject</button>` : ""}<button class="admin-danger-btn" type="button" data-lf-delete="${escapeHtml(item.id)}">${item.status === "approved" ? "Delete (found &amp; returned)" : "Delete"}</button></div></article>`).join("");
 }
 
 // --- Overview & Traffic ---
@@ -960,7 +960,7 @@ function createUsersPanel() {
           <option value="laundry_staff">Laundry Staff</option>
           <option value="user">Standard User</option>
         </select>
-        <button type="submit" id="promoteUserBtn" class="admin-primary-btn btn-primary">Apply role</button>
+        <button type="submit" id="promoteUserBtn" class="btn-primary">Apply role</button>
       </form>
       <p id="promoteUserMessage" class="settings-admin-message" role="status"></p>
     </section>
@@ -2064,7 +2064,7 @@ function createLaundryPanel() {
           <input id="adminLaundryInput" type="number" min="0" step="1" required>
         </label>
         <div class="settings-admin-actions admin-stack-xs">
-          <button type="submit" id="adminLaundrySave" class="admin-primary-btn btn-primary">Update laundry board</button>
+          <button type="submit" id="adminLaundrySave" class="btn-primary">Update laundry board</button>
           <p id="adminLaundryMessage" class="settings-admin-message" role="status"></p>
         </div>
       </form>
@@ -2208,7 +2208,7 @@ function createMessPanel() {
     <form id="messSettingsForm">
       <div id="messMealEditors"><p>Choose Mess to load the current menu.</p></div>
       <div class="mess-admin-actions">
-        <button type="submit" class="admin-primary-btn btn-primary">Save mess menu and times</button>
+        <button type="submit" class="btn-primary">Save mess menu and times</button>
         <button type="button" id="resetMessDefault" class="admin-secondary-btn">Load built-in default menu</button>
         <p id="messSettingsMessage" role="status"></p>
       </div>
@@ -2444,7 +2444,7 @@ function createBusPanel() {
         <label class="bus-admin-field"><span>Weekend departures <small>Sat–Sun</small></span><textarea id="busWeekendText" rows="18" spellcheck="false" placeholder="07:00 LNMIIT > Ajmeri Gate"></textarea></label>
       </div></details>
       <div class="mess-admin-actions">
-        <button type="submit" class="admin-primary-btn btn-primary">Save bus timings</button>
+        <button type="submit" class="btn-primary">Save bus timings</button>
         <button type="button" id="resetBusDefault" class="admin-secondary-btn">Load built-in default schedule</button>
         <p id="busSettingsMessage" role="status"></p>
       </div>
@@ -2605,7 +2605,7 @@ function createDatesAdminPanel() {
         <label>Details<input id="academicDateDetails" maxlength="${LIMITS.fieldMax.details}" placeholder="e.g. Subject to appearance of moon"></label>
         <label>Source link<input id="academicDateSource" type="url" maxlength="${LIMITS.fieldMax.details}" placeholder="https://... (optional)"></label>
       </div>
-      <div class="settings-admin-actions"><button type="submit" class="admin-primary-btn btn-primary" id="saveAcademicDate">Save date</button><button type="button" class="admin-secondary-btn" id="cancelAcademicDateEdit" hidden>Cancel edit</button><p id="academicDateMessage" class="settings-admin-message" role="status"></p></div>
+      <div class="settings-admin-actions"><button type="submit" class="btn-primary" id="saveAcademicDate">Save date</button><button type="button" class="admin-secondary-btn" id="cancelAcademicDateEdit" hidden>Cancel edit</button><p id="academicDateMessage" class="settings-admin-message" role="status"></p></div>
     </form>
     <label class="settings-toggle-card"><input id="datesCalendarDownloadSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="datesCalendarDownloadSetting">${ACADEMIC_DATES.calendarDownload.adminToggleLabel}</button><span><strong>${ACADEMIC_DATES.calendarDownload.adminToggleTitle}</strong><small>${ACADEMIC_DATES.calendarDownload.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="datesCalendarDownloadStatus" role="status"></p>
@@ -2931,7 +2931,7 @@ function createOrderPanel() {
     </div>
     <div id="sectionOrderList" class="section-order-list"></div>
     <div class="settings-admin-actions">
-      <button id="saveSectionOrder" type="button" class="admin-primary-btn btn-primary">Save section order</button>
+      <button id="saveSectionOrder" type="button" class="btn-primary">Save section order</button>
       <button id="resetSectionOrder" type="button" class="admin-secondary-btn">Reset default order</button>
       <p id="sectionOrderMessage" class="settings-admin-message" role="status"></p>
     </div>
@@ -3063,7 +3063,7 @@ function createSettingsPanel() {
       </section>
 
       <div class="settings-admin-actions">
-        <button type="submit" class="admin-primary-btn btn-primary">Save settings</button>
+        <button type="submit" class="btn-primary">Save settings</button>
         <p id="siteSettingsMessage" class="settings-admin-message" role="status"></p>
       </div>
     </form>
