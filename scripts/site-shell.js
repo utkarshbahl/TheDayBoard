@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261231-fix1045" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261231-fix1045" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261231-fix1045" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261231-fix1046" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261231-fix1046" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261231-fix1046" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -23,8 +23,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261231-fix1045";
-  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261231-fix1045"; // mirrors SITE_CONFIG.logoLight
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261231-fix1046";
+  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261231-fix1046"; // mirrors SITE_CONFIG.logoLight
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -157,7 +157,7 @@
         jamPreload =
           `<link rel="preconnect" href="https://www.youtube.com">` +
           `<link rel="preconnect" href="https://i.ytimg.com">` +
-          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261231-fix1045">` +
+          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261231-fix1046">` +
           `<script async src="https://www.youtube.com/iframe_api"><\/script>`;
       }
     } catch {}
@@ -188,13 +188,13 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
         `<style>html:not(.nav-built) .nav,html:not(.nav-built) .dayboard-quick-nav{visibility:hidden}</style>` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261231-fix1045">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261231-fix1045">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261231-fix1045">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261231-fix1045">` +
-        `<script defer src="scripts/animations.js?v=20261231-fix1045"><\/script>` +
-        `<script type="module" src="scripts/site-chrome.js?v=20261231-fix1045"><\/script>` +
-        `<script type="module" src="scripts/error-monitor.js?v=20261231-fix1045"><\/script>` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261231-fix1046">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261231-fix1046">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261231-fix1046">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261231-fix1046">` +
+        `<script defer src="scripts/animations.js?v=20261231-fix1046"><\/script>` +
+        `<script type="module" src="scripts/site-chrome.js?v=20261231-fix1046"><\/script>` +
+        `<script type="module" src="scripts/error-monitor.js?v=20261231-fix1046"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -263,7 +263,7 @@
       if (document.querySelector(".nav-links")?.children.length) return;
       const retry = document.createElement("script");
       retry.type = "module";
-      retry.src = "scripts/nav.js?v=20261231-fix1045";
+      retry.src = "scripts/nav.js?v=20261231-fix1046";
       document.head.append(retry);
     }, 4000);
     // Loader failsafe: reveal the page even if auth/module loading hangs,

@@ -1,10 +1,10 @@
-import "./site-chrome.js?v=20261231-fix1045";
-import "./section-visibility.js?v=20261231-fix1045";
-import "./brand.js?v=20261231-fix1045";
-import "./ui-polish.js?v=20261231-fix1045";
-import "./traffic.js?v=20261231-fix1045";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261231-fix1045";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1045";
+import "./site-chrome.js?v=20261231-fix1046";
+import "./section-visibility.js?v=20261231-fix1046";
+import "./brand.js?v=20261231-fix1046";
+import "./ui-polish.js?v=20261231-fix1046";
+import "./traffic.js?v=20261231-fix1046";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261231-fix1046";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1046";
 import {
   clearCachedProfile,
   getInitials,
@@ -12,11 +12,11 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261231-fix1045";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261231-fix1045";
+} from "./profile-utils.js?v=20261231-fix1046";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261231-fix1046";
 import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261231-fix1045";
-import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261231-fix1045";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261231-fix1046";
+import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261231-fix1046";
 
 window.__dayboardNavStarted = true;
 const THEME_KEY = STORAGE_KEYS.theme;
@@ -33,7 +33,16 @@ installSiteNavigation();
 // immediately; the session sync below confirms or clears it.
 try {
   const cachedProfile = JSON.parse(localStorage.getItem(STORAGE_KEYS.profileCache) || "null");
-  if (cachedProfile?.id) {
+  // Only paint the cache if it belongs to the stored session user: after
+  // an account is deleted/recreated (new id) or a different account signs
+  // in on this device, the old name/avatar must not reappear.
+  const sessionUserId = (() => { try {
+    const key = Object.keys(localStorage).find((k) => /^sb-.*-auth-token$/.test(k));
+    const raw = key ? JSON.parse(localStorage.getItem(key) || "null") : null;
+    return raw?.user?.id || raw?.currentSession?.user?.id || null;
+  } catch { return null; } })();
+  if (cachedProfile?.id && sessionUserId && cachedProfile.id !== sessionUserId) clearCachedProfile();
+  else if (cachedProfile?.id) {
     const cachedName = [cachedProfile.display_name, cachedProfile.name,
       cachedProfile.username ? `@${String(cachedProfile.username).replace(/^@+/, "")}` : ""]
       .map((v) => String(v || "").trim()).find(Boolean) || "";
@@ -69,7 +78,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261231-fix1045").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261231-fix1046").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -81,19 +90,19 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261231-fix1045").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261231-fix1046").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261231-fix1045").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261231-fix1046").catch(() => null); });
 // Jam handy bar: only download it when this tab is in a room and the
 // current page is not the Jam page itself (which has full controls).
 try {
   if (sessionStorage.getItem(STORAGE_KEYS.jamRoom) &&
       !/^\/(listen|signin)(?:\.html)?\/?$/i.test(location.pathname)) {
-    void import("./jam-mini.js?v=20261231-fix1045")
+    void import("./jam-mini.js?v=20261231-fix1046")
       .then((mod) => mod.mountJamMini()).catch(() => null);
   }
 } catch { /* storage unavailable: no handy bar */ }

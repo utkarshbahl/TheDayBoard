@@ -281,7 +281,7 @@ check("danger surfaces translucent red, delete confirm robust", read("styles/tok
 check("admin lists refresh in place, no loading wipe", read("scripts/admin-console.js").includes("showAdminListLoading") && !read("scripts/admin-console.js").includes('list.innerHTML = "<p>Loading users...'));
 check("cobalt ink palette both modes", ["#131316","#1B1B1E","#B4C5FF","#002A78","#FBF8FC","#F6F2F7","#004AC6","#ACBFFF"].every(c=>read("styles/tokens.css").includes(c)));
 check("google button cobalt cta + mobile card first", read("styles/styles.css").includes(".signin-google{") && read("styles/styles.css").includes("background:var(--cta-bg);color:var(--cta-ink)") && !read("styles/material.css").includes(".signin-google") && read("styles/styles.css").includes(".signin-card{justify-self:stretch;order:1}"));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1045"') && read("index.html").includes("twitter:image"));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1046"') && read("index.html").includes("twitter:image"));
 check("light mode spacing tokens at root", read("styles/tokens.css").includes("}\n:root{\n  --spacing-scale:1;"));
 check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/push.js","api/firebase-data.js","api/_music-search.js"].every(f=>!read(f).includes("process.env") && read(f).includes("_env.js")));
 
@@ -414,6 +414,12 @@ check("v1045 complete-profile non-cancellable",
   && !read("scripts/nav.js").includes("batchPromptDismissed")
   && !read("scripts/config.js").includes("batchPromptDismissed")
   && !read("styles/material.css").includes("batch-branch-later"));
+check("v1046 popup blur scroll-lock deleted-cache",
+  read("styles/material.css").includes(".batch-branch-prompt{position:fixed;inset:0;z-index:var(--z-modal);display:grid;place-items:center;background:var(--scrim);backdrop-filter:var(--glass-blur-sm)")
+  && read("styles/material.css").includes("html:has(.admin-modal:not([hidden]),.cmdk-modal:not([hidden]),.crop-modal:not([hidden]),.batch-branch-prompt,.call-overlay:not([hidden]):not(.is-minimised),dialog[open])")
+  && read("styles/material.css").includes("html.batch-branch-open,html.batch-branch-open body{overflow:hidden")
+  && read("scripts/nav.js").includes("cachedProfile.id !== sessionUserId")
+  && !read("scripts/nav.js").includes("bbLater"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
 

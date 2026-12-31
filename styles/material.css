@@ -2706,9 +2706,15 @@ body.admin-page .toggle-button{width:max-content;max-width:100%;padding-left:var
 /* Nav placeholder (logo + theme pill) must never flash before JS builds
    the full nav: reserve its space, reveal with the fade-blur ready state. */
 html:not(.nav-built) .nav,html:not(.nav-built) .dayboard-quick-nav{visibility:hidden}
-.batch-branch-prompt{position:fixed;inset:0;z-index:var(--z-modal,999);display:grid;place-items:center;background:var(--scrim,rgba(0,0,0,.45));padding:var(--space-4)}
-.batch-branch-card{background:var(--glass-fill);color:var(--ink);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-lg,24px);padding:var(--space-6);width:min(420px,100%);display:grid;gap:var(--space-3)}
+/* Complete-your-profile popup: background blurred exactly like the
+   Admin modal (.admin-modal scrim + glass-blur-sm, overlay card). */
+.batch-branch-prompt{position:fixed;inset:0;z-index:var(--z-modal);display:grid;place-items:center;background:var(--scrim);backdrop-filter:var(--glass-blur-sm);-webkit-backdrop-filter:var(--glass-blur-sm);overscroll-behavior:contain;padding:calc(var(--space-4) + env(safe-area-inset-top,0px)) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom,0px))}
+.batch-branch-card{background:var(--glass-overlay-fill);color:var(--on-glass);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-liquid-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur-overlay);-webkit-backdrop-filter:var(--glass-blur-overlay);padding:var(--space-6);width:min(420px,100%);max-height:calc(100dvh - var(--space-8));overflow-y:auto;display:grid;gap:var(--space-3)}
 .batch-branch-card h2{margin:0}.batch-branch-card p{margin:0;color:var(--muted)}
 .batch-branch-card label{display:grid;gap:var(--space-1);font-weight:var(--weight-bold)}
 .batch-branch-error{color:var(--danger-ink,var(--muted))}
-html.batch-branch-open{overflow:hidden}
+html.batch-branch-open,html.batch-branch-open body{overflow:hidden;overscroll-behavior:none}
+/* Scroll lock for every popup: background never scrolls while any
+   modal/palette/crop/call/complete-profile overlay is open. */
+html:has(.admin-modal:not([hidden]),.cmdk-modal:not([hidden]),.crop-modal:not([hidden]),.batch-branch-prompt,.call-overlay:not([hidden]):not(.is-minimised),dialog[open]),
+html:has(.admin-modal:not([hidden]),.cmdk-modal:not([hidden]),.crop-modal:not([hidden]),.batch-branch-prompt,.call-overlay:not([hidden]):not(.is-minimised),dialog[open]) body{overflow:hidden;overscroll-behavior:none}
