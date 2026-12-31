@@ -19,7 +19,7 @@ Card.displayName = "Card";
 
 const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("flex flex-col gap-1.5 p-6 pb-0", className)} {...props} />
+    <div ref={ref} className={cn("flex flex-col gap-1.5 p-[var(--card-pad)] pb-0 max-[700px]:p-[var(--card-pad-mobile)] max-[700px]:pb-0", className)} {...props} />
   ),
 );
 CardHeader.displayName = "CardHeader";
@@ -43,13 +43,13 @@ const CardDescription = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HT
 CardDescription.displayName = "CardDescription";
 
 const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => <div ref={ref} className={cn("p-6", className)} {...props} />,
+  ({ className, ...props }, ref) => <div ref={ref} className={cn("p-[var(--card-pad)] max-[700px]:p-[var(--card-pad-mobile)]", className)} {...props} />,
 );
 CardContent.displayName = "CardContent";
 
 const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("flex items-center gap-2 p-6 pt-0", className)} {...props} />
+    <div ref={ref} className={cn("flex items-center gap-2 p-[var(--card-pad)] pt-0 max-[700px]:p-[var(--card-pad-mobile)] max-[700px]:pt-0", className)} {...props} />
   ),
 );
 CardFooter.displayName = "CardFooter";

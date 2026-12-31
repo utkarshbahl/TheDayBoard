@@ -86,6 +86,10 @@
   --radius-inner: max(0px, calc(var(--radius) - 8px));
   --topbar-height: 72px;
   --pill-height: 42px;
+  /* Nav links spread across the bar like live: legacy gap
+     clamp(18px,2vw,30px) scaled, container flex-1 space-between
+     so no clustered-left / big Games-to-profile gap. */
+  --nav-link-gap: clamp(calc(18px * var(--spacing-scale, 1)), 2vw, calc(30px * var(--spacing-scale, 1)));
   /* Switch exact legacy toggle-check: 56x32 track, 20px knob. */
   --switch-width: 56px;
   --switch-height: 32px;
@@ -101,7 +105,7 @@
   --topbar-height-mobile: clamp(52px, 14vw, 58px);
   --topbar-offset: 16px;
   --topbar-offset-mobile: 12px;
-  --mobile-gutter: clamp(8px, 2.6vw, 12px);
+  --mobile-gutter: clamp(calc(8px * var(--spacing-scale, 1)), 2.6vw, calc(12px * var(--spacing-scale, 1)));
   --corner-clearance: calc(var(--radius) * 0.72);
   --topbar-margin: 12px;
   --page-title-size: clamp(1.5875rem, 3.95vw, 2.46875rem);
@@ -471,21 +475,24 @@ html[data-depth="off"] {
   body .wrap {
     width: min(100%, var(--container));
     margin-inline: auto;
-    padding-inline: 32px;
+    padding-inline: var(--page-pad);
+  }
+  /* Section page shell exact legacy: 38/84 desktop, 26/64 mobile,
+     scaled by Admin spacing. Was nested in max-900px media, so
+     desktop pages had zero top/bottom padding. */
+  .page-shell {
+    padding-top: calc(38px * var(--spacing-scale));
+    padding-bottom: calc(84px * var(--spacing-scale));
   }
   @media (max-width: 900px) {
-    .page-shell {
-    padding-top: 38px;
-    padding-bottom: 84px;
+    .wrap {
+      padding-inline: calc(21px * var(--spacing-scale));
+    }
   }
   @media (max-width: 700px) {
     .page-shell {
-      padding-top: 26px;
-      padding-bottom: 64px;
-    }
-  }
-  .wrap {
-      padding-inline: 21px;
+      padding-top: calc(26px * var(--spacing-scale));
+      padding-bottom: calc(64px * var(--spacing-scale));
     }
   }
   @media (max-width: 700px) {
@@ -506,11 +513,11 @@ html[data-depth="off"] {
        padding = max(32px, 98px - centred margin)            */
   @media (min-width: 901px) {
     body .wrap {
-      padding-left: max(32px, calc(98px - max(0px, (100vw - var(--container)) / 2)));
+      padding-left: max(var(--page-pad), calc(98px - max(0px, (100vw - var(--container)) / 2)));
     }
     body.jam-bar-active .wrap,
     body.jam-bar-active footer.wrap {
-      padding-right: max(32px, calc(98px - max(0px, (100vw - var(--container)) / 2)));
+      padding-right: max(var(--page-pad), calc(98px - max(0px, (100vw - var(--container)) / 2)));
     }
   }
 
@@ -774,11 +781,43 @@ html[data-width="narrow"] {
 html[data-width="wide"] {
   --container: 1360px;
 }
+/* Spacing exact legacy: --spacing-scale 1 / compact .75 / comfy
+   1.25 drives Tailwind --spacing AND every calc(Npx*scale)
+   padding/margin/gap, so Admin spacing moves the whole site
+   together. --space-* / page / card tokens mirror tokens.css. */
+:root {
+  --spacing-scale: 1;
+  --space-1: calc(4px * var(--spacing-scale));
+  --space-2: calc(8px * var(--spacing-scale));
+  --space-3: calc(12px * var(--spacing-scale));
+  --space-4: calc(16px * var(--spacing-scale));
+  --space-5: calc(20px * var(--spacing-scale));
+  --space-6: calc(24px * var(--spacing-scale));
+  --space-8: calc(32px * var(--spacing-scale));
+  --space-10: calc(40px * var(--spacing-scale));
+  --space-12: calc(48px * var(--spacing-scale));
+  --page-pad: calc(32px * var(--spacing-scale));
+  --page-pad-mobile: calc(18px * var(--spacing-scale));
+  --card-pad: var(--space-4);
+  --card-pad-mobile: var(--space-3);
+  --card-gap: var(--space-3);
+  --section-gap: var(--space-6);
+}
 html[data-spacing="compact"] {
   --spacing: 0.1875rem;
+  --spacing-scale: 0.75;
+  --card-pad: calc(21px * var(--spacing-scale));
+  --card-pad-mobile: calc(16px * var(--spacing-scale));
+  --card-gap: calc(16px * var(--spacing-scale));
+  --section-gap: calc(32px * var(--spacing-scale));
 }
 html[data-spacing="comfy"] {
   --spacing: 0.3125rem;
+  --spacing-scale: 1.25;
+  --card-pad: calc(26px * var(--spacing-scale));
+  --card-pad-mobile: calc(19px * var(--spacing-scale));
+  --card-gap: calc(26px * var(--spacing-scale));
+  --section-gap: calc(38px * var(--spacing-scale));
 }
 html[data-text="compact"] {
   font-size: 13.96px;

@@ -55,30 +55,30 @@ function DashboardCard({ entry }: { entry: DashboardEntry }) {
       href={model.href}
       aria-label={`Open ${model.label}`}
       className={cn(
-        "glass flex min-w-0 flex-col rounded-[var(--radius)] p-4 transition duration-150 hover:-translate-y-0.5 hover:shadow-depth-hover max-[767px]:py-5",
+        "glass flex min-w-0 flex-col rounded-[var(--radius)] p-4 transition duration-150 hover:-translate-y-0.5 hover:shadow-depth-hover max-[700px]:py-5",
         model.urgent && "border-danger-border",
       )}
     >
-      <span className="inline-flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[0.08em] text-cobalt-muted uppercase">
+      <span className="inline-flex items-center gap-2 text-[0.67563rem] font-extrabold tracking-[0.08em] text-cobalt-muted uppercase">
         <span aria-hidden className={cn("size-2 shrink-0 rounded-full", entry.dotClass)} />
         {model.label}
       </span>
       <span className="max-[700px]:grid max-[700px]:grid-cols-2 max-[700px]:items-baseline max-[700px]:gap-3">
         <strong
           suppressHydrationWarning
-          className="mt-2 block text-[1.175rem] leading-[1.15] font-extrabold tracking-[-0.7px] break-words"
+          className="mt-2 block text-[1.175rem] max-[700px]:mt-[3px] max-[700px]:text-[0.99875rem] leading-[1.15] font-extrabold tracking-[-0.7px] break-words"
         >
           {model.answer}
         </strong>
         <span
           suppressHydrationWarning
-          className="mt-1.5 block text-[0.70625rem] leading-[1.4] font-medium break-words text-cobalt-muted max-[700px]:mt-2 max-[700px]:text-right"
+          className="mt-1.5 block pr-5 text-[0.70625rem] leading-[1.4] break-words text-cobalt-muted max-[700px]:mt-0 max-[700px]:text-right"
         >
           {model.detail}
         </span>
       </span>
       {model.urgent ? (
-        <span className="mt-2 text-[0.825rem] font-extrabold text-cobalt-error">{model.urgent}</span>
+        <span className="mt-2 text-[0.705rem] font-extrabold text-cobalt-error">{model.urgent}</span>
       ) : null}
       <StateLine text={entry.stateText} onRetry={entry.onRetry} />
     </Link>
@@ -107,7 +107,7 @@ export function DashboardStatus() {
       : "";
   if (!text) return null;
   return (
-    <p role="status" aria-live="polite" className="text-[0.7625rem] font-medium text-cobalt-muted">
+    <p role="status" aria-live="polite" className="text-[0.705rem] text-cobalt-muted">
       {text}
     </p>
   );
@@ -174,7 +174,7 @@ export function DashboardCards() {
       <h2 id="dashboardTitle" className="sr-only">
         Today on campus
       </h2>
-      <div className="grid w-full grid-cols-3 gap-4 max-[700px]:grid-cols-1">
+      <div className="grid w-full grid-cols-3 gap-4 max-[700px]:grid-cols-1 max-[700px]:gap-[var(--mobile-gap,12px)]">
         {visible.map((entry) => (
           <DashboardCard key={entry.key} entry={entry} />
         ))}

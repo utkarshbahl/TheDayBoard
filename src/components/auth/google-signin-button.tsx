@@ -214,12 +214,12 @@ export function GoogleSignInButton({ next = "/" }: { next?: string }) {
         onClick={start}
         disabled={starting}
         aria-busy={starting}
-        className="h-[52px] w-full gap-3.5 text-[1.0625rem] font-extrabold disabled:opacity-65"
+        className="mt-2 min-h-[52px] w-full gap-3.5 rounded-[var(--radius)] border border-cobalt-cta px-6 py-3 text-[0.99875rem] font-extrabold transition-transform duration-150 hover:-translate-y-px disabled:cursor-wait disabled:opacity-65"
       >
-        <GoogleIcon className="size-6 shrink-0" />
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white p-[3px]"><GoogleIcon className="size-full" /></span>
         <span>Continue with Google</span>
       </Button>
-      <p role="status" aria-live="polite" className="mt-3 min-h-[18px] text-sm text-destructive">
+      <p role="status" aria-live="polite" className="mt-3 min-h-[18px] text-[0.73438rem] text-destructive">
         {message}
       </p>
     </div>

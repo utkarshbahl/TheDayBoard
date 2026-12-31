@@ -57,8 +57,8 @@ export default async function SignInPage({
 
   return (
     <AppShell>
-      <main className="wrap grid min-h-[calc(100dvh-180px)] items-center gap-12 pt-[calc(34px*var(--spacing-scale,1))] pb-16 min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,540px)]">
-        <div className="order-2 w-full min-w-0 max-w-[560px] min-[901px]:order-1">
+      <main className="wrap grid min-h-[calc(100dvh-180px)] items-center gap-12 pt-[calc(34px*var(--spacing-scale,1))] pb-16 max-[900px]:gap-7 max-[700px]:min-h-[calc(100dvh-150px)] max-[700px]:pt-5 min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,540px)]">
+        <div className="order-2 w-full min-w-0 max-w-[560px] max-[900px]:max-w-none min-[901px]:order-1">
           <h2 className="text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em] text-balance break-words">
             Your whole campus day, sorted before you ask.
           </h2>
@@ -69,7 +69,7 @@ export default async function SignInPage({
           <ul className="mt-7 grid gap-4">
             {PITCH_POINTS.map((point) => (
               <li key={point.title} className="grid gap-1 border-l-2 border-primary pl-4">
-                <strong className="text-[0.9375rem]">{point.title}</strong>
+                <strong className="text-[0.88125rem]">{point.title}</strong>
                 <span className="text-sm leading-normal text-muted-foreground">{point.body}</span>
               </li>
             ))}
@@ -79,22 +79,22 @@ export default async function SignInPage({
 
         <Card className="glass order-1 w-full justify-self-end p-[calc(34px*var(--spacing-scale,1))] max-[700px]:px-[calc(18px*var(--spacing-scale,1))] max-[700px]:py-6 min-[901px]:order-2">
           <div className="mb-3.5">
-            <span className="inline-flex items-center rounded-full border border-border/60 bg-card/60 px-[calc(11px*var(--spacing-scale,1))] py-[calc(5px*var(--spacing-scale,1))] font-mono text-[0.625rem] font-extrabold tracking-[1.2px] text-muted-foreground">
+            <span className="inline-flex items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-[calc(11px*var(--spacing-scale,1))] py-[calc(5px*var(--spacing-scale,1))] font-mono text-[0.5875rem] font-extrabold tracking-[1.2px] text-muted-foreground">
               DAYBOARD ACCOUNT
             </span>
           </div>
-          <h1 className="text-[length:var(--card-title-size)] font-extrabold tracking-tight">Sign in</h1>
+          <h1 className="text-[length:var(--card-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Sign in</h1>
           <p className="mt-3 mb-[calc(22px*var(--spacing-scale,1))] text-sm leading-relaxed text-muted-foreground">
             Use your Google account to create your DayBoard identity, and access your campus features.
           </p>
 
-          <div className="mb-[calc(22px*var(--spacing-scale,1))] grid gap-2 sm:grid-cols-3 sm:gap-[calc(9px*var(--spacing-scale,1))]">
+          <div className="mb-[calc(22px*var(--spacing-scale,1))] grid gap-2 min-[701px]:grid-cols-3 min-[701px]:gap-[calc(9px*var(--spacing-scale,1))]">
             {HIGHLIGHTS.map((highlight) => (
               <div key={highlight.title} className="glass grid gap-1 p-3">
-                <strong className="font-mono text-[0.625rem] font-extrabold tracking-[0.7px] text-primary uppercase">
+                <strong className="font-mono text-[0.5875rem] font-extrabold tracking-[0.7px] text-primary uppercase">
                   {highlight.title}
                 </strong>
-                <span className="text-[0.8125rem] leading-snug text-muted-foreground">
+                <span className="text-[0.705rem] leading-[1.35] text-muted-foreground">
                   {highlight.title === "Profile" ? (
                     <>
                       Custom photo &amp; unique <code>@username</code>

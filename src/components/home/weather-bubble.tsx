@@ -20,7 +20,7 @@ export function WeatherBubble() {
         <span aria-hidden className="text-[1rem] leading-none text-cobalt-cta">
           {"\u25cc"}
         </span>
-        <strong className="text-[0.88125rem] font-extrabold tracking-[-0.4px] text-cobalt-cta">
+        <strong className="text-[0.88125rem] font-bold tracking-[-0.4px] text-cobalt-cta">
           Unavailable
         </strong>
         <StateLine text={null} onRetry={() => void weather.refetch()} />
@@ -39,10 +39,10 @@ export function WeatherBubble() {
         {weatherGlyph(data.code)}
       </span>
       <span className="inline-flex min-w-0 flex-wrap items-baseline justify-center gap-x-2">
-        <strong className="text-[0.88125rem] font-extrabold tracking-[-0.4px] text-cobalt-cta">
+        <strong className="text-[0.88125rem] font-bold tracking-[-0.4px] text-cobalt-cta">
           {Math.round(data.temp)}°C
         </strong>
-        <small className="text-[0.73438rem] font-semibold whitespace-nowrap text-cobalt-muted max-[640px]:whitespace-normal">
+        <small className="text-[0.73438rem] whitespace-nowrap text-cobalt-muted max-[640px]:whitespace-normal">
           {data.label} · feels {Math.round(data.feels)}° · {Math.round(data.humidity)}% ·{" "}
           {Math.round(data.wind)} km/h
         </small>
