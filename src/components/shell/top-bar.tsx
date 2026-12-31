@@ -54,11 +54,11 @@ export function TopBar() {
   return (
     <header
       ref={headerRef}
-      className="sticky top-[calc(var(--safe-top)+var(--topbar-offset))] z-40 mx-auto mt-[calc(var(--safe-top)+var(--topbar-offset))] w-[min(calc(100%-32px),var(--container))] max-[900px]:w-[calc(100%-(2*var(--mobile-gutter)))] max-[900px]:max-w-none max-[700px]:top-[calc(var(--safe-top)+var(--topbar-offset-mobile))] max-[700px]:mt-[calc(var(--safe-top)+var(--topbar-offset-mobile))]"
+      className="sticky top-[calc(var(--safe-top)+var(--topbar-offset))] z-40 mx-auto mt-[calc(var(--safe-top)+var(--topbar-margin))] w-[min(calc(100%-32px),var(--container))] max-[900px]:w-[calc(100%-(2*var(--mobile-gutter)))] max-[900px]:max-w-none max-[700px]:top-[calc(var(--safe-top)+var(--topbar-offset-mobile))] max-[700px]:mt-[calc(var(--safe-top)+var(--topbar-offset-mobile))]"
     >
       <nav
         aria-label="Navigation"
-        className="glass-nav flex h-[var(--topbar-height)] items-center gap-[18px] px-[var(--corner-clearance)] max-[900px]:gap-2.5 max-[700px]:h-[var(--topbar-height-mobile)] max-[700px]:gap-1.5 max-[700px]:px-[10px] max-[700px]:py-1"
+        className="glass-nav flex h-[var(--topbar-height)] items-center gap-[18px] px-[max(var(--corner-clearance),12px)] max-[900px]:gap-2.5 max-[700px]:h-[var(--topbar-height-mobile)] max-[700px]:gap-1.5 max-[700px]:px-[10px] max-[700px]:py-1"
       >
         {/* <=700px: circular home button, left of the campus pill. */}
         <Link
@@ -102,7 +102,7 @@ export function TopBar() {
         </button>
 
         {/* Desktop / tablet nav links. */}
-        <div className="flex min-w-0 items-center justify-center gap-[clamp(4px,0.8vw,14px)] max-[1200px]:gap-[2px] max-[900px]:hidden">
+        <div className="flex min-w-0 items-center justify-start gap-[2px] max-[900px]:hidden">
           {navItems.map((item) => {
             const active = isActivePath(pathname, item.path);
             return (
@@ -111,7 +111,7 @@ export function TopBar() {
                 href={item.path}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "nav-link rounded-full px-[10px] py-[7px] text-[0.825rem] leading-[1.15] font-medium tracking-[-0.5px] whitespace-nowrap nav-case transition-colors duration-150 max-[1200px]:px-[9px]",
+                  "nav-link rounded-full px-[14px] py-[7px] text-[0.8225rem] leading-[1.15] font-medium tracking-[-0.5px] whitespace-nowrap nav-case transition-colors duration-150 max-[1200px]:px-[9px]",
                   active ? "font-extrabold text-cobalt-cta" : "text-cobalt-text hover:text-cobalt-cta",
                 )}
               >
@@ -129,11 +129,11 @@ export function TopBar() {
               aria-label={`Profile for ${identity.label}`}
               title={`Edit profile (${identity.label})`}
               aria-current={isActivePath(pathname, "/profile") ? "page" : undefined}
-              className="grid size-[34px] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control glass-blur transition-colors hover:border-cobalt-cta max-[700px]:size-[36px]"
+              className="grid size-[36px] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control transition-colors hover:border-cobalt-cta max-[700px]:size-[36px]"
             >
               <span
                 aria-hidden
-                className="grid size-[26px] place-items-center overflow-hidden rounded-full border border-cobalt-cta bg-cobalt-card text-[0.5625rem] leading-none font-bold max-[700px]:size-[25px]"
+                className="grid size-[25px] place-items-center overflow-hidden rounded-full border border-cobalt-cta bg-cobalt-card text-[0.5625rem] leading-none font-bold max-[700px]:size-[25px]"
               >
                 {identity.avatarUrl ? (
                   // biome-ignore lint/performance/noImgElement: Google/Supabase avatar URLs

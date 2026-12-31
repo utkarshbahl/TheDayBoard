@@ -57,7 +57,7 @@ export default async function SignInPage({
 
   return (
     <AppShell>
-      <main className="wrap grid min-h-[calc(100dvh-180px)] items-center gap-12 pt-[34px] pb-16 min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,540px)]">
+      <main className="wrap grid min-h-[calc(100dvh-180px)] items-center gap-12 pt-[calc(34px*var(--spacing-scale,1))] pb-16 min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,540px)]">
         <div className="order-2 w-full min-w-0 max-w-[560px] min-[901px]:order-1">
           <h2 className="text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em] text-balance break-words">
             Your whole campus day, sorted before you ask.
@@ -77,18 +77,18 @@ export default async function SignInPage({
           <p className="mt-4 font-bold">Free, takes ten seconds, and your @username is yours from day one.</p>
         </div>
 
-        <Card className="glass order-1 w-full justify-self-end p-[34px] max-[700px]:px-[18px] max-[700px]:py-6 min-[901px]:order-2">
+        <Card className="glass order-1 w-full justify-self-end p-[calc(34px*var(--spacing-scale,1))] max-[700px]:px-[calc(18px*var(--spacing-scale,1))] max-[700px]:py-6 min-[901px]:order-2">
           <div className="mb-3.5">
-            <span className="inline-flex items-center rounded-full border border-border/60 bg-card/60 px-[11px] py-[5px] font-mono text-[0.625rem] font-extrabold tracking-[1.2px] text-muted-foreground">
+            <span className="inline-flex items-center rounded-full border border-border/60 bg-card/60 px-[calc(11px*var(--spacing-scale,1))] py-[calc(5px*var(--spacing-scale,1))] font-mono text-[0.625rem] font-extrabold tracking-[1.2px] text-muted-foreground">
               DAYBOARD ACCOUNT
             </span>
           </div>
           <h1 className="text-[length:var(--card-title-size)] font-extrabold tracking-tight">Sign in</h1>
-          <p className="mt-3 mb-[22px] text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-3 mb-[calc(22px*var(--spacing-scale,1))] text-sm leading-relaxed text-muted-foreground">
             Use your Google account to create your DayBoard identity, and access your campus features.
           </p>
 
-          <div className="mb-[22px] grid gap-2 sm:grid-cols-3 sm:gap-[9px]">
+          <div className="mb-[calc(22px*var(--spacing-scale,1))] grid gap-2 sm:grid-cols-3 sm:gap-[calc(9px*var(--spacing-scale,1))]">
             {HIGHLIGHTS.map((highlight) => (
               <div key={highlight.title} className="glass grid gap-1 p-3">
                 <strong className="font-mono text-[0.625rem] font-extrabold tracking-[0.7px] text-primary uppercase">

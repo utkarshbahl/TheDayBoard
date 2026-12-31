@@ -11,9 +11,9 @@ import { WeatherBubble } from "./weather-bubble";
 export function HomePage() {
   const identity = useProfileIdentity();
   return (
-    <section className="wrap pt-[38px] pb-[84px] max-[700px]:pt-[26px] max-[700px]:pb-[64px]">
+    <section className="wrap pt-[calc(38px*var(--spacing-scale,1))] pb-[calc(84px*var(--spacing-scale,1))] max-[700px]:pt-[calc(26px*var(--spacing-scale,1))] max-[700px]:pb-[calc(64px*var(--spacing-scale,1))]">
       <header className="mb-8 flex flex-col items-center text-center max-[700px]:mb-6">
-        <p className="mb-[17px] flex items-center justify-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase">
+        <p className="mb-[calc(17px*var(--spacing-scale,1))] flex items-center justify-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase">
           <span aria-hidden className="size-2 shrink-0 rounded-full bg-cobalt-badge" />
           Campus dayboard
         </p>

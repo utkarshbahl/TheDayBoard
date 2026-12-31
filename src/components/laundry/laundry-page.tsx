@@ -158,14 +158,14 @@ export function LaundryPage() {
   }
 
   return (
-    <section className="wrap pt-12 pb-[88px] text-center max-[900px]:pt-10 max-[900px]:pb-[72px] max-[600px]:pb-[58px]">
+    <section className="wrap pt-12 pb-[calc(88px*var(--spacing-scale,1))] text-center max-[900px]:pt-10 max-[900px]:pb-[calc(72px*var(--spacing-scale,1))] max-[600px]:pb-[calc(58px*var(--spacing-scale,1))]">
       <header>
         <p className="inline-flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase dark:text-cobalt-cta">
           <span className="size-2 shrink-0 rounded-full bg-cobalt-badge" aria-hidden />
           Live collection counter
         </p>
         <h1 className="sr-only">Laundry status</h1>
-        <p className="mt-[37px] mb-[17px] text-[clamp(0.93125rem,1.65vw,1.2375rem)] tracking-[-0.8px] max-[900px]:mt-7">
+        <p className="mt-[calc(37px*var(--spacing-scale,1))] mb-[calc(17px*var(--spacing-scale,1))] text-[clamp(0.93125rem,1.65vw,1.2375rem)] tracking-[-0.8px] max-[900px]:mt-7">
           Your clothes are ready for collection up to token
         </p>
       </header>
@@ -188,10 +188,10 @@ export function LaundryPage() {
         </CardContent>
       </Card>
 
-      <p className="mt-[37px] mb-[13px] text-base leading-[1.5] max-[600px]:mt-7 max-[600px]:text-[0.8125rem]">
+      <p className="mt-[calc(37px*var(--spacing-scale,1))] mb-[calc(13px*var(--spacing-scale,1))] text-base leading-[1.5] max-[600px]:mt-7 max-[600px]:text-[0.8125rem]">
         <span
           aria-hidden
-          className="mr-[7px] inline-grid size-[19px] place-items-center rounded-full bg-cobalt-cta align-[-4px] text-xs font-extrabold text-cobalt-cta-ink"
+          className="mr-[calc(7px*var(--spacing-scale,1))] inline-grid size-[19px] place-items-center rounded-full bg-cobalt-cta align-[-4px] text-xs font-extrabold text-cobalt-cta-ink"
         >
           ✓
         </span>
@@ -225,10 +225,10 @@ export function LaundryPage() {
       ) : null}
 
       <Card
-        className="glass mx-auto mt-[26px] w-full max-w-[650px] text-left"
+        className="glass mx-auto mt-[calc(26px*var(--spacing-scale,1))] w-full max-w-[650px] text-left"
         aria-label="Personal laundry token watcher"
       >
-        <CardContent className="grid gap-3 px-[22px] py-5">
+        <CardContent className="grid gap-3 px-[calc(22px*var(--spacing-scale,1))] py-5">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <h2 className="text-base font-extrabold tracking-[-0.4px]">My token watcher</h2>
             <span

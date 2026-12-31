@@ -298,7 +298,7 @@ export function AcademicsPage() {
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
           B.Tech &amp; integrated programs
         </p>
-        <h1 className="mt-1 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Academic help</h1>
+        <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Academic help</h1>
         <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">
           Semester-wise curricula, SGPA and CGPA.
         </p>
@@ -307,10 +307,10 @@ export function AcademicsPage() {
       <Tabs value={view} onValueChange={setViewPersisted}>
         <TabsList
           aria-label="Academic help view"
-          className="grid w-full grid-cols-2 gap-2 rounded-[var(--radius)] bg-[var(--glass-fill)] p-2 sm:flex"
+          className="mt-3.5 grid w-full grid-cols-2 gap-2 rounded-[var(--radius)] bg-[var(--glass-fill)] p-2 sm:flex"
         >
           {VIEWS.map((item) => (
-            <TabsTrigger key={item.id} value={item.id} className="h-[var(--pill-height)] flex-1 border border-border">
+            <TabsTrigger key={item.id} value={item.id} className="h-[var(--pill-height)] flex-1 border border-border px-[1.0625rem] text-xs font-extrabold max-[700px]:h-11 max-[700px]:text-sm">
               {item.label}
             </TabsTrigger>
           ))}

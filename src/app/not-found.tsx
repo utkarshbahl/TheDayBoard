@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-
-import { PUBLIC_SECTIONS } from "@/lib/config/site";
+import { NotFoundLinks } from "@/components/shell/not-found-links";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -23,17 +21,7 @@ export default function NotFound() {
         This page is not here.
       </h1>
       <p className="leading-[1.6] text-cobalt-muted">It may have moved or been removed. Head back home.</p>
-      <nav aria-label="All pages" className="mt-6 grid grid-cols-2 gap-3 max-[560px]:grid-cols-1">
-        {PUBLIC_SECTIONS.map((section) => (
-          <Link
-            key={section.id}
-            href={section.path}
-            className="glass block p-[18px] font-extrabold text-cobalt-text no-underline transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-cobalt-cta focus-visible:-translate-y-0.5 focus-visible:border-cobalt-cta"
-          >
-            {section.homeCard?.title ?? section.title}
-          </Link>
-        ))}
-      </nav>
+      <NotFoundLinks />
     </main>
   );
 }

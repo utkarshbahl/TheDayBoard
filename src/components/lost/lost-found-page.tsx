@@ -124,7 +124,7 @@ function ItemCard({
       className={cn("glass overflow-hidden", isSharedTarget && "border-cobalt-cta/70")}
       data-lf-id={item.id}
     >
-      <div className="flex h-44 items-center justify-center bg-cobalt-inner">
+      <div className="flex aspect-video items-center justify-center bg-[var(--glass-fill)]">
         {item.photo_url ? (
           <Image
             src={item.photo_url}
@@ -135,17 +135,17 @@ function ItemCard({
             className="h-full w-full object-cover"
           />
         ) : item.item_type === "lost" ? (
-          <HelpCircle aria-hidden className="size-10 text-cobalt-muted" />
+          <HelpCircle aria-hidden className="size-13 text-cobalt-muted" />
         ) : (
-          <Check aria-hidden className="size-10 text-cobalt-muted" />
+          <Check aria-hidden className="size-13 text-cobalt-muted" />
         )}
       </div>
-      <CardContent className="flex flex-col gap-2 p-5">
-        <Badge variant={item.item_type === "lost" ? "alert" : "default"} className="self-start">
+      <CardContent className="flex flex-col gap-1.5 p-[1.0625rem]">
+        <Badge variant="outline" className={item.item_type === "lost" ? "self-start px-[0.5625rem] py-1 font-mono text-[0.5625rem] tracking-[0.05em] text-cobalt-error uppercase" : "self-start px-[0.5625rem] py-1 font-mono text-[0.5625rem] tracking-[0.05em] text-cobalt-cta uppercase"}>
           {LOST_FOUND_COPY.share.typeLabels[item.item_type]}
         </Badge>
-        <h3 className="text-lg font-extrabold tracking-tight">{item.title}</h3>
-        <p className="text-[0.9375rem] leading-relaxed font-medium text-cobalt-muted">{item.description}</p>
+        <h3 className="mt-1 text-[1.1875rem] font-extrabold tracking-tight">{item.title}</h3>
+        <p className="text-[0.8125rem] leading-[1.6] font-medium whitespace-pre-wrap text-cobalt-muted">{item.description}</p>
         <div className="grid gap-0.5">
           <small className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
             Contact
@@ -161,7 +161,7 @@ function ItemCard({
             <span className="font-bold break-all">{item.contact}</span>
           )}
         </div>
-        <time dateTime={item.created_at} className="text-sm font-medium text-cobalt-muted">
+        <time dateTime={item.created_at} className="mt-1 font-mono text-[0.625rem] font-medium text-cobalt-muted">
           {postedLabel(item.created_at)}
         </time>
         {shareEnabled || (watchEnabled && userId) ? (
@@ -340,7 +340,7 @@ function ReportForm() {
       <Button type="submit" disabled={isSubmitting} className="w-full">
         {isSubmitting ? "Submitting..." : "Send for approval"}
       </Button>
-      <p role="status" aria-live="polite" className="min-h-[20px] text-sm font-semibold">
+      <p role="status" aria-live="polite" className="min-h-5 text-sm font-semibold">
         {status}
       </p>
     </form>
@@ -403,7 +403,7 @@ export function LostFoundPage() {
     <section className="wrap flex flex-col gap-5 page-shell">
       <header>
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Campus community</p>
-        <h1 className="mt-1 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Lost &amp; Found</h1>
+        <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Lost &amp; Found</h1>
         <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">
           Browse approved posts or report an item. New posts appear after admin approval.
         </p>
@@ -447,7 +447,7 @@ export function LostFoundPage() {
             <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
               Approved posts
             </p>
-            <h2 id="lfListingsTitle" className="text-xl font-extrabold tracking-tight">
+            <h2 id="lfListingsTitle" className="text-[1.4375rem] font-extrabold tracking-tight">
               Campus listings
             </h2>
           </div>
@@ -458,7 +458,7 @@ export function LostFoundPage() {
                 key={option.id}
                 type="button"
                 variant={filter === option.id ? "primary" : "secondary"}
-                className={filter === option.id ? "pill-active" : undefined}
+                size="sm" className={filter === option.id ? "pill-active h-[2.125rem] px-[0.8125rem] text-xs" : "h-[2.125rem] bg-[var(--glass-fill)] px-[0.8125rem] text-xs text-cobalt-muted glass-blur"}
                 aria-pressed={filter === option.id}
                 onClick={() => setFilter(option.id)}
               >
@@ -499,7 +499,7 @@ export function LostFoundPage() {
           </Card>
         ) : (
           <>
-            <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
+            <div className="grid w-full grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
               {filtered.map((item) => (
                 <ItemCard
                   key={item.id}
@@ -518,7 +518,7 @@ export function LostFoundPage() {
 
       <section aria-label="Report an item" className="flex flex-col gap-3">
         <Card className="glass">
-          <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <CardContent className="flex flex-col gap-3 px-5 py-4.5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
                 Have an item to report?
@@ -546,7 +546,7 @@ export function LostFoundPage() {
         {submissionsEnabled && reportOpen ? (
           <Card className="glass" id="lfReportPanel">
             <CardContent className="flex flex-col gap-4 p-5 sm:p-6">
-              <h2 className="text-xl font-extrabold tracking-tight">Submit an item</h2>
+              <h2 className="text-[1.4375rem] font-extrabold tracking-tight">Submit an item</h2>
               <ReportForm />
             </CardContent>
           </Card>

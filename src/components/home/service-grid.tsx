@@ -70,7 +70,7 @@ export function ServiceGrid() {
   return (
     <>
       {shortcuts.length > 0 ? (
-        <section aria-label="Your shortcuts" className="glass mb-6 w-full rounded-[var(--radius)] px-5 py-[18px]">
+        <section aria-label="Your shortcuts" className="glass mb-6 w-full rounded-[var(--radius)] px-5 py-[calc(18px*var(--spacing-scale,1))]">
           <div className="flex items-center justify-between gap-3">
             <p className="flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase">
               <span aria-hidden className="size-2 shrink-0 rounded-full bg-cobalt-badge" />
@@ -79,17 +79,17 @@ export function ServiceGrid() {
             <button
               type="button"
               onClick={clearPinned}
-              className="rounded-full border border-border bg-[var(--glass-fill)] px-[11px] py-[5px] text-[0.64375rem] leading-none font-bold text-cobalt-muted transition-colors hover:border-cobalt-cta hover:text-cobalt-text"
+              className="rounded-full border border-border bg-[var(--glass-fill)] px-[calc(11px*var(--spacing-scale,1))] py-[calc(5px*var(--spacing-scale,1))] text-[0.64375rem] leading-none font-bold text-cobalt-muted transition-colors hover:border-cobalt-cta hover:text-cobalt-text"
             >
               Clear all
             </button>
           </div>
-          <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-[10px]">
+          <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-[calc(10px*var(--spacing-scale,1))]">
             {shortcuts.map((card) => (
               <Link
                 key={card.path}
                 href={card.path}
-                className="block rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-[14px] py-3 text-[0.7625rem] font-extrabold text-cobalt-text shadow-depth-inner transition-colors hover:border-cobalt-cta hover:text-cobalt-cta"
+                className="block rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-[calc(14px*var(--spacing-scale,1))] py-3 text-[0.7625rem] font-extrabold text-cobalt-text shadow-depth-inner transition-colors hover:border-cobalt-cta hover:text-cobalt-cta"
               >
                 {card.title}
               </Link>

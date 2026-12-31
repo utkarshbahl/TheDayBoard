@@ -40,11 +40,11 @@ function StatsGrid({ stats }: { stats: PlacementStats }) {
     <section aria-label="Placement statistics" className="grid w-full grid-cols-2 gap-3 lg:grid-cols-4">
       {cells.map(([label, value]) => (
         <Card key={label} className="glass">
-          <CardContent className="flex flex-col gap-1 p-5">
+          <CardContent className="flex flex-col gap-1 p-4.5">
             <span className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
               {label}
             </span>
-            <strong className="text-2xl font-extrabold tracking-tight tabular-nums">{value}</strong>
+            <strong className="text-[1.75rem] font-extrabold tracking-tight tabular-nums">{value}</strong>
           </CardContent>
         </Card>
       ))}
@@ -60,16 +60,16 @@ function RecordCard({ item }: { item: PlacementRecord }) {
   ];
   return (
     <Card className="glass">
-      <CardContent className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.2fr_0.8fr_0.8fr_auto] lg:items-center">
+      <CardContent className="grid grid-cols-1 gap-3.75 px-4.5 py-[1.0625rem] sm:grid-cols-2 lg:grid-cols-[1.4fr_1.2fr_0.8fr_0.8fr_auto] lg:items-center">
         <div className="min-w-0">
-          <strong className="block text-base font-extrabold tracking-tight break-words">
+          <strong className="block text-lg font-extrabold tracking-tight break-words">
             {item.companyName}
           </strong>
           <span className="text-sm font-medium text-cobalt-muted">{item.role}</span>
         </div>
         {fields.map(([label, value]) => (
           <div key={label} className="min-w-0">
-            <span className="block text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
+            <span className="block text-[0.8125rem] font-extrabold tracking-widest text-cobalt-muted uppercase">
               {label}
             </span>
             <b className="text-sm font-bold break-words">{value}</b>
@@ -115,7 +115,7 @@ export function PlacementsPage() {
     <section className="wrap flex flex-col gap-5 page-shell">
       <header>
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Batch 2027</p>
-        <h1 className="mt-1 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Placements</h1>
+        <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Placements</h1>
         <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">
           Live placement updates, companies, roles and compensation details.
         </p>

@@ -48,7 +48,7 @@ const LEGEND = [
   },
   {
     label: "Weekend",
-    className: "bg-[color-mix(in_srgb,var(--cobalt-muted)_24%,transparent)]",
+    className: "bg-[var(--date-weekend-fill)]",
   },
 ] as const;
 
@@ -96,11 +96,11 @@ function DayCell({
   });
 
   const className = cn(
-    "grid aspect-square w-full place-items-center rounded-full text-[0.8125rem] font-semibold max-[700px]:text-xs",
+    "grid aspect-square w-[min(100%,var(--date-day-size))] place-self-center place-items-center rounded-full text-[0.8225rem] font-medium max-[700px]:text-xs",
     // Special day wins over weekend; today ring wins over both.
     primary
       ? (TYPE_CLASSES[primary.date_type] ?? TYPE_CLASSES.other)
-      : weekend && "bg-[color-mix(in_srgb,var(--cobalt-muted)_24%,transparent)] text-cobalt-text",
+      : weekend && "bg-[var(--date-weekend-fill)] text-cobalt-muted",
     key === todayKey && "font-extrabold shadow-[inset_0_0_0_2px_var(--cobalt-cta)]",
   );
 
@@ -156,9 +156,9 @@ function MonthGrid({
   const blanks = Array.from({ length: 42 - offset - days }, (_, index) => index);
   return (
     <Card className="glass h-full">
-      <CardContent className="p-2.5 max-[700px]:p-1.5">
-        <h2 className="mt-1 mb-2 ml-2 text-sm font-extrabold tracking-tight">{monthLabel.format(first)}</h2>
-        <div className="grid grid-cols-7 gap-1">
+      <CardContent className="p-2 max-[700px]:p-1">
+        <h2 className="mt-1 mb-2 ml-2 text-[0.8225rem] font-extrabold tracking-tight">{monthLabel.format(first)}</h2>
+        <div className="grid grid-cols-7 gap-[var(--date-grid-gap)]">
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((label, index) => (
             <span
               key={label}

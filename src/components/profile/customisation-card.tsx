@@ -73,8 +73,8 @@ export function CustomisationCard() {
               Layered depth on cards, controls and popups. Off removes it everywhere, in both themes.
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-2.5">
-            <span aria-hidden className="text-sm font-extrabold text-cobalt-muted">
+          <div className="flex shrink-0 items-center gap-2">
+            <span aria-hidden className="text-[0.8225rem] font-bold text-cobalt-muted">
               {mounted ? (depth ? "On" : "Off") : ""}
             </span>
             <Switch checked={mounted ? depth : true} onCheckedChange={setDepth} aria-label="3D depth" />
