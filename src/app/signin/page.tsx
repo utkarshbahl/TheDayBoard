@@ -58,8 +58,8 @@ export default async function SignInPage({
 
   return (
     <AppShell>
-      <main className="mx-auto grid min-h-[calc(100dvh-280px)] w-full max-w-6xl items-center gap-12 px-4 pt-9 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,540px)]">
-        <div className="order-2 w-full min-w-0 max-w-[560px] lg:order-1">
+      <main className="wrap grid min-h-[calc(100dvh-180px)] items-center gap-12 pt-[34px] pb-16 min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,540px)]">
+        <div className="order-2 w-full min-w-0 max-w-[560px] min-[901px]:order-1">
           <h2 className="text-4xl font-bold tracking-tight text-balance break-words">
             Your whole campus day, sorted before you ask.
           </h2>
@@ -78,14 +78,13 @@ export default async function SignInPage({
           <p className="mt-4 font-bold">Free, takes ten seconds, and your @username is yours from day one.</p>
         </div>
 
-        <Card className="glass order-1 w-full justify-self-end p-6 sm:p-[34px] lg:order-2">
-          <div className="mb-3.5 flex items-center justify-between">
+        <Card className="glass order-1 w-full justify-self-end p-[34px] max-[700px]:px-[18px] max-[700px]:py-6 min-[901px]:order-2">
+          <div className="mb-3.5">
             <span className="inline-flex items-center rounded-full border border-border/60 bg-card/60 px-[11px] py-[5px] font-mono text-[10px] font-extrabold tracking-[1.2px] text-muted-foreground">
               DAYBOARD ACCOUNT
             </span>
-            <Image src={SITE.logo} alt="" width={36} height={36} priority className="size-9" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight">Sign in</h1>
+          <h1 className="text-xl font-extrabold tracking-tight">Sign in</h1>
           <p className="mt-3 mb-[22px] text-sm leading-relaxed text-muted-foreground">
             Use your Google account to create your DayBoard identity, and access your campus features.
           </p>

@@ -36,8 +36,8 @@
   --scrim: color-mix(in srgb, var(--cobalt-bg) 62%, transparent);
 
   /* Glass: card fill made translucent so the blur reads. */
-  --glass-fill: color-mix(in srgb, var(--cobalt-card) 82%, transparent);
-  --nav-glass-fill: color-mix(in srgb, var(--cobalt-card) 86%, transparent);
+  --glass-fill: var(--cobalt-card);
+  --nav-glass-fill: var(--cobalt-card);
   --glass-blur: blur(16px) saturate(1.25);
 
   /* Clean depth (v1049): faint top sheen only, no inset rim.
@@ -140,6 +140,17 @@ html[data-depth="off"] {
   --font-sans:
     var(--font-manrope), "Manrope Fallback", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
+  /* Legacy --font-mono is Manrope too (tokens.css), never real mono. */
+  --font-mono: var(--font-sans);
+  /* Legacy text scale .94: text-sm 13.2px, text-xs 11.3px. */
+  --text-xs: 0.706rem;
+  --text-sm: 0.823rem;
+  --text-base: 0.94rem;
+  --text-lg: 1.057rem;
+  --text-xl: 1.175rem;
+  --text-2xl: 1.41rem;
+  --text-3xl: 1.762rem;
+  --text-4xl: 2.115rem;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -215,6 +226,7 @@ html[data-depth="off"] {
 
   body {
     min-height: 100dvh;
+    font-size: 0.823rem;
     color: var(--cobalt-text);
     font-family: var(--font-sans);
     overflow-x: clip;
@@ -239,21 +251,21 @@ html[data-depth="off"] {
   html[data-wallpaper="sky"] {
     --wallpaper-image: linear-gradient(
       160deg,
-      color-mix(in srgb, var(--cobalt-badge) 72%, var(--cobalt-bg)),
+      color-mix(in srgb, #bfe6f7 72%, var(--cobalt-bg)),
       var(--cobalt-bg) 72%
     );
   }
   html[data-wallpaper="sage"] {
     --wallpaper-image: linear-gradient(
       160deg,
-      color-mix(in srgb, var(--cobalt-cta) 34%, var(--cobalt-bg)),
+      color-mix(in srgb, #007aff 34%, var(--cobalt-bg)),
       var(--cobalt-bg) 72%
     );
   }
   html[data-wallpaper="blush"] {
     --wallpaper-image: linear-gradient(
       160deg,
-      color-mix(in srgb, var(--cobalt-text) 24%, var(--cobalt-bg)),
+      color-mix(in srgb, #131316 24%, var(--cobalt-bg)),
       var(--cobalt-bg) 72%
     );
   }
@@ -401,8 +413,7 @@ html[data-depth="off"] {
   }
   /* Jam handy-bar clearance on narrower desktops (legacy rule). */
   @media (min-width: 901px) and (max-width: 1360px) {
-    body.jam-bar-active main > .wrap,
-    body.jam-bar-active main.wrap,
+    body.jam-bar-active .wrap,
     body.jam-bar-active footer.wrap {
       padding-right: 98px;
     }
@@ -410,9 +421,7 @@ html[data-depth="off"] {
 
   /* Rail clearance on narrower desktops (legacy nav-rail rule). */
   @media (min-width: 901px) and (max-width: 1360px) {
-    main > .wrap,
-    main.wrap,
-    footer.wrap {
+    body .wrap {
       padding-left: 98px;
     }
   }

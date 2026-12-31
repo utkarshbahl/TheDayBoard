@@ -29,15 +29,15 @@ export function TopBar() {
   const navItems = useNavItems();
 
   return (
-    <header className="sticky top-[calc(var(--safe-top)+var(--topbar-offset))] z-40 mx-auto mt-[calc(var(--safe-top)+var(--topbar-offset))] w-[min(calc(100%-32px),var(--container))] max-[700px]:top-[calc(var(--safe-top)+var(--topbar-offset-mobile))] max-[700px]:mt-[calc(var(--safe-top)+var(--topbar-offset-mobile))] max-[700px]:w-[calc(100%-16px)]">
+    <header className="sticky top-[calc(var(--safe-top)+var(--topbar-offset))] z-40 mx-auto mt-[calc(var(--safe-top)+var(--topbar-offset))] w-fit max-w-[calc(100%-32px)] max-[900px]:w-[calc(100%-32px)] max-[700px]:top-[calc(var(--safe-top)+var(--topbar-offset-mobile))] max-[700px]:mt-[calc(var(--safe-top)+var(--topbar-offset-mobile))] max-[700px]:w-[calc(100%-16px)]">
       <nav
         aria-label="Navigation"
-        className="glass-nav flex h-[var(--topbar-height)] items-center gap-4 px-4 max-[700px]:h-[var(--topbar-height-mobile)] max-[700px]:gap-2.5 max-[700px]:px-3"
+        className="glass-nav flex h-[var(--topbar-height)] items-center gap-7 px-4 max-[700px]:h-[var(--topbar-height-mobile)] max-[700px]:gap-2.5 max-[700px]:px-3"
       >
         <Brand showName={false} />
 
         {/* Desktop / tablet nav links; scrollable row when tight. */}
-        <div className="flex min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto [scrollbar-width:none] max-[900px]:hidden [&::-webkit-scrollbar]:hidden">
+        <div className="flex min-w-0 items-center justify-center gap-[clamp(2px,0.5vw,8px)] overflow-x-auto [scrollbar-width:none] max-[900px]:hidden [&::-webkit-scrollbar]:hidden">
           {navItems.map((item) => {
             const active = isActivePath(pathname, item.path);
             return (
@@ -46,8 +46,8 @@ export function TopBar() {
                 href={item.path}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "nav-link rounded-full px-2.5 py-2 text-[13px] font-bold tracking-wide whitespace-nowrap uppercase outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-cobalt-cta min-[1201px]:px-3",
-                  active ? "text-cobalt-cta" : "text-cobalt-muted hover:text-cobalt-text",
+                  "nav-link rounded-full px-3.5 py-[7px] text-sm font-medium tracking-wide whitespace-nowrap uppercase outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-cobalt-cta",
+                  active ? "font-extrabold text-cobalt-cta" : "text-cobalt-text hover:text-cobalt-cta",
                 )}
               >
                 {item.label}

@@ -25,7 +25,7 @@ export function Brand({ className, showName = true }: { className?: string; show
         width={38}
         height={38}
         priority
-        className="logo-dark size-[38px] max-[700px]:size-[34px]"
+        className="logo-dark size-[38px] rounded-[22%] max-[700px]:size-[34px]"
       />
       <Image
         src={SITE.logoLight}
@@ -33,7 +33,7 @@ export function Brand({ className, showName = true }: { className?: string; show
         width={38}
         height={38}
         priority
-        className="logo-light size-[38px] max-[700px]:size-[34px]"
+        className="logo-light size-[38px] rounded-[22%] max-[700px]:size-[34px]"
       />
       {showName && (
         <span className="text-[17px] font-extrabold tracking-tight text-cobalt-text">{SITE.name}</span>
