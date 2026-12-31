@@ -109,7 +109,7 @@
   // bar itself is black-translucent via static metas in every HTML
   // head (iOS reads those at install/launch; JS-injected ones were
   // ignored and left an opaque black bar over the page).
-  const THEME_COLORS = { light: "#f5f8fa", dusk: "#111316" }; // ui-rules-ignore: theme-color literals; match --paper tokens
+  const THEME_COLORS = { light: "#FBF8FC", dusk: "#131316" }; // ui-rules-ignore: theme-color literals; match --paper tokens
   const syncThemeColor = () => {
     const root = document.documentElement;
     const theme = root.dataset.theme === "dusk" ? "dusk" : "light";

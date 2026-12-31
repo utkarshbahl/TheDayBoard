@@ -267,7 +267,8 @@ check("games stats bigger", read("styles/games.css").includes(".game-stats span{
 check("no google api keys in code, firebase via env endpoint", !/AIza[0-9A-Za-z_-]{20,}/.test(read("scripts/config.js")) && read("scripts/config.js").includes("siteConfig") && read("api/firebase-config.js").includes("FIREBASE_LAUNDRY_API_KEY") && read(".env.example").includes("FIREBASE_GRADES_API_KEY="));
 check("codeql fixes", !read("scripts/presence.js").includes("Math.random") && read("scripts/presence.js").includes("getRandomValues") && !read("scripts/sgpa.js").includes("innerHTML") && read("scripts/messages.js").trim() === "// Removed.");
 check("font centralised one cta size", (read("styles/tokens.css").match(/--cta-size:/g) || []).length === 1 && read("styles/tokens.css").includes("--text-base:calc(var(--unit) * 13 * var(--text-scale))"));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1024"') && read("index.html").includes("twitter:image"));
+check("cobalt ink palette both modes", ["#131316","#1B1B1E","#B4C5FF","#002A78","#FBF8FC","#F6F2F7","#004AC6","#ACBFFF"].every(c=>read("styles/tokens.css").includes(c)));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1025"') && read("index.html").includes("twitter:image"));
 check("light mode spacing tokens at root", read("styles/tokens.css").includes("}\n:root{\n  --spacing-scale:1;"));
 check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/push.js","api/android-app.js","api/firebase-config.js","api/_music-search.js"].every(f=>!read(f).includes("process.env") && read(f).includes("_env.js")));
 
