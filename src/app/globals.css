@@ -176,12 +176,15 @@ html[data-theme="dusk"] {
   --cobalt-success: #3dd68c;
   --pill-active-bg: var(--cobalt-cta);
   --pill-active-ink: var(--cobalt-cta-ink);
-  --glass-fill: linear-gradient(
+  /* Balanced glass exact legacy: solid cobalt-card both themes.
+     Dusk 58/50 bg gradient made every card darker than live.
+     Nav/rail/dock stay frosted translucent 58/50. */
+  --glass-fill: var(--cobalt-card);
+  --nav-glass-fill: linear-gradient(
     180deg,
     color-mix(in srgb, var(--cobalt-bg) 58%, transparent),
     color-mix(in srgb, var(--cobalt-bg) 50%, transparent)
   );
-  --nav-glass-fill: var(--glass-fill);
 
   --depth-color: rgba(0, 0, 0, 0.45);
   --depth-highlight: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
