@@ -89,6 +89,13 @@ check("monitoring migration exists",
     shell.includes('new URL("/signin"') && !shell.includes("signin|about"));
 }
 
+// 5b. Sign-in pitch left, card right, big Google button, original G colours.
+check("signin pitch + original Google logo",
+  read("signin.html").includes("signin-pitch")
+  && read("signin.html").includes("#FFC107") && read("signin.html").includes("#FF3D00")
+  && read("styles/styles.css").includes(".signin-pitch{")
+  && read("styles/styles.css").includes("min-height:var(--size-64)"));
+
 // 6. Removed things stay removed (live HTML/CSS/JS surfaces).
 {
   const live = ["index.html", "messages.html", "styles/material.css",
@@ -268,7 +275,7 @@ check("codeql fixes", !read("scripts/presence.js").includes("Math.random") && re
 check("font centralised one cta size", (read("styles/tokens.css").match(/--cta-size:/g) || []).length === 1 && read("styles/tokens.css").includes("--text-base:calc(var(--unit) * 13 * var(--text-scale))"));
 check("profile batch branch, no app admin", read("profile.html").includes("batchYearSelect") && read("profile.html").includes("branchSelect") && read("scripts/profile.js").includes("batch_year") && read("scripts/config.js").includes("batchYearsAhead: 0") && read("scripts/admin-console.js").includes("adminBranchBatchPill(user)") && !read("scripts/admin-console.js").includes("APP_DOWNLOAD") && !read("scripts/config.js").includes("app_downloads") && read("api/android-app.js").includes("404"));
 check("cobalt ink palette both modes", ["#131316","#1B1B1E","#B4C5FF","#002A78","#FBF8FC","#F6F2F7","#004AC6","#ACBFFF"].every(c=>read("styles/tokens.css").includes(c)));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1029"') && read("index.html").includes("twitter:image"));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1030"') && read("index.html").includes("twitter:image"));
 check("light mode spacing tokens at root", read("styles/tokens.css").includes("}\n:root{\n  --spacing-scale:1;"));
 check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/push.js","api/firebase-config.js","api/_music-search.js"].every(f=>!read(f).includes("process.env") && read(f).includes("_env.js")));
 
