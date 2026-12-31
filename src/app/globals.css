@@ -133,6 +133,12 @@
   --dock-height: clamp(56px, 15vw, 62px);
   --dock-offset: 10px;
   --control-height: 44px;
+  --button-pad-y: calc(10px * var(--spacing-scale, 1));
+  --button-pad-x: calc(24px * var(--spacing-scale, 1));
+  --button-pad-x-sm: calc(16px * var(--spacing-scale, 1));
+  --row-pad-y: calc(16px * var(--spacing-scale, 1));
+  --row-pad-x: calc(12px * var(--spacing-scale, 1));
+  --row-min-height: calc(56px * var(--spacing-scale, 1));
   --keyboard-inset: 0px;
 
   /* shadcn variables mapped to Cobalt. */
@@ -885,4 +891,20 @@ html[data-navcase="normal"] .nav-case { text-transform: none; }
 .glass-nav {
   backdrop-filter: var(--nav-glass-blur);
   -webkit-backdrop-filter: var(--nav-glass-blur);
+}
+
+/* Central data rows sitewide (tables + divide lists): comfortable
+   height/padding/gutter, never thin/congested or text touching
+   edges. Unlayered so it beats per-page py-* utilities. */
+table th, table td {
+  padding-block: var(--row-pad-y);
+  padding-inline: var(--row-pad-x);
+  line-height: 1.45;
+}
+table th:first-child, table td:first-child { padding-left: var(--corner-clearance); }
+table th:last-child, table td:last-child { padding-right: var(--corner-clearance); }
+ul.divide-y > li, ol.divide-y > li {
+  min-height: var(--row-min-height);
+  padding-block: var(--row-pad-y);
+  padding-inline: var(--row-pad-x);
 }

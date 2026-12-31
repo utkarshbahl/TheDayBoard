@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * `outline` are aliases so shadcn-style call sites keep working.
  */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-bold transition-[background-color,border-color,color,transform,box-shadow] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta disabled:pointer-events-none disabled:opacity-55 active:translate-y-px [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-extrabold tracking-[0.01em] leading-[1.2] transition-[background-color,border-color,color,transform,box-shadow] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta disabled:pointer-events-none disabled:opacity-55 active:translate-y-px [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -23,9 +23,9 @@ const buttonVariants = cva(
           "border border-danger-border bg-danger-bg text-cobalt-error shadow-depth-control hover:border-cobalt-error",
       },
       size: {
-        sm: "h-9 px-4",
-        default: "h-11 px-6",
-        lg: "h-12 px-8 text-[0.9375rem]",
+        sm: "min-h-10 px-[var(--button-pad-x-sm)] py-[var(--button-pad-y)]",
+        default: "min-h-[var(--control-height)] px-[var(--button-pad-x)] py-[var(--button-pad-y)]",
+        lg: "min-h-12 px-8 py-3 text-[0.9375rem]",
         icon: "size-11",
       },
     },
