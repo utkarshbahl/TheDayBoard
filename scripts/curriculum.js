@@ -3,8 +3,8 @@ import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js?v=
 import { loadCurriculum } from "./curriculum-runtime.js";
 import { escapeHtml } from "./helpers.js";
 
-const branchTabs = document.querySelector("#branchTabs");
-const semesterTabs = document.querySelector("#semesterTabs");
+const branchSelect = document.querySelector("#branchSelect");
+const semesterSelect = document.querySelector("#semesterSelect");
 const courseRows = document.querySelector("#courseRows");
 const courseBranch = document.querySelector("#courseBranch");
 const courseSemester = document.querySelector("#courseSemester");
@@ -23,11 +23,11 @@ function renderCurriculum() {
   semesterIndex = Math.min(Math.max(semesterIndex, 0), selected.semesters.length - 1);
   const semester = selected.semesters[semesterIndex];
 
-  branchTabs.innerHTML = curriculumOrder.map((key) =>
-    `<button class="filter-tab ${key === branch ? "is-active" : ""}" role="tab" aria-selected="${key === branch}" data-branch="${escapeHtml(key)}">${escapeHtml(key)}</button>`,
+  branchSelect.innerHTML = curriculumOrder.map((key) =>
+    `<option value="${escapeHtml(key)}" ${key === branch ? "selected" : ""}>${escapeHtml(key)}</option>`,
   ).join("");
-  semesterTabs.innerHTML = selected.semesters.map((item, index) =>
-    `<button class="semester-tab ${index === semesterIndex ? "is-active" : ""}" aria-pressed="${index === semesterIndex}" data-semester="${index}">Sem ${index + 1}</button>`,
+  semesterSelect.innerHTML = selected.semesters.map((item, index) =>
+    `<option value="${index}" ${index === semesterIndex ? "selected" : ""}>Semester ${index + 1}</option>`,
   ).join("");
   courseBranch.textContent = `${branch} · ${branch.startsWith("DUAL") ? "B.TECH.-M.TECH." : "B.TECH"}`;
   courseSemester.textContent = `Semester ${semesterIndex + 1}`;
@@ -40,15 +40,15 @@ function renderCurriculum() {
   localStorage.setItem(STORAGE_KEYS.curriculumSemester, String(semesterIndex));
 }
 
-branchTabs.addEventListener("click", (event) => {
-  const selectedBranch = event.target.closest("[data-branch]")?.dataset.branch;
+branchSelect.addEventListener("change", (event) => {
+  const selectedBranch = event.target.value;
   if (!selectedBranch) return;
   branch = selectedBranch;
   semesterIndex = Math.min(semesterIndex, curriculum[branch].semesters.length - 1);
   renderCurriculum();
 });
-semesterTabs.addEventListener("click", (event) => {
-  const selectedSemester = event.target.closest("[data-semester]")?.dataset.semester;
+semesterSelect.addEventListener("change", (event) => {
+  const selectedSemester = event.target.value;
   if (selectedSemester === undefined) return;
   semesterIndex = Number(selectedSemester);
   renderCurriculum();

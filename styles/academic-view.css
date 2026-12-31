@@ -32,3 +32,9 @@ html[data-theme="dusk"] .academic-view-tab.is-active{background:var(--accent);co
 @media(max-width:700px){.calendar-links{width:100%}.upcoming-holidays-heading{align-items:flex-start;flex-wrap:wrap;gap:calc(var(--size-6) * var(--spacing-scale))}.upcoming-holidays-heading>#upcomingHolidaysSummary{margin-left:0}.upcoming-holidays-chevron{margin-left:auto}.upcoming-holidays-list{grid-template-columns:1fr}.upcoming-holidays-list time{min-width:var(--size-75)}}
 
 .upcoming-holidays-list{grid-auto-rows:var(--grid-uniform-rows)}
+
+/* Branch/semester dropdowns + heading clearance (v1023) */
+.curriculum-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.curriculum-select-label{display:grid;gap:var(--space-2);color:var(--muted);font:var(--weight-extrabold) var(--text-10) var(--font-mono);letter-spacing:var(--tracking-p1);text-transform:uppercase}
+.curriculum-select{width:100%;min-width:0;min-height:var(--control-height);padding:0 var(--space-4);border:var(--border-width) solid var(--line);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font:var(--weight-bold) var(--text-base) var(--font-sans);text-transform:none;letter-spacing:normal}
+@media(max-width:700px){.curriculum-page{padding-top:calc(var(--nav-height, var(--size-75)) + var(--space-6))}}

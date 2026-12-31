@@ -537,3 +537,8 @@ html body .service-grid>.service-card strong,html body .service-grid>.service-ca
 .dashboard-card.is-urgent{border-color:var(--danger-border)}
 .dashboard-detail{-webkit-line-clamp:unset;overflow:visible;overflow-wrap:break-word}
 @media(max-width:700px){.dashboard-card strong{font-size:var(--text-xl)}}
+
+/* Sections divider clearance (v1023): last row has no line at panel edge */
+html body .service-grid>.service-card{padding:var(--space-4) 0}
+html body .service-grid>.service-card:nth-last-child(-n+2){border-bottom:0}
+@media(max-width:700px){html body .service-grid>.service-card:nth-last-child(-n+2){border-bottom:var(--border-width) solid var(--line)}html body .service-grid>.service-card:last-child{border-bottom:0}}
