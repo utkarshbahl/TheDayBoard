@@ -426,15 +426,15 @@ html[data-text="compact"],html[data-text="large"]{--text-xs:calc(11.5px * var(--
 
 /* Footer + CTA polish v806: one central token set (Footer.design/CTA
    Gallery inspiration only; existing credits/links/flat blue kept). */
-:root{--footer-pad-y:var(--space-5);--footer-gap:var(--space-4);--footer-credit-size:var(--text-sm);--footer-meta-size:var(--text-xs);--footer-link-pad:var(--space-2) var(--space-3);--cta-min-height:calc(var(--size-56));--cta-shadow:0 calc(var(--size-10) * var(--spacing-scale)) calc(var(--size-24) * var(--spacing-scale)) color-mix(in srgb,var(--brand-blue) 38%,var(--brand-clear)),inset 0 var(--border-width) 0 color-mix(in srgb,var(--brand-paper) 45%,var(--brand-clear));--cta-pad:var(--space-4) var(--space-7);--cta-bg:linear-gradient(135deg,var(--brand-blue),var(--blue-deep));--cta-bg-hover:color-mix(in srgb,var(--brand-blue) 86%,var(--brand-ink));--cta-ink:var(--brand-paper);--cta-size:var(--text-md);--cta-tracking:.01em}
+:root{--footer-pad-y:var(--space-5);--footer-gap:var(--space-4);--footer-credit-size:var(--text-sm);--footer-meta-size:var(--text-xs);--footer-link-pad:var(--space-2) var(--space-3);--control-height:var(--toggle-height);--cta-min-height:var(--control-height);--cta-shadow:none;--cta-pad:var(--space-2) var(--space-6);--cta-bg:var(--brand-blue);--cta-bg-hover:color-mix(in srgb,var(--brand-blue) 86%,var(--brand-ink));--cta-ink:var(--brand-paper);--cta-size:var(--text-md);--cta-tracking:.01em}
 @media(max-width:700px){:root{--footer-pad-y:var(--space-4);--footer-gap:var(--space-3);--cta-pad:var(--space-3) var(--space-4)}}
 
 /* 20 design tips v807 (reel DgIYTG0xNrM): only real gaps, central.
    Blue-tinted grays, tinted text on blue, muted blue in dusk,
    layered shadow, wider toast sides, bigger CTA text. */
-:root{--on-blue-ink:color-mix(in srgb,var(--brand-sky) 16%,var(--brand-paper));--cta-ink:var(--on-blue-ink);--bubble-mine-ink:var(--on-blue-ink);--badge-ink:var(--on-blue-ink);--cta-size:var(--text-17);--toast-pad-x:var(--space-4);--heading-above:var(--space-6);--heading-below:var(--space-2)}
+:root{--on-blue-ink:color-mix(in srgb,var(--brand-sky) 16%,var(--brand-paper));--cta-ink:var(--on-blue-ink);--bubble-mine-ink:var(--on-blue-ink);--badge-ink:var(--on-blue-ink);--cta-size:var(--text-16);--toast-pad-x:var(--space-4);--heading-above:var(--space-6);--heading-below:var(--space-2)}
 :root:not([data-contrast]):not([data-theme="dusk"]){--muted:color-mix(in srgb,var(--brand-ink) 76%,var(--brand-sky));--credit:color-mix(in srgb,var(--brand-ink) 64%,var(--brand-sky))}
-html[data-theme="dusk"]:not([data-contrast]){--muted:color-mix(in srgb,var(--brand-paper) 80%,var(--brand-sky));--credit:color-mix(in srgb,var(--brand-paper) 70%,var(--brand-sky));--cta-bg:linear-gradient(135deg,var(--brand-blue),var(--blue-deep));--bubble-mine-bg:color-mix(in srgb,var(--brand-blue) 88%,var(--brand-ink))}
+html[data-theme="dusk"]:not([data-contrast]){--muted:color-mix(in srgb,var(--brand-paper) 80%,var(--brand-sky));--credit:color-mix(in srgb,var(--brand-paper) 70%,var(--brand-sky));--cta-bg:var(--brand-blue);--bubble-mine-bg:color-mix(in srgb,var(--brand-blue) 88%,var(--brand-ink))}
 :root:not([data-glow]){--glass-shadow:0 1px 2px var(--glass-depth),0 0 8px var(--glass-glow),0 0 30px var(--glass-depth);--nav-shadow:0 1px 2px var(--glass-depth),0 0 10px var(--glass-glow),0 0 32px var(--glass-depth)}
 /* v809 customisation audit: Corners must win over Buttons (both set the one
    --radius token; the later Buttons rule was silently overriding Corners, so
@@ -447,7 +447,7 @@ html[data-corners="soft"][data-buttons="rounded"]{--radius:18px}
 html[data-corners="soft"][data-buttons="pill"]{--radius:28px}
 html[data-contrast="default"]:not([data-theme="dusk"]){--muted:color-mix(in srgb,var(--brand-ink) 76%,var(--brand-sky));--credit:color-mix(in srgb,var(--brand-ink) 64%,var(--brand-sky))}
 html[data-theme="dusk"][data-contrast="default"]{--muted:color-mix(in srgb,var(--brand-paper) 80%,var(--brand-sky));--credit:color-mix(in srgb,var(--brand-paper) 70%,var(--brand-sky))}
-html[data-theme="dusk"][data-accent="default"]{--cta-bg:linear-gradient(135deg,var(--brand-blue),var(--blue-deep));--bubble-mine-bg:color-mix(in srgb,var(--brand-blue) 88%,var(--brand-ink))}
+html[data-theme="dusk"][data-accent="default"]{--cta-bg:var(--brand-blue);--bubble-mine-bg:color-mix(in srgb,var(--brand-blue) 88%,var(--brand-ink))}
 html[data-glow="default"]{--glass-shadow:0 1px 2px var(--glass-depth),0 0 8px var(--glass-glow),0 0 30px var(--glass-depth);--nav-shadow:0 1px 2px var(--glass-depth),0 0 10px var(--glass-glow),0 0 32px var(--glass-depth)}
 
 /* Liquid glass styles (Customisation -> Glass style), logo colours only:
@@ -476,9 +476,9 @@ html[data-motion="off"]{--fx2-link-line:0px;--fx2-input-lift:0px;--fx2-input-rin
 
 /* v836 reel remainder: readable text on blue/sky (paper on brand blue
    was 3.77:1), one-line buttons, slashed zeros. Logo colours only, mixed. */
-:root{--blue-deep:color-mix(in srgb,var(--brand-blue) 82%,var(--brand-ink));--blue-deep-hover:color-mix(in srgb,var(--brand-blue) 70%,var(--brand-ink));--focus-ring-color:var(--blue-deep);--button-label-wrap:nowrap;--numeric-variant:slashed-zero tabular-nums;--error-ink:var(--semantic-danger);--sky-deep:var(--blue-deep);--cta-bg:linear-gradient(135deg,var(--brand-blue),var(--blue-deep));--cta-bg-hover:var(--blue-deep-hover);--on-blue-ink:var(--brand-paper);--cta-ink:var(--brand-paper);--bubble-mine-bg:var(--blue-deep);--bubble-mine-ink:var(--brand-paper);--badge-ink:var(--brand-paper)}
+:root{--blue-deep:color-mix(in srgb,var(--brand-blue) 82%,var(--brand-ink));--blue-deep-hover:color-mix(in srgb,var(--brand-blue) 70%,var(--brand-ink));--focus-ring-color:var(--blue-deep);--button-label-wrap:nowrap;--numeric-variant:slashed-zero tabular-nums;--error-ink:var(--semantic-danger);--sky-deep:var(--blue-deep);--cta-bg:var(--brand-blue);--cta-bg-hover:var(--blue-deep-hover);--on-blue-ink:var(--brand-paper);--cta-ink:var(--brand-paper);--bubble-mine-bg:var(--blue-deep);--bubble-mine-ink:var(--brand-paper);--badge-ink:var(--brand-paper)}
 html[data-theme="dusk"]{--focus-ring-color:var(--brand-sky);--sky-deep:var(--brand-sky);--bubble-mine-bg:var(--blue-deep)}
-html[data-theme="dusk"]:not([data-contrast]),html[data-theme="dusk"][data-accent="default"]{--cta-bg:linear-gradient(135deg,var(--brand-blue),var(--blue-deep));--bubble-mine-bg:var(--blue-deep)}
+html[data-theme="dusk"]:not([data-contrast]),html[data-theme="dusk"][data-accent="default"]{--cta-bg:var(--brand-blue);--bubble-mine-bg:var(--blue-deep)}
 html[data-accent="blue"]{--accent:var(--blue-deep);--sky-deep:var(--blue-deep);--bubble-mine-bg:var(--blue-deep)}
 html[data-theme="dusk"][data-accent="blue"]{--accent:var(--brand-sky);--sky-deep:var(--brand-sky)}
 html:not([data-theme="dusk"])[data-accent="sky"]{--accent:color-mix(in srgb,var(--brand-sky) 8%,var(--blue-deep));--sky-deep:color-mix(in srgb,var(--brand-sky) 8%,var(--blue-deep));--bubble-mine-bg:color-mix(in srgb,var(--brand-sky) 30%,var(--brand-blue));--bubble-mine-ink:var(--brand-ink);--on-glass-accent:color-mix(in srgb,var(--brand-sky) 8%,var(--blue-deep))}
