@@ -104,6 +104,11 @@ check("monitoring migration exists",
     && read("styles/games.css").includes("var(--depth-transform)")
     && read("styles/home.css").includes("var(--depth-shadow)")
     && read("styles/nav-rail.css").includes("var(--depth-art-shadow)"));
+  check("visible border + narrow dock, height kept",
+    read("styles/tokens.css").includes("--hairline:rgba(var(--brand-paper-rgb),.34)")
+    && read("styles/tokens.css").includes("--hairline:rgba(var(--brand-ink-rgb),.30)")
+    && read("styles/tokens.css").includes("--mobile-dock-width:min(320px")
+    && read("styles/tokens.css").includes("--mobile-dock-height:clamp(56px,15vw,62px)"));
   check("no group chat UI", !live.includes("creategroupchat"));
   check("privacy/terms removed completely",
     !existsSync(new URL("../privacy.html", import.meta.url))
