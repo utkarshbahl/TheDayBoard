@@ -7,20 +7,15 @@ const ENV_VARS = [
   "VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT",
   "YOUTUBE_API_KEY", "FIREBASE_LAUNDRY_API_KEY", "FIREBASE_GRADES_API_KEY",
 ];
-// Public identifiers only (RLS-protected publishable key + project URL,
-// already shipped to browsers); every secret has no fallback.
-const DEFAULTS = {
-  SUPABASE_URL: "https://xlepegdbvdrtyvjzhgxm.supabase.co",
-  SUPABASE_ANON_KEY: "sb_publishable_7ZGpCpVSNZsy0Y5D6pz7Ew_nPV-AJP2",
-  VAPID_SUBJECT: "mailto:admin@thedayboard.me",
-};
+// No defaults or fallback literals for any variable: missing env
+// fails loud at the route (or skips only where documented fail-open).
 function envValue(name) {
   let value = String(process.env[name] ?? "").trim();
   if (value.length >= 2 &&
       ((value.startsWith('"') && value.endsWith('"')) ||
        (value.startsWith("'") && value.endsWith("'"))))
     value = value.slice(1, -1).trim();
-  return value || DEFAULTS[name] || "";
+  return value;
 }
 // Presence + shape check without ever logging a value.
 function envProblems(names) {

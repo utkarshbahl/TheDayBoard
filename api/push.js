@@ -246,6 +246,8 @@ async function subscriptionsForUsers(userIds) {
 
 module.exports = async function push(req, res) {
   if (!sameOrigin(req)) return respond(res, 403, { error: "Use notifications from TheDayBoard." });
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !PUSH_SUBJECT)
+    return respond(res, 500, { error: "Server misconfigured" });
   if (!databaseConfigured()) return respond(res, 503, { error: "Push notifications are not configured on the server." });
 
   if (req.method === "GET") {

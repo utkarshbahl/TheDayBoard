@@ -31,7 +31,7 @@ const APK = Buffer.from([
 const countDownload = async () => {
   const url = envValue("SUPABASE_URL");
   const key = envValue("SUPABASE_SERVICE_ROLE_KEY");
-  if (!key) return;
+  if (!url || !key) return;
   try {
     await fetch(`${url}/rest/v1/rpc/record_app_download`, {
       method: "POST",
