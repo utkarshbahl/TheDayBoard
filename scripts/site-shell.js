@@ -28,7 +28,6 @@
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
-    if (!minimal) root.classList.add("auth-check-pending");
     // Signed-out + sign-in required (cached from last visit): go straight
     // to sign-in before first paint, never render the dead home page.
     try {
@@ -81,7 +80,7 @@
       const allowed = { accent:["default","blue","sky","mono"], glass:["clear","balanced","solid"], glassstyle:["default","prism","dome","crystal","frost"], blur:["light","default","heavy"], borders:["soft","default","strong"], contrast:["soft","default","high"], glow:["off","soft","default","strong"], depth:["on","off"], wallpaperdim:["none","soft","strong"], corners:["less","soft","round"], buttons:["pill","rounded"], width:["narrow","default","wide"], spacing:["compact","default","comfy"], text:["compact","default","large"], navcase:["caps","normal"], docklabels:["show","hide"] };
       if (c && typeof c === "object") for (const k of Object.keys(allowed)) if (allowed[k].includes(c[k])) root.dataset[k] = c[k];
     } catch {}
-    // Animations removed sitewide (games + loading screen kept):
+    // Animations removed sitewide (games kept):
     // motion is always off, whatever was customised before.
     root.dataset.motion = "off";
     // Paint the page background before CSS loads so the status-bar /
@@ -222,7 +221,6 @@
     const root = document.documentElement;
 
     const dismissLoader = () => {
-      root.classList.remove("auth-check-pending");
       root.classList.add("dayboard-ready");
     };
     // Loader failsafe: reveal the page even if auth/module loading hangs,

@@ -73,7 +73,7 @@ async function loadWatches() {
 }
 
 async function loadListings() {
-  listings.innerHTML = '<p class="lf-empty" role="status">Loading listings…</p>';
+  listings.innerHTML = '<div class="skeleton-stack" aria-hidden="true"><div class="skeleton-card" aria-hidden="true"><span class="skeleton-bar skeleton-line" aria-hidden="true"></span><span class="skeleton-bar skeleton-line skeleton-line-short" aria-hidden="true"></span></div><div class="skeleton-card" aria-hidden="true"><span class="skeleton-bar skeleton-line" aria-hidden="true"></span><span class="skeleton-bar skeleton-line skeleton-line-short" aria-hidden="true"></span></div><div class="skeleton-card" aria-hidden="true"><span class="skeleton-bar skeleton-line" aria-hidden="true"></span><span class="skeleton-bar skeleton-line skeleton-line-short" aria-hidden="true"></span></div></div>';
   const { data, error } = await fetchAllRows((from, to) => supabase.from(TABLES.lostFoundItems).select("id,item_type,title,description,contact,photo_url,created_at").eq("status", "approved").order("created_at", { ascending: false }).range(from, to));
   if (error) {
     listings.innerHTML = "<p class=\"lf-empty\">Listings are temporarily unavailable. Please try again later.</p>";

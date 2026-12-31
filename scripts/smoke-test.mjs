@@ -95,7 +95,7 @@ check("monitoring migration exists",
   const live = ["index.html", "messages.html", "styles/material.css",
     "styles/tokens.css", "scripts/messages.js", "scripts/animations.js"]
     .map(read).join("\n").toLowerCase();
-  check("skeleton only home dashboard cards", !live.replaceAll("skeleton-bar","").replaceAll("skeleton-title","").replaceAll("skeleton-detail","").replaceAll("skeleton-temp","").includes("skeleton"));
+  check("no loading screen, skeleton central everywhere", !live.includes("auth-check-pending") && read("styles/material.css").includes(".skeleton-card{") && read("index.html").includes("skeleton-card") && read("clubs.html").includes("skeleton-card") && read("listen.html").includes("skeleton-card"));
   check("no cursor glow", !live.includes("cursor-glow"));
   check("3D depth central, both modes, off wins",
     read("styles/tokens.css").includes('html[data-depth="off"]')
@@ -267,7 +267,7 @@ check("games stats bigger", read("styles/games.css").includes(".game-stats span{
 check("no google api keys in code, firebase via env endpoint", !/AIza[0-9A-Za-z_-]{20,}/.test(read("scripts/config.js")) && read("scripts/config.js").includes("firebaseConfig") && read("api/firebase-config.js").includes("FIREBASE_LAUNDRY_API_KEY") && read(".env.example").includes("FIREBASE_GRADES_API_KEY="));
 check("codeql fixes", !read("scripts/presence.js").includes("Math.random") && read("scripts/presence.js").includes("getRandomValues") && !read("scripts/sgpa.js").includes("innerHTML") && read("scripts/messages.js").trim() === "// Removed.");
 check("font centralised one cta size", (read("styles/tokens.css").match(/--cta-size:/g) || []).length === 1 && read("styles/tokens.css").includes("--text-base:calc(var(--unit) * 13 * var(--text-scale))"));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix998"') && read("index.html").includes("twitter:image"));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix999"') && read("index.html").includes("twitter:image"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
 

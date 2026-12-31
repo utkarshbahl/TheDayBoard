@@ -564,7 +564,6 @@ async function initializeAuthentication() {
     return;
   }
 
-  document.documentElement.classList.remove("auth-check-pending");
   document.documentElement.classList.add("dayboard-ready");
 
   if (!sessionResult.error) {
@@ -585,7 +584,6 @@ void loadNavigationOrder().catch((error) => console.error("Navigation order coul
 void applyThemeAvailability().catch((error) => console.error("Theme availability could not be loaded.", error));
 void initializeAuthentication().catch((error) => {
   console.error("Authentication state could not be loaded.", error);
-  document.documentElement.classList.remove("auth-check-pending");
   document.documentElement.classList.add("dayboard-ready");
 });
 // Service-worker update checks live in offline-prompt.js / site-shell.js

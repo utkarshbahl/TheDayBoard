@@ -241,7 +241,6 @@ footer .site-credit{display:none}
 .brand-copy{display:none}
 @media(max-width:700px){.brand-mark{width:var(--logo-nav-size-mobile);height:var(--logo-nav-size-mobile);flex-basis:var(--logo-nav-size-mobile)}.campus-trigger .brand-mark{width:var(--logo-nav-size-mobile);height:var(--logo-nav-size-mobile);flex-basis:var(--logo-nav-size-mobile)}}
 
-html.auth-check-pending body > *{visibility:hidden}
 /* A hidden element must never intercept taps, even when a component rule
    sets display:grid/flex on it (that overrides the UA [hidden] rule).
    This is the sitewide guard against invisible overlays eating taps on
