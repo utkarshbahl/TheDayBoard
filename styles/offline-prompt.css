@@ -17,6 +17,6 @@
 .offline-page-links a { display: block; padding:calc(var(--size-18) * var(--spacing-scale)); border: var(--border-width) solid var(--glass-border); border-radius: var(--md-radius-medium); background: var(--glass-fill); color: var(--ink); font-weight: var(--weight-extrabold); text-decoration: none; box-shadow: var(--glass-highlight), var(--glass-shadow); }
 .offline-page-links a:hover,.offline-page-links a:focus-visible { border-color: var(--accent); transform: translateY(var(--size-n2)); box-shadow: var(--glass-highlight), var(--glass-shadow-hover); }
 .offline-page-note { margin-top:var(--space-6); padding:calc(var(--size-14) * var(--spacing-scale)); border-radius:var(--radius-sm); background: var(--surface-muted); color: var(--muted); font-size: var(--text-base); line-height: var(--leading-1-6); }
-@media (max-width: 540px) {
+@media (max-width: 560px) {
   .offline-page-links { grid-template-columns: 1fr; }
 }
