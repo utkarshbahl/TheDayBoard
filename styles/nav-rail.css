@@ -99,6 +99,7 @@
     align-items: stretch;
   }
   @media (prefers-reduced-motion: reduce) {
+    .enhanced-ui .dayboard-quick-nav,.enhanced-ui .dayboard-quick-nav a,.enhanced-ui .dayboard-quick-nav .dayboard-nav-label{transition:none}
   }
   .enhanced-ui .dayboard-quick-nav a {
     flex: 1 1 0;
