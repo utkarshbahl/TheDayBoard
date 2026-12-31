@@ -509,7 +509,7 @@ export function MemoryGame({ startNonce, onRecord, onEnd }: GameProps) {
             aria-pressed={card.open || card.matched}
             onClick={() => flip(index)}
             className={cn(
-              "grid aspect-square place-items-center rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] text-5xl leading-none shadow-depth-inner backdrop-blur-[16px] transition-transform duration-200 sm:text-6xl",
+              "grid aspect-square place-items-center rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] text-5xl leading-none shadow-depth-inner glass-blur transition-transform duration-200 sm:text-6xl",
               !card.open && !card.matched && "font-extrabold text-cobalt-muted",
               card.open && !card.matched && "scale-[1.04] border-cobalt-cta",
               card.matched &&

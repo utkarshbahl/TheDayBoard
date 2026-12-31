@@ -41,22 +41,16 @@
   --qr-bg: #ffffff;
   --qr-fg: #111111;
 
-  /* Glass exact legacy: cards balanced 84/78 light, 88/84 dusk;
-     nav/rail/dock liquid-chrome clear centre 34/22 light, 38/26
-     dusk, blur 18. Clear/solid + non-default glass style swap nav
-     back to the card glass fill (legacy material.css rule). */
-  --glass-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cobalt-card) 84%, transparent),
-    color-mix(in srgb, var(--cobalt-card) 78%, transparent)
-  );
-  --nav-glass-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cobalt-card) 34%, transparent),
-    color-mix(in srgb, var(--cobalt-card) 22%, transparent)
-  );
+  /* Glass exact legacy (tokens.css final cascade): ONE fill + ONE
+     blur for cards/nav/rail/dock/Jam bar/popups. Balanced light =
+     solid cobalt-card; dusk = ink gradient 58/50 (dusk block
+     below). Nav fill/blur alias the card tokens, never separate
+     values. Clear/solid/blur/glass-style customisation overrides
+     --glass-blur only, so every surface moves together. */
+  --glass-fill: var(--cobalt-card);
+  --nav-glass-fill: var(--glass-fill);
   --glass-blur: blur(16px) saturate(1.25);
-  --nav-glass-blur: blur(18px) saturate(1.15);
+  --nav-glass-blur: var(--glass-blur);
 
   /* Clean depth (v1049): faint top sheen only, no inset rim.
      Hierarchy: inner < control < card < raised < nav < overlay. */
@@ -160,13 +154,8 @@ html[data-theme="dusk"] {
   --pill-active-ink: var(--cobalt-cta-ink);
   --glass-fill: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--cobalt-bg) 88%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 84%, transparent)
-  );
-  --nav-glass-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cobalt-bg) 38%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 26%, transparent)
+    color-mix(in srgb, var(--cobalt-bg) 58%, transparent),
+    color-mix(in srgb, var(--cobalt-bg) 50%, transparent)
   );
 
   --depth-color: rgba(0, 0, 0, 0.45);
@@ -556,8 +545,8 @@ html[data-depth="off"] {
   /* Popup scrim: blur the background behind every popup. */
   .popup-scrim {
     background: var(--scrim);
-    backdrop-filter: blur(14px) saturate(1.2);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
   }
 
   /* Top-bar nav link: tight underline that grows on hover / active.
@@ -640,8 +629,6 @@ html[data-glass="clear"] {
     color-mix(in srgb, var(--cobalt-card) 58%, transparent),
     color-mix(in srgb, var(--cobalt-card) 50%, transparent)
   );
-  --nav-glass-fill: var(--glass-fill);
-  --nav-glass-blur: blur(24px) saturate(1.35);
   --glass-blur: blur(24px) saturate(1.35);
 }
 html[data-theme="dusk"][data-glass="clear"] {
@@ -657,8 +644,6 @@ html[data-glass="solid"] {
     color-mix(in srgb, var(--cobalt-card) 96%, transparent),
     color-mix(in srgb, var(--cobalt-card) 93%, transparent)
   );
-  --nav-glass-fill: var(--glass-fill);
-  --nav-glass-blur: blur(10px) saturate(1.15);
   --glass-blur: blur(10px) saturate(1.15);
 }
 html[data-theme="dusk"][data-glass="solid"] {
@@ -667,13 +652,6 @@ html[data-theme="dusk"][data-glass="solid"] {
     color-mix(in srgb, var(--cobalt-bg) 97%, transparent),
     color-mix(in srgb, var(--cobalt-bg) 95%, transparent)
   );
-}
-html[data-glassstyle="prism"],
-html[data-glassstyle="dome"],
-html[data-glassstyle="crystal"],
-html[data-glassstyle="frost"] {
-  --nav-glass-fill: var(--glass-fill);
-  --nav-glass-blur: var(--glass-blur);
 }
 html[data-glassstyle="dome"] {
   --glass-blur: blur(26px) saturate(1.45);
@@ -687,7 +665,7 @@ html[data-glassstyle="crystal"] {
   --depth-highlight: inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
 }
 html[data-glassstyle="prism"] {
-  --glass-blur: blur(7px) saturate(1.9);
+  --glass-blur: blur(7px) saturate(1.9) contrast(1.1);
   --glass-fill: linear-gradient(
     135deg,
     color-mix(in srgb, var(--cobalt-badge) 34%, transparent),
@@ -703,11 +681,9 @@ html[data-wallpaperdim="none"] {
 }
 html[data-blur="light"] {
   --glass-blur: blur(8px) saturate(1.15);
-  --nav-glass-blur: var(--glass-blur);
 }
 html[data-blur="heavy"] {
   --glass-blur: blur(32px) saturate(1.4);
-  --nav-glass-blur: var(--glass-blur);
 }
 html[data-borders="soft"] {
   --hairline: color-mix(in srgb, var(--cobalt-hairline) 38%, transparent);

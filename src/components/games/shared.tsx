@@ -224,8 +224,8 @@ export function GameOverlay({
       className="fixed inset-0 z-40 m-0 grid h-full max-h-none w-full max-w-none place-items-center overflow-hidden border-0 bg-transparent p-4 text-cobalt-text"
       style={{
         background: "var(--scrim)",
-        backdropFilter: "blur(14px) saturate(1.2)",
-        WebkitBackdropFilter: "blur(14px) saturate(1.2)",
+        backdropFilter: "var(--glass-blur)",
+        WebkitBackdropFilter: "var(--glass-blur)",
       }}
     >
       {overlay.burst && !reduced ? (

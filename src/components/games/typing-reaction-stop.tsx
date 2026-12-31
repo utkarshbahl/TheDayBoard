@@ -410,7 +410,7 @@ export function ReactionGame({ startNonce, overlayOpen, onRecord, onEnd }: GameP
         data-state={phase}
         onClick={tap}
         className={cn(
-          "grid min-h-[280px] w-full place-items-center gap-2 rounded-[var(--radius-inner)] border p-6 text-center shadow-depth-inner backdrop-blur-[16px] transition-colors duration-150 sm:min-h-[320px]",
+          "grid min-h-[280px] w-full place-items-center gap-2 rounded-[var(--radius-inner)] border p-6 text-center shadow-depth-inner glass-blur transition-colors duration-150 sm:min-h-[320px]",
           phase === "waiting" && "border-cobalt-error/50 bg-cobalt-error/15 ",
           phase === "ready" &&
             "border-cobalt-success/60 bg-cobalt-success/20 ",
