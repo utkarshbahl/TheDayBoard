@@ -33,9 +33,9 @@ html[data-theme="dusk"] .date-day.is-other{color:var(--ink)}
 @media(max-width:1000px){.dates-calendar{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.dates-calendar{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)}.date-month{padding:calc(var(--size-10) * var(--spacing-scale))}.date-month-grid{gap:calc(var(--size-2) * var(--spacing-scale))}.date-weekday{min-height:var(--size-18);font-size:var(--text-8)}.date-day{font-size:var(--text-xs)}.dates-legend{gap:var(--space-2) var(--space-3)}}
 @media(max-width:360px){.dates-calendar{grid-template-columns:1fr}.date-weekday{font-size:var(--text-9)}.date-day{font-size:var(--text-sm)}}
-.dates-legend-standalone{justify-content:flex-end;margin:var(--space-1) 0 var(--space-3)}
+.dates-legend-standalone{justify-content:space-between;width:100%;margin:var(--space-1) 0 var(--space-3)}
 .dates-calendar-year{margin:0 0 calc(var(--size-10) * var(--spacing-scale));color:var(--muted);font:var(--weight-extrabold) var(--text-12) var(--font-mono);letter-spacing:var(--tracking-p0-8)}
-@media(max-width:700px){.dates-legend-standalone{justify-content:flex-start;margin:0 0 calc(var(--size-10) * var(--spacing-scale))}}
+@media(max-width:700px){.dates-legend-standalone{justify-content:space-between;margin:0 0 calc(var(--size-10) * var(--spacing-scale))}}
 .date-tooltip{position:fixed;z-index:var(--z-tooltip);max-width:min(var(--size-320),calc(100vw - var(--size-24)));padding:calc(var(--size-11) * var(--spacing-scale)) calc(var(--size-13) * var(--spacing-scale));border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-sm);background:var(--deep);color:var(--on-dark);box-shadow:var(--glass-shadow);font:var(--weight-semibold) var(--text-12)/var(--leading-1-5) var(--font-sans);white-space:pre-line;pointer-events:none;transform:translate(-50%,-100%)}
 .date-tooltip.is-below{transform:translate(-50%,0)}
 .date-tooltip[hidden]{display:none!important}

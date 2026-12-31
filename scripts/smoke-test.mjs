@@ -263,6 +263,7 @@ check("button rows spread full length", read("styles/material.css").includes(".g
 check("jam no sync button auto sync", !read("scripts/listen.js").includes("data-sync") && !read("scripts/jam-mini.js").includes("data-jam-sync") && !read("scripts/config.js").includes("syncLabel") && read("scripts/listen.js").includes("maybeAutoSync") && read("scripts/jam-mini.js").includes("if (syncNeeded())"));
 check("jam mobile layout", read("styles/listen.css").includes("Jam mobile layout (v988)") && read("styles/listen.css").includes(".listen-playback [data-vote-skip]{grid-column:1/-1}"));
 check("jam keeps playing on tab switch", read("scripts/listen.js").includes("room.is_playing && document.hidden") && read("scripts/jam-mini.js").includes("room.is_playing && document.hidden") && read("scripts/listen.js").includes("mediaSession") && !read("scripts/listen.js").includes("if (!document.hidden) syncPlayer()"));
+check("empty space audit full width uniform", read("styles/academic-view.css").includes(".calendar-copy{flex:1 1 auto;min-width:0}") && read("styles/academic-view.css").includes(".academic-view-tab{flex:1 1 0") && read("styles/styles.css").includes(".curriculum-heading{width:100%;max-width:none}") && read("styles/dates.css").includes(".dates-legend-standalone{justify-content:space-between;width:100%"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
 
