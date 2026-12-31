@@ -54,10 +54,13 @@
   /* Frosted translucent exact legacy --nav-glass-fill 58/50:
      greeting/doodle show through blurred. 84/78 and 88/84 card
      fills read solid on preview — that was the bug. */
+  /* Frosted, not transparent: legacy --nav-glass bar fill 84/78
+     light, 88/84 dusk (below). 58/50 is the CARD gradient in
+     legacy tokens and read transparent on preview. */
   --nav-glass-fill: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--cobalt-bg) 58%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 50%, transparent)
+    color-mix(in srgb, var(--cobalt-card) 84%, transparent),
+    color-mix(in srgb, var(--cobalt-card) 78%, transparent)
   );
   --glass-blur: blur(16px) saturate(1.25);
   --nav-glass-blur: var(--glass-blur);
@@ -179,15 +182,18 @@ html[data-theme="dusk"] {
   /* Balanced glass dusk exact rendered live: 58/50 bg gradient
      over wallpaper renders #131418 (Utkarsh swatch). Solid
      cobalt-card #1B1B1E reads lighter than live. Nav same fill. */
+  /* Frosted translucent panels/cards/sections: 84/78 card fill +
+     blur token, doodle/greeting blurred through, never sharp.
+     Nav/rail/dock frostier 88/84 like legacy --nav-glass. */
   --glass-fill: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--cobalt-bg) 58%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 50%, transparent)
+    color-mix(in srgb, var(--cobalt-card) 84%, transparent),
+    color-mix(in srgb, var(--cobalt-card) 78%, transparent)
   );
   --nav-glass-fill: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--cobalt-bg) 58%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 50%, transparent)
+    color-mix(in srgb, var(--cobalt-card) 88%, transparent),
+    color-mix(in srgb, var(--cobalt-card) 84%, transparent)
   );
 
   --depth-color: rgba(0, 0, 0, 0.45);
@@ -856,3 +862,14 @@ html body .wrap {
 
 .nav-case { text-transform: uppercase; }
 html[data-navcase="normal"] .nav-case { text-transform: none; }
+
+/* Unlayered (beats @layer components/utilities): backdrop frosting
+   must apply on every glass surface, greeting/doodle blurred. */
+.glass, .glass-nav, .glass-blur, .popup-scrim {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+.glass-nav {
+  backdrop-filter: var(--nav-glass-blur);
+  -webkit-backdrop-filter: var(--nav-glass-blur);
+}
