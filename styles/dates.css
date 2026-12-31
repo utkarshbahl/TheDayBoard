@@ -82,6 +82,6 @@ html body .date-day.is-empty{background:var(--brand-clear)}
 
 /* v959: normal days plain, only special days and today highlighted. */
 html body .date-day{background:var(--brand-clear);box-shadow:none}
-html body .date-day.is-weekend{background:var(--brand-clear);color:var(--muted)}
+html body .date-day.is-weekend:not(.is-holiday):not(.is-break):not(.is-exam):not(.is-registration):not(.is-academic):not(.is-other){background:var(--tint-muted-17-glass-tint);color:var(--muted)}
 html body button.date-day:not(.is-holiday):not(.is-break):not(.is-exam):not(.is-registration):not(.is-academic):not(.is-other):hover{background:var(--brand-clear)}
 html body .date-day.is-today{box-shadow:inset 0 0 0 var(--border-width-2) var(--accent);font-weight:var(--weight-extrabold)}

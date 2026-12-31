@@ -23,7 +23,7 @@ function loadProfiles(force = false) {
   return profilesInFlight;
 }
 async function loadProfilesNow(force = false) {
-  rows.innerHTML = '<tr aria-hidden="true"><td><span class="skeleton-bar skeleton-temp"></span></td><td><div class="skeleton-row"><span class="skeleton-bar skeleton-avatar"></span><span class="skeleton-bar skeleton-line"></span></div></td><td><span class="skeleton-bar skeleton-line"></span></td><td><span class="skeleton-bar skeleton-line"></span></td><td><span class="skeleton-bar skeleton-line"></span></td></tr>'.repeat(3);
+  rows.innerHTML = "";
   const { data, error } = await fetchAllRows((from, to) => supabase.rpc(RPCS.codingLeaderboardProfiles).range(from, to));
   if (error) throw error;
   profiles = data || [];

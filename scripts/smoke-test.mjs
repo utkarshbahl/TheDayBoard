@@ -95,7 +95,7 @@ check("monitoring migration exists",
   const live = ["index.html", "messages.html", "styles/material.css",
     "styles/tokens.css", "scripts/messages.js", "scripts/animations.js"]
     .map(read).join("\n").toLowerCase();
-  check("no loading screen, skeleton central everywhere", !live.includes("auth-check-pending") && read("styles/material.css").includes(".skeleton-card{") && read("index.html").includes("skeleton-card") && read("clubs.html").includes("skeleton-card") && read("listen.html").includes("skeleton-card") && read("styles/material.css").includes(".skeleton-grid{display:contents}") && read("index.html").includes("skeleton-grid") && read("games.html").includes("skeleton-grid") && read("laundry.html").includes("skeleton-token") && !read("coding-leaderboard.html").includes('colspan="5"><div class="skeleton-row"'));
+  check("no loading screen, no skeletons anywhere", !live.includes("auth-check-pending") && !live.includes("skeleton") && !read("index.html").includes("skeleton") && !read("clubs.html").includes("skeleton") && !read("games.html").includes("skeleton") && !read("laundry.html").includes("skeleton") && !read("scripts/helpers.js").includes("skeleton"));
   check("no cursor glow", !live.includes("cursor-glow"));
   check("3D depth central, both modes, off wins",
     read("styles/tokens.css").includes('html[data-depth="off"]')
@@ -267,7 +267,7 @@ check("games stats bigger", read("styles/games.css").includes(".game-stats span{
 check("no google api keys in code, firebase via env endpoint", !/AIza[0-9A-Za-z_-]{20,}/.test(read("scripts/config.js")) && read("scripts/config.js").includes("siteConfig") && read("api/firebase-config.js").includes("FIREBASE_LAUNDRY_API_KEY") && read(".env.example").includes("FIREBASE_GRADES_API_KEY="));
 check("codeql fixes", !read("scripts/presence.js").includes("Math.random") && read("scripts/presence.js").includes("getRandomValues") && !read("scripts/sgpa.js").includes("innerHTML") && read("scripts/messages.js").trim() === "// Removed.");
 check("font centralised one cta size", (read("styles/tokens.css").match(/--cta-size:/g) || []).length === 1 && read("styles/tokens.css").includes("--text-base:calc(var(--unit) * 13 * var(--text-scale))"));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1023"') && read("index.html").includes("twitter:image"));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1024"') && read("index.html").includes("twitter:image"));
 check("light mode spacing tokens at root", read("styles/tokens.css").includes("}\n:root{\n  --spacing-scale:1;"));
 check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/push.js","api/android-app.js","api/firebase-config.js","api/_music-search.js"].every(f=>!read(f).includes("process.env") && read(f).includes("_env.js")));
 
@@ -309,8 +309,9 @@ check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/pu
     read("styles/tokens.css").includes("--cta-size:var(--text-14)") && read("styles/tokens.css").includes("--text-input:var(--text-16)"));
   check("JS template primaries use btn-primary only",
     all.filter(([f])=>f.startsWith("scripts/")&&f.endsWith(".js")).every(([,src])=>!/class="(primary-button|admin-primary-btn) btn-primary"/.test(src)));
-  check("shared skeletonStack helper used",
-    read("scripts/helpers.js").includes("export const skeletonStack") && read("scripts/lost-found.js").includes('skeletonStack(6, "photo")'));
+  check("pills desktop, dropdowns mobile only, weekend grey",
+    read("curriculum.html").includes('id="branchTabs"') && read("styles/academic-view.css").includes(".branch-tabs,.semester-tabs{display:none}")
+    && read("styles/dates.css").includes(".date-day.is-weekend:not(.is-holiday)") && read("styles/dates.css").includes("background:var(--tint-muted-17-glass-tint)"));
   check("avatar alt decorative, item photo descriptive",
     !read("profile.html").includes('alt="Profile photo') && read("scripts/lost-found.js").includes("Photo of ${escapeHtml(item.title)}") && read("scripts/listen.js").includes('class="listen-thumb"'));
   check("no countering override comments",

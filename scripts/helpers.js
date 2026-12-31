@@ -30,11 +30,3 @@ export const debounce = (fn, ms = TIMEOUTS.debounceMs) => {
   return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
 };
 
-// Shared loading skeleton: exact-geometry cards, one place to tweak.
-// variant "photo" = lost-found card, "row" = avatar + lines card.
-export const skeletonStack = (count = 6, variant = "row") => {
-  const card = variant === "photo"
-    ? '<div class="skeleton-card" aria-hidden="true"><span class="skeleton-bar skeleton-photo"></span><span class="skeleton-bar skeleton-line"></span><span class="skeleton-bar skeleton-line skeleton-line-short"></span></div>'
-    : '<div class="skeleton-card" aria-hidden="true"><div class="skeleton-row"><span class="skeleton-bar skeleton-avatar"></span><span class="skeleton-stack"><span class="skeleton-bar skeleton-line"></span><span class="skeleton-bar skeleton-line skeleton-line-short"></span></span></div></div>';
-  return `<div class="skeleton-grid" aria-hidden="true">${card.repeat(count)}</div>`;
-};

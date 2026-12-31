@@ -5,6 +5,8 @@ import { escapeHtml } from "./helpers.js";
 
 const branchSelect = document.querySelector("#branchSelect");
 const semesterSelect = document.querySelector("#semesterSelect");
+const branchTabs = document.querySelector("#branchTabs");
+const semesterTabs = document.querySelector("#semesterTabs");
 const courseRows = document.querySelector("#courseRows");
 const courseBranch = document.querySelector("#courseBranch");
 const courseSemester = document.querySelector("#courseSemester");
@@ -29,6 +31,12 @@ function renderCurriculum() {
   semesterSelect.innerHTML = selected.semesters.map((item, index) =>
     `<option value="${index}" ${index === semesterIndex ? "selected" : ""}>Semester ${index + 1}</option>`,
   ).join("");
+  branchTabs.innerHTML = curriculumOrder.map((key) =>
+    `<button type="button" class="filter-tab${key === branch ? " is-active" : ""}" data-branch="${escapeHtml(key)}" aria-pressed="${key === branch}">${escapeHtml(key)}</button>`,
+  ).join("");
+  semesterTabs.innerHTML = selected.semesters.map((item, index) =>
+    `<button type="button" class="semester-tab${index === semesterIndex ? " is-active" : ""}" data-semester="${index}" aria-pressed="${index === semesterIndex}">Semester ${index + 1}</button>`,
+  ).join("");
   courseBranch.textContent = `${branch} · ${branch.startsWith("DUAL") ? "B.TECH.-M.TECH." : "B.TECH"}`;
   courseSemester.textContent = `Semester ${semesterIndex + 1}`;
   courseCredits.textContent = semester.total;
@@ -40,6 +48,19 @@ function renderCurriculum() {
   localStorage.setItem(STORAGE_KEYS.curriculumSemester, String(semesterIndex));
 }
 
+branchTabs.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-branch]");
+  if (!button || button.dataset.branch === branch) return;
+  branch = button.dataset.branch;
+  semesterIndex = Math.min(semesterIndex, curriculum[branch].semesters.length - 1);
+  renderCurriculum();
+});
+semesterTabs.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-semester]");
+  if (!button) return;
+  semesterIndex = Number(button.dataset.semester);
+  renderCurriculum();
+});
 branchSelect.addEventListener("change", (event) => {
   const selectedBranch = event.target.value;
   if (!selectedBranch) return;

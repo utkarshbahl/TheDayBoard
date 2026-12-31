@@ -2701,19 +2701,3 @@ html body .profile-back-link{display:inline-flex;width:fit-content;justify-conte
 /* Uniform control type: every button/input same size sitewide */
 html body button:not(.date-day):not([class*="-cell"]):not(.game-stage):not(.reaction-pad),html body .btn-primary{font-size:var(--cta-size)}
 html body input:not([type=checkbox]):not([type=radio]):not([type=file]),html body select,html body textarea{font-size:var(--text-input)}
-/* Central skeleton: same bars everywhere while async data loads.
-   Static markup inside each async container; render replaces it. */
-.skeleton-bar{display:inline-block;vertical-align:middle;border-radius:var(--radius-pill);background:var(--muted);opacity:var(--opacity-38)}
-.skeleton-title{width:var(--size-96);height:min(1em,var(--size-30))}
-.skeleton-token{width:var(--size-180);max-width:70%;height:var(--size-44)}
-.skeleton-grid{display:contents}
-.skeleton-photo{display:block;width:100%;aspect-ratio:var(--player-ratio);border-radius:var(--radius-md)}
-.skeleton-btn{width:100%;height:var(--control-height)}
-.skeleton-detail{width:calc(var(--size-96) + var(--space-8));max-width:100%;height:1em}
-.skeleton-temp{width:var(--size-56);height:1em}
-.skeleton-line{display:block;width:100%;height:1em}
-.skeleton-line-short{width:55%}
-.skeleton-stack{display:grid;gap:var(--space-3);width:100%}
-.skeleton-card{display:grid;gap:var(--space-3);padding:var(--compact-pad-y) var(--space-5);border:var(--border-width) solid var(--hairline);border-radius:var(--radius-lg)}
-.skeleton-row{display:flex;align-items:center;gap:var(--space-3);width:100%}
-.skeleton-avatar{flex:0 0 auto;width:var(--size-44);height:var(--size-44);border-radius:var(--radius-pill)}
