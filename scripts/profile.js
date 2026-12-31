@@ -1,6 +1,6 @@
-import { SITE_ORIGIN, TABLES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE } from "./config.js";
+import { TABLES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE } from "./config.js";
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix1049";
+import { signOutGoogle } from "./google-auth.js?v=20261231-fix1050";
 import {
   clearCachedProfile,
   getInitials,
@@ -11,16 +11,13 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261231-fix1049";
+} from "./profile-utils.js?v=20261231-fix1050";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;
 const EXPORT_AVATAR_SIZE = PROFILE.exportAvatarPx;
 
 const el = {
-  authGate: document.querySelector("#profileAuthGate"),
-  googleSignInBtn: document.querySelector("#profileGoogleSignIn"),
-  gateMessage: document.querySelector("#profileGateMessage"),
   studio: document.querySelector("#profileStudio"),
   kicker: document.querySelector("#profileKicker"),
   backLink: document.querySelector("#profileBackLink"),
@@ -79,6 +76,12 @@ if (safeReturnPath && el.backLink) {
   el.backLink.href = safeReturnPath;
   el.backLink.textContent = "← Continue";
 }
+const redirectToSignIn = () => {
+  const profilePath = `/profile${safeReturnPath ? `?return=${encodeURIComponent(safeReturnPath)}` : ""}`;
+  const url = new URL("/signin", location.href);
+  url.searchParams.set("return", profilePath);
+  location.replace(url.href);
+};
 if (params.get("setup") === "1" && el.kicker) {
   el.kicker.textContent = "COMPLETE YOUR PROFILE";
 }
@@ -482,12 +485,11 @@ async function uploadAvatarIfPending(userId) {
 async function loadProfileForSession(session) {
   currentSession = session;
   if (!session) {
-    el.authGate.hidden = false;
     el.studio.hidden = true;
+    redirectToSignIn();
     return;
   }
 
-  el.authGate.hidden = true;
   el.studio.hidden = false;
   el.email.textContent = session.user.email || "Signed in";
 
@@ -709,17 +711,6 @@ async function handleSave(event) {
 
 wireCropperEvents();
 
-el.googleSignInBtn?.addEventListener("click", async () => {
-  el.googleSignInBtn.disabled = true;
-  el.gateMessage.textContent = "";
-  const returnQuery = safeReturnPath ? `?return=${encodeURIComponent(safeReturnPath)}` : "";
-  const { error } = await startGoogleOAuth(supabase, `${SITE_ORIGIN}/profile${returnQuery}`);
-  if (error) {
-    el.googleSignInBtn.disabled = false;
-    el.gateMessage.textContent = error.message || "Google sign-in could not be started.";
-  }
-});
-
 el.signOutBtn?.addEventListener("click", async () => {
   const { error } = await signOutGoogle(supabase);
   if (error) {
@@ -729,8 +720,8 @@ el.signOutBtn?.addEventListener("click", async () => {
   }
   clearCachedProfile();
   currentSession = null;
-  el.authGate.hidden = false;
   el.studio.hidden = true;
+  redirectToSignIn();
 });
 
 el.avatarDropzone?.addEventListener("click", () => el.avatarFileInput?.click());
@@ -801,8 +792,8 @@ supabase.auth.onAuthStateChange((event, nextSession) => {
   if (event === "SIGNED_OUT") { clearCachedProfile(); void loadProfileForSession(null); }
   else if (nextSession && (!currentSession || currentSession.user.id !== nextSession.user.id)) void loadProfileForSession(nextSession);
 });
-// Cached profile = signed in recently: paint studio, never flash Create gate
-try { const c = JSON.parse(localStorage.getItem("dayboard-user-profile-v1") || "null"); if (c?.id) { el.authGate.hidden = true; el.studio.hidden = false; } } catch {}
+// Cached profile = signed in recently: paint studio, never flash signed-out state
+try { const c = JSON.parse(localStorage.getItem("dayboard-user-profile-v1") || "null"); if (c?.id) { el.studio.hidden = false; } } catch {}
 let session = null;
 for (let i = 0; i < 3 && !session; i++) {
   try { session = (await supabase.auth.getSession()).data?.session ?? null; } catch {}

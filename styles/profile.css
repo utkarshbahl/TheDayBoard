@@ -3,13 +3,6 @@
   padding-bottom:calc(var(--size-84) * var(--spacing-scale));
 }
 
-.profile-gate {
-  min-height: calc(100dvh - var(--size-210));
-  display: grid;
-  place-items: center;
-}
-
-.profile-gate[hidden],
 .profile-studio[hidden],
 .crop-modal[hidden] {
   display: none !important;

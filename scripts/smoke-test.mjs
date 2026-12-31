@@ -292,7 +292,7 @@ check("danger surfaces translucent red, delete confirm robust", read("styles/tok
 check("admin lists refresh in place, no loading wipe", read("scripts/admin-console.js").includes("showAdminListLoading") && !read("scripts/admin-console.js").includes('list.innerHTML = "<p>Loading users...'));
 check("cobalt ink palette both modes", ["#131316","#1B1B1E","#B4C5FF","#002A78","#FBF8FC","#F6F2F7","#004AC6","#ACBFFF"].every(c=>read("styles/tokens.css").includes(c)));
 check("google button cobalt cta + mobile card first", read("styles/styles.css").includes(".signin-google{") && read("styles/styles.css").includes("background:var(--cta-bg);color:var(--cta-ink)") && !read("styles/material.css").includes(".signin-google") && read("styles/styles.css").includes(".signin-card{justify-self:stretch;order:1}"));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1049"') && read("index.html").includes("twitter:image"));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1050"') && read("index.html").includes("twitter:image"));
 check("light mode spacing tokens at root", read("styles/tokens.css").includes("}\n:root{\n  --spacing-scale:1;"));
 check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/push.js","api/firebase-data.js","api/_music-search.js"].every(f=>!read(f).includes("process.env") && read(f).includes("_env.js")));
 
@@ -440,6 +440,12 @@ check("v1047 mobile footer clears dock",
   && read("scripts/site-shell.js").includes("(staff|offline|404)")
   && read("styles/nav-rail.css").includes("html.keyboard-open body { padding-bottom:0; }")
   && (read("styles/material.css").match(/body\{padding-bottom:calc\(var\(--dock-height\)/g) || []).length === 0);
+check("v1050 signed-out profile redirects, no old create card",
+  !read("profile.html").includes("Create your profile")
+  && !read("profile.html").includes("profileAuthGate")
+  && !read("scripts/profile.js").includes("startGoogleOAuth")
+  && read("scripts/profile.js").includes("redirectToSignIn()")
+  && read("scripts/profile.js").includes('new URL("/signin", location.href)'));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
 
