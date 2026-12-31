@@ -27,4 +27,4 @@ function envProblems(names) {
   }
   return { missing, malformed };
 }
-module.exports = { ENV_VARS, envValue, envProblems };
+export { ENV_VARS, envValue, envProblems };

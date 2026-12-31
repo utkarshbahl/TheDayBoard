@@ -1,47 +1,9 @@
-const webpush = require("web-push");
-const { envValue } = require("./_env.js");
+import webpush from "web-push";
+import { envValue } from "./_env.js";
+import { PUSH, RATE_LIMITS } from "../scripts/config.js";
 
-// Central push config (server side; client mirror is PUSH in
-// scripts/config.js). One global opt-in per device covers laundry
-// readiness and admin broadcasts, gated by the
-// push_notifications_enabled site setting (Admin > Settings > Push).
-// Admin list/reset of subscriptions live in Supabase RPCs
-// (admin_list/reset_push_subscriptions) so they work on any host;
-// only sending, which needs the VAPID key, lives here.
-// There is deliberately no mess/meal push here: meal reminders need a
-// per-device opt-in plus a scheduler that fires at each meal time
-// (Vercel Hobby cron is daily-only), so a "mess" action would be dead
-// code until both exist.
-const PUSH = {
-  settingKey: "push_notifications_enabled",
-  maxLaundryToken: 999999,
-  maxEndpointLength: 2048,
-  maxKeyLength: 512,
-  maxTitleLength: 80,
-  maxBodyLength: 200,
-  maxUrlLength: 300,
-  // PostgREST caps a response at 1000 rows; page through larger sets
-  // instead of silently notifying only the first page.
-  pageSize: 1000,
-  sendConcurrency: 50,
-  // Delivery windows: a laundry/message alert delivered days later
-  // (web-push default TTL is 4 weeks) is worse than none.
-  ttlSeconds: { laundry: 12 * 60 * 60, announcement: 24 * 60 * 60 },
-  urgency: { laundry: "high", announcement: "normal" },
-  endpointHosts: [
-    "fcm.googleapis.com",
-    "push.apple.com",
-    "push.services.mozilla.com",
-  ],
-  // Mirrors RATE_LIMITS.routes in scripts/config.js (this file is
-  // CommonJS and cannot import it): per-client per-minute limits.
-  rateLimits: { status: 120, subscribe: 30, laundry: 30, broadcast: 10 },
-  endpointHostSuffixes: [
-    ".push.apple.com",
-    ".push.services.mozilla.com",
-    ".notify.windows.com",
-  ],
-};
+// Push constants are central in scripts/config.js (PUSH/RATE_LIMITS).
+const rateLimits = { status: RATE_LIMITS.routes.pushStatus.limit, subscribe: RATE_LIMITS.routes.pushSubscribe.limit, laundry: RATE_LIMITS.routes.pushLaundry.limit, broadcast: RATE_LIMITS.routes.pushBroadcast.limit };
 
 const SUPABASE_URL = envValue("SUPABASE_URL");
 const SUPABASE_ANON_KEY = envValue("SUPABASE_ANON_KEY");
@@ -244,14 +206,14 @@ async function subscriptionsForUsers(userIds) {
   return db(`push_subscriptions?user_id=in.(${encodeURIComponent(filter)})&select=id,user_id,endpoint,subscription,laundry_token,last_laundry_notification_token`);
 }
 
-module.exports = async function push(req, res) {
+export default async function push(req, res) {
   if (!sameOrigin(req)) return respond(res, 403, { error: "Use notifications from TheDayBoard." });
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !PUSH_SUBJECT)
     return respond(res, 500, { error: "Server misconfigured" });
   if (!databaseConfigured()) return respond(res, 503, { error: "Push notifications are not configured on the server." });
 
   if (req.method === "GET") {
-    if (tooMany(req, res, "status", PUSH.rateLimits.status)) return;
+    if (tooMany(req, res, "status", rateLimits.status)) return;
     try {
       const pushEnabled = await enabled();
       return respond(res, 200, { enabled: pushEnabled, available: pushConfigured(), publicKey: VAPID_PUBLIC_KEY || null });
@@ -274,7 +236,7 @@ module.exports = async function push(req, res) {
     const action = String(body.action || "");
 
     if (action === "subscribe" || action === "unsubscribe") {
-      if (tooMany(req, res, action, PUSH.rateLimits.subscribe)) return;
+      if (tooMany(req, res, action, rateLimits.subscribe)) return;
       if (action === "unsubscribe") {
         const endpoint = String(body.endpoint || "");
         if (!validEndpoint({ endpoint })) return respond(res, 400, { error: "A valid subscription endpoint is required." });
@@ -320,7 +282,7 @@ module.exports = async function push(req, res) {
     }
 
     if (action === "update-laundry-token") {
-      if (tooMany(req, res, action, PUSH.rateLimits.subscribe)) return;
+      if (tooMany(req, res, action, rateLimits.subscribe)) return;
       const endpoint = String(body.endpoint || "");
       if (!validEndpoint({ endpoint })) return respond(res, 400, { error: "A valid subscription endpoint is required." });
       const parsed = parseLaundryToken(body.laundryToken);
@@ -345,7 +307,7 @@ module.exports = async function push(req, res) {
     if (!(await enabled())) return respond(res, 200, { ok: true, sent: 0, disabled: true });
     if (!pushConfigured()) return respond(res, 503, { error: "Push notifications are not configured on the server." });
     if (action === "laundry") {
-      if (tooMany(req, res, action, PUSH.rateLimits.laundry)) return;
+      if (tooMany(req, res, action, rateLimits.laundry)) return;
       if (!user?.id) return respond(res, 401, { error: "Sign in to send laundry notifications." });
       if (!["admin", "laundry_staff"].includes(user.app_metadata?.role)) return respond(res, 403, { error: "Laundry staff access is required." });
       const currentRows = await db("laundry_status?id=eq.1&select=ready_token");
@@ -392,7 +354,7 @@ module.exports = async function push(req, res) {
     }
 
     if (action === "broadcast") {
-      if (tooMany(req, res, action, PUSH.rateLimits.broadcast)) return;
+      if (tooMany(req, res, action, rateLimits.broadcast)) return;
       if (!user?.id) return respond(res, 401, { error: "Sign in as an admin to send a site update." });
       if (user.app_metadata?.role !== "admin") return respond(res, 403, { error: "Admin access is required." });
       const title = String(body.title || "").trim().slice(0, PUSH.maxTitleLength);

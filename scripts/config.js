@@ -347,7 +347,7 @@ export const DEFAULT_CUSTOMISATION = Object.freeze({
   corners: "soft", buttons: "pill", width: "default", spacing: "default",
   text: "default", navcase: "caps", docklabels: "show",
 });
-// Web push (client side; server limits/TTLs live in api/push.js PUSH).
+// Web push: single source for client and api/push.js (ESM import).
 // One global opt-in per device covers laundry readiness, direct
 // messages and admin broadcasts. There is no mess/meal push: meal
 // reminders would need a per-device opt-in plus a scheduler that can
@@ -373,6 +373,18 @@ export const PUSH = {
   // Mirror of LIVE.swUpdateCheckMs: minimum gap between any
   // service-worker update checks (load or foreground return).
   swUpdateCheckMs: 5 * 60 * 1000,
+  settingKey: "push_notifications_enabled",
+  maxEndpointLength: 2048,
+  maxKeyLength: 512,
+  maxTitleLength: 80,
+  maxBodyLength: 200,
+  maxUrlLength: 300,
+  pageSize: 1000,
+  sendConcurrency: 50,
+  ttlSeconds: { laundry: 12 * 60 * 60, announcement: 24 * 60 * 60 },
+  urgency: { laundry: "high", announcement: "normal" },
+  endpointHosts: ["fcm.googleapis.com", "push.apple.com", "push.services.mozilla.com"],
+  endpointHostSuffixes: [".push.apple.com", ".push.services.mozilla.com", ".notify.windows.com"],
 };
 // Weather is always LNMIIT, Jamdoli, Jaipur only (official coordinates
 // 26.93641, 75.92381) — never the visitor's location.
@@ -424,7 +436,7 @@ export const EXTERNAL_URLS = {
 // API rate limits (v829): per-client, per-minute abuse brake on every
 // server route. Serverless instances do not share memory, so this
 // stops hammering from one client/instance; it is not a hard quota.
-// Push mirrors these values server-side in api/push.js (CommonJS).
+// api/push.js imports these directly (ESM).
 export const RATE_LIMITS = {
   windowMs: 60 * 1000,
   maxBuckets: 5000,
