@@ -1786,10 +1786,11 @@ p,li{text-wrap:pretty}
 img,video,iframe{max-width:100%}
 img{height:auto}
 a,button,summary,[role="button"],input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:var(--brand-clear)}
-/* Enter unblur starts exactly as the loader lifts: content is already
-   blurred underneath it, then unblurs once. No opacity-0 restart after
-   the loader is gone (that restart was the visible section flash). */
-main,footer{transition:filter var(--motion-page) var(--ease-out),transform var(--motion-page) var(--ease-out);backface-visibility:hidden;transform-origin:50% 0}
+/* Loading is fade-blur only. Content starts faded/blurred and
+   sharpens once ready; nothing covers it. */
+main,footer{transition:opacity var(--loading-duration) var(--ease-out),filter var(--loading-duration) var(--ease-out),transform var(--loading-duration) var(--ease-out);backface-visibility:hidden;transform-origin:50% 0}
+html:not(.dayboard-ready) main,html:not(.dayboard-ready) footer{opacity:var(--loading-opacity);filter:blur(var(--loading-blur));transform:translateZ(0) scale(var(--loading-scale))}
+html.dayboard-ready main,html.dayboard-ready footer{opacity:1;filter:none;transform:none}
 /* Mobile loading jitter guards: stable large-viewport height for the
    fixed wallpaper (iOS chrome collapsing must not rescale it), no
    reserved scrollbar gutter on phones, empty-src images never paint
@@ -1802,9 +1803,7 @@ main.section-leaving,footer.section-leaving,.tab-panel-enter{will-change:transfo
 @keyframes dayboard-section-out{to{opacity:var(--section-out-opacity);filter:blur(var(--section-blur));transform:translateZ(0) scale(var(--section-scale))}}
 @keyframes dayboard-section-in{from{opacity:0;filter:blur(var(--section-blur));transform:translateZ(0) scale(var(--section-scale))}to{opacity:1;filter:blur(0);transform:none}}
 main.section-leaving,footer.section-leaving{animation:dayboard-section-out var(--motion-base) var(--ease-in-out) both;pointer-events:none}
-/* Loader appears immediately over the blurring old section on click, so
-   there is never a blank frame between sections: old content blurs
-   under the sharp loader, then the next page loader continues it. */
+/* Next page continues the same fade-blur in; nothing covers it. */
 /* Tab switches (sem/branch/subparts + similar tab groups): the panel
    fades in from blur, same language as section switching. */
 @keyframes dayboard-tab-panel-in{from{opacity:var(--section-out-opacity);filter:blur(var(--tab-panel-blur));transform:translateZ(0) scale(var(--section-scale))}to{opacity:1;filter:blur(0);transform:none}}
@@ -2528,7 +2527,10 @@ html body *:not(.games-page):not(.games-page *):not(.nav-link)::after{
   animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;
   transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}
 @media(prefers-reduced-motion:no-preference){
-  html body .nav-links a::after{transition-duration:var(--nav-underline-duration)!important;transition-delay:0s!important}}
+  html body .nav-links a::after{transition-duration:var(--nav-underline-duration)!important;transition-delay:0s!important}
+  html[data-motion="off"] body main,html[data-motion="off"] body footer{transition-duration:var(--loading-duration)!important;transition-delay:0s!important}}
+@media(prefers-reduced-motion:reduce){
+  html:not(.dayboard-ready) main,html:not(.dayboard-ready) footer{opacity:1!important;filter:none!important;transform:none!important}}
 html body button:not(.games-page *):hover,html body button:not(.games-page *):active,
 html body a:not(.games-page *):hover,html body a:not(.games-page *):active,
 html body input:not(.games-page *):focus,html body select:not(.games-page *):focus,

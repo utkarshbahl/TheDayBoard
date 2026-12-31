@@ -94,7 +94,7 @@ check("monitoring migration exists",
   const live = ["index.html", "messages.html", "styles/material.css",
     "styles/tokens.css", "scripts/messages.js", "scripts/animations.js"]
     .map(read).join("\n").toLowerCase();
-  check("no loading screen, no skeletons anywhere", !live.includes("auth-check-pending") && !live.includes("skeleton") && !read("index.html").includes("skeleton") && !read("clubs.html").includes("skeleton") && !read("games.html").includes("skeleton") && !read("laundry.html").includes("skeleton") && !read("scripts/helpers.js").includes("skeleton"));
+  check("loading fade-blur only, no loading screen, no skeletons anywhere", read("styles/material.css").includes("html:not(.dayboard-ready) main") && read("styles/material.css").includes("blur(var(--loading-blur))") && read("styles/tokens.css").includes("--loading-duration:") && !live.includes("auth-check-pending") && !live.includes("skeleton") && !read("index.html").includes("skeleton") && !read("clubs.html").includes("skeleton") && !read("games.html").includes("skeleton") && !read("laundry.html").includes("skeleton") && !read("scripts/helpers.js").includes("skeleton"));
   check("no cursor glow", !live.includes("cursor-glow"));
   check("3D depth central, both modes, off wins",
     read("styles/tokens.css").includes('html[data-depth="off"]')
@@ -268,7 +268,7 @@ check("codeql fixes", !read("scripts/presence.js").includes("Math.random") && re
 check("font centralised one cta size", (read("styles/tokens.css").match(/--cta-size:/g) || []).length === 1 && read("styles/tokens.css").includes("--text-base:calc(var(--unit) * 13 * var(--text-scale))"));
 check("profile batch branch, no app admin", read("profile.html").includes("batchYearSelect") && read("profile.html").includes("branchSelect") && read("scripts/profile.js").includes("batch_year") && !read("scripts/admin-console.js").includes("APP_DOWNLOAD") && !read("scripts/config.js").includes("app_downloads") && read("api/android-app.js").includes("404"));
 check("cobalt ink palette both modes", ["#131316","#1B1B1E","#B4C5FF","#002A78","#FBF8FC","#F6F2F7","#004AC6","#ACBFFF"].every(c=>read("styles/tokens.css").includes(c)));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1027"') && read("index.html").includes("twitter:image"));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1028"') && read("index.html").includes("twitter:image"));
 check("light mode spacing tokens at root", read("styles/tokens.css").includes("}\n:root{\n  --spacing-scale:1;"));
 check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/push.js","api/firebase-config.js","api/_music-search.js"].every(f=>!read(f).includes("process.env") && read(f).includes("_env.js")));
 

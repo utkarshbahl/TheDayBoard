@@ -20,9 +20,8 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
     const KEY = "dayboard-section-transition";
     const parts = () => document.querySelectorAll("main, footer");
     try { sessionStorage.removeItem(KEY); } catch {}
-    // Enter unblur is tied to the loader lifting in material.css
-    // (html.dayboard-ready), so it never restarts/flashes after the
-    // loading screen is already gone.
+    // Enter fade-blur is tied to html.dayboard-ready in material.css;
+    // there is no loading screen.
     let leaving = false;
     document.addEventListener("click", (e) => {
       if (leaving || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
