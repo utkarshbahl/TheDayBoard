@@ -15,5 +15,5 @@ export default defineConfig({
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
-    : { command: "pnpm start", url: baseURL, reuseExistingServer: true, timeout: 120_000 },
+    : { command: "npm run start", url: baseURL, reuseExistingServer: true, timeout: 120_000 },
 });
