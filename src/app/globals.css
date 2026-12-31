@@ -98,12 +98,12 @@
   --logo-box: 52px;
   /* <=700px bar (legacy --mobile-nav-height); 701-900px stays 72px. */
   --topbar-height-mobile: clamp(52px, 14vw, 58px);
-  --topbar-offset: 16px;
+  --topbar-offset: calc(16px * var(--spacing-scale, 1));
   --topbar-offset-mobile: 12px;
   --mobile-gutter: clamp(calc(8px * var(--spacing-scale, 1)), 2.6vw, calc(12px * var(--spacing-scale, 1)));
   --corner-clearance: calc(var(--radius) * 0.72);
   --topbar-margin: 12px;
-  --page-title-size: clamp(1.5875rem, 3.95vw, 2.46875rem);
+  --page-title-size: clamp(27px, 4.2vw, 42px);
   /* Central type scale (legacy --text-*): B pages reference these,
      never arbitrary rem literals. */
   --type-micro: 0.5625rem;
@@ -121,16 +121,16 @@
   --badge-pad-x: calc(0.5625rem * var(--spacing-scale, 1));
   --filter-pill-height: 2.375rem;
   --filter-pill-height-sm: 2.125rem;
-  --card-title-size: clamp(1rem, 1.88vw, 1.23125rem);
+  --card-title-size: clamp(17px, 2vw, 21px);
   --safe-top: env(safe-area-inset-top, 0px);
   --rail-width: 62px;
-  --rail-offset: 18px;
+  --rail-offset: calc(18px * var(--spacing-scale, 1));
   --rail-item: 44px;
   --rail-icon: 20px;
   --rail-gap: 5px;
   --rail-pad: 8px;
-  --dock-width: 320px;
-  --dock-height: 68px;
+  --dock-width: min(320px, calc(100vw - (2 * var(--mobile-gutter))));
+  --dock-height: clamp(56px, 15vw, 62px);
   --dock-offset: 10px;
   --control-height: 44px;
   --keyboard-inset: 0px;
