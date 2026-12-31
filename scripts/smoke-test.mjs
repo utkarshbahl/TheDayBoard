@@ -256,7 +256,7 @@ check("coding add profile option", read("coding-leaderboard.html").includes("Add
   check("home alerts button hidden loading and on", read("scripts/push-notifications.js").includes("if (!hostEl) button.hidden = true;") && read("scripts/push-notifications.js").includes("button.hidden = label === PUSH.labels.on || label === PUSH.labels.loading") && read("styles/material.css").includes(".push-notifications-toggle[hidden]{display:none!important}"));
   check("laundry notify centre hide when on", read("styles/material.css").includes(".laundry-notify{display:grid;gap:var(--space-2);justify-items:center;text-align:center}") && read("scripts/laundry-watcher.js").includes("notifyBlock.hidden = alertsOn"));
 check("primary buttons clean full-width-alone same height as text bar", read("styles/tokens.css").includes("--control-height:var(--toggle-height);--cta-min-height:var(--control-height)") && read("styles/tokens.css").includes("--cta-shadow:none") && read("styles/material.css").includes("body select{height:var(--control-height)") && read("styles/material.css").includes("form:not(:has(>input,>select,>textarea))") && read("styles/material.css").includes("html body .btn-primary{"));
-check("toggle button label state spaced", read("styles/material.css").includes('content: "On"; margin-left: var(--space-2)') && read("styles/material.css").includes('content: "Off"; margin-left: var(--space-2)'));
+check("toggle button label state spaced", read("styles/material.css").includes('content: "· On"; margin-left: var(--space-2)') && read("styles/material.css").includes('content: "· Off"; margin-left: var(--space-2)'));
 check("button rows spread full length", read("styles/material.css").includes(".game-controls,.stop-actions,.arcade-actions") && read("styles/material.css").includes(">:is(button,a):not(.stop-action-main){flex:1 1 0;min-width:0}"));
 check("jam no sync button auto sync", !read("scripts/listen.js").includes("data-sync") && !read("scripts/jam-mini.js").includes("data-jam-sync") && !read("scripts/config.js").includes("syncLabel") && read("scripts/listen.js").includes("maybeAutoSync") && read("scripts/jam-mini.js").includes("if (syncNeeded())"));
 check("jam mobile layout", read("styles/listen.css").includes("Jam mobile layout (v988)") && read("styles/listen.css").includes(".listen-playback [data-vote-skip]{grid-column:1/-1}"));
@@ -268,7 +268,7 @@ check("codeql fixes", !read("scripts/presence.js").includes("Math.random") && re
 check("font centralised one cta size", (read("styles/tokens.css").match(/--cta-size:/g) || []).length === 1 && read("styles/tokens.css").includes("--text-base:calc(var(--unit) * 13 * var(--text-scale))"));
 check("profile batch branch, no app admin", read("profile.html").includes("batchYearSelect") && read("profile.html").includes("branchSelect") && read("scripts/profile.js").includes("batch_year") && !read("scripts/admin-console.js").includes("APP_DOWNLOAD") && !read("scripts/config.js").includes("app_downloads") && read("api/android-app.js").includes("404"));
 check("cobalt ink palette both modes", ["#131316","#1B1B1E","#B4C5FF","#002A78","#FBF8FC","#F6F2F7","#004AC6","#ACBFFF"].every(c=>read("styles/tokens.css").includes(c)));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1026"') && read("index.html").includes("twitter:image"));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1027"') && read("index.html").includes("twitter:image"));
 check("light mode spacing tokens at root", read("styles/tokens.css").includes("}\n:root{\n  --spacing-scale:1;"));
 check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/push.js","api/firebase-config.js","api/_music-search.js"].every(f=>!read(f).includes("process.env") && read(f).includes("_env.js")));
 
@@ -339,3 +339,5 @@ check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/pu
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
 
+
+check("v1027 sensible buttons translucent blink big emoji", !read("styles/material.css").includes(".admin-user-actions,.admin-data-actions") && read("styles/material.css").includes(".admin-user-actions>button{flex:0 0 auto") && !read("styles/games.css").includes("background:var(--red);border-color:var(--red)") && read("styles/games.css").includes(".memory-card{font-size:var(--text-44)}"));

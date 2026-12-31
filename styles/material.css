@@ -1033,9 +1033,9 @@ html[data-theme="dusk"] .admin-page .settings-toggle-card > .toggle-button[data-
   border-top: var(--border-width) solid var(--line);
 }
 .admin-page .settings-admin-message { flex: 1 1 100%; }
-.admin-page .admin-data-actions,
+.admin-page 
 .admin-page .admin-modal-actions,
-.admin-page .mess-admin-actions,
+.admin-page 
 .admin-page .curriculum-admin-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1421,8 +1421,8 @@ body.admin-page .toggle-button {
 }
 body.admin-page .toggle-button::before,
 body.admin-page .settings-toggle-card > .toggle-button::before{ content: none; }
-body.admin-page .toggle-button:not(:empty)[data-checked="true"]::after { content: "On"; margin-left: var(--space-2); opacity: var(--opacity-72); font-weight: var(--weight-extrabold); }
-body.admin-page .toggle-button:not(:empty)[data-checked="false"]::after { content: "Off"; margin-left: var(--space-2); opacity: var(--opacity-72); font-weight: var(--weight-extrabold); }
+body.admin-page .toggle-button:not(:empty)[data-checked="true"]::after { content: "· On"; margin-left: var(--space-2); padding-right:var(--space-1); opacity: var(--opacity-72); font-weight: var(--weight-extrabold); }
+body.admin-page .toggle-button:not(:empty)[data-checked="false"]::after { content: "· Off"; margin-left: var(--space-2); padding-right:var(--space-1); opacity: var(--opacity-72); font-weight: var(--weight-extrabold); }
 
 /* Top-bar toggles keep a compact height so the nav does not grow */
 body .theme-toggle,
@@ -2345,14 +2345,14 @@ html body .profile-submit-bar>.profile-save-btn{display:flex;width:100%}
    button in main stretches full width, not only primaries. Icon,
    nav/dock/rail, date-cell and board-cell buttons are not solo
    actions and keep their size. */
-html body main button:only-child:not([class*="icon"]):not([class*="nav"]):not([class*="dock"]):not([class*="rail"]):not([class*="date"]):not([class*="cell"]):not([class*="tile"]),
+html body main button:only-child:not(.admin-secondary-btn):not(.toggle-button):not(.push-notifications-toggle):not([class*="icon"]):not([class*="nav"]):not([class*="dock"]):not([class*="rail"]):not([class*="date"]):not([class*="cell"]):not([class*="tile"]),
 html body main form:not(:has(>input,>select,>textarea))>button:only-of-type:not([class*="icon"]){display:flex;width:100%;justify-content:center}
 /* Button rows spread across the entire length, using empty space (v988).
    Every equivalent multi-button row: buttons share the full width equally.
    Solo primaries already full width above; buttons beside a text bar stay
    inline matched-height (not in these rows). */
-html body :is(.game-controls,.stop-actions,.arcade-actions,.game-overlay-actions,.games-tabs,.admin-modal-actions,.admin-user-actions,.admin-data-actions,.avatar-actions,.call-invite-actions,.crop-modal-actions,.curriculum-admin-actions,.customisation-actions,.listen-my-room-actions,.listen-room-actions,.listen-queue-actions,.profile-header-actions,.settings-admin-actions,.mess-admin-actions,.lost-found-admin-actions,.club-controls){width:100%}
-html body :is(.game-controls,.stop-actions,.arcade-actions,.game-overlay-actions,.games-tabs,.admin-modal-actions,.admin-user-actions,.admin-data-actions,.avatar-actions,.call-invite-actions,.crop-modal-actions,.curriculum-admin-actions,.customisation-actions,.listen-my-room-actions,.listen-room-actions,.listen-queue-actions,.profile-header-actions,.settings-admin-actions,.mess-admin-actions,.lost-found-admin-actions,.club-controls)>:is(button,a):not(.stop-action-main){flex:1 1 0;min-width:0}
+html body :is(.game-controls,.stop-actions,.arcade-actions,.game-overlay-actions,.games-tabs,.admin-modal-actions,.avatar-actions,.call-invite-actions,.crop-modal-actions,.customisation-actions,.listen-my-room-actions,.listen-room-actions,.listen-queue-actions,.profile-header-actions,.club-controls){width:100%}
+html body :is(.game-controls,.stop-actions,.arcade-actions,.game-overlay-actions,.games-tabs,.admin-modal-actions,.avatar-actions,.call-invite-actions,.crop-modal-actions,.customisation-actions,.listen-my-room-actions,.listen-room-actions,.listen-queue-actions,.profile-header-actions,.club-controls)>:is(button,a):not(.stop-action-main){flex:1 1 0;min-width:0}
 @media(hover:hover){html body .btn-primary:hover:not(:disabled){background:var(--cta-bg-hover);color:var(--cta-ink)}}
 html body .btn-primary:focus-visible{outline:var(--focus-ring-width) solid var(--accent);outline-offset:var(--focus-ring-offset)}
 html body .btn-primary:disabled{opacity:var(--disabled-opacity);cursor:not-allowed}
@@ -2699,5 +2699,12 @@ html body .profile-back-link{display:inline-flex;width:fit-content;justify-conte
 .laundry-notify p{margin:0}
 
 /* Uniform control type: every button/input same size sitewide */
-html body button:not(.date-day):not([class*="-cell"]):not(.game-stage):not(.reaction-pad),html body .btn-primary{font-size:var(--cta-size)}
+html body button:not(.date-day):not([class*="-cell"]):not(.game-stage):not(.reaction-pad):not(.memory-card),html body .btn-primary{font-size:var(--cta-size)}
 html body input:not([type=checkbox]):not([type=radio]):not([type=file]),html body select,html body textarea{font-size:var(--text-input)}
+
+/* v1027 sensible buttons: row actions compact, toggle pill fits label+state */
+html body .admin-user-actions{width:auto;flex:0 0 auto;margin-left:auto}
+html body .admin-user-actions>button{flex:0 0 auto;width:auto;min-height:var(--size-36);padding:var(--space-2) var(--space-4)}
+html body .users-admin-row .admin-user-headline strong{white-space:nowrap}
+html body .users-admin-row .admin-user-copy{min-width:0}
+body.admin-page .toggle-button{width:max-content;max-width:100%;padding-left:var(--space-4);padding-right:var(--space-4);white-space:nowrap}
