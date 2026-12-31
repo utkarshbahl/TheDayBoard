@@ -2373,6 +2373,12 @@ html body .admin-primary-btn,html body .lf-submit,html body .lf-report-toggle,ht
 html body :is(.admin-primary-btn,.lf-submit,.lf-report-toggle,.primary-button,.btn-primary,.profile-save-btn,.game-btn-primary,.signin-primary-link,.avatar-upload-cta,.listen-btn-primary,.laundry-watcher-save,.calendar-link:not(.calendar-link-secondary),.push-notifications-toggle):only-child,
 html body form:not(:has(>input,>select,>textarea))>:is(.admin-primary-btn,.lf-submit,.primary-button,.btn-primary,.profile-save-btn,.listen-btn-primary,.laundry-watcher-save):only-of-type,
 html body .profile-submit-bar>.profile-save-btn{display:flex;width:100%}
+/* Solo button takes the entire line, everywhere (v990): any lone
+   button in main stretches full width, not only primaries. Icon,
+   nav/dock/rail, date-cell and board-cell buttons are not solo
+   actions and keep their size. */
+html body main button:only-child:not([class*="icon"]):not([class*="nav"]):not([class*="dock"]):not([class*="rail"]):not([class*="date"]):not([class*="cell"]):not([class*="tile"]),
+html body main form:not(:has(>input,>select,>textarea))>button:only-of-type:not([class*="icon"]){display:flex;width:100%;justify-content:center}
 /* Button rows spread across the entire length, using empty space (v988).
    Every equivalent multi-button row: buttons share the full width equally.
    Solo primaries already full width above; buttons beside a text bar stay

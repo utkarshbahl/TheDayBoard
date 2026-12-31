@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261231-fix989";
-import { identityLabel } from "./profile-utils.js?v=20261231-fix989";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261231-fix989";
-import { fetchAllRows } from "./helpers.js?v=20261231-fix989";
+import { ensureUsername } from "./username-gate.js?v=20261231-fix990";
+import { identityLabel } from "./profile-utils.js?v=20261231-fix990";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261231-fix990";
+import { fetchAllRows } from "./helpers.js?v=20261231-fix990";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -1042,12 +1042,15 @@ async function init() {
   // Leave/QR via one delegated root handler: direct bindings died
   // whenever the room head was re-rendered, so both buttons looked
   // dead. Delegation survives every re-render.
+  let qrLibPromise = null;
+  const loadQrLib = () => qrLibPromise ??= window.qrcode ? Promise.resolve()
+    : new Promise((resolve, reject) => { const sc = document.createElement("script"); sc.src = "/scripts/vendor/qrcode.min.js"; sc.onload = resolve; sc.onerror = (e) => { qrLibPromise = null; reject(e); }; document.head.append(sc); });
   async function toggleQr(btn) {
     const panel = root.querySelector("[data-qr-panel]");
     if (!panel || !room) return;
     if (!panel.hidden) { panel.hidden = true; btn.textContent = LISTENING.qr.label; btn.setAttribute("aria-expanded", "false"); return; }
     try {
-      if (!window.qrcode) await new Promise((resolve, reject) => { const sc = document.createElement("script"); sc.src = "/scripts/vendor/qrcode.min.js"; sc.onload = resolve; sc.onerror = reject; document.head.append(sc); });
+      await loadQrLib();
       const qr = window.qrcode(0, "M"); qr.addData(`${SITE_ORIGIN}/listen?room=${room.code}`); qr.make();
       panel.innerHTML = `${qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true })}<p>${esc(LISTENING.qr.hint)} · ${esc(room.code)}</p>`;
       panel.hidden = false; btn.textContent = LISTENING.qr.hideLabel; btn.setAttribute("aria-expanded", "true");
@@ -1063,6 +1066,8 @@ async function init() {
   }
 
   function renderRoom() {
+    // Preload the QR library now so Show QR opens instantly.
+    if (qrEnabled) void loadQrLib().catch(() => {});
     // The player mount is about to be replaced; never keep a player
     // bound to a detached iframe (host change / rejoin after leave).
     destroyYouTubePlayer();
