@@ -281,7 +281,7 @@ check("danger surfaces translucent red, delete confirm robust", read("styles/tok
 check("admin lists refresh in place, no loading wipe", read("scripts/admin-console.js").includes("showAdminListLoading") && !read("scripts/admin-console.js").includes('list.innerHTML = "<p>Loading users...'));
 check("cobalt ink palette both modes", ["#131316","#1B1B1E","#B4C5FF","#002A78","#FBF8FC","#F6F2F7","#004AC6","#ACBFFF"].every(c=>read("styles/tokens.css").includes(c)));
 check("google button cobalt cta + mobile card first", read("styles/styles.css").includes(".signin-google{") && read("styles/styles.css").includes("background:var(--cta-bg);color:var(--cta-ink)") && !read("styles/material.css").includes(".signin-google") && read("styles/styles.css").includes(".signin-card{justify-self:stretch;order:1}"));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1046"') && read("index.html").includes("twitter:image"));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1047"') && read("index.html").includes("twitter:image"));
 check("light mode spacing tokens at root", read("styles/tokens.css").includes("}\n:root{\n  --spacing-scale:1;"));
 check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/push.js","api/firebase-data.js","api/_music-search.js"].every(f=>!read(f).includes("process.env") && read(f).includes("_env.js")));
 
@@ -420,6 +420,15 @@ check("v1046 popup blur scroll-lock deleted-cache",
   && read("styles/material.css").includes("html.batch-branch-open,html.batch-branch-open body{overflow:hidden")
   && read("scripts/nav.js").includes("cachedProfile.id !== sessionUserId")
   && !read("scripts/nav.js").includes("bbLater"));
+check("v1047 mobile footer clears dock",
+  read("styles/material.css").includes("@media(min-width:901px){body{padding-bottom:env(safe-area-inset-bottom)}}")
+  && read("styles/material.css").includes("@media(max-width:900px){html:not(.has-quick-nav) body{padding-bottom:env(safe-area-inset-bottom)}}")
+  && !/(^|\n)body\{padding-bottom:env\(safe-area-inset-bottom\)\}/.test(read("styles/material.css"))
+  && read("styles/nav-rail.css").includes("html.has-quick-nav body { padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-6) + env(safe-area-inset-bottom)); }")
+  && read("scripts/site-shell.js").includes('root.classList.add("has-quick-nav")')
+  && read("scripts/site-shell.js").includes("(staff|offline|404)")
+  && read("styles/nav-rail.css").includes("html.keyboard-open body { padding-bottom:0; }")
+  && (read("styles/material.css").match(/body\{padding-bottom:calc\(var\(--dock-height\)/g) || []).length === 0);
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
 

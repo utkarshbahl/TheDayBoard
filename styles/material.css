@@ -1288,8 +1288,12 @@ body button:disabled,body input:disabled,body select:disabled,body textarea:disa
   body select,body textarea{font-size:var(--text-16)}
 }
 
-/* Phase 5 spacing, safe areas, wrapping */
-body{padding-bottom:env(safe-area-inset-bottom)}
+/* Phase 5 spacing, safe areas, wrapping. Mobile dock clearance is
+   owned once by nav-rail.css (dock height + offset + gap + safe-area);
+   safe-area-only padding applies on desktop and no-dock mobile pages,
+   so it cannot wipe that clearance and leave the footer under the dock. */
+@media(min-width:901px){body{padding-bottom:env(safe-area-inset-bottom)}}
+@media(max-width:900px){html:not(.has-quick-nav) body{padding-bottom:env(safe-area-inset-bottom)}}
 p,li,td,th,h1,h2,h3{overflow-wrap:break-word}
 a{overflow-wrap:anywhere}
 .service-grid,.dashboard-grid,.notice-board{gap:var(--card-gap)}
