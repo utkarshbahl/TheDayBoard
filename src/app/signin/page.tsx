@@ -59,8 +59,8 @@ export default async function SignInPage({
   return (
     <AppShell>
       <main className="mx-auto grid min-h-[calc(100dvh-280px)] w-full max-w-6xl items-center gap-12 px-4 pt-9 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,540px)]">
-        <div className="order-2 max-w-[560px] lg:order-1">
-          <h2 className="text-4xl font-bold tracking-tight text-balance">
+        <div className="order-2 w-full min-w-0 max-w-[560px] lg:order-1">
+          <h2 className="text-4xl font-bold tracking-tight text-balance break-words">
             Your whole campus day, sorted before you ask.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
