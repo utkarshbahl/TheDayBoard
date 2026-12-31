@@ -406,6 +406,7 @@
 }
 
 .profile-field input[type="text"],
+.profile-field select,
 .username-input-wrap {
   width: 100%;
   border: var(--border-width) solid var(--line);
@@ -414,7 +415,8 @@
   color: var(--ink);
 }
 
-.profile-field input[type="text"] {
+.profile-field input[type="text"],
+.profile-field select {
   padding:var(--space-3) calc(var(--size-14) * var(--spacing-scale));
   font: var(--weight-medium) var(--text-14) var(--font-sans);
 }

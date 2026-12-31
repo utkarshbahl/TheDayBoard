@@ -70,7 +70,6 @@ export const RPCS = {
   adminListPushSubscriptions: "admin_list_push_subscriptions",
   adminListUsers: "admin_list_users",
   adminResetPushSubscriptions: "admin_reset_push_subscriptions",
-  adminAppDownloadStats: "admin_app_download_stats",
   adminSiteCounts: "admin_site_counts",
   adminOnlineUsers: "admin_online_users",
   touchUserPresence: "touch_user_presence",
@@ -271,11 +270,9 @@ export const SITE_SETTING_KEYS = {
   siteName: "site_name",
   themeEnabled: "theme_enabled",
 };
-export const APP_DOWNLOAD = {
-  downloadCountLabel: "App downloads",
+export const ADMIN_COUNTS = {
   // Admin Overview counts (admin_site_counts RPC keys -> labels).
   adminCounts: [
-    ["appDownloads", "App downloads"],
     ["onlineNow", "Online now"],
     ["pushDevices", "Alerts devices"],
     ["activeJamRooms", "Jam rooms live"],
@@ -431,7 +428,6 @@ export const RATE_LIMITS = {
   routes: {
     codeforcesStats: { limit: 60 },
     codeforcesProblems: { limit: 60 },
-    androidApp: { limit: 20 },
     appIcon: { limit: 240 },
     musicSearchIp: { limit: 120 },
     pushStatus: { limit: 120 },
@@ -1069,7 +1065,6 @@ export const RETENTION = {
     ["jam_surround_uses", "Jam Surround uses"],
     ["games", "Game plays"],
     ["game_players", "Game players"],
-    ["app_downloads", "App downloads"],
     ["push_subscriptions", "Push subscriptions ever"],
     ["lost_found_items", "Lost & Found items"],
   ],
@@ -1141,6 +1136,9 @@ export const CLUBS = { labels: { tech: "Science & technology", cultural: "Cultur
   ["sports", "Zenith", "Fitness", "Fitness routines, wellness activities, and active living."],
 ] };
 export const PROFILE = {
+  // Branch list mirrors curriculumOrder in scripts/curriculum-data.js.
+  branches: ["CSE", "CCE", "ECE", "AI", "AI-DS", "MME", "DUAL CSE", "DUAL ECE"],
+  batchYearsBack: 5, batchYearsAhead: 1,
   usernameMin: 3, usernameMax: 24, displayNameMin: 2, displayNameMax: 40,
   maxUploadBytes: 5 * 1024 * 1024, cropStagePx: 240, exportAvatarPx: 256,
 };

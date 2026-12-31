@@ -46,6 +46,8 @@ const el = {
   displayNameCount: document.querySelector("#displayNameCount"),
   displayNameFeedback: document.querySelector("#displayNameFeedback"),
   codeforcesHandleInput: document.querySelector("#codeforcesHandleInput"),
+  batchYearSelect: document.querySelector("#batchYearSelect"),
+  branchSelect: document.querySelector("#branchSelect"),
   usernameInput: document.querySelector("#usernameInput"),
   usernameStatusBadge: document.querySelector("#usernameStatusBadge"),
   usernameFeedback: document.querySelector("#usernameFeedback"),
@@ -80,6 +82,14 @@ if (safeReturnPath && el.backLink) {
 if (params.get("setup") === "1" && el.kicker) {
   el.kicker.textContent = "COMPLETE YOUR PROFILE";
 }
+
+if (el.batchYearSelect) {
+  const now = new Date().getFullYear();
+  for (let y = now + PROFILE.batchYearsAhead; y >= now - PROFILE.batchYearsBack; y -= 1)
+    el.batchYearSelect.insertAdjacentHTML("beforeend", `<option value="${y}">${y} batch</option>`);
+}
+if (el.branchSelect)
+  el.branchSelect.insertAdjacentHTML("beforeend", PROFILE.branches.map((b) => `<option value="${b}">${b}</option>`).join(""));
 
 let currentSession = null;
 let googleAvatarUrl = "";
@@ -491,7 +501,7 @@ async function loadProfileForSession(session) {
   let dbProfile = null;
   let error = null;
   for (const columns of [
-    "id, email, display_name, username, avatar_url, updated_at",
+    "id, email, display_name, username, avatar_url, batch_year, branch, updated_at",
   ]) {
     ({ data: dbProfile, error } = await supabase
       .from(TABLES.userProfiles)
@@ -541,6 +551,8 @@ async function loadProfileForSession(session) {
     .maybeSingle();
   if (codingProfileError) console.warn("Could not load coding handles.", codingProfileError);
   if (el.codeforcesHandleInput) el.codeforcesHandleInput.value = codingProfile?.codeforces_handle || "";
+  if (el.batchYearSelect) el.batchYearSelect.value = source.batch_year || "";
+  if (el.branchSelect) el.branchSelect.value = PROFILE.branches.includes(source.branch) ? source.branch : "";
   el.saveMessage.textContent = "";
   refreshPreview();
   scheduleUsernameCheck(true);
@@ -633,12 +645,14 @@ async function handleSave(event) {
       display_name: nameCheck.normalized,
       username: handleCheck.normalized,
       avatar_url: finalAvatarUrl || null,
+      batch_year: el.batchYearSelect?.value ? Number(el.batchYearSelect.value) : null,
+      branch: PROFILE.branches.includes(el.branchSelect?.value) ? el.branchSelect.value : null,
     };
 
     let { data, error } = await supabase
       .from(TABLES.userProfiles)
       .upsert(payload, { onConflict: "id" })
-      .select("id, email, display_name, username, avatar_url, updated_at")
+      .select("id, email, display_name, username, avatar_url, batch_year, branch, updated_at")
       .single();
 
     if (error) {

@@ -21,7 +21,7 @@ import {
 import "./brand.js?v=20261231-fix996";
 import "./ui-polish.js?v=20261231-fix996";
 import "./traffic.js?v=20261231-fix996";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { ADMIN_COUNTS, PROFILE, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
 import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261231-fix996";
 import { fetchAllRows } from "./helpers.js?v=20261231-fix996";
 import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261231-fix996";
@@ -410,7 +410,7 @@ function splitMixedAdminPanels() {
         save.addEventListener("click", (event) => void saveSettings(event));
       }
     }
-    retitlePanel(settings, "WEBSITE", "Site identity", "Site name, credit, APK download and default theme.");
+    retitlePanel(settings, "WEBSITE", "Site identity", "Site name, credit and default theme.");
   }
 }
 
@@ -832,9 +832,7 @@ async function loadPulseSummary() {
   if (countsResult.status === "fulfilled" && !countsResult.value.error && countsResult.value.data) {
     const counts = countsResult.value.data;
     const host = byId("adminSiteCounts");
-    if (host) host.innerHTML = statCards(APP_DOWNLOAD.adminCounts.map(([key, label]) => [label, counts[key] ?? 0]));
-    const apkCount = byId("androidDownloadCount");
-    if (apkCount) apkCount.textContent = `${APP_DOWNLOAD.downloadCountLabel}: ${counts.androidDownloads ?? counts.appDownloads ?? 0}`;
+    if (host) host.innerHTML = statCards(ADMIN_COUNTS.adminCounts.map(([key, label]) => [label, counts[key] ?? 0]));
   }
 
   if (onlineResult.status === "fulfilled" && !onlineResult.value.error) {
@@ -860,6 +858,13 @@ async function loadPulseSummary() {
     const withUsername = users.filter((u) => Boolean(u.username)).length;
     byId("pulseUsersCount").textContent = String(users.length);
     byId("pulseUsersMeta").textContent = `${withUsername} with @username`;
+    const host = byId("adminSiteCounts");
+    if (host) {
+      const tally = (pick) => users.reduce((map, u) => { const k = pick(u); if (k) map.set(k, (map.get(k) || 0) + 1); return map; }, new Map());
+      const byBatch = [...tally((u) => u.batch_year).entries()].sort((a, b) => b[0] - a[0]).map(([y, n]) => [`${y} batch`, n]);
+      const byBranch = PROFILE.branches.filter((b) => tally((u) => u.branch).has(b)).map((b) => [b, tally((u) => u.branch).get(b)]);
+      if (byBatch.length || byBranch.length) host.innerHTML += statCards([...byBatch, ...byBranch]);
+    }
   }
 
   if (visibilityResult.status === "fulfilled" && !visibilityResult.value.error) {
