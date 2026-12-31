@@ -1,10 +1,10 @@
-import "./site-chrome.js?v=20261231-fix1032";
-import "./section-visibility.js?v=20261231-fix1032";
-import "./brand.js?v=20261231-fix1032";
-import "./ui-polish.js?v=20261231-fix1032";
-import "./traffic.js?v=20261231-fix1032";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261231-fix1032";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1032";
+import "./site-chrome.js?v=20261231-fix1033";
+import "./section-visibility.js?v=20261231-fix1033";
+import "./brand.js?v=20261231-fix1033";
+import "./ui-polish.js?v=20261231-fix1033";
+import "./traffic.js?v=20261231-fix1033";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261231-fix1033";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1033";
 import {
   clearCachedProfile,
   getInitials,
@@ -12,11 +12,11 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261231-fix1032";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261231-fix1032";
-import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261231-fix1032";
-import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261231-fix1032";
+} from "./profile-utils.js?v=20261231-fix1033";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261231-fix1033";
+import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261231-fix1033";
+import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261231-fix1033";
 
 const THEME_KEY = STORAGE_KEYS.theme;
 const THEME_ENABLED_CACHE_KEY = STORAGE_KEYS.themeEnabled;
@@ -64,7 +64,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261231-fix1032").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261231-fix1033").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -76,19 +76,19 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261231-fix1032").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261231-fix1033").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261231-fix1032").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261231-fix1033").catch(() => null); });
 // Jam handy bar: only download it when this tab is in a room and the
 // current page is not the Jam page itself (which has full controls).
 try {
   if (sessionStorage.getItem(STORAGE_KEYS.jamRoom) &&
       !/^\/(listen|signin)(?:\.html)?\/?$/i.test(location.pathname)) {
-    void import("./jam-mini.js?v=20261231-fix1032")
+    void import("./jam-mini.js?v=20261231-fix1033")
       .then((mod) => mod.mountJamMini()).catch(() => null);
   }
 } catch { /* storage unavailable: no handy bar */ }
@@ -472,7 +472,7 @@ async function syncUserProfile(supabase, session, authEvent = "") {
 
   let { data, error } = await supabase
     .from(TABLES.userProfiles)
-    .select("id, display_name, username, avatar_url, is_active, updated_at")
+    .select("id, display_name, username, avatar_url, is_active, batch_year, branch, updated_at")
     .eq("id", session.user.id)
     .maybeSingle();
   if (error?.code === "42703") {
@@ -491,9 +491,54 @@ async function syncUserProfile(supabase, session, authEvent = "") {
     await forceSignOutRemovedAccount(supabase);
     return;
   }
+  data = await ensureBatchBranch(supabase, session, data);
   writeCachedProfile(session.user.id, data);
   updateSignInState(session, data);
   personalizeUserInterface(session, data);
+}
+
+
+// Batch/branch prompt: existing signed-in users missing either are asked
+// once per session until saved; a choice made on the sign-in card before
+// first sign-in is applied here and cleared, so nobody is asked twice.
+const batchOptions = (sel) => { const now=new Date().getFullYear();
+  for(let y=now+PROFILE.batchYearsAhead;y>=now-PROFILE.batchYearsBack;y-=1)
+    sel.insertAdjacentHTML("beforeend",`<option value="${y}">${y} batch</option>`); };
+const branchOptions = (sel) => PROFILE.branches.forEach(b=>
+  sel.insertAdjacentHTML("beforeend",`<option value="${b}">${b}</option>`));
+async function ensureBatchBranch(supabase, session, data){
+  if(!session||!data) return data;
+  if(data.batch_year && data.branch) return data;
+  try{ const pend=JSON.parse(localStorage.getItem(STORAGE_KEYS.pendingBatchBranch)||"null");
+    if(pend?.batch_year&&pend?.branch){
+      const {data:upd,error}=await supabase.from(TABLES.userProfiles)
+        .update({batch_year:Number(pend.batch_year),branch:pend.branch})
+        .eq("id",session.user.id).select("id, display_name, username, avatar_url, is_active, batch_year, branch, updated_at").maybeSingle();
+      if(!error&&upd){ localStorage.removeItem(STORAGE_KEYS.pendingBatchBranch); return upd; }
+    } }catch{}
+  if(/^\/signin(?:\.html)?\/?$/i.test(location.pathname)) return data;
+  try{ if(sessionStorage.getItem(STORAGE_KEYS.batchPromptDismissed)) return data; }catch{}
+  if(document.querySelector(".batch-branch-prompt")) return data;
+  const wrap=document.createElement("div"); wrap.className="batch-branch-prompt";
+  wrap.innerHTML=`<div class="batch-branch-card" role="dialog" aria-modal="true" aria-label="Your batch and branch">
+    <h2>Your batch &amp; branch</h2><p>One quick thing so your board fits you.</p>
+    <label>Batch<select id="bbBatch"><option value="">Select batch</option></select></label>
+    <label>Branch<select id="bbBranch"><option value="">Select branch</option></select></label>
+    <button type="button" class="btn-primary" id="bbSave">Save</button>
+    <button type="button" class="batch-branch-later" id="bbLater">Later</button></div>`;
+  document.body.append(wrap);
+  const bSel=wrap.querySelector("#bbBatch"), brSel=wrap.querySelector("#bbBranch");
+  batchOptions(bSel); branchOptions(brSel);
+  if(data.batch_year) bSel.value=String(data.batch_year);
+  if(data.branch) brSel.value=data.branch;
+  wrap.querySelector("#bbLater").addEventListener("click",()=>{
+    try{sessionStorage.setItem(STORAGE_KEYS.batchPromptDismissed,"1")}catch{} wrap.remove(); });
+  wrap.querySelector("#bbSave").addEventListener("click",async()=>{
+    if(!bSel.value||!brSel.value) return;
+    const {error}=await supabase.from(TABLES.userProfiles)
+      .update({batch_year:Number(bSel.value),branch:brSel.value}).eq("id",session.user.id);
+    if(!error) wrap.remove(); });
+  return data;
 }
 
 window.addEventListener("dayboard:profile-updated", (event) => {

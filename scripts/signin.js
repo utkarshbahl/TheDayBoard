@@ -1,10 +1,10 @@
 import { supabase } from "./supabase.js";
-import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js?v=20261231-fix1032";
-import "./brand.js?v=20261231-fix1032";
-import "./ui-polish.js?v=20261231-fix1032";
-import { TABLES, SITE_ORIGIN, STORAGE_KEYS, SITE_SETTING_KEYS, resolveInitialTheme } from "./config.js";
-import { initGoogleOneTap, recordSigninStat, rememberLastGoogleAccount, signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix1032";
-import { ensureUsername } from "./username-gate.js?v=20261231-fix1032";
+import { clearCachedProfile, getInitials, isSafeAvatarUrl, writeCachedProfile } from "./profile-utils.js?v=20261231-fix1033";
+import "./brand.js?v=20261231-fix1033";
+import "./ui-polish.js?v=20261231-fix1033";
+import { TABLES, SITE_ORIGIN, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE, resolveInitialTheme } from "./config.js";
+import { initGoogleOneTap, recordSigninStat, rememberLastGoogleAccount, signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix1033";
+import { ensureUsername } from "./username-gate.js?v=20261231-fix1033";
 
 const button = document.querySelector("#googleSignIn");
 const message = document.querySelector("#signinMessage");
@@ -21,6 +21,25 @@ const editProfileLink = document.querySelector("#editProfileLink");
 const continueSiteLink = document.querySelector("#continueSiteLink");
 const themeToggle = document.querySelector(".theme-toggle");
 const themeLabel = themeToggle?.querySelector("[data-theme-toggle-label]");
+// New users only: ask batch/branch before first sign-in. Returning users
+// (known account/profile on this device) never see it; the choice is
+// applied to the profile right after account creation by nav.js.
+try {
+  const known = localStorage.getItem(STORAGE_KEYS.lastGoogleAccount) || localStorage.getItem(STORAGE_KEYS.profileCache);
+  const host = document.querySelector("#signinBatchBranch");
+  if (!known && host) {
+    const bSel = host.querySelector("#signinBatch"), brSel = host.querySelector("#signinBranch");
+    const now = new Date().getFullYear();
+    for (let y = now + PROFILE.batchYearsAhead; y >= now - PROFILE.batchYearsBack; y -= 1)
+      bSel.insertAdjacentHTML("beforeend", `<option value="${y}">${y} batch</option>`);
+    PROFILE.branches.forEach((b) => brSel.insertAdjacentHTML("beforeend", `<option value="${b}">${b}</option>`));
+    host.hidden = false;
+    const savePending = () => { if (bSel.value && brSel.value)
+      localStorage.setItem(STORAGE_KEYS.pendingBatchBranch, JSON.stringify({ batch_year: Number(bSel.value), branch: brSel.value })); };
+    host.addEventListener("change", savePending);
+    button?.addEventListener("click", savePending);
+  }
+} catch {}
 
 const themeKey = STORAGE_KEYS.theme;
 const root = document.documentElement;
