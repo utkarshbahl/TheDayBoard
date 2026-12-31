@@ -2250,7 +2250,7 @@ html[data-motion="off"] .tr-odo-digit,html[data-motion="off"] .toast,html[data-m
 [hidden]{display:none!important}
 .listen-card:empty,.listen-live:empty,section:empty,.card:empty,.panel:empty{display:none}
 
-/* Mobile fluid layout v776 (central tokens, all pages, small phones) */
+/* Mobile fluid layout (central tokens, all pages, small phones) */
 /* Mobile nav links/title hidden by styles.css @900 (single canonical rule) */
 @media(max-width:900px){html body .nav .nav-page-title{display:none!important}}
 @media(max-width:700px){
@@ -2263,12 +2263,6 @@ html[data-motion="off"] .tr-odo-digit,html[data-motion="off"] .toast,html[data-m
   button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   main h1,main h2,main h3{overflow-wrap:break-word}
   pre{overflow-x:auto;max-width:100%}
-  .dayboard-quick-nav{width:var(--mobile-dock-width);max-width:calc(100vw - (2 * var(--mobile-gutter)))}
-}
-
-/* Mobile full-space v778: compact, no wasted space, all pages */
-@media(max-width:700px){
-  html body .wrap{padding-left:var(--mobile-gutter);padding-right:var(--mobile-gutter)}
   html body main .card,html body main .panel{padding:var(--mobile-card-pad)}
   html body main [class*="-grid"],html body main [class*="-list"]{gap:var(--mobile-gap)}
   html body .placement-record{padding:var(--mobile-card-pad);gap:var(--space-2) var(--mobile-gap)}
