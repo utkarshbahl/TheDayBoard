@@ -1,4 +1,5 @@
 const webpush = require("web-push");
+const { envValue } = require("./_env.js");
 
 // Central push config (server side; client mirror is PUSH in
 // scripts/config.js). One global opt-in per device covers laundry
@@ -42,12 +43,12 @@ const PUSH = {
   ],
 };
 
-const SUPABASE_URL = process.env.SUPABASE_URL || "https://xlepegdbvdrtyvjzhgxm.supabase.co";
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "sb_publishable_7ZGpCpVSNZsy0Y5D6pz7Ew_nPV-AJP2";
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY;
-const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY;
-const PUSH_SUBJECT = process.env.VAPID_SUBJECT || "mailto:admin@thedayboard.me";
+const SUPABASE_URL = envValue("SUPABASE_URL");
+const SUPABASE_ANON_KEY = envValue("SUPABASE_ANON_KEY");
+const SUPABASE_SERVICE_ROLE_KEY = envValue("SUPABASE_SERVICE_ROLE_KEY");
+const VAPID_PUBLIC_KEY = envValue("VAPID_PUBLIC_KEY");
+const VAPID_PRIVATE_KEY = envValue("VAPID_PRIVATE_KEY");
+const PUSH_SUBJECT = envValue("VAPID_SUBJECT");
 
 function respond(res, status, body) {
   res.statusCode = status;

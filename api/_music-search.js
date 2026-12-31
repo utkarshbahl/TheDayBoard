@@ -4,38 +4,10 @@
 // signed-in user so the quota cannot be drained by anonymous traffic.
 import { EXTERNAL_URLS, LISTENING } from "../scripts/config.js";
 import { checkRateLimit } from "./_rate-limit.js";
+import { envValue, envProblems } from "./_env.js";
 
-// Values are read through envValue() so a value pasted into Vercel
-// with surrounding quotes or stray whitespace still works instead
-// of failing upstream as a bare 502.
+
 const SEARCH_ENV_VARS = ["YOUTUBE_API_KEY"];
-
-function envValue(name) {
-  let value = String(process.env[name] ?? "").trim();
-  if (value.length >= 2 &&
-      ((value.startsWith('"') && value.endsWith('"')) ||
-       (value.startsWith("'") && value.endsWith("'"))))
-    value = value.slice(1, -1).trim();
-  return value;
-}
-
-// Presence + shape check without ever logging a value: returns the
-// names that are missing or malformed (whitespace inside, or a
-// length no real provider credential has — e.g. a truncated paste
-// or the wrong dashboard field copied in).
-function credentialProblems() {
-  const missing = [], malformed = [];
-  for (const name of SEARCH_ENV_VARS) {
-    const value = envValue(name);
-    if (!value) missing.push(name);
-    else if (/\s/.test(value) ||
-        value.length < LISTENING.searchCredentialMinLength ||
-        value.length > LISTENING.searchCredentialMaxLength)
-      malformed.push(name);
-  }
-  return { missing, malformed };
-}
-
 const cache = new Map();
 const rateBuckets = new Map();
 
@@ -237,7 +209,7 @@ export function musicSearchHandler() {
     }
     if (!checkRateLimit(request, response, "musicSearchIp")) return;
     const meta = LISTENING.search;
-    const problems = credentialProblems();
+    const problems = envProblems(SEARCH_ENV_VARS);
     if (problems.missing.length || problems.malformed.length) {
       // Names only, never values: this log line is the diagnosis.
       console.error(`Jam YouTube search misconfigured:`,

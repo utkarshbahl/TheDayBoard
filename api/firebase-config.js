@@ -1,4 +1,5 @@
 import { checkRateLimit } from "./_rate-limit.js";
+import { envValue } from "./_env.js";
 
 // Firebase web apiKeys live in Vercel env, never in code (GitHub secret
 // scanning flagged them in the bundle). The browser still receives the
@@ -17,7 +18,7 @@ export default function handler(request, response) {
   if (origin) { try { if (new URL(origin).host !== request.headers.host) return response.status(403).json({ error: "Forbidden" }); } catch { return response.status(403).json({ error: "Forbidden" }); } }
   const envKey = ENV_KEYS[String(request.query?.app || "")];
   if (!envKey) return response.status(400).json({ error: "Unknown app" });
-  const apiKey = String(process.env[envKey] || "").trim();
+  const apiKey = envValue(envKey);
   if (!apiKey) return response.status(503).json({ error: "Not configured" });
   response.setHeader("Cache-Control", "private, no-store");
   return response.status(200).json({ apiKey });
