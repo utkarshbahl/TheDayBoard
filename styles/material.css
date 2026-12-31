@@ -470,7 +470,6 @@ select:-webkit-autofill {
 }
 
 .panel button:not(#signOut),
-.signin-google,
 .profile-save-btn,
 .admin-primary-btn,
 .calendar-link,
@@ -489,7 +488,6 @@ select:-webkit-autofill {
 }
 
 html[data-theme="dusk"] .panel button:not(#signOut),
-html[data-theme="dusk"] .signin-google,
 html[data-theme="dusk"] .profile-save-btn,
 html[data-theme="dusk"] .admin-primary-btn,
 html[data-theme="dusk"] .calendar-link:not(.calendar-link-secondary),
@@ -499,7 +497,6 @@ html[data-theme="dusk"] .laundry-watcher-save,
 html[data-theme="dusk"] .send-message-form button,
 
 .panel button:not(#signOut):hover,
-.signin-google:hover,
 .profile-save-btn:hover:not(:disabled),
 .admin-primary-btn:hover,
 .calendar-link:hover,
