@@ -122,13 +122,18 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
     });
   }
 
-  // Hold-to-confirm destructive buttons (keyboard bypasses), submit progress, liquid heart
+  // Hold-to-confirm destructive buttons (keyboard bypasses), submit progress, liquid heart.
+  // The fill sweep (.anim-holding::before in material.css) is the progress
+  // indicator: it must be visible on the button itself while holding, and
+  // releasing early must say so instead of silently swallowing the click.
   const holdMs = cssNum("--anim-hold-ms", 650);
+  const isHoldBtn = (b) => !!b && (/delete|remove/i.test(b.textContent || "") || b.classList.contains("danger"));
   document.addEventListener("pointerdown", (e) => {
     const b = e.target.closest?.("button"); if (!b) return;
-    if (/delete|remove/i.test(b.textContent || "") || b.classList.contains("danger")) {
-      b.classList.add("anim-hold", "anim-holding"); b.dataset.animHoldAt = String(Date.now());
-      setTimeout(() => b.classList.remove("anim-holding"), holdMs + 50);
+    if (isHoldBtn(b)) {
+      if (!b.title) b.title = "Press and hold to confirm";
+      b.classList.add("anim-hold"); void b.offsetWidth; // reflow so the fill transition actually runs
+      b.classList.add("anim-holding"); b.dataset.animHoldAt = String(Date.now());
     }
     if (!off && (/❤|♥|heart/i.test(b.textContent || "") || b.getAttribute("aria-label")?.match(/heart|like/i))) {
       b.classList.add("anim-heart", "anim-heart-pop"); setTimeout(() => b.classList.remove("anim-heart-pop"), 450);
@@ -138,9 +143,26 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
     const b = e.target.closest?.("button");
     if (b && (/delete|remove/i.test(b.textContent || "") || b.classList.contains("danger"))) e.preventDefault();
   });
+  for (const ev of ["pointerup", "pointercancel", "pointerout"]) {
+    document.addEventListener(ev, (e) => {
+      const b = e.target.closest?.("button.anim-holding");
+      if (b && !b.contains(e.relatedTarget)) b.classList.remove("anim-holding");
+    }, { passive: true });
+  }
   document.addEventListener("click", (e) => {
     const b = e.target.closest?.("button.anim-hold"); if (!b || e.detail === 0) return;
-    if (Date.now() - Number(b.dataset.animHoldAt || 0) < holdMs) { e.preventDefault(); e.stopImmediatePropagation(); b.classList.remove("anim-holding"); }
+    b.classList.remove("anim-holding");
+    if (Date.now() - Number(b.dataset.animHoldAt || 0) < holdMs) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      // Never a silent no-op: tell the user (and the page, via event) it was a hold.
+      b.dispatchEvent(new CustomEvent("anim-hold-short", { bubbles: true }));
+      if (!b.dataset.holdHinted) {
+        b.dataset.holdHinted = "1";
+        const label = b.textContent;
+        b.textContent = "Press and hold to confirm";
+        setTimeout(() => { if (b.textContent === "Press and hold to confirm") b.textContent = label; delete b.dataset.holdHinted; }, 1600);
+      }
+    }
   }, true);
   document.addEventListener("submit", (e) => {
     const b = e.target.querySelector?.("button[type='submit'],button:not([type])"); if (!b) return;

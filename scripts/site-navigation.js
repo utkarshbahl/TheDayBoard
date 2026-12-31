@@ -1,6 +1,6 @@
-import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261231-fix1041";
+import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261231-fix1042";
 
-import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261231-fix1041";
+import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261231-fix1042";
 
 const pageFile = () => location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 const isAdmin = document.body.classList.contains("admin-page");

@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix1041";
-import { sendPushEvent } from "./push-notifications.js?v=20261231-fix1041";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1041";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix1042";
+import { sendPushEvent } from "./push-notifications.js?v=20261231-fix1042";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1042";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261231-fix1041";
+} from "./site-sections.js?v=20261231-fix1042";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261231-fix1041";
-import "./brand.js?v=20261231-fix1041";
-import "./ui-polish.js?v=20261231-fix1041";
-import "./traffic.js?v=20261231-fix1041";
+} from "./profile-utils.js?v=20261231-fix1042";
+import "./brand.js?v=20261231-fix1042";
+import "./ui-polish.js?v=20261231-fix1042";
+import "./traffic.js?v=20261231-fix1042";
 import { ADMIN_COUNTS, PROFILE, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261231-fix1041";
-import { fetchAllRows } from "./helpers.js?v=20261231-fix1041";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261231-fix1041";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261231-fix1042";
+import { fetchAllRows } from "./helpers.js?v=20261231-fix1042";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261231-fix1042";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1194,7 +1194,7 @@ function openUserModal(userId) {
   if (deleteBtn) {
     deleteBtn.disabled = false;
     deleteBtn.classList.remove("is-ready");
-    deleteBtn.textContent = user.id === currentAdminId ? "Cannot delete yourself" : "Delete user";
+    deleteBtn.textContent = user.id === currentAdminId ? "Cannot delete yourself" : "Press and hold to delete user";
     deleteBtn.dataset.armedFor = "";
   }
   openAdminModal("adminUserModal");
@@ -1212,15 +1212,11 @@ function wireUserModal() {
       .map((value) => String(value || "").trim().toLowerCase())
       .filter(Boolean);
   };
-  let deleteArmedFor = null;
-  let deleteArmTimer = null;
-  const disarmDelete = () => {
-    deleteArmedFor = null;
-    clearTimeout(deleteArmTimer);
+  const resetDeleteBtn = () => {
     const btn = byId("modalDeleteUserBtn");
-    if (btn && !btn.disabled) btn.textContent = editingUserId === currentAdminId ? "Cannot delete yourself" : "Delete user";
+    if (btn && !btn.disabled) btn.textContent = editingUserId === currentAdminId ? "Cannot delete yourself" : "Press and hold to delete user";
   };
-  const syncDeleteBtn = () => { disarmDelete();
+  const syncDeleteBtn = () => { resetDeleteBtn();
     const btn = byId("modalDeleteUserBtn");
     const typed = String(byId("modalDeleteUserConfirm")?.value || "").trim().toLowerCase();
     if (btn) btn.classList.toggle("is-ready", editingUserId !== currentAdminId && deleteEmails().includes(typed));
@@ -1230,6 +1226,10 @@ function wireUserModal() {
   for (const eventName of ["input", "change", "keyup", "paste", "focus", "blur"]) {
     byId("modalDeleteUserConfirm")?.addEventListener(eventName, syncDeleteBtn);
   }
+  byId("modalDeleteUserBtn")?.addEventListener("anim-hold-short", () => {
+    const msg = byId("modalDeleteUserMessage") || byId("adminUserModalMessage");
+    if (msg) msg.textContent = "Press and hold the button until it fills to delete this user.";
+  });
   byId("modalDeleteUserBtn")?.addEventListener("click", async () => {
     const user = adminUsers.find((item) => item.id === editingUserId);
     const btn = byId("modalDeleteUserBtn");
@@ -1243,17 +1243,9 @@ function wireUserModal() {
       byId("modalDeleteUserConfirm")?.focus();
       return;
     }
-    // In-modal two-step confirm: native window.confirm() can be silently
-    // suppressed by the browser (zero feedback, delete looks broken).
-    if (deleteArmedFor !== targetId || !btn.textContent.startsWith("Click again")) {
-      deleteArmedFor = targetId;
-      btn.textContent = "Click again to delete permanently";
-      if (msg) msg.textContent = `This permanently deletes ${emails[0]} and all their data. Click the button again to confirm.`;
-      clearTimeout(deleteArmTimer);
-      deleteArmTimer = setTimeout(disarmDelete, 8000);
-      return;
-    }
-    disarmDelete();
+    // Typed email + one press-and-hold (animations.js hold-to-confirm) is
+    // the confirm; no native popup, no extra click step. A short press is
+    // reported via the anim-hold-short listener below, never silent.
     if (msg) msg.textContent = "";
     btn.disabled = true;
     btn.textContent = "Deleting...";
@@ -1261,7 +1253,7 @@ function wireUserModal() {
     if (error) {
       btn.disabled = false;
       btn.classList.add("is-ready");
-      btn.textContent = "Delete user";
+      btn.textContent = "Press and hold to delete user";
       msg.textContent = error.message || "User could not be deleted.";
       msg.scrollIntoView({ block: "nearest" });
       return;

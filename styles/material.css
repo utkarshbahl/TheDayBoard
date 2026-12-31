@@ -2081,8 +2081,8 @@ html[data-motion="off"] .home-heading h1,html[data-motion="off"] main h1:first-o
 /* Reel animations (v746): elastic toggle, hold-confirm, tabs, shimmer, progress, menu, search, tooltip, heart */
 .admin-page .settings-toggle-card>.toggle-button::before,input[type="checkbox"][role="switch"]{transition:left var(--motion-page) var(--ease-elastic),width var(--motion-page) var(--ease-elastic),height var(--motion-page) var(--ease-elastic),background var(--motion-base) var(--ease-out),transform var(--motion-page) var(--ease-elastic)}
 .toggle-button:active::before{transform:translateY(-50%) scaleX(1.25)}
-.anim-hold{isolation:isolate;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.anim-hold *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
-.anim-hold::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--danger,red) 35%,var(--brand-clear));transform:scaleX(0);transform-origin:0 50%;z-index:-1}
+.anim-hold{position:relative;overflow:hidden;isolation:isolate;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}.anim-hold *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
+.anim-hold::before{content:"";position:absolute;inset:0;border-radius:inherit;background:color-mix(in srgb,var(--danger,red) 45%,var(--brand-clear));transform:scaleX(0);transform-origin:0 50%;z-index:-1;transition:transform var(--motion-fast) var(--ease-out);pointer-events:none}
 .anim-holding::before{transform:scaleX(1);transition:transform calc(var(--anim-hold-ms)*1ms) linear}
 [role="tab"],.tab-button,.tabs button{position:relative;transition:color var(--motion-base) var(--ease-out),transform var(--motion-base) var(--ease-elastic)}
 [role="tab"]::after,.tab-[role="tab"][aria-selected="true"]::after,.tab-button[aria-selected="true"]::after,.tab-button.active::after{transform:scaleX(1)}
