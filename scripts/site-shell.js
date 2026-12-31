@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261231-fix1036" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261231-fix1036" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261231-fix1036" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261231-fix1037" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261231-fix1037" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261231-fix1037" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -23,8 +23,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261231-fix1036";
-  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261231-fix1036"; // mirrors SITE_CONFIG.logoLight
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261231-fix1037";
+  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261231-fix1037"; // mirrors SITE_CONFIG.logoLight
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -157,7 +157,7 @@
         jamPreload =
           `<link rel="preconnect" href="https://www.youtube.com">` +
           `<link rel="preconnect" href="https://i.ytimg.com">` +
-          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261231-fix1036">` +
+          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261231-fix1037">` +
           `<script async src="https://www.youtube.com/iframe_api"><\/script>`;
       }
     } catch {}
@@ -187,12 +187,13 @@
         `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261231-fix1036">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261231-fix1036">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261231-fix1036">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261231-fix1036">` +
-        `<script defer src="scripts/animations.js?v=20261231-fix1036"><\/script>` +
-        `<script type="module" src="scripts/error-monitor.js?v=20261231-fix1036"><\/script>` +
+        `<style>html:not(.nav-built) .nav,html:not(.nav-built) .dayboard-quick-nav{visibility:hidden}</style>` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261231-fix1037">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261231-fix1037">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261231-fix1037">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261231-fix1037">` +
+        `<script defer src="scripts/animations.js?v=20261231-fix1037"><\/script>` +
+        `<script type="module" src="scripts/error-monitor.js?v=20261231-fix1037"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -220,7 +221,7 @@
     const root = document.documentElement;
 
     const dismissLoader = () => {
-      root.classList.add("dayboard-ready");
+      root.classList.add("dayboard-ready", "nav-built");
     };
     // Loader failsafe: reveal the page even if auth/module loading hangs,
     // and remove the loader node once the page is ready so it can never
@@ -460,6 +461,9 @@
   else if (shell === "loader") writeLoader();
   else if (shell === "nav") {
     writeNav();
+    // Admin/staff nav markup is final as written (no nav.js to build
+    // links), so reveal it now; normal pages reveal from nav.js.
+    if (variant === "admin" || variant === "staff") document.documentElement.classList.add("nav-built");
     const menu = document.querySelector(".campus-menu");
     const bubble = document.querySelector(".campus-menu-bubble");
     if (menu && bubble) {

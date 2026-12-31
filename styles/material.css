@@ -2705,7 +2705,7 @@ body.admin-page .toggle-button{width:max-content;max-width:100%;padding-left:var
 
 /* Nav placeholder (logo + theme pill) must never flash before JS builds
    the full nav: reserve its space, reveal with the fade-blur ready state. */
-html:not(.dayboard-ready) .nav,html:not(.dayboard-ready) .dayboard-quick-nav{visibility:hidden}
+html:not(.nav-built) .nav,html:not(.nav-built) .dayboard-quick-nav{visibility:hidden}
 .batch-branch-prompt{position:fixed;inset:0;z-index:var(--z-modal,999);display:grid;place-items:center;background:var(--scrim,rgba(0,0,0,.45));padding:var(--space-4)}
 .batch-branch-card{background:var(--glass-fill);color:var(--ink);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-lg,24px);padding:var(--space-6);width:min(420px,100%);display:grid;gap:var(--space-3)}
 .batch-branch-card h2{margin:0}.batch-branch-card p{margin:0;color:var(--muted)}
