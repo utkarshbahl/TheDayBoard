@@ -1,7 +1,7 @@
-import { curriculumOrder } from "./curriculum-data.js?v=20261231-fix1047";
+import { curriculumOrder } from "./curriculum-data.js?v=20261231-fix1048";
 import { getCurriculumLoadError, loadCurriculum, setCurriculumData, validateCurriculumData } from "./curriculum-runtime.js";
 import { supabase } from "./supabase.js";
-import { escapeHtml } from "./helpers.js?v=20261231-fix1047";
+import { escapeHtml } from "./helpers.js?v=20261231-fix1048";
 import { TABLES, SITE_SETTING_KEYS, LIMITS } from "./config.js";
 
 const byId = (id) => document.getElementById(id);

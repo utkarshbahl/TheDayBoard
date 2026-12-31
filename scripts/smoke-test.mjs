@@ -106,10 +106,18 @@ check("signin pitch + original Google logo",
   check("no Sign in button in nav bar, avatar only when signed in",
     read("styles/material.css").includes(".sign-in-link:not(.is-signed-in)")
     && read("scripts/nav.js").includes("link.hidden = true"));
-  check("3D depth central, both modes, off wins",
-    read("styles/tokens.css").includes('html[data-depth="off"]')
+  check("3D depth everywhere, central hierarchy, both modes, off wins",
+    read("styles/tokens.css").includes("--depth-shadow-inner:")
+    && read("styles/tokens.css").includes("--depth-shadow-control:")
+    && read("styles/tokens.css").includes("--depth-shadow-raised:")
+    && read("styles/tokens.css").includes("--depth-shadow-overlay:")
+    && read("styles/tokens.css").includes('html[data-depth="off"]{--depth-highlight:none;--depth-shadow-inner:none;--depth-shadow-control:none;--depth-shadow:none;--depth-shadow-hover:none;--depth-shadow-raised:none;--depth-shadow-overlay:none;--depth-shadow-pressed:none;--depth-art-shadow:none;--depth-transform:none}')
     && read("styles/tokens.css").includes('html[data-theme="dusk"]{--depth-color:')
     && read("scripts/config.js").includes('id: "depth"')
+    && read("styles/material.css").includes("box-shadow:var(--depth-shadow-raised)")
+    && read("styles/material.css").includes("box-shadow:var(--depth-shadow-overlay)")
+    && read("styles/material.css").includes("box-shadow:var(--depth-shadow-inner)")
+    && read("styles/material.css").includes("box-shadow:var(--depth-shadow-control)")
     && read("styles/games.css").includes("var(--depth-transform)")
     && read("styles/home.css").includes("var(--depth-shadow)")
     && read("styles/nav-rail.css").includes("var(--depth-art-shadow)"));
@@ -281,7 +289,7 @@ check("danger surfaces translucent red, delete confirm robust", read("styles/tok
 check("admin lists refresh in place, no loading wipe", read("scripts/admin-console.js").includes("showAdminListLoading") && !read("scripts/admin-console.js").includes('list.innerHTML = "<p>Loading users...'));
 check("cobalt ink palette both modes", ["#131316","#1B1B1E","#B4C5FF","#002A78","#FBF8FC","#F6F2F7","#004AC6","#ACBFFF"].every(c=>read("styles/tokens.css").includes(c)));
 check("google button cobalt cta + mobile card first", read("styles/styles.css").includes(".signin-google{") && read("styles/styles.css").includes("background:var(--cta-bg);color:var(--cta-ink)") && !read("styles/material.css").includes(".signin-google") && read("styles/styles.css").includes(".signin-card{justify-self:stretch;order:1}"));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1047"') && read("index.html").includes("twitter:image"));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1048"') && read("index.html").includes("twitter:image"));
 check("light mode spacing tokens at root", read("styles/tokens.css").includes("}\n:root{\n  --spacing-scale:1;"));
 check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/push.js","api/firebase-data.js","api/_music-search.js"].every(f=>!read(f).includes("process.env") && read(f).includes("_env.js")));
 

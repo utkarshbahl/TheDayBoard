@@ -2722,3 +2722,116 @@ html.batch-branch-open,html.batch-branch-open body{overflow:hidden;overscroll-be
    modal/palette/crop/call/complete-profile overlay is open. */
 html:has(.admin-modal:not([hidden]),.cmdk-modal:not([hidden]),.crop-modal:not([hidden]),.batch-branch-prompt,.call-overlay:not([hidden]):not(.is-minimised),dialog[open]),
 html:has(.admin-modal:not([hidden]),.cmdk-modal:not([hidden]),.crop-modal:not([hidden]),.batch-branch-prompt,.call-overlay:not([hidden]):not(.is-minimised),dialog[open]) body{overflow:hidden;overscroll-behavior:none}
+
+/* v1048: depth effect on everything, central hierarchy only.
+   Surfaces keep their existing Cobalt fills/layout; depth is the
+   layered highlight + contact/ambient shadow from tokens.css.
+   Inner rows/controls < cards/panels < nav/dock/rail < popups.
+   3D depth Off zeroes every token, so Off is flat in both modes. */
+html[data-theme] body .nav,html[data-theme] body .dayboard-quick-nav,html[data-theme] body .dayboard-dock,
+html[data-theme] body .dayboard-rail,html[data-theme] body .campus-dropdown,
+html[data-theme] body .campus-menu-bubble,html[data-theme] body .dropdown-menu,
+html[data-theme] body .menu-popover,html[data-theme] body .popover,html[data-theme] body .nav-shortcut-pop{
+  box-shadow:var(--depth-shadow-raised)}
+html[data-theme] body .admin-modal-card,html[data-theme] body .cmdk-dialog,
+html[data-theme] body .crop-modal-card,html[data-theme] body .batch-branch-card,
+html[data-theme] body .game-overlay-card,html[data-theme] body .call-card,
+html[data-theme] body .call-invite-panel,html[data-theme] body .toast,
+html[data-theme] body .dayboard-message-toast,html[data-theme] body dialog[open]{
+  box-shadow:var(--depth-shadow-overlay)}
+html[data-theme] body main .card,html[data-theme] body main .panel,html[data-theme] body main .service-card,
+html[data-theme] body main .dashboard-card,html[data-theme] body main .desk-card,
+html[data-theme] body main .club-card,html[data-theme] body main .lf-item-card,
+html[data-theme] body main .lf-form-card,html[data-theme] body main .lf-report-cta,
+html[data-theme] body main .game-card,html[data-theme] body main .hub-card,
+html[data-theme] body main .menu-day-card,html[data-theme] body main .next-meal-card,
+html[data-theme] body main .notice-card,html[data-theme] body main .token-card,
+html[data-theme] body main .date-break-card,html[data-theme] body main .date-month,
+html[data-theme] body main .academic-calendar,html[data-theme] body main .campus-dashboard,
+html[data-theme] body main .course-panel,html[data-theme] body main .academic-view-panel,
+html[data-theme] body main .analytics-panel,html[data-theme] body main .curriculum-compare-panel,
+html[data-theme] body main .grade-tracker-panel,html[data-theme] body main .game-panel,
+html[data-theme] body main .settings-group,html[data-theme] body main .customisation-group,
+html[data-theme] body main .admin-section-group,html[data-theme] body main .route-group,
+html[data-theme] body main .signin-card,html[data-theme] body main .profile-form-card,
+html[data-theme] body main .profile-id-card,html[data-theme] body main .profile-coding-card,
+html[data-theme] body main .admin-form-card,html[data-theme] body main .admin-stat-card,
+html[data-theme] body main .admin-pulse-card,html[data-theme] body main .admin-promote-card,
+html[data-theme] body main .laundry-admin-controls-card,
+html[data-theme] body main .laundry-admin-live-card,html[data-theme] body main .laundry-watcher-card,
+html[data-theme] body main .settings-toggle-card,html[data-theme] body main .listen-card,
+html[data-theme] body main .listen-player,html[data-theme] body main .listen-queue,
+html[data-theme] body main .listen-room-chat,html[data-theme] body main .listen-lobby,
+html[data-theme] body main .placement-stat,html[data-theme] body main .traffic-stat,
+html[data-theme] body main .games-stats-section,html[data-theme] body main .coding-board,
+html[data-theme] body main .stop-board,html[data-theme] body main .table-wrap,
+html[data-theme] body main .admin-table-wrap,html[data-theme] body main .coding-table-wrap,
+html[data-theme] body main .course-table-wrap,html[data-theme] body main .grade-tracker-table-wrap{
+  box-shadow:var(--depth-shadow)}
+html[data-theme] body main .menu-meal,html[data-theme] body main .route-group-entry,
+html[data-theme] body main .stop-row,html[data-theme] body main .users-admin-row,
+html[data-theme] body main .access-log-row,html[data-theme] body main .lost-found-admin-row,
+html[data-theme] body main .push-subscriber-row,html[data-theme] body main .section-visibility-row,
+html[data-theme] body main .section-order-item,html[data-theme] body main .health-check-item,
+html[data-theme] body main .cmdk-item,html[data-theme] body main .listen-member,
+html[data-theme] body main .listen-result,html[data-theme] body main .listen-multi-device,
+html[data-theme] body main .coding-compare-row,html[data-theme] body main .sgpa-row,
+html[data-theme] body main .traffic-row,html[data-theme] body main .games-stats-row,
+html[data-theme] body main .curriculum-compare-side,html[data-theme] body main .selected-date-item,
+html[data-theme] body main .call-group-tile,html[data-theme] body main .tile,
+html[data-theme] body main .merge-tile,html[data-theme] body main .memory-card,
+html[data-theme] body main .date-day:not(.is-empty){
+  box-shadow:var(--depth-shadow-inner)}
+/* Calendar meaning rings stay, depth layers under them. */
+html[data-theme] body main .date-day.has-event:not(.is-holiday):not(.is-break){
+  box-shadow:var(--depth-shadow-inner),var(--shadow-inset-ring-1-5-date-other)}
+html[data-theme] body main .date-day.is-other{
+  box-shadow:var(--depth-shadow-inner),var(--shadow-inset-ring-1-date-other)}
+html[data-theme] body main .date-day.is-academic{
+  box-shadow:var(--depth-shadow-inner),var(--shadow-inset-ring-1-date-academic)}
+html[data-theme] body main .date-day.is-registration{
+  box-shadow:var(--depth-shadow-inner),var(--shadow-inset-ring-1-date-registration)}
+html[data-theme] body main .date-day.is-exam{
+  box-shadow:var(--depth-shadow-inner),var(--shadow-inset-ring-1-date-exam)}
+html[data-theme] body button:not(.date-day):not([class*="-cell"]):not(.brand-mark):not(.footer-logo),
+html[data-theme] body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not(.toggle-input),
+html[data-theme] body select,html[data-theme] body textarea,
+html[data-theme] body .chip,html[data-theme] body [class*="-chip"]:not([class*="chips"]),
+html[data-theme] body .badge,html[data-theme] body .username-status-badge,
+html[data-theme] body .laundry-watcher-badge,html[data-theme] body .lf-item-badge,
+html[data-theme] body [class*="-pill"],
+html[data-theme] body .toggle-button,html[data-theme] body .theme-toggle,
+html[data-theme] body .campus-trigger,html[data-theme] body .footer-linkedin,
+html[data-theme] body .admin-access{
+  box-shadow:var(--depth-shadow-control)}
+/* Toggle/switch tracks and knobs carry the control depth too. */
+html[data-theme] body input[type="checkbox"]:not(.toggle-input):not([hidden]),
+html[data-theme] body .toggle,html[data-theme] body .switch{box-shadow:var(--depth-shadow-control)}
+html[data-theme] body input[type="checkbox"]:not(.toggle-input):not([hidden])::before{
+  box-shadow:var(--depth-shadow-inner)}
+/* Gentle desktop lift: shadow deepens, controls rise 1px.
+   Cards keep the settled no-transform rule; Games tilt unchanged. */
+@media(hover:hover) and (pointer:fine){
+  html[data-theme] body main .card:hover,html[data-theme] body main .panel:hover,
+  html[data-theme] body main .service-card:hover,html[data-theme] body main .dashboard-card:hover,
+  html[data-theme] body main .club-card:hover,html[data-theme] body main .lf-item-card:hover,
+  html[data-theme] body main .game-card:hover,html[data-theme] body main .menu-day-card:hover,
+  html[data-theme] body main .course-panel:hover,html[data-theme] body main .route-group:hover,
+  html[data-theme] body main .settings-group:hover,html[data-theme] body main .listen-card:hover{
+    box-shadow:var(--depth-shadow-hover)}
+  html[data-theme] body button:not(.date-day):not([class*="-cell"]):not(:disabled):hover,
+  html[data-theme] body .chip:hover,html[data-theme] body .toggle-button:hover,
+  html[data-theme] body .theme-toggle:hover,html[data-theme] body .campus-trigger:hover{
+    box-shadow:var(--depth-shadow-hover);transform:translateY(-1px)}
+}
+/* Pressed settles down; focus keeps depth plus the existing ring. */
+html[data-theme] body button:not(.date-day):not([class*="-cell"]):not(:disabled):active,
+html[data-theme] body .chip:active,html[data-theme] body .toggle-button:active{
+  box-shadow:var(--depth-shadow-pressed);transform:translateY(0)}
+html[data-theme] body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+html[data-theme] body select:focus,html[data-theme] body textarea:focus{
+  box-shadow:var(--depth-shadow-control),0 0 0 var(--fx2-input-ring) color-mix(in srgb,var(--accent) 28%,transparent)}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme] body button:hover,html[data-theme] body button:active,
+  html[data-theme] body .chip:hover,html[data-theme] body .chip:active{transform:none}
+}
