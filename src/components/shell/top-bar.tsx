@@ -58,7 +58,7 @@ export function TopBar() {
     >
       <nav
         aria-label="Navigation"
-        className="glass-nav flex h-[var(--topbar-height)] items-center gap-[30px] px-[20.2px] max-[900px]:gap-2.5 max-[700px]:h-[var(--topbar-height-mobile)] max-[700px]:gap-1.5 max-[700px]:px-[10px] max-[700px]:py-1"
+        className="glass-nav flex h-[var(--topbar-height)] items-center gap-[18px] px-[14px] max-[900px]:gap-2.5 max-[700px]:h-[var(--topbar-height-mobile)] max-[700px]:gap-1.5 max-[700px]:px-[10px] max-[700px]:py-1"
       >
         {/* <=700px: circular home button, left of the campus pill. */}
         <Link
@@ -72,7 +72,7 @@ export function TopBar() {
         </Link>
 
         {/* Desktop logo; mobile swaps it for the campus-menu pill. */}
-        <span className="max-[900px]:hidden">
+        <span className="grid size-[var(--logo-box)] shrink-0 place-items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] shadow-depth-control backdrop-blur-[16px] backdrop-saturate-125 max-[900px]:hidden">
           <Brand showName={false} />
         </span>
         <button
@@ -102,7 +102,7 @@ export function TopBar() {
         </button>
 
         {/* Desktop / tablet nav links. */}
-        <div className="flex min-w-0 items-center justify-center gap-[clamp(18px,2vw,30px)] max-[1200px]:gap-[2px] max-[900px]:hidden">
+        <div className="flex min-w-0 items-center justify-center gap-[clamp(4px,0.8vw,14px)] max-[1200px]:gap-[2px] max-[900px]:hidden">
           {navItems.map((item) => {
             const active = isActivePath(pathname, item.path);
             return (
@@ -111,7 +111,7 @@ export function TopBar() {
                 href={item.path}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "nav-link rounded-full px-[14px] py-[7px] text-[0.825rem] leading-[1.15] font-medium tracking-[-0.5px] whitespace-nowrap uppercase transition-colors duration-150 max-[1200px]:px-[9px]",
+                  "nav-link rounded-full px-[10px] py-[7px] text-[0.825rem] leading-[1.15] font-medium tracking-[-0.5px] whitespace-nowrap nav-case transition-colors duration-150 max-[1200px]:px-[9px]",
                   active ? "font-extrabold text-cobalt-cta" : "text-cobalt-text hover:text-cobalt-cta",
                 )}
               >

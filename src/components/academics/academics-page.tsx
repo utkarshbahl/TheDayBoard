@@ -54,7 +54,7 @@ function PillRow<T extends string | number>({
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "h-[52px] min-w-max flex-1 rounded-full border px-4 text-sm font-bold whitespace-nowrap shadow-depth-control backdrop-blur-[16px] backdrop-saturate-125 transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-cobalt-cta",
+            "h-[var(--pill-height)] min-w-max flex-1 rounded-full border px-4 text-sm font-bold whitespace-nowrap shadow-depth-control backdrop-blur-[16px] backdrop-saturate-125 transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-cobalt-cta",
             option.value === value
               ? "border-transparent bg-cobalt-cta text-cobalt-cta-ink"
               : "border-border bg-[var(--glass-fill)] text-cobalt-text hover:border-cobalt-cta",
@@ -310,7 +310,7 @@ export function AcademicsPage() {
           className="grid w-full grid-cols-2 gap-2 rounded-[var(--radius)] bg-[var(--glass-fill)] p-2 sm:flex"
         >
           {VIEWS.map((item) => (
-            <TabsTrigger key={item.id} value={item.id} className="h-[52px] flex-1 border border-border">
+            <TabsTrigger key={item.id} value={item.id} className="h-[var(--pill-height)] flex-1 border border-border">
               {item.label}
             </TabsTrigger>
           ))}
