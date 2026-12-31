@@ -136,6 +136,8 @@ export function mountPushNotifications(session, hostEl = null, options = {}) {
 
   const setState = (label, title, disabled, pressed = false) => {
     options.onState?.(label === PUSH.labels.on);
+    // Home: no "Alerts on" button once alerts are already on.
+    if (!hostEl) button.hidden = label === PUSH.labels.on;
     button.textContent = label;
     button.title = title;
     button.disabled = disabled;
