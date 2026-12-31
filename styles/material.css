@@ -1280,11 +1280,6 @@ body .feature-admin .settings-toggle-grid .settings-toggle-card{grid-template-co
 body .feature-admin .settings-toggle-grid .settings-toggle-card{
   display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:calc(var(--size-14) * var(--spacing-scale));
 }
-  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--space-4);
-}
-@media(max-width:640px){
-}
-
 /* Phase 4.1 uniform container + page padding */
 body .wrap{width:min(100%,var(--container));margin-left:auto;margin-right:auto;padding-left:var(--space-8);padding-right:var(--space-8)}
 @media(max-width:900px){body .wrap{padding-left:calc(var(--size-21) * var(--spacing-scale));padding-right:calc(var(--size-21) * var(--spacing-scale))}}
