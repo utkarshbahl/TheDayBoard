@@ -1,5 +1,5 @@
 import { TABLES, STORAGE_KEYS } from "./config.js";
-import { PAGE_SECTION_ROUTES as sections } from "./site-sections.js?v=20261231-fix1038";
+import { PAGE_SECTION_ROUTES as sections } from "./site-sections.js?v=20261231-fix1039";
 import { watchTables } from "./live-updates.js";
 
 const CACHE_KEY = STORAGE_KEYS.sectionVisibility;
@@ -36,7 +36,7 @@ const addUnavailableMessage = (label) => {
   document.querySelector("main")?.append(message);
 };
 
-function applyVisibility(rows) {
+function applyVisibility(rows, fromCache = false) {
   const visibility = new Map(rows.map((row) => [row.section_key, row.is_public]));
   const hiddenSections = rows.filter((row) => row.is_public === false).map((row) => row.section_key);
   if (hiddenSections.length) {
@@ -54,7 +54,11 @@ function applyVisibility(rows) {
     element.hidden = visibility.get(element.dataset.feature) === false;
   });
   const currentSection = getSectionKey(currentPath);
-  const isPublic = !currentSection || visibility.get(currentSection) !== false;
+  // Cached rows may only hide links/cards, never blank the page itself:
+  // a stale cache must not hide main content. Home is the shell and is
+  // never unavailable. Only fresh rows can hide a non-home section.
+  const isPublic = fromCache || !currentSection || currentSection === "home" ||
+    visibility.get(currentSection) !== false;
   const main = document.querySelector("main");
   if (isPublic) {
     main?.querySelectorAll('[data-section-visibility-hidden="true"]').forEach((element) => {
@@ -73,7 +77,7 @@ function applyVisibility(rows) {
 }
 
 const cachedRows = readCachedRows();
-if (cachedRows) applyVisibility(cachedRows);
+if (cachedRows) applyVisibility(cachedRows, true);
 
 async function initialize() {
   const { supabase } = await import("./supabase.js");

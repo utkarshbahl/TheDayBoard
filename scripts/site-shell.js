@@ -3,9 +3,9 @@
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261231-fix1038" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261231-fix1038" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261231-fix1038" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261231-fix1039" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261231-fix1039" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261231-fix1039" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -23,8 +23,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261231-fix1038";
-  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261231-fix1038"; // mirrors SITE_CONFIG.logoLight
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261231-fix1039";
+  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261231-fix1039"; // mirrors SITE_CONFIG.logoLight
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -157,7 +157,7 @@
         jamPreload =
           `<link rel="preconnect" href="https://www.youtube.com">` +
           `<link rel="preconnect" href="https://i.ytimg.com">` +
-          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261231-fix1038">` +
+          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261231-fix1039">` +
           `<script async src="https://www.youtube.com/iframe_api"><\/script>`;
       }
     } catch {}
@@ -188,12 +188,13 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
         `<style>html:not(.nav-built) .nav,html:not(.nav-built) .dayboard-quick-nav{visibility:hidden}</style>` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261231-fix1038">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261231-fix1038">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261231-fix1038">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261231-fix1038">` +
-        `<script defer src="scripts/animations.js?v=20261231-fix1038"><\/script>` +
-        `<script type="module" src="scripts/error-monitor.js?v=20261231-fix1038"><\/script>` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261231-fix1039">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261231-fix1039">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261231-fix1039">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261231-fix1039">` +
+        `<script defer src="scripts/animations.js?v=20261231-fix1039"><\/script>` +
+        `<script type="module" src="scripts/site-chrome.js?v=20261231-fix1039"><\/script>` +
+        `<script type="module" src="scripts/error-monitor.js?v=20261231-fix1039"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -221,8 +222,50 @@
     const root = document.documentElement;
 
     const dismissLoader = () => {
-      root.classList.add("dayboard-ready", "nav-built");
+      // Content reveal only. Never add nav-built here: that revealed the
+      // unbuilt logo + theme placeholder whenever nav.js was slow/failed.
+      // The nav stays hidden until nav.js has actually built its links.
+      root.classList.add("dayboard-ready");
     };
+    // Content must never sit blank/blurred waiting on the module graph
+    // or auth: signed-out visitors were already redirected pre-paint, so
+    // a stored session (or the sign-in page) can reveal on a short timer
+    // from this classic script, independent of every module.
+    const revealContentEarly = () => {
+      let hasSession = false;
+      try { hasSession = Object.keys(localStorage).some((k) => k.includes("auth-token")); } catch {}
+      const returning = location.hash.includes("access_token") || location.search.includes("code=");
+      if (hasSession || /^\/(signin|admin|staff|offline)(?:\.html)?\/?$/i.test(location.pathname)) {
+        dismissLoader();
+      } else if (!returning) {
+        // No session and not sign-in: pre-paint redirect should have run;
+        // if it was blocked, go now instead of revealing a dead page.
+        try {
+          const url = new URL("/signin", location.href);
+          url.searchParams.set("return", location.pathname + location.search);
+          location.replace(url.href);
+        } catch { dismissLoader(); }
+      }
+    };
+    window.setTimeout(revealContentEarly, 1200);
+    // Reveal-animation failsafe: nothing may stay opacity-0 if the
+    // observer/module that was meant to reveal it never ran.
+    window.setTimeout(() => {
+      document.querySelectorAll(".anim-reveal:not(.anim-in)").forEach((el) => el.classList.add("anim-in"));
+      document.querySelectorAll("[data-reveal]:not(.is-revealed)").forEach((el) => el.classList.add("is-revealed"));
+    }, 2500);
+    // Nav failsafe: if nav.js never built the links (stale-cache module
+    // failure), retry it once with the current asset version instead of
+    // showing the placeholder or leaving the bar missing forever.
+    window.setTimeout(() => {
+      if (root.classList.contains("nav-built") || window.__dayboardNavStarted) return;
+      if (/^\/(admin|staff)(?:\.html)?\/?$/i.test(location.pathname)) return;
+      if (document.querySelector(".nav-links")?.children.length) return;
+      const retry = document.createElement("script");
+      retry.type = "module";
+      retry.src = "scripts/nav.js?v=20261231-fix1039";
+      document.head.append(retry);
+    }, 4000);
     // Loader failsafe: reveal the page even if auth/module loading hangs,
     // and remove the loader node once the page is ready so it can never
     // sit invisibly over the content intercepting taps.

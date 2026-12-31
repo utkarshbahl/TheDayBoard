@@ -1,6 +1,6 @@
-import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261231-fix1038";
+import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261231-fix1039";
 
-import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261231-fix1038";
+import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261231-fix1039";
 
 const pageFile = () => location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 const isAdmin = document.body.classList.contains("admin-page");
@@ -69,7 +69,9 @@ const createAdminShortcut = ({ path, label }, className) => {
 };
 
 function installNavigationLinks() {
-  const hiddenSections = new Set((document.documentElement.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
+  let hiddenSections = new Set((document.documentElement.dataset.hiddenSections || "").split(/\s+/).filter(Boolean));
+  // A corrupt/stale hidden list must never blank the whole nav bar.
+  if (NAVIGATION_ORDER.every((entry) => hiddenSections.has(entry[2]))) hiddenSections = new Set();
   document.querySelectorAll(".nav-links, .campus-dropdown").forEach((nav) => {
     let label = [...nav.children].find((child) => child.classList.contains("campus-dropdown-label"));
     if (nav.classList.contains("campus-dropdown")) {
