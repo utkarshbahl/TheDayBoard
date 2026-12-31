@@ -5,7 +5,19 @@ const withSerwist = withSerwistInit({
   swSrc: "src/app/sw.ts",
   swDest: "public/sw.js",
   disable: process.env.NODE_ENV === "development",
-  reloadOnOnline: true,
+  // No reloadOnOnline: reconnecting must not reload mid-form/Jam/game.
+  reloadOnOnline: false,
+  additionalPrecacheEntries: [
+    { url: "/offline", revision: null },
+    { url: "/mess-menu", revision: null },
+    { url: "/bus-timings", revision: null },
+    { url: "/manifest.webmanifest", revision: null },
+    { url: "/assets/thedayboard-logo-square.svg", revision: null },
+    { url: "/assets/thedayboard-logo-light.svg", revision: null },
+    { url: "/assets/thedayboard-logo-pill.svg", revision: null },
+    { url: "/assets/wallpaper-doodle-light.svg", revision: null },
+    { url: "/assets/wallpaper-doodle-dark.svg", revision: null },
+  ],
 });
 
 const nextConfig: NextConfig = {

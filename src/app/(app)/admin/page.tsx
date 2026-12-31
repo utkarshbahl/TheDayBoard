@@ -29,12 +29,14 @@ export default async function Page() {
       if (!isAdmin(user as unknown as AuthUser)) {
         gate = { status: "not-admin" };
       } else {
-        const { data: profile } = await supabase
+        const { data: profile, error: profileError } = await supabase
           .from("user_profiles")
           .select("is_active, display_name, username")
           .eq("id", user.id)
           .maybeSingle();
-        if (profile && profile.is_active !== true) {
+        // Fail closed: missing/errored/inactive profile never grants
+        // the console, even with the admin role claim.
+        if (profileError || !profile || profile.is_active !== true) {
           gate = { status: "not-admin" };
         } else {
           const label = profile?.display_name || user.email || "Administrator";

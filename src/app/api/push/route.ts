@@ -250,6 +250,7 @@ async function handler(request: Request): Promise<Response> {
   try {
     const user: AuthUser | null = await getUser(request);
     const rawBody = await request.text();
+    if (rawBody.length > 16384) return respond(413, { error: "Request body too large." });
     let body: PushBody = {};
     if (rawBody) {
       try {
@@ -264,14 +265,19 @@ async function handler(request: Request): Promise<Response> {
     if (action === "subscribe" || action === "unsubscribe") {
       const limited = tooMany(request, action, rateLimits.subscribe);
       if (limited) return limited;
+      // Endpoint alone is not a credential: mutations need a session
+      // and are scoped to that user (legacy unowned rows may be
+      // claimed/cleaned by their signed-in owner only).
+      if (!user?.id) return respond(401, { error: "Sign in to manage notifications." });
       if (action === "unsubscribe") {
         const endpoint = String(body.endpoint || "");
         if (!validEndpoint({ endpoint })) {
           return respond(400, { error: "A valid subscription endpoint is required." });
         }
-        await supabaseRest(`push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`, {
-          method: "DELETE",
-        });
+        await supabaseRest(
+          `push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}&or=(user_id.eq.${user.id},user_id.is.null)`,
+          { method: "DELETE" },
+        );
         return respond(200, { ok: true });
       }
       if (!(await enabled())) {
@@ -300,7 +306,7 @@ async function handler(request: Request): Promise<Response> {
         body: JSON.stringify({
           endpoint: subscription.endpoint,
           subscription: cleanSubscription(subscription),
-          ...(user?.id ? { user_id: user.id } : {}),
+          user_id: user.id,
           ...(token !== null
             ? {
                 laundry_token: token,
@@ -320,6 +326,7 @@ async function handler(request: Request): Promise<Response> {
     if (action === "update-laundry-token") {
       const limited = tooMany(request, action, rateLimits.subscribe);
       if (limited) return limited;
+      if (!user?.id) return respond(401, { error: "Sign in to manage notifications." });
       const endpoint = String(body.endpoint || "");
       if (!validEndpoint({ endpoint })) {
         return respond(400, { error: "A valid subscription endpoint is required." });
@@ -329,14 +336,14 @@ async function handler(request: Request): Promise<Response> {
       const { token } = parsed;
       const alreadyReady = await laundryAlreadyReady(token);
       const updated = await supabaseRest<PushRow[]>(
-        `push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`,
+        `push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}&or=(user_id.eq.${user.id},user_id.is.null)`,
         {
           method: "PATCH",
           headers: { Prefer: "return=representation" },
           body: JSON.stringify({
             laundry_token: token,
             last_laundry_notification_token: alreadyReady ? token : null,
-            ...(user?.id ? { user_id: user.id } : {}),
+            user_id: user.id,
           }),
         },
       );

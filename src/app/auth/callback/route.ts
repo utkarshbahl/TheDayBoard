@@ -9,7 +9,8 @@ import { tryCreateServerSupabase } from "@/lib/supabase/server";
 // provider error text is never reflected into the page.
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
-  const next = safeNextPath(searchParams.get("next") ?? searchParams.get("return"));
+  const cookieNext = request.cookies.get("thedayboard-auth-next")?.value;
+  const next = safeNextPath(searchParams.get("next") ?? searchParams.get("return") ?? cookieNext);
 
   const fail = (error: string) => {
     const url = new URL("/signin", origin);
@@ -29,5 +30,7 @@ export async function GET(request: NextRequest) {
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) return fail("auth_failed");
 
-  return NextResponse.redirect(new URL(next, origin));
+  const response = NextResponse.redirect(new URL(next, origin));
+  response.cookies.delete("thedayboard-auth-next");
+  return response;
 }

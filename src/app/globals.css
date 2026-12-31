@@ -347,6 +347,16 @@ html[data-depth="off"] {
     html.keyboard-open .site-footer {
       display: none;
     }
+    /* Jam handy bar above the dock: reserve its height so footer
+       content clears it; hidden while the keyboard is open. */
+    body.jam-bar-active {
+      padding-bottom: calc(
+        var(--dock-height) + var(--dock-offset) + 8px + 64px + 24px + env(safe-area-inset-bottom)
+      );
+    }
+    html.keyboard-open body.jam-bar-active {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
   }
 
   /* Popup scroll lock (Radix sets data-scroll-locked on body too). */
@@ -389,6 +399,15 @@ html[data-depth="off"] {
       padding-inline: 16px;
     }
   }
+  /* Jam handy-bar clearance on narrower desktops (legacy rule). */
+  @media (min-width: 901px) and (max-width: 1360px) {
+    body.jam-bar-active main > .wrap,
+    body.jam-bar-active main.wrap,
+    body.jam-bar-active footer.wrap {
+      padding-right: 98px;
+    }
+  }
+
   /* Rail clearance on narrower desktops (legacy nav-rail rule). */
   @media (min-width: 901px) and (max-width: 1360px) {
     main > .wrap,

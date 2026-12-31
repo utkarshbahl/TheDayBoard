@@ -69,6 +69,10 @@ export interface JamPlayerApi {
 
 interface Props {
   room: JamRoom;
+  /** DOM id for the player mount (handy bar uses its own). */
+  mountId?: string;
+  /** Mini = circular zoomed artwork in the shell handy bar. */
+  variant?: "page" | "mini";
   apiRef: React.MutableRefObject<JamPlayerApi | null>;
   /** Genuine local play/pause intent (settled player contradicting room). */
   onIntent(isPlaying: boolean, positionSeconds: number): void;
@@ -82,7 +86,17 @@ interface Props {
 
 let youtubeApiRequested = false;
 
-export function YouTubePlayer({ room, apiRef, onIntent, onEnded, onError, onLocalState, onTick }: Props) {
+export function YouTubePlayer({
+  room,
+  mountId = "jamPlayer",
+  variant = "page",
+  apiRef,
+  onIntent,
+  onEnded,
+  onError,
+  onLocalState,
+  onTick,
+}: Props) {
   const roomRef = useRef(room);
   roomRef.current = room;
   const callbacksRef = useRef({ onIntent, onEnded, onError, onLocalState, onTick });
@@ -296,14 +310,14 @@ export function YouTubePlayer({ room, apiRef, onIntent, onEnded, onError, onLoca
         loadYouTubeApi();
         return;
       }
-      const mount = document.getElementById("jamPlayer");
+      const mount = document.getElementById(mountId);
       if (!mount) return;
       if (s.player) {
         // Re-renders must never reload the video already playing.
         if (s.ready && s.loadedVideoKey !== videoKey()) loadVideo();
         return;
       }
-      s.player = new window.YT.Player("jamPlayer", {
+      s.player = new window.YT.Player(mountId, {
         width: "100%",
         height: "100%",
         playerVars: { controls: 0, modestbranding: 1, rel: 0, playsinline: 1, disablekb: 1 },
@@ -484,7 +498,7 @@ export function YouTubePlayer({ room, apiRef, onIntent, onEnded, onError, onLoca
       }
     };
     // Mount once; room changes flow via refs.
-  }, [apiRef]);
+  }, [apiRef, mountId]);
 
   // Room playback changed (realtime or own write): apply to player.
   const roomSignature = `${room.code}|${room.video_id ?? ""}|${room.track_url ?? ""}|${room.is_playing}|${room.position_seconds ?? ""}|${room.state_updated_at}`;
@@ -495,9 +509,18 @@ export function YouTubePlayer({ room, apiRef, onIntent, onEnded, onError, onLoca
     apiRef.current?.syncPlayer(room.position_seconds === 0);
   }, [roomSignature, room.position_seconds, apiRef]);
 
+  if (variant === "mini") {
+    // Circular artwork: zoom the 16:9 iframe to cover the circle,
+    // centred, sides cropped (legacy .jam-bar-art rule).
+    return (
+      <div className="relative size-11 shrink-0 overflow-hidden rounded-full bg-cobalt-badge text-cobalt-badge-ink shadow-depth-inner [&_iframe]:pointer-events-none [&_iframe]:absolute [&_iframe]:top-1/2 [&_iframe]:left-1/2 [&_iframe]:h-11 [&_iframe]:w-[calc(44px*16/9)] [&_iframe]:max-w-none [&_iframe]:-translate-x-1/2 [&_iframe]:-translate-y-1/2 [&_iframe]:border-0">
+        <div id={mountId} className="absolute inset-0" />
+      </div>
+    );
+  }
   return (
     <div className="aspect-video w-full overflow-hidden rounded-[var(--radius)] border border-border bg-cobalt-inner shadow-depth-inner [&_iframe]:h-full [&_iframe]:w-full">
-      <div id="jamPlayer" className="h-full w-full" />
+      <div id={mountId} className="h-full w-full" />
     </div>
   );
 }

@@ -6,6 +6,8 @@
 // whenever the cached JWT expires. Nobody is signed out here: not
 // being staff must not log a student out of the whole site. RLS on
 // laundry_status enforces the same role list for the actual update.
+
+import { purgePersonalCaches } from "@/lib/purge-caches";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { fetchSupabaseSiteConfig, getSupabaseEnvConfig } from "@/lib/supabase/config";
 import { TABLES } from "./settings";
@@ -163,6 +165,7 @@ async function sendLaundryPushEvent(): Promise<void> {
 export async function signOutStaff(): Promise<void> {
   const supabase = await getSupabaseBrowserClient();
   await supabase.auth.signOut();
+  await purgePersonalCaches();
 }
 
 // --- Presence heartbeat (legacy scripts/presence.js) -----------------

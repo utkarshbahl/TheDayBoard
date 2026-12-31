@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { JamHandyBar } from "@/components/shell/jam-handy-bar";
 import { QuickNav } from "@/components/shell/quick-nav";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { TopBar } from "@/components/shell/top-bar";
@@ -118,6 +119,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="w-full flex-1">{children}</div>
       <SiteFooter />
       <QuickNav />
+      <JamHandyBar />
     </div>
   );
 }

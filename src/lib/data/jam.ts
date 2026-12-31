@@ -46,6 +46,7 @@ export const JAM_SETTING_KEYS = {
   sleepTimer: "jam_sleep_timer_enabled",
   queuePlayNext: "jam_queue_play_next_enabled",
   qr: "jam_qr_enabled",
+  miniPlayer: "jam_mini_player_enabled",
 } as const;
 
 // Legacy session/local storage keys, kept identical so a room saved
@@ -89,6 +90,7 @@ export const JAM = {
   memberStaleMs: 35 * 1000,
   requeueFeedbackMs: 2000,
   joinTimeoutMs: 10 * 1000,
+  miniSnapshotMaxAgeMs: 10 * 60 * 1000,
   createTimeoutMs: 8 * 1000,
   createPollMs: 800,
   lobbyRefreshMs: 5000,
@@ -264,6 +266,7 @@ export interface JamFlags {
   sleepTimer: boolean;
   queuePlayNext: boolean;
   qr: boolean;
+  miniPlayer: boolean;
 }
 
 export const JAM_FLAGS_ON: JamFlags = {
@@ -276,6 +279,7 @@ export const JAM_FLAGS_ON: JamFlags = {
   sleepTimer: true,
   queuePlayNext: true,
   qr: true,
+  miniPlayer: true,
 };
 
 // --- Pure helpers (legacy listen.js) -------------------------------
@@ -516,6 +520,7 @@ export async function fetchJamFlags(supabase: JamClient): Promise<JamFlags | nul
     sleepTimer: on(JAM_SETTING_KEYS.sleepTimer),
     queuePlayNext: on(JAM_SETTING_KEYS.queuePlayNext),
     qr: on(JAM_SETTING_KEYS.qr),
+    miniPlayer: on(JAM_SETTING_KEYS.miniPlayer),
   };
 }
 

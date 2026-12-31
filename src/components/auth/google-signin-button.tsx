@@ -36,10 +36,17 @@ export function GoogleSignInButton({ next = "/" }: { next?: string }) {
     try {
       const supabase = await getSupabaseBrowserClient();
       const hint = lastGoogleLoginHint();
+      // Post-sign-in destination travels in a short-lived cookie, NOT
+      // in redirectTo: Supabase matches redirectTo against the Auth
+      // allowlist, and a ?next= query made the preview callback miss
+      // the exact allowlist entry, silently falling back to the Site
+      // URL (main website). Plain origin callback matches everywhere.
+      // biome-ignore lint/suspicious/noDocumentCookie: short-lived same-site handoff cookie, value is encodeURIComponent-escaped
+      document.cookie = `thedayboard-auth-next=${encodeURIComponent(next)}; Path=/; Max-Age=600; SameSite=Lax`;
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+          redirectTo: `${window.location.origin}/auth/callback`,
           ...(hint ? { queryParams: { login_hint: hint } } : {}),
         },
       });

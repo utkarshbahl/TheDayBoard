@@ -28,6 +28,10 @@ export async function initObservability(): Promise<void> {
         api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com",
         capture_pageview: "history_change",
         person_profiles: "identified_only",
+        // No behavioural capture nobody designed: pageviews only
+        // until Utkarsh opts into more.
+        autocapture: false,
+        disable_session_recording: true,
       });
     } catch {
       posthog = null;

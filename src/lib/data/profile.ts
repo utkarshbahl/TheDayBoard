@@ -7,6 +7,7 @@
 // profile/name fields. Batch/branch come from the central definitions
 // in @/lib/supabase/profile — never re-declared here.
 import { z } from "zod";
+import { purgePersonalCaches } from "@/lib/purge-caches";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isBranch, isValidBatchYear } from "@/lib/supabase/profile";
 
@@ -326,6 +327,7 @@ export async function signOut(): Promise<void> {
   const { error } = await supabase.auth.signOut();
   if (error) throw new Error(error.message || "Sign out failed.");
   clearCachedProfile();
+  await purgePersonalCaches();
 }
 
 // TODO(account-delete): legacy profile has no user-facing delete

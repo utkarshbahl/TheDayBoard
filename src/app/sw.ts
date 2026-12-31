@@ -19,8 +19,12 @@ import {
  * Cache rules:
  * - /api/firebase-data: network-first, short-lived (live-ish data).
  * - every other /api/*: network-only — auth/personal data is never cached.
- * - pages: stale-while-revalidate (auth/admin/staff pages excluded).
- * - static assets/images/fonts: cache-first with expiry.
+ * - pages: network-first ONLY for the offline allowlist (home, mess,
+ *   bus, offline — legacy precache set); every other navigation is
+ *   network-only so login-gated/personal documents are never cached
+ *   or served after sign-out. Sign-out purges page/image caches.
+ * - static assets/fonts: cache-first with expiry; cross-origin
+ *   avatars/photos are never cached.
  */
 
 declare const self: ServiceWorkerGlobalScope & {
@@ -34,7 +38,7 @@ const IMAGES_CACHE = `thedayboard-images-${CACHE_VERSION}`;
 const FIREBASE_CACHE = `thedayboard-firebase-${CACHE_VERSION}`;
 const CURRENT_CACHES = new Set([PAGES_CACHE, ASSETS_CACHE, IMAGES_CACHE, FIREBASE_CACHE]);
 
-const NEVER_CACHE_PAGES = new Set(["/signin", "/admin", "/staff"]);
+const OFFLINE_PAGES = new Set(["/", "/mess-menu", "/bus-timings", "/offline"]);
 
 const runtimeCaching: RuntimeCaching[] = [
   {
@@ -54,17 +58,24 @@ const runtimeCaching: RuntimeCaching[] = [
     handler: new NetworkOnly(),
   },
   {
-    // Pages: instant repeat visits, refreshed in the background.
+    // Offline allowlist pages only: fresh online, cached copy offline
+    // (query ignored so /mess-menu?offline=1 hits the cached page).
     matcher: ({ request, url, sameOrigin }) =>
-      sameOrigin &&
-      request.mode === "navigate" &&
-      !NEVER_CACHE_PAGES.has(url.pathname),
-    handler: new StaleWhileRevalidate({
+      sameOrigin && request.mode === "navigate" && OFFLINE_PAGES.has(url.pathname),
+    handler: new NetworkFirst({
       cacheName: PAGES_CACHE,
+      networkTimeoutSeconds: 3,
       plugins: [
-        new ExpirationPlugin({ maxEntries: 64, maxAgeSeconds: 7 * 24 * 60 * 60, purgeOnQuotaError: true }),
+        new ExpirationPlugin({ maxEntries: 16, maxAgeSeconds: 7 * 24 * 60 * 60, purgeOnQuotaError: true }),
       ],
     }),
+    method: "GET",
+  },
+  {
+    // Every other navigation: network-only, /offline fallback below.
+    matcher: ({ request, sameOrigin }) => sameOrigin && request.mode === "navigate",
+    handler: new NetworkOnly(),
+    method: "GET",
   },
   {
     // Hashed Next assets + brand assets: immutable by URL.
@@ -79,9 +90,8 @@ const runtimeCaching: RuntimeCaching[] = [
     }),
   },
   {
-    matcher: ({ request, url }) =>
-      request.destination === "image" ||
-      request.destination === "font" ||
+    matcher: ({ request, url, sameOrigin }) =>
+      (sameOrigin && (request.destination === "image" || request.destination === "font")) ||
       url.hostname === "fonts.gstatic.com",
     handler: new CacheFirst({
       cacheName: IMAGES_CACHE,
@@ -134,8 +144,16 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-  if ((event.data as { type?: string } | null)?.type === "SKIP_WAITING") {
+  const type = (event.data as { type?: string } | null)?.type;
+  if (type === "SKIP_WAITING") {
     void self.skipWaiting();
+  }
+  if (type === "PURGE_PERSONAL_CACHES") {
+    // Sign-out / account change: drop cached pages + images so the
+    // next user on this device never sees the previous shell/state.
+    event.waitUntil(
+      Promise.all([caches.delete(PAGES_CACHE), caches.delete(IMAGES_CACHE)]).then(() => undefined),
+    );
   }
 });
 

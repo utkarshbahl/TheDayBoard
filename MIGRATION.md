@@ -64,3 +64,33 @@ T3 Env, Next Image/Font (Manrope), Vercel.
 4. Optional: Sentry DSN, PostHog key, `DATABASE_URL` for Drizzle
    introspection, `NEXT_PUBLIC_SUPABASE_*` if config moves client-side.
 5. Vercel framework preset Next.js + preview env vars confirmed.
+
+## Remaining-work checkpoint (2026-12-31)
+
+- Jam handy bar ported to the shell (`jam-handy-bar.tsx`): saved-room
+  snapshot resume, realtime + presence + heartbeat, circular artwork
+  player, Play/Pause/Next/Open room/Leave, Admin
+  `jam_mini_player_enabled` toggle, hidden on /listen + /signin,
+  desktop right rail / mobile above-dock, space reservation.
+- Preview auth redirect fixed: `redirectTo` is the plain current
+  origin `/auth/callback` (post-sign-in destination in a short-lived
+  cookie, not a `?next=` query that missed the Supabase allowlist and
+  fell back to the Site URL / main website). Supabase allowlist also
+  has wildcard `.../auth/callback**` for the branch alias and
+  deployment URLs. Verified authorize URL encodes the alias callback,
+  no main-site fallback.
+- P0 audit fixes: Admin gate fails closed on missing/errored/inactive
+  profile; service worker caches only the offline allowlist pages
+  (home/mess/bus/offline, precached) — other navigations network-only,
+  cross-origin avatars/photos uncached, sign-out purges page/image
+  caches, no reload-on-online; push subscribe/unsubscribe/update
+  require a session and are owner-scoped, body size capped.
+- Honesty: Sentry/PostHog env-gated only (PostHog pageviews only,
+  autocapture/session-recording off); Drizzle is a partial schema
+  mirror, never generate/migrate from it; Recharts/MapLibre/Tiptap/
+  dnd-kit/TanStack Table/Motion/Vercel Analytics are installed but
+  unused — remove or wire before claiming them as adapted.
+- Still unverified without a signed-in test account: Google callback
+  session on preview (Utkarsh check), Admin RPCs/delete, Jam
+  realtime/handy-bar sync, Games recording, Staff token update,
+  Profile save, push subscription on device.
