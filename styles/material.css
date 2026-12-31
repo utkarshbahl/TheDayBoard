@@ -1491,8 +1491,8 @@ body.admin-page .toggle-button {
 }
 body.admin-page .toggle-button::before,
 body.admin-page .settings-toggle-card > .toggle-button::before{ content: none; }
-body.admin-page .toggle-button[data-checked="true"]::after { content: "On"; opacity: var(--opacity-72); font-weight: var(--weight-extrabold); }
-body.admin-page .toggle-button[data-checked="false"]::after { content: "Off"; opacity: var(--opacity-72); font-weight: var(--weight-extrabold); }
+body.admin-page .toggle-button:not(:empty)[data-checked="true"]::after { content: "On"; margin-left: var(--space-2); opacity: var(--opacity-72); font-weight: var(--weight-extrabold); }
+body.admin-page .toggle-button:not(:empty)[data-checked="false"]::after { content: "Off"; margin-left: var(--space-2); opacity: var(--opacity-72); font-weight: var(--weight-extrabold); }
 
 /* Top-bar toggles keep a compact height so the nav does not grow */
 body .theme-toggle,
@@ -1591,6 +1591,7 @@ body.admin-page .toggle-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-2);
   min-height: var(--toggle-height);
   padding:var(--toggle-pad-y) var(--toggle-pad-x);
   border: var(--border-width) solid var(--tint-accent-42);
@@ -1599,13 +1600,13 @@ body.admin-page .toggle-button {
   color: var(--ink);
 }
 body.admin-page .settings-toggle-card > .toggle-button[data-checked="true"],
-body.admin-page .toggle-button[data-checked="true"] {
+body.admin-page .toggle-button:not(:empty)[data-checked="true"] {
   background: var(--md-primary-container) !important;
   border-color: var(--tint-accent-58) !important;
   color: var(--md-on-primary-container) !important;
 }
 body.admin-page .settings-toggle-card > .toggle-button[data-checked="false"],
-body.admin-page .toggle-button[data-checked="false"] {
+body.admin-page .toggle-button:not(:empty)[data-checked="false"] {
   background: var(--brand-clear) !important;
   border-color: var(--tint-muted-42) !important;
   color: var(--muted) !important;
@@ -1618,14 +1619,14 @@ body.admin-page .settings-toggle-card > .toggle-button[data-checked="false"]:hov
 }
 body .settings-toggle-card > .admin-danger-btn { order: 2; margin-left:auto; }
 html[data-theme="dusk"] body.admin-page .settings-toggle-card > .toggle-button[data-checked="true"],
-html[data-theme="dusk"] body.admin-page .toggle-button[data-checked="true"],
+html[data-theme="dusk"] body.admin-page .toggle-button:not(:empty)[data-checked="true"],
 html[data-theme="dusk"] body .visibility-toggle[data-is-public="true"] {
   background: var(--md-primary-container) !important;
   border-color: var(--tint-accent-58) !important;
   color: var(--md-on-primary-container) !important;
 }
 html[data-theme="dusk"] body.admin-page .settings-toggle-card > .toggle-button[data-checked="false"],
-html[data-theme="dusk"] body.admin-page .toggle-button[data-checked="false"],
+html[data-theme="dusk"] body.admin-page .toggle-button:not(:empty)[data-checked="false"],
 html[data-theme="dusk"] body .visibility-toggle[data-is-public="false"] {
   background: var(--brand-clear) !important;
   border-color: var(--tint-muted-42) !important;

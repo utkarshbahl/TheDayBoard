@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent, mountPushNotifications } from "./push-notifications.js?v=20261231-fix983";
+import { sendPushEvent, mountPushNotifications } from "./push-notifications.js?v=20261231-fix984";
 import { PUSH, STORAGE_KEYS, LAUNDRY_NOTIFY, TABLES, SITE_SETTING_KEYS } from "./config.js";
 
 const MY_TOKEN_KEY = STORAGE_KEYS.laundryToken;

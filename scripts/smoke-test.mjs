@@ -245,6 +245,7 @@ check("rail labels hover only", read("styles/nav-rail.css").includes(".dayboard-
 check("underline tight animated", read("styles/material.css").includes("bottom:calc(var(--size-2) * var(--spacing-scale));height:var(--anim-progress-height)") && read("styles/material.css").includes("html body .nav-links a::after{transition-duration:var(--motion-base)!important"));
 check("laundry notify centre hide when on", read("styles/material.css").includes(".laundry-notify{display:grid;gap:var(--space-2);justify-items:center;text-align:center}") && read("scripts/laundry-watcher.js").includes("notifyBlock.hidden = alertsOn"));
 check("primary buttons clean full-width-alone same height as text bar", read("styles/tokens.css").includes("--control-height:var(--toggle-height);--cta-min-height:var(--control-height)") && read("styles/tokens.css").includes("--cta-shadow:none") && read("styles/material.css").includes("body select{height:var(--control-height)") && read("styles/material.css").includes("form:not(:has(>input,>select,>textarea))") && read("styles/material.css").includes("html body .listen-btn-primary"));
+check("toggle button label state spaced", read("styles/material.css").includes('content: "On"; margin-left: var(--space-2)') && read("styles/material.css").includes('content: "Off"; margin-left: var(--space-2)'));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
 
