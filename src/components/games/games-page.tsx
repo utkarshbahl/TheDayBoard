@@ -265,7 +265,7 @@ export function GamesPage() {
                     "games-hub-card glass flex min-h-0 min-w-0 flex-col gap-2 p-4 sm:min-h-[220px] sm:p-5 text-left transition-[transform,box-shadow,border-color] duration-150 will-change-transform hover:border-cobalt-cta/60 hover:shadow-depth-hover focus-visible:border-cobalt-cta focus-visible:shadow-depth-hover active:scale-[0.98] ",
                   )}
                 >
-                  <span aria-hidden="true" className="grid size-14 place-items-center rounded-[var(--radius)] bg-cobalt-badge text-[1.175rem] leading-none ">
+                  <span aria-hidden="true" className="grid size-11 place-items-center sm:size-14 rounded-[var(--radius)] bg-cobalt-badge text-[1.175rem] leading-none ">
                     {meta.icon}
                   </span>
                   <strong className="text-base font-extrabold break-words">

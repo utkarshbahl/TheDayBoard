@@ -140,7 +140,7 @@ export function OverviewPanel({
                     key={card.kicker}
                     type="button"
                     onClick={() => onJump(card.section)}
-                    className="rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-4 text-left shadow-depth-inner transition-colors outline-none hover:bg-cobalt-inner-hover focus-visible:outline-2 focus-visible:outline-cobalt-cta"
+                    className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-4 text-left shadow-depth-inner transition-colors outline-none hover:bg-cobalt-inner-hover focus-visible:outline-2 focus-visible:outline-cobalt-cta"
                   >
                     <span className="text-[0.6875rem] font-extrabold tracking-[0.12em] text-cobalt-muted uppercase">
                       {card.kicker}

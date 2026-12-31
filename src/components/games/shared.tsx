@@ -127,7 +127,7 @@ export function GameStats({ stats }: { stats: { value: string; label: string }[]
       {stats.map((stat) => (
         <div
           key={stat.label}
-          className="min-w-0 rounded-[var(--radius-inner)] border border-border bg-cobalt-inner px-3 py-4 text-center shadow-depth-inner"
+          className="min-w-0 rounded-[var(--radius)] border border-border bg-cobalt-inner px-3 py-4 text-center shadow-depth-inner"
         >
           <span className="block text-3xl font-extrabold tracking-tight break-words text-cobalt-cta tabular-nums sm:text-4xl">
             {stat.value}
@@ -283,6 +283,6 @@ export function GameOverlay({
 }
 
 export const stageClassName =
-  "rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] shadow-depth-inner glass-blur";
+  "rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] shadow-depth-inner glass-blur";
 
 export { cn };

@@ -84,7 +84,7 @@ export function LaundryPanel() {
         <QueryState query={laundry} loadingLabel="Loading laundry token...">
           {(data) => (
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-5 py-4 shadow-depth-inner">
+              <div className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-5 py-4 shadow-depth-inner">
                 <span className="text-[0.6875rem] font-extrabold tracking-[0.12em] text-cobalt-muted uppercase">
                   Supabase ready token
                 </span>
@@ -553,7 +553,7 @@ export function LostFoundPanel() {
                 {data.map((item) => (
                   <article
                     key={item.id}
-                    className="flex flex-wrap gap-3 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
+                    className="flex flex-wrap gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
                   >
                     {item.photo_url ? (
                       // Listing photos are user/storage supplied.

@@ -106,7 +106,7 @@ export function JamRoomsPanel({ active }: { active: boolean }) {
               {data.rooms.map((room) => (
                 <div
                   key={room.code}
-                  className="flex flex-wrap items-start gap-3 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
+                  className="flex flex-wrap items-start gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -433,7 +433,7 @@ export function GamesPanel() {
                               return (
                                 <div
                                   key={key}
-                                  className="flex items-center gap-3 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-3 py-2.5 shadow-depth-inner"
+                                  className="flex items-center gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-3 py-2.5 shadow-depth-inner"
                                 >
                                   <span className="w-8 shrink-0 text-center text-sm font-extrabold text-cobalt-muted">
                                     {index + 1}

@@ -271,7 +271,7 @@ export function ProfilePage() {
       ) : (
         <>
           {profileQuery.isError ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-inner)] border border-danger-border bg-danger-bg px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-danger-border bg-danger-bg px-4 py-3">
               <p role="alert" className="text-sm font-bold text-cobalt-error">
                 Could not refresh your profile. Showing the last loaded version.
               </p>
@@ -323,7 +323,7 @@ export function ProfilePage() {
                   </div>
 
                   <div className="mt-[18px] grid gap-3">
-                    <div className="rounded-[var(--radius-inner)] border border-border bg-cobalt-inner px-[14px] py-[13px] shadow-depth-inner">
+                    <div className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-[14px] py-[13px] shadow-depth-inner">
                       <p className="mb-1.5 text-[0.53125rem] font-extrabold tracking-[1px] text-cobalt-muted">
                         HOME GREETING
                       </p>
@@ -331,7 +331,7 @@ export function ProfilePage() {
                         Hi, <strong>{cleanName || profile.username || "there"}</strong>.
                       </p>
                     </div>
-                    <div className="rounded-[var(--radius-inner)] border border-border bg-cobalt-inner px-[14px] py-[13px] shadow-depth-inner">
+                    <div className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-[14px] py-[13px] shadow-depth-inner">
                       <p className="mb-1.5 text-[0.53125rem] font-extrabold tracking-[1px] text-cobalt-muted">
                         NAVBAR BADGE
                       </p>
@@ -430,7 +430,7 @@ export function ProfilePage() {
                         openCrop(event.dataTransfer.files?.[0]);
                       }}
                       className={cn(
-                        "flex w-full flex-wrap items-center gap-4 rounded-[var(--radius-inner)] border-[1.5px] border-dashed border-border bg-cobalt-inner p-4 text-left shadow-depth-inner outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-cobalt-cta max-[700px]:flex-col max-[700px]:items-start",
+                        "flex w-full flex-wrap items-center gap-4 rounded-[var(--radius)] border-[1.5px] border-dashed border-border bg-cobalt-inner p-4 text-left shadow-depth-inner outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-cobalt-cta max-[700px]:flex-col max-[700px]:items-start",
                         dragOver && "border-cobalt-cta bg-cobalt-inner-hover",
                       )}
                     >

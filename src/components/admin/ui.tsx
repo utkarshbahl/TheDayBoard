@@ -77,7 +77,7 @@ export function Panel({
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[0.6875rem] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">{kicker}</p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-cobalt-text">{title}</h2>
+          <h2 className="mt-1 text-[length:var(--card-title-size)] font-extrabold tracking-tight text-cobalt-text">{title}</h2>
           {blurb ? <p className="mt-1 max-w-2xl text-sm text-cobalt-muted">{blurb}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
@@ -168,7 +168,7 @@ export function StatGrid({ cards }: { cards: readonly (readonly [string, string 
       {cards.map(([label, value]) => (
         <div
           key={label}
-          className="rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
+          className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
         >
           <strong className="block truncate text-lg font-extrabold text-cobalt-text" title={String(value)}>
             {value}
@@ -267,7 +267,7 @@ export function Field({
 }
 
 export const textareaClassName =
-  "w-full rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-3 text-sm text-cobalt-text shadow-depth-inner transition-[border-color,box-shadow] duration-150 outline-none placeholder:text-cobalt-muted/70 focus-visible:border-cobalt-cta focus-visible:ring-[3px] focus-visible:ring-cobalt-cta/25 disabled:cursor-not-allowed disabled:opacity-55 max-[700px]:text-base";
+  "w-full rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 text-sm text-cobalt-text shadow-depth-inner transition-[border-color,box-shadow] duration-150 outline-none placeholder:text-cobalt-muted/70 focus-visible:border-cobalt-cta focus-visible:ring-[3px] focus-visible:ring-cobalt-cta/25 disabled:cursor-not-allowed disabled:opacity-55 max-[700px]:text-base";
 
 export const selectClassName =
   "flex h-11 w-full rounded-full border border-border bg-cobalt-inner px-5 text-sm font-bold text-cobalt-text shadow-depth-inner outline-none focus-visible:border-cobalt-cta focus-visible:ring-[3px] focus-visible:ring-cobalt-cta/25 disabled:cursor-not-allowed disabled:opacity-55 max-[700px]:text-base";
@@ -303,7 +303,7 @@ export function ToggleCard({ def }: { def: AdminToggleDef }) {
 
   return (
     <div className="grid gap-3">
-      <div className="flex items-center justify-between gap-4 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner">
+      <div className="flex items-center justify-between gap-4 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner">
         <div className="min-w-0">
           <strong className="block text-sm font-extrabold text-cobalt-text">{def.title}</strong>
           <small className="text-xs text-cobalt-muted">{def.detail}</small>
@@ -429,7 +429,7 @@ export function Collapsible({
   return (
     <details
       open={defaultOpen}
-      className="rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
+      className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
     >
       <summary className="cursor-pointer text-sm font-extrabold text-cobalt-text outline-none focus-visible:outline-2 focus-visible:outline-cobalt-cta">
         {summary}

@@ -206,7 +206,7 @@ export function CurriculumPanel() {
               ({ key, row: course }, index) => (
                 <div
                   key={key}
-                  className="grid gap-3 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)_auto]"
+                  className="grid gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)_auto]"
                 >
                   <Field label="Course code">
                     <Input
@@ -442,7 +442,7 @@ export function DatesPanel() {
     >
       <div className="grid gap-5">
         <form
-          className="grid gap-4 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-4 shadow-depth-inner"
+          className="grid gap-4 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-4 shadow-depth-inner"
           onSubmit={(event) => {
             event.preventDefault();
             void save();
@@ -542,7 +542,7 @@ export function DatesPanel() {
                   {rows.map((row) => (
                     <div
                       key={row.id}
-                      className="flex flex-wrap items-center gap-3 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-card px-4 py-3 shadow-depth-inner"
+                      className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-border bg-cobalt-card px-4 py-3 shadow-depth-inner"
                     >
                       <div className="min-w-0 flex-1">
                         <strong className="block truncate text-sm font-extrabold text-cobalt-text">

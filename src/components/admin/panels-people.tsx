@@ -140,7 +140,7 @@ export function UsersPanel({ currentAdminId }: { currentAdminId: string | null }
                   return (
                     <div
                       key={user.id}
-                      className="flex items-center gap-3 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-3 py-2.5 shadow-depth-inner"
+                      className="flex items-center gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-3 py-2.5 shadow-depth-inner"
                     >
                       <Avatar
                         avatarUrl={user.avatar_url}
@@ -385,7 +385,7 @@ export function AccessLogsPanel() {
             {keyed(rows, (entry) => `${entry.session_id}-${entry.created_at}`).map(({ key, row: entry }) => (
               <div
                 key={key}
-                className="flex items-center gap-3 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-3 py-2.5 shadow-depth-inner"
+                className="flex items-center gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-3 py-2.5 shadow-depth-inner"
               >
                 <Avatar
                   avatarUrl={entry.avatar_url}

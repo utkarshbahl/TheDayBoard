@@ -244,7 +244,7 @@ export function MergeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
       >
         <div aria-hidden="true" className="grid h-full grid-cols-4 grid-rows-4 gap-2 sm:gap-3">
           {MERGE_CELL_IDS.map((cellId) => (
-            <div key={cellId} className="rounded-[var(--radius-inner)] bg-cobalt-inner shadow-depth-inner" />
+            <div key={cellId} className="rounded-[var(--radius)] bg-cobalt-inner shadow-depth-inner" />
           ))}
         </div>
         <div aria-hidden="true" className="absolute inset-2 sm:inset-3">
@@ -258,7 +258,7 @@ export function MergeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
               >
                 <div
                   className={cn(
-                    "grid h-full place-items-center rounded-[var(--radius-inner)] text-xl font-extrabold tabular-nums shadow-depth-control sm:text-3xl",
+                    "grid h-full place-items-center rounded-[var(--radius)] text-xl font-extrabold tabular-nums shadow-depth-control sm:text-3xl",
                     (tile.isNew || tile.isMerged) && "games-pop",
                     tile.value >= 2048 && "ring-2 ring-cobalt-badge",
                   )}
@@ -685,7 +685,7 @@ export function MinesGame({ startNonce, onRecord, onEnd }: GameProps) {
               toggleFlag(index, cells, flags);
             }}
             className={cn(
-              "grid aspect-square min-h-0 place-items-center rounded-lg border p-0 font-mono text-base font-extrabold tabular-nums transition-colors duration-150 sm:text-lg",
+              "grid aspect-square min-h-0 place-items-center rounded-[var(--radius)] border p-0 font-mono text-base font-extrabold tabular-nums transition-colors duration-150 sm:text-lg",
               !cell.open && "border-border bg-cobalt-inner shadow-depth-inner hover:border-cobalt-cta",
               cell.open && !cell.mine && "games-pop cursor-default border-border/60 bg-cobalt-card",
               cell.open && cell.mine && "border-danger-border bg-danger-bg text-cobalt-error",

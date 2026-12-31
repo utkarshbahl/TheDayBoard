@@ -410,7 +410,7 @@ export function ReactionGame({ startNonce, overlayOpen, onRecord, onEnd }: GameP
         data-state={phase}
         onClick={tap}
         className={cn(
-          "grid min-h-[280px] w-full place-items-center gap-2 rounded-[var(--radius-inner)] border p-6 text-center shadow-depth-inner glass-blur transition-colors duration-150 sm:min-h-[320px]",
+          "grid min-h-[280px] w-full place-items-center gap-2 rounded-[var(--radius)] border p-6 text-center shadow-depth-inner glass-blur transition-colors duration-150 sm:min-h-[320px]",
           phase === "waiting" && "border-cobalt-error/50 bg-cobalt-error/15 ",
           phase === "ready" &&
             "border-cobalt-success/60 bg-cobalt-success/20 ",
@@ -702,7 +702,7 @@ export function StopGame({ startNonce, overlayOpen, identityLabel, onRecord, onE
             aria-label={actionLabel}
             onClick={action}
             className={cn(
-              "grid min-h-[220px] w-full place-items-center rounded-[var(--radius-inner)] border border-border bg-cobalt-inner p-6 text-center shadow-depth-inner transition-colors duration-150 sm:min-h-[260px]",
+              "grid min-h-[220px] w-full place-items-center rounded-[var(--radius)] border border-border bg-cobalt-inner p-6 text-center shadow-depth-inner transition-colors duration-150 sm:min-h-[260px]",
               phase === "running" && "border-cobalt-error/50 bg-cobalt-error/15 ",
               phase === "result" && "border-cobalt-success/50 bg-cobalt-success/15 ",
             )}
@@ -732,7 +732,7 @@ export function StopGame({ startNonce, overlayOpen, identityLabel, onRecord, onE
             {ranked.map((player, index) => (
               <div
                 key={player.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-inner)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
               >
                 <strong className="min-w-0 break-words">
                   {index + 1}. {player.name}

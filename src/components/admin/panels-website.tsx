@@ -182,7 +182,7 @@ export function VisibilityPanel() {
               return (
                 <div
                   key={section.key}
-                  className="flex items-center justify-between gap-3 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-2.5 shadow-depth-inner"
+                  className="flex items-center justify-between gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-2.5 shadow-depth-inner"
                 >
                   <strong className="min-w-0 truncate text-sm font-extrabold text-cobalt-text">
                     {section.title}
@@ -201,7 +201,7 @@ export function VisibilityPanel() {
                 </div>
               );
             })}
-            <div className="flex items-center justify-between gap-3 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-2.5 shadow-depth-inner">
+            <div className="flex items-center justify-between gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-2.5 shadow-depth-inner">
               <strong className="text-sm font-extrabold text-cobalt-text">Light/Dark mode</strong>
               <Button
                 type="button"
@@ -295,7 +295,7 @@ export function CustomisationPanel() {
             <div className="grid gap-5">
               <div
                 aria-hidden
-                className="flex flex-wrap items-center gap-3 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
+                className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner"
               >
                 <span className="size-3 rounded-full bg-cobalt-cta" />
                 <span className="text-lg font-extrabold text-cobalt-text">Aa</span>
@@ -455,7 +455,7 @@ export function OrderPanel() {
                     next.splice(index, 0, dragging);
                     setDraft(next);
                   }}
-                  className="flex items-center gap-3 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-2.5 shadow-depth-inner"
+                  className="flex items-center gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-2.5 shadow-depth-inner"
                 >
                   <span aria-hidden className="text-cobalt-muted">
                     ☷
@@ -593,7 +593,7 @@ function SettingsToggle({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner">
+    <div className="flex items-center justify-between gap-4 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner">
       <div className="min-w-0">
         <strong className="block text-sm font-extrabold text-cobalt-text">{title}</strong>
         <small className="text-xs text-cobalt-muted">{detail}</small>
@@ -857,7 +857,7 @@ export function PushPanel() {
                         <div
                           key={key}
                           className={cn(
-                            "flex items-center gap-3 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-3 py-2.5 shadow-depth-inner",
+                            "flex items-center gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-3 py-2.5 shadow-depth-inner",
                             !person.userId && "opacity-75",
                           )}
                         >
@@ -1131,7 +1131,7 @@ export function HealthPanel() {
               {health.map((item) => (
                 <div
                   key={item.label}
-                  className="flex items-center justify-between gap-3 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-2.5 shadow-depth-inner"
+                  className="flex items-center justify-between gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-2.5 shadow-depth-inner"
                 >
                   <span className="text-sm font-bold text-cobalt-text">{item.label}</span>
                   <Badge variant={item.ok ? "default" : "danger"}>{item.ok ? "OK" : "Missing"}</Badge>
@@ -1168,7 +1168,7 @@ export function HealthPanel() {
                   {keyed(errors.rows, (row) => `${row.created_at}-${row.message}`).map(({ key, row }) => (
                     <div
                       key={key}
-                      className="flex items-start justify-between gap-3 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-2.5 shadow-depth-inner"
+                      className="flex items-start justify-between gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-2.5 shadow-depth-inner"
                     >
                       <span className="min-w-0 text-sm text-cobalt-text">
                         <span className="break-words">

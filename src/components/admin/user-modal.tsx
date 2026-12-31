@@ -257,7 +257,7 @@ export function UserModal({
                 <option value="admin">Admin</option>
               </select>
             </div>
-            <div className="flex items-center justify-between gap-4 rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner">
+            <div className="flex items-center justify-between gap-4 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner">
               <span className="text-sm font-bold text-cobalt-text">
                 Account active
                 <small className="block text-xs font-normal text-cobalt-muted">
@@ -284,7 +284,7 @@ export function UserModal({
           </form>
 
           {/* Right column: delete, translucent danger only. */}
-          <div className="flex flex-col gap-3 rounded-[calc(var(--radius)*0.7)] border border-danger-border bg-danger-bg p-4">
+          <div className="flex flex-col gap-3 rounded-[var(--radius)] border border-danger-border bg-danger-bg p-4">
             <strong className="text-sm font-extrabold text-cobalt-error">Delete user completely</strong>
             <p className="text-sm text-cobalt-text">
               Permanently deletes this account and all its data (profile, Jam rooms). Type the user&apos;s
