@@ -246,6 +246,7 @@ check("border clearance compact v852", read("styles/tokens.css").includes("--cor
 
 check("home menu/buses section gone", !read("index.html").includes("dashboard-below") && !read("scripts/home-dashboard.js").includes("todayMenuList") && !read("scripts/home-dashboard.js").includes("nextBusesList") && !read("styles/home.css").includes("dashboard-below"));
 check("rail links not top nav-link", !read("scripts/site-navigation.js").includes('link.className = "nav-link";\n    link.href') && !read("styles/material.css").includes("html body .dayboard-quick-nav a{width:auto"));
+check("jam leave qr delegated, no youtube suffix", read("scripts/listen.js").includes("jamActionsBound") && !read("scripts/listen.js").includes("`${base} · ${providerLabel}`") && read("styles/listen.css").includes(".listen-qr[hidden]{display:none}"));
 check("jam qr recent sleep present", read("scripts/listen.js").includes("data-qr") && read("scripts/listen.js").includes("data-rejoin") && read("scripts/config.js").includes("sleepTimer"));
 check("laundry notify + bus leave-by present", read("scripts/laundry-watcher.js").includes("laundryNotify") && read("scripts/bus-runtime.js").includes("renderLeaveBy"));
 check("personal wallpaper gone, admin stays", !read("profile.html").includes("profileWallpaperGrid") && !read("scripts/profile.js").includes("wallpaper") && !read("scripts/site-customisation.js").includes("Personal") && read("scripts/admin-console.js").includes("adminWallpaperGrid"));

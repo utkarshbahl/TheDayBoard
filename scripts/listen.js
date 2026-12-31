@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261231-fix988";
-import { identityLabel } from "./profile-utils.js?v=20261231-fix988";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261231-fix988";
-import { fetchAllRows } from "./helpers.js?v=20261231-fix988";
+import { ensureUsername } from "./username-gate.js?v=20261231-fix989";
+import { identityLabel } from "./profile-utils.js?v=20261231-fix989";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261231-fix989";
+import { fetchAllRows } from "./helpers.js?v=20261231-fix989";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -933,7 +933,6 @@ async function init() {
         <div class="listen-code">${esc(room.code)}</div>
         <p class="listen-status">You are in the room, but controls failed to load (${esc(error.message)}). Refresh to retry.</p>
         <button type="button" class="listen-btn" data-leave>Leave</button></section>`;
-      root.querySelector("[data-leave]")?.addEventListener("click", () => void leave());
     }
     saveRoomCode(room.code); saveRecentRoom(room);
     saveRoomSnapshot();
@@ -1040,6 +1039,29 @@ async function init() {
       `<span class="listen-member">${esc(safeLabel(m.display_name))}${m.user_id === room.host_id ? " · host" : ""}</span>`).join("");
   }
 
+  // Leave/QR via one delegated root handler: direct bindings died
+  // whenever the room head was re-rendered, so both buttons looked
+  // dead. Delegation survives every re-render.
+  async function toggleQr(btn) {
+    const panel = root.querySelector("[data-qr-panel]");
+    if (!panel || !room) return;
+    if (!panel.hidden) { panel.hidden = true; btn.textContent = LISTENING.qr.label; btn.setAttribute("aria-expanded", "false"); return; }
+    try {
+      if (!window.qrcode) await new Promise((resolve, reject) => { const sc = document.createElement("script"); sc.src = "/scripts/vendor/qrcode.min.js"; sc.onload = resolve; sc.onerror = reject; document.head.append(sc); });
+      const qr = window.qrcode(0, "M"); qr.addData(`${SITE_ORIGIN}/listen?room=${room.code}`); qr.make();
+      panel.innerHTML = `${qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true })}<p>${esc(LISTENING.qr.hint)} · ${esc(room.code)}</p>`;
+      panel.hidden = false; btn.textContent = LISTENING.qr.hideLabel; btn.setAttribute("aria-expanded", "true");
+    } catch (error) { console.warn("Jam QR failed", error); setStatus(LISTENING.qr.failedText); }
+  }
+  if (!root.dataset.jamActionsBound) {
+    root.dataset.jamActionsBound = "1";
+    root.addEventListener("click", (e) => {
+      if (e.target.closest?.("[data-leave]")) { void leave(); return; }
+      const qrBtn = e.target.closest?.("[data-qr]");
+      if (qrBtn) void toggleQr(qrBtn);
+    });
+  }
+
   function renderRoom() {
     // The player mount is about to be replaced; never keep a player
     // bound to a detached iframe (host change / rejoin after leave).
@@ -1104,17 +1126,6 @@ async function init() {
       try { await navigator.clipboard.writeText(`${SITE_ORIGIN}/listen?room=${room.code}`); e.target.textContent = "Copied"; }
       catch { setStatus("Copy the room code instead: " + room.code); }
     });
-    root.querySelector("[data-qr]")?.addEventListener("click", async (e) => {
-      const panel = root.querySelector("[data-qr-panel]");
-      if (!panel.hidden) { panel.hidden = true; e.target.textContent = LISTENING.qr.label; e.target.setAttribute("aria-expanded", "false"); return; }
-      try {
-        if (!window.qrcode) await new Promise((resolve, reject) => { const sc = document.createElement("script"); sc.src = "scripts/vendor/qrcode.min.js"; sc.onload = resolve; sc.onerror = reject; document.head.append(sc); });
-        const qr = window.qrcode(0, "M"); qr.addData(`${SITE_ORIGIN}/listen?room=${room.code}`); qr.make();
-        panel.innerHTML = `${qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true })}<p>${esc(LISTENING.qr.hint)} · ${esc(room.code)}</p>`;
-        panel.hidden = false; e.target.textContent = LISTENING.qr.hideLabel; e.target.setAttribute("aria-expanded", "true");
-      } catch { setStatus(LISTENING.qr.failedText); }
-    });
-    root.querySelector("[data-leave]")?.addEventListener("click", () => void leave());
     root.querySelector("[data-lyrics-toggle]")?.addEventListener("click", () => {
       lyricsOpen = !lyricsOpen;
       lyricsScrollPauseUntil = 0;
@@ -1211,7 +1222,7 @@ async function init() {
     const base = !local.matchesRoom
       ? (local.playing ? LISTENING.localPlayingLabel : LISTENING.localPausedLabel)
       : (room.is_playing ? LISTENING.playingLabel : LISTENING.pausedLabel);
-    return `${base} · ${providerLabel}`;
+    return base;
   }
   // Cheap in-place label refresh (player events + clock tick):
   // rebuilding the controls DOM for a label flip would drop seek
@@ -2311,7 +2322,12 @@ async function init() {
     await leave("Room ended.");
   }
 
+  let leavingRoom = false;
   async function leave(message) {
+    if (leavingRoom) return;
+    leavingRoom = true;
+    const leavingCode = room?.code ?? null;
+    const oldChannel = channel; channel = null;
     lyricsSeq++;
     lyricsAbort?.abort();
     lyricsState = { key: "", status: "idle", lines: [], plain: [],
@@ -2321,21 +2337,25 @@ async function init() {
     clearSavedRoomCode();
     destroyYouTubePlayer();
     clearInterval(driftTimer); clearInterval(clockTimer); clearInterval(memberTimer);
-    if (room && !message) {
-      // Leaving removes presence; if the host leaves, the next present
-      // member claims host via transfer_listening_host.
-      await withTimeout(supabase.from(TABLES.listeningMembers).delete()
-        .eq("room_code", room.code).eq("user_id", user.id));
-    }
     subscribeSeq++;
-    if (channel) await withTimeout(supabase.removeChannel(channel));
-    channel = null; room = null; queue = []; queueVotes = []; messages = []; playedHistory = []; skipVotes = []; members = []; searchResults = [];
+    room = null; queue = []; queueVotes = []; messages = []; playedHistory = []; skipVotes = []; members = []; searchResults = [];
     controlsSignature = null; nowMetaSignature = null;
     clearTimeout(searchTimer); searchSeq++; searchAbort?.abort(); lastSearchKey = null; inFlightSearchKey = null;
     try { history.replaceState(null, "", "listen"); } catch { /* URL cleanup only */ }
+    // Exit to the lobby at once: awaiting presence/channel cleanup
+    // first made Leave look dead for seconds on a slow network.
     renderLobby(message ?? "");
-    await refreshMyRoom();
-    if (!room) renderLobby(message ?? "");
+    try {
+      if (leavingCode && !message) {
+        // Leaving removes presence; if the host leaves, the next
+        // present member claims host via transfer_listening_host.
+        await withTimeout(supabase.from(TABLES.listeningMembers).delete()
+          .eq("room_code", leavingCode).eq("user_id", user.id));
+      }
+      if (oldChannel) await withTimeout(supabase.removeChannel(oldChannel));
+      await refreshMyRoom();
+      if (!room) renderLobby(message ?? "");
+    } finally { leavingRoom = false; }
   }
 
   // Internal navigation/refresh must not leave the room: pagehide
