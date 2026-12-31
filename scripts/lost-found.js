@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 import { TABLES, BUCKETS, CHANNELS, SITE_SETTING_KEYS, LIMITS, RPCS, LOST_FOUND } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261231-fix996";
+import { fetchAllRows, skeletonStack } from "./helpers.js";
 
 const form = document.querySelector("#lostFoundForm");
 const status = document.querySelector("#lfFormStatus");
@@ -73,7 +73,7 @@ async function loadWatches() {
 }
 
 async function loadListings() {
-  listings.innerHTML = '<div class=\"skeleton-grid\" aria-hidden=\"true\"><div class=\"skeleton-card\" aria-hidden=\"true\"><span class=\"skeleton-bar skeleton-photo\"></span><span class=\"skeleton-bar skeleton-line\"></span><span class=\"skeleton-bar skeleton-line skeleton-line-short\"></span></div><div class=\"skeleton-card\" aria-hidden=\"true\"><span class=\"skeleton-bar skeleton-photo\"></span><span class=\"skeleton-bar skeleton-line\"></span><span class=\"skeleton-bar skeleton-line skeleton-line-short\"></span></div><div class=\"skeleton-card\" aria-hidden=\"true\"><span class=\"skeleton-bar skeleton-photo\"></span><span class=\"skeleton-bar skeleton-line\"></span><span class=\"skeleton-bar skeleton-line skeleton-line-short\"></span></div><div class=\"skeleton-card\" aria-hidden=\"true\"><span class=\"skeleton-bar skeleton-photo\"></span><span class=\"skeleton-bar skeleton-line\"></span><span class=\"skeleton-bar skeleton-line skeleton-line-short\"></span></div><div class=\"skeleton-card\" aria-hidden=\"true\"><span class=\"skeleton-bar skeleton-photo\"></span><span class=\"skeleton-bar skeleton-line\"></span><span class=\"skeleton-bar skeleton-line skeleton-line-short\"></span></div><div class=\"skeleton-card\" aria-hidden=\"true\"><span class=\"skeleton-bar skeleton-photo\"></span><span class=\"skeleton-bar skeleton-line\"></span><span class=\"skeleton-bar skeleton-line skeleton-line-short\"></span></div></div>';
+  listings.innerHTML = skeletonStack(6, "photo");
   const { data, error } = await fetchAllRows((from, to) => supabase.from(TABLES.lostFoundItems).select("id,item_type,title,description,contact,photo_url,created_at").eq("status", "approved").order("created_at", { ascending: false }).range(from, to));
   if (error) {
     listings.innerHTML = "<p class=\"lf-empty\">Listings are temporarily unavailable. Please try again later.</p>";
