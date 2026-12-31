@@ -218,7 +218,6 @@ export const STORAGE_KEYS = {
   campusSessionId: "lnmiit-campus-session-id",
   profileCache: "dayboard-user-profile-v1",
   pendingBatchBranch: "dayboard-pending-batch-branch-v1",
-  batchPromptDismissed: "dayboard-batch-prompt-dismissed-v1",
 };
 // Wallpaper presets: Admin sets the site default; each person may
 // override it in Profile (null = site default). Visuals in tokens.css.
