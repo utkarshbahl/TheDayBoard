@@ -489,3 +489,45 @@ html[data-depth="off"] {
     display: block;
   }
 }
+
+/* Admin customisation (legacy tokens.css data-* rules, Cobalt-mapped).
+   Values come from site_customisation in the same DB live reads. */
+html[data-accent="blue"] { --cobalt-cta: #007aff; }
+html[data-accent="sky"] { --cobalt-cta: color-mix(in srgb, #bfe6f7 55%, #007aff); }
+html[data-accent="mono"] { --cobalt-cta: var(--cobalt-text); --cobalt-cta-ink: var(--cobalt-bg); }
+html[data-glass="clear"] {
+  --glass-fill: color-mix(in srgb, var(--cobalt-card) 58%, transparent);
+  --nav-glass-fill: color-mix(in srgb, var(--cobalt-card) 62%, transparent);
+  --glass-blur: blur(24px) saturate(1.35);
+}
+html[data-glass="solid"] {
+  --glass-fill: color-mix(in srgb, var(--cobalt-card) 97%, transparent);
+  --nav-glass-fill: color-mix(in srgb, var(--cobalt-card) 97%, transparent);
+  --glass-blur: blur(10px) saturate(1.15);
+}
+html[data-blur="light"] { --glass-blur: blur(8px) saturate(1.15); }
+html[data-blur="heavy"] { --glass-blur: blur(32px) saturate(1.4); }
+html[data-borders="soft"] { --hairline: color-mix(in srgb, var(--cobalt-text) 18%, transparent); }
+html[data-borders="strong"] { --hairline: color-mix(in srgb, var(--cobalt-text) 42%, transparent); }
+html[data-contrast="soft"] { --cobalt-muted: color-mix(in srgb, var(--cobalt-text) 50%, var(--cobalt-bg)); }
+html[data-contrast="high"] { --cobalt-muted: color-mix(in srgb, var(--cobalt-text) 86%, var(--cobalt-bg)); }
+html[data-glow="off"] { --depth-shadow-nav: var(--depth-highlight); }
+html[data-glow="strong"] {
+  --depth-shadow: var(--depth-highlight), 0 0 14px color-mix(in srgb, var(--cobalt-text) 18%, transparent), 0 0 44px color-mix(in srgb, var(--cobalt-text) 22%, transparent);
+  --depth-shadow-nav: var(--depth-highlight), 0 0 14px color-mix(in srgb, var(--cobalt-text) 18%, transparent), 0 0 44px color-mix(in srgb, var(--cobalt-text) 22%, transparent);
+}
+html[data-wallpaperdim="soft"] { --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 38%, transparent); }
+html[data-wallpaperdim="strong"] { --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 66%, transparent); }
+html[data-corners="less"] { --radius: 16px; }
+html[data-corners="round"] { --radius: 36px; }
+html[data-buttons="rounded"] { --radius: 18px; }
+html[data-corners="less"][data-buttons] { --radius: 16px; }
+html[data-corners="round"][data-buttons] { --radius: 36px; }
+html[data-width="narrow"] { --container: 980px; }
+html[data-width="wide"] { --container: 1360px; }
+html[data-spacing="compact"] { --spacing: 0.1875rem; }
+html[data-spacing="comfy"] { --spacing: 0.3125rem; }
+html[data-text="compact"] { font-size: 14.5px; }
+html[data-text="large"] { font-size: 17px; }
+html[data-navcase="normal"] .nav-link { text-transform: none; }
+html[data-docklabels="hide"] .dock-label { display: none; }

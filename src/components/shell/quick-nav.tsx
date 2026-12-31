@@ -46,7 +46,7 @@ export function QuickNav() {
                 )}
               >
                 <Icon aria-hidden className="size-5" strokeWidth={1.7} />
-                <span className="hidden max-w-full truncate text-[9px] leading-none max-[900px]:block">
+                <span className="dock-label hidden max-w-full truncate text-[9px] leading-none max-[900px]:block">
                   {item.label}
                 </span>
               </Link>

@@ -6,9 +6,7 @@ import { JamHandyBar } from "@/components/shell/jam-handy-bar";
 import { QuickNav } from "@/components/shell/quick-nav";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { TopBar } from "@/components/shell/top-bar";
-import { fetchSiteSetting } from "@/lib/data/settings";
-
-const WALLPAPER_THEMES = ["doodle", "plain", "sky", "sage", "blush"] as const;
+import { loadSiteCustomisation } from "@/lib/data/customisation";
 
 /**
  * App shell: glass top bar, page content, footer pinned to the bottom
@@ -21,30 +19,12 @@ const WALLPAPER_THEMES = ["doodle", "plain", "sky", "sage", "blush"] as const;
  * composers that pin above it.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
-  // Site wallpaper: Admin-set single source (site_wallpaper_theme),
-  // applied to everyone on every page. Cached for the no-flash
-  // bootstrap; no personal wallpaper picker.
+  // Admin site customisation (wallpaper + all groups) from the same
+  // DB live reads; cached values painted pre-hydration by bootstrap.
   React.useEffect(() => {
-    let cancelled = false;
-    fetchSiteSetting("site_wallpaper_theme")
-      .then((value) => {
-        if (cancelled) return;
-        const theme = WALLPAPER_THEMES.includes(value as (typeof WALLPAPER_THEMES)[number])
-          ? (value as string)
-          : "doodle";
-        document.documentElement.dataset.wallpaper = theme;
-        try {
-          localStorage.setItem("thedayboard-wallpaper-theme", theme);
-        } catch {
-          // Cache is best-effort only.
-        }
-      })
-      .catch(() => {
-        // Keep the cached/default doodle wallpaper.
-      });
-    return () => {
-      cancelled = true;
-    };
+    loadSiteCustomisation().catch(() => {
+      // Keep cached/default customisation.
+    });
   }, []);
 
   React.useEffect(() => {
