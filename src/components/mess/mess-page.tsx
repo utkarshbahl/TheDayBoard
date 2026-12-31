@@ -6,7 +6,7 @@
 // overriding legacy stacked), with timings and Now/Up-next badges,
 // share today's menu excluding staples, full weekly menu behind a
 // toggle — desktop table, mobile day cards, exactly like legacy.
-import { ChevronDown, Share2 } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Fragment, useState } from "react";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
 import { Badge } from "@/components/ui/badge";
@@ -78,7 +78,7 @@ export function MessPage() {
     return (
       <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
         <header>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Mess menu</h1>
+          <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Mess menu</h1>
           <p className="mt-1 text-[15px] font-medium text-cobalt-muted">Weekly dining menu.</p>
         </header>
         <Card className="glass">
@@ -106,7 +106,7 @@ export function MessPage() {
   return (
     <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
       <header>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Mess menu</h1>
+        <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Mess menu</h1>
         <p className="mt-1 text-[15px] font-medium text-cobalt-muted">Weekly dining menu.</p>
         <p className="mt-2 text-sm font-medium text-cobalt-muted">
           Items marked <strong>(L)</strong> are limited. The menu is subject to change by the mess
@@ -145,7 +145,7 @@ export function MessPage() {
       </Card>
 
       <section aria-labelledby="todayMenuTitle" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
               Today&apos;s menu
@@ -161,6 +161,8 @@ export function MessPage() {
           {shareEnabled.data !== false ? (
             <Button
               type="button"
+              variant="ghost"
+              className="h-auto min-h-11 px-0 py-2 text-[13px] font-extrabold text-cobalt-cta shadow-none hover:bg-transparent"
               onClick={() =>
                 void share.share(
                   `Mess menu — ${todayName}`,
@@ -175,7 +177,6 @@ export function MessPage() {
                 )
               }
             >
-              <Share2 aria-hidden />
               {share.label}
             </Button>
           ) : null}

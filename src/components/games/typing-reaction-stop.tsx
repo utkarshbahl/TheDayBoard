@@ -230,7 +230,7 @@ export function TypingGame({ startNonce, overlayOpen, onRecord, onEnd }: GamePro
               const state =
                 index < typed.length
                   ? typed[index] === char
-                    ? "text-green-600 dark:text-green-400"
+                    ? "text-cobalt-success "
                     : char === " "
                       ? "bg-danger-bg"
                       : "text-cobalt-error underline"
@@ -411,9 +411,9 @@ export function ReactionGame({ startNonce, overlayOpen, onRecord, onEnd }: GameP
         onClick={tap}
         className={cn(
           "grid min-h-[280px] w-full place-items-center gap-2 rounded-[var(--radius-inner)] border p-6 text-center shadow-depth-inner backdrop-blur-[16px] transition-colors duration-150 sm:min-h-[320px]",
-          phase === "waiting" && "border-red-500/50 bg-red-500/15 dark:border-red-400/50 dark:bg-red-400/15",
+          phase === "waiting" && "border-cobalt-error/50 bg-cobalt-error/15 ",
           phase === "ready" &&
-            "border-green-500/60 bg-green-500/20 dark:border-green-400/60 dark:bg-green-400/20",
+            "border-cobalt-success/60 bg-cobalt-success/20 ",
           phase === "foul" && "border-danger-border bg-danger-bg",
           (phase === "idle" || phase === "result") && "border-border bg-[var(--glass-fill)]",
         )}
@@ -423,8 +423,8 @@ export function ReactionGame({ startNonce, overlayOpen, onRecord, onEnd }: GameP
             className={cn(
               "block text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl",
               phase === "foul" && "text-cobalt-error",
-              phase === "ready" && "text-green-700 dark:text-green-300",
-              phase === "waiting" && "text-red-700 dark:text-red-300",
+              phase === "ready" && "text-cobalt-success ",
+              phase === "waiting" && "text-cobalt-error ",
             )}
           >
             {padTitle}
@@ -703,8 +703,8 @@ export function StopGame({ startNonce, overlayOpen, identityLabel, onRecord, onE
             onClick={action}
             className={cn(
               "grid min-h-[220px] w-full place-items-center rounded-[var(--radius-inner)] border border-border bg-cobalt-inner p-6 text-center shadow-depth-inner transition-colors duration-150 sm:min-h-[260px]",
-              phase === "running" && "border-red-500/50 bg-red-500/15 dark:bg-red-400/15",
-              phase === "result" && "border-green-500/50 bg-green-500/15 dark:bg-green-400/15",
+              phase === "running" && "border-cobalt-error/50 bg-cobalt-error/15 ",
+              phase === "result" && "border-cobalt-success/50 bg-cobalt-success/15 ",
             )}
           >
             <span>

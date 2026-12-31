@@ -234,11 +234,11 @@ export function QrCode({ value, label }: { value: string; label: string }) {
       viewBox={`0 0 ${total} ${total}`}
       role="img"
       aria-label={label}
-      className="h-auto w-full max-w-[260px] rounded-[var(--radius)] bg-white p-0"
+      className="h-auto w-full max-w-[260px] rounded-[var(--radius)] bg-[var(--qr-bg)] p-0"
       shapeRendering="crispEdges"
     >
-      <rect width={total} height={total} fill="#ffffff" />
-      <path d={path} fill="#111111" />
+      <rect width={total} height={total} fill="var(--qr-bg)" />
+      <path d={path} fill="var(--qr-fg)" />
     </svg>
   );
 }

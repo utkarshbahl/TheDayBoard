@@ -11,6 +11,7 @@ import {
   type CurriculumCourse,
   DEFAULT_CURRICULUM,
 } from "./curriculum-defaults";
+import { SITE_SETTING_KEYS, STORAGE_KEYS } from "./central-keys";
 import { fetchSiteSetting } from "./settings";
 
 export type { Curriculum, CurriculumCourse };
@@ -18,13 +19,13 @@ export { CURRICULUM_ORDER, DEFAULT_CURRICULUM };
 
 // Legacy scripts/config.js subsets (kept here so this group does not
 // edit the shared settings module).
-export const ACADEMICS_SETTING_KEYS = { curriculumData: "curriculum_data" } as const;
+export const ACADEMICS_SETTING_KEYS = { curriculumData: SITE_SETTING_KEYS.curriculumData } as const;
 export const ACADEMICS_STORAGE_KEYS = {
-  branch: "curriculum-branch",
-  semester: "curriculum-semester",
-  view: "academic-help-view",
-  cgpaGrades: "thedayboard-cgpa-grades-v1",
-  gradeCutoffsCache: "thedayboard-grade-cutoffs-v1",
+  branch: STORAGE_KEYS.curriculumBranch,
+  semester: STORAGE_KEYS.curriculumSemester,
+  view: STORAGE_KEYS.academicHelpView,
+  cgpaGrades: STORAGE_KEYS.cgpaGrades,
+  gradeCutoffsCache: STORAGE_KEYS.gradeCutoffsCache,
 } as const;
 
 /** Legacy: saved "ME" migrates to "MME"; unknown branch -> CSE. */

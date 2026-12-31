@@ -35,6 +35,9 @@
   --danger-border: color-mix(in srgb, var(--cobalt-error) 55%, transparent);
   --alert-bg: color-mix(in srgb, var(--cobalt-alert) 14%, var(--cobalt-card));
   --scrim: color-mix(in srgb, var(--cobalt-bg) 62%, transparent);
+  /* QR must stay high-contrast black-on-white in both themes. */
+  --qr-bg: #ffffff;
+  --qr-fg: #111111;
 
   /* Glass: card fill made translucent so the blur reads. */
   --glass-fill: var(--cobalt-card);
@@ -480,7 +483,10 @@ html[data-depth="off"] {
     -webkit-backdrop-filter: blur(14px) saturate(1.2);
   }
 
-  /* Top-bar nav link: tight underline that grows on hover / active. */
+  /* Top-bar nav link: tight underline that grows on hover / active.
+     Inset matches the link's horizontal padding (14px, 9px <=1200px)
+     so the line spans the text exactly, never past it; 2px thick,
+     tucked just under the text (Utkarsh 2026-12-31: too thick/long). */
   .nav-link {
     position: relative;
     white-space: nowrap;
@@ -488,15 +494,21 @@ html[data-depth="off"] {
   .nav-link::after {
     content: "";
     position: absolute;
-    left: 9px;
-    right: 9px;
-    bottom: 9px;
-    height: 3px;
+    left: 14px;
+    right: 14px;
+    bottom: 2px;
+    height: 2px;
     border-radius: 999px;
     background: var(--cobalt-cta);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (max-width: 1200px) {
+    .nav-link::after {
+      left: 9px;
+      right: 9px;
+    }
   }
   .nav-link:hover::after,
   .nav-link:focus-visible::after,

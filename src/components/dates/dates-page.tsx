@@ -257,7 +257,7 @@ export function DatesPage() {
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
           Holidays &amp; academic dates
         </p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">Plan your year</h1>
+        <h1 className="mt-1 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Plan your year</h1>
         <p className="mt-1 max-w-[60ch] text-[15px] leading-relaxed font-medium text-cobalt-muted">
           Holidays, institute breaks and academic dates across the year. Each colored day marks a holiday or
           other institute date. If dates overlap, only the highest priority one is shown: vacation, then

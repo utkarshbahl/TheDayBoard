@@ -6,6 +6,7 @@
 // the personal streak / personal-bests RPCs, exactly as legacy does.
 // No tournaments, challenges, rematch, ratings or public counts.
 import { z } from "zod";
+import { STORAGE_KEYS } from "@/lib/data/central-keys";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export const GAME_IDS = [
@@ -164,13 +165,13 @@ export const MEMORY_SYMBOLS = ["⭐", "❤️", "🔷", "🟢", "🔺", "🟪", 
 
 // Legacy STORAGE_KEYS for games — identical so bests survive migration.
 export const GAME_BEST_KEYS = {
-  typing: "thedayboard-games-typing-best-v1",
-  word: "thedayboard-games-word-best-v1",
-  trivia: "thedayboard-games-trivia-best-v1",
-  memory: "thedayboard-games-memory-best-v1",
-  merge: "thedayboard-games-merge-best-v1",
-  snake: "thedayboard-games-snake-best-v1",
-  mines: "thedayboard-games-mines-best-v1",
+  typing: STORAGE_KEYS.gamesTypingBest,
+  word: STORAGE_KEYS.gamesWordBest,
+  trivia: STORAGE_KEYS.gamesTriviaBest,
+  memory: STORAGE_KEYS.gamesMemoryBest,
+  merge: STORAGE_KEYS.gamesMergeBest,
+  snake: STORAGE_KEYS.gamesSnakeBest,
+  mines: STORAGE_KEYS.gamesMinesBest,
 } as const;
 export type GameBestId = keyof typeof GAME_BEST_KEYS;
 

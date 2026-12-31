@@ -10,6 +10,7 @@
 // (postgres_changes), exactly as legacy; sync is automatic, there
 // is no Sync button.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { STORAGE_KEYS } from "@/lib/data/central-keys";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export const JAM_TABLES = {
@@ -52,9 +53,9 @@ export const JAM_SETTING_KEYS = {
 // Legacy session/local storage keys, kept identical so a room saved
 // by the legacy tab auto-rejoins here (and vice versa).
 export const JAM_STORAGE_KEYS = {
-  room: "thedayboard-jam-room-v1",
-  roomState: "thedayboard-jam-room-state-v1",
-  multiSpeaker: "thedayboard-jam-multi-speaker-v1",
+  room: STORAGE_KEYS.jamRoom,
+  roomState: STORAGE_KEYS.jamRoomState,
+  multiSpeaker: STORAGE_KEYS.jamMultiSpeaker,
 } as const;
 
 export const JAM_EXTERNAL = {

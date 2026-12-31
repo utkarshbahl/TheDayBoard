@@ -115,7 +115,7 @@ export function PlacementsPage() {
     <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
       <header>
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Batch 2027</p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">Placements</h1>
+        <h1 className="mt-1 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Placements</h1>
         <p className="mt-1 text-[15px] font-medium text-cobalt-muted">
           Live placement updates, companies, roles and compensation details.
         </p>

@@ -13,7 +13,7 @@ export function SectionScaffold({ path }: { path: string }) {
   return (
     <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
       <header>
-        <h1 className="flex items-center gap-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
+        <h1 className="flex items-center gap-3 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">
           {Icon ? <Icon className="size-8 text-cobalt-cta" aria-hidden /> : null}
           {title}
         </h1>

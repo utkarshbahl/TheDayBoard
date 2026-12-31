@@ -22,7 +22,7 @@ export function ClubsPage() {
   return (
     <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
       <header>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Find your people.</h1>
+        <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Find your people.</h1>
         <p className="mt-1 max-w-2xl text-[15px] font-medium text-cobalt-muted">
           From late-night builds to centre-stage performances, there is a campus club waiting for your
           curiosity.

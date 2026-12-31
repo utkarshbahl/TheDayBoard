@@ -294,13 +294,13 @@ export function LaundryPage() {
               <div
                 className={cn(
                   "relative h-full rounded-full transition-[width] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
-                  mine.state === "ready" ? "bg-cobalt-success" : "bg-[#bfe6f7]",
+                  mine.state === "ready" ? "bg-cobalt-success" : "bg-cobalt-badge",
                 )}
                 style={{ width: `${progress}%` }}
               >
                 <span
                   aria-hidden
-                  className="absolute top-1/2 right-0 size-2 translate-x-1/2 -translate-y-1/2 rounded-full bg-[#bfe6f7] shadow-depth-control"
+                  className="absolute top-1/2 right-0 size-2 translate-x-1/2 -translate-y-1/2 rounded-full bg-cobalt-badge shadow-depth-control"
                 />
               </div>
             </div>

@@ -87,7 +87,7 @@ export function BusPage() {
     return (
       <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
         <header>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Bus timetable</h1>
+          <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Bus timetable</h1>
         </header>
         <Card className="glass">
           <CardContent className="p-6">
@@ -118,7 +118,7 @@ export function BusPage() {
   return (
     <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
       <header>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Bus timetable</h1>
+        <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Bus timetable</h1>
         {/* Bus data is the one place the campus name belongs. */}
         <p className="mt-1 text-[15px] font-medium text-cobalt-muted">
           Routes between {CAMPUS_STOP}, Raja Park and Ajmeri Gate.

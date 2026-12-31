@@ -336,9 +336,9 @@ export function SnakeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
     const n = GAMES_CONFIG.snakeCells;
     const cell = canvas.width / n;
     const styles = getComputedStyle(document.documentElement);
-    const token = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
+    const token = (name: string) => styles.getPropertyValue(name).trim() || styles.getPropertyValue("--cobalt-text").trim();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = token("--hairline", "rgba(128,128,128,0.3)");
+    ctx.strokeStyle = token("--hairline");
     ctx.lineWidth = 1;
     for (let i = 1; i < n; i++) {
       ctx.beginPath();
@@ -352,14 +352,14 @@ export function SnakeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
     }
     const { body: currentBody, food: currentFood } = stateRef.current;
     if (currentFood[0] >= 0) {
-      ctx.fillStyle = token("--cobalt-error", "#e5484d");
+      ctx.fillStyle = token("--cobalt-error");
       ctx.beginPath();
       ctx.arc((currentFood[0] + 0.5) * cell, (currentFood[1] + 0.5) * cell, cell * 0.36, 0, Math.PI * 2);
       ctx.fill();
     }
     currentBody.forEach(([x, y], i) => {
       ctx.globalAlpha = i === 0 ? 1 : 0.62;
-      ctx.fillStyle = token("--cobalt-cta", "#004ac6");
+      ctx.fillStyle = token("--cobalt-cta");
       ctx.beginPath();
       ctx.roundRect(x * cell + 2, y * cell + 2, cell - 4, cell - 4, cell * 0.3);
       ctx.fill();
@@ -523,7 +523,7 @@ function neighbours(index: number): number[] {
 const COUNT_COLORS = [
   "",
   "text-cobalt-cta",
-  "text-green-600 dark:text-green-400",
+  "text-cobalt-success ",
   "text-cobalt-error",
   "text-cobalt-text",
   "text-cobalt-alert",

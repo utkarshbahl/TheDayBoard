@@ -222,13 +222,13 @@ export function StaffPage() {
   }
 
   return (
-    <section className="wrap flex flex-col py-6 sm:py-8">
-      <Card className="glass mx-auto w-full max-w-[520px]" aria-busy={panel === "checking"}>
-        <CardContent className="flex flex-col gap-5 p-6 sm:p-8">
+    <section className="wrap grid min-h-[calc(100dvh-110px)] place-items-center pt-11 pb-[72px] max-[700px]:min-h-[calc(100dvh-88px)] max-[700px]:py-[26px]">
+      <Card className="glass mx-auto w-full max-w-[490px]" aria-busy={panel === "checking"}>
+        <CardContent className="flex flex-col gap-5 p-[38px] max-[700px]:px-[22px] max-[700px]:py-7">
           {panel === "checking" ? (
             <>
               <Kicker />
-              <h1 className="text-[28px] leading-tight font-extrabold tracking-tight">Sign in</h1>
+              <h1 className="mt-1.5 mb-2.5 text-[clamp(34px,5.5vw,48px)] leading-[1.03] font-extrabold tracking-[-0.045em]">Sign in</h1>
               <p className="text-[15px] font-medium text-cobalt-muted" aria-live="polite">
                 Checking your session…
               </p>
@@ -237,8 +237,8 @@ export function StaffPage() {
             <>
               <Kicker />
               <div>
-                <h1 className="text-[28px] leading-tight font-extrabold tracking-tight">Sign in</h1>
-                <p className="mt-1.5 text-[15px] font-medium text-cobalt-muted">
+                <h1 className="mt-1.5 mb-2.5 text-[clamp(34px,5.5vw,48px)] leading-[1.03] font-extrabold tracking-[-0.045em]">Sign in</h1>
+                <p className="mb-6 text-sm leading-[1.55] font-medium text-cobalt-muted">
                   Use the laundry staff email and password.
                 </p>
               </div>
@@ -277,15 +277,15 @@ export function StaffPage() {
             <>
               <div className="flex items-center justify-between gap-3">
                 <Kicker />
-                <Button type="button" variant="secondary" size="sm" onClick={() => void onSignOut()}>
+                <Button type="button" variant="ghost" size="sm" className="h-auto px-0 text-xs font-semibold text-cobalt-muted underline shadow-none hover:bg-transparent" onClick={() => void onSignOut()}>
                   Sign out
                 </Button>
               </div>
               <div>
-                <h1 className="text-[28px] leading-tight font-extrabold tracking-tight">
+                <h1 className="mt-1.5 mb-2.5 text-[clamp(34px,5.5vw,48px)] leading-[1.03] font-extrabold tracking-[-0.045em]">
                   What token is ready?
                 </h1>
-                <p className="mt-1.5 text-[15px] font-medium text-cobalt-muted">
+                <p className="mb-6 text-sm leading-[1.55] font-medium text-cobalt-muted">
                   Enter the latest number, then press update.
                 </p>
               </div>
@@ -305,7 +305,7 @@ export function StaffPage() {
                       tokenDirty.current = true;
                       setToken(event.target.value);
                     }}
-                    className="h-16 text-center text-4xl font-extrabold tabular-nums max-[700px]:text-4xl"
+                    className="h-auto border-2 px-4 py-3 text-left text-[72px] leading-none font-bold tracking-[-5px] tabular-nums max-[700px]:text-[58px]"
                   />
                 </div>
                 <Button type="submit" size="lg" className="w-full" disabled={updating}>

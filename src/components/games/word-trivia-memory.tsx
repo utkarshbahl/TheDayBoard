@@ -176,7 +176,7 @@ export function WordGame({ startNonce, onRecord, onEnd }: GameProps) {
                     "grid aspect-square place-items-center rounded-[var(--radius-inner)] border border-border bg-cobalt-inner text-2xl font-extrabold uppercase shadow-depth-inner sm:text-3xl",
                     guess && "games-flip",
                     states[col] === "right" &&
-                      "border-green-500/60 bg-green-500/25 text-green-800 dark:border-green-400/60 dark:bg-green-400/25 dark:text-green-200",
+                      "border-cobalt-success/60 bg-cobalt-success/25 text-cobalt-success ",
                     states[col] === "near" && "border-cobalt-cta bg-cobalt-badge text-cobalt-badge-ink",
                     states[col] === "out" && "text-cobalt-muted opacity-60",
                   )}
@@ -357,7 +357,7 @@ export function TriviaGame({ startNonce, onRecord, onEnd }: GameProps) {
                     "h-auto min-h-12 justify-start px-5 py-3 text-left text-[15px] whitespace-normal disabled:opacity-100",
                     revealed &&
                       isAnswer &&
-                      "border-green-500/60 bg-green-500/25 text-green-800 dark:border-green-400/60 dark:bg-green-400/25 dark:text-green-200",
+                      "border-cobalt-success/60 bg-cobalt-success/25 text-cobalt-success ",
                     revealed &&
                       isPicked &&
                       !isAnswer &&
@@ -513,7 +513,7 @@ export function MemoryGame({ startNonce, onRecord, onEnd }: GameProps) {
               !card.open && !card.matched && "font-extrabold text-cobalt-muted",
               card.open && !card.matched && "scale-[1.04] border-cobalt-cta",
               card.matched &&
-                "games-pop border-green-500/60 bg-green-500/20 dark:border-green-400/60 dark:bg-green-400/20",
+                "games-pop border-cobalt-success/60 bg-cobalt-success/20 ",
             )}
           >
             {card.open || card.matched ? card.symbol : "?"}

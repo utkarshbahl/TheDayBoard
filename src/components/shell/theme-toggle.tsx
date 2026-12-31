@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { STORAGE_KEYS } from "@/lib/data/central-keys";
 
 import { usePrefs } from "@/lib/store/prefs";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     const sync = () => {
       let enabled = root.dataset.themeEnabled !== "false";
       try {
-        if (localStorage.getItem("dayboard-theme-enabled") === "false") enabled = false;
+        if (localStorage.getItem(STORAGE_KEYS.themeEnabled) === "false") enabled = false;
       } catch {
         /* dataset value stands */
       }

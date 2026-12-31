@@ -191,7 +191,7 @@ export interface OverlayState {
   burst: boolean;
 }
 
-const BURST_COLORS = ["var(--cobalt-cta)", "var(--cobalt-badge)", "#22c55e", "#ef4444", "#f59e0b"] as const;
+const BURST_COLORS = ["var(--cobalt-cta)", "var(--cobalt-badge)", "var(--cobalt-success)", "var(--cobalt-error)", "var(--cobalt-alert)"] as const;
 
 const BURST_PIECES = Array.from({ length: GAMES_CONFIG.overlayBurstPieces }, (_, i) => `burst-${i}`);
 

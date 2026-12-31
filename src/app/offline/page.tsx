@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Brand } from "@/components/shell/brand";
-import { Card } from "@/components/ui/card";
-
 export const metadata: Metadata = {
   title: "Offline access",
   description: "You are offline. TheDayBoard pages you visited remain available.",
@@ -19,34 +16,37 @@ const SAVED_PAGES = [
   { href: "/?offline=1", label: "Home" },
 ] as const;
 
+/* Exact legacy offline.html + styles/offline-prompt.css: plain
+   full-width page (no centred card), kicker with dot, page-title
+   clamp, 2-col glass link grid (1-col <=560px), muted note panel. */
 export default function OfflinePage() {
   return (
-    <main className="wrap grid min-h-dvh place-items-center py-10">
-      <Card className="w-full max-w-[560px] p-8 max-[700px]:p-6">
-        <Brand />
-        <p className="mt-8 text-xs font-extrabold tracking-[0.18em] text-cobalt-muted">
-          THE DAYBOARD · OFFLINE ACCESS
-        </p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Campus essentials, saved.</h1>
-        <p className="mt-3 text-sm leading-relaxed text-cobalt-muted">
-          These pages were saved on this device and can open without a connection.
-        </p>
-        <nav aria-label="Saved campus pages" className="mt-6 grid gap-2">
-          {SAVED_PAGES.map((page) => (
-            <Link
-              key={page.href}
-              href={page.href}
-              className="flex h-11 items-center rounded-full border border-border bg-cobalt-inner px-5 text-sm font-bold text-cobalt-text shadow-depth-inner outline-none transition-colors hover:bg-cobalt-inner-hover focus-visible:outline-2 focus-visible:outline-cobalt-cta"
-            >
-              {page.label}
-            </Link>
-          ))}
-        </nav>
-        <p className="mt-6 text-[13px] leading-relaxed text-cobalt-muted">
-          Menus, timetables and academic tools are saved on this device. Laundry status and the embedded
-          Google Map require an internet connection to refresh.
-        </p>
-      </Card>
+    <main className="wrap w-full max-w-none pt-14 pb-20">
+      <p className="flex items-center gap-2 text-[11.3px] font-extrabold tracking-[1.6px] text-cobalt-muted">
+        <span aria-hidden className="h-2 w-2 flex-none rounded-full bg-cobalt-cta" />
+        THE DAYBOARD · OFFLINE ACCESS
+      </p>
+      <h1 className="my-2.5 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">
+        Campus essentials, saved.
+      </h1>
+      <p className="leading-[1.6] text-cobalt-muted">
+        These pages were saved on this device and can open without a connection.
+      </p>
+      <nav aria-label="Saved campus pages" className="mt-6 grid grid-cols-2 gap-3 max-[560px]:grid-cols-1">
+        {SAVED_PAGES.map((page) => (
+          <Link
+            key={page.href}
+            href={page.href}
+            className="glass block p-[18px] font-extrabold text-cobalt-text no-underline transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-cobalt-cta focus-visible:-translate-y-0.5 focus-visible:border-cobalt-cta"
+          >
+            {page.label}
+          </Link>
+        ))}
+      </nav>
+      <p className="mt-6 rounded-[var(--radius)] bg-cobalt-inner p-3.5 text-[11.75px] leading-[1.6] text-cobalt-muted">
+        Menus, timetables and academic tools are saved on this device. Laundry status and the embedded
+        Google Map require an internet connection to refresh.
+      </p>
     </main>
   );
 }

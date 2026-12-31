@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 import { ProfileGate } from "@/components/auth/profile-gate";
 import { Providers } from "@/components/providers";
 import { SITE } from "@/lib/config/site";
+import { STORAGE_KEYS } from "@/lib/data/central-keys";
+import { PREFS_STORAGE_KEY, THEME_COLORS } from "@/lib/store/prefs";
 
 import "./globals.css";
 
@@ -55,8 +57,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FBF8FC" },
-    { media: "(prefers-color-scheme: dark)", color: "#131316" },
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dusk },
   ],
 };
 
@@ -67,7 +69,7 @@ export const viewport: Viewport = {
  * the legacy default dusk — never light-then-flip.
  * Keep in sync with src/lib/store/prefs.ts.
  */
-const NO_FLASH_SCRIPT = `(function(){try{var theme="dusk",depth="on",wallpaper="doodle";var raw=localStorage.getItem("thedayboard-prefs");if(raw){var s=(JSON.parse(raw)||{}).state||{};if(s.theme==="light"||s.theme==="dusk")theme=s.theme;else if(s.theme==="system")theme=window.matchMedia("(prefers-color-scheme: dark)").matches?"dusk":"light";if(s.depth===false)depth="off";}else{var legacy=localStorage.getItem("lnmiit-theme");if(legacy==="light"||legacy==="dusk")theme=legacy;}var cachedWallpaper=localStorage.getItem("thedayboard-site-wallpaper-v1");if(["doodle","plain","sky","sage","blush"].indexOf(cachedWallpaper)>=0)wallpaper=cachedWallpaper;var root=document.documentElement;try{if(localStorage.getItem("dayboard-theme-enabled")==="false"){root.dataset.themeEnabled="false";theme="light";}}catch(e3){}root.dataset.theme=theme;root.dataset.depth=depth;root.dataset.wallpaper=wallpaper;try{var cust=JSON.parse(localStorage.getItem("thedayboard-site-customisation-v1")||"null");if(cust){for(var k in cust){if(typeof cust[k]==="string")root.dataset[k]=cust[k];}if(cust.depth==="off"||cust.depth==="on")root.dataset.depth=cust.depth;}}catch(e2){}root.style.backgroundColor=theme==="dusk"?"#131316":"#FBF8FC";root.style.colorScheme=theme==="dusk"?"dark":"light";}catch(e){document.documentElement.dataset.theme="dusk";document.documentElement.dataset.depth="on";document.documentElement.dataset.wallpaper="doodle";}})();`;
+const NO_FLASH_SCRIPT = `(function(){try{var theme="dusk",depth="on",wallpaper="doodle";var raw=localStorage.getItem("${PREFS_STORAGE_KEY}");if(raw){var s=(JSON.parse(raw)||{}).state||{};if(s.theme==="light"||s.theme==="dusk")theme=s.theme;else if(s.theme==="system")theme=window.matchMedia("(prefers-color-scheme: dark)").matches?"dusk":"light";if(s.depth===false)depth="off";}else{var legacy=localStorage.getItem("${STORAGE_KEYS.theme}");if(legacy==="light"||legacy==="dusk")theme=legacy;}var cachedWallpaper=localStorage.getItem("${STORAGE_KEYS.wallpaper}");if(["doodle","plain","sky","sage","blush"].indexOf(cachedWallpaper)>=0)wallpaper=cachedWallpaper;var root=document.documentElement;try{if(localStorage.getItem("${STORAGE_KEYS.themeEnabled}")==="false"){root.dataset.themeEnabled="false";theme="light";}}catch(e3){}root.dataset.theme=theme;root.dataset.depth=depth;root.dataset.wallpaper=wallpaper;try{var cust=JSON.parse(localStorage.getItem("${STORAGE_KEYS.customisation}")||"null");if(cust){for(var k in cust){if(typeof cust[k]==="string")root.dataset[k]=cust[k];}if(cust.depth==="off"||cust.depth==="on")root.dataset.depth=cust.depth;}}catch(e2){}root.style.backgroundColor=theme==="dusk"?"${THEME_COLORS.dusk}":"${THEME_COLORS.light}";root.style.colorScheme=theme==="dusk"?"dark":"light";}catch(e){document.documentElement.dataset.theme="dusk";document.documentElement.dataset.depth="on";document.documentElement.dataset.wallpaper="doodle";}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

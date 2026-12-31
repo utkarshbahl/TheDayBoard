@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Brand } from "@/components/shell/brand";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { PUBLIC_SECTIONS } from "@/lib/config/site";
 
 export const metadata: Metadata = {
@@ -12,31 +9,31 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+/* Exact legacy 404.html + styles/offline-prompt.css: plain full-width
+   page (no centred card, no brand, no Go-home button), kicker with
+   dot, page-title clamp, 2-col glass link grid (1-col <=560px). */
 export default function NotFound() {
   return (
-    <main className="wrap grid min-h-dvh place-items-center py-10">
-      <Card className="w-full max-w-[560px] p-8 max-[700px]:p-6">
-        <Brand />
-        <p className="mt-8 text-xs font-extrabold tracking-[0.18em] text-cobalt-muted">THE DAYBOARD · 404</p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight">This page is not here.</h1>
-        <p className="mt-3 text-sm leading-relaxed text-cobalt-muted">
-          It may have moved or been removed. Head back home.
-        </p>
-        <Button asChild className="mt-6 w-full">
-          <Link href="/">Go home</Link>
-        </Button>
-        <nav aria-label="All pages" className="mt-6 flex flex-wrap gap-2">
-          {PUBLIC_SECTIONS.filter((s) => s.id !== "home").map((section) => (
-            <Link
-              key={section.id}
-              href={section.path}
-              className="rounded-full border border-border bg-cobalt-inner px-3.5 py-2 text-[13px] font-bold text-cobalt-text outline-none transition-colors hover:bg-cobalt-inner-hover focus-visible:outline-2 focus-visible:outline-cobalt-cta"
-            >
-              {section.homeCard?.title ?? section.title}
-            </Link>
-          ))}
-        </nav>
-      </Card>
+    <main className="wrap w-full max-w-none pt-14 pb-20">
+      <p className="flex items-center gap-2 text-[11.3px] font-extrabold tracking-[1.6px] text-cobalt-muted">
+        <span aria-hidden className="h-2 w-2 flex-none rounded-full bg-cobalt-cta" />
+        THE DAYBOARD · 404
+      </p>
+      <h1 className="my-2.5 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">
+        This page is not here.
+      </h1>
+      <p className="leading-[1.6] text-cobalt-muted">It may have moved or been removed. Head back home.</p>
+      <nav aria-label="All pages" className="mt-6 grid grid-cols-2 gap-3 max-[560px]:grid-cols-1">
+        {PUBLIC_SECTIONS.map((section) => (
+          <Link
+            key={section.id}
+            href={section.path}
+            className="glass block p-[18px] font-extrabold text-cobalt-text no-underline transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-cobalt-cta focus-visible:-translate-y-0.5 focus-visible:border-cobalt-cta"
+          >
+            {section.homeCard?.title ?? section.title}
+          </Link>
+        ))}
+      </nav>
     </main>
   );
 }

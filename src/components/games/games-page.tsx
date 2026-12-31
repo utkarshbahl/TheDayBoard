@@ -218,7 +218,7 @@ export function GamesPage() {
 
       <header>
         <p className="text-xs font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">Games Corner</p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">Games</h1>
+        <h1 className="mt-1 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Games</h1>
         <p className="mt-1 max-w-2xl text-[15px] font-medium text-cobalt-muted">
           Pick your game — nine ways to waste a perfectly good break.
         </p>
