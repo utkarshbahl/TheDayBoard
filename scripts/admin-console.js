@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix975";
-import { sendPushEvent } from "./push-notifications.js?v=20261231-fix975";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix975";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix976";
+import { sendPushEvent } from "./push-notifications.js?v=20261231-fix976";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix976";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261231-fix975";
+} from "./site-sections.js?v=20261231-fix976";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261231-fix975";
-import "./brand.js?v=20261231-fix975";
-import "./ui-polish.js?v=20261231-fix975";
-import "./traffic.js?v=20261231-fix975";
+} from "./profile-utils.js?v=20261231-fix976";
+import "./brand.js?v=20261231-fix976";
+import "./ui-polish.js?v=20261231-fix976";
+import "./traffic.js?v=20261231-fix976";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261231-fix975";
-import { fetchAllRows } from "./helpers.js?v=20261231-fix975";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261231-fix975";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261231-fix976";
+import { fetchAllRows } from "./helpers.js?v=20261231-fix976";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261231-fix976";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -381,7 +381,6 @@ function splitMixedAdminPanels() {
     if (summary) stats.append(summary);
     retitlePanel(jam, "JAM", "Jam rooms", "Every active room and everyone in it, live. Close a room to end it for all listeners.");
   }
-  // Messages: Controls / Calls & Stats / List.
   const visibility = byId("sectionVisibilityPanel");
   if (visibility) {
     const notices = makeSplitPanel(visibility, "noticesAdminPanel", "WEBSITE", "Page notices", "Short banner on individual pages. Leave blank to hide.");
@@ -3119,10 +3118,6 @@ function createSettingsPanel() {
         </div>
       </section>
 
-      <section class="settings-group">
-        <div class="settings-fields">
-        </div>
-      </section>
 
 
       <section class="settings-group">
@@ -3470,18 +3465,6 @@ async function saveSettings(event) {
   const expiryDate = expiryInput ? new Date(expiryInput) : null;
   if (expiryDate && Number.isNaN(expiryDate.getTime())) {
     message.textContent = "Enter a valid announcement expiry date.";
-    return;
-  }
-  const messageSettings = {
-  };
-  if (!Number.isInteger(messageSettings.retentionDays) || messageSettings.retentionDays < 1 || messageSettings.retentionDays > 3650
-    || !Number.isInteger(messageSettings.historyPageSize) || messageSettings.historyPageSize < 10
-    || !Number.isInteger(messageSettings.editWindowMinutes) || messageSettings.editWindowMinutes < 1 || messageSettings.editWindowMinutes > 1440
-    || !Number.isFinite(messageSettings.attachmentMaxBytes) || messageSettings.attachmentMaxBytes < 104858
-    || !Number.isInteger(messageSettings.attachmentCount) || messageSettings.attachmentCount < 1 || messageSettings.attachmentCount > 20
-    || !Number.isInteger(messageSettings.attachmentUrlTtl) || messageSettings.attachmentUrlTtl < 300 || messageSettings.attachmentUrlTtl > 604800
-    || !messageSettings.attachmentTypes.length || messageSettings.attachmentTypes.some((type) => !/^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/i.test(type))) {
-    message.textContent = "Check the messaging limits and enter valid MIME types before saving.";
     return;
   }
   const updates = [

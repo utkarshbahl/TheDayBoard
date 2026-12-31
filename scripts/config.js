@@ -80,12 +80,9 @@ export const RPCS = {
   adminWallpaperThemeStats: "admin_wallpaper_theme_stats",
   checkUsernameAvailable: "check_username_available",
   codingLeaderboardProfiles: "coding_leaderboard_profiles",
-  deleteDirectConversation: "delete_direct_conversation",
   ensureMyUsername: "ensure_my_username",
   getSiteTrafficAnalytics: "get_site_traffic_analytics",
-  listDirectConversations: "list_direct_conversations",
   logUserAccess: "log_user_access",
-  markDirectConversationRead: "mark_direct_conversation_read",
   transferListeningHost: "transfer_listening_host",
   createListeningRoom: "create_listening_room",
   recordJamLyricsUse: "record_jam_lyrics_use",
@@ -93,7 +90,6 @@ export const RPCS = {
   adminGamePersonalBestStats: "admin_game_personal_best_stats",
   myGameStreak: "my_game_streak",
   adminGameStreakStats: "admin_game_streak_stats",
-  startJamInChat: "start_jam_in_chat",
   recordJamChatJoin: "record_jam_chat_join",
   recordCodingCompare: "record_coding_compare",
   adminCodingCompareStats: "admin_coding_compare_stats",
@@ -106,7 +102,6 @@ export const BUCKETS = {
 };
 export const CHANNELS = {
   adminJam: "admin-jam",
-  callCaptionsLive: "call-captions-live",
   userPresenceLive: "user-presence-live",
   adminPresenceLive: "admin-presence-live",
   lostFoundWatchLive: "lost-found-watch-live",
@@ -315,7 +310,7 @@ export const APP_DOWNLOAD = {
 // Sitewide customisation (set in Admin -> Customisation; visuals live
 // in styles/tokens.css as html[data-*] token overrides).
 export const CUSTOMISATION_GROUPS = [
-  { id: "accent", section: "Colour & surface", label: "Accent", hint: "Links, active tabs and sender chat bubbles.", options: [
+  { id: "accent", section: "Colour & surface", label: "Accent", hint: "Links and active tabs.", options: [
     { id: "default", label: "Default" }, { id: "blue", label: "Blue" },
     { id: "sky", label: "Sky" }, { id: "mono", label: "Mono" } ] },
   { id: "glass", section: "Colour & surface", label: "Glass", hint: "How see-through every card and nav bar is.", options: [
@@ -1043,11 +1038,11 @@ export const RETENTION = {
   scheduleLabel: "Monthly on the 1st at 03:37 UTC",
   labels: {
     title: "Retention cleanup & lifetime totals",
-    blurb: "Old operational detail is cleaned monthly. Lifetime totals are kept forever in aggregate counters, so Admin totals never drop when detail rows are removed. User messages, accounts and profiles are never deleted by this cleanup.",
+    blurb: "Old operational detail is cleaned monthly. Lifetime totals are kept forever in aggregate counters, so Admin totals never drop when detail rows are removed. Accounts and profiles are never deleted by this cleanup.",
     enabled: "Automatic monthly cleanup",
     enabledDetail: "Runs on the 1st of every month. Manual cleanup below works even when automatic cleanup is off.",
     days: "Keep operational detail for (days)",
-    daysDetail: "Access/page-view logs, expired Jam data, stale presence/push rows and old call signaling/logs older than this are removed. Aggregate lifetime totals stay forever.",
+    daysDetail: "Access/page-view logs, expired Jam data, stale presence/push rows older than this are removed. Aggregate lifetime totals stay forever.",
     save: "Save retention settings",
     runNow: "Run cleanup now",
     running: "Cleaning old operational detail…",
@@ -1077,21 +1072,12 @@ export const RETENTION = {
     ["presence", "Stale presence"],
     ["pushSubscriptions", "Stale push subscriptions"],
     ["gamePresence", "Stale game presence"],
-    ["directCallSignals", "Direct call signals"],
-    ["groupCallSignals", "Group call signals"],
-    ["directCallLogs", "Direct call logs"],
-    ["groupCallLogs", "Group call logs"],
   ],
   lifetimeStats: [
     ["page_views", "Page views"],
     ["unique_visitors", "Unique visitors"],
     ["access_logs", "Access logs"],
     ["users", "Users ever"],
-    ["conversations", "Conversations"],
-    ["calls", "Direct calls"],
-    ["group_calls", "Group calls"],
-    ["group_participants", "Group participants"],
-    ["screen_shares", "Screen shares"],
     ["jam_rooms", "Jam rooms"],
     ["jam_joins", "Jam joins"],
     ["jam_tracks_queued", "Jam tracks queued"],
@@ -1103,7 +1089,6 @@ export const RETENTION = {
     ["app_downloads", "App downloads"],
     ["push_subscriptions", "Push subscriptions ever"],
     ["lost_found_items", "Lost & Found items"],
-    ["split_expenses", "Split expenses"],
   ],
 };
 // Firebase client config (public web config, already shipped in the

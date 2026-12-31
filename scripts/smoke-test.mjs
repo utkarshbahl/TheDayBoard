@@ -130,6 +130,10 @@ check("monitoring migration exists",
     !read("scripts/site-sections.js").includes('id: "people"')
     && !read("scripts/config.js").includes("lookup_profile_by_username")
     && read("people.html").includes("/404"));
+  check("messaging/dead admin controls removed",
+    !read("scripts/admin-console.js").includes("messaging limits")
+    && !read("scripts/config.js").includes("split_expenses")
+    && !read("styles/material.css").includes("messages-layout"));
   const lc = "leet" + "code";
   check("coding platform removed completely",
     !read("scripts/config.js").toLowerCase().includes(lc)
