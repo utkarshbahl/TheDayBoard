@@ -69,7 +69,7 @@ export function SiteFooter() {
           <Link
             key={link.href}
             href={link.href}
-            className="rounded-full px-3 py-2 text-[0.675rem] font-bold whitespace-nowrap text-cobalt-muted transition-colors hover:bg-[var(--glass-fill)] hover:text-cobalt-text max-[900px]:col-start-1 max-[900px]:row-start-2 max-[900px]:justify-self-start"
+            className="rounded-full px-3 py-2 text-[0.675rem] font-bold whitespace-nowrap text-cobalt-muted transition-colors hover:bg-[var(--glass-fill)] glass-blur hover:text-cobalt-text max-[900px]:col-start-1 max-[900px]:row-start-2 max-[900px]:justify-self-start"
           >
             {link.label}
           </Link>
@@ -82,7 +82,7 @@ export function SiteFooter() {
             rel="noreferrer"
             aria-label={social.label}
             title={social.title}
-            className="grid size-[30px] shrink-0 place-items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control glass-blur transition-colors hover:text-cobalt-cta max-[900px]:col-start-3 max-[900px]:row-start-2 max-[900px]:justify-self-end"
+            className="grid size-[30px] shrink-0 place-items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur text-cobalt-text shadow-depth-control glass-blur transition-colors hover:text-cobalt-cta max-[900px]:col-start-3 max-[900px]:row-start-2 max-[900px]:justify-self-end"
           >
             <span className="sr-only">{social.label}</span>
             <svg viewBox="0 0 24 24" aria-hidden className="size-4 fill-current">

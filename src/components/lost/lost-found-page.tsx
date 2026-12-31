@@ -124,7 +124,7 @@ function ItemCard({
       className={cn("glass overflow-hidden", isSharedTarget && "border-cobalt-cta/70")}
       data-lf-id={item.id}
     >
-      <div className="flex aspect-video items-center justify-center bg-[var(--glass-fill)]">
+      <div className="flex aspect-video items-center justify-center bg-[var(--glass-fill)] glass-blur">
         {item.photo_url ? (
           <Image
             src={item.photo_url}
@@ -458,7 +458,7 @@ export function LostFoundPage() {
                 key={option.id}
                 type="button"
                 variant={filter === option.id ? "primary" : "secondary"}
-                size="sm" className={filter === option.id ? "pill-active h-[2.125rem] px-[0.8125rem] text-xs" : "h-[2.125rem] bg-[var(--glass-fill)] px-[0.8125rem] text-xs text-cobalt-muted glass-blur"}
+                size="sm" className={filter === option.id ? "pill-active h-[2.125rem] px-[0.8125rem] text-xs" : "h-[2.125rem] bg-[var(--glass-fill)] glass-blur px-[0.8125rem] text-xs text-cobalt-muted glass-blur"}
                 aria-pressed={filter === option.id}
                 onClick={() => setFilter(option.id)}
               >

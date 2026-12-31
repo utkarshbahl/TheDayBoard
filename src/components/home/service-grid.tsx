@@ -79,7 +79,7 @@ export function ServiceGrid() {
             <button
               type="button"
               onClick={clearPinned}
-              className="rounded-full border border-border bg-[var(--glass-fill)] px-[calc(11px*var(--spacing-scale,1))] py-[calc(5px*var(--spacing-scale,1))] text-[0.64375rem] leading-none font-bold text-cobalt-muted transition-colors hover:border-cobalt-cta hover:text-cobalt-text"
+              className="rounded-full border border-border bg-[var(--glass-fill)] glass-blur px-[calc(11px*var(--spacing-scale,1))] py-[calc(5px*var(--spacing-scale,1))] text-[0.64375rem] leading-none font-bold text-cobalt-muted transition-colors hover:border-cobalt-cta hover:text-cobalt-text"
             >
               Clear all
             </button>
@@ -89,7 +89,7 @@ export function ServiceGrid() {
               <Link
                 key={card.path}
                 href={card.path}
-                className="block rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-[calc(14px*var(--spacing-scale,1))] py-3 text-[0.7625rem] font-extrabold text-cobalt-text shadow-depth-inner transition-colors hover:border-cobalt-cta hover:text-cobalt-cta"
+                className="block rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur px-[calc(14px*var(--spacing-scale,1))] py-3 text-[0.7625rem] font-extrabold text-cobalt-text shadow-depth-inner transition-colors hover:border-cobalt-cta hover:text-cobalt-cta"
               >
                 {card.title}
               </Link>

@@ -415,7 +415,7 @@ export function ReactionGame({ startNonce, overlayOpen, onRecord, onEnd }: GameP
           phase === "ready" &&
             "border-cobalt-success/60 bg-cobalt-success/20 ",
           phase === "foul" && "border-danger-border bg-danger-bg",
-          (phase === "idle" || phase === "result") && "border-border bg-[var(--glass-fill)]",
+          (phase === "idle" || phase === "result") && "border-border bg-[var(--glass-fill)] glass-blur",
         )}
       >
         <span>

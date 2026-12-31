@@ -44,7 +44,7 @@ export function QuickNav() {
                   "max-[900px]:mx-0 max-[900px]:h-auto max-[900px]:w-auto max-[900px]:min-w-0 max-[900px]:flex-1 max-[900px]:flex-col max-[900px]:gap-0.5 max-[900px]:px-0.5 max-[900px]:py-1",
                   active
                     ? "text-cobalt-cta"
-                    : "text-cobalt-muted hover:bg-[var(--glass-fill)] hover:text-cobalt-text",
+                    : "text-cobalt-muted hover:bg-[var(--glass-fill)] glass-blur hover:text-cobalt-text",
                 )}
               >
                 <Icon aria-hidden className="size-[var(--rail-icon)]" strokeWidth={1.7} />

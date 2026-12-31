@@ -40,7 +40,7 @@ function DayCard({
 }) {
   return (
     <Card className="glass overflow-hidden">
-      <h3 className="bg-[var(--glass-fill)] px-[var(--corner-clearance)] py-2 text-[0.94rem] font-extrabold tracking-[-0.4px]">
+      <h3 className="bg-[var(--glass-fill)] glass-blur px-[var(--corner-clearance)] py-2 text-[0.94rem] font-extrabold tracking-[-0.4px]">
         {day}
       </h3>
       <div className="divide-y divide-border">

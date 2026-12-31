@@ -66,13 +66,13 @@ export function TopBar() {
           aria-label="Home"
           title="Home"
           aria-current={pathname === "/" ? "page" : undefined}
-          className="hidden size-10 shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control glass-blur transition-colors hover:border-cobalt-cta hover:text-cobalt-cta max-[700px]:grid"
+          className="hidden size-10 shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] glass-blur text-cobalt-text shadow-depth-control glass-blur transition-colors hover:border-cobalt-cta hover:text-cobalt-cta max-[700px]:grid"
         >
           <Home aria-hidden className="size-[15px]" strokeWidth={1.8} />
         </Link>
 
         {/* Desktop logo; mobile swaps it for the campus-menu pill. */}
-        <span className="grid size-[var(--logo-box)] shrink-0 place-items-center rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] shadow-depth-control max-[900px]:hidden">
+        <span className="grid size-[var(--logo-box)] shrink-0 place-items-center rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] glass-blur shadow-depth-control max-[900px]:hidden">
           <Brand showName={false} />
         </span>
         <button
@@ -82,7 +82,7 @@ export function TopBar() {
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
           className={cn(
-            "hidden min-h-[42px] shrink-0 items-center gap-[9px] rounded-full border border-border bg-[var(--glass-fill)] py-1 pr-[10px] pl-[5px] text-cobalt-text shadow-depth glass-blur transition-colors hover:border-cobalt-cta max-[900px]:inline-flex max-[700px]:min-h-10 max-[700px]:gap-[5px] max-[700px]:pr-[7px]",
+            "hidden min-h-[42px] shrink-0 items-center gap-[9px] rounded-full border border-border bg-[var(--glass-fill)] glass-blur py-1 pr-[10px] pl-[5px] text-cobalt-text shadow-depth glass-blur transition-colors hover:border-cobalt-cta max-[900px]:inline-flex max-[700px]:min-h-10 max-[700px]:gap-[5px] max-[700px]:pr-[7px]",
             menuOpen && "border-cobalt-cta",
           )}
         >
@@ -129,7 +129,7 @@ export function TopBar() {
               aria-label={`Profile for ${identity.label}`}
               title={`Edit profile (${identity.label})`}
               aria-current={isActivePath(pathname, "/profile") ? "page" : undefined}
-              className="grid size-[36px] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control transition-colors hover:border-cobalt-cta max-[700px]:size-[36px]"
+              className="grid size-[36px] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] glass-blur text-cobalt-text shadow-depth-control transition-colors hover:border-cobalt-cta max-[700px]:size-[36px]"
             >
               <span
                 aria-hidden

@@ -49,7 +49,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label="Toggle theme"
       aria-pressed={mounted ? isDusk : undefined}
       className={cn(
-        "inline-flex h-[38px] shrink-0 items-center justify-center gap-2 rounded-full border border-border bg-[var(--glass-fill)] px-4 py-2 text-[0.73438rem] leading-none font-bold whitespace-nowrap text-cobalt-text shadow-depth-control transition-colors duration-150 hover:border-cobalt-cta active:translate-y-px",
+        "inline-flex h-[38px] shrink-0 items-center justify-center gap-2 rounded-full border border-border bg-[var(--glass-fill)] glass-blur px-4 py-2 text-[0.73438rem] leading-none font-bold whitespace-nowrap text-cobalt-text shadow-depth-control transition-colors duration-150 hover:border-cobalt-cta active:translate-y-px",
         "max-[700px]:h-[34px] max-[700px]:px-3 max-[700px]:py-1",
         "max-[560px]:w-[34px] max-[560px]:px-0",
         className,

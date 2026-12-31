@@ -283,6 +283,6 @@ export function GameOverlay({
 }
 
 export const stageClassName =
-  "rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] shadow-depth-inner glass-blur";
+  "rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur shadow-depth-inner glass-blur";
 
 export { cn };

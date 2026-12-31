@@ -39,7 +39,7 @@ export function ClubsPage() {
             key={option.id}
             type="button"
             variant={filter === option.id ? "primary" : "secondary"}
-            size="sm" className={filter === option.id ? "pill-active h-[2.375rem] px-[0.9375rem] text-xs" : "h-[2.375rem] bg-[var(--glass-fill)] px-[0.9375rem] text-xs text-cobalt-muted glass-blur"}
+            size="sm" className={filter === option.id ? "pill-active h-[2.375rem] px-[0.9375rem] text-xs" : "h-[2.375rem] bg-[var(--glass-fill)] glass-blur px-[0.9375rem] text-xs text-cobalt-muted glass-blur"}
             aria-pressed={filter === option.id}
             onClick={() => setFilter(option.id)}
           >

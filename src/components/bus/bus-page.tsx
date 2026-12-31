@@ -207,7 +207,7 @@ export function BusPage() {
             const firstWeekend = group.entries.findIndex(isWeekendEntry);
             return (
               <Card key={`${group.from}::${group.to}`} className="glass overflow-hidden">
-                <h2 className="flex items-center gap-[11px] bg-[var(--glass-fill)] px-[var(--corner-clearance)] py-2 text-[0.94rem] font-extrabold tracking-[-0.35px]">
+                <h2 className="flex items-center gap-[11px] bg-[var(--glass-fill)] glass-blur px-[var(--corner-clearance)] py-2 text-[0.94rem] font-extrabold tracking-[-0.35px]">
                   {group.from}
                   <ArrowRight className="size-4 shrink-0" aria-hidden />
                   {group.to}

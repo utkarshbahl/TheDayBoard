@@ -92,7 +92,7 @@
   /* Nav links spread across the bar like live: legacy gap
      clamp(18px,2vw,30px) scaled, container flex-1 space-between
      so no clustered-left / big Games-to-profile gap. */
-  --nav-link-gap: clamp(calc(18px * var(--spacing-scale, 1)), 2vw, calc(30px * var(--spacing-scale, 1)));
+  --nav-link-gap: clamp(calc(14px * var(--spacing-scale, 1)), 1.6vw, calc(24px * var(--spacing-scale, 1)));
   /* Switch exact legacy toggle-check: 56x32 track, 20px knob. */
   --switch-width: 56px;
   --switch-height: 32px;
