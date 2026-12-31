@@ -1399,7 +1399,7 @@ export function JamPage() {
             {JAM_COPY.kicker}
           </p>
           <h1 className="mt-2 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">{JAM_COPY.title}</h1>
-          <p className="mt-1 font-semibold text-cobalt-muted">{JAM_COPY.intro}</p>
+          <p className="mt-2 text-[0.8125rem] font-medium text-cobalt-muted">{JAM_COPY.intro}</p>
         </header>
         <Card className="glass">
           <CardContent className="p-6">
@@ -1453,18 +1453,18 @@ export function JamPage() {
           {JAM_COPY.kicker}
         </p>
         <h1 className="mt-2 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">{JAM_COPY.title}</h1>
-        <p className="mt-1 font-semibold text-cobalt-muted">{JAM_COPY.intro}</p>
+        <p className="mt-2 text-[0.8125rem] font-medium text-cobalt-muted">{JAM_COPY.intro}</p>
       </header>
 
       {phase === "lobby" && (
         <>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4">
             {myRoom ? (
               <Card className="glass">
-                <CardContent className="flex flex-col gap-3 p-5 sm:p-6">
+                <CardContent className="flex flex-col gap-3 p-4">
                   <div className="flex items-start justify-between gap-3">
-                    <h2 className="text-lg font-extrabold tracking-tight">Your active room</h2>
-                    <span className="text-2xl font-extrabold tracking-[0.2em] tabular-nums">
+                    <h2 className="text-sm font-extrabold">Your active room</h2>
+                    <span className="text-base font-extrabold tracking-[0.18em] text-cobalt-cta tabular-nums">
                       {myRoom.code}
                     </span>
                   </div>
@@ -1491,14 +1491,14 @@ export function JamPage() {
               </Card>
             ) : (
               <Card className="glass">
-                <CardContent className="flex flex-col gap-3 p-5 sm:p-6">
+                <CardContent className="flex flex-col gap-3 p-4">
                   <button
                     type="button"
                     className="flex w-full items-center justify-between gap-3 text-left"
                     aria-expanded={createOpen}
                     onClick={() => setCreateOpen((v) => !v)}
                   >
-                    <span className="text-lg font-extrabold tracking-tight">Create a room</span>
+                    <span className="text-sm font-extrabold">Create a room</span>
                     <ChevronDown
                       className={cn(
                         "size-5 shrink-0 text-cobalt-muted transition-transform",
@@ -1524,8 +1524,8 @@ export function JamPage() {
             )}
 
             <Card className="glass">
-              <CardContent className="flex flex-col gap-3 p-5 sm:p-6">
-                <h2 className="text-lg font-extrabold tracking-tight">Join a room</h2>
+              <CardContent className="flex flex-col gap-3 p-4">
+                <h2 className="text-sm font-extrabold">Join a room</h2>
                 <p className="font-medium text-cobalt-muted">Enter the 6 digit code your friend shared.</p>
                 <form
                   className="flex gap-2"
@@ -1573,7 +1573,7 @@ export function JamPage() {
                   <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
                     Room code
                   </p>
-                  <div className="text-4xl font-extrabold tracking-[0.2em] tabular-nums">{room.code}</div>
+                  <div className="text-base font-extrabold tracking-[0.18em] text-cobalt-cta tabular-nums">{room.code}</div>
                   <p className="mt-1 text-sm font-medium text-cobalt-muted">
                     Host: {safeLabel(room.host_name)}
                     {isHost ? " (you)" : ""} · Share the code or this page link. Auto-closes after 60 minutes

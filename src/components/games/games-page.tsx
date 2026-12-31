@@ -262,16 +262,16 @@ export function GamesPage() {
                   onPointerLeave={untilt}
                   style={{ animationDelay: `${index * 55}ms` }}
                   className={cn(
-                    "games-hub-card glass flex min-h-[220px] min-w-0 flex-col gap-2 p-4 text-left transition-[transform,box-shadow,border-color] duration-150 will-change-transform hover:border-cobalt-cta/60 hover:shadow-depth-hover focus-visible:border-cobalt-cta focus-visible:shadow-depth-hover active:scale-[0.98] sm:min-h-[220px] sm:p-5",
+                    "games-hub-card glass flex min-h-0 min-w-0 flex-col gap-2 p-4 sm:min-h-[220px] sm:p-5 text-left transition-[transform,box-shadow,border-color] duration-150 will-change-transform hover:border-cobalt-cta/60 hover:shadow-depth-hover focus-visible:border-cobalt-cta focus-visible:shadow-depth-hover active:scale-[0.98] ",
                   )}
                 >
-                  <span aria-hidden="true" className="grid size-11 place-items-center rounded-[18px] bg-cobalt-badge text-[1.175rem] leading-none sm:size-14">
+                  <span aria-hidden="true" className="grid size-14 place-items-center rounded-[var(--radius)] bg-cobalt-badge text-[1.175rem] leading-none ">
                     {meta.icon}
                   </span>
-                  <strong className="text-lg font-extrabold tracking-tight break-words sm:text-xl">
+                  <strong className="text-base font-extrabold break-words">
                     {meta.name}
                   </strong>
-                  <small className="line-clamp-3 text-sm leading-relaxed font-medium break-words text-cobalt-muted sm:text-[0.9375rem]">
+                  <small className="line-clamp-2 text-xs leading-[1.45] font-medium break-words text-cobalt-muted">
                     {meta.hubText}
                   </small>
                   <span className="self-start text-[0.675rem] font-extrabold tracking-[0.08em] text-cobalt-cta uppercase">

@@ -22,11 +22,11 @@ const SAVED_PAGES = [
 export default function OfflinePage() {
   return (
     <main className="wrap w-full max-w-none pt-14 pb-20">
-      <p className="flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted">
+      <p className="mb-[17px] flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted">
         <span aria-hidden className="h-2 w-2 flex-none rounded-full bg-cobalt-badge" />
         THE DAYBOARD · OFFLINE ACCESS
       </p>
-      <h1 className="my-2.5 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">
+      <h1 className="my-2.5 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">
         Campus essentials, saved.
       </h1>
       <p className="leading-[1.6] text-cobalt-muted">
@@ -37,7 +37,7 @@ export default function OfflinePage() {
           <Link
             key={page.href}
             href={page.href}
-            className="glass block p-[18px] font-extrabold text-cobalt-text no-underline transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-cobalt-cta focus-visible:-translate-y-0.5 focus-visible:border-cobalt-cta"
+            className="glass block p-[18px] font-extrabold text-cobalt-text no-underline transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-cobalt-cta hover:shadow-depth-hover focus-visible:-translate-y-0.5 focus-visible:border-cobalt-cta focus-visible:shadow-depth-hover"
           >
             {page.label}
           </Link>

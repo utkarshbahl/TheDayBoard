@@ -526,7 +526,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
 
   return (
     <Card className="glass">
-      <CardContent className="flex flex-col gap-3 p-5 sm:p-6">
+      <CardContent className="flex flex-col gap-3 p-4">
         <button
           type="button"
           className="flex w-full items-center justify-between gap-3 text-left"

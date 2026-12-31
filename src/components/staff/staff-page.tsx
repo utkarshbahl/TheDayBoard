@@ -305,7 +305,7 @@ export function StaffPage() {
                       tokenDirty.current = true;
                       setToken(event.target.value);
                     }}
-                    className="h-auto border-2 px-4 py-3 text-left text-[4.5rem] leading-none font-bold tracking-[-5px] tabular-nums max-[700px]:text-[3.625rem]"
+                    className="h-auto border-2 px-4 py-3 text-left text-[4.23rem] leading-none font-bold tracking-[-5px] tabular-nums max-[700px]:text-[3.4075rem]"
                   />
                 </div>
                 <Button type="submit" size="lg" className="w-full" disabled={updating}>
