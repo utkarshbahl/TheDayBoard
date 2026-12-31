@@ -1479,7 +1479,7 @@ html.admin-modal-open body {
   .admin-modal-actions > button { flex: 1 1 0; }
 }
 
-/* Dusk Mode Overrides countering styles.css global button rule */
+/* Dusk secondary buttons: glass token fill (primary CTAs use --cta-* tokens) */
 html[data-theme="dusk"] .admin-section-nav button.is-active,
 html[data-theme="dusk"] .users-filter-tab.is-active,
 html[data-theme="dusk"] .mess-meal-tab.is-active {
