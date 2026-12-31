@@ -2,7 +2,7 @@ import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
 import { watchTables } from "./live-updates.js";
 import { istParts, nextMeal, nextBuses } from "./home-time.js";
-import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE, siteConfig, LIVE } from "./config.js";
+import { TABLES, WEATHER, STORAGE_KEYS, SITE_SETTING_KEYS, TIMEOUTS, watchFirebaseData, LIVE } from "./config.js";
 
 const MESS_CACHE_KEY = STORAGE_KEYS.messMenuCache;
 const BUS_CACHE_KEY = STORAGE_KEYS.busScheduleCache;
@@ -179,24 +179,15 @@ if (dashboard) {
   // Live laundry token: subscribe instead of one read, so the Home
   // card moves the moment the token does (the Laundry page already
   // subscribes via script.js; Home used to sit on its first read).
-  async function watchLaundryStatus(onToken, onError) {
-    const [appModule, firestore] = await Promise.all([
-      import(EXTERNAL_URLS.firebaseApp),
-      import(EXTERNAL_URLS.firebaseFirestore),
-    ]);
-    const app = appModule.getApps().find((item) => item.name === "thedayboard-home")
-      ?? appModule.initializeApp({ ...FIREBASE.laundry, apiKey: (await siteConfig()).firebase.laundry.apiKey }, "thedayboard-home");
-    return firestore.onSnapshot(
-      firestore.doc(firestore.getFirestore(app), "laundry", "status"),
-      (snapshot) => {
-        const token = Number(snapshot.data()?.readyThrough);
-        if (!snapshot.exists() || !Number.isInteger(token) || token < 0) {
-          onError(new Error("Laundry status is unavailable or invalid."));
-          return;
-        }
-        onToken(token);
-      },
-      onError);
+  function watchLaundryStatus(onToken, onError) {
+    return watchFirebaseData("laundry", (data) => {
+      const token = Number(data?.readyThrough);
+      if (!Number.isInteger(token) || token < 0) {
+        onError(new Error("Laundry status is unavailable or invalid."));
+        return;
+      }
+      onToken(token);
+    }, onError);
   }
 
   function renderLaundry(token, saved = false) {
@@ -299,7 +290,7 @@ if (dashboard) {
         return;
       }
 
-      watchLaundryStatus((token) => {
+      void watchLaundryStatus((token) => {
           renderLaundry(token);
           observer.disconnect();
           window.clearTimeout(timeout);
@@ -308,10 +299,6 @@ if (dashboard) {
           console.warn("Live laundry status could not be loaded.", error);
           observer.disconnect();
           window.clearTimeout(timeout);
-          laundryFailed(cachedToken);
-          finish();
-        }).catch((error) => {
-          console.warn("Live laundry status could not be loaded.", error);
           laundryFailed(cachedToken);
           finish();
         });

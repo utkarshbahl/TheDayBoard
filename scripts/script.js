@@ -1,4 +1,4 @@
-import { EXTERNAL_URLS, TIMEOUTS, FIREBASE, siteConfig, TABLES, SITE_SETTING_KEYS, RPCS, LAUNDRY_SHARE } from "./config.js";
+import { TIMEOUTS, watchFirebaseData, TABLES, SITE_SETTING_KEYS, RPCS, LAUNDRY_SHARE } from "./config.js";
 const readyNumber = document.getElementById("readyNumber");
 const rangeText = document.getElementById("rangeText");
 const dashboardToken = document.getElementById("dashboardToken");
@@ -80,54 +80,34 @@ function markUnavailable() {
   tokenCard?.setAttribute("aria-busy", "false");
 }
 
-async function initLaundryLive() {
-  let onSnapshot, statusRef;
-  try {
-    const { initializeApp } = await import(EXTERNAL_URLS.firebaseApp);
-    const firestore = await import(EXTERNAL_URLS.firebaseFirestore);
-    onSnapshot = firestore.onSnapshot;
-    statusRef = firestore.doc(firestore.getFirestore(initializeApp({ ...FIREBASE.laundry, apiKey: (await siteConfig()).firebase.laundry.apiKey })), "laundry", "status");
-  } catch (error) {
-    console.warn("Laundry live status could not connect.", error);
-    markUnavailable();
-    return;
-  }
+function initLaundryLive() {
   // A hung connection must not leave the token loading forever.
   const snapshotWait = window.setTimeout(() => {
     if (latestReadyToken === null) markUnavailable();
   }, TIMEOUTS.homeLaundryWaitMs);
-  onSnapshot(
-  statusRef,
-  (snapshot) => {
+  watchFirebaseData("laundry", (data) => {
     window.clearTimeout(snapshotWait);
-    const readyThrough = Number(snapshot.data()?.readyThrough);
-    if (
-      !snapshot.exists() ||
-      !Number.isInteger(readyThrough) ||
-      readyThrough < 0
-    ) {
+    const readyThrough = Number(data?.readyThrough);
+    if (!Number.isInteger(readyThrough) || readyThrough < 0) {
       markUnavailable();
       return;
     }
-
     const token = String(readyThrough).padStart(3, "0");
     latestReadyToken = readyThrough;
-    latestUpdatedAt = snapshot.updateTime?.toDate() ?? new Date();
+    latestUpdatedAt = data.updatedAt ? new Date(data.updatedAt) : new Date();
     syncShareButton();
     if (readyNumber) readyNumber.textContent = token;
     if (rangeText) rangeText.textContent = `${token} or lower`;
     if (dashboardToken) dashboardToken.textContent = token;
     tokenCard?.setAttribute("aria-busy", "false");
-  },
-  (error) => {
-    latestReadyToken = null;
+  }, (error) => {
+    if (latestReadyToken !== null) return; // keep last good token on a poll blip
     syncShareButton();
     console.warn("Laundry status could not be loaded.", error.message);
     if (readyNumber) readyNumber.textContent = "\u2014";
     if (rangeText) rangeText.textContent = "temporarily unavailable";
-      tokenCard?.setAttribute("aria-busy", "false");
-  },
-  );
+    tokenCard?.setAttribute("aria-busy", "false");
+  });
 }
 void initLaundryLive();
 

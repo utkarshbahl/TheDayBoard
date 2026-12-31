@@ -402,8 +402,6 @@ export const EXTERNAL_URLS = {
   codeforcesStatsApi: "/api/codeforces-stats",
   codeforcesProblemReader: "https://r.jina.ai/",
   codeforcesStatementDataset: "https://datasets-server.huggingface.co/filter?dataset=open-r1/codeforces&config=default&split=train&offset=0&length=1&where=",
-  firebaseApp: "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js",
-  firebaseFirestore: "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js",
   firestoreLaundryStatus: "https://firestore.googleapis.com/v1/projects/laundry-lnm/databases/(default)/documents/laundry/status",
   placementsApi: "https://placement27.vercel.app/api",
   supabaseLib: "https://esm.sh/@supabase/supabase-js@2",
@@ -437,7 +435,7 @@ export const RATE_LIMITS = {
     pushMessage: { limit: 60 },
     pushLaundry: { limit: 30 },
     pushBroadcast: { limit: 10 },
-    firebaseConfig: { limit: 120 },
+    firebaseData: { limit: 120 },
   },
 };
 // Client error monitoring (v829): uncaught errors + unhandled
@@ -912,6 +910,7 @@ export const LIVE = {
   homeTickMs: 30 * 1000, // next meal/bus countdowns + weather check
   placementsRefreshMs: 60 * 1000,
   adminStatsRefreshMs: 30 * 1000,
+  firebasePollMs: 15 * 1000, // laundry token + grade summaries via server proxy
   // One shared throttle for every service-worker update check (page
   // load, foreground return, shell): mirrors PUSH.swUpdateCheckMs and
   // STORAGE_KEYS.swLastUpdateCheck, which the classic scripts read.
@@ -1071,27 +1070,15 @@ export const RETENTION = {
     ["lost_found_items", "Lost & Found items"],
   ],
 };
-// Firebase client config: laundry realtime + grade summaries. The
-// apiKey is NOT in code (GitHub secret scanning flagged it); it lives
-// in Vercel env (FIREBASE_LAUNDRY_API_KEY / FIREBASE_GRADES_API_KEY)
-// and is served by /api/firebase-config. Restrict both keys in Google
-// Cloud (HTTP referrer + API limits) and rotate them: old values stay
-// in git history.
+// Firebase projects (laundry token + grade summaries). The apiKeys
+// are server-only: they live in Vercel env and are used only by
+// api/firebase-data.js, which proxies the data. The browser never
+// receives a key. Only the project ids are needed here (server reads
+// them from this central config). Rotate/restrict the keys in Google
+// Cloud: old values stay in git history.
 export const FIREBASE = {
-  laundry: {
-    authDomain: "laundry-lnm.firebaseapp.com",
-    projectId: "laundry-lnm",
-    storageBucket: "laundry-lnm.firebasestorage.app",
-    messagingSenderId: "133361113684",
-    appId: "1:133361113684:web:dfec439cc08d55c9edebc1",
-  },
-  grades: {
-    authDomain: "grades-f9f5e.firebaseapp.com",
-    projectId: "grades-f9f5e",
-    storageBucket: "grades-f9f5e.firebasestorage.app",
-    messagingSenderId: "155274999672",
-    appId: "1:155274999672:web:6900a48bbd2b0949b33a8d",
-  },
+  laundry: { projectId: "laundry-lnm" },
+  grades: { projectId: "grades-f9f5e" },
 };
 
 let siteConfigCache = null;
@@ -1099,12 +1086,34 @@ export function siteConfig() {
   siteConfigCache ??= fetch("/api/site-config")
     .then((res) => { if (!res.ok) throw new Error("Site config unavailable"); return res.json(); })
     .then((cfg) => {
-      if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !cfg.firebase?.laundry?.apiKey || !cfg.firebase?.grades?.apiKey)
+      if (!cfg.supabaseUrl || !cfg.supabaseAnonKey)
         throw new Error("Site config unavailable");
       return cfg;
     })
     .catch((error) => { siteConfigCache = null; throw error; });
   return siteConfigCache;
+}
+// Laundry/grade data via the server proxy (keys never reach the
+// browser). Polls on the central LIVE interval, pauses hidden.
+export async function firebaseData(app) {
+  const res = await fetch(`/api/firebase-data?app=${encodeURIComponent(app)}`);
+  if (!res.ok) throw new Error("Live data unavailable");
+  return res.json();
+}
+export function watchFirebaseData(app, onData, onError) {
+  let stopped = false, inFlight = false;
+  const tick = async () => {
+    if (stopped || inFlight || document.hidden) return;
+    inFlight = true;
+    try { onData(await firebaseData(app)); }
+    catch (error) { onError?.(error); }
+    finally { inFlight = false; }
+  };
+  void tick();
+  const timer = window.setInterval(tick, LIVE.firebasePollMs);
+  const onVisible = () => { if (!document.hidden) void tick(); };
+  document.addEventListener("visibilitychange", onVisible);
+  return () => { stopped = true; window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
 }
 export const CLUBS = { labels: { tech: "Science & technology", cultural: "Cultural", sports: "Sports" }, items: [
   ["tech", "Astronomy", "Astronomy and space science", "Observations, outreach, and curiosity about the universe."],
