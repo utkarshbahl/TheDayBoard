@@ -255,6 +255,7 @@
   height: var(--jam-art-size);
   overflow: hidden;
   border-radius: var(--radius-pill);
+  box-shadow: var(--depth-art-shadow);
   background: var(--sky);
   color: var(--sky-ink);
 }

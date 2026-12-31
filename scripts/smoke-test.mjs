@@ -97,6 +97,13 @@ check("monitoring migration exists",
     .map(read).join("\n").toLowerCase();
   check("skeleton only home dashboard cards", !live.replaceAll("skeleton-bar","").replaceAll("skeleton-title","").replaceAll("skeleton-detail","").replaceAll("skeleton-temp","").includes("skeleton"));
   check("no cursor glow", !live.includes("cursor-glow"));
+  check("3D depth central, both modes, off wins",
+    read("styles/tokens.css").includes('html[data-depth="off"]')
+    && read("styles/tokens.css").includes('html[data-theme="dusk"]{--depth-color:')
+    && read("scripts/config.js").includes('id: "depth"')
+    && read("styles/games.css").includes("var(--depth-transform)")
+    && read("styles/home.css").includes("var(--depth-shadow)")
+    && read("styles/nav-rail.css").includes("var(--depth-art-shadow)"));
   check("no group chat UI", !live.includes("creategroupchat"));
   check("privacy/terms removed completely",
     !existsSync(new URL("../privacy.html", import.meta.url))

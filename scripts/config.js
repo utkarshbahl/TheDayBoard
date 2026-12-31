@@ -332,6 +332,8 @@ export const CUSTOMISATION_GROUPS = [
   { id: "glow", section: "Colour & surface", label: "Border glow", hint: "The soft halo and lit edge around glass surfaces.", options: [
     { id: "off", label: "Off" }, { id: "default", label: "Default" },
     { id: "strong", label: "Strong" } ] },
+  { id: "depth", section: "Colour & surface", label: "3D depth", hint: "Layered depth on home cards, game cards and Jam artwork.", options: [
+    { id: "on", label: "On" }, { id: "off", label: "Off" } ] },
   { id: "wallpaperdim", section: "Colour & surface", label: "Wallpaper dim", hint: "Calms the wallpaper behind everything.", options: [
     { id: "none", label: "None" }, { id: "soft", label: "Soft" },
     { id: "strong", label: "Strong" } ] },
@@ -356,7 +358,7 @@ export const CUSTOMISATION_GROUPS = [
 ];
 export const DEFAULT_CUSTOMISATION = Object.freeze({
   accent: "default", glass: "balanced", glassstyle: "default", blur: "default", borders: "default",
-  contrast: "default", glow: "default", wallpaperdim: "none",
+  contrast: "default", glow: "default", depth: "on", wallpaperdim: "none",
   corners: "soft", buttons: "pill", width: "default", spacing: "default",
   text: "default", navcase: "caps", docklabels: "show",
 });

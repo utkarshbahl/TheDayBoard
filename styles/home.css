@@ -87,7 +87,7 @@
   background: var(--glass-fill);
   color: var(--ink);
   text-decoration: none;
-  box-shadow: var(--glass-highlight);
+  box-shadow: var(--depth-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   transition: transform var(--transition-base) var(--ease-default), border-color var(--transition-base) var(--ease-default), box-shadow var(--transition-base) var(--ease-default);
@@ -96,7 +96,7 @@
 .dashboard-card:hover,
 .dashboard-card:focus-visible {
   border-color: var(--glass-border-hover);
-  box-shadow: var(--glass-highlight), var(--glass-shadow-hover);
+  box-shadow: var(--depth-shadow-hover);
   transform: translateY(var(--size-n2));
   outline: none;
 }
