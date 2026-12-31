@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { sendPushEvent, mountPushNotifications } from "./push-notifications.js?v=20261231-fix980";
+import { sendPushEvent, mountPushNotifications } from "./push-notifications.js?v=20261231-fix981";
 import { PUSH, STORAGE_KEYS, LAUNDRY_NOTIFY, TABLES, SITE_SETTING_KEYS } from "./config.js";
 
 const MY_TOKEN_KEY = STORAGE_KEYS.laundryToken;
@@ -36,8 +36,10 @@ if (hero && readyNumberEl) {
       if (data?.value === "false") return;
     } catch {}
     const { data: { session } } = await supabase.auth.getSession();
-    card.querySelector("#laundryNotify").hidden = false;
-    mountPushNotifications(session, card.querySelector("#laundryNotifyHost"));
+    const notifyBlock = card.querySelector("#laundryNotify");
+    mountPushNotifications(session, card.querySelector("#laundryNotifyHost"), {
+      onState: (alertsOn) => { notifyBlock.hidden = alertsOn; },
+    });
   })();
 
   const input = card.querySelector("#myTokenInput");

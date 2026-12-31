@@ -103,7 +103,7 @@ const syncSubscription = async (session, subscription) => {
   writeSyncState(state);
 };
 
-export function mountPushNotifications(session, hostEl = null) {
+export function mountPushNotifications(session, hostEl = null, options = {}) {
   if (!hostEl) document.querySelectorAll(`.${CONTROL_CLASS}`).forEach((button) => button.remove());
   // Alerts button lives in the home hero meta line, not in the top bar;
   // the laundry watcher passes its own host for "notify when ready".
@@ -121,7 +121,8 @@ export function mountPushNotifications(session, hostEl = null) {
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
     const isIos = /iP(hone|ad|od)/.test(navigator.userAgent)
       || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    if (!isIos) { button.remove(); return; }
+    if (!isIos) { options.onState?.(true); button.remove(); return; }
+    options.onState?.(false);
     button.textContent = PUSH.labels.addApp;
     button.title = "Add TheDayBoard to your Home Screen, then enable alerts from the installed app.";
     button.disabled = true;
@@ -134,6 +135,7 @@ export function mountPushNotifications(session, hostEl = null) {
   let busy = false;
 
   const setState = (label, title, disabled, pressed = false) => {
+    options.onState?.(label === PUSH.labels.on);
     button.textContent = label;
     button.title = title;
     button.disabled = disabled;

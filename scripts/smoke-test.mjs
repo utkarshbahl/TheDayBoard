@@ -240,6 +240,10 @@ check("home menu/buses section gone", !read("index.html").includes("dashboard-be
 check("rail links not top nav-link", !read("scripts/site-navigation.js").includes('link.className = "nav-link";\n    link.href') && !read("styles/material.css").includes("html body .dayboard-quick-nav a{width:auto"));
 check("jam qr recent sleep present", read("scripts/listen.js").includes("data-qr") && read("scripts/listen.js").includes("data-rejoin") && read("scripts/config.js").includes("sleepTimer"));
 check("laundry notify + bus leave-by present", read("scripts/laundry-watcher.js").includes("laundryNotify") && read("scripts/bus-runtime.js").includes("renderLeaveBy"));
+check("personal wallpaper gone, admin stays", !read("profile.html").includes("profileWallpaperGrid") && !read("scripts/profile.js").includes("wallpaper") && !read("scripts/site-customisation.js").includes("Personal") && read("scripts/admin-console.js").includes("adminWallpaperGrid"));
+check("rail labels hover only", read("styles/nav-rail.css").includes(".dayboard-quick-nav a:hover .dayboard-nav-label") && !read("styles/nav-rail.css").includes("dayboard-message-toast"));
+check("underline tight animated", read("styles/material.css").includes("bottom:calc(var(--size-2) * var(--spacing-scale));height:var(--anim-progress-height)") && read("styles/material.css").includes("html body .nav-links a::after{transition-duration:var(--motion-base)!important"));
+check("laundry notify centre hide when on", read("styles/material.css").includes(".laundry-notify{display:grid;gap:var(--space-2);justify-items:center;text-align:center}") && read("scripts/laundry-watcher.js").includes("notifyBlock.hidden = alertsOn"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
 
