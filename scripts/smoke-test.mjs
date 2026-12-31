@@ -264,6 +264,7 @@ check("jam no sync button auto sync", !read("scripts/listen.js").includes("data-
 check("jam mobile layout", read("styles/listen.css").includes("Jam mobile layout (v988)") && read("styles/listen.css").includes(".listen-playback [data-vote-skip]{grid-column:1/-1}"));
 check("jam keeps playing on tab switch", read("scripts/listen.js").includes("room.is_playing && document.hidden") && read("scripts/jam-mini.js").includes("room.is_playing && document.hidden") && read("scripts/listen.js").includes("mediaSession") && !read("scripts/listen.js").includes("if (!document.hidden) syncPlayer()"));
 check("empty space audit full width uniform", read("styles/academic-view.css").includes(".calendar-copy{flex:1 1 auto;min-width:0}") && read("styles/academic-view.css").includes(".academic-view-tab{flex:1 1 0") && read("styles/styles.css").includes(".curriculum-heading{width:100%;max-width:none}") && read("styles/dates.css").includes(".dates-legend-standalone{justify-content:space-between;width:100%"));
+check("games stats bigger", read("styles/games.css").includes(".game-stats span{font:800 var(--text-3xl)") && read("styles/games.css").includes(".hub-streak,.hub-best{color:var(--accent);font-size:var(--text-base)"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
 
