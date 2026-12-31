@@ -416,11 +416,8 @@ export const EXTERNAL_URLS = {
   firebaseFirestore: "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js",
   firestoreLaundryStatus: "https://firestore.googleapis.com/v1/projects/laundry-lnm/databases/(default)/documents/laundry/status",
   placementsApi: "https://placement27.vercel.app/api",
-  supabaseUrl: "https://xlepegdbvdrtyvjzhgxm.supabase.co",
-  supabasePublishableKey: "sb_publishable_7ZGpCpVSNZsy0Y5D6pz7Ew_nPV-AJP2",
   supabaseLib: "https://esm.sh/@supabase/supabase-js@2",
   supabaseLibFallbacks: ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm", "https://unpkg.com/@supabase/supabase-js@2/dist/module/index.js"],
-  supabaseOrigin: "https://xlepegdbvdrtyvjzhgxm.supabase.co",
   googleIdentityScript: "https://accounts.google.com/gsi/client",
   googleAccountsOrigin: "https://accounts.google.com",
   googleMapsSearch: "https://www.google.com/maps/search/?api=1&query=",
@@ -1109,17 +1106,17 @@ export const FIREBASE = {
   },
 };
 
-const firebaseConfigCache = {};
-export function firebaseConfig(name) {
-  if (!FIREBASE[name]) return Promise.reject(new Error("Unknown Firebase app"));
-  firebaseConfigCache[name] ??= fetch(`/api/firebase-config?app=${encodeURIComponent(name)}`)
-    .then((res) => { if (!res.ok) throw new Error("Firebase config unavailable"); return res.json(); })
-    .then(({ apiKey }) => {
-      if (!apiKey) throw new Error("Firebase config unavailable");
-      return { ...FIREBASE[name], apiKey };
+let siteConfigCache = null;
+export function siteConfig() {
+  siteConfigCache ??= fetch("/api/site-config")
+    .then((res) => { if (!res.ok) throw new Error("Site config unavailable"); return res.json(); })
+    .then((cfg) => {
+      if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !cfg.firebase?.laundry?.apiKey || !cfg.firebase?.grades?.apiKey)
+        throw new Error("Site config unavailable");
+      return cfg;
     })
-    .catch((error) => { delete firebaseConfigCache[name]; throw error; });
-  return firebaseConfigCache[name];
+    .catch((error) => { siteConfigCache = null; throw error; });
+  return siteConfigCache;
 }
 export const CLUBS = { labels: { tech: "Science & technology", cultural: "Cultural", sports: "Sports" }, items: [
   ["tech", "Astronomy", "Astronomy and space science", "Observations, outreach, and curiosity about the universe."],

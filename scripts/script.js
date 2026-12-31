@@ -1,4 +1,4 @@
-import { EXTERNAL_URLS, TIMEOUTS, firebaseConfig, TABLES, SITE_SETTING_KEYS, RPCS, LAUNDRY_SHARE } from "./config.js";
+import { EXTERNAL_URLS, TIMEOUTS, FIREBASE, siteConfig, TABLES, SITE_SETTING_KEYS, RPCS, LAUNDRY_SHARE } from "./config.js";
 const readyNumber = document.getElementById("readyNumber");
 const rangeText = document.getElementById("rangeText");
 const dashboardToken = document.getElementById("dashboardToken");
@@ -86,7 +86,7 @@ async function initLaundryLive() {
     const { initializeApp } = await import(EXTERNAL_URLS.firebaseApp);
     const firestore = await import(EXTERNAL_URLS.firebaseFirestore);
     onSnapshot = firestore.onSnapshot;
-    statusRef = firestore.doc(firestore.getFirestore(initializeApp(await firebaseConfig("laundry"))), "laundry", "status");
+    statusRef = firestore.doc(firestore.getFirestore(initializeApp({ ...FIREBASE.laundry, apiKey: (await siteConfig()).firebase.laundry.apiKey })), "laundry", "status");
   } catch (error) {
     console.warn("Laundry live status could not connect.", error);
     markUnavailable();

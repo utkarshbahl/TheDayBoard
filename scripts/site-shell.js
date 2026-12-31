@@ -186,7 +186,6 @@
         `<link rel="preconnect" href="https://fonts.googleapis.com">` +
         `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>` +
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
-        `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
         `<link rel="stylesheet" href="styles/tokens.css?v=20261231-fix996">` +
         `<link rel="stylesheet" href="styles/styles.css?v=20261231-fix996">` +

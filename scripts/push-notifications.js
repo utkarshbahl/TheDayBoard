@@ -1,4 +1,4 @@
-import { PUSH, STORAGE_KEYS } from "./config.js";
+import { PUSH, STORAGE_KEYS, siteConfig } from "./config.js";
 
 const CONTROL_CLASS = "push-notifications-toggle";
 let workerReadyPromise = null;
@@ -183,7 +183,7 @@ export function mountPushNotifications(session, hostEl = null, options = {}) {
         setState(PUSH.labels.on, "Turn off push notifications on this device.", false, true);
         return;
       }
-      if (!config.available || !config.publicKey) throw new Error("Push notifications are not configured on the server.");
+      if (!config.available) throw new Error("Push notifications are not configured on the server.");
       setState(PUSH.labels.enable, "Enable push notifications on this device.", false);
     } catch (error) {
       // A denied permission is a known state, not "unavailable".
@@ -231,14 +231,14 @@ export function mountPushNotifications(session, hostEl = null, options = {}) {
         writeSyncState(null);
       } else {
         if (!config.enabled) throw new Error("Push notifications are turned off by the site administrator.");
-        if (!config.available || !config.publicKey) throw new Error("Push notifications are not configured on the server.");
+        if (!config.available) throw new Error("Push notifications are not configured on the server.");
         const registration = await getPushWorker();
         const permission = await Notification.requestPermission();
         lastPermission = permission;
         if (permission !== "granted") throw new Error("Notification permission was not granted.");
         const newSubscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: decodeKey(config.publicKey),
+          applicationServerKey: decodeKey((await siteConfig()).vapidPublicKey),
         });
         try {
           await apiRequest(session, { action: "subscribe", subscription: newSubscription.toJSON(), laundryToken: readLaundryToken() });

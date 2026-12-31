@@ -1,4 +1,5 @@
-import { EXTERNAL_URLS, PRESENCE, RPCS, TABLES } from "./config.js";
+import { PRESENCE, RPCS, TABLES, siteConfig } from "./config.js";
+let cfg = null; void siteConfig().then((v) => { cfg = v; }).catch(() => {});
 
 // Sitewide online/offline presence, mounted on every section (nav.js,
 // plus Admin/Staff which have no nav module).
@@ -50,11 +51,12 @@ const leave = () => {
   if (leaveSent || !heartbeatUserId || !heartbeatSessionId || !heartbeatAccessToken) return;
   leaveSent = true;
   try {
-    void fetch(`${EXTERNAL_URLS.supabaseUrl}/rest/v1/rpc/${RPCS.leaveUserPresence}`, {
+    if (!cfg) return;
+    void fetch(`${cfg.supabaseUrl}/rest/v1/rpc/${RPCS.leaveUserPresence}`, {
       method: "POST",
       keepalive: true,
       headers: {
-        apikey: EXTERNAL_URLS.supabasePublishableKey,
+        apikey: cfg.supabaseAnonKey,
         Authorization: `Bearer ${heartbeatAccessToken}`,
         "Content-Type": "application/json",
       },

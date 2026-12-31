@@ -4,7 +4,8 @@
 // user content, form values, or message text. Deduped per page and
 // capped (MONITORING in config.js); reporting failures are silent and
 // never throw into the page.
-import { EXTERNAL_URLS, MONITORING, RPCS } from "./config.js";
+import { MONITORING, RPCS, siteConfig } from "./config.js";
+let cfg = null; void siteConfig().then((v) => { cfg = v; }).catch(() => {});
 
 const seen = new Set();
 let sent = 0;
@@ -20,12 +21,13 @@ function report(kind, message, source) {
     if (seen.has(key) || sent >= MONITORING.maxReportsPerPage) return;
     seen.add(key);
     sent += 1;
-    void fetch(`${EXTERNAL_URLS.supabaseUrl}/rest/v1/rpc/${RPCS.recordClientError}`, {
+    if (!cfg) return;
+    void fetch(`${cfg.supabaseUrl}/rest/v1/rpc/${RPCS.recordClientError}`, {
       method: "POST",
       keepalive: true,
       headers: {
-        apikey: EXTERNAL_URLS.supabasePublishableKey,
-        Authorization: `Bearer ${EXTERNAL_URLS.supabasePublishableKey}`,
+        apikey: cfg.supabaseAnonKey,
+        Authorization: `Bearer ${cfg.supabaseAnonKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({

@@ -66,7 +66,8 @@ async function requireUser(request) {
   if (!token) return null;
   const anonKey = envValue("SUPABASE_ANON_KEY");
   if (!anonKey) return null;
-  const supabaseUrl = envValue("SUPABASE_URL") || EXTERNAL_URLS.supabaseUrl;
+  const supabaseUrl = envValue("SUPABASE_URL");
+  if (!supabaseUrl) return null;
   try {
     const data = await fetchJson(`${supabaseUrl}/auth/v1/user`, {
       headers: { apikey: anonKey, Authorization: `Bearer ${token}` },

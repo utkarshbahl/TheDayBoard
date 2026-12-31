@@ -2,7 +2,7 @@ import { DEFAULT_MESS_MENU, DEFAULT_MESS_TIMINGS, isValidMessMenuData } from "./
 import { DEFAULT_BUS_SCHEDULE, isValidBusSchedule } from "./bus-data.js";
 import { watchTables } from "./live-updates.js";
 import { istParts, nextMeal, nextBuses } from "./home-time.js";
-import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, firebaseConfig, LIVE } from "./config.js";
+import { TABLES, WEATHER, STORAGE_KEYS, EXTERNAL_URLS, SITE_SETTING_KEYS, TIMEOUTS, FIREBASE, siteConfig, LIVE } from "./config.js";
 
 const MESS_CACHE_KEY = STORAGE_KEYS.messMenuCache;
 const BUS_CACHE_KEY = STORAGE_KEYS.busScheduleCache;
@@ -185,7 +185,7 @@ if (dashboard) {
       import(EXTERNAL_URLS.firebaseFirestore),
     ]);
     const app = appModule.getApps().find((item) => item.name === "thedayboard-home")
-      ?? appModule.initializeApp(await firebaseConfig("laundry"), "thedayboard-home");
+      ?? appModule.initializeApp({ ...FIREBASE.laundry, apiKey: (await siteConfig()).firebase.laundry.apiKey }, "thedayboard-home");
     return firestore.onSnapshot(
       firestore.doc(firestore.getFirestore(app), "laundry", "status"),
       (snapshot) => {
