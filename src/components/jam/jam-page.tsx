@@ -38,6 +38,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { SortableList } from "@/components/ui/sortable-list";
 import {
   claimQueueItem,
   clearQueueRows,
@@ -216,7 +217,6 @@ export function JamPage() {
   const lyricsRecordedRef = useRef(new Set<string>());
   const chatListRef = useRef<HTMLUListElement | null>(null);
   const lyricsBodyRef = useRef<HTMLDivElement | null>(null);
-  const dragRef = useRef<{ id: string; startY: number; step: number; moved: boolean } | null>(null);
 
   const isHost = Boolean(room && room.host_id === userId);
   const present = useMemo(() => {
@@ -1216,46 +1216,12 @@ export function JamPage() {
     void refreshQueue();
   };
 
-  const onDragStart = (event: React.PointerEvent, item: JamQueueItem) => {
-    if (event.button !== 0) return;
-    const li = (event.currentTarget as HTMLElement).closest("li");
-    if (!li) return;
-    event.preventDefault();
-    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-    dragRef.current = {
-      id: item.id,
-      startY: event.clientY,
-      step: li.getBoundingClientRect().height + 8,
-      moved: false,
-    };
-  };
-  const onDragMove = (event: React.PointerEvent) => {
-    const drag = dragRef.current;
-    if (!drag) return;
-    const index = queueRef.current.findIndex((q) => q.id === drag.id);
-    if (index < 0) return;
-    const target = Math.max(
-      0,
-      Math.min(queueRef.current.length - 1, index + Math.round((event.clientY - drag.startY) / drag.step)),
-    );
-    if (target !== index) {
-      const next = [...queueRef.current];
-      const [movedItem] = next.splice(index, 1);
-      next.splice(target, 0, movedItem);
-      queueRef.current = next;
-      setQueue(next);
-      drag.startY += (target - index) * drag.step;
-      drag.moved = true;
-    }
-  };
-  const onDragEnd = async () => {
-    const drag = dragRef.current;
-    dragRef.current = null;
-    if (!drag?.moved || !supabase) {
-      void refreshQueue();
-      return;
-    }
-    const order = queueRef.current;
+  // Queue drag reorder: central dnd-kit SortableList owns dragging;
+  // here we only persist the new order (same sort_order contract).
+  const reorderQueue = async (order: JamQueueItem[]) => {
+    queueRef.current = order;
+    setQueue(order);
+    if (!supabase) return;
     const base = Math.min(...order.map((item, i) => item.sort_order ?? i * JAM.queueSortStep));
     const ok = await setQueueSortOrders(
       supabase,
@@ -2012,8 +1978,12 @@ export function JamPage() {
               {queue.length > 1 && (flags.queueDrag || flags.queueVoting || flags.queuePlayNext) && (
                 <p className="text-sm font-medium text-cobalt-muted">{JAM_COPY.queue.dragHint}</p>
               )}
-              <ul className="flex flex-col gap-2">
-                {queue.map((item, index) => {
+              <SortableList
+                items={queue}
+                onReorder={(next) => void reorderQueue(next)}
+                className="flex flex-col gap-2"
+              >
+                {(item, index, sortable) => {
                   const votes = queueVotes.filter((v) => v.queue_id === item.id);
                   const mine = votes.some((v) => v.user_id === userId);
                   const designated = flags.queuePlayNext && Boolean(item.play_next_at);
@@ -2032,7 +2002,8 @@ export function JamPage() {
                     .join(" · ");
                   return (
                     <li
-                      key={item.id}
+                      ref={sortable.ref as React.Ref<HTMLLIElement>}
+                      style={sortable.style}
                       className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-3 py-2 shadow-depth-inner"
                     >
                       <span className="flex min-w-0 flex-1 items-center gap-2">
@@ -2045,10 +2016,7 @@ export function JamPage() {
                             type="button"
                             aria-label={JAM_COPY.queue.dragLabel}
                             className="grid size-9 shrink-0 cursor-grab touch-none place-items-center rounded-full text-cobalt-muted hover:bg-cobalt-inner-hover active:cursor-grabbing"
-                            onPointerDown={(e) => onDragStart(e, item)}
-                            onPointerMove={onDragMove}
-                            onPointerUp={() => void onDragEnd()}
-                            onPointerCancel={() => void onDragEnd()}
+                            {...sortable.handleProps}
                           >
                             <GripVertical className="size-4" aria-hidden />
                           </button>
@@ -2176,13 +2144,13 @@ export function JamPage() {
                       </span>
                     </li>
                   );
-                })}
-                {queue.length === 0 && (
-                  <li className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 font-medium text-cobalt-muted shadow-depth-inner">
-                    Queue is empty. Anyone can add a song.
-                  </li>
-                )}
-              </ul>
+                }}
+              </SortableList>
+              {queue.length === 0 && (
+                <p className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 font-medium text-cobalt-muted shadow-depth-inner">
+                  Queue is empty. Anyone can add a song.
+                </p>
+              )}
             </div>
 
             <div className="flex flex-col gap-3">

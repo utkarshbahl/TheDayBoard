@@ -8,6 +8,7 @@
 // keepPreviousData gives exactly that.
 import { keepPreviousData, type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
+import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis } from "recharts";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -205,28 +206,35 @@ export function SubHeading({ children }: { children: ReactNode }) {
   return <h3 className="mt-6 mb-3 text-base font-extrabold tracking-tight text-cobalt-text">{children}</h3>;
 }
 
-/** 7-day trend bars (legacy trendBars), values always labelled. */
+/** 7-day trend bars (legacy trendBars), Recharts central chart,
+ * values always labelled, colours from central cobalt tokens. */
 export function TrendBars({ days }: { days: { label: string; count: number }[] }) {
-  const max = Math.max(1, ...days.map((d) => d.count));
   return (
-    <div
-      className="flex items-end gap-2"
-      role="img"
-      aria-label={days.map((d) => `${d.label}: ${d.count}`).join(", ")}
-    >
-      {days.map((day, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: fixed 7-day trend, labels repeat by design
-        <div key={`${day.label}-${index}`} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-          <span className="text-xs font-bold text-cobalt-muted">{day.count}</span>
-          <div className="flex h-20 w-full items-end rounded-lg bg-cobalt-inner shadow-depth-inner">
-            <div
-              className="w-full rounded-lg bg-cobalt-cta"
-              style={{ height: `${Math.max(4, Math.round((day.count / max) * 100))}%` }}
+    <div role="img" aria-label={days.map((d) => `${d.label}: ${d.count}`).join(", ")}>
+      <ResponsiveContainer width="100%" height={124}>
+        <BarChart data={[...days]} margin={{ top: 18, right: 0, bottom: 0, left: 0 }} barCategoryGap="18%">
+          <XAxis
+            dataKey="label"
+            axisLine={false}
+            tickLine={false}
+            tick={{ fill: "var(--cobalt-muted)", fontSize: 12, fontWeight: 700 }}
+          />
+          <Bar
+            dataKey="count"
+            fill="var(--cobalt-cta)"
+            background={{ fill: "var(--cobalt-inner)", radius: 8 }}
+            radius={8}
+            minPointSize={4}
+            isAnimationActive={false}
+          >
+            <LabelList
+              dataKey="count"
+              position="top"
+              style={{ fill: "var(--cobalt-muted)", fontSize: 12, fontWeight: 700 }}
             />
-          </div>
-          <span className="text-xs font-bold text-cobalt-muted">{day.label}</span>
-        </div>
-      ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
     </div>
   );
 }

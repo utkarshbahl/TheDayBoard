@@ -1,6 +1,7 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Analytics } from "@vercel/analytics/next";
 import * as React from "react";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -40,6 +41,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <TooltipProvider delayDuration={200} skipDelayDuration={300}>
         <SitewidePresence />
         <SiteIdentitySync />
+        <Analytics />
         {children}
       </TooltipProvider>
     </QueryClientProvider>

@@ -6,6 +6,12 @@
 // @username, Refresh in place (rows stay visible while fresh stats
 // land), and a one-line expanded detail on mobile. Codeforces only,
 // no public aggregate counts.
+import {
+  type LegacyColumnDef,
+  getCoreRowModel,
+  getSortedRowModel,
+  useLegacyTable,
+} from "@tanstack/react-table/legacy";
 import { RefreshCw, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -247,6 +253,25 @@ export function CodingPage() {
   }, [load]);
 
   const entries = useMemo(() => (profiles ? rankCodingProfiles(profiles, scores) : []), [profiles, scores]);
+  // TanStack Table headless model: central table library owns row
+  // ordering; BoardRow markup stays exact live.
+  const boardColumns = useMemo<LegacyColumnDef<RankedCodingEntry, unknown>[]>(
+    () => [
+      { id: "rank", accessorFn: (entry: RankedCodingEntry) => entry.rank ?? Number.MAX_SAFE_INTEGER },
+      { id: "student", accessorFn: (entry: RankedCodingEntry) => codingIdentity(entry.profile) },
+      { id: "campus", accessorFn: (entry: RankedCodingEntry) => entry.campus ?? -1 },
+      { id: "codeforces", accessorFn: (entry: RankedCodingEntry) => entry.score.cfRating ?? -1 },
+      { id: "solved", accessorFn: (entry: RankedCodingEntry) => entry.score.cfSolved ?? -1 },
+    ],
+    [],
+  );
+  const boardTable = useLegacyTable({
+    data: entries,
+    columns: boardColumns,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getRowId: (entry: RankedCodingEntry) => entry.profile.userId,
+  });
   const ownOnBoard = Boolean(
     ownUserId && profiles?.some((profile) => profile.userId === ownUserId && profile.codeforcesHandle),
   );
@@ -488,7 +513,7 @@ export function CodingPage() {
               <span>{labels.cfSolved}</span>
             </div>
             <ol>
-              {entries.map((entry) => (
+              {boardTable.getRowModel().rows.map((row) => { const entry = row.original; return (
                 <BoardRow
                   key={entry.profile.userId}
                   entry={entry}
@@ -497,7 +522,7 @@ export function CodingPage() {
                   expanded={expanded.has(entry.profile.userId)}
                   onToggle={() => toggleExpanded(entry.profile.userId)}
                 />
-              ))}
+              ); })}
             </ol>
           </>
         )}

@@ -3,7 +3,8 @@
 // Shared Games Corner pieces: big stats, panel head, D-pad, swipe,
 // reduced-motion and the central start/end overlay with confetti burst
 // (legacy gameOverlay). Emoji/confetti/animation live in Games only.
-import { type ReactNode, type TouchEvent, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion as useMotionReduced } from "motion/react";
+import { type ReactNode, type TouchEvent, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { GAME_META, GAMES_CONFIG, type GameEvent, type GameId } from "@/lib/data/games";
 import { cn } from "@/lib/utils";
@@ -27,16 +28,9 @@ export interface GameProps {
   onEnd: (end: GameEnd) => void;
 }
 
+/** Motion library reduced-motion, central for Games only. */
 export function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(query.matches);
-    const onChange = () => setReduced(query.matches);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, []);
-  return reduced;
+  return useMotionReduced() ?? false;
 }
 
 /** Run `start` when the overlay asks to play (not on first mount). */
@@ -250,7 +244,7 @@ export function GameOverlay({
           })}
         </div>
       ) : null}
-      <div className="games-pop relative max-h-full w-full max-w-md overflow-y-auto rounded-[var(--radius)] border border-border bg-cobalt-card p-6 text-center shadow-depth-overlay sm:p-8">
+      <motion.div initial={reduced ? false : { opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: reduced ? 0 : 0.28 }} className="games-pop relative max-h-full w-full max-w-md overflow-y-auto rounded-[var(--radius)] border border-border bg-cobalt-card p-6 text-center shadow-depth-overlay sm:p-8">
         <span aria-hidden="true" className="block text-6xl leading-none">
           {overlay.icon}
         </span>
@@ -277,7 +271,7 @@ export function GameOverlay({
             All games
           </Button>
         </div>
-      </div>
+      </motion.div>
     </dialog>
   );
 }
