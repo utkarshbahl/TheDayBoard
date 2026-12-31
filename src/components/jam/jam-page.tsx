@@ -1392,13 +1392,13 @@ export function JamPage() {
   // --- Render -------------------------------------------------------------
   if (phase === "loading") {
     return (
-      <section className="wrap flex flex-col gap-5 py-6 sm:py-8" aria-busy="true">
+      <section className="wrap flex flex-col gap-5 page-shell" aria-busy="true">
         <header>
           <p className="flex items-center gap-2 text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
-            <span className="size-2 rounded-full bg-cobalt-cta" aria-hidden />
+            <span className="size-2 rounded-full bg-cobalt-badge" aria-hidden />
             {JAM_COPY.kicker}
           </p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{JAM_COPY.title}</h1>
+          <h1 className="mt-2 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">{JAM_COPY.title}</h1>
           <p className="mt-1 font-semibold text-cobalt-muted">{JAM_COPY.intro}</p>
         </header>
         <Card className="glass">
@@ -1414,12 +1414,12 @@ export function JamPage() {
 
   if (phase === "auth-retry") {
     return (
-      <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
+      <section className="wrap flex flex-col gap-5 page-shell">
         <header>
           <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
             {JAM_COPY.kicker}
           </p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{JAM_COPY.title}</h1>
+          <h1 className="mt-2 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">{JAM_COPY.title}</h1>
         </header>
         <Card className="glass">
           <CardContent className="flex flex-col gap-3 p-6">
@@ -1446,13 +1446,13 @@ export function JamPage() {
   };
 
   return (
-    <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
+    <section className="wrap flex flex-col gap-5 page-shell">
       <header>
         <p className="flex items-center gap-2 text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
-          <span className="size-2 rounded-full bg-cobalt-cta" aria-hidden />
+          <span className="size-2 rounded-full bg-cobalt-badge" aria-hidden />
           {JAM_COPY.kicker}
         </p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{JAM_COPY.title}</h1>
+        <h1 className="mt-2 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">{JAM_COPY.title}</h1>
         <p className="mt-1 font-semibold text-cobalt-muted">{JAM_COPY.intro}</p>
       </header>
 

@@ -37,7 +37,7 @@ interface DeskMessage {
 function Kicker() {
   return (
     <p className="flex items-center gap-2 text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
-      <span className="size-2 rounded-full bg-cobalt-cta" aria-hidden />
+      <span className="size-2 rounded-full bg-cobalt-badge" aria-hidden />
       Laundry Desk
     </p>
   );
@@ -228,7 +228,7 @@ export function StaffPage() {
           {panel === "checking" ? (
             <>
               <Kicker />
-              <h1 className="mt-1.5 mb-2.5 text-[clamp(34px,5.5vw,48px)] leading-[1.03] font-extrabold tracking-[-0.045em]">Sign in</h1>
+              <h1 className="mt-1.5 mb-2.5 text-[length:var(--card-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Sign in</h1>
               <p className="text-[0.9375rem] font-medium text-cobalt-muted" aria-live="polite">
                 Checking your session…
               </p>
@@ -237,7 +237,7 @@ export function StaffPage() {
             <>
               <Kicker />
               <div>
-                <h1 className="mt-1.5 mb-2.5 text-[clamp(34px,5.5vw,48px)] leading-[1.03] font-extrabold tracking-[-0.045em]">Sign in</h1>
+                <h1 className="mt-1.5 mb-2.5 text-[length:var(--card-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Sign in</h1>
                 <p className="mb-6 text-sm leading-[1.55] font-medium text-cobalt-muted">
                   Use the laundry staff email and password.
                 </p>
@@ -282,7 +282,7 @@ export function StaffPage() {
                 </Button>
               </div>
               <div>
-                <h1 className="mt-1.5 mb-2.5 text-[clamp(34px,5.5vw,48px)] leading-[1.03] font-extrabold tracking-[-0.045em]">
+                <h1 className="mt-1.5 mb-2.5 text-[length:var(--card-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">
                   What token is ready?
                 </h1>
                 <p className="mb-6 text-sm leading-[1.55] font-medium text-cobalt-muted">

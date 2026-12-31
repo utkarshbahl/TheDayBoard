@@ -76,7 +76,7 @@ export function MessPage() {
 
   if (!menu) {
     return (
-      <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
+      <section className="wrap flex flex-col gap-5 page-shell">
         <header>
           <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Mess menu</h1>
           <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">Weekly dining menu.</p>
@@ -104,7 +104,7 @@ export function MessPage() {
   }
 
   return (
-    <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
+    <section className="wrap flex flex-col gap-5 page-shell">
       <header>
         <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Mess menu</h1>
         <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">Weekly dining menu.</p>

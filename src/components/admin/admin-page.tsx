@@ -54,7 +54,7 @@ function BlockedCard({ gate }: { gate: Exclude<AdminGate, { status: "admin" }> }
         <p className="text-[0.6875rem] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
           Admin console
         </p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-cobalt-text">Control center</h1>
+        <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em] text-cobalt-text">Control center</h1>
         <p className="mt-2 text-sm text-cobalt-muted">
           Continue with Google using an account that has the <code>admin</code> role to manage site content,
           user profiles, visibility, and live services.
@@ -195,13 +195,13 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
   };
 
   return (
-    <div className="wrap py-6 sm:py-8">
+    <div className="wrap page-shell">
       <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-[0.6875rem] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
             DayBoard control center
           </p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-cobalt-text">Admin console</h1>
+          <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em] text-cobalt-text">Admin console</h1>
           <p className="mt-1 text-sm text-cobalt-muted">{gate.identityLabel}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

@@ -252,7 +252,7 @@ export function DatesPage() {
   }, [pinnedKey]);
 
   return (
-    <section className="wrap flex flex-col gap-4 py-6 sm:py-8">
+    <section className="wrap flex flex-col gap-4 page-shell">
       <header>
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
           Holidays &amp; academic dates
@@ -322,7 +322,7 @@ export function DatesPage() {
         aria-label="Year calendar"
         aria-live="polite"
         aria-busy={datesQuery.isPending}
-        className="grid grid-cols-1 gap-2.5 min-[361px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        className="grid grid-cols-1 gap-2 min-[361px]:grid-cols-2 lg:grid-cols-3"
       >
         {Array.from({ length: 12 }, (_, month) => month).map((month) => (
           <MonthGrid

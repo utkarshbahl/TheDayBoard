@@ -23,7 +23,7 @@ export default function OfflinePage() {
   return (
     <main className="wrap w-full max-w-none pt-14 pb-20">
       <p className="flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted">
-        <span aria-hidden className="h-2 w-2 flex-none rounded-full bg-cobalt-cta" />
+        <span aria-hidden className="h-2 w-2 flex-none rounded-full bg-cobalt-badge" />
         THE DAYBOARD · OFFLINE ACCESS
       </p>
       <h1 className="my-2.5 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">

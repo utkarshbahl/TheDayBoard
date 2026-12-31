@@ -20,7 +20,7 @@ export function ClubsPage() {
   const groups = groupClubs(filter);
 
   return (
-    <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
+    <section className="wrap flex flex-col gap-5 page-shell">
       <header>
         <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Find your people.</h1>
         <p className="mt-1 max-w-2xl text-[0.9375rem] font-medium text-cobalt-muted">
@@ -39,6 +39,7 @@ export function ClubsPage() {
             key={option.id}
             type="button"
             variant={filter === option.id ? "primary" : "secondary"}
+            className={filter === option.id ? "pill-active" : undefined}
             aria-pressed={filter === option.id}
             onClick={() => setFilter(option.id)}
           >

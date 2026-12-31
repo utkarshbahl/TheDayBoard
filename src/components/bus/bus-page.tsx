@@ -85,7 +85,7 @@ export function BusPage() {
 
   if (!schedule) {
     return (
-      <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
+      <section className="wrap flex flex-col gap-5 page-shell">
         <header>
           <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Bus timetable</h1>
         </header>
@@ -116,7 +116,7 @@ export function BusPage() {
   }
 
   return (
-    <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
+    <section className="wrap flex flex-col gap-5 page-shell">
       <header>
         <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Bus timetable</h1>
         {/* Bus data is the one place the campus name belongs. */}
@@ -151,6 +151,7 @@ export function BusPage() {
                   type="button"
                   size="sm"
                   variant={minutes === buffer ? "primary" : "secondary"}
+                  className={minutes === buffer ? "pill-active" : undefined}
                   aria-pressed={minutes === buffer}
                   onClick={() => pickBuffer(minutes)}
                 >

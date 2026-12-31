@@ -11,7 +11,7 @@ export function SectionScaffold({ path }: { path: string }) {
   const title = section?.title ?? "TheDayBoard";
   const Icon = section?.icon;
   return (
-    <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
+    <section className="wrap flex flex-col gap-5 page-shell">
       <header>
         <h1 className="flex items-center gap-3 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">
           {Icon ? <Icon className="size-8 text-cobalt-cta" aria-hidden /> : null}

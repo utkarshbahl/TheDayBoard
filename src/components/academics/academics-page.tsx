@@ -56,7 +56,7 @@ function PillRow<T extends string | number>({
           className={cn(
             "h-[var(--pill-height)] min-w-max flex-1 rounded-full border px-4 text-sm font-bold whitespace-nowrap shadow-depth-control glass-blur transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-cobalt-cta",
             option.value === value
-              ? "border-transparent bg-cobalt-cta text-cobalt-cta-ink"
+              ? "pill-active border-transparent"
               : "border-border bg-[var(--glass-fill)] text-cobalt-text hover:border-cobalt-cta",
           )}
         >
@@ -293,7 +293,7 @@ export function AcademicsPage() {
   };
 
   return (
-    <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
+    <section className="wrap flex flex-col gap-5 page-shell">
       <header>
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
           B.Tech &amp; integrated programs

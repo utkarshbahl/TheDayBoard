@@ -232,7 +232,7 @@ export function ProfilePage() {
       <header className="flex flex-wrap items-end justify-between gap-5 max-[700px]:flex-col max-[700px]:items-start max-[700px]:gap-[14px]">
         <div className="min-w-0">
           <p className="text-[0.625rem] font-extrabold tracking-[1.2px] text-cobalt-muted">{kicker}</p>
-          <h1 className="text-[clamp(28.2px,4.7vw,41.4px)] leading-[1.03] font-extrabold tracking-[-0.045em]">
+          <h1 className="text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">
             Personalize your profile
           </h1>
           <p className="mt-3 max-w-[52ch] text-[0.825rem] leading-[1.55] font-medium text-cobalt-muted">

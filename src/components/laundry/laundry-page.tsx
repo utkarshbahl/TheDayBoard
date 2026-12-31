@@ -161,11 +161,11 @@ export function LaundryPage() {
     <section className="wrap pt-12 pb-[88px] text-center max-[900px]:pt-10 max-[900px]:pb-[72px] max-[600px]:pb-[58px]">
       <header>
         <p className="inline-flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase dark:text-cobalt-cta">
-          <span className="size-2 shrink-0 rounded-full bg-cobalt-cta" aria-hidden />
+          <span className="size-2 shrink-0 rounded-full bg-cobalt-badge" aria-hidden />
           Live collection counter
         </p>
         <h1 className="sr-only">Laundry status</h1>
-        <p className="mt-[37px] mb-[17px] text-[clamp(18px,2vw,24px)] tracking-[-0.8px] max-[900px]:mt-7">
+        <p className="mt-[37px] mb-[17px] text-[clamp(0.93125rem,1.65vw,1.2375rem)] tracking-[-0.8px] max-[900px]:mt-7">
           Your clothes are ready for collection up to token
         </p>
       </header>
@@ -179,7 +179,7 @@ export function LaundryPage() {
           <span className="mb-[-2px] text-[0.70625rem] font-extrabold tracking-[2.1px] text-cobalt-muted uppercase dark:text-cobalt-cta">
             Currently ready
           </span>
-          <strong className="text-[clamp(100px,17vw,155px)] leading-none font-extrabold tracking-[-10px] tabular-nums max-[600px]:text-[clamp(82px,26vw,120px)] max-[600px]:tracking-[-7px]">
+          <strong className="text-[clamp(5.875rem,16vw,9.10625rem)] leading-none font-extrabold tracking-[-10px] tabular-nums max-[600px]:text-[clamp(5.125rem,26vw,7.5rem)] max-[600px]:tracking-[-7px]">
             {readyThrough !== null ? formatToken(readyThrough) : laundry.isError ? "—" : ""}
           </strong>
           <span className="text-[0.70625rem] font-extrabold tracking-[2.1px] text-cobalt-muted uppercase">

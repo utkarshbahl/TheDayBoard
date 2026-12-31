@@ -400,7 +400,7 @@ export function LostFoundPage() {
   };
 
   return (
-    <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
+    <section className="wrap flex flex-col gap-5 page-shell">
       <header>
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Campus community</p>
         <h1 className="mt-1 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Lost &amp; Found</h1>
@@ -458,6 +458,7 @@ export function LostFoundPage() {
                 key={option.id}
                 type="button"
                 variant={filter === option.id ? "primary" : "secondary"}
+                className={filter === option.id ? "pill-active" : undefined}
                 aria-pressed={filter === option.id}
                 onClick={() => setFilter(option.id)}
               >

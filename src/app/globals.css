@@ -29,8 +29,10 @@
   --cobalt-success: #147a42;
 
   /* Hairline borders at 62% alpha, everywhere. */
-  --hairline: color-mix(in srgb, var(--cobalt-text) 9%, transparent);
-  --hairline-subtle: color-mix(in srgb, var(--cobalt-text) 7%, transparent);
+  --hairline: color-mix(in srgb, var(--cobalt-hairline) 62%, transparent);
+  --hairline-subtle: color-mix(in srgb, var(--cobalt-hairline) 38%, transparent);
+  --pill-active-bg: var(--cobalt-badge);
+  --pill-active-ink: var(--cobalt-badge-ink);
   --danger-bg: color-mix(in srgb, var(--cobalt-error) 16%, transparent);
   --danger-border: color-mix(in srgb, var(--cobalt-error) 55%, transparent);
   --alert-bg: color-mix(in srgb, var(--cobalt-alert) 14%, var(--cobalt-card));
@@ -82,7 +84,7 @@
   --radius: 28px;
   --radius-inner: max(0px, calc(var(--radius) - 8px));
   --topbar-height: 72px;
-  --pill-height: 52px;
+  --pill-height: 42px;
   --logo-box: 52px;
   /* <=700px bar (legacy --mobile-nav-height); 701-900px stays 72px. */
   --topbar-height-mobile: clamp(52px, 14vw, 58px);
@@ -154,7 +156,8 @@ html[data-theme="dusk"] {
   --cobalt-error: #ffb4ab;
   --cobalt-error-fill: #93000a;
   --cobalt-success: #3dd68c;
-  --hairline-subtle: color-mix(in srgb, var(--cobalt-text) 6%, transparent);
+  --pill-active-bg: var(--cobalt-cta);
+  --pill-active-ink: var(--cobalt-cta-ink);
   --glass-fill: linear-gradient(
     180deg,
     color-mix(in srgb, var(--cobalt-bg) 88%, transparent),
@@ -460,7 +463,17 @@ html[data-depth="off"] {
     padding-inline: 32px;
   }
   @media (max-width: 900px) {
-    .wrap {
+    .page-shell {
+    padding-top: 38px;
+    padding-bottom: 84px;
+  }
+  @media (max-width: 700px) {
+    .page-shell {
+      padding-top: 26px;
+      padding-bottom: 64px;
+    }
+  }
+  .wrap {
       padding-inline: 21px;
     }
   }
@@ -508,6 +521,11 @@ html[data-depth="off"] {
     -webkit-backdrop-filter: var(--nav-glass-blur);
   }
 
+  .pill-active {
+    background: var(--pill-active-bg) !important;
+    color: var(--pill-active-ink) !important;
+    border-color: transparent !important;
+  }
   .glass-blur {
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
@@ -642,8 +660,21 @@ html[data-glassstyle="dome"] {
 html[data-glassstyle="frost"] {
   --glass-blur: blur(10px) saturate(1.2);
 }
+html[data-glassstyle="crystal"] {
+  --glass-blur: blur(6px) saturate(1.6);
+  --depth-highlight: inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
+}
+html[data-glassstyle="prism"] {
+  --glass-blur: blur(7px) saturate(1.9);
+  --glass-fill: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--cobalt-badge) 34%, transparent),
+    color-mix(in srgb, var(--cobalt-card) 72%, transparent) 55%,
+    color-mix(in srgb, var(--cobalt-alert) 20%, transparent)
+  );
+}
 html[data-borders="default"] {
-  --hairline: color-mix(in srgb, var(--cobalt-text) 9%, transparent);
+  --hairline: color-mix(in srgb, var(--cobalt-hairline) 62%, transparent);
 }
 html[data-wallpaperdim="none"] {
   --wallpaper-dim: transparent;
@@ -657,10 +688,10 @@ html[data-blur="heavy"] {
   --nav-glass-blur: var(--glass-blur);
 }
 html[data-borders="soft"] {
-  --hairline: color-mix(in srgb, var(--cobalt-text) 5%, transparent);
+  --hairline: color-mix(in srgb, var(--cobalt-hairline) 38%, transparent);
 }
 html[data-borders="strong"] {
-  --hairline: color-mix(in srgb, var(--cobalt-text) 26%, transparent);
+  --hairline: var(--cobalt-hairline);
 }
 html[data-contrast="soft"] {
   --cobalt-muted: color-mix(in srgb, var(--cobalt-text) 50%, var(--cobalt-bg));
