@@ -85,3 +85,14 @@ html body .date-day{background:var(--brand-clear);box-shadow:none}
 html body .date-day.is-weekend:not(.is-holiday):not(.is-break):not(.is-exam):not(.is-registration):not(.is-academic):not(.is-other){background:var(--tint-muted-17-glass-tint);color:var(--muted)}
 html body button.date-day:not(.is-holiday):not(.is-break):not(.is-exam):not(.is-registration):not(.is-academic):not(.is-other):hover{background:var(--brand-clear)}
 html body .date-day.is-today{box-shadow:inset 0 0 0 var(--border-width-2) var(--accent);font-weight:var(--weight-extrabold)}
+
+/* v1038: break/holiday fills are the Cobalt CTA colour, so numbers use
+   the CTA ink (dark on pale blue in dusk, white on blue in light) —
+   near-white on pale blue was invisible. Weekends get a clearly
+   visible dim grey circle; special days and today still win. */
+html body .date-day.is-break,
+html body .date-day.is-holiday { color: var(--active-ink); }
+html body .date-day.is-weekend:not(.is-holiday):not(.is-break):not(.is-exam):not(.is-registration):not(.is-academic):not(.is-other) {
+  background: color-mix(in srgb, var(--muted) 24%, transparent);
+  color: var(--ink);
+}

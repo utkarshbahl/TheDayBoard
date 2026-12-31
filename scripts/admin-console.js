@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix1037";
-import { sendPushEvent } from "./push-notifications.js?v=20261231-fix1037";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1037";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix1038";
+import { sendPushEvent } from "./push-notifications.js?v=20261231-fix1038";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1038";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261231-fix1037";
+} from "./site-sections.js?v=20261231-fix1038";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261231-fix1037";
-import "./brand.js?v=20261231-fix1037";
-import "./ui-polish.js?v=20261231-fix1037";
-import "./traffic.js?v=20261231-fix1037";
+} from "./profile-utils.js?v=20261231-fix1038";
+import "./brand.js?v=20261231-fix1038";
+import "./ui-polish.js?v=20261231-fix1038";
+import "./traffic.js?v=20261231-fix1038";
 import { ADMIN_COUNTS, PROFILE, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261231-fix1037";
-import { fetchAllRows } from "./helpers.js?v=20261231-fix1037";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261231-fix1037";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261231-fix1038";
+import { fetchAllRows } from "./helpers.js?v=20261231-fix1038";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261231-fix1038";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -1205,32 +1205,40 @@ function closeUserModal() {
 }
 
 function wireUserModal() {
-  const syncDeleteBtn = () => {
+  const deleteEmails = () => {
     const user = adminUsers.find((item) => item.id === editingUserId);
+    return [user?.email, byId("modalUserEmail")?.textContent]
+      .map((value) => String(value || "").trim().toLowerCase())
+      .filter(Boolean);
+  };
+  const syncDeleteBtn = () => {
     const btn = byId("modalDeleteUserBtn");
     const typed = String(byId("modalDeleteUserConfirm")?.value || "").trim().toLowerCase();
-    const expected = String(user?.email || byId("modalUserEmail")?.textContent || "").trim().toLowerCase();
-    if (btn) btn.classList.toggle("is-ready", Boolean(expected) && editingUserId !== currentAdminId && typed === expected);
+    if (btn) btn.classList.toggle("is-ready", editingUserId !== currentAdminId && deleteEmails().includes(typed));
   };
-  byId("modalDeleteUserConfirm")?.addEventListener("input", syncDeleteBtn);
-  byId("modalDeleteUserConfirm")?.addEventListener("change", syncDeleteBtn);
+  // Autofill/paste can fill the confirm box without an input event, so
+  // sync on every signal that can change its value.
+  for (const eventName of ["input", "change", "keyup", "paste", "focus", "blur"]) {
+    byId("modalDeleteUserConfirm")?.addEventListener(eventName, syncDeleteBtn);
+  }
   byId("modalDeleteUserBtn")?.addEventListener("click", async () => {
     const user = adminUsers.find((item) => item.id === editingUserId);
     const btn = byId("modalDeleteUserBtn");
     const msg = byId("modalDeleteUserMessage") || byId("adminUserModalMessage");
-    if (!user || user.id === currentAdminId) { if (msg) msg.textContent = "This user cannot be deleted here."; return; }
+    const targetId = user?.id || editingUserId;
+    if (!targetId || targetId === currentAdminId) { if (msg) msg.textContent = "You cannot delete your own admin account here. Use Profile > Delete account."; return; }
     const typed = String(byId("modalDeleteUserConfirm")?.value || "").trim().toLowerCase();
-    const expected = String(user.email || "").trim().toLowerCase();
-    if (!expected || typed !== expected) {
-      if (msg) msg.textContent = `Type the user's exact email (${user.email || "shown above"}) to confirm deletion.`;
+    const emails = deleteEmails();
+    if (!emails.length || !emails.includes(typed)) {
+      if (msg) msg.textContent = `Type the user's exact email (${emails[0] || "shown above"}) to confirm deletion.`;
       byId("modalDeleteUserConfirm")?.focus();
       return;
     }
     if (msg) msg.textContent = "";
-    if (!window.confirm(`Delete ${user.email || user.display_name || "this user"} and all their data permanently? This cannot be undone.`)) return;
+    if (!window.confirm(`Delete ${emails[0]} and all their data permanently? This cannot be undone.`)) return;
     btn.disabled = true;
     btn.textContent = "Deleting...";
-    const { error } = await supabase.rpc(RPCS.adminDeleteUser, { target_user_id: user.id });
+    const { error } = await supabase.rpc(RPCS.adminDeleteUser, { target_user_id: targetId });
     if (error) {
       btn.disabled = false;
       btn.classList.add("is-ready");

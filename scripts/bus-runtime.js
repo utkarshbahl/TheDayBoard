@@ -225,7 +225,7 @@ await Promise.race([
   ),
   new Promise((resolve) => setTimeout(resolve, TIMEOUTS.busScheduleWaitMs)),
 ]);
-import("./service-tables.js?v=20261231-fix1037");
+import("./service-tables.js?v=20261231-fix1038");
 void watchTables([TABLES.siteSettings], async () => {
   await loadShareSetting();
   await loadLeaveBySetting();

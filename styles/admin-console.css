@@ -1735,8 +1735,10 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
 .admin-user-modal-main .admin-modal-actions { margin-top: auto; justify-content: flex-start; background: transparent; border-top: none; padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; width: auto; }
 .admin-user-modal-form .admin-delete-user { align-content: stretch; grid-template-rows: auto auto auto minmax(0, 1fr) auto; height: 100%; }
 .admin-user-modal-form .admin-delete-user .admin-danger-btn { margin-top: auto; width: 100%; }
-.admin-delete-user .admin-danger-btn:not(.is-ready) { opacity: var(--disabled-opacity); }
-.admin-delete-user .admin-danger-btn.is-ready { opacity: 1; }
+/* Delete stays full-strength and clickable: a faded button read as
+   broken. Ready state only strengthens the border. */
+.admin-delete-user .admin-danger-btn { opacity: 1; }
+.admin-delete-user .admin-danger-btn.is-ready { border-color: var(--red); }
 @media (max-width: 700px) {
   .admin-user-modal-form { grid-template-columns: minmax(0, 1fr); }
   .admin-user-modal-form .admin-delete-user { height: auto; }

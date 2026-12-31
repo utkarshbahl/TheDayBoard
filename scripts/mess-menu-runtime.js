@@ -157,7 +157,7 @@ if (table) renderMessMenuTable(table, DEFAULT_MESS_MENU);
 restoreCachedMenu();
 syncShareButton();
 void loadShareSetting();
-import("./service-tables.js?v=20261231-fix1037");
+import("./service-tables.js?v=20261231-fix1038");
 loadSavedMessMenu().catch((error) => showLoadError("Saved mess menu request failed.", error));
 void watchTables([TABLES.siteSettings], async () => {
   await loadShareSetting();

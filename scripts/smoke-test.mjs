@@ -281,7 +281,7 @@ check("danger surfaces translucent red, delete confirm robust", read("styles/tok
 check("admin lists refresh in place, no loading wipe", read("scripts/admin-console.js").includes("showAdminListLoading") && !read("scripts/admin-console.js").includes('list.innerHTML = "<p>Loading users...'));
 check("cobalt ink palette both modes", ["#131316","#1B1B1E","#B4C5FF","#002A78","#FBF8FC","#F6F2F7","#004AC6","#ACBFFF"].every(c=>read("styles/tokens.css").includes(c)));
 check("google button cobalt cta + mobile card first", read("styles/styles.css").includes(".signin-google{") && read("styles/styles.css").includes("background:var(--cta-bg);color:var(--cta-ink)") && !read("styles/material.css").includes(".signin-google") && read("styles/styles.css").includes(".signin-card{justify-self:stretch;order:1}"));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1037"') && read("index.html").includes("twitter:image"));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1038"') && read("index.html").includes("twitter:image"));
 check("light mode spacing tokens at root", read("styles/tokens.css").includes("}\n:root{\n  --spacing-scale:1;"));
 check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/push.js","api/firebase-config.js","api/_music-search.js"].every(f=>!read(f).includes("process.env") && read(f).includes("_env.js")));
 
@@ -366,6 +366,13 @@ check("v1036 refresh in place + delete layout",
   && !read("admin.html").includes('id="modalDeleteUserBtn" class="admin-danger-btn" disabled')
   && read("scripts/admin-console.js").includes("exact email")
   && read("styles/admin-console.css").includes(".admin-user-modal-form"));
+check("v1038 delete clickable + calendar readable weekend grey",
+  !read("styles/admin-console.css").includes(".admin-danger-btn:not(.is-ready) { opacity")
+  && read("scripts/admin-console.js").includes("deleteEmails().includes(typed)")
+  && read("scripts/admin-console.js").includes('"keyup", "paste", "focus", "blur"')
+  && read("styles/dates.css").includes("html body .date-day.is-break,")
+  && read("styles/dates.css").includes("color: var(--active-ink); }")
+  && read("styles/dates.css").includes("background: color-mix(in srgb, var(--muted) 24%, transparent)"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
 
