@@ -2712,7 +2712,8 @@ html body .profile-back-link{display:inline-flex;width:fit-content;justify-conte
 .laundry-notify p{margin:0}
 
 /* Uniform control type: every button/input same size sitewide */
-html body button:not(.date-day):not([class*="-cell"]):not(.game-stage):not(.reaction-pad),html body input:not([type=checkbox]):not([type=radio]):not([type=file]),html body select,html body textarea,html body .primary-button,html body .btn-primary,html body .admin-primary-btn{font-size:var(--cta-size)}
+html body button:not(.date-day):not([class*="-cell"]):not(.game-stage):not(.reaction-pad),html body .btn-primary{font-size:var(--cta-size)}
+html body input:not([type=checkbox]):not([type=radio]):not([type=file]),html body select,html body textarea{font-size:var(--text-input)}
 /* Central skeleton: same bars everywhere while async data loads.
    Static markup inside each async container; render replaces it. */
 .skeleton-bar{display:inline-block;vertical-align:middle;border-radius:var(--radius-pill);background:var(--muted);opacity:var(--opacity-38)}
