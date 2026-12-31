@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ROUTES } from "@/lib/config/routes";
 import { SITE_SETTING_KEYS, STORAGE_KEYS } from "@/lib/data/central-keys";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSigninPath } from "@/lib/supabase/paths";
@@ -121,8 +122,8 @@ export function ProfileGate() {
   if (
     isSigninPath(pathname) ||
     pathname.startsWith("/auth/") ||
-    pathname === "/offline" ||
-    pathname === "/staff"
+    pathname === ROUTES.offline ||
+    pathname === ROUTES.staff
   ) {
     return null;
   }

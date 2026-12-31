@@ -24,6 +24,7 @@ import {
   saveLaundryToken,
   saveMessMenuSetting,
 } from "@/lib/data/admin";
+import { formatLocalDateTime } from "@/lib/data/date-format";
 import { DEFAULT_BUS_SCHEDULE, DEFAULT_MESS_MENU, MESS_DAYS } from "@/lib/data/defaults";
 import { cn } from "@/lib/utils";
 import {
@@ -76,23 +77,23 @@ export function LaundryPanel() {
     <Panel
       kicker="Live service counter"
       title="Laundry control"
-      blurb="Inspect and update the live laundry ready token stored in Supabase, and compare with the public Firestore board."
+      blurb="Inspect and update the live laundry ready token, and compare with the public board."
       actions={<RefreshButton fetching={laundry.isFetching} onRefresh={() => void laundry.refetch()} />}
     >
       <div className="grid gap-5">
         <ToggleGrid defs={[ADMIN_TOGGLES.laundryShare, ADMIN_TOGGLES.laundryNotify]} />
         <QueryState query={laundry} loadingLabel="Loading laundry token...">
           {(data) => (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 medium:grid-cols-2">
               <div className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-5 py-4 shadow-depth-inner">
-                <span className="text-[0.6875rem] font-extrabold tracking-[0.12em] text-cobalt-muted uppercase">
-                  Supabase ready token
+                <span className="text-[length:var(--type-label)] font-extrabold tracking-[length:var(--tracking-kicker)] text-cobalt-muted uppercase">
+                  Ready token
                 </span>
                 <strong className="mt-1 block text-4xl font-extrabold tracking-tight text-cobalt-text">
                   {data.readyToken === null ? "—" : String(data.readyToken).padStart(3, "0")}
                 </strong>
                 <small className="block text-xs text-cobalt-muted">
-                  {data.updatedAt ? `Updated ${new Date(data.updatedAt).toLocaleString()}` : "Loading..."}
+                  {data.updatedAt ? `Updated ${formatLocalDateTime(new Date(data.updatedAt))}` : "Loading..."}
                 </small>
                 <small className="mt-1 block text-xs text-cobalt-muted">{data.publicBoard}</small>
               </div>
@@ -104,7 +105,7 @@ export function LaundryPanel() {
                 }}
               >
                 <div>
-                  <span className="text-[0.6875rem] font-extrabold tracking-[0.12em] text-cobalt-muted uppercase">
+                  <span className="text-[length:var(--type-label)] font-extrabold tracking-[length:var(--tracking-kicker)] text-cobalt-muted uppercase">
                     Quick adjust
                   </span>
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -113,13 +114,18 @@ export function LaundryPanel() {
                         key={delta}
                         type="button"
                         variant="secondary"
-                        size="sm"
+                        size="compact"
                         onClick={() => adjust(delta)}
                       >
                         {delta > 0 ? `+${delta}` : delta}
                       </Button>
                     ))}
-                    <Button type="button" variant="secondary" size="sm" onClick={() => setTokenInput("0")}>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="compact"
+                      onClick={() => setTokenInput("0")}
+                    >
                       Reset 0
                     </Button>
                   </div>
@@ -139,7 +145,7 @@ export function LaundryPanel() {
                     type="submit"
                     disabled={saving}
                     aria-busy={saving || undefined}
-                    className="w-full sm:w-auto"
+                    className="w-full compact:w-auto"
                   >
                     Update laundry board
                   </Button>
@@ -247,7 +253,7 @@ export function MessPanel() {
                 <Button
                   key={name}
                   type="button"
-                  size="sm"
+                  size="compact"
                   variant={filter === name ? "primary" : "secondary"}
                   role="tab"
                   aria-selected={filter === name}
@@ -266,7 +272,7 @@ export function MessPanel() {
                 >
                   <div>
                     <h4 className="mb-2 text-sm font-extrabold text-cobalt-text">Meal times</h4>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="grid gap-3 compact:grid-cols-2 wide:grid-cols-4">
                       {(["weekday", "weekend"] as const).flatMap((period) =>
                         (["start", "end"] as const).map((boundary) => {
                           const timing = menu.timings[period][mealIndex];
@@ -305,7 +311,7 @@ export function MessPanel() {
                   </Field>
                   <div>
                     <h4 className="mb-2 text-sm font-extrabold text-cobalt-text">Daily menu</h4>
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid gap-3 compact:grid-cols-2">
                       {meal.dailyItems.map((item, dayIndex) => (
                         <Field key={MESS_DAYS[dayIndex]} label={`${MESS_DAYS[dayIndex]} menu items`}>
                           <textarea
@@ -330,14 +336,14 @@ export function MessPanel() {
                 type="submit"
                 disabled={saving}
                 aria-busy={saving || undefined}
-                className="w-full sm:w-auto"
+                className="w-full compact:w-auto"
               >
                 Save mess menu and times
               </Button>
               <Button
                 type="button"
                 variant="secondary"
-                className="w-full sm:w-auto"
+                className="w-full compact:w-auto"
                 onClick={() => {
                   setMenu(structuredClone(DEFAULT_MESS_MENU));
                   setMessage("Loaded built-in menu defaults. Click Save to publish.");
@@ -387,7 +393,7 @@ export function BusPanel() {
           ? FORM_REFRESHED
           : saved
             ? "Saved schedule loaded."
-            : "Built-in schedule loaded. Save your changes to publish them (run supabase-migration-bus-schedule.sql first if saving fails).",
+            : "Built-in schedule loaded. Save your changes to publish them.",
       );
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Bus settings could not be loaded.");
@@ -419,7 +425,7 @@ export function BusPanel() {
     } catch (error) {
       setMessage(
         error instanceof Error
-          ? `Bus timings could not be saved: ${error.message}. Run supabase-migration-bus-schedule.sql in Supabase first.`
+          ? `Bus timings could not be saved: ${error.message}.`
           : "Bus timings could not be saved.",
       );
     } finally {
@@ -444,7 +450,7 @@ export function BusPanel() {
           }}
         >
           <Collapsible summary="Bus departures editor" defaultOpen>
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-4 wide:grid-cols-2">
               <Field label="Weekday departures" hint="Mon–Fri">
                 <textarea
                   className={cn(textareaClassName, "font-mono")}
@@ -472,14 +478,14 @@ export function BusPanel() {
               type="submit"
               disabled={saving}
               aria-busy={saving || undefined}
-              className="w-full sm:w-auto"
+              className="w-full compact:w-auto"
             >
               Save bus timings
             </Button>
             <Button
               type="button"
               variant="secondary"
-              className="w-full sm:w-auto"
+              className="w-full compact:w-auto"
               onClick={() => {
                 setWeekdayText(busScheduleToText(DEFAULT_BUS_SCHEDULE.weekday));
                 setWeekendText(busScheduleToText(DEFAULT_BUS_SCHEDULE.weekend));
@@ -581,7 +587,7 @@ export function LostFoundPanel() {
                           {item.status.toUpperCase()}
                         </Badge>
                         <time className="text-xs text-cobalt-muted">
-                          {item.created_at ? new Date(item.created_at).toLocaleString() : ""}
+                          {item.created_at ? formatLocalDateTime(new Date(item.created_at)) : ""}
                         </time>
                       </div>
                       <h3 className="mt-1 text-sm font-extrabold text-cobalt-text">{item.title}</h3>
@@ -595,8 +601,8 @@ export function LostFoundPanel() {
                         <>
                           <Button
                             type="button"
-                            size="sm"
-                            className="h-8 px-3.5 text-xs"
+                            size="compact"
+                            className="h-10 px-3.5 text-xs"
                             disabled={busyId === item.id}
                             onClick={() => void act(item.id, "approved")}
                           >
@@ -605,8 +611,8 @@ export function LostFoundPanel() {
                           <Button
                             type="button"
                             variant="danger"
-                            size="sm"
-                            className="h-8 px-3.5 text-xs"
+                            size="compact"
+                            className="h-10 px-3.5 text-xs"
                             disabled={busyId === item.id}
                             onClick={() => void act(item.id, "rejected")}
                           >
@@ -617,8 +623,8 @@ export function LostFoundPanel() {
                       <Button
                         type="button"
                         variant="danger"
-                        size="sm"
-                        className="h-8 px-3.5 text-xs"
+                        size="compact"
+                        className="h-10 px-3.5 text-xs"
                         disabled={busyId === item.id}
                         onClick={() => void act(item.id, "delete")}
                       >

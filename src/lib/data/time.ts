@@ -2,9 +2,9 @@
 // scripts/home-time.js + the formatters in home-dashboard.js /
 // bus-data.js. All "next" logic works in IST minutes-of-day so the
 // answer is identical whatever timezone the device or server is in.
-import { format } from "date-fns";
+import { formatIstLongDate, istDateTimeParts } from "./date-format";
 
-export const IST_TIME_ZONE = "Asia/Kolkata";
+export { IST_TIME_ZONE } from "./date-format";
 
 export interface IstParts {
   /** 0 = Sunday .. 6 = Saturday, in IST. */
@@ -28,20 +28,7 @@ const WEEKDAY_INDEX: Record<string, number> = {
 };
 
 export function istParts(date: Date = new Date()): IstParts {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-GB", {
-      timeZone: IST_TIME_ZONE,
-      weekday: "short",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-    })
-      .formatToParts(date)
-      .map((p) => [p.type, p.value]),
-  );
+  const parts = istDateTimeParts(date);
   return {
     day: WEEKDAY_INDEX[parts.weekday] ?? 0,
     minuteOfDay: Number(parts.hour) * 60 + Number(parts.minute),
@@ -87,8 +74,7 @@ export function formatDuration(minutes: number): string {
 
 /** "31 December 2026" for an IST date (share headings, legacy en-GB). */
 export function istDateLabel(parts: IstParts, dayOffset = 0): string {
-  const base = new Date(Date.UTC(parts.year, parts.month - 1, parts.date + dayOffset));
-  return format(base, "d MMMM yyyy");
+  return formatIstLongDate(parts, dayOffset);
 }
 
 /** Monday-first menu index (0 = Monday) for an IST weekday + offset. */

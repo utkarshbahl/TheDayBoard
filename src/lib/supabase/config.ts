@@ -8,6 +8,7 @@
 // api/site-config.js serves) are accepted as a fallback everywhere except
 // the browser bundle, where they are simply undefined. The service-role key
 // is never read here.
+import { API_ROUTES } from "@/lib/config/routes";
 export interface SupabasePublicConfig {
   url: string;
   anonKey: string;
@@ -43,7 +44,7 @@ export function hasSupabaseConfig(): boolean {
  * { error: "Not configured" }. Only the Supabase pair is read here.
  */
 export async function fetchSupabaseSiteConfig(): Promise<SupabasePublicConfig> {
-  const response = await fetch("/api/site-config");
+  const response = await fetch(API_ROUTES.siteConfig);
   if (!response.ok) throw new Error("Site config unavailable");
   const cfg = (await response.json()) as {
     supabaseUrl?: unknown;

@@ -6,6 +6,7 @@
 // overriding legacy stacked), with timings and Now/Up-next badges,
 // share today's menu excluding staples, full weekly menu behind a
 // toggle — desktop table, mobile day cards, exactly like legacy.
+import { ROUTES } from "@/lib/config/routes";
 import { ChevronDown } from "lucide-react";
 import { Fragment, useState } from "react";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
@@ -40,19 +41,28 @@ function DayCard({
 }) {
   return (
     <Card className="glass overflow-hidden">
-      <h3 className="bg-[var(--glass-fill)] glass-blur px-[var(--corner-clearance)] py-2 text-[0.94rem] font-extrabold tracking-[-0.4px]">
+      <h3 className="bg-[var(--glass-fill)] glass-blur px-[var(--corner-clearance)] py-2 text-[length:var(--type-body)] font-extrabold tracking-[length:var(--tracking-tight)]">
         {day}
       </h3>
       <div className="divide-y divide-border">
         {meals.map((meal) => (
-          <section key={meal.name} className="px-5 py-3.5">
-            <h4 className="text-[0.5875rem] font-extrabold tracking-[1px] text-cobalt-muted uppercase">
+          <section
+            key={meal.name}
+            className="px-[max(var(--corner-clearance),var(--space-4xl))] py-[var(--space-xl)]"
+          >
+            <h4 className="text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted uppercase">
               {meal.name}
             </h4>
             {meal.shared ? (
-              <p className="mt-1.5 text-[0.76375rem] leading-[1.55] text-cobalt-muted">{meal.shared}</p>
+              <p className="mt-1.5 text-[length:var(--type-small)] leading-[var(--leading-copy)] text-cobalt-muted">
+                {meal.shared}
+              </p>
             ) : null}
-            {meal.items ? <p className="mt-1 text-[0.76375rem] leading-[1.55]">{meal.items}</p> : null}
+            {meal.items ? (
+              <p className="mt-1 text-[length:var(--type-small)] leading-[var(--leading-copy)]">
+                {meal.items}
+              </p>
+            ) : null}
           </section>
         ))}
       </div>
@@ -78,12 +88,16 @@ export function MessPage() {
     return (
       <section className="wrap flex flex-col gap-5 page-shell">
         <header>
-          <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Mess menu</h1>
-          <p className="mt-2 text-[0.8225rem] text-cobalt-muted">Weekly dining menu.</p>
+          <h1 className="text-[length:var(--type-page-fluid)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] max700:text-[length:var(--type-page-fluid-mobile)]">
+            Mess menu
+          </h1>
+          <p className="mt-2 text-[length:var(--type-small)] text-cobalt-muted">Weekly dining menu.</p>
         </header>
         <Card className="glass">
           <CardContent className="p-6">
-            <p className="text-[0.9375rem] font-medium text-cobalt-muted">Menu unavailable right now.</p>
+            <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
+              Menu unavailable right now.
+            </p>
             <StateLine
               text={refreshStateText(false, mess.isError)}
               onRetry={mess.isError ? () => void mess.refetch() : undefined}
@@ -106,9 +120,11 @@ export function MessPage() {
   return (
     <section className="wrap flex flex-col gap-5 page-shell">
       <header>
-        <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Mess menu</h1>
-        <p className="mt-2 text-[0.8225rem] text-cobalt-muted">Weekly dining menu.</p>
-        <p className="glass mt-3 rounded-[var(--radius)] px-[calc(17px*var(--spacing-scale,1))] py-[calc(14px*var(--spacing-scale,1))] text-[0.76375rem] text-cobalt-muted">
+        <h1 className="text-[length:var(--type-page-fluid)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] max700:text-[length:var(--type-page-fluid-mobile)]">
+          Mess menu
+        </h1>
+        <p className="mt-2 text-[length:var(--type-small)] text-cobalt-muted">Weekly dining menu.</p>
+        <p className="glass mt-3 rounded-[var(--radius)] px-[var(--space-3xl)] py-[var(--space-xl)] text-[length:var(--type-small)] text-cobalt-muted">
           Items marked <strong>(L)</strong> are limited. The menu is subject to change by the mess
           administration.
         </p>
@@ -119,27 +135,49 @@ export function MessPage() {
       </header>
 
       <Card className="glass" aria-live="polite">
-        <CardContent className="flex flex-col gap-4 p-6 min-[701px]:flex-row min-[701px]:gap-8 max-[700px]:p-[calc(19px*var(--spacing-scale,1))]">
-          <div className="shrink-0">
-            <p className="text-[0.5875rem] font-extrabold tracking-[1.3px] text-cobalt-cta uppercase">
+        <CardContent className="grid gap-0 p-0 min701:grid-cols-[var(--grid-next-meal)]">
+          <div className="min-w-0 p-6 max700:p-[var(--space-4xl)]">
+            <p className="text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label-md)] text-cobalt-cta uppercase">
               {next.isCurrent ? "Now serving" : "Up next"}
             </p>
-            <h2 suppressHydrationWarning className="mt-1 text-[clamp(18.2px,2.48vw,25.7px)] leading-[1.05] font-extrabold tracking-[-1.4px]">
+            <h2
+              suppressHydrationWarning
+              className="mt-1 text-[length:var(--type-heading-sm-fluid)] leading-[var(--leading-display-sm)] font-extrabold tracking-[length:var(--tracking-tight)]"
+            >
               {next.isCurrent
                 ? `${next.name} is being served`
                 : `${next.name} ${formatDuration(next.waitMinutes ?? 0)}`}
             </h2>
-            <p suppressHydrationWarning className="mt-[13px] text-[0.705rem] text-cobalt-muted">
+            <p
+              suppressHydrationWarning
+              className="mt-[var(--space-xl)] text-[length:var(--type-meta)] text-cobalt-muted"
+            >
               {formatTime12(next.start)}–{formatTime12(next.end)}
               {next.dayOffset ? " tomorrow" : ""}
             </p>
           </div>
-          <div className="min-w-0">
-            <p className="text-[0.5875rem] font-extrabold tracking-[1.3px] text-cobalt-cta uppercase">Menu</p>
-            <p className="mt-1 text-[0.76375rem] leading-[1.65]">
-              {[nextMenuMeal?.shared, nextMenuMeal?.dailyItems[next.menuDay]].filter(Boolean).join(" · ") ||
-                "Menu details are unavailable."}
+          <div className="min-w-0 border-t border-[var(--hairline)] p-6 max700:p-[var(--space-4xl)] min701:border-t-0 min701:border-l">
+            <p className="text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label-md)] text-cobalt-cta uppercase">
+              Menu
             </p>
+            {nextMenuMeal?.shared || nextMenuMeal?.dailyItems[next.menuDay] ? (
+              <div className="mt-1 grid gap-2">
+                {nextMenuMeal.shared ? (
+                  <p className="text-[length:var(--type-small)] leading-[var(--leading-copy)] text-cobalt-muted">
+                    {nextMenuMeal.shared}
+                  </p>
+                ) : null}
+                {nextMenuMeal.dailyItems[next.menuDay] ? (
+                  <p className="text-[length:var(--type-small)] leading-[var(--leading-loose)]">
+                    {nextMenuMeal.dailyItems[next.menuDay]}
+                  </p>
+                ) : null}
+              </div>
+            ) : (
+              <p className="mt-1 text-[length:var(--type-small)] leading-[var(--leading-loose)]">
+                Menu details are unavailable.
+              </p>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -147,13 +185,14 @@ export function MessPage() {
       <section aria-labelledby="todayMenuTitle" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="flex items-center gap-2 text-[0.705rem] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase"><span aria-hidden className="size-2 shrink-0 rounded-full bg-cobalt-badge" />
+            <p className="flex items-center gap-2 text-[length:var(--type-meta)] font-extrabold tracking-[length:var(--tracking-label-xl)] text-cobalt-muted uppercase">
+              <span aria-hidden className="size-2 shrink-0 rounded-full bg-cobalt-badge" />
               Today&apos;s menu
             </p>
             <h2
               id="todayMenuTitle"
               suppressHydrationWarning
-              className="mt-2.5 text-[clamp(21.5px,2.5vw,29.7px)] leading-none font-extrabold tracking-[-1.5px]"
+              className="mt-2.5 text-[length:var(--type-meal-title)] leading-none font-extrabold tracking-[length:var(--tracking-tight)]"
             >
               {todayName}&apos;s menu
             </h2>
@@ -162,7 +201,7 @@ export function MessPage() {
             <Button
               type="button"
               variant="ghost"
-              className="h-auto min-h-11 px-0 py-2 share-text-btn shadow-none hover:bg-transparent"
+              className="share-text-btn shadow-none hover:bg-transparent"
               onClick={() =>
                 void share.share(
                   `Mess menu — ${todayName}`,
@@ -171,7 +210,7 @@ export function MessPage() {
                     todayDayIndex(ist.day),
                     todayName,
                     istDateLabel(ist),
-                    `${window.location.origin}/mess-menu`,
+                    `${window.location.origin}${ROUTES.mess}`,
                   ),
                   () => recordShare(RPCS.recordMessMenuShare),
                 )
@@ -184,7 +223,7 @@ export function MessPage() {
 
         {/* Preview 2x2 grid (Utkarsh's preference): equal cards,
             one column on mobile. */}
-        <div className="grid w-full grid-cols-1 gap-3 sm:auto-rows-fr sm:grid-cols-2">
+        <div className="grid w-full grid-cols-1 gap-[var(--card-gap)] min701:auto-rows-fr min701:grid-cols-2">
           {today.map((meal) => (
             <Card
               key={meal.name}
@@ -194,19 +233,27 @@ export function MessPage() {
                 meal.state === "done" && "opacity-70",
               )}
             >
-              <CardContent className="flex h-full flex-col gap-1.5 p-5">
+              <CardContent className="flex h-full flex-col gap-[var(--space-sm)]">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-base font-extrabold tracking-tight">{meal.name}</h3>
+                  <h3 className="text-[length:var(--type-card)] font-extrabold tracking-[length:var(--tracking-tight)]">
+                    {meal.name}
+                  </h3>
                   {meal.state === "current" ? <Badge>Now serving</Badge> : null}
                   {meal.state === "next" ? <Badge variant="secondary">Up next</Badge> : null}
-                  <span className="ml-auto text-[0.8125rem] font-bold text-cobalt-muted tabular-nums">
+                  <span className="ml-auto text-[length:var(--type-small)] font-bold text-cobalt-muted tabular-nums">
                     {formatTime12(meal.timing.start)}–{formatTime12(meal.timing.end)}
                   </span>
                 </div>
                 {meal.shared ? (
-                  <p className="text-sm leading-relaxed font-medium text-cobalt-muted">{meal.shared}</p>
+                  <p className="text-[length:var(--type-small)] leading-[var(--leading-copy)] font-medium text-cobalt-muted">
+                    {meal.shared}
+                  </p>
                 ) : null}
-                {meal.items ? <p className="text-[0.9375rem] leading-relaxed font-medium">{meal.items}</p> : null}
+                {meal.items ? (
+                  <p className="text-[length:var(--type-body)] leading-[var(--leading-copy)] font-medium">
+                    {meal.items}
+                  </p>
+                ) : null}
               </CardContent>
             </Card>
           ))}
@@ -217,7 +264,7 @@ export function MessPage() {
         <Button
           type="button"
           variant="secondary"
-          className="menu-toggle"
+          className="menu-toggle max700:justify-between"
           aria-expanded={weeklyOpen}
           aria-controls="weeklyMenu"
           onClick={() => setWeeklyOpen((open) => !open)}
@@ -225,7 +272,7 @@ export function MessPage() {
           {weeklyOpen ? "Hide full weekly menu" : "See full weekly menu"}
           <ChevronDown
             aria-hidden
-            className={cn("transition-transform duration-150", weeklyOpen && "rotate-180")}
+            className={cn("transition-transform duration-[var(--motion-fast)]", weeklyOpen && "rotate-180")}
           />
         </Button>
       </div>
@@ -233,16 +280,16 @@ export function MessPage() {
       {weeklyOpen ? (
         <section id="weeklyMenu" aria-label="Full weekly menu">
           {/* Legacy: desktop table, mobile day cards. */}
-          <Card className="glass hidden overflow-hidden min-[701px]:block">
+          <Card className="glass hidden overflow-hidden min701:block">
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-sm">
+              <table className="w-full border-collapse text-[length:var(--type-small)]">
                 <thead>
                   <tr className="border-b border-border text-left">
-                    <th scope="col" className="px-4 py-3 font-extrabold">
+                    <th scope="col" className="font-extrabold">
                       Meal
                     </th>
                     {MESS_DAYS.map((day) => (
-                      <th key={day} scope="col" className="px-4 py-3 font-extrabold">
+                      <th key={day} scope="col" className="font-extrabold">
                         {day}
                       </th>
                     ))}
@@ -252,16 +299,19 @@ export function MessPage() {
                   {menu.meals.map((meal) => (
                     <Fragment key={meal.name}>
                       <tr className="border-b border-border/60">
-                        <th scope="row" rowSpan={2} className="px-4 py-3 text-left align-top font-extrabold">
+                        <th scope="row" rowSpan={2} className="text-left align-top font-extrabold">
                           {meal.name}
                         </th>
-                        <td colSpan={7} className="px-4 py-3 font-medium text-cobalt-muted">
+                        <td colSpan={7} className="font-medium text-cobalt-muted">
                           {meal.shared}
                         </td>
                       </tr>
                       <tr className="border-b border-border last:border-0">
                         {meal.dailyItems.map((items, dayIndex) => (
-                          <td key={MESS_DAYS[dayIndex]} className="min-w-36 px-4 py-3 align-top font-medium">
+                          <td
+                            key={MESS_DAYS[dayIndex]}
+                            className="min-w-[var(--dimension-card-min)] align-top font-medium"
+                          >
                             {items}
                           </td>
                         ))}
@@ -272,7 +322,7 @@ export function MessPage() {
               </table>
             </div>
           </Card>
-          <div className="flex flex-col gap-3 min-[701px]:hidden">
+          <div className="flex flex-col gap-3 min701:hidden">
             {MESS_DAYS.map((day, dayIndex) => (
               <DayCard
                 key={day}

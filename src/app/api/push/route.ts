@@ -1,4 +1,5 @@
 import webpush from "web-push";
+import { ROUTES } from "@/lib/config/routes";
 
 import { envValue } from "@/lib/env";
 import { AuthError, type AuthUser, getUser, hasAnyRole, isAdmin } from "@/lib/server/auth";
@@ -401,7 +402,7 @@ async function handler(request: Request): Promise<Response> {
       const delivered = await sendToRows(claimed, {
         title: "Laundry ready for pickup",
         body: "Your laundry token is ready. Check the live counter on TheDayBoard.",
-        url: "/laundry",
+        url: ROUTES.laundry,
         tag: `laundry-ready-${readyToken}`,
         type: "laundry",
       });

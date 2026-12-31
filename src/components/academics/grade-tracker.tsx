@@ -3,8 +3,11 @@
 // Reported grade cutoffs (legacy grade-tracker.js): minimum reported
 // marks per subject/grade from anonymous aggregate summaries, live
 // via the server proxy, last saved summaries shown while connecting.
+import { useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { GRADE_SUBJECTS, GRADES } from "@/lib/data/academics";
+import { type DataColumn, dataColumnHelper, useDataTable } from "@/components/ui/data-table";
+import { SITE } from "@/lib/config/site";
+import { GRADE_SUBJECTS, GRADES, type Grade } from "@/lib/data/academics";
 import { useGradeCutoffs } from "@/lib/data/use-academics-dates";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +16,18 @@ export function GradeTracker() {
   const summaries = cutoffs.data?.summaries ?? {};
   const timestamp = cutoffs.data?.timestamp ?? null;
   const hasSaved = Object.keys(summaries).length > 0;
+  type GradeRow = (typeof GRADE_SUBJECTS)[number];
+  const gradeColumns = useMemo<DataColumn<GradeRow>[]>(() => {
+    const helper = dataColumnHelper<GradeRow>();
+    return helper.columns([
+      helper.accessor((subject) => subject.label, { id: "subject", header: "Subject" }),
+      ...GRADES.map((grade: Grade) =>
+        helper.accessor((subject) => summaries[subject.id]?.[grade], { id: grade, header: grade }),
+      ),
+      helper.accessor((subject) => summaries[subject.id]?.D, { id: "passing", header: "Passing" }),
+    ]);
+  }, [summaries]);
+  const gradeTable = useDataTable({ data: [...GRADE_SUBJECTS], columns: gradeColumns });
 
   const status = cutoffs.isError
     ? typeof navigator !== "undefined" && !navigator.onLine
@@ -29,58 +44,65 @@ export function GradeTracker() {
         : "Connecting to live grade reports…";
 
   return (
-    <div className="flex flex-col gap-4">
-      <div>
-        <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
-          Community reports
+    <Card className="glass">
+      <CardContent className="flex flex-col gap-4 p-5 compact:p-6">
+        <div>
+          <p className="kicker">Community reports</p>
+          <h2 className="mt-1 text-2xl font-extrabold tracking-tight">Reported grade cutoffs</h2>
+          <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
+            Minimum reported marks for each grade, updated live as new reports are added.
+          </p>
+        </div>
+        <p role="status" aria-live="polite" className="text-sm font-semibold text-cobalt-muted">
+          {status}
         </p>
-        <h2 className="mt-1 text-2xl font-extrabold tracking-tight">Reported grade cutoffs</h2>
-        <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
-          Minimum reported marks for each grade, updated live as new reports are added.
-        </p>
-      </div>
-      <p role="status" aria-live="polite" className="text-sm font-semibold text-cobalt-muted">
-        {status}
-      </p>
-      <Card className="glass overflow-hidden">
-        <CardContent className="p-0">
-          <table className="w-full border-collapse text-sm max-[700px]:text-xs">
+        <div className="overflow-x-auto rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] glass-blur">
+          <table className="w-full min-w-[var(--dimension-content)] border-collapse text-sm">
             <caption className="sr-only">Minimum reported marks by subject and grade</caption>
             <thead>
-              <tr className="border-b border-border text-left">
-                <th scope="col" className="px-2 py-3 font-extrabold break-words sm:px-4">
-                  Subject
-                </th>
-                {GRADES.map((grade) => (
-                  <th key={grade} scope="col" className="px-1 py-3 text-right font-extrabold sm:px-3">
-                    {grade}
-                  </th>
-                ))}
-                <th scope="col" className="px-2 py-3 text-right font-extrabold sm:px-4">
-                  Passing
-                </th>
-              </tr>
+              {gradeTable.getHeaderGroups().map((headerGroup) => (
+                <tr key={headerGroup.id} className="border-b border-border text-left">
+                  {headerGroup.headers.map((header) => (
+                    <th
+                      key={header.id}
+                      scope="col"
+                      className={
+                        header.column.id === "subject"
+                          ? "px-2 py-3 font-extrabold break-words compact:px-4"
+                          : header.column.id === "passing"
+                            ? "px-2 py-3 text-right font-extrabold compact:px-4"
+                            : "px-1 py-3 text-right font-extrabold compact:px-3"
+                      }
+                    >
+                      {String(header.column.columnDef.header ?? "")}
+                    </th>
+                  ))}
+                </tr>
+              ))}
             </thead>
             <tbody>
-              {GRADE_SUBJECTS.map(({ id, label }) => {
+              {gradeTable.getRowModel().rows.map(({ original: { id, label } }) => {
                 const summary = summaries[id] ?? {};
                 return (
                   <tr key={id} className="border-b border-border last:border-0">
-                    <th scope="row" className="px-2 py-3 text-left font-extrabold break-words sm:px-4">
+                    <th
+                      scope="row"
+                      className="bg-cobalt-inner px-2 py-3 text-left font-extrabold break-words compact:px-4"
+                    >
                       {label}
                     </th>
                     {GRADES.map((grade) => (
                       <td
                         key={grade}
                         className={cn(
-                          "px-1 py-3 text-right font-semibold tabular-nums sm:px-3",
+                          "px-1 py-3 text-right font-semibold tabular-nums compact:px-3",
                           summary[grade] === undefined && "text-cobalt-muted",
                         )}
                       >
                         {summary[grade] ?? "—"}
                       </td>
                     ))}
-                    <td className="px-2 py-3 text-right font-semibold tabular-nums sm:px-4">
+                    <td className="px-2 py-3 text-right font-semibold tabular-nums compact:px-4">
                       {summary.D ?? "—"}
                     </td>
                   </tr>
@@ -88,21 +110,21 @@ export function GradeTracker() {
               })}
             </tbody>
           </table>
-        </CardContent>
-      </Card>
-      <p className="text-sm leading-relaxed font-medium text-cobalt-muted">
-        Each value is the lowest mark reported for that grade, so it is only an estimate. Only anonymous
-        aggregate summaries are read; individual reports are never shown.{" "}
-        <a
-          href="https://grade-tracker-xi.vercel.app/view"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-bold text-cobalt-cta underline-offset-2 hover:underline"
-        >
-          Source project
-        </a>
-        .
-      </p>
-    </div>
+        </div>
+        <p className="text-sm leading-relaxed font-medium text-cobalt-muted">
+          Each value is the lowest mark reported for that grade, so it is only an estimate. Only anonymous
+          aggregate summaries are read; individual reports are never shown.{" "}
+          <a
+            href={SITE.gradeTrackerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-extrabold text-cobalt-text underline-offset-2 hover:underline"
+          >
+            Source project
+          </a>
+          .
+        </p>
+      </CardContent>
+    </Card>
   );
 }

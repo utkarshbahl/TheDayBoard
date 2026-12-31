@@ -19,6 +19,7 @@ import {
   saveCurriculumSetting,
 } from "@/lib/data/admin";
 import { CURRICULUM_ORDER, DEFAULT_CURRICULUM } from "@/lib/data/curriculum-defaults";
+import { formatIstIsoDayMonthYear } from "@/lib/data/date-format";
 import {
   Collapsible,
   Field,
@@ -120,7 +121,7 @@ export function CurriculumPanel() {
     >
       {curriculum && semester ? (
         <div className="grid gap-4">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 compact:grid-cols-2">
             <Field label="Branch">
               <select
                 className={selectClassName}
@@ -151,7 +152,7 @@ export function CurriculumPanel() {
               </select>
             </Field>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 compact:grid-cols-2">
             <Field label="Displayed semester credits">
               <Input
                 value={semester.total}
@@ -187,7 +188,7 @@ export function CurriculumPanel() {
             <Button
               type="button"
               variant="secondary"
-              size="sm"
+              size="compact"
               onClick={() =>
                 mutate((draft) => {
                   draft[branch].semesters[semesterIndex].courses.push({
@@ -206,7 +207,7 @@ export function CurriculumPanel() {
               ({ key, row: course }, index) => (
                 <div
                   key={key}
-                  className="grid gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)_auto]"
+                  className="grid gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner compact:grid-cols-[var(--grid-admin-quad)]"
                 >
                   <Field label="Course code">
                     <Input
@@ -250,8 +251,8 @@ export function CurriculumPanel() {
                     <Button
                       type="button"
                       variant="secondary"
-                      size="sm"
-                      className="h-9 px-3"
+                      size="compact"
+                      className="h-10 px-3"
                       aria-label="Move course up"
                       disabled={index === 0}
                       onClick={() =>
@@ -266,8 +267,8 @@ export function CurriculumPanel() {
                     <Button
                       type="button"
                       variant="secondary"
-                      size="sm"
-                      className="h-9 px-3"
+                      size="compact"
+                      className="h-10 px-3"
                       aria-label="Move course down"
                       disabled={index === semester.courses.length - 1}
                       onClick={() =>
@@ -282,8 +283,8 @@ export function CurriculumPanel() {
                     <Button
                       type="button"
                       variant="danger"
-                      size="sm"
-                      className="h-9 px-3.5 text-xs"
+                      size="compact"
+                      className="h-10 px-3.5 text-xs"
                       onClick={() =>
                         mutate((draft) => {
                           draft[branch].semesters[semesterIndex].courses.splice(index, 1);
@@ -303,7 +304,7 @@ export function CurriculumPanel() {
               type="button"
               disabled={!loaded || saving}
               aria-busy={saving || undefined}
-              className="w-full sm:w-auto"
+              className="w-full compact:w-auto"
               onClick={() => void save()}
             >
               Save curriculum changes
@@ -346,14 +347,7 @@ const EMPTY_DATE_FORM: DateForm = {
   sourceUrl: "",
 };
 
-function dateLabel(iso: string): string {
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  }).format(new Date(`${iso}T12:00:00+05:30`));
-}
+const dateLabel = formatIstIsoDayMonthYear;
 
 export function DatesPanel() {
   const dates = useAdminQuery(["academic-dates"], fetchAcademicDatesAdmin);
@@ -456,7 +450,7 @@ export function DatesPanel() {
               Use a single date or a date range for breaks, exams, and other events.
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 compact:grid-cols-2 wide:grid-cols-3">
             <Field label="Title">
               <Input
                 value={form.title}
@@ -517,12 +511,12 @@ export function DatesPanel() {
               type="submit"
               disabled={saving}
               aria-busy={saving || undefined}
-              className="w-full sm:w-auto"
+              className="w-full compact:w-auto"
             >
               {form.id ? "Update date" : "Save date"}
             </Button>
             {form.id ? (
-              <Button type="button" variant="secondary" className="w-full sm:w-auto" onClick={reset}>
+              <Button type="button" variant="secondary" className="w-full compact:w-auto" onClick={reset}>
                 Cancel edit
               </Button>
             ) : null}
@@ -573,8 +567,8 @@ export function DatesPanel() {
                         <Button
                           type="button"
                           variant="secondary"
-                          size="sm"
-                          className="h-8 px-3.5 text-xs"
+                          size="compact"
+                          className="h-10 px-3.5 text-xs"
                           onClick={() => edit(row)}
                         >
                           Edit
@@ -582,8 +576,8 @@ export function DatesPanel() {
                         <Button
                           type="button"
                           variant="danger"
-                          size="sm"
-                          className="h-8 px-3.5 text-xs"
+                          size="compact"
+                          className="h-10 px-3.5 text-xs"
                           disabled={busyId === row.id}
                           onClick={() => void remove(row)}
                         >

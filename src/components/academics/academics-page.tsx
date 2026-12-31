@@ -4,19 +4,20 @@
 // CGPA / Grade tracker tabs, persisted view + branch/semester.
 // Branch/semester pills on desktop, dropdowns on mobile (v1024) —
 // both bound to the same state, so they stay in sync.
-import { ChevronDown } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowLeftRight } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { CgpaCalculator, SgpaCalculator } from "@/components/academics/calculators";
 import { GradeTracker } from "@/components/academics/grade-tracker";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { type DataColumn, dataColumnHelper, useDataTable } from "@/components/ui/data-table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ACADEMICS_STORAGE_KEYS,
   CURRICULUM_ORDER,
   type Curriculum,
+  type CurriculumCourse,
   courseIdentity,
   DEFAULT_CURRICULUM,
   normalizeBranch,
@@ -45,7 +46,7 @@ function PillRow<T extends string | number>({
   onChange: (value: T) => void;
 }) {
   return (
-    <fieldset className="m-0 flex w-full min-w-0 flex-wrap gap-2 border-0 p-0 max-[700px]:hidden">
+    <fieldset className="m-0 flex w-full min-w-0 flex-wrap gap-2 border-0 p-0 max700:hidden">
       <legend className="sr-only">{label}</legend>
       {options.map((option) => (
         <button
@@ -54,7 +55,7 @@ function PillRow<T extends string | number>({
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "h-[var(--pill-height)] min-w-max flex-1 rounded-full border px-4 text-sm font-bold whitespace-nowrap shadow-depth-control glass-blur transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-cobalt-cta",
+            "h-[var(--pill-height)] min-w-max flex-1 rounded-full border px-4 text-sm font-bold whitespace-nowrap shadow-depth-control glass-blur transition-colors duration-[var(--motion-fast)] outline-none focus-visible:outline-2 focus-visible:outline-cobalt-cta",
             option.value === value
               ? "pill-active border-transparent"
               : "border-border bg-[var(--glass-fill)] glass-blur text-cobalt-text hover:border-cobalt-cta",
@@ -79,7 +80,7 @@ function MobileSelect({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="grid gap-1.5 text-xs font-extrabold tracking-widest text-cobalt-muted uppercase min-[701px]:hidden">
+    <div className="grid gap-1.5 text-xs font-extrabold tracking-widest text-cobalt-muted uppercase min701:hidden">
       {label}
       <Select value={value} onValueChange={onChange}>
         <SelectTrigger aria-label={label} className="normal-case">
@@ -126,28 +127,37 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
   const shared = sharedCourseNames(semA.courses, semB.courses);
 
   const side = (branch: string, semester: number, data: typeof semA) => (
-    <article className="min-w-0">
-      <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-base font-extrabold tracking-tight">
+    <article className="min-w-0 overflow-hidden rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] glass-blur">
+      <header className="flex flex-wrap items-center justify-between gap-2 bg-cobalt-inner px-4 py-3">
+        <h3 className="text-sm font-extrabold tracking-tight">
           {branch} · Semester {semester}
         </h3>
-        <span className="text-[length:var(--type-small)] font-bold text-cobalt-muted">{data.total}</span>
+        <span className="font-mono text-[length:var(--type-caption)] font-bold whitespace-nowrap text-cobalt-cta">
+          {data.total}
+        </span>
       </header>
-      <ul className="mt-2 flex flex-col divide-y divide-border">
+      <ul className="flex flex-col divide-y divide-border">
         {data.courses.map((course) => {
           const isShared = shared.has(courseIdentity(course) ?? "");
           return (
             <li
               key={`${course.code}-${course.course}-${course.credits}`}
-              className="flex items-center gap-3 py-2.5"
+              className={cn("flex items-center gap-3 px-3 py-2.5", isShared && "bg-cobalt-inner")}
             >
               <span className="min-w-0 flex-1">
-                <strong className="block text-[length:var(--type-body)] font-bold break-words">{course.course}</strong>
-                <small className="text-[length:var(--type-small)] font-semibold text-cobalt-muted">
+                <strong className="block text-sm font-bold break-words">{course.course}</strong>
+                <small className="mt-0.5 block font-mono text-[length:var(--type-caption)] font-semibold text-cobalt-muted">
                   {course.code} · {course.credits} credits
                 </small>
               </span>
-              <Badge variant={isShared ? "default" : "secondary"}>{isShared ? "Shared" : "Different"}</Badge>
+              <em
+                className={cn(
+                  "shrink-0 text-[length:var(--type-micro)] font-extrabold not-italic",
+                  isShared ? "text-cobalt-success" : "text-cobalt-error",
+                )}
+              >
+                {isShared ? "Shared" : "Different"}
+              </em>
             </li>
           );
         })}
@@ -209,29 +219,27 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
       <Button
         type="button"
         variant="secondary"
-        className="w-full"
+        className="min-h-14 w-full justify-between bg-[var(--glass-fill)] glass-blur px-5 hover:border-cobalt-cta"
         aria-expanded={open}
         aria-controls="curriculumComparePanel"
         onClick={() => setOpen((value) => !value)}
       >
         {open ? "Close comparison" : "Compare branches and semesters"}
-        <ChevronDown aria-hidden className={cn(open && "rotate-180")} />
+        <ArrowLeftRight aria-hidden />
       </Button>
       {open ? (
         <Card className="glass" id="curriculumComparePanel">
-          <CardContent className="flex flex-col gap-4 p-5 sm:p-6">
+          <CardContent className="flex flex-col gap-4 p-5 compact:p-6">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
-                  Side-by-side
-                </p>
+                <p className="kicker">Side-by-side</p>
                 <h2 className="mt-1 text-xl font-extrabold tracking-tight">Compare curricula</h2>
               </div>
               <p className="text-sm font-medium text-cobalt-muted">
                 Choose a branch and semester for each side.
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 wide:grid-cols-4">
               {picker("First", branchA, setBranchA, semesterA, setSemesterA)}
               {picker("Second", branchB, setBranchB, semesterB, setSemesterB)}
             </div>
@@ -239,7 +247,7 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
               {shared.size} shared course{shared.size === 1 ? "" : "s"} by equivalent title. Generic elective
               placeholders are listed separately.
             </p>
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-3 medium:grid-cols-2">
               {side(branchA, clamp(branchA, semesterA), semA)}
               {side(branchB, clamp(branchB, semesterB), semB)}
             </div>
@@ -271,6 +279,15 @@ export function AcademicsPage() {
   const selected = curriculum[branch] ?? curriculum.CSE;
   const clampedSemester = Math.min(Math.max(semesterIndex, 0), selected.semesters.length - 1);
   const semester = selected.semesters[clampedSemester];
+  const courseColumns = useMemo<DataColumn<CurriculumCourse>[]>(() => {
+    const helper = dataColumnHelper<CurriculumCourse>();
+    return helper.columns([
+      helper.accessor((course) => course.code, { id: "code", header: "Code" }),
+      helper.accessor((course) => course.course, { id: "course", header: "Course" }),
+      helper.accessor((course) => course.credits, { id: "credits", header: "Credits" }),
+    ]);
+  }, []);
+  const courseTable = useDataTable({ data: semester.courses, columns: courseColumns });
 
   const setViewPersisted = (next: string) => {
     setView(next as View);
@@ -295,10 +312,10 @@ export function AcademicsPage() {
   return (
     <section className="wrap flex flex-col gap-5 page-shell">
       <header>
-        <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
-          B.Tech &amp; integrated programs
-        </p>
-        <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Academic help</h1>
+        <p className="kicker">B.Tech &amp; integrated programs</p>
+        <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
+          Academic help
+        </h1>
         <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
           Semester-wise curricula, SGPA and CGPA.
         </p>
@@ -307,10 +324,14 @@ export function AcademicsPage() {
       <Tabs value={view} onValueChange={setViewPersisted}>
         <TabsList
           aria-label="Academic help view"
-          className="mt-3.5 grid w-full grid-cols-2 gap-2 rounded-[var(--radius)] bg-[var(--glass-fill)] glass-blur p-2 sm:flex"
+          className="mt-3.5 grid w-full grid-cols-2 gap-2 rounded-[var(--radius)] bg-[var(--glass-fill)] glass-blur p-2 compact:flex"
         >
           {VIEWS.map((item) => (
-            <TabsTrigger key={item.id} value={item.id} className="h-[var(--pill-height)] flex-1 border border-border px-[var(--pad-card-sm)] text-xs font-extrabold max-[700px]:h-11 max-[700px]:text-sm">
+            <TabsTrigger
+              key={item.id}
+              value={item.id}
+              className="h-[var(--pill-height)] flex-1 border border-border px-[var(--pad-card-sm)] text-xs font-extrabold max700:h-11 max700:text-sm"
+            >
               {item.label}
             </TabsTrigger>
           ))}
@@ -319,7 +340,7 @@ export function AcademicsPage() {
         <TabsContent value="curriculum" className="mt-5 flex flex-col gap-4">
           <fieldset className="m-0 grid min-w-0 grid-cols-2 gap-3 border-0 p-0">
             <legend className="sr-only">Curriculum filters</legend>
-            <div className="col-span-2 flex flex-col gap-3 max-[700px]:hidden">
+            <div className="col-span-2 flex flex-col gap-3 max700:hidden">
               <PillRow
                 label="Degree program"
                 value={branch}
@@ -354,46 +375,51 @@ export function AcademicsPage() {
           </fieldset>
 
           <Card className="glass overflow-hidden" aria-live="polite">
-            <CardContent className="p-5 sm:p-6">
+            <CardContent className="p-5 compact:p-6">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
+                  <p className="kicker">
                     {branch} · {branch.startsWith("DUAL") ? "B.Tech.-M.Tech." : "B.Tech"}
                   </p>
                   <h2 className="mt-1 text-2xl font-extrabold tracking-tight">
                     Semester {clampedSemester + 1}
                   </h2>
                 </div>
-                <p className="text-[length:var(--type-body)] font-extrabold text-cobalt-muted">{semester.total}</p>
+                <p className="text-[length:var(--type-body)] font-extrabold text-cobalt-muted">
+                  {semester.total}
+                </p>
               </div>
-              <div className="mt-4">
-                <table className="w-full border-collapse text-sm max-[700px]:text-[length:var(--type-small)]">
+              <div className="mt-4 overflow-hidden rounded-[var(--radius-inner)] border border-border">
+                <table className="w-full border-collapse text-sm max700:text-[length:var(--type-small)]">
                   <thead>
-                    <tr className="border-b border-border text-left">
-                      <th scope="col" className="py-2.5 pr-3 font-extrabold">
-                        Code
-                      </th>
-                      <th scope="col" className="py-2.5 pr-3 font-extrabold">
-                        Course
-                      </th>
-                      <th scope="col" className="py-2.5 text-right font-extrabold">
-                        Credits
-                      </th>
-                    </tr>
+                    {courseTable.getHeaderGroups().map((headerGroup) => (
+                      <tr key={headerGroup.id} className="bg-cobalt-inner text-left">
+                        {headerGroup.headers.map((header) => (
+                          <th
+                            key={header.id}
+                            scope="col"
+                            className={cn(
+                              "px-3 py-3 font-mono text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted uppercase",
+                              header.column.id === "credits" && "text-right",
+                            )}
+                          >
+                            {String(header.column.columnDef.header ?? "")}
+                          </th>
+                        ))}
+                      </tr>
+                    ))}
                   </thead>
                   <tbody>
-                    {semester.courses.map((course) => (
+                    {courseTable.getRowModel().rows.map(({ original: course }) => (
                       <tr
                         key={`${course.code}-${course.course}-${course.credits}`}
                         className="border-b border-border last:border-0"
                       >
-                        <td className="py-3 pr-2 font-bold break-words text-cobalt-muted sm:pr-3">
-                          {course.code}
-                        </td>
-                        <td className="py-3 pr-2 text-[length:var(--type-body)] font-semibold break-words max-[700px]:text-[length:var(--type-small)] sm:pr-3">
+                        <td className="px-3 py-3 font-bold break-words text-cobalt-muted">{course.code}</td>
+                        <td className="px-3 py-3 text-[length:var(--type-body)] font-semibold break-words max700:text-[length:var(--type-small)]">
                           {course.course}
                         </td>
-                        <td className="py-3 text-right font-bold tabular-nums">{course.credits}</td>
+                        <td className="px-3 py-3 text-right font-bold tabular-nums">{course.credits}</td>
                       </tr>
                     ))}
                   </tbody>

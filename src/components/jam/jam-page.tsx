@@ -25,7 +25,6 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QrCode } from "@/components/jam/qr-code";
 import { Surround } from "@/components/jam/surround";
-import { type JamPlayerApi, YouTubePlayer } from "@/components/jam/youtube-player";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -39,6 +38,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { SortableList } from "@/components/ui/sortable-list";
+import { ROUTES } from "@/lib/config/routes";
+import { formatEnInTime } from "@/lib/data/date-format";
 import {
   claimQueueItem,
   clearQueueRows,
@@ -107,6 +108,7 @@ import {
   votesNeeded,
   withTimeout,
 } from "@/lib/data/jam";
+import { JAM_PLAYER_SLOTS, jamPlayerApiRef, useJamPlayerStore } from "@/lib/store/jam-player";
 import { cn } from "@/lib/utils";
 
 type Phase = "loading" | "auth-retry" | "lobby" | "room";
@@ -132,7 +134,7 @@ function TrackMeta({
       )}
       <span className="min-w-0">
         <strong className="block truncate text-sm">{title}</strong>
-        <small className="block truncate text-[0.8125rem] font-medium text-cobalt-muted">
+        <small className="block truncate text-[length:var(--type-small)] font-medium text-cobalt-muted">
           {subtitle}
           {extra ?? ""}
         </small>
@@ -167,6 +169,8 @@ export function JamPage() {
   const [chatStatus, setChatStatus] = useState("");
   const [chatText, setChatText] = useState("");
   const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
   const [qrOpen, setQrOpen] = useState(false);
   const [confirm, setConfirm] = useState<"end" | "end-mine" | "clear" | null>(null);
   const [clockTick, setClockTick] = useState(0);
@@ -184,7 +188,7 @@ export function JamPage() {
   const [requeueFeedback, setRequeueFeedback] = useState<Record<string, string>>({});
   const [seekDraft, setSeekDraft] = useState<number | null>(null);
 
-  const playerApiRef = useRef<JamPlayerApi | null>(null);
+  const playerApiRef = jamPlayerApiRef;
   const roomRef = useRef<JamRoom | null>(null);
   roomRef.current = room;
   const queueRef = useRef(queue);
@@ -407,7 +411,7 @@ export function JamPage() {
       setPhase("room");
       saveRoomCode(data.code);
       try {
-        history.replaceState(null, "", `/listen?room=${data.code}`);
+        history.replaceState(null, "", `${ROUTES.listen}?room=${data.code}`);
       } catch {
         /* URL update only */
       }
@@ -445,6 +449,7 @@ export function JamPage() {
       leavingRef.current = true;
       const leavingCode = roomRef.current?.code ?? null;
       clearSavedRoomCode();
+      useJamPlayerStore.getState().clear();
       applyRoom(null);
       setQueue([]);
       setQueueVotes([]);
@@ -458,7 +463,7 @@ export function JamPage() {
       setLobbyStatus(message ?? "");
       setPhase("lobby");
       try {
-        history.replaceState(null, "", "/listen");
+        history.replaceState(null, "", ROUTES.listen);
       } catch {
         /* URL cleanup only */
       }
@@ -497,7 +502,7 @@ export function JamPage() {
           if (savedRoomCode() === code) clearSavedRoomCode();
           if (new URLSearchParams(location.search).get("room") === code) {
             try {
-              history.replaceState(null, "", "/listen");
+              history.replaceState(null, "", ROUTES.listen);
             } catch {
               /* URL cleanup only */
             }
@@ -633,7 +638,7 @@ export function JamPage() {
     }
     if (!user) {
       if (definitiveSignedOut) {
-        const signInUrl = new URL("/signin", location.href);
+        const signInUrl = new URL(ROUTES.signin, location.href);
         signInUrl.searchParams.set("return", `${location.pathname}${location.search}`);
         location.replace(signInUrl.href);
         return;
@@ -1074,6 +1079,25 @@ export function JamPage() {
     })();
   }, [setState]);
 
+  // Publish to the persistent shell player (never unmounts on
+  // route change; handy bar republishes its own handlers off-page).
+  useEffect(() => {
+    if (room) useJamPlayerStore.getState().publishRoom(room);
+  }, [room]);
+  useEffect(() => {
+    useJamPlayerStore.getState().publishHandlers({
+      onIntent: (isPlaying, positionSeconds) =>
+        void setState({ is_playing: isPlaying, position_seconds: positionSeconds }),
+      onEnded: onPlayerEnded,
+      onError: () => setStatus("This video cannot play here (restricted or removed). Skip to the next song."),
+      onLocalState: () => setLocalTick((t) => t + 1),
+      onTick: () => {
+        maybeAutoSync();
+        setLocalTick((t) => t + 1);
+      },
+    });
+  }, [setState, onPlayerEnded, maybeAutoSync]);
+
   // --- Search / add ---------------------------------------------------
   const runSearch = useCallback(
     async (rawQuery: string) => {
@@ -1364,8 +1388,12 @@ export function JamPage() {
             <span className="size-2 rounded-full bg-cobalt-badge" aria-hidden />
             {JAM_COPY.kicker}
           </p>
-          <h1 className="mt-2 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">{JAM_COPY.title}</h1>
-          <p className="mt-2 text-[0.8125rem] font-medium text-cobalt-muted">{JAM_COPY.intro}</p>
+          <h1 className="mt-2 text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
+            {JAM_COPY.title}
+          </h1>
+          <p className="mt-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
+            {JAM_COPY.intro}
+          </p>
         </header>
         <Card className="glass">
           <CardContent className="p-6">
@@ -1385,7 +1413,9 @@ export function JamPage() {
           <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
             {JAM_COPY.kicker}
           </p>
-          <h1 className="mt-2 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">{JAM_COPY.title}</h1>
+          <h1 className="mt-2 text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
+            {JAM_COPY.title}
+          </h1>
         </header>
         <Card className="glass">
           <CardContent className="flex flex-col gap-3 p-6">
@@ -1393,7 +1423,7 @@ export function JamPage() {
             <p className="font-medium text-cobalt-muted">
               Your session could not be verified just now. You have not been signed out.
             </p>
-            <Button className="w-full sm:w-auto" onClick={() => void init()}>
+            <Button className="w-full compact:w-auto" onClick={() => void init()}>
               Try again
             </Button>
           </CardContent>
@@ -1404,10 +1434,7 @@ export function JamPage() {
 
   const expiryText = (row: JamRoom) => {
     const mins = Math.max(0, Math.round((new Date(row.expires_at).getTime() - Date.now()) / 60000));
-    const at = new Date(row.expires_at).toLocaleTimeString("en-IN", {
-      hour: "numeric",
-      minute: "2-digit",
-    });
+    const at = formatEnInTime(new Date(row.expires_at));
     return `Auto-closes in ${mins} min (${at}) if inactive`;
   };
 
@@ -1418,8 +1445,10 @@ export function JamPage() {
           <span className="size-2 rounded-full bg-cobalt-badge" aria-hidden />
           {JAM_COPY.kicker}
         </p>
-        <h1 className="mt-2 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">{JAM_COPY.title}</h1>
-        <p className="mt-2 text-[0.8125rem] font-medium text-cobalt-muted">{JAM_COPY.intro}</p>
+        <h1 className="mt-2 text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
+          {JAM_COPY.title}
+        </h1>
+        <p className="mt-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">{JAM_COPY.intro}</p>
       </header>
 
       {phase === "lobby" && (
@@ -1430,7 +1459,7 @@ export function JamPage() {
                 <CardContent className="flex flex-col gap-3 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <h2 className="text-sm font-extrabold">Your active room</h2>
-                    <span className="text-base font-extrabold tracking-[0.18em] text-cobalt-cta tabular-nums">
+                    <span className="text-base font-extrabold tracking-[length:var(--tracking-wide)] text-cobalt-cta tabular-nums">
                       {myRoom.code}
                     </span>
                   </div>
@@ -1511,7 +1540,7 @@ export function JamPage() {
                     aria-label="Room code"
                     required
                     disabled={joining}
-                    className="min-w-0 flex-1 tracking-[0.2em] tabular-nums"
+                    className="min-w-0 flex-1 tracking-[length:var(--tracking-wide)] tabular-nums"
                   />
                   <Button type="submit" className="shrink-0" disabled={joining}>
                     {joining ? "Joining…" : "Join"}
@@ -1532,14 +1561,16 @@ export function JamPage() {
 
       {phase === "room" && room && (
         <Card className="glass">
-          <CardContent className="flex flex-col gap-5 p-5 sm:p-6">
+          <CardContent className="flex flex-col gap-5 p-5 compact:p-6">
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
                     Room code
                   </p>
-                  <div className="text-base font-extrabold tracking-[0.18em] text-cobalt-cta tabular-nums">{room.code}</div>
+                  <div className="text-base font-extrabold tracking-[length:var(--tracking-wide)] text-cobalt-cta tabular-nums">
+                    {room.code}
+                  </div>
                   <p className="mt-1 text-sm font-medium text-cobalt-muted">
                     Host: {safeLabel(room.host_name)}
                     {isHost ? " (you)" : ""} · Share the code or this page link. Auto-closes after 60 minutes
@@ -1554,7 +1585,11 @@ export function JamPage() {
                         try {
                           await navigator.clipboard.writeText(inviteUrl);
                           setCopied(true);
-                          window.setTimeout(() => setCopied(false), 2000);
+                          window.clearTimeout(copiedTimer.current);
+                          copiedTimer.current = window.setTimeout(
+                            () => setCopied(false),
+                            JAM.copiedFeedbackMs,
+                          );
                         } catch {
                           setStatus(`Copy the room code instead: ${room.code}`);
                         }
@@ -1593,21 +1628,10 @@ export function JamPage() {
             {room.track_url && room.video_id ? (
               <>
                 <TrackMeta title={trackTitle(room)} subtitle={trackSubtitle(room)} thumb={trackThumb(room)} />
-                <YouTubePlayer
-                  room={room}
-                  apiRef={playerApiRef}
-                  onIntent={(isPlaying, positionSeconds) =>
-                    void setState({ is_playing: isPlaying, position_seconds: positionSeconds })
-                  }
-                  onEnded={onPlayerEnded}
-                  onError={() =>
-                    setStatus("This video cannot play here (restricted or removed). Skip to the next song.")
-                  }
-                  onLocalState={() => setLocalTick((t) => t + 1)}
-                  onTick={() => {
-                    maybeAutoSync();
-                    setLocalTick((t) => t + 1);
-                  }}
+                {/* Persistent shell player positions itself over this slot. */}
+                <div
+                  id={JAM_PLAYER_SLOTS.page}
+                  className="aspect-video w-full overflow-hidden rounded-[var(--radius)] border border-border bg-cobalt-inner shadow-depth-inner"
                 />
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-wrap gap-2">
@@ -1716,7 +1740,7 @@ export function JamPage() {
                               ? "primary"
                               : "secondary"
                           }
-                          size="sm"
+                          size="compact"
                           aria-pressed={sleepEndsAt > Date.now() && room.sleep_timer_minutes === minutes}
                           onClick={() => {
                             void (async () => {
@@ -1743,7 +1767,7 @@ export function JamPage() {
                       ))}
                       <Button
                         variant={!sleepEndsAt ? "primary" : "secondary"}
-                        size="sm"
+                        size="compact"
                         aria-pressed={!sleepEndsAt}
                         onClick={() => {
                           void (async () => {
@@ -1778,7 +1802,7 @@ export function JamPage() {
                   <h3 className="text-base font-extrabold tracking-tight">{JAM_COPY.lyrics.title}</h3>
                   <Button
                     variant="secondary"
-                    size="sm"
+                    size="compact"
                     aria-expanded={lyricsOpen}
                     onClick={() => setLyricsOpen((v) => !v)}
                   >
@@ -1800,7 +1824,7 @@ export function JamPage() {
                       <p className="font-medium text-cobalt-muted">{JAM_COPY.lyrics.notFound}</p>
                     ) : lyrics.status === "plain" ? (
                       <>
-                        <p className="mb-2 text-[0.8125rem] font-medium text-cobalt-muted">
+                        <p className="mb-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
                           {JAM_COPY.lyrics.plain}
                         </p>
                         {(() => {
@@ -1815,7 +1839,7 @@ export function JamPage() {
                             );
                           });
                         })()}
-                        <p className="mt-2 text-[0.8125rem] font-medium text-cobalt-muted">
+                        <p className="mt-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
                           {JAM_COPY.lyrics.source}
                         </p>
                       </>
@@ -1833,7 +1857,7 @@ export function JamPage() {
                             {line.text || "♪"}
                           </p>
                         ))}
-                        <p className="mt-2 text-[0.8125rem] font-medium text-cobalt-muted">
+                        <p className="mt-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
                           {JAM_COPY.lyrics.source}
                         </p>
                       </>
@@ -1942,7 +1966,7 @@ export function JamPage() {
                       placeholder={JAM_COPY.pastePlaceholder}
                       aria-label="Track link"
                       required
-                      className="min-w-0 flex-1 basis-56 bg-card"
+                      className="min-w-0 flex-1 basis-56 bg-[var(--glass-fill)] glass-blur"
                     />
                     <Button type="submit">Play now</Button>
                     <Button variant="secondary" onClick={() => void addPastedLink("queue")}>
@@ -1965,11 +1989,11 @@ export function JamPage() {
                   )}
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="secondary" size="sm" onClick={() => void shuffleQueue()}>
+                  <Button variant="secondary" size="compact" onClick={() => void shuffleQueue()}>
                     <Shuffle aria-hidden />
                     Shuffle
                   </Button>
-                  <Button variant="secondary" size="sm" onClick={() => setConfirm("clear")}>
+                  <Button variant="secondary" size="compact" onClick={() => setConfirm("clear")}>
                     <Trash2 aria-hidden />
                     Clear
                   </Button>
@@ -2032,7 +2056,7 @@ export function JamPage() {
                         {flags.queueVoting && (
                           <Button
                             variant={mine ? "primary" : "secondary"}
-                            size="sm"
+                            size="compact"
                             aria-pressed={mine}
                             onClick={() => {
                               void (async () => {
@@ -2057,7 +2081,7 @@ export function JamPage() {
                         {flags.queuePlayNext && queue.length > 1 && (
                           <Button
                             variant={designated ? "primary" : "secondary"}
-                            size="sm"
+                            size="compact"
                             aria-pressed={designated}
                             disabled={designated}
                             onClick={() => {
@@ -2081,7 +2105,7 @@ export function JamPage() {
                         )}
                         <Button
                           variant="secondary"
-                          size="sm"
+                          size="compact"
                           disabled={index === 0}
                           aria-label="Move up"
                           onClick={() => void moveQueued(item, -1)}
@@ -2090,7 +2114,7 @@ export function JamPage() {
                         </Button>
                         <Button
                           variant="secondary"
-                          size="sm"
+                          size="compact"
                           disabled={index === queue.length - 1}
                           aria-label="Move down"
                           onClick={() => void moveQueued(item, 1)}
@@ -2099,7 +2123,7 @@ export function JamPage() {
                         </Button>
                         <Button
                           variant="secondary"
-                          size="sm"
+                          size="compact"
                           onClick={() => {
                             void (async () => {
                               if (!supabase) return;
@@ -2129,7 +2153,7 @@ export function JamPage() {
                         </Button>
                         <Button
                           variant="secondary"
-                          size="sm"
+                          size="compact"
                           onClick={() => {
                             void (async () => {
                               if (!supabase) return;
@@ -2170,7 +2194,7 @@ export function JamPage() {
                     {flags.queueAgain && (
                       <Button
                         variant="secondary"
-                        size="sm"
+                        size="compact"
                         className="shrink-0"
                         disabled={Boolean(requeueFeedback[item.id])}
                         onClick={() => {
@@ -2271,7 +2295,7 @@ export function JamPage() {
 
       {/* QR popup: scrim blurs the background, scroll locks (Dialog). */}
       <Dialog open={qrOpen && Boolean(room)} onOpenChange={setQrOpen}>
-        <DialogContent className="max-w-[360px]">
+        <DialogContent className="max-w-[var(--dimension-card-md)]">
           <DialogHeader>
             <DialogTitle>{JAM_COPY.qrHint}</DialogTitle>
             <DialogDescription>
@@ -2290,7 +2314,7 @@ export function JamPage() {
       </Dialog>
 
       <Dialog open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)}>
-        <DialogContent className="max-w-[400px]">
+        <DialogContent className="max-w-[var(--dimension-card-lg)]">
           <DialogHeader>
             <DialogTitle>
               {confirm === "clear"

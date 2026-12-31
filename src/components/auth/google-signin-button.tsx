@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ROUTES } from "@/lib/config/routes";
 import { GOOGLE_AUTH } from "@/lib/data/auth-config";
 import { SITE_SETTING_KEYS, STORAGE_KEYS } from "@/lib/data/central-keys";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { safeNextPath } from "@/lib/supabase/paths";
 import { GoogleIcon } from "./google-icon";
 
 // Legacy google-auth.js, ported: One Tap on-page when the Admin
@@ -141,7 +143,7 @@ export function GoogleSignInButton({ next = "/" }: { next?: string }) {
               clearOneTapSuppression();
               rememberLastGoogleAccount(data.session?.user?.email);
               recordSigninStat(supabase, "one_tap", "success");
-              window.location.replace(next);
+              window.location.replace(safeNextPath(next));
             } catch (error) {
               console.error("Google One Tap sign-in failed.", error);
               // Fallback button stays; never block sign-in on One Tap.
@@ -180,15 +182,15 @@ export function GoogleSignInButton({ next = "/" }: { next?: string }) {
       const hint = lastGoogleLoginHint();
       // Post-sign-in destination travels in a short-lived cookie, NOT
       // in redirectTo: Supabase matches redirectTo against the Auth
-      // allowlist, and a ?next= query made the preview callback miss
+      // allowlist, and a next query made the preview callback miss
       // the exact allowlist entry, silently falling back to the Site
       // URL (main website). Plain origin callback matches everywhere.
       // biome-ignore lint/suspicious/noDocumentCookie: short-lived same-site handoff cookie, value is encodeURIComponent-escaped
-      document.cookie = `thedayboard-auth-next=${encodeURIComponent(next)}; Path=/; Max-Age=600; SameSite=Lax`;
+      document.cookie = `${STORAGE_KEYS.authNextCookie}=${encodeURIComponent(safeNextPath(next))}; Path=/; Max-Age=600; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: `${window.location.origin}${ROUTES.authCallback}`,
           ...(hint ? { queryParams: { login_hint: hint } } : {}),
         },
       });
@@ -214,12 +216,18 @@ export function GoogleSignInButton({ next = "/" }: { next?: string }) {
         onClick={start}
         disabled={starting}
         aria-busy={starting}
-        className="mt-2 min-h-[52px] w-full gap-3.5 rounded-[var(--radius)] border border-cobalt-cta px-6 py-3 text-[0.99875rem] font-extrabold transition-transform duration-150 hover:-translate-y-px disabled:cursor-wait disabled:opacity-65"
+        className="mt-2 h-[var(--google-button-height)] w-full gap-3.5 rounded-[var(--radius)] border border-cobalt-cta px-6 py-0 text-[length:var(--type-body-lg)] font-extrabold transition-transform duration-[var(--motion-fast)] hover:-translate-y-px disabled:cursor-wait disabled:opacity-65"
       >
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white p-[3px]"><GoogleIcon className="size-full" /></span>
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white">
+          <GoogleIcon className="size-[var(--dimension-icon-xl)] shrink-0" />
+        </span>
         <span>Continue with Google</span>
       </Button>
-      <p role="status" aria-live="polite" className="mt-3 min-h-[18px] text-[0.73438rem] text-destructive">
+      <p
+        role="status"
+        aria-live="polite"
+        className="mt-3 min-h-[var(--dimension-icon-md)] text-[length:var(--type-meta)] text-destructive"
+      >
         {message}
       </p>
     </div>

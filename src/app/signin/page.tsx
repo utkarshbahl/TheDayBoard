@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { GoogleSignInButton } from "@/components/auth/google-signin-button";
 import { AppShell } from "@/components/shell/app-shell";
 import { Card } from "@/components/ui/card";
-import { SITE } from "@/lib/config/site";
 import { safeNextPath } from "@/lib/supabase/paths";
 
 export const metadata: Metadata = {
@@ -57,44 +56,51 @@ export default async function SignInPage({
 
   return (
     <AppShell>
-      <main className="wrap grid min-h-[calc(100dvh-180px)] items-center gap-12 pt-[calc(34px*var(--spacing-scale,1))] pb-16 max-[900px]:gap-7 max-[700px]:min-h-[calc(100dvh-150px)] max-[700px]:pt-5 min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,540px)]">
-        <div className="order-2 w-full min-w-0 max-w-[560px] max-[900px]:max-w-none min-[901px]:order-1">
-          <h2 className="text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em] text-balance break-words">
+      <main className="wrap grid min-h-[var(--viewport-signin)] items-center gap-12 pt-[var(--space-signin-inset)] pb-16 max900:gap-7 max700:min-h-[var(--viewport-signin-mobile)] max700:pt-5 min901:grid-cols-[var(--grid-signin)]">
+        <div className="order-2 w-full min-w-0 max-w-[var(--dimension-content-sm)] max900:max-w-none min901:order-1">
+          <h2 className="text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] text-balance break-words">
             Your whole campus day, sorted before you ask.
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+          <p className="mt-4 text-[length:var(--type-body-lg)] leading-[var(--leading-copy)] text-cobalt-muted">
             Know when your laundry turn comes, what is in the mess right now, and which bus to catch — without
             asking around or digging through group chats.
           </p>
           <ul className="mt-7 grid gap-4">
             {PITCH_POINTS.map((point) => (
-              <li key={point.title} className="grid gap-1 border-l-2 border-primary pl-4">
-                <strong className="text-[0.88125rem]">{point.title}</strong>
-                <span className="text-sm leading-normal text-muted-foreground">{point.body}</span>
+              <li key={point.title} className="grid gap-1 border-l-2 border-cobalt-cta pl-4">
+                <strong className="text-[length:var(--type-body-sm)]">{point.title}</strong>
+                <span className="text-[length:var(--type-small)] leading-[var(--leading-copy)] text-cobalt-muted">
+                  {point.body}
+                </span>
               </li>
             ))}
           </ul>
           <p className="mt-4 font-bold">Free, takes ten seconds, and your @username is yours from day one.</p>
         </div>
 
-        <Card className="glass order-1 w-full justify-self-end p-[calc(34px*var(--spacing-scale,1))] max-[700px]:px-[calc(18px*var(--spacing-scale,1))] max-[700px]:py-6 min-[901px]:order-2">
+        <Card className="glass order-1 w-full justify-self-end px-[max(var(--corner-clearance),var(--space-4xl))] py-[var(--space-4xl)] min901:order-2">
           <div className="mb-3.5">
-            <span className="inline-flex items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur px-[calc(11px*var(--spacing-scale,1))] py-[calc(5px*var(--spacing-scale,1))] font-mono text-[0.5875rem] font-extrabold tracking-[1.2px] text-muted-foreground">
+            <span className="inline-flex items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur px-[var(--space-lg)] py-[var(--space-control-y)] font-mono text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label-sm)] text-cobalt-muted">
               DAYBOARD ACCOUNT
             </span>
           </div>
-          <h1 className="text-[length:var(--card-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Sign in</h1>
-          <p className="mt-3 mb-[calc(22px*var(--spacing-scale,1))] text-sm leading-relaxed text-muted-foreground">
+          <h1 className="text-[length:var(--card-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
+            Sign in
+          </h1>
+          <p className="mt-3 mb-[var(--space-card-inset)] text-[length:var(--type-small)] leading-[var(--leading-copy)] text-cobalt-muted">
             Use your Google account to create your DayBoard identity, and access your campus features.
           </p>
 
-          <div className="mb-[calc(22px*var(--spacing-scale,1))] grid gap-2 min-[701px]:grid-cols-3 min-[701px]:gap-[calc(9px*var(--spacing-scale,1))]">
+          <div className="mb-[var(--space-card-inset)] grid gap-2 min701:grid-cols-3 min701:gap-[var(--space-md)]">
             {HIGHLIGHTS.map((highlight) => (
-              <div key={highlight.title} className="glass grid gap-1 p-3">
-                <strong className="font-mono text-[0.5875rem] font-extrabold tracking-[0.7px] text-primary uppercase">
+              <div
+                key={highlight.title}
+                className="glass grid gap-1 px-[max(var(--corner-clearance),var(--space-lg))] py-[var(--space-sm)]"
+              >
+                <strong className="font-mono text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-cta uppercase">
                   {highlight.title}
                 </strong>
-                <span className="text-[0.705rem] leading-[1.35] text-muted-foreground">
+                <span className="text-[length:var(--type-meta)] leading-[var(--leading-relaxed-sm)] text-cobalt-muted">
                   {highlight.title === "Profile" ? (
                     <>
                       Custom photo &amp; unique <code>@username</code>
@@ -110,14 +116,14 @@ export default async function SignInPage({
           {notice ? (
             <p
               role="alert"
-              className="mb-3 rounded-[var(--radius)] border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+              className="mb-3 rounded-[var(--radius)] border border-danger-border bg-danger-bg px-[var(--space-2xl)] py-[var(--space-lg)] text-[length:var(--type-small)] font-semibold text-cobalt-error"
             >
               {notice}
             </p>
           ) : null}
 
           <GoogleSignInButton next={next} />
-          <p className="mt-3.5 text-center font-mono text-[0.6875rem] text-muted-foreground">
+          <p className="mt-3.5 text-center font-mono text-[length:var(--type-label)] text-cobalt-muted">
             Only your basic email and profile are used.
           </p>
         </Card>

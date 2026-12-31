@@ -31,14 +31,7 @@ test.describe("migration shell", () => {
   });
 
   test("removed routes 404", async ({ page }) => {
-    for (const path of [
-      "/about",
-      "/messages",
-      "/people",
-      "/split",
-      "/api/android-app",
-      "/api/leetcode-stats",
-    ]) {
+    for (const path of ["/about", "/messages", "/people", "/split", "/api/unknown-endpoint"]) {
       const res = await page.goto(path);
       expect(res?.status(), path).toBe(404);
     }

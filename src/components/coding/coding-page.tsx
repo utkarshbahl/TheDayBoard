@@ -6,18 +6,13 @@
 // @username, Refresh in place (rows stay visible while fresh stats
 // land), and a one-line expanded detail on mobile. Codeforces only,
 // no public aggregate counts.
-import {
-  type LegacyColumnDef,
-  getCoreRowModel,
-  getSortedRowModel,
-  useLegacyTable,
-} from "@tanstack/react-table/legacy";
 import { RefreshCw, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { type DataColumn, dataColumnHelper, useDataTable } from "@/components/ui/data-table";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -72,8 +67,8 @@ function BoardRow({
   const { profile, score } = entry;
   const name = profile.displayName || codingIdentity(profile);
   return (
-    <li className={cn("border-t border-border first:border-t-0", isOwn && "bg-cobalt-inner/60")}>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 sm:px-5 md:grid-cols-[3.5rem_minmax(0,1fr)_8rem_minmax(0,1fr)_7rem] md:gap-x-4">
+    <li className={cn("border-t border-border", isOwn && "bg-cobalt-inner/60")}>
+      <div className="grid grid-cols-[var(--grid-bar)] items-center gap-x-3 px-2.75 py-3 medium:grid-cols-[var(--grid-coding-row)] medium:gap-x-4 medium:px-4 medium:py-3.75">
         <span className="font-mono text-sm font-extrabold text-cobalt-cta tabular-nums">
           <span className="sr-only">{ranked ? `Rank ${entry.rank}` : "Rank pending"}</span>
           <span aria-hidden>{ranked ? formatRank(entry.rank) : "—"}</span>
@@ -82,15 +77,18 @@ function BoardRow({
           <span className="min-w-0">
             {/* Mobile shows @username only; desktop name + @username. */}
             <strong
-              className={cn("block truncate text-[0.9375rem] font-extrabold", profile.username && "max-md:hidden")}
+              className={cn(
+                "block truncate text-[length:var(--type-body)] font-extrabold",
+                profile.username && "max-medium:hidden",
+              )}
             >
               {name}
             </strong>
             {profile.username ? (
               <small
                 className={cn(
-                  "block truncate text-[0.8125rem] font-medium text-cobalt-muted",
-                  "max-md:text-[0.9375rem] max-md:font-extrabold max-md:text-cobalt-text",
+                  "block truncate text-[length:var(--type-small)] font-medium text-cobalt-muted",
+                  "max-medium:text-[length:var(--type-body)] max-medium:font-extrabold max-medium:text-cobalt-text",
                 )}
               >
                 @{profile.username}
@@ -106,22 +104,24 @@ function BoardRow({
         <Button
           type="button"
           variant="secondary"
-          size="sm"
-          className="md:hidden"
+          size="compact"
+          className="medium:hidden"
           aria-expanded={expanded}
           aria-label={`${expanded ? "Hide" : "Show"} coding details for ${codingIdentity(profile)}`}
           onClick={onToggle}
         >
           {expanded ? labels.hideDetails : labels.details}
         </Button>
-        <span className="hidden font-mono text-sm font-extrabold text-cobalt-cta tabular-nums md:block">
+        <span className="hidden font-mono text-sm font-extrabold text-cobalt-cta tabular-nums medium:block">
           {ranked ? (
             entry.campus == null ? (
-              <span className="font-sans text-[0.8125rem] font-bold text-cobalt-muted">{labels.unranked}</span>
+              <span className="font-sans text-[length:var(--type-small)] font-bold text-cobalt-muted">
+                {labels.unranked}
+              </span>
             ) : (
               <>
                 {entry.campus.toFixed(1)}
-                <small className="block font-sans text-[0.6875rem] font-medium text-cobalt-muted">
+                <small className="block font-sans text-[length:var(--type-label)] font-medium text-cobalt-muted">
                   {labels.codeforces}
                 </small>
               </>
@@ -130,7 +130,7 @@ function BoardRow({
             "—"
           )}
         </span>
-        <span className="hidden min-w-0 md:block">
+        <span className="hidden min-w-0 medium:block">
           {profile.codeforcesHandle ? (
             <>
               <a
@@ -141,7 +141,7 @@ function BoardRow({
               >
                 {profile.codeforcesHandle}
               </a>
-              <small className="block truncate text-[0.8125rem] font-medium text-cobalt-muted">
+              <small className="block truncate text-[length:var(--type-small)] font-medium text-cobalt-muted">
                 {score.cfLabel ?? "—"}
               </small>
             </>
@@ -149,15 +149,17 @@ function BoardRow({
             "—"
           )}
         </span>
-        <span className="hidden text-sm font-bold tabular-nums md:block">
+        <span className="hidden text-sm font-bold tabular-nums medium:block">
           {formatCodingNumber(score.cfSolved)}
           {score.solvedSource === "derived" && score.cfSolved != null ? (
-            <small className="block text-[0.6875rem] font-medium text-cobalt-muted">{labels.derivedSolved}</small>
+            <small className="block text-[length:var(--type-label)] font-medium text-cobalt-muted">
+              {labels.derivedSolved}
+            </small>
           ) : null}
         </span>
       </div>
       {expanded ? (
-        <p className="truncate px-4 pb-3 pl-[calc(1rem+2ch+0.75rem)] text-xs font-medium whitespace-nowrap text-cobalt-muted sm:px-5 md:hidden">
+        <p className="truncate px-2.75 pb-3 pl-[var(--coding-row-indent)] text-xs font-medium whitespace-nowrap text-cobalt-muted medium:hidden">
           {detailLine(entry)}
         </p>
       ) : null}
@@ -253,25 +255,23 @@ export function CodingPage() {
   }, [load]);
 
   const entries = useMemo(() => (profiles ? rankCodingProfiles(profiles, scores) : []), [profiles, scores]);
-  // TanStack Table headless model: central table library owns row
-  // ordering; BoardRow markup stays exact live.
-  const boardColumns = useMemo<LegacyColumnDef<RankedCodingEntry, unknown>[]>(
-    () => [
-      { id: "rank", accessorFn: (entry: RankedCodingEntry) => entry.rank ?? Number.MAX_SAFE_INTEGER },
-      { id: "student", accessorFn: (entry: RankedCodingEntry) => codingIdentity(entry.profile) },
-      { id: "campus", accessorFn: (entry: RankedCodingEntry) => entry.campus ?? -1 },
-      { id: "codeforces", accessorFn: (entry: RankedCodingEntry) => entry.score.cfRating ?? -1 },
-      { id: "solved", accessorFn: (entry: RankedCodingEntry) => entry.score.cfSolved ?? -1 },
-    ],
-    [],
-  );
-  const boardTable = useLegacyTable({
-    data: entries,
-    columns: boardColumns,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getRowId: (entry: RankedCodingEntry) => entry.profile.userId,
-  });
+  const boardColumns = useMemo<DataColumn<RankedCodingEntry>[]>(() => {
+    const helper = dataColumnHelper<RankedCodingEntry>();
+    return helper.columns([
+      helper.accessor((entry) => entry.rank, { id: "rank", header: labels.rank }),
+      helper.accessor((entry) => codingIdentity(entry.profile), {
+        id: "student",
+        header: labels.studentColumn,
+      }),
+      helper.accessor((entry) => entry.campus, { id: "campus", header: labels.campusRating }),
+      helper.accessor((entry) => entry.profile.codeforcesHandle, {
+        id: "codeforces",
+        header: labels.codeforces,
+      }),
+      helper.accessor((entry) => entry.score.cfSolved, { id: "solved", header: labels.cfSolved }),
+    ]);
+  }, []);
+  const boardTable = useDataTable({ data: entries, columns: boardColumns });
   const ownOnBoard = Boolean(
     ownUserId && profiles?.some((profile) => profile.userId === ownUserId && profile.codeforcesHandle),
   );
@@ -327,36 +327,42 @@ export function CodingPage() {
   return (
     <section className="wrap flex flex-col gap-5 page-shell">
       <header className="min-w-0">
-        <p className="text-[0.6875rem] font-extrabold tracking-[1.4px] text-cobalt-muted">{labels.kicker}</p>
-        <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">{labels.title}</h1>
+        <p className="kicker">{labels.kicker}</p>
+        <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
+          {labels.title}
+        </h1>
         <p className="mt-1 text-sm font-medium text-cobalt-muted">{labels.subtitle}</p>
       </header>
 
       <div className="flex flex-wrap items-stretch gap-2">
         {ownOnBoard ? (
           <>
-            <span className="flex min-h-12 flex-1 items-center gap-2 rounded-full border border-border bg-cobalt-inner px-5 text-sm font-bold shadow-depth-inner max-sm:basis-full">
+            <span className="flex min-h-12 flex-1 items-center gap-2 rounded-full border border-border bg-cobalt-inner px-5 text-sm font-bold shadow-depth-inner max-compact:basis-full">
               {labels.onBoard}
             </span>
-            <Button asChild variant="secondary" size="lg" className="max-sm:flex-1">
+            <Button asChild variant="secondary" size="wide" className="max-compact:flex-1">
               <Link href={CODING_URLS.profilePage}>{labels.editProfile}</Link>
             </Button>
           </>
         ) : (
-          <Button asChild size="lg" className="flex-1 max-sm:basis-full sm:min-w-56 sm:flex-none sm:px-10">
+          <Button
+            asChild
+            size="wide"
+            className="flex-1 max-compact:basis-full compact:min-w-56 compact:flex-none compact:px-10"
+          >
             <Link href={CODING_URLS.profilePage}>
               <UserPlus aria-hidden />
               {labels.addProfile}
             </Link>
           </Button>
         )}
-        <span className="flex-1 max-sm:hidden" aria-hidden />
+        <span className="flex-1 max-compact:hidden" aria-hidden />
         {showCompareButton ? (
           <Button
             type="button"
             variant="secondary"
-            size="lg"
-            className="max-sm:flex-1"
+            size="wide"
+            className="max-compact:flex-1"
             aria-expanded={compareOpen}
             aria-controls="coding-compare"
             onClick={() => setCompareOpen((open) => !open)}
@@ -367,8 +373,8 @@ export function CodingPage() {
         <Button
           type="button"
           variant="secondary"
-          size="lg"
-          className="max-sm:flex-1"
+          size="wide"
+          className="max-compact:flex-1"
           disabled={refreshing}
           onClick={onRefresh}
         >
@@ -379,10 +385,13 @@ export function CodingPage() {
 
       {showCompareButton && compareOpen ? (
         <Card className="glass" id="coding-compare">
-          <CardContent className="grid gap-4 p-4 sm:p-5">
-            <div className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto]">
+          <CardContent className="grid gap-3 p-4">
+            <p className="font-extrabold">{compareLabels.title}</p>
+            <div className="grid items-end gap-2 compact:grid-cols-[var(--grid-coding-compare)]">
               <div className="grid gap-1.5">
-                <Label htmlFor="coding-compare-first">{compareLabels.title}</Label>
+                <Label htmlFor="coding-compare-first" className="sr-only">
+                  {compareLabels.firstLabel}
+                </Label>
                 <Select value={compareFirst || undefined} onValueChange={setCompareFirst}>
                   <SelectTrigger id="coding-compare-first" aria-label={compareLabels.firstLabel}>
                     <SelectValue placeholder={compareLabels.pickFirst} />
@@ -396,7 +405,7 @@ export function CodingPage() {
                   </SelectContent>
                 </Select>
               </div>
-              <span className="pb-2 text-center text-sm font-extrabold text-cobalt-muted max-sm:py-0">
+              <span className="pb-2 text-center text-sm font-extrabold text-cobalt-muted max-compact:py-0">
                 {compareLabels.versus}
               </span>
               <div className="grid gap-1.5">
@@ -417,7 +426,7 @@ export function CodingPage() {
                 </Select>
               </div>
               {compareFirst || compareSecond ? (
-                <Button type="button" variant="ghost" size="lg" onClick={clearCompare}>
+                <Button type="button" variant="ghost" size="wide" onClick={clearCompare}>
                   {compareLabels.clear}
                 </Button>
               ) : null}
@@ -490,7 +499,7 @@ export function CodingPage() {
             <p role="alert" className="text-sm font-bold text-cobalt-error">
               {labels.loadFailed}
             </p>
-            <Button type="button" className="w-full" onClick={() => void load(true)}>
+            <Button type="button" size="wide" className="w-full" onClick={() => void load(true)}>
               {labels.tryAgain}
             </Button>
           </CardContent>
@@ -504,25 +513,26 @@ export function CodingPage() {
           <>
             <div
               aria-hidden
-              className="hidden grid-cols-[3.5rem_minmax(0,1fr)_8rem_minmax(0,1fr)_7rem] gap-x-4 px-5 pt-4 pb-2 font-mono text-[0.6875rem] font-extrabold tracking-[0.6px] text-cobalt-muted uppercase md:grid"
+              className="hidden grid-cols-[var(--grid-coding-row)] gap-x-4 px-4 py-3.75 font-mono text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted uppercase medium:grid"
             >
-              <span>{labels.rank}</span>
-              <span>{labels.studentColumn}</span>
-              <span>{labels.campusRating}</span>
-              <span>{labels.codeforces}</span>
-              <span>{labels.cfSolved}</span>
+              {boardTable.getHeaderGroups()[0]?.headers.map((header) => (
+                <span key={header.id}>{String(header.column.columnDef.header ?? "")}</span>
+              ))}
             </div>
             <ol>
-              {boardTable.getRowModel().rows.map((row) => { const entry = row.original; return (
-                <BoardRow
-                  key={entry.profile.userId}
-                  entry={entry}
-                  ranked={ranked}
-                  isOwn={entry.profile.userId === ownUserId}
-                  expanded={expanded.has(entry.profile.userId)}
-                  onToggle={() => toggleExpanded(entry.profile.userId)}
-                />
-              ); })}
+              {boardTable.getRowModel().rows.map((row) => {
+                const entry = row.original;
+                return (
+                  <BoardRow
+                    key={entry.profile.userId}
+                    entry={entry}
+                    ranked={ranked}
+                    isOwn={entry.profile.userId === ownUserId}
+                    expanded={expanded.has(entry.profile.userId)}
+                    onToggle={() => toggleExpanded(entry.profile.userId)}
+                  />
+                );
+              })}
             </ol>
           </>
         )}

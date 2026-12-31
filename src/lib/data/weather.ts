@@ -7,6 +7,7 @@ export const WEATHER = {
   latitude: 26.93641,
   longitude: 75.92381,
   timezone: "Asia/Kolkata",
+  locationLabel: "Jamdoli Jaipur",
   apiUrl: "https://api.open-meteo.com/v1/forecast",
   cacheMs: 5 * 60 * 1000,
 } as const;

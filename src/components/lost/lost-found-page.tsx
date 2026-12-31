@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatIstNumericDate } from "@/lib/data/date-format";
 import {
   LOST_FOUND_COPY,
   type LostFoundFilter,
@@ -50,12 +51,7 @@ function postedLabel(createdAt: string): string {
   const date = new Date(createdAt);
   if (Number.isNaN(date.getTime())) return "";
   // Legacy toLocaleDateString(), pinned to IST.
-  return `Posted ${new Intl.DateTimeFormat("en-IN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  }).format(date)}`;
+  return `Posted ${formatIstNumericDate(date)}`;
 }
 
 function ItemCard({
@@ -121,7 +117,10 @@ function ItemCard({
 
   return (
     <Card
-      className={cn("glass overflow-hidden", isSharedTarget && "border-cobalt-cta/70")}
+      className={cn(
+        "glass flex h-full flex-col overflow-hidden",
+        isSharedTarget && "outline-2 outline-offset-2 outline-cobalt-cta",
+      )}
       data-lf-id={item.id}
     >
       <div className="flex aspect-video items-center justify-center bg-[var(--glass-fill)] glass-blur">
@@ -140,13 +139,22 @@ function ItemCard({
           <Check aria-hidden className="size-13 text-cobalt-muted" />
         )}
       </div>
-      <CardContent className="flex flex-col gap-1.5 p-[var(--pad-card-sm)]">
-        <Badge variant="outline" className={item.item_type === "lost" ? "self-start px-[var(--badge-pad-x)] py-1 font-mono text-[length:var(--type-micro)] tracking-[0.05em] text-cobalt-error uppercase" : "self-start px-[var(--badge-pad-x)] py-1 font-mono text-[length:var(--type-micro)] tracking-[0.05em] text-cobalt-cta uppercase"}>
+      <CardContent className="flex flex-1 flex-col gap-1.5 px-[var(--corner-clearance)] py-[var(--pad-card-sm)]">
+        <Badge
+          variant="outline"
+          className={
+            item.item_type === "lost"
+              ? "self-start px-[var(--badge-pad-x)] py-1 font-mono text-[length:var(--type-micro)] tracking-[length:var(--tracking-label)] text-cobalt-error uppercase"
+              : "self-start px-[var(--badge-pad-x)] py-1 font-mono text-[length:var(--type-micro)] tracking-[length:var(--tracking-label)] text-cobalt-success uppercase"
+          }
+        >
           {LOST_FOUND_COPY.share.typeLabels[item.item_type]}
         </Badge>
         <h3 className="mt-1 text-[length:var(--type-card-lg)] font-extrabold tracking-tight">{item.title}</h3>
-        <p className="text-[length:var(--type-small)] leading-[1.6] font-medium whitespace-pre-wrap text-cobalt-muted">{item.description}</p>
-        <div className="grid gap-0.5">
+        <p className="text-[length:var(--type-small)] leading-[var(--leading-copy-lg)] font-medium whitespace-pre-wrap text-cobalt-muted">
+          {item.description}
+        </p>
+        <div className="mt-2 grid gap-0.5 border-t border-border pt-3">
           <small className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
             Contact
           </small>
@@ -161,22 +169,31 @@ function ItemCard({
             <span className="font-bold break-all">{item.contact}</span>
           )}
         </div>
-        <time dateTime={item.created_at} className="mt-1 font-mono text-[length:var(--type-caption)] font-medium text-cobalt-muted">
+        <time
+          dateTime={item.created_at}
+          className="mt-1 font-mono text-[length:var(--type-caption)] font-medium text-cobalt-muted"
+        >
           {postedLabel(item.created_at)}
         </time>
         {shareEnabled || (watchEnabled && userId) ? (
-          <div className="mt-1 flex flex-wrap gap-2">
+          <div className="mt-auto flex flex-wrap items-center gap-x-4 pt-2">
             {shareEnabled ? (
-              <Button type="button" variant="secondary" size="sm" onClick={() => void onShare()}>
-                <Share2 aria-hidden />
+              <button
+                type="button"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent px-0 py-2 share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
+                onClick={() => void onShare()}
+              >
+                <Share2 aria-hidden className="size-4" />
                 {shareLabel}
-              </Button>
+              </button>
             ) : null}
             {watchEnabled && userId ? (
-              <Button
+              <button
                 type="button"
-                variant={watching ? "primary" : "secondary"}
-                size="sm"
+                className={cn(
+                  "inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-0 py-2 share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta disabled:cursor-not-allowed disabled:opacity-55",
+                  watching && "text-cobalt-text",
+                )}
                 aria-pressed={watching}
                 title={LOST_FOUND_COPY.watch.hint}
                 disabled={toggleWatch.isPending}
@@ -187,7 +204,7 @@ function ItemCard({
                   : watching
                     ? LOST_FOUND_COPY.watch.watchingLabel
                     : LOST_FOUND_COPY.watch.buttonLabel}
-              </Button>
+              </button>
             ) : null}
           </div>
         ) : null}
@@ -260,7 +277,7 @@ function ReportForm() {
           ).map(([value, label]) => (
             <label
               key={value}
-              className="flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-cobalt-inner px-5 text-sm font-bold shadow-depth-inner has-checked:border-cobalt-cta has-checked:bg-cobalt-badge has-checked:text-cobalt-badge-ink"
+              className="flex min-h-[var(--filter-pill-height)] cursor-pointer items-center gap-2 rounded-full border border-border bg-[var(--glass-fill)] glass-blur px-[var(--pill-pad-x)] text-xs font-extrabold text-cobalt-muted shadow-depth-inner has-checked:border-cobalt-cta has-checked:bg-cobalt-cta has-checked:text-cobalt-cta-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cobalt-cta"
             >
               <input type="radio" value={value} className="sr-only" {...register("item_type")} />
               {label}
@@ -289,7 +306,7 @@ function ReportForm() {
           rows={4}
           placeholder="Where and when was it lost or found? Add details that help identify it."
           aria-invalid={Boolean(errors.description)}
-          className="w-full rounded-[var(--radius-inner)] border border-border bg-cobalt-inner px-5 py-3 text-sm font-medium text-cobalt-text shadow-depth-inner transition-[border-color,box-shadow] duration-150 outline-none placeholder:text-cobalt-muted/70 focus-visible:border-cobalt-cta focus-visible:ring-[3px] focus-visible:ring-cobalt-cta/25 aria-[invalid=true]:border-cobalt-error max-[700px]:text-base"
+          className="w-full rounded-[var(--radius-inner)] border border-border bg-cobalt-inner px-5 py-3 text-sm font-medium text-cobalt-text shadow-depth-inner transition-[border-color,box-shadow] duration-[var(--motion-fast)] outline-none placeholder:text-cobalt-muted/70 focus-visible:border-cobalt-cta focus-visible:ring-[length:var(--dimension-dot)] focus-visible:ring-cobalt-cta/25 aria-[invalid=true]:border-cobalt-error max700:text-base"
           {...register("description")}
         />
         {fieldError(errors.description?.message)}
@@ -327,7 +344,7 @@ function ReportForm() {
           <img
             src={previewUrl}
             alt="Selected upload preview"
-            className="max-h-56 w-full rounded-[var(--radius-inner)] object-cover"
+            className="h-40 w-60 max-w-full rounded-[var(--radius-inner)] object-cover"
             onError={() => {
               onPhotoChange(null);
               setStatus("That photo could not be previewed. Choose a JPEG, PNG, or WebP photo.");
@@ -337,8 +354,8 @@ function ReportForm() {
         {fieldError(errors.photo?.message)}
       </div>
 
-      <Button type="submit" disabled={isSubmitting} className="w-full">
-        {isSubmitting ? "Submitting..." : "Send for approval"}
+      <Button type="submit" size="wide" disabled={isSubmitting} className="w-full">
+        Send for approval
       </Button>
       <p role="status" aria-live="polite" className="min-h-5 text-sm font-semibold">
         {status}
@@ -402,8 +419,10 @@ export function LostFoundPage() {
   return (
     <section className="wrap flex flex-col gap-5 page-shell">
       <header>
-        <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Campus community</p>
-        <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Lost &amp; Found</h1>
+        <p className="kicker">Campus community</p>
+        <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
+          Lost &amp; Found
+        </h1>
         <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
           Browse approved posts or report an item. New posts appear after admin approval.
         </p>
@@ -417,37 +436,14 @@ export function LostFoundPage() {
         />
       </header>
 
-      {resolvedWatches.length > 0 ? (
-        <div className="flex flex-col gap-2" aria-live="polite">
-          {resolvedWatches.map((entry) => (
-            <Card key={entry.id} className="glass">
-              <CardContent className="flex flex-wrap items-center gap-3 p-4">
-                <p className="min-w-0 flex-1 text-sm font-medium">
-                  <strong>{LOST_FOUND_COPY.watch.resolvedTitle}:</strong>{" "}
-                  {LOST_FOUND_COPY.watch.resolvedText.replace("{title}", entry.item_title)}
-                </p>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={dismissWatch.isPending}
-                  onClick={() => dismissWatch.mutate(entry.id)}
-                >
-                  {LOST_FOUND_COPY.watch.dismissLabel}
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : null}
-
       <section aria-labelledby="lfListingsTitle" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
-              Approved posts
-            </p>
-            <h2 id="lfListingsTitle" className="text-[length:var(--type-section)] font-extrabold tracking-tight">
+            <p className="kicker">Approved posts</p>
+            <h2
+              id="lfListingsTitle"
+              className="text-[length:var(--type-section)] font-extrabold tracking-tight"
+            >
               Campus listings
             </h2>
           </div>
@@ -458,7 +454,12 @@ export function LostFoundPage() {
                 key={option.id}
                 type="button"
                 variant={filter === option.id ? "primary" : "secondary"}
-                size="sm" className={filter === option.id ? "pill-active h-[var(--filter-pill-height-sm)] px-[var(--pill-pad-x-sm)] text-xs" : "h-[var(--filter-pill-height-sm)] bg-[var(--glass-fill)] glass-blur px-[var(--pill-pad-x-sm)] text-xs text-cobalt-muted"}
+                size="compact"
+                className={
+                  filter === option.id
+                    ? "pill-active h-[var(--filter-pill-height-sm)] px-[var(--pill-pad-x-sm)] text-xs"
+                    : "h-[var(--filter-pill-height-sm)] bg-[var(--glass-fill)] glass-blur px-[var(--pill-pad-x-sm)] text-xs text-cobalt-muted"
+                }
                 aria-pressed={filter === option.id}
                 onClick={() => setFilter(option.id)}
               >
@@ -467,6 +468,29 @@ export function LostFoundPage() {
             ))}
           </fieldset>
         </div>
+
+        {resolvedWatches.length > 0 ? (
+          <div className="flex flex-col gap-2" aria-live="polite">
+            {resolvedWatches.map((entry) => (
+              <Card key={entry.id} className="glass">
+                <CardContent className="flex flex-wrap items-center gap-3 p-4">
+                  <p className="min-w-0 flex-1 text-sm font-medium">
+                    <strong>{LOST_FOUND_COPY.watch.resolvedTitle}:</strong>{" "}
+                    {LOST_FOUND_COPY.watch.resolvedText.replace("{title}", entry.item_title)}
+                  </p>
+                  <button
+                    type="button"
+                    className="inline-flex min-h-11 shrink-0 cursor-pointer items-center border-0 bg-transparent px-0 py-2 share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta disabled:cursor-not-allowed disabled:opacity-55"
+                    disabled={dismissWatch.isPending}
+                    onClick={() => dismissWatch.mutate(entry.id)}
+                  >
+                    {LOST_FOUND_COPY.watch.dismissLabel}
+                  </button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : null}
 
         {!itemsQuery.data ? (
           <Card className="glass">
@@ -498,39 +522,37 @@ export function LostFoundPage() {
             </CardContent>
           </Card>
         ) : (
-          <>
-            <div className="grid w-full grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
-              {filtered.map((item) => (
-                <ItemCard
-                  key={item.id}
-                  item={item}
-                  isSharedTarget={item.id === sharedItemId}
-                  shareEnabled={shareEnabled}
-                  watchEnabled={watchEnabled}
-                  userId={userId}
-                  existingWatch={watchByItemId.get(item.id)}
-                />
-              ))}
-            </div>
-          </>
+          <div className="grid w-full grid-cols-[var(--grid-lost-listings)] gap-3.5" aria-live="polite">
+            {filtered.map((item) => (
+              <ItemCard
+                key={item.id}
+                item={item}
+                isSharedTarget={item.id === sharedItemId}
+                shareEnabled={shareEnabled}
+                watchEnabled={watchEnabled}
+                userId={userId}
+                existingWatch={watchByItemId.get(item.id)}
+              />
+            ))}
+          </div>
         )}
       </section>
 
       <section aria-label="Report an item" className="flex flex-col gap-3">
         <Card className="glass">
-          <CardContent className="flex flex-col gap-3 px-5 py-4.5 sm:flex-row sm:items-center sm:justify-between">
+          <CardContent className="flex flex-col gap-3 px-5 py-4.5 compact:flex-row compact:items-center compact:justify-between">
             <div>
-              <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
-                Have an item to report?
+              <p className="kicker">Have an item to report?</p>
+              <p className="mt-1 text-[length:var(--type-body)] font-medium">
+                Share a lost or found item with the campus.
               </p>
-              <p className="mt-1 text-[length:var(--type-body)] font-medium">Share a lost or found item with the campus.</p>
             </div>
             {submissionsEnabled ? (
               <Button
                 type="button"
                 aria-expanded={reportOpen}
                 aria-controls="lfReportPanel"
-                className="w-full shrink-0 sm:w-auto"
+                className="w-full shrink-0 compact:w-auto"
                 onClick={() => (reportOpen ? setReportOpen(false) : openReport())}
               >
                 {reportOpen ? "Close form" : "Report an item"}
@@ -545,8 +567,10 @@ export function LostFoundPage() {
 
         {submissionsEnabled && reportOpen ? (
           <Card className="glass" id="lfReportPanel">
-            <CardContent className="flex flex-col gap-4 p-5 sm:p-6">
-              <h2 className="text-[length:var(--type-section)] font-extrabold tracking-tight">Submit an item</h2>
+            <CardContent className="flex flex-col gap-4 p-5 compact:p-6">
+              <h2 className="text-[length:var(--type-section)] font-extrabold tracking-tight">
+                Submit an item
+              </h2>
               <ReportForm />
             </CardContent>
           </Card>

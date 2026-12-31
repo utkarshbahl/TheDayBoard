@@ -133,9 +133,12 @@ describe("greeting fallback + weather glyphs", () => {
 });
 
 describe("theme toggle", () => {
-  it("dot + sentence-case label, hidden when theme_enabled=false", async () => {
+  it("moon/sun icon + nav-case label, hidden when theme_enabled=false", async () => {
     const { rerender } = render(<ThemeToggle />);
-    expect(await screen.findByRole("button", { name: "Toggle theme" })).toHaveTextContent("Dark");
+    const toggle = await screen.findByRole("button", { name: "Toggle theme" });
+    expect(toggle).toHaveTextContent("Dark");
+    expect(toggle.querySelector("svg")).not.toBeNull();
+    expect(toggle.querySelector(".nav-case")).toHaveTextContent("Dark");
     document.documentElement.dataset.themeEnabled = "false";
     rerender(<ThemeToggle key="off" />);
     await waitFor(() => expect(screen.queryByRole("button", { name: "Toggle theme" })).toBeNull());

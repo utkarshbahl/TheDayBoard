@@ -10,6 +10,7 @@
 // (postgres_changes), exactly as legacy; sync is automatic, there
 // is no Sync button.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { API_ROUTES } from "@/lib/config/routes";
 import { STORAGE_KEYS } from "@/lib/data/central-keys";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -82,7 +83,7 @@ export const JAM = {
   authRetryAttempts: 3,
   authRetryMs: 1200,
   maxChatLength: 300,
-  searchEndpoint: "/api/youtube-search",
+  searchEndpoint: API_ROUTES.youtubeSearch,
   searchMinLength: 2,
   searchMaxLength: 100,
   searchDebounceMs: 300,
@@ -90,6 +91,7 @@ export const JAM = {
   memberHeartbeatMs: 10 * 1000,
   memberStaleMs: 35 * 1000,
   requeueFeedbackMs: 2000,
+  copiedFeedbackMs: 2000,
   joinTimeoutMs: 10 * 1000,
   miniSnapshotMaxAgeMs: 10 * 60 * 1000,
   createTimeoutMs: 8 * 1000,

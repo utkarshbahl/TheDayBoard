@@ -8,6 +8,7 @@
 // in @/lib/supabase/profile — never re-declared here.
 import { z } from "zod";
 import { purgePersonalCaches } from "@/lib/purge-caches";
+import { clearJamPlayerSession } from "@/lib/store/jam-player";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isBranch, isValidBatchYear } from "@/lib/supabase/profile";
 import { SITE_SETTING_KEYS, STORAGE_KEYS } from "./central-keys";
@@ -330,13 +331,13 @@ export async function signOut(): Promise<void> {
   const supabase = await getSupabaseBrowserClient();
   const { error } = await supabase.auth.signOut();
   if (error) throw new Error(error.message || "Sign out failed.");
+  clearJamPlayerSession();
   clearCachedProfile();
   await purgePersonalCaches();
 }
 
-// TODO(account-delete): legacy profile has no user-facing delete
-// account, and the delete_own_account RPC was dropped by
-// supabase-migration-backend-hardening-20261222.sql, so there is no
-// verified self-delete route to port. Do not fake one here; add it
-// only with a real server route, typed confirmation and a
-// hold-to-confirm button with a visible fill.
+// Parity: legacy Profile has no user-facing self-delete, and the
+// delete_own_account RPC was dropped by
+// supabase-migration-backend-hardening-20261222.sql. Intentionally
+// no self-delete here — exact legacy behaviour. Admin delete-user
+// (typed email + press-hold) is the only account-deletion path.

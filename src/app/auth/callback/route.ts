@@ -1,4 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { ROUTES } from "@/lib/config/routes";
+import { STORAGE_KEYS } from "@/lib/data/central-keys";
 import { safeNextPath } from "@/lib/supabase/paths";
 import { tryCreateServerSupabase } from "@/lib/supabase/server";
 
@@ -9,14 +11,18 @@ import { tryCreateServerSupabase } from "@/lib/supabase/server";
 // provider error text is never reflected into the page.
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
-  const cookieNext = request.cookies.get("thedayboard-auth-next")?.value;
+  const cookieNext = request.cookies.get(STORAGE_KEYS.authNextCookie)?.value;
   const next = safeNextPath(searchParams.get("next") ?? searchParams.get("return") ?? cookieNext);
 
   const fail = (error: string) => {
-    const url = new URL("/signin", origin);
+    const url = new URL(ROUTES.signin, origin);
     url.searchParams.set("error", error);
     if (next !== "/") url.searchParams.set("next", next);
-    return NextResponse.redirect(url);
+    const response = NextResponse.redirect(url);
+    // A failed attempt must not leave a stale destination behind
+    // for a later, unrelated sign-in to inherit.
+    response.cookies.delete(STORAGE_KEYS.authNextCookie);
+    return response;
   };
 
   if (searchParams.get("error")) return fail("auth_failed");
@@ -31,6 +37,6 @@ export async function GET(request: NextRequest) {
   if (error) return fail("auth_failed");
 
   const response = NextResponse.redirect(new URL(next, origin));
-  response.cookies.delete("thedayboard-auth-next");
+  response.cookies.delete(STORAGE_KEYS.authNextCookie);
   return response;
 }

@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CompleteProfile } from "@/components/auth/complete-profile";
-import { isPublicPath, safeNextPath } from "@/lib/supabase/paths";
+import { API_ROUTES } from "@/lib/config/routes";
+import { isPublicPath, isRemovedPath, safeNextPath } from "@/lib/supabase/paths";
 import {
   BRANCHES,
   completeProfileSchema,
@@ -101,6 +102,16 @@ describe("middleware public paths", () => {
     for (const path of ["/", "/laundry", "/profile", "/admin", "/api/firebase-data", "/jam"]) {
       expect(isPublicPath(path), path).toBe(false);
     }
+  });
+
+  it("404s removed pages and any unregistered API path", () => {
+    for (const path of ["/about", "/messages", "/people", "/split", "/api/unknown-endpoint"]) {
+      expect(isRemovedPath(path), path).toBe(true);
+    }
+    for (const path of Object.values(API_ROUTES)) {
+      expect(isRemovedPath(path), path).toBe(false);
+    }
+    expect(isRemovedPath("/laundry")).toBe(false);
   });
 
   it("sanitises post-sign-in destinations", () => {

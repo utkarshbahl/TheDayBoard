@@ -25,6 +25,7 @@ import {
   validateAdminDisplayName,
   validateAdminUsername,
 } from "@/lib/data/admin";
+import { formatLocalDate } from "@/lib/data/date-format";
 import { normalizeUsername } from "@/lib/data/profile";
 import { cn } from "@/lib/utils";
 import { Avatar, StatusMessage, selectClassName } from "./ui";
@@ -184,9 +185,12 @@ export function UserModal({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="max-w-[860px] p-5 sm:p-7" aria-describedby={undefined}>
+      <DialogContent
+        className="max-w-[var(--dimension-content-lg)] p-5 compact:p-7"
+        aria-describedby={undefined}
+      >
         <DialogHeader>
-          <p className="text-[0.6875rem] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
+          <p className="text-[length:var(--type-label)] font-extrabold tracking-[length:var(--tracking-kicker)] text-cobalt-muted uppercase">
             Moderate profile
           </p>
           <DialogTitle>Edit user profile</DialogTitle>
@@ -195,7 +199,7 @@ export function UserModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 medium:grid-cols-2">
           {/* Left column: profile fields, Cancel/Save bottom-left. */}
           <form
             className="flex flex-col gap-4"
@@ -217,7 +221,7 @@ export function UserModal({
                   {user.email || "No email"}
                 </strong>
                 <small className="text-xs text-cobalt-muted">
-                  Joined {user.created_at ? new Date(user.created_at).toLocaleDateString() : "—"}
+                  Joined {user.created_at ? formatLocalDate(new Date(user.created_at)) : "—"}
                 </small>
               </div>
             </div>
@@ -269,14 +273,19 @@ export function UserModal({
 
             <StatusMessage text={message} tone={message ? "error" : "neutral"} />
             <div className="mt-auto flex gap-2">
-              <Button type="button" variant="secondary" onClick={onClose} className="flex-1 sm:flex-none">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={onClose}
+                className="flex-1 compact:flex-none"
+              >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving}
                 aria-busy={saving || undefined}
-                className="flex-1 sm:flex-none"
+                className="flex-1 compact:flex-none"
               >
                 {saving ? "Saving..." : "Save profile"}
               </Button>
@@ -307,7 +316,7 @@ export function UserModal({
               aria-busy={deleting || undefined}
               title="Press and hold to confirm"
               className={cn(
-                "relative isolate mt-auto h-11 w-full touch-none overflow-hidden rounded-full border border-danger-border bg-danger-bg px-6 text-sm font-bold text-cobalt-error shadow-depth-control transition-[border-color] duration-150 outline-none select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-error disabled:pointer-events-none disabled:opacity-55",
+                "relative isolate mt-auto h-11 w-full touch-none overflow-hidden rounded-full border border-danger-border bg-danger-bg px-6 text-sm font-bold text-cobalt-error shadow-depth-control transition-[border-color] duration-[var(--motion-fast)] outline-none select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-error disabled:pointer-events-none disabled:opacity-55",
                 emailMatches && !isSelf && "border-cobalt-error",
               )}
               onPointerDown={(event) => {
@@ -332,7 +341,7 @@ export function UserModal({
                   never a solid red surface. */}
               <span
                 aria-hidden
-                className="absolute inset-0 -z-10 origin-left bg-cobalt-error/45"
+                className="absolute inset-0 -z-[var(--z-raised-lg)] origin-left bg-cobalt-error/45"
                 style={{ transform: `scaleX(${holdProgress})` }}
               />
               {deleting ? "Deleting..." : isSelf ? "Cannot delete yourself" : "Press and hold to delete user"}

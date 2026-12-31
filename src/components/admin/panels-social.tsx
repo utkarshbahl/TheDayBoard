@@ -23,6 +23,7 @@ import {
   statValue,
   subscribeJamAdmin,
 } from "@/lib/data/admin";
+import { formatEnInDayMonthTime, formatLocalDate } from "@/lib/data/date-format";
 import {
   ChipRow,
   Collapsible,
@@ -122,14 +123,7 @@ export function JamRoomsPanel({ active }: { active: boolean }) {
                       {room.track_url ? room.track_title || room.track_url : "Nothing playing yet"}
                       {" · "}
                       {room.queued_tracks} queued · {room.messages} messages · started{" "}
-                      {room.created_at
-                        ? new Date(room.created_at).toLocaleString("en-IN", {
-                            day: "numeric",
-                            month: "short",
-                            hour: "numeric",
-                            minute: "2-digit",
-                          })
-                        : "—"}
+                      {room.created_at ? formatEnInDayMonthTime(new Date(room.created_at)) : "—"}
                     </small>
                     <div className="mt-2">
                       <ChipRow
@@ -143,8 +137,8 @@ export function JamRoomsPanel({ active }: { active: boolean }) {
                   <Button
                     type="button"
                     variant="danger"
-                    size="sm"
-                    className="h-8 shrink-0 px-3.5 text-xs"
+                    size="compact"
+                    className="h-9 shrink-0 px-3.5 text-xs"
                     disabled={closing === room.code}
                     aria-busy={closing === room.code || undefined}
                     onClick={() => void close(room.code)}
@@ -316,7 +310,7 @@ export function GamesPanel() {
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            size="compact"
             disabled={!games.data?.players.length}
             onClick={() => {
               if (!games.data) return;
@@ -449,7 +443,7 @@ export function GamesPanel() {
                                     </small>
                                   </div>
                                   <time className="shrink-0 text-xs text-cobalt-muted">
-                                    {stat.lastPlayed ? new Date(stat.lastPlayed).toLocaleDateString() : ""}
+                                    {stat.lastPlayed ? formatLocalDate(new Date(stat.lastPlayed)) : ""}
                                   </time>
                                 </div>
                               );

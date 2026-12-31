@@ -1,16 +1,18 @@
+import { API_PREFIX, API_ROUTES, ROUTES } from "@/lib/config/routes";
+
 // Pure route-classification helpers for the login gate. Kept free of
 // next/server and Supabase imports so middleware logic is unit-testable
 // and reusable from client components (e.g. ProfileGate).
 
 /** Routes reachable without a session. Everything else requires sign-in. */
 const PUBLIC_PATHS = new Set([
-  "/signin",
-  "/auth/callback",
-  "/api/site-config",
-  "/api/app-icon",
-  "/api/firebase-config",
-  "/offline",
-  "/staff",
+  ROUTES.signin,
+  ROUTES.authCallback,
+  API_ROUTES.siteConfig,
+  API_ROUTES.appIcon,
+  API_ROUTES.firebaseConfig,
+  ROUTES.offline,
+  ROUTES.staff,
   "/manifest.webmanifest",
   "/sw.js",
   "/robots.txt",
@@ -31,7 +33,7 @@ export function isPublicPath(pathname: string): boolean {
 }
 
 export function isSigninPath(pathname: string): boolean {
-  return pathname === "/signin" || pathname === "/signin/";
+  return pathname === ROUTES.signin || pathname === `${ROUTES.signin}/`;
 }
 
 /**
@@ -40,7 +42,7 @@ export function isSigninPath(pathname: string): boolean {
  * Mirrors the return-path guard in legacy scripts/signin.js.
  */
 export function safeNextPath(raw: string | null | undefined, fallback = "/"): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) {
+  if (!raw?.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) {
     return fallback;
   }
   try {
@@ -53,20 +55,16 @@ export function safeNextPath(raw: string | null | undefined, fallback = "/"): st
   }
 }
 
-/** Removed features: always 404, never a sign-in redirect. */
-const REMOVED_PATHS = new Set([
-  "/about",
-  "/messages",
-  "/people",
-  "/split",
-  "/api/android-app",
-  "/api/leetcode-stats",
-  "/api/codeforces-problems",
-]);
+/** Removed pages: always 404, never a sign-in redirect. Removed
+ * API endpoints need no entry here — any /api/* path outside the
+ * central API_ROUTES registry 404s the same way. */
+const REMOVED_PATHS = new Set(["/about", "/messages", "/people", "/split"]);
+const KNOWN_API_PATHS: ReadonlySet<string> = new Set(Object.values(API_ROUTES));
 
 export function isRemovedPath(pathname: string): boolean {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  return REMOVED_PATHS.has(path);
+  if (REMOVED_PATHS.has(path)) return true;
+  return path.startsWith(API_PREFIX) && !KNOWN_API_PATHS.has(path);
 }
 
 /**
@@ -77,17 +75,17 @@ export function isRemovedPath(pathname: string): boolean {
  * requirement row: is_public=false means Required (the seed).
  */
 export const VISIBILITY_KEY_BY_PATH: Readonly<Record<string, string>> = {
-  "/laundry": "laundry",
-  "/mess-menu": "mess",
-  "/bus-timings": "bus",
-  "/curriculum": "curriculum",
-  "/dates": "dates",
-  "/placements": "placements",
-  "/clubs": "clubs",
-  "/lost-found": "lost-found",
-  "/coding-leaderboard": "coding-leaderboard",
-  "/games": "games",
-  "/listen": "listen",
+  [ROUTES.laundry]: "laundry",
+  [ROUTES.mess]: "mess",
+  [ROUTES.bus]: "bus",
+  [ROUTES.curriculum]: "curriculum",
+  [ROUTES.dates]: "dates",
+  [ROUTES.placements]: "placements",
+  [ROUTES.clubs]: "clubs",
+  [ROUTES.lostFound]: "lost-found",
+  [ROUTES.coding]: "coding-leaderboard",
+  [ROUTES.games]: "games",
+  [ROUTES.listen]: "listen",
 };
 
 export type PageAccessDecision = "allow" | "signin" | "unavailable";

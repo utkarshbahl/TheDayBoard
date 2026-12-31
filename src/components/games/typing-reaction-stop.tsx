@@ -210,18 +210,18 @@ export function TypingGame({ startNonce, overlayOpen, onRecord, onEnd }: GamePro
           { value: best ? String(best) : "—", label: "best WPM" },
         ]}
       />
-      <div className={cn(stageClassName, "relative cursor-text overflow-hidden p-5 sm:p-6")}>
-        <div className="relative h-24 overflow-hidden sm:h-[108px]">
+      <div className={cn(stageClassName, "relative cursor-text overflow-hidden p-5 compact:p-6")}>
+        <div className="relative h-24 overflow-hidden compact:h-[var(--dimension-tile-xl)]">
           <p
             aria-hidden="true"
-            className="absolute inset-0 font-mono text-lg leading-8 break-words whitespace-pre-wrap text-cobalt-muted opacity-40 blur-[1px] select-none sm:text-xl sm:leading-9"
+            className="absolute inset-0 font-mono text-lg leading-8 break-words whitespace-pre-wrap text-cobalt-muted opacity-40 blur-[var(--dimension-hairline)] select-none compact:text-xl compact:leading-9"
           >
             {slice}
           </p>
           <p
             aria-hidden="true"
             className={cn(
-              "relative font-mono text-lg leading-8 break-words whitespace-pre-wrap text-cobalt-muted select-none sm:text-xl sm:leading-9",
+              "relative font-mono text-lg leading-8 break-words whitespace-pre-wrap text-cobalt-muted select-none compact:text-xl compact:leading-9",
               !focused && !finished && "opacity-60",
             )}
           >
@@ -246,7 +246,7 @@ export function TypingGame({ startNonce, overlayOpen, onRecord, onEnd }: GamePro
           </p>
         </div>
         {!focused && !finished ? (
-          <span className="pointer-events-none absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border border-border bg-cobalt-card px-4 py-2 text-sm font-extrabold whitespace-nowrap shadow-depth-control">
+          <span className="pointer-events-none absolute top-1/2 left-1/2 z-[var(--z-raised-lg)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-border bg-[var(--glass-fill)] glass-blur px-4 py-2 text-sm font-extrabold whitespace-nowrap shadow-depth-control">
             Tap here and start typing
           </span>
         ) : null}
@@ -261,7 +261,7 @@ export function TypingGame({ startNonce, overlayOpen, onRecord, onEnd }: GamePro
           spellCheck={false}
           enterKeyHint="done"
           aria-label="Type the passage shown above"
-          className="absolute inset-0 z-[5] h-full w-full border-0 bg-transparent text-base text-transparent opacity-0 outline-none"
+          className="absolute inset-0 z-[var(--z-raised)] h-full w-full border-0 bg-transparent text-base text-transparent opacity-0 outline-none"
           onChange={(event) => onType(event.target.value)}
           onPaste={(event) => event.preventDefault()}
           onDrop={(event) => event.preventDefault()}
@@ -410,10 +410,9 @@ export function ReactionGame({ startNonce, overlayOpen, onRecord, onEnd }: GameP
         data-state={phase}
         onClick={tap}
         className={cn(
-          "grid min-h-[280px] w-full place-items-center gap-2 rounded-[var(--radius)] border p-6 text-center shadow-depth-inner glass-blur transition-colors duration-150 sm:min-h-[320px]",
+          "grid min-h-[var(--dimension-card-sm)] w-full place-items-center gap-2 rounded-[var(--radius)] border p-6 text-center shadow-depth-inner glass-blur transition-colors duration-[var(--motion-fast)] compact:min-h-[var(--dimension-dock)]",
           phase === "waiting" && "border-cobalt-error/50 bg-cobalt-error/15 ",
-          phase === "ready" &&
-            "border-cobalt-success/60 bg-cobalt-success/20 ",
+          phase === "ready" && "border-cobalt-success/60 bg-cobalt-success/20 ",
           phase === "foul" && "border-danger-border bg-danger-bg",
           (phase === "idle" || phase === "result") && "border-border bg-[var(--glass-fill)] glass-blur",
         )}
@@ -421,7 +420,7 @@ export function ReactionGame({ startNonce, overlayOpen, onRecord, onEnd }: GameP
         <span>
           <strong
             className={cn(
-              "block text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl",
+              "block text-4xl font-extrabold tracking-tight tabular-nums compact:text-5xl",
               phase === "foul" && "text-cobalt-error",
               phase === "ready" && "text-cobalt-success ",
               phase === "waiting" && "text-cobalt-error ",
@@ -632,7 +631,7 @@ export function StopGame({ startNonce, overlayOpen, identityLabel, onRecord, onE
         blurb="Each round gets a random target under 10 seconds. Press Space or tap anywhere on the timer to start and stop it as close to it as you can. Pass the phone after every turn."
       />
       {phase === "setup" ? (
-        <div className={cn(stageClassName, "flex flex-col gap-4 p-5 sm:p-6")}>
+        <div className={cn(stageClassName, "flex flex-col gap-4 p-5 compact:p-6")}>
           <div className="flex flex-wrap gap-4">
             <label className="flex items-center gap-2 text-sm font-bold text-cobalt-muted">
               Players
@@ -664,7 +663,7 @@ export function StopGame({ startNonce, overlayOpen, identityLabel, onRecord, onE
               </select>
             </label>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2 compact:grid-cols-2">
             {names.map((name, index) => (
               <Input
                 key={PLAYER_NAME_SLOTS[index]}
@@ -678,7 +677,7 @@ export function StopGame({ startNonce, overlayOpen, identityLabel, onRecord, onE
               />
             ))}
           </div>
-          <Button type="button" size="lg" className="w-full text-base" onClick={startGame}>
+          <Button type="button" size="wide" className="w-full text-base" onClick={startGame}>
             Start game
           </Button>
         </div>
@@ -686,7 +685,7 @@ export function StopGame({ startNonce, overlayOpen, identityLabel, onRecord, onE
         // biome-ignore lint/a11y/noStaticElementInteractions: tap-anywhere is a convenience; the timer button and Space do the same
         // biome-ignore lint/a11y/useKeyWithClickEvents: Space key handler covers keyboard play
         <div
-          className={cn(stageClassName, "flex flex-col gap-4 p-5 sm:p-6")}
+          className={cn(stageClassName, "flex flex-col gap-4 p-5 compact:p-6")}
           onClick={(event) => {
             if ((event.target as HTMLElement).closest("button, input, select, a")) return;
             action();
@@ -702,13 +701,13 @@ export function StopGame({ startNonce, overlayOpen, identityLabel, onRecord, onE
             aria-label={actionLabel}
             onClick={action}
             className={cn(
-              "grid min-h-[220px] w-full place-items-center rounded-[var(--radius)] border border-border bg-cobalt-inner p-6 text-center shadow-depth-inner transition-colors duration-150 sm:min-h-[260px]",
+              "grid min-h-[var(--dimension-panel-sm)] w-full place-items-center rounded-[var(--radius)] border border-border bg-cobalt-inner p-6 text-center shadow-depth-inner transition-colors duration-[var(--motion-fast)] compact:min-h-[var(--dimension-panel-lg)]",
               phase === "running" && "border-cobalt-error/50 bg-cobalt-error/15 ",
               phase === "result" && "border-cobalt-success/50 bg-cobalt-success/15 ",
             )}
           >
             <span>
-              <span className="block text-6xl font-extrabold tracking-tight tabular-nums sm:text-7xl">
+              <span className="block text-6xl font-extrabold tracking-tight tabular-nums compact:text-7xl">
                 {display}
               </span>
               <span className="mt-2 block font-medium text-cobalt-muted">{hint}</span>
@@ -716,10 +715,10 @@ export function StopGame({ startNonce, overlayOpen, identityLabel, onRecord, onE
           </button>
           <GameStatus>{status}</GameStatus>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" size="lg" className="min-w-0 flex-1 text-base" onClick={action}>
+            <Button type="button" size="wide" className="min-w-0 flex-1 text-base" onClick={action}>
               {actionLabel}
             </Button>
-            <Button type="button" variant="secondary" size="lg" className="flex-1" onClick={quit}>
+            <Button type="button" variant="secondary" size="wide" className="flex-1" onClick={quit}>
               Quit game
             </Button>
           </div>

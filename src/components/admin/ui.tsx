@@ -8,15 +8,16 @@
 // keepPreviousData gives exactly that.
 import { keepPreviousData, type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
-import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis } from "recharts";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis } from "recharts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { UI_CONSTANTS } from "@/lib/config/site";
 import {
   type AdminRecord,
   type AdminToggleDef,
@@ -26,6 +27,7 @@ import {
   saveSettingFlag,
   statValue,
 } from "@/lib/data/admin";
+import { formatEnInWeekdayNarrow } from "@/lib/data/date-format";
 import { getInitials, isSafeAvatarUrl, normalizeUsername } from "@/lib/data/profile";
 import { cn } from "@/lib/utils";
 
@@ -74,11 +76,15 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <Card className="p-5 sm:p-7">
+    <Card className="p-5 compact:p-7">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[0.6875rem] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">{kicker}</p>
-          <h2 className="mt-1 text-[length:var(--card-title-size)] font-extrabold tracking-tight text-cobalt-text">{title}</h2>
+          <p className="text-[length:var(--type-label)] font-extrabold tracking-[length:var(--tracking-kicker)] text-cobalt-muted uppercase">
+            {kicker}
+          </p>
+          <h2 className="mt-1 text-[length:var(--card-title-size)] font-extrabold tracking-tight text-cobalt-text">
+            {title}
+          </h2>
           {blurb ? <p className="mt-1 max-w-2xl text-sm text-cobalt-muted">{blurb}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
@@ -98,8 +104,14 @@ export function RefreshButton({
   label?: string;
 }) {
   return (
-    <Button type="button" variant="secondary" size="sm" onClick={onRefresh} aria-busy={fetching || undefined}>
-      <RefreshCw className={cn("size-4", fetching && "animate-spin")} aria-hidden />
+    <Button
+      type="button"
+      variant="secondary"
+      size="compact"
+      onClick={onRefresh}
+      aria-busy={fetching || undefined}
+    >
+      <RefreshCw className="size-4" aria-hidden />
       {label}
     </Button>
   );
@@ -118,7 +130,7 @@ export function StatusMessage({
       role="status"
       aria-live="polite"
       className={cn(
-        "min-h-[20px] text-sm",
+        "min-h-[var(--dimension-icon-lg)] text-sm",
         tone === "error" && "text-cobalt-error",
         tone === "success" && "text-cobalt-text",
         tone === "neutral" && "text-cobalt-muted",
@@ -165,7 +177,7 @@ export function QueryState<T>({
 export function StatGrid({ cards }: { cards: readonly (readonly [string, string | number])[] }) {
   if (!cards.length) return null;
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 compact:grid-cols-3 wide:grid-cols-4">
       {cards.map(([label, value]) => (
         <div
           key={label}
@@ -217,7 +229,11 @@ export function TrendBars({ days }: { days: { label: string; count: number }[] }
             dataKey="label"
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "var(--cobalt-muted)", fontSize: 12, fontWeight: 700 }}
+            tick={{
+              fill: "var(--cobalt-muted)",
+              fontSize: UI_CONSTANTS.chartTickFontSize,
+              fontWeight: UI_CONSTANTS.chartTickFontWeight,
+            }}
           />
           <Bar
             dataKey="count"
@@ -230,7 +246,11 @@ export function TrendBars({ days }: { days: { label: string; count: number }[] }
             <LabelList
               dataKey="count"
               position="top"
-              style={{ fill: "var(--cobalt-muted)", fontSize: 12, fontWeight: 700 }}
+              style={{
+                fill: "var(--cobalt-muted)",
+                fontSize: UI_CONSTANTS.chartTickFontSize,
+                fontWeight: UI_CONSTANTS.chartTickFontWeight,
+              }}
             />
           </Bar>
         </BarChart>
@@ -247,7 +267,7 @@ export function last7DayTrend(rows: { day: string; count: number }[]): { label: 
     date.setDate(date.getDate() - offset);
     const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
     days.push({
-      label: date.toLocaleDateString("en-IN", { weekday: "narrow" }),
+      label: formatEnInWeekdayNarrow(date),
       count: byDay.get(iso) ?? 0,
     });
   }
@@ -275,10 +295,10 @@ export function Field({
 }
 
 export const textareaClassName =
-  "w-full rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 text-sm text-cobalt-text shadow-depth-inner transition-[border-color,box-shadow] duration-150 outline-none placeholder:text-cobalt-muted/70 focus-visible:border-cobalt-cta focus-visible:ring-[3px] focus-visible:ring-cobalt-cta/25 disabled:cursor-not-allowed disabled:opacity-55 max-[700px]:text-base";
+  "w-full rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 text-sm text-cobalt-text shadow-depth-inner transition-[border-color,box-shadow] duration-[var(--motion-fast)] outline-none placeholder:text-cobalt-muted/70 focus-visible:border-cobalt-cta focus-visible:ring-[length:var(--dimension-dot)] focus-visible:ring-cobalt-cta/25 disabled:cursor-not-allowed disabled:opacity-55 max700:text-base";
 
 export const selectClassName =
-  "flex h-11 w-full rounded-full border border-border bg-cobalt-inner px-5 text-sm font-bold text-cobalt-text shadow-depth-inner outline-none focus-visible:border-cobalt-cta focus-visible:ring-[3px] focus-visible:ring-cobalt-cta/25 disabled:cursor-not-allowed disabled:opacity-55 max-[700px]:text-base";
+  "flex h-11 w-full rounded-full border border-border bg-cobalt-inner px-5 text-sm font-bold text-cobalt-text shadow-depth-inner outline-none focus-visible:border-cobalt-cta focus-visible:ring-[length:var(--dimension-dot)] focus-visible:ring-cobalt-cta/25 disabled:cursor-not-allowed disabled:opacity-55 max700:text-base";
 
 /**
  * One site_settings switch with its legacy copy and stat cards. Loads
@@ -331,7 +351,7 @@ export function ToggleCard({ def }: { def: AdminToggleDef }) {
 
 export function ToggleGrid({ defs }: { defs: readonly AdminToggleDef[] }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-4 wide:grid-cols-2">
       {defs.map((def) => (
         <ToggleCard key={def.key} def={def} />
       ))}

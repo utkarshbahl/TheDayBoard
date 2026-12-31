@@ -7,20 +7,23 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/* Exact legacy 404.html + styles/offline-prompt.css: plain full-width
-   page (no centred card, no brand, no Go-home button), kicker with
-   dot, page-title clamp, 2-col glass link grid (1-col <=560px). */
+/* Legacy 404.html copy + styles/offline-prompt.css look: plain
+   full-width page (no centred card, no brand), kicker with dot,
+   page-title clamp. The registry link grid below is the only
+   navigation on this shell-less page (legacy had none). */
 export default function NotFound() {
   return (
     <main className="wrap w-full max-w-none pt-14 pb-20">
-      <p className="flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted">
+      <p className="flex items-center gap-2 text-[length:var(--type-meta)] font-extrabold tracking-[length:var(--tracking-label-xl)] text-cobalt-muted">
         <span aria-hidden className="h-2 w-2 flex-none rounded-full bg-cobalt-badge" />
         THE DAYBOARD · 404
       </p>
-      <h1 className="my-2.5 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">
+      <h1 className="my-2.5 text-[length:var(--type-page-fluid)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] max700:text-[length:var(--type-page-fluid-mobile)]">
         This page is not here.
       </h1>
-      <p className="leading-[1.6] text-cobalt-muted">It may have moved or been removed. Head back home.</p>
+      <p className="leading-[var(--leading-copy-lg)] text-cobalt-muted">
+        It may have moved or been removed. Head back home.
+      </p>
       <NotFoundLinks />
     </main>
   );

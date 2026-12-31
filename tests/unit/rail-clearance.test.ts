@@ -12,12 +12,16 @@ describe("rail clearance sitewide", () => {
   const css = read("src/app/globals.css");
 
   it("clears the rail at every desktop width, not only 901-1360px", () => {
-    expect(css).toContain("padding-left: max(32px, calc(98px - max(0px, (100vw - var(--container)) / 2)))");
+    expect(css).toContain(
+      "padding-left: max(var(--page-pad), calc(98px - max(0px, (100vw - var(--container)) / 2)))",
+    );
     expect(css).not.toMatch(/max-width: 1360px\) \{\s*body \.wrap \{\s*padding-left/);
   });
 
   it("clears the Jam handy bar on the right the same way", () => {
-    expect(css).toContain("padding-right: max(32px, calc(98px - max(0px, (100vw - var(--container)) / 2)))");
+    expect(css).toContain(
+      "padding-right: max(var(--page-pad), calc(98px - max(0px, (100vw - var(--container)) / 2)))",
+    );
   });
 
   it("keeps the container width unlayered so a w-full utility cannot stretch it", () => {
@@ -47,6 +51,32 @@ describe("profile page frame", () => {
 
   it("has no old Create-your-profile gate; signed-out redirects to sign-in", () => {
     expect(profile).not.toContain("Create your profile");
-    expect(profile).toContain('window.location.replace("/signin?next=/profile")');
+    expect(profile).toContain("window.location.replace(`${ROUTES.signin}?next=${ROUTES.profile}`)");
+  });
+});
+
+describe("persistent Jam player + central routes", () => {
+  it("mounts exactly one YouTube player, in the shell host", () => {
+    const host = read("src/components/shell/jam-player-host.tsx");
+    const page = read("src/components/jam/jam-page.tsx");
+    const bar = read("src/components/shell/jam-handy-bar.tsx");
+    expect(host).toContain("<YouTubePlayer");
+    expect(page).not.toContain("<YouTubePlayer");
+    expect(bar).not.toContain("<YouTubePlayer");
+    expect(page).toContain("JAM_PLAYER_SLOTS.page");
+    expect(bar).toContain("JAM_PLAYER_SLOTS.mini");
+  });
+
+  it("keeps route literals only in the central registry", () => {
+    const routes = read("src/lib/config/routes.ts");
+    expect(routes).toContain('listen: "/listen"');
+    for (const file of [
+      "src/components/jam/jam-page.tsx",
+      "src/components/shell/jam-handy-bar.tsx",
+      "src/components/profile/profile-page.tsx",
+      "src/lib/data/presence.ts",
+    ]) {
+      expect(read(file)).not.toMatch(/"\/(listen|signin|profile|laundry|mess-menu)"/);
+    }
   });
 });

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { ProfileGate } from "@/components/auth/profile-gate";
 import { Providers } from "@/components/providers";
+import { API_ROUTES } from "@/lib/config/routes";
 import { SITE } from "@/lib/config/site";
 import { STORAGE_KEYS } from "@/lib/data/central-keys";
 import { PREFS_STORAGE_KEY, THEME_COLORS } from "@/lib/store/prefs";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
   manifest: SITE.manifest,
   icons: {
     icon: [{ url: SITE.logoDark, type: "image/svg+xml" }],
-    apple: [{ url: SITE.logoDark, type: "image/svg+xml" }],
+    apple: [{ url: `${API_ROUTES.appIcon}?size=180`, type: "image/png", sizes: "180x180" }],
   },
   openGraph: {
     type: "website",
@@ -73,7 +74,28 @@ const NO_FLASH_SCRIPT = `(function(){try{var theme="dusk",depth="on",wallpaper="
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="dusk" data-depth="on" suppressHydrationWarning className={manrope.variable}>
+    <html
+      lang="en"
+      data-theme="dusk"
+      data-depth="on"
+      data-glass="balanced"
+      data-glassstyle="default"
+      data-blur="default"
+      data-borders="default"
+      data-contrast="default"
+      data-glow="default"
+      data-wallpaperdim="none"
+      data-corners="soft"
+      data-buttons="pill"
+      data-width="default"
+      data-spacing="default"
+      data-text="default"
+      data-navcase="caps"
+      data-docklabels="show"
+      data-accent="default"
+      suppressHydrationWarning
+      className={manrope.variable}
+    >
       <body className="font-sans antialiased">
         <Script id="thedayboard-prefs-bootstrap" strategy="beforeInteractive">
           {NO_FLASH_SCRIPT}

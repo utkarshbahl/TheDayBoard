@@ -7,7 +7,9 @@
 // being staff must not log a student out of the whole site. RLS on
 // laundry_status enforces the same role list for the actual update.
 
+import { API_ROUTES } from "@/lib/config/routes";
 import { purgePersonalCaches } from "@/lib/purge-caches";
+import { clearJamPlayerSession } from "@/lib/store/jam-player";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { TABLES } from "./settings";
 
@@ -142,7 +144,7 @@ async function sendLaundryPushEvent(): Promise<void> {
     const supabase = await getSupabaseBrowserClient();
     const { data, error } = await supabase.auth.getSession();
     if (error || !data.session) return;
-    const response = await fetch("/api/push", {
+    const response = await fetch(API_ROUTES.push, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${data.session.access_token}`,
@@ -164,6 +166,7 @@ async function sendLaundryPushEvent(): Promise<void> {
 export async function signOutStaff(): Promise<void> {
   const supabase = await getSupabaseBrowserClient();
   await supabase.auth.signOut();
+  clearJamPlayerSession();
   await purgePersonalCaches();
 }
 

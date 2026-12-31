@@ -6,6 +6,8 @@
 // browser), polled every 15s. Firebase is the only source, exactly
 // like legacy: if it does not answer the status is unavailable —
 // never silently swapped for the Supabase staff-desk counter.
+
+import { API_ROUTES } from "@/lib/config/routes";
 import { type LaundryStatus, laundryStatusSchema } from "./schemas";
 import { STORAGE_KEYS } from "./settings";
 
@@ -71,7 +73,7 @@ export function writeMyToken(token: number | null): void {
 }
 
 async function fetchFromProxy(): Promise<LaundryStatus> {
-  const response = await fetch("/api/firebase-data?app=laundry", {
+  const response = await fetch(`${API_ROUTES.firebaseData}?app=laundry`, {
     signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) throw new Error("Live laundry status is unavailable.");

@@ -1,6 +1,8 @@
 // Home dashboard card models: the answer is the biggest text on each
 // card (legacy home-dashboard.js). Pure derivations from live data +
 // IST now, so they are unit-testable and re-derive every tick.
+
+import { ROUTES } from "@/lib/config/routes";
 import { nextBuses } from "./bus";
 import { formatToken, myTokenStatus } from "./laundry";
 import { nextMeal } from "./mess";
@@ -24,7 +26,7 @@ export function laundryCard(readyThrough: number | null, myToken: number | null)
       answer: "Unavailable",
       detail: "Open this page to check again.",
       urgent: null,
-      href: "/laundry",
+      href: ROUTES.laundry,
     };
   }
   const formatted = formatToken(readyThrough);
@@ -39,7 +41,7 @@ export function laundryCard(readyThrough: number | null, myToken: number | null)
     answer: `Token ${formatted}`,
     detail,
     urgent: mine.state === "ready" ? "Ready for pickup" : null,
-    href: "/laundry",
+    href: ROUTES.laundry,
   };
 }
 
@@ -56,7 +58,7 @@ export function mealCard(menu: MessMenu, ist: IstParts): HomeCardModel {
       .filter(Boolean)
       .join(" · "),
     urgent: closing ? `Closing soon · ${meal.closesIn} min left` : null,
-    href: "/mess-menu",
+    href: ROUTES.mess,
   };
 }
 
@@ -68,7 +70,7 @@ export function busCard(schedule: BusSchedule, ist: IstParts): HomeCardModel {
       answer: "Unavailable",
       detail: "Open this page to check again.",
       urgent: null,
-      href: "/bus-timings",
+      href: ROUTES.bus,
     };
   }
   return {
@@ -76,6 +78,6 @@ export function busCard(schedule: BusSchedule, ist: IstParts): HomeCardModel {
     answer: next.waitMinutes < 1 ? "Bus leaving now" : `Bus ${formatDuration(next.waitMinutes)}`,
     detail: `To ${next.to} · ${formatTime12(next.time)}${next.dayOffset ? " · tomorrow" : ""}`,
     urgent: next.waitMinutes <= 10 ? "Leaving soon" : null,
-    href: "/bus-timings",
+    href: ROUTES.bus,
   };
 }

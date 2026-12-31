@@ -3,7 +3,7 @@
 // Placements (legacy placements.html + scripts/placements.js):
 // Batch 2027 headline stats and company records from the live
 // tracker, filterable by search/status/branch. Every matching
-// record renders, exactly like legacy — no paging, no public count.
+// record renders, exactly like legacy — no paging.
 // A failed refresh keeps the current data visible and only notes it.
 import { ExternalLink } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -18,9 +18,9 @@ import {
   filterPlacements,
   formatLpa,
   formatStipend,
-  formatUpdatedIst,
   PLACEMENT_BRANCHES,
   PLACEMENT_STATUSES,
+  PLACEMENTS_BATCH,
   PLACEMENTS_SOURCE_URL,
   type PlacementRecord,
   type PlacementStats,
@@ -37,14 +37,16 @@ function StatsGrid({ stats }: { stats: PlacementStats }) {
     ["Avg. CTC secured", formatLpa(stats.averageCTCSecured)],
   ];
   return (
-    <section aria-label="Placement statistics" className="grid w-full grid-cols-2 gap-3 lg:grid-cols-4">
+    <section aria-label="Placement statistics" className="grid w-full grid-cols-2 gap-3 wide:grid-cols-4">
       {cells.map(([label, value]) => (
         <Card key={label} className="glass">
           <CardContent className="flex flex-col gap-1 p-4.5">
-            <span className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
+            <span className="text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted uppercase">
               {label}
             </span>
-            <strong className="text-[length:var(--type-stat)] font-extrabold tracking-tight tabular-nums">{value}</strong>
+            <strong className="text-[length:var(--type-stat)] font-extrabold tracking-tight tabular-nums">
+              {value}
+            </strong>
           </CardContent>
         </Card>
       ))}
@@ -60,24 +62,28 @@ function RecordCard({ item }: { item: PlacementRecord }) {
   ];
   return (
     <Card className="glass">
-      <CardContent className="grid grid-cols-1 gap-3.75 px-4.5 py-[var(--pad-card-sm)] sm:grid-cols-2 lg:grid-cols-[1.4fr_1.2fr_0.8fr_0.8fr_auto] lg:items-center">
-        <div className="min-w-0">
+      <CardContent className="grid grid-cols-3 gap-3 px-4.5 py-[var(--pad-card-sm)] compact:grid-cols-2 min701:gap-3.75 wide:grid-cols-[var(--grid-placement-record)] wide:items-center">
+        <div className="col-span-3 min-w-0 compact:col-span-1">
           <strong className="block text-lg font-extrabold tracking-tight break-words">
             {item.companyName}
           </strong>
           <span className="text-sm font-medium text-cobalt-muted">{item.role}</span>
         </div>
-        {fields.map(([label, value]) => (
-          <div key={label} className="min-w-0">
-            <span className="block text-[length:var(--type-small)] font-extrabold tracking-widest text-cobalt-muted uppercase">
+        {fields.map(([label, value], fieldIndex) => (
+          <div key={label} className={fieldIndex === 0 ? "col-span-3 min-w-0 compact:col-span-1" : "min-w-0"}>
+            <span className="block text-xs font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted uppercase">
               {label}
             </span>
             <b className="text-sm font-bold break-words">{value}</b>
           </div>
         ))}
         <Badge
-          variant={item.status === "Completed" ? "default" : "secondary"}
-          className="self-start lg:self-center"
+          variant="secondary"
+          className={
+            item.status === "Completed"
+              ? "self-end justify-self-end border-transparent bg-cobalt-cta text-[length:var(--type-caption)] font-extrabold text-cobalt-cta-ink wide:self-center"
+              : "self-end justify-self-end text-[length:var(--type-caption)] font-extrabold text-cobalt-text wide:self-center"
+          }
         >
           {item.status}
         </Badge>
@@ -114,19 +120,21 @@ export function PlacementsPage() {
   return (
     <section className="wrap flex flex-col gap-5 page-shell">
       <header>
-        <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Batch 2027</p>
-        <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Placements</h1>
+        <p className="kicker">{PLACEMENTS_BATCH}</p>
+        <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
+          Placements
+        </h1>
         <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
           Live placement updates, companies, roles and compensation details.
         </p>
-        {placements.data ? (
-          <p className="mt-2 text-sm font-semibold text-cobalt-muted" aria-live="polite">
-            Live data · updated {formatUpdatedIst(placements.data.fetchedAt)} IST
+        {placements.isError ? (
+          <p className="mt-2.5 font-mono text-[length:var(--type-caption)] font-semibold text-cobalt-muted">
+            Live tracker unavailable.
           </p>
-        ) : placements.isError ? (
-          <p className="mt-2 text-sm font-semibold text-cobalt-muted">Live tracker unavailable.</p>
         ) : (
-          <p className="mt-2 text-sm font-semibold text-cobalt-muted">Loading live data…</p>
+          <p className="mt-2.5 font-mono text-[length:var(--type-caption)] font-semibold text-cobalt-muted">
+            Loading live data…
+          </p>
         )}
         <StateLine
           text={
@@ -156,56 +164,61 @@ export function PlacementsPage() {
         </Card>
       )}
 
-      <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_auto] lg:items-end">
-        <div className="grid gap-1.5">
-          <Label htmlFor="placementSearch">Search</Label>
-          <Input
-            id="placementSearch"
-            type="search"
-            placeholder="Company or role"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="placementStatus">Status</Label>
-          <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger id="placementStatus" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>All drives</SelectItem>
-              {PLACEMENT_STATUSES.map((option) => (
-                <SelectItem key={option} value={option}>
-                  {option}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="placementBranch">Branch</Label>
-          <Select value={branch} onValueChange={setBranch}>
-            <SelectTrigger id="placementBranch" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>All branches</SelectItem>
-              {PLACEMENT_BRANCHES.map((option) => (
-                <SelectItem key={option} value={option}>
-                  {option}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <Button asChild variant="secondary" className="w-full lg:w-auto">
-          <a href={PLACEMENTS_SOURCE_URL} target="_blank" rel="noopener noreferrer">
+      <Card className="glass">
+        <CardContent className="grid w-full grid-cols-1 gap-3 p-4.5 compact:grid-cols-2 wide:grid-cols-[var(--grid-placement-row)] wide:items-end">
+          <div className="grid gap-1.5">
+            <Label htmlFor="placementSearch">Search</Label>
+            <Input
+              id="placementSearch"
+              type="search"
+              placeholder="Company or role"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="placementStatus">Status</Label>
+            <Select value={status} onValueChange={setStatus}>
+              <SelectTrigger id="placementStatus" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>All drives</SelectItem>
+                {PLACEMENT_STATUSES.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="placementBranch">Branch</Label>
+            <Select value={branch} onValueChange={setBranch}>
+              <SelectTrigger id="placementBranch" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>All branches</SelectItem>
+                {PLACEMENT_BRANCHES.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <a
+            href={PLACEMENTS_SOURCE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-center text-base font-extrabold underline-offset-2 hover:underline wide:justify-self-end"
+          >
             Open source tracker
-            <ExternalLink aria-hidden />
+            <ExternalLink aria-hidden className="size-4" />
           </a>
-        </Button>
-      </div>
+        </CardContent>
+      </Card>
 
       <section aria-label="Company records" aria-live="polite" className="flex flex-col gap-3">
         {!placements.data ? (
@@ -230,12 +243,10 @@ export function PlacementsPage() {
             </CardContent>
           </Card>
         ) : (
-          <>
-            {visible.map((item, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: tracker records carry no stable id
-              <RecordCard key={`${item.companyName}-${item.role}-${index}`} item={item} />
-            ))}
-          </>
+          visible.map((item, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: tracker records carry no stable id
+            <RecordCard key={`${item.companyName}-${item.role}-${index}`} item={item} />
+          ))
         )}
       </section>
     </section>

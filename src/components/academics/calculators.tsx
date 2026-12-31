@@ -31,7 +31,7 @@ export function GradeScale() {
       {GRADES.map((grade) => (
         <span
           key={grade}
-          className="rounded-full border border-border bg-cobalt-inner px-3 py-1 text-[length:var(--type-small)] font-bold text-cobalt-muted"
+          className="rounded-full border border-border bg-cobalt-inner px-2.5 py-2 font-mono text-[length:var(--type-small)] font-bold text-cobalt-muted"
         >
           {grade} <b className="text-cobalt-text">{GRADE_POINTS[grade]}</b>
         </span>
@@ -51,7 +51,7 @@ function GradeSelect({
 }) {
   return (
     <Select value={value || NONE} onValueChange={(next) => onChange(next === NONE ? "" : next)}>
-      <SelectTrigger aria-label={label} className="w-32 shrink-0">
+      <SelectTrigger aria-label={label} className="w-27 shrink-0 min701:w-33">
         <SelectValue placeholder="Grade" />
       </SelectTrigger>
       <SelectContent>
@@ -99,7 +99,7 @@ export function SgpaCalculator({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Academic help</p>
+        <p className="kicker">Academic help</p>
         <h2 className="mt-1 text-2xl font-extrabold tracking-tight">Calculate your SGPA</h2>
         <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
           Pick a grade for each course. Credits are filled from the selected curriculum.
@@ -107,17 +107,22 @@ export function SgpaCalculator({
       </div>
       <GradeScale />
       <Card className="glass">
-        <CardContent className="flex flex-col divide-y divide-border p-2 sm:p-3">
+        <CardContent className="flex flex-col divide-y divide-border p-2 compact:p-3">
           {semester.courses.map((course, index) => (
             <div
               key={`${course.code}-${course.course}-${course.credits}`}
               className="flex items-center gap-3 px-3 py-3"
             >
               <span className="min-w-0 flex-1">
-                <strong className="block text-[length:var(--type-body)] font-bold break-words">{course.course}</strong>
-                <span className="text-[length:var(--type-small)] font-semibold text-cobalt-muted">
-                  {course.code} · {course.credits} credits
+                <strong className="block text-[length:var(--type-body)] font-bold break-words">
+                  {course.course}
+                </strong>
+                <span className="font-mono text-[length:var(--type-caption)] font-semibold text-cobalt-muted">
+                  {course.code}
                 </span>
+              </span>
+              <span className="w-16 shrink-0 font-mono text-[length:var(--type-caption)] font-semibold text-cobalt-muted min701:w-20.5">
+                {course.credits} credits
               </span>
               <GradeSelect
                 value={grades[index] ?? ""}
@@ -228,7 +233,7 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Cumulative GPA</p>
+          <p className="kicker">Cumulative GPA</p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight">Calculate your CGPA</h2>
         </div>
         <div className="grid gap-1.5 text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
@@ -262,7 +267,9 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
                     <strong className="text-base font-extrabold tracking-tight">
                       Semester {semesterIndex + 1}
                     </strong>
-                    <span className="text-[length:var(--type-small)] font-bold text-cobalt-muted">{semester.total}</span>
+                    <span className="text-[length:var(--type-small)] font-bold text-cobalt-muted">
+                      {semester.total}
+                    </span>
                   </summary>
                   <div className="flex flex-col gap-3 px-5 pb-5">
                     {semester.note ? (
@@ -270,10 +277,10 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
                     ) : null}
                     <label
                       htmlFor={`cgpa-sgpa-${branch}-${semesterIndex}`}
-                      className="grid gap-1.5 text-sm font-bold"
+                      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] glass-blur p-3 text-sm font-bold"
                     >
                       Or enter this semester&apos;s SGPA
-                      <span className="text-[length:var(--type-small)] font-medium text-cobalt-muted">
+                      <span className="min-w-0 flex-1 text-[length:var(--type-small)] font-medium text-cobalt-muted">
                         Uses all semester credits and takes priority over course grades.
                       </span>
                       <Input
@@ -285,7 +292,7 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
                         inputMode="decimal"
                         placeholder="0.00"
                         aria-label={`SGPA for semester ${semesterIndex + 1}`}
-                        className="w-40"
+                        className="w-24 shrink-0"
                         defaultValue={grades._semesterSgpa?.[semesterIndex] ?? ""}
                         key={`${branch}-${semesterIndex}-${grades._semesterSgpa?.[semesterIndex] ?? ""}`}
                         onBlur={(event) => setDirectSgpa(semesterIndex, event.currentTarget)}
@@ -294,11 +301,11 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
                         }}
                       />
                     </label>
-                    <div className="flex flex-col divide-y divide-border">
+                    <div className="grid gap-2 medium:grid-cols-2">
                       {semester.courses.map((course, courseIndex) => (
                         <div
                           key={`${course.code}-${course.course}-${course.credits}`}
-                          className="flex items-center gap-3 py-3"
+                          className="flex min-h-14 items-center gap-3 rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] glass-blur px-3 py-2.5"
                         >
                           <span className="min-w-0 flex-1">
                             <strong className="block text-[length:var(--type-body)] font-bold break-words">
@@ -332,8 +339,8 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
       <div>
         <Button
           type="button"
-          variant="danger"
-          className={cn("w-full sm:w-auto")}
+          variant="secondary"
+          className={cn("w-full compact:w-auto")}
           onClick={() => {
             const next = { ...saved };
             delete next[branch];

@@ -17,6 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ROUTES } from "@/lib/config/routes";
 import {
   getInitials,
   identityLabel,
@@ -83,7 +84,7 @@ function formValues(profile: {
 
 function SignedOutRedirect() {
   useEffect(() => {
-    window.location.replace("/signin?next=/profile");
+    window.location.replace(`${ROUTES.signin}?next=${ROUTES.profile}`);
   }, []);
   return null;
 }
@@ -215,7 +216,7 @@ export function ProfilePage() {
     setSaveMessage({ tone: "neutral", text: "" });
     try {
       await signOut.mutateAsync();
-      router.replace("/signin");
+      router.replace(ROUTES.signin);
     } catch (error) {
       setSaveMessage({
         tone: "error",
@@ -228,18 +229,25 @@ export function ProfilePage() {
   const initials = getInitials(cleanName, profile?.username ?? null, profile?.email ?? "");
 
   return (
-    <section className="wrap flex flex-col gap-6 pt-[38px] pb-[84px] max-[700px]:pt-6 max-[700px]:pb-16">
-      <header className="flex flex-wrap items-end justify-between gap-5 max-[700px]:flex-col max-[700px]:items-start max-[700px]:gap-[14px]">
+    <section className="wrap flex flex-col gap-6 pt-[var(--space-page-top)] pb-[var(--space-page-bottom-xl)] max700:pt-6 max700:pb-16">
+      <header className="flex flex-wrap items-end justify-between gap-5 max700:flex-col max700:items-start max700:gap-[var(--space-xl)]">
         <div className="min-w-0">
-          <p className="text-[0.625rem] font-extrabold tracking-[1.2px] text-cobalt-muted">{kicker}</p>
-          <h1 className="text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">
+          <p className="text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label-sm)] text-cobalt-muted">
+            {kicker}
+          </p>
+          <h1 className="text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
             Personalize your profile
           </h1>
-          <p className="mt-3 max-w-[52ch] text-[0.825rem] leading-[1.55] font-medium text-cobalt-muted">
-            Set your profile photo, display name, and batch and branch for TheDayBoard.
+          <p className="mt-3 max-w-[var(--measure-profile)] text-[length:var(--type-small)] leading-[var(--leading-copy)] font-medium text-cobalt-muted">
+            Set your profile photo, display name, and a unique handle for TheDayBoard.
           </p>
         </div>
-        <Button asChild variant="secondary" size="sm" className="h-9 shrink-0 px-[14px] text-[0.70625rem]">
+        <Button
+          asChild
+          variant="secondary"
+          size="compact"
+          className="h-[var(--control-height)] shrink-0 px-[var(--space-xl)] text-[length:var(--type-meta)]"
+        >
           <Link href={backHref}>
             <ArrowLeft aria-hidden />
             {backHref === "/" ? "Back to home" : "Continue"}
@@ -275,7 +283,12 @@ export function ProfilePage() {
               <p role="alert" className="text-sm font-bold text-cobalt-error">
                 Could not refresh your profile. Showing the last loaded version.
               </p>
-              <Button type="button" variant="secondary" size="sm" onClick={() => void profileQuery.refetch()}>
+              <Button
+                type="button"
+                variant="secondary"
+                size="compact"
+                onClick={() => void profileQuery.refetch()}
+              >
                 Try again
               </Button>
             </div>
@@ -284,36 +297,39 @@ export function ProfilePage() {
           <form
             onSubmit={handleSubmit(onSubmit)}
             noValidate
-            className="grid items-start gap-6 max-[700px]:gap-4 min-[901px]:grid-cols-[minmax(290px,370px)_minmax(0,1fr)]"
+            className="grid items-start gap-6 max700:gap-4 min901:grid-cols-[var(--grid-profile)]"
           >
             <div className="contents">
-              <Card className="glass order-1 min-[901px]:col-start-1 min-[901px]:row-start-1">
+              <Card className="glass order-1 min901:col-start-1 min901:row-start-1">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-[0.5875rem] font-extrabold tracking-[1.2px] text-cobalt-muted">
+                    <span className="text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label-sm)] text-cobalt-muted">
                       DAYBOARD PROFILE
                     </span>
-                    <Badge variant={dirty ? "alert" : "secondary"} className="px-[9px] py-1 text-[0.5875rem]">
+                    <Badge
+                      variant={dirty ? "alert" : "secondary"}
+                      className="px-[var(--space-md)] py-1 text-[length:var(--type-caption)]"
+                    >
                       {dirty ? "Unsaved changes" : "Saved"}
                     </Badge>
                   </div>
 
-                  <div className="mt-[22px] flex min-w-0 flex-wrap items-center gap-[18px] border-b border-border pb-[22px]">
+                  <div className="mt-[var(--space-card-inset)] flex min-w-0 flex-wrap items-center gap-[var(--space-3xl)] border-b border-border pb-[var(--space-card-inset)]">
                     <Avatar
                       avatarUrl={avatarUrl}
                       initials={initials}
-                      className="size-[84px] border-2 border-cobalt-cta"
+                      className="size-[var(--dimension-tile-lg)] border-2 border-cobalt-cta"
                       textClassName="text-2xl"
                     />
                     <div className="min-w-0">
-                      <h2 className="truncate text-[1.29375rem] leading-[1.15] font-extrabold tracking-[-0.7px]">
+                      <h2 className="truncate text-[length:var(--type-profile-name)] leading-[var(--leading-snug)] font-extrabold tracking-[length:var(--tracking-tight)]">
                         {cleanName || "Your Name"}
                       </h2>
-                      <p className="mt-[5px] truncate text-[0.7625rem] font-medium text-cobalt-cta">
+                      <p className="mt-[var(--space-xs)] truncate text-[length:var(--type-small)] font-medium text-cobalt-cta">
                         {profile.username ? identityLabel(profile) : "@username"}
                       </p>
                       {draftBatchYear || draftBranch ? (
-                        <p className="mt-[5px] text-[0.7625rem] font-medium text-cobalt-muted">
+                        <p className="mt-[var(--space-xs)] text-[length:var(--type-small)] font-medium text-cobalt-muted">
                           {[draftBatchYear ? `${draftBatchYear} batch` : "", draftBranch]
                             .filter(Boolean)
                             .join(" · ")}
@@ -322,25 +338,25 @@ export function ProfilePage() {
                     </div>
                   </div>
 
-                  <div className="mt-[18px] grid gap-3">
-                    <div className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-[14px] py-[13px] shadow-depth-inner">
-                      <p className="mb-1.5 text-[0.53125rem] font-extrabold tracking-[1px] text-cobalt-muted">
+                  <div className="mt-[var(--space-3xl)] grid gap-3">
+                    <div className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-[var(--space-xl)] py-[var(--space-xl)] shadow-depth-inner">
+                      <p className="mb-1.5 text-[length:var(--type-micro)] font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted">
                         HOME GREETING
                       </p>
-                      <p className="truncate text-[1.05625rem] tracking-[-0.6px]">
+                      <p className="truncate text-[length:var(--type-profile-meta-lg)] tracking-[length:var(--tracking-tight)]">
                         Hi, <strong>{cleanName || profile.username || "there"}</strong>.
                       </p>
                     </div>
-                    <div className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-[14px] py-[13px] shadow-depth-inner">
-                      <p className="mb-1.5 text-[0.53125rem] font-extrabold tracking-[1px] text-cobalt-muted">
+                    <div className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-[var(--space-xl)] py-[var(--space-xl)] shadow-depth-inner">
+                      <p className="mb-1.5 text-[length:var(--type-micro)] font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted">
                         NAVBAR BADGE
                       </p>
-                      <span className="inline-flex min-h-8 max-w-full items-center gap-[7px] rounded-full border border-border bg-card py-1 pr-[10px] pl-[5px] text-[0.64375rem] font-bold">
+                      <span className="inline-flex min-h-[var(--filter-pill-height-sm)] max-w-full items-center gap-[var(--space-sm)] rounded-full border border-border bg-[var(--glass-fill)] glass-blur py-1 pr-[var(--space-md)] pl-[var(--space-xs)] text-[length:var(--type-caption)] font-bold">
                         <Avatar
                           avatarUrl={avatarUrl}
                           initials={initials}
-                          className="size-[22px]"
-                          textClassName="text-[0.625rem]"
+                          className="size-[var(--dimension-icon-xl)]"
+                          textClassName="text-[length:var(--type-caption)]"
                         />
                         <span className="truncate">{identityLabel(profile)}</span>
                       </span>
@@ -348,14 +364,14 @@ export function ProfilePage() {
                   </div>
 
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                    <span className="min-w-0 truncate text-[0.64375rem] font-medium text-cobalt-muted">
+                    <span className="min-w-0 truncate text-[length:var(--type-caption)] font-medium text-cobalt-muted">
                       {profile.email || "Signed in"}
                     </span>
                     <Button
                       type="button"
                       variant="secondary"
-                      size="sm"
-                      className="h-[34px] px-[13px] text-[0.64375rem]"
+                      size="compact"
+                      className="h-[var(--dimension-control-sm)] px-[var(--space-xl)] text-[length:var(--type-caption)]"
                       onClick={() => void onSignOut()}
                       disabled={signOut.isPending}
                     >
@@ -366,17 +382,21 @@ export function ProfilePage() {
                 </CardContent>
               </Card>
 
-              <Card className="glass order-3 min-[901px]:col-start-1 min-[901px]:row-start-2">
-                <CardContent className="grid gap-[14px] p-6">
+              <Card className="glass order-3 min901:col-start-1 min901:row-start-2">
+                <CardContent className="grid gap-[var(--space-xl)] p-6">
                   <div className="flex items-baseline justify-between gap-3">
-                    <h2 className="text-[1.11875rem] font-extrabold tracking-[-0.6px]">Coding profiles</h2>
-                    <span className="text-[0.64375rem] font-medium text-cobalt-muted">Optional</span>
+                    <h2 className="text-[length:var(--type-section-heading)] font-extrabold tracking-[length:var(--tracking-tight)]">
+                      Coding profiles
+                    </h2>
+                    <span className="text-[length:var(--type-caption)] font-medium text-cobalt-muted">
+                      Optional
+                    </span>
                   </div>
-                  <p className="text-[0.7625rem] leading-[1.45] font-medium text-cobalt-muted">
+                  <p className="text-[length:var(--type-small)] leading-[var(--leading-body)] font-medium text-cobalt-muted">
                     Enter a handle or paste a public profile link. Saved handles appear on the campus
                     leaderboard.
                   </p>
-                  <div className="grid gap-[7px]">
+                  <div className="grid gap-[var(--space-sm)]">
                     <Label htmlFor="profile-codeforces">Codeforces handle or profile link</Label>
                     <Input
                       id="profile-codeforces"
@@ -385,8 +405,8 @@ export function ProfilePage() {
                       autoComplete="url"
                       autoCapitalize="off"
                       spellCheck={false}
-                      placeholder="codeforces.com/profile/tourist"
-                      className="px-[14px] text-base"
+                      placeholder="codeforces.com/profile/your-handle"
+                      className="px-[var(--space-xl)] text-base"
                       aria-invalid={Boolean(errors.codeforces)}
                       {...register("codeforces")}
                     />
@@ -400,14 +420,17 @@ export function ProfilePage() {
               </Card>
             </div>
 
-            <Card className="glass order-2 min-[901px]:col-start-2 min-[901px]:row-span-2 min-[901px]:row-start-1">
-              <CardContent className="grid gap-6 p-7 max-[700px]:p-6">
-                <section aria-labelledby="profile-photo-title" className="grid gap-[14px]">
+            <Card className="glass order-2 min901:col-start-2 min901:row-span-2 min901:row-start-1">
+              <CardContent className="grid gap-6 p-7 max700:p-6">
+                <section aria-labelledby="profile-photo-title" className="grid gap-[var(--space-xl)]">
                   <div className="flex flex-wrap items-baseline justify-between gap-3">
-                    <h2 id="profile-photo-title" className="text-[1.11875rem] font-extrabold tracking-[-0.6px]">
+                    <h2
+                      id="profile-photo-title"
+                      className="text-[length:var(--type-section-heading)] font-extrabold tracking-[length:var(--tracking-tight)]"
+                    >
                       Profile photo
                     </h2>
-                    <span className="text-[0.64375rem] font-medium text-cobalt-muted">
+                    <span className="text-[length:var(--type-caption)] font-medium text-cobalt-muted">
                       {profile.avatarUploadsEnabled
                         ? "Square crop · PNG, JPG, WEBP"
                         : "Custom uploads disabled by admin · Use your Google photo or initials"}
@@ -430,26 +453,26 @@ export function ProfilePage() {
                         openCrop(event.dataTransfer.files?.[0]);
                       }}
                       className={cn(
-                        "flex w-full flex-wrap items-center gap-4 rounded-[var(--radius)] border-[1.5px] border-dashed border-border bg-cobalt-inner p-4 text-left shadow-depth-inner outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-cobalt-cta max-[700px]:flex-col max-[700px]:items-start",
+                        "flex w-full flex-wrap items-center gap-4 rounded-[var(--radius)] border-[length:var(--dimension-hairline-lg)] border-dashed border-border bg-cobalt-inner p-4 text-left shadow-depth-inner outline-none transition-colors duration-[var(--motion-fast)] focus-visible:outline-2 focus-visible:outline-cobalt-cta max700:flex-col max700:items-start",
                         dragOver && "border-cobalt-cta bg-cobalt-inner-hover",
                       )}
                     >
                       <Avatar
                         avatarUrl={avatarUrl}
                         initials={initials}
-                        className="size-[68px] border-2 border-cobalt-cta"
+                        className="size-[var(--dimension-tile)] border-2 border-cobalt-cta"
                         textClassName="text-xl"
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-2 text-[0.825rem] font-extrabold tracking-[-0.2px]">
+                        <span className="flex items-center gap-2 text-[length:var(--type-small)] font-extrabold tracking-[length:var(--tracking-tight)]">
                           <ImagePlus aria-hidden className="size-4 shrink-0 text-cobalt-cta" />
                           Upload a photo
                         </span>
-                        <span className="mt-[3px] block text-[0.7625rem] leading-[1.45] font-medium text-cobalt-muted">
+                        <span className="mt-[var(--space-2xs)] block text-[length:var(--type-small)] leading-[var(--leading-body)] font-medium text-cobalt-muted">
                           Drag &amp; drop an image here, or choose a file to crop and frame.
                         </span>
                       </span>
-                      <span className="inline-flex shrink-0 items-center rounded-full bg-cobalt-cta px-[13px] py-2 text-[0.64375rem] font-extrabold whitespace-nowrap text-cobalt-cta-ink shadow-depth-control">
+                      <span className="inline-flex shrink-0 items-center rounded-full bg-cobalt-cta px-[var(--space-xl)] py-2 text-[length:var(--type-caption)] font-extrabold whitespace-nowrap text-cobalt-cta-ink shadow-depth-control">
                         Choose file
                       </span>
                     </button>
@@ -462,7 +485,7 @@ export function ProfilePage() {
                     onChange={(event) => openCrop(event.target.files?.[0])}
                   />
 
-                  <div className="flex flex-wrap gap-[9px]">
+                  <div className="flex flex-wrap gap-[var(--space-md)]">
                     {profile.googleAvatarUrl ? (
                       <Button
                         type="button"
@@ -492,16 +515,22 @@ export function ProfilePage() {
 
                 <section
                   aria-labelledby="profile-identity-title"
-                  className="grid gap-[14px] border-t border-border pt-6"
+                  className="grid gap-[var(--space-xl)] border-t border-border pt-6"
                 >
-                  <h2 id="profile-identity-title" className="text-[1.11875rem] font-extrabold tracking-[-0.6px]">
+                  <h2
+                    id="profile-identity-title"
+                    className="text-[length:var(--type-section-heading)] font-extrabold tracking-[length:var(--tracking-tight)]"
+                  >
                     Name &amp; unique username
                   </h2>
 
-                  <div className="grid gap-[7px]">
+                  <div className="grid gap-[var(--space-sm)]">
                     <div className="flex items-center justify-between gap-3">
                       <Label htmlFor="profile-display-name">Display name</Label>
-                      <span aria-hidden className="text-[0.64375rem] font-medium text-cobalt-muted">
+                      <span
+                        aria-hidden
+                        className="text-[length:var(--type-caption)] font-medium text-cobalt-muted"
+                      >
                         {draftName.length} / {PROFILE_LIMITS.displayNameMax}
                       </span>
                     </div>
@@ -510,8 +539,8 @@ export function ProfilePage() {
                       type="text"
                       maxLength={PROFILE_LIMITS.displayNameMax}
                       autoComplete="name"
-                      placeholder="e.g. Arjun Sharma"
-                      className="px-[14px] text-base"
+                      placeholder="Your name"
+                      className="px-[var(--space-xl)] text-base"
                       aria-invalid={Boolean(errors.displayName)}
                       {...register("displayName")}
                     />
@@ -520,13 +549,13 @@ export function ProfilePage() {
                         {errors.displayName.message}
                       </p>
                     ) : (
-                      <p className="text-[0.7625rem] leading-[1.45] font-medium text-cobalt-muted">
+                      <p className="text-[length:var(--type-small)] leading-[var(--leading-body)] font-medium text-cobalt-muted">
                         Shown in your DayBoard greeting.
                       </p>
                     )}
                   </div>
 
-                  <div className="grid gap-[7px]">
+                  <div className="grid gap-[var(--space-sm)]">
                     <Label htmlFor="profile-username">Unique username</Label>
                     <Input
                       id="profile-username"
@@ -534,9 +563,12 @@ export function ProfilePage() {
                       readOnly
                       value={profile.username ? identityLabel(profile) : "@username"}
                       aria-describedby="profile-username-note"
-                      className="px-[14px] text-base"
+                      className="px-[var(--space-xl)] text-base"
                     />
-                    <p id="profile-username-note" className="text-[0.8125rem] font-medium text-cobalt-muted">
+                    <p
+                      id="profile-username-note"
+                      className="text-[length:var(--type-small)] font-medium text-cobalt-muted"
+                    >
                       Your @username is assigned automatically. It is the single label shown for you across
                       TheDayBoard.
                     </p>
@@ -545,13 +577,16 @@ export function ProfilePage() {
 
                 <section
                   aria-labelledby="profile-batch-title"
-                  className="grid gap-[14px] border-t border-border pt-6"
+                  className="grid gap-[var(--space-xl)] border-t border-border pt-6"
                 >
-                  <h2 id="profile-batch-title" className="text-[1.11875rem] font-extrabold tracking-[-0.6px]">
+                  <h2
+                    id="profile-batch-title"
+                    className="text-[length:var(--type-section-heading)] font-extrabold tracking-[length:var(--tracking-tight)]"
+                  >
                     Year &amp; branch
                   </h2>
-                  <div className="grid gap-[14px] sm:grid-cols-2">
-                    <div className="grid gap-[7px]">
+                  <div className="grid gap-[var(--space-xl)] compact:grid-cols-2">
+                    <div className="grid gap-[var(--space-sm)]">
                       <Label htmlFor="profile-batch">Which year batch are you?</Label>
                       <Controller
                         control={control}
@@ -560,7 +595,7 @@ export function ProfilePage() {
                           <Select value={field.value} onValueChange={field.onChange}>
                             <SelectTrigger
                               id="profile-batch"
-                              className="w-full px-[14px] text-base"
+                              className="w-full px-[var(--space-xl)] text-base"
                               aria-invalid={Boolean(errors.batchYear)}
                             >
                               <SelectValue placeholder="Select batch" />
@@ -581,7 +616,7 @@ export function ProfilePage() {
                         </p>
                       ) : null}
                     </div>
-                    <div className="grid gap-[7px]">
+                    <div className="grid gap-[var(--space-sm)]">
                       <Label htmlFor="profile-branch">Which branch are you?</Label>
                       <Controller
                         control={control}
@@ -590,7 +625,7 @@ export function ProfilePage() {
                           <Select value={field.value} onValueChange={field.onChange}>
                             <SelectTrigger
                               id="profile-branch"
-                              className="w-full px-[14px] text-base"
+                              className="w-full px-[var(--space-xl)] text-base"
                               aria-invalid={Boolean(errors.branch)}
                             >
                               <SelectValue placeholder="Select branch" />
@@ -618,7 +653,7 @@ export function ProfilePage() {
                   <Button
                     type="submit"
                     disabled={isSubmitting || saveProfile.isPending}
-                    className="h-11 w-full px-6 text-[0.7625rem] font-extrabold"
+                    size="wide" className="w-full font-extrabold"
                   >
                     {isSubmitting || saveProfile.isPending ? "Saving…" : "Save profile"}
                   </Button>
@@ -626,7 +661,7 @@ export function ProfilePage() {
                     role="status"
                     aria-live="polite"
                     className={cn(
-                      "min-h-[18px] text-center text-[0.7625rem] font-bold",
+                      "min-h-[var(--dimension-icon-md)] text-center text-[length:var(--type-small)] font-bold",
                       saveMessage.tone === "error" && "text-destructive",
                       saveMessage.tone === "success" && "text-cobalt-cta",
                       saveMessage.tone === "neutral" && "text-cobalt-muted",

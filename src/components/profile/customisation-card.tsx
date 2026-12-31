@@ -49,7 +49,7 @@ export function CustomisationCard() {
                   aria-pressed={selected}
                   onClick={() => setTheme(value)}
                   className={cn(
-                    "inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold whitespace-nowrap transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-cobalt-cta",
+                    "inline-flex h-[var(--pill-height)] min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold whitespace-nowrap transition-colors duration-[var(--motion-fast)] outline-none focus-visible:outline-2 focus-visible:outline-cobalt-cta",
                     selected
                       ? "bg-cobalt-cta text-cobalt-cta-ink shadow-depth-control"
                       : "text-cobalt-muted hover:bg-cobalt-inner-hover hover:text-cobalt-text",
@@ -69,12 +69,12 @@ export function CustomisationCard() {
               <Layers aria-hidden className="size-4 shrink-0 text-cobalt-cta" />
               3D depth
             </p>
-            <p className="mt-0.5 text-[0.8125rem] font-medium text-cobalt-muted">
+            <p className="mt-0.5 text-[length:var(--type-small)] font-medium text-cobalt-muted">
               Layered depth on cards, controls and popups. Off removes it everywhere, in both themes.
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <span aria-hidden className="text-[0.8225rem] font-bold text-cobalt-muted">
+            <span aria-hidden className="text-[length:var(--type-small)] font-bold text-cobalt-muted">
               {mounted ? (depth ? "On" : "Off") : ""}
             </span>
             <Switch checked={mounted ? depth : true} onCheckedChange={setDepth} aria-label="3D depth" />

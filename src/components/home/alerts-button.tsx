@@ -38,7 +38,7 @@ export function AlertsButton() {
       disabled={disabled}
       aria-pressed={false}
       aria-label="Manage push notifications"
-      className="h-[38px] px-4 py-2 text-[0.825rem]"
+      className="min-h-[var(--control-height)] px-[var(--button-pad-x)] py-[var(--button-pad-y)] text-[length:var(--type-small)]"
       title={
         state === "add-app"
           ? "Add TheDayBoard to your Home Screen, then enable alerts from the installed app."

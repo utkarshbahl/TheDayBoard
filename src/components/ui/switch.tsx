@@ -15,14 +15,14 @@ const Switch = React.forwardRef<
   <SwitchPrimitive.Root
     ref={ref}
     className={cn(
-      "peer inline-flex h-[var(--switch-height)] w-[var(--switch-width)] shrink-0 cursor-pointer items-center rounded-full border border-[color-mix(in_srgb,var(--cobalt-muted)_42%,transparent)] bg-transparent px-[var(--switch-knob-inset)] shadow-depth-control transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta disabled:cursor-not-allowed disabled:opacity-55 data-[state=checked]:border-[color-mix(in_srgb,var(--cobalt-cta)_58%,transparent)] data-[state=checked]:bg-cobalt-badge",
+      "peer inline-flex h-[var(--switch-height)] w-[var(--switch-width)] shrink-0 cursor-pointer items-center rounded-full border border-[color-mix(in_srgb,var(--cobalt-muted)_42%,transparent)] bg-transparent px-[var(--switch-knob-inset)] shadow-depth-control transition-colors duration-[var(--motion-fast)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta disabled:cursor-not-allowed disabled:opacity-55 data-[state=checked]:border-[color-mix(in_srgb,var(--cobalt-cta)_58%,transparent)] data-[state=checked]:bg-cobalt-badge",
       className,
     )}
     {...props}
   >
     <SwitchPrimitive.Thumb
       className={cn(
-        "pointer-events-none block size-[var(--switch-knob)] rounded-full bg-cobalt-muted shadow-depth-inner transition-[transform,background-color] duration-150 data-[state=checked]:translate-x-[calc(var(--switch-width)-var(--switch-knob)-(2*var(--switch-knob-inset))-2px)] data-[state=checked]:bg-cobalt-cta data-[state=unchecked]:translate-x-0",
+        "pointer-events-none block size-[var(--switch-knob)] rounded-full bg-cobalt-muted shadow-depth-inner transition-[transform,background-color] duration-[var(--motion-fast)] data-[state=checked]:translate-x-[calc(var(--switch-width)-var(--switch-knob)-(2*var(--switch-knob-inset))-(2*var(--dimension-hairline)))] data-[state=checked]:bg-cobalt-cta data-[state=unchecked]:translate-x-0",
       )}
     />
   </SwitchPrimitive.Root>

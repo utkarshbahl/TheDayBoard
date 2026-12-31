@@ -221,7 +221,7 @@ export function MergeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
   return (
     <div className="flex flex-col gap-4">
       <GameHead game="merge" blurb="Arrow keys, WASD, swipe or the buttons. Same numbers merge.">
-        <Button type="button" size="lg" className="text-base" onClick={start}>
+        <Button type="button" size="wide" className="text-base" onClick={start}>
           New game
         </Button>
       </GameHead>
@@ -238,27 +238,27 @@ export function MergeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
         aria-label="2048 board"
         className={cn(
           stageClassName,
-          "relative mx-auto aspect-square w-full max-w-[520px] touch-none overflow-hidden p-2 sm:p-3",
+          "relative mx-auto aspect-square w-full max-w-[var(--dimension-modal-lg)] touch-none overflow-hidden p-2 compact:p-3",
         )}
         {...swipe}
       >
-        <div aria-hidden="true" className="grid h-full grid-cols-4 grid-rows-4 gap-2 sm:gap-3">
+        <div aria-hidden="true" className="grid h-full grid-cols-4 grid-rows-4 gap-2 compact:gap-3">
           {MERGE_CELL_IDS.map((cellId) => (
             <div key={cellId} className="rounded-[var(--radius)] bg-cobalt-inner shadow-depth-inner" />
           ))}
         </div>
-        <div aria-hidden="true" className="absolute inset-2 sm:inset-3">
+        <div aria-hidden="true" className="absolute inset-2 compact:inset-3">
           {tiles.map((tile) => {
             const shade = MERGE_SHADE[Math.min(tile.value, 2048)] ?? 100;
             return (
               <div
                 key={tile.id}
-                className="absolute top-0 left-0 h-1/4 w-1/4 p-1 transition-transform duration-[170ms] ease-out motion-reduce:transition-none sm:p-1.5"
+                className="absolute top-0 left-0 h-1/4 w-1/4 p-1 transition-transform duration-[var(--motion-game)] ease-out motion-reduce:transition-none compact:p-1.5"
                 style={{ transform: `translate(${tile.col * 100}%, ${tile.row * 100}%)` }}
               >
                 <div
                   className={cn(
-                    "grid h-full place-items-center rounded-[var(--radius)] text-xl font-extrabold tabular-nums shadow-depth-control sm:text-3xl",
+                    "grid h-full place-items-center rounded-[var(--radius)] text-xl font-extrabold tabular-nums shadow-depth-control compact:text-3xl",
                     (tile.isNew || tile.isMerged) && "games-pop",
                     tile.value >= 2048 && "ring-2 ring-cobalt-badge",
                   )}
@@ -336,7 +336,8 @@ export function SnakeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
     const n = GAMES_CONFIG.snakeCells;
     const cell = canvas.width / n;
     const styles = getComputedStyle(document.documentElement);
-    const token = (name: string) => styles.getPropertyValue(name).trim() || styles.getPropertyValue("--cobalt-text").trim();
+    const token = (name: string) =>
+      styles.getPropertyValue(name).trim() || styles.getPropertyValue("--cobalt-text").trim();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.strokeStyle = token("--hairline");
     ctx.lineWidth = 1;
@@ -448,13 +449,13 @@ export function SnakeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
         game="snake"
         blurb="Arrow keys, WASD, swipe or the buttons. Every bite makes you longer and faster."
       >
-        <Button type="button" size="lg" className="text-base" onClick={start}>
+        <Button type="button" size="wide" className="text-base" onClick={start}>
           Start
         </Button>
         <Button
           type="button"
           variant="secondary"
-          size="lg"
+          size="wide"
           disabled={!running && !paused}
           onClick={() => setPaused((prev) => !prev)}
         >
@@ -474,7 +475,10 @@ export function SnakeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
         width={600}
         height={600}
         aria-label="Snake board"
-        className={cn(stageClassName, "mx-auto aspect-square w-full max-w-[520px] touch-none")}
+        className={cn(
+          stageClassName,
+          "mx-auto aspect-square w-full max-w-[var(--dimension-modal-lg)] touch-none",
+        )}
         {...swipe}
       />
       <DPad label="Steer snake" onDirection={steer} />
@@ -652,13 +656,13 @@ export function MinesGame({ startNonce, onRecord, onEnd }: GameProps) {
         <Button
           type="button"
           variant={flagMode ? "primary" : "secondary"}
-          size="lg"
+          size="wide"
           aria-pressed={flagMode}
           onClick={() => setFlagMode((prev) => !prev)}
         >
           {GAMES_CONFIG.minesFlagIcon} Flag: {flagMode ? "on" : "off"}
         </Button>
-        <Button type="button" size="lg" className="text-base" onClick={start}>
+        <Button type="button" size="wide" className="text-base" onClick={start}>
           New board
         </Button>
       </GameHead>
@@ -671,7 +675,7 @@ export function MinesGame({ startNonce, onRecord, onEnd }: GameProps) {
         ]}
       />
       <fieldset
-        className="mx-auto grid w-full max-w-[520px] min-w-0 grid-cols-9 gap-1 border-0 p-0 sm:gap-1.5"
+        className="mx-auto grid w-full max-w-[var(--dimension-modal-lg)] min-w-0 grid-cols-9 gap-1 border-0 p-0 compact:gap-1.5"
         aria-label="Minefield board"
       >
         {cells.map((cell, index) => (
@@ -685,7 +689,7 @@ export function MinesGame({ startNonce, onRecord, onEnd }: GameProps) {
               toggleFlag(index, cells, flags);
             }}
             className={cn(
-              "grid aspect-square min-h-0 place-items-center rounded-[var(--radius)] border p-0 font-mono text-base font-extrabold tabular-nums transition-colors duration-150 sm:text-lg",
+              "grid aspect-square min-h-0 place-items-center rounded-[var(--radius)] border p-0 font-mono text-base font-extrabold tabular-nums transition-colors duration-[var(--motion-fast)] compact:text-lg",
               !cell.open && "border-border bg-cobalt-inner shadow-depth-inner hover:border-cobalt-cta",
               cell.open && !cell.mine && "games-pop cursor-default border-border/60 bg-cobalt-card",
               cell.open && cell.mine && "border-danger-border bg-danger-bg text-cobalt-error",

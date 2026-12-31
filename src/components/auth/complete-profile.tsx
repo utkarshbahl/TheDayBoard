@@ -95,7 +95,7 @@ export function CompleteProfile({
     <Dialog open={open} onOpenChange={() => undefined}>
       <DialogContent
         hideClose
-        className="glass max-w-[420px]"
+        className="glass max-w-[var(--dimension-modal-sm)]"
         onEscapeKeyDown={(event) => event.preventDefault()}
         onPointerDownOutside={(event) => event.preventDefault()}
         onInteractOutside={(event) => event.preventDefault()}
@@ -168,7 +168,7 @@ export function CompleteProfile({
           <Button type="submit" disabled={isSubmitting} className="w-full">
             {isSubmitting ? "Saving…" : "Save and continue"}
           </Button>
-          <p role="alert" className="min-h-[18px] text-sm text-destructive">
+          <p role="alert" className="min-h-[var(--dimension-icon-md)] text-sm text-destructive">
             {saveError}
           </p>
         </form>

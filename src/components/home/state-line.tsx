@@ -5,7 +5,7 @@
 export function StateLine({ text, onRetry }: { text: string | null; onRetry?: () => void }) {
   if (!text && !onRetry) return null;
   return (
-    <span className="mt-2 flex flex-wrap items-center gap-2 text-[0.70625rem] leading-[1.4] font-semibold text-cobalt-muted">
+    <span className="relative z-[var(--z-raised)] mt-2 flex flex-wrap items-center gap-2 text-[length:var(--type-meta)] leading-[var(--leading-relaxed)] font-semibold text-cobalt-muted">
       {text}
       {onRetry ? (
         <button
@@ -15,7 +15,7 @@ export function StateLine({ text, onRetry }: { text: string | null; onRetry?: ()
             event.stopPropagation();
             onRetry();
           }}
-          className="font-bold text-cobalt-cta underline-offset-2 hover:underline"
+          className="inline-flex min-h-[var(--control-height)] items-center rounded-full border border-border bg-[var(--glass-fill)] glass-blur px-[var(--space-lg)] py-[var(--space-sm)] font-extrabold text-cobalt-cta shadow-depth-control transition-colors hover:border-cobalt-cta"
         >
           Retry
         </button>

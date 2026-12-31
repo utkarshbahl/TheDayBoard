@@ -9,6 +9,7 @@
 // the old answer + Retry.
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ROUTES } from "@/lib/config/routes";
 import {
   busCard,
   type HomeCardModel,
@@ -51,37 +52,42 @@ function unavailableModel(label: string, href: string): HomeCardModel {
 function DashboardCard({ entry }: { entry: DashboardEntry }) {
   const { model } = entry;
   return (
-    <Link
-      href={model.href}
-      aria-label={`Open ${model.label}`}
+    <article
       className={cn(
-        "glass flex min-w-0 flex-col rounded-[var(--radius)] p-4 transition duration-150 hover:-translate-y-0.5 hover:shadow-depth-hover max-[700px]:py-5",
+        "glass relative flex min-w-0 flex-col rounded-[var(--radius)] p-4 transition duration-[var(--motion-fast)] hover:-translate-y-0.5 hover:shadow-depth-hover",
         model.urgent && "border-danger-border",
       )}
     >
-      <span className="inline-flex items-center gap-2 text-[0.67563rem] font-extrabold tracking-[0.08em] text-cobalt-muted uppercase">
+      <Link
+        href={model.href}
+        aria-label={`Open ${model.label}`}
+        className="absolute inset-0 rounded-[var(--radius)]"
+      />
+      <span className="inline-flex items-center gap-2 text-[length:var(--type-dashboard-label)] font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted uppercase">
         <span aria-hidden className={cn("size-2 shrink-0 rounded-full", entry.dotClass)} />
         {model.label}
       </span>
-      <span className="max-[700px]:grid max-[700px]:grid-cols-2 max-[700px]:items-baseline max-[700px]:gap-3">
+      <span className="max700:grid max700:grid-cols-2 max700:items-baseline max700:gap-3">
         <strong
           suppressHydrationWarning
-          className="mt-2 block text-[1.175rem] max-[700px]:mt-[3px] max-[700px]:text-[0.99875rem] leading-[1.15] font-extrabold tracking-[-0.7px] break-words"
+          className="mt-2 block text-[length:var(--type-heading-sm)] max700:mt-[var(--space-2xs)] max700:text-[length:var(--type-body-lg)] leading-[var(--leading-snug)] font-extrabold tracking-[length:var(--tracking-tight)] break-words"
         >
           {model.answer}
         </strong>
         <span
           suppressHydrationWarning
-          className="mt-1.5 block pr-5 text-[0.70625rem] leading-[1.4] break-words text-cobalt-muted max-[700px]:mt-0 max-[700px]:text-right"
+          className="mt-1.5 block pr-5 text-[length:var(--type-meta)] leading-[var(--leading-relaxed)] break-words text-cobalt-muted max700:mt-0 max700:text-right"
         >
           {model.detail}
         </span>
       </span>
       {model.urgent ? (
-        <span className="mt-2 text-[0.705rem] font-extrabold text-cobalt-error">{model.urgent}</span>
+        <span className="mt-2 text-[length:var(--type-meta)] font-extrabold text-cobalt-error">
+          {model.urgent}
+        </span>
       ) : null}
       <StateLine text={entry.stateText} onRetry={entry.onRetry} />
-    </Link>
+    </article>
   );
 }
 
@@ -107,7 +113,7 @@ export function DashboardStatus() {
       : "";
   if (!text) return null;
   return (
-    <p role="status" aria-live="polite" className="text-[0.705rem] text-cobalt-muted">
+    <p role="status" aria-live="polite" className="text-[length:var(--type-meta)] text-cobalt-muted">
       {text}
     </p>
   );
@@ -133,7 +139,7 @@ export function DashboardCards() {
   const entries: DashboardEntry[] = [
     {
       key: "laundry",
-      path: "/laundry",
+      path: ROUTES.laundry,
       visibilityKey: "laundry",
       dotClass: "bg-cobalt-cta",
       model:
@@ -145,19 +151,19 @@ export function DashboardCards() {
     },
     {
       key: "mess",
-      path: "/mess-menu",
+      path: ROUTES.mess,
       visibilityKey: "mess",
       dotClass: "bg-cobalt-success",
-      model: mess.data ? mealCard(mess.data, ist) : unavailableModel("Next meal", "/mess-menu"),
+      model: mess.data ? mealCard(mess.data, ist) : unavailableModel("Next meal", ROUTES.mess),
       stateText: refreshStateText(Boolean(mess.data), mess.isError),
       onRetry: mess.isError ? () => void mess.refetch() : undefined,
     },
     {
       key: "bus",
-      path: "/bus-timings",
+      path: ROUTES.bus,
       visibilityKey: "bus",
       dotClass: "bg-cobalt-alert",
-      model: bus.data ? busCard(bus.data, ist) : unavailableModel("Next bus", "/bus-timings"),
+      model: bus.data ? busCard(bus.data, ist) : unavailableModel("Next bus", ROUTES.bus),
       stateText: refreshStateText(Boolean(bus.data), bus.isError),
       onRetry: bus.isError ? () => void bus.refetch() : undefined,
     },
@@ -170,11 +176,11 @@ export function DashboardCards() {
   if (!visible.length) return null;
 
   return (
-    <section aria-labelledby="dashboardTitle" className="mb-8 w-full max-[700px]:mb-6">
+    <section aria-labelledby="dashboardTitle" className="mb-8 w-full max700:mb-6">
       <h2 id="dashboardTitle" className="sr-only">
         Today on campus
       </h2>
-      <div className="grid w-full grid-cols-3 gap-4 max-[700px]:grid-cols-1 max-[700px]:gap-[var(--mobile-gap,12px)]">
+      <div className="grid w-full grid-cols-3 gap-4 max700:grid-cols-1 max700:gap-[var(--space-lg)]">
         {visible.map((entry) => (
           <DashboardCard key={entry.key} entry={entry} />
         ))}

@@ -47,6 +47,7 @@ import {
   WALLPAPER_THEMES,
 } from "@/lib/data/admin";
 import { applyCustomisation, applyWallpaperTheme } from "@/lib/data/customisation";
+import { formatLocalDateTime } from "@/lib/data/date-format";
 import { applySiteIdentity } from "@/lib/data/site-identity";
 import { usePrefs } from "@/lib/store/prefs";
 import { cn } from "@/lib/utils";
@@ -145,7 +146,7 @@ export function VisibilityPanel() {
           <Button
             type="button"
             variant="danger"
-            size="sm"
+            size="compact"
             disabled={busyKey !== null}
             onClick={() => void setAll(false)}
           >
@@ -154,7 +155,7 @@ export function VisibilityPanel() {
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            size="compact"
             disabled={busyKey !== null}
             onClick={() => void setAll(true)}
           >
@@ -189,9 +190,9 @@ export function VisibilityPanel() {
                   </strong>
                   <Button
                     type="button"
-                    size="sm"
+                    size="compact"
                     variant={isPublic ? "primary" : "secondary"}
-                    className="h-8 shrink-0 px-3.5 text-xs"
+                    className="h-9 shrink-0 px-3.5 text-xs"
                     aria-pressed={isPublic}
                     disabled={busyKey !== null}
                     onClick={() => void toggleSection(section.key, isPublic)}
@@ -205,9 +206,9 @@ export function VisibilityPanel() {
               <strong className="text-sm font-extrabold text-cobalt-text">Light/Dark mode</strong>
               <Button
                 type="button"
-                size="sm"
+                size="compact"
                 variant={data.themeEnabled ? "primary" : "secondary"}
-                className="h-8 shrink-0 px-3.5 text-xs"
+                className="h-9 shrink-0 px-3.5 text-xs"
                 aria-pressed={data.themeEnabled}
                 aria-label="Change Light/Dark mode availability"
                 disabled={busyKey !== null}
@@ -234,7 +235,7 @@ export function FeaturesPanel() {
           <section key={panel.id}>
             <h3 className="text-base font-extrabold tracking-tight text-cobalt-text">{panel.label}</h3>
             <p className="mb-3 text-sm text-cobalt-muted">{panel.blurb}</p>
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-4 wide:grid-cols-2">
               {panel.toggles.map((def) => (
                 <ToggleCard key={def.key} def={def} />
               ))}
@@ -318,7 +319,7 @@ export function CustomisationPanel() {
                     <Button
                       key={theme.id}
                       type="button"
-                      size="sm"
+                      size="compact"
                       variant={state.wallpaperTheme === theme.id ? "primary" : "secondary"}
                       aria-pressed={state.wallpaperTheme === theme.id}
                       onClick={() => void choose({ ...state, wallpaperTheme: theme.id })}
@@ -348,7 +349,7 @@ export function CustomisationPanel() {
                         <Button
                           key={option.id}
                           type="button"
-                          size="sm"
+                          size="compact"
                           variant={state.customisation[group.id] === option.id ? "primary" : "secondary"}
                           aria-pressed={state.customisation[group.id] === option.id}
                           onClick={() =>
@@ -370,7 +371,7 @@ export function CustomisationPanel() {
                 <Button
                   type="button"
                   variant="secondary"
-                  className="w-full sm:w-auto"
+                  className="w-full compact:w-auto"
                   onClick={() =>
                     void choose({
                       wallpaperTheme: DEFAULT_WALLPAPER_THEME,
@@ -467,8 +468,8 @@ export function OrderPanel() {
                     <Button
                       type="button"
                       variant="secondary"
-                      size="sm"
-                      className="h-8 px-3"
+                      size="compact"
+                      className="h-10 px-3"
                       aria-label={`Move ${labelOf(path)} up`}
                       disabled={index === 0}
                       onClick={() => move(index, -1)}
@@ -478,8 +479,8 @@ export function OrderPanel() {
                     <Button
                       type="button"
                       variant="secondary"
-                      size="sm"
-                      className="h-8 px-3"
+                      size="compact"
+                      className="h-10 px-3"
                       aria-label={`Move ${labelOf(path)} down`}
                       disabled={index === order.length - 1}
                       onClick={() => move(index, 1)}
@@ -495,7 +496,7 @@ export function OrderPanel() {
                 type="button"
                 disabled={saving}
                 aria-busy={saving || undefined}
-                className="w-full sm:w-auto"
+                className="w-full compact:w-auto"
                 onClick={() => void save()}
               >
                 Save section order
@@ -503,7 +504,7 @@ export function OrderPanel() {
               <Button
                 type="button"
                 variant="secondary"
-                className="w-full sm:w-auto"
+                className="w-full compact:w-auto"
                 onClick={() => {
                   setDraft(ORDERABLE_SECTIONS.map((s) => s.path));
                   setMessage("Default order loaded. Click Save section order to apply.");
@@ -569,7 +570,7 @@ function useSettingsForm() {
         type="button"
         disabled={saving || !form}
         aria-busy={saving || undefined}
-        className="w-full sm:w-auto"
+        className="w-full compact:w-auto"
         onClick={() => void save()}
       >
         Save settings
@@ -612,7 +613,7 @@ export function IdentityPanel() {
         {() =>
           form ? (
             <div className="grid gap-4">
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 compact:grid-cols-2">
                 <Field label="Site name">
                   <Input
                     value={form.siteName}
@@ -775,7 +776,7 @@ export function PushPanel() {
               />
               {saveRow}
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 compact:grid-cols-2">
                 <Field label="Send an update to subscribed devices">
                   <Input
                     value={title}
@@ -791,7 +792,7 @@ export function PushPanel() {
                     onChange={(event) => setUrl(event.target.value)}
                   />
                 </Field>
-                <Field label="Notification message" className="sm:col-span-2">
+                <Field label="Notification message" className="compact:col-span-2">
                   <Input
                     value={broadcastMessage}
                     maxLength={ADMIN_LIMITS.fieldMax.notice}
@@ -806,7 +807,7 @@ export function PushPanel() {
                   variant="secondary"
                   disabled={sending}
                   aria-busy={sending || undefined}
-                  className="w-full sm:w-auto"
+                  className="w-full compact:w-auto"
                   onClick={() => void sendBroadcast()}
                 >
                   Send push update
@@ -820,7 +821,7 @@ export function PushPanel() {
                   variant="secondary"
                   disabled={subscribersLoading}
                   aria-busy={subscribersLoading || undefined}
-                  className="w-full sm:w-auto"
+                  className="w-full compact:w-auto"
                   onClick={() => void refreshSubscribers()}
                 >
                   Refresh opted-in people
@@ -830,7 +831,7 @@ export function PushPanel() {
                   variant="danger"
                   disabled={resetting}
                   aria-busy={resetting || undefined}
-                  className="w-full sm:w-auto"
+                  className="w-full compact:w-auto"
                   onClick={() => void resetSubscribers()}
                 >
                   Reset all push subscriptions
@@ -994,7 +995,7 @@ export function HealthPanel() {
     const data = retention.data;
     body = (
       <div className="grid gap-4">
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid gap-3 wide:grid-cols-2">
           <SettingsToggle
             title="Automatic monthly cleanup"
             detail="Runs on the 1st of every month. Manual cleanup below works even when automatic cleanup is off."
@@ -1020,7 +1021,7 @@ export function HealthPanel() {
             type="button"
             variant="secondary"
             disabled={retentionBusy}
-            className="w-full sm:w-auto"
+            className="w-full compact:w-auto"
             onClick={() => void saveRetentionSettings()}
           >
             Save retention settings
@@ -1030,7 +1031,7 @@ export function HealthPanel() {
             variant="secondary"
             disabled={retentionBusy}
             aria-busy={retentionBusy || undefined}
-            className="w-full sm:w-auto"
+            className="w-full compact:w-auto"
             onClick={() => void runCleanup()}
           >
             Run cleanup now
@@ -1042,7 +1043,7 @@ export function HealthPanel() {
             [
               "Last cleanup",
               data.lastRun?.finished_at
-                ? `${new Date(data.lastRun.finished_at).toLocaleString()} · ${triggerLabel(data.lastRun.trigger)}`
+                ? `${formatLocalDateTime(new Date(data.lastRun.finished_at))} · ${triggerLabel(data.lastRun.trigger)}`
                 : "Never run yet",
             ],
             ["Rows cleaned last run", data.lastRun?.rows_cleaned ?? 0],
@@ -1072,7 +1073,7 @@ export function HealthPanel() {
     >
       <div className="grid gap-6">
         <section>
-          <p className="text-[0.6875rem] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
+          <p className="text-[length:var(--type-label)] font-extrabold tracking-[length:var(--tracking-kicker)] text-cobalt-muted uppercase">
             Retention
           </p>
           <h3 className="mt-1 text-lg font-extrabold tracking-tight text-cobalt-text">
@@ -1095,7 +1096,7 @@ export function HealthPanel() {
               variant="secondary"
               disabled={healthBusy}
               aria-busy={healthBusy || undefined}
-              className="w-full sm:w-auto"
+              className="w-full compact:w-auto"
               onClick={() => void runChecks()}
             >
               Run health check
@@ -1103,7 +1104,7 @@ export function HealthPanel() {
             <Button
               type="button"
               variant="secondary"
-              className="w-full sm:w-auto"
+              className="w-full compact:w-auto"
               onClick={() => {
                 for (const key of ADMIN_STORAGE_KEYS.caches) {
                   try {
@@ -1127,7 +1128,7 @@ export function HealthPanel() {
             <p className="mt-3 text-sm text-cobalt-muted">Checking database...</p>
           ) : null}
           {health ? (
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <div className="mt-3 grid gap-2 compact:grid-cols-2">
               {health.map((item) => (
                 <div
                   key={item.label}
@@ -1142,7 +1143,7 @@ export function HealthPanel() {
         </section>
 
         <section>
-          <p className="text-[0.6875rem] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
+          <p className="text-[length:var(--type-label)] font-extrabold tracking-[length:var(--tracking-kicker)] text-cobalt-muted uppercase">
             Monitoring
           </p>
           <h3 className="mt-1 text-lg font-extrabold tracking-tight text-cobalt-text">Recent errors</h3>
@@ -1175,7 +1176,7 @@ export function HealthPanel() {
                           {row.page_path} · {row.message}
                         </span>
                         <small className="block text-xs text-cobalt-muted">
-                          {row.created_at ? new Date(row.created_at).toLocaleString() : ""}
+                          {row.created_at ? formatLocalDateTime(new Date(row.created_at)) : ""}
                         </small>
                       </span>
                       <Badge variant="alert" className="shrink-0">
@@ -1192,7 +1193,7 @@ export function HealthPanel() {
                     variant="secondary"
                     disabled={errorsLoading}
                     aria-busy={errorsLoading || undefined}
-                    className="w-full sm:w-auto"
+                    className="w-full compact:w-auto"
                     onClick={() => void loadErrors(false)}
                   >
                     Load more errors

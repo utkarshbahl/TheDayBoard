@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
+import { ROUTES } from "@/lib/config/routes";
 import {
   buildLaundryShareText,
   disablePush,
@@ -81,18 +81,20 @@ function NotifyToggle() {
   return (
     <div className="grid justify-items-center gap-2 text-center">
       <strong>Notify me when ready</strong>
-      <p className="text-[0.7625rem] leading-[1.45] text-cobalt-muted">
+      <p className="text-[length:var(--type-small)] leading-[var(--leading-body)] text-cobalt-muted">
         {failed ? "Could not change alerts. Try again." : detail}
       </p>
-      <div className="flex items-center justify-center gap-3">
-        <Switch
-          checked={checked}
-          disabled={!actionable || busy}
-          onCheckedChange={(next) => void onToggle(next)}
-          aria-label="Notify me when my laundry token is ready"
-        />
-        <span className="text-[0.8125rem] font-extrabold">{failed ? "Try again" : PUSH_LABELS[state]}</span>
-      </div>
+      <Button
+        type="button"
+        disabled={!actionable || busy}
+        aria-pressed={checked}
+        aria-label="Manage push notifications"
+        title={detail}
+        className="min-h-[var(--control-height)] px-6 py-2 text-[length:var(--type-small)]"
+        onClick={() => void onToggle(!checked)}
+      >
+        {failed ? "Try again" : PUSH_LABELS[state]}
+      </Button>
     </div>
   );
 }
@@ -158,40 +160,40 @@ export function LaundryPage() {
   }
 
   return (
-    <section className="wrap pt-12 pb-[calc(88px*var(--spacing-scale,1))] text-center max-[900px]:pt-10 max-[900px]:pb-[calc(72px*var(--spacing-scale,1))] max-[600px]:pb-[calc(58px*var(--spacing-scale,1))]">
+    <section className="wrap pt-12 pb-[var(--space-15xl)] text-center max900:pt-10 max900:pb-[var(--space-page-bottom)] max600:pb-[var(--space-page-bottom-mobile)]">
       <header>
-        <p className="inline-flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase dark:text-cobalt-cta">
+        <p className="inline-flex items-center gap-2 text-[length:var(--type-meta)] font-extrabold tracking-[length:var(--tracking-label-xl)] text-cobalt-muted uppercase dark:text-cobalt-cta">
           <span className="size-2 shrink-0 rounded-full bg-cobalt-badge" aria-hidden />
           Live collection counter
         </p>
         <h1 className="sr-only">Laundry status</h1>
-        <p className="mt-[calc(37px*var(--spacing-scale,1))] mb-[calc(17px*var(--spacing-scale,1))] text-[clamp(0.93125rem,1.65vw,1.2375rem)] tracking-[-0.8px] max-[900px]:mt-7">
+        <p className="mt-[var(--space-hero-gap)] mb-[var(--space-3xl)] text-[length:var(--type-laundry-intro)] tracking-[length:var(--tracking-tight)] max900:mt-7">
           Your clothes are ready for collection up to token
         </p>
       </header>
 
       <Card
-        className="glass mx-auto h-[262px] w-full max-w-[650px] max-[900px]:h-[230px] max-[600px]:h-[210px]"
+        className="glass mx-auto h-[var(--dimension-panel-xl)] w-full max-w-[var(--dimension-content)] max900:h-[var(--dimension-panel)] max600:h-[var(--dimension-panel-xs)]"
         aria-live="polite"
         aria-busy={laundry.isPending}
       >
         <CardContent className="flex h-full flex-col items-center justify-center p-0 text-center">
-          <span className="mb-[-2px] text-[0.70625rem] font-extrabold tracking-[2.1px] text-cobalt-muted uppercase dark:text-cobalt-cta">
+          <span className="mb-[calc(var(--space-3xs)*-1)] text-[length:var(--type-meta)] font-extrabold tracking-[length:var(--tracking-token)] text-cobalt-muted uppercase dark:text-cobalt-cta">
             Currently ready
           </span>
-          <strong className="text-[clamp(5.875rem,16vw,9.10625rem)] leading-none font-bold tracking-[-10px] tabular-nums max-[600px]:text-[clamp(4.23125rem,21.5vw,6.5875rem)] max-[600px]:tracking-[-7px]">
+          <strong className="text-[length:var(--type-token-fluid)] leading-none font-bold tracking-[length:var(--tracking-tight)] tabular-nums max600:text-[length:var(--type-token-fluid-mobile)] max600:tracking-[length:var(--tracking-tight)]">
             {readyThrough !== null ? formatToken(readyThrough) : laundry.isError ? "—" : ""}
           </strong>
-          <span className="text-[0.70625rem] font-extrabold tracking-[2.1px] text-cobalt-muted uppercase">
+          <span className="text-[length:var(--type-meta)] font-extrabold tracking-[length:var(--tracking-token)] text-cobalt-muted uppercase">
             Token number
           </span>
         </CardContent>
       </Card>
 
-      <p className="mt-[calc(37px*var(--spacing-scale,1))] mb-[calc(13px*var(--spacing-scale,1))] text-base leading-[1.5] max-[600px]:mt-7 max-[600px]:text-[0.8125rem]">
+      <p className="mt-[var(--space-hero-gap)] mb-[var(--space-xl)] text-[length:var(--type-body-lg)] leading-[var(--leading-body-lg)] max600:mt-7 max600:text-[length:var(--type-small)]">
         <span
           aria-hidden
-          className="mr-[calc(7px*var(--spacing-scale,1))] inline-grid size-[19px] place-items-center rounded-full bg-cobalt-cta align-[-4px] text-xs font-extrabold text-cobalt-cta-ink"
+          className="mr-[var(--space-sm)] inline-grid size-[var(--dimension-icon)] place-items-center rounded-full bg-cobalt-cta align-[calc(var(--space-2xs)*-1)] text-xs font-extrabold text-cobalt-cta-ink"
         >
           ✓
         </span>
@@ -214,7 +216,7 @@ export function LaundryPage() {
             onClick={() =>
               void share.share(
                 "Laundry status",
-                buildLaundryShareText(readyThrough, `${window.location.origin}/laundry`),
+                buildLaundryShareText(readyThrough, `${window.location.origin}${ROUTES.laundry}`),
                 () => recordShare(RPCS.recordLaundryShare),
               )
             }
@@ -225,18 +227,20 @@ export function LaundryPage() {
       ) : null}
 
       <Card
-        className="glass mx-auto mt-[calc(26px*var(--spacing-scale,1))] w-full max-w-[650px] text-left"
+        className="glass mx-auto mt-[var(--space-section-gap-sm)] w-full max-w-[var(--dimension-content)] text-left"
         aria-label="Personal laundry token watcher"
       >
-        <CardContent className="grid gap-3 px-[calc(22px*var(--spacing-scale,1))] py-5">
+        <CardContent className="grid gap-3 px-[var(--space-card-inset)] py-5">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <h2 className="text-base font-extrabold tracking-[-0.4px]">My token watcher</h2>
+            <h2 className="text-[length:var(--type-card)] font-extrabold tracking-[length:var(--tracking-tight)]">
+              My token watcher
+            </h2>
             <span
               className={cn(
-                "rounded-full border px-2.5 py-1 text-[0.625rem] font-bold whitespace-nowrap tabular-nums",
+                "rounded-full border px-2.5 py-1 text-[length:var(--type-caption)] font-bold whitespace-nowrap tabular-nums",
                 mine.state === "ready"
                   ? "border-cobalt-success/40 bg-cobalt-success/15 text-cobalt-success"
-                  : "border-border bg-cobalt-inner text-cobalt-muted",
+                  : "border-border bg-[var(--glass-fill)] glass-blur text-cobalt-muted",
               )}
             >
               {mine.state === "unset"
@@ -268,7 +272,7 @@ export function LaundryPage() {
                 aria-label="Your laundry token number"
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
-                className="min-w-[140px] flex-[2] font-semibold tabular-nums"
+                className="min-w-[var(--dimension-card-min)] flex-[2] font-semibold tabular-nums"
                 autoFocus
               />
               <Button type="submit" className="h-11 flex-1">
@@ -293,20 +297,23 @@ export function LaundryPage() {
             >
               <div
                 className={cn(
-                  "relative h-full rounded-full transition-[width] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
-                  mine.state === "ready" ? "bg-cobalt-success" : "bg-cobalt-badge",
+                  "relative h-full rounded-full transition-[width] duration-[var(--motion-progress)] ease-[var(--ease-out-expo)]",
+                  mine.state === "ready" ? "bg-cobalt-success" : "bg-cobalt-cta",
                 )}
                 style={{ width: `${progress}%` }}
               >
                 <span
                   aria-hidden
-                  className="absolute top-1/2 right-0 size-2 translate-x-1/2 -translate-y-1/2 rounded-full bg-cobalt-badge shadow-depth-control"
+                  className="absolute top-1/2 right-0 size-2 translate-x-1/2 -translate-y-1/2 rounded-full bg-cobalt-cta shadow-depth-control"
                 />
               </div>
             </div>
           ) : null}
 
-          <p className="text-[0.7625rem] leading-[1.45] text-cobalt-muted" aria-live="polite">
+          <p
+            className="text-[length:var(--type-small)] leading-[var(--leading-body)] text-cobalt-muted"
+            aria-live="polite"
+          >
             {mine.state === "unset"
               ? "Save your slip token number to see how many tokens away you are."
               : mine.state === "waiting"
@@ -319,9 +326,9 @@ export function LaundryPage() {
           <NotifyToggle />
 
           {alertsHint && myToken !== null ? (
-            <p className="text-[0.7625rem] leading-[1.45] text-cobalt-muted">
+            <p className="text-[length:var(--type-small)] leading-[var(--leading-body)] text-cobalt-muted">
               Alerts are off on this device, so no push will arrive. Enable alerts on the{" "}
-              <a href="/" className="font-bold text-cobalt-cta underline-offset-2 hover:underline">
+              <a href={ROUTES.home} className="font-bold text-cobalt-cta underline-offset-2 hover:underline">
                 home page
               </a>{" "}
               to get notified when your token is ready.

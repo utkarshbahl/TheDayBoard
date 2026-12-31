@@ -4,9 +4,9 @@
 // pick a game, start/end overlay over it, daily streak + personal
 // bests as plain text on the hub and cards. Nine games, all local
 // play; scores persist to localStorage bests + game_events.
-import { type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { UI_CONSTANTS } from "@/lib/config/site";
 import {
   GAME_IDS,
   GAME_META,
@@ -168,23 +168,6 @@ export function GamesPage() {
     [current],
   );
 
-  const tilt = (event: PointerEvent<HTMLButtonElement>) => {
-    const card = event.currentTarget;
-    if (
-      !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-    const rect = card.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    card.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateY(-3px)`;
-  };
-  const untilt = (event: PointerEvent<HTMLButtonElement>) => {
-    event.currentTarget.style.transform = "";
-  };
-
   const ActiveGame = current === "hub" ? null : GAME_COMPONENTS[current];
 
   return (
@@ -217,9 +200,13 @@ export function GamesPage() {
       `}</style>
 
       <header>
-        <p className="text-xs font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">Games Corner</p>
-        <h1 className="mt-1 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Games</h1>
-        <p className="mt-1 max-w-2xl text-[0.9375rem] font-medium text-cobalt-muted">
+        <p className="text-xs font-extrabold tracking-[length:var(--tracking-kicker)] text-cobalt-muted uppercase">
+          Games Corner
+        </p>
+        <h1 className="mt-1 text-[length:var(--type-page-fluid)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] max700:text-[length:var(--type-page-fluid-mobile)]">
+          Games
+        </h1>
+        <p className="mt-1 max-w-2xl text-[length:var(--type-body)] font-medium text-cobalt-muted">
           Pick your game — nine ways to waste a perfectly good break.
         </p>
       </header>
@@ -236,7 +223,7 @@ export function GamesPage() {
               {bestsLine(bests)}
             </p>
           ) : null}
-          <div className="grid w-full grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          <div className="grid w-full grid-cols-2 gap-3 compact:gap-4 wide:grid-cols-3">
             {GAME_IDS.map((game, index) => {
               const meta = GAME_META[game];
               const streakEntry = streak?.games?.find((entry) => entry.game === game);
@@ -258,23 +245,22 @@ export function GamesPage() {
                   key={game}
                   type="button"
                   onClick={() => selectGame(game)}
-                  onPointerMove={tilt}
-                  onPointerLeave={untilt}
-                  style={{ animationDelay: `${index * 55}ms` }}
+                  style={{ animationDelay: `${index * UI_CONSTANTS.gamesStaggerMs}ms` }}
                   className={cn(
-                    "games-hub-card glass flex min-h-0 min-w-0 flex-col gap-2 p-4 sm:min-h-[220px] sm:p-5 text-left transition-[transform,box-shadow,border-color] duration-150 will-change-transform hover:border-cobalt-cta/60 hover:shadow-depth-hover focus-visible:border-cobalt-cta focus-visible:shadow-depth-hover active:scale-[0.98] ",
+                    "games-hub-card glass flex min-h-0 min-w-0 flex-col gap-2 p-4 compact:min-h-[var(--dimension-panel-sm)] compact:p-5 text-left transition-[transform,box-shadow,border-color] duration-[var(--motion-fast)] will-change-transform hover:border-cobalt-cta/60 hover:shadow-depth-hover focus-visible:border-cobalt-cta focus-visible:shadow-depth-hover active:scale-[var(--scale-press)] ",
                   )}
                 >
-                  <span aria-hidden="true" className="grid size-11 place-items-center sm:size-14 rounded-[var(--radius)] bg-cobalt-badge text-[1.175rem] leading-none ">
+                  <span
+                    aria-hidden="true"
+                    className="grid size-11 place-items-center compact:size-14 rounded-[var(--radius)] bg-cobalt-badge text-[length:var(--type-heading-sm)] leading-none "
+                  >
                     {meta.icon}
                   </span>
-                  <strong className="text-base font-extrabold break-words">
-                    {meta.name}
-                  </strong>
-                  <small className="line-clamp-2 text-xs leading-[1.45] font-medium break-words text-cobalt-muted">
+                  <strong className="text-base font-extrabold break-words">{meta.name}</strong>
+                  <small className="line-clamp-2 text-xs leading-[var(--leading-body)] font-medium break-words text-cobalt-muted">
                     {meta.hubText}
                   </small>
-                  <span className="self-start text-[0.675rem] font-extrabold tracking-[0.08em] text-cobalt-cta uppercase">
+                  <span className="self-start text-[length:var(--type-label)] font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-cta uppercase">
                     {meta.hubTag}
                   </span>
                   {streakCount > 0 ? (
@@ -298,7 +284,7 @@ export function GamesPage() {
               ← All games
             </Button>
           </div>
-          <section className="glass relative p-4 sm:p-6" aria-label={GAME_META[current].name}>
+          <section className="glass relative p-4 compact:p-6" aria-label={GAME_META[current].name}>
             {ActiveGame ? (
               <ActiveGame
                 key={current}

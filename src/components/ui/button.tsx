@@ -10,22 +10,23 @@ import { cn } from "@/lib/utils";
  * `outline` are aliases so shadcn-style call sites keep working.
  */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-extrabold tracking-[0.01em] leading-[1.2] transition-[background-color,border-color,color,transform,box-shadow] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta disabled:pointer-events-none disabled:opacity-55 active:translate-y-px [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius)] text-[length:var(--type-small)] font-extrabold tracking-[length:var(--tracking-tight)] leading-[var(--leading-compact)] transition-[background-color,border-color,color,transform,box-shadow] duration-[var(--motion-fast)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta disabled:pointer-events-none disabled:opacity-55 active:translate-y-px [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         primary:
           "border border-transparent bg-cobalt-cta text-cobalt-cta-ink shadow-depth-control hover:bg-cobalt-cta-hover",
         secondary:
-          "border border-border bg-cobalt-inner text-cobalt-text shadow-depth-control hover:bg-cobalt-inner-hover",
-        ghost: "border border-transparent bg-transparent text-cobalt-text hover:bg-cobalt-inner-hover",
+          "border border-border bg-[var(--glass-fill)] glass-blur text-cobalt-text shadow-depth-control hover:border-cobalt-cta",
+        ghost:
+          "border border-transparent bg-transparent text-cobalt-text hover:border-border hover:bg-[var(--glass-fill)] glass-blur",
         danger:
           "border border-danger-border bg-danger-bg text-cobalt-error shadow-depth-control hover:border-cobalt-error",
       },
       size: {
-        sm: "min-h-10 px-[var(--button-pad-x-sm)] py-[var(--button-pad-y)]",
+        compact: "min-h-[var(--control-height)] px-[var(--button-pad-x-sm)] py-[var(--button-pad-y)]",
         default: "min-h-[var(--control-height)] px-[var(--button-pad-x)] py-[var(--button-pad-y)]",
-        lg: "min-h-12 px-8 py-3 text-[0.9375rem]",
+        wide: "min-h-12 px-[var(--space-7xl)] py-[var(--space-lg)] text-[length:var(--type-body)]",
         icon: "size-11",
       },
     },
@@ -46,9 +47,21 @@ const VARIANT_ALIASES: Record<ButtonVariantInput, ButtonVariant> = {
   destructive: "danger",
 };
 
+type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>["size"]>;
+type ButtonSizeInput = ButtonSize | "sm" | "lg";
+
+const SIZE_ALIASES: Record<ButtonSizeInput, ButtonSize> = {
+  compact: "compact",
+  sm: "compact",
+  default: "default",
+  wide: "wide",
+  lg: "wide",
+  icon: "icon",
+};
+
 export interface ButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "color"> {
   variant?: ButtonVariantInput;
-  size?: VariantProps<typeof buttonVariants>["size"];
+  size?: ButtonSizeInput;
   asChild?: boolean;
 }
 
@@ -56,13 +69,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "primary", size, asChild = false, type, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
     const resolved = VARIANT_ALIASES[variant];
+    const resolvedSize = size ? SIZE_ALIASES[size] : undefined;
     return (
       <Comp
         ref={ref}
         type={asChild ? undefined : (type ?? "button")}
         data-variant={resolved}
         data-size={size ?? "default"}
-        className={cn(buttonVariants({ variant: resolved, size }), className)}
+        className={cn(buttonVariants({ variant: resolved, size: resolvedSize }), className)}
         {...props}
       />
     );

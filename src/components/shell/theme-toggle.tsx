@@ -8,12 +8,9 @@ import { usePrefs } from "@/lib/store/prefs";
 import { cn } from "@/lib/utils";
 
 /**
- * Legacy theme pill: 13px dot (filled in light, hollow ring in dusk)
- * + sentence-case Dark/Light, 700 11.75px, h38 pad 8/16, card fill.
- * <=700px h34 pad 4/12; <=560px 34px wide, dot only. Hidden entirely
- * when Admin theme_enabled=false (html[data-theme-enabled="false"],
- * set pre-paint from the dayboard-theme-enabled cache and confirmed
- * by loadSiteCustomisation).
+ * Live screenshot wins: Moon/Sun icon + nav-case label (DARK caps
+ * when Admin navcase=caps, sentence case when normal). Hidden when
+ * Admin theme_enabled=false.
  */
 export function ThemeToggle({ className }: { className?: string }) {
   const resolvedTheme = usePrefs((s) => s.resolvedTheme);
@@ -49,18 +46,28 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label="Toggle theme"
       aria-pressed={mounted ? isDusk : undefined}
       className={cn(
-        "inline-flex h-[38px] shrink-0 items-center justify-center gap-2 rounded-full border border-border bg-[var(--glass-fill)] glass-blur px-4 py-2 text-[0.73438rem] leading-none font-bold whitespace-nowrap text-cobalt-text shadow-depth-control transition-colors duration-150 hover:border-cobalt-cta active:translate-y-px",
-        "max-[700px]:h-[34px] max-[700px]:px-3 max-[700px]:py-1",
-        "max-[560px]:w-[34px] max-[560px]:px-0",
+        "inline-flex h-[var(--dimension-control-lg)] shrink-0 items-center justify-center gap-2 rounded-full border border-border bg-[var(--glass-fill)] glass-blur px-4 py-2 text-[length:var(--type-meta)] leading-none font-bold whitespace-nowrap text-cobalt-text shadow-depth-control transition-colors duration-[var(--motion-fast)] hover:border-cobalt-cta active:translate-y-px",
+        "max700:h-[var(--dimension-control-sm)] max700:px-3 max700:py-1",
+        "max560:w-[var(--dimension-control-sm)] max560:px-0",
         className,
       )}
     >
-      {mounted && !isDusk ? (
-        <Sun aria-hidden className="size-[15px] shrink-0" strokeWidth={2} />
+      {isDusk ? (
+        <Moon
+          aria-hidden
+          className="size-[var(--dimension-icon-sm)] shrink-0 text-cobalt-cta"
+          strokeWidth={2}
+        />
       ) : (
-        <Moon aria-hidden className="size-[15px] shrink-0 fill-cobalt-cta text-cobalt-cta" strokeWidth={2} />
+        <Sun
+          aria-hidden
+          className="size-[var(--dimension-icon-sm)] shrink-0 text-cobalt-cta"
+          strokeWidth={2}
+        />
       )}
-      <span className="nav-case max-[560px]:hidden">{mounted ? (isDusk ? "Dark" : "Light") : "Dark"}</span>
+      <span className="nav-case max560:hidden" suppressHydrationWarning>
+        {isDusk ? "Dark" : "Light"}
+      </span>
     </button>
   );
 }

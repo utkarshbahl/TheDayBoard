@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { API_PREFIX, ROUTES } from "@/lib/config/routes";
 import { getSupabaseEnvConfig } from "@/lib/supabase/config";
 import { updateSession } from "@/lib/supabase/middleware";
 import {
@@ -98,7 +99,7 @@ export async function middleware(request: NextRequest) {
   }
   if (isPublicPath(pathname)) return response;
 
-  if (pathname.startsWith("/api/")) {
+  if (pathname.startsWith(API_PREFIX)) {
     return user ? response : NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -107,7 +108,7 @@ export async function middleware(request: NextRequest) {
   if (decision === "allow") return response;
   if (decision === "unavailable") return unavailableResponse();
 
-  const signinUrl = new URL("/signin", request.url);
+  const signinUrl = new URL(ROUTES.signin, request.url);
   signinUrl.searchParams.set("next", `${pathname}${search}`);
   if (!configured) signinUrl.searchParams.set("config", "unavailable");
   return redirectWithSessionCookies(signinUrl);

@@ -140,7 +140,7 @@ export function WordGame({ startNonce, onRecord, onEnd }: GameProps) {
         ]}
       />
       <div className="flex flex-wrap gap-2">
-        <Button type="button" size="lg" className="min-w-0 flex-1 text-base" onClick={startSolo}>
+        <Button type="button" size="wide" className="min-w-0 flex-1 text-base" onClick={startSolo}>
           New solo word
         </Button>
         <form onSubmit={submitSecret} className="flex min-w-0 flex-1 gap-2">
@@ -154,13 +154,16 @@ export function WordGame({ startNonce, onRecord, onEnd }: GameProps) {
             className="min-w-0 flex-1"
             onChange={(event) => setSecretInput(event.target.value)}
           />
-          <Button type="submit" variant="secondary" size="lg" className="shrink-0">
+          <Button type="submit" variant="secondary" size="wide" className="shrink-0">
             Start duel
           </Button>
         </form>
       </div>
       <fieldset
-        className={cn(stageClassName, "mx-auto grid w-full max-w-[420px] min-w-0 gap-2 p-4 sm:p-5")}
+        className={cn(
+          stageClassName,
+          "mx-auto grid w-full max-w-[var(--dimension-modal-sm)] min-w-0 gap-2 p-4 compact:p-5",
+        )}
         aria-label="Your guesses"
       >
         {WORD_ROW_IDS.map((rowId, row) => {
@@ -173,7 +176,7 @@ export function WordGame({ startNonce, onRecord, onEnd }: GameProps) {
                   key={cellId}
                   style={guess ? { animationDelay: `${col * 90}ms` } : undefined}
                   className={cn(
-                    "grid aspect-square place-items-center rounded-[var(--radius)] border border-border bg-cobalt-inner text-2xl font-extrabold uppercase shadow-depth-inner sm:text-3xl",
+                    "grid aspect-square place-items-center rounded-[var(--radius)] border border-border bg-cobalt-inner text-2xl font-extrabold uppercase shadow-depth-inner compact:text-3xl",
                     guess && "games-flip",
                     states[col] === "right" &&
                       "border-cobalt-success/60 bg-cobalt-success/25 text-cobalt-success ",
@@ -188,7 +191,7 @@ export function WordGame({ startNonce, onRecord, onEnd }: GameProps) {
           );
         })}
       </fieldset>
-      <form onSubmit={submitGuess} className="mx-auto flex w-full max-w-[420px] gap-2">
+      <form onSubmit={submitGuess} className="mx-auto flex w-full max-w-[var(--dimension-modal-sm)] gap-2">
         <Input
           ref={guessRef}
           type="text"
@@ -198,10 +201,10 @@ export function WordGame({ startNonce, onRecord, onEnd }: GameProps) {
           autoCapitalize="characters"
           placeholder="Your guess"
           aria-label="Your 5-letter guess"
-          className="min-w-0 flex-1 text-center font-extrabold tracking-[0.2em] uppercase"
+          className="min-w-0 flex-1 text-center font-extrabold tracking-[length:var(--tracking-wide)] uppercase"
           onChange={(event) => setGuessInput(event.target.value.toUpperCase())}
         />
-        <Button type="submit" size="lg" className="shrink-0 px-8 text-base">
+        <Button type="submit" size="wide" className="shrink-0 px-8 text-base">
           Guess
         </Button>
       </form>
@@ -324,7 +327,7 @@ export function TriviaGame({ startNonce, onRecord, onEnd }: GameProps) {
   return (
     <div className="flex flex-col gap-4">
       <GameHead game="trivia" blurb="Ten questions, fifteen seconds each. Faster correct answers score more.">
-        <Button type="button" size="lg" className="text-base" onClick={start}>
+        <Button type="button" size="wide" className="text-base" onClick={start}>
           Start
         </Button>
       </GameHead>
@@ -339,10 +342,10 @@ export function TriviaGame({ startNonce, onRecord, onEnd }: GameProps) {
           { value: best ? String(best) : "—", label: "best" },
         ]}
       />
-      <div className={cn(stageClassName, "flex flex-col gap-4 p-5 sm:p-6")}>
-        <p className="text-xl font-extrabold tracking-tight break-words sm:text-2xl">{questionText}</p>
+      <div className={cn(stageClassName, "flex flex-col gap-4 p-5 compact:p-6")}>
+        <p className="text-xl font-extrabold tracking-tight break-words compact:text-2xl">{questionText}</p>
         {current && questionText === current.question ? (
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2 compact:grid-cols-2">
             {current.options.map((option) => {
               const revealed = locked && picked !== undefined && round > 0;
               const isAnswer = option.text === current.answerText;
@@ -354,7 +357,7 @@ export function TriviaGame({ startNonce, onRecord, onEnd }: GameProps) {
                   variant="secondary"
                   disabled={locked}
                   className={cn(
-                    "h-auto min-h-12 justify-start px-5 py-3 text-left text-[0.9375rem] whitespace-normal disabled:opacity-100",
+                    "h-auto min-h-12 justify-start px-5 py-3 text-left text-[length:var(--type-body)] whitespace-normal disabled:opacity-100",
                     revealed &&
                       isAnswer &&
                       "border-cobalt-success/60 bg-cobalt-success/25 text-cobalt-success ",
@@ -485,7 +488,7 @@ export function MemoryGame({ startNonce, onRecord, onEnd }: GameProps) {
   return (
     <div className="flex flex-col gap-4">
       <GameHead game="memory" blurb="Match all eight pairs. Fewer moves and less time is better.">
-        <Button type="button" size="lg" className="text-base" onClick={start}>
+        <Button type="button" size="wide" className="text-base" onClick={start}>
           Shuffle
         </Button>
       </GameHead>
@@ -498,7 +501,7 @@ export function MemoryGame({ startNonce, onRecord, onEnd }: GameProps) {
         ]}
       />
       <fieldset
-        className="mx-auto grid w-full max-w-[560px] min-w-0 grid-cols-4 gap-2 border-0 p-0 sm:gap-3"
+        className="mx-auto grid w-full max-w-[var(--dimension-content-sm)] min-w-0 grid-cols-4 gap-2 border-0 p-0 compact:gap-3"
         aria-label="Memory cards"
       >
         {cards.map((card, index) => (
@@ -509,11 +512,10 @@ export function MemoryGame({ startNonce, onRecord, onEnd }: GameProps) {
             aria-pressed={card.open || card.matched}
             onClick={() => flip(index)}
             className={cn(
-              "grid aspect-square place-items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur text-5xl leading-none shadow-depth-inner glass-blur transition-transform duration-200 sm:text-6xl",
+              "grid aspect-square place-items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur text-5xl leading-none shadow-depth-inner transition-transform duration-[var(--motion-base)] compact:text-6xl",
               !card.open && !card.matched && "font-extrabold text-cobalt-muted",
-              card.open && !card.matched && "scale-[1.04] border-cobalt-cta",
-              card.matched &&
-                "games-pop border-cobalt-success/60 bg-cobalt-success/20 ",
+              card.open && !card.matched && "scale-[var(--scale-pop)] border-cobalt-cta",
+              card.matched && "games-pop border-cobalt-success/60 bg-cobalt-success/20 ",
             )}
           >
             {card.open || card.matched ? card.symbol : "?"}

@@ -17,6 +17,7 @@
 //   legacy campus session id, once per path per mount/route change.
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { ROUTES } from "@/lib/config/routes";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { fetchSupabaseSiteConfig, getSupabaseEnvConfig } from "@/lib/supabase/config";
 import { STORAGE_KEYS } from "./central-keys";
@@ -38,21 +39,21 @@ const ACCESS_LOG_THROTTLE_MS = 15_000;
 /** Tracked page paths (legacy TRAFFIC_PAGE_PATHS from site-sections). */
 export const TRAFFIC_PAGE_PATHS: ReadonlySet<string> = new Set([
   "/",
-  "/signin",
-  "/admin",
-  "/staff",
-  "/laundry",
-  "/mess-menu",
-  "/bus-timings",
-  "/curriculum",
-  "/dates",
-  "/placements",
-  "/clubs",
-  "/lost-found",
-  "/coding-leaderboard",
-  "/games",
-  "/listen",
-  "/profile",
+  ROUTES.signin,
+  ROUTES.admin,
+  ROUTES.staff,
+  ROUTES.laundry,
+  ROUTES.mess,
+  ROUTES.bus,
+  ROUTES.curriculum,
+  ROUTES.dates,
+  ROUTES.placements,
+  ROUTES.clubs,
+  ROUTES.lostFound,
+  ROUTES.coding,
+  ROUTES.games,
+  ROUTES.listen,
+  ROUTES.profile,
 ]);
 
 export interface PresenceSession {

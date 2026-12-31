@@ -1,0 +1,131 @@
+"use client";
+
+// PWA update + offline-copy banner (legacy scripts/offline-prompt.js).
+// Serwist registers /sw.js; this adds the legacy behaviour around it:
+// throttled update checks (load, foreground return, interval) and a
+// reload once a NEW worker takes control — deferred while Jam is
+// playing, on /listen, or while the user is composing, so an update
+// never interrupts playback or loses typed text. Plus the saved-copy
+// banner on offline pages.
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ROUTES } from "@/lib/config/routes";
+import { STORAGE_KEYS } from "@/lib/data/central-keys";
+import { useJamPlayerStore } from "@/lib/store/jam-player";
+
+const UPDATE_CHECK_MS = 5 * 60 * 1000;
+const RELOAD_RETRY_MS = 30 * 1000;
+const RELOAD_GUARD_KEY = "thedayboard-sw-reloaded-v1";
+
+function busy(): boolean {
+  if (useJamPlayerStore.getState().room?.track_url) return true;
+  if (window.location.pathname === ROUTES.listen && document.querySelector("iframe")) return true;
+  const el = document.activeElement;
+  return Boolean(
+    el &&
+      (el.tagName === "TEXTAREA" ||
+        (el as HTMLElement).isContentEditable ||
+        (el.tagName === "INPUT" && (el as HTMLInputElement).value)),
+  );
+}
+
+export function PwaUpdates() {
+  const pathname = usePathname() ?? "/";
+  const [offlineCopy, setOfflineCopy] = useState(false);
+  const [online, setOnline] = useState(true);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the route-change trigger for ?offline=1
+  useEffect(() => {
+    setOfflineCopy(new URLSearchParams(window.location.search).get("offline") === "1");
+    setOnline(navigator.onLine);
+    const sync = () => setOnline(navigator.onLine);
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
+  }, [pathname]);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production") return;
+    if (!("serviceWorker" in navigator) || !/^https?:$/.test(window.location.protocol)) return;
+    let cancelled = false;
+    let reloadPending = false;
+    let retryTimer: number | null = null;
+
+    const reloadWhenSafe = () => {
+      if (!reloadPending || cancelled) return;
+      try {
+        if (sessionStorage.getItem(RELOAD_GUARD_KEY)) return;
+      } catch {
+        /* guard is best-effort */
+      }
+      if (busy() || document.visibilityState !== "visible") {
+        retryTimer = window.setTimeout(reloadWhenSafe, RELOAD_RETRY_MS);
+        return;
+      }
+      try {
+        sessionStorage.setItem(RELOAD_GUARD_KEY, "1");
+      } catch {
+        /* guard is best-effort */
+      }
+      window.location.reload();
+    };
+
+    // Only reload when a new worker replaces an existing controller,
+    // never on first install.
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    const onControllerChange = () => {
+      if (!hadController) return;
+      reloadPending = true;
+      reloadWhenSafe();
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+
+    let interval: number | null = null;
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void check(false);
+    };
+    const check = async (force: boolean) => {
+      try {
+        const last = Number(localStorage.getItem(STORAGE_KEYS.swLastUpdateCheck)) || 0;
+        if (!force && Date.now() - last < UPDATE_CHECK_MS) return;
+        localStorage.setItem(STORAGE_KEYS.swLastUpdateCheck, String(Date.now()));
+      } catch {
+        /* throttle is best-effort */
+      }
+      const registration = await navigator.serviceWorker.getRegistration().catch(() => undefined);
+      await registration?.update().catch(() => {});
+    };
+    void check(true);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void check(false);
+    }, UPDATE_CHECK_MS);
+
+    return () => {
+      cancelled = true;
+      navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+      if (interval !== null) window.clearInterval(interval);
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
+    };
+  }, []);
+
+  const savedPage = pathname === ROUTES.mess || pathname === ROUTES.bus;
+  const showBanner = savedPage ? !online || offlineCopy : offlineCopy;
+  if (!showBanner) return null;
+  return (
+    <p
+      role="status"
+      className="sticky top-0 z-[var(--z-top)] m-0 bg-cobalt-card px-[var(--space-3xl)] py-2.5 text-center text-[length:var(--type-caption)] font-bold text-cobalt-text"
+    >
+      {savedPage
+        ? "Offline · saved data"
+        : "Saved offline copy. Live service updates need an internet connection."}
+    </p>
+  );
+}

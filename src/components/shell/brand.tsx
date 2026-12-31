@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { ROUTES } from "@/lib/config/routes";
 
 import { SITE } from "@/lib/config/site";
 import { useSiteIdentity } from "@/lib/data/site-identity";
@@ -21,7 +22,10 @@ export function BrandMark({ className }: { className?: string }) {
         width={38}
         height={38}
         priority
-        className={cn("logo-dark size-[38px] shrink-0 rounded-[22%] max-[700px]:size-[34px]", className)}
+        className={cn(
+          "logo-dark size-[var(--dimension-control-lg)] shrink-0 rounded-[var(--radius-logo)] max700:size-[var(--dimension-control-sm)]",
+          className,
+        )}
       />
       <Image
         src={SITE.logoLight}
@@ -29,24 +33,43 @@ export function BrandMark({ className }: { className?: string }) {
         width={38}
         height={38}
         priority
-        className={cn("logo-light size-[38px] shrink-0 rounded-[22%] max-[700px]:size-[34px]", className)}
+        className={cn(
+          "logo-light size-[var(--dimension-control-lg)] shrink-0 rounded-[var(--radius-logo)] max700:size-[var(--dimension-control-sm)]",
+          className,
+        )}
       />
     </>
   );
 }
 
 /** Logo + wordmark link home (desktop top bar). */
-export function Brand({ className, showName = true }: { className?: string; showName?: boolean }) {
+export function Brand({
+  className,
+  showName = true,
+  boxed = false,
+}: {
+  className?: string;
+  showName?: boolean;
+  boxed?: boolean;
+}) {
   const identity = useSiteIdentity();
   return (
     <Link
-      href="/"
+      href={ROUTES.home}
       aria-label={`${identity.name} home`}
       className={cn("inline-flex shrink-0 items-center gap-2.5 rounded-full", className)}
     >
-      <BrandMark />
+      {boxed ? (
+        <span className="grid size-[var(--logo-box)] shrink-0 place-items-center rounded-[var(--radius-logo)] border border-border bg-[var(--glass-fill)] glass-blur">
+          <BrandMark />
+        </span>
+      ) : (
+        <BrandMark />
+      )}
       {showName && (
-        <span className="text-[1.0625rem] font-extrabold tracking-tight text-cobalt-text">{identity.name}</span>
+        <span className="text-[length:var(--type-card)] font-extrabold tracking-tight text-cobalt-text">
+          {identity.name}
+        </span>
       )}
     </Link>
   );

@@ -20,6 +20,7 @@ import {
 } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { z } from "zod";
+import { ROUTES } from "@/lib/config/routes";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useSettingFlag } from "./hooks";
 import { recordShare } from "./settings";
@@ -47,7 +48,7 @@ export const LOST_FOUND_COPY = {
     sharedLabel: "Shared ✓",
     failedLabel: "Could not share",
     feedbackMs: 2500,
-    path: "/lost-found",
+    path: ROUTES.lostFound,
     queryParam: "item",
     typeLabels: { lost: "LOST", found: "FOUND" },
     shareTitle: "{type}: {title}",

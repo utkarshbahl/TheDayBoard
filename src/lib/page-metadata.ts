@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { API_ROUTES } from "@/lib/config/routes";
 import { SITE } from "@/lib/config/site";
 
 /**
@@ -22,7 +23,7 @@ export function pageMetadata({
 }): Metadata {
   const fullTitle = `${title} | ${SITE.name}`;
   const image = {
-    url: "/api/app-icon?size=512",
+    url: `${API_ROUTES.appIcon}?size=512`,
     width: 512,
     height: 512,
     type: "image/png",

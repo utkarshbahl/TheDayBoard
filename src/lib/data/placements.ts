@@ -10,6 +10,7 @@
 import { keepPreviousData, type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
+export const PLACEMENTS_BATCH = "Batch 2027";
 export const PLACEMENTS_API = "https://placement27.vercel.app/api";
 export const PLACEMENTS_SOURCE_URL = "https://placement27.vercel.app/";
 export const PLACEMENTS_REFRESH_MS = 60_000; // legacy LIVE.placementsRefreshMs
@@ -120,10 +121,4 @@ export function formatStipend(value: number | null): string {
   return value === null ? "—" : `₹${value.toLocaleString("en-IN")}/mo`;
 }
 
-export function formatUpdatedIst(date: Date): string {
-  return new Intl.DateTimeFormat("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Kolkata",
-  }).format(date);
-}
+export { formatUpdatedIst } from "./date-format";

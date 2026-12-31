@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { GoogleSignInButton } from "@/components/auth/google-signin-button";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ROUTES } from "@/lib/config/routes";
 import {
   ADMIN_SECTION_GROUPS,
   ADMIN_STORAGE_KEYS,
@@ -50,11 +51,13 @@ function BlockedCard({ gate }: { gate: Exclude<AdminGate, { status: "admin" }> }
         : "";
   return (
     <div className="wrap py-10">
-      <Card className="mx-auto w-full max-w-[520px] p-6 sm:p-8">
-        <p className="text-[0.6875rem] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
+      <Card className="mx-auto w-full max-w-[var(--dimension-modal-lg)] p-6 compact:p-8">
+        <p className="text-[length:var(--type-label)] font-extrabold tracking-[length:var(--tracking-kicker)] text-cobalt-muted uppercase">
           Admin console
         </p>
-        <h1 className="mt-1 text-[length:var(--card-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em] text-cobalt-text">Control center</h1>
+        <h1 className="mt-1 text-[length:var(--card-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] text-cobalt-text">
+          Control center
+        </h1>
         <p className="mt-2 text-sm text-cobalt-muted">
           Continue with Google using an account that has the <code>admin</code> role to manage site content,
           user profiles, visibility, and live services.
@@ -68,11 +71,11 @@ function BlockedCard({ gate }: { gate: Exclude<AdminGate, { status: "admin" }> }
           </p>
         ) : null}
         <div className="mt-5">
-          <GoogleSignInButton next="/admin" />
+          <GoogleSignInButton next={ROUTES.admin} />
         </div>
         {gate.status === "not-admin" ? (
           <p className="mt-2 text-sm">
-            <Link href="/" className="font-bold text-cobalt-cta underline">
+            <Link href={ROUTES.home} className="font-bold text-cobalt-cta underline">
               View live site ↗
             </Link>
           </p>
@@ -136,7 +139,7 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
     setSigningOut(true);
     try {
       await signOut();
-      router.push("/signin");
+      router.push(ROUTES.signin);
       router.refresh();
     } catch {
       setSigningOut(false);
@@ -198,20 +201,22 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
     <div className="wrap page-shell">
       <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[0.6875rem] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
+          <p className="text-[length:var(--type-label)] font-extrabold tracking-[length:var(--tracking-kicker)] text-cobalt-muted uppercase">
             DayBoard control center
           </p>
-          <h1 className="mt-1 text-[length:var(--card-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em] text-cobalt-text">Admin console</h1>
+          <h1 className="mt-1 text-[length:var(--card-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] text-cobalt-text">
+            Admin console
+          </h1>
           <p className="mt-1 text-sm text-cobalt-muted">{gate.identityLabel}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/">View live site ↗</Link>
+          <Button asChild variant="ghost" size="compact">
+            <Link href={ROUTES.home}>View live site ↗</Link>
           </Button>
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            size="compact"
             disabled={signingOut}
             aria-busy={signingOut || undefined}
             onClick={() => void handleSignOut()}
@@ -221,7 +226,11 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
         </div>
       </header>
 
-      <nav ref={navRef} aria-label="Admin sections" className="glass relative z-40 mb-5 flex flex-wrap gap-2 rounded-[var(--radius)] p-3">
+      <nav
+        ref={navRef}
+        aria-label="Admin sections"
+        className="glass relative z-[var(--z-nav)] mb-5 flex flex-wrap gap-2 rounded-[var(--radius)] p-3"
+      >
         {ADMIN_SECTION_GROUPS.map((group, groupIndex) => {
           const groupActive = group.sections.some((item) => item.id === section);
           const open = openGroup === group.label;
@@ -241,7 +250,7 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
               {open ? (
                 <div
                   className={cn(
-                    "glass-nav absolute top-[calc(100%+8px)] grid min-w-[220px] gap-1 p-2",
+                    "glass-nav absolute top-[calc(100%+var(--space-sm))] grid min-w-[var(--dimension-panel-sm)] gap-1 p-2",
                     // Last groups align right so the menu never leaves the screen.
                     groupIndex >= ADMIN_SECTION_GROUPS.length - 2 ? "right-0" : "left-0",
                   )}

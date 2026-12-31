@@ -222,14 +222,19 @@ export function StaffPage() {
   }
 
   return (
-    <section className="wrap grid min-h-[calc(100dvh-110px)] place-items-center pt-11 pb-[72px] max-[700px]:min-h-[calc(100dvh-88px)] max-[700px]:py-[26px]">
-      <Card className="glass mx-auto w-full max-w-[490px]" aria-busy={panel === "checking"}>
-        <CardContent className="flex flex-col gap-5 p-[38px] max-[700px]:px-[22px] max-[700px]:py-7">
+    <section className="wrap grid min-h-[var(--viewport-staff)] place-items-center pt-11 pb-[var(--space-page-bottom)] max700:min-h-[var(--viewport-staff-mobile)] max700:py-[var(--space-section-gap-sm)]">
+      <Card
+        className="glass mx-auto w-full max-w-[var(--dimension-modal-md)]"
+        aria-busy={panel === "checking"}
+      >
+        <CardContent className="flex flex-col gap-5 p-[var(--space-card-inset-lg)] max700:px-[var(--space-card-inset)] max700:py-7">
           {panel === "checking" ? (
             <>
               <Kicker />
-              <h1 className="mt-1.5 mb-2.5 text-[length:var(--card-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Sign in</h1>
-              <p className="text-[0.9375rem] font-medium text-cobalt-muted" aria-live="polite">
+              <h1 className="mt-1.5 mb-2.5 text-[length:var(--card-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
+                Sign in
+              </h1>
+              <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted" aria-live="polite">
                 Checking your session…
               </p>
             </>
@@ -237,8 +242,10 @@ export function StaffPage() {
             <>
               <Kicker />
               <div>
-                <h1 className="mt-1.5 mb-2.5 text-[length:var(--card-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Sign in</h1>
-                <p className="mb-6 text-sm leading-[1.55] font-medium text-cobalt-muted">
+                <h1 className="mt-1.5 mb-2.5 text-[length:var(--card-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
+                  Sign in
+                </h1>
+                <p className="mb-6 text-sm leading-[var(--leading-copy)] font-medium text-cobalt-muted">
                   Use the laundry staff email and password.
                 </p>
               </div>
@@ -268,7 +275,7 @@ export function StaffPage() {
                   />
                 </div>
                 <Message message={loginMessage} />
-                <Button type="submit" size="lg" className="w-full" disabled={signingIn}>
+                <Button type="submit" size="wide" className="w-full" disabled={signingIn}>
                   {signingIn ? "Signing in..." : "Sign in"}
                 </Button>
               </form>
@@ -277,15 +284,20 @@ export function StaffPage() {
             <>
               <div className="flex items-center justify-between gap-3">
                 <Kicker />
-                <Button type="button" variant="ghost" size="sm" className="h-auto px-0 text-xs font-semibold text-cobalt-muted underline shadow-none hover:bg-transparent" onClick={() => void onSignOut()}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="compact"
+                  onClick={() => void onSignOut()}
+                >
                   Sign out
                 </Button>
               </div>
               <div>
-                <h1 className="mt-1.5 mb-2.5 text-[length:var(--card-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">
+                <h1 className="mt-1.5 mb-2.5 text-[length:var(--card-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
                   What token is ready?
                 </h1>
-                <p className="mb-6 text-sm leading-[1.55] font-medium text-cobalt-muted">
+                <p className="mb-6 text-sm leading-[var(--leading-copy)] font-medium text-cobalt-muted">
                   Enter the latest number, then press update.
                 </p>
               </div>
@@ -305,10 +317,10 @@ export function StaffPage() {
                       tokenDirty.current = true;
                       setToken(event.target.value);
                     }}
-                    className="h-auto border-2 px-4 py-3 text-left text-[4.23rem] leading-none font-bold tracking-[-5px] tabular-nums max-[700px]:text-[3.4075rem]"
+                    className="h-auto border-2 px-4 py-3 text-left text-[length:var(--type-token)] leading-none font-bold tracking-[length:var(--tracking-tight)] tabular-nums max700:text-[length:var(--type-token-mobile)]"
                   />
                 </div>
-                <Button type="submit" size="lg" className="w-full" disabled={updating}>
+                <Button type="submit" size="wide" className="w-full" disabled={updating}>
                   {updating ? "Updating..." : "Update live board"}
                 </Button>
                 <Message message={updateMessage} />

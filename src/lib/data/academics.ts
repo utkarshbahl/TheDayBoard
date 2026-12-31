@@ -5,13 +5,15 @@
 // (JSON), built-in defaults until/unless it loads — legacy rule.
 // Grade cutoffs: server proxy /api/firebase-data?app=grades
 // (Firebase keys never reach the browser), cached on-device.
+
+import { API_ROUTES } from "@/lib/config/routes";
+import { SITE_SETTING_KEYS, STORAGE_KEYS } from "./central-keys";
 import {
   CURRICULUM_ORDER,
   type Curriculum,
   type CurriculumCourse,
   DEFAULT_CURRICULUM,
 } from "./curriculum-defaults";
-import { SITE_SETTING_KEYS, STORAGE_KEYS } from "./central-keys";
 import { fetchSiteSetting } from "./settings";
 
 export type { Curriculum, CurriculumCourse };
@@ -239,7 +241,7 @@ export function parseGradeCutoffs(raw: unknown): GradeCutoffs {
 }
 
 export async function fetchGradeCutoffs(): Promise<GradeCutoffs> {
-  const response = await fetch("/api/firebase-data?app=grades", {
+  const response = await fetch(`${API_ROUTES.firebaseData}?app=grades`, {
     signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) throw new Error("Live grade summaries are unavailable.");

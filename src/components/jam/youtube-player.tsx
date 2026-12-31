@@ -8,8 +8,8 @@
 // Auto-sync only — drift/state mismatch re-seeks automatically,
 // there is no Sync button. Keeps playing on tab switch as far as
 // the browser allows (visibility re-assert + Media Session); a
-// full route change unmounts the player, so the saved room code
-// auto-rejoins on return (shell mini-player is outside this page).
+// The shell host owns the single iframe, so route changes never
+// unmount or rebuffer it (see jam-player-host).
 import { useEffect, useRef } from "react";
 import { expectedPosition, JAM, JAM_EXTERNAL, type JamRoom, trackTitle } from "@/lib/data/jam";
 
@@ -69,10 +69,8 @@ export interface JamPlayerApi {
 
 interface Props {
   room: JamRoom;
-  /** DOM id for the player mount (handy bar uses its own). */
+  /** DOM id for the player mount. */
   mountId?: string;
-  /** Mini = circular zoomed artwork in the shell handy bar. */
-  variant?: "page" | "mini";
   apiRef: React.MutableRefObject<JamPlayerApi | null>;
   /** Genuine local play/pause intent (settled player contradicting room). */
   onIntent(isPlaying: boolean, positionSeconds: number): void;
@@ -89,7 +87,6 @@ let youtubeApiRequested = false;
 export function YouTubePlayer({
   room,
   mountId = "jamPlayer",
-  variant = "page",
   apiRef,
   onIntent,
   onEnded,
@@ -513,18 +510,6 @@ export function YouTubePlayer({
     apiRef.current?.syncPlayer(videoChanged && room.position_seconds === 0);
   }, [roomSignature, room.position_seconds, room.video_id, room.track_url, apiRef]);
 
-  if (variant === "mini") {
-    // Circular artwork: zoom the 16:9 iframe to cover the circle,
-    // centred, sides cropped (legacy .jam-bar-art rule).
-    return (
-      <div className="relative size-11 shrink-0 overflow-hidden rounded-full bg-cobalt-badge text-cobalt-badge-ink shadow-depth-inner [&_iframe]:pointer-events-none [&_iframe]:absolute [&_iframe]:top-1/2 [&_iframe]:left-1/2 [&_iframe]:h-11 [&_iframe]:w-[calc(44px*16/9)] [&_iframe]:max-w-none [&_iframe]:-translate-x-1/2 [&_iframe]:-translate-y-1/2 [&_iframe]:border-0">
-        <div id={mountId} className="absolute inset-0" />
-      </div>
-    );
-  }
-  return (
-    <div className="aspect-video w-full overflow-hidden rounded-[var(--radius)] border border-border bg-cobalt-inner shadow-depth-inner [&_iframe]:h-full [&_iframe]:w-full">
-      <div id={mountId} className="h-full w-full" />
-    </div>
-  );
+  // Shell host owns sizing/rounding; iframe fills it exactly.
+  return <div id={mountId} className="absolute inset-0 [&_iframe]:h-full [&_iframe]:w-full" />;
 }

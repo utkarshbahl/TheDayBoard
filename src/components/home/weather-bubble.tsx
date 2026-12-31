@@ -5,7 +5,7 @@
 // Open-Meteo, keyless. Nothing renders until the first result — no
 // skeleton, no invented temperature. A failed refresh keeps the
 // last reading + Retry.
-import { useWeather, weatherGlyph } from "@/lib/data";
+import { useWeather, WEATHER, weatherGlyph } from "@/lib/data";
 import { refreshStateText, StateLine } from "./state-line";
 
 export function WeatherBubble() {
@@ -17,10 +17,10 @@ export function WeatherBubble() {
   if (!data) {
     return (
       <div className="inline-flex max-w-full items-center justify-center gap-2 text-center" role="status">
-        <span aria-hidden className="text-[1rem] leading-none text-cobalt-cta">
+        <span aria-hidden className="text-[length:var(--type-body-lg)] leading-none text-cobalt-cta">
           {"\u25cc"}
         </span>
-        <strong className="text-[0.88125rem] font-bold tracking-[-0.4px] text-cobalt-cta">
+        <strong className="text-[length:var(--type-body-sm)] font-bold tracking-[length:var(--tracking-tight)] text-cobalt-cta">
           Unavailable
         </strong>
         <StateLine text={null} onRetry={() => void weather.refetch()} />
@@ -33,16 +33,16 @@ export function WeatherBubble() {
       className="inline-flex max-w-full items-center justify-center gap-2 text-center"
       role="status"
       aria-live="polite"
-      aria-label="Weather on campus, Jamdoli Jaipur"
+      aria-label={`Weather on campus, ${WEATHER.locationLabel}`}
     >
-      <span aria-hidden className="text-[1rem] leading-none text-cobalt-cta">
+      <span aria-hidden className="text-[length:var(--type-body-lg)] leading-none text-cobalt-cta">
         {weatherGlyph(data.code)}
       </span>
       <span className="inline-flex min-w-0 flex-wrap items-baseline justify-center gap-x-2">
-        <strong className="text-[0.88125rem] font-bold tracking-[-0.4px] text-cobalt-cta">
+        <strong className="text-[length:var(--type-body-sm)] font-bold tracking-[length:var(--tracking-tight)] text-cobalt-cta">
           {Math.round(data.temp)}°C
         </strong>
-        <small className="text-[0.73438rem] whitespace-nowrap text-cobalt-muted max-[640px]:whitespace-normal">
+        <small className="text-[length:var(--type-meta)] whitespace-nowrap text-cobalt-muted max640:whitespace-normal">
           {data.label} · feels {Math.round(data.feels)}° · {Math.round(data.humidity)}% ·{" "}
           {Math.round(data.wind)} km/h
         </small>

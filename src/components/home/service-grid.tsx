@@ -10,6 +10,7 @@
 // only pin control, as on the legacy site.
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ROUTES } from "@/lib/config/routes";
 import { HOME_CARDS } from "@/lib/config/site";
 import { STORAGE_KEYS } from "@/lib/data";
 import { applyNavOrder, isSectionVisible, useNavConfig } from "@/lib/data/nav-config";
@@ -22,9 +23,9 @@ interface Shortcut {
 
 // Dashboard-card pins resolve even if the service row is renamed.
 const DASHBOARD_SHORTCUTS: Shortcut[] = [
-  { path: "/laundry", title: "Laundry token", visibilityKey: "laundry" },
-  { path: "/mess-menu", title: "Next meal", visibilityKey: "mess" },
-  { path: "/bus-timings", title: "Next bus", visibilityKey: "bus" },
+  { path: ROUTES.laundry, title: "Laundry token", visibilityKey: "laundry" },
+  { path: ROUTES.mess, title: "Next meal", visibilityKey: "mess" },
+  { path: ROUTES.bus, title: "Next bus", visibilityKey: "bus" },
 ];
 
 function readPinned(): string[] {
@@ -70,26 +71,29 @@ export function ServiceGrid() {
   return (
     <>
       {shortcuts.length > 0 ? (
-        <section aria-label="Your shortcuts" className="glass mb-6 w-full rounded-[var(--radius)] px-5 py-[calc(18px*var(--spacing-scale,1))]">
+        <section
+          aria-label="Your shortcuts"
+          className="glass mb-6 w-full rounded-[var(--radius)] px-5 py-[var(--space-3xl)]"
+        >
           <div className="flex items-center justify-between gap-3">
-            <p className="flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase">
+            <p className="flex items-center gap-2 text-[length:var(--type-meta)] font-extrabold tracking-[length:var(--tracking-label-xl)] text-cobalt-muted uppercase">
               <span aria-hidden className="size-2 shrink-0 rounded-full bg-cobalt-badge" />
               Your shortcuts
             </p>
             <button
               type="button"
               onClick={clearPinned}
-              className="rounded-full border border-border bg-[var(--glass-fill)] glass-blur px-[calc(11px*var(--spacing-scale,1))] py-[calc(5px*var(--spacing-scale,1))] text-[0.64375rem] leading-none font-bold text-cobalt-muted transition-colors hover:border-cobalt-cta hover:text-cobalt-text"
+              className="inline-flex min-h-[var(--control-height)] items-center rounded-full border border-border bg-[var(--glass-fill)] glass-blur px-[var(--space-2xl)] py-[var(--space-sm)] text-[length:var(--type-meta)] leading-none font-bold text-cobalt-muted transition-colors hover:border-cobalt-cta hover:text-cobalt-text"
             >
               Clear all
             </button>
           </div>
-          <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-4">
+          <div className="mt-3 grid grid-cols-[var(--grid-service)] gap-[var(--space-md)]">
             {shortcuts.map((card) => (
               <Link
                 key={card.path}
                 href={card.path}
-                className="block rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur px-[calc(14px*var(--spacing-scale,1))] py-3 text-[0.7625rem] font-extrabold text-cobalt-text shadow-depth-inner transition-colors hover:border-cobalt-cta hover:text-cobalt-cta"
+                className="flex min-h-[var(--control-height)] items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur px-[max(var(--corner-clearance),var(--space-xl))] py-[var(--space-sm)] text-[length:var(--type-small)] font-extrabold text-cobalt-text shadow-depth-inner transition-colors hover:border-cobalt-cta hover:text-cobalt-cta"
               >
                 {card.title}
               </Link>
@@ -100,7 +104,7 @@ export function ServiceGrid() {
 
       <nav
         aria-label="Pages"
-        className="glass service-grid-panel mt-2 grid w-full grid-cols-2 gap-4 rounded-[var(--radius)] px-6 py-2 max-[700px]:grid-cols-1 max-[700px]:px-[var(--mobile-gutter)] max-[700px]:py-1"
+        className="glass service-grid-panel mt-2 grid w-full grid-cols-2 gap-x-[var(--space-7xl)] gap-y-0 rounded-[var(--radius)] px-[max(var(--corner-clearance),var(--space-4xl))] py-2 max700:grid-cols-1 max700:py-1"
       >
         {cards.map((card) => (
           <Link
@@ -108,10 +112,10 @@ export function ServiceGrid() {
             href={card.path}
             className="group flex min-w-0 flex-col justify-center gap-1 border-b border-[var(--hairline)] px-0 py-4"
           >
-            <strong className="text-[1rem] leading-[1.15] font-extrabold tracking-[-0.7px] break-words transition-colors duration-150 group-hover:text-cobalt-cta group-focus-visible:text-cobalt-cta">
+            <strong className="text-[length:var(--type-body-lg)] leading-[var(--leading-snug)] font-extrabold tracking-[length:var(--tracking-tight)] break-words transition-colors duration-[var(--motion-fast)] group-hover:text-cobalt-cta group-focus-visible:text-cobalt-cta">
               {card.title}
             </strong>
-            <small className="text-[0.70625rem] leading-[1.4] break-words text-cobalt-muted">
+            <small className="text-[length:var(--type-meta)] leading-[var(--leading-relaxed)] break-words text-cobalt-muted">
               {card.description}
             </small>
           </Link>

@@ -2,9 +2,7 @@
 // scripts/config.js (labels + items) and scripts/clubs.js (grouped
 // by category, category filter). Static central data — no Admin
 // setting or table backs it in legacy. Interest/share buttons were
-// removed from Clubs and are deliberately not reintroduced; public
-// counts are not shown (sitewide rule), so legacy "N clubs shown"
-// and group counts are omitted.
+// removed from Clubs and are deliberately not reintroduced.
 export const CLUB_CATEGORIES = [
   { id: "tech", label: "Science & technology" },
   { id: "cultural", label: "Cultural" },

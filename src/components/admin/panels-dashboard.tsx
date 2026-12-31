@@ -18,6 +18,7 @@ import {
   fetchTrafficAnalytics,
   PAGE_TITLE_BY_PATH,
 } from "@/lib/data/admin";
+import { formatLocalTime } from "@/lib/data/date-format";
 import {
   ChipRow,
   Collapsible,
@@ -62,7 +63,7 @@ export function OverviewPanel({
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            size="compact"
             disabled={!traffic.data}
             onClick={() => {
               if (!traffic.data) return;
@@ -104,7 +105,7 @@ export function OverviewPanel({
               kicker: "Laundry token",
               value: data.laundryToken === null ? "—" : `#${String(data.laundryToken).padStart(3, "0")}`,
               meta: data.laundryUpdatedAt
-                ? `Updated ${new Date(data.laundryUpdatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+                ? `Updated ${formatLocalTime(new Date(data.laundryUpdatedAt))}`
                 : "Tap to update",
               section: "laundry",
             },
@@ -132,7 +133,7 @@ export function OverviewPanel({
           return (
             <div className="grid gap-5">
               <fieldset
-                className="m-0 grid grid-cols-2 gap-3 border-0 p-0 lg:grid-cols-4"
+                className="m-0 grid grid-cols-2 gap-3 border-0 p-0 wide:grid-cols-4"
                 aria-label="Live site pulse"
               >
                 {cards.map((card) => (
@@ -142,7 +143,7 @@ export function OverviewPanel({
                     onClick={() => onJump(card.section)}
                     className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-4 text-left shadow-depth-inner transition-colors outline-none hover:bg-cobalt-inner-hover focus-visible:outline-2 focus-visible:outline-cobalt-cta"
                   >
-                    <span className="text-[0.6875rem] font-extrabold tracking-[0.12em] text-cobalt-muted uppercase">
+                    <span className="text-[length:var(--type-label)] font-extrabold tracking-[length:var(--tracking-kicker)] text-cobalt-muted uppercase">
                       {card.kicker}
                     </span>
                     <strong
@@ -196,21 +197,13 @@ export function TrafficPanel({ active }: { active: boolean }) {
           <RefreshButton
             fetching={traffic.isFetching}
             onRefresh={() => {
-              void traffic.refetch().then(() =>
-                setUpdatedAt(
-                  new Date().toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                    second: "2-digit",
-                  }),
-                ),
-              );
+              void traffic.refetch().then(() => setUpdatedAt(formatLocalTime(new Date(), true)));
             }}
           />
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            size="compact"
             disabled={!traffic.data}
             onClick={() => {
               if (!traffic.data) return;
@@ -262,10 +255,7 @@ export function TrafficPanel({ active }: { active: boolean }) {
                     const views = data.breakdown[path] ?? 0;
                     const pct = Math.round((views / maxViews) * 100);
                     return (
-                      <div
-                        key={path}
-                        className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] items-center gap-3"
-                      >
+                      <div key={path} className="grid grid-cols-[var(--grid-admin-wide)] items-center gap-3">
                         <span className="truncate text-sm font-bold text-cobalt-text">{name}</span>
                         <div className="h-2.5 overflow-hidden rounded-full bg-cobalt-card shadow-depth-inner">
                           <div className="h-full rounded-full bg-cobalt-cta" style={{ width: `${pct}%` }} />

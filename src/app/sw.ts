@@ -9,6 +9,7 @@ import {
   Serwist,
   StaleWhileRevalidate,
 } from "serwist";
+import { API_PREFIX, API_ROUTES, ROUTES } from "@/lib/config/routes";
 
 /**
  * Service worker (Serwist), ported from legacy sw.js (v1049):
@@ -20,7 +21,8 @@ import {
  * - /api/firebase-data: network-first, short-lived (live-ish data).
  * - every other /api/*: network-only — auth/personal data is never cached.
  * - pages: network-first ONLY for the offline allowlist (home, mess,
- *   bus, offline — legacy precache set); every other navigation is
+ *   bus, academics, laundry, offline — the pages /offline links to,
+ *   all shared campus data); every other navigation is
  *   network-only so login-gated/personal documents are never cached
  *   or served after sign-out. Sign-out purges page/image caches.
  * - static assets/fonts: cache-first with expiry; cross-origin
@@ -38,7 +40,14 @@ const IMAGES_CACHE = `thedayboard-images-${CACHE_VERSION}`;
 const FIREBASE_CACHE = `thedayboard-firebase-${CACHE_VERSION}`;
 const CURRENT_CACHES = new Set([PAGES_CACHE, ASSETS_CACHE, IMAGES_CACHE, FIREBASE_CACHE]);
 
-const OFFLINE_PAGES = new Set(["/", "/mess-menu", "/bus-timings", "/offline"]);
+const OFFLINE_PAGES = new Set([
+  "/",
+  ROUTES.mess,
+  ROUTES.bus,
+  ROUTES.curriculum,
+  ROUTES.laundry,
+  ROUTES.offline,
+]);
 
 // Never cache a redirected response under the requested URL: a
 // signed-out navigation to a gated page redirects to /signin, and
@@ -46,13 +55,13 @@ const OFFLINE_PAGES = new Set(["/", "/mess-menu", "/bus-timings", "/offline"]);
 // offline and after sign-in. Only the real page is cached.
 const noRedirectCachePlugin = {
   cacheWillUpdate: async ({ response }: { response: Response }) =>
-    response.redirected || new URL(response.url).pathname === "/signin" ? null : response,
+    response.redirected || new URL(response.url).pathname === ROUTES.signin ? null : response,
 };
 
 const runtimeCaching: RuntimeCaching[] = [
   {
     // Live-ish shared data: fresh when possible, brief cache fallback.
-    matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname === "/api/firebase-data",
+    matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname === API_ROUTES.firebaseData,
     handler: new NetworkFirst({
       cacheName: FIREBASE_CACHE,
       networkTimeoutSeconds: 3,
@@ -63,7 +72,7 @@ const runtimeCaching: RuntimeCaching[] = [
   },
   {
     // Auth/personal API responses must never touch the cache.
-    matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/api/"),
+    matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith(API_PREFIX),
     handler: new NetworkOnly(),
   },
   {
@@ -127,7 +136,7 @@ const serwist = new Serwist({
   fallbacks: {
     entries: [
       {
-        url: "/offline",
+        url: ROUTES.offline,
         matcher: ({ request }) => request.destination === "document",
       },
     ],

@@ -20,6 +20,7 @@ import {
   fetchAdminUsers,
   setUserRole,
 } from "@/lib/data/admin";
+import { formatEnInDayMonthTime, formatLocalDate } from "@/lib/data/date-format";
 import { cn } from "@/lib/utils";
 import {
   Avatar,
@@ -76,7 +77,7 @@ export function UsersPanel({ currentAdminId }: { currentAdminId: string | null }
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            size="compact"
             disabled={!users.data?.length}
             onClick={() => {
               if (!users.data?.length) return;
@@ -115,7 +116,7 @@ export function UsersPanel({ currentAdminId }: { currentAdminId: string | null }
                 <Button
                   key={tab.id}
                   type="button"
-                  size="sm"
+                  size="compact"
                   variant={filter === tab.id ? "primary" : "secondary"}
                   role="tab"
                   aria-selected={filter === tab.id}
@@ -165,15 +166,15 @@ export function UsersPanel({ currentAdminId }: { currentAdminId: string | null }
                         </small>
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-1.5">
-                        <time className="hidden text-xs text-cobalt-muted sm:block">
-                          {user.created_at ? new Date(user.created_at).toLocaleDateString() : ""}
+                        <time className="hidden text-xs text-cobalt-muted compact:block">
+                          {user.created_at ? formatLocalDate(new Date(user.created_at)) : ""}
                         </time>
                         {/* Compact row action: small pill, right side. */}
                         <Button
                           type="button"
                           variant="secondary"
-                          size="sm"
-                          className="h-8 px-3.5 text-xs"
+                          size="compact"
+                          className="h-10 px-3.5 text-xs"
                           onClick={() => setEditing(user)}
                         >
                           Manage
@@ -226,7 +227,7 @@ export function RolesPanel() {
       blurb="Promote or demote registered accounts. Changes apply on their next sign-in or token refresh."
     >
       <form
-        className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]"
+        className="grid gap-3 compact:grid-cols-[var(--grid-admin-main)]"
         onSubmit={(event) => {
           event.preventDefault();
           void apply();
@@ -250,7 +251,12 @@ export function RolesPanel() {
           <option value="laundry_staff">Laundry Staff</option>
           <option value="user">Standard User</option>
         </select>
-        <Button type="submit" disabled={saving} aria-busy={saving || undefined} className="w-full sm:w-auto">
+        <Button
+          type="submit"
+          disabled={saving}
+          aria-busy={saving || undefined}
+          className="w-full compact:w-auto"
+        >
           Apply role
         </Button>
       </form>
@@ -353,7 +359,7 @@ export function AccessLogsPanel() {
           <Button
             type="button"
             variant="secondary"
-            size="sm"
+            size="compact"
             disabled={exporting}
             aria-busy={exporting || undefined}
             onClick={() => void exportAll()}
@@ -370,7 +376,7 @@ export function AccessLogsPanel() {
           placeholder="Search all logs by name, @username, Gmail, or page path (e.g. /laundry)"
           label="Search all access logs"
         />
-        <p className="min-h-[20px] text-sm text-cobalt-muted" aria-live="polite">
+        <p className="min-h-[var(--dimension-icon-lg)] text-sm text-cobalt-muted" aria-live="polite">
           {total
             ? `Showing ${(rows?.length ?? 0).toLocaleString("en-IN")} of ${total.toLocaleString("en-IN")} access logs${query ? " matching your search" : ""}.`
             : ""}
@@ -402,14 +408,7 @@ export function AccessLogsPanel() {
                 <div className="flex shrink-0 flex-col items-end gap-1.5">
                   <Badge variant="secondary">{entry.page_path}</Badge>
                   <time className="text-xs text-cobalt-muted">
-                    {entry.created_at
-                      ? new Date(entry.created_at).toLocaleString("en-IN", {
-                          day: "numeric",
-                          month: "short",
-                          hour: "numeric",
-                          minute: "2-digit",
-                        })
-                      : ""}
+                    {entry.created_at ? formatEnInDayMonthTime(new Date(entry.created_at)) : ""}
                   </time>
                 </div>
               </div>
@@ -423,7 +422,7 @@ export function AccessLogsPanel() {
               variant="secondary"
               disabled={loading}
               aria-busy={loading || undefined}
-              className={cn("w-full sm:w-auto")}
+              className={cn("w-full compact:w-auto")}
               onClick={() => void load(true, query)}
             >
               {loading ? "Loading..." : "Load more"}

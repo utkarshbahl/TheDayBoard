@@ -15,6 +15,7 @@ import {
   Users,
   UtensilsCrossed,
 } from "lucide-react";
+import { ROUTES } from "@/lib/config/routes";
 
 /**
  * Central site identity + section registry.
@@ -36,7 +37,8 @@ export const SITE = {
   logoLight: "/assets/thedayboard-logo-light.svg",
   logo: "/assets/thedayboard-logo-square.svg",
   manifest: "/manifest.webmanifest",
-  footerLinks: [{ label: "Admin", href: "/admin" }],
+  gradeTrackerUrl: "https://grade-tracker-xi.vercel.app/view",
+  footerLinks: [{ label: "Admin", href: ROUTES.admin }],
   socials: [
     {
       label: "Connect with Utkarsh Bahl on LinkedIn",
@@ -46,6 +48,13 @@ export const SITE = {
         "M6.5 8.2H3.3V20h3.2V8.2ZM4.9 3A1.9 1.9 0 1 0 5 6.8 1.9 1.9 0 0 0 4.9 3ZM20.7 20v-6.4c0-3.4-1.8-5-4.3-5-2 0-2.9 1.1-3.4 1.9V8.2H9.8V20H13v-5.8c0-1.5.3-3 2.1-3 1.8 0 1.8 1.7 1.8 3.1V20h3.8Z",
     },
   ],
+} as const;
+
+/** Central UI numeric constants (chart ticks, Games stagger). */
+export const UI_CONSTANTS = {
+  chartTickFontSize: 12,
+  chartTickFontWeight: 700,
+  gamesStaggerMs: 55,
 } as const;
 
 export interface Section {
@@ -84,7 +93,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: "signin",
-    path: "/signin",
+    path: ROUTES.signin,
     title: "Sign in",
     label: "Sign in",
     about: "",
@@ -93,7 +102,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: "admin",
-    path: "/admin",
+    path: ROUTES.admin,
     title: "Admin console",
     label: "Admin",
     about: "",
@@ -102,7 +111,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: "staff",
-    path: "/staff",
+    path: ROUTES.staff,
     title: "Laundry staff",
     label: "Staff Desk",
     about: "",
@@ -111,7 +120,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: "laundry",
-    path: "/laundry",
+    path: ROUTES.laundry,
     title: "Laundry status",
     label: "Laundry",
     about:
@@ -126,7 +135,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: "mess",
-    path: "/mess-menu",
+    path: ROUTES.mess,
     title: "Mess menu",
     label: "Mess",
     about:
@@ -141,7 +150,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: "bus",
-    path: "/bus-timings",
+    path: ROUTES.bus,
     title: "Bus timings",
     label: "Bus",
     about: "Bus timetable for every route, with the next departures first.",
@@ -155,7 +164,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: "curriculum",
-    path: "/curriculum",
+    path: ROUTES.curriculum,
     title: "Academics",
     label: "Academics",
     about: "Course curriculum, credits and CGPA tools for your branch and semester.",
@@ -169,7 +178,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: "dates",
-    path: "/dates",
+    path: ROUTES.dates,
     title: "Academic Dates",
     label: "Dates",
     about:
@@ -184,7 +193,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: "placements",
-    path: "/placements",
+    path: ROUTES.placements,
     title: "Placements",
     label: "Placements",
     about: "Live placement updates — companies, packages and who got placed.",
@@ -198,7 +207,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: "clubs",
-    path: "/clubs",
+    path: ROUTES.clubs,
     title: "Campus clubs",
     label: "Clubs",
     about: "Every campus club and society, what they do and how to join.",
@@ -212,7 +221,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: "lost-found",
-    path: "/lost-found",
+    path: ROUTES.lostFound,
     title: "Lost & Found",
     label: "Lost & Found",
     about:
@@ -227,7 +236,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: "coding-leaderboard",
-    path: "/coding-leaderboard",
+    path: ROUTES.coding,
     title: "Coding leaderboard",
     label: "Coding",
     about:
@@ -245,7 +254,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: "games",
-    path: "/games",
+    path: ROUTES.games,
     title: "Games Corner",
     label: "Games",
     about:
@@ -260,7 +269,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: "listen",
-    path: "/listen",
+    path: ROUTES.listen,
     title: "Jam",
     label: "Jam",
     about:
@@ -275,7 +284,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: "profile",
-    path: "/profile",
+    path: ROUTES.profile,
     title: "User profiles",
     label: "Profile",
     about: "Your name, @username, photo, batch and branch — one profile for the whole site.",

@@ -12,6 +12,7 @@
 // - Removed features stay removed: no Messages, notices/announcements,
 //   Android download or app settings anywhere in these registries.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { API_ROUTES } from "@/lib/config/routes";
 import { PAGE_TITLE_BY_PATH, SECTIONS, VISIBILITY_SECTIONS } from "@/lib/config/site";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { BRANCHES } from "@/lib/supabase/profile";
@@ -1201,7 +1202,7 @@ export async function sendPushEvent(payload: AdminRecord): Promise<AdminRecord |
   const token = data.session?.access_token;
   if (!token) return null;
   try {
-    const response = await fetch("/api/push", {
+    const response = await fetch(API_ROUTES.push, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify(payload),

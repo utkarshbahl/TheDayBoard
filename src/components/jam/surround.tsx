@@ -583,7 +583,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                     )}
                     <span className="min-w-0 flex-1">
                       <strong className="block truncate text-sm">{result.title}</strong>
-                      <small className="block truncate text-[0.8125rem] font-medium text-cobalt-muted">
+                      <small className="block truncate text-[length:var(--type-small)] font-medium text-cobalt-muted">
                         {result.subtitle}
                         {result.durationSeconds ? ` · ${fmtTime(result.durationSeconds)}` : ""}
                       </small>
@@ -672,7 +672,9 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                         </Button>
                       )}
                     </div>
-                    <p className="text-[0.8125rem] font-medium text-cobalt-muted">{MS.permissionNote}</p>
+                    <p className="text-[length:var(--type-small)] font-medium text-cobalt-muted">
+                      {MS.permissionNote}
+                    </p>
                     {devices.length ? (
                       <ul className="flex flex-col gap-2">
                         {devices.map((device) => {
@@ -683,7 +685,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                           return (
                             <li
                               key={device.deviceId}
-                              className="flex flex-col gap-2 rounded-[var(--radius)] border border-border bg-card px-3 py-2"
+                              className="flex flex-col gap-2 rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur px-3 py-2"
                             >
                               <div className="flex items-center gap-3">
                                 <label className="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
@@ -704,13 +706,13 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                                 </label>
                                 <Button
                                   variant="secondary"
-                                  size="sm"
+                                  size="compact"
                                   onClick={() => void testDevice(device.deviceId)}
                                 >
                                   Test
                                 </Button>
                               </div>
-                              <label className="flex items-center gap-2 text-[0.8125rem] font-medium text-cobalt-muted">
+                              <label className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
                                 <span className="w-12 shrink-0">Volume</span>
                                 <input
                                   type="range"
@@ -730,7 +732,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                                   }}
                                 />
                               </label>
-                              <label className="flex items-center gap-2 text-[0.8125rem] font-medium text-cobalt-muted">
+                              <label className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
                                 <span className="w-12 shrink-0">Delay</span>
                                 <input
                                   type="range"
@@ -759,7 +761,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                       <p className="text-sm font-medium text-cobalt-muted">{MS.noSpeakers}</p>
                     )}
                     <div className="flex flex-wrap items-center gap-2">
-                      <label className="inline-flex h-11 cursor-pointer items-center rounded-full border border-border bg-card px-6 text-sm font-bold shadow-depth-control hover:bg-cobalt-inner-hover">
+                      <label className="inline-flex h-11 cursor-pointer items-center rounded-full border border-border bg-[var(--glass-fill)] glass-blur px-6 text-sm font-bold shadow-depth-control hover:bg-cobalt-inner-hover">
                         Play an audio file
                         <input
                           type="file"
@@ -807,7 +809,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                         <Button
                           key={p.id}
                           variant={preset === p.id ? "primary" : "secondary"}
-                          size="sm"
+                          size="compact"
                           aria-pressed={preset === p.id}
                           onClick={() => {
                             const gains = [...p.gains];
@@ -821,11 +823,11 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                         </Button>
                       ))}
                     </div>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
+                    <div className="grid grid-cols-1 gap-2 compact:grid-cols-5">
                       {MS.eqBands.map((band, i) => (
                         <label
                           key={band.label}
-                          className="flex items-center gap-2 text-[0.8125rem] font-medium text-cobalt-muted sm:flex-col sm:items-stretch"
+                          className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted compact:flex-col compact:items-stretch"
                         >
                           <span>{band.label}</span>
                           <input
@@ -849,7 +851,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                         </label>
                       ))}
                     </div>
-                    <label className="flex items-center gap-2 text-[0.8125rem] font-medium text-cobalt-muted">
+                    <label className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
                       <span className="shrink-0">Master volume</span>
                       <input
                         type="range"

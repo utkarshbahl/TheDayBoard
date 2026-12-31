@@ -56,6 +56,7 @@ export const STORAGE_KEYS = {
   campusSessionId: "lnmiit-campus-session-id",
   profileCache: "dayboard-user-profile-v1",
   pendingBatchBranch: "dayboard-pending-batch-branch-v1",
+  authNextCookie: "thedayboard-auth-next",
 } as const;
 
 /** Caches Admin System Health can clear (legacy list, centralised). */

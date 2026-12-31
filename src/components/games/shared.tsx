@@ -101,13 +101,15 @@ export function GameHead({ game, blurb, children }: { game: GameId; blurb: strin
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0 max-w-2xl">
-        <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+        <h2 className="text-2xl font-extrabold tracking-tight compact:text-3xl">
           <span aria-hidden="true" className="mr-2">
             {GAME_META[game].icon}
           </span>
           {GAME_META[game].name}
         </h2>
-        <p className="mt-1 text-[0.9375rem] leading-relaxed font-medium text-cobalt-muted">{blurb}</p>
+        <p className="mt-1 text-[length:var(--type-body)] leading-relaxed font-medium text-cobalt-muted">
+          {blurb}
+        </p>
       </div>
       {children ? <div className="flex flex-wrap items-center gap-2">{children}</div> : null}
     </div>
@@ -117,16 +119,16 @@ export function GameHead({ game, blurb, children }: { game: GameId; blurb: strin
 /** Bigger stats: large tabular values, 2-up on phones, 4-up wider. */
 export function GameStats({ stats }: { stats: { value: string; label: string }[] }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-live="polite">
+    <div className="grid grid-cols-2 gap-3 compact:grid-cols-4" aria-live="polite">
       {stats.map((stat) => (
         <div
           key={stat.label}
           className="min-w-0 rounded-[var(--radius)] border border-border bg-cobalt-inner px-3 py-4 text-center shadow-depth-inner"
         >
-          <span className="block text-3xl font-extrabold tracking-tight break-words text-cobalt-cta tabular-nums sm:text-4xl">
+          <span className="block text-3xl font-extrabold tracking-tight break-words text-cobalt-cta tabular-nums compact:text-4xl">
             {stat.value}
           </span>
-          <small className="mt-1 block text-xs font-extrabold tracking-[0.06em] text-cobalt-muted uppercase">
+          <small className="mt-1 block text-xs font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted uppercase">
             {stat.label}
           </small>
         </div>
@@ -137,7 +139,7 @@ export function GameStats({ stats }: { stats: { value: string; label: string }[]
 
 export function GameStatus({ children }: { children: ReactNode }) {
   return (
-    <p className="text-[0.9375rem] font-medium text-cobalt-muted" role="status">
+    <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted" role="status">
       {children}
     </p>
   );
@@ -160,7 +162,7 @@ export function DPad({ label, onDirection }: { label: string; onDirection: (dir:
   );
   return (
     <fieldset
-      className="mx-auto grid w-full max-w-[240px] min-w-0 grid-cols-3 gap-2 border-0 p-0"
+      className="mx-auto grid w-full max-w-[var(--dimension-panel-md)] min-w-0 grid-cols-3 gap-2 border-0 p-0"
       aria-label={label}
     >
       <span />
@@ -185,7 +187,13 @@ export interface OverlayState {
   burst: boolean;
 }
 
-const BURST_COLORS = ["var(--cobalt-cta)", "var(--cobalt-badge)", "var(--cobalt-success)", "var(--cobalt-error)", "var(--cobalt-alert)"] as const;
+const BURST_COLORS = [
+  "var(--cobalt-cta)",
+  "var(--cobalt-badge)",
+  "var(--cobalt-success)",
+  "var(--cobalt-error)",
+  "var(--cobalt-alert)",
+] as const;
 
 const BURST_PIECES = Array.from({ length: GAMES_CONFIG.overlayBurstPieces }, (_, i) => `burst-${i}`);
 
@@ -215,7 +223,7 @@ export function GameOverlay({
       onKeyDown={(event) => {
         if (event.key === "Escape") event.preventDefault();
       }}
-      className="fixed inset-0 z-40 m-0 grid h-full max-h-none w-full max-w-none place-items-center overflow-hidden border-0 bg-transparent p-4 text-cobalt-text"
+      className="fixed inset-0 z-[var(--z-nav)] m-0 grid h-full max-h-none w-full max-w-none place-items-center overflow-hidden border-0 bg-transparent p-4 text-cobalt-text"
       style={{
         background: "var(--scrim)",
         backdropFilter: "var(--glass-blur)",
@@ -244,30 +252,37 @@ export function GameOverlay({
           })}
         </div>
       ) : null}
-      <motion.div initial={reduced ? false : { opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: reduced ? 0 : 0.28 }} className="games-pop relative max-h-full w-full max-w-md overflow-y-auto rounded-[var(--radius)] border border-border bg-cobalt-card p-6 text-center shadow-depth-overlay sm:p-8">
+      <motion.div
+        initial={reduced ? false : { opacity: 0, scale: 0.94 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: reduced ? 0 : 0.28 }}
+        className="games-pop relative max-h-full w-full max-w-md overflow-y-auto rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur p-6 text-center shadow-depth-overlay compact:p-8"
+      >
         <span aria-hidden="true" className="block text-6xl leading-none">
           {overlay.icon}
         </span>
-        <h3 className="mt-3 text-2xl font-extrabold tracking-tight break-words sm:text-3xl">
+        <h3 className="mt-3 text-2xl font-extrabold tracking-tight break-words compact:text-3xl">
           {overlay.title}
         </h3>
         <p className="mt-1 font-bold break-words text-cobalt-muted">{overlay.name}</p>
         {overlay.score ? (
-          <p className="mt-3 text-4xl font-extrabold tracking-tight break-words text-cobalt-cta tabular-nums sm:text-5xl">
+          <p className="mt-3 text-4xl font-extrabold tracking-tight break-words text-cobalt-cta tabular-nums compact:text-5xl">
             {overlay.score}
           </p>
         ) : null}
-        <p className="mt-3 text-[0.9375rem] leading-relaxed font-medium text-cobalt-muted">{overlay.detail}</p>
+        <p className="mt-3 text-[length:var(--type-body)] leading-relaxed font-medium text-cobalt-muted">
+          {overlay.detail}
+        </p>
         <div className="mt-6 flex flex-col gap-2">
-          <Button ref={mainRef} type="button" size="lg" className="w-full text-base" onClick={onAction}>
+          <Button ref={mainRef} type="button" size="wide" className="w-full text-base" onClick={onAction}>
             {overlay.actionLabel}
           </Button>
           {overlay.altLabel ? (
-            <Button type="button" variant="secondary" size="lg" className="w-full" onClick={onAlt}>
+            <Button type="button" variant="secondary" size="wide" className="w-full" onClick={onAlt}>
               {overlay.altLabel}
             </Button>
           ) : null}
-          <Button type="button" variant="ghost" size="lg" className="w-full" onClick={onHome}>
+          <Button type="button" variant="ghost" size="wide" className="w-full" onClick={onHome}>
             All games
           </Button>
         </div>
@@ -277,6 +292,6 @@ export function GameOverlay({
 }
 
 export const stageClassName =
-  "rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur shadow-depth-inner glass-blur";
+  "rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur shadow-depth-inner";
 
 export { cn };

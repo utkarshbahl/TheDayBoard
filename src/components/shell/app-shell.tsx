@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { JamHandyBar } from "@/components/shell/jam-handy-bar";
+import { JamPlayerHost } from "@/components/shell/jam-player-host";
 import { QuickNav } from "@/components/shell/quick-nav";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { TopBar } from "@/components/shell/top-bar";
@@ -100,6 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <SiteFooter />
       <QuickNav />
       <JamHandyBar />
+      <JamPlayerHost />
     </div>
   );
 }

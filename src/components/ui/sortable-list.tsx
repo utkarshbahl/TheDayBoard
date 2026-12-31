@@ -4,17 +4,17 @@
 // sitewide. Callers keep their exact row markup via render prop and
 // spread handleProps on their existing drag handle.
 import {
+  closestCenter,
   DndContext,
   type DragEndEvent,
   KeyboardSensor,
   PointerSensor,
-  closestCenter,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
 import {
-  SortableContext,
   arrayMove,
+  SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
@@ -28,13 +28,7 @@ export interface SortableRowProps {
   isDragging: boolean;
 }
 
-function SortableItem({
-  id,
-  children,
-}: {
-  id: string;
-  children: (props: SortableRowProps) => ReactNode;
-}) {
+function SortableItem({ id, children }: { id: string; children: (props: SortableRowProps) => ReactNode }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   return (
     <>

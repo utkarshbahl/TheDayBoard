@@ -15,7 +15,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-[var(--glass-fill)] glass-blur p-1 shadow-depth-inner glass-blur [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+      "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-[var(--glass-fill)] glass-blur p-1 shadow-depth-inner [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
       className,
     )}
     {...props}
@@ -30,7 +30,7 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold whitespace-nowrap text-cobalt-muted transition-colors duration-150 outline-none hover:text-cobalt-text disabled:pointer-events-none disabled:opacity-55 data-[state=active]:border-transparent data-[state=active]:bg-[var(--pill-active-bg)] data-[state=active]:text-[var(--pill-active-ink)] [&_svg]:size-4 [&_svg]:shrink-0",
+      "inline-flex h-[var(--filter-pill-height)] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold whitespace-nowrap text-cobalt-muted transition-colors duration-[var(--motion-fast)] outline-none hover:text-cobalt-text disabled:pointer-events-none disabled:opacity-55 data-[state=active]:border-transparent data-[state=active]:bg-[var(--pill-active-bg)] data-[state=active]:text-[var(--pill-active-ink)] [&_svg]:size-4 [&_svg]:shrink-0",
       className,
     )}
     {...props}

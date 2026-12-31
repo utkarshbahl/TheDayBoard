@@ -130,14 +130,16 @@ export function AvatarEditor({ file, onClose, onApply, onError }: AvatarEditorPr
 
   return (
     <Dialog open={file !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="glass max-w-[420px]">
+      <DialogContent className="glass max-w-[var(--dimension-modal-sm)]">
         <DialogHeader>
-          <p className="text-[0.6875rem] font-extrabold tracking-[1.4px] text-cobalt-muted">FRAME PHOTO</p>
+          <p className="text-[length:var(--type-label)] font-extrabold tracking-[length:var(--tracking-label-lg)] text-cobalt-muted">
+            FRAME PHOTO
+          </p>
           <DialogTitle>Adjust your profile photo</DialogTitle>
           <DialogDescription>Drag the image to reposition, then adjust zoom.</DialogDescription>
         </DialogHeader>
 
-        <div className="relative mx-auto size-[240px] max-w-full overflow-hidden rounded-[var(--radius-inner)] border border-border bg-cobalt-inner shadow-depth-inner">
+        <div className="relative mx-auto size-[var(--dimension-panel-md)] max-w-full overflow-hidden rounded-[var(--radius-inner)] border border-border bg-cobalt-inner shadow-depth-inner">
           <canvas
             ref={canvasRef}
             width={STAGE}

@@ -21,7 +21,7 @@ const DialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
-    className={cn("popup-scrim fixed inset-0 z-[100]", className)}
+    className={cn("popup-scrim fixed inset-0 z-[var(--z-top)]", className)}
     {...props}
   />
 ));
@@ -36,7 +36,7 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed top-1/2 left-1/2 z-[100] grid max-h-[min(88dvh,100%)] w-[calc(100%-32px)] max-w-[480px] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] p-6 text-card-foreground shadow-depth-overlay outline-none",
+        "fixed top-1/2 left-1/2 z-[var(--z-top)] grid max-h-[var(--dialog-max-height)] w-[calc(100%-var(--space-7xl))] max-w-[var(--dimension-modal)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] p-6 text-card-foreground shadow-depth-overlay outline-none",
         className,
       )}
       {...props}
@@ -45,7 +45,7 @@ const DialogContent = React.forwardRef<
       {!hideClose && (
         <DialogPrimitive.Close
           aria-label="Close"
-          className="absolute top-4 right-4 grid size-9 place-items-center rounded-full text-cobalt-muted transition-colors outline-none hover:bg-cobalt-inner-hover hover:text-cobalt-text focus-visible:outline-2 focus-visible:outline-cobalt-cta disabled:pointer-events-none"
+          className="absolute top-4 right-4 grid size-11 place-items-center rounded-full text-cobalt-muted transition-colors outline-none hover:bg-cobalt-inner-hover hover:text-cobalt-text focus-visible:outline-2 focus-visible:outline-cobalt-cta disabled:pointer-events-none"
         >
           <X className="size-4" />
         </DialogPrimitive.Close>
@@ -61,7 +61,10 @@ function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
 
 function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)} {...props} />
+    <div
+      className={cn("flex flex-col-reverse gap-2 compact:flex-row compact:justify-end", className)}
+      {...props}
+    />
   );
 }
 

@@ -2,6 +2,19 @@
 
 /* Dark mode is html[data-theme="dusk"] (legacy convention), not .dark. */
 @custom-variant dark (&:where(html[data-theme="dusk"], html[data-theme="dusk"] *));
+/* Central breakpoints (legacy): use max700:/max900:/min901: etc,
+   never arbitrary breakpoint literals in components. */
+@custom-variant max700 (@media (max-width: 700px));
+@custom-variant max900 (@media (max-width: 900px));
+@custom-variant min901 (@media (min-width: 901px));
+@custom-variant min701 (@media (min-width: 701px));
+@custom-variant max600 (@media (max-width: 600px));
+@custom-variant max560 (@media (max-width: 560px));
+@custom-variant max640 (@media (max-width: 640px));
+@custom-variant max1200 (@media (max-width: 1200px));
+@custom-variant max380 (@media (max-width: 380px));
+@custom-variant min361 (@media (min-width: 361px));
+@custom-variant min1001 (@media (min-width: 1001px));
 
 /* ============================================================
    Cobalt Ink tokens (v1025 palette, v1049 clean depth).
@@ -10,6 +23,7 @@
    ============================================================ */
 :root {
   color-scheme: light;
+  --text-scale: 0.94;
 
   --cobalt-bg: #fbf8fc;
   --cobalt-card: #f6f2f7;
@@ -27,6 +41,12 @@
   --cobalt-error: #ba1a1a;
   --cobalt-error-fill: #ffdad6;
   --cobalt-success: #147a42;
+  /* Legacy brand colours (glass sky tint / prism bands). */
+  --brand-ink: #111316;
+  --brand-sky: #bfe6f7;
+  --brand-paper: #f5f8fa;
+  --dimension-hairline: 1px;
+  --dimension-hairline-lg: 1.5px;
 
   /* Hairline borders at 62% alpha, everywhere. */
   --hairline: color-mix(in srgb, var(--cobalt-hairline) 62%, transparent);
@@ -41,14 +61,20 @@
   --qr-bg: #ffffff;
   --qr-fg: #111111;
 
-  /* Glass exact live final cascade: balanced = solid cobalt-card
-     (cards/nav/rail/dock/popups, both themes). Clear/solid below
-     make panels frosted translucent (bg gradient + blur token);
-     nav/rail/dock then use the frostier legacy --nav-glass fill
-     (84/78 light, 88/84 dusk), never the clear panel fill — that
-     alias was the transparency bug (greeting sharp through nav). */
+  /* Glass exact live final cascade: balanced panels = solid
+     cobalt-card; nav/rail/dock always use the frostier legacy
+     --nav-glass fill (84/78 light, 88/84 dusk) + blur token.
+     Clear/solid below make panels frosted translucent. Never alias
+     nav to the clear panel fill — that was the transparency bug
+     (greeting sharp through nav). */
   --glass-fill: var(--cobalt-card);
-  --nav-glass-fill: var(--cobalt-card);
+  --nav-frosted-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cobalt-card) 84%, transparent),
+    color-mix(in srgb, var(--cobalt-card) 78%, transparent)
+  );
+  --nav-glass-fill: var(--nav-frosted-fill);
+  --rail-glass-fill: var(--nav-frosted-fill);
   --glass-blur: blur(16px) saturate(1.25);
   --nav-glass-blur: var(--glass-blur);
 
@@ -77,12 +103,67 @@
   --container: 1160px;
   --radius: 28px;
   --radius-inner: max(0px, calc(var(--radius) - 8px));
+  /* Central leading scale — components reference these, never
+     leading-[1.x] literals. */
+  --leading-display: 1.03;
+  --leading-display-sm: 1.05;
+  --leading-tight: 1.1;
+  --leading-snug: 1.15;
+  --leading-compact: 1.2;
+  --leading-relaxed-sm: 1.35;
+  --leading-relaxed: 1.4;
+  --leading-body: 1.45;
+  --leading-body-lg: 1.5;
+  --leading-copy: 1.55;
+  --leading-copy-lg: 1.6;
+  --leading-loose: 1.65;
+  /* Central motion durations (transitions only; animations off
+     except Games/nav underline/fade-blur/hold-fill). */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-game: 170ms;
+  --motion-progress: 320ms;
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-logo: 22%;
+  /* Central stacking scale — never z-[N] literals. */
+  --z-raised: 5;
+  --z-raised-lg: 10;
+  --z-sticky: 20;
+  --z-nav: 40;
+  --z-nav-menu: 41;
+  --z-overlay: 50;
+  --z-popup: 60;
+  --z-top: 100;
+  /* Sign-in Google button exact legacy slim height. */
+  --google-button-height: 52px;
+  /* Central layout grid templates — never grid-cols-[...] literals. */
+  --grid-signin: minmax(0, 1fr) minmax(0, 540px);
+  --grid-next-meal: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  --grid-service: repeat(auto-fit, minmax(170px, 1fr));
+  --grid-bar: auto minmax(0, 1fr) auto;
+  --grid-profile: minmax(290px, 370px) minmax(0, 1fr);
+  --grid-placement-record: minmax(180px, 1.2fr) minmax(150px, 1fr) repeat(2, minmax(85px, 0.55fr)) auto;
+  --grid-lost-listings: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  --grid-placement-row: 1.6fr 1fr 1fr auto;
+  --grid-admin-wide: minmax(0, 1fr) minmax(0, 2fr) auto;
+  --grid-admin-main: minmax(0, 2fr) minmax(0, 1fr) auto;
+  --grid-admin-quad: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) auto;
+  --grid-coding-row: 3.5rem minmax(0, 1fr) 8rem minmax(0, 1fr) 7rem;
+  --grid-coding-compare: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  --measure-copy: 60ch;
+  --measure-profile: 52ch;
+  --scale-press: 0.98;
+  --scale-pop: 1.04;
   --topbar-height: 72px;
   --pill-height: 42px;
   /* Nav links spread across the bar like live: legacy gap
      clamp(18px,2vw,30px) scaled, container flex-1 space-between
      so no clustered-left / big Games-to-profile gap. */
-  --nav-link-gap: calc(2px * var(--spacing-scale, 1));
+  --nav-link-gap: clamp(
+    calc(14px * var(--spacing-scale, 1)),
+    1.6vw,
+    calc(24px * var(--spacing-scale, 1))
+  ); /* reduced a bit per Utkarsh screenshot */
   --nav-link-pad-x: calc(14px * var(--spacing-scale, 1));
   --nav-link-pad-y: calc(7px * var(--spacing-scale, 1));
   /* Switch exact legacy toggle-check: 56x32 track, 20px knob. */
@@ -90,11 +171,10 @@
   --switch-height: 32px;
   --switch-knob: 20px;
   --switch-knob-inset: 5px;
-  /* Calendar exact legacy: gap 4, circles capped + centred so they
-     never balloon with wide containers, weekend dim grey. */
+  /* Calendar exact legacy: gap 4, each day fills its whole cell as a
+     true circle (v828), weekend dim grey at 24% with ink text (v1038). */
   --date-grid-gap: 4px;
-  --date-day-size: 42px;
-  --date-weekend-fill: color-mix(in srgb, var(--cobalt-muted) 17%, transparent);
+  --date-weekend-fill: color-mix(in srgb, var(--cobalt-muted) 24%, transparent);
   --logo-box: 52px;
   /* <=700px bar (legacy --mobile-nav-height); 701-900px stays 72px. */
   --topbar-height-mobile: clamp(52px, 14vw, 58px);
@@ -129,8 +209,9 @@
   --rail-icon: 20px;
   --rail-gap: 5px;
   --rail-pad: 8px;
-  --dock-width: min(320px, calc(100vw - (2 * var(--mobile-gutter))));
-  --dock-height: clamp(56px, 15vw, 62px);
+  /* 701-900px legacy dock: 320x68; <=700px fluid below. */
+  --dock-width: 320px;
+  --dock-height: 68px;
   --dock-offset: 10px;
   --control-height: 44px;
   --button-pad-y: calc(10px * var(--spacing-scale, 1));
@@ -140,7 +221,130 @@
   --row-pad-x: calc(12px * var(--spacing-scale, 1));
   --row-min-height: calc(56px * var(--spacing-scale, 1));
   --keyboard-inset: 0px;
-
+  /* Semantic type/space/tracking scale (collapsed from exact-value
+     tokens): one scale sitewide, snapped up where text/buttons read
+     thin/congested. Change here, updates everywhere. */
+  --type-label: 0.6875rem;
+  --type-meta: 0.75rem;
+  --type-body-sm: 0.875rem;
+  --type-body-lg: 1rem;
+  --type-card: 1.0625rem;
+  --type-subtitle: 1.125rem;
+  --type-token-mobile: 3.4075rem;
+  --type-token: 4.23rem;
+  --type-laundry-intro: clamp(1.0575rem, 1.88vw, 1.41rem); /* legacy fluid 18-24 x .94 */
+  --type-next-bus: clamp(1.2925rem, 3.384vw, 1.88rem); /* legacy fluid 22-32 x .94 */
+  --type-clubs-heading: clamp(1.375rem, 3vw, 1.875rem);
+  --type-meal-title: clamp(21.5px, 2.5vw, 29.7px);
+  --type-hero-mobile: clamp(26.32px, 8.272vw, 33.84px);
+  --type-hero: clamp(28.2px, 4.7vw, 41.4px);
+  --type-token-fluid-mobile: clamp(4.23125rem, 21.5vw, 6.5875rem);
+  --type-token-fluid: clamp(5.875rem, 16vw, 9.10625rem);
+  --space-3xs: calc(2px * var(--spacing-scale, 1));
+  --space-2xs: calc(4px * var(--spacing-scale, 1));
+  --space-xs: calc(6px * var(--spacing-scale, 1));
+  --space-sm: calc(8px * var(--spacing-scale, 1));
+  --space-md: calc(10px * var(--spacing-scale, 1));
+  --space-lg: calc(12px * var(--spacing-scale, 1));
+  --space-xl: calc(14px * var(--spacing-scale, 1));
+  --space-2xl: calc(16px * var(--spacing-scale, 1));
+  --space-3xl: calc(18px * var(--spacing-scale, 1));
+  --space-4xl: calc(20px * var(--spacing-scale, 1));
+  --space-5xl: calc(24px * var(--spacing-scale, 1));
+  --space-6xl: calc(28px * var(--spacing-scale, 1));
+  --space-7xl: calc(32px * var(--spacing-scale, 1));
+  --space-8xl: calc(36px * var(--spacing-scale, 1));
+  --space-9xl: calc(40px * var(--spacing-scale, 1));
+  --space-10xl: calc(48px * var(--spacing-scale, 1));
+  --space-11xl: calc(56px * var(--spacing-scale, 1));
+  --space-12xl: calc(60px * var(--spacing-scale, 1));
+  --space-13xl: calc(72px * var(--spacing-scale, 1));
+  --space-14xl: calc(84px * var(--spacing-scale, 1));
+  --space-15xl: calc(88px * var(--spacing-scale, 1));
+  /* Exact legacy insets that sit between scale steps. */
+  --space-control-y: calc(5px * var(--spacing-scale, 1));
+  --space-card-inset: calc(22px * var(--spacing-scale, 1));
+  --space-section-gap-sm: calc(26px * var(--spacing-scale, 1));
+  --space-signin-inset: calc(34px * var(--spacing-scale, 1));
+  --space-hero-gap: calc(37px * var(--spacing-scale, 1));
+  --space-page-top: calc(38px * var(--spacing-scale, 1));
+  --space-card-inset-lg: calc(38px * var(--spacing-scale, 1));
+  --space-page-bottom-mobile: calc(58px * var(--spacing-scale, 1));
+  --space-home-bottom-mobile: calc(60px * var(--spacing-scale, 1));
+  --space-page-bottom: calc(72px * var(--spacing-scale, 1));
+  --space-page-bottom-xl: calc(84px * var(--spacing-scale, 1));
+  --type-heading-sm: 1.175rem;
+  --type-section-heading: 1.11875rem;
+  --type-profile-name: 1.29375rem;
+  --type-profile-meta-lg: 1.05625rem;
+  --type-dashboard-label: 0.67563rem;
+  --type-page-fluid: clamp(25.4px, 3.95vw, 39.5px);
+  --type-page-fluid-mobile: clamp(22.6px, 7.14vw, 30.1px);
+  --type-heading-fluid: clamp(18.2px, 2.97vw, 26.4px);
+  --type-heading-sm-fluid: clamp(18.2px, 2.48vw, 25.7px);
+  --tracking-label-sm: 1.2px;
+  --tracking-token: 2.1px;
+  --tracking-label-md: 1.3px;
+  --tracking-label-lg: 1.4px;
+  --tracking-label-xl: 1.6px;
+  --media-thumb-width: calc(var(--rail-item) * 16 / 9);
+  --media-cover-width: calc(100% * 16 / 9);
+  --coding-row-indent: calc(1rem + 2ch + 0.75rem);
+  --viewport-signin: calc(100dvh - 180px);
+  --viewport-signin-mobile: calc(100dvh - 150px);
+  --viewport-staff: calc(100dvh - 110px);
+  --viewport-staff-mobile: calc(100dvh - 88px);
+  --popover-width: min(var(--dimension-dock), calc(100vw - var(--space-5xl)));
+  --dialog-max-height: min(88dvh, 100%);
+  --tracking-tight: -0.02em;
+  --tracking-label: 0.08em;
+  --tracking-kicker: 0.14em;
+  --tracking-wide: 0.18em;
+  /* Central dimension scale for fixed widths/heights (max-w, icon
+     boxes, panels) — named scale, never arbitrary px in components. */
+  --dimension-dot: 3px;
+  --dimension-inset-sm: 8px;
+  --dimension-inset: 12px;
+  --dimension-inset-lg: 24px;
+  --dimension-inset-xl: 32px;
+  --dimension-dot-lg: 7px;
+  --dimension-theme-dot: 13px;
+  --dimension-icon-xs: 14px;
+  --dimension-icon-sm: 15px;
+  --dimension-icon-md: 18px;
+  --dimension-icon: 19px;
+  --dimension-icon-lg: 20px;
+  --dimension-icon-xl: 22px;
+  --dimension-avatar-sm: 25px;
+  --dimension-avatar: 30px;
+  --dimension-control-sm: 34px;
+  --dimension-control: 36px;
+  --dimension-control-lg: 38px;
+  --dimension-pill: 42px;
+  --dimension-logo-lg: 52px;
+  --dimension-tile: 68px;
+  --dimension-footer: 82px;
+  --dimension-tile-lg: 84px;
+  --dimension-tile-xl: 108px;
+  --dimension-card-min: 140px;
+  --dimension-panel-xs: 210px;
+  --dimension-panel-sm: 220px;
+  --dimension-panel: 230px;
+  --dimension-panel-md: 240px;
+  --dimension-panel-lg: 260px;
+  --dimension-panel-xl: 262px;
+  --dimension-card-sm: 280px;
+  --dimension-dock: 320px;
+  --dimension-card-md: 360px;
+  --dimension-card-lg: 400px;
+  --dimension-modal-sm: 420px;
+  --dimension-modal: 480px;
+  --dimension-modal-md: 490px;
+  --dimension-modal-lg: 520px;
+  --dimension-content-sm: 560px;
+  --dimension-content: 650px;
+  --dimension-content-lg: 860px;
+  --dimension-container: 1160px;
   /* shadcn variables mapped to Cobalt. */
   --background: var(--cobalt-bg);
   --foreground: var(--cobalt-text);
@@ -191,14 +395,19 @@ html[data-theme="dusk"] {
   --cobalt-success: #3dd68c;
   --pill-active-bg: var(--cobalt-cta);
   --pill-active-ink: var(--cobalt-cta-ink);
-  /* Balanced glass dusk exact rendered live: 58/50 bg gradient
-     over wallpaper renders #131418 (Utkarsh swatch). Solid
-     cobalt-card #1B1B1E reads lighter than live. Nav same fill. */
-  /* Frosted translucent panels/cards/sections: 84/78 card fill +
-     blur token, doodle/greeting blurred through, never sharp.
-     Nav/rail/dock frostier 88/84 like legacy --nav-glass. */
+  /* Balanced dusk = solid cobalt-card panels (legacy final
+     cascade line: data-theme=dusk:not([data-glass])); frosted
+     translucency comes from Admin glass=clear/solid/prism below.
+     Nav/rail/dock always frosted 88/84 + blur token so greeting/
+     doodle blur through, never sharp transparency. */
   --glass-fill: var(--cobalt-card);
-  --nav-glass-fill: var(--cobalt-card);
+  --nav-frosted-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cobalt-card) 88%, transparent),
+    color-mix(in srgb, var(--cobalt-card) 84%, transparent)
+  );
+  --nav-glass-fill: var(--nav-frosted-fill);
+  --rail-glass-fill: var(--nav-frosted-fill);
 
   --depth-color: rgba(0, 0, 0, 0.45);
   --depth-highlight: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
@@ -297,6 +506,10 @@ html[data-depth="off"] {
   --shadow-depth-pressed: var(--depth-shadow-pressed);
 
   --breakpoint-dock: 56.3125rem; /* 901px: rail above, dock at/below 900px */
+  /* Semantic breakpoints replacing stock sm/md/lg in components. */
+  --breakpoint-compact: 40rem;
+  --breakpoint-medium: 48rem;
+  --breakpoint-wide: 64rem;
 }
 
 @layer base {
@@ -314,7 +527,8 @@ html[data-depth="off"] {
 
   body {
     min-height: 100dvh;
-    font-size: 14px;
+    font-size: calc(14px * var(--text-scale));
+    line-height: 1.5;
     color: var(--cobalt-text);
     font-family: var(--font-sans);
     overflow-x: clip;
@@ -380,7 +594,8 @@ html[data-depth="off"] {
      The unlayered rule at the end of this file restates it so a stray
      `outline-none` utility can never remove it. */
   :focus-visible {
-    outline: none;
+    outline: 2px solid var(--cobalt-cta);
+    outline-offset: 2px;
   }
 
   button {
@@ -543,7 +758,6 @@ html[data-depth="off"] {
     background: var(--glass-fill);
     box-shadow: var(--depth-shadow);
     backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
   }
 
   .glass-nav {
@@ -552,13 +766,21 @@ html[data-depth="off"] {
     background: var(--nav-glass-fill);
     box-shadow: var(--depth-shadow-nav);
     backdrop-filter: var(--nav-glass-blur);
-    -webkit-backdrop-filter: var(--nav-glass-blur);
+  }
+
+  /* Rail/dock/Jam bar use the same frosted fill as top nav. */
+  .glass-rail {
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    background: var(--rail-glass-fill);
+    box-shadow: var(--depth-shadow-nav);
+    backdrop-filter: var(--glass-blur);
   }
 
   .share-text-btn {
-    min-height: 44px;
-    padding: 8px 0;
-    font-size: 0.7625rem;
+    min-height: var(--control-height);
+    padding: var(--space-sm) 0;
+    font-size: var(--type-small);
     font-weight: 800;
     color: var(--cobalt-cta);
     background: transparent;
@@ -569,13 +791,35 @@ html[data-depth="off"] {
   .menu-toggle {
     display: flex;
     width: auto;
+    min-height: var(--control-height);
     margin-inline: auto;
-    padding: 12px 22px;
-    font-size: 0.7375rem;
-    font-weight: 700;
+    padding: var(--button-pad-y) var(--button-pad-x);
+    font-size: var(--type-small);
+    font-weight: 800;
   }
   @media (max-width: 700px) {
-    .menu-toggle { width: 100%; }
+    .menu-toggle {
+      width: 100%;
+    }
+  }
+  /* Section kicker exact legacy: 8px badge dot + muted caps label. */
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 0.706rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cobalt-muted);
+  }
+  .kicker::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 999px;
+    background: var(--cobalt-badge);
   }
   .pill-active {
     background: var(--pill-active-bg) !important;
@@ -584,14 +828,12 @@ html[data-depth="off"] {
   }
   .glass-blur {
     backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
   }
 
   /* Popup scrim: blur the background behind every popup. */
   .popup-scrim {
     background: var(--scrim);
     backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
   }
 
   /* Top-bar nav link: tight underline that grows on hover / active.
@@ -662,55 +904,50 @@ html[data-accent="mono"] {
   --cobalt-cta: var(--cobalt-text);
   --cobalt-cta-ink: var(--cobalt-bg);
 }
-/* Balanced exact live: applyCustomisation always sets
-   data-glass, so live balanced = translucent panels 58/50 +
-   frostier nav 84/78 light / 88/84 dusk, blur16. Solid only
-   when data-glass absent (pre-paint). Missing this rule was
-   the translucency mismatch. */
-html[data-glass="balanced"] {
-  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 84%, transparent), color-mix(in srgb, var(--cobalt-bg) 78%, transparent));
-  --glass-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cobalt-bg) 58%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 50%, transparent)
-  );
-}
-html[data-theme="dusk"][data-glass="balanced"] {
-  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 88%, transparent), color-mix(in srgb, var(--cobalt-bg) 84%, transparent));
-}
+/* Glass exact legacy tokens.css final cascade: balanced panels
+   are solid cobalt-card; nav/rail/dock keep the frostier
+   --nav-frosted-fill in every mode, so greeting is blurred, never
+   sharp, through nav. Clear/solid remap panels only. Clear/solid
+   light keep the legacy sky tint; dusk clear 62/56, solid 97/95. */
 html[data-glass="clear"] {
-  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 84%, transparent), color-mix(in srgb, var(--cobalt-bg) 78%, transparent));
   --glass-fill: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--cobalt-bg) 58%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 50%, transparent)
+    color-mix(in srgb, var(--brand-sky) 30%, color-mix(in srgb, var(--brand-paper) 70%, transparent)),
+    color-mix(in srgb, var(--brand-sky) 20%, color-mix(in srgb, var(--brand-paper) 64%, transparent))
   );
+  --nav-glass-fill: var(--nav-frosted-fill);
+  --rail-glass-fill: var(--nav-frosted-fill);
   --glass-blur: blur(24px) saturate(1.35);
 }
 html[data-theme="dusk"][data-glass="clear"] {
-  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 88%, transparent), color-mix(in srgb, var(--cobalt-bg) 84%, transparent));
   --glass-fill: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--cobalt-bg) 62%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 56%, transparent)
+    color-mix(in srgb, var(--brand-ink) 62%, transparent),
+    color-mix(in srgb, var(--brand-ink) 56%, transparent)
   );
 }
 html[data-glass="solid"] {
-  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 84%, transparent), color-mix(in srgb, var(--cobalt-bg) 78%, transparent));
   --glass-fill: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--cobalt-bg) 96%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 93%, transparent)
+    color-mix(in srgb, var(--brand-sky) 20%, color-mix(in srgb, var(--brand-paper) 97%, transparent)),
+    color-mix(in srgb, var(--brand-sky) 13%, color-mix(in srgb, var(--brand-paper) 95%, transparent))
   );
+  --nav-glass-fill: var(--nav-frosted-fill);
+  --rail-glass-fill: var(--nav-frosted-fill);
   --glass-blur: blur(10px) saturate(1.15);
 }
 html[data-theme="dusk"][data-glass="solid"] {
-  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 88%, transparent), color-mix(in srgb, var(--cobalt-bg) 84%, transparent));
   --glass-fill: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--cobalt-bg) 97%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 95%, transparent)
+    color-mix(in srgb, var(--brand-ink) 97%, transparent),
+    color-mix(in srgb, var(--brand-ink) 95%, transparent)
   );
+}
+html[data-blur="light"] {
+  --glass-blur: blur(8px) saturate(1.15);
+}
+html[data-blur="heavy"] {
+  --glass-blur: blur(32px) saturate(1.4);
 }
 html[data-glassstyle="dome"] {
   --glass-blur: blur(26px) saturate(1.45);
@@ -724,14 +961,41 @@ html[data-glassstyle="crystal"] {
   --depth-highlight: inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
 }
 html[data-glassstyle="prism"] {
-  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 84%, transparent), color-mix(in srgb, var(--cobalt-bg) 78%, transparent));
   --glass-blur: blur(7px) saturate(1.9) contrast(1.1);
-  --glass-fill: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--cobalt-badge) 34%, transparent),
-    color-mix(in srgb, var(--cobalt-card) 72%, transparent) 55%,
-    color-mix(in srgb, var(--cobalt-alert) 20%, transparent)
-  );
+  --glass-fill:
+    linear-gradient(
+      115deg,
+      color-mix(in srgb, var(--brand-sky) 38%, transparent) 0%,
+      transparent 26%,
+      color-mix(in srgb, var(--brand-paper) 34%, transparent) 42%,
+      transparent 58%,
+      color-mix(in srgb, var(--cobalt-cta) 26%, transparent) 82%,
+      color-mix(in srgb, var(--brand-sky) 38%, transparent) 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--brand-paper) 66%, transparent),
+      color-mix(in srgb, var(--brand-paper) 56%, transparent)
+    );
+  --nav-glass-fill: var(--nav-frosted-fill);
+  --rail-glass-fill: var(--nav-frosted-fill);
+}
+html[data-theme="dusk"][data-glassstyle="prism"] {
+  --glass-fill:
+    linear-gradient(
+      115deg,
+      color-mix(in srgb, var(--brand-sky) 38%, transparent) 0%,
+      transparent 26%,
+      color-mix(in srgb, var(--brand-paper) 34%, transparent) 42%,
+      transparent 58%,
+      color-mix(in srgb, var(--cobalt-cta) 26%, transparent) 82%,
+      color-mix(in srgb, var(--brand-sky) 38%, transparent) 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--cobalt-bg) 70%, transparent),
+      color-mix(in srgb, var(--cobalt-bg) 60%, transparent)
+    );
 }
 html[data-borders="default"] {
   --hairline: color-mix(in srgb, var(--cobalt-hairline) 62%, transparent);
@@ -739,15 +1003,6 @@ html[data-borders="default"] {
 /* wallpaperdim none exact live: no override, central 93% dim
    stays (soft 38 / strong 66 below). Transparent here made
    doodle/colour read stronger than live. */
-html[data-theme="dusk"][data-glassstyle="prism"] {
-  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 88%, transparent), color-mix(in srgb, var(--cobalt-bg) 84%, transparent));
-}
-html[data-blur="light"] {
-  --glass-blur: blur(8px) saturate(1.15);
-}
-html[data-blur="heavy"] {
-  --glass-blur: blur(32px) saturate(1.4);
-}
 html[data-borders="soft"] {
   --hairline: color-mix(in srgb, var(--cobalt-text) 18%, transparent);
 }
@@ -774,9 +1029,7 @@ html[data-motion="off"] *::after {
 html[data-motion="gentle"] * {
   transition-duration: 120ms;
 }
-html[data-glow="off"] {
-  --depth-shadow-nav: var(--depth-highlight);
-}
+/* glow=off: no halo added; depth shadows stay (legacy). */
 html[data-glow="strong"] {
   --depth-shadow:
     var(--depth-highlight), 0 0 14px color-mix(in srgb, var(--cobalt-text) 18%, transparent),
@@ -818,21 +1071,12 @@ html[data-width="wide"] {
    together. --space-* / page / card tokens mirror tokens.css. */
 :root {
   --spacing-scale: 1;
-  --space-1: calc(4px * var(--spacing-scale));
-  --space-2: calc(8px * var(--spacing-scale));
-  --space-3: calc(12px * var(--spacing-scale));
-  --space-4: calc(16px * var(--spacing-scale));
-  --space-5: calc(20px * var(--spacing-scale));
-  --space-6: calc(24px * var(--spacing-scale));
-  --space-8: calc(32px * var(--spacing-scale));
-  --space-10: calc(40px * var(--spacing-scale));
-  --space-12: calc(48px * var(--spacing-scale));
   --page-pad: calc(32px * var(--spacing-scale));
   --page-pad-mobile: calc(18px * var(--spacing-scale));
-  --card-pad: var(--space-4);
-  --card-pad-mobile: var(--space-3);
-  --card-gap: var(--space-3);
-  --section-gap: var(--space-6);
+  --card-pad: var(--space-2xl);
+  --card-pad-mobile: var(--space-lg);
+  --card-gap: var(--space-lg);
+  --section-gap: var(--space-5xl);
 }
 html[data-spacing="compact"] {
   --spacing: 0.1875rem;
@@ -867,7 +1111,8 @@ html[data-docklabels="hide"] .dock-label {
    so the 2px sky-deep focus ring holds sitewide (legacy material.css
    `html body :focus-visible`). */
 html body :focus-visible {
-  outline: none;
+  outline: 2px solid var(--cobalt-cta);
+  outline-offset: 2px;
 }
 
 /* Unlayered on purpose: the page container width must beat Tailwind
@@ -879,32 +1124,59 @@ html body .wrap {
   margin-inline: auto;
 }
 
-.nav-case { text-transform: uppercase; }
-html[data-navcase="normal"] .nav-case { text-transform: none; }
+.nav-case {
+  text-transform: uppercase;
+}
+html[data-navcase="normal"] .nav-case {
+  text-transform: none;
+}
 
 /* Unlayered (beats @layer components/utilities): backdrop frosting
    must apply on every glass surface, greeting/doodle blurred. */
-.glass, .glass-nav, .glass-blur, .popup-scrim {
+.glass,
+.glass-nav,
+.glass-rail,
+.glass-blur,
+.popup-scrim {
   backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
 }
 .glass-nav {
   backdrop-filter: var(--nav-glass-blur);
-  -webkit-backdrop-filter: var(--nav-glass-blur);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass,
+  .glass-rail,
+  .glass-blur,
+  .popup-scrim {
+    -webkit-backdrop-filter: var(--glass-blur);
+  }
+  .glass-nav {
+    -webkit-backdrop-filter: var(--nav-glass-blur);
+  }
 }
 
 /* Central data rows sitewide (tables + divide lists): comfortable
    height/padding/gutter, never thin/congested or text touching
    edges. Unlayered so it beats per-page py-* utilities. */
-table th, table td {
+table th,
+table td {
   padding-block: var(--row-pad-y);
   padding-inline: var(--row-pad-x);
   line-height: 1.45;
 }
-table th:first-child, table td:first-child { padding-left: var(--corner-clearance); }
-table th:last-child, table td:last-child { padding-right: var(--corner-clearance); }
-ul.divide-y > li, ol.divide-y > li {
+table th:first-child,
+table td:first-child {
+  padding-left: var(--corner-clearance);
+}
+table th:last-child,
+table td:last-child {
+  padding-right: var(--corner-clearance);
+}
+ul.divide-y > li,
+ol.divide-y > li {
   min-height: var(--row-min-height);
   padding-block: var(--row-pad-y);
-  padding-inline: var(--row-pad-x);
+  /* Legacy menu-meal/route-entry: text clears the corner arc. */
+  padding-inline: max(var(--corner-clearance), var(--row-pad-x));
 }

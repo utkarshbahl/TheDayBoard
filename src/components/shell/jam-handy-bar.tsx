@@ -11,8 +11,8 @@ import { LogOut, Music, Pause, Play, SkipForward } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type JamPlayerApi, YouTubePlayer } from "@/components/jam/youtube-player";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ROUTES } from "@/lib/config/routes";
 import {
   claimQueueItem,
   clearSkipVotes,
@@ -38,6 +38,7 @@ import {
   trackThumb,
   updateRoomState,
 } from "@/lib/data/jam";
+import { JAM_PLAYER_SLOTS, jamPlayerApiRef, useJamPlayerStore } from "@/lib/store/jam-player";
 import { cn } from "@/lib/utils";
 
 const SNAPSHOT_FIELDS = [
@@ -102,7 +103,7 @@ function saveSnapshot(room: JamRoom | null) {
 
 export function JamHandyBar() {
   const pathname = usePathname() ?? "/";
-  const hidden = /^\/(listen|signin)\/?$/.test(pathname);
+  const hidden = pathname === ROUTES.listen || pathname === ROUTES.signin;
   const [room, setRoom] = useState<JamRoom | null>(null);
   const [enabled, setEnabled] = useState(true);
   // Identity as state, not just a ref: the realtime effect must
@@ -111,7 +112,7 @@ export function JamHandyBar() {
   // or never track at all — with nothing re-running the effect).
   const [userId, setUserId] = useState("");
   const [, setTick] = useState(0);
-  const playerApiRef = useRef<JamPlayerApi | null>(null);
+  const playerApiRef = jamPlayerApiRef;
   const roomRef = useRef<JamRoom | null>(null);
   roomRef.current = room;
   const clientRef = useRef<JamClient | null>(null);
@@ -127,7 +128,14 @@ export function JamHandyBar() {
   const applyRoom = useCallback((next: JamRoom | null) => {
     roomRef.current = next;
     setRoom(next);
-    if (next) saveSnapshot(next);
+    if (next) {
+      saveSnapshot(next);
+      useJamPlayerStore.getState().publishRoom(next);
+    } else {
+      // Room gone/expired/deleted or no saved room: the persistent
+      // player must stop too, never keep playing a ghost room.
+      useJamPlayerStore.getState().clear();
+    }
   }, []);
 
   const refreshQueue = useCallback(async () => {
@@ -166,7 +174,12 @@ export function JamHandyBar() {
       if (flags) {
         flagsRef.current = flags;
         setEnabled(flags.miniPlayer);
-        if (!flags.miniPlayer) return;
+        if (!flags.miniPlayer) {
+          // Admin turned the handy bar off: stop the persistent
+          // player off-page (saved room stays for /listen itself).
+          applyRoom(null);
+          return;
+        }
       }
       const user = auth?.user;
       if (!user || !fresh || (fresh.expires_at && new Date(fresh.expires_at).getTime() < Date.now())) {
@@ -366,6 +379,7 @@ export function JamHandyBar() {
     leavingRef.current = true;
     const code = roomRef.current?.code;
     clearSaved();
+    useJamPlayerStore.getState().clear();
     applyRoom(null);
     try {
       const client = clientRef.current;
@@ -375,42 +389,48 @@ export function JamHandyBar() {
     }
   }, [applyRoom]);
 
+  // Own the persistent player's handlers while off /listen.
+  useEffect(() => {
+    if (hidden || !enabled) return;
+    useJamPlayerStore.getState().publishHandlers({
+      onIntent: (isPlaying, positionSeconds) => {
+        const client = clientRef.current;
+        const current = roomRef.current;
+        if (!client || !current) return;
+        void updateRoomState(client, current.code, {
+          is_playing: isPlaying,
+          position_seconds: positionSeconds,
+        }).then(({ room: next }) => {
+          if (next) applyRoom(next);
+        });
+      },
+      onEnded: () => void playNext(),
+      onError: () => setTick((t) => t + 1),
+      onLocalState: () => setTick((t) => t + 1),
+      onTick: () => {},
+    });
+  }, [hidden, enabled, applyRoom, playNext]);
+
   if (hidden || !enabled || !room) return null;
   const local = playerApiRef.current?.localPlayback();
   const playing = local ? local.playing : Boolean(room.is_playing);
   const thumb = trackThumb(room);
   const btn =
-    "relative grid size-11 place-items-center rounded-full text-cobalt-muted no-underline transition-colors duration-150 hover:bg-cobalt-card hover:text-cobalt-text";
+    "relative grid size-11 place-items-center rounded-full text-cobalt-muted no-underline transition-colors duration-[var(--motion-fast)] hover:bg-cobalt-card hover:text-cobalt-text";
   return (
     <aside
       aria-label="Jam controls"
       className={cn(
-        "glass-nav fixed z-40 grid w-[var(--rail-width)] justify-items-center gap-[5px] p-2",
+        "glass-rail fixed z-[var(--z-nav)] grid w-[var(--rail-width)] justify-items-center gap-[var(--space-xs)] p-2",
         "top-1/2 right-[var(--rail-offset)] -translate-y-1/2",
-        "max-[900px]:top-auto max-[900px]:right-4 max-[900px]:bottom-[calc(var(--dock-height)+var(--dock-offset)+8px+env(safe-area-inset-bottom))] max-[900px]:left-4 max-[900px]:flex max-[900px]:h-16 max-[900px]:w-auto max-[900px]:translate-y-0 max-[900px]:items-center max-[900px]:justify-between max-[900px]:px-3 max-[900px]:py-2",
+        "max900:top-auto max900:right-4 max900:bottom-[calc(var(--dock-height)+var(--dock-offset)+var(--dimension-inset-sm)+env(safe-area-inset-bottom))] max900:left-4 max900:flex max900:h-16 max900:w-auto max900:translate-y-0 max900:items-center max900:justify-between max900:px-3 max900:py-2",
       )}
     >
       <div className="relative">
-        <YouTubePlayer
-          room={room}
-          mountId="jamBarPlayer"
-          variant="mini"
-          apiRef={playerApiRef}
-          onIntent={(isPlaying, positionSeconds) => {
-            const client = clientRef.current;
-            const current = roomRef.current;
-            if (!client || !current) return;
-            void updateRoomState(client, current.code, {
-              is_playing: isPlaying,
-              position_seconds: positionSeconds,
-            }).then(({ room: next }) => {
-              if (next) applyRoom(next);
-            });
-          }}
-          onEnded={() => void playNext()}
-          onError={() => setTick((t) => t + 1)}
-          onLocalState={() => setTick((t) => t + 1)}
-          onTick={() => {}}
+        {/* Persistent shell player positions itself over this slot. */}
+        <div
+          id={JAM_PLAYER_SLOTS.mini}
+          className="size-11 shrink-0 rounded-full bg-cobalt-badge shadow-depth-inner"
         />
         {!room.track_url && (
           <span className="pointer-events-none absolute inset-0 grid place-items-center text-cobalt-badge-ink">
@@ -426,7 +446,7 @@ export function JamHandyBar() {
           />
         ) : null}
       </div>
-      <div className="grid justify-items-center gap-[5px] max-[900px]:flex">
+      <div className="grid justify-items-center gap-[var(--space-xs)] max900:flex">
         <Tooltip>
           <TooltipTrigger asChild>
             <button
@@ -446,7 +466,7 @@ export function JamHandyBar() {
               )}
             </button>
           </TooltipTrigger>
-          <TooltipContent side="left" className="max-[900px]:hidden">
+          <TooltipContent side="left" className="max900:hidden">
             {playing ? "Pause" : "Play"}
           </TooltipContent>
         </Tooltip>
@@ -462,17 +482,17 @@ export function JamHandyBar() {
               <SkipForward aria-hidden className="size-5" strokeWidth={1.7} />
             </button>
           </TooltipTrigger>
-          <TooltipContent side="left" className="max-[900px]:hidden">
+          <TooltipContent side="left" className="max900:hidden">
             Next
           </TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Link href={`/listen?room=${room.code}`} aria-label="Open room" className={btn}>
+            <Link href={`${ROUTES.listen}?room=${room.code}`} aria-label="Open room" className={btn}>
               <Music aria-hidden className="size-5" strokeWidth={1.7} />
             </Link>
           </TooltipTrigger>
-          <TooltipContent side="left" className="max-[900px]:hidden">
+          <TooltipContent side="left" className="max900:hidden">
             Open room
           </TooltipContent>
         </Tooltip>
@@ -488,7 +508,7 @@ export function JamHandyBar() {
             <LogOut aria-hidden className="size-5" strokeWidth={1.7} />
           </button>
         </TooltipTrigger>
-        <TooltipContent side="left" className="max-[900px]:hidden">
+        <TooltipContent side="left" className="max900:hidden">
           Leave
         </TooltipContent>
       </Tooltip>

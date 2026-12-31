@@ -7,6 +7,17 @@
 import { fetchSettingFlag, recordShare, supabaseClient } from "./settings";
 
 export const DATES_TABLE = "academic_dates";
+/** Official calendar documents + term ranges (single source; update yearly here). */
+export const ACADEMIC_CALENDAR = {
+  label: "Academic calendar 2026–27",
+  calendarPdfUrl: "https://lnmiit.ac.in/uploaded_files/Academic-Calendar-2026-27.pdf",
+  holidayPdfUrl: "https://lnmiit.ac.in/uploaded_files/List-of-Holiday-2026.pdf",
+  terms: [
+    ["Odd semester", "Aug 10–Dec 15, 2026", "Classes begin Aug 10 · end-term exams Dec 4–15"],
+    ["Even semester", "Jan 4–May 19, 2027", "Classes begin Jan 4 · end-term exams May 6–19"],
+    ["Summer term", "May 31–Jul 16, 2027", "Student vacation begins May 20"],
+  ],
+} as const;
 export const DATES_SETTING_KEYS = {
   calendarDownloadEnabled: "dates_calendar_download_enabled",
 } as const;
@@ -116,9 +127,7 @@ export function upcomingHolidays(rows: AcademicDate[], todayIso: string): Upcomi
     .map((row) => ({ date: row.starts_on, name: row.title, note: row.details }));
 }
 
-export function todayInIndia(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(now);
-}
+export { todayInIndia } from "./date-format";
 
 // --- "Add to my calendar" .ics (legacy buildCalendarIcs, verbatim) ---
 const icsEscape = (value: unknown) =>

@@ -11,6 +11,7 @@
 // a solved count is never hardcoded or presented as exact when it
 // was derived.
 import { z } from "zod";
+import { API_ROUTES, ROUTES } from "@/lib/config/routes";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 // Central names, ported from TABLES / RPCS / SITE_SETTING_KEYS /
@@ -26,8 +27,8 @@ export const CODING_STORAGE_KEYS = { statsCache: "dayboard-coding-stats-v844" } 
 export const CODING_URLS = {
   codeforcesProfile: "https://codeforces.com/profile/",
   codeforcesApi: "https://codeforces.com/api/",
-  codeforcesStatsApi: "/api/codeforces-stats",
-  profilePage: "/profile",
+  codeforcesStatsApi: API_ROUTES.codeforcesStats,
+  profilePage: ROUTES.profile,
 } as const;
 
 export const CODING = {

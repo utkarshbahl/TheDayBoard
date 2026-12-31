@@ -6,6 +6,8 @@
 // existing /api/push route (GET config, POST subscribe/unsubscribe/
 // update-laundry-token); the VAPID public key comes from
 // NEXT_PUBLIC_VAPID_PUBLIC_KEY or the legacy /api/site-config.
+
+import { API_ROUTES } from "@/lib/config/routes";
 import { readMyToken } from "./laundry";
 import { STORAGE_KEYS, supabaseClient } from "./settings";
 
@@ -24,7 +26,7 @@ export const PUSH_LABELS: Record<PushState, string> = {
   "add-app": "Add app for alerts",
 };
 
-const PUSH_API_URL = "/api/push";
+const PUSH_API_URL = API_ROUTES.push;
 const SERVICE_WORKER_URL = "/sw.js";
 
 function isIos(): boolean {
@@ -123,7 +125,7 @@ async function discardStale(subscription: PushSubscription | null): Promise<void
 async function vapidPublicKey(): Promise<string> {
   const fromEnv = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   if (fromEnv) return fromEnv;
-  const response = await fetch("/api/site-config");
+  const response = await fetch(API_ROUTES.siteConfig);
   if (!response.ok) throw new Error("Push notifications are not configured on the server.");
   const config = (await response.json()) as { vapidPublicKey?: string };
   if (!config.vapidPublicKey) {

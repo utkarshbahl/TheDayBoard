@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Analytics } from "@vercel/analytics/next";
 import * as React from "react";
 
+import { PwaUpdates } from "@/components/shell/pwa-updates";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SitewidePresence } from "@/lib/data/presence";
 import { SiteIdentitySync } from "@/lib/data/site-identity";
@@ -39,6 +40,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider delayDuration={200} skipDelayDuration={300}>
+        <PwaUpdates />
         <SitewidePresence />
         <SiteIdentitySync />
         <Analytics />
