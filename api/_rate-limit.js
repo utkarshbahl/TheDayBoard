@@ -1,7 +1,7 @@
 // Best-effort per-instance rate limiting for API routes (v829).
 // Serverless instances are not shared, so this is an abuse brake, not
 // a hard quota: it stops one client hammering an upstream (YouTube,
-// Codeforces) or the APK download from a single instance.
+// Codeforces) from a single instance.
 // Limits are central in scripts/config.js (RATE_LIMITS).
 import { RATE_LIMITS } from "../scripts/config.js";
 

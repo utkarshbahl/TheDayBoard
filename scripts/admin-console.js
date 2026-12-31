@@ -410,7 +410,7 @@ function splitMixedAdminPanels() {
         save.addEventListener("click", (event) => void saveSettings(event));
       }
     }
-    retitlePanel(settings, "WEBSITE", "Site identity", "Site name, credit, APK download and default theme.");
+    retitlePanel(settings, "WEBSITE", "Site identity", "Site name, credit and default theme.");
   }
 }
 
