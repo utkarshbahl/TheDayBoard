@@ -136,7 +136,8 @@ export function StaffPage() {
     return () => {
       cancelled = true;
       unsubscribe?.();
-      stopPresenceHeartbeat();
+      // Presence heartbeat is sitewide (Providers) now: leaving
+      // Staff must not stop it for the rest of the site.
     };
   }, [enterDesk, showLogin]);
 

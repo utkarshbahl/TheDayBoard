@@ -63,6 +63,10 @@ function Avatar({
   );
 }
 
+function cleanDraft(name: string): string {
+  return name.replace(/\s+/g, " ").trim();
+}
+
 function formValues(profile: {
   displayName: string;
   batchYear: number | null;
@@ -111,14 +115,24 @@ export function ProfilePage() {
     handleSubmit,
     reset,
     watch,
-    formState: { errors, isDirty, isSubmitting },
+    formState: { errors, isSubmitting },
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema) as never,
     defaultValues: { displayName: "", batchYear: "", branch: "", codeforces: "" },
   });
   const draftName = watch("displayName") ?? "";
+  const draftBatchYear = watch("batchYear") ?? "";
+  const draftBranch = watch("branch") ?? "";
+  const draftCodeforces = watch("codeforces") ?? "";
   const avatarDirty = Boolean(pendingAvatar) || (profile !== null && avatarUrl !== profile.avatarUrl);
-  const dirty = isDirty || avatarDirty;
+  const dirty =
+    profile !== null &&
+    syncedForRef.current === profile.userId &&
+    (cleanDraft(draftName) !== profile.displayName ||
+      draftBatchYear !== (profile.batchYear ? String(profile.batchYear) : "") ||
+      draftBranch !== (profile.branch ?? "") ||
+      draftCodeforces !== profile.codeforcesHandle ||
+      avatarDirty);
   dirtyRef.current = dirty;
 
   // Legacy ?return= / ?setup=1 handling, same-origin paths only.
@@ -294,11 +308,11 @@ export function ProfilePage() {
                         {cleanName || "Your Name"}
                       </h2>
                       <p className="truncate text-sm font-bold text-cobalt-muted">
-                        {profile.username ? identityLabel(profile) : "Assigning your @username…"}
+                        {profile.username ? identityLabel(profile) : "@username"}
                       </p>
-                      {profile.batchYear || profile.branch ? (
+                      {draftBatchYear || draftBranch ? (
                         <p className="mt-1 text-[13px] font-medium text-cobalt-muted">
-                          {[profile.batchYear ? `${profile.batchYear} batch` : "", profile.branch ?? ""]
+                          {[draftBatchYear ? `${draftBatchYear} batch` : "", draftBranch]
                             .filter(Boolean)
                             .join(" · ")}
                         </p>
@@ -312,12 +326,12 @@ export function ProfilePage() {
                         HOME GREETING
                       </p>
                       <p className="mt-1 truncate text-sm font-medium">
-                        Hi, <strong>{cleanName || identityLabel(profile)}</strong>.
+                        Hi, <strong>{cleanName || profile.username || "there"}</strong>.
                       </p>
                     </div>
                     <div className="rounded-[var(--radius-inner)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner">
                       <p className="text-[10px] font-extrabold tracking-[1.2px] text-cobalt-muted">
-                        SINGLE LABEL
+                        NAVBAR BADGE
                       </p>
                       <span className="mt-1 inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-card py-1 pr-3 pl-1 text-[13px] font-bold">
                         <Avatar
@@ -511,7 +525,7 @@ export function ProfilePage() {
                       id="profile-username"
                       type="text"
                       readOnly
-                      value={profile.username ? identityLabel(profile) : "Assigning…"}
+                      value={profile.username ? identityLabel(profile) : "@username"}
                       aria-describedby="profile-username-note"
                     />
                     <p id="profile-username-note" className="text-[13px] font-medium text-cobalt-muted">
@@ -617,7 +631,7 @@ export function ProfilePage() {
         </>
       )}
 
-      <CustomisationCard />
+      {profile ? <CustomisationCard /> : null}
 
       <AvatarEditor
         file={cropFile}

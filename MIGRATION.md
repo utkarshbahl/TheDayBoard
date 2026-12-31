@@ -94,3 +94,24 @@ T3 Env, Next Image/Font (Manrope), Vercel.
   session on preview (Utkarsh check), Admin RPCs/delete, Jam
   realtime/handy-bar sync, Games recording, Staff token update,
   Profile save, push subscription on device.
+
+## Exact-fidelity checkpoint (2026-12-31 late)
+
+- Home Pages = one glass panel clean text rows, no icons/stars;
+  dashboard always 3 cards, coloured dots, mobile 2-col; weather
+  plain centred line; alerts primary; wallpaper dim 93%; shell
+  nav/rail/dock/footer/theme/mobile menu legacy dims; hidden
+  sections + nav order apply home/rail; customisation parity.
+- Pages exact: Mess weekly table/today card, Bus legacy schedule
+  + departing-now, Laundry Firebase-only, Dates no zero flash,
+  Placements/Lost render all, titles/metadata single suffix,
+  failed shares uncounted, Profile batch/branch optional.
+- Functional: Admin Page Access enforced middleware, site
+  name/credit live, profile-setup toggle, Google One Tap,
+  sitewide presence/access-log, Coding derived label honest,
+  Jam handy-bar race + realtime fallback, complete-profile
+  missing-row popup, PWA precache gated pages removed.
+- Still unverified signed-in on preview: Google callback return
+  to preview, Admin RPCs/delete, Jam realtime, Games recording,
+  Staff token, Profile save, push device. Utkarsh preview check
+  is final. Cutover only after that + legacy deletion local git.

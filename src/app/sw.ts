@@ -40,6 +40,15 @@ const CURRENT_CACHES = new Set([PAGES_CACHE, ASSETS_CACHE, IMAGES_CACHE, FIREBAS
 
 const OFFLINE_PAGES = new Set(["/", "/mess-menu", "/bus-timings", "/offline"]);
 
+// Never cache a redirected response under the requested URL: a
+// signed-out navigation to a gated page redirects to /signin, and
+// caching that body as /mess-menu (etc.) would serve sign-in HTML
+// offline and after sign-in. Only the real page is cached.
+const noRedirectCachePlugin = {
+  cacheWillUpdate: async ({ response }: { response: Response }) =>
+    response.redirected || new URL(response.url).pathname === "/signin" ? null : response,
+};
+
 const runtimeCaching: RuntimeCaching[] = [
   {
     // Live-ish shared data: fresh when possible, brief cache fallback.
@@ -66,6 +75,7 @@ const runtimeCaching: RuntimeCaching[] = [
       cacheName: PAGES_CACHE,
       networkTimeoutSeconds: 3,
       plugins: [
+        noRedirectCachePlugin,
         new ExpirationPlugin({ maxEntries: 16, maxAgeSeconds: 7 * 24 * 60 * 60, purgeOnQuotaError: true }),
       ],
     }),
@@ -186,10 +196,6 @@ self.addEventListener("push", (event: PushEvent) => {
 
   event.waitUntil(
     (async () => {
-      if (payload.type === "message") {
-        const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-        if (windows.some((client) => client.visibilityState === "visible" && client.focused)) return;
-      }
       await self.registration.showNotification(title, {
         body,
         icon,

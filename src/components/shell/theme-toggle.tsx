@@ -1,17 +1,43 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
 import * as React from "react";
 
 import { usePrefs } from "@/lib/store/prefs";
 import { cn } from "@/lib/utils";
 
-/** Pill theme toggle. Label shows the current theme, like legacy. */
+/**
+ * Legacy theme pill: 13px dot (filled in light, hollow ring in dusk)
+ * + sentence-case Dark/Light, 700 11.75px, h38 pad 8/16, card fill.
+ * <=700px h34 pad 4/12; <=560px 34px wide, dot only. Hidden entirely
+ * when Admin theme_enabled=false (html[data-theme-enabled="false"],
+ * set pre-paint from the dayboard-theme-enabled cache and confirmed
+ * by loadSiteCustomisation).
+ */
 export function ThemeToggle({ className }: { className?: string }) {
   const resolvedTheme = usePrefs((s) => s.resolvedTheme);
   const toggleTheme = usePrefs((s) => s.toggleTheme);
   const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => setMounted(true), []);
+  const [themeEnabled, setThemeEnabled] = React.useState(true);
+
+  React.useEffect(() => {
+    setMounted(true);
+    const root = document.documentElement;
+    const sync = () => {
+      let enabled = root.dataset.themeEnabled !== "false";
+      try {
+        if (localStorage.getItem("dayboard-theme-enabled") === "false") enabled = false;
+      } catch {
+        /* dataset value stands */
+      }
+      setThemeEnabled(enabled);
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme-enabled"] });
+    return () => observer.disconnect();
+  }, []);
+
+  if (mounted && !themeEnabled) return null;
 
   const isDusk = resolvedTheme === "dusk";
   return (
@@ -21,11 +47,19 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label="Toggle theme"
       aria-pressed={mounted ? isDusk : undefined}
       className={cn(
-        "inline-flex h-[38px] shrink-0 items-center justify-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--cobalt-cta)_42%,transparent)] bg-cobalt-inner px-4 text-[11px] font-extrabold tracking-[0.5px] uppercase whitespace-nowrap text-cobalt-text transition-colors duration-150 outline-none hover:border-cobalt-cta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta active:translate-y-px max-[560px]:w-[34px] max-[560px]:px-0",
+        "inline-flex h-[38px] shrink-0 items-center justify-center gap-2 rounded-full border border-border bg-cobalt-card px-4 py-2 text-[11.75px] leading-none font-bold whitespace-nowrap text-cobalt-text shadow-depth-control backdrop-blur-[16px] backdrop-saturate-125 transition-colors duration-150 hover:border-cobalt-cta active:translate-y-px",
+        "max-[700px]:h-[34px] max-[700px]:px-3 max-[700px]:py-1",
+        "max-[560px]:w-[34px] max-[560px]:px-0",
         className,
       )}
     >
-      {mounted && !isDusk ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}
+      <span
+        aria-hidden
+        className={cn(
+          "size-[13px] shrink-0 rounded-full",
+          mounted && !isDusk ? "bg-cobalt-text" : "border-2 border-cobalt-text bg-transparent",
+        )}
+      />
       <span className="max-[560px]:hidden">{mounted ? (isDusk ? "Dark" : "Light") : "Dark"}</span>
     </button>
   );

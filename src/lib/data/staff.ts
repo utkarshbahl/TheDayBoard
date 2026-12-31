@@ -9,7 +9,6 @@
 
 import { purgePersonalCaches } from "@/lib/purge-caches";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { fetchSupabaseSiteConfig, getSupabaseEnvConfig } from "@/lib/supabase/config";
 import { TABLES } from "./settings";
 
 /** Legacy ROLES.staffDesk (scripts/config.js). */
@@ -168,115 +167,6 @@ export async function signOutStaff(): Promise<void> {
   await purgePersonalCaches();
 }
 
-// --- Presence heartbeat (legacy scripts/presence.js) -----------------
-// Legacy Staff mounted this itself because it had no nav module; the
-// heartbeat is per-page-session, so running it here is harmless even
-// if the shell later mounts its own. Server stamps last_seen_at via
-// the touch_user_presence RPC; pagehide sends an explicit leave for
-// this page's session only (keepalive fetch — sendBeacon cannot carry
-// the Authorization header), and expiry is the fallback.
-
-const PRESENCE_HEARTBEAT_MS = 15_000; // legacy PRESENCE.heartbeatMs
-const TOUCH_PRESENCE_RPC = "touch_user_presence";
-const LEAVE_PRESENCE_RPC = "leave_user_presence";
-
-export interface PresenceSession {
-  user: { id: string };
-  access_token: string;
-}
-
-let heartbeatTimer: number | null = null;
-let heartbeatUserId: string | null = null;
-let heartbeatSessionId: string | null = null;
-let heartbeatAccessToken: string | null = null;
-let leaveSent = false;
-
-function newSessionId(): string {
-  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
-  const bytes = new Uint8Array(16);
-  globalThis.crypto.getRandomValues(bytes);
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-}
-
-function beat(): void {
-  if (!heartbeatUserId || !heartbeatSessionId) return;
-  leaveSent = false;
-  const sessionId = heartbeatSessionId;
-  void getSupabaseBrowserClient()
-    .then((supabase) => supabase.rpc(TOUCH_PRESENCE_RPC, { p_session_id: sessionId }))
-    .then(({ error }) => {
-      if (error) console.error("Presence heartbeat failed.", error);
-    })
-    .catch(() => {});
-}
-
-function leave(): void {
-  if (leaveSent || !heartbeatUserId || !heartbeatSessionId || !heartbeatAccessToken) return;
-  leaveSent = true;
-  const sessionId = heartbeatSessionId;
-  const accessToken = heartbeatAccessToken;
-  void (async () => {
-    try {
-      const config = getSupabaseEnvConfig() ?? (await fetchSupabaseSiteConfig());
-      await fetch(`${config.url}/rest/v1/rpc/${LEAVE_PRESENCE_RPC}`, {
-        method: "POST",
-        keepalive: true,
-        headers: {
-          apikey: config.anonKey,
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ p_session_id: sessionId }),
-      });
-    } catch {
-      // Expiry is the fallback, as in legacy.
-    }
-  })();
-}
-
-function onPageHide(event: PageTransitionEvent): void {
-  // Persisted = back/forward cache; pageshow beats again. Only a real
-  // unload sends the leave.
-  if (!event.persisted) leave();
-}
-
-export function startPresenceHeartbeat(session: PresenceSession | null): void {
-  const userId = session?.user?.id;
-  if (!userId || !session) return;
-  if (heartbeatUserId === userId && heartbeatTimer !== null) {
-    heartbeatAccessToken = session.access_token || heartbeatAccessToken;
-    beat();
-    return;
-  }
-  stopPresenceHeartbeat();
-  heartbeatUserId = userId;
-  heartbeatSessionId = newSessionId();
-  heartbeatAccessToken = session.access_token || null;
-  leaveSent = false;
-  beat();
-  heartbeatTimer = window.setInterval(beat, PRESENCE_HEARTBEAT_MS);
-  document.addEventListener("visibilitychange", beat);
-  window.addEventListener("focus", beat);
-  window.addEventListener("pageshow", beat);
-  window.addEventListener("online", beat);
-  window.addEventListener("pagehide", onPageHide);
-}
-
-export function stopPresenceHeartbeat(): void {
-  if (heartbeatTimer !== null) window.clearInterval(heartbeatTimer);
-  heartbeatTimer = null;
-  heartbeatUserId = null;
-  heartbeatSessionId = null;
-  heartbeatAccessToken = null;
-  leaveSent = false;
-  if (typeof document !== "undefined") {
-    document.removeEventListener("visibilitychange", beat);
-    window.removeEventListener("focus", beat);
-    window.removeEventListener("pageshow", beat);
-    window.removeEventListener("online", beat);
-    window.removeEventListener("pagehide", onPageHide);
-  }
-}
+// Presence heartbeat lives in ./presence (sitewide, mounted from
+// Providers); re-exported here so Staff keeps its import path.
+export { type PresenceSession, startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence";

@@ -1,13 +1,13 @@
 "use client";
 
 // Mess menu (legacy mess-menu.html + mess-menu-runtime.js +
-// service-tables.js): next-meal card, today's menu by meal with
-// timings and current/next highlight, share today's menu excluding
-// staples, full weekly menu behind a toggle.
+// service-tables.js): next-meal card, today as one day card with
+// meals stacked (no badges/timings), share today's menu excluding
+// staples, full weekly menu behind a toggle — desktop table,
+// mobile day cards, exactly like legacy.
 import { ChevronDown, Share2 } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -27,6 +27,36 @@ import {
   useShareFeedback,
 } from "@/lib/data";
 import { cn } from "@/lib/utils";
+
+/** Legacy menu-day-card: one card, day header, meals stacked. */
+function DayCard({
+  day,
+  meals,
+}: {
+  day: string;
+  meals: { name: string; shared?: string; items?: string }[];
+}) {
+  return (
+    <Card className="glass overflow-hidden">
+      <h3 className="bg-cobalt-badge px-5 py-3 text-base font-extrabold tracking-tight text-cobalt-badge-ink">
+        {day}
+      </h3>
+      <div className="divide-y divide-border">
+        {meals.map((meal) => (
+          <section key={meal.name} className="px-5 py-3.5">
+            <h4 className="text-[11px] font-extrabold tracking-widest text-cobalt-muted uppercase">
+              {meal.name}
+            </h4>
+            {meal.shared ? (
+              <p className="mt-1.5 text-sm leading-relaxed font-medium text-cobalt-muted">{meal.shared}</p>
+            ) : null}
+            {meal.items ? <p className="mt-1 text-[15px] leading-relaxed font-medium">{meal.items}</p> : null}
+          </section>
+        ))}
+      </div>
+    </Card>
+  );
+}
 
 export function MessPage() {
   const ist = useIstNow();
@@ -149,33 +179,7 @@ export function MessPage() {
           ) : null}
         </div>
 
-        <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
-          {today.map((meal) => (
-            <Card
-              key={meal.name}
-              className={cn(
-                "glass",
-                (meal.state === "current" || meal.state === "next") && "border-cobalt-cta/60",
-                meal.state === "done" && "opacity-70",
-              )}
-            >
-              <CardContent className="flex flex-col gap-1.5 p-5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-base font-extrabold tracking-tight">{meal.name}</h3>
-                  {meal.state === "current" ? <Badge>Now serving</Badge> : null}
-                  {meal.state === "next" ? <Badge variant="secondary">Up next</Badge> : null}
-                  <span className="ml-auto text-[13px] font-bold text-cobalt-muted tabular-nums">
-                    {formatTime12(meal.timing.start)}–{formatTime12(meal.timing.end)}
-                  </span>
-                </div>
-                {meal.shared ? (
-                  <p className="text-sm leading-relaxed font-medium text-cobalt-muted">{meal.shared}</p>
-                ) : null}
-                {meal.items ? <p className="text-[15px] leading-relaxed font-medium">{meal.items}</p> : null}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <DayCard day={todayName} meals={today} />
       </section>
 
       <div>
@@ -196,23 +200,60 @@ export function MessPage() {
       </div>
 
       {weeklyOpen ? (
-        <section id="weeklyMenu" aria-label="Full weekly menu" className="flex flex-col gap-3">
-          {MESS_DAYS.map((day, dayIndex) => (
-            <Card key={day} className="glass">
-              <CardContent className="flex flex-col gap-3 p-5">
-                <h3 className="text-base font-extrabold tracking-tight">{day}</h3>
-                {menu.meals.map((meal) => (
-                  <div key={meal.name} className="min-w-0">
-                    <p className="text-sm font-extrabold">{meal.name}</p>
-                    {meal.shared ? (
-                      <p className="text-sm leading-relaxed font-medium text-cobalt-muted">{meal.shared}</p>
-                    ) : null}
-                    <p className="text-sm leading-relaxed font-medium">{meal.dailyItems[dayIndex]}</p>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          ))}
+        <section id="weeklyMenu" aria-label="Full weekly menu">
+          {/* Legacy: desktop table, mobile day cards. */}
+          <Card className="glass hidden overflow-hidden min-[701px]:block">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left">
+                    <th scope="col" className="px-4 py-3 font-extrabold">
+                      Meal
+                    </th>
+                    {MESS_DAYS.map((day) => (
+                      <th key={day} scope="col" className="px-4 py-3 font-extrabold">
+                        {day}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {menu.meals.map((meal) => (
+                    <Fragment key={meal.name}>
+                      <tr className="border-b border-border/60">
+                        <th scope="row" rowSpan={2} className="px-4 py-3 text-left align-top font-extrabold">
+                          {meal.name}
+                        </th>
+                        <td colSpan={7} className="px-4 py-3 font-medium text-cobalt-muted">
+                          {meal.shared}
+                        </td>
+                      </tr>
+                      <tr className="border-b border-border last:border-0">
+                        {meal.dailyItems.map((items, dayIndex) => (
+                          <td key={MESS_DAYS[dayIndex]} className="min-w-36 px-4 py-3 align-top font-medium">
+                            {items}
+                          </td>
+                        ))}
+                      </tr>
+                    </Fragment>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+          <div className="flex flex-col gap-3 min-[701px]:hidden">
+            {MESS_DAYS.map((day, dayIndex) => (
+              <DayCard
+                key={day}
+                day={day}
+                meals={menu.meals.map((meal) => ({
+                  name: meal.name,
+                  shared: meal.shared,
+                  items: meal.dailyItems[dayIndex],
+                }))}
+              />
+            ))}
+          </div>
         </section>
       ) : null}
     </section>

@@ -1,32 +1,12 @@
 "use client";
 
-// Campus weather bubble (legacy home weather): Open-Meteo, keyless.
-// Nothing renders until the first result — no skeleton, no invented
-// temperature. A failed refresh keeps the last reading + Retry.
-import {
-  Cloud,
-  CloudDrizzle,
-  CloudFog,
-  CloudLightning,
-  CloudRain,
-  CloudSnow,
-  CloudSun,
-  type LucideIcon,
-  Sun,
-} from "lucide-react";
-import { useWeather } from "@/lib/data";
+// Campus weather (legacy home-dashboard.js): a plain centred line,
+// no glass/padding — glyph icon, temperature, muted detail.
+// Open-Meteo, keyless. Nothing renders until the first result — no
+// skeleton, no invented temperature. A failed refresh keeps the
+// last reading + Retry.
+import { useWeather, weatherGlyph } from "@/lib/data";
 import { refreshStateText, StateLine } from "./state-line";
-
-function iconFor(code: number): LucideIcon {
-  if (code === 0) return Sun;
-  if (code === 1 || code === 2) return CloudSun;
-  if (code === 45 || code === 48) return CloudFog;
-  if (code >= 51 && code <= 57) return CloudDrizzle;
-  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return CloudRain;
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return CloudSnow;
-  if (code >= 95) return CloudLightning;
-  return Cloud;
-}
 
 export function WeatherBubble() {
   const weather = useWeather();
@@ -36,26 +16,33 @@ export function WeatherBubble() {
 
   if (!data) {
     return (
-      <div className="glass flex items-center gap-3 px-4 py-2.5" role="status">
-        <Cloud className="size-5 shrink-0 text-cobalt-muted" aria-hidden />
-        <span className="text-sm font-bold">Unavailable</span>
+      <div className="inline-flex max-w-full items-center justify-center gap-2 text-center" role="status">
+        <span aria-hidden className="text-[18.8px] leading-none text-cobalt-cta">
+          {"\u25cc"}
+        </span>
+        <strong className="text-[14.1px] font-extrabold tracking-[-0.4px] text-cobalt-cta">
+          Unavailable
+        </strong>
         <StateLine text={null} onRetry={() => void weather.refetch()} />
       </div>
     );
   }
 
-  const Icon = iconFor(data.code);
   return (
     <div
-      className="glass flex items-center gap-3 px-4 py-2.5"
+      className="inline-flex max-w-full items-center justify-center gap-2 text-center"
       role="status"
       aria-live="polite"
       aria-label="Weather on campus, Jamdoli Jaipur"
     >
-      <Icon className="size-5 shrink-0 text-cobalt-cta" aria-hidden />
-      <span className="flex flex-wrap items-baseline gap-x-2">
-        <strong className="text-base font-extrabold">{Math.round(data.temp)}°C</strong>
-        <small className="text-xs font-semibold text-cobalt-muted">
+      <span aria-hidden className="text-[18.8px] leading-none text-cobalt-cta">
+        {weatherGlyph(data.code)}
+      </span>
+      <span className="inline-flex min-w-0 flex-wrap items-baseline justify-center gap-x-2">
+        <strong className="text-[14.1px] font-extrabold tracking-[-0.4px] text-cobalt-cta">
+          {Math.round(data.temp)}°C
+        </strong>
+        <small className="text-[11.75px] font-semibold whitespace-nowrap text-cobalt-muted max-[640px]:whitespace-normal">
           {data.label} · feels {Math.round(data.feels)}° · {Math.round(data.humidity)}% ·{" "}
           {Math.round(data.wind)} km/h
         </small>

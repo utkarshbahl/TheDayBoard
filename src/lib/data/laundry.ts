@@ -3,11 +3,11 @@
 // scripts/home-dashboard.js, config LAUNDRY_SHARE / PUSH) and the live
 // fetch. Legacy public source is the server proxy
 // /api/firebase-data?app=laundry (Firebase keys never reach the
-// browser), polled every 15s. Supabase laundry_status is the staff
-// desk / push counter; it is only a fallback here if the proxy fails,
-// and the source is reported so the UI can stay honest.
+// browser), polled every 15s. Firebase is the only source, exactly
+// like legacy: if it does not answer the status is unavailable —
+// never silently swapped for the Supabase staff-desk counter.
 import { type LaundryStatus, laundryStatusSchema } from "./schemas";
-import { STORAGE_KEYS, supabaseClient, TABLES } from "./settings";
+import { STORAGE_KEYS } from "./settings";
 
 export const MAX_LAUNDRY_TOKEN = 999999;
 export const LAUNDRY_POLL_MS = 15_000;
@@ -79,36 +79,7 @@ async function fetchFromProxy(): Promise<LaundryStatus> {
   return { ...parsed, source: "firebase" };
 }
 
-async function fetchFromSupabase(): Promise<LaundryStatus> {
-  const supabase = await supabaseClient();
-  if (!supabase) throw new Error("Live laundry status is unavailable.");
-  const { data, error } = await supabase
-    .from(TABLES.laundryStatus)
-    .select("ready_token, updated_at")
-    .eq("id", 1)
-    .maybeSingle();
-  if (error || !data) throw new Error("Live laundry status is unavailable.");
-  const row = data as { ready_token?: unknown; updated_at?: unknown };
-  const readyThrough = Number(row.ready_token);
-  if (!Number.isInteger(readyThrough) || readyThrough < 0) {
-    throw new Error("Laundry status is unavailable or invalid.");
-  }
-  return {
-    readyThrough,
-    updatedAt: typeof row.updated_at === "string" ? row.updated_at : null,
-    source: "supabase",
-  };
-}
-
 /** Live ready-through token. Throws when no source answers. */
 export async function fetchLaundryStatus(): Promise<LaundryStatus> {
-  try {
-    return await fetchFromProxy();
-  } catch (proxyError) {
-    try {
-      return await fetchFromSupabase();
-    } catch {
-      throw proxyError;
-    }
-  }
+  return fetchFromProxy();
 }

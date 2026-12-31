@@ -102,8 +102,7 @@ export function SgpaCalculator({
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Academic help</p>
         <h2 className="mt-1 text-2xl font-extrabold tracking-tight">Calculate your SGPA</h2>
         <p className="mt-1 text-[15px] font-medium text-cobalt-muted">
-          Pick a grade for each course. Credits are filled from the selected curriculum ({branch} · Semester{" "}
-          {semesterIndex + 1}).
+          Pick a grade for each course. Credits are filled from the selected curriculum.
         </p>
       </div>
       <GradeScale />
@@ -115,7 +114,7 @@ export function SgpaCalculator({
               className="flex items-center gap-3 px-3 py-3"
             >
               <span className="min-w-0 flex-1">
-                <strong className="block truncate text-[15px] font-bold">{course.course}</strong>
+                <strong className="block text-[15px] font-bold break-words">{course.course}</strong>
                 <span className="text-[13px] font-semibold text-cobalt-muted">
                   {course.code} · {course.credits} credits
                 </span>
@@ -183,7 +182,7 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
       ]
         .filter(Boolean)
         .join(" · ")
-    : "Enter course grades or a semester SGPA to calculate your cumulative GPA.";
+    : "Select grades to calculate your cumulative GPA.";
 
   const setCourseGrade = (
     semesterIndex: number,
@@ -205,16 +204,22 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
     persist(next);
   };
 
-  const setDirectSgpa = (semesterIndex: number, raw: string) => {
+  const setDirectSgpa = (semesterIndex: number, input: HTMLInputElement) => {
+    const raw = input.value;
     const next: CgpaSaved = structuredClone(saved);
     next[branch] ??= {};
     if (raw === "") {
       if (next[branch]._semesterSgpa) delete next[branch]._semesterSgpa[semesterIndex];
     } else {
       const sgpa = Number(raw);
-      if (!Number.isFinite(sgpa) || sgpa < 0 || sgpa > 10) return;
+      if (!Number.isFinite(sgpa) || sgpa < 0 || sgpa > 10) {
+        // Legacy: an invalid SGPA resets the field to the saved value.
+        input.value = saved[branch]?._semesterSgpa?.[semesterIndex] ?? "";
+        return;
+      }
       next[branch]._semesterSgpa ??= {};
       next[branch]._semesterSgpa[semesterIndex] = sgpa.toFixed(2);
+      input.value = sgpa.toFixed(2);
     }
     persist(next);
   };
@@ -283,7 +288,7 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
                         className="w-40"
                         defaultValue={grades._semesterSgpa?.[semesterIndex] ?? ""}
                         key={`${branch}-${semesterIndex}-${grades._semesterSgpa?.[semesterIndex] ?? ""}`}
-                        onBlur={(event) => setDirectSgpa(semesterIndex, event.target.value)}
+                        onBlur={(event) => setDirectSgpa(semesterIndex, event.currentTarget)}
                         onKeyDown={(event) => {
                           if (event.key === "Enter") event.currentTarget.blur();
                         }}
@@ -296,7 +301,9 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
                           className="flex items-center gap-3 py-3"
                         >
                           <span className="min-w-0 flex-1">
-                            <strong className="block truncate text-[15px] font-bold">{course.course}</strong>
+                            <strong className="block text-[15px] font-bold break-words">
+                              {course.course}
+                            </strong>
                             <span className="text-[13px] font-semibold text-cobalt-muted">
                               {course.code} · {course.credits} credits
                             </span>

@@ -210,6 +210,7 @@ export function DatesPage() {
   const summary = useMemo(() => summarizeYear(dateMap), [dateMap]);
   const holidays = useMemo(() => upcomingHolidays(rows, todayInIndia()), [rows]);
   const holidaySummary = useMemo(() => {
+    if (datesQuery.data === undefined) return "";
     if (!holidays.length) return "No upcoming holidays";
     const grouped = new Map<string, number>();
     for (const holiday of holidays) {
@@ -217,13 +218,13 @@ export function DatesPage() {
       grouped.set(holidayYear, (grouped.get(holidayYear) ?? 0) + 1);
     }
     return [...grouped.entries()].map(([y, count]) => `${count} in ${y}`).join(" · ");
-  }, [holidays]);
+  }, [holidays, datesQuery.data]);
 
-  const loadError = datesQuery.isError && !datesQuery.data;
   const dataYears = [...new Set(rows.map((item) => Number(item.starts_on.slice(0, 4))))].sort(
     (a, b) => a - b,
   );
-  const showNote = loadError || (datesQuery.data !== undefined && yearRows.length === 0);
+  // No error banner: a failed load just leaves the calendar as-is.
+  const showNote = datesQuery.data !== undefined && yearRows.length === 0;
 
   const onDownload = () => {
     const ok = downloadCalendarIcs(yearRows, year);
@@ -293,7 +294,7 @@ export function DatesPage() {
                 {label}
               </span>
               <strong className="mt-1 block text-2xl font-extrabold tracking-tight tabular-nums">
-                {count}
+                {datesQuery.data === undefined ? "—" : count}
               </strong>
             </CardContent>
           </Card>
@@ -302,23 +303,9 @@ export function DatesPage() {
 
       {showNote ? (
         <p className="rounded-[var(--radius-inner)] border border-border p-4 text-[15px] leading-relaxed font-medium text-cobalt-muted">
-          {loadError
-            ? "Academic dates could not be loaded. An administrator may need to apply the academic dates migration."
-            : `No dates for ${year} have been added yet. The calendar will fill in when ${year} dates are added in Admin.${
-                dataYears.length ? ` Current data covers ${dataYears.join(", ")}.` : ""
-              }`}
-        </p>
-      ) : null}
-      {datesQuery.isError && datesQuery.data ? (
-        <p className="text-sm font-semibold text-cobalt-muted">
-          Showing the last saved dates; live updates could not be loaded.{" "}
-          <button
-            type="button"
-            onClick={() => void datesQuery.refetch()}
-            className="font-bold text-cobalt-cta underline-offset-2 hover:underline"
-          >
-            Retry
-          </button>
+          {`No dates for ${year} have been added yet. The calendar will fill in when ${year} dates are added in Admin.${
+            dataYears.length ? ` Current data covers ${dataYears.join(", ")}.` : ""
+          }`}
         </p>
       ) : null}
 
@@ -417,7 +404,7 @@ export function DatesPage() {
                       </span>
                     </li>
                   ))
-                ) : (
+                ) : datesQuery.data === undefined ? null : (
                   <li className="py-3 text-[15px] font-medium text-cobalt-muted">
                     The holiday list will appear here when dates are added to the academic calendar.
                   </li>

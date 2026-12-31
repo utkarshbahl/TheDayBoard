@@ -2,10 +2,9 @@
 
 // Placements (legacy placements.html + scripts/placements.js):
 // Batch 2027 headline stats and company records from the live
-// tracker, filterable by search/status/branch. Records render in
-// load-more pages with the filtered total — every record stays
-// reachable, nothing is capped. A failed refresh keeps the current
-// data visible and only notes it.
+// tracker, filterable by search/status/branch. Every matching
+// record renders, exactly like legacy — no paging, no public count.
+// A failed refresh keeps the current data visible and only notes it.
 import { ExternalLink } from "lucide-react";
 import { useMemo, useState } from "react";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
@@ -28,7 +27,6 @@ import {
   usePlacements,
 } from "@/lib/data/placements";
 
-const PAGE_SIZE = 30;
 const ALL = "all";
 
 function StatsGrid({ stats }: { stats: PlacementStats }) {
@@ -64,7 +62,7 @@ function RecordCard({ item }: { item: PlacementRecord }) {
     <Card className="glass">
       <CardContent className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.2fr_0.8fr_0.8fr_auto] lg:items-center">
         <div className="min-w-0">
-          <strong className="block truncate text-base font-extrabold tracking-tight">
+          <strong className="block text-base font-extrabold tracking-tight break-words">
             {item.companyName}
           </strong>
           <span className="text-sm font-medium text-cobalt-muted">{item.role}</span>
@@ -93,7 +91,6 @@ export function PlacementsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(ALL);
   const [branch, setBranch] = useState(ALL);
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const records = placements.data?.records;
   const visible = useMemo(
@@ -113,7 +110,6 @@ export function PlacementsPage() {
     setStatus(ALL);
     setBranch(ALL);
   };
-  const shown = visible.slice(0, visibleCount);
 
   return (
     <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
@@ -168,21 +164,12 @@ export function PlacementsPage() {
             type="search"
             placeholder="Company or role"
             value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setVisibleCount(PAGE_SIZE);
-            }}
+            onChange={(event) => setSearch(event.target.value)}
           />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="placementStatus">Status</Label>
-          <Select
-            value={status}
-            onValueChange={(value) => {
-              setStatus(value);
-              setVisibleCount(PAGE_SIZE);
-            }}
-          >
+          <Select value={status} onValueChange={setStatus}>
             <SelectTrigger id="placementStatus" className="w-full">
               <SelectValue />
             </SelectTrigger>
@@ -198,13 +185,7 @@ export function PlacementsPage() {
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="placementBranch">Branch</Label>
-          <Select
-            value={branch}
-            onValueChange={(value) => {
-              setBranch(value);
-              setVisibleCount(PAGE_SIZE);
-            }}
-          >
+          <Select value={branch} onValueChange={setBranch}>
             <SelectTrigger id="placementBranch" className="w-full">
               <SelectValue />
             </SelectTrigger>
@@ -250,23 +231,10 @@ export function PlacementsPage() {
           </Card>
         ) : (
           <>
-            {shown.map((item, index) => (
+            {visible.map((item, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: tracker records carry no stable id
               <RecordCard key={`${item.companyName}-${item.role}-${index}`} item={item} />
             ))}
-            <p className="text-sm font-semibold text-cobalt-muted">
-              Showing {shown.length} of {visible.length} records
-            </p>
-            {shown.length < visible.length ? (
-              <Button
-                type="button"
-                variant="secondary"
-                className="w-full"
-                onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-              >
-                Load more records
-              </Button>
-            ) : null}
           </>
         )}
       </section>

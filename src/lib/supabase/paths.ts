@@ -68,3 +68,50 @@ export function isRemovedPath(pathname: string): boolean {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   return REMOVED_PATHS.has(path);
 }
+
+/**
+ * Path -> Admin Page Access visibility key (mirrors SECTIONS
+ * visibilityKey in @/lib/config/site; kept pure here so middleware
+ * does not pull the icon registry into the edge bundle — a unit
+ * test asserts the two stay in step). "auth" is the sign-in
+ * requirement row: is_public=false means Required (the seed).
+ */
+export const VISIBILITY_KEY_BY_PATH: Readonly<Record<string, string>> = {
+  "/laundry": "laundry",
+  "/mess-menu": "mess",
+  "/bus-timings": "bus",
+  "/curriculum": "curriculum",
+  "/dates": "dates",
+  "/placements": "placements",
+  "/clubs": "clubs",
+  "/lost-found": "lost-found",
+  "/coding-leaderboard": "coding-leaderboard",
+  "/games": "games",
+  "/listen": "listen",
+};
+
+export type PageAccessDecision = "allow" | "signin" | "unavailable";
+
+/**
+ * Page Access decision for a document route.
+ * - Hidden section (is_public=false): unavailable on direct URL for
+ *   everyone, signed in or not (legacy section-visibility.js hid
+ *   the page itself; /admin stays reachable to restore it).
+ * - Sign-in Required (auth row false, missing, or unreadable —
+ *   fail closed): anonymous goes to sign-in. This is the seeded
+ *   default and the locked login gate.
+ * - Sign-in Optional (auth row explicitly true, set by an Admin):
+ *   anonymous may view non-hidden sections. API routes are gated
+ *   separately in middleware and never open up with this toggle.
+ */
+export function pageAccessDecision(input: {
+  pathname: string;
+  signedIn: boolean;
+  visibility: Readonly<Record<string, boolean>> | null;
+}): PageAccessDecision {
+  const path = input.pathname.length > 1 ? input.pathname.replace(/\/+$/, "") : input.pathname;
+  const key = VISIBILITY_KEY_BY_PATH[path];
+  if (key && input.visibility?.[key] === false) return "unavailable";
+  if (input.signedIn) return "allow";
+  return input.visibility?.auth === true ? "allow" : "signin";
+}

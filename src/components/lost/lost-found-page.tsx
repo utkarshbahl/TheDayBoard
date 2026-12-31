@@ -5,10 +5,9 @@
 // watch toggle per listing, resolved-watch notices, and the
 // report-for-approval form (React Hook Form + Zod, legacy field
 // limits and photo rules). Admin toggles: submissions / share /
-// watch site settings, on unless stored "false". Listings load
-// every approved row; load-more below is display paging with the
-// filtered total, so nothing is capped. A shared ?item= link
-// expands the list to that listing, highlights and scrolls to it.
+// watch site settings, on unless stored "false". Every approved
+// listing renders, exactly like legacy — no paging, no public
+// count. A shared ?item= link highlights and scrolls to it.
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, HelpCircle, Share2 } from "lucide-react";
 import Image from "next/image";
@@ -41,7 +40,6 @@ import {
 } from "@/lib/data/lost";
 import { cn } from "@/lib/utils";
 
-const PAGE_SIZE = 24;
 const FILTERS: { id: LostFoundFilter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "lost", label: "Lost" },
@@ -51,8 +49,11 @@ const FILTERS: { id: LostFoundFilter; label: string }[] = [
 function postedLabel(createdAt: string): string {
   const date = new Date(createdAt);
   if (Number.isNaN(date.getTime())) return "";
+  // Legacy toLocaleDateString(), pinned to IST.
   return `Posted ${new Intl.DateTimeFormat("en-IN", {
-    dateStyle: "medium",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
     timeZone: "Asia/Kolkata",
   }).format(date)}`;
 }
@@ -127,7 +128,7 @@ function ItemCard({
         {item.photo_url ? (
           <Image
             src={item.photo_url}
-            alt={item.title}
+            alt={`Photo of ${item.title}`}
             width={800}
             height={600}
             unoptimized
@@ -199,6 +200,7 @@ function ReportForm() {
   const submitReport = useSubmitLostFoundReport();
   const [status, setStatus] = useState("");
   const [previewUrl, setPreviewUrl] = useState("");
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const {
     register,
     handleSubmit,
@@ -218,6 +220,7 @@ function ReportForm() {
   );
 
   const onPhotoChange = (file: File | null) => {
+    if (!file && photoInputRef.current) photoInputRef.current.value = "";
     setValue("photo", file, { shouldValidate: true });
     setPreviewUrl((previous) => {
       if (previous) URL.revokeObjectURL(previous);
@@ -307,6 +310,7 @@ function ReportForm() {
       <div className="grid gap-1.5">
         <Label htmlFor="lfPhoto">Photo (optional)</Label>
         <Input
+          ref={photoInputRef}
           id="lfPhoto"
           type="file"
           accept="image/jpeg,image/png,image/webp"
@@ -354,7 +358,6 @@ export function LostFoundPage() {
 
   const [filter, setFilter] = useState<LostFoundFilter>("all");
   const [reportOpen, setReportOpen] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [sharedItemId, setSharedItemId] = useState<string | null>(null);
   const sharedShown = useRef(false);
 
@@ -373,15 +376,6 @@ export function LostFoundPage() {
     [items, filter],
   );
 
-  // A shared link must reach its listing even past the first page.
-  useEffect(() => {
-    if (!sharedItemId) return;
-    const index = filtered.findIndex((item) => item.id === sharedItemId);
-    if (index >= 0) setVisibleCount((count) => Math.max(count, index + 1));
-  }, [sharedItemId, filtered]);
-
-  const shown = filtered.slice(0, visibleCount);
-
   // biome-ignore lint/correctness/useExhaustiveDependencies: retry once the shared listing is rendered
   useEffect(() => {
     if (!sharedItemId || sharedShown.current) return;
@@ -390,7 +384,7 @@ export function LostFoundPage() {
       sharedShown.current = true;
       target.scrollIntoView({ block: "center" });
     }
-  }, [sharedItemId, shown]);
+  }, [sharedItemId, filtered]);
 
   const watches = watchesQuery.data ?? [];
   const resolvedWatches = watchEnabled ? watches.filter((entry) => entry.resolved_at) : [];
@@ -465,10 +459,7 @@ export function LostFoundPage() {
                 type="button"
                 variant={filter === option.id ? "primary" : "secondary"}
                 aria-pressed={filter === option.id}
-                onClick={() => {
-                  setFilter(option.id);
-                  setVisibleCount(PAGE_SIZE);
-                }}
+                onClick={() => setFilter(option.id)}
               >
                 {option.label}
               </Button>
@@ -508,7 +499,7 @@ export function LostFoundPage() {
         ) : (
           <>
             <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
-              {shown.map((item) => (
+              {filtered.map((item) => (
                 <ItemCard
                   key={item.id}
                   item={item}
@@ -520,19 +511,6 @@ export function LostFoundPage() {
                 />
               ))}
             </div>
-            <p className="text-sm font-semibold text-cobalt-muted">
-              Showing {shown.length} of {filtered.length} listings
-            </p>
-            {shown.length < filtered.length ? (
-              <Button
-                type="button"
-                variant="secondary"
-                className="w-full"
-                onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-              >
-                Load more listings
-              </Button>
-            ) : null}
           </>
         )}
       </section>

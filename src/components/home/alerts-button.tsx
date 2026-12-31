@@ -2,7 +2,7 @@
 
 // Home alerts button (legacy mountPushNotifications on home): hidden
 // while loading and once alerts are on — only actionable states show.
-import { Bell, BellOff } from "lucide-react";
+// Primary CTA pill, h38 pad 8/16, text only (no icon).
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { disablePush, enablePush, PUSH_LABELS, usePushState } from "@/lib/data";
@@ -33,11 +33,11 @@ export function AlertsButton() {
   return (
     <Button
       type="button"
-      variant="secondary"
-      size="sm"
+      variant="primary"
       disabled={disabled}
       aria-pressed={false}
       aria-label="Manage push notifications"
+      className="h-[38px] px-4 py-2 text-[13.2px]"
       title={
         state === "add-app"
           ? "Add TheDayBoard to your Home Screen, then enable alerts from the installed app."
@@ -47,7 +47,6 @@ export function AlertsButton() {
       }
       onClick={() => void onClick()}
     >
-      {state === "blocked" ? <BellOff aria-hidden /> : <Bell aria-hidden />}
       {label}
     </Button>
   );

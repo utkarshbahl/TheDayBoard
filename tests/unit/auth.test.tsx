@@ -116,7 +116,7 @@ describe("middleware public paths", () => {
 describe("CompleteProfile form", () => {
   it("shows validation errors and does not save when nothing is picked", async () => {
     const saveProfile = vi.fn(async () => {});
-    const { container } = render(<CompleteProfile open userId="user-1" saveProfile={saveProfile} />);
+    render(<CompleteProfile open userId="user-1" saveProfile={saveProfile} />);
     expect(screen.getByText("Complete your profile")).toBeTruthy();
     expect(screen.getByText("Pick your batch and branch to enter TheDayBoard.")).toBeTruthy();
     // Non-cancellable: no close button is rendered.
@@ -134,7 +134,7 @@ describe("CompleteProfile form", () => {
     mockProfileUpdate({ data: { id: "user-1" }, error: null });
     const onSaved = vi.fn();
     const year = getBatchYears()[0];
-    const { container } = render(
+    render(
       <CompleteProfile
         open
         userId="user-1"
@@ -154,7 +154,7 @@ describe("CompleteProfile form", () => {
     mockProfileUpdate({ data: null, error: new Error("boom") });
     const onSaved = vi.fn();
     const year = getBatchYears()[0];
-    const { container } = render(
+    render(
       <CompleteProfile open userId="user-1" initialBatchYear={year} initialBranch="ECE" onSaved={onSaved} />,
     );
     fireEvent.submit(document.querySelector("form") as HTMLFormElement);

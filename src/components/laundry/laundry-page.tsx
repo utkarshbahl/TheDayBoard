@@ -6,7 +6,7 @@
 // hidden while loading and once on (legacy); blocked/unavailable
 // states are shown honestly and disabled.
 import { Bell, Check, Share2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -94,16 +94,16 @@ export function LaundryPage() {
   const shareEnabled = useLaundryShareEnabled();
   const readyThrough = laundry.data?.readyThrough ?? null;
 
-  const [myToken, setMyToken] = useState<number | null>(null);
+  // Legacy reads the saved token synchronously: no "Not set" flash.
+  const [myToken, setMyToken] = useState<number | null>(() =>
+    typeof window === "undefined" ? null : readMyToken(),
+  );
   const [formOpen, setFormOpen] = useState(false);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(() => {
+    const saved = typeof window === "undefined" ? null : readMyToken();
+    return saved === null ? "" : String(saved);
+  });
   const [alertsHint, setAlertsHint] = useState(false);
-
-  useEffect(() => {
-    const saved = readMyToken();
-    setMyToken(saved);
-    if (saved !== null) setInput(String(saved));
-  }, []);
 
   const share = useShareFeedback({
     button: "Share laundry status",
@@ -172,10 +172,13 @@ export function LaundryPage() {
           <span>
             If your token is <b>{formatToken(readyThrough)} or lower</b>, please collect your laundry.
           </span>
-        ) : (
+        ) : laundry.isError ? (
           <span>
             Live status is <b>temporarily unavailable</b>.
           </span>
+        ) : (
+          // Still loading: legacy paints no unavailable line yet.
+          <span aria-hidden>&nbsp;</span>
         )}
       </p>
 
@@ -211,11 +214,15 @@ export function LaundryPage() {
             </Badge>
           </div>
 
-          {!formOpen ? (
-            <Button type="button" className="w-full" onClick={() => setFormOpen(true)}>
-              {myToken === null ? "Set token reminder" : "Change my token"}
-            </Button>
-          ) : (
+          <Button
+            type="button"
+            className="w-full"
+            aria-expanded={formOpen}
+            onClick={() => setFormOpen((open) => !open)}
+          >
+            {myToken === null ? "Set token reminder" : "Change my token"}
+          </Button>
+          {formOpen ? (
             <form onSubmit={saveToken} autoComplete="off" className="flex flex-wrap gap-2">
               <Input
                 type="number"
@@ -238,20 +245,22 @@ export function LaundryPage() {
                 </Button>
               ) : null}
             </form>
-          )}
+          ) : null}
 
-          {mine.state === "away" || mine.state === "ready" ? (
+          {mine.state !== "unset" ? (
             <div
               className="h-2.5 w-full overflow-hidden rounded-full bg-cobalt-inner shadow-depth-inner"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-valuenow={mine.state === "ready" ? 100 : mine.progress}
+              aria-valuenow={mine.state === "ready" ? 100 : mine.state === "away" ? mine.progress : 0}
               aria-label="Progress to your token"
             >
               <div
                 className={cn("h-full rounded-full bg-cobalt-cta transition-[width] duration-300")}
-                style={{ width: `${mine.state === "ready" ? 100 : mine.progress}%` }}
+                style={{
+                  width: `${mine.state === "ready" ? 100 : mine.state === "away" ? mine.progress : 0}%`,
+                }}
               />
             </div>
           ) : null}
@@ -260,7 +269,7 @@ export function LaundryPage() {
             {mine.state === "unset"
               ? "Save your slip token number to see how many tokens away you are."
               : mine.state === "waiting"
-                ? "Waiting for live counter…"
+                ? "Waiting for live counter..."
                 : mine.state === "ready"
                   ? `Token #${formatToken(mine.myToken)} is ready for pickup! (Board at #${formatToken(mine.readyThrough)})`
                   : `Your token #${formatToken(mine.myToken)} is ${mine.away} token${mine.away === 1 ? "" : "s"} away (board at #${formatToken(mine.readyThrough)}).`}
@@ -270,8 +279,11 @@ export function LaundryPage() {
 
           {alertsHint && myToken !== null ? (
             <p className="text-sm font-medium text-cobalt-muted">
-              Alerts are off on this device, so no push will arrive. Enable alerts above to get notified when
-              your token is ready.
+              Alerts are off on this device, so no push will arrive. Enable alerts on the{" "}
+              <a href="/" className="font-bold text-cobalt-cta underline-offset-2 hover:underline">
+                home page
+              </a>{" "}
+              to get notified when your token is ready.
             </p>
           ) : null}
         </CardContent>

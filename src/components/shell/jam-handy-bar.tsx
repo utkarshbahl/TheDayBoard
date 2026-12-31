@@ -105,6 +105,11 @@ export function JamHandyBar() {
   const hidden = /^\/(listen|signin)\/?$/.test(pathname);
   const [room, setRoom] = useState<JamRoom | null>(null);
   const [enabled, setEnabled] = useState(true);
+  // Identity as state, not just a ref: the realtime effect must
+  // wait for it (snapshot room can paint before auth resolves, and
+  // a channel created then would track presence as "listener" —
+  // or never track at all — with nothing re-running the effect).
+  const [userId, setUserId] = useState("");
   const [, setTick] = useState(0);
   const playerApiRef = useRef<JamPlayerApi | null>(null);
   const roomRef = useRef<JamRoom | null>(null);
@@ -115,6 +120,9 @@ export function JamHandyBar() {
   const votesRef = useRef<JamQueueVote[]>([]);
   const flagsRef = useRef<JamFlags>(JAM_FLAGS_ON);
   const leavingRef = useRef(false);
+  const channelRef = useRef<ReturnType<JamClient["channel"]> | null>(null);
+  const subscribedRef = useRef(false);
+  const channelSeqRef = useRef(0);
 
   const applyRoom = useCallback((next: JamRoom | null) => {
     roomRef.current = next;
@@ -164,9 +172,11 @@ export function JamHandyBar() {
       if (!user || !fresh || (fresh.expires_at && new Date(fresh.expires_at).getTime() < Date.now())) {
         clearSaved();
         applyRoom(null);
+        setUserId("");
         return;
       }
       userRef.current.id = user.id;
+      setUserId(user.id);
       userRef.current.handle = await fetchIdentityHandle(client, user.id);
       if (cancelled) return;
       applyRoom(fresh);
@@ -179,19 +189,48 @@ export function JamHandyBar() {
   }, [hidden, pathname, applyRoom, refreshQueue]);
 
   // Realtime + presence + member heartbeat while the bar is up.
+  // Waits for identity (see userId above); channel topic is unique
+  // per mount so a not-yet-removed previous channel can never be
+  // reused after subscribe (which throws on .on()).
   const roomCode = room?.code ?? null;
   useEffect(() => {
-    if (hidden || !roomCode || !enabled) return;
+    if (hidden || !roomCode || !enabled || !userId) return;
     document.body.classList.add("jam-bar-active");
     let channel: ReturnType<JamClient["channel"]> | null = null;
     let cancelled = false;
+    let pollTimer: number | null = null;
+    const stopPolling = () => {
+      if (pollTimer !== null) window.clearInterval(pollTimer);
+      pollTimer = null;
+    };
+    // Realtime error fallback: poll room + queue until the channel
+    // (re)subscribes, so a dropped socket never freezes the bar.
+    const startPolling = () => {
+      if (pollTimer !== null || cancelled) return;
+      const poll = async () => {
+        const client = clientRef.current;
+        if (!client || cancelled) return;
+        const fresh = await fetchRoomRow(client, roomCode).catch(() => null);
+        if (cancelled) return;
+        if (!fresh) {
+          clearSaved();
+          applyRoom(null);
+          return;
+        }
+        applyRoom(fresh);
+        void refreshQueue();
+      };
+      void poll();
+      pollTimer = window.setInterval(() => void poll(), JAM.lobbyRefreshMs);
+    };
     void (async () => {
       const client = clientRef.current ?? (await jamClient().catch(() => null));
       if (!client || cancelled) return;
       clientRef.current = client;
+      const seq = ++channelSeqRef.current;
       channel = client
-        .channel(`listening-mini-${roomCode}`, {
-          config: { presence: { key: userRef.current.id || "listener" } },
+        .channel(`listening-mini-${roomCode}-${seq}`, {
+          config: { presence: { key: userId } },
         })
         .on(
           "postgres_changes",
@@ -221,12 +260,21 @@ export function JamHandyBar() {
           () => void refreshQueue(),
         )
         .subscribe(async (status) => {
-          if (status === "SUBSCRIBED" && channel && userRef.current.id)
-            await channel.track({
+          if (cancelled) return;
+          if (status === "SUBSCRIBED") {
+            stopPolling();
+            subscribedRef.current = true;
+            channelRef.current = channel;
+            await channel?.track({
               name: userRef.current.handle,
-              host: roomRef.current?.host_id === userRef.current.id,
+              host: roomRef.current?.host_id === userId,
             });
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+            subscribedRef.current = false;
+            startPolling();
+          }
         });
+      channelRef.current = channel;
     })();
     const heartbeat = window.setInterval(() => {
       const client = clientRef.current;
@@ -236,12 +284,26 @@ export function JamHandyBar() {
     }, JAM.memberHeartbeatMs);
     return () => {
       cancelled = true;
+      subscribedRef.current = false;
+      channelRef.current = null;
+      stopPolling();
       window.clearInterval(heartbeat);
       document.body.classList.remove("jam-bar-active");
       const client = clientRef.current;
       if (client && channel) void client.removeChannel(channel);
     };
-  }, [hidden, roomCode, enabled, applyRoom, refreshQueue]);
+  }, [hidden, roomCode, enabled, userId, applyRoom, refreshQueue]);
+
+  // Presence retrack: host transfer (or handle resolving) must
+  // update this listener's presence payload, not just first track.
+  const hostId = room?.host_id ?? null;
+  useEffect(() => {
+    if (!subscribedRef.current || !channelRef.current || !userId) return;
+    void channelRef.current.track({
+      name: userRef.current.handle,
+      host: hostId === userId,
+    });
+  }, [hostId, userId]);
 
   const playNext = useCallback(async () => {
     const client = clientRef.current;

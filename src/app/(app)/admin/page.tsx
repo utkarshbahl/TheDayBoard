@@ -4,7 +4,7 @@ import { type AuthUser, isAdmin } from "@/lib/server/auth";
 import { tryCreateServerSupabase } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Admin Console | TheDayBoard",
+  title: "Admin Console",
   description: "Admin console for TheDayBoard.",
   robots: { index: false, follow: false },
 };

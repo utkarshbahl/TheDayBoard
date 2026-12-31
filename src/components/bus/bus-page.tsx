@@ -1,30 +1,25 @@
 "use client";
 
 // Bus timings (legacy bus-timings.html + bus-runtime.js +
-// service-tables.js): next departures first (both directions),
-// leave-by with walk buffer, share next buses, then the full
-// timetable grouped by route with search/filter. The departure list
-// is virtualized (@tanstack/react-virtual) so a long Admin-edited
-// schedule stays smooth; every departure is reachable by scrolling
-// or filtering — nothing is capped.
-import { useVirtualizer } from "@tanstack/react-virtual";
-import { ArrowRight, ChevronDown, Search, Share2 } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+// service-tables.js): next departures first (both directions,
+// Raja Park / Ajmeri Gate only), leave-by with walk buffer, share
+// next buses, then the full timetable grouped by route in legacy
+// source order with a weekend divider — no search, no inner scroll,
+// every departure rendered.
+import { ArrowRight, ChevronDown, Share2 } from "lucide-react";
+import { useState } from "react";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
-  type BusEntry,
   buildBusShareText,
   busDaysLabel,
   CAMPUS_STOP,
   formatBusTime,
   formatDuration,
-  formatTime12,
   groupRoutes,
   istDateLabel,
+  isWeekendEntry,
   leaveBy,
   type NextBus,
   nextBuses,
@@ -57,11 +52,6 @@ function NextBusCard({ title, next }: { title: string; next: NextBus | undefined
               {next.from} → {next.to} · departs at {formatBusTime(next.time)}
               {next.dayOffset === 1 ? " tomorrow" : next.dayOffset > 1 ? ` in ${next.dayOffset} days` : ""}
             </p>
-            {next.waitMinutes <= 10 ? (
-              <Badge variant="alert" className="mt-2 self-start">
-                Leaving soon
-              </Badge>
-            ) : null}
           </>
         ) : (
           <>
@@ -76,17 +66,13 @@ function NextBusCard({ title, next }: { title: string; next: NextBus | undefined
   );
 }
 
-type Row = { type: "header"; from: string; to: string } | { type: "entry"; entry: BusEntry };
-
 export function BusPage() {
   const ist = useIstNow();
   const bus = useBusSchedule();
   const shareEnabled = useBusShareEnabled();
   const leaveByEnabled = useBusLeaveByEnabled();
   const [scheduleOpen, setScheduleOpen] = useState(false);
-  const [query, setQuery] = useState("");
   const [buffer, setBuffer] = useState<number>(() => (typeof window === "undefined" ? 10 : readWalkBuffer()));
-  const scrollRef = useRef<HTMLDivElement>(null);
 
   const share = useShareFeedback({
     button: "Share next buses",
@@ -96,31 +82,6 @@ export function BusPage() {
   });
 
   const schedule = bus.data;
-  const rows = useMemo<Row[]>(() => {
-    if (!schedule) return [];
-    const needle = query.trim().toLowerCase();
-    const out: Row[] = [];
-    for (const group of groupRoutes(schedule)) {
-      const entries = group.entries.filter(
-        (entry) =>
-          !needle ||
-          `${entry.from} ${entry.to} ${formatBusTime(entry.time)} ${busDaysLabel(entry.days)}`
-            .toLowerCase()
-            .includes(needle),
-      );
-      if (!entries.length) continue;
-      out.push({ type: "header", from: group.from, to: group.to });
-      for (const entry of entries) out.push({ type: "entry", entry });
-    }
-    return out;
-  }, [schedule, query]);
-
-  const virtualizer = useVirtualizer({
-    count: rows.length,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: (index) => (rows[index]?.type === "header" ? 52 : 44),
-    overscan: 8,
-  });
 
   if (!schedule) {
     return (
@@ -236,71 +197,42 @@ export function BusPage() {
       </div>
 
       {scheduleOpen ? (
-        <section id="fullBusSchedule" aria-label="Full bus schedule" className="flex flex-col gap-3">
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-cobalt-muted"
-              aria-hidden
-            />
-            <Input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search route, place or time…"
-              aria-label="Search bus schedule"
-              className="pl-11"
-            />
-          </div>
-
-          <Card className="glass overflow-hidden">
-            {rows.length === 0 ? (
-              <CardContent className="p-6">
-                <p className="text-[15px] font-medium text-cobalt-muted">No departures match “{query}”.</p>
-              </CardContent>
-            ) : (
-              <div ref={scrollRef} className="max-h-[70dvh] overflow-y-auto">
-                <div className="relative w-full" style={{ height: `${virtualizer.getTotalSize()}px` }}>
-                  {virtualizer.getVirtualItems().map((item) => {
-                    const row = rows[item.index];
-                    return (
-                      <div
-                        key={item.key}
-                        className="absolute top-0 left-0 w-full"
-                        style={{
-                          height: `${item.size}px`,
-                          transform: `translateY(${item.start}px)`,
-                        }}
-                      >
-                        {row.type === "header" ? (
-                          <h2 className="flex h-full items-center gap-2 px-5 pt-3 text-base font-extrabold tracking-tight">
-                            {row.from}
-                            <ArrowRight className="size-4 text-cobalt-cta" aria-hidden />
-                            {row.to}
-                          </h2>
-                        ) : (
-                          <div className="flex h-full items-center justify-between gap-3 border-t border-border/60 px-5">
-                            <span className="min-w-0 truncate text-sm font-medium text-cobalt-muted">
-                              {busDaysLabel(row.entry.days)}
-                            </span>
-                            <strong className="text-[15px] font-extrabold tabular-nums">
-                              {formatBusTime(row.entry.time)}
-                            </strong>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </Card>
-          <p className="text-xs font-semibold text-cobalt-muted">
-            Times in IST. Next departure from campus:{" "}
-            {nextFromCampus
-              ? `${formatTime12(nextFromCampus.time)} to ${nextFromCampus.to}`
-              : "none scheduled"}
-            .
-          </p>
+        <section
+          id="fullBusSchedule"
+          aria-label="Full bus schedule"
+          className="grid grid-cols-1 gap-3 min-[701px]:grid-cols-2"
+        >
+          {groupRoutes(schedule).map((group) => {
+            const firstWeekend = group.entries.findIndex(isWeekendEntry);
+            return (
+              <Card key={`${group.from}::${group.to}`} className="glass overflow-hidden">
+                <h2 className="flex items-center gap-2 bg-cobalt-badge px-5 py-3.5 text-base font-extrabold tracking-tight text-cobalt-badge-ink">
+                  {group.from}
+                  <ArrowRight className="size-4 shrink-0" aria-hidden />
+                  {group.to}
+                </h2>
+                <ul className="divide-y divide-border">
+                  {group.entries.map((entry, index) => (
+                    <li
+                      key={`${entry.days.join(",")}-${entry.time}-${group.entries.slice(0, index).filter((e) => e.time === entry.time && e.days.join(",") === entry.days.join(",")).length}`}
+                      aria-label={`${busDaysLabel(entry.days)} - ${formatBusTime(entry.time)}`}
+                      className={cn(
+                        "flex items-baseline justify-between gap-3 px-5 py-3",
+                        index === firstWeekend && "border-t-[3px] border-t-cobalt-text",
+                      )}
+                    >
+                      <span className="min-w-0 text-sm font-medium text-cobalt-muted">
+                        {busDaysLabel(entry.days)} -
+                      </span>
+                      <strong className="text-[15px] font-extrabold whitespace-nowrap tabular-nums">
+                        {formatBusTime(entry.time)}
+                      </strong>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            );
+          })}
         </section>
       ) : null}
     </section>

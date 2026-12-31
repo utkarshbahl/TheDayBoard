@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { GoogleSignInButton } from "@/components/auth/google-signin-button";
 import { AppShell } from "@/components/shell/app-shell";
 import { Card } from "@/components/ui/card";

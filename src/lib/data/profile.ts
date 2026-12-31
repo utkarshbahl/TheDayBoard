@@ -10,6 +10,7 @@ import { z } from "zod";
 import { purgePersonalCaches } from "@/lib/purge-caches";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isBranch, isValidBatchYear } from "@/lib/supabase/profile";
+import { SITE_SETTING_KEYS, STORAGE_KEYS } from "./central-keys";
 
 // Central names, ported from TABLES / RPCS / BUCKETS / SITE_SETTING_KEYS /
 // STORAGE_KEYS / PROFILE in legacy scripts/config.js.
@@ -21,11 +22,12 @@ export const PROFILE_TABLES = {
 export const PROFILE_RPCS = { ensureMyUsername: "ensure_my_username" } as const;
 export const PROFILE_BUCKETS = { avatars: "avatars" } as const;
 export const PROFILE_SETTING_KEYS = {
-  avatarUploadsEnabled: "profile_avatar_uploads_enabled",
+  avatarUploadsEnabled: SITE_SETTING_KEYS.profileAvatarUploadsEnabled,
 } as const;
 export const PROFILE_STORAGE_KEYS = {
-  profileCache: "dayboard-user-profile-v1",
-  suppressGoogleOneTap: "thedayboard-suppress-google-one-tap-v1",
+  profileCache: STORAGE_KEYS.profileCache,
+  suppressGoogleOneTap: STORAGE_KEYS.suppressGoogleOneTap,
+  lastGoogleAccount: STORAGE_KEYS.lastGoogleAccount,
 } as const;
 export const PROFILE_LIMITS = {
   displayNameMin: 2,
@@ -118,10 +120,12 @@ export const profileFormSchema = z.object({
     .refine((value) => value.length <= PROFILE_LIMITS.displayNameMax, {
       message: "Display name must be 40 characters or fewer.",
     }),
-  batchYear: z.string().refine((value) => isValidBatchYear(Number(value)), {
+  // Batch/branch are completed in the post-sign-in popup; they must
+  // never block saving a name/photo here, so empty is allowed.
+  batchYear: z.string().refine((value) => value === "" || isValidBatchYear(Number(value)), {
     message: "Pick your batch.",
   }),
-  branch: z.string().refine(isBranch, { message: "Pick your branch." }),
+  branch: z.string().refine((value) => value === "" || isBranch(value), { message: "Pick your branch." }),
   codeforces: z
     .string()
     .max(160, "That link is too long.")
@@ -276,8 +280,8 @@ export async function saveMyProfile(input: SaveProfileInput): Promise<MyProfile>
     email: input.profile.email || null,
     display_name: input.values.displayName,
     avatar_url: finalAvatarUrl || null,
-    batch_year: Number(input.values.batchYear),
-    branch: input.values.branch,
+    batch_year: input.values.batchYear ? Number(input.values.batchYear) : null,
+    branch: input.values.branch || null,
   };
   if (input.profile.username) payload.username = input.profile.username;
 
@@ -305,8 +309,8 @@ export async function saveMyProfile(input: SaveProfileInput): Promise<MyProfile>
     ...input.profile,
     displayName: input.values.displayName,
     avatarUrl: finalAvatarUrl,
-    batchYear: Number(input.values.batchYear),
-    branch: input.values.branch,
+    batchYear: input.values.batchYear ? Number(input.values.batchYear) : null,
+    branch: input.values.branch || null,
     codeforcesHandle,
   };
   writeCachedProfile(saved);

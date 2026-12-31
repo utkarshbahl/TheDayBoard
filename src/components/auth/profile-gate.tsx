@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SITE_SETTING_KEYS, STORAGE_KEYS } from "@/lib/data/central-keys";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSigninPath } from "@/lib/supabase/paths";
 import {
@@ -15,7 +16,7 @@ import { CompleteProfile } from "./complete-profile";
 // Legacy storage key (STORAGE_KEYS.pendingBatchBranch in scripts/config.js):
 // a batch/branch choice stashed by the old sign-in card is applied once
 // here and cleared, exactly as legacy nav.js did.
-const PENDING_BATCH_BRANCH_KEY = "dayboard-pending-batch-branch-v1";
+const PENDING_BATCH_BRANCH_KEY = STORAGE_KEYS.pendingBatchBranch;
 
 interface GateState {
   userId: string;
@@ -55,22 +56,33 @@ export function ProfileGate() {
         return;
       }
 
-      const { data, error } = await supabase
-        .from("user_profiles")
-        .select("batch_year, branch")
-        .eq("id", user.id)
-        .maybeSingle();
+      const [profileResult, setupResult] = await Promise.all([
+        supabase.from("user_profiles").select("batch_year, branch").eq("id", user.id).maybeSingle(),
+        supabase
+          .from("site_settings")
+          .select("value")
+          .eq("key", SITE_SETTING_KEYS.profileSetupRequired)
+          .maybeSingle(),
+      ]);
       if (!isCurrent()) return;
-      // Profile unreadable/missing row: do not trap the user behind a
-      // popup that cannot save (legacy nav.js returned here too).
-      if (error || !data) {
+      // Admin Profile Rules toggle: profile_setup_required="false"
+      // turns the popup off (default on, unreadable = on).
+      if (setupResult.data?.value === "false") {
         setGate(null);
         return;
       }
-
+      // Profile unreadable: do not trap the user behind a popup
+      // that cannot save. A MISSING row is different: batch/branch
+      // are by definition incomplete, so the popup shows and its
+      // save upserts the row (CompleteProfile.saveToUserProfiles).
+      if (profileResult.error) {
+        setGate(null);
+        return;
+      }
+      const data = profileResult.data;
       let profile: ProfileBasics = {
-        batch_year: data.batch_year ?? null,
-        branch: data.branch ?? null,
+        batch_year: data?.batch_year ?? null,
+        branch: data?.branch ?? null,
       };
 
       if (needsProfileCompletion(profile)) {
@@ -140,8 +152,7 @@ async function applyPendingBatchBranch(
     if (!isValidBatchYear(batchYear) || !isBranch(branch)) return null;
     const { data, error } = await supabase
       .from("user_profiles")
-      .update({ batch_year: batchYear, branch })
-      .eq("id", userId)
+      .upsert({ id: userId, batch_year: batchYear, branch })
       .select("batch_year, branch")
       .maybeSingle();
     if (error || !data) return null;

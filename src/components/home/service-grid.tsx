@@ -1,16 +1,31 @@
 "use client";
 
-// Service cards grid from the central registry (HOME_CARDS) plus the
-// pinned "Your shortcuts" row (legacy home-search.js: star to pin,
-// max 5, same localStorage key so pins survive the migration).
-import { Star } from "lucide-react";
+// Home service grid + pinned shortcuts (legacy index.html,
+// home-search.js, nav.js installHomeCards/applyNavigationOrder).
+// The grid is ONE glass panel of borderless rows — no icons, no
+// star/pin buttons. Admin nav_order reorders the rows and section
+// visibility hides them. Pins survive from the legacy
+// dayboard-pinned-services key and may reference dashboard cards
+// (laundry/mess/bus) as well as service rows; Clear all is the
+// only pin control, as on the legacy site.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { HOME_CARDS } from "@/lib/config/site";
 import { STORAGE_KEYS } from "@/lib/data";
-import { cn } from "@/lib/utils";
+import { applyNavOrder, isSectionVisible, useNavConfig } from "@/lib/data/nav-config";
 
-const PINNED_MAX = 5; // legacy LIMITS.pinnedServicesMax
+interface Shortcut {
+  path: string;
+  title: string;
+  visibilityKey?: string;
+}
+
+// Dashboard-card pins resolve even if the service row is renamed.
+const DASHBOARD_SHORTCUTS: Shortcut[] = [
+  { path: "/laundry", title: "Laundry token", visibilityKey: "laundry" },
+  { path: "/mess-menu", title: "Next meal", visibilityKey: "mess" },
+  { path: "/bus-timings", title: "Next bus", visibilityKey: "bus" },
+];
 
 function readPinned(): string[] {
   try {
@@ -22,25 +37,12 @@ function readPinned(): string[] {
 }
 
 export function ServiceGrid() {
+  const { order, visibility } = useNavConfig();
   const [pinned, setPinned] = useState<string[]>([]);
 
   useEffect(() => {
     setPinned(readPinned());
   }, []);
-
-  function togglePin(path: string) {
-    setPinned((current) => {
-      const next = current.includes(path)
-        ? current.filter((item) => item !== path)
-        : [...current, path].slice(-PINNED_MAX);
-      try {
-        localStorage.setItem(STORAGE_KEYS.pinnedServices, JSON.stringify(next));
-      } catch {
-        // Best-effort.
-      }
-      return next;
-    });
-  }
 
   function clearPinned() {
     setPinned([]);
@@ -51,34 +53,44 @@ export function ServiceGrid() {
     }
   }
 
-  const pinnedCards = pinned
-    .map((path) => HOME_CARDS.find((card) => card.path === path))
-    .filter((card) => card !== undefined);
+  const shortcuts = pinned
+    .map(
+      (path) =>
+        HOME_CARDS.find((card) => card.path === path) ??
+        DASHBOARD_SHORTCUTS.find((card) => card.path === path),
+    )
+    .filter((card): card is Shortcut => card !== undefined)
+    .filter((card) => isSectionVisible(visibility, card.visibilityKey));
+
+  const cards = applyNavOrder(
+    HOME_CARDS.filter((card) => isSectionVisible(visibility, card.visibilityKey)),
+    order,
+  );
 
   return (
     <>
-      {pinnedCards.length > 0 ? (
-        <section aria-label="Your shortcuts" className="w-full">
-          <div className="mb-2 flex items-center justify-between">
-            <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
+      {shortcuts.length > 0 ? (
+        <section aria-label="Your shortcuts" className="glass mb-6 w-full rounded-[28px] px-5 py-[18px]">
+          <div className="flex items-center justify-between gap-3">
+            <p className="flex items-center gap-2 text-[11.3px] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase">
+              <span aria-hidden className="size-2 shrink-0 rounded-full bg-cobalt-badge" />
               Your shortcuts
             </p>
             <button
               type="button"
               onClick={clearPinned}
-              className="text-xs font-bold text-cobalt-muted hover:text-cobalt-text"
+              className="rounded-full border border-border bg-[var(--glass-fill)] px-[11px] py-[5px] text-[10.3px] leading-none font-bold text-cobalt-muted transition-colors hover:border-cobalt-cta hover:text-cobalt-text"
             >
               Clear all
             </button>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {pinnedCards.map((card) => (
+          <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-[10px]">
+            {shortcuts.map((card) => (
               <Link
                 key={card.path}
                 href={card.path}
-                className="glass inline-flex items-center gap-2 px-4 py-2 text-sm font-bold transition-shadow duration-150 hover:shadow-depth-hover"
+                className="block rounded-[28px] border border-border bg-[var(--glass-fill)] px-[14px] py-3 text-[12.2px] font-extrabold text-cobalt-text shadow-depth-inner transition-colors hover:border-cobalt-cta hover:text-cobalt-cta"
               >
-                <card.icon className="size-4 text-cobalt-cta" aria-hidden />
                 {card.title}
               </Link>
             ))}
@@ -86,40 +98,24 @@ export function ServiceGrid() {
         </section>
       ) : null}
 
-      <nav aria-label="Pages" className="grid w-full grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-        {HOME_CARDS.map((card) => {
-          const isPinned = pinned.includes(card.path);
-          return (
-            <div
-              key={card.id}
-              className="glass relative min-w-0 transition-shadow duration-150 hover:shadow-depth-hover"
-            >
-              <Link href={card.path} className="flex h-full flex-col gap-1 p-4 pr-11 sm:p-5 sm:pr-12">
-                <card.icon className="mb-1 size-5 text-cobalt-cta" aria-hidden />
-                <strong className="text-[15px] leading-tight font-extrabold tracking-tight">
-                  {card.title}
-                </strong>
-                <small className="text-[13px] leading-snug font-medium text-cobalt-muted">
-                  {card.description}
-                </small>
-              </Link>
-              <button
-                type="button"
-                onClick={() => togglePin(card.path)}
-                aria-pressed={isPinned}
-                aria-label={isPinned ? `Unpin ${card.title}` : `Pin ${card.title}`}
-                className={cn(
-                  "absolute top-3 right-3 flex size-8 items-center justify-center rounded-full transition-colors",
-                  isPinned
-                    ? "text-cobalt-cta"
-                    : "text-cobalt-muted/60 hover:bg-cobalt-inner-hover hover:text-cobalt-text",
-                )}
-              >
-                <Star className="size-4" fill={isPinned ? "currentColor" : "none"} aria-hidden />
-              </button>
-            </div>
-          );
-        })}
+      <nav
+        aria-label="Pages"
+        className="glass service-grid-panel mt-2 grid w-full grid-cols-2 gap-x-8 gap-y-0 rounded-[28px] px-6 py-2 max-[700px]:grid-cols-1 max-[700px]:px-3 max-[700px]:py-1"
+      >
+        {cards.map((card) => (
+          <Link
+            key={card.id}
+            href={card.path}
+            className="group flex min-w-0 flex-col justify-center gap-1 border-b border-[var(--hairline)] px-0 py-4"
+          >
+            <strong className="text-[16px] leading-[1.15] font-extrabold tracking-[-0.7px] break-words transition-colors duration-150 group-hover:text-cobalt-cta group-focus-visible:text-cobalt-cta">
+              {card.title}
+            </strong>
+            <small className="text-[11.3px] leading-[1.4] font-medium break-words text-cobalt-muted">
+              {card.description}
+            </small>
+          </Link>
+        ))}
       </nav>
     </>
   );

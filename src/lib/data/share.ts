@@ -48,7 +48,8 @@ export function useShareFeedback(labels: ShareLabels) {
     async (title: string, text: string, onCounted?: () => void) => {
       const outcome = await shareOrCopy(title, text);
       if (outcome === "aborted") return outcome;
-      onCounted?.();
+      // Only a real share/copy counts; a failure never does (legacy).
+      if (outcome === "shared" || outcome === "copied") onCounted?.();
       setLabel(outcome === "shared" ? labels.shared : outcome === "copied" ? labels.copied : labels.failed);
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setLabel(labels.button), 2500);

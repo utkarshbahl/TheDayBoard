@@ -123,7 +123,7 @@ export function UserModal({
 
   const runDelete = async () => {
     if (isSelf) {
-      setDeleteMessage("You cannot delete your own admin account here. Use Profile > Delete account.");
+      setDeleteMessage("You cannot delete your own admin account here. Another admin has to delete it.");
       return;
     }
     if (!emailMatches) {

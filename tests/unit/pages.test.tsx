@@ -107,10 +107,10 @@ describe("nextBuses (IST)", () => {
     expect(buses.filter((b) => b.time === "07:00" && b.to === "Ajmeri Gate")).toHaveLength(1);
   });
 
-  it("a bus at the current minute is already gone, never in the past", () => {
+  it("a bus at the current minute is departing now (legacy)", () => {
     const buses = nextBuses(DEFAULT_BUS_SCHEDULE, ist("2026-12-28", "06:00"), 1);
-    expect(buses[0].time).not.toBe("06:00");
-    expect(buses[0].waitMinutes).toBeGreaterThan(0);
+    expect(buses[0].time).toBe("06:00");
+    expect(buses[0].waitMinutes).toBe(0);
   });
 
   it("after the last weekday bus -> tomorrow, weekend pattern on Saturday", () => {

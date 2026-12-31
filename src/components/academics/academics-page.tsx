@@ -22,7 +22,7 @@ import {
   normalizeBranch,
   sharedCourseNames,
 } from "@/lib/data/academics";
-import { useCurriculum } from "@/lib/data/use-academics-dates";
+import { useCurriculum, useGradeCutoffs } from "@/lib/data/use-academics-dates";
 import { cn } from "@/lib/utils";
 
 const VIEWS = [
@@ -142,7 +142,7 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
               className="flex items-center gap-3 py-2.5"
             >
               <span className="min-w-0 flex-1">
-                <strong className="block truncate text-[15px] font-bold">{course.course}</strong>
+                <strong className="block text-[15px] font-bold break-words">{course.course}</strong>
                 <small className="text-[13px] font-semibold text-cobalt-muted">
                   {course.code} · {course.credits} credits
                 </small>
@@ -252,6 +252,9 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
 
 export function AcademicsPage() {
   const curriculumQuery = useCurriculum();
+  // Legacy grade-tracker.js connects on page load, before its tab is
+  // opened; warm the same query here so the tab paints live data.
+  useGradeCutoffs();
   const curriculum = curriculumQuery.data ?? DEFAULT_CURRICULUM;
   const [view, setView] = useState<View>("curriculum");
   const [branch, setBranchState] = useState("CSE");
@@ -363,8 +366,8 @@ export function AcademicsPage() {
                 </div>
                 <p className="text-[15px] font-extrabold text-cobalt-muted">{semester.total}</p>
               </div>
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-[420px] border-collapse text-sm">
+              <div className="mt-4">
+                <table className="w-full border-collapse text-sm max-[700px]:text-[13px]">
                   <thead>
                     <tr className="border-b border-border text-left">
                       <th scope="col" className="py-2.5 pr-3 font-extrabold">
@@ -384,10 +387,12 @@ export function AcademicsPage() {
                         key={`${course.code}-${course.course}-${course.credits}`}
                         className="border-b border-border last:border-0"
                       >
-                        <td className="py-3 pr-3 font-bold whitespace-nowrap text-cobalt-muted">
+                        <td className="py-3 pr-2 font-bold break-words text-cobalt-muted sm:pr-3">
                           {course.code}
                         </td>
-                        <td className="py-3 pr-3 text-[15px] font-semibold">{course.course}</td>
+                        <td className="py-3 pr-2 text-[15px] font-semibold break-words max-[700px]:text-[13px] sm:pr-3">
+                          {course.course}
+                        </td>
                         <td className="py-3 text-right font-bold tabular-nums">{course.credits}</td>
                       </tr>
                     ))}

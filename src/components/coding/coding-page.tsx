@@ -439,7 +439,11 @@ export function CodingPage() {
                                 ? compareLabels.noProfile
                                 : value == null
                                   ? compareLabels.loading
-                                  : formatCodingNumber(value)}
+                                  : `${formatCodingNumber(value)}${
+                                      row.key === "cfSolved" && entry.score.solvedSource === "derived"
+                                        ? ` (${labels.derivedSolved})`
+                                        : ""
+                                    }`}
                             </strong>
                           );
                         })}

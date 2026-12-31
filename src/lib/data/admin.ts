@@ -15,11 +15,31 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { PAGE_TITLE_BY_PATH, SECTIONS, VISIBILITY_SECTIONS } from "@/lib/config/site";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { BRANCHES } from "@/lib/supabase/profile";
+import { CLEARABLE_CACHE_KEYS, SITE_SETTING_KEYS, STORAGE_KEYS } from "./central-keys";
+import {
+  CUSTOMISATION_GROUPS,
+  DEFAULT_CUSTOMISATION,
+  DEFAULT_WALLPAPER_THEME,
+  normalizeCustomisation,
+  normalizeWallpaperTheme,
+  type SiteCustomisation,
+  WALLPAPER_THEMES,
+} from "./customisation";
 import { normalizeUsername } from "./profile";
 import { type BusEntry, type BusSchedule, busScheduleSchema, type MessMenu, messMenuSchema } from "./schemas";
 
 export type { BusSchedule, MessMenu };
-export { PAGE_TITLE_BY_PATH, VISIBILITY_SECTIONS };
+export {
+  CUSTOMISATION_GROUPS,
+  DEFAULT_CUSTOMISATION,
+  DEFAULT_WALLPAPER_THEME,
+  normalizeCustomisation,
+  normalizeWallpaperTheme,
+  PAGE_TITLE_BY_PATH,
+  type SiteCustomisation,
+  VISIBILITY_SECTIONS,
+  WALLPAPER_THEMES,
+};
 
 // --- Central registries (scripts/config.js subsets Admin uses) ------
 
@@ -73,63 +93,16 @@ export const ADMIN_RPCS = {
   adminClientErrors: "admin_client_errors",
 } as const;
 
-export const ADMIN_SETTING_KEYS = {
-  wallpaperTheme: "site_wallpaper_theme",
-  customisation: "site_customisation",
-  busScheduleData: "bus_schedule_data",
-  busShareEnabled: "bus_share_enabled",
-  curriculumData: "curriculum_data",
-  datesCalendarDownloadEnabled: "dates_calendar_download_enabled",
-  defaultTheme: "default_theme",
-  homeDashboardEnabled: "home_dashboard_enabled",
-  jamMiniPlayerEnabled: "jam_mini_player_enabled",
-  jamMultiSpeakerEnabled: "jam_multi_speaker_enabled",
-  jamLyricsEnabled: "jam_lyrics_enabled",
-  jamQueueVotingEnabled: "jam_queue_voting_enabled",
-  jamQueueDragEnabled: "jam_queue_drag_enabled",
-  jamQueueAgainEnabled: "jam_queue_again_enabled",
-  jamReplayEnabled: "jam_replay_enabled",
-  jamSleepTimerEnabled: "jam_sleep_timer_enabled",
-  jamQueuePlayNextEnabled: "jam_queue_play_next_enabled",
-  jamQrEnabled: "jam_qr_enabled",
-  busLeaveByEnabled: "bus_leave_by_enabled",
-  laundryNotifyEnabled: "laundry_notify_enabled",
-  codingCompareEnabled: "coding_compare_enabled",
-  gamesStreaksEnabled: "games_streaks_enabled",
-  gamesPersonalBestsEnabled: "games_personal_bests_enabled",
-  laundryShareEnabled: "laundry_share_enabled",
-  lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
-  lostFoundShareEnabled: "lost_found_share_enabled",
-  lostFoundWatchEnabled: "lost_found_watch_enabled",
-  messMenuData: "mess_menu_data",
-  messMenuShareEnabled: "mess_menu_share_enabled",
-  navOrder: "nav_order",
-  operationalRetentionEnabled: "operational_retention_enabled",
-  operationalRetentionDays: "operational_retention_days",
-  googleOneTapEnabled: "google_one_tap_enabled",
-  profileAvatarUploadsEnabled: "profile_avatar_uploads_enabled",
-  profileSetupRequired: "profile_setup_required",
-  pushNotificationsEnabled: "push_notifications_enabled",
-  siteCredit: "site_credit",
-  siteName: "site_name",
-  themeEnabled: "theme_enabled",
-} as const;
+export const ADMIN_SETTING_KEYS = SITE_SETTING_KEYS;
 
 export const ADMIN_BUCKETS = { avatars: "avatars", lostFoundPhotos: "lost-found-photos" } as const;
 export const ADMIN_CHANNELS = { adminJam: "admin-jam" } as const;
 
-/** Legacy STORAGE_KEYS.adminSection + cache keys the health panel clears. */
+/** Legacy storage keys + cache keys the health panel clears (central). */
 export const ADMIN_STORAGE_KEYS = {
-  adminSection: "dayboard-admin-section",
-  theme: "lnmiit-theme",
-  caches: [
-    "dayboard-site-settings-v1",
-    "dayboard-section-visibility-v1",
-    "dayboard-nav-order-v1",
-    "dayboard-user-profile-v1",
-    "thedayboard-mess-menu-v1",
-    "thedayboard-laundry-ready-token-v1",
-  ],
+  adminSection: STORAGE_KEYS.adminSection,
+  theme: STORAGE_KEYS.theme,
+  caches: CLEARABLE_CACHE_KEYS,
 } as const;
 
 export const ADMIN_LIMITS = {
@@ -512,238 +485,8 @@ export const FEATURE_PANELS: readonly {
   },
 ];
 
-// --- Customisation defaults (CUSTOMISATION_GROUPS / wallpaper) ------
-
-export const WALLPAPER_THEMES = [
-  { id: "doodle", label: "Doodle" },
-  { id: "plain", label: "Plain" },
-  { id: "sky", label: "Sky" },
-  { id: "sage", label: "Blue" },
-  { id: "blush", label: "Ink" },
-] as const;
-export const DEFAULT_WALLPAPER_THEME = "doodle";
-
-export interface CustomisationGroup {
-  id: string;
-  section: string;
-  label: string;
-  hint: string;
-  options: readonly { id: string; label: string }[];
-}
-
-export const CUSTOMISATION_GROUPS: readonly CustomisationGroup[] = [
-  {
-    id: "accent",
-    section: "Colour & surface",
-    label: "Accent",
-    hint: "Links and active tabs.",
-    options: [
-      { id: "default", label: "Default" },
-      { id: "blue", label: "Blue" },
-      { id: "sky", label: "Sky" },
-      { id: "mono", label: "Mono" },
-    ],
-  },
-  {
-    id: "glass",
-    section: "Colour & surface",
-    label: "Glass",
-    hint: "How see-through every card and nav bar is.",
-    options: [
-      { id: "clear", label: "Clear" },
-      { id: "balanced", label: "Balanced" },
-      { id: "solid", label: "Solid" },
-    ],
-  },
-  {
-    id: "glassstyle",
-    section: "Colour & surface",
-    label: "Glass style",
-    hint: "Liquid glass look on every card and nav bar.",
-    options: [
-      { id: "default", label: "Default" },
-      { id: "prism", label: "Prism Warp" },
-      { id: "dome", label: "Deep Dome" },
-      { id: "crystal", label: "Clear Crystal" },
-      { id: "frost", label: "Frost Veil" },
-    ],
-  },
-  {
-    id: "blur",
-    section: "Colour & surface",
-    label: "Blur",
-    hint: "Frosting strength behind glass. Light is faster on phones.",
-    options: [
-      { id: "light", label: "Light" },
-      { id: "default", label: "Default" },
-      { id: "heavy", label: "Heavy" },
-    ],
-  },
-  {
-    id: "borders",
-    section: "Colour & surface",
-    label: "Borders",
-    hint: "Edge strength on cards, inputs and tables.",
-    options: [
-      { id: "soft", label: "Soft" },
-      { id: "default", label: "Default" },
-      { id: "strong", label: "Strong" },
-    ],
-  },
-  {
-    id: "contrast",
-    section: "Colour & surface",
-    label: "Text contrast",
-    hint: "How strong secondary text reads.",
-    options: [
-      { id: "soft", label: "Soft" },
-      { id: "default", label: "Default" },
-      { id: "high", label: "High" },
-    ],
-  },
-  {
-    id: "glow",
-    section: "Colour & surface",
-    label: "Border glow",
-    hint: "The soft halo and lit edge around glass surfaces.",
-    options: [
-      { id: "off", label: "Off" },
-      { id: "default", label: "Default" },
-      { id: "strong", label: "Strong" },
-    ],
-  },
-  {
-    id: "depth",
-    section: "Colour & surface",
-    label: "3D depth",
-    hint: "Layered depth on cards, controls, navigation and popups everywhere.",
-    options: [
-      { id: "on", label: "On" },
-      { id: "off", label: "Off" },
-    ],
-  },
-  {
-    id: "wallpaperdim",
-    section: "Colour & surface",
-    label: "Wallpaper dim",
-    hint: "Calms the wallpaper behind everything.",
-    options: [
-      { id: "none", label: "None" },
-      { id: "soft", label: "Soft" },
-      { id: "strong", label: "Strong" },
-    ],
-  },
-  {
-    id: "corners",
-    section: "Shape & layout",
-    label: "Corners",
-    hint: "Roundness of cards, buttons and bubbles.",
-    options: [
-      { id: "less", label: "Less round" },
-      { id: "soft", label: "Soft" },
-      { id: "round", label: "Extra round" },
-    ],
-  },
-  {
-    id: "buttons",
-    section: "Shape & layout",
-    label: "Buttons & pills",
-    hint: "Full pill shape, or gentler rounded ends.",
-    options: [
-      { id: "pill", label: "Pill" },
-      { id: "rounded", label: "Rounded" },
-    ],
-  },
-  {
-    id: "width",
-    section: "Shape & layout",
-    label: "Content width",
-    hint: "How wide pages stretch on big screens.",
-    options: [
-      { id: "narrow", label: "Narrow" },
-      { id: "default", label: "Default" },
-      { id: "wide", label: "Wide" },
-    ],
-  },
-  {
-    id: "spacing",
-    section: "Shape & layout",
-    label: "Spacing",
-    hint: "Every gap, margin and padding on the site, together.",
-    options: [
-      { id: "compact", label: "Compact" },
-      { id: "default", label: "Default" },
-      { id: "comfy", label: "Comfy" },
-    ],
-  },
-  {
-    id: "text",
-    section: "Shape & layout",
-    label: "Text size",
-    hint: "Bigger or smaller words across the site.",
-    options: [
-      { id: "compact", label: "Compact" },
-      { id: "default", label: "Default" },
-      { id: "large", label: "Large" },
-    ],
-  },
-  {
-    id: "navcase",
-    section: "Navigation",
-    label: "Top tabs",
-    hint: "Capital letters or normal case in the top bar.",
-    options: [
-      { id: "caps", label: "ALL CAPS" },
-      { id: "normal", label: "Normal" },
-    ],
-  },
-  {
-    id: "docklabels",
-    section: "Navigation",
-    label: "Dock labels",
-    hint: "Words under the bottom dock icons on phones.",
-    options: [
-      { id: "show", label: "Show" },
-      { id: "hide", label: "Icons only" },
-    ],
-  },
-];
-
-export type SiteCustomisation = Record<string, string>;
-
-export const DEFAULT_CUSTOMISATION: SiteCustomisation = {
-  accent: "default",
-  glass: "balanced",
-  glassstyle: "default",
-  blur: "default",
-  borders: "default",
-  contrast: "default",
-  glow: "default",
-  depth: "on",
-  wallpaperdim: "none",
-  corners: "soft",
-  buttons: "pill",
-  width: "default",
-  spacing: "default",
-  text: "default",
-  navcase: "caps",
-  docklabels: "show",
-};
-
-/** Keep only known groups/options, exactly like normalizeCustomisation. */
-export function normalizeCustomisation(raw: unknown): SiteCustomisation {
-  const source = asRecord(raw);
-  const result: SiteCustomisation = { ...DEFAULT_CUSTOMISATION };
-  for (const group of CUSTOMISATION_GROUPS) {
-    const value = source[group.id];
-    if (typeof value === "string" && group.options.some((o) => o.id === value)) result[group.id] = value;
-  }
-  return result;
-}
-
-export function normalizeWallpaperTheme(raw: unknown): string {
-  return WALLPAPER_THEMES.some((t) => t.id === raw) ? (raw as string) : DEFAULT_WALLPAPER_THEME;
-}
+// Customisation registry/defaults/normalisers are canonical in
+// ./customisation and re-exported above — never re-declared here.
 
 // --- Games / retention / monitoring registries -----------------------
 
@@ -1780,7 +1523,9 @@ export async function fetchVisibility(): Promise<VisibilityState> {
   const supabase = await adminClient();
   // Seed missing registry rows first (legacy loadVisibility), so every
   // toggle below updates a real row. Removed sections are never seeded.
-  const defaults = VISIBILITY_SECTIONS.map((s) => ({ section_key: s.key, is_public: true }));
+  // Sign-in requirement seeds Required (auth is_public=false, the
+  // migration seed); every other section seeds Public.
+  const defaults = VISIBILITY_SECTIONS.map((s) => ({ section_key: s.key, is_public: s.key !== "auth" }));
   const { error: seedError } = await supabase
     .from(ADMIN_TABLES.sectionVisibility)
     .upsert(defaults, { onConflict: "section_key", ignoreDuplicates: true });

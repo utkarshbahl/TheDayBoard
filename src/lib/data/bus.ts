@@ -14,15 +14,20 @@ export const CAMPUS_STOP = "LNMIIT";
 
 export interface NextBus extends BusEntry {
   dayOffset: number;
-  /** Minutes until departure. Always > 0 — never in the past. */
+  /** Minutes until departure. 0 = departing now (legacy), never past. */
   waitMinutes: number;
 }
 
 export type BusDirection = "fromCampus" | "toCampus" | "any";
 
+const CITY_STOPS = ["Raja Park", "Ajmeri Gate"] as const;
+
 function matchesDirection(entry: BusEntry, direction: BusDirection): boolean {
-  if (direction === "fromCampus") return entry.from === CAMPUS_STOP && entry.to !== CAMPUS_STOP;
-  if (direction === "toCampus") return entry.to === CAMPUS_STOP && entry.from !== CAMPUS_STOP;
+  // Legacy next-bus cards only ever consider Raja Park / Ajmeri Gate.
+  if (direction === "fromCampus")
+    return entry.from === CAMPUS_STOP && (CITY_STOPS as readonly string[]).includes(entry.to);
+  if (direction === "toCampus")
+    return entry.to === CAMPUS_STOP && (CITY_STOPS as readonly string[]).includes(entry.from);
   return true;
 }
 
@@ -58,7 +63,7 @@ export function nextBuses(
         dayOffset: offset,
         waitMinutes: offset * 1440 + toMinutes(entry.time) - ist.minuteOfDay,
       }))
-      .filter((entry) => entry.waitMinutes > 0)
+      .filter((entry) => entry.waitMinutes >= 0)
       .sort((a, b) => a.waitMinutes - b.waitMinutes);
     for (const entry of dayEntries) {
       const key = `${entry.dayOffset}|${entry.time}|${entry.from}|${entry.to}`;
@@ -76,7 +81,12 @@ export interface RouteGroup {
   entries: BusEntry[];
 }
 
-/** Full timetable grouped by route, departures in time order. */
+/**
+ * Full timetable grouped by route in legacy source order: weekday
+ * table first, weekend table appended, groups and entries in the
+ * order they first appear (service-tables.js) — never re-sorted, so
+ * the first weekend entry in a group is its weekend divider.
+ */
 export function groupRoutes(schedule: BusSchedule): RouteGroup[] {
   const groups = new Map<string, RouteGroup>();
   for (const entry of [...schedule.weekday, ...schedule.weekend]) {
@@ -85,17 +95,12 @@ export function groupRoutes(schedule: BusSchedule): RouteGroup[] {
     group.entries.push(entry);
     groups.set(key, group);
   }
-  for (const group of groups.values()) {
-    group.entries.sort(
-      (a, b) => toMinutes(a.time) - toMinutes(b.time) || a.days.join().localeCompare(b.days.join()),
-    );
-  }
-  return [...groups.values()].sort(
-    (a, b) =>
-      Number(b.from === CAMPUS_STOP) - Number(a.from === CAMPUS_STOP) ||
-      a.from.localeCompare(b.from) ||
-      a.to.localeCompare(b.to),
-  );
+  return [...groups.values()];
+}
+
+/** Weekend-pattern entry (Saturday, Sunday & holidays). */
+export function isWeekendEntry(entry: BusEntry): boolean {
+  return entry.days.includes(0) && entry.days.includes(6);
 }
 
 /** Legacy busDaysLabel. */

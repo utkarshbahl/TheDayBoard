@@ -7,10 +7,14 @@ const withSerwist = withSerwistInit({
   disable: process.env.NODE_ENV === "development",
   // No reloadOnOnline: reconnecting must not reload mid-form/Jam/game.
   reloadOnOnline: false,
+  // Precache ONLY public URLs. Login-gated pages (/mess-menu,
+  // /bus-timings, /) must never be precached: the precache fetch
+  // follows the middleware redirect to /signin and would store
+  // sign-in HTML under the gated URL (or fail install). They are
+  // runtime-cached after a real signed-in navigation instead, and
+  // the SW refuses to cache redirected responses (src/app/sw.ts).
   additionalPrecacheEntries: [
     { url: "/offline", revision: null },
-    { url: "/mess-menu", revision: null },
-    { url: "/bus-timings", revision: null },
     { url: "/manifest.webmanifest", revision: null },
     { url: "/assets/thedayboard-logo-square.svg", revision: null },
     { url: "/assets/thedayboard-logo-light.svg", revision: null },

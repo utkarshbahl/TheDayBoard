@@ -43,20 +43,20 @@ export function GradeTracker() {
         {status}
       </p>
       <Card className="glass overflow-hidden">
-        <CardContent className="overflow-x-auto p-0">
-          <table className="w-full min-w-[560px] border-collapse text-sm">
+        <CardContent className="p-0">
+          <table className="w-full border-collapse text-sm max-[700px]:text-xs">
             <caption className="sr-only">Minimum reported marks by subject and grade</caption>
             <thead>
               <tr className="border-b border-border text-left">
-                <th scope="col" className="px-4 py-3 font-extrabold">
+                <th scope="col" className="px-2 py-3 font-extrabold break-words sm:px-4">
                   Subject
                 </th>
                 {GRADES.map((grade) => (
-                  <th key={grade} scope="col" className="px-3 py-3 text-right font-extrabold">
+                  <th key={grade} scope="col" className="px-1 py-3 text-right font-extrabold sm:px-3">
                     {grade}
                   </th>
                 ))}
-                <th scope="col" className="px-4 py-3 text-right font-extrabold">
+                <th scope="col" className="px-2 py-3 text-right font-extrabold sm:px-4">
                   Passing
                 </th>
               </tr>
@@ -66,21 +66,23 @@ export function GradeTracker() {
                 const summary = summaries[id] ?? {};
                 return (
                   <tr key={id} className="border-b border-border last:border-0">
-                    <th scope="row" className="px-4 py-3 text-left font-extrabold">
+                    <th scope="row" className="px-2 py-3 text-left font-extrabold break-words sm:px-4">
                       {label}
                     </th>
                     {GRADES.map((grade) => (
                       <td
                         key={grade}
                         className={cn(
-                          "px-3 py-3 text-right font-semibold tabular-nums",
+                          "px-1 py-3 text-right font-semibold tabular-nums sm:px-3",
                           summary[grade] === undefined && "text-cobalt-muted",
                         )}
                       >
                         {summary[grade] ?? "—"}
                       </td>
                     ))}
-                    <td className="px-4 py-3 text-right font-semibold tabular-nums">{summary.D ?? "—"}</td>
+                    <td className="px-2 py-3 text-right font-semibold tabular-nums sm:px-4">
+                      {summary.D ?? "—"}
+                    </td>
                   </tr>
                 );
               })}

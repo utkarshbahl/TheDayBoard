@@ -26,6 +26,7 @@
   --cobalt-alert: #943700;
   --cobalt-error: #ba1a1a;
   --cobalt-error-fill: #ffdad6;
+  --cobalt-success: #147a42;
 
   /* Hairline borders at 62% alpha, everywhere. */
   --hairline: color-mix(in srgb, var(--cobalt-hairline) 62%, transparent);
@@ -66,9 +67,11 @@
   --radius: 28px;
   --radius-inner: max(0px, calc(var(--radius) - 8px));
   --topbar-height: 72px;
-  --topbar-height-mobile: 64px;
+  /* <=700px bar (legacy --mobile-nav-height); 701-900px stays 72px. */
+  --topbar-height-mobile: clamp(52px, 14vw, 58px);
   --topbar-offset: 16px;
   --topbar-offset-mobile: 12px;
+  --mobile-gutter: clamp(8px, 2.6vw, 12px);
   --safe-top: env(safe-area-inset-top, 0px);
   --rail-width: 62px;
   --rail-offset: 18px;
@@ -100,6 +103,14 @@
   --ring: var(--cobalt-cta);
 }
 
+@media (max-width: 700px) {
+  :root {
+    --dock-height: clamp(56px, 15vw, 62px);
+    --dock-width: min(320px, calc(100vw - (2 * var(--mobile-gutter))));
+    --dock-offset: 6px;
+  }
+}
+
 html[data-theme="dusk"] {
   color-scheme: dark;
 
@@ -117,6 +128,7 @@ html[data-theme="dusk"] {
   --cobalt-alert: #ffb596;
   --cobalt-error: #ffb4ab;
   --cobalt-error-fill: #93000a;
+  --cobalt-success: #3dd68c;
 
   --depth-color: rgba(0, 0, 0, 0.45);
   --depth-highlight: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
@@ -187,6 +199,7 @@ html[data-depth="off"] {
   --color-cobalt-alert: var(--cobalt-alert);
   --color-cobalt-error: var(--cobalt-error);
   --color-cobalt-error-fill: var(--cobalt-error-fill);
+  --color-cobalt-success: var(--cobalt-success);
   --color-danger-bg: var(--danger-bg);
   --color-danger-border: var(--danger-border);
   --color-alert-bg: var(--alert-bg);
@@ -240,10 +253,13 @@ html[data-depth="off"] {
      personal wallpaper picker). */
   :root {
     --wallpaper-image: url("/assets/wallpaper-doodle-light.svg");
-    --wallpaper-dim: transparent;
+    /* Default dim is 93% bg in BOTH themes (legacy tokens.css final
+       cascade); soft 38% / strong 66% are LESS dim, opt-in only. */
+    --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 93%, transparent);
   }
   html[data-theme="dusk"] {
     --wallpaper-image: url("/assets/wallpaper-doodle-dark.svg");
+    --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 93%, transparent);
   }
   html[data-wallpaper="plain"] {
     --wallpaper-image: none;
@@ -285,10 +301,12 @@ html[data-depth="off"] {
     color: var(--cobalt-badge-ink);
   }
 
-  /* Legacy rule: focus border removed. Components keep depth/ring
-     tokens where the old site had them; no global outline. */
+  /* Legacy focus ring sitewide: 2px sky-deep (= cobalt-cta), offset 2.
+     The unlayered rule at the end of this file restates it so a stray
+     `outline-none` utility can never remove it. */
   :focus-visible {
-    outline: none;
+    outline: 2px solid var(--cobalt-cta);
+    outline-offset: 2px;
   }
 
   button {
@@ -363,7 +381,12 @@ html[data-depth="off"] {
        content clears it; hidden while the keyboard is open. */
     body.jam-bar-active {
       padding-bottom: calc(
-        var(--dock-height) + var(--dock-offset) + 8px + 64px + 24px + env(safe-area-inset-bottom)
+        var(--dock-height) +
+        var(--dock-offset) +
+        8px +
+        64px +
+        24px +
+        env(safe-area-inset-bottom)
       );
     }
     html.keyboard-open body.jam-bar-active {
@@ -459,10 +482,10 @@ html[data-depth="off"] {
   .nav-link::after {
     content: "";
     position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: 4px;
-    height: 2px;
+    left: 9px;
+    right: 9px;
+    bottom: 9px;
+    height: 3px;
     border-radius: 999px;
     background: var(--cobalt-cta);
     transform: scaleX(0);
@@ -473,6 +496,20 @@ html[data-depth="off"] {
   .nav-link:focus-visible::after,
   .nav-link[aria-current="page"]::after {
     transform: scaleX(1);
+  }
+
+  /* Service grid rows: bottom hairline, none on the last row
+     (two rows' worth in the 2-col panel, one at <=700px). */
+  .service-grid-panel > a:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+  @media (max-width: 700px) {
+    .service-grid-panel > a:nth-last-child(-n + 2) {
+      border-bottom: 1px solid var(--hairline);
+    }
+    .service-grid-panel > a:last-child {
+      border-bottom: 0;
+    }
   }
 
   /* Theme-swapped logo: dark mark in dusk, light mark in light. */
@@ -492,9 +529,16 @@ html[data-depth="off"] {
 
 /* Admin customisation (legacy tokens.css data-* rules, Cobalt-mapped).
    Values come from site_customisation in the same DB live reads. */
-html[data-accent="blue"] { --cobalt-cta: #007aff; }
-html[data-accent="sky"] { --cobalt-cta: color-mix(in srgb, #bfe6f7 55%, #007aff); }
-html[data-accent="mono"] { --cobalt-cta: var(--cobalt-text); --cobalt-cta-ink: var(--cobalt-bg); }
+html[data-accent="blue"] {
+  --cobalt-cta: #007aff;
+}
+html[data-accent="sky"] {
+  --cobalt-cta: color-mix(in srgb, #bfe6f7 55%, #007aff);
+}
+html[data-accent="mono"] {
+  --cobalt-cta: var(--cobalt-text);
+  --cobalt-cta-ink: var(--cobalt-bg);
+}
 html[data-glass="clear"] {
   --glass-fill: color-mix(in srgb, var(--cobalt-card) 58%, transparent);
   --nav-glass-fill: color-mix(in srgb, var(--cobalt-card) 62%, transparent);
@@ -505,29 +549,85 @@ html[data-glass="solid"] {
   --nav-glass-fill: color-mix(in srgb, var(--cobalt-card) 97%, transparent);
   --glass-blur: blur(10px) saturate(1.15);
 }
-html[data-blur="light"] { --glass-blur: blur(8px) saturate(1.15); }
-html[data-blur="heavy"] { --glass-blur: blur(32px) saturate(1.4); }
-html[data-borders="soft"] { --hairline: color-mix(in srgb, var(--cobalt-text) 18%, transparent); }
-html[data-borders="strong"] { --hairline: color-mix(in srgb, var(--cobalt-text) 42%, transparent); }
-html[data-contrast="soft"] { --cobalt-muted: color-mix(in srgb, var(--cobalt-text) 50%, var(--cobalt-bg)); }
-html[data-contrast="high"] { --cobalt-muted: color-mix(in srgb, var(--cobalt-text) 86%, var(--cobalt-bg)); }
-html[data-glow="off"] { --depth-shadow-nav: var(--depth-highlight); }
-html[data-glow="strong"] {
-  --depth-shadow: var(--depth-highlight), 0 0 14px color-mix(in srgb, var(--cobalt-text) 18%, transparent), 0 0 44px color-mix(in srgb, var(--cobalt-text) 22%, transparent);
-  --depth-shadow-nav: var(--depth-highlight), 0 0 14px color-mix(in srgb, var(--cobalt-text) 18%, transparent), 0 0 44px color-mix(in srgb, var(--cobalt-text) 22%, transparent);
+html[data-blur="light"] {
+  --glass-blur: blur(8px) saturate(1.15);
 }
-html[data-wallpaperdim="soft"] { --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 38%, transparent); }
-html[data-wallpaperdim="strong"] { --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 66%, transparent); }
-html[data-corners="less"] { --radius: 16px; }
-html[data-corners="round"] { --radius: 36px; }
-html[data-buttons="rounded"] { --radius: 18px; }
-html[data-corners="less"][data-buttons] { --radius: 16px; }
-html[data-corners="round"][data-buttons] { --radius: 36px; }
-html[data-width="narrow"] { --container: 980px; }
-html[data-width="wide"] { --container: 1360px; }
-html[data-spacing="compact"] { --spacing: 0.1875rem; }
-html[data-spacing="comfy"] { --spacing: 0.3125rem; }
-html[data-text="compact"] { font-size: 14.5px; }
-html[data-text="large"] { font-size: 17px; }
-html[data-navcase="normal"] .nav-link { text-transform: none; }
-html[data-docklabels="hide"] .dock-label { display: none; }
+html[data-blur="heavy"] {
+  --glass-blur: blur(32px) saturate(1.4);
+}
+html[data-borders="soft"] {
+  --hairline: color-mix(in srgb, var(--cobalt-text) 18%, transparent);
+}
+html[data-borders="strong"] {
+  --hairline: color-mix(in srgb, var(--cobalt-text) 42%, transparent);
+}
+html[data-contrast="soft"] {
+  --cobalt-muted: color-mix(in srgb, var(--cobalt-text) 50%, var(--cobalt-bg));
+}
+html[data-contrast="high"] {
+  --cobalt-muted: color-mix(in srgb, var(--cobalt-text) 86%, var(--cobalt-bg));
+}
+html[data-glow="off"] {
+  --depth-shadow-nav: var(--depth-highlight);
+}
+html[data-glow="strong"] {
+  --depth-shadow:
+    var(--depth-highlight), 0 0 14px color-mix(in srgb, var(--cobalt-text) 18%, transparent),
+    0 0 44px color-mix(in srgb, var(--cobalt-text) 22%, transparent);
+  --depth-shadow-nav:
+    var(--depth-highlight), 0 0 14px color-mix(in srgb, var(--cobalt-text) 18%, transparent),
+    0 0 44px color-mix(in srgb, var(--cobalt-text) 22%, transparent);
+}
+html[data-wallpaperdim="soft"] {
+  --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 38%, transparent);
+}
+html[data-wallpaperdim="strong"] {
+  --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 66%, transparent);
+}
+html[data-corners="less"] {
+  --radius: 16px;
+}
+html[data-corners="round"] {
+  --radius: 36px;
+}
+html[data-buttons="rounded"] {
+  --radius: 18px;
+}
+html[data-corners="less"][data-buttons] {
+  --radius: 16px;
+}
+html[data-corners="round"][data-buttons] {
+  --radius: 36px;
+}
+html[data-width="narrow"] {
+  --container: 980px;
+}
+html[data-width="wide"] {
+  --container: 1360px;
+}
+html[data-spacing="compact"] {
+  --spacing: 0.1875rem;
+}
+html[data-spacing="comfy"] {
+  --spacing: 0.3125rem;
+}
+html[data-text="compact"] {
+  font-size: 14.5px;
+}
+html[data-text="large"] {
+  font-size: 17px;
+}
+html[data-navcase="normal"] .nav-link {
+  text-transform: none;
+}
+html[data-docklabels="hide"] .dock-label {
+  display: none;
+}
+
+/* Unlayered on purpose: beats layered utilities (e.g. outline-none)
+   so the 2px sky-deep focus ring holds sitewide (legacy material.css
+   `html body :focus-visible`). */
+html body :focus-visible {
+  outline: 2px solid var(--cobalt-cta);
+  outline-offset: 2px;
+}

@@ -1,25 +1,32 @@
 "use client";
 
-// Home (legacy index.html): greeting, weather + alerts meta line,
-// answer-biggest dashboard, shortcuts, service grid. Compact, full
-// width inside the shell container, light/dark via tokens.
+// Home (legacy index.html): centred greeting hero, weather + alerts
+// meta line, answer-biggest dashboard, shortcuts, service grid.
 import { useProfileIdentity } from "@/lib/data/profile-identity";
 import { AlertsButton } from "./alerts-button";
-import { DashboardCards } from "./dashboard-cards";
+import { DashboardCards, DashboardStatus } from "./dashboard-cards";
 import { ServiceGrid } from "./service-grid";
 import { WeatherBubble } from "./weather-bubble";
 
 export function HomePage() {
   const identity = useProfileIdentity();
   return (
-    <section className="wrap flex flex-col gap-5 py-6 sm:gap-6 sm:py-8">
-      <header className="flex flex-col items-center pt-8 pb-2 text-center max-[700px]:pt-5">
-        <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Campus dayboard</p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">Hi, {identity?.firstName || "there"}.</h1>
-        <p className="mt-3 text-lg font-medium text-cobalt-muted">Everything on campus, right now.</p>
+    <section className="wrap pt-[38px] pb-[84px] max-[700px]:pt-[26px] max-[700px]:pb-[64px]">
+      <header className="mb-8 flex flex-col items-center text-center max-[700px]:mb-6">
+        <p className="mb-[17px] flex items-center justify-center gap-2 text-[11.3px] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase">
+          <span aria-hidden className="size-2 shrink-0 rounded-full bg-cobalt-badge" />
+          Campus dayboard
+        </p>
+        <h1 className="text-[clamp(28.2px,4.7vw,41.4px)] leading-[1.03] font-extrabold tracking-[-0.045em]">
+          Hi, {identity?.firstName || "there"}.
+        </h1>
+        <p className="mt-3 text-[14.1px] leading-[1.55] font-medium text-cobalt-muted">
+          Everything on campus, right now.
+        </p>
         <div className="mt-5 flex flex-col items-center justify-center gap-3">
           <WeatherBubble />
           <AlertsButton />
+          <DashboardStatus />
         </div>
       </header>
       <DashboardCards />

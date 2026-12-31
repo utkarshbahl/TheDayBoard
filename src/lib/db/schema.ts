@@ -56,7 +56,6 @@ export const TABLES = {
   siteSettings: "site_settings",
   userProfiles: "user_profiles",
   sectionVisibility: "site_section_visibility",
-  directConversationPreferences: "direct_conversation_preferences",
   retentionCleanupRuns: "retention_cleanup_runs",
   lifetimeStatCounters: "lifetime_stat_counters",
   lostFoundItems: "lost_found_items",

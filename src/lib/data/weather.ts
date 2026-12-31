@@ -47,6 +47,43 @@ export function weatherLabel(code: number): string {
   return CONDITIONS[code] ?? "Weather";
 }
 
+// Legacy glyph icons (scripts/home-dashboard.js WEATHER_CONDITIONS):
+// plain text glyphs, never icon-font/Lucide substitutes.
+const GLYPHS: Record<number, string> = {
+  0: "\u25cb",
+  1: "\u25d0",
+  2: "\u25d1",
+  3: "\u25cf",
+  45: "\u224b",
+  48: "\u224b",
+  51: "\u25d2",
+  53: "\u25d2",
+  55: "\u25d2",
+  56: "\u25d3",
+  57: "\u25d3",
+  61: "\u25d3",
+  63: "\u25d3",
+  65: "\u25d3",
+  66: "\u25d3",
+  67: "\u25d3",
+  71: "\u2733",
+  73: "\u2733",
+  75: "\u2733",
+  77: "\u2733",
+  80: "\u25d2",
+  81: "\u25d2",
+  82: "\u25d3",
+  85: "\u2733",
+  86: "\u2733",
+  95: "\u21af",
+  96: "\u21af",
+  99: "\u21af",
+};
+
+export function weatherGlyph(code: number): string {
+  return GLYPHS[code] ?? "\u25cc";
+}
+
 export async function fetchWeather(): Promise<WeatherNow> {
   const url =
     `${WEATHER.apiUrl}?latitude=${WEATHER.latitude}&longitude=${WEATHER.longitude}` +

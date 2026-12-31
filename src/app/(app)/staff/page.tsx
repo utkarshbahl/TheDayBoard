@@ -3,7 +3,7 @@ import { StaffPage } from "@/components/staff/staff-page";
 
 // Legacy staff.html head: Laundry Desk title/description, noindex.
 export const metadata: Metadata = {
-  title: "Laundry Desk | TheDayBoard",
+  title: "Laundry Desk",
   description: "Laundry desk sign-in on TheDayBoard.",
   robots: { index: false, follow: false },
 };

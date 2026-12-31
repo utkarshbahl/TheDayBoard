@@ -314,13 +314,18 @@ function readStatsCache(): StatsCache {
         data: {
           cfRating: typeof entry.data.cfRating === "number" ? entry.data.cfRating : null,
           cfLabel: typeof entry.data.cfLabel === "string" ? entry.data.cfLabel : null,
-          cfSolved: typeof entry.data.cfSolved === "number" ? entry.data.cfSolved : null,
+          // A cached number without a recorded source may be a
+          // pre-labelling derived count: drop it rather than
+          // present it as the exact profile total. It refetches.
+          cfSolved:
+            typeof entry.data.cfSolved === "number" &&
+            (entry.data.solvedSource === "derived" || entry.data.solvedSource === "profile")
+              ? entry.data.cfSolved
+              : null,
           solvedSource:
-            entry.data.solvedSource === "derived"
-              ? "derived"
-              : entry.data.cfSolved != null
-                ? "profile"
-                : null,
+            entry.data.solvedSource === "derived" || entry.data.solvedSource === "profile"
+              ? entry.data.solvedSource
+              : null,
         },
       };
     }
@@ -370,7 +375,10 @@ const cfInfoSchema = z.object({
   ),
 });
 
-const cfStatsSchema = z.object({ solved: z.number().nullable().optional() });
+const cfStatsSchema = z.object({
+  solved: z.number().int().min(0).nullable().optional(),
+  source: z.enum(["profile", "derived"]).optional(),
+});
 
 const cfStatusSchema = z.object({
   status: z.string(),
@@ -404,13 +412,16 @@ async function fetchSolved(
     const exact = cfStatsSchema.parse(
       await fetchJson(`${CODING_URLS.codeforcesStatsApi}?handle=${encodeURIComponent(handle)}`, signal),
     );
-    if (exact.solved) return { solved: exact.solved, source: "profile" };
+    // Exact 0 is a real total; an unlabelled number is not trusted
+    // as exact — fall through to the derived count instead.
+    if (exact.solved != null && exact.source) return { solved: exact.solved, source: exact.source };
   } catch {
     // Fall through to the derived count below.
   }
   if (signal?.aborted) return null;
   try {
     const solved = new Set<string>();
+    let scanned = false;
     for (let from = 1; ; from += CODING.codeforcesStatusPageSize) {
       const page = cfStatusSchema.parse(
         await fetchJson(
@@ -419,6 +430,7 @@ async function fetchSolved(
         ),
       );
       if (page.status !== "OK") break;
+      scanned = true;
       for (const item of page.result) {
         if (item.verdict !== "OK") continue;
         const problem = item.problem ?? {};
@@ -428,7 +440,8 @@ async function fetchSolved(
       await pause(CODING.codeforcesStatusGapMs, signal);
       if (signal?.aborted) return null;
     }
-    return solved.size ? { solved: solved.size, source: "derived" } : null;
+    // Derived 0 after a completed scan is honest; no scan, no number.
+    return scanned ? { solved: solved.size, source: "derived" } : null;
   } catch {
     return null;
   }

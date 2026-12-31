@@ -199,6 +199,8 @@ export function JamPage() {
   const userRef = useRef({ id: userId, handle });
   userRef.current = { id: userId, handle };
   const enterSeqRef = useRef(0);
+  const channelRef = useRef<ReturnType<JamClient["channel"]> | null>(null);
+  const subscribedRef = useRef(false);
   const leavingRef = useRef(false);
   const autoSyncRef = useRef({ at: 0, busy: false });
   const searchRef = useRef({
@@ -685,6 +687,26 @@ export function JamPage() {
     const client = supabaseRef.current;
     if (!client || !roomCode) return;
     const seq = ++enterSeqRef.current;
+    let pollTimer: number | null = null;
+    const stopPolling = () => {
+      if (pollTimer !== null) window.clearInterval(pollTimer);
+      pollTimer = null;
+    };
+    const startPolling = () => {
+      if (pollTimer !== null) return;
+      const poll = () => {
+        if (roomRef.current?.code !== roomCode) return;
+        void resyncRoomRef.current();
+        void refreshQueue();
+        void refreshQueueVotes();
+        void refreshMessages();
+        void refreshHistory();
+        void refreshSkipVotes();
+        void refreshMembers();
+      };
+      poll();
+      pollTimer = window.setInterval(poll, JAM.lobbyRefreshMs);
+    };
     const channel = client.channel(`listening-${roomCode}-${seq}`, {
       config: { presence: { key: userRef.current.id } },
     });
@@ -735,13 +757,31 @@ export function JamPage() {
       )
       .on("presence", { event: "sync" }, () => void refreshMembers())
       .subscribe((subscribeStatus: string) => {
-        if (subscribeStatus === "SUBSCRIBED")
+        if (subscribeStatus === "SUBSCRIBED") {
+          stopPolling();
+          subscribedRef.current = true;
+          channelRef.current = channel;
           void channel.track({
             name: userRef.current.handle,
             host: roomRef.current?.host_id === userRef.current.id,
           });
+        } else if (
+          subscribeStatus === "CHANNEL_ERROR" ||
+          subscribeStatus === "TIMED_OUT" ||
+          subscribeStatus === "CLOSED"
+        ) {
+          // Realtime error fallback: poll everything the channel
+          // would have pushed until it (re)subscribes, so a dropped
+          // socket never freezes the room.
+          subscribedRef.current = false;
+          startPolling();
+        }
       });
+    channelRef.current = channel;
     return () => {
+      subscribedRef.current = false;
+      channelRef.current = null;
+      stopPolling();
       void withTimeout(client.removeChannel(channel));
     };
   }, [
@@ -749,10 +789,21 @@ export function JamPage() {
     applyRoom,
     refreshHistory,
     refreshMembers,
+    refreshMessages,
     refreshQueue,
     refreshQueueVotes,
     refreshSkipVotes,
   ]);
+
+  // Presence retrack on host transfer: payload must follow host_id.
+  const hostId = room?.host_id ?? null;
+  useEffect(() => {
+    if (!subscribedRef.current || !channelRef.current || !userRef.current.id) return;
+    void channelRef.current.track({
+      name: userRef.current.handle,
+      host: hostId === userRef.current.id,
+    });
+  }, [hostId]);
 
   // Member heartbeat (even when hidden: host may be in another tab).
   useEffect(() => {

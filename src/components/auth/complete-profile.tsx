@@ -8,12 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import {
-  BRANCHES,
-  type CompleteProfileValues,
-  completeProfileSchema,
-  getBatchYears,
-} from "@/lib/supabase/profile";
+import { BRANCHES, completeProfileSchema, getBatchYears } from "@/lib/supabase/profile";
 
 export interface CompleteProfileProps {
   open: boolean;

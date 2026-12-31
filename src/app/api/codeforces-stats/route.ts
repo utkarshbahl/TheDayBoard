@@ -5,9 +5,12 @@ import { checkRateLimit } from "@/lib/server/rate-limit";
 export const runtime = "nodejs";
 // No force-dynamic: legacy sets s-maxage/stale-while-revalidate.
 
-// ?handle=x -> { solved } exact profile "problems solved for all
-// time", parsed server-side (primary + mirror, CF 403s some hosts);
-// client falls back to API distinct count. Never hardcode the number.
+// ?handle=x -> { solved, source } where source is "profile" for the
+// exact profile "problems solved for all time" total (parsed
+// server-side; primary + mirror, CF 403s some hosts) or "derived"
+// for the distinct-OK API count. The source travels with the
+// number so a derived count is never presented as exact. Solved=0
+// is a real answer in both cases. Never hardcode the number.
 async function handler(request: Request): Promise<Response> {
   if (request.method !== "GET") return methodNotAllowed("GET");
   const limited = checkRateLimit(request, "codeforcesStats");
@@ -81,15 +84,15 @@ async function handler(request: Request): Promise<Response> {
         if (page.result.length < CODING.codeforcesStatusPageSize) break;
         await new Promise((resolve) => setTimeout(resolve, CODING.codeforcesStatusGapMs));
       }
-      if (solved.size) {
-        return jsonResponse({ solved: solved.size }, 200, cacheHeaders);
-      }
+      // A completed status scan with no OK verdicts is derived 0,
+      // not "unavailable".
+      return jsonResponse({ solved: solved.size, source: "derived" }, 200, cacheHeaders);
     } catch {
       /* unavailable below */
     }
     return errorResponse("unavailable", 502);
   }
-  return jsonResponse({ solved: Number(match[1].replace(/,/g, "")) }, 200, cacheHeaders);
+  return jsonResponse({ solved: Number(match[1].replace(/,/g, "")), source: "profile" }, 200, cacheHeaders);
 }
 
 export const GET = handler;

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CodingPage } from "@/components/coding/coding-page";
 
 export const metadata: Metadata = {
-  title: "Coding Leaderboard | TheDayBoard",
+  title: "Coding Leaderboard",
   description: "Compare Codeforces progress with the campus coding community.",
 };
 

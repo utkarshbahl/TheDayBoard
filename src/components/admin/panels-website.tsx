@@ -46,6 +46,8 @@ import {
   VISIBILITY_SECTIONS,
   WALLPAPER_THEMES,
 } from "@/lib/data/admin";
+import { applyCustomisation, applyWallpaperTheme } from "@/lib/data/customisation";
+import { applySiteIdentity } from "@/lib/data/site-identity";
 import { usePrefs } from "@/lib/store/prefs";
 import { cn } from "@/lib/utils";
 import {
@@ -165,7 +167,10 @@ export function VisibilityPanel() {
         {(data) => (
           <div className="grid gap-2">
             {VISIBILITY_SECTIONS.map((section) => {
-              const isPublic = data.byKey[section.key] !== false;
+              // Auth row defaults Required (false) when missing; sections
+              // default Public. Matches middleware fail-closed rule.
+              const isPublic =
+                section.key === "auth" ? data.byKey[section.key] === true : data.byKey[section.key] !== false;
               const label =
                 section.key === "auth"
                   ? isPublic
@@ -253,15 +258,8 @@ export function CustomisationPanel() {
   // Legacy applyCustomisation: mirror the choice onto <html> data
   // attributes (and the depth pref the migrated shell reads).
   const applyPreview = (next: SiteCustomisationState) => {
-    for (const [group, value] of Object.entries(next.customisation)) {
-      document.documentElement.dataset[group] = value;
-    }
-    document.documentElement.dataset.wallpaper = next.wallpaperTheme;
-    try {
-      localStorage.setItem("thedayboard-wallpaper-theme", next.wallpaperTheme);
-    } catch {
-      // Cache is best-effort only.
-    }
+    applyCustomisation(next.customisation);
+    applyWallpaperTheme(next.wallpaperTheme);
     setDepth(next.customisation.depth !== "off");
   };
 
@@ -553,6 +551,9 @@ function useSettingsForm() {
     setMessage("");
     try {
       await saveSiteSettingsForm(form);
+      // Site name/credit apply live on this device immediately;
+      // everyone else picks them up on next load (site-identity).
+      applySiteIdentity({ name: form.siteName.trim(), credit: form.siteCredit.trim() });
       setMessage("Settings saved.");
       await query.refetch();
     } catch (error) {
@@ -668,8 +669,8 @@ export function ProfileRulesPanel() {
           form ? (
             <div className="grid gap-4">
               <SettingsToggle
-                title="Guide new Google sign-ins to Profile Studio"
-                detail="Automatically sends first-time users without a @username to complete their profile."
+                title="Complete-profile popup"
+                detail="Shows the non-cancellable batch/branch popup after sign-in until both are saved."
                 checked={form.profileSetupRequired}
                 onChange={(next) => update({ profileSetupRequired: next })}
               />

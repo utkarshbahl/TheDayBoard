@@ -3,6 +3,10 @@
 // group uses). Values are Admin-edited; toggles default ON unless the
 // stored value is exactly "false" — the legacy rule everywhere.
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import {
+  SITE_SETTING_KEYS as CENTRAL_SITE_SETTING_KEYS,
+  STORAGE_KEYS as CENTRAL_STORAGE_KEYS,
+} from "./central-keys";
 import { siteSettingRowSchema } from "./schemas";
 
 export const TABLES = {
@@ -10,16 +14,7 @@ export const TABLES = {
   laundryStatus: "laundry_status",
 } as const;
 
-export const SITE_SETTING_KEYS = {
-  messMenuData: "mess_menu_data",
-  busScheduleData: "bus_schedule_data",
-  homeDashboardEnabled: "home_dashboard_enabled",
-  laundryShareEnabled: "laundry_share_enabled",
-  laundryNotifyEnabled: "laundry_notify_enabled",
-  messMenuShareEnabled: "mess_menu_share_enabled",
-  busShareEnabled: "bus_share_enabled",
-  busLeaveByEnabled: "bus_leave_by_enabled",
-} as const;
+export const SITE_SETTING_KEYS = CENTRAL_SITE_SETTING_KEYS;
 
 export const RPCS = {
   recordLaundryShare: "record_laundry_share",
@@ -27,18 +22,8 @@ export const RPCS = {
   recordBusShare: "record_bus_share",
 } as const;
 
-// Legacy localStorage keys — kept identical so saved tokens, pins and
-// offline caches survive the migration on the same device.
-export const STORAGE_KEYS = {
-  laundryToken: "dayboard-my-laundry-token-v1",
-  busWalkBuffer: "thedayboard-bus-walk-buffer-v1",
-  pinnedServices: "dayboard-pinned-services",
-  messMenuCache: "thedayboard-mess-menu-v1",
-  busScheduleCache: "thedayboard-bus-schedule-v1",
-  laundryReadyTokenCache: "thedayboard-laundry-ready-token-v1",
-  weather: "thedayboard-lnmiit-weather-v1",
-  pushSync: "thedayboard-push-sync-v1",
-} as const;
+// Legacy localStorage keys — central registry (./central-keys).
+export const STORAGE_KEYS = CENTRAL_STORAGE_KEYS;
 
 interface QueryResult<T> {
   data: T | null;

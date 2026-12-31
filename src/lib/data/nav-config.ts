@@ -1,84 +1,152 @@
 "use client";
 
 // Live top-nav order + section visibility (legacy site-navigation.js +
-// section-visibility.js): Admin nav_order setting reorders the bar
-// (live site shows Academics first), site_section_visibility hides
-// sections. Cached copies paint first, then live values confirm.
+// section-visibility.js + nav.js applyNavigationOrder): the Admin
+// nav_order setting reorders the top bar, the home service grid and
+// the dashboard cards; site_section_visibility hides sections in all
+// three. Cached copies paint first, then live values confirm.
+//
+// Cache formats are the exact legacy ones so a device that ran the
+// old site keeps its caches: nav order is a comma list under
+// dayboard-nav-order-v1, visibility is a row array
+// [{section_key, is_public}] under dayboard-section-visibility-v1.
 import { useEffect, useState } from "react";
 import { NAV_ITEMS, type Section } from "@/lib/config/site";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { SITE_SETTING_KEYS, STORAGE_KEYS } from "./central-keys";
 
-const NAV_ORDER_CACHE = "dayboard-nav-order-v1";
-const VISIBILITY_CACHE = "dayboard-section-visibility-v1";
+export const NAV_ORDER_CACHE_KEY = STORAGE_KEYS.navOrder;
+export const SECTION_VISIBILITY_CACHE_KEY = STORAGE_KEYS.sectionVisibility;
 
-function orderItems(paths: string[]): Section[] {
-  const byPath = new Map(NAV_ITEMS.map((item) => [item.path, item]));
-  const ordered = paths
-    .map((path) => byPath.get(path))
-    .filter((item): item is Section => item !== undefined);
-  const rest = NAV_ITEMS.filter((item) => !paths.includes(item.path));
-  return [...ordered, ...rest];
+export interface SectionVisibilityRow {
+  section_key: string;
+  is_public: boolean;
 }
 
-function parseOrder(value: string | null): string[] {
+export interface NavConfig {
+  /** Top-bar items: Admin order applied, hidden sections removed. */
+  items: Section[];
+  /** Raw Admin nav_order paths (empty until cached/live values land). */
+  order: string[];
+  /** section_key -> is_public (absent key = public). */
+  visibility: Record<string, boolean>;
+}
+
+/**
+ * Legacy applyNavigationOrder semantics: entries named in the order
+ * are appended in that sequence, so anything not orderable (Coding,
+ * Jam, Profile on the home grid) keeps its registry place in front.
+ * With no order saved, the registry order stands untouched.
+ */
+export function applyNavOrder<T extends { path: string }>(entries: readonly T[], order: string[]): T[] {
+  if (!order.length) return [...entries];
+  const byPath = new Map(entries.map((entry) => [entry.path, entry]));
+  const ordered = order.map((path) => byPath.get(path)).filter((entry): entry is T => entry !== undefined);
+  const orderedPaths = new Set(ordered.map((entry) => entry.path));
+  const rest = entries.filter((entry) => !orderedPaths.has(entry.path));
+  return [...rest, ...ordered];
+}
+
+export function parseNavOrder(value: string | null | undefined): string[] {
   if (!value) return [];
+  let parts: unknown[] = [];
   try {
     const parsed: unknown = JSON.parse(value);
-    if (Array.isArray(parsed)) return parsed.filter((p): p is string => typeof p === "string");
+    if (Array.isArray(parsed)) parts = parsed;
   } catch {
-    /* comma list below */
+    /* legacy comma list below */
   }
-  return value
-    .split(",")
-    .map((item) => `/${item.trim().replace(/^\//, "").replace(/\.html$/, "")}`)
+  if (!parts.length) parts = value.split(",");
+  const paths = parts
+    .filter((part): part is string => typeof part === "string")
+    .map(
+      (part) =>
+        `/${part
+          .trim()
+          .replace(/^\/+/, "")
+          .replace(/\.html$/, "")}`,
+    )
     .filter((path) => path.length > 1);
+  return [...new Set(paths)];
 }
 
-function cachedItems(): Section[] {
+/** Visibility cache/DB rows -> map. Tolerates the short-lived object
+ * cache format on read; writes always use the legacy row array. */
+export function parseVisibilityRows(value: unknown): Record<string, boolean> {
+  const visibility: Record<string, boolean> = {};
+  if (Array.isArray(value)) {
+    for (const row of value as Partial<SectionVisibilityRow>[]) {
+      if (row && typeof row.section_key === "string" && typeof row.is_public === "boolean") {
+        visibility[row.section_key] = row.is_public;
+      }
+    }
+  } else if (value && typeof value === "object") {
+    for (const [key, isPublic] of Object.entries(value as Record<string, unknown>)) {
+      if (typeof isPublic === "boolean") visibility[key] = isPublic;
+    }
+  }
+  return visibility;
+}
+
+export function visibilityRows(visibility: Record<string, boolean>): SectionVisibilityRow[] {
+  return Object.entries(visibility).map(([section_key, is_public]) => ({
+    section_key,
+    is_public,
+  }));
+}
+
+export function isSectionVisible(
+  visibility: Record<string, boolean>,
+  visibilityKey: string | undefined,
+): boolean {
+  return !visibilityKey || visibility[visibilityKey] !== false;
+}
+
+function configFrom(order: string[], visibility: Record<string, boolean>): NavConfig {
+  const items = applyNavOrder(NAV_ITEMS, order).filter((item) =>
+    isSectionVisible(visibility, item.visibilityKey),
+  );
+  // A corrupt/stale hidden list must never blank the whole nav bar
+  // (legacy site-navigation.js guard).
+  return { items: items.length ? items : [...NAV_ITEMS], order, visibility };
+}
+
+function cachedConfig(): NavConfig {
   try {
-    const order = parseOrder(localStorage.getItem(NAV_ORDER_CACHE));
-    const visibility = JSON.parse(localStorage.getItem(VISIBILITY_CACHE) || "null") as Record<
-      string,
-      boolean
-    > | null;
-    return orderItems(order).filter(
-      (item) => !item.visibilityKey || visibility?.[item.visibilityKey] !== false,
+    const order = parseNavOrder(localStorage.getItem(NAV_ORDER_CACHE_KEY));
+    const visibility = parseVisibilityRows(
+      JSON.parse(localStorage.getItem(SECTION_VISIBILITY_CACHE_KEY) || "null"),
     );
+    return configFrom(order, visibility);
   } catch {
-    return [...NAV_ITEMS];
+    return configFrom([], {});
   }
 }
 
-export function useNavItems(): Section[] {
-  const [items, setItems] = useState<Section[]>([...NAV_ITEMS]);
+export function useNavConfig(): NavConfig {
+  const [config, setConfig] = useState<NavConfig>(() => configFrom([], {}));
   useEffect(() => {
-    setItems(cachedItems());
+    setConfig(cachedConfig());
     let cancelled = false;
     (async () => {
       try {
         const supabase = await getSupabaseBrowserClient();
         const [orderResult, visibilityResult] = await Promise.all([
-          supabase.from("site_settings").select("value").eq("key", "nav_order").maybeSingle(),
+          supabase.from("site_settings").select("value").eq("key", SITE_SETTING_KEYS.navOrder).maybeSingle(),
           supabase.from("site_section_visibility").select("section_key, is_public"),
         ]);
         if (cancelled) return;
-        const order = parseOrder(
+        const order = parseNavOrder(
           typeof orderResult.data?.value === "string" ? orderResult.data.value : null,
         );
-        const visibility = new Map<string, boolean>(
-          (visibilityResult.data ?? []).map((row) => [row.section_key, row.is_public]),
-        );
+        const visibility = parseVisibilityRows(visibilityResult.data ?? []);
         try {
-          localStorage.setItem(NAV_ORDER_CACHE, JSON.stringify(order));
-          localStorage.setItem(VISIBILITY_CACHE, JSON.stringify(Object.fromEntries(visibility)));
+          localStorage.setItem(NAV_ORDER_CACHE_KEY, order.join(","));
+          localStorage.setItem(SECTION_VISIBILITY_CACHE_KEY, JSON.stringify(visibilityRows(visibility)));
         } catch {
           /* cache best-effort */
         }
-        setItems(
-          orderItems(order).filter(
-            (item) => !item.visibilityKey || visibility.get(item.visibilityKey) !== false,
-          ),
-        );
+        setConfig(configFrom(order, visibility));
       } catch {
         /* cached/default order stays */
       }
@@ -87,5 +155,9 @@ export function useNavItems(): Section[] {
       cancelled = true;
     };
   }, []);
-  return items;
+  return config;
+}
+
+export function useNavItems(): Section[] {
+  return useNavConfig().items;
 }
