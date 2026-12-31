@@ -131,7 +131,7 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
         <h3 className="text-base font-extrabold tracking-tight">
           {branch} · Semester {semester}
         </h3>
-        <span className="text-[0.8125rem] font-bold text-cobalt-muted">{data.total}</span>
+        <span className="text-[length:var(--type-small)] font-bold text-cobalt-muted">{data.total}</span>
       </header>
       <ul className="mt-2 flex flex-col divide-y divide-border">
         {data.courses.map((course) => {
@@ -142,8 +142,8 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
               className="flex items-center gap-3 py-2.5"
             >
               <span className="min-w-0 flex-1">
-                <strong className="block text-[0.9375rem] font-bold break-words">{course.course}</strong>
-                <small className="text-[0.8125rem] font-semibold text-cobalt-muted">
+                <strong className="block text-[length:var(--type-body)] font-bold break-words">{course.course}</strong>
+                <small className="text-[length:var(--type-small)] font-semibold text-cobalt-muted">
                   {course.code} · {course.credits} credits
                 </small>
               </span>
@@ -299,7 +299,7 @@ export function AcademicsPage() {
           B.Tech &amp; integrated programs
         </p>
         <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Academic help</h1>
-        <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">
+        <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
           Semester-wise curricula, SGPA and CGPA.
         </p>
       </header>
@@ -310,7 +310,7 @@ export function AcademicsPage() {
           className="mt-3.5 grid w-full grid-cols-2 gap-2 rounded-[var(--radius)] bg-[var(--glass-fill)] glass-blur p-2 sm:flex"
         >
           {VIEWS.map((item) => (
-            <TabsTrigger key={item.id} value={item.id} className="h-[var(--pill-height)] flex-1 border border-border px-[1.0625rem] text-xs font-extrabold max-[700px]:h-11 max-[700px]:text-sm">
+            <TabsTrigger key={item.id} value={item.id} className="h-[var(--pill-height)] flex-1 border border-border px-[var(--pad-card-sm)] text-xs font-extrabold max-[700px]:h-11 max-[700px]:text-sm">
               {item.label}
             </TabsTrigger>
           ))}
@@ -364,10 +364,10 @@ export function AcademicsPage() {
                     Semester {clampedSemester + 1}
                   </h2>
                 </div>
-                <p className="text-[0.9375rem] font-extrabold text-cobalt-muted">{semester.total}</p>
+                <p className="text-[length:var(--type-body)] font-extrabold text-cobalt-muted">{semester.total}</p>
               </div>
               <div className="mt-4">
-                <table className="w-full border-collapse text-sm max-[700px]:text-[0.8125rem]">
+                <table className="w-full border-collapse text-sm max-[700px]:text-[length:var(--type-small)]">
                   <thead>
                     <tr className="border-b border-border text-left">
                       <th scope="col" className="py-2.5 pr-3 font-extrabold">
@@ -390,7 +390,7 @@ export function AcademicsPage() {
                         <td className="py-3 pr-2 font-bold break-words text-cobalt-muted sm:pr-3">
                           {course.code}
                         </td>
-                        <td className="py-3 pr-2 text-[0.9375rem] font-semibold break-words max-[700px]:text-[0.8125rem] sm:pr-3">
+                        <td className="py-3 pr-2 text-[length:var(--type-body)] font-semibold break-words max-[700px]:text-[length:var(--type-small)] sm:pr-3">
                           {course.course}
                         </td>
                         <td className="py-3 text-right font-bold tabular-nums">{course.credits}</td>

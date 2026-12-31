@@ -115,6 +115,23 @@
   --corner-clearance: calc(var(--radius) * 0.72);
   --topbar-margin: 12px;
   --page-title-size: clamp(1.5875rem, 3.95vw, 2.46875rem);
+  /* Central type scale (legacy --text-*): B pages reference these,
+     never arbitrary rem literals. */
+  --type-micro: 0.5625rem;
+  --type-caption: 0.625rem;
+  --type-small: 0.8125rem;
+  --type-day: 0.8225rem;
+  --type-body: 0.9375rem;
+  --type-card-lg: 1.1875rem;
+  --type-title-sm: 1.3125rem;
+  --type-section: 1.4375rem;
+  --type-stat: 1.75rem;
+  --pad-card-sm: calc(1.0625rem * var(--spacing-scale, 1));
+  --pill-pad-x: calc(0.9375rem * var(--spacing-scale, 1));
+  --pill-pad-x-sm: calc(0.8125rem * var(--spacing-scale, 1));
+  --badge-pad-x: calc(0.5625rem * var(--spacing-scale, 1));
+  --filter-pill-height: 2.375rem;
+  --filter-pill-height-sm: 2.125rem;
   --card-title-size: clamp(1rem, 1.88vw, 1.23125rem);
   --safe-top: env(safe-area-inset-top, 0px);
   --rail-width: 62px;

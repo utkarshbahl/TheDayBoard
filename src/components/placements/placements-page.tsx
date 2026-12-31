@@ -44,7 +44,7 @@ function StatsGrid({ stats }: { stats: PlacementStats }) {
             <span className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
               {label}
             </span>
-            <strong className="text-[1.75rem] font-extrabold tracking-tight tabular-nums">{value}</strong>
+            <strong className="text-[length:var(--type-stat)] font-extrabold tracking-tight tabular-nums">{value}</strong>
           </CardContent>
         </Card>
       ))}
@@ -60,7 +60,7 @@ function RecordCard({ item }: { item: PlacementRecord }) {
   ];
   return (
     <Card className="glass">
-      <CardContent className="grid grid-cols-1 gap-3.75 px-4.5 py-[1.0625rem] sm:grid-cols-2 lg:grid-cols-[1.4fr_1.2fr_0.8fr_0.8fr_auto] lg:items-center">
+      <CardContent className="grid grid-cols-1 gap-3.75 px-4.5 py-[var(--pad-card-sm)] sm:grid-cols-2 lg:grid-cols-[1.4fr_1.2fr_0.8fr_0.8fr_auto] lg:items-center">
         <div className="min-w-0">
           <strong className="block text-lg font-extrabold tracking-tight break-words">
             {item.companyName}
@@ -69,7 +69,7 @@ function RecordCard({ item }: { item: PlacementRecord }) {
         </div>
         {fields.map(([label, value]) => (
           <div key={label} className="min-w-0">
-            <span className="block text-[0.8125rem] font-extrabold tracking-widest text-cobalt-muted uppercase">
+            <span className="block text-[length:var(--type-small)] font-extrabold tracking-widest text-cobalt-muted uppercase">
               {label}
             </span>
             <b className="text-sm font-bold break-words">{value}</b>
@@ -116,7 +116,7 @@ export function PlacementsPage() {
       <header>
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Batch 2027</p>
         <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Placements</h1>
-        <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">
+        <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
           Live placement updates, companies, roles and compensation details.
         </p>
         {placements.data ? (
@@ -143,7 +143,7 @@ export function PlacementsPage() {
       ) : (
         <Card className="glass">
           <CardContent className="p-6">
-            <p className="text-[0.9375rem] font-medium text-cobalt-muted">
+            <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
               {placements.isError
                 ? "Live placement statistics are temporarily unavailable."
                 : "Loading placement statistics…"}
@@ -211,7 +211,7 @@ export function PlacementsPage() {
         {!placements.data ? (
           <Card className="glass">
             <CardContent className="p-6">
-              <p className="text-[0.9375rem] font-medium text-cobalt-muted">
+              <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
                 {placements.isError
                   ? "Could not load company records. Please try again shortly."
                   : "Loading company records…"}
@@ -221,7 +221,7 @@ export function PlacementsPage() {
         ) : visible.length === 0 ? (
           <Card className="glass">
             <CardContent className="flex flex-col items-start gap-3 p-6">
-              <p className="text-[0.9375rem] font-medium text-cobalt-muted">
+              <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
                 No company records match those filters.
               </p>
               <Button type="button" onClick={clearFilters}>

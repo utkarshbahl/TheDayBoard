@@ -23,7 +23,7 @@ export function ClubsPage() {
     <section className="wrap flex flex-col gap-5 page-shell">
       <header>
         <h1 className="text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Find your people.</h1>
-        <p className="mt-1 max-w-2xl text-[0.9375rem] font-medium text-cobalt-muted">
+        <p className="mt-1 max-w-2xl text-[length:var(--type-body)] font-medium text-cobalt-muted">
           From late-night builds to centre-stage performances, there is a campus club waiting for your
           curiosity.
         </p>
@@ -39,7 +39,7 @@ export function ClubsPage() {
             key={option.id}
             type="button"
             variant={filter === option.id ? "primary" : "secondary"}
-            size="sm" className={filter === option.id ? "pill-active h-[2.375rem] px-[0.9375rem] text-xs" : "h-[2.375rem] bg-[var(--glass-fill)] glass-blur px-[0.9375rem] text-xs text-cobalt-muted glass-blur"}
+            size="sm" className={filter === option.id ? "pill-active h-[var(--filter-pill-height)] px-[var(--pill-pad-x)] text-xs" : "h-[var(--filter-pill-height)] bg-[var(--glass-fill)] glass-blur px-[var(--pill-pad-x)] text-xs text-cobalt-muted"}
             aria-pressed={filter === option.id}
             onClick={() => setFilter(option.id)}
           >
@@ -61,7 +61,7 @@ export function ClubsPage() {
                     <Badge variant="secondary" className="self-start">
                       {clubCategoryLabel(club.category)}
                     </Badge>
-                    <h3 className="text-[1.3125rem] font-extrabold tracking-tight">{club.name}</h3>
+                    <h3 className="text-[length:var(--type-title-sm)] font-extrabold tracking-tight">{club.name}</h3>
                     <p className="text-base leading-relaxed font-medium text-cobalt-muted">
                       {club.description}
                     </p>

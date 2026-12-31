@@ -96,7 +96,7 @@ function DayCell({
   });
 
   const className = cn(
-    "grid aspect-square w-[min(100%,var(--date-day-size))] place-self-center place-items-center rounded-full text-[0.8225rem] font-medium max-[700px]:text-xs",
+    "grid aspect-square w-[min(100%,var(--date-day-size))] place-self-center place-items-center rounded-full text-[length:var(--type-day)] font-medium max-[700px]:text-xs",
     // Special day wins over weekend; today ring wins over both.
     primary
       ? (TYPE_CLASSES[primary.date_type] ?? TYPE_CLASSES.other)
@@ -157,12 +157,12 @@ function MonthGrid({
   return (
     <Card className="glass h-full">
       <CardContent className="p-2 max-[700px]:p-1">
-        <h2 className="mt-1 mb-2 ml-2 text-[0.8225rem] font-extrabold tracking-tight">{monthLabel.format(first)}</h2>
+        <h2 className="mt-1 mb-2 ml-2 text-[length:var(--type-day)] font-extrabold tracking-tight">{monthLabel.format(first)}</h2>
         <div className="grid grid-cols-7 gap-[var(--date-grid-gap)]">
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((label, index) => (
             <span
               key={label}
-              className="grid min-h-5 place-items-center text-[0.5625rem] font-extrabold text-cobalt-muted uppercase"
+              className="grid min-h-5 place-items-center text-[length:var(--type-micro)] font-extrabold text-cobalt-muted uppercase"
             >
               <span className="sr-only">
                 {["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][index]}
@@ -257,8 +257,8 @@ export function DatesPage() {
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
           Holidays &amp; academic dates
         </p>
-        <h1 className="mt-1 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Plan your year</h1>
-        <p className="mt-1 max-w-[60ch] text-[0.9375rem] leading-relaxed font-medium text-cobalt-muted">
+        <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Plan your year</h1>
+        <p className="mt-1 max-w-[60ch] text-[length:var(--type-body)] leading-relaxed font-medium text-cobalt-muted">
           Holidays, institute breaks and academic dates across the year. Each colored day marks a holiday or
           other institute date. If dates overlap, only the highest priority one is shown: vacation, then
           holiday, then exam, then registration and other academic dates.
@@ -290,7 +290,7 @@ export function DatesPage() {
         ).map(([label, count]) => (
           <Card key={label} className="glass">
             <CardContent className="p-4">
-              <span className="block text-[0.625rem] font-extrabold tracking-widest text-cobalt-muted uppercase">
+              <span className="block text-[length:var(--type-caption)] font-extrabold tracking-widest text-cobalt-muted uppercase">
                 {label}
               </span>
               <strong className="mt-1 block text-2xl font-extrabold tracking-tight tabular-nums">
@@ -302,7 +302,7 @@ export function DatesPage() {
       </div>
 
       {showNote ? (
-        <p className="rounded-[var(--radius-inner)] border border-border p-4 text-[0.9375rem] leading-relaxed font-medium text-cobalt-muted">
+        <p className="glass rounded-[var(--radius-inner)] p-4 text-[length:var(--type-body)] leading-relaxed font-medium text-cobalt-muted">
           {`No dates for ${year} have been added yet. The calendar will fill in when ${year} dates are added in Admin.${
             dataYears.length ? ` Current data covers ${dataYears.join(", ")}.` : ""
           }`}
@@ -347,7 +347,7 @@ export function DatesPage() {
               <h2 id="calendarTitle" className="mt-1 text-2xl font-extrabold tracking-tight">
                 Academic calendar 2026–27
               </h2>
-              <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">
+              <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
                 Key dates from the official calendar. Check the source document for the complete schedule.
               </p>
             </div>
@@ -363,11 +363,11 @@ export function DatesPage() {
                   key={label}
                   className="rounded-[var(--radius-inner)] border border-border bg-cobalt-inner p-4"
                 >
-                  <span className="block text-[0.625rem] font-extrabold tracking-widest text-cobalt-muted uppercase">
+                  <span className="block text-[length:var(--type-caption)] font-extrabold tracking-widest text-cobalt-muted uppercase">
                     {label}
                   </span>
-                  <strong className="mt-1 block text-[0.9375rem] font-extrabold">{range}</strong>
-                  <small className="mt-0.5 block text-[0.8125rem] font-medium text-cobalt-muted">{detail}</small>
+                  <strong className="mt-1 block text-[length:var(--type-body)] font-extrabold">{range}</strong>
+                  <small className="mt-0.5 block text-[length:var(--type-small)] font-medium text-cobalt-muted">{detail}</small>
                 </div>
               ))}
             </div>
@@ -397,15 +397,15 @@ export function DatesPage() {
                         {holidayLabel.format(new Date(`${holiday.date}T12:00:00+05:30`))}
                       </time>
                       <span className="min-w-0">
-                        <strong className="block text-[0.9375rem] font-bold">{holiday.name}</strong>
+                        <strong className="block text-[length:var(--type-body)] font-bold">{holiday.name}</strong>
                         {holiday.note ? (
-                          <small className="text-[0.8125rem] font-medium text-cobalt-muted">{holiday.note}</small>
+                          <small className="text-[length:var(--type-small)] font-medium text-cobalt-muted">{holiday.note}</small>
                         ) : null}
                       </span>
                     </li>
                   ))
                 ) : datesQuery.data === undefined ? null : (
-                  <li className="py-3 text-[0.9375rem] font-medium text-cobalt-muted">
+                  <li className="py-3 text-[length:var(--type-body)] font-medium text-cobalt-muted">
                     The holiday list will appear here when dates are added to the academic calendar.
                   </li>
                 )}

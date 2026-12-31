@@ -31,7 +31,7 @@ export function GradeScale() {
       {GRADES.map((grade) => (
         <span
           key={grade}
-          className="rounded-full border border-border bg-cobalt-inner px-3 py-1 text-[0.8125rem] font-bold text-cobalt-muted"
+          className="rounded-full border border-border bg-cobalt-inner px-3 py-1 text-[length:var(--type-small)] font-bold text-cobalt-muted"
         >
           {grade} <b className="text-cobalt-text">{GRADE_POINTS[grade]}</b>
         </span>
@@ -74,7 +74,7 @@ function ResultCard({ label, value, summary }: { label: string; value: string; s
           <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">{label}</p>
           <p className="text-4xl font-extrabold tracking-tight tabular-nums">{value}</p>
         </div>
-        <p className="text-[0.9375rem] font-medium text-cobalt-muted">{summary}</p>
+        <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">{summary}</p>
       </CardContent>
     </Card>
   );
@@ -101,7 +101,7 @@ export function SgpaCalculator({
       <div>
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Academic help</p>
         <h2 className="mt-1 text-2xl font-extrabold tracking-tight">Calculate your SGPA</h2>
-        <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">
+        <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
           Pick a grade for each course. Credits are filled from the selected curriculum.
         </p>
       </div>
@@ -114,8 +114,8 @@ export function SgpaCalculator({
               className="flex items-center gap-3 px-3 py-3"
             >
               <span className="min-w-0 flex-1">
-                <strong className="block text-[0.9375rem] font-bold break-words">{course.course}</strong>
-                <span className="text-[0.8125rem] font-semibold text-cobalt-muted">
+                <strong className="block text-[length:var(--type-body)] font-bold break-words">{course.course}</strong>
+                <span className="text-[length:var(--type-small)] font-semibold text-cobalt-muted">
                   {course.code} · {course.credits} credits
                 </span>
               </span>
@@ -247,7 +247,7 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
           </Select>
         </div>
       </div>
-      <p className="text-[0.9375rem] font-medium text-cobalt-muted">
+      <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
         Enter grades course by course, or enter a semester SGPA directly. Your choices are saved on this
         device for each branch.
       </p>
@@ -262,7 +262,7 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
                     <strong className="text-base font-extrabold tracking-tight">
                       Semester {semesterIndex + 1}
                     </strong>
-                    <span className="text-[0.8125rem] font-bold text-cobalt-muted">{semester.total}</span>
+                    <span className="text-[length:var(--type-small)] font-bold text-cobalt-muted">{semester.total}</span>
                   </summary>
                   <div className="flex flex-col gap-3 px-5 pb-5">
                     {semester.note ? (
@@ -273,7 +273,7 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
                       className="grid gap-1.5 text-sm font-bold"
                     >
                       Or enter this semester&apos;s SGPA
-                      <span className="text-[0.8125rem] font-medium text-cobalt-muted">
+                      <span className="text-[length:var(--type-small)] font-medium text-cobalt-muted">
                         Uses all semester credits and takes priority over course grades.
                       </span>
                       <Input
@@ -301,10 +301,10 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
                           className="flex items-center gap-3 py-3"
                         >
                           <span className="min-w-0 flex-1">
-                            <strong className="block text-[0.9375rem] font-bold break-words">
+                            <strong className="block text-[length:var(--type-body)] font-bold break-words">
                               {course.course}
                             </strong>
-                            <span className="text-[0.8125rem] font-semibold text-cobalt-muted">
+                            <span className="text-[length:var(--type-small)] font-semibold text-cobalt-muted">
                               {course.code} · {course.credits} credits
                             </span>
                           </span>

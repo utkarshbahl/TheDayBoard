@@ -140,12 +140,12 @@ function ItemCard({
           <Check aria-hidden className="size-13 text-cobalt-muted" />
         )}
       </div>
-      <CardContent className="flex flex-col gap-1.5 p-[1.0625rem]">
-        <Badge variant="outline" className={item.item_type === "lost" ? "self-start px-[0.5625rem] py-1 font-mono text-[0.5625rem] tracking-[0.05em] text-cobalt-error uppercase" : "self-start px-[0.5625rem] py-1 font-mono text-[0.5625rem] tracking-[0.05em] text-cobalt-cta uppercase"}>
+      <CardContent className="flex flex-col gap-1.5 p-[var(--pad-card-sm)]">
+        <Badge variant="outline" className={item.item_type === "lost" ? "self-start px-[var(--badge-pad-x)] py-1 font-mono text-[length:var(--type-micro)] tracking-[0.05em] text-cobalt-error uppercase" : "self-start px-[var(--badge-pad-x)] py-1 font-mono text-[length:var(--type-micro)] tracking-[0.05em] text-cobalt-cta uppercase"}>
           {LOST_FOUND_COPY.share.typeLabels[item.item_type]}
         </Badge>
-        <h3 className="mt-1 text-[1.1875rem] font-extrabold tracking-tight">{item.title}</h3>
-        <p className="text-[0.8125rem] leading-[1.6] font-medium whitespace-pre-wrap text-cobalt-muted">{item.description}</p>
+        <h3 className="mt-1 text-[length:var(--type-card-lg)] font-extrabold tracking-tight">{item.title}</h3>
+        <p className="text-[length:var(--type-small)] leading-[1.6] font-medium whitespace-pre-wrap text-cobalt-muted">{item.description}</p>
         <div className="grid gap-0.5">
           <small className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
             Contact
@@ -161,7 +161,7 @@ function ItemCard({
             <span className="font-bold break-all">{item.contact}</span>
           )}
         </div>
-        <time dateTime={item.created_at} className="mt-1 font-mono text-[0.625rem] font-medium text-cobalt-muted">
+        <time dateTime={item.created_at} className="mt-1 font-mono text-[length:var(--type-caption)] font-medium text-cobalt-muted">
           {postedLabel(item.created_at)}
         </time>
         {shareEnabled || (watchEnabled && userId) ? (
@@ -250,7 +250,7 @@ function ReportForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
       <fieldset className="grid gap-2">
-        <legend className="mb-1 text-[0.8125rem] font-extrabold">What are you posting?</legend>
+        <legend className="mb-1 text-[length:var(--type-small)] font-extrabold">What are you posting?</legend>
         <div className="flex flex-wrap gap-2">
           {(
             [
@@ -404,7 +404,7 @@ export function LostFoundPage() {
       <header>
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Campus community</p>
         <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em]">Lost &amp; Found</h1>
-        <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">
+        <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
           Browse approved posts or report an item. New posts appear after admin approval.
         </p>
         <StateLine
@@ -447,7 +447,7 @@ export function LostFoundPage() {
             <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
               Approved posts
             </p>
-            <h2 id="lfListingsTitle" className="text-[1.4375rem] font-extrabold tracking-tight">
+            <h2 id="lfListingsTitle" className="text-[length:var(--type-section)] font-extrabold tracking-tight">
               Campus listings
             </h2>
           </div>
@@ -458,7 +458,7 @@ export function LostFoundPage() {
                 key={option.id}
                 type="button"
                 variant={filter === option.id ? "primary" : "secondary"}
-                size="sm" className={filter === option.id ? "pill-active h-[2.125rem] px-[0.8125rem] text-xs" : "h-[2.125rem] bg-[var(--glass-fill)] glass-blur px-[0.8125rem] text-xs text-cobalt-muted glass-blur"}
+                size="sm" className={filter === option.id ? "pill-active h-[var(--filter-pill-height-sm)] px-[var(--pill-pad-x-sm)] text-xs" : "h-[var(--filter-pill-height-sm)] bg-[var(--glass-fill)] glass-blur px-[var(--pill-pad-x-sm)] text-xs text-cobalt-muted"}
                 aria-pressed={filter === option.id}
                 onClick={() => setFilter(option.id)}
               >
@@ -471,7 +471,7 @@ export function LostFoundPage() {
         {!itemsQuery.data ? (
           <Card className="glass">
             <CardContent className="p-6">
-              <p className="text-[0.9375rem] font-medium text-cobalt-muted">
+              <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
                 {itemsQuery.isError
                   ? "Listings are temporarily unavailable. Please try again later."
                   : "Loading listings…"}
@@ -485,7 +485,7 @@ export function LostFoundPage() {
         ) : filtered.length === 0 ? (
           <Card className="glass">
             <CardContent className="flex flex-col items-start gap-3 p-6">
-              <p className="text-[0.9375rem] font-medium text-cobalt-muted">
+              <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
                 {items.length
                   ? "No listings in this category."
                   : "No approved listings yet. Be the first to post."}
@@ -523,7 +523,7 @@ export function LostFoundPage() {
               <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
                 Have an item to report?
               </p>
-              <p className="mt-1 text-[0.9375rem] font-medium">Share a lost or found item with the campus.</p>
+              <p className="mt-1 text-[length:var(--type-body)] font-medium">Share a lost or found item with the campus.</p>
             </div>
             {submissionsEnabled ? (
               <Button
@@ -546,7 +546,7 @@ export function LostFoundPage() {
         {submissionsEnabled && reportOpen ? (
           <Card className="glass" id="lfReportPanel">
             <CardContent className="flex flex-col gap-4 p-5 sm:p-6">
-              <h2 className="text-[1.4375rem] font-extrabold tracking-tight">Submit an item</h2>
+              <h2 className="text-[length:var(--type-section)] font-extrabold tracking-tight">Submit an item</h2>
               <ReportForm />
             </CardContent>
           </Card>
