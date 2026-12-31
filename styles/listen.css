@@ -279,8 +279,6 @@
 .listen-qr{display:grid;justify-items:center;gap:var(--space-2);padding:var(--space-4)}
 .listen-qr svg{width:min(var(--size-220),70vw);height:auto;background:var(--brand-paper);border-radius:var(--radius-sm)}
 .listen-qr p{margin:0;color:var(--muted);font-size:var(--text-sm)}
-.listen-recent{list-style:none;margin:var(--space-3) 0 0;padding:0;display:grid;gap:var(--space-2)}
-.listen-recent li{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
 
 /* Jam mobile layout (v988): one column, controls spread full width,
    nothing touching/clipped, dock clearance kept. */
@@ -301,9 +299,6 @@
 .listen-playback .listen-status{grid-column:1/-1;text-align:center;overflow-wrap:anywhere}
 .listen-now{align-items:flex-start}
 .listen-members{width:100%}
-.listen-recent li{gap:var(--space-3)}
-.listen-recent li>span{flex:1;min-width:0;overflow-wrap:anywhere}
-.listen-recent .listen-btn{flex:0 0 auto}
 .listen-queue-head-actions{width:100%;margin-left:0}
 .listen-queue-head-actions .listen-btn{flex:1 1 0;min-width:0}
 .listen-lyrics-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}

@@ -189,7 +189,6 @@ export const STORAGE_KEYS = {
   gamesSnakeBest: "thedayboard-games-snake-best-v1",
   gamesMinesBest: "thedayboard-games-mines-best-v1",
   jamRoom: "thedayboard-jam-room-v1",
-  jamRecentRooms: "thedayboard-jam-recent-rooms-v1",
   busWalkBuffer: "thedayboard-bus-walk-buffer-v1",
   jamMultiSpeaker: "thedayboard-jam-multi-speaker-v1",
   jamRoomState: "thedayboard-jam-room-state-v1",
@@ -251,7 +250,6 @@ export const SITE_SETTING_KEYS = {
   jamSleepTimerEnabled: "jam_sleep_timer_enabled",
   jamQueuePlayNextEnabled: "jam_queue_play_next_enabled",
   jamQrEnabled: "jam_qr_enabled",
-  jamRecentRoomsEnabled: "jam_recent_rooms_enabled",
   busLeaveByEnabled: "bus_leave_by_enabled",
   laundryNotifyEnabled: "laundry_notify_enabled",
   codingCompareEnabled: "coding_compare_enabled",
@@ -441,6 +439,7 @@ export const RATE_LIMITS = {
     pushMessage: { limit: 60 },
     pushLaundry: { limit: 30 },
     pushBroadcast: { limit: 10 },
+    firebaseConfig: { limit: 120 },
   },
 };
 // Client error monitoring (v829): uncaught errors + unhandled
@@ -746,7 +745,6 @@ export const LISTENING = {
     failedText: "Could not restart the song. Try again.",
   },
   qr: { label: "Show QR", hideLabel: "Hide QR", hint: "Scan to join this room", failedText: "QR could not load. Share the code instead." },
-  recentRooms: { title: "Recent rooms", clearLabel: "Clear", rejoinLabel: "Rejoin", hostLabel: "Host {host}", max: 5 },
   // Sleep timer: anyone in the room can set it; the countdown is
   // shared on the room row, but only the setter's own device
   // pauses playback when it ends, and only while they are still
@@ -1076,13 +1074,14 @@ export const RETENTION = {
     ["lost_found_items", "Lost & Found items"],
   ],
 };
-// Firebase client config (public web config, already shipped in the
-// bundle): laundry realtime + grade summaries. One copy, here. The
-// home dashboard previously carried a second laundry apiKey; both
-// verified working against Firestore, this is the laundry-page one.
+// Firebase client config: laundry realtime + grade summaries. The
+// apiKey is NOT in code (GitHub secret scanning flagged it); it lives
+// in Vercel env (FIREBASE_LAUNDRY_API_KEY / FIREBASE_GRADES_API_KEY)
+// and is served by /api/firebase-config. Restrict both keys in Google
+// Cloud (HTTP referrer + API limits) and rotate them: old values stay
+// in git history.
 export const FIREBASE = {
   laundry: {
-    apiKey: "AIzaSyCtvIAHZs-8Dx5-5E0tawonsIOCFF9P4uRs",
     authDomain: "laundry-lnm.firebaseapp.com",
     projectId: "laundry-lnm",
     storageBucket: "laundry-lnm.firebasestorage.app",
@@ -1090,7 +1089,6 @@ export const FIREBASE = {
     appId: "1:133361113684:web:dfec439cc08d55c9edebc1",
   },
   grades: {
-    apiKey: "AIzaSyCyN0TSjlH0HIOA5sDVqRGEPpBLym0eTzs",
     authDomain: "grades-f9f5e.firebaseapp.com",
     projectId: "grades-f9f5e",
     storageBucket: "grades-f9f5e.firebasestorage.app",
@@ -1098,6 +1096,19 @@ export const FIREBASE = {
     appId: "1:155274999672:web:6900a48bbd2b0949b33a8d",
   },
 };
+
+const firebaseConfigCache = {};
+export function firebaseConfig(name) {
+  if (!FIREBASE[name]) return Promise.reject(new Error("Unknown Firebase app"));
+  firebaseConfigCache[name] ??= fetch(`/api/firebase-config?app=${encodeURIComponent(name)}`)
+    .then((res) => { if (!res.ok) throw new Error("Firebase config unavailable"); return res.json(); })
+    .then(({ apiKey }) => {
+      if (!apiKey) throw new Error("Firebase config unavailable");
+      return { ...FIREBASE[name], apiKey };
+    })
+    .catch((error) => { delete firebaseConfigCache[name]; throw error; });
+  return firebaseConfigCache[name];
+}
 export const CLUBS = { labels: { tech: "Science & technology", cultural: "Cultural", sports: "Sports" }, items: [
   ["tech", "Astronomy", "Astronomy and space science", "Observations, outreach, and curiosity about the universe."],
   ["tech", "Cipher", "Cryptology and cyber security", "Security learning, awareness, and technical problem-solving."],

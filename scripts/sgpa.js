@@ -15,10 +15,6 @@ const valueElement = document.querySelector("#sgpaValue");
 const summaryElement = document.querySelector("#sgpaSummary");
 
 if (rowsElement && courseRowsElement && valueElement && summaryElement) {
-  const gradeOptions = Object.keys(gradePoints)
-    .map((grade) => `<option value="${grade}">${grade} \u00b7 ${gradePoints[grade]}</option>`)
-    .join("");
-
   const calculate = () => {
     let weightedPoints = 0;
     let gradedCredits = 0;
@@ -50,22 +46,38 @@ if (rowsElement && courseRowsElement && valueElement && summaryElement) {
       })
       .filter((course) => course.name && Number.isFinite(course.credits));
 
-    rowsElement.innerHTML = courses
-      .map(
-        (course, index) => `
-          <label class="sgpa-row">
-            <span class="sgpa-course"><strong>${course.name}</strong><span>${course.code}</span></span>
-            <span class="sgpa-credits">${course.credits} credits</span>
-            <select class="sgpa-grade" data-credits="${course.credits}" aria-label="Grade for ${course.name}">
-              <option value="">Grade</option>${gradeOptions}
-            </select>
-          </label>`,
-      )
-      .join("");
-
-    rowsElement.querySelectorAll(".sgpa-grade").forEach((select) => {
+    // Build with textContent only: course name/code come from DOM text
+    // and must never be reinterpreted as HTML (CodeQL).
+    rowsElement.replaceChildren(...courses.map((course) => {
+      const label = document.createElement("label");
+      label.className = "sgpa-row";
+      const courseSpan = document.createElement("span");
+      courseSpan.className = "sgpa-course";
+      const strong = document.createElement("strong");
+      strong.textContent = course.name;
+      const code = document.createElement("span");
+      code.textContent = course.code;
+      courseSpan.append(strong, code);
+      const credits = document.createElement("span");
+      credits.className = "sgpa-credits";
+      credits.textContent = `${course.credits} credits`;
+      const select = document.createElement("select");
+      select.className = "sgpa-grade";
+      select.dataset.credits = String(course.credits);
+      select.setAttribute("aria-label", `Grade for ${course.name}`);
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Grade";
+      select.append(placeholder, ...Object.keys(gradePoints).map((grade) => {
+        const option = document.createElement("option");
+        option.value = grade;
+        option.textContent = `${grade} \u00b7 ${gradePoints[grade]}`;
+        return option;
+      }));
       select.addEventListener("change", calculate);
-    });
+      label.append(courseSpan, credits, select);
+      return label;
+    }));
     calculate();
   };
 

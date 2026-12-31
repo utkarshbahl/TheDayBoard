@@ -1815,8 +1815,6 @@ function createJamPanel() {
     <p class="listen-status" id="jamQueuePlayNextStatus" role="status"></p>
     <label class="settings-toggle-card"><input id="jamQrSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamQrSetting">QR invite</button><span><strong>Jam QR invite</strong><small>Show QR button in a room; scanning joins the room. Off hides it.</small></span></label>
     <p class="listen-status" id="jamQrStatus" role="status"></p>
-    <label class="settings-toggle-card"><input id="jamRecentRoomsSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamRecentRoomsSetting">Recent rooms</button><span><strong>Jam recent rooms</strong><small>Device-saved recent rooms in the lobby with one-tap rejoin. Off hides the list.</small></span></label>
-    <p class="listen-status" id="jamRecentRoomsStatus" role="status"></p>
     <div class="admin-data-actions">
       <button type="button" id="refreshJamAdmin">Refresh</button>
     </div>
@@ -1853,7 +1851,6 @@ function createJamPanel() {
     ["jamSleepTimerSetting", "jamSleepTimerStatus", SITE_SETTING_KEYS.jamSleepTimerEnabled, "Sleep timer"],
     ["jamQueuePlayNextSetting", "jamQueuePlayNextStatus", SITE_SETTING_KEYS.jamQueuePlayNextEnabled, "Play next"],
     ["jamQrSetting", "jamQrStatus", SITE_SETTING_KEYS.jamQrEnabled, "QR invite"],
-    ["jamRecentRoomsSetting", "jamRecentRoomsStatus", SITE_SETTING_KEYS.jamRecentRoomsEnabled, "Recent rooms"],
   ]) {
     byId(id).addEventListener("change", async (event) => {
       const status = byId(statusId);
@@ -1886,7 +1883,7 @@ async function loadJamAdmin(refresh = false) {
   const list = byId("jamRoomsList");
   const summary = byId("jamStatsSummary");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
-  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, lyricsResult, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, playNextResult, playNextStats, qrResult, recentResult] = await Promise.all([
+  const [roomsResult, statsResult, miniResult, multiResult, multiStatsResult, lyricsResult, queueVotingResult, queueDragResult, queueVoteStats, queueAgainResult, queueAgainStats, replayResult, replayStats, sleepTimerResult, sleepTimerStats, playNextResult, playNextStats, qrResult] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminJamRooms).range(from, to)),
     supabase.rpc(RPCS.adminJamStats),
     supabase.from(TABLES.siteSettings).select("value")
@@ -1914,13 +1911,12 @@ async function loadJamAdmin(refresh = false) {
       .eq("key", SITE_SETTING_KEYS.jamQueuePlayNextEnabled).maybeSingle(),
     supabase.rpc(RPCS.adminJamQueuePlayNextStats),
     supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.jamQrEnabled).maybeSingle(),
-    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.jamRecentRoomsEnabled).maybeSingle(),
   ]);
   for (const [id, result] of [["jamLyricsSetting", lyricsResult],
     ["jamQueueVotingSetting", queueVotingResult], ["jamQueueDragSetting", queueDragResult],
     ["jamQueueAgainSetting", queueAgainResult], ["jamReplaySetting", replayResult],
     ["jamSleepTimerSetting", sleepTimerResult],
-    ["jamQueuePlayNextSetting", playNextResult], ["jamQrSetting", qrResult], ["jamRecentRoomsSetting", recentResult]]) {
+    ["jamQueuePlayNextSetting", playNextResult], ["jamQrSetting", qrResult]]) {
     const toggle = byId(id);
     if (toggle && !result.error) toggle.checked = result.data?.value !== "false";
   }

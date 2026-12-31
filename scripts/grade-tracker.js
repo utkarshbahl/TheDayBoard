@@ -1,4 +1,4 @@
-import { EXTERNAL_URLS, STORAGE_KEYS, FIREBASE } from "./config.js";
+import { EXTERNAL_URLS, STORAGE_KEYS, firebaseConfig } from "./config.js";
 const grades = ["A", "AB", "B", "BC", "C", "CD", "D", "F"];
 const subjects = [
   { id: "tce", label: "TCE" },
@@ -79,7 +79,7 @@ async function connectToLiveSummaries() {
     import(EXTERNAL_URLS.firebaseFirestore),
   ]);
   const app = appModule.getApps().find((item) => item.name === "thedayboard-grade-readonly")
-    ?? appModule.initializeApp(FIREBASE.grades, "thedayboard-grade-readonly");
+    ?? appModule.initializeApp(await firebaseConfig("grades"), "thedayboard-grade-readonly");
   const database = firestore.getFirestore(app);
   firestore.onSnapshot(
     firestore.collection(database, "summaries"),
