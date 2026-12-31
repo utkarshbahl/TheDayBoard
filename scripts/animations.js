@@ -42,17 +42,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
         loader.className = "dayboard-loader section-loader";
         loader.setAttribute("role", "status");
         loader.setAttribute("aria-label", "Loading");
-        const word = document.createElement("span");
-        word.className = "dayboard-loader-word";
-        word.setAttribute("aria-hidden", "true");
-        const loaderName = "TheDayBoard";
-        word.style.setProperty("--loader-letter-count", loaderName.length);
-        loaderName.split("").forEach((letter,index) => {
-          const span = document.createElement("span");
-          span.textContent = letter; span.style.setProperty("--loader-letter-index", index);
-          word.append(span);
-        });
-        loader.append(word);
+        loader.innerHTML = '<svg class="dayboard-loader-dome" viewBox="92 103 328 305" aria-hidden="true"><defs><clipPath id="dayboard-dome-clip-section"><path d="M92 267a164 164 0 0 1 328 0Z"/></clipPath></defs><path class="loader-dome-ghost" d="M92 267a164 164 0 0 1 328 0Z"/><rect class="loader-dome-fill" x="92" y="103" width="328" height="164" clip-path="url(#dayboard-dome-clip-section)"/><rect class="loader-bar" x="92" y="300" width="328" height="40" rx="20"/><rect class="loader-bar-blue" x="172" y="370" width="168" height="38" rx="19"/></svg>';
         document.body.append(loader);
       }
       parts().forEach((el) => el.classList.add("section-leaving"));

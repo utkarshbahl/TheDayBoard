@@ -666,7 +666,7 @@ footer,
 
 .admin-access:hover { color: var(--accent); }
 .dayboard-loader { background: var(--paper); }
-.dayboard-loader-word { color: var(--ink); font-family: var(--font-display); }
+.dayboard-loader-dome { color: var(--ink); }
 
 /* Centralized Section Unavailable Card (from section-visibility.js) */
 .section-unavailable {
@@ -2610,7 +2610,7 @@ html body textarea:not(.games-page *):focus,
 html body main [class*="-card"]:not(.games-page *):hover,
 html body main [class*="-chip"]:not(.games-page *):hover{transform:none!important}
 @media(prefers-reduced-motion:no-preference){
-  html[data-motion="off"] .dayboard-loader-word span{animation:dayboard-letter-ripple var(--loader-letter-duration) var(--ease-in-out-kw) infinite;animation-delay:calc(var(--loader-letter-stagger) * var(--loader-letter-index,0) * -1);will-change:transform}}
+  html[data-motion="off"] .dayboard-loader-dome .loader-dome-fill{animation:dayboard-dome-fill var(--loader-fill-duration) var(--ease-in-out-kw) infinite alternate;will-change:transform}}
 html body .games-page{--duration-88:88ms;--duration-150:150ms;--duration-160:160ms;--duration-176:176ms;--duration-220:220ms;--duration-240:240ms;--duration-250:250ms;--duration-264:264ms;--duration-350:350ms;--duration-352:352ms;--duration-440:440ms;--duration-528:528ms;--duration-550:550ms;--duration-616:616ms;--duration-704:704ms;--duration-792:792ms;--duration-800:800ms;--duration-850:850ms;--duration-880:880ms;--duration-1100:1100ms;--duration-1450:1450ms;--game-overlay-duration:280ms;--motion-fast:140ms;--motion-base:220ms;--motion-page:320ms;--transition-fast:.15s;--transition-base:.22s;--transition-slow:.32s}
 .field-error:empty{display:none}
 

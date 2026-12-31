@@ -268,23 +268,14 @@ html.dayboard-ready .dayboard-loader{opacity:0;visibility:hidden;pointer-events:
    This is the sitewide guard against invisible overlays eating taps on
    mobile while scrolling still works. */
 [hidden]{display:none!important;pointer-events:none!important}
-.dayboard-loader-word{
-  display: flex;
-  align-items: center;
-  font: var(--weight-extrabold) var(--loader-word-size)/var(--leading-1) var(--font-display);
-  -webkit-text-stroke: var(--loader-word-stroke) currentColor;
-  letter-spacing: var(--loader-word-tracking);
-  gap: var(--loader-letter-gap);
-  white-space: nowrap;
-}
-/* Seamless wave: stagger = duration / letter count (set from the name
-   length in JS), so peaks travel continuously with no gap-and-restart.
-   Duration is a fixed central token, not motion-scaled, so async
-   customisation applying mid-load cannot jump the timeline. */
-.dayboard-loader-word span{display:inline-block;flex:none;transform-origin:center 80%;backface-visibility:hidden;will-change:transform;animation:dayboard-letter-ripple var(--loader-letter-duration) var(--ease-in-out-kw) infinite;animation-delay:calc(var(--loader-letter-stagger) * var(--loader-letter-index,0) * -1)}
-@keyframes dayboard-letter-ripple{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,var(--loader-letter-lift),0) scale(var(--loader-letter-scale))}}
-@media(prefers-reduced-motion:reduce){.dayboard-loader-word span{animation:none;will-change:auto}}
-html[data-motion="off"] .dayboard-loader-word span{animation:none;will-change:auto}
+.dayboard-loader-dome{display:block;width:var(--loader-dome-size);height:auto;flex:none}
+.dayboard-loader-dome .loader-dome-ghost{fill:var(--loader-dome);opacity:var(--loader-dome-ghost-opacity)}
+.dayboard-loader-dome .loader-dome-fill{fill:var(--loader-dome);transform-box:fill-box;transform-origin:50% 100%;will-change:transform;animation:dayboard-dome-fill var(--loader-fill-duration) var(--ease-in-out-kw) infinite alternate}
+.dayboard-loader-dome .loader-bar{fill:var(--loader-dome)}
+.dayboard-loader-dome .loader-bar-blue{fill:var(--brand-blue)}
+@keyframes dayboard-dome-fill{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.dayboard-loader-dome .loader-dome-fill{animation:none;transform:scaleY(1);will-change:auto}}
+html[data-motion="off"] .dayboard-loader-dome .loader-dome-fill{animation:none;transform:scaleY(1);will-change:auto}
 /* No hero restart on loader lift: it flashed from opacity 0. The single section unblur in material.css is the enter motion. */
 
 @media (min-width: 901px) {
