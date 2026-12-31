@@ -257,6 +257,11 @@ export function CustomisationPanel() {
       document.documentElement.dataset[group] = value;
     }
     document.documentElement.dataset.wallpaper = next.wallpaperTheme;
+    try {
+      localStorage.setItem("thedayboard-wallpaper-theme", next.wallpaperTheme);
+    } catch {
+      // Cache is best-effort only.
+    }
     setDepth(next.customisation.depth !== "off");
   };
 

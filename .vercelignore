@@ -1,20 +1,23 @@
-*.md
-database/
-.github/
-ui-rules.config.json
-.env*
-!.env.example
+/*.md
+/database/
+/.github/
+/ui-rules.config.json
+/.env*
+!/.env.example
 # Legacy plain site: excluded from Next.js preview/production deploys on
 # the migration branch so root api/*.js cannot conflict with Route
 # Handlers or resurrect removed endpoints. Files stay in git until
 # cutover deletion via local git.
-*.html
-scripts/
-styles/
-api/
-assets/
-sw.js
-eslint.config.mjs
-package-lock.json
-llms.txt
-tests/
+# IMPORTANT: every pattern is anchored to the repo root (/...).
+# Unanchored `api/` also matched src/app/api (all Route Handlers 404)
+# and `assets/` also matched public/assets (wallpaper + logo 404).
+/*.html
+/scripts/
+/styles/
+/api/
+/assets/
+/sw.js
+/eslint.config.mjs
+/package-lock.json
+/llms.txt
+/tests/

@@ -221,20 +221,51 @@ html[data-depth="off"] {
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* Doodle wallpaper at ~7% (legacy: 93% bg dim over the image). */
+  /* Site wallpaper, exact legacy structure (styles/tokens.css +
+     material.css body::before): one fixed full-screen image, no tile,
+     no blur, 93% bg dim over it. Admin-set theme via
+     html[data-wallpaper] (site_wallpaper_theme, single source; no
+     personal wallpaper picker). */
+  :root {
+    --wallpaper-image: url("/assets/wallpaper-doodle-light.svg");
+    --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 93%, transparent);
+  }
+  html[data-theme="dusk"] {
+    --wallpaper-image: url("/assets/wallpaper-doodle-dark.svg");
+  }
+  html[data-wallpaper="plain"] {
+    --wallpaper-image: none;
+  }
+  html[data-wallpaper="sky"] {
+    --wallpaper-image: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--cobalt-badge) 72%, var(--cobalt-bg)),
+      var(--cobalt-bg) 72%
+    );
+  }
+  html[data-wallpaper="sage"] {
+    --wallpaper-image: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--cobalt-cta) 34%, var(--cobalt-bg)),
+      var(--cobalt-bg) 72%
+    );
+  }
+  html[data-wallpaper="blush"] {
+    --wallpaper-image: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--cobalt-text) 24%, var(--cobalt-bg)),
+      var(--cobalt-bg) 72%
+    );
+  }
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background-image: url("/assets/wallpaper-doodle-light.svg");
-    background-size: cover;
-    background-position: center;
-    opacity: 0.07;
-  }
-  html[data-theme="dusk"] body::before {
-    background-image: url("/assets/wallpaper-doodle-dark.svg");
+    background:
+      linear-gradient(var(--wallpaper-dim), var(--wallpaper-dim)),
+      var(--wallpaper-image) center / cover no-repeat var(--cobalt-bg);
   }
 
   ::selection {

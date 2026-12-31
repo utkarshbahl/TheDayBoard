@@ -5,6 +5,9 @@ import * as React from "react";
 import { QuickNav } from "@/components/shell/quick-nav";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { TopBar } from "@/components/shell/top-bar";
+import { fetchSiteSetting } from "@/lib/data/settings";
+
+const WALLPAPER_THEMES = ["doodle", "plain", "sky", "sage", "blush"] as const;
 
 /**
  * App shell: glass top bar, page content, footer pinned to the bottom
@@ -17,6 +20,32 @@ import { TopBar } from "@/components/shell/top-bar";
  * composers that pin above it.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
+  // Site wallpaper: Admin-set single source (site_wallpaper_theme),
+  // applied to everyone on every page. Cached for the no-flash
+  // bootstrap; no personal wallpaper picker.
+  React.useEffect(() => {
+    let cancelled = false;
+    fetchSiteSetting("site_wallpaper_theme")
+      .then((value) => {
+        if (cancelled) return;
+        const theme = WALLPAPER_THEMES.includes(value as (typeof WALLPAPER_THEMES)[number])
+          ? (value as string)
+          : "doodle";
+        document.documentElement.dataset.wallpaper = theme;
+        try {
+          localStorage.setItem("thedayboard-wallpaper-theme", theme);
+        } catch {
+          // Cache is best-effort only.
+        }
+      })
+      .catch(() => {
+        // Keep the cached/default doodle wallpaper.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   React.useEffect(() => {
     const root = document.documentElement;
     const KEYBOARD_MIN_INSET_PX = 80;
