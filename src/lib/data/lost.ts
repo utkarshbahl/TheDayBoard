@@ -1,0 +1,380 @@
+"use client";
+
+// Lost & Found (legacy lost-found.html + scripts/lost-found.js,
+// LOST_FOUND / TABLES / BUCKETS / CHANNELS / SITE_SETTING_KEYS /
+// RPCS / LIMITS in scripts/config.js): approved listings from
+// Supabase, report-for-approval form with optional photo, per-item
+// share link, and per-user watch toggles with resolved notices.
+// Listings page through EVERY approved row (fetchAllRows, 500 at a
+// time) — nothing is capped; the page load-more is display only.
+// Realtime on lost_found_items (and own watch rows) refreshes in
+// place; signed-out visitors get no watch toggle and no sign-in
+// prompt here (legacy behaviour).
+import {
+  keepPreviousData,
+  type UseMutationResult,
+  type UseQueryResult,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { z } from "zod";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useSettingFlag } from "./hooks";
+import { recordShare } from "./settings";
+
+export const LOST_FOUND_TABLES = {
+  items: "lost_found_items",
+  watches: "lost_found_watches",
+} as const;
+export const LOST_FOUND_PHOTOS_BUCKET = "lost-found-photos";
+export const LOST_FOUND_WATCH_CHANNEL = "lost-found-watch-live";
+export const RECORD_LOST_FOUND_SHARE_RPC = "record_lost_found_share";
+export const LOST_FOUND_SETTING_KEYS = {
+  submissionsEnabled: "lost_found_submissions_enabled",
+  shareEnabled: "lost_found_share_enabled",
+  watchEnabled: "lost_found_watch_enabled",
+} as const;
+export const LOST_FOUND_PHOTO_MAX_BYTES = 2 * 1024 * 1024; // LIMITS.lostFoundPhotoMaxBytes
+const FETCH_PAGE_SIZE = 500; // LIMITS.fetchPageSize
+const LIVE_RELOAD_DEBOUNCE_MS = 400; // TIMEOUTS.liveReloadDebounceMs
+
+export const LOST_FOUND_COPY = {
+  share: {
+    buttonLabel: "Share listing",
+    copiedLabel: "Link copied ✓",
+    sharedLabel: "Shared ✓",
+    failedLabel: "Could not share",
+    feedbackMs: 2500,
+    path: "/lost-found",
+    queryParam: "item",
+    typeLabels: { lost: "LOST", found: "FOUND" },
+    shareTitle: "{type}: {title}",
+    shareText: "{type} on TheDayBoard: {title}\n\n{description}",
+  },
+  watch: {
+    buttonLabel: "Watch",
+    watchingLabel: "Watching ✓",
+    failedLabel: "Could not watch",
+    feedbackMs: 2500,
+    hint: "Watching shows an update on this page when the listing is resolved.",
+    resolvedTitle: "Watched listing resolved",
+    resolvedText: "“{title}” is no longer listed — it was found, claimed or removed.",
+    dismissLabel: "Dismiss",
+  },
+} as const;
+
+export const lostFoundItemSchema = z.object({
+  id: z.string(),
+  item_type: z.enum(["lost", "found"]).catch("lost"),
+  title: z.string(),
+  description: z.string().catch(""),
+  contact: z.string().catch(""),
+  photo_url: z.string().nullable().catch(null),
+  created_at: z.string(),
+});
+export type LostFoundItem = z.infer<typeof lostFoundItemSchema>;
+export type LostFoundFilter = "all" | "lost" | "found";
+
+export const lostFoundWatchSchema = z.object({
+  id: z.string(),
+  item_id: z.string().nullable().catch(null),
+  item_title: z.string().catch(""),
+  resolved_at: z.string().nullable().catch(null),
+});
+export type LostFoundWatch = z.infer<typeof lostFoundWatchSchema>;
+
+/** Report form (legacy field limits: title 90, description 1200, contact 120). */
+export const lostFoundReportSchema = z.object({
+  item_type: z.enum(["lost", "found"]),
+  title: z.string().trim().min(1, "Give the item a name.").max(90),
+  description: z.string().trim().min(1, "Add a short description.").max(1200),
+  contact: z.string().trim().min(1, "Add how people can reach you.").max(120),
+  photo: z
+    .custom<File | null>((value) => value === null || value instanceof File)
+    .refine(
+      (file) =>
+        !file || (/^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= LOST_FOUND_PHOTO_MAX_BYTES),
+      "Choose a JPEG, PNG, or WebP photo up to 2 MB.",
+    ),
+});
+export type LostFoundReportValues = z.infer<typeof lostFoundReportSchema>;
+
+/** Legacy fetchAllRows: page until a short page, so no row is capped away. */
+async function fetchAllRows<T>(
+  factory: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>,
+  parse: (rows: unknown[]) => T[],
+): Promise<T[]> {
+  const rows: unknown[] = [];
+  for (let from = 0; ; from += FETCH_PAGE_SIZE) {
+    const { data, error } = await factory(from, from + FETCH_PAGE_SIZE - 1);
+    if (error) throw new Error(error.message);
+    const page = Array.isArray(data) ? data : [];
+    rows.push(...page);
+    if (page.length < FETCH_PAGE_SIZE) return parse(rows);
+  }
+}
+
+export async function fetchLostFoundItems(): Promise<LostFoundItem[]> {
+  const supabase = await getSupabaseBrowserClient();
+  return fetchAllRows(
+    (from, to) =>
+      supabase
+        .from(LOST_FOUND_TABLES.items)
+        .select("id,item_type,title,description,contact,photo_url,created_at")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .range(from, to),
+    (rows) => z.array(lostFoundItemSchema).parse(rows),
+  );
+}
+
+export async function fetchLostFoundWatches(userId: string): Promise<LostFoundWatch[]> {
+  const supabase = await getSupabaseBrowserClient();
+  return fetchAllRows(
+    (from, to) =>
+      supabase
+        .from(LOST_FOUND_TABLES.watches)
+        .select("id,item_id,item_title,resolved_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .range(from, to),
+    (rows) => z.array(lostFoundWatchSchema).parse(rows),
+  );
+}
+
+/** Signed-in user id from the existing Supabase session, or null. */
+export function useAuthUserId(): string | null {
+  const [userId, setUserId] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+    void getSupabaseBrowserClient()
+      .then((supabase) => {
+        if (cancelled) return;
+        void supabase.auth
+          .getSession()
+          .then(({ data }) => {
+            if (!cancelled) setUserId(data.session?.user.id ?? null);
+          })
+          .catch(() => {});
+        const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+          setUserId(session?.user.id ?? null);
+        });
+        unsubscribe = () => data.subscription.unsubscribe();
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+  }, []);
+  return userId;
+}
+
+/**
+ * Approved listings, live: realtime changes on lost_found_items and
+ * tab-return refetch, debounced like legacy watchTables. Existing
+ * listings stay visible while refreshing (keepPreviousData).
+ */
+export function useLostFoundItems(): UseQueryResult<LostFoundItem[]> {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let cleanup: (() => void) | undefined;
+    const schedule = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        void queryClient.invalidateQueries({ queryKey: ["lost-found-items"] });
+      }, LIVE_RELOAD_DEBOUNCE_MS);
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") schedule();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    void getSupabaseBrowserClient()
+      .then((supabase) => {
+        const channel = supabase
+          .channel(`live-${LOST_FOUND_TABLES.items}-${Math.random().toString(36).slice(2, 8)}`)
+          .on("postgres_changes", { event: "*", schema: "public", table: LOST_FOUND_TABLES.items }, schedule)
+          .subscribe();
+        cleanup = () => void supabase.removeChannel(channel);
+      })
+      .catch(() => {
+        // Live updates unavailable; refetch on focus still applies.
+      });
+    return () => {
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      cleanup?.();
+    };
+  }, [queryClient]);
+
+  return useQuery({
+    queryKey: ["lost-found-items"],
+    queryFn: fetchLostFoundItems,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
+}
+
+/** Own watch rows; realtime UPDATEs surface resolutions while open. */
+export function useLostFoundWatches(userId: string | null): UseQueryResult<LostFoundWatch[]> {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!userId) return;
+    let cleanup: (() => void) | undefined;
+    void getSupabaseBrowserClient()
+      .then((supabase) => {
+        const channel = supabase
+          .channel(`${LOST_FOUND_WATCH_CHANNEL}:${userId}`)
+          .on(
+            "postgres_changes",
+            {
+              event: "UPDATE",
+              schema: "public",
+              table: LOST_FOUND_TABLES.watches,
+              filter: `user_id=eq.${userId}`,
+            },
+            () => void queryClient.invalidateQueries({ queryKey: ["lost-found-watches", userId] }),
+          )
+          .subscribe();
+        cleanup = () => void supabase.removeChannel(channel);
+      })
+      .catch(() => {});
+    return () => cleanup?.();
+  }, [queryClient, userId]);
+
+  return useQuery({
+    queryKey: ["lost-found-watches", userId],
+    queryFn: () => fetchLostFoundWatches(userId as string),
+    enabled: Boolean(userId),
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
+}
+
+export const useLostFoundSubmissionsEnabled = () =>
+  useSettingFlag(LOST_FOUND_SETTING_KEYS.submissionsEnabled);
+export const useLostFoundShareEnabled = () => useSettingFlag(LOST_FOUND_SETTING_KEYS.shareEnabled);
+export const useLostFoundWatchEnabled = () => useSettingFlag(LOST_FOUND_SETTING_KEYS.watchEnabled);
+
+/** Legacy submit: optional photo to the bucket first, then the row. */
+export async function submitLostFoundReport(values: LostFoundReportValues): Promise<void> {
+  const supabase = await getSupabaseBrowserClient();
+  let photoUrl: string | null = null;
+  const photo = values.photo;
+  if (photo?.size) {
+    const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as const)[
+      photo.type as "image/jpeg" | "image/png" | "image/webp"
+    ];
+    const path = `${crypto.randomUUID()}.${ext}`;
+    const { error: uploadError } = await supabase.storage
+      .from(LOST_FOUND_PHOTOS_BUCKET)
+      .upload(path, photo, { contentType: photo.type, upsert: false });
+    if (uploadError) throw uploadError;
+    photoUrl = supabase.storage.from(LOST_FOUND_PHOTOS_BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+  const { error } = await supabase.from(LOST_FOUND_TABLES.items).insert({
+    item_type: values.item_type,
+    title: values.title.trim(),
+    description: values.description.trim(),
+    contact: values.contact.trim(),
+    photo_url: photoUrl,
+  });
+  if (error) throw error;
+}
+
+/** Legacy setup-incomplete wording vs. the raw error message. */
+export function lostFoundSubmitError(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  if (message.includes("lost_found_items") || message.includes("lost-found-photos")) {
+    return "Lost & Found setup is not complete yet. Please contact the site admin.";
+  }
+  return message || "Your post could not be submitted. Please try again.";
+}
+
+export function useSubmitLostFoundReport(): UseMutationResult<void, Error, LostFoundReportValues> {
+  return useMutation({ mutationFn: submitLostFoundReport });
+}
+
+export interface ToggleWatchInput {
+  item: LostFoundItem;
+  userId: string;
+  existing: LostFoundWatch | undefined;
+}
+
+/** Watch/unwatch toggle; invalidates own watches so UI + notices update. */
+export function useToggleLostFoundWatch(): UseMutationResult<void, Error, ToggleWatchInput> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ item, userId, existing }: ToggleWatchInput) => {
+      const supabase = await getSupabaseBrowserClient();
+      const { error } = existing
+        ? await supabase.from(LOST_FOUND_TABLES.watches).delete().eq("id", existing.id).select("id")
+        : await supabase
+            .from(LOST_FOUND_TABLES.watches)
+            .insert({ item_id: item.id, user_id: userId, item_title: item.title, item_type: item.item_type })
+            .select("id,item_id,item_title,resolved_at")
+            .single();
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: (_data, { userId }) =>
+      queryClient.invalidateQueries({ queryKey: ["lost-found-watches", userId] }),
+  });
+}
+
+export function useDismissLostFoundWatch(userId: string | null): UseMutationResult<void, Error, string> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (watchId: string) => {
+      const supabase = await getSupabaseBrowserClient();
+      const { error } = await supabase.from(LOST_FOUND_TABLES.watches).delete().eq("id", watchId);
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["lost-found-watches", userId] }),
+  });
+}
+
+/** Shared link opens this exact listing (legacy buildLostFoundShareUrl). */
+export function buildLostFoundShareUrl(item: LostFoundItem, origin: string): string {
+  const { path, queryParam } = LOST_FOUND_COPY.share;
+  return `${origin}${path}?${queryParam}=${encodeURIComponent(item.id)}`;
+}
+
+function shareCopy(template: string, item: LostFoundItem): string {
+  return template
+    .replace("{type}", LOST_FOUND_COPY.share.typeLabels[item.item_type])
+    .replace("{title}", item.title)
+    .replace("{description}", item.description || "");
+}
+
+export type LostFoundShareOutcome = "shared" | "copied" | "aborted" | "failed";
+
+/** Share sheet with the listing URL, clipboard fallback; counted once. */
+export async function shareLostFoundItem(item: LostFoundItem): Promise<LostFoundShareOutcome> {
+  const url = buildLostFoundShareUrl(item, window.location.origin);
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: shareCopy(LOST_FOUND_COPY.share.shareTitle, item),
+        text: shareCopy(LOST_FOUND_COPY.share.shareText, item),
+        url,
+      });
+      recordShare(RECORD_LOST_FOUND_SHARE_RPC);
+      return "shared";
+    }
+    await navigator.clipboard.writeText(`${shareCopy(LOST_FOUND_COPY.share.shareText, item)}\n\n${url}`);
+    recordShare(RECORD_LOST_FOUND_SHARE_RPC);
+    return "copied";
+  } catch (error) {
+    // Dismissing the share sheet is not a failure and is not counted.
+    if (error instanceof Error && error.name === "AbortError") return "aborted";
+    return "failed";
+  }
+}

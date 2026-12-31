@@ -8,6 +8,7 @@ const PUBLIC_PATHS = new Set([
   "/auth/callback",
   "/api/site-config",
   "/api/app-icon",
+  "/api/firebase-config",
   "/offline",
   "/manifest.webmanifest",
   "/sw.js",
@@ -49,4 +50,20 @@ export function safeNextPath(raw: string | null | undefined, fallback = "/"): st
   } catch {
     return fallback;
   }
+}
+
+/** Removed features: always 404, never a sign-in redirect. */
+const REMOVED_PATHS = new Set([
+  "/about",
+  "/messages",
+  "/people",
+  "/split",
+  "/api/android-app",
+  "/api/leetcode-stats",
+  "/api/codeforces-problems",
+]);
+
+export function isRemovedPath(pathname: string): boolean {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return REMOVED_PATHS.has(path);
 }

@@ -1,6 +1,11 @@
-import { SectionScaffold } from "@/components/home/section-scaffold";
+import type { Metadata } from "next";
+import { AcademicsPage } from "@/components/academics/academics-page";
 
-// Not yet migrated — scaffold only, arrives in the next migration group.
+export const metadata: Metadata = {
+  title: "Academics | TheDayBoard",
+  description: "Semester-wise B.Tech curriculum for students.",
+};
+
 export default function Page() {
-  return <SectionScaffold path="/curriculum" />;
+  return <AcademicsPage />;
 }

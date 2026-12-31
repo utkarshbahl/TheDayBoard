@@ -1,6 +1,11 @@
-import { SectionScaffold } from "@/components/home/section-scaffold";
+import type { Metadata } from "next";
+import { DatesPage } from "@/components/dates/dates-page";
 
-// Not yet migrated — scaffold only, arrives in the next migration group.
+export const metadata: Metadata = {
+  title: "Academic Dates | TheDayBoard",
+  description: "Institute holidays, academic dates and long weekends.",
+};
+
 export default function Page() {
-  return <SectionScaffold path="/dates" />;
+  return <DatesPage />;
 }

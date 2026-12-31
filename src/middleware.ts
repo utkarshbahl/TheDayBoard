@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { isPublicPath, isSigninPath, safeNextPath, updateSession } from "@/lib/supabase/middleware";
+import { isPublicPath, isRemovedPath, isSigninPath, safeNextPath } from "@/lib/supabase/paths";
+import { updateSession } from "@/lib/supabase/middleware";
 
 // Login gate: every route requires a verified Supabase session except
 // /signin, /auth/callback, /api/site-config, /api/app-icon, /offline and
@@ -30,6 +31,12 @@ export async function middleware(request: NextRequest) {
     return redirectWithSessionCookies(new URL(next, request.url));
   }
 
+  if (isRemovedPath(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/removed-route";
+    url.search = "";
+    return NextResponse.rewrite(url, { status: 404 });
+  }
   if (isPublicPath(pathname)) return response;
   if (user) return response;
 

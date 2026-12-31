@@ -1,6 +1,8 @@
-import { SectionScaffold } from "@/components/home/section-scaffold";
+import type { Metadata } from "next";
+import { PlacementsPage } from "@/components/placements/placements-page";
 
-// Not yet migrated — scaffold only, arrives in the next migration group.
+export const metadata: Metadata = { title: "Placements | TheDayBoard" };
+
 export default function Page() {
-  return <SectionScaffold path="/placements" />;
+  return <PlacementsPage />;
 }

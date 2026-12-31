@@ -5,7 +5,7 @@ test.describe("migration shell", () => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto("/signin");
-    await expect(page.getByRole("heading", { name: /thedayboard/i }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: /sign in/i }).first()).toBeVisible();
     await expect(page.getByRole("button", { name: /google/i })).toBeVisible();
     // No batch/branch fields on the sign-in card, no other providers.
     await expect(page.getByLabel(/batch/i)).toHaveCount(0);

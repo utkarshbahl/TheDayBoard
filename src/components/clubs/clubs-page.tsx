@@ -1,0 +1,82 @@
+"use client";
+
+// Campus Clubs (legacy clubs.html + scripts/clubs.js): grouped
+// directory with a category filter. No interest/share buttons
+// (removed, not reintroduced) and no public counts.
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { CLUB_CATEGORIES, type ClubFilter, clubCategoryLabel, groupClubs } from "@/lib/data/clubs";
+import { cn } from "@/lib/utils";
+
+const FILTERS: { id: ClubFilter; label: string }[] = [
+  { id: "all", label: "All clubs" },
+  ...CLUB_CATEGORIES.map((category) => ({ id: category.id as ClubFilter, label: category.label })),
+];
+
+export function ClubsPage() {
+  const [filter, setFilter] = useState<ClubFilter>("all");
+  const groups = groupClubs(filter);
+
+  return (
+    <section className="wrap flex w-full flex-col gap-5 py-6 sm:py-8">
+      <header>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Find your people.</h1>
+        <p className="mt-1 max-w-2xl text-[15px] font-medium text-cobalt-muted">
+          From late-night builds to centre-stage performances, there is a campus club waiting for your
+          curiosity.
+        </p>
+        <p className="mt-2 text-sm font-medium text-cobalt-muted">
+          Pick an arena, meet your crew, and make campus feel like yours.
+        </p>
+      </header>
+
+      <fieldset className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0">
+        <legend className="sr-only">Club category</legend>
+        {FILTERS.map((option) => (
+          <Button
+            key={option.id}
+            type="button"
+            variant={filter === option.id ? "primary" : "secondary"}
+            aria-pressed={filter === option.id}
+            onClick={() => setFilter(option.id)}
+          >
+            {option.label}
+          </Button>
+        ))}
+      </fieldset>
+
+      <section className="flex flex-col gap-6" aria-label="Campus club directory">
+        {groups.map((group) => (
+          <section key={group.id} aria-labelledby={`${group.id}Clubs`} className="flex flex-col gap-3">
+            <h2 id={`${group.id}Clubs`} className="text-xl font-extrabold tracking-tight">
+              {group.label}
+            </h2>
+            <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {group.clubs.map((club) => (
+                <Card key={club.name} className="glass">
+                  <CardContent className="flex h-full flex-col gap-2 p-5">
+                    <Badge variant="secondary" className="self-start">
+                      {clubCategoryLabel(club.category)}
+                    </Badge>
+                    <h3 className="text-lg font-extrabold tracking-tight">{club.name}</h3>
+                    <p className="text-[15px] leading-relaxed font-medium text-cobalt-muted">
+                      {club.description}
+                    </p>
+                    <p className={cn("mt-auto pt-1 text-sm font-bold text-cobalt-cta")}>{club.focus}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+        ))}
+      </section>
+
+      <p className="text-sm font-medium text-cobalt-muted">
+        Organisation details change over time. Confirm current recruitment, events, and contacts through each
+        club&apos;s official channels.
+      </p>
+    </section>
+  );
+}

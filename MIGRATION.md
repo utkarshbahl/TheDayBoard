@@ -24,9 +24,15 @@ T3 Env, Next Image/Font (Manrope), Vercel.
   VM — unit/mocked tests only, signed-in path unverified until cutover
   testing with a real account.
 - Pages: Home, Laundry, Mess, Bus with live data + refresh-in-place.
-- Remaining page groups (scaffold only, NOT migrated): Academics
-  (/curriculum), Dates, Placements, Clubs, Lost & Found, Coding,
-  Games, Jam (/listen), Profile, Admin, Staff.
+- Second page group: Academics (/curriculum: curriculum compare,
+  SGPA/CGPA, grade tracker via firebase-data proxy), Dates (calendar,
+  ICS download), Clubs (static directory, no interest/share),
+  Placements (external tracker API), Lost & Found (Supabase realtime,
+  report form, watch/share), Profile (@username read-only,
+  batch/branch, photo crop, theme/depth customisation, Codeforces).
+  Signed-in flows unverified in VM; preview check needed.
+- Remaining page groups (scaffold only, NOT migrated): Coding,
+  Games, Jam (/listen), Admin, Staff.
 - Drizzle: schema mirror only where verifiable without guessing;
   otherwise documented blocker in `src/lib/db/schema.ts`. Database
   untouched, no destructive SQL. Table counts: 27 tables in the

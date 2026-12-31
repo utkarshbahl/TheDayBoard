@@ -1,6 +1,8 @@
-import { SectionScaffold } from "@/components/home/section-scaffold";
+import type { Metadata } from "next";
+import { LostFoundPage } from "@/components/lost/lost-found-page";
 
-// Not yet migrated — scaffold only, arrives in the next migration group.
+export const metadata: Metadata = { title: "Lost & Found | TheDayBoard" };
+
 export default function Page() {
-  return <SectionScaffold path="/lost-found" />;
+  return <LostFoundPage />;
 }
