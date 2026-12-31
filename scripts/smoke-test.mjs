@@ -87,7 +87,7 @@ check("monitoring migration exists",
 {
   const shell = read("scripts/site-shell.js");
   check("login gate redirects signed-out to sign-in",
-    shell.includes('new URL("/signin"') && shell.includes("signin|about"));
+    shell.includes('new URL("/signin"') && !shell.includes("signin|about"));
 }
 
 // 6. Removed things stay removed (live HTML/CSS/JS surfaces).
@@ -267,7 +267,7 @@ check("games stats bigger", read("styles/games.css").includes(".game-stats span{
 check("no google api keys in code, firebase via env endpoint", !/AIza[0-9A-Za-z_-]{20,}/.test(read("scripts/config.js")) && read("scripts/config.js").includes("siteConfig") && read("api/firebase-config.js").includes("FIREBASE_LAUNDRY_API_KEY") && read(".env.example").includes("FIREBASE_GRADES_API_KEY="));
 check("codeql fixes", !read("scripts/presence.js").includes("Math.random") && read("scripts/presence.js").includes("getRandomValues") && !read("scripts/sgpa.js").includes("innerHTML") && read("scripts/messages.js").trim() === "// Removed.");
 check("font centralised one cta size", (read("styles/tokens.css").match(/--cta-size:/g) || []).length === 1 && read("styles/tokens.css").includes("--text-base:calc(var(--unit) * 13 * var(--text-scale))"));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1021"') && read("index.html").includes("twitter:image"));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1022"') && read("index.html").includes("twitter:image"));
 check("light mode spacing tokens at root", read("styles/tokens.css").includes("}\n:root{\n  --spacing-scale:1;"));
 check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/push.js","api/android-app.js","api/firebase-config.js","api/_music-search.js"].every(f=>!read(f).includes("process.env") && read(f).includes("_env.js")));
 
@@ -325,6 +325,14 @@ check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/pu
     all.every(([,src])=>!/max-width: ?540px/.test(src)));
   check("mobile fluid blocks merged",
     !read("styles/material.css").includes("Mobile full-space v778") && (read("styles/material.css").match(/Mobile fluid layout/g)||[]).length===1);
+  check("student tools copy button about removed",
+    all.filter(([f])=>!f.includes("smoke-test")).every(([,src])=>!/student tools/i.test(src))
+    && !read("scripts/animations.js").includes("Copy link")
+    && !read("scripts/animations.js").includes("btn-copy-flip")
+    && !read("scripts/animations.js").includes("micro-selection-toolbar")
+    && read("about.html").includes("/404")
+    && !read("scripts/site-sections.js").includes('id: "about"')
+    && !read("sitemap.xml").includes("/about"));
 }
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);

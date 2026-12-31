@@ -192,7 +192,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   menu?.addEventListener("toggle", () => root.classList.toggle("nav-drawer-open", menu.open));
 
 
-  // Hold a tab for shortcuts (Open / Copy link); normal tap unchanged.
+  // Hold a tab for shortcut (Open); normal tap unchanged.
   let holdTimer = null, held = false, pop = null;
   const closePop = () => { pop?.remove(); pop = null; };
   document.addEventListener("pointerdown", (e) => {
@@ -202,9 +202,7 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
       held = true; closePop();
       pop = document.createElement("div"); pop.className = "nav-shortcut-pop"; pop.setAttribute("role", "menu");
       const open = document.createElement("a"); open.href = a.href; open.textContent = "Open";
-      const copy = document.createElement("button"); copy.type = "button"; copy.textContent = "Copy link";
-      copy.addEventListener("click", () => { navigator.clipboard?.writeText(a.href); copy.textContent = "Copied"; setTimeout(closePop, 700); });
-      pop.append(open, copy); document.body.append(pop);
+      pop.append(open); document.body.append(pop);
       const r = a.getBoundingClientRect();
       pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left)) + "px";
       pop.style.top = (r.top > innerHeight / 2 ? r.top - pop.offsetHeight - 10 : r.bottom + 10) + "px";
@@ -249,12 +247,6 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
     if (/like|heart|❤|♥/i.test(text)) {
       b.classList.remove("btn-pop"); void b.offsetWidth; b.classList.add("btn-pop");
       navigator.vibrate?.(num("--btn-buzz-ms", 12));
-    }
-    if (/copy|share/i.test(text) && !/copied/i.test(text)) {
-      const orig = b.innerHTML;
-      b.classList.add("btn-copy-flip", "btn-copy-flipping");
-      setTimeout(() => { b.textContent = "Copied"; b.classList.remove("btn-copy-flipping");
-        setTimeout(() => { b.innerHTML = orig; }, 1400); }, 160);
     }
     // Card grows into next screen
     const card = b.closest?.(".dashboard-card,.service-card,.club-card");
@@ -441,23 +433,6 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
   ["touchend","touchcancel"].forEach(ev=>document.addEventListener(ev,()=>{
     if(row)row.style.transform=""; row=null;
   },{passive:true}));
-  // 08 Selection-aware floating toolbar (Copy, anchored to selection)
-  let bar=null;
-  const hideBar=()=>{bar?.remove();bar=null};
-  document.addEventListener("selectionchange",()=>{
-    const sel=getSelection(), text=String(sel||"").trim();
-    if(!text||!sel.rangeCount){hideBar();return}
-    const node=sel.anchorNode, el=node?.nodeType===1?node:node?.parentElement;
-    if(!el?.closest?.("main")||el.closest("input,textarea")){hideBar();return}
-    const r=sel.getRangeAt(0).getBoundingClientRect();
-    if(!bar){bar=document.createElement("div");bar.className="micro-selection-toolbar";bar.setAttribute("role","toolbar");
-      const b=document.createElement("button");b.type="button";b.textContent="Copy";
-      b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(String(getSelection()||""));b.textContent="Copied";setTimeout(hideBar,700)}catch{hideBar()}});
-      bar.append(b);document.body.append(bar);}
-    bar.style.left=Math.max(8,Math.min(innerWidth-bar.offsetWidth-8,r.left+r.width/2-bar.offsetWidth/2))+"px";
-    bar.style.top=Math.max(8,r.top-bar.offsetHeight-num("--micro-toolbar-gap",10))+"px";
-  });
-  document.addEventListener("scroll",hideBar,{passive:true,capture:true});
   // 09 Particle burst on completed actions (settle/claim/done/complete)
   document.addEventListener("click",e=>{
     if(off())return;

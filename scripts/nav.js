@@ -420,7 +420,7 @@ async function forceSignOutRemovedAccount(supabase) {
   // without needing the deleted server session.
   suppressGoogleOneTap();
   try { await supabase.auth.signOut({ scope: "local" }); } catch { /* already gone */ }
-  if (!/^\/(signin|about)(?:\.html)?\/?$/i.test(location.pathname)) {
+  if (!/^\/signin(?:\.html)?\/?$/i.test(location.pathname)) {
     location.replace(new URL("/signin", location.href).href);
   }
 }
@@ -569,7 +569,7 @@ async function initializeAuthentication() {
   if (!sessionResult.error) {
     await syncUserProfile(supabase, session);
   }
-  if (!session && !sessionResult.error && !/^\/(signin|about)(?:\.html)?\/?$/i.test(location.pathname)) {
+  if (!session && !sessionResult.error && !/^\/signin(?:\.html)?\/?$/i.test(location.pathname)) {
     const url = new URL("/signin", location.href);
     url.searchParams.set("return", location.pathname + location.search);
     location.replace(url.href); return;

@@ -3010,7 +3010,6 @@ function createSettingsPanel() {
         <div class="settings-fields">
           <label for="siteNameSetting">Site name<input id="siteNameSetting" name="site_name" maxlength="${LIMITS.fieldMax.name}" required></label>
           <label for="siteCreditSetting">Credit or subtitle<input id="siteCreditSetting" name="site_credit" maxlength="${LIMITS.fieldMax.title}"></label>
-          <label for="androidApkUrlSetting">Android APK download URL<input id="androidApkUrlSetting" name="android_apk_url" maxlength="${LIMITS.fieldMax.link}" placeholder="https://.../thedayboard.apk"><small>Shown on About. Blank uses the built-in APK download. <span id="androidDownloadCount"></span></small></label>
           <label for="defaultThemeSetting">Default theme for new visitors
             <select id="defaultThemeSetting" name="default_theme">
               <option value="light">Light (Warm Paper)</option>
@@ -3281,7 +3280,6 @@ async function loadSettings() {
       SITE_SETTING_KEYS.profileSetupRequired,
       SITE_SETTING_KEYS.profileAvatarUploadsEnabled,
       SITE_SETTING_KEYS.pushNotificationsEnabled,
-      SITE_SETTING_KEYS.androidApkUrl,
     ]);
 
   if (error) {
@@ -3295,7 +3293,6 @@ async function loadSettings() {
   byId("profileSetupRequiredSetting").checked = values.profile_setup_required !== "false";
   byId("avatarUploadsEnabledSetting").checked = values.profile_avatar_uploads_enabled !== "false";
   byId("pushNotificationsEnabledSetting").checked = values.push_notifications_enabled !== "false";
-  byId("androidApkUrlSetting").value = values.android_apk_url || "";
   syncToggleButtons(byId("settingsAdminPanel"));
   nameInput.dataset.loaded = "true";
   void runHealthCheck();
@@ -3312,7 +3309,6 @@ async function saveSettings(event) {
     { key: SITE_SETTING_KEYS.profileSetupRequired, value: String(byId("profileSetupRequiredSetting").checked) },
     { key: SITE_SETTING_KEYS.profileAvatarUploadsEnabled, value: String(byId("avatarUploadsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.pushNotificationsEnabled, value: String(byId("pushNotificationsEnabledSetting").checked) },
-    { key: SITE_SETTING_KEYS.androidApkUrl, value: byId("androidApkUrlSetting").value.trim() },
   ];
   if (!updates[0].value) {
     message.textContent = "Site name is required.";

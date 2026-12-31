@@ -2206,8 +2206,6 @@ html[data-motion="off"] .dayboard-quick-nav a[aria-current="page"] svg,html[data
 /* Button patterns v764: existing buttons only */
 .btn-pop{animation:btn-pop var(--motion-page) var(--ease-elastic)}
 @keyframes btn-pop{50%{transform:scale(var(--btn-pop))}}
-.btn-copy-flip{transition:transform var(--motion-page) var(--ease-elastic),opacity var(--motion-fast) var(--ease-out)}
-.btn-copy-flipping{transform:rotateX(90deg) translateY(var(--btn-flip-shift));opacity:0}
 .toggle-button:active::before,input[type="checkbox"][role="switch"]:active{animation:btn-pop var(--motion-page) var(--ease-elastic)}
 button.anim-submitting::after{content:"";position:absolute;right:var(--space-3);top:50%;width:var(--btn-spin-size);height:var(--btn-spin-size);margin-top:calc(var(--btn-spin-size)/-2);border:var(--border-width-2) solid var(--glass-border);border-top-color:var(--accent);border-radius:var(--radius-pill);animation:btn-spin var(--duration-550) linear infinite}
 @keyframes btn-spin{to{transform:rotate(360deg)}}
@@ -2218,7 +2216,7 @@ input[type="range"]{background:linear-gradient(90deg,var(--brand-blue) var(--ran
 .btn-card-growing{transform:scale(var(--btn-card-grow))!important;transition:transform var(--motion-page) var(--ease-elastic);z-index:var(--z-raise)}
 button[type="submit"],.primary-button,.btn-primary,.admin-primary-btn{position:relative;overflow:hidden}
 html[data-motion="off"] .btn-pop,html[data-motion="off"] button.anim-submitting::after{animation:none}
-@media(prefers-reduced-motion:reduce){.btn-pop,button.anim-submitting::after{animation:none}.btn-copy-flip{transition:none}}
+@media(prefers-reduced-motion:reduce){.btn-pop,button.anim-submitting::after{animation:none}}
 
 /* Transitions v772 */
 html body .tr-odo{display:inline-flex;flex-wrap:nowrap;overflow:hidden;vertical-align:bottom;white-space:nowrap}
@@ -2267,7 +2265,7 @@ html[data-motion="off"] .tr-odo-digit,html[data-motion="off"] .toast,html[data-m
   html body main [class*="-grid"],html body main [class*="-list"]{gap:var(--mobile-gap)}
   html body .placement-record{padding:var(--mobile-card-pad);gap:var(--space-2) var(--mobile-gap)}
   html body .placement-company{margin-bottom:0}
-  html body .placements-page,html body .about-page,html body .curriculum-page{padding-top:var(--space-4);padding-bottom:calc(var(--dock-height) + var(--space-8))}
+  html body .placements-page,html body .curriculum-page{padding-top:var(--space-4);padding-bottom:calc(var(--dock-height) + var(--space-8))}
   html body .dayboard-quick-nav{width:var(--mobile-dock-width);max-width:var(--mobile-dock-width);height:var(--mobile-dock-height);min-height:var(--mobile-dock-height)}
   html body .nav{min-height:var(--mobile-nav-height);padding-top:var(--space-1);padding-bottom:var(--space-1)}
   html body main section{margin-top:var(--mobile-gap)}
@@ -2316,8 +2314,6 @@ input.micro-valid,textarea.micro-valid{border-color:var(--ok)!important;box-shad
 input.micro-invalid,textarea.micro-invalid{border-color:var(--danger)!important;box-shadow:0 0 0 var(--micro-ring) color-mix(in srgb,var(--danger) 30%,var(--brand-clear))}
 .micro-overscroll{transition:transform calc(var(--micro-ms)*1ms) var(--ease-elastic);will-change:transform}
 .micro-swipe-row{transition:transform calc(var(--micro-ms)*1ms) var(--ease-out)}
-.micro-selection-toolbar{position:fixed;z-index:var(--z-modal);display:flex;gap:var(--space-1);padding:var(--space-1);border-radius:var(--radius-control);background:var(--glass-bg);border:var(--border-width) solid var(--glass-border);box-shadow:var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);animation:micro-rise calc(var(--micro-ms)*1ms) var(--ease-out)}
-.micro-selection-toolbar button{min-height:var(--micro-tap);padding:0 var(--space-4);font:inherit;font-weight:var(--weight-bold);color:var(--ink);background:var(--brand-clear);border:0;cursor:pointer}
 @keyframes micro-rise{from{opacity:0;transform:translateY(var(--space-2))}to{opacity:1;transform:none}}
 .micro-empty-rise{animation:micro-rise calc(var(--micro-empty-ms)*1ms) var(--ease-out)}
 .micro-content-in{animation:micro-fade calc(var(--micro-content-ms)*1ms) var(--ease-out)}
@@ -2327,8 +2323,8 @@ input.micro-invalid,textarea.micro-invalid{border-color:var(--danger)!important;
 .laundry-progress-fill::after{content:"";position:absolute;right:0;top:50%;width:var(--dot-size);height:var(--dot-size);border-radius:var(--radius-round);background:var(--sky);box-shadow:var(--glass-shadow);transform:translate(50%,-50%)}
 .micro-particle{position:fixed;z-index:var(--z-modal);width:var(--space-2);height:var(--space-2);border-radius:var(--radius-round);pointer-events:none;animation:micro-particle calc(var(--micro-particle-ms)*1ms) var(--ease-out) forwards}
 @keyframes micro-particle{to{transform:translate(var(--micro-dx),var(--micro-dy)) scale(.4);opacity:0}}
-html[data-motion="off"] .micro-selection-toolbar,html[data-motion="off"] .micro-empty-rise,html[data-motion="off"] .micro-content-in,html[data-motion="off"] .micro-particle{animation:none}
-@media(prefers-reduced-motion:reduce){.micro-selection-toolbar,.micro-empty-rise,.micro-content-in,.micro-particle{animation:none}.micro-overscroll,.micro-swipe-row,.laundry-progress-fill{transition:none}}
+html[data-motion="off"] html[data-motion="off"] .micro-empty-rise,html[data-motion="off"] .micro-content-in,html[data-motion="off"] .micro-particle{animation:none}
+@media(prefers-reduced-motion:reduce){.micro-empty-rise,.micro-content-in,.micro-particle{animation:none}.micro-overscroll,.micro-swipe-row,.laundry-progress-fill{transition:none}}
 
 /* Footer + CTA polish v806: cleaner existing footer, flat primary CTAs.
    No new links/text, no shine/glow/gradient on CTAs. */

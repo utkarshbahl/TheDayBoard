@@ -233,7 +233,6 @@ export const DEFAULT_WALLPAPER_THEME = "doodle";
 export const SITE_SETTING_KEYS = {
   wallpaperTheme: "site_wallpaper_theme",
   customisation: "site_customisation",
-  androidApkUrl: "android_apk_url",
   busScheduleData: "bus_schedule_data",
   busShareEnabled: "bus_share_enabled",
   curriculumData: "curriculum_data",
@@ -272,12 +271,7 @@ export const SITE_SETTING_KEYS = {
   siteName: "site_name",
   themeEnabled: "theme_enabled",
 };
-// About page app-download copy. Android APK is hosted by this site
-// (api/android-app.js); Admin android_apk_url can override the URL.
 export const APP_DOWNLOAD = {
-  androidUrl: "/api/android-app",
-  androidComingSoon: "Coming soon",
-  androidReady: "Download APK",
   downloadCountLabel: "App downloads",
   // Admin Overview counts (admin_site_counts RPC keys -> labels).
   adminCounts: [
@@ -288,9 +282,6 @@ export const APP_DOWNLOAD = {
     ["gamesPlaysToday", "Game plays today"],
     ["lostFoundOpen", "Lost & Found open"],
   ],
-  androidNote: "The Android app runs the live website, so it updates as soon as the website does. Push notifications work after you allow them in the app.",
-  iphoneSteps: ["Open this site in Safari.", "Tap Share.", "Tap Add to Home Screen, then Add."],
-  iphoneNote: "The iPhone app runs the live website and updates automatically. Allow notifications when asked for push alerts.",
 };
 // Sitewide customisation (set in Admin -> Customisation; visuals live
 // in styles/tokens.css as html[data-*] token overrides).

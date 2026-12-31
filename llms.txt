@@ -15,4 +15,3 @@
 - [Coding](https://www.thedayboard.me/coding-leaderboard): Coding leaderboard.
 - [Games](https://www.thedayboard.me/games): Quick games to play with friends.
 - [Jam](https://www.thedayboard.me/listen): Listen to music together in a room.
-- [About](https://www.thedayboard.me/about): What TheDayBoard offers and how to get the app.

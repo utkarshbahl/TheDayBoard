@@ -66,11 +66,6 @@ export const SITE_SECTIONS = [
     navigation: { path: "/games", label: "Games", iconPath: "M6 9h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.2 2L15 15H9l-1.8 2A3 3 0 0 1 2 15v-2a4 4 0 0 1 4-4ZM7 12h4M9 10v4M16 11h.01M18.5 13.5h.01", orderable: true },
   },
   {
-    id: "about", publicSection: true, searchKind: "Page", homeCard: { title: "About", description: "Every section explained, plus get the app." }, path: "/about", title: "About", about: "What every section does, plus how to download the app.", trackTraffic: true,
-    visibilityKey: "about", visibilityControl: true,
-    navigation: { path: "/about", label: "About", iconPath: "M12 11v6M12 7h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z", orderable: true },
-  },
-  {
     id: "listen", publicSection: true, searchKind: "Music", dockOrder: 5, homeCard: { title: "Jam", description: "Listen together in synced rooms with lyrics." }, path: "/listen", title: "Jam", about: "Jam rooms — join with a code and listen together synced, with a drag-to-reorder queue, song voting, Play next (one song jumps ahead of the votes, then voting picks up again), queue-again from recently played, one-tap play-again for everyone, a sleep timer that pauses the room, chat and karaoke lyrics.", trackTraffic: true,
     visibilityKey: "listen", visibilityControl: true,
     verticalNavigation: { path: "/listen", label: "Jam", iconPath: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z", featureKey: "listen", activePaths: ["/listen"] },

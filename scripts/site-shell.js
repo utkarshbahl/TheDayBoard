@@ -34,7 +34,7 @@
       const returning = location.hash.includes("access_token") || location.search.includes("code=");
       const hasSession = Object.keys(localStorage).some((k) => k.includes("auth-token"));
       if (!minimal && !returning && !hasSession &&
-          !/^\/(signin|about)(?:\.html)?\/?$/i.test(location.pathname)) {
+          !/^\/signin(?:\.html)?\/?$/i.test(location.pathname)) {
         const url = new URL("/signin", location.href);
         url.searchParams.set("return", location.pathname + location.search);
         location.replace(url.href);
@@ -235,7 +235,7 @@
         // is required, redirect instead of revealing the signed-out page.
         let hasSession = false;
         try { hasSession = Object.keys(localStorage).some((k) => k.includes("auth-token")); } catch {}
-        if (!hasSession && !/^\/(signin|about)(?:\.html)?\/?$/i.test(location.pathname)) {
+        if (!hasSession && !/^\/signin(?:\.html)?\/?$/i.test(location.pathname)) {
           try {
             if (true) {
               const url = new URL("/signin", location.href);

@@ -45,7 +45,7 @@ function applyVisibility(rows) {
     delete document.documentElement.dataset.hiddenSections;
   }
 
-  document.querySelectorAll(".nav-link, .campus-nav-link, .service-card, .dashboard-card, .quick-access-link, .about-section-row").forEach((link) => {
+  document.querySelectorAll(".nav-link, .campus-nav-link, .service-card, .dashboard-card, .quick-access-link").forEach((link) => {
     const key = getSectionKey(normalizePath(new URL(link.href, location.href).pathname));
     link.hidden = Boolean(key && visibility.get(key) === false);
   });
