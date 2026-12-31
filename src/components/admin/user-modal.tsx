@@ -186,7 +186,7 @@ export function UserModal({
     >
       <DialogContent className="max-w-[860px] p-5 sm:p-7" aria-describedby={undefined}>
         <DialogHeader>
-          <p className="text-[11px] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
+          <p className="text-[0.6875rem] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
             Moderate profile
           </p>
           <DialogTitle>Edit user profile</DialogTitle>

@@ -1072,7 +1072,7 @@ export function HealthPanel() {
     >
       <div className="grid gap-6">
         <section>
-          <p className="text-[11px] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
+          <p className="text-[0.6875rem] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
             Retention
           </p>
           <h3 className="mt-1 text-lg font-extrabold tracking-tight text-cobalt-text">
@@ -1142,7 +1142,7 @@ export function HealthPanel() {
         </section>
 
         <section>
-          <p className="text-[11px] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
+          <p className="text-[0.6875rem] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
             Monitoring
           </p>
           <h3 className="mt-1 text-lg font-extrabold tracking-tight text-cobalt-text">Recent errors</h3>

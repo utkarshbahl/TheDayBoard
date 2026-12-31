@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <main className="wrap w-full max-w-none pt-14 pb-20">
-      <p className="flex items-center gap-2 text-[11.3px] font-extrabold tracking-[1.6px] text-cobalt-muted">
+      <p className="flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted">
         <span aria-hidden className="h-2 w-2 flex-none rounded-full bg-cobalt-cta" />
         THE DAYBOARD · 404
       </p>

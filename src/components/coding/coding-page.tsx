@@ -76,15 +76,15 @@ function BoardRow({
           <span className="min-w-0">
             {/* Mobile shows @username only; desktop name + @username. */}
             <strong
-              className={cn("block truncate text-[15px] font-extrabold", profile.username && "max-md:hidden")}
+              className={cn("block truncate text-[0.9375rem] font-extrabold", profile.username && "max-md:hidden")}
             >
               {name}
             </strong>
             {profile.username ? (
               <small
                 className={cn(
-                  "block truncate text-[13px] font-medium text-cobalt-muted",
-                  "max-md:text-[15px] max-md:font-extrabold max-md:text-cobalt-text",
+                  "block truncate text-[0.8125rem] font-medium text-cobalt-muted",
+                  "max-md:text-[0.9375rem] max-md:font-extrabold max-md:text-cobalt-text",
                 )}
               >
                 @{profile.username}
@@ -111,11 +111,11 @@ function BoardRow({
         <span className="hidden font-mono text-sm font-extrabold text-cobalt-cta tabular-nums md:block">
           {ranked ? (
             entry.campus == null ? (
-              <span className="font-sans text-[13px] font-bold text-cobalt-muted">{labels.unranked}</span>
+              <span className="font-sans text-[0.8125rem] font-bold text-cobalt-muted">{labels.unranked}</span>
             ) : (
               <>
                 {entry.campus.toFixed(1)}
-                <small className="block font-sans text-[11px] font-medium text-cobalt-muted">
+                <small className="block font-sans text-[0.6875rem] font-medium text-cobalt-muted">
                   {labels.codeforces}
                 </small>
               </>
@@ -135,7 +135,7 @@ function BoardRow({
               >
                 {profile.codeforcesHandle}
               </a>
-              <small className="block truncate text-[13px] font-medium text-cobalt-muted">
+              <small className="block truncate text-[0.8125rem] font-medium text-cobalt-muted">
                 {score.cfLabel ?? "—"}
               </small>
             </>
@@ -146,7 +146,7 @@ function BoardRow({
         <span className="hidden text-sm font-bold tabular-nums md:block">
           {formatCodingNumber(score.cfSolved)}
           {score.solvedSource === "derived" && score.cfSolved != null ? (
-            <small className="block text-[11px] font-medium text-cobalt-muted">{labels.derivedSolved}</small>
+            <small className="block text-[0.6875rem] font-medium text-cobalt-muted">{labels.derivedSolved}</small>
           ) : null}
         </span>
       </div>
@@ -302,7 +302,7 @@ export function CodingPage() {
   return (
     <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
       <header className="min-w-0">
-        <p className="text-[11px] font-extrabold tracking-[1.4px] text-cobalt-muted">{labels.kicker}</p>
+        <p className="text-[0.6875rem] font-extrabold tracking-[1.4px] text-cobalt-muted">{labels.kicker}</p>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{labels.title}</h1>
         <p className="mt-1 text-sm font-medium text-cobalt-muted">{labels.subtitle}</p>
       </header>
@@ -479,7 +479,7 @@ export function CodingPage() {
           <>
             <div
               aria-hidden
-              className="hidden grid-cols-[3.5rem_minmax(0,1fr)_8rem_minmax(0,1fr)_7rem] gap-x-4 px-5 pt-4 pb-2 font-mono text-[11px] font-extrabold tracking-[0.6px] text-cobalt-muted uppercase md:grid"
+              className="hidden grid-cols-[3.5rem_minmax(0,1fr)_8rem_minmax(0,1fr)_7rem] gap-x-4 px-5 pt-4 pb-2 font-mono text-[0.6875rem] font-extrabold tracking-[0.6px] text-cobalt-muted uppercase md:grid"
             >
               <span>{labels.rank}</span>
               <span>{labels.studentColumn}</span>

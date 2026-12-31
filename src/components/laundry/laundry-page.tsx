@@ -81,7 +81,7 @@ function NotifyToggle() {
   return (
     <div className="grid justify-items-center gap-2 text-center">
       <strong>Notify me when ready</strong>
-      <p className="text-[12.2px] leading-[1.45] text-cobalt-muted">
+      <p className="text-[0.7625rem] leading-[1.45] text-cobalt-muted">
         {failed ? "Could not change alerts. Try again." : detail}
       </p>
       <div className="flex items-center justify-center gap-3">
@@ -91,7 +91,7 @@ function NotifyToggle() {
           onCheckedChange={(next) => void onToggle(next)}
           aria-label="Notify me when my laundry token is ready"
         />
-        <span className="text-[13px] font-extrabold">{failed ? "Try again" : PUSH_LABELS[state]}</span>
+        <span className="text-[0.8125rem] font-extrabold">{failed ? "Try again" : PUSH_LABELS[state]}</span>
       </div>
     </div>
   );
@@ -160,7 +160,7 @@ export function LaundryPage() {
   return (
     <section className="wrap pt-12 pb-[88px] text-center max-[900px]:pt-10 max-[900px]:pb-[72px] max-[600px]:pb-[58px]">
       <header>
-        <p className="inline-flex items-center gap-2 text-[11.3px] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase dark:text-cobalt-cta">
+        <p className="inline-flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase dark:text-cobalt-cta">
           <span className="size-2 shrink-0 rounded-full bg-cobalt-cta" aria-hidden />
           Live collection counter
         </p>
@@ -176,19 +176,19 @@ export function LaundryPage() {
         aria-busy={laundry.isPending}
       >
         <CardContent className="flex h-full flex-col items-center justify-center p-0 text-center">
-          <span className="mb-[-2px] text-[11.3px] font-extrabold tracking-[2.1px] text-cobalt-muted uppercase dark:text-cobalt-cta">
+          <span className="mb-[-2px] text-[0.70625rem] font-extrabold tracking-[2.1px] text-cobalt-muted uppercase dark:text-cobalt-cta">
             Currently ready
           </span>
           <strong className="text-[clamp(100px,17vw,155px)] leading-none font-extrabold tracking-[-10px] tabular-nums max-[600px]:text-[clamp(82px,26vw,120px)] max-[600px]:tracking-[-7px]">
             {readyThrough !== null ? formatToken(readyThrough) : laundry.isError ? "—" : ""}
           </strong>
-          <span className="text-[11.3px] font-extrabold tracking-[2.1px] text-cobalt-muted uppercase">
+          <span className="text-[0.70625rem] font-extrabold tracking-[2.1px] text-cobalt-muted uppercase">
             Token number
           </span>
         </CardContent>
       </Card>
 
-      <p className="mt-[37px] mb-[13px] text-base leading-[1.5] max-[600px]:mt-7 max-[600px]:text-[13px]">
+      <p className="mt-[37px] mb-[13px] text-base leading-[1.5] max-[600px]:mt-7 max-[600px]:text-[0.8125rem]">
         <span
           aria-hidden
           className="mr-[7px] inline-grid size-[19px] place-items-center rounded-full bg-cobalt-cta align-[-4px] text-xs font-extrabold text-cobalt-cta-ink"
@@ -210,7 +210,7 @@ export function LaundryPage() {
         <div className="flex justify-center">
           <button
             type="button"
-            className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-0 py-2 text-[13px] font-extrabold text-cobalt-cta outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
+            className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-0 py-2 text-[0.8125rem] font-extrabold text-cobalt-cta outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
             onClick={() =>
               void share.share(
                 "Laundry status",
@@ -233,7 +233,7 @@ export function LaundryPage() {
             <h2 className="text-base font-extrabold tracking-[-0.4px]">My token watcher</h2>
             <span
               className={cn(
-                "rounded-full border px-2.5 py-1 text-[10px] font-bold whitespace-nowrap tabular-nums",
+                "rounded-full border px-2.5 py-1 text-[0.625rem] font-bold whitespace-nowrap tabular-nums",
                 mine.state === "ready"
                   ? "border-cobalt-success/40 bg-cobalt-success/15 text-cobalt-success"
                   : "border-border bg-cobalt-inner text-cobalt-muted",
@@ -306,7 +306,7 @@ export function LaundryPage() {
             </div>
           ) : null}
 
-          <p className="text-[12.2px] leading-[1.45] text-cobalt-muted" aria-live="polite">
+          <p className="text-[0.7625rem] leading-[1.45] text-cobalt-muted" aria-live="polite">
             {mine.state === "unset"
               ? "Save your slip token number to see how many tokens away you are."
               : mine.state === "waiting"
@@ -319,7 +319,7 @@ export function LaundryPage() {
           <NotifyToggle />
 
           {alertsHint && myToken !== null ? (
-            <p className="text-[12.2px] leading-[1.45] text-cobalt-muted">
+            <p className="text-[0.7625rem] leading-[1.45] text-cobalt-muted">
               Alerts are off on this device, so no push will arrive. Enable alerts on the{" "}
               <a href="/" className="font-bold text-cobalt-cta underline-offset-2 hover:underline">
                 home page

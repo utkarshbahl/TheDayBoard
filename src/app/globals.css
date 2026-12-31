@@ -40,8 +40,16 @@
   --qr-fg: #111111;
 
   /* Glass: card fill made translucent so the blur reads. */
-  --glass-fill: var(--cobalt-card);
-  --nav-glass-fill: var(--cobalt-card);
+  --glass-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cobalt-bg) 58%, transparent),
+    color-mix(in srgb, var(--cobalt-bg) 50%, transparent)
+  );
+  --nav-glass-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cobalt-bg) 88%, transparent),
+    color-mix(in srgb, var(--cobalt-bg) 84%, transparent)
+  );
   --glass-blur: blur(16px) saturate(1.25);
 
   /* Clean depth (v1049): faint top sheen only, no inset rim.
@@ -247,7 +255,7 @@ html[data-depth="off"] {
 
   body {
     min-height: 100dvh;
-    font-size: 0.823rem;
+    font-size: 14px;
     color: var(--cobalt-text);
     font-family: var(--font-sans);
     overflow-x: clip;
@@ -318,7 +326,7 @@ html[data-depth="off"] {
   }
 
   button {
-    font-size: 0.823rem;
+    font-size: 14px;
     cursor: pointer;
   }
   button:disabled {
@@ -563,14 +571,31 @@ html[data-accent="mono"] {
   --cobalt-cta-ink: var(--cobalt-bg);
 }
 html[data-glass="clear"] {
-  --glass-fill: color-mix(in srgb, var(--cobalt-card) 58%, transparent);
-  --nav-glass-fill: color-mix(in srgb, var(--cobalt-card) 62%, transparent);
+  --glass-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cobalt-bg) 62%, transparent),
+    color-mix(in srgb, var(--cobalt-bg) 56%, transparent)
+  );
+  --nav-glass-fill: var(--glass-fill);
   --glass-blur: blur(24px) saturate(1.35);
 }
 html[data-glass="solid"] {
-  --glass-fill: color-mix(in srgb, var(--cobalt-card) 97%, transparent);
-  --nav-glass-fill: color-mix(in srgb, var(--cobalt-card) 97%, transparent);
+  --glass-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cobalt-bg) 97%, transparent),
+    color-mix(in srgb, var(--cobalt-bg) 95%, transparent)
+  );
+  --nav-glass-fill: var(--glass-fill);
   --glass-blur: blur(10px) saturate(1.15);
+}
+html[data-borders="default"] {
+  --hairline: color-mix(in srgb, var(--cobalt-text) 25%, transparent);
+}
+html[data-theme="dusk"][data-borders="default"] {
+  --hairline: color-mix(in srgb, var(--cobalt-text) 28%, transparent);
+}
+html[data-wallpaperdim="none"] {
+  --wallpaper-dim: transparent;
 }
 html[data-blur="light"] {
   --glass-blur: blur(8px) saturate(1.15);

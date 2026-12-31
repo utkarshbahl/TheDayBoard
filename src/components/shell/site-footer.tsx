@@ -55,13 +55,13 @@ export function SiteFooter() {
             height={36}
             className="logo-light size-9 shrink-0 rounded-[22%] max-[900px]:col-start-1 max-[900px]:row-start-1"
           />
-          <span className="text-[11.3px] font-bold whitespace-nowrap text-cobalt-text max-[900px]:col-start-2 max-[900px]:row-start-1 max-[900px]:justify-self-start">
+          <span className="text-[0.70625rem] font-bold whitespace-nowrap text-cobalt-text max-[900px]:col-start-2 max-[900px]:row-start-1 max-[900px]:justify-self-start">
             {identity.credit}
           </span>
         </span>
         <span
           suppressHydrationWarning
-          className="text-[10.8px] whitespace-nowrap text-cobalt-muted tabular-nums max-[900px]:col-start-3 max-[900px]:row-start-1 max-[900px]:justify-self-end"
+          className="text-[0.675rem] whitespace-nowrap text-cobalt-muted tabular-nums max-[900px]:col-start-3 max-[900px]:row-start-1 max-[900px]:justify-self-end"
         >
           {clock}
         </span>
@@ -69,7 +69,7 @@ export function SiteFooter() {
           <Link
             key={link.href}
             href={link.href}
-            className="rounded-full px-3 py-2 text-[10.8px] font-bold whitespace-nowrap text-cobalt-muted transition-colors hover:bg-[var(--glass-fill)] hover:text-cobalt-text max-[900px]:col-start-1 max-[900px]:row-start-2 max-[900px]:justify-self-start"
+            className="rounded-full px-3 py-2 text-[0.675rem] font-bold whitespace-nowrap text-cobalt-muted transition-colors hover:bg-[var(--glass-fill)] hover:text-cobalt-text max-[900px]:col-start-1 max-[900px]:row-start-2 max-[900px]:justify-self-start"
           >
             {link.label}
           </Link>

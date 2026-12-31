@@ -59,26 +59,26 @@ function DashboardCard({ entry }: { entry: DashboardEntry }) {
         model.urgent && "border-danger-border",
       )}
     >
-      <span className="inline-flex items-center gap-2 text-[11.3px] font-extrabold tracking-[0.08em] text-cobalt-muted uppercase">
+      <span className="inline-flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[0.08em] text-cobalt-muted uppercase">
         <span aria-hidden className={cn("size-2 shrink-0 rounded-full", entry.dotClass)} />
         {model.label}
       </span>
       <span className="max-[700px]:grid max-[700px]:grid-cols-2 max-[700px]:items-baseline max-[700px]:gap-3">
         <strong
           suppressHydrationWarning
-          className="mt-2 block text-[18.8px] leading-[1.15] font-extrabold tracking-[-0.7px] break-words"
+          className="mt-2 block text-[1.175rem] leading-[1.15] font-extrabold tracking-[-0.7px] break-words"
         >
           {model.answer}
         </strong>
         <span
           suppressHydrationWarning
-          className="mt-1.5 block text-[11.3px] leading-[1.4] font-medium break-words text-cobalt-muted max-[700px]:mt-2 max-[700px]:text-right"
+          className="mt-1.5 block text-[0.70625rem] leading-[1.4] font-medium break-words text-cobalt-muted max-[700px]:mt-2 max-[700px]:text-right"
         >
           {model.detail}
         </span>
       </span>
       {model.urgent ? (
-        <span className="mt-2 text-[13.2px] font-extrabold text-cobalt-error">{model.urgent}</span>
+        <span className="mt-2 text-[0.825rem] font-extrabold text-cobalt-error">{model.urgent}</span>
       ) : null}
       <StateLine text={entry.stateText} onRetry={entry.onRetry} />
     </Link>
@@ -107,7 +107,7 @@ export function DashboardStatus() {
       : "";
   if (!text) return null;
   return (
-    <p role="status" aria-live="polite" className="text-[12.2px] font-medium text-cobalt-muted">
+    <p role="status" aria-live="polite" className="text-[0.7625rem] font-medium text-cobalt-muted">
       {text}
     </p>
   );

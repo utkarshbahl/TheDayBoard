@@ -131,7 +131,7 @@ function TrackMeta({
       )}
       <span className="min-w-0">
         <strong className="block truncate text-sm">{title}</strong>
-        <small className="block truncate text-[13px] font-medium text-cobalt-muted">
+        <small className="block truncate text-[0.8125rem] font-medium text-cobalt-muted">
           {subtitle}
           {extra ?? ""}
         </small>
@@ -1834,7 +1834,7 @@ export function JamPage() {
                       <p className="font-medium text-cobalt-muted">{JAM_COPY.lyrics.notFound}</p>
                     ) : lyrics.status === "plain" ? (
                       <>
-                        <p className="mb-2 text-[13px] font-medium text-cobalt-muted">
+                        <p className="mb-2 text-[0.8125rem] font-medium text-cobalt-muted">
                           {JAM_COPY.lyrics.plain}
                         </p>
                         {(() => {
@@ -1849,7 +1849,7 @@ export function JamPage() {
                             );
                           });
                         })()}
-                        <p className="mt-2 text-[13px] font-medium text-cobalt-muted">
+                        <p className="mt-2 text-[0.8125rem] font-medium text-cobalt-muted">
                           {JAM_COPY.lyrics.source}
                         </p>
                       </>
@@ -1867,7 +1867,7 @@ export function JamPage() {
                             {line.text || "♪"}
                           </p>
                         ))}
-                        <p className="mt-2 text-[13px] font-medium text-cobalt-muted">
+                        <p className="mt-2 text-[0.8125rem] font-medium text-cobalt-muted">
                           {JAM_COPY.lyrics.source}
                         </p>
                       </>

@@ -113,7 +113,7 @@ export function GameHead({ game, blurb, children }: { game: GameId; blurb: strin
           </span>
           {GAME_META[game].name}
         </h2>
-        <p className="mt-1 text-[15px] leading-relaxed font-medium text-cobalt-muted">{blurb}</p>
+        <p className="mt-1 text-[0.9375rem] leading-relaxed font-medium text-cobalt-muted">{blurb}</p>
       </div>
       {children ? <div className="flex flex-wrap items-center gap-2">{children}</div> : null}
     </div>
@@ -143,7 +143,7 @@ export function GameStats({ stats }: { stats: { value: string; label: string }[]
 
 export function GameStatus({ children }: { children: ReactNode }) {
   return (
-    <p className="text-[15px] font-medium text-cobalt-muted" role="status">
+    <p className="text-[0.9375rem] font-medium text-cobalt-muted" role="status">
       {children}
     </p>
   );
@@ -263,7 +263,7 @@ export function GameOverlay({
             {overlay.score}
           </p>
         ) : null}
-        <p className="mt-3 text-[15px] leading-relaxed font-medium text-cobalt-muted">{overlay.detail}</p>
+        <p className="mt-3 text-[0.9375rem] leading-relaxed font-medium text-cobalt-muted">{overlay.detail}</p>
         <div className="mt-6 flex flex-col gap-2">
           <Button ref={mainRef} type="button" size="lg" className="w-full text-base" onClick={onAction}>
             {overlay.actionLabel}

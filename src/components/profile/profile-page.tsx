@@ -231,15 +231,15 @@ export function ProfilePage() {
     <section className="wrap flex flex-col gap-6 pt-[38px] pb-[84px] max-[700px]:pt-6 max-[700px]:pb-16">
       <header className="flex flex-wrap items-end justify-between gap-5 max-[700px]:flex-col max-[700px]:items-start max-[700px]:gap-[14px]">
         <div className="min-w-0">
-          <p className="text-[10px] font-extrabold tracking-[1.2px] text-cobalt-muted">{kicker}</p>
+          <p className="text-[0.625rem] font-extrabold tracking-[1.2px] text-cobalt-muted">{kicker}</p>
           <h1 className="text-[clamp(28.2px,4.7vw,41.4px)] leading-[1.03] font-extrabold tracking-[-0.045em]">
             Personalize your profile
           </h1>
-          <p className="mt-3 max-w-[52ch] text-[13.2px] leading-[1.55] font-medium text-cobalt-muted">
+          <p className="mt-3 max-w-[52ch] text-[0.825rem] leading-[1.55] font-medium text-cobalt-muted">
             Set your profile photo, display name, and batch and branch for TheDayBoard.
           </p>
         </div>
-        <Button asChild variant="secondary" size="sm" className="h-9 shrink-0 px-[14px] text-[11.3px]">
+        <Button asChild variant="secondary" size="sm" className="h-9 shrink-0 px-[14px] text-[0.70625rem]">
           <Link href={backHref}>
             <ArrowLeft aria-hidden />
             {backHref === "/" ? "Back to home" : "Continue"}
@@ -290,10 +290,10 @@ export function ProfilePage() {
               <Card className="glass order-1 min-[901px]:col-start-1 min-[901px]:row-start-1">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-[9.4px] font-extrabold tracking-[1.2px] text-cobalt-muted">
+                    <span className="text-[0.5875rem] font-extrabold tracking-[1.2px] text-cobalt-muted">
                       DAYBOARD PROFILE
                     </span>
-                    <Badge variant={dirty ? "alert" : "secondary"} className="px-[9px] py-1 text-[9.4px]">
+                    <Badge variant={dirty ? "alert" : "secondary"} className="px-[9px] py-1 text-[0.5875rem]">
                       {dirty ? "Unsaved changes" : "Saved"}
                     </Badge>
                   </div>
@@ -306,14 +306,14 @@ export function ProfilePage() {
                       textClassName="text-2xl"
                     />
                     <div className="min-w-0">
-                      <h2 className="truncate text-[20.7px] leading-[1.15] font-extrabold tracking-[-0.7px]">
+                      <h2 className="truncate text-[1.29375rem] leading-[1.15] font-extrabold tracking-[-0.7px]">
                         {cleanName || "Your Name"}
                       </h2>
-                      <p className="mt-[5px] truncate text-[12.2px] font-medium text-cobalt-cta">
+                      <p className="mt-[5px] truncate text-[0.7625rem] font-medium text-cobalt-cta">
                         {profile.username ? identityLabel(profile) : "@username"}
                       </p>
                       {draftBatchYear || draftBranch ? (
-                        <p className="mt-[5px] text-[12.2px] font-medium text-cobalt-muted">
+                        <p className="mt-[5px] text-[0.7625rem] font-medium text-cobalt-muted">
                           {[draftBatchYear ? `${draftBatchYear} batch` : "", draftBranch]
                             .filter(Boolean)
                             .join(" · ")}
@@ -324,23 +324,23 @@ export function ProfilePage() {
 
                   <div className="mt-[18px] grid gap-3">
                     <div className="rounded-[var(--radius-inner)] border border-border bg-cobalt-inner px-[14px] py-[13px] shadow-depth-inner">
-                      <p className="mb-1.5 text-[8.5px] font-extrabold tracking-[1px] text-cobalt-muted">
+                      <p className="mb-1.5 text-[0.53125rem] font-extrabold tracking-[1px] text-cobalt-muted">
                         HOME GREETING
                       </p>
-                      <p className="truncate text-[16.9px] tracking-[-0.6px]">
+                      <p className="truncate text-[1.05625rem] tracking-[-0.6px]">
                         Hi, <strong>{cleanName || profile.username || "there"}</strong>.
                       </p>
                     </div>
                     <div className="rounded-[var(--radius-inner)] border border-border bg-cobalt-inner px-[14px] py-[13px] shadow-depth-inner">
-                      <p className="mb-1.5 text-[8.5px] font-extrabold tracking-[1px] text-cobalt-muted">
+                      <p className="mb-1.5 text-[0.53125rem] font-extrabold tracking-[1px] text-cobalt-muted">
                         NAVBAR BADGE
                       </p>
-                      <span className="inline-flex min-h-8 max-w-full items-center gap-[7px] rounded-full border border-border bg-card py-1 pr-[10px] pl-[5px] text-[10.3px] font-bold">
+                      <span className="inline-flex min-h-8 max-w-full items-center gap-[7px] rounded-full border border-border bg-card py-1 pr-[10px] pl-[5px] text-[0.64375rem] font-bold">
                         <Avatar
                           avatarUrl={avatarUrl}
                           initials={initials}
                           className="size-[22px]"
-                          textClassName="text-[10px]"
+                          textClassName="text-[0.625rem]"
                         />
                         <span className="truncate">{identityLabel(profile)}</span>
                       </span>
@@ -348,14 +348,14 @@ export function ProfilePage() {
                   </div>
 
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                    <span className="min-w-0 truncate text-[10.3px] font-medium text-cobalt-muted">
+                    <span className="min-w-0 truncate text-[0.64375rem] font-medium text-cobalt-muted">
                       {profile.email || "Signed in"}
                     </span>
                     <Button
                       type="button"
                       variant="secondary"
                       size="sm"
-                      className="h-[34px] px-[13px] text-[10.3px]"
+                      className="h-[34px] px-[13px] text-[0.64375rem]"
                       onClick={() => void onSignOut()}
                       disabled={signOut.isPending}
                     >
@@ -369,10 +369,10 @@ export function ProfilePage() {
               <Card className="glass order-3 min-[901px]:col-start-1 min-[901px]:row-start-2">
                 <CardContent className="grid gap-[14px] p-6">
                   <div className="flex items-baseline justify-between gap-3">
-                    <h2 className="text-[17.9px] font-extrabold tracking-[-0.6px]">Coding profiles</h2>
-                    <span className="text-[10.3px] font-medium text-cobalt-muted">Optional</span>
+                    <h2 className="text-[1.11875rem] font-extrabold tracking-[-0.6px]">Coding profiles</h2>
+                    <span className="text-[0.64375rem] font-medium text-cobalt-muted">Optional</span>
                   </div>
-                  <p className="text-[12.2px] leading-[1.45] font-medium text-cobalt-muted">
+                  <p className="text-[0.7625rem] leading-[1.45] font-medium text-cobalt-muted">
                     Enter a handle or paste a public profile link. Saved handles appear on the campus
                     leaderboard.
                   </p>
@@ -404,10 +404,10 @@ export function ProfilePage() {
               <CardContent className="grid gap-6 p-7 max-[700px]:p-6">
                 <section aria-labelledby="profile-photo-title" className="grid gap-[14px]">
                   <div className="flex flex-wrap items-baseline justify-between gap-3">
-                    <h2 id="profile-photo-title" className="text-[17.9px] font-extrabold tracking-[-0.6px]">
+                    <h2 id="profile-photo-title" className="text-[1.11875rem] font-extrabold tracking-[-0.6px]">
                       Profile photo
                     </h2>
-                    <span className="text-[10.3px] font-medium text-cobalt-muted">
+                    <span className="text-[0.64375rem] font-medium text-cobalt-muted">
                       {profile.avatarUploadsEnabled
                         ? "Square crop · PNG, JPG, WEBP"
                         : "Custom uploads disabled by admin · Use your Google photo or initials"}
@@ -441,15 +441,15 @@ export function ProfilePage() {
                         textClassName="text-xl"
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-2 text-[13.2px] font-extrabold tracking-[-0.2px]">
+                        <span className="flex items-center gap-2 text-[0.825rem] font-extrabold tracking-[-0.2px]">
                           <ImagePlus aria-hidden className="size-4 shrink-0 text-cobalt-cta" />
                           Upload a photo
                         </span>
-                        <span className="mt-[3px] block text-[12.2px] leading-[1.45] font-medium text-cobalt-muted">
+                        <span className="mt-[3px] block text-[0.7625rem] leading-[1.45] font-medium text-cobalt-muted">
                           Drag &amp; drop an image here, or choose a file to crop and frame.
                         </span>
                       </span>
-                      <span className="inline-flex shrink-0 items-center rounded-full bg-cobalt-cta px-[13px] py-2 text-[10.3px] font-extrabold whitespace-nowrap text-cobalt-cta-ink shadow-depth-control">
+                      <span className="inline-flex shrink-0 items-center rounded-full bg-cobalt-cta px-[13px] py-2 text-[0.64375rem] font-extrabold whitespace-nowrap text-cobalt-cta-ink shadow-depth-control">
                         Choose file
                       </span>
                     </button>
@@ -494,14 +494,14 @@ export function ProfilePage() {
                   aria-labelledby="profile-identity-title"
                   className="grid gap-[14px] border-t border-border pt-6"
                 >
-                  <h2 id="profile-identity-title" className="text-[17.9px] font-extrabold tracking-[-0.6px]">
+                  <h2 id="profile-identity-title" className="text-[1.11875rem] font-extrabold tracking-[-0.6px]">
                     Name &amp; unique username
                   </h2>
 
                   <div className="grid gap-[7px]">
                     <div className="flex items-center justify-between gap-3">
                       <Label htmlFor="profile-display-name">Display name</Label>
-                      <span aria-hidden className="text-[10.3px] font-medium text-cobalt-muted">
+                      <span aria-hidden className="text-[0.64375rem] font-medium text-cobalt-muted">
                         {draftName.length} / {PROFILE_LIMITS.displayNameMax}
                       </span>
                     </div>
@@ -520,7 +520,7 @@ export function ProfilePage() {
                         {errors.displayName.message}
                       </p>
                     ) : (
-                      <p className="text-[12.2px] leading-[1.45] font-medium text-cobalt-muted">
+                      <p className="text-[0.7625rem] leading-[1.45] font-medium text-cobalt-muted">
                         Shown in your DayBoard greeting.
                       </p>
                     )}
@@ -536,7 +536,7 @@ export function ProfilePage() {
                       aria-describedby="profile-username-note"
                       className="px-[14px] text-base"
                     />
-                    <p id="profile-username-note" className="text-[13px] font-medium text-cobalt-muted">
+                    <p id="profile-username-note" className="text-[0.8125rem] font-medium text-cobalt-muted">
                       Your @username is assigned automatically. It is the single label shown for you across
                       TheDayBoard.
                     </p>
@@ -547,7 +547,7 @@ export function ProfilePage() {
                   aria-labelledby="profile-batch-title"
                   className="grid gap-[14px] border-t border-border pt-6"
                 >
-                  <h2 id="profile-batch-title" className="text-[17.9px] font-extrabold tracking-[-0.6px]">
+                  <h2 id="profile-batch-title" className="text-[1.11875rem] font-extrabold tracking-[-0.6px]">
                     Year &amp; branch
                   </h2>
                   <div className="grid gap-[14px] sm:grid-cols-2">
@@ -618,7 +618,7 @@ export function ProfilePage() {
                   <Button
                     type="submit"
                     disabled={isSubmitting || saveProfile.isPending}
-                    className="h-11 w-full px-6 text-[12.2px] font-extrabold"
+                    className="h-11 w-full px-6 text-[0.7625rem] font-extrabold"
                   >
                     {isSubmitting || saveProfile.isPending ? "Saving…" : "Save profile"}
                   </Button>
@@ -626,7 +626,7 @@ export function ProfilePage() {
                     role="status"
                     aria-live="polite"
                     className={cn(
-                      "min-h-[18px] text-center text-[12.2px] font-bold",
+                      "min-h-[18px] text-center text-[0.7625rem] font-bold",
                       saveMessage.tone === "error" && "text-destructive",
                       saveMessage.tone === "success" && "text-cobalt-cta",
                       saveMessage.tone === "neutral" && "text-cobalt-muted",

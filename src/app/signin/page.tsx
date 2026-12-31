@@ -69,7 +69,7 @@ export default async function SignInPage({
           <ul className="mt-7 grid gap-4">
             {PITCH_POINTS.map((point) => (
               <li key={point.title} className="grid gap-1 border-l-2 border-primary pl-4">
-                <strong className="text-[15px]">{point.title}</strong>
+                <strong className="text-[0.9375rem]">{point.title}</strong>
                 <span className="text-sm leading-normal text-muted-foreground">{point.body}</span>
               </li>
             ))}
@@ -79,7 +79,7 @@ export default async function SignInPage({
 
         <Card className="glass order-1 w-full justify-self-end p-[34px] max-[700px]:px-[18px] max-[700px]:py-6 min-[901px]:order-2">
           <div className="mb-3.5">
-            <span className="inline-flex items-center rounded-full border border-border/60 bg-card/60 px-[11px] py-[5px] font-mono text-[10px] font-extrabold tracking-[1.2px] text-muted-foreground">
+            <span className="inline-flex items-center rounded-full border border-border/60 bg-card/60 px-[11px] py-[5px] font-mono text-[0.625rem] font-extrabold tracking-[1.2px] text-muted-foreground">
               DAYBOARD ACCOUNT
             </span>
           </div>
@@ -91,10 +91,10 @@ export default async function SignInPage({
           <div className="mb-[22px] grid gap-2 sm:grid-cols-3 sm:gap-[9px]">
             {HIGHLIGHTS.map((highlight) => (
               <div key={highlight.title} className="glass grid gap-1 p-3">
-                <strong className="font-mono text-[10px] font-extrabold tracking-[0.7px] text-primary uppercase">
+                <strong className="font-mono text-[0.625rem] font-extrabold tracking-[0.7px] text-primary uppercase">
                   {highlight.title}
                 </strong>
-                <span className="text-[13px] leading-snug text-muted-foreground">
+                <span className="text-[0.8125rem] leading-snug text-muted-foreground">
                   {highlight.title === "Profile" ? (
                     <>
                       Custom photo &amp; unique <code>@username</code>
@@ -117,7 +117,7 @@ export default async function SignInPage({
           ) : null}
 
           <GoogleSignInButton next={next} />
-          <p className="mt-3.5 text-center font-mono text-[11px] text-muted-foreground">
+          <p className="mt-3.5 text-center font-mono text-[0.6875rem] text-muted-foreground">
             Only your basic email and profile are used.
           </p>
         </Card>

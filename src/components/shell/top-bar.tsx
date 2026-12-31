@@ -111,7 +111,7 @@ export function TopBar() {
                 href={item.path}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "nav-link rounded-full px-[14px] py-[7px] text-[13.2px] leading-[1.15] font-medium tracking-[-0.5px] whitespace-nowrap uppercase transition-colors duration-150 max-[1200px]:px-[9px]",
+                  "nav-link rounded-full px-[14px] py-[7px] text-[0.825rem] leading-[1.15] font-medium tracking-[-0.5px] whitespace-nowrap uppercase transition-colors duration-150 max-[1200px]:px-[9px]",
                   active ? "font-extrabold text-cobalt-cta" : "text-cobalt-text hover:text-cobalt-cta",
                 )}
               >
@@ -133,7 +133,7 @@ export function TopBar() {
             >
               <span
                 aria-hidden
-                className="grid size-[26px] place-items-center overflow-hidden rounded-full border border-cobalt-cta bg-cobalt-card text-[9px] leading-none font-bold max-[700px]:size-[25px]"
+                className="grid size-[26px] place-items-center overflow-hidden rounded-full border border-cobalt-cta bg-cobalt-card text-[0.5625rem] leading-none font-bold max-[700px]:size-[25px]"
               >
                 {identity.avatarUrl ? (
                   // biome-ignore lint/performance/noImgElement: Google/Supabase avatar URLs
@@ -156,7 +156,7 @@ export function TopBar() {
             aria-label="Navigation"
             className="glass grid grid-cols-2 gap-2 p-[14px] max-[380px]:grid-cols-1"
           >
-            <span className="col-span-full mx-[6px] mt-[2px] mb-1 text-[11.3px] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase">
+            <span className="col-span-full mx-[6px] mt-[2px] mb-1 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase">
               Menu
             </span>
             {navItems.map((item) => {
@@ -169,7 +169,7 @@ export function TopBar() {
                   aria-current={active ? "page" : undefined}
                   onClick={() => setMenuOpen(false)}
                   className={cn(
-                    "flex min-h-[52px] items-center gap-[10px] rounded-[28px] border border-border bg-cobalt-inner px-[9px] py-2 text-[12.2px] font-bold whitespace-nowrap transition-colors hover:bg-cobalt-inner-hover",
+                    "flex min-h-[52px] items-center gap-[10px] rounded-[28px] border border-border bg-cobalt-inner px-[9px] py-2 text-[0.7625rem] font-bold whitespace-nowrap transition-colors hover:bg-cobalt-inner-hover",
                     active ? "border-transparent text-cobalt-cta" : "text-cobalt-text",
                   )}
                 >

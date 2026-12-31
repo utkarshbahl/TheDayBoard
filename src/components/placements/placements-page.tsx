@@ -116,7 +116,7 @@ export function PlacementsPage() {
       <header>
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Batch 2027</p>
         <h1 className="mt-1 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Placements</h1>
-        <p className="mt-1 text-[15px] font-medium text-cobalt-muted">
+        <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">
           Live placement updates, companies, roles and compensation details.
         </p>
         {placements.data ? (
@@ -143,7 +143,7 @@ export function PlacementsPage() {
       ) : (
         <Card className="glass">
           <CardContent className="p-6">
-            <p className="text-[15px] font-medium text-cobalt-muted">
+            <p className="text-[0.9375rem] font-medium text-cobalt-muted">
               {placements.isError
                 ? "Live placement statistics are temporarily unavailable."
                 : "Loading placement statistics…"}
@@ -211,7 +211,7 @@ export function PlacementsPage() {
         {!placements.data ? (
           <Card className="glass">
             <CardContent className="p-6">
-              <p className="text-[15px] font-medium text-cobalt-muted">
+              <p className="text-[0.9375rem] font-medium text-cobalt-muted">
                 {placements.isError
                   ? "Could not load company records. Please try again shortly."
                   : "Loading company records…"}
@@ -221,7 +221,7 @@ export function PlacementsPage() {
         ) : visible.length === 0 ? (
           <Card className="glass">
             <CardContent className="flex flex-col items-start gap-3 p-6">
-              <p className="text-[15px] font-medium text-cobalt-muted">
+              <p className="text-[0.9375rem] font-medium text-cobalt-muted">
                 No company records match those filters.
               </p>
               <Button type="button" onClick={clearFilters}>

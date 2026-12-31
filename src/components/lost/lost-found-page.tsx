@@ -145,7 +145,7 @@ function ItemCard({
           {LOST_FOUND_COPY.share.typeLabels[item.item_type]}
         </Badge>
         <h3 className="text-lg font-extrabold tracking-tight">{item.title}</h3>
-        <p className="text-[15px] leading-relaxed font-medium text-cobalt-muted">{item.description}</p>
+        <p className="text-[0.9375rem] leading-relaxed font-medium text-cobalt-muted">{item.description}</p>
         <div className="grid gap-0.5">
           <small className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
             Contact
@@ -250,7 +250,7 @@ function ReportForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
       <fieldset className="grid gap-2">
-        <legend className="mb-1 text-[13px] font-extrabold">What are you posting?</legend>
+        <legend className="mb-1 text-[0.8125rem] font-extrabold">What are you posting?</legend>
         <div className="flex flex-wrap gap-2">
           {(
             [
@@ -404,7 +404,7 @@ export function LostFoundPage() {
       <header>
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Campus community</p>
         <h1 className="mt-1 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Lost &amp; Found</h1>
-        <p className="mt-1 text-[15px] font-medium text-cobalt-muted">
+        <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">
           Browse approved posts or report an item. New posts appear after admin approval.
         </p>
         <StateLine
@@ -470,7 +470,7 @@ export function LostFoundPage() {
         {!itemsQuery.data ? (
           <Card className="glass">
             <CardContent className="p-6">
-              <p className="text-[15px] font-medium text-cobalt-muted">
+              <p className="text-[0.9375rem] font-medium text-cobalt-muted">
                 {itemsQuery.isError
                   ? "Listings are temporarily unavailable. Please try again later."
                   : "Loading listings…"}
@@ -484,7 +484,7 @@ export function LostFoundPage() {
         ) : filtered.length === 0 ? (
           <Card className="glass">
             <CardContent className="flex flex-col items-start gap-3 p-6">
-              <p className="text-[15px] font-medium text-cobalt-muted">
+              <p className="text-[0.9375rem] font-medium text-cobalt-muted">
                 {items.length
                   ? "No listings in this category."
                   : "No approved listings yet. Be the first to post."}
@@ -522,7 +522,7 @@ export function LostFoundPage() {
               <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
                 Have an item to report?
               </p>
-              <p className="mt-1 text-[15px] font-medium">Share a lost or found item with the campus.</p>
+              <p className="mt-1 text-[0.9375rem] font-medium">Share a lost or found item with the campus.</p>
             </div>
             {submissionsEnabled ? (
               <Button

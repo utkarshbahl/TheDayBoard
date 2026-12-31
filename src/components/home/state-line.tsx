@@ -5,7 +5,7 @@
 export function StateLine({ text, onRetry }: { text: string | null; onRetry?: () => void }) {
   if (!text && !onRetry) return null;
   return (
-    <span className="mt-2 flex flex-wrap items-center gap-2 text-[11.3px] leading-[1.4] font-semibold text-cobalt-muted">
+    <span className="mt-2 flex flex-wrap items-center gap-2 text-[0.70625rem] leading-[1.4] font-semibold text-cobalt-muted">
       {text}
       {onRetry ? (
         <button

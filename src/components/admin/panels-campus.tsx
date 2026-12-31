@@ -85,7 +85,7 @@ export function LaundryPanel() {
           {(data) => (
             <div className="grid gap-4 md:grid-cols-2">
               <div className="rounded-[calc(var(--radius)*0.7)] border border-border bg-cobalt-inner px-5 py-4 shadow-depth-inner">
-                <span className="text-[11px] font-extrabold tracking-[0.12em] text-cobalt-muted uppercase">
+                <span className="text-[0.6875rem] font-extrabold tracking-[0.12em] text-cobalt-muted uppercase">
                   Supabase ready token
                 </span>
                 <strong className="mt-1 block text-4xl font-extrabold tracking-tight text-cobalt-text">
@@ -104,7 +104,7 @@ export function LaundryPanel() {
                 }}
               >
                 <div>
-                  <span className="text-[11px] font-extrabold tracking-[0.12em] text-cobalt-muted uppercase">
+                  <span className="text-[0.6875rem] font-extrabold tracking-[0.12em] text-cobalt-muted uppercase">
                     Quick adjust
                   </span>
                   <div className="mt-2 flex flex-wrap gap-2">

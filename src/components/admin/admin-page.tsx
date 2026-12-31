@@ -51,7 +51,7 @@ function BlockedCard({ gate }: { gate: Exclude<AdminGate, { status: "admin" }> }
   return (
     <div className="wrap py-10">
       <Card className="mx-auto w-full max-w-[520px] p-6 sm:p-8">
-        <p className="text-[11px] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
+        <p className="text-[0.6875rem] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
           Admin console
         </p>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-cobalt-text">Control center</h1>
@@ -198,7 +198,7 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
     <div className="wrap py-6 sm:py-8">
       <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
+          <p className="text-[0.6875rem] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
             DayBoard control center
           </p>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-cobalt-text">Admin console</h1>

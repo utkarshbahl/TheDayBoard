@@ -46,13 +46,13 @@ function DayCard({
       <div className="divide-y divide-border">
         {meals.map((meal) => (
           <section key={meal.name} className="px-5 py-3.5">
-            <h4 className="text-[11px] font-extrabold tracking-widest text-cobalt-muted uppercase">
+            <h4 className="text-[0.6875rem] font-extrabold tracking-widest text-cobalt-muted uppercase">
               {meal.name}
             </h4>
             {meal.shared ? (
               <p className="mt-1.5 text-sm leading-relaxed font-medium text-cobalt-muted">{meal.shared}</p>
             ) : null}
-            {meal.items ? <p className="mt-1 text-[15px] leading-relaxed font-medium">{meal.items}</p> : null}
+            {meal.items ? <p className="mt-1 text-[0.9375rem] leading-relaxed font-medium">{meal.items}</p> : null}
           </section>
         ))}
       </div>
@@ -79,11 +79,11 @@ export function MessPage() {
       <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
         <header>
           <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Mess menu</h1>
-          <p className="mt-1 text-[15px] font-medium text-cobalt-muted">Weekly dining menu.</p>
+          <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">Weekly dining menu.</p>
         </header>
         <Card className="glass">
           <CardContent className="p-6">
-            <p className="text-[15px] font-medium text-cobalt-muted">Menu unavailable right now.</p>
+            <p className="text-[0.9375rem] font-medium text-cobalt-muted">Menu unavailable right now.</p>
             <StateLine
               text={refreshStateText(false, mess.isError)}
               onRetry={mess.isError ? () => void mess.refetch() : undefined}
@@ -107,7 +107,7 @@ export function MessPage() {
     <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
       <header>
         <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Mess menu</h1>
-        <p className="mt-1 text-[15px] font-medium text-cobalt-muted">Weekly dining menu.</p>
+        <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">Weekly dining menu.</p>
         <p className="mt-2 text-sm font-medium text-cobalt-muted">
           Items marked <strong>(L)</strong> are limited. The menu is subject to change by the mess
           administration.
@@ -136,7 +136,7 @@ export function MessPage() {
           </div>
           <div className="min-w-0">
             <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Menu</p>
-            <p className="mt-1 text-[15px] leading-relaxed font-medium">
+            <p className="mt-1 text-[0.9375rem] leading-relaxed font-medium">
               {[nextMenuMeal?.shared, nextMenuMeal?.dailyItems[next.menuDay]].filter(Boolean).join(" · ") ||
                 "Menu details are unavailable."}
             </p>
@@ -162,7 +162,7 @@ export function MessPage() {
             <Button
               type="button"
               variant="ghost"
-              className="h-auto min-h-11 px-0 py-2 text-[13px] font-extrabold text-cobalt-cta shadow-none hover:bg-transparent"
+              className="h-auto min-h-11 px-0 py-2 text-[0.8125rem] font-extrabold text-cobalt-cta shadow-none hover:bg-transparent"
               onClick={() =>
                 void share.share(
                   `Mess menu — ${todayName}`,
@@ -199,14 +199,14 @@ export function MessPage() {
                   <h3 className="text-base font-extrabold tracking-tight">{meal.name}</h3>
                   {meal.state === "current" ? <Badge>Now serving</Badge> : null}
                   {meal.state === "next" ? <Badge variant="secondary">Up next</Badge> : null}
-                  <span className="ml-auto text-[13px] font-bold text-cobalt-muted tabular-nums">
+                  <span className="ml-auto text-[0.8125rem] font-bold text-cobalt-muted tabular-nums">
                     {formatTime12(meal.timing.start)}–{formatTime12(meal.timing.end)}
                   </span>
                 </div>
                 {meal.shared ? (
                   <p className="text-sm leading-relaxed font-medium text-cobalt-muted">{meal.shared}</p>
                 ) : null}
-                {meal.items ? <p className="text-[15px] leading-relaxed font-medium">{meal.items}</p> : null}
+                {meal.items ? <p className="text-[0.9375rem] leading-relaxed font-medium">{meal.items}</p> : null}
               </CardContent>
             </Card>
           ))}

@@ -76,7 +76,7 @@ export function Panel({
     <Card className="p-5 sm:p-7">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">{kicker}</p>
+          <p className="text-[0.6875rem] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">{kicker}</p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-cobalt-text">{title}</h2>
           {blurb ? <p className="mt-1 max-w-2xl text-sm text-cobalt-muted">{blurb}</p> : null}
         </div>

@@ -46,7 +46,7 @@ export function Brand({ className, showName = true }: { className?: string; show
     >
       <BrandMark />
       {showName && (
-        <span className="text-[17px] font-extrabold tracking-tight text-cobalt-text">{identity.name}</span>
+        <span className="text-[1.0625rem] font-extrabold tracking-tight text-cobalt-text">{identity.name}</span>
       )}
     </Link>
   );

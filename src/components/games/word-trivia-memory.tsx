@@ -354,7 +354,7 @@ export function TriviaGame({ startNonce, onRecord, onEnd }: GameProps) {
                   variant="secondary"
                   disabled={locked}
                   className={cn(
-                    "h-auto min-h-12 justify-start px-5 py-3 text-left text-[15px] whitespace-normal disabled:opacity-100",
+                    "h-auto min-h-12 justify-start px-5 py-3 text-left text-[0.9375rem] whitespace-normal disabled:opacity-100",
                     revealed &&
                       isAnswer &&
                       "border-cobalt-success/60 bg-cobalt-success/25 text-cobalt-success ",

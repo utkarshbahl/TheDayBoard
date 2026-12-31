@@ -69,7 +69,7 @@ export function CustomisationCard() {
               <Layers aria-hidden className="size-4 shrink-0 text-cobalt-cta" />
               3D depth
             </p>
-            <p className="mt-0.5 text-[13px] font-medium text-cobalt-muted">
+            <p className="mt-0.5 text-[0.8125rem] font-medium text-cobalt-muted">
               Layered depth on cards, controls and popups. Off removes it everywhere, in both themes.
             </p>
           </div>

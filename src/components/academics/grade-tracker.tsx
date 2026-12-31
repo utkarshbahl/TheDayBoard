@@ -35,7 +35,7 @@ export function GradeTracker() {
           Community reports
         </p>
         <h2 className="mt-1 text-2xl font-extrabold tracking-tight">Reported grade cutoffs</h2>
-        <p className="mt-1 text-[15px] font-medium text-cobalt-muted">
+        <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">
           Minimum reported marks for each grade, updated live as new reports are added.
         </p>
       </div>

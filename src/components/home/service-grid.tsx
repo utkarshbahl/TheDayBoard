@@ -72,14 +72,14 @@ export function ServiceGrid() {
       {shortcuts.length > 0 ? (
         <section aria-label="Your shortcuts" className="glass mb-6 w-full rounded-[28px] px-5 py-[18px]">
           <div className="flex items-center justify-between gap-3">
-            <p className="flex items-center gap-2 text-[11.3px] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase">
+            <p className="flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase">
               <span aria-hidden className="size-2 shrink-0 rounded-full bg-cobalt-badge" />
               Your shortcuts
             </p>
             <button
               type="button"
               onClick={clearPinned}
-              className="rounded-full border border-border bg-[var(--glass-fill)] px-[11px] py-[5px] text-[10.3px] leading-none font-bold text-cobalt-muted transition-colors hover:border-cobalt-cta hover:text-cobalt-text"
+              className="rounded-full border border-border bg-[var(--glass-fill)] px-[11px] py-[5px] text-[0.64375rem] leading-none font-bold text-cobalt-muted transition-colors hover:border-cobalt-cta hover:text-cobalt-text"
             >
               Clear all
             </button>
@@ -89,7 +89,7 @@ export function ServiceGrid() {
               <Link
                 key={card.path}
                 href={card.path}
-                className="block rounded-[28px] border border-border bg-[var(--glass-fill)] px-[14px] py-3 text-[12.2px] font-extrabold text-cobalt-text shadow-depth-inner transition-colors hover:border-cobalt-cta hover:text-cobalt-cta"
+                className="block rounded-[28px] border border-border bg-[var(--glass-fill)] px-[14px] py-3 text-[0.7625rem] font-extrabold text-cobalt-text shadow-depth-inner transition-colors hover:border-cobalt-cta hover:text-cobalt-cta"
               >
                 {card.title}
               </Link>
@@ -108,10 +108,10 @@ export function ServiceGrid() {
             href={card.path}
             className="group flex min-w-0 flex-col justify-center gap-1 border-b border-[var(--hairline)] px-0 py-4"
           >
-            <strong className="text-[16px] leading-[1.15] font-extrabold tracking-[-0.7px] break-words transition-colors duration-150 group-hover:text-cobalt-cta group-focus-visible:text-cobalt-cta">
+            <strong className="text-[1rem] leading-[1.15] font-extrabold tracking-[-0.7px] break-words transition-colors duration-150 group-hover:text-cobalt-cta group-focus-visible:text-cobalt-cta">
               {card.title}
             </strong>
-            <small className="text-[11.3px] leading-[1.4] font-medium break-words text-cobalt-muted">
+            <small className="text-[0.70625rem] leading-[1.4] font-medium break-words text-cobalt-muted">
               {card.description}
             </small>
           </Link>

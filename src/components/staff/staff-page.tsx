@@ -229,7 +229,7 @@ export function StaffPage() {
             <>
               <Kicker />
               <h1 className="mt-1.5 mb-2.5 text-[clamp(34px,5.5vw,48px)] leading-[1.03] font-extrabold tracking-[-0.045em]">Sign in</h1>
-              <p className="text-[15px] font-medium text-cobalt-muted" aria-live="polite">
+              <p className="text-[0.9375rem] font-medium text-cobalt-muted" aria-live="polite">
                 Checking your session…
               </p>
             </>
@@ -305,7 +305,7 @@ export function StaffPage() {
                       tokenDirty.current = true;
                       setToken(event.target.value);
                     }}
-                    className="h-auto border-2 px-4 py-3 text-left text-[72px] leading-none font-bold tracking-[-5px] tabular-nums max-[700px]:text-[58px]"
+                    className="h-auto border-2 px-4 py-3 text-left text-[4.5rem] leading-none font-bold tracking-[-5px] tabular-nums max-[700px]:text-[3.625rem]"
                   />
                 </div>
                 <Button type="submit" size="lg" className="w-full" disabled={updating}>

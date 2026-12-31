@@ -583,7 +583,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                     )}
                     <span className="min-w-0 flex-1">
                       <strong className="block truncate text-sm">{result.title}</strong>
-                      <small className="block truncate text-[13px] font-medium text-cobalt-muted">
+                      <small className="block truncate text-[0.8125rem] font-medium text-cobalt-muted">
                         {result.subtitle}
                         {result.durationSeconds ? ` · ${fmtTime(result.durationSeconds)}` : ""}
                       </small>
@@ -672,7 +672,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                         </Button>
                       )}
                     </div>
-                    <p className="text-[13px] font-medium text-cobalt-muted">{MS.permissionNote}</p>
+                    <p className="text-[0.8125rem] font-medium text-cobalt-muted">{MS.permissionNote}</p>
                     {devices.length ? (
                       <ul className="flex flex-col gap-2">
                         {devices.map((device) => {
@@ -710,7 +710,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                                   Test
                                 </Button>
                               </div>
-                              <label className="flex items-center gap-2 text-[13px] font-medium text-cobalt-muted">
+                              <label className="flex items-center gap-2 text-[0.8125rem] font-medium text-cobalt-muted">
                                 <span className="w-12 shrink-0">Volume</span>
                                 <input
                                   type="range"
@@ -730,7 +730,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                                   }}
                                 />
                               </label>
-                              <label className="flex items-center gap-2 text-[13px] font-medium text-cobalt-muted">
+                              <label className="flex items-center gap-2 text-[0.8125rem] font-medium text-cobalt-muted">
                                 <span className="w-12 shrink-0">Delay</span>
                                 <input
                                   type="range"
@@ -825,7 +825,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                       {MS.eqBands.map((band, i) => (
                         <label
                           key={band.label}
-                          className="flex items-center gap-2 text-[13px] font-medium text-cobalt-muted sm:flex-col sm:items-stretch"
+                          className="flex items-center gap-2 text-[0.8125rem] font-medium text-cobalt-muted sm:flex-col sm:items-stretch"
                         >
                           <span>{band.label}</span>
                           <input
@@ -849,7 +849,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                         </label>
                       ))}
                     </div>
-                    <label className="flex items-center gap-2 text-[13px] font-medium text-cobalt-muted">
+                    <label className="flex items-center gap-2 text-[0.8125rem] font-medium text-cobalt-muted">
                       <span className="shrink-0">Master volume</span>
                       <input
                         type="range"

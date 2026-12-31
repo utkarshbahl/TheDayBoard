@@ -18,12 +18,12 @@ export function SectionScaffold({ path }: { path: string }) {
           {title}
         </h1>
         {section?.about ? (
-          <p className="mt-2 max-w-2xl text-[15px] font-medium text-cobalt-muted">{section.about}</p>
+          <p className="mt-2 max-w-2xl text-[0.9375rem] font-medium text-cobalt-muted">{section.about}</p>
         ) : null}
       </header>
       <Card className="glass">
         <CardContent className="flex flex-col items-start gap-4 p-6">
-          <p className="text-[15px] font-medium text-cobalt-muted">
+          <p className="text-[0.9375rem] font-medium text-cobalt-muted">
             This section arrives in the next migration group. Nothing here yet — the live version keeps
             working until it moves over.
           </p>

@@ -40,7 +40,7 @@ export function QuickNav() {
                 aria-label={item.label}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative mx-auto grid size-11 place-items-center rounded-full text-[13px] font-extrabold no-underline transition-colors duration-150",
+                  "relative mx-auto grid size-11 place-items-center rounded-full text-[0.8125rem] font-extrabold no-underline transition-colors duration-150",
                   "max-[900px]:mx-0 max-[900px]:h-auto max-[900px]:w-auto max-[900px]:min-w-0 max-[900px]:flex-1 max-[900px]:flex-col max-[900px]:gap-0.5 max-[900px]:px-0.5 max-[900px]:py-1",
                   active
                     ? "text-cobalt-cta"
@@ -48,7 +48,7 @@ export function QuickNav() {
                 )}
               >
                 <Icon aria-hidden className="size-5" strokeWidth={1.7} />
-                <span className="dock-label hidden max-w-full truncate text-[8.5px] leading-none tracking-normal uppercase max-[900px]:block">
+                <span className="dock-label hidden max-w-full truncate text-[0.53125rem] leading-none tracking-normal uppercase max-[900px]:block">
                   {item.label}
                 </span>
               </Link>
@@ -56,7 +56,7 @@ export function QuickNav() {
             <TooltipContent
               side="right"
               sideOffset={13}
-              className="rounded-full px-3 py-[9px] text-[14.1px] font-extrabold uppercase max-[900px]:hidden"
+              className="rounded-full px-3 py-[9px] text-[0.88125rem] font-extrabold uppercase max-[900px]:hidden"
             >
               {item.label}
             </TooltipContent>

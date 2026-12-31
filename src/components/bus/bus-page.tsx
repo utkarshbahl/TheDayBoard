@@ -91,7 +91,7 @@ export function BusPage() {
         </header>
         <Card className="glass">
           <CardContent className="p-6">
-            <p className="text-[15px] font-medium text-cobalt-muted">Timetable unavailable right now.</p>
+            <p className="text-[0.9375rem] font-medium text-cobalt-muted">Timetable unavailable right now.</p>
             <StateLine
               text={refreshStateText(false, bus.isError)}
               onRetry={bus.isError ? () => void bus.refetch() : undefined}
@@ -120,7 +120,7 @@ export function BusPage() {
       <header>
         <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Bus timetable</h1>
         {/* Bus data is the one place the campus name belongs. */}
-        <p className="mt-1 text-[15px] font-medium text-cobalt-muted">
+        <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">
           Routes between {CAMPUS_STOP}, Raja Park and Ajmeri Gate.
         </p>
         <StateLine
@@ -166,7 +166,7 @@ export function BusPage() {
         <div className="flex justify-center">
           <button
             type="button"
-            className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-0 py-2 text-[13px] font-extrabold text-cobalt-cta outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
+            className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-0 py-2 text-[0.8125rem] font-extrabold text-cobalt-cta outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
             onClick={() =>
               void share.share(
                 "Next buses",
@@ -225,7 +225,7 @@ export function BusPage() {
                       <span className="min-w-0 text-sm font-medium text-cobalt-muted">
                         {busDaysLabel(entry.days)} -
                       </span>
-                      <strong className="text-[15px] font-extrabold whitespace-nowrap tabular-nums">
+                      <strong className="text-[0.9375rem] font-extrabold whitespace-nowrap tabular-nums">
                         {formatBusTime(entry.time)}
                       </strong>
                     </li>

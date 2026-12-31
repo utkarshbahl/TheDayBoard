@@ -219,7 +219,7 @@ export function GamesPage() {
       <header>
         <p className="text-xs font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">Games Corner</p>
         <h1 className="mt-1 text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Games</h1>
-        <p className="mt-1 max-w-2xl text-[15px] font-medium text-cobalt-muted">
+        <p className="mt-1 max-w-2xl text-[0.9375rem] font-medium text-cobalt-muted">
           Pick your game — nine ways to waste a perfectly good break.
         </p>
       </header>
@@ -271,7 +271,7 @@ export function GamesPage() {
                   <strong className="text-lg font-extrabold tracking-tight break-words sm:text-xl">
                     {meta.name}
                   </strong>
-                  <small className="line-clamp-3 text-sm leading-relaxed font-medium break-words text-cobalt-muted sm:text-[15px]">
+                  <small className="line-clamp-3 text-sm leading-relaxed font-medium break-words text-cobalt-muted sm:text-[0.9375rem]">
                     {meta.hubText}
                   </small>
                   <Badge variant="secondary" className="self-start text-left leading-tight whitespace-normal">

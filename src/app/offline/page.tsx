@@ -22,7 +22,7 @@ const SAVED_PAGES = [
 export default function OfflinePage() {
   return (
     <main className="wrap w-full max-w-none pt-14 pb-20">
-      <p className="flex items-center gap-2 text-[11.3px] font-extrabold tracking-[1.6px] text-cobalt-muted">
+      <p className="flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted">
         <span aria-hidden className="h-2 w-2 flex-none rounded-full bg-cobalt-cta" />
         THE DAYBOARD · OFFLINE ACCESS
       </p>
@@ -43,7 +43,7 @@ export default function OfflinePage() {
           </Link>
         ))}
       </nav>
-      <p className="mt-6 rounded-[var(--radius)] bg-cobalt-inner p-3.5 text-[11.75px] leading-[1.6] text-cobalt-muted">
+      <p className="mt-6 rounded-[var(--radius)] bg-cobalt-inner p-3.5 text-[0.73438rem] leading-[1.6] text-cobalt-muted">
         Menus, timetables and academic tools are saved on this device. Laundry status and the embedded
         Google Map require an internet connection to refresh.
       </p>

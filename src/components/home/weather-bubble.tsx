@@ -17,10 +17,10 @@ export function WeatherBubble() {
   if (!data) {
     return (
       <div className="inline-flex max-w-full items-center justify-center gap-2 text-center" role="status">
-        <span aria-hidden className="text-[18.8px] leading-none text-cobalt-cta">
+        <span aria-hidden className="text-[1.175rem] leading-none text-cobalt-cta">
           {"\u25cc"}
         </span>
-        <strong className="text-[14.1px] font-extrabold tracking-[-0.4px] text-cobalt-cta">
+        <strong className="text-[0.88125rem] font-extrabold tracking-[-0.4px] text-cobalt-cta">
           Unavailable
         </strong>
         <StateLine text={null} onRetry={() => void weather.refetch()} />
@@ -35,14 +35,14 @@ export function WeatherBubble() {
       aria-live="polite"
       aria-label="Weather on campus, Jamdoli Jaipur"
     >
-      <span aria-hidden className="text-[18.8px] leading-none text-cobalt-cta">
+      <span aria-hidden className="text-[1.175rem] leading-none text-cobalt-cta">
         {weatherGlyph(data.code)}
       </span>
       <span className="inline-flex min-w-0 flex-wrap items-baseline justify-center gap-x-2">
-        <strong className="text-[14.1px] font-extrabold tracking-[-0.4px] text-cobalt-cta">
+        <strong className="text-[0.88125rem] font-extrabold tracking-[-0.4px] text-cobalt-cta">
           {Math.round(data.temp)}°C
         </strong>
-        <small className="text-[11.75px] font-semibold whitespace-nowrap text-cobalt-muted max-[640px]:whitespace-normal">
+        <small className="text-[0.73438rem] font-semibold whitespace-nowrap text-cobalt-muted max-[640px]:whitespace-normal">
           {data.label} · feels {Math.round(data.feels)}° · {Math.round(data.humidity)}% ·{" "}
           {Math.round(data.wind)} km/h
         </small>

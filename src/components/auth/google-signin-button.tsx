@@ -214,7 +214,7 @@ export function GoogleSignInButton({ next = "/" }: { next?: string }) {
         onClick={start}
         disabled={starting}
         aria-busy={starting}
-        className="h-[52px] w-full gap-3.5 text-[17px] font-extrabold disabled:opacity-65"
+        className="h-[52px] w-full gap-3.5 text-[1.0625rem] font-extrabold disabled:opacity-65"
       >
         <GoogleIcon className="size-6 shrink-0" />
         <span>Continue with Google</span>
