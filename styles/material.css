@@ -165,6 +165,7 @@ code, pre, kbd, .section-kicker {
   border-radius: var(--radius-pill);
 }
 
+.push-notifications-toggle[hidden]{display:none!important}
 .sign-in-link,
 .theme-toggle,
 .cmdk-trigger,
@@ -2095,7 +2096,7 @@ button{position:relative;overflow:hidden;-webkit-user-select:none;user-select:no
 @media(hover:hover) and (pointer:fine){
   /* perf v773: no will-change/preserve-3d on every card (layer explosion = scroll jank); hover transforms still GPU-composite on demand */
   .nav-links a,.dayboard-quick-nav a{position:relative}
-  .nav-links a::after{content:"";position:absolute;left:calc(var(--size-9) * var(--spacing-scale));right:calc(var(--size-9) * var(--spacing-scale));bottom:calc(var(--size-2) * var(--spacing-scale));height:var(--anim-progress-height);border-radius:var(--radius-pill);background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform var(--motion-base) var(--ease-out)}
+  .nav-links a::after{content:"";position:absolute;left:calc(var(--size-9) * var(--spacing-scale));right:calc(var(--size-9) * var(--spacing-scale));bottom:calc(var(--size-9) * var(--spacing-scale));height:var(--anim-progress-height);border-radius:var(--radius-pill);background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform var(--motion-base) var(--ease-out)}
   .nav-links a:hover::after,.nav-links a[aria-current="page"]::after,.dayboard-quick-nav a:hover::after,.dayboard-quick-nav a[aria-current="page"]::after{transform:scaleX(1)}
 }
 .anim-marquee{display:flex;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,var(--brand-clear),var(--ink) 8%,var(--ink) 92%,var(--brand-clear));mask-image:linear-gradient(90deg,var(--brand-clear),var(--ink) 8%,var(--ink) 92%,var(--brand-clear))}

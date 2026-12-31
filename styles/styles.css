@@ -304,7 +304,7 @@ html[data-theme="dusk"].enhanced-ui body {
 .enhanced-ui .brand-mark { box-shadow: none; transition: transform var(--duration-250) var(--ease-default); }
 .enhanced-ui .brand:hover .brand-mark { transform: scale(var(--scale-hover)); }
 .enhanced-ui .nav-link { position: relative; display:inline-flex;align-items:center;min-height:var(--size-44);padding:calc(var(--size-7) * var(--spacing-scale)) 0; transition: color var(--motion-base) var(--ease-default), transform var(--motion-base) var(--ease-default); }
-.enhanced-ui .nav-link::after { position: absolute; right:0; bottom:calc(var(--size-1) * var(--spacing-scale)); left:0; height: var(--size-2); border-radius:var(--radius-pill); background: var(--accent); content: ""; transform: scaleX(0); transform-origin: right; transition: transform var(--duration-220) var(--ease-default); }
+.enhanced-ui .nav-link::after { position: absolute; right:0; bottom:calc(var(--size-9) * var(--spacing-scale)); left:0; height: var(--size-2); border-radius:var(--radius-pill); background: var(--accent); content: ""; transform: scaleX(0); transform-origin: right; transition: transform var(--duration-220) var(--ease-default); }
 .enhanced-ui .nav-link:hover { opacity: 1; transform: translateY(var(--size-n1)); }
 .enhanced-ui .nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
 .enhanced-ui .theme-toggle { transition: transform var(--motion-base) var(--ease-default), box-shadow var(--motion-base) var(--ease-default), border-color var(--motion-base) var(--ease-default) !important; }

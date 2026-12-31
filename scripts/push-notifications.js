@@ -114,6 +114,9 @@ export function mountPushNotifications(session, hostEl = null, options = {}) {
   button.type = "button";
   button.className = CONTROL_CLASS;
   button.setAttribute("aria-label", "Manage push notifications");
+  // Home: stay hidden while loading (and once on, via setState) —
+  // only actionable states ever show the button.
+  if (!hostEl) button.hidden = true;
   host.append(button); // below the weather line
 
   // iOS Safari only exposes PushManager inside an installed PWA; say so
@@ -136,8 +139,8 @@ export function mountPushNotifications(session, hostEl = null, options = {}) {
 
   const setState = (label, title, disabled, pressed = false) => {
     options.onState?.(label === PUSH.labels.on);
-    // Home: no "Alerts on" button once alerts are already on.
-    if (!hostEl) button.hidden = label === PUSH.labels.on;
+    // Home: no button while loading or once alerts are already on.
+    if (!hostEl) button.hidden = label === PUSH.labels.on || label === PUSH.labels.loading;
     button.textContent = label;
     button.title = title;
     button.disabled = disabled;
