@@ -656,6 +656,22 @@ html[data-accent="mono"] {
   --cobalt-cta: var(--cobalt-text);
   --cobalt-cta-ink: var(--cobalt-bg);
 }
+/* Balanced exact live: applyCustomisation always sets
+   data-glass, so live balanced = translucent panels 58/50 +
+   frostier nav 84/78 light / 88/84 dusk, blur16. Solid only
+   when data-glass absent (pre-paint). Missing this rule was
+   the translucency mismatch. */
+html[data-glass="balanced"] {
+  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 84%, transparent), color-mix(in srgb, var(--cobalt-bg) 78%, transparent));
+  --glass-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cobalt-bg) 58%, transparent),
+    color-mix(in srgb, var(--cobalt-bg) 50%, transparent)
+  );
+}
+html[data-theme="dusk"][data-glass="balanced"] {
+  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 88%, transparent), color-mix(in srgb, var(--cobalt-bg) 84%, transparent));
+}
 html[data-glass="clear"] {
   --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 84%, transparent), color-mix(in srgb, var(--cobalt-bg) 78%, transparent));
   --glass-fill: linear-gradient(
@@ -714,9 +730,9 @@ html[data-glassstyle="prism"] {
 html[data-borders="default"] {
   --hairline: color-mix(in srgb, var(--cobalt-hairline) 62%, transparent);
 }
-html[data-wallpaperdim="none"] {
-  --wallpaper-dim: transparent;
-}
+/* wallpaperdim none exact live: no override, central 93% dim
+   stays (soft 38 / strong 66 below). Transparent here made
+   doodle/colour read stronger than live. */
 html[data-theme="dusk"][data-glassstyle="prism"] {
   --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 88%, transparent), color-mix(in srgb, var(--cobalt-bg) 84%, transparent));
 }
