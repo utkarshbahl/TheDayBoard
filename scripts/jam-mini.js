@@ -7,7 +7,7 @@
 // All copy, tables, keys and timings come from scripts/config.js;
 // all visuals come from the central nav glass tokens.
 import { TABLES, LISTENING, EXTERNAL_URLS, STORAGE_KEYS, SITE_SETTING_KEYS, RPCS } from "./config.js";
-import { identityLabel } from "./profile-utils.js?v=20261231-fix987";
+import { identityLabel } from "./profile-utils.js?v=20261231-fix988";
 
 const M = LISTENING.mini;
 const esc = (v) => String(v ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -39,7 +39,6 @@ const ICONS = {
   play: "M8 5v14l11-7z",
   pause: "M7 5h4v14H7zM13 5h4v14h-4z",
   next: "M6 6l8 6-8 6zM16 6h2v12h-2z",
-  sync: "M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4",
   open: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
   leave: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
 };
@@ -193,7 +192,6 @@ export async function mountJamMini() {
     <div class="jam-bar-controls">
       <button type="button" class="jam-bar-btn jam-bar-btn-primary" data-jam-toggle></button>
       <button type="button" class="jam-bar-btn" data-jam-next>${icon("next")}<span class="jam-bar-label">${esc(M.nextLabel)}</span></button>
-      <button type="button" class="jam-bar-btn" data-jam-sync hidden>${icon("sync")}<span class="jam-bar-label">${esc(LISTENING.syncLabel)}</span></button>
       <a class="jam-bar-btn" data-jam-open href="/listen?room=${esc(room.code)}" aria-label="${esc(M.openLabel)}">${icon("open")}<span class="jam-bar-label">${esc(M.openLabel)}</span></a>
     </div>
     <div class="jam-bar-foot">
@@ -203,9 +201,8 @@ export async function mountJamMini() {
     document.body.classList.add("jam-bar-active");
     el("[data-jam-toggle]").addEventListener("click", () => void togglePlay());
     el("[data-jam-next]").addEventListener("click", () => void playNext());
-    el("[data-jam-sync]").addEventListener("click", () => { void refreshRoom(); syncPlayer(true); });
     el("[data-jam-leave]").addEventListener("click", () => void leave(true));
-    driftTimer = setInterval(() => { if (!document.hidden) syncPlayer(); },
+    driftTimer = setInterval(() => { if (syncNeeded()) { void refreshRoom(); syncPlayer(true); } else syncPlayer(); },
       LISTENING.driftCheckMs);
     clockTimer = setInterval(render, LISTENING.clockMs);
     render();
@@ -262,7 +259,6 @@ export async function mountJamMini() {
     const next = el("[data-jam-next]");
     next.disabled = !verified || !queue.length;
     next.setAttribute("aria-label", M.nextLabel);
-    el("[data-jam-sync]").hidden = !syncNeeded();
   }
 
   async function heartbeat() {
@@ -458,6 +454,14 @@ export async function mountJamMini() {
             return;
           }
           if (event.data === states.PAUSED) {
+            if (room.is_playing && document.hidden) {
+              // Tab switch paused only this device: keep playing,
+              // never pause the room for it.
+              markApplying();
+              if (!atRoomPosition) player.seekTo(expectedPosition(), true);
+              player.playVideo();
+              return;
+            }
             if (!room.is_playing) {
               if (atRoomPosition) { playerSettled = true; applyingRemoteUntil = 0; }
               return;
@@ -595,7 +599,14 @@ export async function mountJamMini() {
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden || !room) return;
+    if (document.hidden) {
+      if (room?.is_playing && room.track_url && playerReady) {
+        try { if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; } catch { /* unavailable */ }
+        player.playVideo();
+      }
+      return;
+    }
+    if (!room) return;
     // Back in the app: if the browser paused us while away, resume
     // (muted-first on touch) instead of sitting paused.
     if (room.is_playing && !localPlayback().playing) syncPlayer();

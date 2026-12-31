@@ -2,10 +2,10 @@
 // remove, play, pause, seek and skip. Host keeps end-room. YouTube plays in
 // an official embed (ads, if any, are YouTube's — none added by us).
 import { TABLES, LISTENING, EXTERNAL_URLS, SITE_ORIGIN, STORAGE_KEYS, RPCS, SITE_SETTING_KEYS } from "./config.js";
-import { ensureUsername } from "./username-gate.js?v=20261231-fix987";
-import { identityLabel } from "./profile-utils.js?v=20261231-fix987";
-import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261231-fix987";
-import { fetchAllRows } from "./helpers.js?v=20261231-fix987";
+import { ensureUsername } from "./username-gate.js?v=20261231-fix988";
+import { identityLabel } from "./profile-utils.js?v=20261231-fix988";
+import { mountMultiSpeaker } from "./jam-multi-speaker.js?v=20261231-fix988";
+import { fetchAllRows } from "./helpers.js?v=20261231-fix988";
 
 const root = document.getElementById("listenRoot");
 if (root) void init();
@@ -583,7 +583,7 @@ async function init() {
     mutedResume = false;
     clearTimeout(unmuteCheckTimer);
     updatePlaybackControls();
-    updateSyncVisibility();
+    maybeAutoSync();
   }
   function tryUnmute() {
     if (!playerReady || !room?.is_playing || unmuteBlocked) return;
@@ -637,7 +637,7 @@ async function init() {
     gestureSeen = true;
     // Room controls handle their own tap in their click handler;
     // resuming here too would make Play-then-Pause in one tap.
-    if (event.target?.closest?.("[data-toggle],[data-sync],[data-next],[data-vote-skip]"))
+    if (event.target?.closest?.("[data-toggle],[data-next],[data-vote-skip]"))
       return;
     resumeAudibleInGesture();
   };
@@ -1235,7 +1235,7 @@ async function init() {
       destroyYouTubePlayer();
       now.innerHTML = `<div class="listen-player"><div class="listen-player-empty">${esc(LISTENING.emptyText)}</div></div>`;
       controls.innerHTML = "";
-      updateSyncVisibility();
+      maybeAutoSync();
       return;
     }
     const nowMeta = `<div class="listen-now">${trackMetaHtml(room)}</div>`;
@@ -1265,7 +1265,7 @@ async function init() {
       room.sleep_timer_minutes].join("|");
     if (controlsSignature === nextControlsSignature && controls.children.length) {
       updatePlaybackControls();
-      updateSyncVisibility();
+      maybeAutoSync();
       return;
     }
     // Seed the rebuilt playbar at the current position, never 0.
@@ -1283,7 +1283,6 @@ async function init() {
       <button type="button" class="listen-btn listen-btn-primary" data-toggle>${toggleLabel()}</button>
       <button type="button" class="listen-btn" data-next ${queue.length ? "" : "disabled"}>Next</button>
       ${replayEnabled ? `<button type="button" class="listen-btn" data-replay>${esc(LISTENING.replay.label)}</button>` : ""}
-      <button type="button" class="listen-btn listen-sync" data-sync hidden>${esc(LISTENING.syncLabel)}</button>
       <button type="button" class="listen-btn" data-vote-skip aria-pressed="${skipVotes.some((v) => v.user_id === user.id)}">Vote skip ${skipVotes.length}/${votesNeeded()}</button>
       ${sleepTimerEnabled ? `<span class="listen-sleep"><span>${esc(SLEEP.label)}</span>${(SLEEP.optionsMinutes ?? []).map((m) => `<button type="button" class="listen-plain" data-sleep="${m}" aria-pressed="${sleepEndsAt() > Date.now() && room.sleep_timer_minutes === m}">${esc(String(SLEEP.optionLabel ?? "").replace("{minutes}", String(m)))}</button>`).join("")}<button type="button" class="listen-plain" data-sleep="0" aria-pressed="${!sleepEndsAt()}">${esc(sleepEndsAt() ? SLEEP.cancelLabel : SLEEP.offLabel)}</button><span data-sleep-countdown>${esc(sleepCountdownText())}</span></span>` : ""}
       <span class="listen-time" data-clock>${fmt(expectedPosition())}</span>
@@ -1293,7 +1292,6 @@ async function init() {
     controls.querySelector("[data-toggle]")?.addEventListener("click", () => void togglePlay());
     controls.querySelector("[data-next]")?.addEventListener("click", () => void playNext());
     controls.querySelector("[data-replay]")?.addEventListener("click", (e) => void replayForEveryone(e.currentTarget));
-    controls.querySelector("[data-sync]")?.addEventListener("click", (e) => void resyncRoom(e.currentTarget));
     controls.querySelector("[data-vote-skip]")?.addEventListener("click", () => void voteSkip());
     controls.querySelectorAll("[data-sleep]").forEach((btn) =>
       btn.addEventListener("click", () => void setSleepTimer(Number(btn.dataset.sleep) || null)));
@@ -1301,11 +1299,11 @@ async function init() {
       const duration = knownDuration();
       if (duration) void setState({ position_seconds: (Number(e.target.value) / 100) * duration });
     });
-    updateSyncVisibility();
+    maybeAutoSync();
     clearInterval(clockTimer);
     clockTimer = setInterval(() => {
       updatePlaybackControls();
-      updateSyncVisibility();
+      maybeAutoSync();
       updateLyricsHighlight();
       updateSleepTimer();
       const clock = root.querySelector("[data-clock]");
@@ -1321,11 +1319,12 @@ async function init() {
     }, LISTENING.clockMs);
   }
 
-  // Sync button only shows when actually out of sync: drift beyond
-  // the threshold, play/pause mismatch, or wrong/unready player.
-  function updateSyncVisibility() {
-    const btn = root.querySelector("[data-sync]");
-    if (!room?.track_url) { syncNeeded = false; if (btn) btn.hidden = true; return; }
+  // No Sync button: sync automatically whenever needed (drift beyond
+  // threshold, play/pause mismatch, wrong/unready player, muted resume).
+  // Cooldown + in-flight guard so a not-ready player cannot loop fetches.
+  let autoSyncAt = 0, autoSyncBusy = false;
+  function maybeAutoSync() {
+    if (!room?.track_url) { syncNeeded = false; return; }
     if (!playerReady || !window.YT?.PlayerState ||
         player?.getVideoData?.().video_id !== room.video_id) {
       syncNeeded = true;
@@ -1341,17 +1340,20 @@ async function init() {
       syncNeeded = !stateMatches || drift > LISTENING.driftThresholdSeconds ||
         (mutedResume && room.is_playing);
     }
-    if (btn && !btn.disabled) btn.hidden = !syncNeeded;
+    if (!syncNeeded || autoSyncBusy ||
+        Date.now() - autoSyncAt < LISTENING.driftCheckMs) return;
+    autoSyncAt = Date.now();
+    void resyncRoom();
   }
 
-  // Manual/auto resync: re-fetch the room row (in case a realtime
-  // update was missed), then force the local player to the room's
-  // exact position and play/pause state. Never writes room state,
-  // so syncing cannot disturb anyone else.
-  async function resyncRoom(button) {
-    if (!room?.track_url) return;
+  // Auto resync: re-fetch the room row (in case a realtime update was
+  // missed), then force the local player to the room's exact position
+  // and play/pause state. Never writes room state, so syncing cannot
+  // disturb anyone else. Silent: no button, no status spam.
+  async function resyncRoom() {
+    if (!room?.track_url || autoSyncBusy) return;
+    autoSyncBusy = true;
     const code = room.code;
-    if (button) { button.disabled = true; button.textContent = LISTENING.syncingLabel; }
     try {
       const { data, error } = await withTimeout(supabase.from(TABLES.listeningRooms)
         .select("*").eq("code", code).maybeSingle());
@@ -1360,16 +1362,12 @@ async function init() {
       room = data;
       saveRoomSnapshot();
       renderRoomState();
-      syncPlayer(Boolean(button));
-      if (button) setStatus(LISTENING.syncedLabel);
+      syncPlayer(true);
     } catch {
       // Fall back to the last known room state locally.
-      syncPlayer(Boolean(button));
-      if (button) setStatus(LISTENING.syncFailedLabel);
+      syncPlayer(true);
     } finally {
-      const btn = root.querySelector("[data-sync]");
-      if (btn) { btn.disabled = false; btn.textContent = LISTENING.syncLabel; }
-      updateSyncVisibility();
+      autoSyncBusy = false;
     }
   }
 
@@ -2143,6 +2141,14 @@ async function init() {
               if (atRoomPosition) { playerSettled = true; applyingRemoteUntil = 0; }
               return;
             }
+            if (event.data === states.PAUSED && room.is_playing && document.hidden) {
+              // Tab switch: browser paused only this device. Not user
+              // intent - never pause the room; keep playing here.
+              markApplyingRemote();
+              if (!atRoomPosition) player.seekTo(expectedPosition(), true);
+              player.playVideo();
+              return;
+            }
             if (event.data === states.PAUSED && room.is_playing &&
                 !audibleConfirmed) {
               // Browser blocked autoplay/unmute on this page. That
@@ -2296,7 +2302,7 @@ async function init() {
 
   function startDriftCorrection() {
     clearInterval(driftTimer);
-    driftTimer = setInterval(() => { if (!document.hidden) syncPlayer(); }, LISTENING.driftCheckMs);
+    driftTimer = setInterval(() => { syncPlayer(); maybeAutoSync(); }, LISTENING.driftCheckMs);
   }
 
   async function endRoom() {
@@ -2345,7 +2351,20 @@ async function init() {
     else void refreshLobby();
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) return;
+    if (document.hidden) {
+      // Keep playing on tab switch (only this device was pausing):
+      // re-assert play + Media Session so the browser keeps audio.
+      if (room?.is_playing && room.track_url && playerReady) {
+        try {
+          if ("mediaSession" in navigator) {
+            navigator.mediaSession.metadata = new MediaMetadata({ title: trackTitle(room) || "Jam", artist: "TheDayBoard Jam" });
+            navigator.mediaSession.playbackState = "playing";
+          }
+        } catch { /* media session unavailable */ }
+        player.playVideo();
+      }
+      return;
+    }
     if (room) {
       void heartbeatMember(); void refreshMembers();
       // Back in the app: resume if the browser paused us while away.

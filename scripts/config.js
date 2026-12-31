@@ -585,10 +585,6 @@ export const LISTENING = {
   createTimeoutMs: 8 * 1000,
   createPollMs: 800,
   lobbyRefreshMs: 5000, // lobby polls for a room created on another device
-  syncLabel: "Sync",
-  syncingLabel: "Syncing…",
-  syncedLabel: "Synced with the room.",
-  syncFailedLabel: "Could not sync. Try again.",
   // Toggle/status reflect this device's actual player, not just the
   // room: autoplay can be blocked locally while the room is playing,
   // and a "Pause" button over a paused video reads as broken.
