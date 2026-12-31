@@ -54,7 +54,7 @@ export function TopBar() {
   return (
     <header
       ref={headerRef}
-      className="sticky top-[calc(var(--safe-top)+var(--topbar-offset))] z-40 mx-auto mt-[calc(var(--safe-top)+var(--topbar-margin))] w-[min(calc(100%-32px),var(--container))] max-[900px]:w-[calc(100%-(2*var(--mobile-gutter)))] max-[900px]:max-w-none max-[700px]:top-[calc(var(--safe-top)+var(--topbar-offset-mobile))] max-[700px]:mt-[calc(var(--safe-top)+var(--topbar-offset-mobile))]"
+      className="sticky top-[calc(var(--safe-top)+var(--topbar-offset))] z-40 mx-auto mt-[calc(var(--safe-top)+var(--topbar-margin))] w-fit max-w-[min(calc(100%-32px),var(--container))] max-[900px]:w-[calc(100%-(2*var(--mobile-gutter)))] max-[900px]:max-w-none max-[900px]:max-w-none max-[700px]:top-[calc(var(--safe-top)+var(--topbar-offset-mobile))] max-[700px]:mt-[calc(var(--safe-top)+var(--topbar-offset-mobile))]"
     >
       <nav
         aria-label="Navigation"
@@ -72,7 +72,7 @@ export function TopBar() {
         </Link>
 
         {/* Desktop logo; mobile swaps it for the campus-menu pill. */}
-        <span className="shrink-0 max-[900px]:hidden">
+        <span className="grid size-[var(--logo-box)] shrink-0 place-items-center rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] shadow-depth-control max-[900px]:hidden">
           <Brand showName={false} />
         </span>
         <button

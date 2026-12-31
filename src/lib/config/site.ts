@@ -283,7 +283,7 @@ export const SECTIONS: readonly Section[] = [
     searchKind: "Account",
     publicSection: true,
     dockOrder: 6,
-    homeCard: { title: "Profile", description: "Your name, @username, photo, batch and branch." },
+    homeCard: { title: "Profile", description: "Your name, @username, photo and wallpaper." },
     trackTraffic: true,
   },
 ];

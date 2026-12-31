@@ -55,14 +55,12 @@ export function ThemeToggle({ className }: { className?: string }) {
         className,
       )}
     >
-      <span
-        aria-hidden
-        className={cn(
-          "size-[13px] shrink-0 rounded-full",
-          mounted && !isDusk ? "bg-cobalt-text" : "border-2 border-cobalt-text bg-transparent",
-        )}
-      />
-      <span className="max-[560px]:hidden">{mounted ? (isDusk ? "Dark" : "Light") : "Dark"}</span>
+      {mounted && !isDusk ? (
+        <Sun aria-hidden className="size-[15px] shrink-0" strokeWidth={2} />
+      ) : (
+        <Moon aria-hidden className="size-[15px] shrink-0 fill-cobalt-cta text-cobalt-cta" strokeWidth={2} />
+      )}
+      <span className="nav-case max-[560px]:hidden">{mounted ? (isDusk ? "Dark" : "Light") : "Dark"}</span>
     </button>
   );
 }
