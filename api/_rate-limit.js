@@ -5,7 +5,6 @@
 // Limits are central in scripts/config.js (RATE_LIMITS).
 import { RATE_LIMITS } from "../scripts/config.js";
 
-const buckets = new Map();
 
 export function clientIp(request) {
   const forwarded = String(request.headers?.["x-forwarded-for"] || "")
@@ -36,7 +35,6 @@ const allowRequest = createRateLimiter();
 // Share one store across routes via the module-level map above is not
 // needed: createRateLimiter's store is per-limiter, and this module is
 // loaded once per instance, so buckets persist across requests.
-void buckets;
 
 // Returns true when the request may proceed. When blocked, sends the
 // 429 JSON response itself (with Retry-After) and returns false.
