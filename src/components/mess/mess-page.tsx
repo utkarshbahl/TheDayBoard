@@ -162,7 +162,7 @@ export function MessPage() {
             <Button
               type="button"
               variant="ghost"
-              className="h-auto min-h-11 px-0 py-2 text-[0.8125rem] font-extrabold text-cobalt-cta shadow-none hover:bg-transparent"
+              className="h-auto min-h-11 px-0 py-2 share-text-btn shadow-none hover:bg-transparent"
               onClick={() =>
                 void share.share(
                   `Mess menu — ${todayName}`,
@@ -217,7 +217,7 @@ export function MessPage() {
         <Button
           type="button"
           variant="secondary"
-          className="w-full"
+          className="menu-toggle"
           aria-expanded={weeklyOpen}
           aria-controls="weeklyMenu"
           onClick={() => setWeeklyOpen((open) => !open)}

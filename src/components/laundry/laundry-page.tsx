@@ -210,7 +210,7 @@ export function LaundryPage() {
         <div className="flex justify-center">
           <button
             type="button"
-            className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-0 py-2 text-[0.8125rem] font-extrabold text-cobalt-cta outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
+            className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-0 py-2 share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
             onClick={() =>
               void share.share(
                 "Laundry status",

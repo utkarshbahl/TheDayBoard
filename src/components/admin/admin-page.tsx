@@ -221,7 +221,7 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
         </div>
       </header>
 
-      <nav ref={navRef} aria-label="Admin sections" className="relative z-40 mb-5 flex flex-wrap gap-2">
+      <nav ref={navRef} aria-label="Admin sections" className="glass relative z-40 mb-5 flex flex-wrap gap-2 rounded-[var(--radius)] p-3">
         {ADMIN_SECTION_GROUPS.map((group, groupIndex) => {
           const groupActive = group.sections.some((item) => item.id === section);
           const open = openGroup === group.label;
@@ -229,8 +229,8 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
             <div key={group.label} className="relative">
               <Button
                 type="button"
-                size="sm"
-                variant={groupActive ? "primary" : "secondary"}
+                variant="secondary"
+                className={groupActive ? "h-11 border-cobalt-badge text-cobalt-cta" : "h-11"}
                 aria-expanded={open}
                 aria-haspopup="true"
                 onClick={() => setOpenGroup(open ? null : group.label)}

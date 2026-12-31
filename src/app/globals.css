@@ -521,6 +521,28 @@ html[data-depth="off"] {
     -webkit-backdrop-filter: var(--nav-glass-blur);
   }
 
+  .share-text-btn {
+    min-height: 44px;
+    padding: 8px 0;
+    font-size: 0.7625rem;
+    font-weight: 800;
+    color: var(--cobalt-cta);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    cursor: pointer;
+  }
+  .menu-toggle {
+    display: flex;
+    width: auto;
+    margin-inline: auto;
+    padding: 12px 22px;
+    font-size: 0.7375rem;
+    font-weight: 700;
+  }
+  @media (max-width: 700px) {
+    .menu-toggle { width: 100%; }
+  }
   .pill-active {
     background: var(--pill-active-bg) !important;
     color: var(--pill-active-ink) !important;
