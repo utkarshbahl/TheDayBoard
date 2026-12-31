@@ -19,20 +19,10 @@ if (dashboard) {
   const busDetail = byId("dashboardBusDetail");
   const dashboardStatus = byId("dashboardStatus");
 
-  // Loading/offline states: saved data instantly + Updated label,
+  // Loading/offline states: saved data instantly,
   // background refresh (8s timeout), failure keeps old data + Retry.
   const cacheAt = (key) => { try { return Number(localStorage.getItem(key)) || null; } catch { return null; } };
   const stamp = (key) => { try { localStorage.setItem(key, String(Date.now())); } catch {} };
-  function updatedLabel(at) {
-    if (!at) return "";
-    const d = new Date(at);
-    const time = d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const day = new Date(d); day.setHours(0, 0, 0, 0);
-    const date = day.getTime() === today.getTime() ? ""
-      : `${d.toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · `;
-    return `Updated ${date}${time}`;
-  }
   function setState(id, text, retry) {
     const el = byId(id); if (!el) return;
     el.replaceChildren();
@@ -46,7 +36,7 @@ if (dashboard) {
     }
     el.hidden = false;
   }
-  const savedState = (at, extra = "") => [navigator.onLine ? "" : "Offline · saved data", extra, updatedLabel(at)].filter(Boolean).join(" · ");
+  const savedState = (at, extra = "") => [navigator.onLine ? "" : "Offline · saved data", extra].filter(Boolean).join(" · ");
   function withTimeout(promise, ms = TIMEOUTS.homeRequestMs) {
     return Promise.race([promise, new Promise((_, reject) =>
       window.setTimeout(() => reject(new Error("Request timed out")), ms))]);

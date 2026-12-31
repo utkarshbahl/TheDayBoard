@@ -1,7 +1,6 @@
 import { EXTERNAL_URLS, TIMEOUTS, firebaseConfig, TABLES, SITE_SETTING_KEYS, RPCS, LAUNDRY_SHARE } from "./config.js";
 const readyNumber = document.getElementById("readyNumber");
 const rangeText = document.getElementById("rangeText");
-const updatedTime = document.getElementById("updatedTime");
 const dashboardToken = document.getElementById("dashboardToken");
 const tokenCard = document.getElementById("tokenCard");
 let latestUpdatedAt;
@@ -9,28 +8,13 @@ let latestReadyToken = null;
 let shareEnabled = true;
 const shareButton = document.getElementById("laundryShareStatus");
 
-function formatUpdatedTime(timestamp) {
-  const minutes = Math.floor((Date.now() - timestamp.getTime()) / 60000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} min ago`;
-
-  return timestamp.toLocaleString("en-IN", {
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
 
 // Pure text builder (unit-tested by extraction): ready token, the
-// last-updated label when known, then the live-status link. Only
+// then the live-status link. Only
 // called with a real numeric token, never a loading placeholder.
-function buildLaundryShareText(token, updatedLabel, url) {
+function buildLaundryShareText(token, url) {
   const lines = [LAUNDRY_SHARE.heading.replace(
     "{token}", String(token).padStart(LAUNDRY_SHARE.tokenPad, "0"))];
-  if (updatedLabel) {
-    lines.push("", LAUNDRY_SHARE.updatedLine.replace("{time}", updatedLabel));
-  }
   lines.push("", LAUNDRY_SHARE.footer.replace("{url}", url));
   return lines.join("\n");
 }
@@ -59,8 +43,7 @@ async function loadShareSetting() {
 shareButton?.addEventListener("click", async () => {
   if (!shareEnabled || latestReadyToken === null) return;
   const url = `${window.location.origin}${LAUNDRY_SHARE.path}`;
-  const updatedLabel = latestUpdatedAt ? formatUpdatedTime(latestUpdatedAt) : "";
-  const text = buildLaundryShareText(latestReadyToken, updatedLabel, url);
+  const text = buildLaundryShareText(latestReadyToken, url);
   const showFeedback = (label) => {
     shareButton.textContent = label;
     setTimeout(syncShareButton, LAUNDRY_SHARE.feedbackMs);
@@ -94,7 +77,6 @@ function markUnavailable() {
   console.warn("Laundry status is unavailable or invalid.");
   if (readyNumber) readyNumber.textContent = "\u2014";
   if (rangeText) rangeText.textContent = "temporarily unavailable";
-  if (updatedTime) updatedTime.textContent = "unavailable";
   tokenCard?.setAttribute("aria-busy", "false");
 }
 
@@ -134,7 +116,6 @@ async function initLaundryLive() {
     syncShareButton();
     if (readyNumber) readyNumber.textContent = token;
     if (rangeText) rangeText.textContent = `${token} or lower`;
-    if (updatedTime) updatedTime.textContent = formatUpdatedTime(latestUpdatedAt);
     if (dashboardToken) dashboardToken.textContent = token;
     tokenCard?.setAttribute("aria-busy", "false");
   },
@@ -144,15 +125,9 @@ async function initLaundryLive() {
     console.warn("Laundry status could not be loaded.", error.message);
     if (readyNumber) readyNumber.textContent = "\u2014";
     if (rangeText) rangeText.textContent = "temporarily unavailable";
-    if (updatedTime) updatedTime.textContent = "unavailable";
-    tokenCard?.setAttribute("aria-busy", "false");
+      tokenCard?.setAttribute("aria-busy", "false");
   },
   );
 }
 void initLaundryLive();
 
-setInterval(() => {
-  if (latestUpdatedAt) {
-    updatedTime.textContent = formatUpdatedTime(latestUpdatedAt);
-  }
-}, TIMEOUTS.laundryUpdatedTickMs);
