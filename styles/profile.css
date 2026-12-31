@@ -73,7 +73,7 @@
   display: grid;
   grid-template-columns: minmax(var(--size-290), var(--size-370)) minmax(0, 1fr);
   gap:var(--space-6);
-  align-items: stretch;
+  align-items: start;
 }
 
 .profile-preview-col {
@@ -274,8 +274,7 @@
 .profile-form-card {
   padding:calc(var(--size-28) * var(--spacing-scale));
   display: grid;
-  grid-template-rows: auto auto 1fr;
-  gap:calc(var(--size-28) * var(--spacing-scale));
+  gap:var(--space-6);
 }
 
 .profile-section {
@@ -532,7 +531,6 @@
 }
 
 .profile-submit-bar {
-  align-self: end;
   display: flex;
   align-items: center;
   gap:var(--space-4);

@@ -245,7 +245,7 @@ check("border clearance compact v852", read("styles/tokens.css").includes("--cor
 
 check("home menu/buses section gone", !read("index.html").includes("dashboard-below") && !read("scripts/home-dashboard.js").includes("todayMenuList") && !read("scripts/home-dashboard.js").includes("nextBusesList") && !read("styles/home.css").includes("dashboard-below"));
 check("rail links not top nav-link", !read("scripts/site-navigation.js").includes('link.className = "nav-link";\n    link.href') && !read("styles/material.css").includes("html body .dayboard-quick-nav a{width:auto"));
-check("no focus border, back home centre", read("styles/material.css").includes("No light-blue focus border") && read("styles/material.css").includes(".profile-back-link{display:flex;width:100%;justify-content:center"));
+check("no focus border, back home small right, uniform card padding", read("styles/material.css").includes("No light-blue focus border") && read("styles/material.css").includes(".profile-back-link{display:inline-flex;width:fit-content") && read("styles/tokens.css").includes("--compact-pad-y:var(--space-5)"));
 check("solo button entire line + qr preload", read("styles/material.css").includes("Solo button takes the entire line") && read("scripts/listen.js").includes("loadQrLib"));
 check("jam leave qr delegated, no youtube suffix", read("scripts/listen.js").includes("jamActionsBound") && !read("scripts/listen.js").includes("`${base} · ${providerLabel}`") && read("styles/listen.css").includes(".listen-qr[hidden]{display:none}"));
 check("jam qr recent sleep present", read("scripts/listen.js").includes("data-qr") && read("scripts/listen.js").includes("data-rejoin") && read("scripts/config.js").includes("sleepTimer"));
