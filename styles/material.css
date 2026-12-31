@@ -2719,7 +2719,11 @@ html body main .course-table td:last-child{
 
 /* Very thin border on everything, central hairline token (v970) */
 .panel,.card,button,input,select,textarea,.nav,.dayboard-quick-nav,.dashboard-card,.service-card,.club-card,.lf-item-card,.game-card,.route-group,.course-panel,.notice-card,.admin-modal-card,.cmdk-dialog,.profile-form-card,.profile-id-card{border:var(--border-width) solid var(--hairline)}
-html body :focus-visible:not(.cmdk-input){outline:var(--focus-ring-width) solid var(--focus-ring-color)!important;outline-offset:var(--focus-ring-offset)}
+/* No light-blue focus border (v991) */
+html body :focus-visible{outline:none!important}
+/* Back to home centred on its own line (v991) */
+html body .profile-header-actions{width:100%}
+html body .profile-back-link{display:flex;width:100%;justify-content:center;text-align:center}
 .bus-leave-by{margin-top:var(--space-3)}
 .bus-leave-by-options{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3)}
 .bus-leave-by-option{min-height:var(--size-44);padding:var(--space-2) var(--space-4);border:var(--hairline) solid var(--line);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--muted);font:var(--weight-bold) var(--text-12) var(--font-sans);cursor:pointer}

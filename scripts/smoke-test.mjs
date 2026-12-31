@@ -189,8 +189,8 @@ check("monitoring migration exists",
   check("readable blue-deep CTA/bubble", tok.includes("--blue-deep:color-mix")
     && tok.includes("--cta-bg:var(--brand-blue)") && !tok.includes("--cta-bg:linear-gradient")
     && tok.includes("--bubble-mine-bg:var(--blue-deep)"));
-  check("tab focus outline kept", mat.includes(":focus-visible:not(.cmdk-input)")
-    && mat.includes("var(--focus-ring-color)!important"));
+  check("no light-blue focus border", mat.includes("No light-blue focus border")
+    && mat.includes(":focus-visible{outline:none!important}"));
   check("errors in words", mat.includes(".field-error")
     && read("scripts/animations.js").includes("validationMessage"));
   check("no reserved async space", !tok.includes("--reserve-list:")
@@ -246,6 +246,7 @@ check("border clearance compact v852", read("styles/tokens.css").includes("--cor
 
 check("home menu/buses section gone", !read("index.html").includes("dashboard-below") && !read("scripts/home-dashboard.js").includes("todayMenuList") && !read("scripts/home-dashboard.js").includes("nextBusesList") && !read("styles/home.css").includes("dashboard-below"));
 check("rail links not top nav-link", !read("scripts/site-navigation.js").includes('link.className = "nav-link";\n    link.href') && !read("styles/material.css").includes("html body .dayboard-quick-nav a{width:auto"));
+check("no focus border, back home centre", read("styles/material.css").includes("No light-blue focus border") && read("styles/material.css").includes(".profile-back-link{display:flex;width:100%;justify-content:center"));
 check("solo button entire line + qr preload", read("styles/material.css").includes("Solo button takes the entire line") && read("scripts/listen.js").includes("loadQrLib"));
 check("jam leave qr delegated, no youtube suffix", read("scripts/listen.js").includes("jamActionsBound") && !read("scripts/listen.js").includes("`${base} · ${providerLabel}`") && read("styles/listen.css").includes(".listen-qr[hidden]{display:none}"));
 check("jam qr recent sleep present", read("scripts/listen.js").includes("data-qr") && read("scripts/listen.js").includes("data-rejoin") && read("scripts/config.js").includes("sleepTimer"));
