@@ -24,7 +24,7 @@ export function QuickNav() {
       className={cn(
         "glass-nav app-dock fixed z-40",
         // Desktop rail
-        "top-1/2 left-[var(--rail-offset)] grid w-[var(--rail-width)] -translate-y-1/2 gap-[5px] p-2",
+        "top-1/2 left-[var(--rail-offset)] grid w-[var(--rail-width)] -translate-y-1/2 gap-[var(--rail-gap)] p-[var(--rail-pad)]",
         // Mobile dock
         "max-[900px]:top-auto max-[900px]:bottom-[calc(var(--dock-offset)+env(safe-area-inset-bottom))] max-[900px]:left-1/2 max-[900px]:flex max-[900px]:h-[var(--dock-height)] max-[900px]:w-[min(var(--dock-width),calc(100vw-(2*var(--mobile-gutter))))] max-[900px]:-translate-x-1/2 max-[900px]:translate-y-0 max-[900px]:items-stretch max-[900px]:gap-[3px] max-[900px]:p-1.5",
       )}
@@ -40,14 +40,14 @@ export function QuickNav() {
                 aria-label={item.label}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative mx-auto grid size-11 place-items-center rounded-full text-[0.8125rem] font-extrabold no-underline transition-colors duration-150",
+                  "relative mx-auto grid size-[var(--rail-item)] place-items-center rounded-full text-[0.8125rem] font-extrabold no-underline transition-colors duration-150",
                   "max-[900px]:mx-0 max-[900px]:h-auto max-[900px]:w-auto max-[900px]:min-w-0 max-[900px]:flex-1 max-[900px]:flex-col max-[900px]:gap-0.5 max-[900px]:px-0.5 max-[900px]:py-1",
                   active
                     ? "text-cobalt-cta"
                     : "text-cobalt-muted hover:bg-[var(--glass-fill)] hover:text-cobalt-text",
                 )}
               >
-                <Icon aria-hidden className="size-5" strokeWidth={1.7} />
+                <Icon aria-hidden className="size-[var(--rail-icon)]" strokeWidth={1.7} />
                 <span className="dock-label hidden max-w-full truncate text-[0.53125rem] leading-none tracking-normal uppercase max-[900px]:block">
                   {item.label}
                 </span>

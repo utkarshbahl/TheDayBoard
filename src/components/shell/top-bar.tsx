@@ -72,7 +72,7 @@ export function TopBar() {
         </Link>
 
         {/* Desktop logo; mobile swaps it for the campus-menu pill. */}
-        <span className="grid size-[var(--logo-box)] shrink-0 place-items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] shadow-depth-control backdrop-blur-[16px] backdrop-saturate-125 max-[900px]:hidden">
+        <span className="shrink-0 max-[900px]:hidden">
           <Brand showName={false} />
         </span>
         <button
