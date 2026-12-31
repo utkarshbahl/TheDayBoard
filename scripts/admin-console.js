@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix984";
-import { sendPushEvent } from "./push-notifications.js?v=20261231-fix984";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix984";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix985";
+import { sendPushEvent } from "./push-notifications.js?v=20261231-fix985";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix985";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261231-fix984";
+} from "./site-sections.js?v=20261231-fix985";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261231-fix984";
-import "./brand.js?v=20261231-fix984";
-import "./ui-polish.js?v=20261231-fix984";
-import "./traffic.js?v=20261231-fix984";
+} from "./profile-utils.js?v=20261231-fix985";
+import "./brand.js?v=20261231-fix985";
+import "./ui-polish.js?v=20261231-fix985";
+import "./traffic.js?v=20261231-fix985";
 import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261231-fix984";
-import { fetchAllRows } from "./helpers.js?v=20261231-fix984";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261231-fix984";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261231-fix985";
+import { fetchAllRows } from "./helpers.js?v=20261231-fix985";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261231-fix985";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -277,20 +277,18 @@ const ADMIN_SECTION_LOADERS = {
   curriculum: () => loadCurriculumAdmin(),
   dates: () => loadAcademicDatesAdmin(),
   visibility: () => { void loadVisibility(byId("sectionVisibilityPanel")); },
-  notices: () => loadPageNotices(),
   features: () => FEATURE_PANELS.forEach((config) => void loadFeaturePanel(config.id)),
   customisation: () => loadCustomisationAdmin(),
   order: () => loadOrder(),
   identity: () => { void loadSettings(); void loadSigninAdmin(); },
   "profile-rules": () => loadSettings(),
-  announcement: () => loadSettings(),
   push: () => loadSettings(),
   health: () => { void loadSettings(); void loadRetentionAdmin(); void loadClientErrors(true); },
 };
 // Shared status/action rows follow the admin into whichever split
 // section they are using, so feedback is never hidden in another panel.
 const ADMIN_SHARED_ROWS = [
-  { elementId: "settingsAdminActions", sections: ["identity", "profile-rules", "announcement", "push"] },
+  { elementId: "settingsAdminActions", sections: ["identity", "profile-rules", "push"] },
 ];
 
 function setSection(section) {
@@ -312,8 +310,6 @@ function setSection(section) {
     const row = byId(elementId);
     if (row && sections.includes(section)) byId(target.panelId)?.append(row);
   });
-  const clearAnnouncement = byId("clearAnnouncementBtn");
-  if (clearAnnouncement) clearAnnouncement.hidden = section !== "announcement";
 
   if (section === "traffic" || section === "traffic-stats") {
     if (overviewRefreshTimer === null) {
@@ -383,9 +379,6 @@ function splitMixedAdminPanels() {
   }
   const visibility = byId("sectionVisibilityPanel");
   if (visibility) {
-    const notices = makeSplitPanel(visibility, "noticesAdminPanel", "WEBSITE", "Page notices", "Short banner on individual pages. Leave blank to hide.");
-    const noticesForm = byId("pageNoticesForm");
-    if (noticesForm) notices.append(noticesForm);
     const features = makeSplitPanel(visibility, "featuresAdminPanel", "WEBSITE", "Feature toggles", "Turn whole features on or off for everyone.");
     visibility.querySelectorAll(".feature-admin").forEach((node) => features.append(node));
     retitlePanel(visibility, "WEBSITE", "Page access", "Public access and sign-in requirement per section, plus Light/Dark availability.");
@@ -398,7 +391,6 @@ function splitMixedAdminPanels() {
     const targets = [
       null,
       ["profileRulesAdminPanel", "WEBSITE", "Profile rules", "How students create and customise their profile."],
-      ["announcementAdminPanel", "WEBSITE", "Announcement", "Dismissible banner at the top of public pages."],
       ["pushAdminPanel", "WEBSITE", "Push notifications", "Web push switch, broadcast, and opted-in devices. Each person must opt in on their device."],
       ["healthAdminPanel", "WEBSITE", "System health", "Database, RPC and storage diagnostics, plus local cache clearing."],
     ];
@@ -422,7 +414,7 @@ function splitMixedAdminPanels() {
   }
 }
 
-// --- Feature toggles (rendered inside Pages & Notices) ----------------
+// --- Feature toggles ----------------
 // Home Page toggles stored in site_settings and
 // enforced by the client pages. Page public/hidden lives in the
 // visibility list in the same panel.
@@ -832,7 +824,7 @@ async function loadPulseSummary() {
     supabase.from(TABLES.laundryStatus).select("ready_token, updated_at").eq("id", 1).maybeSingle(),
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminListUsers).range(from, to)),
     supabase.from(TABLES.sectionVisibility).select("section_key, is_public"),
-    supabase.from(TABLES.siteSettings).select("key, value").in("key", [SITE_SETTING_KEYS.announcementText, SITE_SETTING_KEYS.announcementVisible, SITE_SETTING_KEYS.themeEnabled]),
+    supabase.from(TABLES.siteSettings).select("key, value").in("key", [SITE_SETTING_KEYS.themeEnabled]),
     supabase.rpc(RPCS.adminSiteCounts),
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminOnlineUsers).range(from, to)),
   ]);
@@ -884,8 +876,6 @@ async function loadPulseSummary() {
 
   if (settingsResult.status === "fulfilled" && !settingsResult.value.error) {
     const map = Object.fromEntries((settingsResult.value.data ?? []).map((r) => [r.key, r.value]));
-    const activeBanner = map.announcement_visible === "true" && map.announcement_text?.trim();
-    byId("pulseAnnouncement").textContent = activeBanner ? "Live" : "Off";
     byId("pulseThemeMeta").textContent = map.theme_enabled === "false" ? "Light mode locked" : "Light & Dusk enabled";
   }
 }
@@ -1803,7 +1793,7 @@ function createJamPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">JAM</p>
       <h2>Jam rooms</h2>
-      <p>Every active room and everyone in it, live. Close a room to end it for all listeners. Jam visibility is in Pages &amp; Notices.</p>
+      <p>Every active room and everyone in it, live. Close a room to end it for all listeners. Jam visibility is in Page Access.</p>
     </div>
     <label class="settings-toggle-card"><input id="jamMiniPlayerSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="jamMiniPlayerSetting">Handy bar</button><span><strong>Jam handy bar on other sections</strong><small>Right-side vertical controls while in a room; music keeps playing outside Jam.</small></span></label>
     <p class="listen-status" id="jamMiniPlayerStatus" role="status"></p>
@@ -2049,7 +2039,7 @@ function createLaundryPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">LIVE SERVICE COUNTER</p>
       <h2>Laundry control</h2>
-      <p>Inspect and update the live laundry ready token stored in Supabase, compare with the public Firestore board, and set an optional Laundry page notice.</p>
+      <p>Inspect and update the live laundry ready token stored in Supabase, and compare with the public Firestore board.</p>
     </div>
     <label class="settings-toggle-card"><input id="laundryShareSetting" class="toggle-input" type="checkbox" checked><button class="toggle-button" type="button" data-toggle-for="laundryShareSetting">${LAUNDRY_SHARE.adminToggleLabel}</button><span><strong>${LAUNDRY_SHARE.adminToggleTitle}</strong><small>${LAUNDRY_SHARE.adminToggleDetail}</small></span></label>
     <p class="listen-status" id="laundryShareStatus" role="status"></p>
@@ -2076,9 +2066,6 @@ function createLaundryPanel() {
         </div>
         <label>Ready token number
           <input id="adminLaundryInput" type="number" min="0" step="1" required>
-        </label>
-        <label>Optional Laundry page notice
-          <input id="adminLaundryNotice" type="text" maxlength="${LIMITS.fieldMax.notice}" placeholder="e.g. Counter closed 2–3 PM for lunch">
         </label>
         <div class="settings-admin-actions admin-stack-xs">
           <button type="submit" id="adminLaundrySave" class="admin-primary-btn">Update laundry board</button>
@@ -2149,10 +2136,7 @@ async function loadLaundryShareAdmin() {
 async function loadLaundryAdmin() {
   void loadLaundryShareAdmin();
   const message = byId("adminLaundryMessage");
-  const [{ data, error }, noticeResult] = await Promise.all([
-    supabase.from(TABLES.laundryStatus).select("ready_token, updated_at").eq("id", 1).maybeSingle(),
-    supabase.from(TABLES.siteSettings).select("value").eq("key", SITE_SETTING_KEYS.laundryNotice).maybeSingle(),
-  ]);
+  const { data, error } = await supabase.from(TABLES.laundryStatus).select("ready_token, updated_at").eq("id", 1).maybeSingle();
 
   if (error) {
     message.textContent = `Could not load laundry status: ${error.message}`;
@@ -2162,9 +2146,6 @@ async function loadLaundryAdmin() {
     byId("adminLaundryUpdated").textContent = `Updated ${new Date(data.updated_at).toLocaleString()}`;
   }
 
-  if (!noticeResult.error && noticeResult.data) {
-    byId("adminLaundryNotice").value = noticeResult.data.value || "";
-  }
 
   try {
     const res = await fetch(
@@ -2186,7 +2167,6 @@ async function saveLaundryAdmin(event) {
   const btn = byId("adminLaundrySave");
   const msg = byId("adminLaundryMessage");
   const nextToken = Number(byId("adminLaundryInput").value);
-  const notice = byId("adminLaundryNotice").value.trim();
 
   if (!Number.isInteger(nextToken) || nextToken < 0) {
     msg.textContent = "Enter a valid non-negative integer token.";
@@ -2195,10 +2175,7 @@ async function saveLaundryAdmin(event) {
 
   btn.disabled = true;
   msg.textContent = "Saving...";
-  const [tokenResult, noticeError] = await Promise.all([
-    supabase.from(TABLES.laundryStatus).update({ ready_token: nextToken }).eq("id", 1).select("id"),
-    saveSiteSettingsPairs([{ key: SITE_SETTING_KEYS.laundryNotice, value: notice }]),
-  ]);
+    const tokenResult = await supabase.from(TABLES.laundryStatus).update({ ready_token: nextToken }).eq("id", 1).select("id");
   btn.disabled = false;
   const tokenError = tokenResult.error || (!tokenResult.data?.length ? new Error("No laundry row was updated. Check admin access.") : null);
   if (!tokenError) void sendPushEvent(supabase, { action: "laundry" });
@@ -2207,14 +2184,10 @@ async function saveLaundryAdmin(event) {
     msg.textContent = `Could not update token: ${tokenError.message}. Run supabase-migration-admin-controls.sql if admin role lacks update permission.`;
     return;
   }
-  if (noticeError) {
-    msg.textContent = `Token updated, but notice failed: ${noticeError.message}`;
-    return;
-  }
 
   byId("adminLaundryToken").textContent = String(nextToken).padStart(3, "0");
   byId("adminLaundryUpdated").textContent = `Updated ${new Date().toLocaleTimeString()}`;
-  msg.textContent = "Laundry token and notice saved.";
+  msg.textContent = "Laundry token saved.";
   void loadPulseSummary();
 }
 
@@ -2625,10 +2598,10 @@ function createDatesAdminPanel() {
       <h2>Holidays &amp; dates</h2>
       <p>Manage the shared dates shown in Academics and the Dates planner. Add the next year's holiday list here; both pages update from this data.</p>
     </div>
-    <form id="academicDateForm" class="page-notices-card">
+    <form id="academicDateForm" class="admin-form-card">
       <input id="academicDateId" type="hidden">
       <div class="settings-group-heading"><h3 id="academicDateFormTitle">Add a date</h3><p>Use a single date or a date range for breaks, exams, and other events.</p></div>
-      <div class="page-notices-grid">
+      <div class="admin-form-grid">
         <label>Title<input id="academicDateTitle" maxlength="${LIMITS.fieldMax.title}" required placeholder="e.g. Republic Day"></label>
         <label>Type<select id="academicDateType"><option value="holiday">Holiday</option><option value="break">Break / vacation</option><option value="exam">Exam</option><option value="registration">Registration</option><option value="academic">Academic date</option><option value="other">Other</option></select></label>
         <label>Start date<input id="academicDateStart" type="date" required></label>
@@ -2783,8 +2756,8 @@ function createVisibilityPanel() {
   panel.innerHTML = `
     <div class="admin-panel-heading">
       <p class="section-kicker">ACCESS &amp; PAGE CONTROLS</p>
-      <h2>Pages, visibility &amp; notices</h2>
-      <p>Toggle public access for any campus section, require sign-in across the board, control Light/Dark mode availability, and post per-page notices.</p>
+      <h2>Pages &amp; visibility</h2>
+      <p>Toggle public access for any campus section, require sign-in across the board, and control Light/Dark mode availability.</p>
     </div>
     <div class="admin-data-actions">
       <button type="button" id="pauseAllSectionsBtn" class="admin-danger-btn">Pause all public sections</button>
@@ -2792,17 +2765,6 @@ function createVisibilityPanel() {
     </div>
     <div class="section-visibility-list"></div>
     <p class="section-visibility-message" role="status"></p>
-    <form id="pageNoticesForm" class="page-notices-card">
-      <div class="page-notices-grid">
-        <label>Bus timings notice<input id="busNoticeInput" maxlength="${LIMITS.fieldMax.notice}" placeholder="e.g. Sunday schedule active today"></label>
-        <label>Placements notice<input id="placementsNoticeInput" maxlength="${LIMITS.fieldMax.notice}" placeholder="e.g. Batch 2027 tracker updated"></label>
-        <label>Laundry notice<input id="laundryNoticeNoticeInput" maxlength="${LIMITS.fieldMax.notice}" placeholder="e.g. Token pickup until 8 PM"></label>
-      </div>
-      <div class="settings-admin-actions">
-        <button type="submit" class="admin-primary-btn">Save page notices</button>
-        <p id="pageNoticesMessage" class="settings-admin-message" role="status"></p>
-      </div>
-    </form>
   `;
   byId("analyticsPanel").append(panel);
 
@@ -2840,7 +2802,6 @@ function createVisibilityPanel() {
     void loadPulseSummary();
   });
 
-  byId("pageNoticesForm").addEventListener("submit", savePageNotices);
   return panel;
 }
 
@@ -2960,30 +2921,6 @@ async function updateVisibility(panel, button) {
   void loadPulseSummary();
 }
 
-async function loadPageNotices() {
-  const { data, error } = await supabase
-    .from(TABLES.siteSettings)
-    .select("key,value")
-    .in("key", [SITE_SETTING_KEYS.busNotice, SITE_SETTING_KEYS.placementsNotice, SITE_SETTING_KEYS.laundryNotice]);
-  if (error) return;
-  const map = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
-  byId("busNoticeInput").value = map.bus_notice || "";
-  byId("placementsNoticeInput").value = map.placements_notice || "";
-  byId("laundryNoticeNoticeInput").value = map.laundry_notice || "";
-}
-
-async function savePageNotices(event) {
-  event.preventDefault();
-  const msg = byId("pageNoticesMessage");
-  msg.textContent = "Saving...";
-  const error = await saveSiteSettingsPairs([
-    { key: SITE_SETTING_KEYS.busNotice, value: byId("busNoticeInput").value.trim() },
-    { key: SITE_SETTING_KEYS.placementsNotice, value: byId("placementsNoticeInput").value.trim() },
-    { key: SITE_SETTING_KEYS.laundryNotice, value: byId("laundryNoticeNoticeInput").value.trim() },
-  ]);
-  msg.textContent = error ? `Could not save notices: ${error.message}` : "Page notices saved.";
-}
-
 // --- Section Order ---
 
 function createOrderPanel() {
@@ -3070,7 +3007,7 @@ function createSettingsPanel() {
     <div class="admin-panel-heading">
       <p class="section-kicker">SITE CONFIGURATION</p>
       <h2>Settings &amp; system health</h2>
-      <p>Manage site identity, visitor announcements, profile policies, default theme, and database status.</p>
+      <p>Manage site identity, profile policies, default theme, and database status.</p>
     </div>
     <form id="siteSettingsForm">
       <section class="settings-group">
@@ -3106,24 +3043,6 @@ function createSettingsPanel() {
 
 
 
-      <section class="settings-group">
-        <div class="settings-fields">
-          <label for="announcementTextSetting" class="admin-span-all">Message<input id="announcementTextSetting" name="announcement_text" maxlength="${LIMITS.fieldMax.announcement}" placeholder="Optional message for every visitor"></label>
-          <label for="announcementLinkSetting">Link<input id="announcementLinkSetting" name="announcement_link" maxlength="${LIMITS.fieldMax.link}" placeholder="/laundry or https://..."></label>
-          <label for="announcementExpiresSetting">Expires<input id="announcementExpiresSetting" name="announcement_expires" type="datetime-local"><small id="announcementExpiryStatus" class="announcement-expiry-status">Leave blank to keep it live until you turn it off.</small></label>
-          <label class="settings-toggle-card">
-            <input id="announcementVisibleSetting" class="toggle-input" name="announcement_visible" type="checkbox">
-            <button class="toggle-button" type="button" data-toggle-for="announcementVisibleSetting">Show announcement</button>
-            <span><strong>Visible across the site</strong><small>Visitors see this banner at the top of every page.</small></span>
-          </label>
-          <label class="settings-toggle-card">
-            <input id="announcementImportantSetting" class="toggle-input" name="announcement_important" type="checkbox">
-            <button class="toggle-button" type="button" data-toggle-for="announcementImportantSetting">Mark as important</button>
-            <span><strong>Important emphasis</strong><small>Highlights the banner with the current blue-gray theme.</small></span>
-          </label>
-          <div id="announcementPreview" class="announcement-live-preview" hidden></div>
-        </div>
-      </section>
 
       <section class="settings-group">
         <div class="settings-fields">
@@ -3149,7 +3068,6 @@ function createSettingsPanel() {
 
       <div class="settings-admin-actions">
         <button type="submit" class="admin-primary-btn">Save settings</button>
-        <button type="button" id="clearAnnouncementBtn" class="admin-secondary-btn">Clear announcement</button>
         <p id="siteSettingsMessage" class="settings-admin-message" role="status"></p>
       </div>
     </form>
@@ -3246,20 +3164,6 @@ function createSettingsPanel() {
     }
   });
 
-  ["announcementTextSetting", "announcementVisibleSetting", "announcementImportantSetting", "announcementLinkSetting", "announcementExpiresSetting"].forEach((id) => {
-    byId(id)?.addEventListener("input", updateAnnouncementPreview);
-    byId(id)?.addEventListener("change", updateAnnouncementPreview);
-  });
-
-  byId("clearAnnouncementBtn")?.addEventListener("click", () => {
-    byId("announcementTextSetting").value = "";
-    byId("announcementLinkSetting").value = "";
-    byId("announcementExpiresSetting").value = "";
-    byId("announcementVisibleSetting").checked = false;
-    byId("announcementImportantSetting").checked = false;
-    syncToggleButtons(panel);
-    updateAnnouncementPreview();
-  });
 
   byId("runHealthCheckBtn")?.addEventListener("click", () => void runHealthCheck());
   byId("clientErrorMoreBtn")?.addEventListener("click", () => void loadClientErrors(false));
@@ -3274,31 +3178,6 @@ function createSettingsPanel() {
   });
 
   return panel;
-}
-
-function updateAnnouncementPreview() {
-  const preview = byId("announcementPreview");
-  if (!preview) return;
-  const text = byId("announcementTextSetting").value.trim();
-  const visible = byId("announcementVisibleSetting").checked;
-  const important = byId("announcementImportantSetting").checked;
-  const link = byId("announcementLinkSetting").value.trim();
-  const expiryInput = byId("announcementExpiresSetting").value;
-  const expiryTime = expiryInput ? new Date(expiryInput).getTime() : null;
-  const expiryStatus = byId("announcementExpiryStatus");
-  if (expiryStatus) {
-    if (!expiryInput) expiryStatus.textContent = "No expiry set. It stays live until you turn it off or replace it.";
-    else if (!Number.isFinite(expiryTime)) expiryStatus.textContent = "Enter a valid expiry date.";
-    else if (expiryTime <= Date.now()) expiryStatus.textContent = "This date has passed, so the announcement will not appear. Set a future date or clear it.";
-    else expiryStatus.textContent = `Will be hidden ${new Date(expiryTime).toLocaleString()}.`;
-  }
-  if (!text || !visible || (expiryTime !== null && (!Number.isFinite(expiryTime) || expiryTime <= Date.now()))) {
-    preview.hidden = true;
-    return;
-  }
-  preview.hidden = false;
-  preview.className = `announcement-live-preview${important ? " is-important" : ""}`;
-  preview.innerHTML = `<strong>${important ? "IMPORTANT UPDATE" : "CAMPUS UPDATE"}:</strong> ${escapeHtml(text)}${link ? ` <u>Open details</u>` : ""}`;
 }
 
 async function loadRetentionAdmin() {
@@ -3406,11 +3285,6 @@ async function loadSettings() {
       SITE_SETTING_KEYS.profileSetupRequired,
       SITE_SETTING_KEYS.profileAvatarUploadsEnabled,
       SITE_SETTING_KEYS.pushNotificationsEnabled,
-      SITE_SETTING_KEYS.announcementText,
-      SITE_SETTING_KEYS.announcementVisible,
-      SITE_SETTING_KEYS.announcementImportant,
-      SITE_SETTING_KEYS.announcementLink,
-      SITE_SETTING_KEYS.announcementExpires,
       SITE_SETTING_KEYS.androidApkUrl,
     ]);
 
@@ -3426,20 +3300,7 @@ async function loadSettings() {
   byId("avatarUploadsEnabledSetting").checked = values.profile_avatar_uploads_enabled !== "false";
   byId("pushNotificationsEnabledSetting").checked = values.push_notifications_enabled !== "false";
   byId("androidApkUrlSetting").value = values.android_apk_url || "";
-  byId("announcementTextSetting").value = values.announcement_text || "";
-  byId("announcementLinkSetting").value = values.announcement_link || "";
-  if (values.announcement_expires) {
-    const expiry = new Date(values.announcement_expires);
-    byId("announcementExpiresSetting").value = Number.isNaN(expiry.getTime())
-      ? ""
-      : new Date(expiry.getTime() - expiry.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  } else {
-    byId("announcementExpiresSetting").value = "";
-  }
-  byId("announcementVisibleSetting").checked = values.announcement_visible === "true";
-  byId("announcementImportantSetting").checked = values.announcement_important === "true";
   syncToggleButtons(byId("settingsAdminPanel"));
-  updateAnnouncementPreview();
   nameInput.dataset.loaded = "true";
   void runHealthCheck();
 }
@@ -3447,12 +3308,6 @@ async function loadSettings() {
 async function saveSettings(event) {
   event.preventDefault();
   const message = byId("siteSettingsMessage");
-  const expiryInput = byId("announcementExpiresSetting").value;
-  const expiryDate = expiryInput ? new Date(expiryInput) : null;
-  if (expiryDate && Number.isNaN(expiryDate.getTime())) {
-    message.textContent = "Enter a valid announcement expiry date.";
-    return;
-  }
   const updates = [
     { key: SITE_SETTING_KEYS.siteName, value: byId("siteNameSetting").value.trim() },
     { key: SITE_SETTING_KEYS.siteCredit, value: byId("siteCreditSetting").value.trim() },
@@ -3462,29 +3317,13 @@ async function saveSettings(event) {
     { key: SITE_SETTING_KEYS.profileAvatarUploadsEnabled, value: String(byId("avatarUploadsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.pushNotificationsEnabled, value: String(byId("pushNotificationsEnabledSetting").checked) },
     { key: SITE_SETTING_KEYS.androidApkUrl, value: byId("androidApkUrlSetting").value.trim() },
-    { key: SITE_SETTING_KEYS.announcementText, value: byId("announcementTextSetting").value.trim() },
-    { key: SITE_SETTING_KEYS.announcementLink, value: byId("announcementLinkSetting").value.trim() },
-    {
-      key: SITE_SETTING_KEYS.announcementExpires,
-      value: expiryDate ? expiryDate.toISOString() : "",
-    },
-    { key: SITE_SETTING_KEYS.announcementVisible, value: String(byId("announcementVisibleSetting").checked) },
-    { key: SITE_SETTING_KEYS.announcementImportant, value: String(byId("announcementImportantSetting").checked) },
   ];
   if (!updates[0].value) {
     message.textContent = "Site name is required.";
     return;
   }
   const error = await saveSiteSettingsPairs(updates);
-  const expiresValue = byId("announcementExpiresSetting").value;
-  const expiresAt = expiresValue ? new Date(expiresValue).getTime() : null;
-  message.textContent = error
-    ? `Settings could not be saved: ${error.message}`
-    : byId("announcementVisibleSetting").checked && byId("announcementTextSetting").value.trim() && expiresAt !== null && expiresAt <= Date.now()
-      ? "Settings saved, but the expiry date has passed. Clear it or choose a future date to show the announcement."
-      : byId("announcementVisibleSetting").checked && byId("announcementTextSetting").value.trim()
-        ? "Settings saved. Reload a public page to see the announcement."
-        : "Settings saved.";
+  message.textContent = error ? `Settings could not be saved: ${error.message}` : "Settings saved.";
   if (!error) void loadPulseSummary();
 }
 

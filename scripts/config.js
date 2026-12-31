@@ -139,13 +139,11 @@ export const ADMIN_SECTION_GROUPS = [
   ] },
   { label: "Website", sections: [
     { id: "visibility", label: "Page Access", panelId: "sectionVisibilityPanel" },
-    { id: "notices", label: "Page Notices", panelId: "noticesAdminPanel" },
     { id: "features", label: "Feature Toggles", panelId: "featuresAdminPanel" },
     { id: "customisation", label: "Customisation", panelId: "customisationAdminPanel" },
     { id: "order", label: "Navigation Order", panelId: "orderAdminPanel" },
     { id: "identity", label: "Site Identity", panelId: "settingsAdminPanel" },
     { id: "profile-rules", label: "Profile Rules", panelId: "profileRulesAdminPanel" },
-    { id: "announcement", label: "Announcement", panelId: "announcementAdminPanel" },
     { id: "push", label: "Push Notifications", panelId: "pushAdminPanel" },
     { id: "health", label: "System Health", panelId: "healthAdminPanel" },
   ] },
@@ -204,7 +202,6 @@ export const STORAGE_KEYS = {
   customisation: "thedayboard-site-customisation-v1",
   academicHelpView: "academic-help-view",
   adminSection: "dayboard-admin-section",
-  announcementDismissed: "dayboard-announcement-dismissed-v2",
   siteSettingsCache: "dayboard-site-settings-v1",
   lastGoogleAccount: "thedayboard-last-google-account-v1",
   suppressGoogleOneTap: "thedayboard-suppress-google-one-tap-v1",
@@ -237,13 +234,7 @@ export const DEFAULT_WALLPAPER_THEME = "doodle";
 export const SITE_SETTING_KEYS = {
   wallpaperTheme: "site_wallpaper_theme",
   customisation: "site_customisation",
-  announcementExpires: "announcement_expires",
-  announcementImportant: "announcement_important",
-  announcementLink: "announcement_link",
-  announcementText: "announcement_text",
-  announcementVisible: "announcement_visible",
   androidApkUrl: "android_apk_url",
-  busNotice: "bus_notice",
   busScheduleData: "bus_schedule_data",
   busShareEnabled: "bus_share_enabled",
   curriculumData: "curriculum_data",
@@ -266,7 +257,6 @@ export const SITE_SETTING_KEYS = {
   codingCompareEnabled: "coding_compare_enabled",
   gamesStreaksEnabled: "games_streaks_enabled",
   gamesPersonalBestsEnabled: "games_personal_bests_enabled",
-  laundryNotice: "laundry_notice",
   laundryShareEnabled: "laundry_share_enabled",
   lostFoundSubmissionsEnabled: "lost_found_submissions_enabled",
   lostFoundShareEnabled: "lost_found_share_enabled",
@@ -274,7 +264,6 @@ export const SITE_SETTING_KEYS = {
   messMenuData: "mess_menu_data",
   messMenuShareEnabled: "mess_menu_share_enabled",
   navOrder: "nav_order",
-  placementsNotice: "placements_notice",
   operationalRetentionEnabled: "operational_retention_enabled",
   operationalRetentionDays: "operational_retention_days",
   googleOneTapEnabled: "google_one_tap_enabled",
@@ -1026,7 +1015,7 @@ export const LIMITS = {
   codingCacheSeconds: 60, codingStaleSeconds: 120,
   // maxlength for Admin/curriculum form fields (template attributes).
   fieldMax: { short: 40, credits: 50, name: 80, title: 120, courseName: 160,
-    notice: 200, announcement: 240, link: 300, details: 500 },
+    notice: 200, link: 300, details: 500 },
 };
 // Chat photos: compress on selection so send + receive are fast; decode-wait
 // cap so photos paint with the messages without ever hanging the thread.

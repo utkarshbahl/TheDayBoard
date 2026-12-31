@@ -147,6 +147,14 @@ check("monitoring migration exists",
     !read("scripts/admin-console.js").includes("messaging limits")
     && !read("scripts/config.js").includes("split_expenses")
     && !read("styles/material.css").includes("messages-layout"));
+  check("page/site notices + announcement removed completely",
+    !read("scripts/brand.js").toLowerCase().includes("announcement")
+    && !read("scripts/brand.js").includes("showPageNotice")
+    && !read("scripts/config.js").includes("announcement_text")
+    && !read("scripts/config.js").includes("bus_notice")
+    && !read("scripts/admin-console.js").toLowerCase().includes("announcement")
+    && !read("scripts/admin-console.js").includes("pageNoticesForm")
+    && !read("styles/material.css").includes(".site-announcement"));
   const lc = "leet" + "code";
   check("coding platform removed completely",
     !read("scripts/config.js").toLowerCase().includes(lc)

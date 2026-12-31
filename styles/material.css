@@ -259,66 +259,6 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
   
 }
 
-/* Announcement & Page Service Notice Banners */
-.site-announcement {
-  display: flex;
-  align-items: center;
-  gap:calc(var(--size-14) * var(--spacing-scale));
-  width: min(calc(100% - var(--size-64)), var(--container));
-  margin:var(--space-3) auto;
-  padding:var(--space-3) calc(var(--size-14) * var(--spacing-scale)) var(--space-3) var(--space-4);
-  border: var(--border-width) solid var(--glass-border);
-  border-radius: var(--md-radius-medium);
-  background: var(--glass-fill);
-  color: var(--ink);
-  box-shadow: var(--glass-highlight), var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  font-size: var(--text-13);
-  line-height: var(--leading-1-5);
-}
-
-.site-announcement.is-important {
-  border-color: var(--tint-accent-42-glass-border);
-  background: var(--glass-fill);
-  color: var(--md-on-primary-container);
-}
-
-.site-announcement p { flex: 1; min-width: 0; margin:0; }
-.site-announcement strong {
-  display: block;
-  margin-bottom:calc(var(--size-2) * var(--spacing-scale));
-  color: var(--muted);
-  font: var(--weight-extrabold) var(--text-9) var(--font-mono);
-  letter-spacing: var(--tracking-p1-2);
-  text-transform: uppercase;
-}
-.site-announcement.is-important strong { color: inherit; opacity: var(--opacity-76); }
-.site-announcement a { color: inherit; font-weight: var(--weight-extrabold); text-underline-offset: var(--size-3); }
-.site-announcement button {
-  display: grid;
-  place-items: center;
-  flex: 0 0 var(--size-32);
-  width: var(--size-32);
-  height: var(--size-32);
-  border: var(--border-width) solid var(--line);
-  border-radius: var(--radius-round);
-  background: var(--glass-fill);
-  color: var(--ink);
-  font: var(--weight-bold) var(--text-18)/var(--leading-1) var(--font-sans);
-  cursor: pointer;
-}
-
-@media (max-width: 700px) {
-  .site-announcement {
-    width: calc(100% - var(--size-36));
-    margin:calc(var(--size-10) * var(--spacing-scale)) auto;
-    padding:calc(var(--size-11) * var(--spacing-scale)) var(--space-3);
-    border-radius: var(--radius-16);
-    font-size: var(--text-base);
-  }
-}
-
 /* Unified Frosted Glass Surface Cards & Containers */
 .service-card,
 .dashboard-card,
@@ -340,7 +280,7 @@ html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
 .admin-pulse-card,
 .laundry-admin-live-card,
 .laundry-admin-controls-card,
-.page-notices-card,
+.admin-form-card,
 .admin-modal-card,
 .admin-promote-card,
 .analytics-panel,
@@ -1252,7 +1192,7 @@ body .admin-modal-card,
 body .crop-modal-card,
 body .profile-form-card,
 body .profile-id-card,
-body .page-notices-card,
+body .admin-form-card,
 body .laundry-admin-controls-card,
 body .laundry-admin-live-card,
 body .campus-dropdown,
@@ -1281,7 +1221,7 @@ html[data-theme="dusk"] body .admin-modal-card,
 html[data-theme="dusk"] body .crop-modal-card,
 html[data-theme="dusk"] body .profile-form-card,
 html[data-theme="dusk"] body .profile-id-card,
-html[data-theme="dusk"] body .page-notices-card,
+html[data-theme="dusk"] body .admin-form-card,
 html[data-theme="dusk"] body .laundry-admin-controls-card,
 html[data-theme="dusk"] body .laundry-admin-live-card,
 html[data-theme="dusk"] body .campus-dropdown,
@@ -1730,7 +1670,7 @@ body .dayboard-quick-nav{-webkit-backdrop-filter:var(--rail-glass-blur);backdrop
 /* Rounder edges everywhere: radius tokens increased in tokens.css;
    these explicit surfaces had hardcoded radii, now token-driven. */
 body .nav,body .dayboard-quick-nav{border-radius:var(--radius-xl)}
-body .service-card,body .signin-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .dashboard-card,body .desk-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .page-notices-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
+body .service-card,body .signin-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .dashboard-card,body .desk-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-form-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
 body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{border-radius:var(--radius-md)}
 
 /* Concentric segmented controls: outer radius = inner pill radius + padding */
@@ -1745,7 +1685,7 @@ body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),b
    primary/active/destructive/constructive controls keep solid fills. */
 body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{background:var(--glass-fill);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 body .course-panel-heading,body .menu-day-header,body .route-group-header,body .schedule thead th,body .menu thead th,body .grade-tracker-table th,body .curriculum-compare-side>header,body .token-card,body .next-meal-card,body .sgpa-result,body .staff-section,body .academic-calendar,body .service-card-featured,body .notice-card-featured,body .date-tooltip{background:var(--glass-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-body .admin-modal-card,body .club-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .page-notices-card,body .lf-form-card,body .lf-item-card{background:var(--glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .admin-modal-card,body .club-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .admin-form-card,body .lf-form-card,body .lf-item-card{background:var(--glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 
 /* Overlays: clear glass, stronger blur + slight opacity for readable text */
 html body .campus-dropdown,html body .cmdk-dialog,html body .admin-modal-card,html body .crop-modal-card,html body .dayboard-quick-nav .dayboard-nav-label,html body .date-tooltip{background:var(--glass-overlay-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur-overlay);backdrop-filter:var(--glass-blur-overlay)}
@@ -2690,7 +2630,7 @@ html body main .service-card,html body main .signin-card,html body main .split-c
 html body main .lf-form-card,html body main .lf-item-card,html body main .lf-report-cta,
 html body main .club-card,html body main .dashboard-card,html body main .desk-card,
 html body main .profile-form-card,html body main .profile-id-card,
-html body main .page-notices-card,html body main .laundry-admin-controls-card,
+html body main .admin-form-card,html body main .laundry-admin-controls-card,
 html body main .laundry-admin-live-card,html body main .menu-day-card,
 html body main .route-group,html body main .notice-card,html body main .panel,
 html body main .course-panel,html body main .about-card,
