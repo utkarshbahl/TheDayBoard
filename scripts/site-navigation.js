@@ -1,6 +1,6 @@
-import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261231-fix979";
+import { ADMIN_SHORTCUTS, NAVIGATION_ORDER, QUICK_NAVIGATION, SITE_SECTIONS } from "./site-sections.js?v=20261231-fix980";
 
-import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261231-fix979";
+import { ADMIN_ACTIONS, HEADER_ACTIONS } from "./site-sections.js?v=20261231-fix980";
 
 const pageFile = () => location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 const isAdmin = document.body.classList.contains("admin-page");
@@ -101,7 +101,6 @@ function installQuickNavigation() {
   const current = pageFile();
   QUICK_NAVIGATION.forEach(({ path, label, iconPath, featureKey, activePaths = [] }) => {
     const link = document.createElement("a");
-    link.className = "nav-link";
     link.href = path;
     if (featureKey) link.dataset.feature = featureKey;
     link.setAttribute("aria-label", label);

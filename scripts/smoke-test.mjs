@@ -105,8 +105,8 @@ check("monitoring migration exists",
     && read("styles/home.css").includes("var(--depth-shadow)")
     && read("styles/nav-rail.css").includes("var(--depth-art-shadow)"));
   check("visible border + narrow dock, height kept",
-    read("styles/tokens.css").includes("--hairline:rgba(var(--brand-paper-rgb),.34)")
-    && read("styles/tokens.css").includes("--hairline:rgba(var(--brand-ink-rgb),.30)")
+    read("styles/tokens.css").includes("--hairline:rgba(var(--brand-paper-rgb),.28)")
+    && read("styles/tokens.css").includes("--hairline:rgba(var(--brand-ink-rgb),.25)")
     && read("styles/tokens.css").includes("--mobile-dock-width:min(320px")
     && read("styles/tokens.css").includes("--mobile-dock-height:clamp(56px,15vw,62px)"));
   check("no group chat UI", !live.includes("creategroupchat"));
@@ -236,6 +236,8 @@ check("border clearance compact v852", read("styles/tokens.css").includes("--cor
   check("weekend buses upcoming", wknd.length === 3 && wknd[0].waitMinutes > 0);
 }
 
+check("home menu/buses section gone", !read("index.html").includes("dashboard-below") && !read("scripts/home-dashboard.js").includes("todayMenuList") && !read("scripts/home-dashboard.js").includes("nextBusesList") && !read("styles/home.css").includes("dashboard-below"));
+check("rail links not top nav-link", !read("scripts/site-navigation.js").includes('link.className = "nav-link";\n    link.href') && !read("styles/material.css").includes("html body .dayboard-quick-nav a{width:auto"));
 check("jam qr recent sleep present", read("scripts/listen.js").includes("data-qr") && read("scripts/listen.js").includes("data-rejoin") && read("scripts/config.js").includes("sleepTimer"));
 check("laundry notify + bus leave-by present", read("scripts/laundry-watcher.js").includes("laundryNotify") && read("scripts/bus-runtime.js").includes("renderLeaveBy"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");

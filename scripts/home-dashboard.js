@@ -97,16 +97,6 @@ if (dashboard) {
     const closing = mealTime.isCurrent && mealTime.closesIn <= 15;
     if (urgent) { urgent.hidden = !closing; urgent.textContent = closing ? `Closing soon \u00b7 ${mealTime.closesIn} min left` : ""; }
     mealTarget.closest(".dashboard-card")?.classList.toggle("is-urgent", closing);
-    const list = byId("todayMenuList");
-    if (list) {
-      const today = (ist.day + 6) % 7;
-      list.replaceChildren(...data.meals.map((m) => {
-        const li = document.createElement("li");
-        const t = (timings[ist.day === 0 || ist.day === 6 ? "weekend" : "weekday"] || []).find((x) => x.name === m.name);
-        li.textContent = `${m.name}${t ? ` ${formatTime(t.start)}\u2013${formatTime(t.end)}` : ""}: ${[m.shared, m.dailyItems[today]].filter(Boolean).join(" \u00b7 ")}`;
-        return li;
-      }));
-    }
   }
 
   // Live audit (v400): cards re-render on a central tick so the
@@ -152,7 +142,7 @@ if (dashboard) {
 
   function renderBus(schedule) {
     if (!busTarget || !busDetail) return;
-    const buses = nextBuses(schedule, istParts(), 3);
+    const buses = nextBuses(schedule, istParts(), 1);
     if (!buses.length) throw new Error("No upcoming bus departure was found.");
     const next = buses[0];
     busTarget.textContent = next.waitMinutes < 1 ? "Bus leaving now" : `Bus ${formatDuration(next.waitMinutes)}`;
@@ -161,12 +151,6 @@ if (dashboard) {
     const soon = next.waitMinutes <= 10;
     if (urgent) { urgent.hidden = !soon; urgent.textContent = soon ? "Leaving soon" : ""; }
     busTarget.closest(".dashboard-card")?.classList.toggle("is-urgent", soon);
-    const list = byId("nextBusesList");
-    if (list) list.replaceChildren(...buses.map((b) => {
-      const li = document.createElement("li");
-      li.textContent = `${formatTime(b.time)}${b.dayOffset ? " tomorrow" : ""} to ${b.to} \u00b7 ${formatDuration(b.waitMinutes)}`;
-      return li;
-    }));
   }
 
   function loadBus() {

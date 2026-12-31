@@ -540,8 +540,4 @@ html body .service-grid>.service-card strong,html body .service-grid>.service-ca
 .dashboard-urgent[hidden]{display:none}
 .dashboard-card.is-urgent{border-color:var(--danger-border)}
 .dashboard-detail{-webkit-line-clamp:unset;overflow:visible;overflow-wrap:break-word}
-.dashboard-below{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4);margin-top:var(--space-4)}
-.dashboard-below h3{margin:0 0 var(--space-2);font-size:var(--text-lg)}
-.dashboard-below ul{margin:0;padding:0;list-style:none;color:var(--muted);font-size:var(--text-sm);line-height:var(--leading-1-4)}
-.dashboard-below li{padding:var(--space-1) 0;border-bottom:var(--border-width) solid var(--line);overflow-wrap:break-word}
-@media(max-width:700px){.dashboard-below{display:none}.dashboard-card strong{font-size:var(--text-xl)}}
+@media(max-width:700px){.dashboard-card strong{font-size:var(--text-xl)}}
