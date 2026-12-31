@@ -179,7 +179,7 @@ check("monitoring migration exists",
   check("slashed zeros numeric", tok.includes("--numeric-variant:slashed-zero")
     && mat.includes("font-variant-numeric:var(--numeric-variant)"));
   check("readable blue-deep CTA/bubble", tok.includes("--blue-deep:color-mix")
-    && tok.includes("--cta-bg:var(--blue-deep)")
+    && tok.includes("--cta-bg:linear-gradient(135deg,var(--brand-blue),var(--blue-deep))")
     && tok.includes("--bubble-mine-bg:var(--blue-deep)"));
   check("tab focus outline kept", mat.includes(":focus-visible:not(.cmdk-input)")
     && mat.includes("var(--focus-ring-color)!important"));
@@ -244,6 +244,7 @@ check("personal wallpaper gone, admin stays", !read("profile.html").includes("pr
 check("rail labels hover only", read("styles/nav-rail.css").includes(".dayboard-quick-nav a:hover .dayboard-nav-label") && !read("styles/nav-rail.css").includes("dayboard-message-toast"));
 check("underline tight animated", read("styles/material.css").includes("bottom:calc(var(--size-2) * var(--spacing-scale));height:var(--anim-progress-height)") && read("styles/material.css").includes("html body .nav-links a::after{transition-duration:var(--motion-base)!important"));
 check("laundry notify centre hide when on", read("styles/material.css").includes(".laundry-notify{display:grid;gap:var(--space-2);justify-items:center;text-align:center}") && read("scripts/laundry-watcher.js").includes("notifyBlock.hidden = alertsOn"));
+check("primary buttons big attractive", read("styles/tokens.css").includes("--cta-min-height:calc(var(--size-56))") && read("styles/material.css").includes("html body .listen-btn-primary") && read("styles/material.css").includes("box-shadow:var(--cta-shadow)"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
 
