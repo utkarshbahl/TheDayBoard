@@ -51,10 +51,13 @@
   /* Nav/rail/dock frosted fill (legacy --nav-glass): translucent
      card gradient, NOT the transparent card gradient — greeting and
      doodle show through blurred, never sharp/transparent. */
+  /* Frosted translucent exact legacy --nav-glass-fill 58/50:
+     greeting/doodle show through blurred. 84/78 and 88/84 card
+     fills read solid on preview — that was the bug. */
   --nav-glass-fill: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--cobalt-card) 84%, transparent),
-    color-mix(in srgb, var(--cobalt-card) 78%, transparent)
+    color-mix(in srgb, var(--cobalt-bg) 58%, transparent),
+    color-mix(in srgb, var(--cobalt-bg) 50%, transparent)
   );
   --glass-blur: blur(16px) saturate(1.25);
   --nav-glass-blur: var(--glass-blur);
@@ -178,11 +181,7 @@ html[data-theme="dusk"] {
     color-mix(in srgb, var(--cobalt-bg) 58%, transparent),
     color-mix(in srgb, var(--cobalt-bg) 50%, transparent)
   );
-  --nav-glass-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cobalt-card) 88%, transparent),
-    color-mix(in srgb, var(--cobalt-card) 84%, transparent)
-  );
+  --nav-glass-fill: var(--glass-fill);
 
   --depth-color: rgba(0, 0, 0, 0.45);
   --depth-highlight: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
