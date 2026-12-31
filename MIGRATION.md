@@ -1,0 +1,48 @@
+# TheDayBoard migration — branch `migration/next-stack`
+
+Baseline/live: v1049 (`eda2816`) on `main`. This branch does not touch
+main/live. Approved stack: Next.js, TypeScript, Tailwind CSS v4,
+shadcn/ui + Radix, Lucide, Motion, Zustand, TanStack Query/Table/Virtual,
+React Hook Form, Zod, Recharts, date-fns, dnd-kit, Tiptap, MapLibre GL,
+Supabase (Postgres/Auth/Storage/Realtime), Drizzle, Next Route Handlers,
+Serwist, Vitest, Playwright, Biome, pnpm, Sentry/PostHog env-gated,
+T3 Env, Next Image/Font (Manrope), Vercel.
+
+## This run: foundation + first page group
+
+- Foundation: Cobalt Ink + clean-depth tokens in Tailwind v4/shadcn
+  variables, light/dark (`data-theme="dusk"`), depth On/Off, glass
+  nav/rail/dock, footer dock clearance, Manrope, logo unchanged.
+- Providers: TanStack Query, Zustand prefs, Zod/T3 Env (existing env
+  names, optional at build, handlers fail loud), Supabase browser/server
+  clients, Sentry/PostHog disabled cleanly without keys.
+- Route Handlers: site-config, firebase-data (server-only keys), push,
+  youtube-search, codeforces-stats, app-icon; firebase-config 410;
+  removed endpoints stay 404.
+- Auth: Google-only sign-in, login-gate middleware, complete-profile
+  batch/branch non-cancellable popup. No signed-in test account in the
+  VM — unit/mocked tests only, signed-in path unverified until cutover
+  testing with a real account.
+- Pages: Home, Laundry, Mess, Bus with live data + refresh-in-place.
+- Remaining page groups (scaffold only, NOT migrated): Academics
+  (/curriculum), Dates, Placements, Clubs, Lost & Found, Coding,
+  Games, Jam (/listen), Profile, Admin, Staff.
+- Drizzle: schema mirror only where verifiable without guessing;
+  otherwise documented blocker in `src/lib/db/schema.ts`. Database
+  untouched, no destructive SQL. Table counts: 27 tables in the
+  central config registry (`scripts/config.js` TABLES) vs 422 public
+  tables in the baseline SQL dump (verified `CREATE TABLE public.*`
+  count) — the baseline includes historical/auxiliary tables, so a
+  full mirror needs `DATABASE_URL` introspection, not hand-guessing.
+- Legacy plain site files stay in git; `.vercelignore` excludes them
+  from Next deploys so root `api/*.js` cannot conflict with Route
+  Handlers. Physical deletion needs local git at cutover.
+
+## Cutover needs
+
+1. Remaining page groups ported + verified on preview.
+2. Signed-in test account (standard + admin) for auth/Admin/Jam/push.
+3. Legacy file deletion via local git; one final commit to main.
+4. Optional: Sentry DSN, PostHog key, `DATABASE_URL` for Drizzle
+   introspection, `NEXT_PUBLIC_SUPABASE_*` if config moves client-side.
+5. Vercel framework preset Next.js + preview env vars confirmed.

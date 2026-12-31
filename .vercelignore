@@ -4,3 +4,17 @@ database/
 ui-rules.config.json
 .env*
 !.env.example
+# Legacy plain site: excluded from Next.js preview/production deploys on
+# the migration branch so root api/*.js cannot conflict with Route
+# Handlers or resurrect removed endpoints. Files stay in git until
+# cutover deletion via local git.
+*.html
+scripts/
+styles/
+api/
+assets/
+sw.js
+eslint.config.mjs
+package-lock.json
+llms.txt
+tests/

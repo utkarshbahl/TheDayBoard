@@ -1,0 +1,73 @@
+import { Slot } from "@radix-ui/react-slot";
+import { cva, type VariantProps } from "class-variance-authority";
+import * as React from "react";
+
+import { cn } from "@/lib/utils";
+
+/**
+ * Cobalt button. Primary is a flat CTA fill — no gradient, no glow.
+ * Danger is translucent red, never solid. `default`/`destructive`/
+ * `outline` are aliases so shadcn-style call sites keep working.
+ */
+const buttonVariants = cva(
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-bold transition-[background-color,border-color,color,transform,box-shadow] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta disabled:pointer-events-none disabled:opacity-55 active:translate-y-px [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  {
+    variants: {
+      variant: {
+        primary:
+          "border border-transparent bg-cobalt-cta text-cobalt-cta-ink shadow-depth-control hover:bg-cobalt-cta-hover",
+        secondary:
+          "border border-border bg-cobalt-inner text-cobalt-text shadow-depth-control hover:bg-cobalt-inner-hover",
+        ghost: "border border-transparent bg-transparent text-cobalt-text hover:bg-cobalt-inner-hover",
+        danger:
+          "border border-danger-border bg-danger-bg text-cobalt-error shadow-depth-control hover:border-cobalt-error",
+      },
+      size: {
+        sm: "h-9 px-4",
+        default: "h-11 px-6",
+        lg: "h-12 px-8 text-[15px]",
+        icon: "size-11",
+      },
+    },
+    defaultVariants: { variant: "primary", size: "default" },
+  },
+);
+
+type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["variant"]>;
+type ButtonVariantInput = ButtonVariant | "default" | "destructive" | "outline";
+
+const VARIANT_ALIASES: Record<ButtonVariantInput, ButtonVariant> = {
+  primary: "primary",
+  default: "primary",
+  secondary: "secondary",
+  outline: "secondary",
+  ghost: "ghost",
+  danger: "danger",
+  destructive: "danger",
+};
+
+export interface ButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "color"> {
+  variant?: ButtonVariantInput;
+  size?: VariantProps<typeof buttonVariants>["size"];
+  asChild?: boolean;
+}
+
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant = "primary", size, asChild = false, type, ...props }, ref) => {
+    const Comp = asChild ? Slot : "button";
+    const resolved = VARIANT_ALIASES[variant];
+    return (
+      <Comp
+        ref={ref}
+        type={asChild ? undefined : (type ?? "button")}
+        data-variant={resolved}
+        data-size={size ?? "default"}
+        className={cn(buttonVariants({ variant: resolved, size }), className)}
+        {...props}
+      />
+    );
+  },
+);
+Button.displayName = "Button";
+
+export { Button, buttonVariants };

@@ -1,0 +1,126 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import { GoogleSignInButton } from "@/components/auth/google-signin-button";
+import { Card } from "@/components/ui/card";
+import { SITE } from "@/lib/config/site";
+import { safeNextPath } from "@/lib/supabase/paths";
+
+export const metadata: Metadata = {
+  title: "Sign in",
+  description: "Sign in to TheDayBoard for laundry, mess menu, bus timings, academics, clubs, Jam and more.",
+};
+
+const PITCH_POINTS = [
+  {
+    title: "Laundry, mess & bus",
+    body: "Live answers for the three things you check every day, with alerts when your turn is ready.",
+  },
+  {
+    title: "Jam with friends",
+    body: "One room, one queue, everyone listening together in sync.",
+  },
+  {
+    title: "Academics, dates & clubs",
+    body: "Curriculum, SGPA, holidays, placements and lost & found — all in one place.",
+  },
+] as const;
+
+const HIGHLIGHTS = [
+  { title: "Profile", body: "Custom photo & unique @username" },
+  { title: "Sections", body: "Every campus section in one place" },
+  { title: "Alerts", body: "Laundry turn & campus alerts" },
+] as const;
+
+function errorMessage(error: string | undefined, config: string | undefined): string | null {
+  if (config === "unavailable" || error === "config_unavailable") {
+    return "Sign-in is not configured on this deployment yet. Try again later.";
+  }
+  if (error) return "Google sign-in could not be completed. Try again.";
+  return null;
+}
+
+/**
+ * Sign-in page, faithful to v1049 signin.html: pitch left / card right on
+ * desktop, card first on mobile, Cobalt glass card, Google-only. No
+ * batch/branch fields here — that is the post-sign-in CompleteProfile
+ * popup. Authenticated visitors never see this page; middleware sends
+ * them to their destination.
+ */
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string; return?: string; error?: string; config?: string }>;
+}) {
+  const params = await searchParams;
+  const next = safeNextPath(params.next ?? params.return);
+  const notice = errorMessage(params.error, params.config);
+
+  return (
+    <main className="mx-auto grid min-h-[calc(100dvh-180px)] w-full max-w-6xl items-center gap-12 px-4 pt-9 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,540px)]">
+      <div className="order-2 max-w-[560px] lg:order-1">
+        <h2 className="text-4xl font-bold tracking-tight text-balance">
+          Your whole campus day, sorted before you ask.
+        </h2>
+        <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+          Know when your laundry turn comes, what is in the mess right now, and which bus to catch — without
+          asking around or digging through group chats.
+        </p>
+        <ul className="mt-7 grid gap-4">
+          {PITCH_POINTS.map((point) => (
+            <li key={point.title} className="grid gap-1 border-l-2 border-primary pl-4">
+              <strong className="text-[15px]">{point.title}</strong>
+              <span className="text-sm leading-normal text-muted-foreground">{point.body}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 font-bold">Free, takes ten seconds, and your @username is yours from day one.</p>
+      </div>
+
+      <Card className="glass order-1 w-full justify-self-end p-6 sm:p-[34px] lg:order-2">
+        <div className="mb-3.5 flex items-center justify-between">
+          <span className="inline-flex items-center rounded-full border border-border/60 bg-card/60 px-[11px] py-[5px] font-mono text-[10px] font-extrabold tracking-[1.2px] text-muted-foreground">
+            DAYBOARD ACCOUNT
+          </span>
+          <Image src={SITE.logo} alt="" width={36} height={36} priority className="size-9" />
+        </div>
+        <h1 className="text-3xl font-bold tracking-tight">Sign in</h1>
+        <p className="mt-3 mb-[22px] text-sm leading-relaxed text-muted-foreground">
+          Use your Google account to create your DayBoard identity, and access your campus features.
+        </p>
+
+        <div className="mb-[22px] grid gap-2 sm:grid-cols-3 sm:gap-[9px]">
+          {HIGHLIGHTS.map((highlight) => (
+            <div key={highlight.title} className="glass grid gap-1 p-3">
+              <strong className="font-mono text-[10px] font-extrabold tracking-[0.7px] text-primary uppercase">
+                {highlight.title}
+              </strong>
+              <span className="text-[13px] leading-snug text-muted-foreground">
+                {highlight.title === "Profile" ? (
+                  <>
+                    Custom photo &amp; unique <code>@username</code>
+                  </>
+                ) : (
+                  highlight.body
+                )}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {notice ? (
+          <p
+            role="alert"
+            className="mb-3 rounded-[var(--radius)] border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          >
+            {notice}
+          </p>
+        ) : null}
+
+        <GoogleSignInButton next={next} />
+        <p className="mt-3.5 text-center font-mono text-[11px] text-muted-foreground">
+          Only your basic email and profile are used.
+        </p>
+      </Card>
+    </main>
+  );
+}

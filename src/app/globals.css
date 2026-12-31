@@ -1,0 +1,432 @@
+@import "tailwindcss";
+
+/* Dark mode is html[data-theme="dusk"] (legacy convention), not .dark. */
+@custom-variant dark (&:where(html[data-theme="dusk"], html[data-theme="dusk"] *));
+
+/* ============================================================
+   Cobalt Ink tokens (v1025 palette, v1049 clean depth).
+   Single source of truth: change a value here, it updates sitewide.
+   shadcn variables below map onto these — no stock shadcn look.
+   ============================================================ */
+:root {
+  color-scheme: light;
+
+  --cobalt-bg: #fbf8fc;
+  --cobalt-card: #f6f2f7;
+  --cobalt-inner: #f0edf1;
+  --cobalt-inner-hover: #eae7eb;
+  --cobalt-hairline: #c3c6d7;
+  --cobalt-text: #1b1b1e;
+  --cobalt-muted: #434655;
+  --cobalt-cta: #004ac6;
+  --cobalt-cta-hover: color-mix(in srgb, var(--cobalt-cta) 86%, var(--cobalt-text));
+  --cobalt-cta-ink: #ffffff;
+  --cobalt-badge: #acbfff;
+  --cobalt-badge-ink: #002a78;
+  --cobalt-alert: #943700;
+  --cobalt-error: #ba1a1a;
+  --cobalt-error-fill: #ffdad6;
+
+  /* Hairline borders at 62% alpha, everywhere. */
+  --hairline: color-mix(in srgb, var(--cobalt-hairline) 62%, transparent);
+  --hairline-subtle: color-mix(in srgb, var(--cobalt-hairline) 38%, transparent);
+  --danger-bg: color-mix(in srgb, var(--cobalt-error) 16%, transparent);
+  --danger-border: color-mix(in srgb, var(--cobalt-error) 55%, transparent);
+  --alert-bg: color-mix(in srgb, var(--cobalt-alert) 14%, var(--cobalt-card));
+  --scrim: color-mix(in srgb, var(--cobalt-bg) 62%, transparent);
+
+  /* Glass: card fill made translucent so the blur reads. */
+  --glass-fill: color-mix(in srgb, var(--cobalt-card) 82%, transparent);
+  --nav-glass-fill: color-mix(in srgb, var(--cobalt-card) 86%, transparent);
+  --glass-blur: blur(16px) saturate(1.25);
+
+  /* Clean depth (v1049): faint top sheen only, no inset rim.
+     Hierarchy: inner < control < card < raised < nav < overlay. */
+  --depth-color: color-mix(in srgb, var(--cobalt-text) 16%, transparent);
+  --depth-highlight: inset 0 1px 0 color-mix(in srgb, #fff 35%, transparent);
+  --depth-shadow-inner:
+    var(--depth-highlight), 0 1px 2px -1px var(--depth-color), 0 6px 14px -10px var(--depth-color);
+  --depth-shadow-control:
+    var(--depth-highlight), 0 1px 2px -1px var(--depth-color), 0 8px 16px -12px var(--depth-color);
+  --depth-shadow:
+    var(--depth-highlight), 0 2px 4px -2px var(--depth-color), 0 16px 32px -18px var(--depth-color);
+  --depth-shadow-hover:
+    var(--depth-highlight), 0 4px 8px -4px var(--depth-color), 0 22px 40px -18px var(--depth-color);
+  --depth-shadow-raised:
+    var(--depth-highlight), 0 3px 6px -3px var(--depth-color), 0 20px 40px -20px var(--depth-color);
+  --depth-shadow-nav:
+    var(--depth-highlight), 0 3px 6px -3px var(--depth-color), 0 20px 40px -20px var(--depth-color);
+  --depth-shadow-overlay:
+    var(--depth-highlight), 0 6px 14px -6px var(--depth-color), 0 32px 64px -28px var(--depth-color);
+  --depth-shadow-pressed:
+    inset 0 1px 3px color-mix(in srgb, var(--cobalt-text) 14%, transparent), 0 1px 2px -1px var(--depth-color);
+
+  /* Shell dimensions (locked UI). */
+  --container: 1160px;
+  --radius: 28px;
+  --radius-inner: max(0px, calc(var(--radius) - 8px));
+  --topbar-height: 72px;
+  --topbar-height-mobile: 64px;
+  --topbar-offset: 16px;
+  --topbar-offset-mobile: 12px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --rail-width: 62px;
+  --rail-offset: 18px;
+  --dock-width: 320px;
+  --dock-height: 68px;
+  --dock-offset: 10px;
+  --control-height: 44px;
+  --keyboard-inset: 0px;
+
+  /* shadcn variables mapped to Cobalt. */
+  --background: var(--cobalt-bg);
+  --foreground: var(--cobalt-text);
+  --card: var(--cobalt-card);
+  --card-foreground: var(--cobalt-text);
+  --popover: var(--cobalt-card);
+  --popover-foreground: var(--cobalt-text);
+  --primary: var(--cobalt-cta);
+  --primary-foreground: var(--cobalt-cta-ink);
+  --secondary: var(--cobalt-inner);
+  --secondary-foreground: var(--cobalt-text);
+  --muted: var(--cobalt-inner);
+  --muted-foreground: var(--cobalt-muted);
+  --accent: var(--cobalt-inner-hover);
+  --accent-foreground: var(--cobalt-text);
+  --destructive: var(--cobalt-error);
+  --destructive-foreground: var(--cobalt-error-fill);
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--cobalt-cta);
+}
+
+html[data-theme="dusk"] {
+  color-scheme: dark;
+
+  --cobalt-bg: #131316;
+  --cobalt-card: #1b1b1e;
+  --cobalt-inner: #1f1f22;
+  --cobalt-inner-hover: #2a2a2d;
+  --cobalt-hairline: #434655;
+  --cobalt-text: #e4e1e6;
+  --cobalt-muted: #c3c6d7;
+  --cobalt-cta: #b4c5ff;
+  --cobalt-cta-ink: #002a78;
+  --cobalt-badge: #33467e;
+  --cobalt-badge-ink: #b4c5ff;
+  --cobalt-alert: #ffb596;
+  --cobalt-error: #ffb4ab;
+  --cobalt-error-fill: #93000a;
+
+  --depth-color: rgba(0, 0, 0, 0.45);
+  --depth-highlight: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
+  --depth-shadow-pressed: inset 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px -1px var(--depth-color);
+}
+
+/* Depth Off removes ALL depth, both modes. */
+html[data-depth="off"] {
+  --depth-highlight: none;
+  --depth-shadow-inner: none;
+  --depth-shadow-control: none;
+  --depth-shadow: none;
+  --depth-shadow-hover: none;
+  --depth-shadow-raised: none;
+  --depth-shadow-nav: none;
+  --depth-shadow-overlay: none;
+  --depth-shadow-pressed: none;
+}
+
+@theme inline {
+  --font-sans:
+    var(--font-manrope), "Manrope Fallback", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-cobalt-bg: var(--cobalt-bg);
+  --color-cobalt-card: var(--cobalt-card);
+  --color-cobalt-inner: var(--cobalt-inner);
+  --color-cobalt-inner-hover: var(--cobalt-inner-hover);
+  --color-cobalt-hairline: var(--cobalt-hairline);
+  --color-cobalt-text: var(--cobalt-text);
+  --color-cobalt-muted: var(--cobalt-muted);
+  --color-cobalt-cta: var(--cobalt-cta);
+  --color-cobalt-cta-hover: var(--cobalt-cta-hover);
+  --color-cobalt-cta-ink: var(--cobalt-cta-ink);
+  --color-cobalt-badge: var(--cobalt-badge);
+  --color-cobalt-badge-ink: var(--cobalt-badge-ink);
+  --color-cobalt-alert: var(--cobalt-alert);
+  --color-cobalt-error: var(--cobalt-error);
+  --color-cobalt-error-fill: var(--cobalt-error-fill);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-alert-bg: var(--alert-bg);
+
+  --radius-sm: var(--radius-inner);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
+
+  --shadow-depth-inner: var(--depth-shadow-inner);
+  --shadow-depth-control: var(--depth-shadow-control);
+  --shadow-depth: var(--depth-shadow);
+  --shadow-depth-hover: var(--depth-shadow-hover);
+  --shadow-depth-raised: var(--depth-shadow-raised);
+  --shadow-depth-nav: var(--depth-shadow-nav);
+  --shadow-depth-overlay: var(--depth-shadow-overlay);
+  --shadow-depth-pressed: var(--depth-shadow-pressed);
+
+  --breakpoint-dock: 56.3125rem; /* 901px: rail above, dock at/below 900px */
+}
+
+@layer base {
+  * {
+    border-color: var(--hairline);
+  }
+
+  html {
+    background: var(--cobalt-bg);
+    /* Animations off (legacy rule): no smooth scrolling. */
+    scroll-behavior: auto;
+    scroll-padding-top: calc(var(--safe-top) + var(--topbar-height) + 24px);
+    overflow-x: clip;
+  }
+
+  body {
+    min-height: 100dvh;
+    color: var(--cobalt-text);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Doodle wallpaper at ~7% (legacy: 93% bg dim over the image). */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("/assets/wallpaper-doodle-light.svg");
+    background-size: cover;
+    background-position: center;
+    opacity: 0.07;
+  }
+  html[data-theme="dusk"] body::before {
+    background-image: url("/assets/wallpaper-doodle-dark.svg");
+  }
+
+  ::selection {
+    background: var(--cobalt-badge);
+    color: var(--cobalt-badge-ink);
+  }
+
+  /* Legacy rule: focus border removed. Components keep depth/ring
+     tokens where the old site had them; no global outline. */
+  :focus-visible {
+    outline: none;
+  }
+
+  button {
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+  /* 16px inputs on mobile so iOS never zooms on focus. */
+  @media (max-width: 700px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+
+  p,
+  li,
+  td,
+  th,
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: break-word;
+  }
+
+  /* Thin pill scrollbars, transparent track. */
+  html,
+  body,
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--cobalt-muted) 45%, transparent) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--cobalt-muted) 45%, transparent);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  /* Mobile dock clearance: footer always clears the fixed dock. */
+  @media (max-width: 900px) {
+    body {
+      padding-bottom: calc(var(--dock-height) + var(--dock-offset) + 24px + env(safe-area-inset-bottom));
+    }
+    /* Keyboard open (html.keyboard-open set by shell visualViewport
+       tracking): dock + footer get out of the way, no clearance. */
+    html.keyboard-open body {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    html.keyboard-open .app-dock,
+    html.keyboard-open .site-footer {
+      display: none;
+    }
+  }
+
+  /* Popup scroll lock (Radix sets data-scroll-locked on body too). */
+  body[data-scroll-locked],
+  .scroll-locked {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::after,
+    *::before {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+@layer components {
+  /* Page container: 1160px, whole width used inside it. */
+  .wrap {
+    width: min(100%, var(--container));
+    margin-inline: auto;
+    padding-inline: 32px;
+  }
+  @media (max-width: 900px) {
+    .wrap {
+      padding-inline: 21px;
+    }
+  }
+  @media (max-width: 700px) {
+    .wrap {
+      padding-inline: 18px;
+    }
+  }
+  @media (max-width: 480px) {
+    .wrap {
+      padding-inline: 16px;
+    }
+  }
+  /* Rail clearance on narrower desktops (legacy nav-rail rule). */
+  @media (min-width: 901px) and (max-width: 1360px) {
+    main > .wrap,
+    main.wrap,
+    footer.wrap {
+      padding-left: 98px;
+    }
+  }
+
+  .glass {
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    background: var(--glass-fill);
+    box-shadow: var(--depth-shadow);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+  }
+
+  .glass-nav {
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    background: var(--nav-glass-fill);
+    box-shadow: var(--depth-shadow-nav);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+  }
+
+  /* Popup scrim: blur the background behind every popup. */
+  .popup-scrim {
+    background: var(--scrim);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  }
+
+  /* Top-bar nav link: tight underline that grows on hover / active. */
+  .nav-link {
+    position: relative;
+    white-space: nowrap;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 4px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--cobalt-cta);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after,
+  .nav-link[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
+  /* Theme-swapped logo: dark mark in dusk, light mark in light. */
+  .logo-light {
+    display: none;
+  }
+  html[data-theme="dusk"] .logo-light {
+    display: none;
+  }
+  html:not([data-theme="dusk"]) .logo-dark {
+    display: none;
+  }
+  html:not([data-theme="dusk"]) .logo-light {
+    display: block;
+  }
+}
