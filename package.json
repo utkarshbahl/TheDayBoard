@@ -4,7 +4,11 @@
     "web-push": "^3.6.7"
   },
   "scripts": {
-    "test": "node scripts/smoke-test.mjs"
+    "test": "node scripts/smoke-test.mjs && eslint scripts api",
+    "lint": "eslint scripts api"
   },
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "eslint": "^10.17.0"
+  }
 }

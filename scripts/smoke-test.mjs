@@ -281,7 +281,7 @@ check("danger surfaces translucent red, delete confirm robust", read("styles/tok
 check("admin lists refresh in place, no loading wipe", read("scripts/admin-console.js").includes("showAdminListLoading") && !read("scripts/admin-console.js").includes('list.innerHTML = "<p>Loading users...'));
 check("cobalt ink palette both modes", ["#131316","#1B1B1E","#B4C5FF","#002A78","#FBF8FC","#F6F2F7","#004AC6","#ACBFFF"].every(c=>read("styles/tokens.css").includes(c)));
 check("google button cobalt cta + mobile card first", read("styles/styles.css").includes(".signin-google{") && read("styles/styles.css").includes("background:var(--cta-bg);color:var(--cta-ink)") && !read("styles/material.css").includes(".signin-google") && read("styles/styles.css").includes(".signin-card{justify-self:stretch;order:1}"));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1043"') && read("index.html").includes("twitter:image"));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1044"') && read("index.html").includes("twitter:image"));
 check("light mode spacing tokens at root", read("styles/tokens.css").includes("}\n:root{\n  --spacing-scale:1;"));
 check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/push.js","api/firebase-data.js","api/_music-search.js"].every(f=>!read(f).includes("process.env") && read(f).includes("_env.js")));
 
@@ -351,7 +351,7 @@ check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/pu
 }
 check("batch branch prompt + nav no flash v1033",
     read("scripts/nav.js").includes("ensureBatchBranch") && read("scripts/nav.js").includes("pendingBatchBranch")
-    && read("signin.html").includes('id="signinBatchBranch"') && read("scripts/signin.js").includes("lastGoogleAccount")
+    && !read("signin.html").includes("signinBatchBranch") && !read("scripts/signin.js").includes("pendingBatchBranch")
     && read("styles/material.css").includes("html:not(.nav-built) .nav")
     && read("scripts/site-shell.js").includes("html:not(.nav-built) .nav")
     && read("scripts/nav.js").includes('classList.add("nav-built")'));
@@ -394,6 +394,19 @@ check("v1042 hold-to-delete hint + visible fill, no click-again step",
   && read("scripts/animations.js").includes("Press and hold to confirm")
   && read("styles/material.css").includes(".anim-hold{position:relative;overflow:hidden")
   && read("database/migrations/supabase-migration-delete-user-query-destination-20261231.sql").includes("perform set_config('storage.allow_delete_query'"));
+check("v1044 audit broken code + batch popup after sign-in",
+  !read("scripts/listen.js").includes("visibilityBusy")
+  && !read("scripts/home-dashboard.js").includes("updatedLabel")
+  && read("scripts/nav.js").includes("batch-branch-prompt")
+  && read("scripts/nav.js").includes("Pick your batch and branch")
+  && !read("signin.html").includes("Select batch")
+  && read("scripts/config.js").includes("@supabase/supabase-js@2.49.4")
+  && !read("scripts/config.js").includes("supabase-js@2\"")
+  && (read("sw.js").match(/profile-utils\.js/g) || []).length === 1
+  && !read("scripts/jam-multi-speaker.js").includes("const esc =")
+  && !read("api/push.js").includes("subscriptionsForUsers")
+  && read("vercel.json").includes("Content-Security-Policy-Report-Only")
+  && read("database/migrations/supabase-migration-lock-internal-functions-20261231.sql").includes("game_bracket_advance"));
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
 

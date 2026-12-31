@@ -1,10 +1,10 @@
-import "./site-chrome.js?v=20261231-fix1043";
-import "./section-visibility.js?v=20261231-fix1043";
-import "./brand.js?v=20261231-fix1043";
-import "./ui-polish.js?v=20261231-fix1043";
-import "./traffic.js?v=20261231-fix1043";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261231-fix1043";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1043";
+import "./site-chrome.js?v=20261231-fix1044";
+import "./section-visibility.js?v=20261231-fix1044";
+import "./brand.js?v=20261231-fix1044";
+import "./ui-polish.js?v=20261231-fix1044";
+import "./traffic.js?v=20261231-fix1044";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261231-fix1044";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1044";
 import {
   clearCachedProfile,
   getInitials,
@@ -12,11 +12,11 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261231-fix1043";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261231-fix1043";
+} from "./profile-utils.js?v=20261231-fix1044";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261231-fix1044";
 import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS, PROFILE } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261231-fix1043";
-import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261231-fix1043";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261231-fix1044";
+import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261231-fix1044";
 
 window.__dayboardNavStarted = true;
 const THEME_KEY = STORAGE_KEYS.theme;
@@ -69,7 +69,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261231-fix1043").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261231-fix1044").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -81,19 +81,19 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261231-fix1043").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261231-fix1044").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261231-fix1043").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261231-fix1044").catch(() => null); });
 // Jam handy bar: only download it when this tab is in a room and the
 // current page is not the Jam page itself (which has full controls).
 try {
   if (sessionStorage.getItem(STORAGE_KEYS.jamRoom) &&
       !/^\/(listen|signin)(?:\.html)?\/?$/i.test(location.pathname)) {
-    void import("./jam-mini.js?v=20261231-fix1043")
+    void import("./jam-mini.js?v=20261231-fix1044")
       .then((mod) => mod.mountJamMini()).catch(() => null);
   }
 } catch { /* storage unavailable: no handy bar */ }
@@ -503,9 +503,10 @@ async function syncUserProfile(supabase, session, authEvent = "") {
 }
 
 
-// Batch/branch prompt: existing signed-in users missing either are asked
-// once per session until saved; a choice made on the sign-in card before
-// first sign-in is applied here and cleared, so nobody is asked twice.
+// Batch/branch popup: shown after sign-in, before entering the site,
+// the first time (and once per session for existing users still missing
+// either) until saved. Never on the sign-in card. A choice saved by the
+// old sign-in-card fields is still applied here once and cleared.
 const batchOptions = (sel) => { const now=new Date().getFullYear();
   for(let y=now+PROFILE.batchYearsAhead;y>=now-PROFILE.batchYearsBack;y-=1)
     sel.insertAdjacentHTML("beforeend",`<option value="${y}">${y} batch</option>`); };
@@ -530,7 +531,7 @@ async function ensureBatchBranch(supabase, session, data){
     <label>Batch<select id="bbBatch"><option value="">Select batch</option></select></label>
     <label>Branch<select id="bbBranch"><option value="">Select branch</option></select></label>
     <button type="button" class="btn-primary" id="bbSave">Save</button>
-    <button type="button" class="batch-branch-later" id="bbLater">Later</button></div>`;
+    <button type="button" class="batch-branch-later" id="bbLater">Later</button><p class="batch-branch-error" id="bbError" role="alert"></p></div>`;
   document.body.append(wrap);
   const bSel=wrap.querySelector("#bbBatch"), brSel=wrap.querySelector("#bbBranch");
   batchOptions(bSel); branchOptions(brSel);
@@ -538,11 +539,14 @@ async function ensureBatchBranch(supabase, session, data){
   if(data.branch) brSel.value=data.branch;
   wrap.querySelector("#bbLater").addEventListener("click",()=>{
     try{sessionStorage.setItem(STORAGE_KEYS.batchPromptDismissed,"1")}catch{} wrap.remove(); });
+  (bSel.value?brSel:bSel).focus();
   wrap.querySelector("#bbSave").addEventListener("click",async()=>{
-    if(!bSel.value||!brSel.value) return;
+    const err=wrap.querySelector("#bbError");
+    if(!bSel.value||!brSel.value){ err.textContent="Pick your batch and branch."; (bSel.value?brSel:bSel).focus(); return; }
+    err.textContent="";
     const {error}=await supabase.from(TABLES.userProfiles)
       .update({batch_year:Number(bSel.value),branch:brSel.value}).eq("id",session.user.id);
-    if(!error) wrap.remove(); });
+    if(error) err.textContent="Could not save. Try again."; else wrap.remove(); });
   return data;
 }
 

@@ -1,7 +1,7 @@
 import { STORAGE_KEYS } from "./config.js";
-import { curriculumOrder } from "./curriculum-data.js?v=20261231-fix1043";
+import { curriculumOrder } from "./curriculum-data.js?v=20261231-fix1044";
 import { loadCurriculum } from "./curriculum-runtime.js";
-import { escapeHtml } from "./helpers.js";
+import { escapeHtml } from "./helpers.js?v=20261231-fix1044";
 
 const gradePoints = { A: 10, AB: 9, B: 8, BC: 7, C: 6, CD: 5, D: 4, F: 0 };
 const storageKey = STORAGE_KEYS.cgpaGrades;

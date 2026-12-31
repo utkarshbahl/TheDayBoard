@@ -7,11 +7,9 @@
 // Each output gets its own WebAudio chain: delay -> 5-band EQ ->
 // volume -> MediaStreamDestination -> <audio setSinkId(device)>.
 import { EXTERNAL_URLS, LISTENING, SITE_SETTING_KEYS, STORAGE_KEYS, TABLES, RPCS } from "./config.js";
+import { escapeHtml as esc } from "./helpers.js?v=20261231-fix1044";
 
 const MS = LISTENING.multiSpeaker;
-const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
 // Singleton state: lobby re-renders must not kill playing audio.
 const state = {
   enabled: null, // null = not checked yet

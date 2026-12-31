@@ -1,7 +1,7 @@
 import { STORAGE_KEYS } from "./config.js";
-import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js?v=20261231-fix1043";
+import { curriculum as defaults, curriculumOrder } from "./curriculum-data.js?v=20261231-fix1044";
 import { loadCurriculum } from "./curriculum-runtime.js";
-import { escapeHtml } from "./helpers.js";
+import { escapeHtml } from "./helpers.js?v=20261231-fix1044";
 
 const branchSelect = document.querySelector("#branchSelect");
 const semesterSelect = document.querySelector("#semesterSelect");

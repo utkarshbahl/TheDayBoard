@@ -124,7 +124,7 @@ if (dashboard) {
     } catch (error) {
       console.warn("Live mess settings could not be loaded.", error);
       if (cached) setState("dashboardMealState",
-        [navigator.onLine ? "Couldn't refresh" : "Offline · saved data", updatedLabel(cacheAt(STORAGE_KEYS.messMenuCacheAt))].filter(Boolean).join(" · "),
+        navigator.onLine ? "Couldn't refresh" : "Offline · saved data",
         () => void loadMeal());
       else { showUnavailable(mealTarget, mealDetail); setState("dashboardMealState", "Unavailable", () => void loadMeal()); }
     }
@@ -170,7 +170,7 @@ if (dashboard) {
     } catch (error) {
       console.warn("Live bus schedule could not be loaded.", error);
       if (cached) setState("dashboardBusState",
-        [navigator.onLine ? "Couldn't refresh" : "Offline · saved data", updatedLabel(cacheAt(STORAGE_KEYS.busScheduleCacheAt))].filter(Boolean).join(" · "),
+        navigator.onLine ? "Couldn't refresh" : "Offline · saved data",
         () => void loadBus());
       else { showUnavailable(busTarget, busDetail); setState("dashboardBusState", "Unavailable", () => void loadBus()); }
     }
@@ -227,8 +227,7 @@ if (dashboard) {
     if (Number.isInteger(cachedToken) && cachedToken >= 0) {
       renderLaundry(cachedToken, true);
       setState("dashboardLaundryState",
-        [navigator.onLine ? "Couldn't refresh" : "Offline · saved data", "Last known",
-         updatedLabel(cacheAt(STORAGE_KEYS.laundryReadyTokenCacheAt))].filter(Boolean).join(" · "),
+        navigator.onLine ? "Couldn't refresh · Last known" : "Offline · saved data · Last known",
         () => void loadLaundry());
     } else renderLaundryUnavailable();
   }
@@ -342,7 +341,7 @@ if (dashboard) {
       setState("weatherState", savedState(cached.at));
     }
     if (cached && Date.now() - cached.at < WEATHER.cacheMs && navigator.onLine) {
-      setState("weatherState", updatedLabel(cached.at));
+      setState("weatherState", "");
       return;
     }
     const url = `${WEATHER.apiUrl}?latitude=${WEATHER.latitude}&longitude=${WEATHER.longitude}`
@@ -367,7 +366,7 @@ if (dashboard) {
       console.warn("Campus weather could not be loaded.", error);
       if (cached?.data) {
         setState("weatherState",
-          [navigator.onLine ? "Couldn't refresh" : "Offline · saved data", updatedLabel(cached.at)].filter(Boolean).join(" · "),
+          navigator.onLine ? "Couldn't refresh" : "Offline · saved data",
           () => void loadWeather());
       } else {
         byId("weatherIcon").textContent = "◌";

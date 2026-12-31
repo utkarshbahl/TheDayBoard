@@ -200,11 +200,6 @@ async function sendToRows(rows, notification) {
   return delivered;
 }
 
-async function subscriptionsForUsers(userIds) {
-  if (!userIds.length) return [];
-  const filter = userIds.map((id) => `"${id}"`).join(",");
-  return db(`push_subscriptions?user_id=in.(${encodeURIComponent(filter)})&select=id,user_id,endpoint,subscription,laundry_token,last_laundry_notification_token`);
-}
 
 export default async function push(req, res) {
   if (!sameOrigin(req)) return respond(res, 403, { error: "Use notifications from TheDayBoard." });
