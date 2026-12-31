@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix1034";
-import { sendPushEvent } from "./push-notifications.js?v=20261231-fix1034";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1034";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix1035";
+import { sendPushEvent } from "./push-notifications.js?v=20261231-fix1035";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1035";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261231-fix1034";
+} from "./site-sections.js?v=20261231-fix1035";
 import {
   getInitials,
   identityLabel,
@@ -17,19 +17,25 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261231-fix1034";
-import "./brand.js?v=20261231-fix1034";
-import "./ui-polish.js?v=20261231-fix1034";
-import "./traffic.js?v=20261231-fix1034";
+} from "./profile-utils.js?v=20261231-fix1035";
+import "./brand.js?v=20261231-fix1035";
+import "./ui-polish.js?v=20261231-fix1035";
+import "./traffic.js?v=20261231-fix1035";
 import { ADMIN_COUNTS, PROFILE, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261231-fix1034";
-import { fetchAllRows } from "./helpers.js?v=20261231-fix1034";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261231-fix1034";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261231-fix1035";
+import { fetchAllRows } from "./helpers.js?v=20261231-fix1035";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261231-fix1035";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
 
 const byId = (id) => document.getElementById(id);
+// Refresh in place: only the first load may show a loading line.
+// Background/manual refresh keeps existing rows visible and swaps
+// in fresh data when it arrives (no blank/disappear, no jump).
+function showAdminListLoading(list, message) {
+  if (list && list.dataset.loaded !== "true") list.innerHTML = `<p>${message}</p>`;
+}
 // Admin popups: one open/close path for every .admin-modal so background
 // scroll locks, the card scrolls internally, and backdrop/Escape close.
 function syncAdminModalScrollLock() {
@@ -790,12 +796,14 @@ async function loadLostFoundAdmin() {
       LOST_FOUND.watch.adminStats.map(
         ([key, label]) => [label, watchStats.data?.[key] ?? 0]));
   }
-  list.innerHTML = "<p>Loading posts…</p>";
+  showAdminListLoading(list, "Loading posts…");
   const { data, error } = await fetchAllRows((from, to) => supabase.from(TABLES.lostFoundItems).select("id,item_type,title,description,contact,photo_url,status,created_at").order("created_at", { ascending: false }).range(from, to));
   if (error) {
+    if (list.dataset.loaded === "true") return;
     list.innerHTML = `<p>Could not load submissions. Run database/migrations/supabase-migration-lost-found.sql in the Supabase SQL Editor. (${escapeHtml(error.message)})</p>`;
     return;
   }
+  list.dataset.loaded = "true";
   if (!data?.length) { list.innerHTML = "<p>No submissions yet.</p>"; return; }
   list.innerHTML = data.map((item) => `<article class="lost-found-admin-row"><div class="lost-found-admin-body">${item.photo_url ? `<img loading="lazy" decoding="async" src="${escapeHtml(item.photo_url)}" alt="">` : ""}<div><div class="lost-found-admin-meta"><span>${escapeHtml(item.item_type.toUpperCase())}</span><span data-status="${escapeHtml(item.status)}">${escapeHtml(item.status.toUpperCase())}</span><time>${new Date(item.created_at).toLocaleString()}</time></div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><p><strong>Contact:</strong> ${escapeHtml(item.contact)}</p></div></div><div class="lost-found-admin-actions">${item.status === "pending" ? `<button class="btn-primary" type="button" data-lf-action="approved" data-id="${escapeHtml(item.id)}">Approve</button><button class="admin-danger-btn" type="button" data-lf-action="rejected" data-id="${escapeHtml(item.id)}">Reject</button>` : ""}<button class="admin-danger-btn" type="button" data-lf-delete="${escapeHtml(item.id)}">${item.status === "approved" ? "Delete (found &amp; returned)" : "Delete"}</button></div></article>`).join("");
 }
@@ -1120,12 +1128,12 @@ async function loadUsers(refresh = false) {
   const list = byId("usersAdminList");
   const total = byId("usersAdminTotal");
   if (!list || !total || (list.dataset.loaded === "true" && !refresh)) return;
-  list.innerHTML = "<p>Loading users...</p>";
+  showAdminListLoading(list, "Loading users...");
   const [{ data, error }] = await Promise.all([
     fetchAllRows((from, to) => supabase.rpc(RPCS.adminListUsers).range(from, to)),
   ]);
   if (error) {
-    list.innerHTML = `<p>Users could not be loaded: ${escapeHtml(error.message || "Unknown database error")}</p>`;
+    if (list.dataset.loaded !== "true") list.innerHTML = `<p>Users could not be loaded: ${escapeHtml(error.message || "Unknown database error")}</p>`;
     console.error("Admin users could not be loaded.", error);
     return;
   }
@@ -1401,7 +1409,7 @@ async function loadAccessLogs(refresh = false, append = false) {
   const request = ++adminAccessLogsRequest;
   const offset = append ? adminAccessLogs.length : 0;
   adminAccessLogsLoading = true;
-  if (!append) list.innerHTML = "<p>Loading access logs...</p>";
+  if (!append) showAdminListLoading(list, "Loading access logs...");
   renderAccessLogsCountOnly();
 
   const { data, error } = await fetchAccessLogsPage(offset, LIMITS.accessLogPageSize);
@@ -1412,7 +1420,7 @@ async function loadAccessLogs(refresh = false, append = false) {
     const missing =
       ["PGRST202", "PGRST205", "42P01"].includes(error.code) ||
       /does not exist|schema cache/i.test(error.message ?? "");
-    if (!append) {
+    if (!append && list.dataset.loaded !== "true") {
       adminAccessLogs = [];
       adminAccessLogsTotal = 0;
       list.innerHTML = missing
@@ -1625,13 +1633,14 @@ function renderGamesStats() {
     list.innerHTML = "<p>No games match that filter.</p>";
     return;
   }
+  list.dataset.loaded = "true";
   list.replaceChildren(...sections);
 }
 
 async function loadGamesStats(refresh = false) {
   const list = byId("gamesStatsList");
   if (!list || (list.dataset.loaded === "true" && !refresh)) return;
-  list.innerHTML = "<p>Loading games stats...</p>";
+  showAdminListLoading(list, "Loading games stats...");
   // Lifetime aggregates, not raw events: totals/leaderboards stay
   // unchanged even if old game detail is ever cleaned.
   const [aggregateResult, lifetimeResult,
@@ -3137,18 +3146,18 @@ function createSettingsPanel() {
     const list = byId("pushSubscribersList");
     const status = byId("pushSubscribersStatus");
     const count = byId("pushSubscribersCount");
-    list.innerHTML = "<p class=\"push-subscribers-empty\">Loading opted-in people…</p>";
+    showAdminListLoading(list, "Loading opted-in people…");
     // RPC, not /api/push: listing needs no server secrets and must work
     // on whichever host served Admin (the API route is Vercel-only).
     const { data: result, error } = await fetchAllRows((from, to) => supabase.rpc(RPCS.adminListPushSubscriptions).range(from, to));
     if (error || !result) {
       status.textContent = error?.message || "Could not load push subscriptions.";
-      count.textContent = "—";
-      list.innerHTML = "<p class=\"push-subscribers-empty\">The subscriber list could not be loaded.</p>";
+      if (list.dataset.loaded !== "true") { count.textContent = "—"; list.innerHTML = "<p class=\"push-subscribers-empty\">The subscriber list could not be loaded.</p>"; }
       return;
     }
     status.textContent = `${result.people.length} people on ${result.totalDevices} device${result.totalDevices === 1 ? "" : "s"}${result.stats ? ` · ${result.stats.linkedDevices} linked · ${result.stats.anonymousDevices} anonymous · ${result.stats.laundryWatchers} laundry watcher${result.stats.laundryWatchers === 1 ? "" : "s"}` : ""}.`;
     count.textContent = String(result.people.length);
+    list.dataset.loaded = "true";
     list.innerHTML = result.people.length ? result.people.map((person) => {
       const name = escapeHtml(person.name);
       const initials = escapeHtml((person.name || "?").split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase());
