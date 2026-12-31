@@ -54,7 +54,7 @@ function PillRow<T extends string | number>({
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "h-[var(--pill-height)] min-w-max flex-1 rounded-full border px-4 text-sm font-bold whitespace-nowrap shadow-depth-control backdrop-blur-[16px] backdrop-saturate-125 transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-cobalt-cta",
+            "h-[var(--pill-height)] min-w-max flex-1 rounded-full border px-4 text-sm font-bold whitespace-nowrap shadow-depth-control glass-blur transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-cobalt-cta",
             option.value === value
               ? "border-transparent bg-cobalt-cta text-cobalt-cta-ink"
               : "border-border bg-[var(--glass-fill)] text-cobalt-text hover:border-cobalt-cta",

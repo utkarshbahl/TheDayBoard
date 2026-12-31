@@ -70,7 +70,7 @@ export function ServiceGrid() {
   return (
     <>
       {shortcuts.length > 0 ? (
-        <section aria-label="Your shortcuts" className="glass mb-6 w-full rounded-[28px] px-5 py-[18px]">
+        <section aria-label="Your shortcuts" className="glass mb-6 w-full rounded-[var(--radius)] px-5 py-[18px]">
           <div className="flex items-center justify-between gap-3">
             <p className="flex items-center gap-2 text-[0.70625rem] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase">
               <span aria-hidden className="size-2 shrink-0 rounded-full bg-cobalt-badge" />
@@ -89,7 +89,7 @@ export function ServiceGrid() {
               <Link
                 key={card.path}
                 href={card.path}
-                className="block rounded-[28px] border border-border bg-[var(--glass-fill)] px-[14px] py-3 text-[0.7625rem] font-extrabold text-cobalt-text shadow-depth-inner transition-colors hover:border-cobalt-cta hover:text-cobalt-cta"
+                className="block rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-[14px] py-3 text-[0.7625rem] font-extrabold text-cobalt-text shadow-depth-inner transition-colors hover:border-cobalt-cta hover:text-cobalt-cta"
               >
                 {card.title}
               </Link>
@@ -100,7 +100,7 @@ export function ServiceGrid() {
 
       <nav
         aria-label="Pages"
-        className="glass service-grid-panel mt-2 grid w-full grid-cols-2 gap-x-8 gap-y-0 rounded-[28px] px-6 py-2 max-[700px]:grid-cols-1 max-[700px]:px-3 max-[700px]:py-1"
+        className="glass service-grid-panel mt-2 grid w-full grid-cols-2 gap-x-8 gap-y-0 rounded-[var(--radius)] px-[var(--corner-clearance)] py-2 max-[700px]:grid-cols-1 max-[700px]:py-1"
       >
         {cards.map((card) => (
           <Link

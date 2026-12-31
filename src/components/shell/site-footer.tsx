@@ -82,7 +82,7 @@ export function SiteFooter() {
             rel="noreferrer"
             aria-label={social.label}
             title={social.title}
-            className="grid size-[30px] shrink-0 place-items-center rounded-[28px] border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control backdrop-blur-[16px] backdrop-saturate-125 transition-colors hover:text-cobalt-cta max-[900px]:col-start-3 max-[900px]:row-start-2 max-[900px]:justify-self-end"
+            className="grid size-[30px] shrink-0 place-items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control glass-blur transition-colors hover:text-cobalt-cta max-[900px]:col-start-3 max-[900px]:row-start-2 max-[900px]:justify-self-end"
           >
             <span className="sr-only">{social.label}</span>
             <svg viewBox="0 0 24 24" aria-hidden className="size-4 fill-current">

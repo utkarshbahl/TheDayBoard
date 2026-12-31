@@ -59,7 +59,7 @@ export default async function SignInPage({
     <AppShell>
       <main className="wrap grid min-h-[calc(100dvh-180px)] items-center gap-12 pt-[34px] pb-16 min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,540px)]">
         <div className="order-2 w-full min-w-0 max-w-[560px] min-[901px]:order-1">
-          <h2 className="text-4xl font-bold tracking-tight text-balance break-words">
+          <h2 className="text-[length:var(--page-title-size)] leading-[1.03] font-extrabold tracking-[-0.045em] text-balance break-words">
             Your whole campus day, sorted before you ask.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
@@ -83,7 +83,7 @@ export default async function SignInPage({
               DAYBOARD ACCOUNT
             </span>
           </div>
-          <h1 className="text-xl font-extrabold tracking-tight">Sign in</h1>
+          <h1 className="text-[length:var(--card-title-size)] font-extrabold tracking-tight">Sign in</h1>
           <p className="mt-3 mb-[22px] text-sm leading-relaxed text-muted-foreground">
             Use your Google account to create your DayBoard identity, and access your campus features.
           </p>

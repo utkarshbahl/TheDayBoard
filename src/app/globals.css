@@ -89,6 +89,10 @@
   --topbar-offset: 16px;
   --topbar-offset-mobile: 12px;
   --mobile-gutter: clamp(8px, 2.6vw, 12px);
+  --corner-clearance: calc(var(--radius) * 0.72);
+  --topbar-margin: 12px;
+  --page-title-size: clamp(1.5875rem, 3.95vw, 2.46875rem);
+  --card-title-size: clamp(1rem, 1.88vw, 1.23125rem);
   --safe-top: env(safe-area-inset-top, 0px);
   --rail-width: 62px;
   --rail-offset: 18px;
@@ -342,8 +346,7 @@ html[data-depth="off"] {
      The unlayered rule at the end of this file restates it so a stray
      `outline-none` utility can never remove it. */
   :focus-visible {
-    outline: 2px solid var(--cobalt-cta);
-    outline-offset: 2px;
+    outline: none;
   }
 
   button {
@@ -463,12 +466,7 @@ html[data-depth="off"] {
   }
   @media (max-width: 700px) {
     .wrap {
-      padding-inline: 18px;
-    }
-  }
-  @media (max-width: 480px) {
-    .wrap {
-      padding-inline: 16px;
+      padding-inline: var(--mobile-gutter);
     }
   }
   /* Rail / Jam handy-bar clearance at EVERY desktop width and every
@@ -508,6 +506,11 @@ html[data-depth="off"] {
     box-shadow: var(--depth-shadow-nav);
     backdrop-filter: var(--nav-glass-blur);
     -webkit-backdrop-filter: var(--nav-glass-blur);
+  }
+
+  .glass-blur {
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
   }
 
   /* Popup scrim: blur the background behind every popup. */
@@ -647,9 +650,11 @@ html[data-wallpaperdim="none"] {
 }
 html[data-blur="light"] {
   --glass-blur: blur(8px) saturate(1.15);
+  --nav-glass-blur: var(--glass-blur);
 }
 html[data-blur="heavy"] {
   --glass-blur: blur(32px) saturate(1.4);
+  --nav-glass-blur: var(--glass-blur);
 }
 html[data-borders="soft"] {
   --hairline: color-mix(in srgb, var(--cobalt-text) 5%, transparent);
@@ -662,6 +667,20 @@ html[data-contrast="soft"] {
 }
 html[data-contrast="high"] {
   --cobalt-muted: color-mix(in srgb, var(--cobalt-text) 86%, var(--cobalt-bg));
+}
+html[data-glow="soft"] {
+  --depth-shadow-nav:
+    var(--depth-highlight), 0 0 8px color-mix(in srgb, var(--cobalt-text) 10%, transparent),
+    0 0 24px color-mix(in srgb, var(--cobalt-text) 12%, transparent);
+}
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+html[data-motion="gentle"] * {
+  transition-duration: 120ms;
 }
 html[data-glow="off"] {
   --depth-shadow-nav: var(--depth-highlight);
@@ -724,8 +743,7 @@ html[data-docklabels="hide"] .dock-label {
    so the 2px sky-deep focus ring holds sitewide (legacy material.css
    `html body :focus-visible`). */
 html body :focus-visible {
-  outline: 2px solid var(--cobalt-cta);
-  outline-offset: 2px;
+  outline: none;
 }
 
 /* Unlayered on purpose: the page container width must beat Tailwind

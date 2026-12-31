@@ -55,7 +55,7 @@ function DashboardCard({ entry }: { entry: DashboardEntry }) {
       href={model.href}
       aria-label={`Open ${model.label}`}
       className={cn(
-        "glass flex min-w-0 flex-col rounded-[28px] p-4 transition-shadow duration-150 hover:shadow-depth-hover",
+        "glass flex min-w-0 flex-col rounded-[var(--radius)] p-4 transition duration-150 hover:-translate-y-0.5 hover:shadow-depth-hover max-[767px]:py-5",
         model.urgent && "border-danger-border",
       )}
     >

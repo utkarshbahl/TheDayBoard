@@ -56,7 +56,7 @@ export function QuickNav() {
             <TooltipContent
               side="right"
               sideOffset={13}
-              className="rounded-full px-3 py-[9px] text-[0.88125rem] font-extrabold uppercase max-[900px]:hidden"
+              className="rounded-full px-3 py-[9px] text-[0.73438rem] font-extrabold uppercase max-[900px]:hidden"
             >
               {item.label}
             </TooltipContent>

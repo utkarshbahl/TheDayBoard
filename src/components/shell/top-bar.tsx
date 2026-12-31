@@ -54,11 +54,11 @@ export function TopBar() {
   return (
     <header
       ref={headerRef}
-      className="sticky top-[calc(var(--safe-top)+var(--topbar-offset))] z-40 mx-auto mt-[calc(var(--safe-top)+var(--topbar-offset))] w-fit max-w-[calc(100%-32px)] max-[900px]:w-[calc(100%-(2*var(--mobile-gutter)))] max-[900px]:max-w-none max-[700px]:top-[calc(var(--safe-top)+var(--topbar-offset-mobile))] max-[700px]:mt-[calc(var(--safe-top)+var(--topbar-offset-mobile))]"
+      className="sticky top-[calc(var(--safe-top)+var(--topbar-offset))] z-40 mx-auto mt-[calc(var(--safe-top)+var(--topbar-offset))] w-[min(calc(100%-32px),var(--container))] max-[900px]:w-[calc(100%-(2*var(--mobile-gutter)))] max-[900px]:max-w-none max-[700px]:top-[calc(var(--safe-top)+var(--topbar-offset-mobile))] max-[700px]:mt-[calc(var(--safe-top)+var(--topbar-offset-mobile))]"
     >
       <nav
         aria-label="Navigation"
-        className="glass-nav flex h-[var(--topbar-height)] items-center gap-[18px] px-[14px] max-[900px]:gap-2.5 max-[700px]:h-[var(--topbar-height-mobile)] max-[700px]:gap-1.5 max-[700px]:px-[10px] max-[700px]:py-1"
+        className="glass-nav flex h-[var(--topbar-height)] items-center gap-[18px] px-[var(--corner-clearance)] max-[900px]:gap-2.5 max-[700px]:h-[var(--topbar-height-mobile)] max-[700px]:gap-1.5 max-[700px]:px-[10px] max-[700px]:py-1"
       >
         {/* <=700px: circular home button, left of the campus pill. */}
         <Link
@@ -66,7 +66,7 @@ export function TopBar() {
           aria-label="Home"
           title="Home"
           aria-current={pathname === "/" ? "page" : undefined}
-          className="hidden size-10 shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control backdrop-blur-[16px] backdrop-saturate-125 transition-colors hover:border-cobalt-cta hover:text-cobalt-cta max-[700px]:grid"
+          className="hidden size-10 shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control glass-blur transition-colors hover:border-cobalt-cta hover:text-cobalt-cta max-[700px]:grid"
         >
           <Home aria-hidden className="size-[15px]" strokeWidth={1.8} />
         </Link>
@@ -82,7 +82,7 @@ export function TopBar() {
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
           className={cn(
-            "hidden min-h-[42px] shrink-0 items-center gap-[9px] rounded-full border border-border bg-[var(--glass-fill)] py-1 pr-[10px] pl-[5px] text-cobalt-text shadow-depth backdrop-blur-[16px] backdrop-saturate-125 transition-colors hover:border-cobalt-cta max-[900px]:inline-flex max-[700px]:min-h-10 max-[700px]:gap-[5px] max-[700px]:pr-[7px]",
+            "hidden min-h-[42px] shrink-0 items-center gap-[9px] rounded-full border border-border bg-[var(--glass-fill)] py-1 pr-[10px] pl-[5px] text-cobalt-text shadow-depth glass-blur transition-colors hover:border-cobalt-cta max-[900px]:inline-flex max-[700px]:min-h-10 max-[700px]:gap-[5px] max-[700px]:pr-[7px]",
             menuOpen && "border-cobalt-cta",
           )}
         >
@@ -129,7 +129,7 @@ export function TopBar() {
               aria-label={`Profile for ${identity.label}`}
               title={`Edit profile (${identity.label})`}
               aria-current={isActivePath(pathname, "/profile") ? "page" : undefined}
-              className="grid size-[34px] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control backdrop-blur-[16px] backdrop-saturate-125 transition-colors hover:border-cobalt-cta max-[700px]:size-[36px]"
+              className="grid size-[34px] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control glass-blur transition-colors hover:border-cobalt-cta max-[700px]:size-[36px]"
             >
               <span
                 aria-hidden
@@ -169,7 +169,7 @@ export function TopBar() {
                   aria-current={active ? "page" : undefined}
                   onClick={() => setMenuOpen(false)}
                   className={cn(
-                    "flex min-h-[52px] items-center gap-[10px] rounded-[28px] border border-border bg-cobalt-inner px-[9px] py-2 text-[0.7625rem] font-bold whitespace-nowrap transition-colors hover:bg-cobalt-inner-hover",
+                    "flex min-h-[52px] items-center gap-[10px] rounded-[var(--radius)] border border-border bg-cobalt-inner px-[9px] py-2 text-[0.7625rem] font-bold whitespace-nowrap transition-colors hover:bg-cobalt-inner-hover",
                     active ? "border-transparent text-cobalt-cta" : "text-cobalt-text",
                   )}
                 >
