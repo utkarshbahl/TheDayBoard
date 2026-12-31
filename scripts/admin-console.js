@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix1028";
-import { sendPushEvent } from "./push-notifications.js?v=20261231-fix1028";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1028";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix1029";
+import { sendPushEvent } from "./push-notifications.js?v=20261231-fix1029";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1029";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261231-fix1028";
+} from "./site-sections.js?v=20261231-fix1029";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261231-fix1028";
-import "./brand.js?v=20261231-fix1028";
-import "./ui-polish.js?v=20261231-fix1028";
-import "./traffic.js?v=20261231-fix1028";
+} from "./profile-utils.js?v=20261231-fix1029";
+import "./brand.js?v=20261231-fix1029";
+import "./ui-polish.js?v=20261231-fix1029";
+import "./traffic.js?v=20261231-fix1029";
 import { ADMIN_COUNTS, PROFILE, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261231-fix1028";
-import { fetchAllRows } from "./helpers.js?v=20261231-fix1028";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261231-fix1028";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261231-fix1029";
+import { fetchAllRows } from "./helpers.js?v=20261231-fix1029";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261231-fix1029";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -89,6 +89,11 @@ function adminUsernamePill(entry) {
   const username = normalizeUsername(entry?.username);
   if (!username || adminIdentityName(entry) === `@${username}`) return "";
   return `<span class="admin-username-pill">@${escapeHtml(username)}</span>`;
+}
+function adminBranchBatchPill(entry) {
+  const parts = [entry?.branch, entry?.batch_year ? `${entry.batch_year} batch` : ""].filter(Boolean);
+  if (!parts.length) return "";
+  return `<span class="admin-username-pill">${escapeHtml(parts.join(" · "))}</span>`;
 }
 
 function downloadCsv(filename, headers, rows) {
@@ -1056,7 +1061,7 @@ function renderUsers() {
   if (!list) return;
 
   const filtered = adminUsers.filter((user) => {
-    const matchesSearch = `${user.display_name || ""} ${user.username ? `@${user.username}` : ""} ${user.email || ""}`
+    const matchesSearch = `${user.display_name || ""} ${user.username ? `@${user.username}` : ""} ${user.email || ""} ${user.branch || ""} ${user.batch_year || ""}`
       .toLowerCase()
       .includes(filter);
     if (!matchesSearch) return false;
@@ -1090,6 +1095,7 @@ function renderUsers() {
         <div class="admin-user-headline">
           <strong>${escapeHtml(adminIdentityName(user))}</strong>
           ${adminUsernamePill(user)}
+          ${adminBranchBatchPill(user)}
           ${role ? `<span class="admin-role-pill" data-role="${escapeHtml(role)}">${escapeHtml(role === "admin" ? "ADMIN" : "STAFF")}</span>` : ""}
           <span class="admin-status-pill${active ? "" : " is-disabled"}">${active ? "Active" : "Disabled"}</span>
         </div>

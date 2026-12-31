@@ -1138,7 +1138,7 @@ export const CLUBS = { labels: { tech: "Science & technology", cultural: "Cultur
 export const PROFILE = {
   // Branch list mirrors curriculumOrder in scripts/curriculum-data.js.
   branches: ["CSE", "CCE", "ECE", "AI", "AI-DS", "MME", "DUAL CSE", "DUAL ECE"],
-  batchYearsBack: 5, batchYearsAhead: 1,
+  batchYearsBack: 5, batchYearsAhead: 0,
   usernameMin: 3, usernameMax: 24, displayNameMin: 2, displayNameMax: 40,
   maxUploadBytes: 5 * 1024 * 1024, cropStagePx: 240, exportAvatarPx: 256,
 };

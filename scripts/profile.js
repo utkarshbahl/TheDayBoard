@@ -1,6 +1,6 @@
 import { SITE_ORIGIN, TABLES, RPCS, BUCKETS, SITE_SETTING_KEYS, TIMEOUTS, PROFILE } from "./config.js";
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix1028";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix1029";
 import {
   clearCachedProfile,
   getInitials,
@@ -11,7 +11,7 @@ import {
   validateDisplayName,
   validateUsername,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261231-fix1028";
+} from "./profile-utils.js?v=20261231-fix1029";
 
 const MAX_UPLOAD_BYTES = PROFILE.maxUploadBytes;
 const CROP_STAGE_SIZE = PROFILE.cropStagePx;
