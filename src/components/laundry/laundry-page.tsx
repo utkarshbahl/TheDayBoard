@@ -136,7 +136,7 @@ export function LaundryPage() {
   }
 
   return (
-    <section className="wrap flex w-full flex-col gap-5 py-6 sm:py-8">
+    <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
       <header>
         <p className="flex items-center gap-2 text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
           <span className="size-2 rounded-full bg-cobalt-cta" aria-hidden />

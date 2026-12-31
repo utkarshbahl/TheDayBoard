@@ -221,7 +221,7 @@ export function StaffPage() {
   }
 
   return (
-    <section className="wrap flex w-full flex-col py-6 sm:py-8">
+    <section className="wrap flex flex-col py-6 sm:py-8">
       <Card className="glass mx-auto w-full max-w-[520px]" aria-busy={panel === "checking"}>
         <CardContent className="flex flex-col gap-5 p-6 sm:p-8">
           {panel === "checking" ? (

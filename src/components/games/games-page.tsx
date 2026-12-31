@@ -188,7 +188,7 @@ export function GamesPage() {
   const ActiveGame = current === "hub" ? null : GAME_COMPONENTS[current];
 
   return (
-    <section className="wrap flex w-full flex-col gap-5 py-6 sm:py-8">
+    <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
       <style>{`
         @keyframes games-rise { from { opacity: 0; transform: translateY(14px); } }
         @keyframes games-pop { 0% { transform: scale(0.82); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }

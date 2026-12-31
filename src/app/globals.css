@@ -228,7 +228,7 @@ html[data-depth="off"] {
      personal wallpaper picker). */
   :root {
     --wallpaper-image: url("/assets/wallpaper-doodle-light.svg");
-    --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 93%, transparent);
+    --wallpaper-dim: transparent;
   }
   html[data-theme="dusk"] {
     --wallpaper-image: url("/assets/wallpaper-doodle-dark.svg");
@@ -379,7 +379,7 @@ html[data-depth="off"] {
 
 @layer components {
   /* Page container: 1160px, whole width used inside it. */
-  .wrap {
+  body .wrap {
     width: min(100%, var(--container));
     margin-inline: auto;
     padding-inline: 32px;

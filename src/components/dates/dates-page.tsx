@@ -251,7 +251,7 @@ export function DatesPage() {
   }, [pinnedKey]);
 
   return (
-    <section className="wrap flex w-full flex-col gap-4 py-6 sm:py-8">
+    <section className="wrap flex flex-col gap-4 py-6 sm:py-8">
       <header>
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
           Holidays &amp; academic dates

@@ -124,7 +124,7 @@ export function BusPage() {
 
   if (!schedule) {
     return (
-      <section className="wrap flex w-full flex-col gap-5 py-6 sm:py-8">
+      <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
         <header>
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Bus timetable</h1>
         </header>
@@ -155,7 +155,7 @@ export function BusPage() {
   }
 
   return (
-    <section className="wrap flex w-full flex-col gap-5 py-6 sm:py-8">
+    <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
       <header>
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Bus timetable</h1>
         {/* Bus data is the one place the campus name belongs. */}

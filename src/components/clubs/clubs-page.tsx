@@ -20,7 +20,7 @@ export function ClubsPage() {
   const groups = groupClubs(filter);
 
   return (
-    <section className="wrap flex w-full flex-col gap-5 py-6 sm:py-8">
+    <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
       <header>
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Find your people.</h1>
         <p className="mt-1 max-w-2xl text-[15px] font-medium text-cobalt-muted">

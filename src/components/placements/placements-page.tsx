@@ -116,7 +116,7 @@ export function PlacementsPage() {
   const shown = visible.slice(0, visibleCount);
 
   return (
-    <section className="wrap flex w-full flex-col gap-5 py-6 sm:py-8">
+    <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
       <header>
         <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Batch 2027</p>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">Placements</h1>

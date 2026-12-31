@@ -77,6 +77,13 @@ function formValues(profile: {
   };
 }
 
+function SignedOutRedirect() {
+  useEffect(() => {
+    window.location.replace("/signin?next=/profile");
+  }, []);
+  return null;
+}
+
 export function ProfilePage() {
   const router = useRouter();
   const profileQuery = useMyProfile();
@@ -242,14 +249,9 @@ export function ProfilePage() {
           </CardContent>
         </Card>
       ) : !profile ? (
-        <Card className="glass">
-          <CardContent className="grid gap-4 py-8">
-            <p className="text-sm font-bold text-cobalt-muted">You are signed out.</p>
-            <Button asChild className="w-full">
-              <Link href="/signin">Sign in</Link>
-            </Button>
-          </CardContent>
-        </Card>
+        // Signed-out /profile goes to the current sign-in page (the old
+        // Create-your-profile fallback was deleted 2026-12-29).
+        <SignedOutRedirect />
       ) : (
         <>
           {profileQuery.isError ? (

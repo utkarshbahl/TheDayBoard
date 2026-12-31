@@ -300,7 +300,7 @@ export function CodingPage() {
   }, []);
 
   return (
-    <section className="wrap flex w-full flex-col gap-5 py-6 sm:py-8">
+    <section className="wrap flex flex-col gap-5 py-6 sm:py-8">
       <header className="min-w-0">
         <p className="text-[11px] font-extrabold tracking-[1.4px] text-cobalt-muted">{labels.kicker}</p>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{labels.title}</h1>
