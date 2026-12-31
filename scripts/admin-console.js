@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
-import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix996";
-import { sendPushEvent } from "./push-notifications.js?v=20261231-fix996";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix996";
+import { signOutGoogle, startGoogleOAuth } from "./google-auth.js?v=20261231-fix1025";
+import { sendPushEvent } from "./push-notifications.js?v=20261231-fix1025";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1025";
 import { initializeCurriculumAdmin, loadCurriculumAdmin } from "./curriculum-admin.js";
 import { DEFAULT_MESS_MENU, MESS_DAYS, isValidMessMenuData } from "./mess-menu-data.js";
 import { DEFAULT_BUS_SCHEDULE, busScheduleToText, isValidBusSchedule, parseBusScheduleText } from "./bus-data.js";
@@ -9,7 +9,7 @@ import {
   NAVIGATION_ORDER as orderedSections,
   PAGE_TITLE_BY_PATH as pageNames,
   VISIBILITY_SECTIONS as sections,
-} from "./site-sections.js?v=20261231-fix996";
+} from "./site-sections.js?v=20261231-fix1025";
 import {
   getInitials,
   identityLabel,
@@ -17,14 +17,14 @@ import {
   normalizeUsername,
   validateDisplayName,
   validateUsername,
-} from "./profile-utils.js?v=20261231-fix996";
-import "./brand.js?v=20261231-fix996";
-import "./ui-polish.js?v=20261231-fix996";
-import "./traffic.js?v=20261231-fix996";
-import { APP_DOWNLOAD, PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261231-fix996";
-import { fetchAllRows } from "./helpers.js?v=20261231-fix996";
-import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261231-fix996";
+} from "./profile-utils.js?v=20261231-fix1025";
+import "./brand.js?v=20261231-fix1025";
+import "./ui-polish.js?v=20261231-fix1025";
+import "./traffic.js?v=20261231-fix1025";
+import { PRESENCE, GAMES, TABLES, EXTERNAL_URLS, LIMITS, LISTENING, CUSTOMISATION_GROUPS, DEFAULT_CUSTOMISATION, DEFAULT_WALLPAPER_THEME, SITE_SETTING_KEYS, WALLPAPER_THEMES, RPCS, BUCKETS, CHANNELS, STORAGE_KEYS, TIMEOUTS, RETENTION, AUTH, THEME, ACADEMIC_DATES, LOST_FOUND, MESS_MENU, BUS_SHARE, LAUNDRY_SHARE, CODING, LIVE, MONITORING, resolveInitialTheme, ADMIN_SECTION_GROUPS, ADMIN_SECTION_ALIASES } from "./config.js";
+import { startPresenceHeartbeat, stopPresenceHeartbeat, subscribePresence } from "./presence.js?v=20261231-fix1025";
+import { fetchAllRows } from "./helpers.js?v=20261231-fix1025";
+import { applyCustomisation, applySiteWallpaperTheme, loadSiteCustomisation, normalizeCustomisation, normalizeWallpaperTheme } from "./site-customisation.js?v=20261231-fix1025";
 
 installSiteNavigation();
 void loadSiteCustomisation(supabase);
@@ -410,7 +410,7 @@ function splitMixedAdminPanels() {
         save.addEventListener("click", (event) => void saveSettings(event));
       }
     }
-    retitlePanel(settings, "WEBSITE", "Site identity", "Site name, credit, APK download and default theme.");
+    retitlePanel(settings, "WEBSITE", "Site identity", "Site name, credit and default theme.");
   }
 }
 
@@ -832,9 +832,6 @@ async function loadPulseSummary() {
   if (countsResult.status === "fulfilled" && !countsResult.value.error && countsResult.value.data) {
     const counts = countsResult.value.data;
     const host = byId("adminSiteCounts");
-    if (host) host.innerHTML = statCards(APP_DOWNLOAD.adminCounts.map(([key, label]) => [label, counts[key] ?? 0]));
-    const apkCount = byId("androidDownloadCount");
-    if (apkCount) apkCount.textContent = `${APP_DOWNLOAD.downloadCountLabel}: ${counts.androidDownloads ?? counts.appDownloads ?? 0}`;
   }
 
   if (onlineResult.status === "fulfilled" && !onlineResult.value.error) {

@@ -70,7 +70,6 @@ export const RPCS = {
   adminListPushSubscriptions: "admin_list_push_subscriptions",
   adminListUsers: "admin_list_users",
   adminResetPushSubscriptions: "admin_reset_push_subscriptions",
-  adminAppDownloadStats: "admin_app_download_stats",
   adminSiteCounts: "admin_site_counts",
   adminOnlineUsers: "admin_online_users",
   touchUserPresence: "touch_user_presence",
@@ -271,18 +270,6 @@ export const SITE_SETTING_KEYS = {
   siteName: "site_name",
   themeEnabled: "theme_enabled",
 };
-export const APP_DOWNLOAD = {
-  downloadCountLabel: "App downloads",
-  // Admin Overview counts (admin_site_counts RPC keys -> labels).
-  adminCounts: [
-    ["appDownloads", "App downloads"],
-    ["onlineNow", "Online now"],
-    ["pushDevices", "Alerts devices"],
-    ["activeJamRooms", "Jam rooms live"],
-    ["gamesPlaysToday", "Game plays today"],
-    ["lostFoundOpen", "Lost & Found open"],
-  ],
-};
 // Sitewide customisation (set in Admin -> Customisation; visuals live
 // in styles/tokens.css as html[data-*] token overrides).
 export const CUSTOMISATION_GROUPS = [
@@ -407,8 +394,8 @@ export const EXTERNAL_URLS = {
   firebaseFirestore: "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js",
   firestoreLaundryStatus: "https://firestore.googleapis.com/v1/projects/laundry-lnm/databases/(default)/documents/laundry/status",
   placementsApi: "https://placement27.vercel.app/api",
-  supabaseLib: "https://esm.sh/@supabase/supabase-js@2",
-  supabaseLibFallbacks: ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm", "https://unpkg.com/@supabase/supabase-js@2/dist/module/index.js"],
+  supabaseLib: "https://esm.sh/@supabase/supabase-js@2.49.4",
+  supabaseLibFallbacks: ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm", "https://unpkg.com/@supabase/supabase-js@2.49.4/dist/module/index.js"],
   googleIdentityScript: "https://accounts.google.com/gsi/client",
   googleAccountsOrigin: "https://accounts.google.com",
   googleMapsSearch: "https://www.google.com/maps/search/?api=1&query=",
@@ -431,7 +418,6 @@ export const RATE_LIMITS = {
   routes: {
     codeforcesStats: { limit: 60 },
     codeforcesProblems: { limit: 60 },
-    androidApp: { limit: 20 },
     appIcon: { limit: 240 },
     musicSearchIp: { limit: 120 },
     pushStatus: { limit: 120 },
@@ -1069,7 +1055,6 @@ export const RETENTION = {
     ["jam_surround_uses", "Jam Surround uses"],
     ["games", "Game plays"],
     ["game_players", "Game players"],
-    ["app_downloads", "App downloads"],
     ["push_subscriptions", "Push subscriptions ever"],
     ["lost_found_items", "Lost & Found items"],
   ],

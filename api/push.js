@@ -324,7 +324,7 @@ export default async function push(req, res) {
       // update retries it. Previously the marker was written first and
       // a failed send lost the alert permanently.
       const claimed = [];
-      await Promise.all(pending.map(async (row) => {
+      for (let i = 0; i < pending.length; i += 50) await Promise.all(pending.slice(i, i + 50).map(async (row) => {
         const updated = await db(
           `push_subscriptions?id=eq.${row.id}`
           + `&or=(last_laundry_notification_token.is.null,last_laundry_notification_token.lt.${row.laundry_token})`,
