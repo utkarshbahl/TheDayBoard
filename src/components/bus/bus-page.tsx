@@ -39,24 +39,24 @@ import { cn } from "@/lib/utils";
 function NextBusCard({ title, next }: { title: string; next: NextBus | undefined }) {
   return (
     <Card className="glass" aria-live="polite">
-      <CardContent className="flex flex-col gap-1 p-5">
-        <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">{title}</p>
+      <CardContent className="flex flex-col gap-1 px-[calc(22px*var(--spacing-scale,1))] py-5 max-[700px]:px-[calc(17px*var(--spacing-scale,1))] max-[700px]:py-4">
+        <p className="mb-2 text-[0.5875rem] font-extrabold tracking-[1.4px] text-cobalt-muted uppercase">{title}</p>
         {next ? (
           <>
-            <h2 suppressHydrationWarning className="text-2xl font-extrabold tracking-tight">
+            <h2 suppressHydrationWarning className="mb-1.5 text-[clamp(18.2px,2.97vw,26.4px)] leading-[1.1] font-extrabold tracking-[-1.1px]">
               {next.waitMinutes < 1
                 ? "Next bus is departing now"
                 : `Next bus ${formatDuration(next.waitMinutes)}`}
             </h2>
-            <p suppressHydrationWarning className="text-sm font-semibold text-cobalt-muted">
+            <p suppressHydrationWarning className="text-[0.76375rem] text-cobalt-muted">
               {next.from} → {next.to} · departs at {formatBusTime(next.time)}
               {next.dayOffset === 1 ? " tomorrow" : next.dayOffset > 1 ? ` in ${next.dayOffset} days` : ""}
             </p>
           </>
         ) : (
           <>
-            <h2 className="text-2xl font-extrabold tracking-tight">No upcoming bus found</h2>
-            <p className="text-sm font-semibold text-cobalt-muted">
+            <h2 className="mb-1.5 text-[clamp(18.2px,2.97vw,26.4px)] leading-[1.1] font-extrabold tracking-[-1.1px]">No upcoming bus found</h2>
+            <p className="text-[0.76375rem] text-cobalt-muted">
               No departure is scheduled for this direction.
             </p>
           </>
@@ -120,7 +120,7 @@ export function BusPage() {
       <header>
         <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Bus timetable</h1>
         {/* Bus data is the one place the campus name belongs. */}
-        <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">
+        <p className="mt-2 text-[0.8225rem] text-cobalt-muted">
           Routes between {CAMPUS_STOP}, Raja Park and Ajmeri Gate.
         </p>
         <StateLine
@@ -129,7 +129,7 @@ export function BusPage() {
         />
       </header>
 
-      <section aria-label="Next buses" className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+      <section aria-label="Next buses" className="grid w-full grid-cols-1 gap-4 min-[701px]:grid-cols-2 max-[700px]:gap-3">
         <NextBusCard title={`${CAMPUS_STOP} → Raja Park / Ajmeri Gate`} next={nextFromCampus} />
         <NextBusCard title={`Raja Park / Ajmeri Gate → ${CAMPUS_STOP}`} next={nextToCampus} />
       </section>
@@ -137,11 +137,11 @@ export function BusPage() {
       {leave && leaveByEnabled.data !== false ? (
         <Card className="glass" aria-label="Leave by">
           <CardContent className="flex flex-col gap-2 p-5">
-            <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Walk buffer</p>
-            <h2 suppressHydrationWarning className="text-2xl font-extrabold tracking-tight">
+            <p className="text-[0.5875rem] font-extrabold tracking-[1.4px] text-cobalt-muted uppercase">Walk buffer</p>
+            <h2 suppressHydrationWarning className="mb-1.5 text-[clamp(18.2px,2.97vw,26.4px)] leading-[1.1] font-extrabold tracking-[-1.1px]">
               {leave.title}
             </h2>
-            <p suppressHydrationWarning className="text-sm font-semibold text-cobalt-muted">
+            <p suppressHydrationWarning className="text-[0.76375rem] text-cobalt-muted">
               {leave.detail}
             </p>
             <fieldset className="mt-1 flex flex-wrap gap-2" aria-label="Walk buffer">
@@ -149,9 +149,8 @@ export function BusPage() {
                 <Button
                   key={minutes}
                   type="button"
-                  size="sm"
-                  variant={minutes === buffer ? "primary" : "secondary"}
-                  className={minutes === buffer ? "pill-active" : undefined}
+                  variant="secondary"
+                  className={cn("min-h-11 px-4 py-2 text-[0.705rem] font-bold text-cobalt-muted", minutes === buffer && "border-cobalt-cta text-cobalt-text")}
                   aria-pressed={minutes === buffer}
                   onClick={() => pickBuffer(minutes)}
                 >
@@ -202,13 +201,13 @@ export function BusPage() {
         <section
           id="fullBusSchedule"
           aria-label="Full bus schedule"
-          className="grid grid-cols-1 gap-3 min-[701px]:grid-cols-2"
+          className="grid grid-cols-1 gap-[calc(18px*var(--spacing-scale,1))] min-[701px]:grid-cols-2"
         >
           {groupRoutes(schedule).map((group) => {
             const firstWeekend = group.entries.findIndex(isWeekendEntry);
             return (
               <Card key={`${group.from}::${group.to}`} className="glass overflow-hidden">
-                <h2 className="flex items-center gap-2 bg-cobalt-badge px-5 py-3.5 text-base font-extrabold tracking-tight text-cobalt-badge-ink">
+                <h2 className="flex items-center gap-[11px] bg-[var(--glass-fill)] px-[var(--corner-clearance)] py-2 text-[0.94rem] font-extrabold tracking-[-0.35px]">
                   {group.from}
                   <ArrowRight className="size-4 shrink-0" aria-hidden />
                   {group.to}
@@ -223,10 +222,10 @@ export function BusPage() {
                         index === firstWeekend && "border-t-[3px] border-t-cobalt-text",
                       )}
                     >
-                      <span className="min-w-0 text-sm font-medium text-cobalt-muted">
+                      <span className="min-w-0 text-[0.64625rem] leading-[1.35] text-cobalt-muted">
                         {busDaysLabel(entry.days)} -
                       </span>
-                      <strong className="text-[0.9375rem] font-extrabold whitespace-nowrap tabular-nums">
+                      <strong className="text-[0.88125rem] leading-none font-bold whitespace-nowrap max-[700px]:text-[0.8225rem] tabular-nums">
                         {formatBusTime(entry.time)}
                       </strong>
                     </li>

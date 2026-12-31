@@ -179,7 +179,7 @@ export function LaundryPage() {
           <span className="mb-[-2px] text-[0.70625rem] font-extrabold tracking-[2.1px] text-cobalt-muted uppercase dark:text-cobalt-cta">
             Currently ready
           </span>
-          <strong className="text-[clamp(5.875rem,16vw,9.10625rem)] leading-none font-extrabold tracking-[-10px] tabular-nums max-[600px]:text-[clamp(5.125rem,26vw,7.5rem)] max-[600px]:tracking-[-7px]">
+          <strong className="text-[clamp(5.875rem,16vw,9.10625rem)] leading-none font-bold tracking-[-10px] tabular-nums max-[600px]:text-[clamp(4.23125rem,21.5vw,6.5875rem)] max-[600px]:tracking-[-7px]">
             {readyThrough !== null ? formatToken(readyThrough) : laundry.isError ? "—" : ""}
           </strong>
           <span className="text-[0.70625rem] font-extrabold tracking-[2.1px] text-cobalt-muted uppercase">

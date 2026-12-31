@@ -40,19 +40,19 @@ function DayCard({
 }) {
   return (
     <Card className="glass overflow-hidden">
-      <h3 className="bg-cobalt-badge px-5 py-3 text-base font-extrabold tracking-tight text-cobalt-badge-ink">
+      <h3 className="bg-[var(--glass-fill)] px-[var(--corner-clearance)] py-2 text-[0.94rem] font-extrabold tracking-[-0.4px]">
         {day}
       </h3>
       <div className="divide-y divide-border">
         {meals.map((meal) => (
           <section key={meal.name} className="px-5 py-3.5">
-            <h4 className="text-[0.6875rem] font-extrabold tracking-widest text-cobalt-muted uppercase">
+            <h4 className="text-[0.5875rem] font-extrabold tracking-[1px] text-cobalt-muted uppercase">
               {meal.name}
             </h4>
             {meal.shared ? (
-              <p className="mt-1.5 text-sm leading-relaxed font-medium text-cobalt-muted">{meal.shared}</p>
+              <p className="mt-1.5 text-[0.76375rem] leading-[1.55] text-cobalt-muted">{meal.shared}</p>
             ) : null}
-            {meal.items ? <p className="mt-1 text-[0.9375rem] leading-relaxed font-medium">{meal.items}</p> : null}
+            {meal.items ? <p className="mt-1 text-[0.76375rem] leading-[1.55]">{meal.items}</p> : null}
           </section>
         ))}
       </div>
@@ -79,7 +79,7 @@ export function MessPage() {
       <section className="wrap flex flex-col gap-5 page-shell">
         <header>
           <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Mess menu</h1>
-          <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">Weekly dining menu.</p>
+          <p className="mt-2 text-[0.8225rem] text-cobalt-muted">Weekly dining menu.</p>
         </header>
         <Card className="glass">
           <CardContent className="p-6">
@@ -107,8 +107,8 @@ export function MessPage() {
     <section className="wrap flex flex-col gap-5 page-shell">
       <header>
         <h1 className="text-[clamp(25.4px,3.95vw,39.5px)] leading-[1.03] font-extrabold tracking-[-0.045em] max-[700px]:text-[clamp(22.6px,7.14vw,30.1px)]">Mess menu</h1>
-        <p className="mt-1 text-[0.9375rem] font-medium text-cobalt-muted">Weekly dining menu.</p>
-        <p className="mt-2 text-sm font-medium text-cobalt-muted">
+        <p className="mt-2 text-[0.8225rem] text-cobalt-muted">Weekly dining menu.</p>
+        <p className="glass mt-3 rounded-[var(--radius)] px-[calc(17px*var(--spacing-scale,1))] py-[calc(14px*var(--spacing-scale,1))] text-[0.76375rem] text-cobalt-muted">
           Items marked <strong>(L)</strong> are limited. The menu is subject to change by the mess
           administration.
         </p>
@@ -119,24 +119,24 @@ export function MessPage() {
       </header>
 
       <Card className="glass" aria-live="polite">
-        <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:gap-8">
+        <CardContent className="flex flex-col gap-4 p-6 min-[701px]:flex-row min-[701px]:gap-8 max-[700px]:p-[calc(19px*var(--spacing-scale,1))]">
           <div className="shrink-0">
-            <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
+            <p className="text-[0.5875rem] font-extrabold tracking-[1.3px] text-cobalt-cta uppercase">
               {next.isCurrent ? "Now serving" : "Up next"}
             </p>
-            <h2 suppressHydrationWarning className="mt-1 text-2xl font-extrabold tracking-tight">
+            <h2 suppressHydrationWarning className="mt-1 text-[clamp(18.2px,2.48vw,25.7px)] leading-[1.05] font-extrabold tracking-[-1.4px]">
               {next.isCurrent
                 ? `${next.name} is being served`
                 : `${next.name} ${formatDuration(next.waitMinutes ?? 0)}`}
             </h2>
-            <p suppressHydrationWarning className="mt-1 text-sm font-semibold text-cobalt-muted">
+            <p suppressHydrationWarning className="mt-[13px] text-[0.705rem] text-cobalt-muted">
               {formatTime12(next.start)}–{formatTime12(next.end)}
               {next.dayOffset ? " tomorrow" : ""}
             </p>
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">Menu</p>
-            <p className="mt-1 text-[0.9375rem] leading-relaxed font-medium">
+            <p className="text-[0.5875rem] font-extrabold tracking-[1.3px] text-cobalt-cta uppercase">Menu</p>
+            <p className="mt-1 text-[0.76375rem] leading-[1.65]">
               {[nextMenuMeal?.shared, nextMenuMeal?.dailyItems[next.menuDay]].filter(Boolean).join(" · ") ||
                 "Menu details are unavailable."}
             </p>
@@ -147,13 +147,13 @@ export function MessPage() {
       <section aria-labelledby="todayMenuTitle" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
+            <p className="flex items-center gap-2 text-[0.705rem] font-extrabold tracking-[1.6px] text-cobalt-muted uppercase"><span aria-hidden className="size-2 shrink-0 rounded-full bg-cobalt-badge" />
               Today&apos;s menu
             </p>
             <h2
               id="todayMenuTitle"
               suppressHydrationWarning
-              className="text-xl font-extrabold tracking-tight"
+              className="mt-2.5 text-[clamp(21.5px,2.5vw,29.7px)] leading-none font-extrabold tracking-[-1.5px]"
             >
               {todayName}&apos;s menu
             </h2>
