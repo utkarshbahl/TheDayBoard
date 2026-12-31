@@ -106,7 +106,12 @@ export function ProfileGate() {
   }, [check]);
 
   if (!gate) return null;
-  if (isSigninPath(pathname) || pathname.startsWith("/auth/") || pathname === "/offline") {
+  if (
+    isSigninPath(pathname) ||
+    pathname.startsWith("/auth/") ||
+    pathname === "/offline" ||
+    pathname === "/staff"
+  ) {
     return null;
   }
 

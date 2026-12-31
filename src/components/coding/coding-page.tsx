@@ -1,0 +1,510 @@
+"use client";
+
+// Coding leaderboard (legacy coding-leaderboard.html +
+// scripts/coding-leaderboard.js): live Codeforces board ranked by
+// campus percentile of rating, Add your profile, Compare by
+// @username, Refresh in place (rows stay visible while fresh stats
+// land), and a one-line expanded detail on mobile. Codeforces only,
+// no public aggregate counts.
+import { RefreshCw, UserPlus } from "lucide-react";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  CODING,
+  CODING_URLS,
+  type CodingProfile,
+  type CodingScore,
+  codingCompareValue,
+  codingIdentity,
+  fetchCodingCompareEnabled,
+  fetchCodingProfiles,
+  fetchOwnUserId,
+  formatCodingNumber,
+  formatRank,
+  loadCodingScores,
+  type RankedCodingEntry,
+  rankCodingProfiles,
+  recordCodingCompare,
+  watchOwnUserId,
+} from "@/lib/data/coding";
+import { cn } from "@/lib/utils";
+
+const { labels } = CODING;
+const compareLabels = CODING.compare.labels;
+
+/** The one expanded detail line (mobile): everything, one line only. */
+function detailLine(entry: RankedCodingEntry): string {
+  const parts = [
+    entry.campus == null ? labels.unranked : `${labels.campusRating} ${entry.campus.toFixed(1)}`,
+    entry.profile.codeforcesHandle ?? labels.codeforces,
+    entry.score.cfLabel ?? "—",
+    `${formatCodingNumber(entry.score.cfSolved)} solved${
+      entry.score.solvedSource === "derived" ? ` (${labels.derivedSolved})` : ""
+    }`,
+  ];
+  return parts.join(" · ");
+}
+
+function BoardRow({
+  entry,
+  ranked,
+  isOwn,
+  expanded,
+  onToggle,
+}: {
+  entry: RankedCodingEntry;
+  ranked: boolean;
+  isOwn: boolean;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  const { profile, score } = entry;
+  const name = profile.displayName || codingIdentity(profile);
+  return (
+    <li className={cn("border-t border-border first:border-t-0", isOwn && "bg-cobalt-inner/60")}>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 sm:px-5 md:grid-cols-[3.5rem_minmax(0,1fr)_8rem_minmax(0,1fr)_7rem] md:gap-x-4">
+        <span className="font-mono text-sm font-extrabold text-cobalt-cta tabular-nums">
+          <span className="sr-only">{ranked ? `Rank ${entry.rank}` : "Rank pending"}</span>
+          <span aria-hidden>{ranked ? formatRank(entry.rank) : "—"}</span>
+        </span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="min-w-0">
+            {/* Mobile shows @username only; desktop name + @username. */}
+            <strong
+              className={cn("block truncate text-[15px] font-extrabold", profile.username && "max-md:hidden")}
+            >
+              {name}
+            </strong>
+            {profile.username ? (
+              <small
+                className={cn(
+                  "block truncate text-[13px] font-medium text-cobalt-muted",
+                  "max-md:text-[15px] max-md:font-extrabold max-md:text-cobalt-text",
+                )}
+              >
+                @{profile.username}
+              </small>
+            ) : null}
+          </span>
+          {isOwn ? (
+            <Badge variant="default" className="shrink-0">
+              {labels.you}
+            </Badge>
+          ) : null}
+        </span>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          className="md:hidden"
+          aria-expanded={expanded}
+          aria-label={`${expanded ? "Hide" : "Show"} coding details for ${codingIdentity(profile)}`}
+          onClick={onToggle}
+        >
+          {expanded ? labels.hideDetails : labels.details}
+        </Button>
+        <span className="hidden font-mono text-sm font-extrabold text-cobalt-cta tabular-nums md:block">
+          {ranked ? (
+            entry.campus == null ? (
+              <span className="font-sans text-[13px] font-bold text-cobalt-muted">{labels.unranked}</span>
+            ) : (
+              <>
+                {entry.campus.toFixed(1)}
+                <small className="block font-sans text-[11px] font-medium text-cobalt-muted">
+                  {labels.codeforces}
+                </small>
+              </>
+            )
+          ) : (
+            "—"
+          )}
+        </span>
+        <span className="hidden min-w-0 md:block">
+          {profile.codeforcesHandle ? (
+            <>
+              <a
+                href={`${CODING_URLS.codeforcesProfile}${encodeURIComponent(profile.codeforcesHandle)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block truncate text-sm font-extrabold underline-offset-2 hover:underline"
+              >
+                {profile.codeforcesHandle}
+              </a>
+              <small className="block truncate text-[13px] font-medium text-cobalt-muted">
+                {score.cfLabel ?? "—"}
+              </small>
+            </>
+          ) : (
+            "—"
+          )}
+        </span>
+        <span className="hidden text-sm font-bold tabular-nums md:block">
+          {formatCodingNumber(score.cfSolved)}
+          {score.solvedSource === "derived" && score.cfSolved != null ? (
+            <small className="block text-[11px] font-medium text-cobalt-muted">{labels.derivedSolved}</small>
+          ) : null}
+        </span>
+      </div>
+      {expanded ? (
+        <p className="truncate px-4 pb-3 pl-[calc(1rem+2ch+0.75rem)] text-xs font-medium whitespace-nowrap text-cobalt-muted sm:px-5 md:hidden">
+          {detailLine(entry)}
+        </p>
+      ) : null}
+    </li>
+  );
+}
+
+export function CodingPage() {
+  const [profiles, setProfiles] = useState<CodingProfile[] | null>(null);
+  const [scores, setScores] = useState<Map<string, CodingScore>>(new Map());
+  const [ranked, setRanked] = useState(false);
+  const [status, setStatus] = useState<string>(labels.loading);
+  const [loadError, setLoadError] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [compareEnabled, setCompareEnabled] = useState(true);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [compareFirst, setCompareFirst] = useState("");
+  const [compareSecond, setCompareSecond] = useState("");
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [ownUserId, setOwnUserId] = useState<string | null>(null);
+
+  const profilesRef = useRef<CodingProfile[] | null>(null);
+  const inFlightRef = useRef<Promise<void> | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const lastStatsAtRef = useRef(0);
+  const compareCountedKeyRef = useRef("");
+
+  const load = useCallback((force: boolean): Promise<void> => {
+    // In-flight dedupe: page open + Refresh together make one load.
+    if (inFlightRef.current) return inFlightRef.current;
+    const run = (async () => {
+      // Refresh in place: existing rows stay visible until new data lands.
+      setStatus(labels.updating);
+      let next: CodingProfile[];
+      try {
+        next = await fetchCodingProfiles();
+      } catch {
+        if (profilesRef.current?.length) {
+          setStatus(labels.refreshFailed);
+          return;
+        }
+        setLoadError(true);
+        setStatus("");
+        return;
+      }
+      setLoadError(false);
+      profilesRef.current = next;
+      setProfiles(next);
+      if (!next.length) {
+        setStatus("");
+        lastStatsAtRef.current = Date.now();
+        return;
+      }
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      await loadCodingScores(next, {
+        force,
+        signal: controller.signal,
+        onUpdate: (nextScores, phase) => {
+          if (controller.signal.aborted) return;
+          setScores(nextScores);
+          if (phase !== "cache") setRanked(true);
+          if (phase === "done") {
+            lastStatsAtRef.current = Date.now();
+            setStatus(labels.ranked);
+          }
+        },
+      });
+    })().finally(() => {
+      inFlightRef.current = null;
+    });
+    inFlightRef.current = run;
+    return run;
+  }, []);
+
+  useEffect(() => {
+    void load(false);
+    void fetchCodingCompareEnabled()
+      .then((enabled) => {
+        setCompareEnabled(enabled);
+        if (!enabled) setCompareOpen(false);
+      })
+      .catch(() => {});
+    void fetchOwnUserId()
+      .then(setOwnUserId)
+      .catch(() => {});
+    const unwatch = watchOwnUserId(setOwnUserId);
+    return () => {
+      unwatch();
+      abortRef.current?.abort();
+    };
+  }, [load]);
+
+  const entries = useMemo(() => (profiles ? rankCodingProfiles(profiles, scores) : []), [profiles, scores]);
+  const ownOnBoard = Boolean(
+    ownUserId && profiles?.some((profile) => profile.userId === ownUserId && profile.codeforcesHandle),
+  );
+  const comparePeople = useMemo(() => entries.filter((entry) => entry.profile.username), [entries]);
+  const showCompareButton = compareEnabled && comparePeople.length >= 2;
+  const comparePair = useMemo(() => {
+    if (!compareFirst || !compareSecond || compareFirst === compareSecond) return null;
+    const pair = [compareFirst, compareSecond].map((id) =>
+      entries.find((entry) => entry.profile.userId === id),
+    );
+    return pair.every((entry): entry is RankedCodingEntry => Boolean(entry)) ? pair : null;
+  }, [compareFirst, compareSecond, entries]);
+
+  // Record each distinct compared pair once for Admin (count only).
+  useEffect(() => {
+    if (!comparePair) return;
+    const key = comparePair
+      .map((entry) => entry.profile.userId)
+      .sort()
+      .join(":");
+    if (key !== compareCountedKeyRef.current) {
+      compareCountedKeyRef.current = key;
+      recordCodingCompare();
+    }
+  }, [comparePair]);
+
+  const onRefresh = useCallback(() => {
+    // Rate-safe: a Refresh inside the central min gap reuses the
+    // live values just fetched instead of hammering Codeforces.
+    if (!inFlightRef.current && Date.now() - lastStatsAtRef.current < CODING.refreshMinGapMs) {
+      setStatus(labels.justUpdated);
+      return;
+    }
+    setRefreshing(true);
+    void load(true).finally(() => setRefreshing(false));
+  }, [load]);
+
+  const toggleExpanded = useCallback((userId: string) => {
+    setExpanded((current) => {
+      const next = new Set(current);
+      if (next.has(userId)) next.delete(userId);
+      else next.add(userId);
+      return next;
+    });
+  }, []);
+
+  const clearCompare = useCallback(() => {
+    setCompareFirst("");
+    setCompareSecond("");
+    compareCountedKeyRef.current = "";
+  }, []);
+
+  return (
+    <section className="wrap flex w-full flex-col gap-5 py-6 sm:py-8">
+      <header className="min-w-0">
+        <p className="text-[11px] font-extrabold tracking-[1.4px] text-cobalt-muted">{labels.kicker}</p>
+        <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{labels.title}</h1>
+        <p className="mt-1 text-sm font-medium text-cobalt-muted">{labels.subtitle}</p>
+      </header>
+
+      <div className="flex flex-wrap items-stretch gap-2">
+        {ownOnBoard ? (
+          <>
+            <span className="flex min-h-12 flex-1 items-center gap-2 rounded-full border border-border bg-cobalt-inner px-5 text-sm font-bold shadow-depth-inner max-sm:basis-full">
+              {labels.onBoard}
+            </span>
+            <Button asChild variant="secondary" size="lg" className="max-sm:flex-1">
+              <Link href={CODING_URLS.profilePage}>{labels.editProfile}</Link>
+            </Button>
+          </>
+        ) : (
+          <Button asChild size="lg" className="flex-1 max-sm:basis-full sm:min-w-56 sm:flex-none sm:px-10">
+            <Link href={CODING_URLS.profilePage}>
+              <UserPlus aria-hidden />
+              {labels.addProfile}
+            </Link>
+          </Button>
+        )}
+        <span className="flex-1 max-sm:hidden" aria-hidden />
+        {showCompareButton ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            className="max-sm:flex-1"
+            aria-expanded={compareOpen}
+            aria-controls="coding-compare"
+            onClick={() => setCompareOpen((open) => !open)}
+          >
+            {compareOpen ? compareLabels.hide : compareLabels.button}
+          </Button>
+        ) : null}
+        <Button
+          type="button"
+          variant="secondary"
+          size="lg"
+          className="max-sm:flex-1"
+          disabled={refreshing}
+          onClick={onRefresh}
+        >
+          <RefreshCw aria-hidden />
+          {refreshing ? labels.refreshing : labels.refresh}
+        </Button>
+      </div>
+
+      {showCompareButton && compareOpen ? (
+        <Card className="glass" id="coding-compare">
+          <CardContent className="grid gap-4 p-4 sm:p-5">
+            <div className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto]">
+              <div className="grid gap-1.5">
+                <Label htmlFor="coding-compare-first">{compareLabels.title}</Label>
+                <Select value={compareFirst || undefined} onValueChange={setCompareFirst}>
+                  <SelectTrigger id="coding-compare-first" aria-label={compareLabels.firstLabel}>
+                    <SelectValue placeholder={compareLabels.pickFirst} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {comparePeople.map((entry) => (
+                      <SelectItem key={entry.profile.userId} value={entry.profile.userId}>
+                        @{entry.profile.username}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <span className="pb-2 text-center text-sm font-extrabold text-cobalt-muted max-sm:py-0">
+                {compareLabels.versus}
+              </span>
+              <div className="grid gap-1.5">
+                <Label htmlFor="coding-compare-second" className="sr-only">
+                  {compareLabels.secondLabel}
+                </Label>
+                <Select value={compareSecond || undefined} onValueChange={setCompareSecond}>
+                  <SelectTrigger id="coding-compare-second" aria-label={compareLabels.secondLabel}>
+                    <SelectValue placeholder={compareLabels.pickSecond} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {comparePeople.map((entry) => (
+                      <SelectItem key={entry.profile.userId} value={entry.profile.userId}>
+                        @{entry.profile.username}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              {compareFirst || compareSecond ? (
+                <Button type="button" variant="ghost" size="lg" onClick={clearCompare}>
+                  {compareLabels.clear}
+                </Button>
+              ) : null}
+            </div>
+            <div aria-live="polite" className="text-sm text-cobalt-muted">
+              {!compareFirst || !compareSecond ? (
+                <p className="font-medium">{compareLabels.pickBoth}</p>
+              ) : compareFirst === compareSecond ? (
+                <p className="font-medium">{compareLabels.samePerson}</p>
+              ) : comparePair ? (
+                <div>
+                  <div className="grid grid-cols-3 gap-3 border-b border-border py-2">
+                    <span aria-hidden />
+                    {comparePair.map((entry) => (
+                      <strong key={entry.profile.userId} className="min-w-0 truncate text-cobalt-text">
+                        @{entry.profile.username}
+                      </strong>
+                    ))}
+                  </div>
+                  {CODING.compare.rows.map((row) => {
+                    const values = comparePair.map((entry) => codingCompareValue(entry, row.key));
+                    return (
+                      <div
+                        key={row.key}
+                        className="grid grid-cols-3 gap-3 border-b border-border py-2 last:border-b-0"
+                      >
+                        <span className="font-medium">{row.label}</span>
+                        {comparePair.map((entry, index) => {
+                          const hasProfile = row.key.startsWith("cf")
+                            ? Boolean(entry.profile.codeforcesHandle)
+                            : true;
+                          const value = values[index];
+                          const other = values[1 - index];
+                          const ahead = value != null && other != null && value > other;
+                          return (
+                            <strong
+                              key={entry.profile.userId}
+                              className={cn(
+                                "min-w-0 truncate tabular-nums",
+                                ahead ? "text-cobalt-cta" : "text-cobalt-text",
+                              )}
+                            >
+                              {!hasProfile
+                                ? compareLabels.noProfile
+                                : value == null
+                                  ? compareLabels.loading
+                                  : formatCodingNumber(value)}
+                            </strong>
+                          );
+                        })}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="font-medium">{compareLabels.pickBoth}</p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <Card className="glass overflow-hidden" aria-label="Campus coding leaderboard">
+        {loadError && !profiles ? (
+          <CardContent className="grid gap-4 py-8">
+            <p role="alert" className="text-sm font-bold text-cobalt-error">
+              {labels.loadFailed}
+            </p>
+            <Button type="button" className="w-full" onClick={() => void load(true)}>
+              {labels.tryAgain}
+            </Button>
+          </CardContent>
+        ) : profiles === null ? (
+          <CardContent className="py-8 text-sm font-bold text-cobalt-muted" role="status">
+            {labels.loading}
+          </CardContent>
+        ) : entries.length === 0 ? (
+          <CardContent className="py-8 text-sm font-bold text-cobalt-muted">{labels.empty}</CardContent>
+        ) : (
+          <>
+            <div
+              aria-hidden
+              className="hidden grid-cols-[3.5rem_minmax(0,1fr)_8rem_minmax(0,1fr)_7rem] gap-x-4 px-5 pt-4 pb-2 font-mono text-[11px] font-extrabold tracking-[0.6px] text-cobalt-muted uppercase md:grid"
+            >
+              <span>{labels.rank}</span>
+              <span>{labels.studentColumn}</span>
+              <span>{labels.campusRating}</span>
+              <span>{labels.codeforces}</span>
+              <span>{labels.cfSolved}</span>
+            </div>
+            <ol>
+              {entries.map((entry) => (
+                <BoardRow
+                  key={entry.profile.userId}
+                  entry={entry}
+                  ranked={ranked}
+                  isOwn={entry.profile.userId === ownUserId}
+                  expanded={expanded.has(entry.profile.userId)}
+                  onToggle={() => toggleExpanded(entry.profile.userId)}
+                />
+              ))}
+            </ol>
+          </>
+        )}
+      </Card>
+
+      <div className="grid gap-1">
+        <p role="status" className="min-h-5 text-sm font-medium text-cobalt-muted">
+          {status}
+        </p>
+        <p className="text-xs font-medium text-cobalt-muted">{labels.solvedHonesty}</p>
+      </div>
+    </section>
+  );
+}

@@ -31,8 +31,20 @@ T3 Env, Next Image/Font (Manrope), Vercel.
   report form, watch/share), Profile (@username read-only,
   batch/branch, photo crop, theme/depth customisation, Codeforces).
   Signed-in flows unverified in VM; preview check needed.
-- Remaining page groups (scaffold only, NOT migrated): Coding,
-  Games, Jam (/listen), Admin, Staff.
+- Final page group: Coding (Codeforces leaderboard/Compare/Add
+  profile, honest distinct-OK label), Games (all 9 legacy games,
+  stats/streak/bests), Jam (private code rooms, realtime sync,
+  queue/ETA/votes, QR, Surround, lyrics, sleep timer), Admin
+  (server-verified gate, all 22 sections, hold-to-delete user),
+  Staff (Laundry Desk email/password, role re-verify, token update).
+  All 17 routes now real; no scaffolds remain.
+- Preview sign-in: Supabase/VAPID/YouTube env vars now target
+  production+preview+development in Vercel; Supabase Auth allowlist
+  includes the branch-alias callback. Sign-in page renders inside
+  the nav shell (top bar/rail/dock/footer, no Sign-in nav button).
+- Stable preview alias:
+  https://laundry-git-migration-next-stack-ethers.vercel.app
+  (always latest branch deployment; per-deployment URLs change).
 - Drizzle: schema mirror only where verifiable without guessing;
   otherwise documented blocker in `src/lib/db/schema.ts`. Database
   untouched, no destructive SQL. Table counts: 27 tables in the
@@ -46,7 +58,7 @@ T3 Env, Next Image/Font (Manrope), Vercel.
 
 ## Cutover needs
 
-1. Remaining page groups ported + verified on preview.
+1. Signed-in preview verification of all routes (admin + standard).
 2. Signed-in test account (standard + admin) for auth/Admin/Jam/push.
 3. Legacy file deletion via local git; one final commit to main.
 4. Optional: Sentry DSN, PostHog key, `DATABASE_URL` for Drizzle

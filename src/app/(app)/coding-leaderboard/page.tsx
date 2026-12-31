@@ -1,6 +1,11 @@
-import { SectionScaffold } from "@/components/home/section-scaffold";
+import type { Metadata } from "next";
+import { CodingPage } from "@/components/coding/coding-page";
 
-// Not yet migrated — scaffold only, arrives in the next migration group.
+export const metadata: Metadata = {
+  title: "Coding Leaderboard | TheDayBoard",
+  description: "Compare Codeforces progress with the campus coding community.",
+};
+
 export default function Page() {
-  return <SectionScaffold path="/coding-leaderboard" />;
+  return <CodingPage />;
 }

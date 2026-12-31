@@ -10,6 +10,7 @@ const PUBLIC_PATHS = new Set([
   "/api/app-icon",
   "/api/firebase-config",
   "/offline",
+  "/staff",
   "/manifest.webmanifest",
   "/sw.js",
   "/robots.txt",
