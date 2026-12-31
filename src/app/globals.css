@@ -41,27 +41,14 @@
   --qr-bg: #ffffff;
   --qr-fg: #111111;
 
-  /* Glass exact legacy (tokens.css final cascade): ONE fill + ONE
-     blur for cards/nav/rail/dock/Jam bar/popups. Balanced light =
-     solid cobalt-card; dusk = ink gradient 58/50 (dusk block
-     below). Nav fill/blur alias the card tokens, never separate
-     values. Clear/solid/blur/glass-style customisation overrides
-     --glass-blur only, so every surface moves together. */
+  /* Glass exact live final cascade: balanced = solid cobalt-card
+     (cards/nav/rail/dock/popups, both themes). Clear/solid below
+     make panels frosted translucent (bg gradient + blur token);
+     nav/rail/dock then use the frostier legacy --nav-glass fill
+     (84/78 light, 88/84 dusk), never the clear panel fill — that
+     alias was the transparency bug (greeting sharp through nav). */
   --glass-fill: var(--cobalt-card);
-  /* Nav/rail/dock frosted fill (legacy --nav-glass): translucent
-     card gradient, NOT the transparent card gradient — greeting and
-     doodle show through blurred, never sharp/transparent. */
-  /* Frosted translucent exact legacy --nav-glass-fill 58/50:
-     greeting/doodle show through blurred. 84/78 and 88/84 card
-     fills read solid on preview — that was the bug. */
-  /* Frosted, not transparent: legacy --nav-glass bar fill 84/78
-     light, 88/84 dusk (below). 58/50 is the CARD gradient in
-     legacy tokens and read transparent on preview. */
-  --nav-glass-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cobalt-card) 84%, transparent),
-    color-mix(in srgb, var(--cobalt-card) 78%, transparent)
-  );
+  --nav-glass-fill: var(--cobalt-card);
   --glass-blur: blur(16px) saturate(1.25);
   --nav-glass-blur: var(--glass-blur);
 
@@ -95,7 +82,9 @@
   /* Nav links spread across the bar like live: legacy gap
      clamp(18px,2vw,30px) scaled, container flex-1 space-between
      so no clustered-left / big Games-to-profile gap. */
-  --nav-link-gap: clamp(calc(14px * var(--spacing-scale, 1)), 1.6vw, calc(24px * var(--spacing-scale, 1)));
+  --nav-link-gap: calc(2px * var(--spacing-scale, 1));
+  --nav-link-pad-x: calc(14px * var(--spacing-scale, 1));
+  --nav-link-pad-y: calc(7px * var(--spacing-scale, 1));
   /* Switch exact legacy toggle-check: 56x32 track, 20px knob. */
   --switch-width: 56px;
   --switch-height: 32px;
@@ -202,16 +191,8 @@ html[data-theme="dusk"] {
   /* Frosted translucent panels/cards/sections: 84/78 card fill +
      blur token, doodle/greeting blurred through, never sharp.
      Nav/rail/dock frostier 88/84 like legacy --nav-glass. */
-  --glass-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cobalt-card) 84%, transparent),
-    color-mix(in srgb, var(--cobalt-card) 78%, transparent)
-  );
-  --nav-glass-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cobalt-card) 88%, transparent),
-    color-mix(in srgb, var(--cobalt-card) 84%, transparent)
-  );
+  --glass-fill: var(--cobalt-card);
+  --nav-glass-fill: var(--cobalt-card);
 
   --depth-color: rgba(0, 0, 0, 0.45);
   --depth-highlight: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
@@ -618,8 +599,8 @@ html[data-depth="off"] {
   .nav-link::after {
     content: "";
     position: absolute;
-    left: 14px;
-    right: 14px;
+    left: var(--nav-link-pad-x);
+    right: var(--nav-link-pad-x);
     bottom: 2px;
     height: 2px;
     border-radius: 999px;
@@ -627,12 +608,6 @@ html[data-depth="off"] {
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  @media (max-width: 1200px) {
-    .nav-link::after {
-      left: 9px;
-      right: 9px;
-    }
   }
   .nav-link:hover::after,
   .nav-link:focus-visible::after,
@@ -682,15 +657,16 @@ html[data-accent="mono"] {
   --cobalt-cta-ink: var(--cobalt-bg);
 }
 html[data-glass="clear"] {
-  --nav-glass-fill: var(--glass-fill);
+  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 84%, transparent), color-mix(in srgb, var(--cobalt-bg) 78%, transparent));
   --glass-fill: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--cobalt-card) 58%, transparent),
-    color-mix(in srgb, var(--cobalt-card) 50%, transparent)
+    color-mix(in srgb, var(--cobalt-bg) 58%, transparent),
+    color-mix(in srgb, var(--cobalt-bg) 50%, transparent)
   );
   --glass-blur: blur(24px) saturate(1.35);
 }
 html[data-theme="dusk"][data-glass="clear"] {
+  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 88%, transparent), color-mix(in srgb, var(--cobalt-bg) 84%, transparent));
   --glass-fill: linear-gradient(
     180deg,
     color-mix(in srgb, var(--cobalt-bg) 62%, transparent),
@@ -698,15 +674,16 @@ html[data-theme="dusk"][data-glass="clear"] {
   );
 }
 html[data-glass="solid"] {
-  --nav-glass-fill: var(--glass-fill);
+  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 84%, transparent), color-mix(in srgb, var(--cobalt-bg) 78%, transparent));
   --glass-fill: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--cobalt-card) 96%, transparent),
-    color-mix(in srgb, var(--cobalt-card) 93%, transparent)
+    color-mix(in srgb, var(--cobalt-bg) 96%, transparent),
+    color-mix(in srgb, var(--cobalt-bg) 93%, transparent)
   );
   --glass-blur: blur(10px) saturate(1.15);
 }
 html[data-theme="dusk"][data-glass="solid"] {
+  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 88%, transparent), color-mix(in srgb, var(--cobalt-bg) 84%, transparent));
   --glass-fill: linear-gradient(
     180deg,
     color-mix(in srgb, var(--cobalt-bg) 97%, transparent),
@@ -725,7 +702,7 @@ html[data-glassstyle="crystal"] {
   --depth-highlight: inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
 }
 html[data-glassstyle="prism"] {
-  --nav-glass-fill: var(--glass-fill);
+  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 84%, transparent), color-mix(in srgb, var(--cobalt-bg) 78%, transparent));
   --glass-blur: blur(7px) saturate(1.9) contrast(1.1);
   --glass-fill: linear-gradient(
     135deg,
@@ -740,6 +717,9 @@ html[data-borders="default"] {
 html[data-wallpaperdim="none"] {
   --wallpaper-dim: transparent;
 }
+html[data-theme="dusk"][data-glassstyle="prism"] {
+  --nav-glass-fill: linear-gradient(180deg, color-mix(in srgb, var(--cobalt-bg) 88%, transparent), color-mix(in srgb, var(--cobalt-bg) 84%, transparent));
+}
 html[data-blur="light"] {
   --glass-blur: blur(8px) saturate(1.15);
 }
@@ -747,10 +727,10 @@ html[data-blur="heavy"] {
   --glass-blur: blur(32px) saturate(1.4);
 }
 html[data-borders="soft"] {
-  --hairline: color-mix(in srgb, var(--cobalt-hairline) 38%, transparent);
+  --hairline: color-mix(in srgb, var(--cobalt-text) 18%, transparent);
 }
 html[data-borders="strong"] {
-  --hairline: var(--cobalt-hairline);
+  --hairline: color-mix(in srgb, var(--cobalt-text) 42%, transparent);
 }
 html[data-contrast="soft"] {
   --cobalt-muted: color-mix(in srgb, var(--cobalt-text) 50%, var(--cobalt-bg));

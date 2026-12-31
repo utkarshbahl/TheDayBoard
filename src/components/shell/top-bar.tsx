@@ -102,7 +102,7 @@ export function TopBar() {
         </button>
 
         {/* Desktop / tablet nav links. */}
-        <div className="flex min-w-0 flex-1 items-center justify-between gap-[var(--nav-link-gap)] max-[900px]:hidden">
+        <div className="flex min-w-0 items-center gap-[var(--nav-link-gap)] max-[900px]:hidden">
           {navItems.map((item) => {
             const active = isActivePath(pathname, item.path);
             return (
@@ -111,7 +111,7 @@ export function TopBar() {
                 href={item.path}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "nav-link rounded-full px-[calc(9px*var(--spacing-scale,1))] py-[calc(7px*var(--spacing-scale,1))] text-[0.8225rem] leading-[1.15] font-medium tracking-[-0.5px] whitespace-nowrap nav-case transition-colors duration-150 max-[1200px]:px-[9px]",
+                  "nav-link rounded-full px-[var(--nav-link-pad-x)] py-[var(--nav-link-pad-y)] text-[0.8225rem] leading-[1.15] font-medium tracking-[-0.5px] whitespace-nowrap nav-case transition-colors duration-150",
                   active ? "font-extrabold text-cobalt-cta" : "text-cobalt-text hover:text-cobalt-cta",
                 )}
               >
