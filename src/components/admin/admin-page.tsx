@@ -50,7 +50,7 @@ function BlockedCard({ gate }: { gate: Exclude<AdminGate, { status: "admin" }> }
         : "";
   return (
     <div className="wrap py-10">
-      <Card className="mx-auto max-w-[560px] p-6 sm:p-8">
+      <Card className="mx-auto w-full max-w-[520px] p-6 sm:p-8">
         <p className="text-[11px] font-extrabold tracking-[0.14em] text-cobalt-muted uppercase">
           Admin console
         </p>

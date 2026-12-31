@@ -26,7 +26,7 @@ export interface SectionVisibilityRow {
 export interface NavConfig {
   /** Top-bar items: Admin order applied, hidden sections removed. */
   items: Section[];
-  /** Raw Admin nav_order paths (empty until cached/live values land). */
+  /** Admin nav_order paths, legacy-normalized (empty = default order). */
   order: string[];
   /** section_key -> is_public (absent key = public). */
   visibility: Record<string, boolean>;
@@ -102,13 +102,29 @@ export function isSectionVisible(
   return !visibilityKey || visibility[visibilityKey] !== false;
 }
 
+/**
+ * Legacy normalizeNavigationOrder: saved entries that are real nav
+ * paths come first in saved sequence, then every missing nav path
+ * is appended in default registry order. A partial Admin order
+ * therefore never pushes the unlisted sections in front of the
+ * listed ones, and unknown paths (Coding/Jam/Profile) are dropped.
+ */
+export function normalizeNavOrder(order: string[]): string[] {
+  const navPaths = NAV_ITEMS.map((item) => item.path);
+  const saved = order.filter((path, index) => navPaths.includes(path) && order.indexOf(path) === index);
+  return [...saved, ...navPaths.filter((path) => !saved.includes(path))];
+}
+
 function configFrom(order: string[], visibility: Record<string, boolean>): NavConfig {
-  const items = applyNavOrder(NAV_ITEMS, order).filter((item) =>
+  // No custom order: registry default stands (Laundry, Mess, Bus,
+  // Academics, Dates, Placements, Clubs, Lost & Found, Games).
+  const normalized = order.length ? normalizeNavOrder(order) : order;
+  const items = applyNavOrder(NAV_ITEMS, normalized).filter((item) =>
     isSectionVisible(visibility, item.visibilityKey),
   );
   // A corrupt/stale hidden list must never blank the whole nav bar
   // (legacy site-navigation.js guard).
-  return { items: items.length ? items : [...NAV_ITEMS], order, visibility };
+  return { items: items.length ? items : [...NAV_ITEMS], order: normalized, visibility };
 }
 
 function cachedConfig(): NavConfig {

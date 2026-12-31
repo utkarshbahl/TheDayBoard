@@ -12,9 +12,10 @@ export function AlertsButton() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  if (state === "loading" || state === "on") return null;
+  if (state === "loading" || state === "on" || state === "unsupported") return null;
 
-  const disabled = busy || state === "blocked" || state === "unavailable" || state === "add-app";
+  const disabled =
+    busy || state === "blocked" || state === "unavailable" || state === "add-app" || state === "admin-off";
   const label = failed ? "Try again" : PUSH_LABELS[state];
 
   async function onClick() {

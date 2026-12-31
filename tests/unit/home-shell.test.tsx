@@ -4,7 +4,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ServiceGrid } from "@/components/home/service-grid";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { TopBar } from "@/components/shell/top-bar";
-import { applyNavOrder, parseNavOrder, parseVisibilityRows, visibilityRows } from "@/lib/data/nav-config";
+import {
+  applyNavOrder,
+  normalizeNavOrder,
+  parseNavOrder,
+  parseVisibilityRows,
+  visibilityRows,
+} from "@/lib/data/nav-config";
 import { resolveGreetingName } from "@/lib/data/profile-identity";
 import { weatherGlyph } from "@/lib/data/weather";
 import { usePrefs } from "@/lib/store/prefs";
@@ -65,6 +71,35 @@ describe("nav order + visibility caches (legacy formats)", () => {
       "/laundry",
     ]);
     expect(applyNavOrder(cards, []).map((c) => c.path)).toEqual(cards.map((c) => c.path));
+  });
+
+  it("normalizeNavOrder puts saved paths first, missing ones in default order (legacy)", () => {
+    // Screenshot order is a full Admin customisation; a partial one
+    // must not push unlisted sections ahead of the listed ones.
+    expect(normalizeNavOrder(["/games", "/laundry"])).toEqual([
+      "/games",
+      "/laundry",
+      "/mess-menu",
+      "/bus-timings",
+      "/curriculum",
+      "/dates",
+      "/placements",
+      "/clubs",
+      "/lost-found",
+    ]);
+    // Unknown/non-nav paths drop out; duplicates collapse.
+    expect(normalizeNavOrder(["/coding-leaderboard", "/games", "/games"])[0]).toBe("/games");
+    expect(normalizeNavOrder([])).toEqual([
+      "/laundry",
+      "/mess-menu",
+      "/bus-timings",
+      "/curriculum",
+      "/dates",
+      "/placements",
+      "/clubs",
+      "/lost-found",
+      "/games",
+    ]);
   });
 });
 

@@ -9,7 +9,8 @@
 import { readMyToken } from "./laundry";
 import { STORAGE_KEYS, supabaseClient } from "./settings";
 
-export type PushState = "loading" | "on" | "off" | "blocked" | "paused" | "unavailable" | "add-app";
+export type PushState =
+  "loading" | "on" | "off" | "blocked" | "paused" | "admin-off" | "unavailable" | "unsupported" | "add-app";
 
 export const PUSH_LABELS: Record<PushState, string> = {
   loading: "Loading alerts...",
@@ -17,7 +18,9 @@ export const PUSH_LABELS: Record<PushState, string> = {
   off: "Enable alerts",
   blocked: "Alerts blocked",
   paused: "Alerts paused",
+  "admin-off": "Alerts off",
   unavailable: "Alerts unavailable",
+  unsupported: "Alerts unavailable",
   "add-app": "Add app for alerts",
 };
 
@@ -137,7 +140,7 @@ function decodeKey(value: string): Uint8Array {
 
 /** Current honest alerts state for this device. */
 export async function getPushState(): Promise<PushState> {
-  if (!pushSupported()) return isIos() ? "add-app" : "unavailable";
+  if (!pushSupported()) return isIos() ? "add-app" : "unsupported";
   try {
     const config = await apiRequest<PushConfig>();
     let subscription = await existingSubscription();
@@ -150,7 +153,10 @@ export async function getPushState(): Promise<PushState> {
       await discardStale(subscription);
       subscription = null;
     }
-    if (!config.enabled) return subscription ? "paused" : "off";
+    // Admin paused push: a live subscription reads "paused" (turning
+    // it off unsubscribes); without one it is honestly off/disabled,
+    // never an enable action that can only fail (legacy labels).
+    if (!config.enabled) return subscription ? "paused" : "admin-off";
     if (subscription) return "on";
     if (!config.available) return "unavailable";
     return "off";
@@ -213,6 +219,21 @@ export async function updateLaundryTokenPush(token: number | null): Promise<bool
     });
     writeSyncState({ endpoint: subscription.endpoint, laundryToken: token });
     return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Legacy laundry-watcher on-load check: true only when this device
+ * has a push subscription AND granted permission. Deliberately
+ * uses getRegistration (never registers) like the legacy hint.
+ */
+export async function hasLivePushSubscription(): Promise<boolean> {
+  if (!pushSupported() || Notification.permission !== "granted") return false;
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+    return Boolean(await registration?.pushManager.getSubscription());
   } catch {
     return false;
   }

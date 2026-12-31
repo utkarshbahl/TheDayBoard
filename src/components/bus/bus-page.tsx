@@ -6,7 +6,7 @@
 // next buses, then the full timetable grouped by route in legacy
 // source order with a weekend divider — no search, no inner scroll,
 // every departure rendered.
-import { ArrowRight, ChevronDown, Share2 } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
 import { Button } from "@/components/ui/button";
@@ -163,20 +163,21 @@ export function BusPage() {
       ) : null}
 
       {shareEnabled.data !== false ? (
-        <Button
-          type="button"
-          className="w-full sm:w-auto sm:self-start"
-          onClick={() =>
-            void share.share(
-              "Next buses",
-              buildBusShareText(schedule, ist, istDateLabel(ist), `${window.location.origin}/bus-timings`),
-              () => recordShare(RPCS.recordBusShare),
-            )
-          }
-        >
-          <Share2 aria-hidden />
-          {share.label}
-        </Button>
+        <div className="flex justify-center">
+          <button
+            type="button"
+            className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-0 py-2 text-[13px] font-extrabold text-cobalt-cta outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
+            onClick={() =>
+              void share.share(
+                "Next buses",
+                buildBusShareText(schedule, ist, istDateLabel(ist), `${window.location.origin}/bus-timings`),
+                () => recordShare(RPCS.recordBusShare),
+              )
+            }
+          >
+            {share.label}
+          </button>
+        </div>
       ) : null}
 
       <div>

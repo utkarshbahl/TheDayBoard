@@ -122,7 +122,7 @@ export function TopBar() {
         </div>
 
         {/* Actions, legacy order: profile first, then theme. */}
-        <div className="ml-auto flex shrink-0 items-center gap-[10px] max-[700px]:gap-[6px]">
+        <div className="ml-auto flex shrink-0 items-center gap-2 min-[901px]:max-[1200px]:gap-[10px] max-[700px]:gap-[6px]">
           {identity ? (
             <Link
               href="/profile"

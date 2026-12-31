@@ -188,6 +188,15 @@ export function JamHandyBar() {
     };
   }, [hidden, pathname, applyRoom, refreshQueue]);
 
+  // Right-edge clearance from the first paint of the bar (snapshot
+  // included), not only once auth/realtime resolves — otherwise the
+  // bar overlaps page content while identity is still loading.
+  const barVisible = !hidden && enabled && room !== null;
+  useEffect(() => {
+    document.body.classList.toggle("jam-bar-active", barVisible);
+    return () => document.body.classList.remove("jam-bar-active");
+  }, [barVisible]);
+
   // Realtime + presence + member heartbeat while the bar is up.
   // Waits for identity (see userId above); channel topic is unique
   // per mount so a not-yet-removed previous channel can never be
@@ -195,7 +204,6 @@ export function JamHandyBar() {
   const roomCode = room?.code ?? null;
   useEffect(() => {
     if (hidden || !roomCode || !enabled || !userId) return;
-    document.body.classList.add("jam-bar-active");
     let channel: ReturnType<JamClient["channel"]> | null = null;
     let cancelled = false;
     let pollTimer: number | null = null;
@@ -288,7 +296,6 @@ export function JamHandyBar() {
       channelRef.current = null;
       stopPolling();
       window.clearInterval(heartbeat);
-      document.body.classList.remove("jam-bar-active");
       const client = clientRef.current;
       if (client && channel) void client.removeChannel(channel);
     };

@@ -1,13 +1,15 @@
 "use client";
 
 // Mess menu (legacy mess-menu.html + mess-menu-runtime.js +
-// service-tables.js): next-meal card, today as one day card with
-// meals stacked (no badges/timings), share today's menu excluding
-// staples, full weekly menu behind a toggle — desktop table,
-// mobile day cards, exactly like legacy.
+// service-tables.js): next-meal card, today's meals as a 2x2 grid
+// on desktop / one column on mobile (Utkarsh's preview preference,
+// overriding legacy stacked), with timings and Now/Up-next badges,
+// share today's menu excluding staples, full weekly menu behind a
+// toggle — desktop table, mobile day cards, exactly like legacy.
 import { ChevronDown, Share2 } from "lucide-react";
 import { Fragment, useState } from "react";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -28,7 +30,7 @@ import {
 } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
-/** Legacy menu-day-card: one card, day header, meals stacked. */
+/** Legacy menu-day-card (weekly mobile): one card, day header, meals stacked. */
 function DayCard({
   day,
   meals,
@@ -179,7 +181,35 @@ export function MessPage() {
           ) : null}
         </div>
 
-        <DayCard day={todayName} meals={today} />
+        {/* Preview 2x2 grid (Utkarsh's preference): equal cards,
+            one column on mobile. */}
+        <div className="grid w-full grid-cols-1 gap-3 sm:auto-rows-fr sm:grid-cols-2">
+          {today.map((meal) => (
+            <Card
+              key={meal.name}
+              className={cn(
+                "glass h-full",
+                (meal.state === "current" || meal.state === "next") && "border-cobalt-cta/60",
+                meal.state === "done" && "opacity-70",
+              )}
+            >
+              <CardContent className="flex h-full flex-col gap-1.5 p-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-base font-extrabold tracking-tight">{meal.name}</h3>
+                  {meal.state === "current" ? <Badge>Now serving</Badge> : null}
+                  {meal.state === "next" ? <Badge variant="secondary">Up next</Badge> : null}
+                  <span className="ml-auto text-[13px] font-bold text-cobalt-muted tabular-nums">
+                    {formatTime12(meal.timing.start)}–{formatTime12(meal.timing.end)}
+                  </span>
+                </div>
+                {meal.shared ? (
+                  <p className="text-sm leading-relaxed font-medium text-cobalt-muted">{meal.shared}</p>
+                ) : null}
+                {meal.items ? <p className="text-[15px] leading-relaxed font-medium">{meal.items}</p> : null}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </section>
 
       <div>

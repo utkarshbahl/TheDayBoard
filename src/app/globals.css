@@ -434,18 +434,24 @@ html[data-depth="off"] {
       padding-inline: 16px;
     }
   }
-  /* Jam handy-bar clearance on narrower desktops (legacy rule). */
-  @media (min-width: 901px) and (max-width: 1360px) {
+  /* Rail / Jam handy-bar clearance at EVERY desktop width and every
+     customisation container width (narrow 980 / default 1160 / wide
+     1360). The legacy 901-1360px-only rule assumed the centred 1160px
+     container always leaves >=98px of margin above 1360px viewport —
+     false for the wide 1360px container (margin 20px at 1400px
+     viewport) and for any full-width wrap. Content must start/end at
+     least 98px from the viewport edge (rail: 18 offset + 62 width +
+     18 gap) whenever the rail/bar is visible, while the normal 32px
+     gutter and exact centring return as soon as the centred margin
+     alone provides the clearance:
+       padding = max(32px, 98px - centred margin)            */
+  @media (min-width: 901px) {
+    body .wrap {
+      padding-left: max(32px, calc(98px - max(0px, (100vw - var(--container)) / 2)));
+    }
     body.jam-bar-active .wrap,
     body.jam-bar-active footer.wrap {
-      padding-right: 98px;
-    }
-  }
-
-  /* Rail clearance on narrower desktops (legacy nav-rail rule). */
-  @media (min-width: 901px) and (max-width: 1360px) {
-    body .wrap {
-      padding-left: 98px;
+      padding-right: max(32px, calc(98px - max(0px, (100vw - var(--container)) / 2)));
     }
   }
 
@@ -630,4 +636,13 @@ html[data-docklabels="hide"] .dock-label {
 html body :focus-visible {
   outline: 2px solid var(--cobalt-cta);
   outline-offset: 2px;
+}
+
+/* Unlayered on purpose: the page container width must beat Tailwind
+   utilities. A stray `w-full` on a .wrap (Profile, 2026-12-31) sits
+   in the utilities layer and silently overrode the components-layer
+   container, stretching content full-bleed under the rail. */
+html body .wrap {
+  width: min(100%, var(--container));
+  margin-inline: auto;
 }
