@@ -264,12 +264,48 @@ check("jam mobile layout", read("styles/listen.css").includes("Jam mobile layout
 check("jam keeps playing on tab switch", read("scripts/listen.js").includes("room.is_playing && document.hidden") && read("scripts/jam-mini.js").includes("room.is_playing && document.hidden") && read("scripts/listen.js").includes("mediaSession") && !read("scripts/listen.js").includes("if (!document.hidden) syncPlayer()"));
 check("empty space audit full width uniform", read("styles/academic-view.css").includes(".calendar-copy{flex:1 1 auto;min-width:0}") && read("styles/academic-view.css").includes(".academic-view-tab{flex:1 1 0") && read("styles/styles.css").includes(".curriculum-heading{width:100%;max-width:none}") && read("styles/dates.css").includes(".dates-legend-standalone{justify-content:space-between;width:100%"));
 check("games stats bigger", read("styles/games.css").includes(".game-stats span{font:800 var(--text-3xl)") && read("styles/games.css").includes(".hub-streak,.hub-best{color:var(--accent);font-size:var(--text-base)"));
-check("no google api keys in code, firebase via env endpoint", !/AIza[0-9A-Za-z_-]{20,}/.test(read("scripts/config.js")) && read("scripts/config.js").includes("firebaseConfig") && read("api/firebase-config.js").includes("FIREBASE_LAUNDRY_API_KEY") && read(".env.example").includes("FIREBASE_GRADES_API_KEY="));
+check("no google api keys in code, firebase via env endpoint", !/AIza[0-9A-Za-z_-]{20,}/.test(read("scripts/config.js")) && read("scripts/config.js").includes("siteConfig") && read("api/firebase-config.js").includes("FIREBASE_LAUNDRY_API_KEY") && read(".env.example").includes("FIREBASE_GRADES_API_KEY="));
 check("codeql fixes", !read("scripts/presence.js").includes("Math.random") && read("scripts/presence.js").includes("getRandomValues") && !read("scripts/sgpa.js").includes("innerHTML") && read("scripts/messages.js").trim() === "// Removed.");
 check("font centralised one cta size", (read("styles/tokens.css").match(/--cta-size:/g) || []).length === 1 && read("styles/tokens.css").includes("--text-base:calc(var(--unit) * 13 * var(--text-scale))"));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1008"') && read("index.html").includes("twitter:image"));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1009"') && read("index.html").includes("twitter:image"));
 check("light mode spacing tokens at root", read("styles/tokens.css").includes("}\n:root{\n  --spacing-scale:1;"));
 check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/push.js","api/android-app.js","api/firebase-config.js","api/_music-search.js"].every(f=>!read(f).includes("process.env") && read(f).includes("_env.js")));
+
+// Robust guards (irregularity 4): pattern-based, not exact wording, so
+// a copy change cannot silently disable them. Each guards a named
+// regression: hardcoded credentials, env fallback literals, server
+// keys leaking to the browser, removed routes serving again, and
+// nav glass drifting from the sitewide glass.
+{
+  const execFiles = [];
+  for (const dir of ["scripts", "api"]) for (const f of readdirSync(new URL(`../${dir}`, import.meta.url)))
+    if (f.endsWith(".js") || f.endsWith(".mjs")) execFiles.push(`${dir}/${f}`);
+  for (const f of readdirSync(new URL("../", import.meta.url)))
+    if (f.endsWith(".html")) execFiles.push(f);
+  const all = execFiles.map((f) => [f, read(f)]);
+  // Guards: Supabase ref/key literals creeping back into executing code.
+  check("no hardcoded supabase ref/key in executing code",
+    all.every(([, src]) => !/[a-z]{20}\.supabase\.co|sb_publishable_[A-Za-z0-9_-]{10,}/.test(src)));
+  // Guards: process.env fallback literals for credentials/URLs.
+  check("no env fallback literals in api",
+    all.filter(([f]) => f.startsWith("api/")).every(([, src]) => !/process\.env\.\w+\s*\|\|\s*["']/.test(src) && !/DEFAULTS\s*=/.test(src)));
+  // Guards: site-config leaking server-only keys to the browser.
+  check("site-config never returns server keys",
+    !/SERVICE_ROLE|VAPID_PRIVATE/.test(read("api/site-config.js").replace(/\/\/.*$/gm, "")));
+  // Guards: removed feature routes serving content instead of 404.
+  check("removed routes redirect to 404",
+    ["split.html", "messages.html", "people.html"].every((f) => {
+      try { return /404|location\.(replace|href)/.test(read(f)); } catch { return true; }
+    }));
+  // Guards: sitewide glass drifting from nav glass / nav changing.
+  check("glass everywhere equals nav glass, nav pinned",
+    (read("styles/tokens.css").match(/--glass-fill:var\(--nav-glass-fill\)/g) || []).length >= 2
+    && read("styles/tokens.css").includes("--nav-control-fill:"));
+  // Guards: push duplicating central constants again.
+  check("push imports central PUSH/RATE_LIMITS",
+    /import \{ PUSH, RATE_LIMITS \}/.test(read("api/push.js"))
+    && !/const PUSH = \{/.test(read("api/push.js")));
+}
 console.log(failures ? `\n${failures} failure(s)` : "\nall smoke tests passed");
 process.exit(failures ? 1 : 0);
 
