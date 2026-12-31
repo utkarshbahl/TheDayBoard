@@ -120,7 +120,10 @@ check("signin pitch + original Google logo",
     && read("styles/material.css").includes("box-shadow:var(--depth-shadow-control)")
     && read("styles/games.css").includes("var(--depth-transform)")
     && read("styles/home.css").includes("var(--depth-shadow)")
-    && read("styles/nav-rail.css").includes("var(--depth-art-shadow)"));
+    && read("styles/nav-rail.css").includes("var(--depth-art-shadow)")
+    && read("styles/tokens.css").includes("--depth-highlight:inset 0 1px 0 color-mix(in srgb,#fff 6%,transparent)")
+    && !read("styles/tokens.css").includes("inset 0 -1px 0 rgba(0,0,0,.32)")
+    && read("styles/tokens.css").includes("--glass-border:color-mix(in srgb,var(--cobalt-hairline) 62%,transparent)"));
   check("visible border + narrow dock, height kept",
     read("styles/tokens.css").includes("--hairline:rgba(var(--brand-paper-rgb),.28)")
     && read("styles/tokens.css").includes("--hairline:rgba(var(--brand-ink-rgb),.25)")
@@ -289,7 +292,7 @@ check("danger surfaces translucent red, delete confirm robust", read("styles/tok
 check("admin lists refresh in place, no loading wipe", read("scripts/admin-console.js").includes("showAdminListLoading") && !read("scripts/admin-console.js").includes('list.innerHTML = "<p>Loading users...'));
 check("cobalt ink palette both modes", ["#131316","#1B1B1E","#B4C5FF","#002A78","#FBF8FC","#F6F2F7","#004AC6","#ACBFFF"].every(c=>read("styles/tokens.css").includes(c)));
 check("google button cobalt cta + mobile card first", read("styles/styles.css").includes(".signin-google{") && read("styles/styles.css").includes("background:var(--cta-bg);color:var(--cta-ink)") && !read("styles/material.css").includes(".signin-google") && read("styles/styles.css").includes(".signin-card{justify-self:stretch;order:1}"));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1048"') && read("index.html").includes("twitter:image"));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1049"') && read("index.html").includes("twitter:image"));
 check("light mode spacing tokens at root", read("styles/tokens.css").includes("}\n:root{\n  --spacing-scale:1;"));
 check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/push.js","api/firebase-data.js","api/_music-search.js"].every(f=>!read(f).includes("process.env") && read(f).includes("_env.js")));
 
