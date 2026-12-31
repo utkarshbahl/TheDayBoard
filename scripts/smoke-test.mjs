@@ -89,12 +89,12 @@ check("monitoring migration exists",
     shell.includes('new URL("/signin"') && !shell.includes("signin|about"));
 }
 
-// 5b. Sign-in pitch left, card right, big Google button, original G colours.
+// 5b. Sign-in pitch left, card right, slim Google button set a bit lower, original G colours.
 check("signin pitch + original Google logo",
   read("signin.html").includes("signin-pitch")
   && read("signin.html").includes("#FFC107") && read("signin.html").includes("#FF3D00")
   && read("styles/styles.css").includes(".signin-pitch{")
-  && read("styles/styles.css").includes("min-height:var(--size-64)"));
+  && read("styles/styles.css").includes(".signin-google{") && read("styles/styles.css").includes("min-height:var(--size-52);margin-top:calc(var(--size-8) * var(--spacing-scale));padding:calc(var(--size-12) * var(--spacing-scale))"));
 
 // 6. Removed things stay removed (live HTML/CSS/JS surfaces).
 {
@@ -281,7 +281,7 @@ check("danger surfaces translucent red, delete confirm robust", read("styles/tok
 check("admin lists refresh in place, no loading wipe", read("scripts/admin-console.js").includes("showAdminListLoading") && !read("scripts/admin-console.js").includes('list.innerHTML = "<p>Loading users...'));
 check("cobalt ink palette both modes", ["#131316","#1B1B1E","#B4C5FF","#002A78","#FBF8FC","#F6F2F7","#004AC6","#ACBFFF"].every(c=>read("styles/tokens.css").includes(c)));
 check("google button cobalt cta + mobile card first", read("styles/styles.css").includes(".signin-google{") && read("styles/styles.css").includes("background:var(--cta-bg);color:var(--cta-ink)") && !read("styles/material.css").includes(".signin-google") && read("styles/styles.css").includes(".signin-card{justify-self:stretch;order:1}"));
-check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1040"') && read("index.html").includes("twitter:image"));
+check("social preview logo", read("index.html").includes('og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1041"') && read("index.html").includes("twitter:image"));
 check("light mode spacing tokens at root", read("styles/tokens.css").includes("}\n:root{\n  --spacing-scale:1;"));
 check("central env config", read("api/_env.js").includes("ENV_VARS") && ["api/push.js","api/firebase-config.js","api/_music-search.js"].every(f=>!read(f).includes("process.env") && read(f).includes("_env.js")));
 
