@@ -1,5 +1,5 @@
 import { TABLES, TIMEOUTS, LIMITS, RPCS, SITE_SETTING_KEYS, ACADEMIC_DATES } from "./config.js";
-import { fetchAllRows } from "./helpers.js?v=20261231-fix1035";
+import { fetchAllRows } from "./helpers.js?v=20261231-fix1036";
 import { supabase } from "./supabase.js";
 import { watchTables } from "./live-updates.js";
 
@@ -309,7 +309,9 @@ async function loadDates() {
   } catch (error) {
     result = { data: null, error };
   }
-  if (result.error) {
+  if (result.error && dates.length) {
+    return; // refresh failed: keep showing current calendar
+  } else if (result.error) {
     loadError = true;
     dates = [];
   } else {

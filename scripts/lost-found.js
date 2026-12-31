@@ -73,10 +73,10 @@ async function loadWatches() {
 }
 
 async function loadListings() {
-  listings.innerHTML = "";
+  // Refresh in place: existing listings stay visible until new data lands.
   const { data, error } = await fetchAllRows((from, to) => supabase.from(TABLES.lostFoundItems).select("id,item_type,title,description,contact,photo_url,created_at").eq("status", "approved").order("created_at", { ascending: false }).range(from, to));
   if (error) {
-    listings.innerHTML = "<p class=\"lf-empty\">Listings are temporarily unavailable. Please try again later.</p>";
+    if (!approvedItems.length) listings.innerHTML = "<p class=\"lf-empty\">Listings are temporarily unavailable. Please try again later.</p>";
     console.error("Lost and found listings could not be loaded:", error.message);
     return;
   }

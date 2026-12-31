@@ -1719,6 +1719,28 @@ html[data-theme="dusk"] .health-pill[data-ok="false"] {
   border-color: var(--red);
   box-shadow: var(--shadow-focus-danger-22);
 }
+/* Edit-user modal: profile + Cancel/Save left, Delete column right,
+   both columns the same height. Stacks on mobile. */
+#adminUserModal .admin-modal-card { width: min(100%, calc(var(--modal-width) * 1.7)); }
+.admin-user-modal-form {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: stretch;
+  padding-bottom: var(--space-6);
+}
+.admin-user-modal-main { display: grid; align-content: start; gap: var(--space-4); min-width: 0; }
+.admin-user-modal-main > label:not(.admin-modal-check) {
+  display: grid; gap: var(--space-2);
+  font: var(--weight-extrabold) var(--text-sm) var(--font-sans); color: var(--on-glass);
+}
+.admin-user-modal-main .admin-modal-actions { margin-top: auto; justify-content: flex-start; background: transparent; border-top: none; padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; width: auto; }
+.admin-user-modal-form .admin-delete-user { align-content: stretch; grid-template-rows: auto auto auto minmax(0, 1fr) auto; height: 100%; }
+.admin-user-modal-form .admin-delete-user .admin-danger-btn { margin-top: auto; width: 100%; }
+.admin-delete-user .admin-danger-btn:not(.is-ready) { opacity: var(--disabled-opacity); }
+.admin-delete-user .admin-danger-btn.is-ready { opacity: 1; }
+@media (max-width: 700px) {
+  .admin-user-modal-form { grid-template-columns: minmax(0, 1fr); }
+  .admin-user-modal-form .admin-delete-user { height: auto; }
+}
 /* Admin heading rhythm (central spacing; prevents stacked sections touching) */
 .admin-page .section-kicker{margin:0 0 var(--space-2);line-height:var(--leading-1-35)}
 .admin-page .admin-panel-heading{margin-bottom:var(--space-5)}

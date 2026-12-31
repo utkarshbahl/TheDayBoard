@@ -39,8 +39,11 @@ export async function watchTables(tables, reload) {
 // source tables. After a live data change, clear those views and
 // re-run it so the cards match the new tables.
 export async function rebuildServiceViews() {
+  // Refresh in place: old views stay visible while the new module loads;
+  // only the stale children are removed once the new ones are built.
+  const stale = [];
   document.querySelectorAll("[data-service-view], [data-mobile-view]").forEach((el) => {
-    el.replaceChildren();
+    stale.push(...el.children);
   });
   // Drop toggle listeners from the previous run before re-adding them.
   ["menuToggle", "busScheduleToggle"].forEach((id) => {
@@ -48,4 +51,5 @@ export async function rebuildServiceViews() {
     if (toggle) toggle.replaceWith(toggle.cloneNode(true));
   });
   await import(`./service-tables.js?live=${Date.now()}`);
+  stale.forEach((node) => node.remove());
 }

@@ -45,6 +45,7 @@ async function loadPlacementsNow() {
     byId("placementsUpdated").textContent = `Live data \u00b7 ${placements.length} records \u00b7 updated ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date())} IST`;
   } catch (error) {
     console.error("Placement data could not be loaded.", error);
+    if (placements.length) return; // refresh failed: keep showing current data
     byId("placementStats").innerHTML = '<p class="placement-empty">Live placement statistics are temporarily unavailable.</p>';
     byId("placementList").innerHTML = '<p class="placement-empty">Could not load company records. Please try again shortly.</p>';
     byId("placementsUpdated").textContent = "Live tracker unavailable.";
