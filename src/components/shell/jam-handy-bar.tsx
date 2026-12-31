@@ -151,7 +151,7 @@ export function JamHandyBar() {
       return;
     }
     const snapshot = savedSnapshot();
-    if (snapshot && roomRef.current?.code !== code) applyRoom(snapshot);
+    if (snapshot) applyRoom(snapshot);
     let cancelled = false;
     void (async () => {
       const client = await jamClient().catch(() => null);

@@ -166,6 +166,11 @@ html[data-depth="off"] {
   --text-2xl: 1.41rem;
   --text-3xl: 1.762rem;
   --text-4xl: 2.115rem;
+  --text-5xl: 2.82rem;
+  --text-6xl: 3.525rem;
+  --text-7xl: 4.23rem;
+  --text-md: 0.764rem;
+  --text-body: 0.823rem;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -313,7 +318,7 @@ html[data-depth="off"] {
   }
 
   button {
-    font-size: 14px;
+    font-size: 0.823rem;
     cursor: pointer;
   }
   button:disabled {
@@ -630,10 +635,10 @@ html[data-spacing="comfy"] {
   --spacing: 0.3125rem;
 }
 html[data-text="compact"] {
-  font-size: 14.5px;
+  font-size: 13.96px;
 }
 html[data-text="large"] {
-  font-size: 17px;
+  font-size: 18.04px;
 }
 html[data-navcase="normal"] .nav-link {
   text-transform: none;

@@ -503,11 +503,15 @@ export function YouTubePlayer({
   // Room playback changed (realtime or own write): apply to player.
   const roomSignature = `${room.code}|${room.video_id ?? ""}|${room.track_url ?? ""}|${room.is_playing}|${room.position_seconds ?? ""}|${room.state_updated_at}`;
   const lastSignatureRef = useRef("");
+  const lastVideoRef = useRef("");
   useEffect(() => {
     if (lastSignatureRef.current === roomSignature) return;
     lastSignatureRef.current = roomSignature;
-    apiRef.current?.syncPlayer(room.position_seconds === 0);
-  }, [roomSignature, room.position_seconds, apiRef]);
+    const videoKey = `${room.video_id ?? ""}|${room.track_url ?? ""}`;
+    const videoChanged = lastVideoRef.current !== videoKey;
+    lastVideoRef.current = videoKey;
+    apiRef.current?.syncPlayer(videoChanged && room.position_seconds === 0);
+  }, [roomSignature, room.position_seconds, room.video_id, room.track_url, apiRef]);
 
   if (variant === "mini") {
     // Circular artwork: zoom the 16:9 iframe to cover the circle,

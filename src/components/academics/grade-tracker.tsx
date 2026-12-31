@@ -103,17 +103,6 @@ export function GradeTracker() {
         </a>
         .
       </p>
-      <p className="text-sm font-semibold text-cobalt-muted">
-        Last updated:{" "}
-        <time dateTime={timestamp ? new Date(timestamp).toISOString() : undefined}>
-          {timestamp
-            ? new Date(timestamp).toLocaleString(undefined, {
-                dateStyle: "medium",
-                timeStyle: "short",
-              })
-            : "—"}
-        </time>
-      </p>
     </div>
   );
 }
