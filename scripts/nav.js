@@ -1,10 +1,10 @@
-import "./site-chrome.js?v=20261231-fix1030";
-import "./section-visibility.js?v=20261231-fix1030";
-import "./brand.js?v=20261231-fix1030";
-import "./ui-polish.js?v=20261231-fix1030";
-import "./traffic.js?v=20261231-fix1030";
-import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261231-fix1030";
-import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1030";
+import "./site-chrome.js?v=20261231-fix1031";
+import "./section-visibility.js?v=20261231-fix1031";
+import "./brand.js?v=20261231-fix1031";
+import "./ui-polish.js?v=20261231-fix1031";
+import "./traffic.js?v=20261231-fix1031";
+import { HOME_PAGE_CARDS, NAVIGATION_ORDER } from "./site-sections.js?v=20261231-fix1031";
+import { installSiteNavigation, updateSiteNavigationOrder } from "./site-navigation.js?v=20261231-fix1031";
 import {
   clearCachedProfile,
   getInitials,
@@ -12,11 +12,11 @@ import {
   isSafeAvatarUrl,
   readCachedProfile,
   writeCachedProfile,
-} from "./profile-utils.js?v=20261231-fix1030";
-import { loadSiteCustomisation } from "./site-customisation.js?v=20261231-fix1030";
+} from "./profile-utils.js?v=20261231-fix1031";
+import { loadSiteCustomisation } from "./site-customisation.js?v=20261231-fix1031";
 import { LIMITS, TIMEOUTS, LIVE, TABLES, RPCS, CHANNELS, STORAGE_KEYS, SITE_SETTING_KEYS } from "./config.js";
-import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261231-fix1030";
-import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261231-fix1030";
+import { startPresenceHeartbeat, stopPresenceHeartbeat } from "./presence.js?v=20261231-fix1031";
+import { rememberLastGoogleAccount, suppressGoogleOneTap } from "./google-auth.js?v=20261231-fix1031";
 
 const THEME_KEY = STORAGE_KEYS.theme;
 const THEME_ENABLED_CACHE_KEY = STORAGE_KEYS.themeEnabled;
@@ -40,6 +40,7 @@ try {
     if (firstName) document.querySelectorAll("[data-user-name]").forEach((el) => { el.textContent = firstName; });
     if (cachedProfile.avatar_url && isSafeAvatarUrl(cachedProfile.avatar_url)) {
       document.querySelectorAll(".sign-in-link").forEach((link) => {
+        link.hidden = false;
         link.setAttribute("href", "/profile");
         link.classList.add("is-signed-in");
         link.setAttribute("aria-label", "Profile");
@@ -63,7 +64,7 @@ const whenIdle = (fn) => {
 };
 let commandPalettePromise = null;
 const loadCommandPalette = () => {
-  commandPalettePromise ??= import("./command-palette.js?v=20261231-fix1030").catch(() => null);
+  commandPalettePromise ??= import("./command-palette.js?v=20261231-fix1031").catch(() => null);
   return commandPalettePromise;
 };
 whenIdle(loadCommandPalette);
@@ -75,19 +76,19 @@ const mountPushNotifications = (session) => {
   // The alerts button only lives on the home page; do not download the
   // push module on every other page just to find no host for it.
   if (!document.querySelector(".home-meta-line")) return;
-  pushModulePromise ??= import("./push-notifications.js?v=20261231-fix1030").catch(() => null);
+  pushModulePromise ??= import("./push-notifications.js?v=20261231-fix1031").catch(() => null);
   void pushModulePromise.then((mod) => mod?.mountPushNotifications(session));
 };
 // Some pages do not include offline-prompt.js, so the service worker
 // (offline support + push) never registered there. Load it at idle
 // from here instead; it is idempotent on pages that include it directly.
-whenIdle(() => { void import("./offline-prompt.js?v=20261231-fix1030").catch(() => null); });
+whenIdle(() => { void import("./offline-prompt.js?v=20261231-fix1031").catch(() => null); });
 // Jam handy bar: only download it when this tab is in a room and the
 // current page is not the Jam page itself (which has full controls).
 try {
   if (sessionStorage.getItem(STORAGE_KEYS.jamRoom) &&
       !/^\/(listen|signin)(?:\.html)?\/?$/i.test(location.pathname)) {
-    void import("./jam-mini.js?v=20261231-fix1030")
+    void import("./jam-mini.js?v=20261231-fix1031")
       .then((mod) => mod.mountJamMini()).catch(() => null);
   }
 } catch { /* storage unavailable: no handy bar */ }
@@ -126,13 +127,14 @@ const personalizeUserInterface = (session, profile = null) => {
 const updateSignInState = (session, profile = null) => {
   document.querySelectorAll(".sign-in-link").forEach((link) => {
     if (!session) {
-      link.setAttribute("href", "/signin");
-      link.textContent = "Sign in";
-      link.setAttribute("aria-label", "Sign in");
+      // No Sign in button in the nav bar: hide it signed-out; it only
+      // appears as the profile avatar once signed in.
+      link.hidden = true;
       link.classList.remove("is-signed-in");
       link.removeAttribute("title");
       return;
     }
+    link.hidden = false;
 
     const email = session.user?.email || "your account";
     const metadata = session.user?.user_metadata ?? {};

@@ -195,16 +195,11 @@ code, pre, kbd, .section-kicker {
   letter-spacing: var(--tracking-p0-1);
 }
 
-.sign-in-link:not(.is-signed-in) {
-  background: var(--card-dark);
-  border-color: var(--card-dark);
-  color: var(--on-dark);
-}
-
-html[data-theme="dusk"] .sign-in-link:not(.is-signed-in) {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--active-ink);
+/* No Sign in button in the nav bar (v1031): the link only shows as the
+   signed-in profile avatar; signed-out visitors use the sign-in page. */
+.sign-in-link:not(.is-signed-in),
+.sign-in-link[hidden] {
+  display: none !important;
 }
 
 .sign-in-link:hover,
