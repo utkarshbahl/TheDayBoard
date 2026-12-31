@@ -35,21 +35,11 @@ document.querySelectorAll(".nav-page-title").forEach((el)=>el.remove());
       const dur = cssNum("--motion-base", 200); if (!dur) return;
       e.preventDefault(); leaving = true;
       try { sessionStorage.setItem(KEY, "1"); } catch {}
-      // Loader over the blur right away: no blank frame before the
-      // next page's own loader paints.
-      if (!document.querySelector(".section-loader")) {
-        const loader = document.createElement("div");
-        loader.className = "dayboard-loader section-loader";
-        loader.setAttribute("role", "status");
-        loader.setAttribute("aria-label", "Loading");
-        loader.innerHTML = '<svg class="dayboard-loader-dome" viewBox="92 103 328 305" aria-hidden="true"><defs><clipPath id="dayboard-dome-clip-section"><path d="M92 267a164 164 0 0 1 328 0Z"/></clipPath></defs><path class="loader-dome-ghost" d="M92 267a164 164 0 0 1 328 0Z"/><rect class="loader-dome-fill" x="92" y="103" width="328" height="164" clip-path="url(#dayboard-dome-clip-section)"/><rect class="loader-bar" x="92" y="300" width="328" height="40" rx="20"/><rect class="loader-bar-blue" x="172" y="370" width="168" height="38" rx="19"/></svg>';
-        document.body.append(loader);
-      }
       parts().forEach((el) => el.classList.add("section-leaving"));
       setTimeout(() => { location.href = url.href; }, dur);
     });
     // Back/forward cache restore must not stay blurred
-    addEventListener("pageshow", (e) => { if (e.persisted) { leaving = false; parts().forEach((el) => el.classList.remove("section-leaving")); document.querySelectorAll(".section-loader").forEach((el) => el.remove()); } });
+    addEventListener("pageshow", (e) => { if (e.persisted) { leaving = false; parts().forEach((el) => el.classList.remove("section-leaving")); } });
   })();
 
   // Tab switches: sem / branch / subparts and similar tab groups get

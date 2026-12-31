@@ -1,11 +1,11 @@
-// Shared page shell: the <head> boilerplate, first-paint loader and nav
+// Shared page shell: the <head> boilerplate, nav
 // bar that used to be copy-pasted into every HTML page (in 17 nav
 // variants and 12 head variants). Pages now carry one placeholder tag
 // per piece, and this file is the only place the markup lives:
 //
-//   <script src="scripts/site-shell.js?v=20261231-fix995" data-shell="head"></script>
-//   <script src="scripts/site-shell.js?v=20261231-fix995" data-shell="loader"></script>
-//   <script src="scripts/site-shell.js?v=20261231-fix995" data-shell="nav"></script>
+//   <script src="scripts/site-shell.js?v=20261231-fix996" data-shell="head"></script>
+//   <script src="scripts/site-shell.js?v=20261231-fix996" data-shell="loader"></script>
+//   <script src="scripts/site-shell.js?v=20261231-fix996" data-shell="nav"></script>
 //
 // Nav variants: data-variant="service" | "admin" | "staff".
 // Head opt-out: data-minimal (admin, sign-in, offline, staff) skips the
@@ -23,8 +23,8 @@
   const minimal = script?.dataset.minimal !== undefined;
 
   const SITE_NAME = "TheDayBoard";
-  const ICON = "assets/thedayboard-logo-square.svg?v=20261231-fix995";
-  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261231-fix995"; // mirrors SITE_CONFIG.logoLight
+  const ICON = "assets/thedayboard-logo-square.svg?v=20261231-fix996";
+  const ICON_LIGHT = "assets/thedayboard-logo-light.svg?v=20261231-fix996"; // mirrors SITE_CONFIG.logoLight
 
   const applyThemeBootstrap = () => {
     const root = document.documentElement;
@@ -158,7 +158,7 @@
         jamPreload =
           `<link rel="preconnect" href="https://www.youtube.com">` +
           `<link rel="preconnect" href="https://i.ytimg.com">` +
-          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261231-fix995">` +
+          `<link rel="modulepreload" href="scripts/jam-mini.js?v=20261231-fix996">` +
           `<script async src="https://www.youtube.com/iframe_api"><\/script>`;
       }
     } catch {}
@@ -189,12 +189,12 @@
         `<link rel="preconnect" href="https://esm.sh" crossorigin>` +
         `<link rel="preconnect" href="https://xlepegdbvdrtyvjzhgxm.supabase.co" crossorigin>` +
         `<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">` +
-        `<link rel="stylesheet" href="styles/tokens.css?v=20261231-fix995">` +
-        `<link rel="stylesheet" href="styles/styles.css?v=20261231-fix995">` +
-        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261231-fix995">` +
-        `<link rel="stylesheet" href="styles/material.css?v=20261231-fix995">` +
-        `<script defer src="scripts/animations.js?v=20261231-fix995"><\/script>` +
-        `<script type="module" src="scripts/error-monitor.js?v=20261231-fix995"><\/script>` +
+        `<link rel="stylesheet" href="styles/tokens.css?v=20261231-fix996">` +
+        `<link rel="stylesheet" href="styles/styles.css?v=20261231-fix996">` +
+        `<link rel="stylesheet" href="styles/nav-rail.css?v=20261231-fix996">` +
+        `<link rel="stylesheet" href="styles/material.css?v=20261231-fix996">` +
+        `<script defer src="scripts/animations.js?v=20261231-fix996"><\/script>` +
+        `<script type="module" src="scripts/error-monitor.js?v=20261231-fix996"><\/script>` +
         `<script type="speculationrules">${JSON.stringify({prefetch:[{where:{and:[{href_matches:"/*"},{not:{href_matches:"/(admin|signin|staff|offline)"}}]},eagerness:"moderate"}]})}<\/script>`
     );
     syncThemeColor();
@@ -224,7 +224,6 @@
     const dismissLoader = () => {
       root.classList.remove("auth-check-pending");
       root.classList.add("dayboard-ready");
-      document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
     };
     // Loader failsafe: reveal the page even if auth/module loading hangs,
     // and remove the loader node once the page is ready so it can never
@@ -232,7 +231,6 @@
     const loaderDeadline = Date.now() + LOADER_MAX_MS;
     const watchLoader = () => {
       if (root.classList.contains("dayboard-ready")) {
-        document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
         return;
       }
       if (Date.now() >= loaderDeadline) {
@@ -411,7 +409,6 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) return;
       if (root.classList.contains("dayboard-ready")) {
-        document.querySelectorAll(".dayboard-loader").forEach((el) => el.remove());
       }
       neutraliseInvisibleOverlays();
       checkForSwUpdate();
@@ -420,10 +417,6 @@
 
   const writeLoader = () => {
     document.write(
-      `<div class="dayboard-loader" role="status" aria-label="Loading ${SITE_NAME}">` +
-        `<svg class="dayboard-loader-dome" viewBox="92 103 328 305" aria-hidden="true"><defs><clipPath id="dayboard-dome-clip"><path d="M92 267a164 164 0 0 1 328 0Z"/></clipPath></defs>` +
-        `<path class="loader-dome-ghost" d="M92 267a164 164 0 0 1 328 0Z"/><rect class="loader-dome-fill" x="92" y="103" width="328" height="164" clip-path="url(#dayboard-dome-clip)"/>` +
-        `<rect class="loader-bar" x="92" y="300" width="328" height="40" rx="20"/><rect class="loader-bar-blue" x="172" y="370" width="168" height="38" rx="19"/></svg></div>` +
         // Prism Warp displacement filter (backdrop-filter url() in tokens).
         `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>` +
         `<filter id="dayboard-prism" x="-5%" y="-5%" width="110%" height="110%">` +

@@ -119,10 +119,9 @@ check("monitoring migration exists",
   check("animations removed: motion forced off, no Motion setting",
     read("scripts/site-shell.js").includes('root.dataset.motion = "off"')
     && !read("scripts/config.js").includes('id: "motion"'));
-  check("animations removed except games and loader",
-    read("styles/material.css").includes(':not(.games-page):not(.games-page *):not(.dayboard-loader):not(.dayboard-loader *)')
-    && read("styles/material.css").includes('html[data-motion="off"] .dayboard-loader-dome .loader-dome-fill{animation:dayboard-dome-fill')
-    && read("scripts/site-shell.js").includes('dayboard-loader-dome') && !read("scripts/site-shell.js").includes('dayboard-loader-word')
+  check("animations removed except games, loader removed, uniform control font",
+    !read("scripts/site-shell.js").includes("dayboard-loader") && !read("scripts/animations.js").includes("section-loader")
+    && read("styles/material.css").includes("font-size:var(--cta-size)}")
     && read("styles/material.css").includes('html body .games-page{--duration-88:88ms;--duration-150:150ms'));
   check("empty field error shows no red mark",
     read("styles/material.css").includes('.field-error:empty{display:none}'));

@@ -606,8 +606,6 @@ footer,
 }
 
 .admin-access:hover { color: var(--accent); }
-.dayboard-loader { background: var(--paper); }
-.dayboard-loader-dome { color: var(--ink); }
 
 /* Centralized Section Unavailable Card (from section-visibility.js) */
 .section-unavailable {
@@ -1117,7 +1115,6 @@ body .nav,
 body .dayboard-quick-nav,
 body .service-card,
 body .signin-card,
-body .dayboard-loader,
 body .split-card,
 body .lf-form-card,
 body .lf-item-card,
@@ -1130,7 +1127,6 @@ html[data-theme="dusk"] body .nav,
 html[data-theme="dusk"] body .dayboard-quick-nav,
 html[data-theme="dusk"] body .service-card,
 html[data-theme="dusk"] body .signin-card,
-html[data-theme="dusk"] body .dayboard-loader,
 html[data-theme="dusk"] body .split-card,
 html[data-theme="dusk"] body .lf-form-card,
 html[data-theme="dusk"] body .lf-item-card,
@@ -1180,7 +1176,6 @@ body .site-footer-update{
 body .nav,
 body .service-card,
 body .signin-card,
-body .dayboard-loader,
 body .split-card,
 body .lf-form-card,
 body .lf-item-card,
@@ -1209,7 +1204,6 @@ body .settings-toggle-card{
 html[data-theme="dusk"] body .nav,
 html[data-theme="dusk"] body .service-card,
 html[data-theme="dusk"] body .signin-card,
-html[data-theme="dusk"] body .dayboard-loader,
 html[data-theme="dusk"] body .split-card,
 html[data-theme="dusk"] body .lf-form-card,
 html[data-theme="dusk"] body .lf-item-card,
@@ -1810,7 +1804,6 @@ body::before{height:100lvh}
 img[src=""],img:not([src]){visibility:hidden}
 @media(min-width:701px){html{scrollbar-gutter:stable}}
 html:not(.dayboard-ready) main,html:not(.dayboard-ready) footer,main.section-leaving,footer.section-leaving,.tab-panel-enter{will-change:transform,opacity,filter}
-.nav,.dayboard-quick-nav,.campus-menu-bubble,.dayboard-loader{backface-visibility:hidden}
 html:not(.dayboard-ready) main,html:not(.dayboard-ready) footer{filter:blur(var(--section-blur));transform:translateZ(0) scale(var(--section-scale))}
 html.dayboard-ready main,html.dayboard-ready footer{filter:none;transform:none}
 /* Section switch: fade to blur, then unblur into next section (central --section-* + Motion) */
@@ -1820,8 +1813,6 @@ main.section-leaving,footer.section-leaving{animation:dayboard-section-out var(-
 /* Loader appears immediately over the blurring old section on click, so
    there is never a blank frame between sections: old content blurs
    under the sharp loader, then the next page loader continues it. */
-html.dayboard-ready body .dayboard-loader.section-loader{opacity:1;visibility:visible;pointer-events:none;animation:dayboard-loader-in var(--motion-fast) var(--ease-out) both}
-@keyframes dayboard-loader-in{from{opacity:0}to{opacity:1}}
 /* Tab switches (sem/branch/subparts + similar tab groups): the panel
    fades in from blur, same language as section switching. */
 @keyframes dayboard-tab-panel-in{from{opacity:var(--section-out-opacity);filter:blur(var(--tab-panel-blur));transform:translateZ(0) scale(var(--section-scale))}to{opacity:1;filter:blur(0);transform:none}}
@@ -1831,8 +1822,6 @@ html.dayboard-ready body .dayboard-loader.section-loader{opacity:1;visibility:vi
    plus loader-lift unblur already cover every browser, and running both
    restarted the fade as a flash. Loader layer below stays for safety. */
 /* Loader sits sharp on top of the section blur, never blurred itself */
-::view-transition-group(dayboard-loader){z-index:var(--z-loader)}
-::view-transition-old(dayboard-loader),::view-transition-new(dayboard-loader){animation:none;mix-blend-mode:normal}
 @keyframes dayboard-page-out{to{opacity:0;filter:blur(var(--section-blur));transform:translateY(calc(var(--page-enter-shift) * -1))}}
 /* Tap feedback: immediate, springy, transform-only */
 button,a,summary,[role="button"]{transition:transform var(--motion-fast) var(--ease-out),opacity var(--motion-fast) var(--ease-out)}
@@ -1941,7 +1930,6 @@ html body select option{background:var(--surface-solid);color:var(--ink)}
 
 /* Doodle wallpaper as-is: single fixed full-screen image, no tile, no blur. */
 body::before{content:"";position:fixed;inset:0;z-index:var(--z-under);pointer-events:none;background:linear-gradient(var(--wallpaper-dim),var(--wallpaper-dim)),var(--wallpaper-image) center/var(--wallpaper-size) no-repeat var(--paper)}
-body .dayboard-loader{background:linear-gradient(var(--wallpaper-dim),var(--wallpaper-dim)),var(--wallpaper-image) center/var(--wallpaper-size) no-repeat var(--paper)}
 html{background:var(--paper)}
 body,.staff-page{background:var(--brand-clear) !important}
 
@@ -2131,7 +2119,6 @@ html[data-motion="off"] html[data-motion="off"] [role="menu"],html[data-motion="
 @media(prefers-reduced-motion:reduce){[role="menu"],.dropdown-menu,button.anim-submitting::before{animation:none}[data-tooltip]::after{transition:none}input[type="search"]:focus{transform:none}}
 
 /* Full-bleed square page edges (v747) */
-html,body,main,.wrap:not(.nav),.dayboard-loader{border-radius:0!important}
 html,body{margin:0;overflow-x:clip}
 body::before{inset:0;border-radius:0}
 
@@ -2150,7 +2137,6 @@ button{white-space:normal}.nav button,.dayboard-dock button,.dayboard-rail butto
 .games-streak,.hub-streak{background:none;border:0;box-shadow:none;padding:0}
 [hidden]{display:none!important}
 .games-streak:empty,.hub-streak:empty,.hub-best:empty{display:none!important}
-.dayboard-loader{position:fixed}
 .empty-state{position:relative;overflow:hidden}
 code,kbd,.room-code,[class*="code"]{font-variant-numeric:slashed-zero tabular-nums}
 :focus-visible{outline:var(--focus-ring-width) solid var(--accent);outline-offset:var(--focus-ring-offset)}
@@ -2555,9 +2541,9 @@ code,kbd,time,td,input[type="number"],.room-code,[class*="code"],[class*="token"
    screen. Motion is forced off pre-paint; this makes every other
    surface instant too (buttons, search, cards, menus, toasts). */
 html{scroll-behavior:auto!important}
-html body *:not(.games-page):not(.games-page *):not(.dayboard-loader):not(.dayboard-loader *),
-html body *:not(.games-page):not(.games-page *):not(.dayboard-loader):not(.dayboard-loader *)::before,
-html body *:not(.games-page):not(.games-page *):not(.dayboard-loader):not(.dayboard-loader *):not(.nav-link)::after{
+html body *:not(.games-page):not(.games-page *),
+html body *:not(.games-page):not(.games-page *)::before,
+html body *:not(.games-page):not(.games-page *):not(.nav-link)::after{
   animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;
   transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}
 @media(prefers-reduced-motion:no-preference){
@@ -2569,7 +2555,6 @@ html body textarea:not(.games-page *):focus,
 html body main [class*="-card"]:not(.games-page *):hover,
 html body main [class*="-chip"]:not(.games-page *):hover{transform:none!important}
 @media(prefers-reduced-motion:no-preference){
-  html[data-motion="off"] .dayboard-loader-dome .loader-dome-fill{animation:dayboard-dome-fill var(--loader-fill-duration) var(--ease-in-out-kw) infinite alternate;will-change:transform}}
 html body .games-page{--duration-88:88ms;--duration-150:150ms;--duration-160:160ms;--duration-176:176ms;--duration-220:220ms;--duration-240:240ms;--duration-250:250ms;--duration-264:264ms;--duration-350:350ms;--duration-352:352ms;--duration-440:440ms;--duration-528:528ms;--duration-550:550ms;--duration-616:616ms;--duration-704:704ms;--duration-792:792ms;--duration-800:800ms;--duration-850:850ms;--duration-880:880ms;--duration-1100:1100ms;--duration-1450:1450ms;--game-overlay-duration:280ms;--motion-fast:140ms;--motion-base:220ms;--motion-page:320ms;--transition-fast:.15s;--transition-base:.22s;--transition-slow:.32s}
 .field-error:empty{display:none}
 
@@ -2731,3 +2716,6 @@ html body .profile-back-link{display:flex;width:100%;justify-content:center;text
 .bus-leave-by-option[aria-pressed="true"]{color:var(--ink);border-color:var(--accent)}
 .laundry-notify{display:grid;gap:var(--space-2);justify-items:center;text-align:center}
 .laundry-notify p{margin:0}
+
+/* Uniform control type: every button/input same size sitewide */
+html body button:not(.date-day):not([class*="-cell"]):not(.game-stage):not(.reaction-pad),html body input:not([type=checkbox]):not([type=radio]):not([type=file]),html body select,html body textarea,html body .primary-button,html body .btn-primary,html body .admin-primary-btn{font-size:var(--cta-size)}
