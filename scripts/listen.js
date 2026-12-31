@@ -85,7 +85,7 @@ async function init() {
       location.replace(signInUrl.href);
       return;
     }
-    root.innerHTML = `<section class="listen-card"><h2>Checking your session…</h2><p>Your session could not be verified just now. You have not been signed out.</p><p><button type="button" class="listen-btn listen-btn-primary" data-auth-retry>Try again</button></p></section>`;
+    root.innerHTML = `<section class="listen-card"><h2>Checking your session…</h2><p>Your session could not be verified just now. You have not been signed out.</p><p><button type="button" class="listen-btn listen-btn-primary btn-primary" data-auth-retry>Try again</button></p></section>`;
     root.querySelector("[data-auth-retry]")?.addEventListener("click", () => void init());
     return;
   }
@@ -677,7 +677,7 @@ async function init() {
           <p>You can create a new room after this one ends or expires.</p>
         </div>
         <div class="listen-my-room-actions">
-          <button class="listen-btn listen-btn-primary" type="button" data-enter-my-room>Enter room</button>
+          <button class="listen-btn listen-btn-primary btn-primary" type="button" data-enter-my-room>Enter room</button>
           <button class="listen-btn" type="button" data-end-my-room>End room</button>
         </div>
       </section>`;
@@ -722,14 +722,14 @@ async function init() {
         <summary><span>Create a room</span><span class="listen-chevron" aria-hidden="true"></span></summary>
         <p>You become the host. Everyone in the room can add, drag to reorder, vote for queued songs, remove, play, pause, seek and skip. A random 6 digit room code is generated for you to share. Rooms auto-close after 60 minutes of inactivity.</p>
         <form class="listen-form" data-create>
-          <button class="listen-btn listen-btn-primary" type="submit" data-create-btn>Create room</button>
+          <button class="listen-btn listen-btn-primary btn-primary" type="submit" data-create-btn>Create room</button>
         </form>
       </details>`}
       <section class="listen-card"><h2>Join a room</h2>
         <p>Enter the 6 digit code your friend shared.</p>
         <form class="listen-form" data-join>
           <input name="code" data-join-code maxlength="${LISTENING.codeLength}" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="go" placeholder="Room code (6 digits)" aria-label="Room code" value="${esc(code)}" required>
-          <button class="listen-btn listen-btn-primary" type="submit" data-join-btn>Join</button>
+          <button class="listen-btn listen-btn-primary btn-primary" type="submit" data-join-btn>Join</button>
         </form>
       </section>
       <div data-multi-speaker></div>
@@ -1087,7 +1087,7 @@ async function init() {
           <h3 class="listen-section-title">Play something</h3>
           <form class="listen-form" data-search>
             <input name="query" type="search" autocomplete="off" maxlength="${LISTENING.searchMaxLength}" placeholder="${esc(activeSearchMeta().placeholder)}" aria-label="Search songs">
-            <button class="listen-btn listen-btn-primary" type="submit">Search</button>
+            <button class="listen-btn listen-btn-primary btn-primary" type="submit">Search</button>
           </form>
           <p class="listen-status" data-search-status role="status">${esc(activeSearchMeta().note)}</p>
           <ul class="listen-results" data-results></ul>
@@ -1095,7 +1095,7 @@ async function init() {
             <summary>Paste a link instead</summary>
             <form class="listen-form" data-add>
               <input name="link" type="url" inputmode="url" placeholder="${esc(LISTENING.pastePlaceholder)}" aria-label="Track link" required>
-              <button class="listen-btn listen-btn-primary" type="submit" data-action="play">Play now</button>
+              <button class="listen-btn listen-btn-primary btn-primary" type="submit" data-action="play">Play now</button>
               <button class="listen-btn" type="submit" data-action="queue">Add to queue</button>
             </form>
           </details>
@@ -1110,7 +1110,7 @@ async function init() {
             <p class="listen-status listen-chat-status" data-chat-status role="status"></p>
             <form class="listen-chat-form" data-chat>
               <input name="text" maxlength="${LISTENING.maxChatLength}" placeholder="Say something…" aria-label="Chat message" required>
-              <button class="listen-btn listen-btn-primary" type="submit">Send</button>
+              <button class="listen-btn listen-btn-primary btn-primary" type="submit">Send</button>
             </form>
           </section>
       </div>
@@ -1284,7 +1284,7 @@ async function init() {
       : sameTrack ? controls.querySelector("[data-duration]")?.textContent || "" : "";
     controlsSignature = nextControlsSignature;
     controls.innerHTML = `
-      <button type="button" class="listen-btn listen-btn-primary" data-toggle>${toggleLabel()}</button>
+      <button type="button" class="listen-btn listen-btn-primary btn-primary" data-toggle>${toggleLabel()}</button>
       <button type="button" class="listen-btn" data-next ${queue.length ? "" : "disabled"}>Next</button>
       ${replayEnabled ? `<button type="button" class="listen-btn" data-replay>${esc(LISTENING.replay.label)}</button>` : ""}
       <button type="button" class="listen-btn" data-vote-skip aria-pressed="${skipVotes.some((v) => v.user_id === user.id)}">Vote skip ${skipVotes.length}/${votesNeeded()}</button>
@@ -1597,7 +1597,7 @@ async function init() {
           <span class="listen-result-text"><strong>${esc(result.title)}</strong>
           <small>${esc(result.subtitle)}${result.durationSeconds ? ` · ${fmt(result.durationSeconds)}` : ""}</small></span>
         </span>
-        <button type="button" class="listen-btn listen-btn-primary" data-result="${index}">Play now</button>
+        <button type="button" class="listen-btn listen-btn-primary btn-primary" data-result="${index}">Play now</button>
         <button type="button" class="listen-btn" data-result-queue="${index}">Queue</button>
       </li>`;
     }).join("");

@@ -683,17 +683,6 @@ html[data-theme="dusk"] .suggestion-chip:hover {
   border-color: var(--accent) !important;
 }
 
-html[data-theme="dusk"] .profile-save-btn {
-  background: var(--accent) !important;
-  color: var(--active-ink) !important;
-  border-color: var(--accent) !important;
-}
-
-html[data-theme="dusk"] .avatar-upload-cta {
-  background: var(--accent);
-  color: var(--active-ink);
-}
-
 html[data-theme="dusk"] .username-status-badge[data-state="available"] {
   color: var(--ok);
   border-color: var(--ok-border);

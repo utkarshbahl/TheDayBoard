@@ -1482,8 +1482,7 @@ html.admin-modal-open body {
 /* Dusk Mode Overrides countering styles.css global button rule */
 html[data-theme="dusk"] .admin-section-nav button.is-active,
 html[data-theme="dusk"] .users-filter-tab.is-active,
-html[data-theme="dusk"] .mess-meal-tab.is-active,
-html[data-theme="dusk"] .admin-primary-btn {
+html[data-theme="dusk"] .mess-meal-tab.is-active {
   background: var(--accent) !important;
   color: var(--active-ink) !important;
   border-color: var(--accent) !important;

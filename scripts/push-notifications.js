@@ -112,7 +112,7 @@ export function mountPushNotifications(session, hostEl = null, options = {}) {
 
   const button = document.createElement("button");
   button.type = "button";
-  button.className = CONTROL_CLASS;
+  button.className = `${CONTROL_CLASS} btn-primary`;
   button.setAttribute("aria-label", "Manage push notifications");
   // Home: stay hidden while loading (and once on, via setState) —
   // only actionable states ever show the button.

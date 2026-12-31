@@ -16,10 +16,10 @@ if (hero && readyNumberEl) {
       <h2>My token watcher</h2>
       <span id="myTokenBadge" class="laundry-watcher-badge" data-ready="false">Not set</span>
     </div>
-    <button type="button" id="myTokenSetup" class="laundry-watcher-save">Set token reminder</button>
+    <button type="button" id="myTokenSetup" class="laundry-watcher-save btn-primary">Set token reminder</button>
     <form id="myTokenForm" class="laundry-watcher-form" autocomplete="off" hidden>
       <input id="myTokenInput" type="number" min="0" max="${PUSH.maxLaundryToken}" inputmode="numeric" placeholder="Enter your token (e.g. 142)" aria-label="Your laundry token number">
-      <button type="submit" class="laundry-watcher-save">Track token</button>
+      <button type="submit" class="laundry-watcher-save btn-primary">Track token</button>
       <button type="button" id="myTokenClear" class="laundry-watcher-clear" hidden>Clear</button>
     </form>
     <div id="myTokenProgress" class="laundry-progress-track" hidden>

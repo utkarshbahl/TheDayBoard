@@ -134,7 +134,7 @@ function paintYoutubeResults() {
         <span class="listen-result-text"><strong>${esc(result.title)}</strong>
         <small>${esc(result.subtitle)}${result.durationSeconds ? ` · ${formatDuration(result.durationSeconds)}` : ""}</small></span>
       </span>
-      <button type="button" class="listen-btn listen-btn-primary" data-multi-youtube-result="${index}">${esc(MS.youtubePlayLabel)}</button>
+      <button type="button" class="listen-btn listen-btn-primary btn-primary" data-multi-youtube-result="${index}">${esc(MS.youtubePlayLabel)}</button>
     </li>`).join("");
   bindYoutubeResults(box);
 }
@@ -405,7 +405,7 @@ function render() {
     <p>${esc(MS.intro)}</p>
     <form class="listen-form" data-multi-youtube-form>
       <input type="text" data-multi-youtube value="${esc(state.youtubeQuery)}" placeholder="${esc(MS.youtubePlaceholder)}" aria-label="${esc(MS.youtubeTitle)}" autocomplete="off">
-      <button type="submit" class="listen-btn listen-btn-primary">${esc(MS.youtubeSearchLabel)}</button>
+      <button type="submit" class="listen-btn listen-btn-primary btn-primary">${esc(MS.youtubeSearchLabel)}</button>
     </form>
     <p class="listen-status listen-status-flush" data-multi-youtube-status role="status">${esc(state.youtubeStatus)}</p>
     <ul class="listen-results" data-multi-youtube-results></ul>
@@ -418,7 +418,7 @@ function render() {
       <p class="listen-status listen-status-flush">${esc(MS.advancedNote)}</p>
       ${supported() ? `
       <div class="listen-form">
-        <button type="button" class="listen-btn listen-btn-primary" data-multi-show>${esc(state.devices.length ? MS.refreshLabel : MS.showSpeakersLabel)}</button>
+        <button type="button" class="listen-btn listen-btn-primary btn-primary" data-multi-show>${esc(state.devices.length ? MS.refreshLabel : MS.showSpeakersLabel)}</button>
         ${typeof navigator.mediaDevices.selectAudioOutput === "function"
           ? `<button type="button" class="listen-btn" data-multi-add>${esc(MS.addSpeakerLabel)}</button>` : ""}
       </div>
