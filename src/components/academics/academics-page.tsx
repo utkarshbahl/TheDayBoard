@@ -218,8 +218,7 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
     <div className="flex flex-col gap-3">
       <Button
         type="button"
-        variant="secondary"
-        className="min-h-14 w-full justify-between bg-[var(--glass-fill)] px-5 hover:border-cobalt-cta"
+        className="min-h-14 w-full justify-between px-5"
         aria-expanded={open}
         aria-controls="curriculumComparePanel"
         onClick={() => setOpen((value) => !value)}

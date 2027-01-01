@@ -287,7 +287,6 @@ export function MessPage() {
       <div>
         <Button
           type="button"
-          variant="secondary"
           className="menu-toggle max700:justify-between"
           aria-expanded={weeklyOpen}
           aria-controls="weeklyMenu"

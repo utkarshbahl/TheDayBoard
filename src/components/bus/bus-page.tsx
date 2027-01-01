@@ -209,7 +209,6 @@ export function BusPage() {
       <div>
         <Button
           type="button"
-          variant="secondary"
           className="menu-toggle max700:justify-between"
           aria-expanded={scheduleOpen}
           aria-controls="fullBusSchedule"
