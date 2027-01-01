@@ -1,0 +1,288 @@
+.dayboard-quick-nav {
+  --quick-nav-fill: var(--nav-glass);
+  --quick-nav-edge: var(--glass-border);
+  position: fixed;
+  z-index: var(--z-dock);
+  top:50%;
+  left:calc(var(--size-18) * var(--spacing-scale));
+  display: grid;
+  gap:calc(var(--size-5) * var(--spacing-scale));
+  width: var(--size-62);
+  padding:var(--space-2);
+  transform: translateY(-50%);
+  border: var(--border-width) solid var(--quick-nav-edge);
+  border-radius: var(--radius-xl);
+  background: var(--quick-nav-fill);
+  box-shadow: var(--glass-liquid-highlight), var(--nav-glass-shadow);
+  backdrop-filter: var(--rail-glass-blur);
+  -webkit-backdrop-filter: var(--rail-glass-blur);
+}
+.dayboard-quick-nav a {
+  position: relative;
+  display: grid;
+  width: var(--size-44);
+  min-height: var(--size-44);
+  place-items: center;
+  align-items: center;
+  justify-content: center;
+  margin:0 auto;
+  padding:0;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: var(--weight-extrabold);
+  text-decoration: none;
+  transition: color var(--duration-160) var(--ease-default), background-color var(--duration-160) var(--ease-default), transform var(--duration-160) var(--ease-default);
+}
+.dayboard-quick-nav svg { width: var(--size-20); height: var(--size-20); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.dayboard-quick-nav a:hover,.dayboard-quick-nav a:focus-visible { background: var(--glass-fill); color: var(--ink); outline: none; box-shadow: none; text-decoration: none; }
+.dayboard-quick-nav a::before,.dayboard-quick-nav a::after { content: none; display: none; }
+.dayboard-quick-nav a[aria-current="page"] { background:var(--brand-clear); border-color: var(--brand-clear); box-shadow: none; color: var(--sky-deep); outline: none; text-decoration: none; }
+.dayboard-quick-nav a[aria-current="page"] svg { color: var(--sky-deep); }
+.dayboard-quick-nav .dayboard-nav-label {
+  position: absolute;
+  top:50%;
+  left:calc(100% + calc(var(--size-13) * var(--spacing-scale)));
+  z-index: var(--z-raise-2);
+  padding:calc(var(--size-9) * var(--spacing-scale)) var(--space-3);
+  transform: translate(var(--size-n5),-50%);
+  border: var(--border-width) solid var(--quick-nav-edge);
+  border-radius: var(--radius-pill);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight),var(--nav-glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--duration-160) var(--ease-default),transform var(--duration-160) var(--ease-default),visibility var(--duration-160) var(--ease-default);
+}
+.dayboard-quick-nav a:hover .dayboard-nav-label,.dayboard-quick-nav a:focus-visible .dayboard-nav-label { transform: translate(0,-50%); opacity: 1; visibility: visible; }
+@media (min-width: 901px) and (max-width: 1360px) {
+  body:not(.admin-page) main > .wrap,
+  body:not(.admin-page) main.wrap,
+  body:not(.admin-page) > footer.wrap {
+    padding-left:calc(var(--size-98) * var(--spacing-scale));
+  }
+}
+@media (max-width: 900px) {
+  .dayboard-quick-nav {
+    top:auto;
+    right:auto;
+    bottom:calc(var(--dock-offset) + env(safe-area-inset-bottom));
+    left:50%;
+    display: flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    width: min(var(--dock-width),calc(100% - (2 * var(--space-4))));
+    gap:calc(var(--size-3) * var(--spacing-scale));
+    padding:calc(var(--size-6) * var(--spacing-scale));
+    transform: translateX(-50%);
+    border: var(--border-width) solid var(--glass-border);
+    border-radius:var(--radius-xl);
+    background: var(--nav-glass-fill);
+    box-shadow: var(--glass-liquid-highlight),var(--nav-glass-shadow);
+    backdrop-filter: var(--rail-glass-blur);
+    -webkit-backdrop-filter: var(--rail-glass-blur);
+  }
+  html body .dayboard-quick-nav a { flex: 1 1 0; width: auto; min-width: 0; min-height: var(--size-56); display: flex; flex-direction: column; align-items: center; justify-content: center; gap:calc(var(--size-2) * var(--spacing-scale)); margin:0; padding:var(--space-1) calc(var(--size-2) * var(--spacing-scale)); border-radius: var(--radius-pill); font-size: var(--text-9); white-space: nowrap; } /* ui-rules-ignore: pre-existing dock item sizing, radius tokenised */
+  .dayboard-quick-nav .dayboard-nav-label { position: static; max-width: 100%; padding:0; transform: none; border: 0; background: var(--brand-clear); box-shadow: none; color: inherit; font-size: var(--text-9); letter-spacing: 0; text-align: center; opacity: 1; visibility: visible; backdrop-filter: none; }
+  .dayboard-quick-nav svg { width: var(--size-20); height: var(--size-20); }
+  html.has-quick-nav body { padding-bottom:calc(var(--dock-height) + var(--dock-offset) + var(--space-6) + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 900px) {
+  .enhanced-ui .dayboard-quick-nav {
+    height: var(--dock-height);
+    align-items: stretch;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .enhanced-ui .dayboard-quick-nav,.enhanced-ui .dayboard-quick-nav a,.enhanced-ui .dayboard-quick-nav .dayboard-nav-label{transition:none}
+  }
+  .enhanced-ui .dayboard-quick-nav a {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    height: var(--size-56);
+    min-height: var(--size-56);
+    max-height: var(--size-56);
+    align-self: center;
+    padding:var(--space-1) calc(var(--size-2) * var(--spacing-scale));
+    border-radius: var(--radius-pill);
+  }
+  .enhanced-ui .dayboard-quick-nav a[aria-current="page"] {
+    background:var(--brand-clear);
+    border-radius: var(--radius-pill);
+  }
+}
+
+
+/* Keyboard open (html.keyboard-open from site-shell visualViewport
+   tracking): dock and footer get out of the way instead of floating
+   above the keyboard. */
+@media (max-width: 900px) {
+  html.keyboard-open .dayboard-quick-nav,
+  html.keyboard-open body > footer { display: none; }
+  html.keyboard-open body { padding-bottom:0; }
+}
+
+/* Jam handy bar: vertical bar on the right (desktop), centred on
+   screen exactly like the left rail and using the same nav glass
+   tokens. On mobile it is a horizontal bar above the dock. */
+.jam-bar {
+  position: fixed;
+  z-index: var(--z-dock);
+  top:50%;
+  right:var(--jam-bar-offset);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  gap:var(--jam-bar-gap);
+  width: var(--jam-bar-width);
+  padding:var(--jam-bar-pad);
+  border: var(--border-width) solid var(--jam-bar-edge);
+  border-radius: var(--jam-bar-radius);
+  background: var(--jam-bar-fill);
+  box-shadow: var(--jam-bar-shadow);
+  backdrop-filter: var(--jam-bar-blur);
+  -webkit-backdrop-filter: var(--jam-bar-blur);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+.jam-bar-art {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--jam-art-size);
+  height: var(--jam-art-size);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--depth-art-shadow);
+  background: var(--sky);
+  color: var(--sky-ink);
+}
+/* Zoom the 16:9 video to cover the circular art: a square iframe
+   letterboxes it with black bars, so size the iframe to the video
+   ratio, centre it, and let the circle crop the sides. Thumbnails
+   carry baked-in bars, so zoom those past them the same way. */
+.jam-bar-art iframe {
+  position: absolute;
+  top:50%;
+  left:50%;
+  width: var(--jam-art-video-width);
+  max-width: none;
+  height: var(--jam-art-size);
+  border: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.jam-bar-art img {
+  position: absolute;
+  inset:0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+  transform: scale(var(--jam-art-thumb-zoom));
+  pointer-events: none;
+}
+.jam-bar-art-icon {
+  position: absolute;
+  inset:0;
+  display: grid;
+  place-items: center;
+}
+.jam-bar-art.has-track .jam-bar-art-icon { display: none; }
+.jam-bar-art-icon svg { width: var(--jam-icon-size); height: var(--jam-icon-size); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.jam-bar-controls,
+.jam-bar-foot {
+  display: grid;
+  justify-items: center;
+  gap:var(--jam-bar-gap);
+}
+.jam-bar-btn {
+  position: relative;
+  display: grid;
+  width: var(--jam-control-size);
+  min-height: var(--jam-control-size);
+  place-items: center;
+  padding:0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--brand-clear);
+  color: var(--muted);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--duration-160) var(--ease-default), background-color var(--duration-160) var(--ease-default);
+}
+.jam-bar-btn svg { width: var(--jam-icon-size); height: var(--jam-icon-size); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.jam-bar-btn:hover,
+.jam-bar-btn:focus-visible { background: var(--glass-fill); color: var(--ink); outline: none; text-decoration: none; }
+.jam-bar-btn:disabled { opacity: var(--opacity-45); cursor: default; }
+.jam-bar-btn-primary { background: var(--sky); color: var(--sky-ink); }
+.jam-bar-btn-primary:hover,
+.jam-bar-btn-primary:focus-visible { background: var(--sky); color: var(--sky-ink); }
+.jam-bar-btn-leave { color: var(--danger); }
+.jam-bar-btn-leave:hover,
+.jam-bar-btn-leave:focus-visible { color: var(--danger); }
+.jam-bar-label {
+  position: absolute;
+  top:50%;
+  right:calc(100% + var(--jam-label-offset));
+  z-index: var(--z-raise-2);
+  padding:calc(var(--size-9) * var(--spacing-scale)) var(--space-3);
+  transform: translate(var(--size-5), -50%);
+  border: var(--border-width) solid var(--jam-bar-edge);
+  border-radius: var(--radius-pill);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight), var(--nav-glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: var(--weight-extrabold);
+  text-transform: var(--nav-tab-transform);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--duration-160) var(--ease-default), transform var(--duration-160) var(--ease-default), visibility var(--duration-160) var(--ease-default);
+}
+.jam-bar-btn:hover .jam-bar-label,
+.jam-bar-btn:focus-visible .jam-bar-label { transform: translate(0, -50%); opacity: 1; visibility: visible; }
+/* Dynamic space reservation: layouts consume these tokens, so they
+   adapt when the bar appears/disappears with no hardcoded offsets. */
+body.jam-bar-active {
+  --jam-bar-space: calc(var(--jam-bar-offset) + var(--jam-bar-width));
+  --jam-bar-mobile-space: calc(var(--jam-mobile-height) + var(--space-2));
+}
+@media (min-width: 901px) {
+  body.jam-bar-active main > .wrap,
+  body.jam-bar-active main.wrap,
+  body.jam-bar-active > footer.wrap {
+    padding-right:calc(var(--jam-bar-space) + var(--jam-bar-offset));
+  }
+}
+@media (max-width: 900px) {
+  .jam-bar {
+    top:auto;
+    right:var(--space-4);
+    bottom:var(--jam-mobile-bottom);
+    left:var(--space-4);
+    flex-direction: row;
+    justify-content: space-between;
+    transform: none;
+    width: auto;
+    height: var(--jam-mobile-height);
+    padding:var(--space-2) var(--space-3);
+    border-radius: var(--radius-xl);
+  }
+  .jam-bar-art { width: var(--size-44); height: var(--size-44); }
+  .jam-bar-controls { display: flex; gap:calc(var(--size-3) * var(--spacing-scale)); }
+  .jam-bar-label { display: none; }
+  html.keyboard-open .jam-bar { display: none; }
+}

@@ -1,10 +1,1 @@
-User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /staff
-Disallow: /offline
-Disallow: /profile
-Allow: /api/app-icon
-Disallow: /api/
-
-Sitemap: https://www.thedayboard.me/sitemap.xml
+Removed. Original moved to delete/robots.txt

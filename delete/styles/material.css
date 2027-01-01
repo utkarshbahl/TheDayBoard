@@ -1,0 +1,2837 @@
+/* Centralized Responsive Glass & Component System for TheDayBoard (Light & Dusk) */
+
+html { scroll-behavior: smooth; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+body > main { flex: 1 0 auto; width: 100%; }
+body,
+.staff-page {
+  min-height: 100dvh;
+  background:var(--paper);
+  background-attachment: fixed !important;
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+html[data-theme="dusk"] body,
+html[data-theme="dusk"] .staff-page {
+  background:var(--paper);
+  background-attachment: fixed !important;
+}
+
+@media (max-width: 900px) {
+  body,
+  .staff-page,
+  html[data-theme="dusk"] body,
+  html[data-theme="dusk"] .staff-page {
+    background-attachment: scroll !important;
+  }
+}
+
+::selection {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--tint-accent-65);
+  outline-offset: var(--size-2);
+}
+
+main { position: relative; }
+
+code, pre, kbd, .section-kicker {
+  font-family: var(--font-mono);
+}
+
+/* Unified Page Shell & Header Typography */
+.home-page,
+.clubs-page,
+.lostfound-page,
+.placements-page,
+.profile-page,
+.curriculum-page,
+.service-page {
+  padding-top:calc(var(--size-38) * var(--spacing-scale));
+  padding-bottom:calc(var(--size-84) * var(--spacing-scale));
+}
+
+.clubs-heading h1,
+.other-heading h1,
+.placements-heading h1,
+.profile-header h1,
+.curriculum-page .curriculum-heading h1,
+.service-heading h1 {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-extrabold);
+  font-size:var(--page-title-size);
+  letter-spacing:var(--page-title-tracking);
+  line-height:var(--page-title-leading);
+}
+
+.home-heading h1 {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-extrabold);
+  letter-spacing:var(--page-title-tracking);
+  line-height:var(--page-title-leading);
+}
+
+@media (max-width: 700px) {
+  .home-page,
+  .clubs-page,
+  .lostfound-page,
+  .placements-page,
+  .profile-page,
+  .curriculum-page,
+  .service-page {
+    padding-top:calc(var(--size-26) * var(--spacing-scale));
+    padding-bottom:calc(var(--size-64) * var(--spacing-scale));
+  }
+}
+
+/* Frosted Glass Navigation & Header Actions */
+.nav {
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.campus-trigger,
+.campus-dropdown {
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--md-radius-medium);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight), var(--nav-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.campus-trigger:hover,
+.campus-menu[open] .campus-trigger {
+  background: var(--menu-hover);
+  border-color: var(--accent);
+}
+
+.campus-chevron {
+  background: var(--surface-muted);
+  border-color: var(--line);
+}
+
+.campus-menu[open] .campus-chevron {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  border-color: var(--brand-clear);
+}
+
+.campus-dropdown-label { color: var(--muted); }
+.campus-nav-link { border-radius:var(--radius-sm); }
+.campus-nav-link:hover { background:var(--brand-clear); }
+.campus-nav-link[aria-current="page"] {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+.campus-nav-link[aria-current="page"] .campus-link-arrow {
+  color: var(--md-on-primary-container);
+}
+
+.nav-link { border-radius: var(--radius-pill); }
+
+.nav-actions {
+  display: flex !important;
+  align-items: center;
+  gap:var(--space-2);
+}
+
+.sign-in-link,
+.theme-toggle,
+.cmdk-trigger,
+.push-notifications-toggle,
+.filter-tab,
+.semester-tab,
+.menu-toggle,
+.academic-view-tab,
+.users-filter-tab,
+.mess-meal-tab,
+.toggle-button,
+.club-filter,
+.lf-filters button {
+  border-radius: var(--radius-pill);
+}
+
+.push-notifications-toggle[hidden]{display:none!important}
+.sign-in-link,
+.theme-toggle,
+.cmdk-trigger,
+.push-notifications-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-40);
+  height: var(--size-40);
+  padding:0 var(--space-3);
+  border: var(--border-width) solid var(--glass-border);
+  background: var(--glass-fill);
+  color: var(--ink);
+  font: var(--weight-bold) var(--text-10) var(--font-mono);
+  letter-spacing: var(--tracking-p0-5);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--glass-highlight);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  transition: transform var(--transition-base) var(--ease-default), border-color var(--transition-base) var(--ease-default), background-color var(--transition-base) var(--ease-default);
+}
+
+.sign-in-link {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-p0-1);
+}
+
+/* No Sign in button in the nav bar (v1031): the link only shows as the
+   signed-in profile avatar; signed-out visitors use the sign-in page. */
+.sign-in-link:not(.is-signed-in),
+.sign-in-link[hidden] {
+  display: none !important;
+}
+
+.sign-in-link:hover,
+.theme-toggle:hover,
+.cmdk-trigger:hover,
+.push-notifications-toggle:hover:not(:disabled) {
+  border-color: var(--accent);
+  transform: translateY(var(--size-n1));
+}
+
+.push-notifications-toggle:disabled {
+  opacity: var(--opacity-58);
+  cursor: wait;
+}
+
+@media (max-width: 700px) {
+  .nav {
+    border-radius:var(--radius-lg);
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
+  }
+  .campus-dropdown { border-radius:var(--radius-lg); }
+  .nav-actions { gap:calc(var(--size-6) * var(--spacing-scale)); }
+  .sign-in-link,
+  .theme-toggle,
+  .cmdk-trigger,
+  .push-notifications-toggle {
+    min-height: var(--size-40);
+    height: var(--size-40);
+    padding:0 calc(var(--size-9) * var(--spacing-scale));
+    font-size: var(--text-xs);
+  }
+  .push-notifications-toggle {
+    max-width: var(--size-96);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .theme-toggle {
+    padding:0 calc(var(--size-10) * var(--spacing-scale)) 0 var(--space-2);
+  }
+}
+
+@media (max-width: 560px) {
+  .theme-toggle {
+    width: var(--size-32);
+    padding:0;
+    justify-content: center;
+  }
+  .theme-toggle [data-theme-toggle-label],
+  .cmdk-trigger-text,
+  .cmdk-kbd {
+    display: none;
+  }
+  
+}
+
+/* Unified Frosted Glass Surface Cards & Containers */
+.service-card,
+.dashboard-card,
+.quick-access,
+.campus-dashboard,
+.next-bus,
+.course-panel,
+.menu-day-card,
+.route-group,
+.signin-card,
+.section-unavailable,
+.club-card,
+.about-card,
+.clubs-pulse > div,
+.profile-id-card,
+.profile-form-card,
+.crop-modal-card,
+.settings-group,
+.admin-pulse-card,
+.laundry-admin-live-card,
+.laundry-admin-controls-card,
+.admin-form-card,
+.admin-modal-card,
+.admin-promote-card,
+.analytics-panel,
+.admin-login,
+.curriculum-admin,
+.curriculum-compare-panel,
+.grade-tracker-panel,
+.academic-help,
+.panel,
+.desk-card,
+.lf-form-card,
+.lf-item-card,
+.lf-report-cta,
+.placement-stat,
+.placement-toolbar,
+.placement-record,
+.laundry-watcher-card,
+.offline-page-links a,
+.cmdk-dialog,
+.notice-card {
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--md-radius-large);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.dashboard-card,
+.quick-access-link,
+.placement-record,
+.admin-pulse-card,
+.offline-page-links a {
+  border-radius: var(--md-radius-medium);
+}
+
+@media (max-width: 700px) {
+  .service-card,
+  .dashboard-card,
+  .quick-access,
+  .campus-dashboard,
+  .course-panel,
+  .profile-section,
+  .settings-group,
+  .analytics-panel,
+  .lf-form-card,
+  .lf-item-card,
+  .club-card,
+  .about-card,
+  .laundry-watcher-card,
+  .panel,
+  .desk-card {
+    border-radius:var(--radius-lg);
+    backdrop-filter: var(--glass-blur-sm);
+    -webkit-backdrop-filter: var(--glass-blur-sm);
+  }
+}
+
+.service-card,
+.dashboard-card,
+.club-card,
+.placement-record,
+.placement-stat,
+.route-group,
+.offline-page-links a,
+.quick-access-link {
+  transition: transform var(--motion-base) var(--ease-snappy), box-shadow var(--motion-base) var(--ease-default), border-color var(--motion-base) var(--ease-default), background-color var(--motion-base) var(--ease-default);
+}
+
+.service-card:hover,
+.dashboard-card:hover,
+.club-card:hover,
+.placement-record:hover,
+.placement-stat:hover,
+.route-group:hover,
+.offline-page-links a:hover,
+.quick-access-link:hover {
+  transform: translateY(var(--size-n2));
+  border-color: var(--glass-border-hover);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-hover);
+}
+
+.dashboard-card:focus-visible,
+.service-card:focus-visible {
+  outline-offset: var(--size-3);
+}
+
+.dashboard-label { color: var(--muted); }
+
+/* Featured Dark / Accent Glass Surfaces */
+.token-card,
+.next-meal-card,
+.staff-section,
+.academic-calendar,
+.sgpa-result,
+.service-card-featured {
+  border: var(--border-width) solid var(--tint-white-16);
+  border-radius: var(--md-radius-large);
+  background: var(--glass-fill);
+  color: var(--ink);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+html[data-theme="dusk"] .token-card,
+html[data-theme="dusk"] .next-meal-card,
+html[data-theme="dusk"] .staff-section,
+html[data-theme="dusk"] .academic-calendar,
+html[data-theme="dusk"] .sgpa-result,
+html[data-theme="dusk"] .service-card-featured {
+  border: var(--border-width) solid var(--tint-accent-22-glass-border);
+  background: var(--glass-fill);
+  color: var(--ink);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.token-card { border-radius: var(--radius-lg); }
+.token-card .token-label { color: var(--muted); }
+html[data-theme="dusk"] .token-card .token-label { color: var(--accent); opacity: 1; }
+html[data-theme="dusk"] .token-card .shine { background:var(--brand-clear); }
+html[data-theme="dusk"] .check { background: var(--accent); color: var(--active-ink); }
+html[data-theme="dusk"] .eyebrow { color: var(--accent); }
+html[data-theme="dusk"] .eyebrow i {
+  background: var(--accent);
+  box-shadow: var(--shadow-focus-4-22);
+}
+
+.next-meal-copy { border-color: var(--tint-white-14); }
+.next-meal-kicker,
+.next-meal-menu-label { color: var(--accent); }
+.next-meal-card .next-meal-kicker,
+.next-meal-card .next-meal-menu-label {
+  color: var(--tint-on-dark-82);
+}
+html[data-theme="dusk"] .next-meal-card .next-meal-kicker,
+html[data-theme="dusk"] .next-meal-card .next-meal-menu-label {
+  color: var(--accent);
+}
+
+/* Form Controls & Buttons */
+button, input, select, textarea {
+  font-family: var(--font-sans);
+  transition: border-color var(--transition-base) var(--ease-default), box-shadow var(--transition-base) var(--ease-default), transform var(--transition-base) var(--ease-default), background-color var(--transition-base) var(--ease-default);
+}
+
+button:not(:disabled):active { transform: translateY(var(--size-1)); }
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  border: var(--border-width) solid var(--line);
+  border-radius:var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+html[data-theme="dusk"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dusk"] select,
+html[data-theme="dusk"] textarea {
+  background: var(--surface-muted);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: var(--shadow-focus-3-26);
+  outline: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--tint-ink-62-glass-tint);
+  opacity: 1;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  -webkit-box-shadow: var(--shadow-autofill);
+  transition: background-color var(--duration-autofill) var(--ease-out-kw) 0s;
+}
+
+.panel button:not(#signOut),
+.profile-save-btn,
+.admin-primary-btn,
+.calendar-link,
+.lf-submit,
+.lf-report-toggle,
+.laundry-watcher-save,
+.send-message-form button,
+.admin-modal-actions .admin-primary-btn {
+  border-radius: var(--radius-pill);
+  border: var(--border-width) solid var(--brand-clear);
+  background: var(--glass-fill);
+  color: var(--ink);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+html[data-theme="dusk"] .panel button:not(#signOut),
+html[data-theme="dusk"] .profile-save-btn,
+html[data-theme="dusk"] .admin-primary-btn,
+html[data-theme="dusk"] .calendar-link:not(.calendar-link-secondary),
+html[data-theme="dusk"] .lf-submit,
+html[data-theme="dusk"] .lf-report-toggle,
+html[data-theme="dusk"] .laundry-watcher-save,
+html[data-theme="dusk"] .send-message-form button,
+
+.panel button:not(#signOut):hover,
+.profile-save-btn:hover:not(:disabled),
+.admin-primary-btn:hover,
+.calendar-link:hover,
+.lf-submit:hover:not(:disabled),
+.lf-report-toggle:hover,
+.laundry-watcher-save:hover,
+
+.admin-secondary-btn,
+.profile-secondary-btn,
+.filter-tab,
+.semester-tab,
+.menu-toggle,
+.users-filter-tab,
+.mess-meal-tab,
+.toggle-button,
+.club-filter,
+.lf-filters button,
+.academic-view-tab {
+  border-color: var(--glass-border-subtle);
+  background: var(--glass-fill);
+  color: var(--ink);
+}
+
+.filter-tab.is-active,
+.semester-tab.is-active,
+.filter-tab.active,
+.semester-tab.active,
+.academic-view-tab.is-active,
+.users-filter-tab.is-active,
+.mess-meal-tab.is-active,
+.club-filter.is-active,
+.lf-filters button[aria-pressed="true"] {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  border-color: var(--tint-accent-32);
+  box-shadow: none;
+}
+
+html[data-theme="dusk"] .filter-tab.is-active,
+html[data-theme="dusk"] .semester-tab.is-active,
+html[data-theme="dusk"] .academic-view-tab.is-active,
+html[data-theme="dusk"] .users-filter-tab.is-active,
+html[data-theme="dusk"] .mess-meal-tab.is-active,
+html[data-theme="dusk"] .club-filter.is-active,
+html[data-theme="dusk"] .lf-filters button[aria-pressed="true"] {
+  background: var(--accent) !important;
+  color: var(--active-ink) !important;
+  border-color: var(--accent) !important;
+}
+
+.toggle-button[aria-pressed="true"] {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+/* Tables & Footer */
+.table-wrap,
+.menu-wrap,
+.curriculum-compare-side,
+.grade-tracker-table-wrap {
+  overflow-x: auto;
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--md-radius-medium);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+}
+
+table th { background: var(--surface-muted); color: var(--ink); }
+table td, table th { border-color: var(--line); }
+
+.schedule thead th,
+.menu thead th,
+.grade-tracker-table thead th,
+.course-panel-heading,
+.menu-day-header,
+.route-group-header {
+  background: var(--glass-fill);
+  color: var(--ink);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+html[data-theme="dusk"] .schedule thead th,
+html[data-theme="dusk"] .menu thead th,
+html[data-theme="dusk"] .grade-tracker-table thead th,
+html[data-theme="dusk"] .course-panel-heading,
+html[data-theme="dusk"] .menu-day-header,
+html[data-theme="dusk"] .route-group-header {
+  background: var(--deep);
+  color: var(--ink);
+  border-bottom-color: var(--line);
+}
+
+footer,
+.site-footer-update {
+  border-color: var(--line);
+}
+
+.admin-access:hover { color: var(--accent); }
+
+/* Centralized Section Unavailable Card (from section-visibility.js) */
+.section-unavailable {
+  width:100%;
+  max-width:none;
+  margin:calc(var(--size-72) * var(--spacing-scale)) auto;
+  padding:calc(var(--size-36) * var(--spacing-scale));
+}
+.section-unavailable h1 {
+  margin:var(--space-2) 0 0;
+  font-size:var(--card-title-size);
+  letter-spacing:var(--page-title-tracking);
+  line-height:var(--page-title-leading);
+}
+.section-unavailable p:last-child {
+  margin:calc(var(--size-14) * var(--spacing-scale)) 0 0;
+  color: var(--muted);
+  font-size: var(--text-14);
+  line-height: var(--leading-1-6);
+}
+@media (max-width: 700px) {
+  .section-unavailable {
+    margin:calc(var(--size-36) * var(--spacing-scale)) calc(var(--size-18) * var(--spacing-scale));
+    padding:var(--space-6);
+  }
+}
+
+/* Centralized Bus Timings Styles */
+.service-heading { margin-bottom:calc(var(--size-26) * var(--spacing-scale)); }
+.service-heading h1 { margin:var(--space-2) 0; }
+.service-heading p { color: var(--muted); margin:0; font-size: var(--text-14); }
+.next-bus-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap:var(--space-4);
+  margin-bottom:calc(var(--size-34) * var(--spacing-scale));
+}
+.next-bus { padding:var(--space-5) calc(var(--size-22) * var(--spacing-scale)); margin:0; }
+.next-bus-kicker {
+  color: var(--muted);
+  font: var(--weight-extrabold) var(--text-10) var(--font-mono);
+  letter-spacing: var(--tracking-p1-4);
+  margin:0 0 var(--space-2);
+}
+.next-bus h2 {
+  font-size: var(--text-fluid-22-3-6vw-32);
+  letter-spacing: var(--tracking-n1-1);
+  line-height: var(--leading-1-1);
+  margin:0 0 calc(var(--size-6) * var(--spacing-scale));
+}
+.next-bus-detail { color: var(--muted); font-size: var(--text-13); margin:0; }
+
+/* Bus Live Share (inside Bus section) */
+
+.schedule-section { margin-top:calc(var(--size-38) * var(--spacing-scale)); }
+.schedule-section h2 { font-size: var(--text-24); letter-spacing: var(--tracking-n1); margin:0 0 calc(var(--size-7) * var(--spacing-scale)); }
+
+.schedule { width: 100%; min-width: var(--size-650); border-collapse: collapse; text-align: left; }
+.schedule th { font-size: var(--text-base); letter-spacing: var(--tracking-p0-4); }
+.schedule td, .schedule th { padding:calc(var(--size-13) * var(--spacing-scale)) calc(var(--size-18) * var(--spacing-scale)); border-bottom: var(--border-width) solid var(--line); }
+.schedule td { font-size: var(--text-14); }
+.schedule tbody tr:last-child td { border-bottom: 0; }
+.schedule tbody tr:nth-child(2n) { background: var(--glass-fill); }
+.route { font-weight: var(--weight-extrabold); }
+
+@media (max-width: 700px) {
+  .next-bus-grid { grid-template-columns: 1fr; gap:var(--space-3); margin-bottom:var(--space-6); }
+  .next-bus { padding:var(--space-4) calc(var(--size-17) * var(--spacing-scale)); }
+  .schedule td, .schedule th { padding:calc(var(--size-11) * var(--spacing-scale)) calc(var(--size-14) * var(--spacing-scale)); }
+}
+
+/* Centralized Mess Menu Styles */
+.meal-note {
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--md-radius-small);
+  background: var(--glass-fill);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  padding:calc(var(--size-14) * var(--spacing-scale)) calc(var(--size-17) * var(--spacing-scale));
+  color: var(--muted);
+  font-size: var(--text-13);
+  margin-bottom:var(--space-5);
+}
+.menu { width: 100%; min-width: var(--size-1000); border-collapse: collapse; table-layout: fixed; }
+.menu th { font-size: var(--text-base); }
+.menu td, .menu th { border: var(--border-width) solid var(--line); padding:var(--space-3); text-align: left; vertical-align: top; }
+.menu tbody th { width: var(--size-110); color: var(--ink); background: var(--surface-muted); font-size: var(--text-13); }
+.menu td { font-size: var(--text-base); line-height: var(--leading-1-45); }
+.menu .shared { background: var(--surface-muted); text-align: center; color: var(--muted); font-size: var(--text-base); }
+.menu strong { font-weight: var(--weight-extrabold); }
+.mess-menu-status { min-height: var(--size-18); margin:calc(var(--size-n10) * var(--spacing-scale)) 0 calc(var(--size-18) * var(--spacing-scale)); color: var(--muted); font-size: var(--text-base); }
+.mess-menu-status:empty { display: none; }
+
+/* Centralized Laundry Staff Desk Styles */
+.staff-page .nav {
+  max-width: min(calc(100% - var(--size-32)), var(--container));
+  margin:var(--space-3) auto 0;
+  gap:calc(var(--size-18) * var(--spacing-scale));
+}
+.staff-page .staff-link { margin-left:auto; white-space: nowrap; }
+.desk {
+  min-height: calc(100dvh - var(--size-110));
+  display: grid;
+  place-items: center;
+  padding-top:calc(var(--size-44) * var(--spacing-scale));
+  padding-bottom:calc(var(--size-72) * var(--spacing-scale));
+}
+.desk-card {
+  width: min(100%, var(--size-490));
+  color: var(--ink);
+  padding:calc(var(--size-38) * var(--spacing-scale));
+}
+.desk-card h1 {
+  font-size:var(--card-title-size);
+  letter-spacing:var(--page-title-tracking);
+  line-height:var(--page-title-leading);
+  margin:calc(var(--size-6) * var(--spacing-scale)) 0 calc(var(--size-10) * var(--spacing-scale));
+}
+.desk-help { font-size: var(--text-14); line-height: var(--leading-1-55); color: var(--muted); margin:0 0 var(--space-6); }
+.desk-card label { display: block; font-size: var(--text-base); font-weight: var(--weight-extrabold); margin-top:var(--space-4); }
+.desk-card input:not(.number-input) {
+  display: block;
+  width: 100%;
+  margin-top:calc(var(--size-7) * var(--spacing-scale));
+  padding:calc(var(--size-13) * var(--spacing-scale)) calc(var(--size-14) * var(--spacing-scale));
+  font-size: var(--text-lg);
+}
+.desk-card button:not(#signOut) {
+  width: 100%;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-extrabold);
+  padding:calc(var(--size-15) * var(--spacing-scale));
+  margin-top:calc(var(--size-19) * var(--spacing-scale));
+  cursor: pointer;
+}
+.desk-card button:disabled { opacity: var(--opacity-60); cursor: wait; }
+.desk-topline { display: flex; justify-content: space-between; align-items: start; }
+.desk-topline #signOut {
+  border: 0;
+  background: var(--brand-clear);
+  text-decoration: underline;
+  color: var(--muted);
+  font: var(--weight-semibold) var(--text-12) var(--font-sans);
+  cursor: pointer;
+}
+.number-label { color: var(--muted); letter-spacing: var(--tracking-p0-5); }
+.number-input {
+  display: block;
+  width: 100%;
+  margin-top:var(--space-2);
+  border: var(--border-width-2) solid var(--line);
+  border-radius:var(--radius-md);
+  padding:var(--space-3) var(--space-4);
+  font: var(--weight-bold) var(--text-72)/var(--leading-1) var(--font-mono);
+  letter-spacing: var(--tracking-n5);
+  color: var(--ink);
+}
+.update-message {
+  min-height: var(--size-18);
+  margin:var(--space-3) 0 0;
+  text-align: center;
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+.update-message[data-tone="error"] { color: var(--red); }
+.update-message[data-tone="success"] { color: var(--ok); }
+@media (max-width: 700px) {
+  .staff-page .nav { max-width: calc(100% - var(--size-16)); margin-top:var(--space-2); }
+  .desk { min-height: calc(100dvh - var(--size-88)); padding:calc(var(--size-26) * var(--spacing-scale)) calc(var(--size-18) * var(--spacing-scale)); }
+  .desk-card { padding:calc(var(--size-28) * var(--spacing-scale)) calc(var(--size-22) * var(--spacing-scale)); }
+  .number-input { font-size: var(--text-58); }
+}
+
+/* Centralized Laundry Token Watcher (laundry-watcher.js) */
+.laundry-watcher-card {
+  width: min(100%, var(--size-650));
+  margin:calc(var(--size-26) * var(--spacing-scale)) auto 0;
+  padding:var(--space-5) calc(var(--size-22) * var(--spacing-scale));
+  text-align: left;
+  display: grid;
+  gap:var(--space-3);
+}
+.laundry-watcher-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap:calc(var(--size-10) * var(--spacing-scale));
+  flex-wrap: wrap;
+}
+.laundry-watcher-head h2 { margin:0; font-size: var(--text-16); letter-spacing: var(--tracking-n0-4); }
+.laundry-watcher-badge {
+  padding:var(--space-1) calc(var(--size-10) * var(--spacing-scale));
+  border-radius: var(--radius-pill);
+  border: var(--border-width) solid var(--line);
+  background: var(--surface-muted);
+  color: var(--muted);
+  font: var(--weight-bold) var(--text-10) var(--font-mono);
+}
+.laundry-watcher-badge[data-ready="true"] {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.laundry-watcher-form { display: flex; gap:var(--space-2); align-items: center; flex-wrap: wrap; }
+.laundry-watcher-form[hidden] { display: none; }
+.laundry-watcher-form input {
+  flex: 1;
+  min-width: var(--size-140);
+  min-height: var(--size-40);
+  padding:var(--space-2) var(--space-3);
+  font: var(--weight-semibold) var(--text-14) var(--font-mono);
+}
+.laundry-watcher-save,
+.laundry-watcher-clear {
+  min-height: var(--size-40);
+  padding:var(--space-2) var(--space-4);
+  font: var(--weight-extrabold) var(--text-12) var(--font-sans);
+  cursor: pointer;
+}
+.laundry-watcher-clear {
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--glass-fill);
+  color: var(--muted);
+}
+.laundry-progress-track {
+  height: var(--size-8);
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+.laundry-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transition: width var(--duration-350) var(--ease-default);
+}
+.laundry-progress-fill[data-ready="true"] { background: var(--ok); }
+.laundry-watcher-status { margin:0; color: var(--muted); font-size: var(--text-base); line-height: var(--leading-1-45); }
+
+/* Centralized Command Palette (command-palette.js) */
+.cmdk-trigger svg { width: var(--size-13); height: var(--size-13); stroke: currentColor; fill: none; stroke-width: 2; }
+
+.cmdk-modal {
+  position: fixed;
+  inset:0;
+  z-index: var(--z-overlay-top);
+  display: grid;
+  place-items: start center;
+  padding:min(12vh, calc(var(--size-90) * var(--spacing-scale))) var(--space-4) var(--space-6);
+  background: var(--scrim);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+.cmdk-modal[hidden] { display: none !important; }
+.cmdk-dialog {
+  width: min(100%, var(--size-560));
+  overflow: hidden;
+  background: var(--glass-fill);
+  color: var(--ink);
+}
+.cmdk-input-row {
+  display: flex;
+  align-items: center;
+  gap:calc(var(--size-10) * var(--spacing-scale));
+  padding:var(--space-3) var(--space-4);
+  border-bottom: var(--border-width) solid var(--line);
+}
+.cmdk-input-row svg { width: var(--size-17); height: var(--size-17); color: var(--muted); stroke: currentColor; fill: none; stroke-width: 2; flex: 0 0 var(--size-17); }
+.cmdk-input {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  background: var(--brand-clear) !important;
+  box-shadow: none !important;
+  color: var(--ink);
+  font: var(--weight-medium) var(--text-14) var(--font-sans);
+  outline: none !important;
+}
+.cmdk-close {
+  padding:var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--line);
+  border-radius:var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--muted);
+  font: var(--weight-bold) var(--text-10) var(--font-mono);
+  cursor: pointer;
+}
+.cmdk-results {
+  max-height: min(56vh, var(--size-400));
+  overflow-y: auto;
+  padding:var(--space-2);
+  display: grid;
+  gap:var(--stack-gap-sm);
+}
+.cmdk-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap:var(--space-3);
+  padding:calc(var(--size-10) * var(--spacing-scale)) var(--space-3);
+  border-radius:var(--radius-sm);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--transition-fast) var(--ease-default);
+}
+.cmdk-item:hover,
+.cmdk-item.is-selected {
+  background: var(--menu-hover);
+}
+.cmdk-item-left {
+  display: flex;
+  align-items: center;
+  gap:calc(var(--size-10) * var(--spacing-scale));
+  min-width: 0;
+}
+.cmdk-item-copy { display: grid; gap:calc(var(--size-2) * var(--spacing-scale)); min-width: 0; }
+.cmdk-item-copy strong {
+  font-size: var(--text-13);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmdk-item-copy small {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmdk-kind {
+  padding:calc(var(--size-3) * var(--spacing-scale)) var(--space-2);
+  border-radius: var(--radius-pill);
+  border: var(--border-width) solid var(--line);
+  color: var(--muted);
+  font: var(--weight-bold) var(--text-9) var(--font-mono);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.cmdk-empty {
+  padding:var(--space-6) var(--space-3);
+  margin:0;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--text-base);
+}
+
+/* Admin Controls & Switches */
+.admin-page .settings-toggle-card{
+  display: grid;
+  grid-template-columns: var(--size-52) minmax(0, 1fr);
+  align-items: center;
+  gap:var(--space-2) var(--space-4);
+  min-width: 0;
+  min-height: var(--size-76);
+  padding:var(--space-4) calc(var(--size-18) * var(--spacing-scale));
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--md-radius-medium);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight);
+}
+.admin-page .settings-toggle-card > .toggle-button{
+  position: relative;
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  width: var(--size-52);
+  min-width: var(--size-52);
+  height: var(--size-32);
+  min-height: var(--size-32);
+  padding:0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  color: var(--brand-clear);
+  font-size: 0;
+  line-height: 0;
+  box-shadow: none;
+}
+.admin-page .settings-toggle-card > .toggle-button::before{
+  content: "";
+  position: absolute;
+  top:50%;
+  left:calc(var(--size-6) * var(--spacing-scale));
+  display: block;
+  width: var(--size-16);
+  height: var(--size-16);
+  margin:0;
+  border-radius: var(--radius-round);
+  background: var(--muted);
+  color: var(--brand-clear);
+  transform: translateY(-50%);
+  transition: left var(--transition-base) var(--ease-default), width var(--transition-base) var(--ease-default), height var(--transition-base) var(--ease-default), background var(--transition-base) var(--ease-default);
+}
+.admin-page .settings-toggle-card > .toggle-button[data-checked="true"]{
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--brand-clear);
+}
+.admin-page .settings-toggle-card > .toggle-button[data-checked="true"]::before{
+  left:calc(var(--size-25) * var(--spacing-scale));
+  width: var(--size-24);
+  height: var(--size-24);
+  background: var(--glass-fill);
+}
+.admin-page .settings-toggle-card > span{ grid-column: 2; grid-row: 1; min-width: 0; }
+.admin-page .settings-toggle-card strong{ color: var(--ink); font-size: var(--text-13); line-height: var(--leading-1-35); }
+.admin-page .settings-toggle-card small{ color: var(--muted); font-size: var(--text-base); line-height: var(--leading-1-45); }
+html[data-theme="dusk"] .admin-page .settings-toggle-card > .toggle-button[data-checked="true"]{
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+html[data-theme="dusk"] .admin-page .settings-toggle-card > .toggle-button[data-checked="false"]{
+  background: var(--surface-muted) !important;
+  border-color: var(--muted) !important;
+}
+.admin-page .settings-admin-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap:calc(var(--size-10) * var(--spacing-scale));
+  padding-top:var(--space-4);
+  border-top: var(--border-width) solid var(--line);
+}
+.admin-page .settings-admin-message { flex: 1 1 100%; }
+.admin-page 
+.admin-page .admin-modal-actions,
+.admin-page 
+.admin-page .curriculum-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap:calc(var(--size-10) * var(--spacing-scale));
+}
+.admin-page .admin-primary-btn,
+.admin-page .admin-secondary-btn,
+.admin-page .admin-ghost-link,
+.admin-page .admin-data-actions button,
+.admin-page .admin-modal-actions button,
+.admin-page .admin-section-nav button,
+.admin-page .admin-section-select,
+.admin-page .mess-admin-actions button,
+.admin-page .curriculum-admin-actions button {
+  min-height: var(--size-40);
+  padding:calc(var(--size-9) * var(--spacing-scale)) var(--space-4);
+  border: var(--border-width) solid var(--glass-border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--glass-fill);
+  color: var(--ink);
+  box-shadow: var(--glass-highlight);
+  font: var(--weight-bold) var(--text-13)/var(--leading-1-2) var(--font-sans);
+  white-space: normal;
+}
+.admin-page .admin-primary-btn,
+.admin-page .admin-section-nav button.is-active,
+.admin-page .admin-modal-actions .admin-primary-btn,
+.admin-page .curriculum-admin-actions #curriculumAdminSave {
+  border-color: var(--card-dark);
+  background: var(--glass-fill);
+  color: var(--ink);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+html[data-theme="dusk"] .admin-page .admin-primary-btn,
+html[data-theme="dusk"] .admin-page .admin-section-nav button.is-active,
+html[data-theme="dusk"] .admin-page .admin-modal-actions .admin-primary-btn,
+html[data-theme="dusk"] .admin-page .curriculum-admin-actions #curriculumAdminSave {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--active-ink);
+}
+.admin-page .admin-primary-btn:hover,
+.admin-page .admin-secondary-btn:hover,
+.admin-page .admin-data-actions button:hover,
+.admin-page .admin-modal-actions button:hover,
+.admin-page .mess-admin-actions button:hover,
+.admin-page .curriculum-admin-actions button:hover {
+  transform: translateY(var(--size-n1));
+  box-shadow: var(--glass-shadow);
+}
+@media (max-width: 700px) {
+  .admin-page .settings-toggle-card{ grid-template-columns: var(--size-48) minmax(0, 1fr); padding:calc(var(--size-14) * var(--spacing-scale)); gap:var(--space-2) var(--space-3); }
+  .admin-page .settings-toggle-card > .toggle-button{ width: var(--size-48); min-width: var(--size-48); }
+  .admin-page .settings-toggle-card > .toggle-button[data-checked="true"]::before{ left:calc(var(--size-21) * var(--spacing-scale)); }
+  .admin-page .settings-admin-actions { justify-content: flex-start; }
+  .admin-page .admin-modal-actions { justify-content: flex-end; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::after, *::before {
+    scroll-behavior: auto !important;
+    transition-duration: var(--duration-instant) !important;
+    animation-duration: var(--duration-instant) !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Liquid glass material only — no colour or layout changes.
+   Frosted blur, saturation lift and specular edge highlights on the
+   site's glass surfaces, using its own grey tokens. Selectors are
+   explicit: a broad [class*="-card"] match flattened data panels
+   (e.g. curriculum) into black slabs. */
+body .nav,
+body .dayboard-quick-nav,
+body .service-card,
+body .signin-card,
+body .split-card,
+body .lf-form-card,
+body .lf-item-card,
+body .lf-report-cta{
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-liquid-highlight),var(--glass-shadow);
+}
+html[data-theme="dusk"] body .nav,
+html[data-theme="dusk"] body .dayboard-quick-nav,
+html[data-theme="dusk"] body .service-card,
+html[data-theme="dusk"] body .signin-card,
+html[data-theme="dusk"] body .split-card,
+html[data-theme="dusk"] body .lf-form-card,
+html[data-theme="dusk"] body .lf-item-card,
+html[data-theme="dusk"] body .lf-report-cta{
+  box-shadow:var(--glass-liquid-highlight),var(--glass-shadow);
+}
+body input:not([type=checkbox]):not([type=radio]):not([type=file]),
+body select,body textarea{
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+}
+
+/* Footer stays flat text — never a glass box. */
+body .site-footer-update{
+  background:var(--brand-clear);border:0;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+
+/* ============================================================
+   Sitewide UI uniformity + liquid glass (colours unchanged)
+   - Nothing touches: consistent gaps between stacked surfaces
+   - Uniform radius/border on every card-like surface
+   - Liquid glass material on all real surfaces
+   ============================================================ */
+
+/* --- Spacing: stacked surfaces never touch ---
+   One central rule for every page: a surface stacked under another
+   surface in a section/article gets --stack-gap. :where() keeps
+   specificity at zero, so any intentional page margin still wins;
+   this only fills the gaps nobody set (list -> Load more button ->
+   status line was the reported case). All values resolve through
+   --spacing-scale, i.e. Admin -> Customisation -> Spacing. */
+.settings-toggle-card + .settings-toggle-card,
+.feature-admin > * + *,
+.admin-panel-heading + *,
+.settings-group + .settings-group{margin-top:var(--stack-gap)}
+.settings-toggle-grid{display:grid;gap:var(--list-gap)}
+.settings-toggle-grid > .settings-toggle-card{margin-top:0}
+.lf-form-card,.lf-report-cta{margin-top:var(--space-4)}
+:where(main section,main article) > :where(div,details,ul,ol,table,form,button,p) + :where(button,p,details,[class*="-actions"],[class*="-status"],[class*="-message"],[class*="-note"]){margin-top:var(--stack-gap)}
+/* Admin split panels are plain block stacks (heading / controls /
+   list / button / status moved between sections): same guarantee
+   for every direct child, whatever it is. */
+.admin-page :where(section) > :where(div,details,ul,ol,table,form,button,p) + :where(button,p,details,form,[class*="-actions"],[class*="-status"],[class*="-message"],[class*="-list"],[class*="-grid"],[class*="-controls"]){margin-top:var(--stack-gap)}
+
+/* --- Liquid glass on every surface (explicit list) --- */
+body .nav,
+body .service-card,
+body .signin-card,
+body .split-card,
+body .lf-form-card,
+body .lf-item-card,
+body .lf-report-cta,
+body .club-card,
+body .dashboard-card,
+body .desk-card,
+body .admin-pulse-card,
+body .admin-modal-card,
+body .crop-modal-card,
+body .profile-form-card,
+body .profile-id-card,
+body .admin-form-card,
+body .laundry-admin-controls-card,
+body .laundry-admin-live-card,
+body .campus-dropdown,
+body .menu-day-card,
+body .route-group,
+body .notice-card,
+body .settings-toggle-card{
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--glass-liquid-highlight),var(--glass-shadow);
+}
+html[data-theme="dusk"] body .nav,
+html[data-theme="dusk"] body .service-card,
+html[data-theme="dusk"] body .signin-card,
+html[data-theme="dusk"] body .split-card,
+html[data-theme="dusk"] body .lf-form-card,
+html[data-theme="dusk"] body .lf-item-card,
+html[data-theme="dusk"] body .lf-report-cta,
+html[data-theme="dusk"] body .club-card,
+html[data-theme="dusk"] body .dashboard-card,
+html[data-theme="dusk"] body .desk-card,
+html[data-theme="dusk"] html[data-theme="dusk"] body .admin-pulse-card,
+html[data-theme="dusk"] body .admin-modal-card,
+html[data-theme="dusk"] body .crop-modal-card,
+html[data-theme="dusk"] body .profile-form-card,
+html[data-theme="dusk"] body .profile-id-card,
+html[data-theme="dusk"] body .admin-form-card,
+html[data-theme="dusk"] body .laundry-admin-controls-card,
+html[data-theme="dusk"] body .laundry-admin-live-card,
+html[data-theme="dusk"] body .campus-dropdown,
+html[data-theme="dusk"] body .menu-day-card,
+html[data-theme="dusk"] body .route-group,
+html[data-theme="dusk"] body .notice-card,
+html[data-theme="dusk"] body .settings-toggle-card{
+  box-shadow:var(--glass-liquid-highlight),var(--glass-shadow);
+}
+
+/* --- Uniform controls --- */
+body button{min-height:var(--size-40)}
+body input:not([type=checkbox]):not([type=radio]):not([type=file]),
+body select,body textarea{
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  border-radius:var(--radius-md);
+}
+body :focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}
+img,svg,video{max-width:100%}
+html,body{overflow-x:clip}
+
+/* --- Mobile: breathing room, no crowding --- */
+@media(max-width:700px){
+  .wrap{padding-left:calc(var(--size-18) * var(--spacing-scale));padding-right:calc(var(--size-18) * var(--spacing-scale))}
+  body .nav{gap:calc(var(--size-10) * var(--spacing-scale))}
+  .settings-toggle-card{padding:calc(var(--size-14) * var(--spacing-scale))}
+  .admin-panel-heading{flex-wrap:wrap;gap:var(--space-3)}
+}
+
+/* Danger/reset card: text left, compact styled button right */
+body .settings-toggle-card{display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--size-14) * var(--spacing-scale))}
+body .settings-toggle-card>div{flex:1 1 var(--size-280);min-width:min(var(--size-280),100%)}
+body .settings-toggle-card>.admin-danger-btn{
+  flex:0 0 auto;width:auto;min-height:var(--size-44);padding:var(--space-3) calc(var(--size-22) * var(--spacing-scale));
+  border:var(--border-width) solid var(--danger-border);border-radius:var(--radius-pill);
+  background:var(--danger-bg);color:var(--red);
+  font:var(--weight-bold) var(--text-13) var(--font-sans);cursor:pointer;white-space:nowrap;
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  transition:background-color var(--transition-base),transform var(--transition-base),border-color var(--transition-base);
+}
+body .settings-toggle-card>.admin-danger-btn:hover{background:var(--tint-red-18);border-color:var(--red)}
+body .settings-toggle-card>.admin-danger-btn:active{transform:translateY(var(--size-1))}
+body .settings-toggle-card>.admin-danger-btn:disabled{opacity:var(--opacity-55);cursor:wait}
+
+/* Reset card final layout: grid, text flexible, button compact */
+body .feature-admin .settings-toggle-card{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--space-4);
+}
+body .feature-admin .settings-toggle-card>div{min-width:0}
+body .feature-admin .settings-toggle-card>.admin-danger-btn{
+  width:auto!important;max-width:var(--size-240);justify-self:end;
+}
+body .feature-admin .settings-toggle-grid .settings-toggle-card{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:640px){
+  body .feature-admin .settings-toggle-card{grid-template-columns:minmax(0,1fr)}
+  body .feature-admin .settings-toggle-card>.admin-danger-btn{justify-self:start}
+}
+
+/* Toggle cards: switch left, text beside it. Reset card: button right. */
+body .feature-admin .settings-toggle-grid .settings-toggle-card{
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:calc(var(--size-14) * var(--spacing-scale));
+}
+/* Phase 4.1 uniform container + page padding */
+body .wrap{width:min(100%,var(--container));margin-left:auto;margin-right:auto;padding-left:var(--space-8);padding-right:var(--space-8)}
+@media(max-width:900px){body .wrap{padding-left:calc(var(--size-21) * var(--spacing-scale));padding-right:calc(var(--size-21) * var(--spacing-scale))}}
+@media(max-width:700px){body .wrap{padding-left:calc(var(--size-18) * var(--spacing-scale));padding-right:calc(var(--size-18) * var(--spacing-scale))}}
+@media(max-width:480px){body .wrap{padding-left:var(--space-4);padding-right:var(--space-4)}}
+
+/* Phase 4.3 controls uniformity + tap targets */
+body button{min-height:var(--control-height)}
+body input:not([type=checkbox]):not([type=radio]):not([type=file]),
+body select{height:var(--control-height);min-height:var(--control-height)}
+body button:disabled,body input:disabled,body select:disabled,body textarea:disabled{opacity:var(--opacity-55);cursor:not-allowed}
+@media(max-width:700px){
+  body input:not([type=checkbox]):not([type=radio]):not([type=file]),
+  body select,body textarea{font-size:var(--text-16)}
+}
+
+/* Phase 5 spacing, safe areas, wrapping. Mobile dock clearance is
+   owned once by nav-rail.css (dock height + offset + gap + safe-area);
+   safe-area-only padding applies on desktop and no-dock mobile pages,
+   so it cannot wipe that clearance and leave the footer under the dock. */
+@media(min-width:901px){body{padding-bottom:env(safe-area-inset-bottom)}}
+@media(max-width:900px){html:not(.has-quick-nav) body{padding-bottom:env(safe-area-inset-bottom)}}
+p,li,td,th,h1,h2,h3{overflow-wrap:break-word}
+a{overflow-wrap:anywhere}
+.service-grid,.dashboard-grid,.notice-board{gap:var(--card-gap)}
+
+/* Phase 7.4 tablet fixes (signed-in 1024px verification) */
+@media (min-width: 901px) and (max-width: 1200px) {
+  /* Links stay visible: compact, horizontally scrollable row */
+  body .nav { width: calc(100% - var(--size-32)); gap:var(--space-3); }
+  html.enhanced-ui body .nav-start { flex: 1 1 auto; gap:var(--space-3); min-width: 0; }
+  html.enhanced-ui body .nav-links { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; gap:calc(var(--size-2) * var(--spacing-scale)); overflow-x: auto; scrollbar-width: none; }
+  body .nav-links::-webkit-scrollbar { display: none; }
+  html.enhanced-ui body .nav-links a { flex: 0 0 auto; padding:calc(var(--size-7) * var(--spacing-scale)) calc(var(--size-9) * var(--spacing-scale)); font-size: var(--text-14); }
+  body .campus-menu { display: none; }
+  body .brand-desktop { display: flex; flex: 0 0 auto; }
+  body .nav-actions { gap:calc(var(--size-10) * var(--spacing-scale)); flex: 0 0 auto; }
+  body .staff-link { white-space: nowrap; }
+}
+@media (min-width: 901px) and (max-width: 1360px) {
+  body.admin-page main.admin-main.wrap { padding-left:calc(var(--size-98) * var(--spacing-scale)); }
+}
+
+/* Pill toggles everywhere: soft tinted fill, 1px border, centred label
+   (same design as the Reset everyone pill; grey, red stays destructive-only) */
+body .toggle-button,
+body .visibility-toggle,
+body .theme-toggle,
+body .push-notifications-toggle,
+body .menu-toggle,
+body .lf-report-toggle,
+body .curriculum-compare-toggle,
+body .quick-nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap:var(--space-2);
+  min-height: var(--toggle-height);
+  padding:var(--toggle-pad-y) var(--toggle-pad-x);
+  border: var(--border-width) solid var(--tint-accent-42);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font: 700 var(--text-base) var(--font-sans);
+  letter-spacing: 0;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), transform var(--transition-base);
+}
+body .toggle-button:hover,
+body .visibility-toggle:hover,
+body .theme-toggle:hover,
+body .push-notifications-toggle:hover:not(:disabled),
+body .menu-toggle:hover,
+body .lf-report-toggle:hover,
+body .curriculum-compare-toggle:hover,
+body .quick-nav-toggle:hover {
+  background:var(--brand-clear);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+body .toggle-button:active,
+body .visibility-toggle:active,
+body .theme-toggle:active,
+body .push-notifications-toggle:active:not(:disabled),
+body .menu-toggle:active,
+body .lf-report-toggle:active,
+body .curriculum-compare-toggle:active,
+body .quick-nav-toggle:active { transform: translateY(var(--size-1)); }
+
+/* On: stronger filled pill. Off: muted outline pill. */
+body .toggle-button[data-checked="true"],
+body .toggle-button[aria-pressed="true"],
+body .visibility-toggle[data-is-public="true"] {
+  background: var(--md-primary-container);
+  border-color: var(--tint-accent-58);
+  color: var(--md-on-primary-container);
+}
+body .toggle-button[data-checked="false"],
+body .toggle-button[aria-pressed="false"],
+body .visibility-toggle[data-is-public="false"] {
+  background: var(--brand-clear);
+  border-color: var(--tint-muted-42);
+  color: var(--muted);
+}
+body .toggle-button[data-checked="false"]:hover,
+body .visibility-toggle[data-is-public="false"]:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+body .visibility-toggle:disabled,
+body .toggle-button:disabled { opacity: var(--opacity-55); cursor: wait; }
+
+/* Admin toggle cards: labelled pill (no switch knob / tick box), text left, pill right */
+body.admin-page .settings-toggle-card,
+body .feature-admin .settings-toggle-grid .settings-toggle-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap:var(--toggle-card-gap);
+}
+body.admin-page .settings-toggle-card > span,
+body.admin-page .settings-toggle-card > div {
+  order: 1;
+  flex: 1 1 var(--toggle-text-basis);
+  min-width: min(var(--toggle-text-basis), 100%);
+}
+body.admin-page .settings-toggle-card > .toggle-button,
+body.admin-page .toggle-button {
+  position: static;
+  order: 2;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: var(--toggle-min-width);
+  height: auto;
+  margin-left:auto;
+  overflow: visible;
+  font-size: var(--text-base);
+  line-height: var(--leading-1-2);
+}
+body.admin-page .toggle-button::before,
+body.admin-page .settings-toggle-card > .toggle-button::before{ content: none; }
+body.admin-page .toggle-button:not(:empty)[data-checked="true"]::after { content: "· On"; margin-left: var(--space-2); padding-right:var(--space-1); opacity: var(--opacity-72); font-weight: var(--weight-extrabold); }
+body.admin-page .toggle-button:not(:empty)[data-checked="false"]::after { content: "· Off"; margin-left: var(--space-2); padding-right:var(--space-1); opacity: var(--opacity-72); font-weight: var(--weight-extrabold); }
+
+/* Top-bar toggles keep a compact height so the nav does not grow */
+body .theme-toggle,
+body .push-notifications-toggle,
+body .quick-nav-toggle {
+  min-height: var(--toggle-nav-height);
+  height: var(--toggle-nav-height);
+  padding:var(--space-2) var(--space-4);
+}
+@media (max-width: 700px) {
+  body .theme-toggle,
+  body .push-notifications-toggle,
+  body .quick-nav-toggle { min-height: var(--toggle-nav-height-mobile); height: var(--toggle-nav-height-mobile); padding:var(--space-1) var(--space-3); }
+  body.admin-page .settings-toggle-card > .toggle-button{ margin-left:0; }
+}
+@media (max-width: 560px) {
+  body .theme-toggle { width: var(--toggle-nav-height-mobile); padding:0; }
+}
+
+/* Central checkbox/toggle system (sitewide audit):
+   - .toggle-input is the hidden state behind a labelled Admin pill button;
+     it must never render as a native square checkbox inside the card.
+   - Every other checkbox is the same pill track + knob switch, from the
+     central --toggle-check-* tokens. No square checkboxes anywhere.
+   - Split friend chips are themselves the pill, so their checkbox is
+     visually hidden and the chip carries the checked state. */
+body .toggle-input{
+  position:absolute!important;
+  width:var(--size-1)!important;
+  height:var(--size-1)!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+body.admin-page .settings-toggle-card{ position:relative; }
+html body input[type="checkbox"]:not(.toggle-input):not([hidden]){
+  appearance:none;
+  -webkit-appearance:none;
+  position:relative;
+  flex:0 0 auto;
+  box-sizing:border-box;
+  width:var(--toggle-check-width)!important;
+  height:var(--toggle-check-height)!important;
+  min-width:var(--toggle-check-width);
+  min-height:0!important;
+  margin:0;
+  padding:0!important;
+  border:var(--border-width) solid var(--tint-muted-42);
+  border-radius:var(--radius-pill);
+  background:var(--brand-clear);
+  cursor:pointer;
+  vertical-align:middle;
+  transition:background-color var(--transition-base),border-color var(--transition-base);
+}
+html body input[type="checkbox"]:not(.toggle-input):not([hidden])::before{
+  content:"";
+  position:absolute;
+  top:50%;
+  left:var(--toggle-knob-off);
+  width:var(--toggle-knob);
+  height:var(--toggle-knob);
+  border-radius:var(--radius-round);
+  background:var(--muted);
+  transform:translateY(-50%);
+  transition:left var(--transition-base) var(--ease-default),background-color var(--transition-base);
+}
+html body input[type="checkbox"]:not(.toggle-input):not([hidden]):checked{
+  background:var(--md-primary-container);
+  border-color:var(--tint-accent-58);
+}
+html body input[type="checkbox"]:not(.toggle-input):not([hidden]):checked::before{
+  left:var(--toggle-knob-on);
+  background:var(--accent);
+}
+html body input[type="checkbox"]:not(.toggle-input):not([hidden]):focus-visible{
+  outline:var(--focus-ring-width) solid var(--tint-accent-35);
+  outline-offset:calc(var(--space-1) / 2);
+}
+html body input[type="checkbox"]:not(.toggle-input):not([hidden]):disabled{
+  opacity:var(--disabled-opacity);
+  cursor:not-allowed;
+}
+  position:absolute!important;
+  width:var(--size-1)!important;
+  height:var(--size-1)!important;
+  min-width:0;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+
+/* Admin pill toggles: outrank legacy switch/tick-box rules in admin-console.css */
+body.admin-page .settings-toggle-card > .toggle-button,
+body.admin-page .toggle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--toggle-height);
+  padding:var(--toggle-pad-y) var(--toggle-pad-x);
+  border: var(--border-width) solid var(--tint-accent-42);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+body.admin-page .settings-toggle-card > .toggle-button[data-checked="true"],
+body.admin-page .toggle-button:not(:empty)[data-checked="true"] {
+  background: var(--md-primary-container) !important;
+  border-color: var(--tint-accent-58) !important;
+  color: var(--md-on-primary-container) !important;
+}
+body.admin-page .settings-toggle-card > .toggle-button[data-checked="false"],
+body.admin-page .toggle-button:not(:empty)[data-checked="false"] {
+  background: var(--brand-clear) !important;
+  border-color: var(--tint-muted-42) !important;
+  color: var(--muted) !important;
+}
+body.admin-page .settings-toggle-card > .toggle-button[data-checked="true"]:hover,
+body.admin-page .settings-toggle-card > .toggle-button[data-checked="false"]:hover{
+  background:var(--brand-clear);
+  border-color: var(--accent) !important;
+  color: var(--ink) !important;
+}
+body .settings-toggle-card > .admin-danger-btn { order: 2; margin-left:auto; }
+html[data-theme="dusk"] body.admin-page .settings-toggle-card > .toggle-button[data-checked="true"],
+html[data-theme="dusk"] body.admin-page .toggle-button:not(:empty)[data-checked="true"],
+html[data-theme="dusk"] body .visibility-toggle[data-is-public="true"] {
+  background: var(--md-primary-container) !important;
+  border-color: var(--tint-accent-58) !important;
+  color: var(--md-on-primary-container) !important;
+}
+html[data-theme="dusk"] body.admin-page .settings-toggle-card > .toggle-button[data-checked="false"],
+html[data-theme="dusk"] body.admin-page .toggle-button:not(:empty)[data-checked="false"],
+html[data-theme="dusk"] body .visibility-toggle[data-is-public="false"] {
+  background: var(--brand-clear) !important;
+  border-color: var(--tint-muted-42) !important;
+  color: var(--muted) !important;
+}
+
+/* Constructive actions: blue pill matching destructive pill.
+   Save/Approve/Enable/Publish/Confirm/Add primaries + toggle On state.
+   Destructive stays blue, neutral stays ink. */
+body .admin-primary-btn,
+body .split-primary-btn,
+body .profile-save-btn{
+  border: var(--border-width) solid var(--constructive-border);
+  border-radius: var(--radius-pill);
+  background: var(--constructive-bg);
+  color: var(--constructive);
+  box-shadow: none;
+  transition: background-color var(--transition-base), border-color var(--transition-base), transform var(--transition-base);
+}
+body .admin-primary-btn:hover:not(:disabled),
+body .split-primary-btn:hover:not(:disabled),
+body .profile-save-btn:hover:not(:disabled){
+  background: var(--tint-constructive-20);
+  border-color: var(--constructive);
+  color: var(--constructive);
+  filter: none;
+}
+body .admin-primary-btn:active:not(:disabled),
+body .split-primary-btn:active:not(:disabled),
+body .profile-save-btn:active:not(:disabled) { transform: translateY(var(--size-1)); }
+body .toggle-button[data-checked="true"],
+body .toggle-button[aria-pressed="true"],
+body .visibility-toggle[data-is-public="true"] {
+  background: var(--constructive-bg);
+  border-color: var(--constructive-border);
+  color: var(--constructive);
+}
+body .toggle-button[data-checked="true"]:hover,
+body .visibility-toggle[data-is-public="true"]:hover {
+  background: var(--tint-constructive-20);
+  border-color: var(--constructive);
+  color: var(--constructive);
+}
+html[data-theme="dusk"] body .toggle-button[data-checked="true"],
+html[data-theme="dusk"] body .visibility-toggle[data-is-public="true"] {
+  background: var(--constructive-bg) !important;
+  border-color: var(--constructive-border) !important;
+  color: var(--constructive) !important;
+}
+
+/* Alerts pill: never clip its label ("Loading alerts..." was cut on the
+   left by the old width cap + centred overflow). Host wraps instead. */
+body .push-notifications-toggle{max-width:none;overflow:visible;flex:0 0 auto} /* ui-rules-ignore: matches existing material.css scale */
+
+/* Mobile footer: two clean lines, never under the bottom dock.
+   Line 1: logo + credit left, live time right.
+   Line 2: Admin left, LinkedIn right.
+   Body clearance = dock height + dock offset + one space-6 gap +
+   safe-area, all from tokens, so the footer bottom always sits a
+   full gap above the dock top on every page. */
+@media (max-width:900px){
+  footer.site-footer-update{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:var(--space-3);row-gap:var(--space-2);height:auto;min-height:0;margin-top:var(--space-6);padding-top:var(--space-5);padding-bottom:var(--space-2);font-size:var(--text-sm)}
+  footer.site-footer-update .footer-logo{grid-row:1;grid-column:1;width:var(--size-36);height:var(--size-36)} /* ui-rules-ignore: fixed logo aspect, matches footer-logo sizing */
+  footer.site-footer-update .site-credit{display:none}
+  footer.site-footer-update .creator-credit{grid-row:1;grid-column:2;justify-self:start;font-size:var(--text-9);white-space:nowrap}
+  footer.site-footer-update [data-last-updated]{grid-row:1;grid-column:3;justify-self:end;font-size:var(--text-xs);line-height:var(--leading-1-5);white-space:nowrap}
+  footer.site-footer-update .admin-access{grid-row:2;grid-column:1;justify-self:start;display:inline-flex;align-items:center;min-height:var(--size-44);padding:0 var(--space-1)} /* ui-rules-ignore: 44px tap target */
+  footer.site-footer-update .footer-linkedin{grid-row:2;grid-column:3;justify-self:end;width:var(--size-44);height:var(--size-44);border-radius:var(--radius-sm)} /* ui-rules-ignore: 44px tap target */
+}
+@media (max-width:380px){
+  footer.site-footer-update{column-gap:var(--space-2)}
+  footer.site-footer-update .footer-logo{width:var(--size-32);height:var(--size-32)} /* ui-rules-ignore: fixed logo aspect, matches footer-logo sizing */
+  footer.site-footer-update .creator-credit{font-size:var(--text-9)}
+  footer.site-footer-update [data-last-updated]{font-size:var(--text-9)}
+}
+
+/* Clear liquid glass, wider extent: explicit surfaces only, grey scheme kept.
+   Stronger blur/translucency/highlight via tokens; text stays on --ink. */
+.nav,.campus-dropdown,.dayboard-quick-nav,.dashboard-card,.service-card,.notice-card,.panel,.signin-card,.course-panel,.menu-day-card,.route-group,.campus-trigger,.menu-toggle,.filter-tab,.semester-tab,.footer-linkedin{
+  background:var(--glass-fill);
+  border-color:var(--glass-border);
+  box-shadow:var(--glass-highlight),var(--glass-shadow);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+}
+.dashboard-card:hover,.service-card:hover,.notice-card:hover{box-shadow:var(--glass-highlight),var(--glass-shadow-hover)}
+
+/* Rail, dock and top bar: identical glass colour in both themes */
+body .nav,body .dayboard-quick-nav{background:var(--nav-glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+/* Rail/dock are ~62px wide: the top bar's blur(64px) averages their
+   whole backdrop into one flat colour, so identical computed glass
+   rendered opaque white (light) / black (dusk) while the wide top bar
+   stayed clear. Same fill/highlight/shadow; only the blur radius is
+   scaled to the element so content behind actually shows through. */
+body .dayboard-quick-nav{-webkit-backdrop-filter:var(--rail-glass-blur);backdrop-filter:var(--rail-glass-blur)}
+@supports not (backdrop-filter:var(--glass-blur)){
+  .nav,.campus-dropdown,.dayboard-quick-nav,.dashboard-card,.service-card,.notice-card,.panel,.signin-card,.course-panel,.menu-day-card,.route-group,.campus-trigger,.menu-toggle,.filter-tab,.semester-tab,.footer-linkedin{background:var(--glass-fill)}
+}
+
+/* Rounder edges everywhere: radius tokens increased in tokens.css;
+   these explicit surfaces had hardcoded radii, now token-driven. */
+body .nav,body .dayboard-quick-nav{border-radius:var(--radius-xl)}
+body .service-card,body .signin-card,body .lf-form-card,body .lf-item-card,body .lf-report-cta,body .club-card,body .dashboard-card,body .desk-card,body .admin-pulse-card,body .admin-modal-card,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-form-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .menu-day-card,body .route-group,body .notice-card,body .panel,body .course-panel,body .cmdk-dialog,body .campus-dropdown{border-radius:var(--radius-lg)}
+body button,body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{border-radius:var(--radius-md)}
+
+/* Concentric segmented controls: outer radius = inner pill radius + padding */
+.academic-view-switch{border-radius:var(--radius-pill)!important}
+.academic-view-tab{border-radius:var(--radius-pill)!important}
+.campus-dropdown{border-radius:var(--radius)!important}
+.campus-nav-link{border-radius:var(--radius-md)!important}
+
+/* ALL surfaces clear liquid glass: one token, one blur, both themes.
+   Surface tokens in tokens.css now resolve to the same clear glass;
+   this covers inputs and former dark-slab headers/cards. Semantic
+   primary/active/destructive/constructive controls keep solid fills. */
+body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{background:var(--glass-fill);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .course-panel-heading,body .menu-day-header,body .route-group-header,body .schedule thead th,body .menu thead th,body .grade-tracker-table th,body .curriculum-compare-side>header,body .token-card,body .next-meal-card,body .sgpa-result,body .staff-section,body .academic-calendar,body .service-card-featured,body .notice-card-featured,body .date-tooltip{background:var(--glass-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body .admin-modal-card,body .club-card,body .cmdk-dialog,body .crop-modal-card,body .profile-form-card,body .profile-id-card,body .admin-pulse-card,body .laundry-admin-controls-card,body .laundry-admin-live-card,body .admin-form-card,body .lf-form-card,body .lf-item-card{background:var(--glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+
+/* Overlays: clear glass, stronger blur + slight opacity for readable text */
+html body .campus-dropdown,html body .cmdk-dialog,html body .admin-modal-card,html body .crop-modal-card,html body .dayboard-quick-nav .dayboard-nav-label,html body .date-tooltip{background:var(--glass-overlay-fill);color:var(--ink);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur-overlay);backdrop-filter:var(--glass-blur-overlay)}
+/* Unify card blur with nav (was 18px override) */
+html body .dashboard-card,html body .service-card,html body .signin-card,html body .panel,html body .notice-card,html body .menu-day-card,html body .route-group,html body .club-card,html body .settings-toggle-card{-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+
+/* Nested glass: inner cards inside a glass panel must NOT stack tint+blur
+   (that reads as grey). Transparent fill, border + edge highlight only.
+   Hover uses black tint in dusk, never grey. */
+html body .academic-calendar .date-month,
+html body .academic-calendar .dates-summary>*,
+html body .panel .notice-card,
+html body .panel .menu-day-card,html body .panel .route-group,
+html body .panel .settings-toggle-card,
+html body .course-panel .course-panel-heading,
+html body .menu-day-card .menu-day-header,
+html body .route-group .route-group-header,
+html body .split-card .split-balance-row,html body .split-card .split-expense-row,
+html body .message-bubble,
+html body .admin-modal-card .admin-pulse-card,
+html body .signin-card input,html body .panel input,html body .panel select,html body .panel textarea,
+  background:var(--glass-inner);border-color:var(--glass-border);
+  box-shadow:var(--glass-highlight);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* Concentric nested panels: outer radius = inner radius + padding */
+html body .campus-dashboard{border-radius:var(--radius)}
+html body .campus-dashboard .dashboard-card{border-radius:var(--radius-md)}
+html body .academic-calendar{border-radius:var(--radius)}
+html body .academic-calendar .date-month,html body .calendar-highlights>div{border-radius:var(--radius-md)}
+@media(max-width:700px){
+ html body .campus-dashboard{border-radius:var(--radius)}
+ html body .academic-calendar{border-radius:var(--radius)}
+}
+
+/* Campus menu: fixed overlay bubble below the sticky top bar, above all
+   page content at any scroll position (never opens off-screen at top) */
+html body .campus-menu-bubble{position:fixed!important;z-index:var(--z-modal);top:var(--menu-bubble-top);left:var(--menu-bubble-inset);right:var(--menu-bubble-inset);width:auto;max-width:var(--container);max-height:var(--menu-bubble-max-height);margin-inline:auto;padding:0;overflow-y:auto;overscroll-behavior:contain}
+.campus-menu-bubble[hidden]{display:none}
+html body .campus-dropdown.in-flow{position:static;width:100%;max-height:none;overflow:visible;
+ display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);padding:calc(var(--size-14) * var(--spacing-scale));
+ background:var(--glass-fill);border:var(--border-width) solid var(--glass-border);
+ border-radius:var(--radius)!important;
+ box-shadow:var(--glass-highlight),var(--glass-shadow);
+ -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+html body .campus-dropdown.in-flow .campus-dropdown-label{grid-column:1/-1;margin:calc(var(--size-2) * var(--spacing-scale)) calc(var(--size-6) * var(--spacing-scale)) var(--space-1)}
+html body .campus-dropdown.in-flow .campus-nav-link{display:flex;align-items:center;gap:calc(var(--size-10) * var(--spacing-scale));min-height:var(--size-52);
+ padding:var(--space-2) calc(var(--size-9) * var(--spacing-scale));border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-md);
+ background:var(--glass-inner);color:var(--ink);font-size:var(--text-13);white-space:nowrap;font-weight:var(--weight-bold)}
+html body .campus-dropdown.in-flow .campus-nav-link:hover{background:var(--glass-inner-hover)}
+html body .campus-dropdown.in-flow .campus-nav-link[aria-current=page]{background:var(--ink);color:var(--surface-solid)}
+.campus-link-icon{display:grid;place-items:center;width:var(--size-30);height:var(--size-30);flex:0 0 var(--size-30);border-radius:var(--radius-round);
+ border:var(--border-width) solid var(--glass-border);background:var(--glass-inner)}
+.campus-link-icon svg{width:var(--size-18);height:var(--size-18);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.campus-dropdown.in-flow .campus-nav-link>span:nth-child(2){flex:1}
+@media(max-width:380px){html body .campus-dropdown.in-flow{grid-template-columns:1fr}}
+
+/* Pure clear glass: no tint/gradient on any glass surface.
+   Desktop top bar is the reference and stays byte-identical in computed
+   style; rail, dock and mobile top bar take this exact same stack
+   (fill, border, radius, highlight+shadow, blur, transition) from the
+   one central token set, in both themes. Radius token caps at half the
+   rail width / dock height, so their pill shape is unchanged. */
+html body .nav,html body .dayboard-quick-nav{background:var(--nav-glass-fill);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);transition:border-color var(--duration-250) var(--ease-default),background-color var(--duration-250) var(--ease-default)}
+html body .dayboard-quick-nav{backdrop-filter:var(--rail-glass-blur);-webkit-backdrop-filter:var(--rail-glass-blur)}
+html body .dayboard-quick-nav:hover{border-color:var(--line)}
+/* Dusk liquid block above outranks the parity rule; restate identical stack */
+html[data-theme="dusk"] body .nav,html[data-theme="dusk"] body .dayboard-quick-nav{background:var(--nav-glass-fill);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-liquid-highlight),var(--nav-glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+html[data-theme="dusk"] body .dayboard-quick-nav{backdrop-filter:var(--rail-glass-blur);-webkit-backdrop-filter:var(--rail-glass-blur)}
+html body .campus-dropdown,html body .campus-trigger,html body .theme-toggle{background:var(--glass-fill);border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+
+/* Jam chat bubbles: solid sender blue / receiver grey, large uniform radius */
+
+/* Sky-blue accents (logo colour var(--sky)), subtle: dots, active text,
+   icons, selected pills. Clear glass stays zero-tint. */
+html body :focus-visible{outline:var(--border-width-2) solid var(--sky-deep);outline-offset:var(--size-2)}
+html body a:hover{color:var(--sky-deep)}
+/* Active nav: sky text only, no dot, no fill pill (top bar, rail, dock, menu).
+   Auto width + nowrap so labels like Mess never clip. */
+html body .nav-links a{position:relative;display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:max-content;flex:0 0 auto;white-space:nowrap;overflow:visible;border-radius:var(--radius-pill);padding:calc(var(--size-7) * var(--spacing-scale)) calc(var(--size-14) * var(--spacing-scale))}
+html body .campus-dropdown .campus-nav-link{width:auto;min-width:0;white-space:nowrap}
+html body .nav-links a[aria-current="page"]{background:var(--brand-clear);color:var(--sky-deep);font-weight:var(--weight-extrabold)}
+html body .dayboard-quick-nav a[aria-current="page"]{background:var(--brand-clear);color:var(--sky-deep)}
+html body .dayboard-quick-nav a[aria-current="page"] svg{color:var(--sky-deep)}
+html body .campus-dropdown.in-flow .campus-nav-link[aria-current=page]{background:var(--brand-clear);color:var(--sky-deep);border-color:var(--brand-clear)}
+.campus-link-icon{color:var(--sky-deep)}
+/* Selected tabs/pills */
+html body .filter-tab.is-active,html body .semester-tab.is-active,html body .filter-tab.active,html body .semester-tab.active,html body .academic-view-tab.is-active,html body .users-filter-tab.is-active,html body .mess-meal-tab.is-active,html body .club-filter.is-active{background:var(--sky);color:var(--sky-ink);border-color:var(--brand-clear);font-weight:var(--weight-extrabold)}
+/* Kicker dot */
+.section-kicker{display:flex;align-items:center;gap:var(--space-2)}
+.section-kicker::before{content:"";width:var(--size-8);height:var(--size-8);flex:0 0 var(--size-8);border-radius:var(--radius-round);background:var(--sky)}
+html body .weather-icon{color:var(--sky-deep)}
+.laundry-progress-fill{background:var(--sky)}
+::selection{background:var(--sky);color:var(--sky-ink)}
+
+/* Mobile top bar: inset to match page content padding, never edge-to-edge.
+   body .wrap width:100% otherwise overrides the mobile .nav width. */
+@media(max-width:700px){
+  html body .nav{width:calc(100% - (var(--topbar-inset-mobile) * 2));margin-left:auto;margin-right:auto}
+}
+
+/* ===== Polish: speed feel, smoothness, micro-interactions =====
+   Clear glass / zero tint / soft borders / subtle sky are unchanged.
+   Animations use transform + opacity only (60fps, no layout thrash). */
+html{scroll-padding-top:var(--scroll-padding-top);scroll-padding-bottom:var(--scroll-padding-bottom);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-size:var(--text-body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-kerning:normal;overscroll-behavior-y:none;-webkit-tap-highlight-color:var(--brand-clear)}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+img,video,iframe{max-width:100%}
+img{height:auto}
+a,button,summary,[role="button"],input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:var(--brand-clear)}
+/* Loading is fade-blur only. Content starts faded/blurred and
+   sharpens once ready; nothing covers it. */
+main,footer{transition:opacity var(--loading-duration) var(--ease-out),filter var(--loading-duration) var(--ease-out),transform var(--loading-duration) var(--ease-out);backface-visibility:hidden;transform-origin:50% 0}
+html:not(.dayboard-ready) main,html:not(.dayboard-ready) footer{opacity:var(--loading-opacity);filter:blur(var(--loading-blur));transform:translateZ(0) scale(var(--loading-scale))}
+html.dayboard-ready main,html.dayboard-ready footer{opacity:1;filter:none;transform:none}
+/* Mobile loading jitter guards: stable large-viewport height for the
+   fixed wallpaper (iOS chrome collapsing must not rescale it), no
+   reserved scrollbar gutter on phones, empty-src images never paint
+   a broken-image box. */
+body::before{height:100lvh}
+img[src=""],img:not([src]){visibility:hidden}
+@media(min-width:701px){html{scrollbar-gutter:stable}}
+main.section-leaving,footer.section-leaving,.tab-panel-enter{will-change:transform,opacity,filter}
+/* Section switch: fade to blur, then unblur into next section (central --section-* + Motion) */
+@keyframes dayboard-section-out{to{opacity:var(--section-out-opacity);filter:blur(var(--section-blur));transform:translateZ(0) scale(var(--section-scale))}}
+@keyframes dayboard-section-in{from{opacity:0;filter:blur(var(--section-blur));transform:translateZ(0) scale(var(--section-scale))}to{opacity:1;filter:blur(0);transform:none}}
+main.section-leaving,footer.section-leaving{animation:dayboard-section-out var(--motion-base) var(--ease-in-out) both;pointer-events:none}
+/* Next page continues the same fade-blur in; nothing covers it. */
+/* Tab switches (sem/branch/subparts + similar tab groups): the panel
+   fades in from blur, same language as section switching. */
+@keyframes dayboard-tab-panel-in{from{opacity:var(--section-out-opacity);filter:blur(var(--tab-panel-blur));transform:translateZ(0) scale(var(--section-scale))}to{opacity:1;filter:blur(0);transform:none}}
+.tab-panel-enter{animation:dayboard-tab-panel-in var(--motion-page) var(--ease-out) both}
+.academic-view-tab,.filter-tab,.semester-tab,.mess-meal-tab,.club-filter,.users-filter-tab,[role="tab"]{transition:background-color var(--motion-base) var(--ease-out),color var(--motion-base) var(--ease-out),border-color var(--motion-base) var(--ease-out),transform var(--motion-fast) var(--ease-out),box-shadow var(--motion-base) var(--ease-out)}
+/* No cross-document root view-transition: the JS section-leaving fade
+   plus loader-lift unblur already cover every browser, and running both
+   restarted the fade as a flash. Loader layer below stays for safety. */
+/* Loader sits sharp on top of the section blur, never blurred itself */
+@keyframes dayboard-page-out{to{opacity:0;filter:blur(var(--section-blur));transform:translateY(calc(var(--page-enter-shift) * -1))}}
+/* Tap feedback: immediate, springy, transform-only */
+button,a,summary,[role="button"]{transition:transform var(--motion-fast) var(--ease-out),opacity var(--motion-fast) var(--ease-out)}
+button:active,summary:active,[role="button"]:active{transform:scale(var(--tap-scale))}
+.nav-links a:active,.dayboard-quick-nav a:active,.campus-nav-link:active{transform:scale(var(--tap-scale))}
+.dashboard-card:active,.service-card:active,.club-card:active,.route-group:active{transform:scale(var(--card-tap-scale))}
+@media(hover:hover) and (pointer:fine){
+  .dashboard-card,.service-card,.club-card{transition:transform var(--motion-base) var(--ease-out),opacity var(--motion-base) var(--ease-out)}
+  .dashboard-card:hover,.service-card:hover,.club-card:hover{transform:translateY(var(--hover-lift))}
+  button:hover{opacity:var(--hover-opacity)}
+}
+/* Menu bubble + dialogs ease in instead of popping */
+@keyframes dayboard-pop-in{from{opacity:0;transform:translateY(calc(var(--page-enter-shift) * -1)) scale(var(--card-tap-scale))}to{opacity:1;transform:none}}
+.campus-menu-bubble:not([hidden]){animation:dayboard-pop-in var(--motion-base) var(--ease-out) both;transform-origin:top center}
+dialog[open],.admin-modal:not([hidden]),.cmdk-modal:not([hidden]){animation:dayboard-pop-in var(--motion-base) var(--ease-out) both}
+[aria-busy="true"]{cursor:progress}
+/* Glow must never be clipped: content-visibility/contain paint containment
+   cuts child box-shadows flush at the container edge (bottom-row cards lost
+   their bottom glow), so glow containers stay uncontained and keep at least
+   --glow-clearance of transparent room around glowing children. */
+body .quick-access{margin-bottom:var(--glow-clearance)}
+/* Smooth in-page anchor scrolling only when motion is welcome (below) */
+
+/* Reduced motion: everything settles instantly, no transitions/animations */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:var(--duration-instant)!important;animation-iteration-count:1!important;transition-duration:var(--duration-instant)!important}
+  main,.campus-menu-bubble:not([hidden]),dialog[open]{animation:none}
+  main,footer{transition:none;filter:none;transform:none}
+  button:active,a:active,summary:active,[role="button"]:active,.dashboard-card:active,.service-card:active{transform:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+}
+
+/* Contrast on glass (central): former dark-slab surfaces are now frosted
+   glass in BOTH themes, so their inner text must use on-glass tokens
+   (dark in light, light in dusk) — never --on-dark/white. */
+html body .next-meal-card .next-meal-time,
+html body .next-meal-card .next-meal-menu p,
+html body .next-meal-card .next-meal-shared,
+html body .next-meal-card .next-meal-detail,
+html body .token-card .token-word,
+html body .staff-section .staff-copy>p,
+html body .sgpa-result p,
+html body .academic-calendar p:not(.section-kicker),
+html body .calendar-highlights span,
+html body .calendar-highlights small,
+html body .upcoming-holidays-heading>#upcomingHolidaysSummary,
+html body .upcoming-holidays-list small,
+html body .upcoming-holidays-list .upcoming-holidays-empty,
+html body .service-card-featured small{color:var(--on-glass-muted)}
+html body .next-meal-card .next-meal-kicker,
+html body .next-meal-card .next-meal-menu-label,
+html body .sgpa-result span,
+html body .sgpa-result strong,
+html body .academic-calendar .section-kicker,
+html body .upcoming-holidays-list time,
+html body .course-panel-heading .section-kicker,
+html body .course-panel-heading .credit-total{color:var(--on-glass-accent)}
+html body .next-meal-card .next-meal-detail,
+html body .sgpa-result strong,
+html body .token-card,
+html body .staff-section,
+html body .service-card-featured,
+html body .notice-card-featured{color:var(--on-glass)}
+html body .next-meal-copy{border-color:var(--glass-line)}
+html body .calendar-link-secondary{color:var(--on-glass);border-color:var(--glass-line);background:var(--glass-fill)}
+html body .calendar-link-secondary:hover,html body .calendar-link-secondary:focus-visible{color:var(--on-glass);border-color:var(--on-glass-accent)}
+html body .upcoming-holidays{border-top-color:var(--glass-line)}
+html body .upcoming-holidays-list li,html body .calendar-highlights>div{border-color:var(--glass-line)}
+html body .dates-selected{background:var(--glass-fill);color:var(--on-glass);border:var(--border-width) solid var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+html body .dates-selected>strong,html body .dates-selected a{color:var(--on-glass-accent)}
+html body .dates-selected small{color:var(--on-glass-muted)}
+/* Solid accent/ink controls: paired ink token both themes */
+html body .calendar-link:not(.calendar-link-secondary){color:var(--active-ink)}
+html body .coding-connect button{background:var(--card-dark);color:var(--on-dark)}
+html[data-theme="dusk"] body .coding-connect button{background:var(--accent);color:var(--active-ink)}
+
+/* Bus toggles: schedule first, tight stack, live share compact */
+.bus-toggle-stack{display:grid;gap:var(--space-2);margin-top:var(--space-6)}
+.bus-toggle-stack .menu-view-controls{padding:0}
+body .menu-toggle--compact{min-height:var(--toggle-height-sm);padding:var(--toggle-pad-y-sm) var(--toggle-pad-x-sm);font-size:var(--text-sm)}
+
+/* Central select/dropdown: one chevron, spacing and alignment sitewide.
+   Native arrows render differently per browser/OS and sat unevenly in
+   pill selects (Games Players/Rounds). Page CSS loads after material.css,
+   so the chevron/padding declarations are !important to stay uniform. */
+html body select{
+  appearance:none!important;-webkit-appearance:none!important;
+  box-sizing:border-box;min-height:var(--select-height);
+  padding-top:0!important;padding-bottom:0!important;
+  padding-left:var(--select-pad-x)!important;
+  padding-right:var(--select-chevron-space)!important;
+  border-radius:var(--select-radius)!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),var(--glass-fill)!important;
+  background-repeat:no-repeat,no-repeat!important;
+  background-position:right var(--select-pad-x) center,center!important;
+  background-size:var(--chevron-size) auto,cover!important;
+  color:var(--ink);font-family:var(--font-sans);line-height:var(--leading-1-2);
+  text-align:left;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;
+  cursor:pointer;vertical-align:middle}
+html body select:hover{border-color:var(--glass-border)}
+html body select:focus-visible{outline:var(--focus-ring-width) solid var(--tint-accent-35);outline-offset:calc(var(--space-1) / 2)}
+html body select:disabled{opacity:var(--disabled-opacity);cursor:not-allowed}
+html body select option{background:var(--surface-solid);color:var(--ink)}
+@media(max-width:700px){html body select{font-size:var(--text-input)}}
+
+/* Doodle wallpaper as-is: single fixed full-screen image, no tile, no blur. */
+body::before{content:"";position:fixed;inset:0;z-index:var(--z-under);pointer-events:none;background:linear-gradient(var(--wallpaper-dim),var(--wallpaper-dim)),var(--wallpaper-image) center/var(--wallpaper-size) no-repeat var(--paper)}
+html{background:var(--paper)}
+body,.staff-page{background:var(--brand-clear) !important}
+
+/* Rail/dock: no oval fill on any state — colour only */
+html body .dayboard-quick-nav a,html body .dayboard-quick-nav a:hover,html body .dayboard-quick-nav a:active,html body .dayboard-quick-nav a[aria-current="page"]{background:var(--brand-clear);border-color:var(--brand-clear);box-shadow:none;outline:none}
+html body .dayboard-quick-nav a:focus-visible{background:var(--brand-clear);outline:var(--focus-ring-width) solid var(--sky-deep);outline-offset:calc(var(--space-1) / -2)}
+
+/* Nav section names: all capital everywhere (one central token) */
+html body .nav-links a,html body .campus-nav-link,html body .campus-nav-link>span,html body .campus-dropdown-label,html body .dayboard-quick-nav .dayboard-nav-label{text-transform:var(--nav-tab-transform)}
+/* Wallpaper preset picker (Profile personal + Admin default; central tokens only) */
+.wallpaper-theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--space-12) * 2),1fr));gap:var(--space-3)}
+.wallpaper-theme-choice{display:grid;gap:var(--space-2);padding:var(--space-2);border:var(--border-width) solid var(--line);border-radius:var(--radius-md);background:var(--glass-fill);color:var(--ink);font:700 var(--text-sm) var(--font-sans);cursor:pointer;text-align:center}
+.wallpaper-theme-choice:hover,.wallpaper-theme-choice:focus-visible{border-color:var(--glass-border-hover);outline:none}
+.wallpaper-theme-choice[aria-pressed="true"]{border-color:var(--accent);box-shadow:var(--glass-highlight),var(--glass-shadow)}
+.wallpaper-theme-swatch{display:block;height:var(--wallpaper-swatch-height);border-radius:var(--radius-sm);border:var(--border-width) solid var(--glass-border)}
+.wallpaper-theme-swatch[data-wallpaper-swatch="doodle"]{background:var(--wallpaper-preview-doodle)}
+.wallpaper-theme-swatch[data-wallpaper-swatch="plain"]{background:var(--wallpaper-preview-plain)}
+.wallpaper-theme-swatch[data-wallpaper-swatch="sky"]{background:var(--wallpaper-preview-sky)}
+.wallpaper-theme-swatch[data-wallpaper-swatch="sage"]{background:var(--wallpaper-preview-sage)}
+.wallpaper-theme-swatch[data-wallpaper-swatch="blush"]{background:var(--wallpaper-preview-blush)}
+.wallpaper-theme-grid{grid-auto-rows:var(--grid-uniform-rows)}
+
+
+/* Central card border + glow registry: EVERY card surface consumes the same
+   --glass-border / --glass-highlight / --glass-shadow tokens, so Admin
+   Customisation (Glow off/soft/default/strong, Borders) controls all of them.
+   New card classes must be added here, never given their own shadow. */
+html body .hub-card,html body .game-card,html body .memory-card,html body .date-break-card,html body .admin-stat-card,html body .profile-coding-card,html body .coding-connect,html body .coding-table-wrap,html body .academic-view-switch,html body .cgpa-semester,html body .call-group-tile,html body .call-invite-person{border-color:var(--glass-border);box-shadow:var(--glass-highlight),var(--glass-shadow)}
+html body .hub-card:hover,html body .hub-card:focus-visible{box-shadow:var(--glass-highlight),var(--glass-shadow-hover)}
+
+/* Voice/video call overlay: global, central tokens only. */
+.call-overlay{position:fixed;inset:0;z-index:var(--z-modal);display:grid;place-items:center;padding:var(--space-4);background:var(--glass-overlay-fill);backdrop-filter:var(--glass-blur-overlay);-webkit-backdrop-filter:var(--glass-blur-overlay)}
+.call-overlay[hidden]{display:none}
+.call-card{position:relative;display:grid;justify-items:center;gap:var(--space-3);width:min(100%,var(--call-card-width));max-height:100%;overflow:hidden;padding:var(--space-6) var(--space-5);border:var(--border-width) solid var(--glass-border);border-radius:var(--msg-pane-radius);background:var(--glass-fill);box-shadow:var(--glass-highlight),var(--glass-shadow);text-align:center}
+.call-card h2{margin:0;font-size:var(--text-lg);color:var(--ink)}
+.call-card p{margin:0;color:var(--muted);font-size:var(--text-sm);font-weight:var(--weight-bold);font-variant-numeric:tabular-nums}
+.call-avatar{display:grid;width:var(--size-96);height:var(--size-96);place-items:center;overflow:hidden;border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-round);background:var(--sky);color:var(--sky-ink);font-size:var(--text-lg);font-weight:var(--weight-extrabold)}
+.call-avatar img{width:100%;height:100%;object-fit:cover}
+.call-remote-video{width:100%;aspect-ratio:var(--player-ratio);border-radius:var(--radius-md);background:var(--brand-ink);object-fit:cover}
+.call-local-video{position:absolute;top:var(--call-local-top);right:var(--call-local-inset);z-index:var(--z-dropdown);width:var(--call-local-width);aspect-ratio:var(--player-ratio);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-md);background:var(--brand-ink);object-fit:cover}
+.call-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
+.call-controls button{min-height:var(--size-38);padding:0 var(--space-4);border:var(--border-width) solid var(--line);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font:var(--weight-bold) var(--text-xs) var(--font-sans);cursor:pointer}
+.call-controls button:focus-visible{outline:var(--border-width-2) solid var(--accent);outline-offset:var(--size-2)}
+.call-controls .call-accept{border-color:var(--brand-clear);background:var(--ok);color:var(--brand-paper)}
+.call-controls .call-decline,.call-controls .call-end{border-color:var(--tint-red-45-line);color:var(--red)}
+
+/* Global call overlay (every signed-in page): bigger video that adapts
+   to the remote track aspect — landscape wide, portrait tall. */
+.call-overlay{--call-video-ratio:var(--player-ratio)}
+.call-remote-video{aspect-ratio:var(--call-video-ratio);max-height:var(--call-video-max-height);object-fit:contain}
+.call-overlay.is-portrait-video .call-remote-video{width:auto;max-width:100%;height:min(var(--call-video-max-height),var(--size-650))}
+.call-local-video.is-mirrored{transform:scaleX(-1)}
+.call-quality{font-size:var(--text-xs)}
+.call-quality.is-weak{color:var(--red)}
+/* Live captions: plain text on the same glass as the nav, central
+   tokens only; auto-clears after a few seconds of silence. */
+.call-caption-line{max-width:100%;padding:var(--space-2) var(--space-4);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font-size:var(--text-sm);font-weight:var(--weight-bold);overflow-wrap:anywhere}
+.call-caption-line[hidden]{display:none}
+.call-controls button.is-on{border-color:var(--accent);color:var(--accent)}
+/* Desktop video call: use the screen width instead of stacking
+   everything in one tall column — remote video fills the main area,
+   title/timer/local preview/controls sit in a side column, so the
+   buttons never wrap or get cut off. Portrait phone video stays
+   tall in the main area; landscape/screen-share fills it wide. */
+@media(min-width:901px){
+.call-overlay.is-video-call:not(.is-minimised) .call-card{width:fit-content;max-width:var(--call-card-width-desktop);max-height:var(--call-card-max-height);grid-template-columns:minmax(0,auto) var(--call-side-width);grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"video title" "video state" "video camera" "video quality" "video captions" "video local" "video controls";align-content:center;column-gap:var(--space-6);text-align:center}
+.call-overlay.is-video-call:not(.is-minimised) .call-remote-video{grid-area:video;align-self:center;justify-self:center;width:min(calc(var(--call-video-max-height-desktop) * var(--call-video-ratio-value)),calc(var(--call-card-width-desktop) - var(--call-side-width) - var(--space-6) - var(--space-10)));height:auto;max-height:var(--call-video-max-height-desktop)}
+.call-overlay.is-video-call:not(.is-minimised) .call-avatar{grid-area:video;align-self:center;justify-self:center}
+.call-overlay.is-video-call:not(.is-minimised) .call-card h2{grid-area:title}
+.call-overlay.is-video-call:not(.is-minimised) #callState{grid-area:state}
+.call-overlay.is-video-call:not(.is-minimised) .call-camera-state{grid-area:camera}
+.call-overlay.is-video-call:not(.is-minimised) .call-quality{grid-area:quality}
+.call-overlay.is-video-call:not(.is-minimised) .call-caption-line{grid-area:captions}
+.call-overlay.is-video-call:not(.is-minimised) .call-local-video{position:static;grid-area:local;align-self:end;justify-self:center;width:100%;max-width:var(--call-side-width)}
+.call-overlay.is-video-call:not(.is-minimised) .call-controls{grid-area:controls;width:100%}
+.call-overlay.is-video-call:not(.is-minimised) .call-controls button{flex:1 1 var(--size-96)}
+}
+.call-overlay.is-minimised{inset:auto var(--space-4) calc(var(--dock-height, calc(var(--size-68) * var(--spacing-scale))) + var(--space-4)) auto;padding:0;background:var(--brand-clear);backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
+.call-overlay.is-minimised .call-card{width:auto;max-width:calc(100vw - var(--space-8));padding:var(--space-3) var(--space-4);border-radius:var(--radius-pill);pointer-events:auto}
+.call-overlay.is-minimised .call-avatar,.call-overlay.is-minimised .call-remote-video,.call-overlay.is-minimised .call-local-video,.call-overlay.is-minimised .call-quality,.call-overlay.is-minimised #callMute,.call-overlay.is-minimised #callCamera,.call-overlay.is-minimised #callFlip,.call-overlay.is-minimised #callSpeaker,.call-overlay.is-minimised #callShare,.call-overlay.is-minimised #callCaptions,.call-overlay.is-minimised .call-caption-line{display:none}
+.call-overlay.is-minimised .call-card h2{font-size:var(--text-sm)}
+.call-camera-state{color:var(--muted);font-size:var(--text-xs);font-weight:var(--weight-bold)}
+.call-overlay.is-minimised .call-camera-state{display:none}
+
+/* Call overlay (Jam): same glass/palette/radius/glow tokens. */
+.call-overlay.is-group-call:not(.is-minimised) .call-card,.call-overlay.is-invite-picker:not(.is-minimised) .call-card{width:var(--call-group-card-width);max-height:var(--call-card-max-height);overflow-y:auto}
+.call-group-grid{display:grid;width:100%;gap:var(--call-group-grid-gap);grid-template-columns:repeat(2,minmax(0,1fr))}
+.call-group-grid[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+.call-group-grid[data-count="5"],.call-group-grid[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.call-group-grid[data-count="7"],.call-group-grid[data-count="8"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.call-group-grid[hidden],.call-invite-panel[hidden]{display:none}
+.call-group-tile{position:relative;display:grid;place-items:center;min-height:var(--call-group-tile-min-height);aspect-ratio:var(--player-ratio);overflow:hidden;border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-md);background:color-mix(in srgb,var(--brand-ink) 88%,var(--brand-sky));color:var(--brand-paper)}
+.call-group-tile-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--brand-ink)}
+.call-group-tile-video.is-mirrored{transform:scaleX(-1)}
+.call-group-tile-avatar{display:grid;width:var(--call-group-avatar-size);height:var(--call-group-avatar-size);place-items:center;overflow:hidden;border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-round);background:var(--sky);color:var(--sky-ink);font-size:var(--text-lg);font-weight:var(--weight-extrabold)}
+.call-group-tile-avatar img{width:100%;height:100%;object-fit:cover}
+.call-group-tile-meta{position:absolute;right:var(--call-group-tile-meta-inset);bottom:var(--call-group-tile-meta-inset);left:var(--call-group-tile-meta-inset);display:flex;justify-content:space-between;gap:var(--space-2);padding:var(--space-2) var(--space-3);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font-size:var(--text-xs);text-align:left}
+.call-group-tile-meta strong,.call-group-tile-meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.call-group-tile-meta span{color:var(--muted);font-weight:var(--weight-bold)}
+.call-group-tile.is-ringing{opacity:.82}
+.call-group-tile.is-terminal{opacity:.58}
+.call-invite-panel{display:grid;width:var(--call-invite-width);gap:var(--space-3);text-align:left}
+.call-invite-panel h3{margin:0;color:var(--ink);font-size:var(--text-md);text-align:center}
+.call-invite-search{display:flex;gap:var(--space-2)}
+.call-invite-search input{min-width:0;flex:1;min-height:var(--size-44);padding:0 var(--space-3);border:var(--border-width) solid var(--line);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font:var(--weight-bold) var(--text-sm) var(--font-sans)}
+.call-invite-search button,.call-invite-actions button{min-height:var(--size-44);padding:0 var(--space-4);border:var(--border-width) solid var(--line);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--ink);font:var(--weight-bold) var(--text-xs) var(--font-sans);cursor:pointer}
+.call-invite-list{display:grid;gap:var(--space-2);max-height:var(--call-invite-list-max-height);overflow-y:auto;padding-right:var(--space-1)}
+.call-invite-person{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-3);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-md);background:var(--glass-fill);color:var(--ink);cursor:pointer}
+.call-invite-person input{width:var(--size-20);height:var(--size-20);accent-color:var(--accent)}
+.call-invite-avatar{display:grid;width:var(--call-invite-avatar-size);height:var(--call-invite-avatar-size);flex:0 0 auto;place-items:center;overflow:hidden;border-radius:var(--radius-round);background:var(--sky);color:var(--sky-ink);font-weight:var(--weight-extrabold)}
+.call-invite-avatar img{width:100%;height:100%;object-fit:cover}
+.call-invite-copy{display:grid;min-width:0;gap:var(--space-1)}
+.call-invite-copy strong,.call-invite-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.call-invite-copy small{color:var(--muted)}
+.call-invite-empty,.call-invite-status{margin:0;color:var(--muted);font-size:var(--text-sm);font-weight:var(--weight-bold);text-align:center}
+.call-invite-actions{display:flex;justify-content:center;gap:var(--space-2);flex-wrap:wrap}
+.call-invite-actions .call-accept{border-color:var(--brand-clear);background:var(--ok);color:var(--brand-paper)}
+.call-invite-actions button:disabled,.call-controls button:disabled{opacity:.55;cursor:not-allowed}
+.call-overlay.is-invite-picker .call-controls{display:none}
+.call-overlay.is-minimised .call-group-grid,.call-overlay.is-minimised .call-invite-panel,.call-overlay.is-minimised #callAddPeople{display:none}
+.retention-admin{display:grid;gap:var(--retention-grid-gap)}
+.retention-admin .settings-fields{margin:0}
+@media(max-width:700px){
+.call-overlay.is-group-call:not(.is-minimised) .call-card,.call-overlay.is-invite-picker:not(.is-minimised) .call-card{width:100%;padding:var(--space-4) var(--space-3)}
+.call-group-grid,.call-group-grid[data-count="5"],.call-group-grid[data-count="6"],.call-group-grid[data-count="7"],.call-group-grid[data-count="8"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.call-group-tile{min-height:calc(var(--size-120) * var(--spacing-scale))}
+.call-group-tile-meta{right:var(--space-2);bottom:var(--space-2);left:var(--space-2)}
+}
+
+/* Light mode: select chevron + photo-viewer edge stay visible (v377). */
+html:not([data-theme="dusk"]) body select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23111316' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),var(--glass-fill)!important}
+
+/* Design polish: hover only here; page enter is the single loader-lift
+   unblur above, never a second staggered restart. */
+@media(hover:hover) and (pointer:fine){
+  .card,.panel,.tile{transition:transform var(--motion-base) var(--ease-out)}
+  .card:hover,.panel:hover,.tile:hover{transform:translateY(var(--hover-lift))}
+  a:hover{opacity:var(--hover-opacity)}
+}
+:focus-visible{outline:var(--size-2) solid var(--accent);outline-offset:var(--size-2)}
+
+/* Cool animations (v744): central tokens, Motion off/gentle + reduced-motion respected */
+.anim-reveal{opacity:0;transform:translateY(var(--anim-reveal-shift));filter:blur(var(--anim-reveal-blur));transition:opacity var(--motion-page) var(--ease-out),transform var(--motion-page) var(--ease-out),filter var(--motion-page) var(--ease-out)}
+.anim-reveal.anim-in{opacity:1;transform:none;filter:none}
+.anim-word{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em}
+.anim-word>span{display:inline-block;color:var(--ink);transform:translateY(110%);animation:dayboard-word-in var(--motion-page) var(--ease-out) forwards;animation-delay:calc(var(--motion-fast)*var(--anim-i,0))}
+@keyframes dayboard-word-in{to{transform:none}}
+@keyframes dayboard-hero-shift{50%{background-position:100% 50%}}
+@keyframes dayboard-marquee{to{transform:translateX(-50%)}}
+.home-heading h1,main h1:first-of-type{color:var(--ink)}
+button{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+@media(hover:hover) and (pointer:fine){
+  /* perf v773: no will-change/preserve-3d on every card (layer explosion = scroll jank); hover transforms still GPU-composite on demand */
+  .nav-links a,.dayboard-quick-nav a{position:relative}
+  .nav-links a::after{content:"";position:absolute;left:calc(var(--size-9) * var(--spacing-scale));right:calc(var(--size-9) * var(--spacing-scale));bottom:calc(var(--size-9) * var(--spacing-scale));height:var(--anim-progress-height);border-radius:var(--radius-pill);background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform var(--nav-underline-duration) var(--ease-out)}
+  .nav-links a:hover::after,.nav-links a[aria-current="page"]::after,.dayboard-quick-nav a:hover::after,.dayboard-quick-nav a[aria-current="page"]::after{transform:scaleX(1)}
+}
+.anim-marquee{display:flex;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,var(--brand-clear),var(--ink) 8%,var(--ink) 92%,var(--brand-clear));mask-image:linear-gradient(90deg,var(--brand-clear),var(--ink) 8%,var(--ink) 92%,var(--brand-clear))}
+.anim-marquee-track{display:flex;flex:none;animation:dayboard-marquee var(--anim-marquee-duration) linear infinite}
+html[data-motion="off"] html[data-motion="off"] .anim-reveal{opacity:1;transform:none;filter:none}
+html[data-motion="off"] .anim-word>span{transform:none}html[data-motion="off"] .anim-word>span,html[data-motion="off"] .home-heading h1,html[data-motion="off"] main h1:first-of-type,html[data-motion="off"] .brand-mark,html[data-motion="off"] .anim-marquee-track{animation:none}
+html[data-motion="off"] .home-heading h1,html[data-motion="off"] main h1:first-of-type{color:var(--ink);background:none}
+@media(prefers-reduced-motion:reduce){.anim-reveal{opacity:1;transform:none;filter:none;transition:none}.anim-word>span{transform:none}.anim-word>span,.home-heading h1,main h1:first-of-type,.anim-marquee-track{animation:none}.home-heading h1,main h1:first-of-type{color:var(--ink);background:none}}
+@media(max-width:700px){.anim-reveal{--anim-reveal-shift:12px}}
+
+/* Reel animations (v746): elastic toggle, hold-confirm, tabs, shimmer, progress, menu, search, tooltip, heart */
+.admin-page .settings-toggle-card>.toggle-button::before,input[type="checkbox"][role="switch"]{transition:left var(--motion-page) var(--ease-elastic),width var(--motion-page) var(--ease-elastic),height var(--motion-page) var(--ease-elastic),background var(--motion-base) var(--ease-out),transform var(--motion-page) var(--ease-elastic)}
+.toggle-button:active::before{transform:translateY(-50%) scaleX(1.25)}
+.anim-hold{position:relative;overflow:hidden;isolation:isolate;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}.anim-hold *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
+.anim-hold::before{content:"";position:absolute;inset:0;border-radius:inherit;background:color-mix(in srgb,var(--danger,red) 45%,var(--brand-clear));transform:scaleX(0);transform-origin:0 50%;z-index:-1;transition:transform var(--motion-fast) var(--ease-out);pointer-events:none}
+.anim-holding::before{transform:scaleX(1);transition:transform calc(var(--anim-hold-ms)*1ms) linear}
+[role="tab"],.tab-button,.tabs button{position:relative;transition:color var(--motion-base) var(--ease-out),transform var(--motion-base) var(--ease-elastic)}
+[role="tab"]::after,.tab-[role="tab"][aria-selected="true"]::after,.tab-button[aria-selected="true"]::after,.tab-button.active::after{transform:scaleX(1)}
+@keyframes dayboard-shimmer{to{transform:translateX(120%)}}
+button.anim-submitting{pointer-events:none;opacity:var(--hover-opacity)}
+button.anim-submitting::before{content:"";position:absolute;left:0;bottom:0;height:var(--anim-progress-height);width:40%;background:var(--accent);animation:dayboard-submit var(--motion-page) var(--ease-in-out) infinite alternate}
+@keyframes dayboard-submit{to{transform:translateX(150%)}}
+[role="menu"],.dropdown-menu,.menu-popover,.popover{transform-origin:top center;animation:dayboard-menu-grow var(--motion-page) var(--ease-elastic)}
+@keyframes dayboard-menu-grow{from{opacity:0;transform:scale(var(--anim-menu-scale)) translateY(calc(var(--anim-reveal-shift)*-.4))}}
+@media(min-width:701px){input[type="search"],input[placeholder*="Search" i]{transition:width var(--motion-page) var(--ease-elastic),transform var(--motion-page) var(--ease-elastic)}input[type="search"]:focus,input[placeholder*="Search" i]:focus{transform:scaleX(var(--anim-search-grow));transform-origin:left center}}
+[data-tooltip]{position:relative}
+[data-tooltip]::after{content:attr(data-tooltip);position:absolute;left:50%;bottom:calc(100% + var(--space-2));z-index:var(--z-tooltip);padding:var(--space-1) var(--space-2);border-radius:var(--radius-pill);background:var(--ink);color:var(--paper);font-size:var(--text-13);white-space:nowrap;opacity:0;pointer-events:none;transform:translate(-50%,var(--space-1)) rotate(calc(var(--anim-tooltip-tilt)*-1));transition:opacity var(--motion-base) var(--ease-out),transform var(--motion-page) var(--ease-elastic)}
+[data-tooltip]:hover::after,[data-tooltip]:focus-visible::after{opacity:1;transform:translate(-50%,0) rotate(var(--anim-tooltip-tilt))}
+.anim-heart{transition:transform var(--motion-page) var(--ease-elastic),filter var(--motion-base) var(--ease-out)}
+.anim-heart.anim-heart-pop{transform:scale(var(--anim-heart-scale));filter:saturate(1.6)}
+html[data-motion="off"] html[data-motion="off"] [role="menu"],html[data-motion="off"] .dropdown-menu,html[data-motion="off"] button.anim-submitting::before{animation:none}
+@media(prefers-reduced-motion:reduce){[role="menu"],.dropdown-menu,button.anim-submitting::before{animation:none}[data-tooltip]::after{transition:none}input[type="search"]:focus{transform:none}}
+
+/* Full-bleed square page edges (v747) */
+html,body{margin:0;overflow-x:clip}
+body::before{inset:0;border-radius:0}
+
+/* ReactDrops + polish (v750), central tokens, Motion-controlled */
+html,body{overflow-x:clip;max-width:100%}
+body{min-height:100svh}
+button,[role="button"],input[type="search"],.toggle,.switch{transition:transform var(--motion-fast) var(--ease-elastic),box-shadow var(--motion-base) var(--ease-out)}
+button:active,[role="button"]:active{transform:scale(var(--bubble-press))}
+@media(hover:hover){button:hover,[role="button"]:hover{transform:scale(var(--bubble-swell))}}
+button{white-space:normal}.nav button,.dayboard-dock button,.dayboard-rail button{white-space:nowrap}
+.admin-primary-btn,.lf-submit,button[type="submit"]{position:relative;overflow:hidden;background:var(--cta-bg);box-shadow:none}
+@media(hover:hover){.admin-primary-btn:hover::after,.lf-submit:hover::after,button[type="submit"]:hover::after{transform:translateX(120%)}}
+.dashboard-card{transition:transform var(--motion-base) var(--ease-elastic),box-shadow var(--motion-base) var(--ease-out)}
+@media(hover:hover){.dashboard-card:hover{transform:translateY(var(--fan-lift)) rotate(var(--fan-tilt));box-shadow:0 var(--space-4) var(--space-8) var(--shadow-tint)}.dashboard-grid .dashboard-card:nth-child(even):hover{transform:translateY(var(--fan-lift)) rotate(calc(var(--fan-tilt)*-1))}}
+/* v753: streak/bests plain text (no pill); enamel bg made sky text invisible in dusk */
+.games-streak,.hub-streak{background:none;border:0;box-shadow:none;padding:0}
+[hidden]{display:none!important}
+.games-streak:empty,.hub-streak:empty,.hub-best:empty{display:none!important}
+.empty-state{position:relative;overflow:hidden}
+code,kbd,.room-code,[class*="code"]{font-variant-numeric:slashed-zero tabular-nums}
+:focus-visible{outline:var(--focus-ring-width) solid var(--accent);outline-offset:var(--focus-ring-offset)}
+blockquote{hanging-punctuation:first last}
+small,.text-xs{font-weight:var(--weight-medium)}
+
+/* Curved nav chrome (v751); page edges stay square full-bleed */
+html body .nav,html body .dayboard-quick-nav,html body .dayboard-rail,html body .dayboard-dock{border-radius:var(--radius-nav)!important}
+html body .campus-trigger,html body .campus-dropdown{border-radius:var(--md-radius-medium)!important}
+html body .brand-mark{border-radius:var(--radius-brand)!important;overflow:hidden}
+html body .brand-mark,html body .site-logo,html body .nav-logo{border-radius:var(--radius-brand)}
+html body .nav-avatar,html body .profile-avatar,html body .nav-actions img{border-radius:var(--radius-round)}
+html body .theme-toggle{border-radius:var(--radius-pill)}
+
+html.theme-instant *,html.theme-instant *::before,html.theme-instant *::after{transition:none!important}
+
+/* ReactDrops more (v758): orb, fluid typing, depth, physics, refraction, fractal — central tokens, Motion-gated, no cursor/glow/circles */
+@keyframes dayboard-caret{50%{opacity:0}}
+.home-heading{perspective:var(--anim-perspective)}
+
+/* High-craft transitions v759 central tokens Motion-gated */
+.craft-num{display:inline-block;animation:craft-pop var(--motion-page) var(--ease-elastic) both;animation-delay:calc(var(--craft-i,0)*var(--craft-stagger))}
+@keyframes craft-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(var(--craft-pop-scale))}100%{transform:scale(1);opacity:1}}
+.craft-swap{transition:opacity var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+.craft-swapping{opacity:0;transform:translateY(var(--craft-swap-shift))}
+.craft-confetti{position:fixed;z-index:var(--z-offline);pointer-events:none;width:var(--space-2);height:var(--space-3);border-radius:var(--radius-sm);animation:craft-confetti var(--duration-1100) var(--ease-out) forwards}
+@keyframes craft-confetti{to{transform:translate(var(--craft-dx),var(--craft-dy)) rotate(540deg);opacity:0}}
+button[aria-label*="Add" i],.fab,.add-button{transition:transform var(--motion-page) var(--ease-elastic),border-radius var(--motion-page) var(--ease-elastic)}
+button[aria-label*="Add" i]:hover,.fab:hover{transform:scale(var(--craft-gooey-scale));border-radius:var(--radius-pill)}
+.craft-icon-swap{transition:transform var(--motion-base) var(--ease-elastic)}
+.craft-icon-swap:active{transform:rotate(90deg) scale(.8)}
+.craft-check{width:var(--space-10);height:var(--space-10);margin:0 auto}
+.craft-check path{stroke:var(--accent);stroke-width:3;fill:none;stroke-linecap:round;stroke-dasharray:40;stroke-dashoffset:40;animation:craft-draw var(--craft-check-ms) var(--ease-out) forwards}
+@keyframes craft-draw{to{stroke-dashoffset:0}}
+.avatar-stack,.avatar-group{display:flex}
+.avatar-stack>*+*,.avatar-group>*+*{margin-left:calc(var(--space-3)*-1);transition:margin var(--motion-base) var(--ease-elastic),transform var(--motion-base) var(--ease-elastic)}
+@media(hover:hover){.avatar-stack:hover>*+*,.avatar-group:hover>*+*{margin-left:var(--space-1)}.avatar-stack>*:hover,.avatar-group>*:hover{transform:translateY(var(--hover-lift)) scale(1.08)}}
+main .card,main .panel{transition:transform var(--motion-page) var(--ease-elastic)}
+.craft-shake{animation:craft-shake var(--duration-350) var(--ease-in-out)}
+@keyframes craft-shake{20%,60%{transform:translateX(calc(var(--craft-shake)*-1))}40%,80%{transform:translateX(var(--craft-shake))}}
+.craft-dissolve{transition:opacity var(--motion-base) var(--ease-out),filter var(--motion-base) var(--ease-out)}
+.craft-dissolving{opacity:0;filter:blur(var(--anim-reveal-blur))}
+main h2,main h3{animation:craft-text-reveal var(--motion-page) var(--ease-out) both}
+@keyframes craft-text-reveal{from{opacity:0;transform:translateY(var(--craft-swap-shift));clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+[role="menu"],.dropdown-menu,select{transform-origin:top center;transition:transform var(--motion-base) var(--ease-elastic),opacity var(--motion-fast) var(--ease-out)}
+.toast{transition:opacity var(--craft-toast-exit) var(--ease-out),transform var(--craft-toast-exit) var(--ease-out)}
+.craft-particle{position:fixed;z-index:var(--z-offline);pointer-events:none;color:var(--accent);animation:craft-scatter var(--duration-550) var(--ease-out) forwards}
+@keyframes craft-scatter{to{transform:translate(var(--craft-dx),calc(var(--craft-particle)*-1));opacity:0}}
+a .craft-arrow,.learn-more::after{content:"→";display:inline-block;margin-left:var(--space-1);transition:transform var(--motion-base) var(--ease-elastic)}
+@media(hover:hover){a:hover .craft-arrow,.learn-more:hover::after{transform:translateX(var(--craft-arrow))}}
+input[type="checkbox"]{transition:transform var(--motion-fast) var(--ease-elastic)}
+input[type="checkbox"]:checked{animation:craft-pop var(--motion-page) var(--ease-elastic)}
+html[data-motion="off"] .craft-num,html[data-motion="off"] main h2,html[data-motion="off"] main h3,html[data-motion="off"] .craft-shake{animation:none}
+@media(prefers-reduced-motion:reduce){.craft-num,main h2,main h3,.craft-shake,.craft-confetti,.craft-particle{animation:none}}
+
+/* Nav patterns v764: shrink, floating pill dock, growing menu, animated icons,
+   push-over drawer, hold shortcuts */
+body .nav{transition:transform var(--motion-page) var(--ease-out),border-radius var(--motion-page) var(--ease-out)}
+html.nav-scrolled body .nav{transform:scale(var(--nav-shrink-scale));transform-origin:top center}
+.dayboard-quick-nav a svg{transition:transform var(--motion-page) var(--ease-elastic),color var(--motion-base) var(--ease-out)}
+.dayboard-quick-nav a:hover svg,.dayboard-quick-nav a:focus-visible svg{transform:translateY(calc(var(--nav-icon-shift)*-1)) scale(var(--nav-icon-pop))}
+.dayboard-quick-nav a[aria-current="page"] svg{animation:nav-icon-pop var(--motion-page) var(--ease-elastic) both}
+@keyframes nav-icon-pop{50%{transform:translateY(calc(var(--nav-icon-shift)*-1)) scale(var(--nav-icon-pop))}}
+.campus-menu-bubble:not([hidden]){transform-origin:top left;animation:nav-menu-grow var(--motion-page) var(--ease-elastic) both}
+@keyframes nav-menu-grow{from{opacity:0;transform:scale(var(--nav-menu-grow)) translateY(calc(var(--space-2)*-1))}}
+.nav-shortcut-pop{position:fixed;z-index:var(--z-dropdown);display:flex;gap:var(--space-2);padding:var(--space-2);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-pill);background:var(--glass-overlay-fill);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur-overlay);-webkit-backdrop-filter:var(--glass-blur-overlay);animation:nav-menu-grow var(--motion-page) var(--ease-elastic) both}
+.nav-shortcut-pop a,.nav-shortcut-pop button{padding:var(--space-2) var(--space-3);border:0;border-radius:var(--radius-pill);background:var(--brand-clear);color:var(--ink);font:inherit;font-weight:var(--weight-bold);text-decoration:none;cursor:pointer}
+@media(max-width:900px){
+  html body .dayboard-quick-nav{border-radius:var(--radius-nav)!important;transform:translateX(-50%) translateY(calc(var(--nav-dock-lift)*-1))}
+    .campus-menu-bubble:not([hidden]){position:fixed;z-index:var(--z-dropdown)}
+}
+html[data-motion="off"] .dayboard-quick-nav a[aria-current="page"] svg,html[data-motion="off"] .campus-menu-bubble:not([hidden]),html[data-motion="off"] .nav-shortcut-pop{animation:none}
+@media(prefers-reduced-motion:reduce){body .nav,main h1,.dayboard-quick-nav a svg{transition:none}.dayboard-quick-nav a[aria-current="page"] svg,.campus-menu-bubble:not([hidden]),.nav-shortcut-pop{animation:none}}
+
+/* Button patterns v764: existing buttons only */
+.btn-pop{animation:btn-pop var(--motion-page) var(--ease-elastic)}
+@keyframes btn-pop{50%{transform:scale(var(--btn-pop))}}
+.toggle-button:active::before,input[type="checkbox"][role="switch"]:active{animation:btn-pop var(--motion-page) var(--ease-elastic)}
+button.anim-submitting::after{content:"";position:absolute;right:var(--space-3);top:50%;width:var(--btn-spin-size);height:var(--btn-spin-size);margin-top:calc(var(--btn-spin-size)/-2);border:var(--border-width-2) solid var(--glass-border);border-top-color:var(--accent);border-radius:var(--radius-pill);animation:btn-spin var(--duration-550) linear infinite}
+@keyframes btn-spin{to{transform:rotate(360deg)}}
+input[aria-invalid="true"],input.btn-code-wrong{animation:craft-shake var(--duration-350) var(--ease-in-out);border-color:var(--danger)}
+.btn-missing-tip{position:fixed;z-index:var(--z-dropdown);padding:var(--space-2) var(--space-3);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-pill);background:var(--glass-overlay-fill);color:var(--ink);box-shadow:var(--glass-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur-overlay);-webkit-backdrop-filter:var(--glass-blur-overlay);font-size:var(--text-sm);font-weight:var(--weight-bold);animation:nav-menu-grow var(--motion-page) var(--ease-elastic) both}
+input[type="range"]{background:linear-gradient(90deg,var(--brand-blue) var(--range-fill,50%),color-mix(in srgb,var(--ink) 18%,var(--brand-clear)) var(--range-fill,50%));border-radius:var(--radius-pill)}
+.btn-slide-confirm{touch-action:pan-y}
+.btn-card-growing{transform:scale(var(--btn-card-grow))!important;transition:transform var(--motion-page) var(--ease-elastic);z-index:var(--z-raise)}
+button[type="submit"],.primary-button,.btn-primary,.admin-primary-btn{position:relative;overflow:hidden}
+html[data-motion="off"] .btn-pop,html[data-motion="off"] button.anim-submitting::after{animation:none}
+@media(prefers-reduced-motion:reduce){.btn-pop,button.anim-submitting::after{animation:none}}
+
+/* Transitions v772 */
+html body .tr-odo{display:inline-flex;flex-wrap:nowrap;overflow:hidden;vertical-align:bottom;white-space:nowrap}
+html body .tr-odo-digit{display:inline-block;animation:tr-odo calc(var(--tr-odo-ms)*1ms) var(--ease-elastic) both;animation-delay:calc(var(--tr-i,0)*70ms)}
+@keyframes tr-odo{from{transform:translateY(110%)}60%{transform:translateY(-12%)}to{transform:none}}
+.tr-decode{font-variant-numeric:tabular-nums}
+[draggable="true"]{transition:transform var(--motion-base) var(--ease-elastic),box-shadow var(--motion-base) var(--ease-out)}
+.tr-dragging{transform:translateY(calc(var(--tr-drag-lift)*-1)) scale(var(--tr-drag-scale)) rotate(-1deg);box-shadow:var(--glass-highlight),var(--glass-shadow-hover);z-index:var(--z-raise);position:relative}
+.avatar-stack,.avatar-group{display:inline-flex}
+.avatar-stack>* ,.avatar-group>*{transition:transform var(--motion-page) var(--ease-elastic)}
+@media(hover:hover){.avatar-stack:hover>*:nth-child(odd),.avatar-group:hover>*:nth-child(odd){transform:translateX(calc(var(--tr-fan-shift)*-1)) rotate(calc(var(--tr-fan-rot)*-1))}.avatar-stack:hover>*:nth-child(even),.avatar-group:hover>*:nth-child(even){transform:translateX(var(--tr-fan-shift)) rotate(var(--tr-fan-rot))}}
+.toast{animation:tr-toast-in var(--motion-page) var(--ease-elastic) both}
+@keyframes tr-toast-in{from{opacity:0;transform:translateY(var(--tr-toast-shift)) scale(.96)}}
+.tr-toast-out{opacity:0!important;transform:translateY(calc(var(--tr-toast-shift)*-.6)) scale(.97)!important;transition:opacity var(--motion-fast) var(--ease-out),transform var(--motion-fast) var(--ease-out)}
+.tr-swipe{transition:transform var(--motion-page) var(--ease-elastic)}
+.tr-swipe-open{transform:translateX(calc(var(--tr-swipe-shift)*-1))}
+.tr-check{display:inline-grid;place-items:center;flex:none;width:var(--tr-check-size);height:var(--tr-check-size);margin-inline-start:var(--space-2);vertical-align:middle;border-radius:var(--radius-pill);background:var(--ok-bg);color:var(--ok);font-weight:var(--weight-extrabold)}
+.tr-check svg{width:var(--tr-check-icon-ratio);height:var(--tr-check-icon-ratio);fill:none;stroke:currentColor;stroke-width:var(--tr-check-stroke);stroke-linecap:round;stroke-linejoin:round}
+.tr-check path{stroke-dasharray:var(--tr-check-dash);stroke-dashoffset:var(--tr-check-dash);animation:tr-check calc(var(--tr-check-ms)*1ms) var(--ease-out) forwards}
+@keyframes tr-check{to{stroke-dashoffset:0}}
+main .service-card,main .club-card{transition:transform var(--motion-page) var(--ease-elastic)}
+@media(hover:hover){main .service-card:hover,main .club-card:hover{transform:perspective(var(--anim-perspective)) rotateY(var(--tr-depth-rot)) translateY(calc(var(--tr-depth-shift)*-1))}}
+.tr-collapse{overflow:hidden;transition:height calc(var(--tr-collapse-ms)*1ms) var(--ease-in-out),opacity calc(var(--tr-collapse-ms)*1ms) var(--ease-out),margin calc(var(--tr-collapse-ms)*1ms) var(--ease-in-out),padding calc(var(--tr-collapse-ms)*1ms) var(--ease-in-out)}
+.tr-collapsing{height:0!important;opacity:0;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important}
+html[data-motion="off"] .tr-odo-digit,html[data-motion="off"] .toast,html[data-motion="off"] .tr-check path{animation:none;stroke-dashoffset:0}
+@media(prefers-reduced-motion:reduce){.tr-odo-digit,.dayboard-message-toast,.toast,.tr-check path{animation:none;stroke-dashoffset:0}.tr-swipe,.tr-collapse{transition:none}}
+
+/* Empty containers never render as blank bars (v773, sitewide) */
+[hidden]{display:none!important}
+.listen-card:empty,.listen-live:empty,section:empty,.card:empty,.panel:empty{display:none}
+
+/* Mobile fluid layout (central tokens, all pages, small phones) */
+/* Mobile nav links/title hidden by styles.css @900 (single canonical rule) */
+@media(max-width:900px){html body .nav .nav-page-title{display:none!important}}
+@media(max-width:700px){
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{overflow-x:clip;max-width:100%}
+  body .wrap{padding-left:var(--mobile-gutter);padding-right:var(--mobile-gutter)}
+  main,section,article,aside,header,footer,form,fieldset{min-width:0}
+  img,video,canvas,iframe{max-width:100%;height:auto}
+  input,select,textarea{max-width:100%;font-size:max(var(--text-input),1em)}
+  button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  main h1,main h2,main h3{overflow-wrap:break-word}
+  pre{overflow-x:auto;max-width:100%}
+  html body main .card,html body main .panel{padding:var(--mobile-card-pad)}
+  html body main [class*="-grid"],html body main [class*="-list"]{gap:var(--mobile-gap)}
+  html body .placement-record{padding:var(--mobile-card-pad);gap:var(--space-2) var(--mobile-gap)}
+  html body .placement-company{margin-bottom:0}
+  html body .placements-page,html body .curriculum-page{padding-top:var(--space-4);padding-bottom:calc(var(--dock-height) + var(--space-8))}
+  html body .dayboard-quick-nav{width:var(--mobile-dock-width);max-width:var(--mobile-dock-width);height:var(--mobile-dock-height);min-height:var(--mobile-dock-height)}
+  html body .nav{min-height:var(--mobile-nav-height);padding-top:var(--space-1);padding-bottom:var(--space-1)}
+  html body main section{margin-top:var(--mobile-gap)}
+  html body main h1{margin-bottom:var(--space-2)}
+  html body footer{min-height:0}
+}
+
+/* Uniform control radius v794: every button/chip/tab/input, all pages, one token.
+   Round icon/avatar/logo/dot and toggle/switch keep their shape. */
+html body button:not(.date-day):not([class*="-cell"]):not([class*="toggle"]):not([class*="switch"]):not([class*="avatar"]):not([class*="logo"]):not([class*="dot"]):not([class*="orb"]),
+html body [role="button"]:not([class*="toggle"]):not([class*="switch"]),
+html body select,html body textarea,
+html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html body a[class*="button"],html body a[class*="-btn"],html body a[class*="chip"],
+html body [class*="-chip"]:not([class*="chips"]),html body [class*="chip-"]:not([class*="chips"]),
+html body [class*="-tab"]:not([class*="tabs"]):not([class*="table"]),html body [class*="pill"]:not([class*="composer"]){
+  border-radius:var(--radius-control)!important;
+}
+/* Containers holding controls: concentric radius (control + padding), never sticking */
+html body [class*="-switch"]:not([class*="toggle"]),html body [class*="-tabs"]:not([class*="table"]),
+html body [class*="segmented"],html body [class*="-toolbar"]{border-radius:var(--radius-container)!important}
+html body [class*="-chips"],html body [class*="chip-row"],html body [class*="-tabs"]:not([class*="table"]),
+html body [class*="segmented"],html body [class*="-toolbar"]{gap:max(var(--space-2),var(--mobile-gap,0px))}
+
+/* Spacing audit v800: one central rhythm everywhere (tokens only).
+   Page gutter, section stack and grid gap resolve through the same
+   --page-gutter/--section-stack/--grid-gap tokens on every page;
+   Admin Spacing (--spacing-scale) moves all of it together. */
+html body .wrap{padding-left:var(--page-gutter);padding-right:var(--page-gutter)}
+html body main>section{margin-top:0}
+html body main>section+section{margin-top:var(--section-stack)}
+html body main [class*="-grid"]{gap:var(--grid-gap)}
+html body main .card,html body main .panel{padding:var(--card-pad)}
+@media(max-width:700px){
+  html body .wrap{padding-left:var(--mobile-gutter);padding-right:var(--mobile-gutter)}
+  html body main>section+section{margin-top:var(--mobile-gap)}
+  html body main [class*="-grid"],html body main [class*="-list"]{gap:var(--mobile-gap)}
+  html body main .card,html body main .panel{padding:var(--mobile-card-pad)}
+}
+
+/* Micro-interactions v805 (reel Dgz3A-WSu2P): input feedback, elastic
+   overscroll, swipe reveal, selection toolbar, particle, empty-state
+   transitions, connected progress. Theme wipe intentionally not restored
+   (removed v798 at Utkarsh's order); hold/swipe already existed. */
+input.micro-valid,textarea.micro-valid{border-color:var(--ok)!important;box-shadow:0 0 0 var(--micro-ring) color-mix(in srgb,var(--ok) 35%,var(--brand-clear))}
+input.micro-invalid,textarea.micro-invalid{border-color:var(--danger)!important;box-shadow:0 0 0 var(--micro-ring) color-mix(in srgb,var(--danger) 30%,var(--brand-clear))}
+.micro-overscroll{transition:transform calc(var(--micro-ms)*1ms) var(--ease-elastic);will-change:transform}
+.micro-swipe-row{transition:transform calc(var(--micro-ms)*1ms) var(--ease-out)}
+@keyframes micro-rise{from{opacity:0;transform:translateY(var(--space-2))}to{opacity:1;transform:none}}
+.micro-empty-rise{animation:micro-rise calc(var(--micro-empty-ms)*1ms) var(--ease-out)}
+.micro-content-in{animation:micro-fade calc(var(--micro-content-ms)*1ms) var(--ease-out)}
+@keyframes micro-fade{from{opacity:0}to{opacity:1}}
+.laundry-progress-track{position:relative;overflow:visible}
+.laundry-progress-fill{position:relative;transition:width calc(var(--micro-content-ms)*1ms) var(--ease-out)}
+.laundry-progress-fill::after{content:"";position:absolute;right:0;top:50%;width:var(--dot-size);height:var(--dot-size);border-radius:var(--radius-round);background:var(--sky);box-shadow:var(--glass-shadow);transform:translate(50%,-50%)}
+.micro-particle{position:fixed;z-index:var(--z-modal);width:var(--space-2);height:var(--space-2);border-radius:var(--radius-round);pointer-events:none;animation:micro-particle calc(var(--micro-particle-ms)*1ms) var(--ease-out) forwards}
+@keyframes micro-particle{to{transform:translate(var(--micro-dx),var(--micro-dy)) scale(.4);opacity:0}}
+html[data-motion="off"] html[data-motion="off"] .micro-empty-rise,html[data-motion="off"] .micro-content-in,html[data-motion="off"] .micro-particle{animation:none}
+@media(prefers-reduced-motion:reduce){.micro-empty-rise,.micro-content-in,.micro-particle{animation:none}.micro-overscroll,.micro-swipe-row,.laundry-progress-fill{transition:none}}
+
+/* Footer + CTA polish v806: cleaner existing footer, flat primary CTAs.
+   No new links/text, no shine/glow/gradient on CTAs. */
+html body footer.site-footer-update{border-top:var(--border-width) solid var(--line);padding-top:var(--footer-pad-y);padding-bottom:var(--footer-pad-y);gap:var(--footer-gap);align-items:center}
+html body footer.site-footer-update .creator-credit{color:var(--ink);font-size:var(--footer-credit-size);font-weight:var(--weight-bold);letter-spacing:var(--cta-tracking);white-space:nowrap}
+html body footer.site-footer-update [data-last-updated]{color:var(--muted);font-size:var(--footer-meta-size);font-variant-numeric:tabular-nums;white-space:nowrap}
+html body footer.site-footer-update .admin-access{padding:var(--footer-link-pad);color:var(--muted);font-size:var(--footer-meta-size);font-weight:var(--weight-bold);text-decoration:none;border-radius:var(--radius-control);transition:color var(--motion-base) var(--ease-out),background-color var(--motion-base) var(--ease-out)}
+@media(hover:hover){html body footer.site-footer-update .admin-access:hover{color:var(--ink);background:var(--glass-fill)}}
+html body footer.site-footer-update .admin-access:focus-visible,html body footer.site-footer-update .footer-linkedin:focus-visible{outline:var(--focus-ring-width) solid var(--accent);outline-offset:var(--focus-ring-offset)}
+@media(max-width:900px){html body footer.site-footer-update .creator-credit{font-size:var(--footer-meta-size)}html body footer.site-footer-update [data-last-updated]{font-size:var(--footer-meta-size)}}
+/* Canonical primary button (irregularity 6): every primary CTA carries .btn-primary; alias classes keep only layout hooks. Dusk colours come from --cta-* tokens, no per-file overrides. */
+html body .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--cta-min-height);padding:var(--cta-pad);background:var(--cta-bg);color:var(--cta-ink);border:var(--border-width) solid color-mix(in srgb,var(--brand-paper) 35%,var(--brand-clear));box-shadow:var(--cta-shadow);font-size:var(--cta-size);font-weight:var(--weight-extrabold);letter-spacing:var(--cta-tracking);line-height:1.2;text-align:center;text-decoration:none;transition:background-color var(--motion-base) var(--ease-out),transform var(--motion-fast) var(--ease-elastic)}
+/* Primary button alone on its line expands full width; beside a text bar or another button it stays inline. */
+html body .btn-primary:only-child,
+html body form:not(:has(>input,>select,>textarea))>.btn-primary:only-of-type,
+html body .profile-submit-bar>.profile-save-btn{display:flex;width:100%}
+/* Solo button takes the entire line, everywhere (v990): any lone
+   button in main stretches full width, not only primaries. Icon,
+   nav/dock/rail, date-cell and board-cell buttons are not solo
+   actions and keep their size. */
+html body main button:only-child:not(.admin-secondary-btn):not(.toggle-button):not(.push-notifications-toggle):not([class*="icon"]):not([class*="nav"]):not([class*="dock"]):not([class*="rail"]):not([class*="date"]):not([class*="cell"]):not([class*="tile"]),
+html body main form:not(:has(>input,>select,>textarea))>button:only-of-type:not([class*="icon"]){display:flex;width:100%;justify-content:center}
+/* Button rows spread across the entire length, using empty space (v988).
+   Every equivalent multi-button row: buttons share the full width equally.
+   Solo primaries already full width above; buttons beside a text bar stay
+   inline matched-height (not in these rows). */
+html body :is(.game-controls,.stop-actions,.arcade-actions,.game-overlay-actions,.games-tabs,.admin-modal-actions,.avatar-actions,.call-invite-actions,.crop-modal-actions,.customisation-actions,.listen-my-room-actions,.listen-room-actions,.listen-queue-actions,.profile-header-actions,.club-controls){width:100%}
+html body :is(.game-controls,.stop-actions,.arcade-actions,.game-overlay-actions,.games-tabs,.admin-modal-actions,.avatar-actions,.call-invite-actions,.crop-modal-actions,.customisation-actions,.listen-my-room-actions,.listen-room-actions,.listen-queue-actions,.profile-header-actions,.club-controls)>:is(button,a):not(.stop-action-main){flex:1 1 0;min-width:0}
+@media(hover:hover){html body .btn-primary:hover:not(:disabled){background:var(--cta-bg-hover);color:var(--cta-ink)}}
+html body .btn-primary:focus-visible{outline:var(--focus-ring-width) solid var(--accent);outline-offset:var(--focus-ring-offset)}
+html body .btn-primary:disabled{opacity:var(--disabled-opacity);cursor:not-allowed}
+
+/* 20 design tips v807: regular body weight, tabular numbers,
+   tight sub-headings with more space above than below. */
+body{font-weight:var(--weight-normal);font-variant-numeric:tabular-nums}
+main h2,main h3{line-height:var(--leading-1-1)}
+main section>*+h2,main section>*+h3{margin-top:var(--heading-above)}
+main section>h2,main section>h3{margin-bottom:var(--heading-below)}
+.lf-empty,.placement-empty{display:grid;justify-items:start;gap:var(--space-3)}
+
+/* v822: card/nav/button/list/modal motion.
+   Compositor-only (transform/opacity/filter) so it can run at the
+   display's full refresh (120Hz where supported); all values central
+   --fx-* tokens, Motion gentle/off + reduced-motion respected. */
+/* Cards: lift + slight scale on hover, spring press. Reveal transition kept. */
+main .card,main .panel,main .tile,main .dashboard-card,main .service-card,main .club-card,main .lf-item-card,main .menu-day-card,main .notice-card{transition:opacity var(--motion-page) var(--ease-out),filter var(--motion-page) var(--ease-out),transform var(--motion-base) var(--ease-out)}
+@media(hover:hover){main .card:hover,main .panel:hover,main .tile:hover,main .dashboard-card:hover,main .service-card:hover,main .club-card:hover,main .lf-item-card:hover,main .split-card:hover,main .menu-day-card:hover,main .notice-card:hover{transform:translate3d(0,var(--fx-card-lift),0) scale(var(--fx-card-scale));will-change:transform}}
+main .card:active,main .tile:active,main .dashboard-card:active,main .service-card:active,main .club-card:active{transform:scale(var(--card-tap-scale))}
+/* Nav: icon pop on press, lift on hover, link spring. */
+.dayboard-quick-nav a svg,.nav-links a svg{transition:transform var(--motion-base) var(--ease-elastic),color var(--motion-fast) var(--ease-out)}
+@media(hover:hover){.dayboard-quick-nav a:hover svg,.nav-links a:hover svg{transform:translateY(var(--fx-nav-lift)) scale(var(--fx-nav-pop))}}
+.dayboard-quick-nav a:active svg,.nav-links a:active svg{transform:scale(var(--fx-btn-press))}
+.nav-links a{transition:transform var(--motion-fast) var(--ease-elastic),color var(--motion-fast) var(--ease-out)}
+.nav-links a:active{transform:scale(var(--fx-btn-press))}
+/* Buttons: spring press everywhere, gentle lift on hover. */
+button,[role="button"],summary{transition:transform var(--motion-fast) var(--ease-elastic),background-color var(--motion-base) var(--ease-out),color var(--motion-base) var(--ease-out),opacity var(--motion-base) var(--ease-out)}
+@media(hover:hover){button:hover,[role="button"]:hover{transform:translateY(var(--fx-btn-lift))}}
+button:active,[role="button"]:active,summary:active{transform:scale(var(--fx-btn-press))}
+/* Lists: staggered rise-in, index set by animations.js (--fx-i capped). */
+.fx-list-in{animation:fx-list-in var(--motion-page) var(--ease-out) both;animation-delay:calc(var(--fx-i,0) * var(--fx-list-step))}
+@keyframes fx-list-in{from{opacity:0;transform:translate3d(0,var(--fx-list-shift),0)}}
+/* Modals: scale + rise + unblur in, backdrop fades. */
+html body dialog[open],html body .admin-modal:not([hidden]) .admin-modal-card,html body .crop-modal:not([hidden]) .crop-modal-card,html body .cmdk-modal:not([hidden]) .cmdk-dialog,html body .call-overlay:not(.is-minimised)>*{animation:fx-modal-in var(--motion-page) var(--ease-elastic) both}
+@keyframes fx-modal-in{from{opacity:0;transform:translate3d(0,var(--fx-modal-shift),0) scale(var(--fx-modal-scale));filter:blur(var(--fx-modal-blur))}}
+html body .admin-modal:not([hidden]),html body .crop-modal:not([hidden]),html body .cmdk-modal:not([hidden]){animation:fx-backdrop-in var(--motion-base) var(--ease-out) both}
+@keyframes fx-backdrop-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.fx-list-in,html body dialog[open],html body .admin-modal:not([hidden]) .admin-modal-card,html body .crop-modal:not([hidden]) .crop-modal-card,html body .cmdk-modal:not([hidden]) .cmdk-dialog{animation:none;transition:none}main .card:hover,main .panel:hover,main .tile:hover,button:hover,button:active{transform:none}}
+
+/* v824: more animations everywhere — links, inputs, toggles, images,
+   tables, accordions, progress, badges, chips, empty states, live dots.
+   Compositor-only, central --fx2-* tokens, Motion gentle/off +
+   reduced-motion respected. No cursor glow/tilt/shine/logo bounce. */
+/* Links: underline grows from left (content + footer only, not nav/cards). */
+main p a,main li a,main td a,footer a{background-image:linear-gradient(var(--accent),var(--accent));background-repeat:no-repeat;background-position:0 100%;background-size:0 var(--fx2-link-line);transition:background-size var(--motion-base) var(--ease-out),color var(--motion-fast) var(--ease-out)}
+@media(hover:hover){main p a:hover,main li a:hover,main td a:hover,footer a:hover{background-size:100% var(--fx2-link-line)}}
+main p a:focus-visible,main li a:focus-visible,footer a:focus-visible{background-size:100% var(--fx2-link-line)}
+/* Inputs/selects/textarea: lift + ring ease in on focus. */
+main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),main select,main textarea{transition:transform var(--motion-fast) var(--ease-out),box-shadow var(--motion-base) var(--ease-out),border-color var(--motion-base) var(--ease-out),background-color var(--motion-base) var(--ease-out)}
+main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,main select:focus,main textarea:focus{transform:translateY(var(--fx2-input-lift));box-shadow:0 0 0 var(--fx2-input-ring) color-mix(in srgb,var(--accent) 28%,transparent)}
+main label{transition:color var(--motion-fast) var(--ease-out)}
+main label:focus-within{color:var(--accent)}
+/* Checkbox/radio/switch: pop when checked. */
+main input[type="checkbox"],main input[type="radio"]{transition:transform var(--motion-base) var(--ease-elastic),background-color var(--motion-fast) var(--ease-out),border-color var(--motion-fast) var(--ease-out)}
+main input[type="checkbox"]:checked,main input[type="radio"]:checked{transform:scale(var(--fx2-check-pop))}
+main input[type="range"]{transition:opacity var(--motion-fast) var(--ease-out)}
+/* Images inside cards zoom gently; avatars pop on hover. */
+main .card img,main .club-card img,main .lf-item-card img,main .tile img{transition:transform var(--motion-page) var(--ease-out)}
+@media(hover:hover){main .card:hover img,main .club-card:hover img,main .lf-item-card:hover img,main .tile:hover img{transform:scale(var(--fx2-img-scale))}}
+main img[class*="avatar"],.nav-avatar img,img.profile-avatar{transition:transform var(--motion-base) var(--ease-elastic)}
+@media(hover:hover){main img[class*="avatar"]:hover,img.profile-avatar:hover{transform:scale(var(--fx2-avatar-pop))}}
+/* Table rows slide a touch + tint on hover. */
+main tbody tr{transition:transform var(--motion-fast) var(--ease-out),background-color var(--motion-fast) var(--ease-out)}
+@media(hover:hover){main tbody tr:hover{transform:translateX(var(--fx2-row-shift))}}
+/* Accordions: chevron rotates, content fades/slides in on open. */
+main details>summary{transition:color var(--motion-fast) var(--ease-out)}
+main details>summary::marker{transition:transform var(--motion-base) var(--ease-elastic)}
+main details[open]>summary::marker{transform:rotate(var(--fx2-chevron-rot))}
+main details[open]>*:not(summary){animation:fx2-accordion-in var(--motion-base) var(--ease-out) both}
+@keyframes fx2-accordion-in{from{opacity:0;transform:translate3d(0,var(--fx-list-shift),0)}}
+/* Progress/meter fills glide instead of jumping. */
+main progress,main meter,main [role="progressbar"]>*{transition:width var(--motion-page) var(--ease-out),transform var(--motion-page) var(--ease-out)}
+/* Badges/chips: pop in, lift on hover. */
+main .badge,main [class*="-badge"]{animation:fx2-badge-in var(--motion-base) var(--ease-elastic) both}
+@keyframes fx2-badge-in{from{opacity:0;transform:scale(calc(2 - var(--fx2-badge-pop)))}}
+main .chip,main [class*="-chip"]{transition:transform var(--motion-fast) var(--ease-elastic),background-color var(--motion-fast) var(--ease-out),color var(--motion-fast) var(--ease-out)}
+@media(hover:hover){main .chip:hover,main [class*="-chip"]:hover{transform:translateY(var(--fx2-chip-lift))}}
+main .chip:active,main [class*="-chip"]:active{transform:scale(var(--fx-btn-press))}
+/* Empty-state art floats gently; live/online dots pulse. */
+main [class*="empty"] svg,main [class*="empty"] img{animation:fx2-float var(--fx2-float-ms) var(--ease-in-out) infinite alternate}
+@keyframes fx2-float{to{transform:translateY(var(--fx2-float-shift))}}
+main [class*="online-dot"],main [class*="live-dot"],main .presence-dot{animation:fx2-dot var(--fx2-dot-ms) var(--ease-in-out) infinite}
+@keyframes fx2-dot{50%{transform:scale(var(--fx2-dot-scale));opacity:.75}}
+@media(prefers-reduced-motion:reduce){main p a,main li a,footer a,main input,main select,main textarea,main .card img,main tbody tr,main .chip{transition:none}main details[open]>*:not(summary),main .badge,main [class*="-badge"],main [class*="empty"] svg,main [class*="online-dot"],main [class*="live-dot"]{animation:none}main tbody tr:hover,main input[type="checkbox"]:checked{transform:none}}
+
+/* v828: corners clipped on all pages. The corner arc (radius on
+   Extra round) was cutting into content on every compact
+   surface whose padding was smaller than the arc. One central
+   clearance token, derived from --radius, now floors the inset of
+   cards/panels/rows/headers/table edges/nav/controls sitewide.
+   Full-bleed containers keep their shape; only their header/content
+   inset moves inside the arc. */
+html body main .card,html body main .panel,html body main .tile,
+html body main .service-card,html body main .dashboard-card,
+html body main .club-card,html body main .placement-record,
+html body main .placement-stat,html body main .split-card,
+html body main .lf-form-card,html body main .about-card,
+html body main .profile-form-card,html body main .profile-id-card,
+html body main .settings-group,html body main .admin-pulse-card,
+html body main .notice-card,html body main .desk-card,
+html body main .signin-card,html body main .conversation-item,html body main .quick-access-link,
+html body main .date-break-card,html body main .dates-summary article,
+html body main .calendar-highlights>div,html body main .signin-highlight,
+html body main .cgpa-course,html body main .listen-live-room,
+html body main .admin-stat-card,html body main .academic-view-switch,
+html body main .cgpa-semester-direct,html body main .campus-dropdown{
+  padding:max(var(--corner-clearance),var(--space-4))}
+@media(max-width:700px){
+  html body main .card,html body main .panel,html body main .tile,
+  html body main .service-card,html body main .dashboard-card,
+  html body main .club-card,html body main .placement-record,
+  html body main .placement-stat,html body main .split-card,
+  html body main .lf-form-card,html body main .about-card,
+  html body main .profile-form-card,html body main .profile-id-card,
+  html body main .settings-group,html body main .admin-pulse-card,
+  html body main .notice-card,html body main .desk-card,
+  html body main .signin-card,  html body main .conversation-item,html body main .quick-access-link,
+  html body main .date-break-card,html body main .dates-summary article,
+  html body main .calendar-highlights>div,html body main .signin-highlight,
+  html body main .cgpa-course,html body main .listen-live-room,
+  html body main .admin-stat-card,html body main .academic-view-switch,
+  html body main .cgpa-semester-direct,html body main .campus-dropdown{
+    padding:max(var(--corner-clearance),var(--mobile-card-pad))}}
+/* Full-bleed card headers: text inset inside the arc, shape kept. */
+html body .course-panel-heading,html body .menu-day-header,
+html body .route-group-header,html body .curriculum-compare-side>header{
+  padding-inline:max(var(--corner-clearance),var(--space-4));
+  padding-top:max(var(--corner-clearance),var(--space-3))}
+/* Table corner cells: first/last column text clear of the arc. */
+html body main table th:first-child,html body main table td:first-child{padding-left:max(var(--corner-clearance),var(--space-3))}
+html body main table th:last-child,html body main table td:last-child{padding-right:max(var(--corner-clearance),var(--space-3))}
+/* Nav/dock/rail chrome: logo and end controls clear of the arc. */
+html body .nav{padding-inline:max(var(--corner-clearance),var(--space-3))}
+/* Rail/dock pill: centred icons, no corner-clearance (it collapsed the rail and pushed icons right). */
+html body .dayboard-quick-nav{padding-inline:var(--space-2);justify-items:center}
+/* Controls: label text clear of the pill arc (icon/date/cell/toggle
+   shapes excluded, they are round by design). */
+html body main button:not(.date-day):not([class*="-cell"]):not([class*="toggle"]):not([class*="switch"]):not([class*="icon"]):not([class*="avatar"]):not([class*="dot"]),
+html body main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html body main select,html body main textarea{
+  padding-inline:max(var(--corner-clearance),var(--space-3))}
+/* Heading word-mask: clearance on every side so descenders and
+   first/last letters are never clipped by the reveal mask. */
+.anim-word{padding:.16em .09em;margin:-.16em -.09em}
+/* Card glow/border must not be clipped by section ancestors. */
+html body main>section,html body main article{overflow:visible}
+html body main .lf-item-card,html body main .course-panel,
+html body main .menu-day-card,html body main .route-group,
+html body main .game-card{overflow:hidden}
+
+
+/* v836 reel remainder (5,7,9,11,14,15). */
+/* 5: button text never breaks into two lines; card-like buttons that
+   hold stacked content keep wrapping. */
+html body button,html body [role="button"],html body input[type="submit"],html body input[type="button"]{white-space:var(--button-label-wrap);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html body button.admin-pulse-card,html body button.game-stage,html body button.stop-display,html body button.reaction-pad,html body button.avatar-dropzone,html body button.customisation-choice,html body button.wallpaper-theme-choice,html body button.curriculum-compare-toggle{white-space:normal}
+/* 11: Tab focus outline is never killed (page rules removed it). */
+/* 7: slashed zeros + tabular figures wherever numbers are read. */
+code,kbd,time,td,input[type="number"],.room-code,[class*="code"],[class*="token"],[class*="stat"],[class*="count"],[class*="score"],[class*="rank"],[class*="otp"],[class*="pin-"]{font-variant-numeric:var(--numeric-variant)}
+/* 14: errors say what is wrong in words, not red alone. */
+.field-error{display:block;margin-top:var(--space-1);color:var(--error-ink);font-size:var(--text-sm);font-weight:var(--weight-bold);line-height:var(--leading-1-35)}
+.field-error::before{content:"! ";font-weight:var(--weight-extrabold)}
+[role="alert"],[data-tone="error"]{color:var(--error-ink)}
+
+/* v850: animations removed everywhere except Games and the loading
+   screen. Motion is forced off pre-paint; this makes every other
+   surface instant too (buttons, search, cards, menus, toasts). */
+html{scroll-behavior:auto!important}
+html body *:not(.games-page):not(.games-page *),
+html body *:not(.games-page):not(.games-page *)::before,
+html body *:not(.games-page):not(.games-page *):not(.nav-link)::after{
+  animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;
+  transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:no-preference){
+  html body .nav-links a::after{transition-duration:var(--nav-underline-duration)!important;transition-delay:0s!important}
+  html[data-motion="off"] body main,html[data-motion="off"] body footer{transition-duration:var(--loading-duration)!important;transition-delay:0s!important}}
+@media(prefers-reduced-motion:reduce){
+  html:not(.dayboard-ready) main,html:not(.dayboard-ready) footer{opacity:1!important;filter:none!important;transform:none!important}}
+html body button:not(.games-page *):hover,html body button:not(.games-page *):active,
+html body a:not(.games-page *):hover,html body a:not(.games-page *):active,
+html body input:not(.games-page *):focus,html body select:not(.games-page *):focus,
+html body textarea:not(.games-page *):focus,
+html body main [class*="-card"]:not(.games-page *):hover,
+html body main [class*="-chip"]:not(.games-page *):hover{transform:none!important}
+@media(prefers-reduced-motion:no-preference){
+html body .games-page{--duration-88:88ms;--duration-150:150ms;--duration-160:160ms;--duration-176:176ms;--duration-220:220ms;--duration-240:240ms;--duration-250:250ms;--duration-264:264ms;--duration-350:350ms;--duration-352:352ms;--duration-440:440ms;--duration-528:528ms;--duration-550:550ms;--duration-616:616ms;--duration-704:704ms;--duration-792:792ms;--duration-800:800ms;--duration-850:850ms;--duration-880:880ms;--duration-1100:1100ms;--duration-1450:1450ms;--game-overlay-duration:280ms;--motion-fast:140ms;--motion-base:220ms;--motion-page:320ms;--transition-fast:.15s;--transition-base:.22s;--transition-slow:.32s}
+.field-error:empty{display:none}
+
+/* v851: compact everywhere. Corner clearance only needs to clear
+   the arc sideways; forcing it on every side made every
+   card/row fat. Block padding is tight, inline keeps arc clearance. */
+html body main .card,html body main .panel,html body main .tile,
+html body main .service-card,html body main .dashboard-card,
+html body main .club-card,html body main .placement-record,
+html body main .split-card,html body main .lf-form-card,
+html body main .about-card,html body main .profile-form-card,
+html body main .profile-id-card,html body main .settings-group,
+html body main .notice-card,html body main .desk-card,
+html body main .signin-card,html body main .date-break-card,
+html body main .cgpa-course,html body main .listen-live-room,
+html body main .academic-view-switch,html body main .cgpa-semester-direct,
+html body main .campus-dropdown{
+  padding:var(--compact-pad-y) var(--compact-pad-x)}
+html body main .conversation-item,
+html body main .quick-access-link,html body main .admin-pulse-card,
+html body main .placement-stat,html body main .admin-stat-card,
+html body main .dates-summary article,html body main .calendar-highlights>div,
+html body main .signin-highlight{
+  padding:var(--compact-row-pad-y) var(--compact-row-pad-x)}
+@media(max-width:700px){
+  html body main .card,html body main .panel,html body main .tile,
+  html body main .service-card,html body main .dashboard-card,
+  html body main .club-card,html body main .placement-record,
+  html body main .split-card,html body main .lf-form-card,
+  html body main .about-card,html body main .profile-form-card,
+  html body main .profile-id-card,html body main .settings-group,
+  html body main .notice-card,html body main .desk-card,
+  html body main .signin-card,html body main .date-break-card,
+  html body main .cgpa-course,html body main .listen-live-room,
+  html body main .academic-view-switch,html body main .cgpa-semester-direct,
+  html body main .campus-dropdown{
+    padding:var(--compact-pad-y) var(--compact-pad-x)}}
+html body .course-panel-heading,html body .menu-day-header,
+html body .route-group-header,html body .curriculum-compare-side>header{
+  padding:var(--compact-row-pad-y) var(--compact-pad-x)}
+html body main table th,html body main table td{padding-block:var(--compact-row-pad-y)}
+html body main button:not(.date-day):not([class*="-cell"]):not([class*="toggle"]):not([class*="switch"]):not([class*="icon"]):not([class*="avatar"]):not([class*="dot"]):not(.conversation-item),
+html body main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html body main select,html body main textarea{
+  padding-inline:min(max(var(--corner-clearance),var(--space-3)),var(--space-5))}
+
+/* v852: border clipping back after v851 compacting. Block padding
+   stays tight (no fat cards); only the inline inset clears the
+   corner arc again. At Extra round the arc needs more
+   inline room at a compact row's top edge than rows had, so avatars/
+   chips/headings crossed the border. --corner-clearance is now
+   .72 of --radius and compact rows actually consume it.
+   Glow/border room inside clipping scroll containers: rows keep
+   a central gap so neighbouring borders/glow are not cut. */
+  gap:var(--list-gap)}
+  padding-inline:max(var(--corner-clearance),var(--space-3))}
+
+/* v954: corner problem fixed properly, central only.
+   1) Glass blur/background clipped to the rounded corner on every
+      glass surface (Safari renders backdrop-filter square unless
+      the surface clips). overflow:clip, not hidden, so sticky
+      children and scroll containers keep working.
+   2) Inner surfaces use concentric --radius-inner instead of the
+      full outer radius, so their arc never crosses the panel arc.
+   3) Flush first/last children and images inherit the panel
+      corners; tables clip to their wrapper.
+   4) Compact cards clear the arc vertically too, not just inline. */
+html body .nav,html body .dayboard-quick-nav,html body .dayboard-dock,
+html body .dayboard-rail,html body .campus-dropdown,html body .campus-menu-bubble,
+html body main .service-card,html body main .signin-card,html body main .split-card,
+html body main .lf-form-card,html body main .lf-item-card,html body main .lf-report-cta,
+html body main .club-card,html body main .dashboard-card,html body main .desk-card,
+html body main .profile-form-card,html body main .profile-id-card,
+html body main .admin-form-card,html body main .laundry-admin-controls-card,
+html body main .laundry-admin-live-card,html body main .menu-day-card,
+html body main .route-group,html body main .notice-card,html body main .panel,
+html body main .course-panel,html body main .about-card,
+html body main .settings-group,html body main .date-break-card,
+html body main .date-month,html body main .token-card,html body main .game-card,
+html body main .campus-dashboard,html body main .academic-calendar{
+  overflow:clip;background-clip:padding-box}
+html body main .service-card>:first-child,html body main .panel>:first-child,
+html body main .menu-day-card>:first-child,html body main .route-group>:first-child,
+html body main .lf-item-card>:first-child,html body main .club-card>:first-child,
+html body main .course-panel>:first-child,html body main .date-month>:first-child{
+  border-start-start-radius:inherit;border-start-end-radius:inherit}
+html body main .service-card>:last-child,html body main .panel>:last-child,
+html body main .menu-day-card>:last-child,html body main .route-group>:last-child,
+html body main .lf-item-card>:last-child,html body main .club-card>:last-child,
+html body main .course-panel>:last-child,html body main .date-month>:last-child{
+  border-end-start-radius:inherit;border-end-end-radius:inherit}
+html body main .lf-item-card img,html body main .club-card img,
+html body main .dashboard-card img{
+  border-radius:var(--radius-inner)}
+html body main table{border-radius:var(--radius-inner);overflow:clip}
+html body main .panel input,html body main .panel button,
+html body main .signin-card input,html body main .signin-card button,
+html body main .split-card button,html body main .lf-form-card input,
+html body main .lf-form-card select,html body main .lf-form-card textarea,
+html body main .profile-form-card input,html body main .profile-form-card select,
+html body main .profile-form-card textarea,html body main .settings-group input,
+html body main .settings-group select,html body main .course-panel button{
+  border-radius:var(--radius-inner)}
+@media (max-width:767px){
+  html body main .split-card,html body main .lf-form-card,
+  html body main .about-card,html body main .profile-form-card,
+  html body main .profile-id-card,html body main .settings-group,
+  html body main .notice-card,html body main .desk-card,
+  html body main .signin-card,html body main .date-break-card{
+    padding-block:max(var(--compact-pad-y),var(--corner-clearance-y))}}
+
+/* v956: bubble corner text clearance, radius unchanged.
+   Clearance raised .45->.72 of --radius (y .34->.46); surfaces
+   that bypassed the token now consume it so text never sits
+   on the corner arc. */
+html body .service-grid{
+  padding-inline:max(var(--corner-clearance),var(--space-5))}
+html body main .lf-item-content,html body main .game-card,
+html body main .menu-meal,html body main .route-group-entry,
+html body main .course-note{
+  padding-inline:max(var(--corner-clearance),var(--space-4))}
+@media (max-width:767px){
+  html body .service-grid{
+    padding-inline:max(var(--corner-clearance),var(--mobile-card-pad));
+    padding-block:max(var(--space-1),var(--corner-clearance-y))}
+  html body main .dashboard-card,html body main .service-card{
+    padding-block:max(var(--compact-pad-y),var(--corner-clearance-y))}}
+
+/* v958: rail icons optically centred in fixed cells (width:auto override
+   shrank cells to icon width and drifted them off the rail centre line). */
+@media(min-width:901px){
+  html body .dayboard-quick-nav{justify-items:center}
+  html body .dayboard-quick-nav a{width:var(--size-44);min-width:var(--size-44);height:var(--size-44);margin-inline:auto}
+  html body .dayboard-quick-nav a svg{display:block;margin:auto}
+}
+
+/* v961: nav underline tight under text; credits column aligned
+   right header+value with normal inset (corner-clearance made
+   it float); table radius/clip removed inside panel (panel
+   already clips) — it cut a black line into the right border. */
+html body main .course-panel table{border-radius:0;overflow:visible}
+html body main .course-table th:last-child,
+html body main .course-table td:last-child{
+  text-align:right;padding-right:var(--space-4)}
+@media(min-width:701px){
+  html body main .course-table-wrap{overflow:clip}}
+
+
+/* Very thin border on everything, central hairline token (v970) */
+.panel,.card,button,input,select,textarea,.nav,.dayboard-quick-nav,.dashboard-card,.service-card,.club-card,.lf-item-card,.game-card,.route-group,.course-panel,.notice-card,.admin-modal-card,.cmdk-dialog,.profile-form-card,.profile-id-card{border:var(--border-width) solid var(--hairline)}
+/* No light-blue focus border (v991) */
+html body :focus-visible{outline:none!important}
+/* Back to home small pill, right aligned (v997) */
+html body .profile-header-actions{width:auto;margin-left:auto;justify-content:flex-end}
+html body .profile-back-link{display:inline-flex;width:fit-content;justify-content:center;text-align:center}
+.bus-leave-by{margin-top:var(--space-3)}
+.bus-leave-by-options{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3)}
+.bus-leave-by-option{min-height:var(--size-44);padding:var(--space-2) var(--space-4);border:var(--hairline) solid var(--line);border-radius:var(--radius-pill);background:var(--glass-fill);color:var(--muted);font:var(--weight-bold) var(--text-12) var(--font-sans);cursor:pointer}
+.bus-leave-by-option[aria-pressed="true"]{color:var(--ink);border-color:var(--accent)}
+.laundry-notify{display:grid;gap:var(--space-2);justify-items:center;text-align:center}
+.laundry-notify p{margin:0}
+
+/* Uniform control type: every button/input same size sitewide */
+html body button:not(.date-day):not([class*="-cell"]):not(.game-stage):not(.reaction-pad):not(.memory-card),html body .btn-primary{font-size:var(--cta-size)}
+html body input:not([type=checkbox]):not([type=radio]):not([type=file]),html body select,html body textarea{font-size:var(--text-input)}
+
+/* v1027 sensible buttons: row actions compact, toggle pill fits label+state */
+html body .admin-user-actions{width:auto;flex:0 0 auto;margin-left:auto}
+html body .admin-user-actions>button{flex:0 0 auto;width:auto;min-height:var(--size-36);padding:var(--space-2) var(--space-4)}
+html body .users-admin-row .admin-user-headline strong{white-space:nowrap}
+html body .users-admin-row .admin-user-copy{min-width:0}
+body.admin-page .toggle-button{width:max-content;max-width:100%;padding-left:var(--space-4);padding-right:var(--space-4);white-space:nowrap}
+
+/* Nav placeholder (logo + theme pill) must never flash before JS builds
+   the full nav: reserve its space, reveal with the fade-blur ready state. */
+html:not(.nav-built) .nav,html:not(.nav-built) .dayboard-quick-nav{visibility:hidden}
+/* Complete-your-profile popup: background blurred exactly like the
+   Admin modal (.admin-modal scrim + glass-blur-sm, overlay card). */
+.batch-branch-prompt{position:fixed;inset:0;z-index:var(--z-modal);display:grid;place-items:center;background:var(--scrim);backdrop-filter:var(--glass-blur-sm);-webkit-backdrop-filter:var(--glass-blur-sm);overscroll-behavior:contain;padding:calc(var(--space-4) + env(safe-area-inset-top,0px)) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom,0px))}
+.batch-branch-card{background:var(--glass-overlay-fill);color:var(--on-glass);border:var(--border-width) solid var(--glass-border);border-radius:var(--radius-xl);box-shadow:var(--glass-liquid-highlight),var(--glass-shadow);backdrop-filter:var(--glass-blur-overlay);-webkit-backdrop-filter:var(--glass-blur-overlay);padding:var(--space-6);width:min(420px,100%);max-height:calc(100dvh - var(--space-8));overflow-y:auto;display:grid;gap:var(--space-3)}
+.batch-branch-card h2{margin:0}.batch-branch-card p{margin:0;color:var(--muted)}
+.batch-branch-card label{display:grid;gap:var(--space-1);font-weight:var(--weight-bold)}
+.batch-branch-error{color:var(--danger-ink,var(--muted))}
+html.batch-branch-open,html.batch-branch-open body{overflow:hidden;overscroll-behavior:none}
+/* Scroll lock for every popup: background never scrolls while any
+   modal/palette/crop/call/complete-profile overlay is open. */
+html:has(.admin-modal:not([hidden]),.cmdk-modal:not([hidden]),.crop-modal:not([hidden]),.batch-branch-prompt,.call-overlay:not([hidden]):not(.is-minimised),dialog[open]),
+html:has(.admin-modal:not([hidden]),.cmdk-modal:not([hidden]),.crop-modal:not([hidden]),.batch-branch-prompt,.call-overlay:not([hidden]):not(.is-minimised),dialog[open]) body{overflow:hidden;overscroll-behavior:none}
+
+/* v1048: depth effect on everything, central hierarchy only.
+   Surfaces keep their existing Cobalt fills/layout; depth is the
+   layered highlight + contact/ambient shadow from tokens.css.
+   Inner rows/controls < cards/panels < nav/dock/rail < popups.
+   3D depth Off zeroes every token, so Off is flat in both modes. */
+html[data-theme] body .nav,html[data-theme] body .dayboard-quick-nav,html[data-theme] body .dayboard-dock,
+html[data-theme] body .dayboard-rail,html[data-theme] body .campus-dropdown,
+html[data-theme] body .campus-menu-bubble,html[data-theme] body .dropdown-menu,
+html[data-theme] body .menu-popover,html[data-theme] body .popover,html[data-theme] body .nav-shortcut-pop{
+  box-shadow:var(--depth-shadow-raised)}
+html[data-theme] body .admin-modal-card,html[data-theme] body .cmdk-dialog,
+html[data-theme] body .crop-modal-card,html[data-theme] body .batch-branch-card,
+html[data-theme] body .game-overlay-card,html[data-theme] body .call-card,
+html[data-theme] body .call-invite-panel,html[data-theme] body .toast,
+html[data-theme] body .dayboard-message-toast,html[data-theme] body dialog[open]{
+  box-shadow:var(--depth-shadow-overlay)}
+html[data-theme] body main .card,html[data-theme] body main .panel,html[data-theme] body main .service-card,
+html[data-theme] body main .dashboard-card,html[data-theme] body main .desk-card,
+html[data-theme] body main .club-card,html[data-theme] body main .lf-item-card,
+html[data-theme] body main .lf-form-card,html[data-theme] body main .lf-report-cta,
+html[data-theme] body main .game-card,html[data-theme] body main .hub-card,
+html[data-theme] body main .menu-day-card,html[data-theme] body main .next-meal-card,
+html[data-theme] body main .notice-card,html[data-theme] body main .token-card,
+html[data-theme] body main .date-break-card,html[data-theme] body main .date-month,
+html[data-theme] body main .academic-calendar,html[data-theme] body main .campus-dashboard,
+html[data-theme] body main .course-panel,html[data-theme] body main .academic-view-panel,
+html[data-theme] body main .analytics-panel,html[data-theme] body main .curriculum-compare-panel,
+html[data-theme] body main .grade-tracker-panel,html[data-theme] body main .game-panel,
+html[data-theme] body main .settings-group,html[data-theme] body main .customisation-group,
+html[data-theme] body main .admin-section-group,html[data-theme] body main .route-group,
+html[data-theme] body main .signin-card,html[data-theme] body main .profile-form-card,
+html[data-theme] body main .profile-id-card,html[data-theme] body main .profile-coding-card,
+html[data-theme] body main .admin-form-card,html[data-theme] body main .admin-stat-card,
+html[data-theme] body main .admin-pulse-card,html[data-theme] body main .admin-promote-card,
+html[data-theme] body main .laundry-admin-controls-card,
+html[data-theme] body main .laundry-admin-live-card,html[data-theme] body main .laundry-watcher-card,
+html[data-theme] body main .settings-toggle-card,html[data-theme] body main .listen-card,
+html[data-theme] body main .listen-player,html[data-theme] body main .listen-queue,
+html[data-theme] body main .listen-room-chat,html[data-theme] body main .listen-lobby,
+html[data-theme] body main .placement-stat,html[data-theme] body main .traffic-stat,
+html[data-theme] body main .games-stats-section,html[data-theme] body main .coding-board,
+html[data-theme] body main .stop-board,html[data-theme] body main .table-wrap,
+html[data-theme] body main .admin-table-wrap,html[data-theme] body main .coding-table-wrap,
+html[data-theme] body main .course-table-wrap,html[data-theme] body main .grade-tracker-table-wrap{
+  box-shadow:var(--depth-shadow)}
+html[data-theme] body main .menu-meal,html[data-theme] body main .route-group-entry,
+html[data-theme] body main .stop-row,html[data-theme] body main .users-admin-row,
+html[data-theme] body main .access-log-row,html[data-theme] body main .lost-found-admin-row,
+html[data-theme] body main .push-subscriber-row,html[data-theme] body main .section-visibility-row,
+html[data-theme] body main .section-order-item,html[data-theme] body main .health-check-item,
+html[data-theme] body main .cmdk-item,html[data-theme] body main .listen-member,
+html[data-theme] body main .listen-result,html[data-theme] body main .listen-multi-device,
+html[data-theme] body main .coding-compare-row,html[data-theme] body main .sgpa-row,
+html[data-theme] body main .traffic-row,html[data-theme] body main .games-stats-row,
+html[data-theme] body main .curriculum-compare-side,html[data-theme] body main .selected-date-item,
+html[data-theme] body main .call-group-tile,html[data-theme] body main .tile,
+html[data-theme] body main .merge-tile,html[data-theme] body main .memory-card,
+html[data-theme] body main .date-day:not(.is-empty){
+  box-shadow:var(--depth-shadow-inner)}
+/* Calendar meaning rings stay, depth layers under them. */
+html[data-theme] body main .date-day.has-event:not(.is-holiday):not(.is-break){
+  box-shadow:var(--depth-shadow-inner),var(--shadow-inset-ring-1-5-date-other)}
+html[data-theme] body main .date-day.is-other{
+  box-shadow:var(--depth-shadow-inner),var(--shadow-inset-ring-1-date-other)}
+html[data-theme] body main .date-day.is-academic{
+  box-shadow:var(--depth-shadow-inner),var(--shadow-inset-ring-1-date-academic)}
+html[data-theme] body main .date-day.is-registration{
+  box-shadow:var(--depth-shadow-inner),var(--shadow-inset-ring-1-date-registration)}
+html[data-theme] body main .date-day.is-exam{
+  box-shadow:var(--depth-shadow-inner),var(--shadow-inset-ring-1-date-exam)}
+html[data-theme] body button:not(.date-day):not([class*="-cell"]):not(.brand-mark):not(.footer-logo),
+html[data-theme] body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not(.toggle-input),
+html[data-theme] body select,html[data-theme] body textarea,
+html[data-theme] body .chip,html[data-theme] body [class*="-chip"]:not([class*="chips"]),
+html[data-theme] body .badge,html[data-theme] body .username-status-badge,
+html[data-theme] body .laundry-watcher-badge,html[data-theme] body .lf-item-badge,
+html[data-theme] body [class*="-pill"],
+html[data-theme] body .toggle-button,html[data-theme] body .theme-toggle,
+html[data-theme] body .campus-trigger,html[data-theme] body .footer-linkedin,
+html[data-theme] body .admin-access{
+  box-shadow:var(--depth-shadow-control)}
+/* Toggle/switch tracks and knobs carry the control depth too. */
+html[data-theme] body input[type="checkbox"]:not(.toggle-input):not([hidden]),
+html[data-theme] body .toggle,html[data-theme] body .switch{box-shadow:var(--depth-shadow-control)}
+html[data-theme] body input[type="checkbox"]:not(.toggle-input):not([hidden])::before{
+  box-shadow:var(--depth-shadow-inner)}
+/* Gentle desktop lift: shadow deepens, controls rise 1px.
+   Cards keep the settled no-transform rule; Games tilt unchanged. */
+@media(hover:hover) and (pointer:fine){
+  html[data-theme] body main .card:hover,html[data-theme] body main .panel:hover,
+  html[data-theme] body main .service-card:hover,html[data-theme] body main .dashboard-card:hover,
+  html[data-theme] body main .club-card:hover,html[data-theme] body main .lf-item-card:hover,
+  html[data-theme] body main .game-card:hover,html[data-theme] body main .menu-day-card:hover,
+  html[data-theme] body main .course-panel:hover,html[data-theme] body main .route-group:hover,
+  html[data-theme] body main .settings-group:hover,html[data-theme] body main .listen-card:hover{
+    box-shadow:var(--depth-shadow-hover)}
+  html[data-theme] body button:not(.date-day):not([class*="-cell"]):not(:disabled):hover,
+  html[data-theme] body .chip:hover,html[data-theme] body .toggle-button:hover,
+  html[data-theme] body .theme-toggle:hover,html[data-theme] body .campus-trigger:hover{
+    box-shadow:var(--depth-shadow-hover);transform:translateY(-1px)}
+}
+/* Pressed settles down; focus keeps depth plus the existing ring. */
+html[data-theme] body button:not(.date-day):not([class*="-cell"]):not(:disabled):active,
+html[data-theme] body .chip:active,html[data-theme] body .toggle-button:active{
+  box-shadow:var(--depth-shadow-pressed);transform:translateY(0)}
+html[data-theme] body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+html[data-theme] body select:focus,html[data-theme] body textarea:focus{
+  box-shadow:var(--depth-shadow-control),0 0 0 var(--fx2-input-ring) color-mix(in srgb,var(--accent) 28%,transparent)}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme] body button:hover,html[data-theme] body button:active,
+  html[data-theme] body .chip:hover,html[data-theme] body .chip:active{transform:none}
+}

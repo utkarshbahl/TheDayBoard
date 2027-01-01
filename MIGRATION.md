@@ -165,3 +165,5 @@ T3 Env, Next Image/Font (Manrope), Vercel.
   LNMIIT only in bus data.
 - Gates unchanged: signed-in visual proof, Google return-to-preview,
   Jam two-client/persistent player, PWA/push device, then cutover.
+
+2027-01-01: legacy plain site (301 files) + 322 comment-only placeholder migrations moved to `delete/` preserving paths; original paths stubbed because the push tool cannot delete. Physical removal of stubs needs local `git rm`.

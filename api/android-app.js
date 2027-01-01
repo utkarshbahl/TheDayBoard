@@ -1,2 +1,1 @@
-// Removed.
-export default function handler(request, response) { return response.status(404).json({ error: "Not found" }); }
+Removed. Original moved to delete/api/android-app.js

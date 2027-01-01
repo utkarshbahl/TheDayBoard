@@ -1,3 +1,1 @@
-import { musicSearchHandler } from "./_music-search.js";
-
-export default musicSearchHandler();
+Removed. Original moved to delete/api/youtube-search.js

@@ -45,3 +45,5 @@ pnpm lint
 Database schema history lives in `database/migrations/`, including the
 baseline snapshot. Drizzle is a partial schema mirror only — never
 generate or migrate from it against production.
+
+> 2027-01-01: old plain HTML/JS site and comment-only placeholder migrations moved to `delete/` (original paths are stubs). Live app is Next.js in `src/`.

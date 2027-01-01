@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head><script>/* pre-paint theme (mirrors THEME in scripts/config.js): saved choice, else cached Admin default, else central default dusk — never light-then-flip */try{var s=localStorage.getItem("lnmiit-theme"),c=null;try{c=JSON.parse(localStorage.getItem("dayboard-site-settings-v1")||"null")}catch(e){}var t=(localStorage.getItem("dayboard-theme-enabled")==="false"||(c&&c.theme_enabled==="false"))?"light":(s==="dusk"||s==="light"?s:(c&&(c.default_theme==="dusk"||c.default_theme==="light")?c.default_theme:"dusk"));document.documentElement.dataset.theme=t;document.documentElement.style.backgroundColor=t==="dusk"?"#131316":"#FBF8FC";document.documentElement.style.colorScheme=t==="dusk"?"dark":"light"}catch(e){document.documentElement.dataset.theme="dusk";document.documentElement.style.backgroundColor="#131316";document.documentElement.style.colorScheme="dark"}</script><style>html{background:#131316;color-scheme:dark}html[data-theme="light"]{background:#FBF8FC;color-scheme:light}</style>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261231-fix1050"><link rel="icon" href="assets/thedayboard-logo-square.svg?v=20261231-fix1050" type="image/svg+xml"><link rel="icon" href="https://www.thedayboard.me/api/app-icon?size=192&amp;v=20261231-fix1050" type="image/png" sizes="192x192"><link rel="apple-touch-icon" sizes="180x180" href="https://www.thedayboard.me/api/app-icon?size=180&amp;v=20261231-fix1050">
+  <title>Sign in | TheDayBoard</title>
+  <meta name="description" content="Sign in to TheDayBoard for laundry, mess menu, bus timings, academics, clubs, Jam and more.">
+  <link rel="canonical" href="https://www.thedayboard.me/signin"><meta property="og:locale" content="en_IN"><meta property="og:type" content="website"><meta property="og:site_name" content="TheDayBoard"><meta property="og:title" content="Sign in | TheDayBoard"><meta property="og:description" content="Sign in to TheDayBoard for laundry, mess menu, bus timings, academics, clubs, Jam and more."><meta property="og:url" content="https://www.thedayboard.me/signin"><meta property="og:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1050"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="TheDayBoard logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Sign in | TheDayBoard"><meta name="twitter:description" content="Sign in to TheDayBoard for laundry, mess menu, bus timings, academics, clubs, Jam and more."><meta name="twitter:image" content="https://www.thedayboard.me/api/app-icon?size=512&amp;v=20261231-fix1050"><meta name="twitter:image:alt" content="TheDayBoard logo">
+  <link rel="preconnect" href="https://accounts.google.com"><link rel="preconnect" href="https://esm.sh"><script src="scripts/site-shell.js?v=20261231-fix1050" data-shell="head" data-minimal></script>
+  
+  
+  
+  
+  
+  
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Sign in | TheDayBoard", "description": "Sign in to TheDayBoard for laundry, mess menu, bus timings, academics, clubs, Jam and more.", "url": "https://www.thedayboard.me/signin", "isPartOf": {"@type": "WebSite", "name": "TheDayBoard", "url": "https://www.thedayboard.me/"}, "inLanguage": "en-IN"}</script></head>
+<body>
+  <script src="scripts/site-shell.js?v=20261231-fix1050" data-shell="loader"></script><main>
+    <script src="scripts/site-shell.js?v=20261231-fix1050" data-shell="nav"></script>
+
+    <section class="signin-page wrap">
+      <div class="signin-pitch">
+        <h2>Your whole campus day, sorted before you ask.</h2>
+        <p>Know when your laundry turn comes, what is in the mess right now, and which bus to catch — without asking around or digging through group chats.</p>
+        <ul>
+          <li><strong>Laundry, mess &amp; bus</strong><span>Live answers for the three things you check every day, with alerts when your turn is ready.</span></li>
+          <li><strong>Jam with friends</strong><span>One room, one queue, everyone listening together in sync.</span></li>
+          <li><strong>Academics, dates &amp; clubs</strong><span>Curriculum, SGPA, holidays, placements and lost &amp; found — all in one place.</span></li>
+        </ul>
+        <p class="signin-pitch-note">Free, takes ten seconds, and your @username is yours from day one.</p>
+      </div>
+      <div class="signin-card">
+        <div class="signin-badge-row">
+          <span class="signin-badge">DAYBOARD ACCOUNT</span>
+        </div>
+        <h1>Sign in</h1>
+        <p class="signin-help">Use your Google account to create your DayBoard identity, and access your campus features.</p>
+
+        <div id="signinHighlights" class="signin-highlights">
+          <div class="signin-highlight">
+            <strong>Profile</strong>
+            <span>Custom photo &amp; unique <code>@username</code></span>
+          </div>
+          <div class="signin-highlight">
+            <strong>Sections</strong>
+            <span>Every campus section in one place</span>
+          </div>
+          <div class="signin-highlight">
+            <strong>Alerts</strong>
+            <span>Laundry turn &amp; campus alerts</span>
+          </div>
+        </div>
+        <button id="googleSignIn" class="signin-google" type="button">
+          <svg class="google-g-icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/>
+            <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+            <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+            <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div id="signinProfilePreview" class="signin-profile-preview" hidden>
+          <span id="signinProfileAvatar" class="signin-profile-avatar" aria-hidden="true"></span>
+          <div class="signin-profile-meta">
+            <strong id="signinProfileName">Your Name</strong>
+            <span id="signinProfileHandle">@username</span>
+          </div>
+        </div>
+        <p id="signinSession" class="signin-session" hidden></p>
+        <div id="signinActionsStack" class="signin-actions-stack" hidden>
+          <a id="editProfileLink" class="signin-primary-link btn-primary" href="/profile">Personalize profile</a>
+          <a id="continueSiteLink" class="signin-secondary-link" href="/">Continue to TheDayBoard</a>
+          <button id="signOut" class="signin-signout" type="button" hidden>Sign out</button>
+        </div>
+        <p id="signinMessage" class="signin-message" role="status" aria-live="polite"></p>
+        <p id="signinPrivacyNote" class="signin-privacy-note">Only your basic email and profile are used.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer-update" data-site-footer></footer>
+
+  <script>document.documentElement.classList.add("dayboard-ready");</script>
+  <script type="module" src="scripts/nav.js?v=20261231-fix1050"></script>
+  <script type="module" src="scripts/signin.js?v=20261231-fix1050"></script>
+</body>
+</html>
