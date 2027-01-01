@@ -27,7 +27,7 @@ const buttonVariants = cva(
         compact: "min-h-[var(--control-height)] px-[var(--button-pad-x-sm)] py-[var(--button-pad-y)]",
         default: "min-h-[var(--control-height)] px-[var(--button-pad-x)] py-[var(--button-pad-y)]",
         wide: "min-h-[calc(var(--control-height)+var(--space-sm))] px-[var(--space-7xl)] py-[var(--space-lg)] text-[length:var(--type-body)]",
-        icon: "size-11",
+        icon: "size-[var(--icon-button-size)]",
       },
     },
     defaultVariants: { variant: "primary", size: "default" },

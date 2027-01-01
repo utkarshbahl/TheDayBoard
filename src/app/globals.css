@@ -157,7 +157,7 @@
   --scale-press: 0.98;
   --scale-pop: 1.04;
   --topbar-height: 58px; /* slim nav per Utkarsh target screenshot */
-  --pill-height: 42px;
+  --pill-height: 52px;
   /* Nav links spread across the bar like live: legacy gap
      clamp(18px,2vw,30px) scaled, container flex-1 space-between
      so no clustered-left / big Games-to-profile gap. */
@@ -201,8 +201,8 @@
   --pill-pad-x: calc(0.9375rem * var(--spacing-scale, 1));
   --pill-pad-x-sm: calc(0.8125rem * var(--spacing-scale, 1));
   --badge-pad-x: calc(0.5625rem * var(--spacing-scale, 1));
-  --filter-pill-height: 2.375rem;
-  --filter-pill-height-sm: 2.125rem;
+  --filter-pill-height: 3.25rem;
+  --filter-pill-height-sm: 2.875rem;
   --card-title-size: clamp(17px, 2vw, 21px);
   --safe-top: env(safe-area-inset-top, 0px);
   --rail-width: 62px;
@@ -215,8 +215,9 @@
   --dock-width: 320px;
   --dock-height: 68px;
   --dock-offset: 10px;
-  --control-height: 52px;
-  --button-pad-y: calc(10px * var(--spacing-scale, 1));
+  --control-height: 60px;
+  --icon-button-size: 52px;
+  --button-pad-y: calc(14px * var(--spacing-scale, 1));
   --button-pad-x: calc(24px * var(--spacing-scale, 1));
   --button-pad-x-sm: calc(16px * var(--spacing-scale, 1));
   --row-pad-y: calc(16px * var(--spacing-scale, 1));
