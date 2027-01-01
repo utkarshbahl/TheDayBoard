@@ -6,7 +6,7 @@ import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/select";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { BRANCHES, completeProfileSchema, getBatchYears } from "@/lib/supabase/profile";
 
@@ -111,22 +111,13 @@ export function CompleteProfile({
               control={control}
               name="batch_year"
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger
-                    id="complete-profile-batch"
-                    className="w-full"
-                    aria-invalid={Boolean(errors.batch_year)}
-                  >
-                    <SelectValue placeholder="Select batch" />
-                  </SelectTrigger>
-                  <SelectContent>
+                <NativeSelect value={field.value} onValueChange={field.onChange} placeholder="Select batch" id="complete-profile-batch" className="w-full" aria-invalid={Boolean(errors.batch_year)}>
                     {getBatchYears().map((year) => (
-                      <SelectItem key={year} value={String(year)}>
+                      <option key={year} value={String(year)}>
                         {year} batch
-                      </SelectItem>
+                      </option>
                     ))}
-                  </SelectContent>
-                </Select>
+                  </NativeSelect>
               )}
             />
             {errors.batch_year ? (
@@ -141,22 +132,13 @@ export function CompleteProfile({
               control={control}
               name="branch"
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger
-                    id="complete-profile-branch"
-                    className="w-full"
-                    aria-invalid={Boolean(errors.branch)}
-                  >
-                    <SelectValue placeholder="Select branch" />
-                  </SelectTrigger>
-                  <SelectContent>
+                <NativeSelect value={field.value} onValueChange={field.onChange} placeholder="Select branch" id="complete-profile-branch" className="w-full" aria-invalid={Boolean(errors.branch)}>
                     {BRANCHES.map((branch) => (
-                      <SelectItem key={branch} value={branch}>
+                      <option key={branch} value={branch}>
                         {branch}
-                      </SelectItem>
+                      </option>
                     ))}
-                  </SelectContent>
-                </Select>
+                  </NativeSelect>
               )}
             />
             {errors.branch ? (

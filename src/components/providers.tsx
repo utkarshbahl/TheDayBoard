@@ -2,7 +2,6 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Analytics } from "@vercel/analytics/next";
-import { MotionConfig } from "motion/react";
 import * as React from "react";
 
 import { PwaUpdates } from "@/components/shell/pwa-updates";
@@ -40,7 +39,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
     <QueryClientProvider client={queryClient}>
       <TooltipProvider delayDuration={200} skipDelayDuration={300}>
         <PwaUpdates />
@@ -50,6 +48,5 @@ export function Providers({ children }: { children: React.ReactNode }) {
         {children}
       </TooltipProvider>
     </QueryClientProvider>
-    </MotionConfig>
   );
 }

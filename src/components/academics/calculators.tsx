@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/select";
 import {
   ACADEMICS_STORAGE_KEYS,
   type CgpaSaved,
@@ -55,19 +55,14 @@ function GradeSelect({
   onChange: (grade: string) => void;
 }) {
   return (
-    <Select value={value || NONE} onValueChange={(next) => onChange(next === NONE ? "" : next)}>
-      <SelectTrigger aria-label={label} className="w-27 shrink-0 min701:w-33">
-        <SelectValue placeholder="Grade" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value={NONE}>Grade</SelectItem>
+    <NativeSelect value={value || NONE} onValueChange={(next) => onChange(next === NONE ? "" : next)} className="w-27 shrink-0 min701:w-33" aria-label={label}>
+        <option value={NONE}>Grade</option>
         {GRADES.map((grade) => (
-          <SelectItem key={grade} value={grade}>
+          <option key={grade} value={grade}>
             {grade} · {GRADE_POINTS[grade]}
-          </SelectItem>
+          </option>
         ))}
-      </SelectContent>
-    </Select>
+      </NativeSelect>
   );
 }
 
@@ -287,18 +282,13 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
         </div>
         <div className="grid gap-1.5 text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
           Branch
-          <Select value={branch} onValueChange={setBranch}>
-            <SelectTrigger aria-label="Branch" className="w-64 max-w-full normal-case">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
+          <NativeSelect value={branch} onValueChange={setBranch} className="w-64 max-w-full normal-case" aria-label="Branch">
               {CURRICULUM_ORDER.map((key) => (
-                <SelectItem key={key} value={key}>
+                <option key={key} value={key}>
                   {key} · {curriculum[key].name}
-                </SelectItem>
+                </option>
               ))}
-            </SelectContent>
-          </Select>
+            </NativeSelect>
         </div>
       </div>
       <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">

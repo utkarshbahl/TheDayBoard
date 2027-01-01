@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/select";
 import {
   filterPlacements,
   formatLpa,
@@ -209,35 +209,25 @@ export function PlacementsPage() {
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="placementStatus">Status</Label>
-            <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger id="placementStatus" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>All drives</SelectItem>
+            <NativeSelect value={status} onValueChange={setStatus} id="placementStatus" className="w-full">
+                <option value={ALL}>All drives</option>
                 {PLACEMENT_STATUSES.map((option) => (
-                  <SelectItem key={option} value={option}>
+                  <option key={option} value={option}>
                     {option}
-                  </SelectItem>
+                  </option>
                 ))}
-              </SelectContent>
-            </Select>
+              </NativeSelect>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="placementBranch">Branch</Label>
-            <Select value={branch} onValueChange={setBranch}>
-              <SelectTrigger id="placementBranch" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>All branches</SelectItem>
+            <NativeSelect value={branch} onValueChange={setBranch} id="placementBranch" className="w-full">
+                <option value={ALL}>All branches</option>
                 {PLACEMENT_BRANCHES.map((option) => (
-                  <SelectItem key={option} value={option}>
+                  <option key={option} value={option}>
                     {option}
-                  </SelectItem>
+                  </option>
                 ))}
-              </SelectContent>
-            </Select>
+              </NativeSelect>
           </div>
         </CardContent>
       </Card>
@@ -255,9 +245,9 @@ export function PlacementsPage() {
 
       {compared.length >= 2 ? (
         <Card className="glass">
-          <CardContent className="grid gap-4">
+          <CardContent className="grid gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-xl font-extrabold tracking-tight">Compare companies</h2>
+              <h2 className="text-lg font-extrabold tracking-tight">Compare companies</h2>
               <Button type="button" variant="secondary" size="compact" onClick={() => setCompareKeys([])}>
                 Clear compare
               </Button>
@@ -266,7 +256,7 @@ export function PlacementsPage() {
               role="img"
               aria-label={`CTC comparison: ${compared.map((item) => `${item.companyName} ${formatLpa(item.ctc)}`).join(", ")}`}
             >
-              <ResponsiveContainer width="100%" height={176}>
+              <ResponsiveContainer width="100%" height={128}>
                 <BarChart
                   data={compared.map((item) => ({ company: item.companyName, ctc: item.ctc ?? 0 }))}
                   margin={CHART.margin}
@@ -297,7 +287,7 @@ export function PlacementsPage() {
               </ResponsiveContainer>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-sm">
+              <table className="w-full border-collapse text-left text-[length:var(--type-caption)] [&_td]:py-1.5 [&_td]:pr-3 [&_th]:py-1.5 [&_th]:pr-3">
                 <thead>
                   <tr className="border-b border-border">
                     <th scope="col">Company</th>

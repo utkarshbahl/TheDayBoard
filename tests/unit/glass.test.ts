@@ -13,11 +13,11 @@ describe("frosted glass translucency", () => {
     // fill only: per-card backdrop blur + SVG filter saturated the
     // compositor (very slow, buttons would not press, dark bubble).
     expect(globals).not.toMatch(/^\s*backdrop-filter: var\(--glass-blur\);/m);
-    expect(frostGlass).toContain('variant === "card" || variant === "popup"');
-    // Nav/rail frost is owned by @creativoma/liquid-glass via the
-    // central FrostGlass wrapper, not hand-rolled CSS.
-    expect(frostGlass).toContain('from "@creativoma/liquid-glass"');
-    expect(frostGlass).toContain("displacementScale={0}");
+    // Plain CSS frost on nav/rail only; liquid-glass SVG filter
+    // removed for speed (2027-01-01).
+    expect(frostGlass).not.toContain("@creativoma/liquid-glass");
+    expect(frostGlass).toContain("backdrop-filter-[var(--glass-blur)]");
+    expect(frostGlass).toContain('card: "bg-[var(--nav-glass-fill)]"');
     expect(globals).not.toContain(".glass-nav");
     expect(globals).not.toContain(".glass-rail");
     // -webkit- only inside the @supports fallback, never paired inline.
@@ -82,5 +82,13 @@ describe("frosted glass translucency", () => {
     expect(heavy).toBeGreaterThan(-1);
     expect(frost).toBeGreaterThan(heavy);
     expect(globals).toContain("--glass-blur: blur(10px) saturate(1.2);");
+  });
+});
+
+describe("native dropdowns", () => {
+  it("default browser select everywhere, no custom listbox (2027-01-01)", () => {
+    const select = readFileSync(join(process.cwd(), "src/components/ui/select.tsx"), "utf8");
+    expect(select).toContain("<select");
+    expect(select).not.toContain("@radix-ui/react-select");
   });
 });

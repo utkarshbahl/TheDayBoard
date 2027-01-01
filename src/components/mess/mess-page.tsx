@@ -77,6 +77,7 @@ export function MessPage() {
   const mess = useMessMenu();
   const shareEnabled = useMessShareEnabled();
   const [weeklyOpen, setWeeklyOpen] = useState(false);
+  const [weeklyDay, setWeeklyDay] = useState<number | null>(null);
   const favourites = useMessFavourites((state) => state.favourites);
   const toggleFavourite = useMessFavourites((state) => state.toggle);
   useEffect(() => {
@@ -301,18 +302,35 @@ export function MessPage() {
       </div>
 
       {weeklyOpen ? (
-        <section id="weeklyMenu" aria-label="Full weekly menu" className="flex flex-col gap-6">
-          {MESS_DAYS.map((day, dayIndex) => (
-            <DayCard
-              key={day}
-              day={day}
-              meals={menu.meals.map((meal) => ({
-                name: meal.name,
-                shared: meal.shared,
-                items: meal.dailyItems[dayIndex],
-              }))}
-            />
-          ))}
+        <section id="weeklyMenu" aria-label="Full weekly menu" className="flex flex-col gap-4">
+          {/* Day selector: all seven days visible, no scroll. */}
+          <div className="grid grid-cols-7 gap-1.5" role="group" aria-label="Week day">
+            {MESS_DAYS.map((day, dayIndex) => {
+              const selected = (weeklyDay ?? todayDayIndex(ist.day)) === dayIndex;
+              return (
+                <Button
+                  key={day}
+                  type="button"
+                  variant={selected ? "primary" : "secondary"}
+                  size="compact"
+                  aria-pressed={selected}
+                  aria-label={day}
+                  className={selected ? "pill-active w-full px-1 text-xs" : "w-full px-1 text-xs"}
+                  onClick={() => setWeeklyDay(dayIndex)}
+                >
+                  {day.slice(0, 3)}
+                </Button>
+              );
+            })}
+          </div>
+          <DayCard
+            day={MESS_DAYS[weeklyDay ?? todayDayIndex(ist.day)]}
+            meals={menu.meals.map((meal) => ({
+              name: meal.name,
+              shared: meal.shared,
+              items: meal.dailyItems[weeklyDay ?? todayDayIndex(ist.day)],
+            }))}
+          />
         </section>
       ) : null}
     </section>

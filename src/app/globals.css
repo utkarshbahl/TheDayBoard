@@ -916,21 +916,25 @@ html[data-depth="off"] {
   }
   /* All buttons dark grey like everything; hover light blue
      (2027-01-01). Central: every glass-frost button/pill/tab. */
-  .glass-frost:hover {
-    color: var(--cobalt-cta-ink);
-  }
-  .glass-frost:hover::before {
-    background: var(--cobalt-cta);
+  @media (hover: hover) and (pointer: fine) {
+    .glass-frost:hover {
+      color: var(--cobalt-cta-ink);
+    }
+    .glass-frost:hover::before {
+      background: var(--cobalt-cta);
+    }
   }
   .pill-active {
     background: var(--pill-active-bg) !important;
     color: var(--pill-active-ink) !important;
     border-color: var(--cobalt-cta) !important;
   }
-  .pill-active:hover,
-  [data-state="active"].glass-frost:hover {
-    background: var(--cobalt-cta) !important;
-    color: var(--cobalt-cta-ink) !important;
+  @media (hover: hover) and (pointer: fine) {
+    .pill-active:hover,
+    [data-state="active"].glass-frost:hover {
+      background: var(--cobalt-cta) !important;
+      color: var(--cobalt-cta-ink) !important;
+    }
   }
   /* Active pill is a solid fill: no frost layer over/under it. */
   .pill-active::before {

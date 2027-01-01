@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/select";
 import { ROUTES } from "@/lib/config/routes";
 import { plainError } from "@/lib/data/plain-error";
 import {
@@ -587,22 +587,13 @@ export function ProfilePage() {
                         control={control}
                         name="batchYear"
                         render={({ field }) => (
-                          <Select value={field.value} onValueChange={field.onChange}>
-                            <SelectTrigger
-                              id="profile-batch"
-                              className="w-full px-[var(--space-xl)] text-base"
-                              aria-invalid={Boolean(errors.batchYear)}
-                            >
-                              <SelectValue placeholder="Select batch" />
-                            </SelectTrigger>
-                            <SelectContent>
+                          <NativeSelect value={field.value} onValueChange={field.onChange} placeholder="Select batch" id="profile-batch" className="w-full px-[var(--space-xl)] text-base" aria-invalid={Boolean(errors.batchYear)}>
                               {getBatchYears().map((year) => (
-                                <SelectItem key={year} value={String(year)}>
+                                <option key={year} value={String(year)}>
                                   {year} batch
-                                </SelectItem>
+                                </option>
                               ))}
-                            </SelectContent>
-                          </Select>
+                            </NativeSelect>
                         )}
                       />
                       {errors.batchYear ? (
@@ -617,22 +608,13 @@ export function ProfilePage() {
                         control={control}
                         name="branch"
                         render={({ field }) => (
-                          <Select value={field.value} onValueChange={field.onChange}>
-                            <SelectTrigger
-                              id="profile-branch"
-                              className="w-full px-[var(--space-xl)] text-base"
-                              aria-invalid={Boolean(errors.branch)}
-                            >
-                              <SelectValue placeholder="Select branch" />
-                            </SelectTrigger>
-                            <SelectContent>
+                          <NativeSelect value={field.value} onValueChange={field.onChange} placeholder="Select branch" id="profile-branch" className="w-full px-[var(--space-xl)] text-base" aria-invalid={Boolean(errors.branch)}>
                               {BRANCHES.map((branch) => (
-                                <SelectItem key={branch} value={branch}>
+                                <option key={branch} value={branch}>
                                   {branch}
-                                </SelectItem>
+                                </option>
                               ))}
-                            </SelectContent>
-                          </Select>
+                            </NativeSelect>
                         )}
                       />
                       {errors.branch ? (

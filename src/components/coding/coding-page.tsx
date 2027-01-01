@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { type DataColumn, dataColumnHelper, useDataTable } from "@/components/ui/data-table";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/select";
 import { VirtualList } from "@/components/ui/virtual-list";
 import {
   CODING,
@@ -505,18 +505,13 @@ export function CodingPage() {
                 <Label htmlFor="coding-compare-first" className="sr-only">
                   {compareLabels.firstLabel}
                 </Label>
-                <Select value={compareFirst || undefined} onValueChange={setCompareFirst}>
-                  <SelectTrigger id="coding-compare-first" aria-label={compareLabels.firstLabel}>
-                    <SelectValue placeholder={compareLabels.pickFirst} />
-                  </SelectTrigger>
-                  <SelectContent>
+                <NativeSelect value={compareFirst || undefined} onValueChange={setCompareFirst} placeholder={compareLabels.pickFirst} id="coding-compare-first" aria-label={compareLabels.firstLabel}>
                     {comparePeople.map((entry) => (
-                      <SelectItem key={entry.profile.userId} value={entry.profile.userId}>
+                      <option key={entry.profile.userId} value={entry.profile.userId}>
                         @{entry.profile.username}
-                      </SelectItem>
+                      </option>
                     ))}
-                  </SelectContent>
-                </Select>
+                  </NativeSelect>
               </div>
               <span className="pb-2 text-center text-sm font-extrabold text-cobalt-muted max-compact:py-0">
                 {compareLabels.versus}
@@ -525,18 +520,13 @@ export function CodingPage() {
                 <Label htmlFor="coding-compare-second" className="sr-only">
                   {compareLabels.secondLabel}
                 </Label>
-                <Select value={compareSecond || undefined} onValueChange={setCompareSecond}>
-                  <SelectTrigger id="coding-compare-second" aria-label={compareLabels.secondLabel}>
-                    <SelectValue placeholder={compareLabels.pickSecond} />
-                  </SelectTrigger>
-                  <SelectContent>
+                <NativeSelect value={compareSecond || undefined} onValueChange={setCompareSecond} placeholder={compareLabels.pickSecond} id="coding-compare-second" aria-label={compareLabels.secondLabel}>
                     {comparePeople.map((entry) => (
-                      <SelectItem key={entry.profile.userId} value={entry.profile.userId}>
+                      <option key={entry.profile.userId} value={entry.profile.userId}>
                         @{entry.profile.username}
-                      </SelectItem>
+                      </option>
                     ))}
-                  </SelectContent>
-                </Select>
+                  </NativeSelect>
               </div>
               {compareFirst || compareSecond ? (
                 <Button type="button" variant="ghost" size="wide" onClick={clearCompare}>

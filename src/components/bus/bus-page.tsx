@@ -206,7 +206,7 @@ export function BusPage() {
         </div>
       ) : null}
 
-      <div>
+      <div className="flex justify-center">
         <Button
           type="button"
           className="menu-toggle max700:justify-between"

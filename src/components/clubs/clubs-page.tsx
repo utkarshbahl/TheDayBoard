@@ -7,7 +7,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { RichTextView } from "@/components/ui/rich-text-view";
 import {
   CLUBS,
@@ -27,23 +26,8 @@ const FILTERS: { id: ClubFilter; label: string }[] = [
 
 export function ClubsPage() {
   const [filter, setFilter] = useState<ClubFilter>("all");
-  const [search, setSearch] = useState("");
   const [notes, setNotes] = useState<ClubNotes>({});
-  const groups = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return groupClubs(filter)
-      .map((group) => ({
-        ...group,
-        clubs: query
-          ? group.clubs.filter((club) =>
-              `${club.name} ${club.focus} ${club.description} ${clubCategoryLabel(club.category)}`
-                .toLowerCase()
-                .includes(query),
-            )
-          : group.clubs,
-      }))
-      .filter((group) => group.clubs.length > 0);
-  }, [filter, search]);
+  const groups = useMemo(() => groupClubs(filter), [filter]);
 
   // Admin club notes (site_settings club_notes); a failed load simply
   // leaves the directory as it is, with no notes shown.
@@ -71,13 +55,13 @@ export function ClubsPage() {
         </p>
       </header>
 
-      <div className="grid grid-cols-2 gap-3 min901:grid-cols-5">
+      <div className="grid grid-cols-2 items-stretch gap-3 min901:grid-cols-5">
         {[
           { value: String(CLUBS.length), label: "Communities" },
           { value: String(CLUB_CATEGORIES.length).padStart(2, "0"), label: "Ways to play" },
           { value: "∞", label: "Reasons to join" },
         ].map((stat) => (
-          <Card key={stat.label} className="glass">
+          <Card key={stat.label} className="glass h-full">
             <CardContent className="flex h-full flex-col justify-between gap-6">
               <span className="text-[length:var(--page-title-size)] leading-none font-extrabold tracking-tight">
                 {stat.value}
@@ -118,36 +102,25 @@ export function ClubsPage() {
         <p className="text-[length:var(--type-caption)] font-bold text-cobalt-muted">
           {groups.reduce((total, group) => total + group.clubs.length, 0)} clubs shown
         </p>
-        <Input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search clubs, interests or activities"
-          aria-label="Search clubs"
-          className="w-full max-w-sm"
-        />
       </div>
 
       {groups.length === 0 ? (
         <Card className="glass">
           <CardContent className="flex flex-col items-start gap-3">
-            <p className="font-medium text-cobalt-muted">No clubs match that search.</p>
+            <p className="font-medium text-cobalt-muted">No clubs in this category.</p>
             <Button
               type="button"
-              onClick={() => {
-                setSearch("");
-                setFilter("all");
-              }}
+              onClick={() => setFilter("all")}
             >
-              Clear search
+              Show all clubs
             </Button>
           </CardContent>
         </Card>
       ) : null}
 
-      <section className="flex flex-col gap-9" aria-label="Campus club directory">
+      <section className="flex flex-col gap-6" aria-label="Campus club directory">
         {groups.map((group) => (
-          <section key={group.id} aria-labelledby={`${group.id}Clubs`} className="flex flex-col gap-5">
+          <section key={group.id} aria-labelledby={`${group.id}Clubs`} className="flex flex-col gap-4">
             <div className="flex items-baseline justify-between gap-5 border-b border-border pb-3">
               <h2
                 id={`${group.id}Clubs`}
@@ -162,7 +135,7 @@ export function ClubsPage() {
             <div className="grid w-full grid-cols-1 gap-3.5 min701:grid-cols-2 min901:grid-cols-3">
               {group.clubs.map((club) => (
                 <Card key={club.name} className="glass hover:border-cobalt-cta">
-                  <CardContent className="flex h-full min-h-50 flex-col gap-2">
+                  <CardContent className="flex h-full min-h-44 flex-col gap-2">
                     <span className="font-mono text-[length:var(--type-micro)] font-extrabold tracking-widest text-cobalt-cta uppercase">
                       {clubCategoryLabel(club.category)}
                     </span>

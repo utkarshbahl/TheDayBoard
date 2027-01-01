@@ -282,10 +282,10 @@ export function DatesPage() {
                   {longWeekends.map((weekend) => (
                     <li
                       key={`${weekend.startsOn}-${weekend.title}`}
-                      className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
+                      className="flex items-baseline justify-between gap-x-3 gap-y-0.5"
                     >
                       <strong className="font-bold">{weekend.title}</strong>
-                      <span className="text-sm font-medium text-cobalt-muted">
+                      <span className="ml-auto shrink-0 text-right text-[length:var(--type-caption)] font-semibold whitespace-nowrap text-cobalt-muted tabular-nums">
                         {formatIstIsoDayMonthYear(weekend.startsOn)} –{" "}
                         {formatIstIsoDayMonthYear(weekend.endsOn)} · {weekend.days} days off
                       </span>

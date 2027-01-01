@@ -11,7 +11,7 @@ import { GradeTracker } from "@/components/academics/grade-tracker";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { type DataColumn, dataColumnHelper, useDataTable } from "@/components/ui/data-table";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ACADEMICS_STORAGE_KEYS,
@@ -82,18 +82,13 @@ function MobileSelect({
   return (
     <div className="grid gap-1.5 text-xs font-extrabold tracking-widest text-cobalt-muted uppercase min701:hidden">
       {label}
-      <Select value={value} onValueChange={onChange}>
-        <SelectTrigger aria-label={label} className="normal-case">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
+      <NativeSelect value={value} onValueChange={onChange} className="normal-case" aria-label={label}>
           {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
+            <option key={option.value} value={option.value}>
               {option.label}
-            </SelectItem>
+            </option>
           ))}
-        </SelectContent>
-      </Select>
+        </NativeSelect>
     </div>
   );
 }
@@ -128,7 +123,7 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
 
   const side = (branch: string, semester: number, data: typeof semA) => (
     <article className="min-w-0 overflow-hidden rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)]">
-      <header className="flex flex-wrap items-center justify-between gap-2 bg-cobalt-inner px-4 py-3">
+      <header className="flex flex-wrap items-center justify-between gap-2 bg-cobalt-inner px-3 py-3 medium:px-4">
         <h3 className="text-sm font-extrabold tracking-tight">
           {branch} · Semester {semester}
         </h3>
@@ -142,10 +137,10 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
           return (
             <li
               key={`${course.code}-${course.course}-${course.credits}`}
-              className={cn("flex items-center gap-3 px-3 py-2.5", isShared && "bg-cobalt-inner-hover")}
+              className={cn("flex items-center gap-2 px-2.5 py-2.5 medium:gap-3 medium:px-3", isShared && "bg-cobalt-inner-hover")}
             >
               <span className="min-w-0 flex-1">
-                <strong className="block text-sm font-bold break-words">{course.course}</strong>
+                <strong className="block text-xs font-bold break-words medium:text-sm">{course.course}</strong>
                 <small className="mt-0.5 block font-mono text-[length:var(--type-caption)] font-semibold text-cobalt-muted">
                   {course.code} · {course.credits} credits
                 </small>
@@ -175,41 +170,31 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
     <>
       <div className="grid gap-1.5 text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
         {label} branch
-        <Select
+        <NativeSelect
           value={branch}
           onValueChange={(next) => {
             setBranch(next);
             setSemester(clamp(next, semester));
           }}
-        >
-          <SelectTrigger aria-label={`${label} branch`} className="normal-case">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
+         className="normal-case" aria-label={`${label} branch`}>
             {CURRICULUM_ORDER.map((key) => (
-              <SelectItem key={key} value={key}>
+              <option key={key} value={key}>
                 {key}
-              </SelectItem>
+              </option>
             ))}
-          </SelectContent>
-        </Select>
+          </NativeSelect>
       </div>
       <div className="grid gap-1.5 text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
         Semester
-        <Select value={String(clamp(branch, semester))} onValueChange={(next) => setSemester(Number(next))}>
-          <SelectTrigger aria-label={`${label} semester`} className="normal-case">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
+        <NativeSelect value={String(clamp(branch, semester))} onValueChange={(next) => setSemester(Number(next))} className="normal-case" aria-label={`${label} semester`}>
             {curriculum[branch].semesters
               .map((_, index) => index + 1)
               .map((semesterNumber) => (
-                <SelectItem key={semesterNumber} value={String(semesterNumber)}>
+                <option key={semesterNumber} value={String(semesterNumber)}>
                   Semester {semesterNumber}
-                </SelectItem>
+                </option>
               ))}
-          </SelectContent>
-        </Select>
+          </NativeSelect>
       </div>
     </>
   );
@@ -248,7 +233,7 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
               Courses marked shared match by equivalent title. Generic elective placeholders are listed
               separately.
             </p>
-            <div className="grid gap-3 medium:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2 medium:gap-3">
               {side(branchA, clamp(branchA, semesterA), semA)}
               {side(branchB, clamp(branchB, semesterB), semB)}
             </div>

@@ -193,22 +193,24 @@ export function LaundryPage() {
         </CardContent>
       </Card>
 
-      <p className="mt-[var(--space-hero-gap)] mb-[var(--space-xl)] text-[length:var(--type-body-lg)] leading-[var(--leading-body-lg)] max600:mt-7 max600:text-[length:var(--type-small)]">
+      <p className="mt-[var(--space-hero-gap)] mb-[var(--space-xl)] flex items-center gap-[var(--space-sm)] text-[length:var(--type-body-lg)] leading-[var(--leading-body-lg)] max600:mt-7 max600:text-[length:var(--type-small)]">
         <span
           aria-hidden
-          className="mr-[var(--space-sm)] inline-grid size-[var(--dimension-icon)] place-items-center rounded-full bg-cobalt-cta align-[calc(var(--space-2xs)*-1)] text-xs font-extrabold text-cobalt-cta-ink"
+          className="grid size-[var(--dimension-icon)] shrink-0 place-items-center rounded-full bg-cobalt-cta text-xs leading-none font-extrabold text-cobalt-cta-ink"
         >
           ✓
         </span>
-        If your token is{" "}
-        <b>
+        <span>
+          If your token is{" "}
+          <b>
           {readyThrough !== null
             ? `${formatToken(readyThrough)} or lower`
             : laundry.isError
               ? "temporarily unavailable"
               : "Loading..."}
-        </b>
-        , please collect your laundry.
+          </b>
+          , please collect your laundry.
+        </span>
       </p>
 
       {readyThrough !== null && shareEnabled.data !== false ? (
