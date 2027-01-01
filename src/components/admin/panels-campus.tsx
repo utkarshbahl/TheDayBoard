@@ -25,6 +25,7 @@ import {
   saveLaundryToken,
   saveMessMenuSetting,
 } from "@/lib/data/admin";
+import { CAMPUS_STOP, CITY_STOPS } from "@/lib/data/bus";
 import { formatLocalDateTime } from "@/lib/data/date-format";
 import { DEFAULT_BUS_SCHEDULE, DEFAULT_MESS_MENU, MESS_DAYS } from "@/lib/data/defaults";
 import { cn } from "@/lib/utils";
@@ -438,7 +439,7 @@ export function BusPanel() {
     <Panel
       kicker="Bus management"
       title="Bus timings"
-      blurb="One departure per line: 06:00 LNMIIT > Raja Park. Weekday lines run Monday to Friday and weekend lines Saturday to Sunday unless you add days, e.g. 07:00 LNMIIT > Ajmeri Gate (Mon)."
+      blurb={`One departure per line: 06:00 ${CAMPUS_STOP} > ${CITY_STOPS[0]}. Weekday lines run Monday to Friday and weekend lines Saturday to Sunday unless you add days, e.g. 07:00 ${CAMPUS_STOP} > ${CITY_STOPS[1]} (Mon).`}
       actions={<RefreshButton onRefresh={() => void load()} />}
     >
       <div className="grid gap-5">
@@ -457,7 +458,7 @@ export function BusPanel() {
                   className={cn(textareaClassName, "font-mono")}
                   rows={18}
                   spellCheck={false}
-                  placeholder="06:00 LNMIIT > Raja Park"
+                  placeholder={`06:00 ${CAMPUS_STOP} > ${CITY_STOPS[0]}`}
                   value={weekdayText ?? ""}
                   onChange={(event) => setWeekdayText(event.target.value)}
                 />
@@ -467,7 +468,7 @@ export function BusPanel() {
                   className={cn(textareaClassName, "font-mono")}
                   rows={18}
                   spellCheck={false}
-                  placeholder="07:00 LNMIIT > Ajmeri Gate"
+                  placeholder={`07:00 ${CAMPUS_STOP} > ${CITY_STOPS[1]}`}
                   value={weekendText ?? ""}
                   onChange={(event) => setWeekendText(event.target.value)}
                 />

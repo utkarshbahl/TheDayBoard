@@ -16,6 +16,8 @@ import {
   buildBusShareText,
   busDaysLabel,
   CAMPUS_STOP,
+  CITY_STOPS_LABEL,
+  CITY_STOPS_SENTENCE,
   formatBusTime,
   formatDuration,
   groupRoutes,
@@ -135,7 +137,7 @@ export function BusPage() {
         </h1>
         {/* Bus data is the one place the campus name belongs. */}
         <p className="mt-2 text-[length:var(--type-small)] text-cobalt-muted">
-          Routes between {CAMPUS_STOP}, Raja Park and Ajmeri Gate.
+          Routes between {CAMPUS_STOP}, {CITY_STOPS_SENTENCE}.
         </p>
         <StateLine
           text={bus.isError ? "Showing the last saved timetable; live updates could not be loaded." : null}
@@ -147,8 +149,8 @@ export function BusPage() {
         aria-label="Next buses"
         className="grid w-full grid-cols-1 gap-[var(--card-gap)] min701:grid-cols-2"
       >
-        <NextBusCard title={`${CAMPUS_STOP} → Raja Park / Ajmeri Gate`} next={nextFromCampus} />
-        <NextBusCard title={`Raja Park / Ajmeri Gate → ${CAMPUS_STOP}`} next={nextToCampus} />
+        <NextBusCard title={`${CAMPUS_STOP} → ${CITY_STOPS_LABEL}`} next={nextFromCampus} />
+        <NextBusCard title={`${CITY_STOPS_LABEL} → ${CAMPUS_STOP}`} next={nextToCampus} />
       </section>
 
       {leave && leaveByEnabled.data !== false ? (

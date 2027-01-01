@@ -1,12 +1,13 @@
 // Campus weather bubble. Legacy: Open-Meteo (keyless — no API key to
 // gate on), always the campus coordinates from scripts/config.js
 // WEATHER, never the visitor's location. 5-minute cache.
+import { IST_TIME_ZONE } from "./date-format";
 import { type WeatherNow, weatherResponseSchema } from "./schemas";
 
 export const WEATHER = {
   latitude: 26.93641,
   longitude: 75.92381,
-  timezone: "Asia/Kolkata",
+  timezone: IST_TIME_ZONE,
   locationLabel: "Jamdoli Jaipur",
   apiUrl: "https://api.open-meteo.com/v1/forecast",
   cacheMs: 5 * 60 * 1000,

@@ -21,7 +21,9 @@ export interface NextBus extends BusEntry {
 
 export type BusDirection = "fromCampus" | "toCampus" | "any";
 
-const CITY_STOPS = ["Raja Park", "Ajmeri Gate"] as const;
+export const CITY_STOPS = ["Raja Park", "Ajmeri Gate"] as const;
+export const CITY_STOPS_LABEL = CITY_STOPS.join(" / ");
+export const CITY_STOPS_SENTENCE = CITY_STOPS.join(" and ");
 
 function matchesDirection(entry: BusEntry, direction: BusDirection): boolean {
   // Legacy next-bus cards only ever consider Raja Park / Ajmeri Gate.

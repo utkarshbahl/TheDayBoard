@@ -16,6 +16,7 @@ import { API_ROUTES } from "@/lib/config/routes";
 import { PAGE_TITLE_BY_PATH, SECTIONS, UI_CONSTANTS, VISIBILITY_SECTIONS } from "@/lib/config/site";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { BRANCHES } from "@/lib/supabase/profile";
+import { CAMPUS_STOP, CITY_STOPS } from "./bus";
 import { CLEARABLE_CACHE_KEYS, SITE_SETTING_KEYS, STORAGE_KEYS } from "./central-keys";
 import { type ClubNotes, parseClubNotes } from "./clubs";
 import {
@@ -1293,7 +1294,7 @@ export function parseBusScheduleText(text: string, defaultDays: number[]): BusEn
     .map((l) => l.trim())
     .filter(Boolean)) {
     const match = line.match(/^(\d{1,2}:\d{2})\s+(.+?)\s*>\s*(.+?)(?:\s*\(([^)]+)\))?$/);
-    if (!match) throw new Error(`Could not read line: "${line}". Use "06:00 LNMIIT > Raja Park".`);
+    if (!match) throw new Error(`Could not read line: "${line}". Use "06:00 ${CAMPUS_STOP} > ${CITY_STOPS[0]}".`);
     const [, time, from, to, dayList] = match;
     const normalizedTime = time.padStart(5, "0");
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(normalizedTime))

@@ -29,6 +29,13 @@ export const FIREBASE = {
 } as const;
 
 export const EXTERNAL_URLS = {
+  // Profile-page HTML mirrors tried in order by codeforces-stats when
+  // scraping solved counts. codeforces.com = official; codeforces.me
+  // and m1.codeforces.com = official mirrors. The two workers.dev
+  // entries are unofficial third-party proxies (unknown operator,
+  // could serve altered HTML) — recommend removing both and keeping
+  // the three official hosts; not removed yet, needs owner OK since
+  // they were added as fallbacks when official hosts blocked scraping.
   codeforcesProfileMirrors: [
     "https://codeforces.com/profile/",
     "https://codeforces.me/profile/",
