@@ -3,10 +3,24 @@
 import dynamic from "next/dynamic";
 
 // dnd-kit loads only when Customise opens, not with Home.
-const SortableList = dynamic(
-  () => import("@/components/ui/sortable-list").then((m) => m.SortableList),
-  { ssr: false },
-) as typeof import("@/components/ui/sortable-list").SortableList;
+const SortableList = dynamic(() => import("@/components/ui/sortable-list").then((m) => m.SortableList), {
+  ssr: false,
+}) as typeof import("@/components/ui/sortable-list").SortableList;
+
+// Vaul drawer loads only when Customise is first opened.
+const Drawer = dynamic(() => import("@/components/ui/drawer").then((m) => m.Drawer), { ssr: false });
+const DrawerContent = dynamic(() => import("@/components/ui/drawer").then((m) => m.DrawerContent), {
+  ssr: false,
+});
+const DrawerTitle = dynamic(() => import("@/components/ui/drawer").then((m) => m.DrawerTitle), {
+  ssr: false,
+});
+const DrawerDescription = dynamic(() => import("@/components/ui/drawer").then((m) => m.DrawerDescription), {
+  ssr: false,
+});
+const DrawerClose = dynamic(() => import("@/components/ui/drawer").then((m) => m.DrawerClose), {
+  ssr: false,
+});
 
 // Answer-biggest dashboard cards (legacy campus dashboard): laundry
 // token, next meal, next bus. Coloured 8px dot + xs label, answer
@@ -22,16 +36,6 @@ import Link from "next/link";
 import type * as React from "react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CardSkeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
@@ -214,8 +218,8 @@ export function planReorderMoves(
 }
 
 /**
- * Small Customise control + central Dialog (blurred scrim, scroll
- * locked by Radix; bottom sheet on phones). Rows are the
+ * Small Customise control + Vaul drawer (drag-to-dismiss bottom
+ * sheet, blurred scrim; Vaul chunk loads on first open only). Rows are the
  * admin-visible widgets in their effective order: drag handle
  * (dnd-kit via the central SortableList), keyboard move buttons,
  * wide/normal resize and show/hide switches all write the
@@ -236,6 +240,7 @@ function CustomiseHome({
   const sizes = usePrefs((state) => state.homeCardSizes);
   const setHomeCardSize = usePrefs((state) => state.setHomeCardSize);
   const resetHomeCardSizes = usePrefs((state) => state.resetHomeCardSizes);
+  const [open, setOpen] = useState(false);
   const labelOf = (id: HomeWidgetId) => HOME_WIDGETS.find((widget) => widget.id === id)?.label ?? id;
 
   const applyOrder = (target: HomeWidgetId[]) => {
@@ -278,108 +283,113 @@ function CustomiseHome({
   };
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="compact"
-          className="text-[length:var(--type-meta)] text-cobalt-muted"
-        >
-          <SlidersHorizontal aria-hidden />
-          Customise
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Customise Home</DialogTitle>
-          <DialogDescription>
-            Drag cards into order, make one wide, or choose which cards show on Home.
-          </DialogDescription>
-        </DialogHeader>
-        <SortableList
-          items={offered.map((id) => ({ id }))}
-          onReorder={(next) => applyOrder(next.map((item) => item.id))}
-          className="flex flex-col gap-2"
-        >
-          {(item, index, row) => {
-            const id = item.id;
-            const wide = sizes[id] === "wide";
-            return (
-              <li
-                ref={row.ref as React.Ref<HTMLLIElement>}
-                style={row.style}
-                className={cn(
-                  "flex items-center gap-2 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-2 shadow-depth-inner",
-                  row.isDragging && "border-cobalt-cta shadow-depth-raised",
-                )}
-              >
-                <button
-                  type="button"
-                  aria-label={`Drag to reorder ${labelOf(id)}`}
-                  {...row.handleProps}
-                  className="grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-full text-cobalt-muted transition-colors hover:text-cobalt-text active:cursor-grabbing"
-                >
-                  <GripVertical aria-hidden className="size-[var(--dimension-icon-md)]" />
-                </button>
-                <span className="min-w-0 flex-1 truncate font-extrabold">{labelOf(id)}</span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="compact"
-                  aria-label={
-                    wide ? `Make ${labelOf(id)} card normal width` : `Make ${labelOf(id)} card wide`
-                  }
-                  aria-pressed={wide}
-                  className={cn(
-                    "text-[length:var(--type-meta)]",
-                    wide ? "text-cobalt-cta" : "text-cobalt-muted",
-                  )}
-                  onClick={() => setHomeCardSize(id, wide ? "normal" : "wide")}
-                >
-                  Wide
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        size="compact"
+        className="text-[length:var(--type-meta)] text-cobalt-muted"
+        onClick={() => setOpen(true)}
+      >
+        <SlidersHorizontal aria-hidden />
+        Customise
+      </Button>
+      {open ? (
+        <Drawer open={open} onOpenChange={setOpen}>
+          <DrawerContent>
+            <div className="flex flex-col gap-1.5 text-left">
+              <DrawerTitle className="text-lg leading-tight font-extrabold tracking-tight">
+                Customise Home
+              </DrawerTitle>
+              <DrawerDescription className="text-sm text-muted-foreground">
+                Drag cards into order, make one wide, or choose which cards show on Home.
+              </DrawerDescription>
+            </div>
+            <SortableList
+              items={offered.map((id) => ({ id }))}
+              onReorder={(next) => applyOrder(next.map((item) => item.id))}
+              className="flex flex-col gap-2"
+            >
+              {(item, index, row) => {
+                const id = item.id;
+                const wide = sizes[id] === "wide";
+                return (
+                  <li
+                    ref={row.ref as React.Ref<HTMLLIElement>}
+                    style={row.style}
+                    className={cn(
+                      "flex items-center gap-2 rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-2 shadow-depth-inner",
+                      row.isDragging && "border-cobalt-cta shadow-depth-raised",
+                    )}
+                  >
+                    <button
+                      type="button"
+                      aria-label={`Drag to reorder ${labelOf(id)}`}
+                      {...row.handleProps}
+                      className="grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-full text-cobalt-muted transition-colors hover:text-cobalt-text active:cursor-grabbing"
+                    >
+                      <GripVertical aria-hidden className="size-[var(--dimension-icon-md)]" />
+                    </button>
+                    <span className="min-w-0 flex-1 truncate font-extrabold">{labelOf(id)}</span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="compact"
+                      aria-label={
+                        wide ? `Make ${labelOf(id)} card normal width` : `Make ${labelOf(id)} card wide`
+                      }
+                      aria-pressed={wide}
+                      className={cn(
+                        "text-[length:var(--type-meta)]",
+                        wide ? "text-cobalt-cta" : "text-cobalt-muted",
+                      )}
+                      onClick={() => setHomeCardSize(id, wide ? "normal" : "wide")}
+                    >
+                      Wide
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Move ${labelOf(id)} up`}
+                      disabled={index === 0}
+                      onClick={() => move(id, "up", effectiveOrder, offered)}
+                    >
+                      <ChevronUp aria-hidden />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Move ${labelOf(id)} down`}
+                      disabled={index === offered.length - 1}
+                      onClick={() => move(id, "down", effectiveOrder, offered)}
+                    >
+                      <ChevronDown aria-hidden />
+                    </Button>
+                    <Switch
+                      aria-label={`Show ${labelOf(id)} card`}
+                      checked={visibility[id]}
+                      onCheckedChange={(checked) => onToggleVisible(id, checked)}
+                    />
+                  </li>
+                );
+              }}
+            </SortableList>
+            <div className="flex flex-col-reverse gap-2 compact:flex-row compact:justify-end">
+              <Button type="button" variant="secondary" className="flex-1" onClick={onReset}>
+                Reset
+              </Button>
+              <DrawerClose asChild>
+                <Button type="button" className="flex-1">
+                  Done
                 </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Move ${labelOf(id)} up`}
-                  disabled={index === 0}
-                  onClick={() => move(id, "up", effectiveOrder, offered)}
-                >
-                  <ChevronUp aria-hidden />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Move ${labelOf(id)} down`}
-                  disabled={index === offered.length - 1}
-                  onClick={() => move(id, "down", effectiveOrder, offered)}
-                >
-                  <ChevronDown aria-hidden />
-                </Button>
-                <Switch
-                  aria-label={`Show ${labelOf(id)} card`}
-                  checked={visibility[id]}
-                  onCheckedChange={(checked) => onToggleVisible(id, checked)}
-                />
-              </li>
-            );
-          }}
-        </SortableList>
-        <DialogFooter>
-          <Button type="button" variant="secondary" className="flex-1" onClick={onReset}>
-            Reset
-          </Button>
-          <DialogClose asChild>
-            <Button type="button" className="flex-1">
-              Done
-            </Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+              </DrawerClose>
+            </div>
+          </DrawerContent>
+        </Drawer>
+      ) : null}
+    </>
   );
 }
 

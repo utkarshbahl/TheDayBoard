@@ -7,6 +7,7 @@ import confetti from "canvas-confetti";
 import { motion, useReducedMotion as useMotionReduced } from "motion/react";
 import { type ReactNode, type TouchEvent, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { CelebrationLottie } from "@/components/ui/lottie";
 import { GAME_META, GAMES_CONFIG, type GameEvent, type GameId } from "@/lib/data/games";
 import { cn } from "@/lib/utils";
 
@@ -262,7 +263,10 @@ export function GameOverlay({
         transition={{ duration: reduced ? 0 : 0.28 }}
         className="animate-games-pop motion-reduce:animate-none relative max-h-full w-full max-w-md overflow-y-auto rounded-[var(--radius)] border border-border bg-[image:var(--glass-fill)] p-6 text-center shadow-depth-overlay compact:p-8"
       >
-        <span aria-hidden="true" className="block text-6xl leading-none">
+        <span aria-hidden="true" className="relative block text-6xl leading-none">
+          {overlay.personalBest ? (
+            <CelebrationLottie className="pointer-events-none absolute top-1/2 left-1/2 size-40 -translate-x-1/2 -translate-y-1/2" />
+          ) : null}
           {overlay.icon}
         </span>
         <h3 className="mt-3 text-2xl font-extrabold tracking-tight break-words compact:text-3xl">

@@ -2,10 +2,10 @@
 
 import dynamic from "next/dynamic";
 
-const LazyBarChart = dynamic(
-  () => import("@/components/ui/lazy-bar-chart").then((m) => m.LazyBarChart),
-  { ssr: false, loading: () => <div aria-hidden className="h-[128px]" /> },
-);
+const LazyBarChart = dynamic(() => import("@/components/ui/lazy-bar-chart").then((m) => m.LazyBarChart), {
+  ssr: false,
+  loading: () => <div aria-hidden className="h-[128px]" />,
+});
 
 // Placements (legacy placements.html + scripts/placements.js):
 // Batch 2027 headline stats and company records from the live
@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AnimatedNumber, ListItem } from "@/components/ui/motion";
 import { NativeSelect } from "@/components/ui/select";
 import {
   filterPlacements,
@@ -37,22 +38,22 @@ import {
 const ALL = "all";
 
 function StatsGrid({ stats }: { stats: PlacementStats }) {
-  const cells: [string, string][] = [
-    ["Students placed", stats.studentsPlaced?.toLocaleString("en-IN") ?? "—"],
-    ["Placement rate", stats.placementPercentage === null ? "—" : `${stats.placementPercentage}%`],
-    ["Unique companies", stats.totalUniqueCompanies?.toLocaleString("en-IN") ?? "—"],
-    ["Avg. CTC secured", formatLpa(stats.averageCTCSecured)],
+  const cells: [string, number | null, ((n: number) => string) | undefined][] = [
+    ["Students placed", stats.studentsPlaced, undefined],
+    ["Placement rate", stats.placementPercentage, (n) => `${Math.round(n)}%`],
+    ["Unique companies", stats.totalUniqueCompanies, undefined],
+    ["Avg. CTC secured", stats.averageCTCSecured, (n) => formatLpa(n)],
   ];
   return (
     <section aria-label="Placement statistics" className="grid w-full grid-cols-2 gap-3 wide:grid-cols-4">
-      {cells.map(([label, value]) => (
+      {cells.map(([label, value, format]) => (
         <Card key={label} className="glass">
           <CardContent className="flex flex-col gap-1">
             <span className="text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted uppercase">
               {label}
             </span>
             <strong className="text-[length:var(--type-stat)] font-extrabold tracking-tight tabular-nums">
-              {value}
+              {value === null ? "—" : <AnimatedNumber value={value} format={format} />}
             </strong>
           </CardContent>
         </Card>
@@ -88,14 +89,30 @@ function RecordCard({
           <span className="text-sm font-medium text-cobalt-muted">{item.role}</span>
         </div>
         {fields.map(([label, value], fieldIndex) => (
-          <div key={label} className={fieldIndex === 0 ? "col-span-3 min-w-0 compact:col-span-1" : "min-w-0"}>
+          <div
+            key={label}
+            className={
+              fieldIndex === 0
+                ? "col-span-3 min-w-0 compact:col-span-1"
+                : fieldIndex === 2
+                  ? "min-w-0 text-center compact:text-left"
+                  : "min-w-0"
+            }
+          >
             <span className="block text-xs font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted uppercase">
               {label}
             </span>
-            <b className="text-sm font-bold break-words">{value}</b>
+            {fieldIndex === 0 ? (
+              <b className="flex w-full items-baseline justify-between gap-3 text-sm font-bold">
+                <span className="break-words">{value.split(" · ")[0]}</span>
+                <span className="text-right break-words">{value.split(" · ").slice(1).join(" · ")}</span>
+              </b>
+            ) : (
+              <b className="text-sm font-bold break-words">{value}</b>
+            )}
           </div>
         ))}
-        <span className="col-span-3 flex items-center justify-end gap-2 compact:col-span-2 wide:col-span-2 wide:self-center">
+        <span className="flex flex-col items-end justify-center gap-2 justify-self-end compact:col-span-2 compact:flex-row compact:items-center wide:col-span-2 wide:self-center">
           <Badge
             variant={item.status === "Completed" ? "default" : "secondary"}
             className="text-[length:var(--type-caption)] font-extrabold"
@@ -323,13 +340,14 @@ export function PlacementsPage() {
           </Card>
         ) : (
           visible.map((item, index) => (
-            <RecordCard
-              // biome-ignore lint/suspicious/noArrayIndexKey: tracker records carry no stable id
-              key={`${item.companyName}-${item.role}-${index}`}
-              item={item}
-              selected={compareKeys.includes(recordKey(item))}
-              onToggleCompare={() => toggleCompare(item)}
-            />
+            // biome-ignore lint/suspicious/noArrayIndexKey: tracker records carry no stable id
+            <ListItem key={`${item.companyName}-${item.role}-${index}`} index={index}>
+              <RecordCard
+                item={item}
+                selected={compareKeys.includes(recordKey(item))}
+                onToggleCompare={() => toggleCompare(item)}
+              />
+            </ListItem>
           ))
         )}
       </section>

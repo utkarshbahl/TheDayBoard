@@ -1,0 +1,22 @@
+# BrowserStack Automate (GitHub Student: 1 year free) — real-device
+# Playwright runs. Claim the offer, then set BROWSERSTACK_USERNAME /
+# BROWSERSTACK_ACCESS_KEY in CI secrets; nothing runs (or costs)
+# without them. Local/default Playwright config is unchanged.
+userName: ${BROWSERSTACK_USERNAME}
+accessKey: ${BROWSERSTACK_ACCESS_KEY}
+framework: playwright
+buildName: TheDayBoard
+projectName: TheDayBoard
+platforms:
+  - os: OS X
+    osVersion: Sonoma
+    browserName: chrome
+    browserVersion: latest
+  - deviceName: iPhone 15
+    osVersion: "17"
+    browserName: safari
+  - deviceName: Samsung Galaxy S23
+    osVersion: "13.0"
+    browserName: chrome
+parallelsPerPlatform: 1
+browserstackLocal: false

@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ReportButton } from "@/components/lost/content-report";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { AnimatedNumber, ListItem } from "@/components/ui/motion";
 import { RichTextView } from "@/components/ui/rich-text-view";
 import {
   CLUB_CATEGORIES,
@@ -59,14 +60,18 @@ export function ClubsPage() {
 
       <div className="grid grid-cols-3 items-stretch gap-2 min901:grid-cols-5 min901:gap-3">
         {[
-          { value: String(CLUBS.length), label: "Communities" },
-          { value: String(CLUB_CATEGORIES.length).padStart(2, "0"), label: "Ways to play" },
-          { value: "∞", label: "Reasons to join" },
+          { value: CLUBS.length, format: undefined, label: "Communities" },
+          {
+            value: CLUB_CATEGORIES.length,
+            format: (n: number) => String(Math.round(n)).padStart(2, "0"),
+            label: "Ways to play",
+          },
+          { value: null, format: undefined, label: "Reasons to join" },
         ].map((stat) => (
           <Card key={stat.label} className="glass h-full">
             <CardContent className="flex h-full flex-col justify-between gap-3 min901:gap-6">
               <span className="text-[length:var(--type-heading-sm-fluid)] leading-none font-extrabold tracking-tight min901:text-[length:var(--page-title-size)]">
-                {stat.value}
+                {stat.value === null ? "∞" : <AnimatedNumber value={stat.value} format={stat.format} />}
               </span>
               <span className="text-[length:var(--type-caption)] font-bold tracking-wide text-cobalt-muted uppercase min901:tracking-widest">
                 {stat.label}
@@ -132,38 +137,40 @@ export function ClubsPage() {
               </p>
             </div>
             <div className="grid w-full grid-cols-1 gap-3.5 min701:grid-cols-2 min901:grid-cols-3">
-              {group.clubs.map((club) => (
-                <Card key={club.name} className="glass hover:border-cobalt-cta">
-                  <CardContent className="flex h-full min-h-44 flex-col gap-2">
-                    <span className="font-mono text-[length:var(--type-micro)] font-extrabold tracking-widest text-cobalt-cta uppercase">
-                      {clubCategoryLabel(club.category)}
-                    </span>
-                    <h3 className="mt-2 text-[length:var(--type-title-sm)] leading-[var(--leading-tight)] font-extrabold tracking-tight">
-                      {club.name}
-                    </h3>
-                    <p className="text-base leading-[var(--leading-copy-lg)] font-medium text-cobalt-muted">
-                      {club.description}
-                    </p>
-                    {notes[club.name] ? (
-                      <div className="border-t border-border pt-3">
-                        <div className="flex items-center justify-between gap-3">
-                          <p className="kicker">Announcement</p>
-                          <ReportButton
-                            kind="club-announcement"
-                            targetId={club.name}
-                            targetLabel={`${club.name} club announcement`}
-                            signedIn={Boolean(userId)}
-                            className="min-h-8 py-1 text-xs"
-                          />
+              {group.clubs.map((club, clubIndex) => (
+                <ListItem key={club.name} index={clubIndex} className="h-full">
+                  <Card className="glass h-full hover:border-cobalt-cta">
+                    <CardContent className="flex h-full min-h-44 flex-col gap-2">
+                      <span className="font-mono text-[length:var(--type-micro)] font-extrabold tracking-widest text-cobalt-cta uppercase">
+                        {clubCategoryLabel(club.category)}
+                      </span>
+                      <h3 className="mt-2 text-[length:var(--type-title-sm)] leading-[var(--leading-tight)] font-extrabold tracking-tight">
+                        {club.name}
+                      </h3>
+                      <p className="text-base leading-[var(--leading-copy-lg)] font-medium text-cobalt-muted">
+                        {club.description}
+                      </p>
+                      {notes[club.name] ? (
+                        <div className="border-t border-border pt-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <p className="kicker">Announcement</p>
+                            <ReportButton
+                              kind="club-announcement"
+                              targetId={club.name}
+                              targetLabel={`${club.name} club announcement`}
+                              signedIn={Boolean(userId)}
+                              className="min-h-8 py-1 text-xs"
+                            />
+                          </div>
+                          <RichTextView doc={notes[club.name]} className="mt-1" />
                         </div>
-                        <RichTextView doc={notes[club.name]} className="mt-1" />
-                      </div>
-                    ) : null}
-                    <p className="mt-auto pt-4 font-mono text-[length:var(--type-caption)] font-bold tracking-wide uppercase">
-                      {club.focus}
-                    </p>
-                  </CardContent>
-                </Card>
+                      ) : null}
+                      <p className="mt-auto pt-4 font-mono text-[length:var(--type-caption)] font-bold tracking-wide uppercase">
+                        {club.focus}
+                      </p>
+                    </CardContent>
+                  </Card>
+                </ListItem>
               ))}
             </div>
           </section>

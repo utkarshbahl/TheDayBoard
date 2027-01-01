@@ -37,7 +37,7 @@ function fieldNumber(field: FirestoreField | undefined): number | null {
 
 async function handler(request: Request): Promise<Response> {
   if (request.method !== "GET") return methodNotAllowed("GET");
-  const limited = checkRateLimit(request, "firebaseData");
+  const limited = await checkRateLimit(request, "firebaseData");
   if (limited) return limited;
   if (!originMatchesHost(request)) return errorResponse("Forbidden", 403);
   const app = new URL(request.url).searchParams.get("app") || "";

@@ -263,7 +263,7 @@ async function handler(request: Request): Promise<Response> {
       "X-Content-Type-Options": "nosniff",
     });
   }
-  const limited = checkRateLimit(request, "musicSearchIp");
+  const limited = await checkRateLimit(request, "musicSearchIp");
   if (limited) return limited;
   const problems = envProblems(SEARCH_ENV_VARS);
   if (problems.missing.length || problems.malformed.length) {

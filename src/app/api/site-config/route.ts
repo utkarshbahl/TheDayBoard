@@ -8,11 +8,11 @@ export const dynamic = "force-dynamic";
 // Single central browser-safe config from env only (port of
 // api/site-config.js). Never returns SUPABASE_SERVICE_ROLE_KEY or
 // VAPID_PRIVATE_KEY. Same-origin only.
-function handler(request: Request): Response {
+async function handler(request: Request): Promise<Response> {
   if (request.method !== "GET") return methodNotAllowed("GET");
   // Legacy quirk preserved: this route shares the firebaseData
   // rate-limit bucket.
-  const limited = checkRateLimit(request, "firebaseData");
+  const limited = await checkRateLimit(request, "firebaseData");
   if (limited) return limited;
   if (!originMatchesHost(request)) return errorResponse("Forbidden", 403);
   try {

@@ -94,9 +94,9 @@ describe("rate limit", () => {
     });
     // firebaseData limit is 120/minute (scripts/config.js).
     for (let i = 0; i < 120; i++) {
-      expect(checkRateLimit(request, "firebaseData")).toBeNull();
+      expect(await checkRateLimit(request, "firebaseData")).toBeNull();
     }
-    const blocked = checkRateLimit(request, "firebaseData");
+    const blocked = await checkRateLimit(request, "firebaseData");
     expect(blocked).not.toBeNull();
     expect(blocked?.status).toBe(429);
     expect(blocked?.headers.get("Retry-After")).toBe("60");
@@ -112,7 +112,7 @@ describe("rate limit", () => {
 describe("GET /api/site-config", () => {
   it("returns only the public config shape, never secrets", async () => {
     const { GET } = await import("@/app/api/site-config/route");
-    const response = GET(new Request("https://example.com/api/site-config"));
+    const response = await GET(new Request("https://example.com/api/site-config"));
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("public, s-maxage=3600, stale-while-revalidate=86400");
     const body = await response.json();
@@ -130,17 +130,17 @@ describe("GET /api/site-config", () => {
   it("fails loud with legacy 503 when a required var is missing", async () => {
     delete process.env.VAPID_PUBLIC_KEY;
     const { GET } = await import("@/app/api/site-config/route");
-    const response = GET(new Request("https://example.com/api/site-config"));
+    const response = await GET(new Request("https://example.com/api/site-config"));
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toEqual({ error: "Not configured" });
   });
 
   it("rejects non-GET with 405 and cross-origin with 403", async () => {
     const { POST, GET } = await import("@/app/api/site-config/route");
-    const post = POST(new Request("https://example.com/api/site-config", { method: "POST" }));
+    const post = await POST(new Request("https://example.com/api/site-config", { method: "POST" }));
     expect(post.status).toBe(405);
     expect(post.headers.get("Allow")).toBe("GET");
-    const crossOrigin = GET(
+    const crossOrigin = await GET(
       new Request("https://example.com/api/site-config", {
         headers: { origin: "https://evil.example" },
       }),

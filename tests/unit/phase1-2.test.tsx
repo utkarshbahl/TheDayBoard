@@ -84,7 +84,7 @@ describe("quick search entries", () => {
     fireEvent.keyDown(document, { key: "k", ctrlKey: true });
     const input = await screen.findByPlaceholderText("Search pages…");
     fireEvent.change(input, { target: { value: "mess" } });
-    expect(screen.getByRole("button", { name: /Mess/ })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /Mess/ })).toBeInTheDocument();
     fireEvent.keyDown(input, { key: "Enter" });
     expect(push).toHaveBeenCalledWith("/mess-menu");
   });
@@ -180,26 +180,31 @@ describe("pull-to-refresh state", () => {
 });
 
 describe("toasts with undo", () => {
-  it("action runs and dismisses; auto-dismisses after duration", () => {
+  it("action runs and dismisses; auto-dismisses after duration", async () => {
+    const onUndo = vi.fn();
+    render(<ToastViewport />);
+    act(() => {
+      pushToast({ title: "Card hidden", action: { label: "Undo", onClick: onUndo } });
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(onUndo).toHaveBeenCalledOnce();
+    // Sonner exit animation keeps the node briefly (jsdom never fires
+    // animationend); the store dismissal is the contract.
+    expect(useToastStore.getState().toasts).toEqual([]);
+
     vi.useFakeTimers();
     try {
-      const onUndo = vi.fn();
-      render(<ToastViewport />);
-      act(() => {
-        pushToast({ title: "Card hidden", action: { label: "Undo", onClick: onUndo } });
-      });
-      fireEvent.click(screen.getByRole("button", { name: "Undo" }));
-      expect(onUndo).toHaveBeenCalledOnce();
-      expect(screen.queryByText("Card hidden")).toBeNull();
-
       act(() => {
         pushToast({ title: "Saved", durationMs: 1000 });
+      });
+      act(() => {
+        vi.advanceTimersByTime(50);
       });
       expect(screen.getByText("Saved")).toBeInTheDocument();
       act(() => {
         vi.advanceTimersByTime(1000);
       });
-      expect(screen.queryByText("Saved")).toBeNull();
+      expect(useToastStore.getState().toasts).toEqual([]);
     } finally {
       vi.useRealTimers();
     }

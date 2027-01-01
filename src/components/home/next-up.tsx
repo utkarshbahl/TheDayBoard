@@ -10,6 +10,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CardSkeleton } from "@/components/ui/skeleton";
+import { Spotlight } from "@/components/ui/spotlight";
 import { ROUTES } from "@/lib/config/routes";
 import {
   formatTime12,
@@ -134,47 +135,49 @@ export function NextUpCard() {
 
   return (
     <section aria-labelledby="nextUpTitle" className="mb-4 w-full max700:mb-3">
-      <article
-        className={cn(
-          "glass relative flex min-w-0 flex-col rounded-[var(--radius)] p-[var(--card-pad)] shadow-depth transition-[border-color,box-shadow,transform] duration-[var(--motion-fast)] max700:p-[var(--card-pad-mobile)]",
-          next && "hover:-translate-y-0.5 hover:shadow-depth-hover motion-reduce:transform-none",
-        )}
-      >
-        {next ? (
-          <Link
-            href={next.href}
-            aria-label={`Next up: ${next.title} ${countdown}. Open ${next.kind === "meal" ? "Mess menu" : "Bus timings"}`}
-            className="absolute inset-0 rounded-[var(--radius)]"
-          />
-        ) : null}
-        <span className="inline-flex items-center gap-2 text-[length:var(--type-dashboard-label)] font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted uppercase">
-          <span aria-hidden className="size-2 shrink-0 rounded-full bg-cobalt-badge" />
-          <span id="nextUpTitle">Next up</span>
-        </span>
-        {next ? (
-          <span className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <strong
-              suppressHydrationWarning
-              className="text-[length:var(--type-heading-sm)] leading-[var(--leading-snug)] font-extrabold tracking-[length:var(--tracking-tight)] break-words"
-            >
-              {next.title}{" "}
-              <span className="text-cobalt-cta tabular-nums" aria-hidden>
-                {countdown}
+      <Spotlight>
+        <article
+          className={cn(
+            "glass relative flex min-w-0 flex-col rounded-[var(--radius)] p-[var(--card-pad)] shadow-depth transition-[border-color,box-shadow,transform] duration-[var(--motion-fast)] max700:p-[var(--card-pad-mobile)]",
+            next && "hover:-translate-y-0.5 hover:shadow-depth-hover motion-reduce:transform-none",
+          )}
+        >
+          {next ? (
+            <Link
+              href={next.href}
+              aria-label={`Next up: ${next.title} ${countdown}. Open ${next.kind === "meal" ? "Mess menu" : "Bus timings"}`}
+              className="absolute inset-0 rounded-[var(--radius)]"
+            />
+          ) : null}
+          <span className="inline-flex items-center gap-2 text-[length:var(--type-dashboard-label)] font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted uppercase">
+            <span aria-hidden className="size-2 shrink-0 rounded-full bg-cobalt-badge" />
+            <span id="nextUpTitle">Next up</span>
+          </span>
+          {next ? (
+            <span className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <strong
+                suppressHydrationWarning
+                className="text-[length:var(--type-heading-sm)] leading-[var(--leading-snug)] font-extrabold tracking-[length:var(--tracking-tight)] break-words"
+              >
+                {next.title}{" "}
+                <span className="text-cobalt-cta tabular-nums" aria-hidden>
+                  {countdown}
+                </span>
+              </strong>
+              <span
+                suppressHydrationWarning
+                className="text-[length:var(--type-meta)] leading-[var(--leading-relaxed)] text-cobalt-muted"
+              >
+                {next.detail}
               </span>
-            </strong>
-            <span
-              suppressHydrationWarning
-              className="text-[length:var(--type-meta)] leading-[var(--leading-relaxed)] text-cobalt-muted"
-            >
-              {next.detail}
             </span>
-          </span>
-        ) : (
-          <span role="status" aria-label="Loading what is next">
-            <CardSkeleton className="mt-2" />
-          </span>
-        )}
-      </article>
+          ) : (
+            <span role="status" aria-label="Loading what is next">
+              <CardSkeleton className="mt-2" />
+            </span>
+          )}
+        </article>
+      </Spotlight>
     </section>
   );
 }

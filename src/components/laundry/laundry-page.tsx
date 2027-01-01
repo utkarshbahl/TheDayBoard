@@ -2,10 +2,10 @@
 
 import dynamic from "next/dynamic";
 
-const LazyBarChart = dynamic(
-  () => import("@/components/ui/lazy-bar-chart").then((m) => m.LazyBarChart),
-  { ssr: false, loading: () => <div aria-hidden className="h-[132px]" /> },
-);
+const LazyBarChart = dynamic(() => import("@/components/ui/lazy-bar-chart").then((m) => m.LazyBarChart), {
+  ssr: false,
+  loading: () => <div aria-hidden className="h-[132px]" />,
+});
 
 // Laundry (legacy laundry.html + script.js + laundry-watcher.js):
 // centred hero, token card and watcher both max-650px centred,
@@ -21,6 +21,7 @@ import QRCode from "react-qr-code";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { AnimatedNumber } from "@/components/ui/motion";
 import { ROUTES } from "@/lib/config/routes";
 import {
   buildLaundryShareText,
@@ -222,7 +223,13 @@ export function LaundryPage() {
             Currently ready
           </span>
           <strong className="text-[length:var(--type-token-fluid)] leading-none font-bold tracking-[length:var(--tracking-tight)] tabular-nums max600:text-[length:var(--type-token-fluid-mobile)] max600:tracking-[length:var(--tracking-tight)]">
-            {readyThrough !== null ? formatToken(readyThrough) : laundry.isError ? "—" : "..."}
+            {readyThrough !== null ? (
+              <AnimatedNumber value={readyThrough} format={(n) => formatToken(Math.round(n))} />
+            ) : laundry.isError ? (
+              "—"
+            ) : (
+              "..."
+            )}
           </strong>
           <span className="text-[length:var(--type-meta)] font-extrabold tracking-[length:var(--tracking-token)] text-cobalt-muted uppercase">
             Token number

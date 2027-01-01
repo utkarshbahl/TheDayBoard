@@ -8,9 +8,17 @@
  * respected globally via MotionConfig; transform/opacity only, so it
  * stays cheap on phones and never repaints glass blur.
  */
-import { domAnimation, LazyMotion, MotionConfig, m } from "motion/react";
+import {
+  animate,
+  domAnimation,
+  LazyMotion,
+  MotionConfig,
+  m,
+  useMotionValue,
+  useReducedMotion,
+} from "motion/react";
 import { usePathname } from "next/navigation";
-import type * as React from "react";
+import * as React from "react";
 
 /** Seconds, mirroring --motion-fast/base/progress in globals.css. */
 export const MOTION = {
@@ -69,6 +77,80 @@ export function Reveal({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: MOTION.page, ease: [...MOTION.ease], delay }}
+    >
+      {children}
+    </m.div>
+  );
+}
+
+/**
+ * Animated number: counts/springs to the new value whenever it
+ * changes (stats, token, counts). Tabular by caller class; screen
+ * readers get the final value via aria-label, the ticking digits are
+ * aria-hidden. Reduced motion jumps straight to the value.
+ */
+export function AnimatedNumber({
+  value,
+  format = (n) => Math.round(n).toLocaleString("en-IN"),
+  className,
+}: {
+  value: number;
+  format?: (n: number) => string;
+  className?: string;
+}) {
+  const reduce = useReducedMotion();
+  const mv = useMotionValue(reduce ? value : 0);
+  const [text, setText] = React.useState(() => format(reduce ? value : 0));
+  const formatRef = React.useRef(format);
+  formatRef.current = format;
+
+  React.useEffect(() => {
+    if (reduce) {
+      mv.set(value);
+      setText(formatRef.current(value));
+      return;
+    }
+    const controls = animate(mv, value, {
+      duration: 0.6,
+      ease: [...MOTION.ease],
+      onUpdate: (n) => setText(formatRef.current(n)),
+    });
+    return () => controls.stop();
+  }, [value, reduce, mv]);
+
+  return (
+    <span className={className}>
+      <span className="sr-only">{format(value)}</span>
+      <span aria-hidden>{text}</span>
+    </span>
+  );
+}
+
+/**
+ * One item in an animated list: fades/rises in once when scrolled
+ * into view, staggered by position (capped so long lists never wait).
+ * Transform/opacity only — cheap on phones, no glass repaint.
+ */
+export function ListItem({
+  index = 0,
+  children,
+  className,
+}: {
+  index?: number;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <m.div
+      className={className}
+      initial={{ opacity: 0, y: MOTION.risePx }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-24px" }}
+      transition={{
+        duration: MOTION.page,
+        ease: [...MOTION.ease],
+        delay: Math.min(index, 8) * MOTION.stagger,
+      }}
     >
       {children}
     </m.div>

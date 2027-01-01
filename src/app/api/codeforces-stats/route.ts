@@ -13,7 +13,7 @@ export const runtime = "nodejs";
 // is a real answer in both cases. Never hardcode the number.
 async function handler(request: Request): Promise<Response> {
   if (request.method !== "GET") return methodNotAllowed("GET");
-  const limited = checkRateLimit(request, "codeforcesStats");
+  const limited = await checkRateLimit(request, "codeforcesStats");
   if (limited) return limited;
   if (!originMatchesHost(request)) return errorResponse("Forbidden", 403);
   const handle = String(new URL(request.url).searchParams.get("handle") || "").trim();

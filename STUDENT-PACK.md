@@ -40,3 +40,23 @@ https://education.github.com/pack
 MongoDB Atlas, Stripe credits, Datadog, Clerk, Appwrite, learning-site
 trials — the stack (Supabase + Vercel + Google sign-in) already covers
 these; adding them would only add cost/complexity later.
+
+## Libraries wired (2027-01-01, all lazy / env-gated — no loading cost)
+- **Sentry + PostHog** — installed, env-gated (`NEXT_PUBLIC_SENTRY_DSN`,
+  `SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY`); send nothing until claimed.
+- **Upstash** — durable rate limits when `UPSTASH_REDIS_REST_URL/TOKEN`
+  are set; in-memory brake otherwise, fails open on error/timeout.
+- **BrowserStack** — `browserstack.yml` ready; needs the Student claim +
+  `BROWSERSTACK_USERNAME/ACCESS_KEY` CI secrets.
+- **Vaul** — Home Customise drag drawer, chunk loads on first open.
+- **Sonner** — toasts (stack/swipe/undo), loads on first toast only.
+- **cmdk** — Quick Search keyboard list, inside the lazy search chunk.
+- **Lottie** — Games personal-best celebration, player loads then only.
+- **Magic UI / Aceternity** — copy-paste collections, not npm packages:
+  Spotlight + Border Beam rebuilt centrally (`ui/spotlight.tsx`) on
+  Motion + Cobalt tokens, hover-only, on the Home Next-up card.
+- **Knip** — `pnpm knip` finds unused files/exports/deps.
+- **Rive — deliberately not added**: it needs a `.riv` animation asset
+  (none exists) and ships a heavy WASM runtime; Lottie covers the one
+  celebration spot at a fraction of the weight. Add it only with a
+  real Rive file to play.

@@ -6,11 +6,11 @@ export const runtime = "nodejs";
 // No force-dynamic: legacy ETag/Cache-Control handling below is the
 // contract (immutable only for version-pinned URLs).
 
-function handler(request: Request): Response {
+async function handler(request: Request): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return methodNotAllowed("GET, HEAD");
   }
-  const limited = checkRateLimit(request, "appIcon");
+  const limited = await checkRateLimit(request, "appIcon");
   if (limited) return limited;
   const params = new URL(request.url).searchParams;
   const requested = Number(params.get("size"));
