@@ -193,7 +193,7 @@ export function LaundryPage() {
         </CardContent>
       </Card>
 
-      <p className="mt-[var(--space-hero-gap)] mb-[var(--space-xl)] flex items-center gap-[var(--space-sm)] text-[length:var(--type-body-lg)] leading-[var(--leading-body-lg)] max600:mt-7 max600:text-[length:var(--type-small)]">
+      <p className="mt-[var(--space-hero-gap)] mb-[var(--space-xl)] flex items-center justify-center gap-[var(--space-sm)] text-center text-[length:var(--type-body-lg)] leading-[var(--leading-body-lg)] max600:mt-7 max600:text-[length:var(--type-small)]">
         <span
           aria-hidden
           className="grid size-[var(--dimension-icon)] shrink-0 place-items-center rounded-full bg-cobalt-cta text-xs leading-none font-extrabold text-cobalt-cta-ink"

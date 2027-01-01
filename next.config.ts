@@ -38,6 +38,10 @@ const nextConfig: NextConfig = {
       "@tanstack/react-query",
       "@tanstack/react-table",
       "@tanstack/react-virtual",
+      "@supabase/supabase-js",
+      "@dnd-kit/core",
+      "@dnd-kit/sortable",
+      "zustand",
     ],
   },
   images: {
