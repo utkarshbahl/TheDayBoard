@@ -92,12 +92,8 @@ function RecordCard({
         ))}
         <span className="col-span-3 flex items-center justify-end gap-2 compact:col-span-2 wide:col-span-2 wide:self-center">
           <Badge
-            variant="secondary"
-            className={
-              item.status === "Completed"
-                ? "border-transparent bg-cobalt-cta text-[length:var(--type-caption)] font-extrabold text-cobalt-cta-ink"
-                : "text-[length:var(--type-caption)] font-extrabold text-cobalt-text"
-            }
+            variant={item.status === "Completed" ? "default" : "secondary"}
+            className="text-[length:var(--type-caption)] font-extrabold"
           >
             {item.status}
           </Badge>

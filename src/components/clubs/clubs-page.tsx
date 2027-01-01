@@ -57,24 +57,24 @@ export function ClubsPage() {
         </p>
       </header>
 
-      <div className="grid grid-cols-2 items-stretch gap-3 min901:grid-cols-5">
+      <div className="grid grid-cols-3 items-stretch gap-2 min901:grid-cols-5 min901:gap-3">
         {[
           { value: String(CLUBS.length), label: "Communities" },
           { value: String(CLUB_CATEGORIES.length).padStart(2, "0"), label: "Ways to play" },
           { value: "∞", label: "Reasons to join" },
         ].map((stat) => (
           <Card key={stat.label} className="glass h-full">
-            <CardContent className="flex h-full flex-col justify-between gap-6">
-              <span className="text-[length:var(--page-title-size)] leading-none font-extrabold tracking-tight">
+            <CardContent className="flex h-full flex-col justify-between gap-3 min901:gap-6">
+              <span className="text-[length:var(--type-heading-sm-fluid)] leading-none font-extrabold tracking-tight min901:text-[length:var(--page-title-size)]">
                 {stat.value}
               </span>
-              <span className="text-[length:var(--type-caption)] font-bold tracking-widest text-cobalt-muted uppercase">
+              <span className="text-[length:var(--type-caption)] font-bold tracking-wide text-cobalt-muted uppercase min901:tracking-widest">
                 {stat.label}
               </span>
             </CardContent>
           </Card>
         ))}
-        <p className="col-span-2 flex items-center rounded-[var(--radius)] border border-cobalt-cta bg-cobalt-cta p-[var(--card-pad)] text-[length:var(--type-heading-sm-fluid)] leading-[var(--leading-snug)] font-extrabold tracking-[length:var(--tracking-tight)] text-cobalt-cta-ink max700:p-[var(--card-pad-mobile)]">
+        <p className="col-span-3 flex items-center min901:col-span-2 rounded-[var(--radius)] border border-cobalt-cta bg-cobalt-cta p-[var(--card-pad)] text-[length:var(--type-heading-sm-fluid)] leading-[var(--leading-snug)] font-extrabold tracking-[length:var(--tracking-tight)] text-cobalt-cta-ink max700:p-[var(--card-pad-mobile)]">
           Pick an arena, meet your crew, and make campus feel like yours.
         </p>
       </div>
