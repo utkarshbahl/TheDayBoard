@@ -26,9 +26,11 @@
   --text-scale: 0.94;
 
   --cobalt-bg: #fbf8fc;
-  --cobalt-card: #f6f2f7;
-  --cobalt-inner: #f0edf1;
-  --cobalt-inner-hover: #eae7eb;
+  /* One background colour sitewide (2027-01-01): card/inner/hover
+     surfaces are the page colour; border + frost define them. */
+  --cobalt-card: var(--cobalt-bg);
+  --cobalt-inner: var(--cobalt-bg);
+  --cobalt-inner-hover: var(--cobalt-bg);
   --cobalt-hairline: #c3c6d7;
   --cobalt-text: #1b1b1e;
   --cobalt-muted: #434655;
@@ -380,9 +382,9 @@ html[data-theme="dusk"] {
   color-scheme: dark;
 
   --cobalt-bg: #131316;
-  --cobalt-card: #1b1b1e;
-  --cobalt-inner: #1f1f22;
-  --cobalt-inner-hover: #2a2a2d;
+  --cobalt-card: var(--cobalt-bg);
+  --cobalt-inner: var(--cobalt-bg);
+  --cobalt-inner-hover: var(--cobalt-bg);
   --cobalt-hairline: #434655;
   --cobalt-text: #e4e1e6;
   --cobalt-muted: #c3c6d7;
@@ -969,8 +971,8 @@ html[data-accent="mono"] {
 html[data-glass="clear"] {
   --glass-fill: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--brand-sky) 30%, color-mix(in srgb, var(--brand-paper) 70%, transparent)),
-    color-mix(in srgb, var(--brand-sky) 20%, color-mix(in srgb, var(--brand-paper) 64%, transparent))
+    color-mix(in srgb, var(--cobalt-bg) 62%, transparent),
+    color-mix(in srgb, var(--cobalt-bg) 56%, transparent)
   );
   --nav-glass-fill: var(--nav-frosted-fill);
   --rail-glass-fill: var(--nav-frosted-fill);
@@ -979,15 +981,15 @@ html[data-glass="clear"] {
 html[data-theme="dusk"][data-glass="clear"] {
   --glass-fill: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--brand-ink) 62%, transparent),
-    color-mix(in srgb, var(--brand-ink) 56%, transparent)
+    color-mix(in srgb, var(--cobalt-bg) 62%, transparent),
+    color-mix(in srgb, var(--cobalt-bg) 56%, transparent)
   );
 }
 html[data-glass="solid"] {
   --glass-fill: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--brand-sky) 20%, color-mix(in srgb, var(--brand-paper) 97%, transparent)),
-    color-mix(in srgb, var(--brand-sky) 13%, color-mix(in srgb, var(--brand-paper) 95%, transparent))
+    color-mix(in srgb, var(--cobalt-bg) 97%, transparent),
+    color-mix(in srgb, var(--cobalt-bg) 95%, transparent)
   );
   --nav-glass-fill: var(--nav-frosted-fill);
   --rail-glass-fill: var(--nav-frosted-fill);
@@ -996,8 +998,8 @@ html[data-glass="solid"] {
 html[data-theme="dusk"][data-glass="solid"] {
   --glass-fill: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--brand-ink) 97%, transparent),
-    color-mix(in srgb, var(--brand-ink) 95%, transparent)
+    color-mix(in srgb, var(--cobalt-bg) 97%, transparent),
+    color-mix(in srgb, var(--cobalt-bg) 95%, transparent)
   );
 }
 html[data-blur="light"] {
@@ -1019,40 +1021,20 @@ html[data-glassstyle="crystal"] {
 }
 html[data-glassstyle="prism"] {
   --glass-blur: blur(7px) saturate(1.9) contrast(1.1);
-  --glass-fill:
-    linear-gradient(
-      115deg,
-      color-mix(in srgb, var(--brand-sky) 38%, transparent) 0%,
-      transparent 26%,
-      color-mix(in srgb, var(--brand-paper) 34%, transparent) 42%,
-      transparent 58%,
-      color-mix(in srgb, var(--cobalt-cta) 26%, transparent) 82%,
-      color-mix(in srgb, var(--brand-sky) 38%, transparent) 100%
-    ),
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--brand-paper) 66%, transparent),
-      color-mix(in srgb, var(--brand-paper) 56%, transparent)
-    );
+  --glass-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cobalt-bg) 70%, transparent),
+    color-mix(in srgb, var(--cobalt-bg) 60%, transparent)
+  );
   --nav-glass-fill: var(--nav-frosted-fill);
   --rail-glass-fill: var(--nav-frosted-fill);
 }
 html[data-theme="dusk"][data-glassstyle="prism"] {
-  --glass-fill:
-    linear-gradient(
-      115deg,
-      color-mix(in srgb, var(--brand-sky) 38%, transparent) 0%,
-      transparent 26%,
-      color-mix(in srgb, var(--brand-paper) 34%, transparent) 42%,
-      transparent 58%,
-      color-mix(in srgb, var(--cobalt-cta) 26%, transparent) 82%,
-      color-mix(in srgb, var(--brand-sky) 38%, transparent) 100%
-    ),
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--cobalt-bg) 70%, transparent),
-      color-mix(in srgb, var(--cobalt-bg) 60%, transparent)
-    );
+  --glass-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cobalt-bg) 70%, transparent),
+    color-mix(in srgb, var(--cobalt-bg) 60%, transparent)
+  );
 }
 html[data-borders="default"] {
   --hairline: color-mix(in srgb, var(--cobalt-hairline) 62%, transparent);

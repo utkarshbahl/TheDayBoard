@@ -48,6 +48,15 @@ describe("frosted glass translucency", () => {
     expect(games).toContain("data-keep-inner");
   });
 
+  it("one background colour sitewide: surfaces alias page bg", () => {
+    expect(globals.match(/--cobalt-card: var\(--cobalt-bg\);/g)).toHaveLength(2);
+    expect(globals.match(/--cobalt-inner: var\(--cobalt-bg\);/g)).toHaveLength(2);
+    expect(globals.match(/--cobalt-inner-hover: var\(--cobalt-bg\);/g)).toHaveLength(2);
+    // Glass variants are alpha of the same colour, no sky/ink tints.
+    expect(globals).not.toContain("var(--brand-sky) 30%");
+    expect(globals).not.toContain("var(--brand-ink) 62%");
+  });
+
   it("balanced = solid cobalt-card exact legacy (no balanced rule)", () => {
     expect(layout).toContain('data-glass="balanced"');
     expect(globals).not.toContain('html[data-glass="balanced"]');
