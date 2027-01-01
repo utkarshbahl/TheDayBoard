@@ -863,6 +863,13 @@ html[data-depth="off"] {
     border-radius: 999px;
     background: var(--cobalt-badge);
   }
+  /* Frosted pill/control surface, same fill+blur as nav; backdrop
+     only, so label content stays sharp. */
+  .glass-frost {
+    background: var(--nav-frosted-fill);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+  }
   .pill-active {
     background: var(--pill-active-bg) !important;
     color: var(--pill-active-ink) !important;

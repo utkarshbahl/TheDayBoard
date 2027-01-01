@@ -58,7 +58,7 @@ function PillRow<T extends string | number>({
             "min-h-[var(--control-height)] min-w-max flex-1 rounded-full border px-4 text-sm font-bold whitespace-nowrap shadow-depth-control transition-colors duration-[var(--motion-fast)] outline-none focus-visible:outline-2 focus-visible:outline-cobalt-cta",
             option.value === value
               ? "pill-active border-transparent"
-              : "border-border bg-[var(--glass-fill)] text-cobalt-text hover:border-cobalt-cta",
+              : "glass-frost border-border text-cobalt-text hover:border-cobalt-cta",
           )}
         >
           {option.label}
@@ -324,7 +324,7 @@ export function AcademicsPage() {
       <Tabs value={view} onValueChange={setViewPersisted}>
         <TabsList
           aria-label="Academic help view"
-          className="mt-3.5 grid w-full grid-cols-2 gap-2 rounded-[var(--radius)] bg-[var(--glass-fill)] p-2 compact:flex"
+          className="mt-3.5 grid w-full grid-cols-2 gap-2 rounded-[var(--radius)] p-2 compact:flex"
         >
           {VIEWS.map((item) => (
             <TabsTrigger
