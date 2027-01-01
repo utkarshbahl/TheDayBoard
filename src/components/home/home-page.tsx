@@ -21,14 +21,14 @@ export function HomePage() {
   const identity = useProfileIdentity();
   return (
     <section className="wrap pt-[var(--space-home-top)] pb-[var(--space-page-bottom-xl)] max700:pt-[var(--space-home-top-mobile)] max700:pb-[var(--space-home-bottom-mobile)]">
-      <header className="relative isolate mb-4 flex flex-col items-center gap-[var(--space-sm)] text-center max700:mb-3">
+      <header className="relative isolate mb-6 flex flex-col items-center gap-[var(--space-md)] py-[var(--space-6xl)] text-center max700:mb-5 max700:py-[var(--space-5xl)]">
         <ThreeHero />
-        <p className="flex items-center justify-center gap-2 text-[length:var(--type-meta)] font-extrabold tracking-[length:var(--tracking-label-xl)] text-cobalt-muted uppercase">
+        <p className="glass-frost flex items-center justify-center gap-2 rounded-full border border-border px-[var(--space-4xl)] py-[var(--space-sm)] text-[length:var(--type-meta)] font-extrabold tracking-[length:var(--tracking-label-xl)] text-cobalt-muted uppercase shadow-depth-control">
           <span aria-hidden className="size-2 shrink-0 rounded-full bg-cobalt-badge" />
           Campus dayboard
         </p>
         <h1 className="text-[length:var(--type-hero)] max700:text-[length:var(--type-hero-mobile)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
-          Hi, {identity?.firstName || "there"}.
+          Hi, <span className="text-cobalt-cta">{identity?.firstName || "there"}</span>.
         </h1>
         <WeatherGreeting />
         <div className="flex flex-col items-center justify-center gap-[var(--space-md)]">

@@ -13,7 +13,7 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
     <FrostGlass
       ref={ref}
       className={cn(
-        "glass-card rounded-[var(--radius)] border border-border text-card-foreground shadow-depth",
+        "glass-card rounded-[var(--radius)] border border-border text-card-foreground shadow-depth transition-[transform,box-shadow] duration-[var(--motion-base)] hover:-translate-y-1 hover:shadow-depth-hover active:scale-[0.99] motion-reduce:transform-none",
         className,
       )}
       {...props}

@@ -42,14 +42,14 @@ export function QuickNav() {
                 aria-label={item.label}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative mx-auto grid size-[var(--rail-item)] place-items-center rounded-full text-[length:var(--type-small)] font-extrabold no-underline transition-colors duration-[var(--motion-fast)]",
+                  "relative mx-auto grid size-[var(--rail-item)] place-items-center rounded-full text-[length:var(--type-small)] font-extrabold no-underline transition-[background-color,color,transform] duration-[var(--motion-base)] active:scale-90 motion-reduce:transform-none",
                   "max900:mx-0 max900:h-auto max900:w-auto max900:min-w-0 max900:flex-1 max900:flex-col max900:gap-0.5 max900:px-0.5 max900:py-1",
                   active
-                    ? "text-cobalt-cta"
+                    ? "bg-cobalt-badge text-cobalt-badge-ink shadow-depth-control"
                     : "text-cobalt-muted hover:bg-[image:var(--glass-fill)] hover:text-cobalt-text",
                 )}
               >
-                <Icon aria-hidden className="size-[var(--rail-icon)]" strokeWidth={1.7} />
+                <Icon aria-hidden className={cn("size-[var(--rail-icon)] transition-transform duration-[var(--motion-base)]", active && "scale-125")} strokeWidth={active ? 2.4 : 1.7} />
                 <span className="dock-label hidden max-w-full truncate text-[length:var(--type-micro)] leading-none tracking-normal uppercase max900:block">
                   {item.label}
                 </span>

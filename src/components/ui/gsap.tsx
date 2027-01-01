@@ -13,16 +13,16 @@ import { usePathname } from "next/navigation";
 import * as React from "react";
 
 export const GSAP = {
-  headingSeconds: 0.55,
-  sectionSeconds: 0.5,
-  risePx: 14,
-  charStaggerSeconds: 0.02,
+  headingSeconds: 0.7,
+  sectionSeconds: 0.65,
+  risePx: 28,
+  charStaggerSeconds: 0.035,
   ease: "power3.out",
 } as const;
 
 function whenIdle(run: () => void): () => void {
   if (typeof window.requestIdleCallback === "function") {
-    const id = window.requestIdleCallback(run, { timeout: 1500 });
+    const id = window.requestIdleCallback(run, { timeout: 600 });
     return () => window.cancelIdleCallback(id);
   }
   const id = window.setTimeout(run, 350);

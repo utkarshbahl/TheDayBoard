@@ -9,8 +9,8 @@
  */
 import * as React from "react";
 
-const POINT_COUNT = 420;
-const RADIUS = 1.6;
+const POINT_COUNT = 900;
+const RADIUS = 1.9;
 
 export function ThreeHero() {
   const hostRef = React.useRef<HTMLDivElement>(null);
@@ -50,9 +50,9 @@ export function ThreeHero() {
           getComputedStyle(document.documentElement).getPropertyValue("--cobalt-badge").trim() || "#33467e";
         const material = new THREE.PointsMaterial({
           color: new THREE.Color(colour),
-          size: 0.035,
+          size: 0.055,
           transparent: true,
-          opacity: 0.55,
+          opacity: 0.9,
           depthWrite: false,
         });
         const points = new THREE.Points(geometry, material);
@@ -80,7 +80,7 @@ export function ThreeHero() {
         const tick = () => {
           frame = requestAnimationFrame(tick);
           if (!visible || document.hidden) return;
-          points.rotation.y += 0.0016;
+          points.rotation.y += 0.003;
           points.rotation.x += 0.0004;
           renderer.render(scene, camera);
         };
@@ -100,7 +100,7 @@ export function ThreeHero() {
 
     let cancelIdle: () => void;
     if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(start, { timeout: 2000 });
+      const id = window.requestIdleCallback(start, { timeout: 800 });
       cancelIdle = () => window.cancelIdleCallback(id);
     } else {
       const id = window.setTimeout(start, 400);
@@ -118,7 +118,7 @@ export function ThreeHero() {
     <div
       ref={hostRef}
       aria-hidden
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden opacity-70 [&>canvas]:block"
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden opacity-100 [&>canvas]:block"
     />
   );
 }

@@ -24,10 +24,10 @@ import * as React from "react";
 export const MOTION = {
   fast: 0.15,
   base: 0.2,
-  page: 0.32,
+  page: 0.45,
   ease: [0.22, 1, 0.36, 1] as const,
-  risePx: 10,
-  stagger: 0.05,
+  risePx: 24,
+  stagger: 0.07,
 } as const;
 
 export function MotionProvider({ children }: { children: React.ReactNode }) {
@@ -51,8 +51,8 @@ export function PageTransition({ children, className }: { children: React.ReactN
     <m.div
       key={pathname}
       className={className}
-      initial={{ opacity: 0, y: MOTION.risePx }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: MOTION.risePx, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: MOTION.page, ease: [...MOTION.ease] }}
     >
       {children}
@@ -73,8 +73,8 @@ export function Reveal({
   return (
     <m.div
       className={className}
-      initial={{ opacity: 0, y: MOTION.risePx }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: MOTION.risePx, scale: 0.98 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: MOTION.page, ease: [...MOTION.ease], delay }}
     >
@@ -111,7 +111,7 @@ export function AnimatedNumber({
       return;
     }
     const controls = animate(mv, value, {
-      duration: 0.6,
+      duration: 1,
       ease: [...MOTION.ease],
       onUpdate: (n) => setText(formatRef.current(n)),
     });
@@ -143,8 +143,8 @@ export function ListItem({
   return (
     <m.div
       className={className}
-      initial={{ opacity: 0, y: MOTION.risePx }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: MOTION.risePx, scale: 0.98 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: "-24px" }}
       transition={{
         duration: MOTION.page,
