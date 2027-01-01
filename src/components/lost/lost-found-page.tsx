@@ -519,7 +519,7 @@ export function LostFoundPage() {
 
         {!itemsQuery.data ? (
           <Card className="glass">
-            <CardContent className="p-6">
+            <CardContent className="">
               <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
                 {itemsQuery.isError
                   ? "Listings are temporarily unavailable. Please try again later."
@@ -533,7 +533,7 @@ export function LostFoundPage() {
           </Card>
         ) : filtered.length === 0 ? (
           <Card className="glass">
-            <CardContent className="flex flex-col items-start gap-3 p-6">
+            <CardContent className="flex flex-col items-start gap-3">
               <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
                 {items.length
                   ? "No listings in this category."
@@ -592,7 +592,7 @@ export function LostFoundPage() {
 
         {submissionsEnabled && reportOpen ? (
           <Card className="glass" id="lfReportPanel">
-            <CardContent className="flex flex-col gap-4 p-5 compact:p-6">
+            <CardContent className="flex flex-col gap-4">
               <h2 className="text-[length:var(--type-section)] font-extrabold tracking-tight">
                 Submit an item
               </h2>

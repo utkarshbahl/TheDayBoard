@@ -274,7 +274,7 @@ export function DatesPage() {
         <section aria-label="Break countdown and long weekends" className="grid gap-3 medium:grid-cols-2">
           {upcomingBreak ? (
             <Card className="glass">
-              <CardContent className="grid gap-1 p-5" aria-live="polite">
+              <CardContent className="grid gap-1" aria-live="polite">
                 <p className="kicker">Next break</p>
                 <strong className="text-2xl font-extrabold tracking-tight">
                   {upcomingBreak.daysAway === 0
@@ -292,7 +292,7 @@ export function DatesPage() {
           ) : null}
           {longWeekends.length ? (
             <Card className="glass">
-              <CardContent className="grid gap-2 p-5">
+              <CardContent className="grid gap-2">
                 <p className="kicker">Long weekends</p>
                 <ul className="grid gap-1.5">
                   {longWeekends.map((weekend) => (
@@ -371,7 +371,7 @@ export function DatesPage() {
 
       <section aria-labelledby="calendarTitle" className="flex flex-col gap-4">
         <Card className="glass">
-          <CardContent className="flex flex-col gap-6 p-5 compact:p-6 wide:flex-row wide:items-stretch">
+          <CardContent className="flex flex-col gap-6 wide:flex-row wide:items-stretch">
             <div className="flex min-w-0 flex-1 flex-col gap-4">
               <div>
                 <p className="kicker">Important dates</p>

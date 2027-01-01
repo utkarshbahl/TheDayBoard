@@ -100,7 +100,7 @@ export function BusPage() {
           </h1>
         </header>
         <Card className="glass">
-          <CardContent className="p-6">
+          <CardContent className="">
             <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
               {bus.isPending ? "Loading departures..." : "Timetable unavailable right now."}
             </p>

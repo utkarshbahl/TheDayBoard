@@ -296,7 +296,7 @@ export function ProfilePage() {
           >
             <div className="contents">
               <Card className="glass order-1 min901:col-start-1 min901:row-start-1">
-                <CardContent className="p-6">
+                <CardContent className="">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label-sm)] text-cobalt-muted">
                       DAYBOARD PROFILE
@@ -378,7 +378,7 @@ export function ProfilePage() {
               </Card>
 
               <Card className="glass order-3 min901:col-start-1 min901:row-start-2">
-                <CardContent className="grid gap-[var(--space-xl)] p-6">
+                <CardContent className="grid gap-[var(--space-xl)]">
                   <div className="flex items-baseline justify-between gap-3">
                     <h2 className="text-[length:var(--type-section-heading)] font-extrabold tracking-[length:var(--tracking-tight)]">
                       Coding profiles
@@ -416,7 +416,7 @@ export function ProfilePage() {
             </div>
 
             <Card className="glass order-2 min901:col-start-2 min901:row-span-2 min901:row-start-1">
-              <CardContent className="grid gap-6 p-7 max700:p-6">
+              <CardContent className="grid gap-6 max700:">
                 <section aria-labelledby="profile-photo-title" className="grid gap-[var(--space-xl)]">
                   <div className="flex flex-wrap items-baseline justify-between gap-3">
                     <h2

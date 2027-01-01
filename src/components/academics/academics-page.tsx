@@ -229,7 +229,7 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
       </Button>
       {open ? (
         <Card className="glass" id="curriculumComparePanel">
-          <CardContent className="flex flex-col gap-4 p-5 compact:p-6">
+          <CardContent className="flex flex-col gap-4">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
                 <p className="kicker">Side-by-side</p>
@@ -375,7 +375,7 @@ export function AcademicsPage() {
           </fieldset>
 
           <Card className="glass overflow-hidden" aria-live="polite">
-            <CardContent className="p-5 compact:p-6">
+            <CardContent className="">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
                   <p className="kicker">

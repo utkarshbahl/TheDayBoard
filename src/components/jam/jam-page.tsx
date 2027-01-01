@@ -1391,7 +1391,7 @@ export function JamPage() {
           </p>
         </header>
         <Card className="glass">
-          <CardContent className="p-6">
+          <CardContent className="">
             <p className="font-semibold text-cobalt-muted" role="status">
               Checking your session…
             </p>
@@ -1413,7 +1413,7 @@ export function JamPage() {
           </h1>
         </header>
         <Card className="glass">
-          <CardContent className="flex flex-col gap-3 p-6">
+          <CardContent className="flex flex-col gap-3">
             <h2 className="text-lg font-extrabold">Checking your session…</h2>
             <p className="font-medium text-cobalt-muted">
               Your session could not be verified just now. You have not been signed out.
@@ -1556,7 +1556,7 @@ export function JamPage() {
 
       {phase === "room" && room && (
         <Card className="glass">
-          <CardContent className="flex flex-col gap-5 p-5 compact:p-6">
+          <CardContent className="flex flex-col gap-5">
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">

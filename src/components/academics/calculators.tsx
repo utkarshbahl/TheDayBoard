@@ -73,7 +73,7 @@ function GradeSelect({
 function ResultCard({ label, value, summary }: { label: string; value: string; summary: string }) {
   return (
     <Card className="glass" aria-live="polite">
-      <CardContent className="flex flex-wrap items-center gap-x-8 gap-y-2 p-6">
+      <CardContent className="flex flex-wrap items-center gap-x-8 gap-y-2">
         <div>
           <p className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">{label}</p>
           <p className="text-4xl font-extrabold tracking-tight tabular-nums">{value}</p>
@@ -140,7 +140,7 @@ export function SgpaCalculator({
         </CardContent>
       </Card>
       <Card className="glass">
-        <CardContent className="grid gap-3 p-5">
+        <CardContent className="grid gap-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <label htmlFor="sgpa-target" className="font-extrabold tracking-tight">
               Target SGPA simulator
@@ -388,7 +388,7 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
         : null}
       {trend.length >= 2 ? (
         <Card className="glass">
-          <CardContent className="grid gap-2 p-5">
+          <CardContent className="grid gap-2">
             <h3 className="font-extrabold tracking-tight">Semester SGPA trend</h3>
             <div
               role="img"

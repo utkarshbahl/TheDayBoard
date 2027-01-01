@@ -48,7 +48,7 @@ export function GradeTracker() {
 
   return (
     <Card className="glass">
-      <CardContent className="flex flex-col gap-4 p-5 compact:p-6">
+      <CardContent className="flex flex-col gap-4">
         <div>
           <p className="kicker">Community reports</p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight">Reported grade cutoffs</h2>

@@ -42,7 +42,7 @@ function StatsGrid({ stats }: { stats: PlacementStats }) {
     <section aria-label="Placement statistics" className="grid w-full grid-cols-2 gap-3 wide:grid-cols-4">
       {cells.map(([label, value]) => (
         <Card key={label} className="glass">
-          <CardContent className="flex flex-col gap-1 p-4.5">
+          <CardContent className="flex flex-col gap-1">
             <span className="text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted uppercase">
               {label}
             </span>
@@ -181,7 +181,7 @@ export function PlacementsPage() {
         <StatsGrid stats={placements.data.stats} />
       ) : (
         <Card className="glass">
-          <CardContent className="p-6">
+          <CardContent className="">
             <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
               {placements.isError
                 ? "Live placement statistics are temporarily unavailable."
@@ -196,7 +196,7 @@ export function PlacementsPage() {
       )}
 
       <Card className="glass">
-        <CardContent className="grid w-full grid-cols-1 gap-3 p-4.5 compact:grid-cols-2 wide:grid-cols-[var(--grid-placement-row)] wide:items-end">
+        <CardContent className="grid w-full grid-cols-1 gap-3 compact:grid-cols-2 wide:grid-cols-[var(--grid-placement-row)] wide:items-end">
           <div className="grid gap-1.5">
             <Label htmlFor="placementSearch">Search</Label>
             <Input
@@ -253,7 +253,7 @@ export function PlacementsPage() {
 
       {compared.length >= 2 ? (
         <Card className="glass">
-          <CardContent className="grid gap-4 p-5">
+          <CardContent className="grid gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-xl font-extrabold tracking-tight">Compare companies</h2>
               <Button type="button" variant="secondary" size="compact" onClick={() => setCompareKeys([])}>
@@ -331,7 +331,7 @@ export function PlacementsPage() {
       <section aria-label="Company records" aria-live="polite" className="flex flex-col gap-3">
         {!placements.data ? (
           <Card className="glass">
-            <CardContent className="p-6">
+            <CardContent className="">
               <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
                 {placements.isError
                   ? "Could not load company records. Please try again shortly."
@@ -341,7 +341,7 @@ export function PlacementsPage() {
           </Card>
         ) : visible.length === 0 ? (
           <Card className="glass">
-            <CardContent className="flex flex-col items-start gap-3 p-6">
+            <CardContent className="flex flex-col items-start gap-3">
               <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
                 No company records match those filters.
               </p>

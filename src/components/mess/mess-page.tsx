@@ -101,7 +101,7 @@ export function MessPage() {
           <p className="mt-2 text-[length:var(--type-small)] text-cobalt-muted">Weekly dining menu.</p>
         </header>
         <Card className="glass">
-          <CardContent className="p-6">
+          <CardContent className="">
             <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
               {mess.isPending ? "Loading today's menu..." : "Menu unavailable right now."}
             </p>

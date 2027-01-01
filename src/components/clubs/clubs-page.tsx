@@ -107,7 +107,7 @@ export function ClubsPage() {
 
       {groups.length === 0 ? (
         <Card className="glass">
-          <CardContent className="flex flex-col items-start gap-3 p-6">
+          <CardContent className="flex flex-col items-start gap-3">
             <p className="font-medium text-cobalt-muted">No clubs match that search.</p>
             <Button
               type="button"
@@ -136,7 +136,7 @@ export function ClubsPage() {
             <div className="grid w-full grid-cols-1 gap-3.5 min701:grid-cols-2 min901:grid-cols-3">
               {group.clubs.map((club) => (
                 <Card key={club.name} className="glass hover:border-cobalt-cta">
-                  <CardContent className="flex h-full min-h-50 flex-col gap-2 p-5">
+                  <CardContent className="flex h-full min-h-50 flex-col gap-2">
                     <span className="font-mono text-[length:var(--type-micro)] font-extrabold tracking-widest text-cobalt-cta uppercase">
                       {clubCategoryLabel(club.category)}
                     </span>

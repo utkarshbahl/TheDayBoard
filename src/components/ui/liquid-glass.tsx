@@ -4,8 +4,9 @@
 // effect for every glass surface (no hand-rolled glass CSS in
 // components). Exact live look is preserved: displacement/refraction
 // stay off (live is frosted, not liquid-distorted), tint is
-// transparent because the central --glass-fill token already carries
-// the Cobalt fill, and backdrop blur follows the Admin blur/glass
+// the single background colour for cards/popups (the library backdrop
+// layer otherwise lightens the fill to a second colour), transparent
+// only on nav/rail where frost over content is wanted, and backdrop blur follows the Admin blur/glass
 // customisation dataset exactly like the --glass-blur token cascade.
 import { LiquidGlass } from "@creativoma/liquid-glass";
 import * as React from "react";
@@ -94,7 +95,7 @@ export const FrostGlass = React.forwardRef<
       className={[VARIANT_FILL[variant], className].filter(Boolean).join(" ")}
       contentClassName={contentClassName}
       backdropBlur={backdropBlur}
-      tintColor="transparent"
+      tintColor={variant === "nav" || variant === "rail" ? "transparent" : "var(--cobalt-bg)"}
       displacementScale={0}
       refraction={0}
       {...props}
