@@ -57,7 +57,7 @@ export function SiteFooter() {
           <Link
             key={link.href}
             href={link.href}
-            className="inline-flex min-h-[var(--control-height)] items-center rounded-full px-3 py-2 text-[length:var(--type-label)] font-bold whitespace-nowrap text-cobalt-muted transition-colors hover:bg-[var(--glass-fill)] hover:text-cobalt-text max900:col-start-1 max900:row-start-2 max900:justify-self-start"
+            className="inline-flex min-h-11 items-center rounded-full border border-border bg-[var(--glass-fill)] px-5 py-2 text-[length:var(--type-label)] font-extrabold whitespace-nowrap text-cobalt-text shadow-depth-control transition-colors hover:border-cobalt-cta hover:text-cobalt-cta max900:col-start-1 max900:row-start-2 max900:justify-self-start"
           >
             {link.label}
           </Link>

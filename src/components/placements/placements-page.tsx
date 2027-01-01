@@ -90,26 +90,28 @@ function RecordCard({
             <b className="text-sm font-bold break-words">{value}</b>
           </div>
         ))}
-        <Badge
-          variant="secondary"
-          className={
-            item.status === "Completed"
-              ? "self-end justify-self-end border-transparent bg-cobalt-cta text-[length:var(--type-caption)] font-extrabold text-cobalt-cta-ink wide:self-center"
-              : "self-end justify-self-end text-[length:var(--type-caption)] font-extrabold text-cobalt-text wide:self-center"
-          }
-        >
-          {item.status}
-        </Badge>
-        <Button
-          type="button"
-          variant={selected ? "primary" : "secondary"}
-          size="compact"
-          aria-pressed={selected}
-          className="justify-self-end self-center"
-          onClick={onToggleCompare}
-        >
-          {selected ? "In compare" : "Compare"}
-        </Button>
+        <span className="col-span-3 flex items-center justify-end gap-2 compact:col-span-2 wide:col-span-2 wide:self-center">
+          <Badge
+            variant="secondary"
+            className={
+              item.status === "Completed"
+                ? "border-transparent bg-cobalt-cta text-[length:var(--type-caption)] font-extrabold text-cobalt-cta-ink"
+                : "text-[length:var(--type-caption)] font-extrabold text-cobalt-text"
+            }
+          >
+            {item.status}
+          </Badge>
+          <Button
+            type="button"
+            variant={selected ? "primary" : "secondary"}
+            size="compact"
+            aria-pressed={selected}
+            className="min-h-11 rounded-full px-4 py-1.5"
+            onClick={onToggleCompare}
+          >
+            {selected ? "In compare" : "Compare"}
+          </Button>
+        </span>
       </CardContent>
     </Card>
   );
