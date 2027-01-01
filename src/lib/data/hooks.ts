@@ -9,6 +9,7 @@
 import { keepPreviousData, type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { fetchBusSchedule, parseBusSchedule } from "./bus";
+import { QUERY_KEYS, QUERY_TIMING } from "./central-keys";
 import { DEFAULT_BUS_SCHEDULE, DEFAULT_MESS_MENU } from "./defaults";
 import { fetchLaundryStatus, LAUNDRY_POLL_MS } from "./laundry";
 import { fetchMessMenu, parseMessMenu } from "./mess";
@@ -47,7 +48,7 @@ function cachedInitial<T>(key: string, parse: (raw: unknown) => T | null, fallba
 
 export function useMessMenu(): UseQueryResult<MessMenu> {
   return useQuery({
-    queryKey: ["mess-menu"],
+    queryKey: QUERY_KEYS.messMenu,
     queryFn: async () => {
       const menu = await fetchMessMenu();
       writeCache(STORAGE_KEYS.messMenuCache, menu);
@@ -58,7 +59,7 @@ export function useMessMenu(): UseQueryResult<MessMenu> {
     initialDataUpdatedAt: 0,
     placeholderData: keepPreviousData,
     staleTime: LIVE_TICK_MS,
-    refetchInterval: 60_000,
+    refetchInterval: QUERY_TIMING.liveRefetchMs,
     refetchOnWindowFocus: true,
     retry: 1,
   });
@@ -66,7 +67,7 @@ export function useMessMenu(): UseQueryResult<MessMenu> {
 
 export function useBusSchedule(): UseQueryResult<BusSchedule> {
   return useQuery({
-    queryKey: ["bus-schedule"],
+    queryKey: QUERY_KEYS.busSchedule,
     queryFn: async () => {
       const schedule = await fetchBusSchedule();
       writeCache(STORAGE_KEYS.busScheduleCache, schedule);
@@ -76,7 +77,7 @@ export function useBusSchedule(): UseQueryResult<BusSchedule> {
     initialDataUpdatedAt: 0,
     placeholderData: keepPreviousData,
     staleTime: LIVE_TICK_MS,
-    refetchInterval: 60_000,
+    refetchInterval: QUERY_TIMING.liveRefetchMs,
     refetchOnWindowFocus: true,
     retry: 1,
   });
@@ -84,7 +85,7 @@ export function useBusSchedule(): UseQueryResult<BusSchedule> {
 
 export function useLaundryStatus(): UseQueryResult<LaundryStatus> {
   return useQuery({
-    queryKey: ["laundry-status"],
+    queryKey: QUERY_KEYS.laundryStatus,
     queryFn: async () => {
       const status = await fetchLaundryStatus();
       writeCache(STORAGE_KEYS.laundryReadyTokenCache, status.readyThrough);
@@ -102,7 +103,7 @@ export function useLaundryStatus(): UseQueryResult<LaundryStatus> {
 
 export function useWeather(): UseQueryResult<WeatherNow> {
   return useQuery({
-    queryKey: ["campus-weather"],
+    queryKey: QUERY_KEYS.campusWeather,
     queryFn: fetchWeather,
     placeholderData: keepPreviousData,
     staleTime: WEATHER.cacheMs,
@@ -115,10 +116,10 @@ export function useWeather(): UseQueryResult<WeatherNow> {
 /** Admin toggle flag; defaults on, hides only on explicit "false". */
 export function useSettingFlag(key: string): UseQueryResult<boolean> {
   return useQuery({
-    queryKey: ["site-setting-flag", key],
+    queryKey: QUERY_KEYS.siteSettingFlag(key),
     queryFn: () => fetchSettingFlag(key),
     placeholderData: keepPreviousData,
-    staleTime: 60_000,
+    staleTime: QUERY_TIMING.flagStaleMs,
     refetchOnWindowFocus: true,
     retry: 1,
   });

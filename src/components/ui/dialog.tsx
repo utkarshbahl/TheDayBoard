@@ -4,6 +4,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import * as React from "react";
 
+import { FrostGlass } from "@/components/ui/liquid-glass";
 import { cn } from "@/lib/utils";
 
 /**
@@ -21,7 +22,10 @@ const DialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
-    className={cn("popup-scrim fixed inset-0 z-[var(--z-top)]", className)}
+    className={cn(
+      "bg-[var(--scrim)] backdrop-filter-[var(--glass-blur)] fixed inset-0 z-[var(--z-top)]",
+      className,
+    )}
     {...props}
   />
 ));
@@ -33,23 +37,26 @@ const DialogContent = React.forwardRef<
 >(({ className, children, hideClose = false, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
-    <DialogPrimitive.Content
-      ref={ref}
-      className={cn(
-        "fixed top-1/2 left-1/2 z-[var(--z-top)] grid max-h-[var(--dialog-max-height)] w-[calc(100%-var(--space-7xl))] max-w-[var(--dimension-modal)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] p-6 text-card-foreground shadow-depth-overlay outline-none",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-      {!hideClose && (
-        <DialogPrimitive.Close
-          aria-label="Close"
-          className="absolute top-4 right-4 grid size-11 place-items-center rounded-full text-cobalt-muted transition-colors outline-none hover:bg-cobalt-inner-hover hover:text-cobalt-text focus-visible:outline-2 focus-visible:outline-cobalt-cta disabled:pointer-events-none"
-        >
-          <X className="size-4" />
-        </DialogPrimitive.Close>
-      )}
+    <DialogPrimitive.Content asChild {...props}>
+      <FrostGlass
+        ref={ref}
+        variant="popup"
+        className={cn(
+          "fixed top-1/2 left-1/2 z-[var(--z-top)] max-h-[var(--dialog-max-height)] w-[calc(100%-var(--space-7xl))] max-w-[var(--dimension-modal)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[var(--radius)] border border-border p-6 text-card-foreground shadow-depth-overlay outline-none",
+          className,
+        )}
+        contentClassName="grid gap-4"
+      >
+        {children}
+        {!hideClose && (
+          <DialogPrimitive.Close
+            aria-label="Close"
+            className="absolute top-4 right-4 grid size-11 place-items-center rounded-full text-cobalt-muted transition-colors outline-none hover:bg-cobalt-inner-hover hover:text-cobalt-text focus-visible:outline-2 focus-visible:outline-cobalt-cta disabled:pointer-events-none"
+          >
+            <X className="size-4" />
+          </DialogPrimitive.Close>
+        )}
+      </FrostGlass>
     </DialogPrimitive.Content>
   </DialogPortal>
 ));

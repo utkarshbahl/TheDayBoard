@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ROUTES } from "@/lib/config/routes";
+import { plainError } from "@/lib/data/plain-error";
 import {
   getInitials,
   identityLabel,
@@ -27,6 +28,7 @@ import {
   profileFormSchema,
 } from "@/lib/data/profile";
 import { useMyProfile, useSaveProfile, useSignOut } from "@/lib/data/profile-hooks";
+import { safeNextPath } from "@/lib/supabase/paths";
 import { BRANCHES, getBatchYears } from "@/lib/supabase/profile";
 import { cn } from "@/lib/utils";
 import { AvatarEditor, type CroppedAvatar } from "./avatar-editor";
@@ -140,17 +142,10 @@ export function ProfilePage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("return");
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: legacy return-path guard rejects control characters
-    if (requested && !/[\\\u0000-\u001f]/.test(requested)) {
-      try {
-        const parsed = new URL(requested, window.location.origin);
-        const path = `${parsed.pathname}${parsed.search}${parsed.hash}`;
-        if (parsed.origin === window.location.origin && !/^\/profile(?:\.html)?(?:$|\?)/i.test(path)) {
-          setBackHref(path);
-        }
-      } catch {
-        // Keep the home link.
-      }
+    if (requested) {
+      const path = safeNextPath(requested, "");
+      // Never bounce back into Profile itself (any query/hash dress).
+      if (path && !/^\/profile(?:\.html)?(?:[/?#]|$)/i.test(path)) setBackHref(path);
     }
     if (params.get("setup") === "1") setKicker("COMPLETE YOUR PROFILE");
   }, []);
@@ -207,7 +202,7 @@ export function ProfilePage() {
     } catch (error) {
       setSaveMessage({
         tone: "error",
-        text: error instanceof Error ? error.message : "Profile could not be saved. Try again.",
+        text: plainError(error, "Profile could not be saved. Try again."),
       });
     }
   }
@@ -220,7 +215,7 @@ export function ProfilePage() {
     } catch (error) {
       setSaveMessage({
         tone: "error",
-        text: error instanceof Error ? error.message : "Sign out failed.",
+        text: plainError(error, "Sign out failed."),
       });
     }
   }
@@ -351,7 +346,7 @@ export function ProfilePage() {
                       <p className="mb-1.5 text-[length:var(--type-micro)] font-extrabold tracking-[length:var(--tracking-label)] text-cobalt-muted">
                         NAVBAR BADGE
                       </p>
-                      <span className="inline-flex min-h-[var(--filter-pill-height-sm)] max-w-full items-center gap-[var(--space-sm)] rounded-full border border-border bg-[var(--glass-fill)] glass-blur py-1 pr-[var(--space-md)] pl-[var(--space-xs)] text-[length:var(--type-caption)] font-bold">
+                      <span className="inline-flex min-h-[var(--filter-pill-height-sm)] max-w-full items-center gap-[var(--space-sm)] rounded-full border border-border bg-[var(--glass-fill)] py-1 pr-[var(--space-md)] pl-[var(--space-xs)] text-[length:var(--type-caption)] font-bold">
                         <Avatar
                           avatarUrl={avatarUrl}
                           initials={initials}
@@ -653,7 +648,8 @@ export function ProfilePage() {
                   <Button
                     type="submit"
                     disabled={isSubmitting || saveProfile.isPending}
-                    size="wide" className="w-full font-extrabold"
+                    size="wide"
+                    className="w-full font-extrabold"
                   >
                     {isSubmitting || saveProfile.isPending ? "Saving…" : "Save profile"}
                   </Button>

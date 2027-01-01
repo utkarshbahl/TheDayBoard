@@ -110,8 +110,21 @@ export function UserModal({
         username: cleanUsername || null,
         isActive: active,
       });
-      if (role !== effectiveRole(user, currentAdminId) && user.email) {
-        await setUserRole(user.email, role);
+      if (role !== effectiveRole(user, currentAdminId)) {
+        if (!user.email) {
+          setMessage("Profile saved, but this user has no email, so the role could not be changed.");
+          onChanged();
+          return;
+        }
+        try {
+          await setUserRole(user.email, role);
+        } catch (roleError) {
+          setMessage(
+            `Profile saved, but the role could not be changed: ${roleError instanceof Error ? roleError.message : "try again."}`,
+          );
+          onChanged();
+          return;
+        }
       }
       onChanged();
       onClose();

@@ -1,11 +1,23 @@
 import * as React from "react";
 
+import { FrostGlass } from "@/components/ui/liquid-glass";
 import { cn } from "@/lib/utils";
 
-/** Glass card: hairline border, 28px radius, clean depth shadow. */
+/**
+ * Glass card: @creativoma/liquid-glass frost (central FrostGlass),
+ * hairline border, 28px radius, clean depth shadow — Tailwind
+ * utilities only, no custom card CSS.
+ */
 const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("glass text-card-foreground", className)} {...props} />
+    <FrostGlass
+      ref={ref}
+      className={cn(
+        "rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] text-card-foreground shadow-depth",
+        className,
+      )}
+      {...props}
+    />
   ),
 );
 Card.displayName = "Card";

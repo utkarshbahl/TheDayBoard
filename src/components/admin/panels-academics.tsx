@@ -6,6 +6,7 @@
 // published changes with defaults by accident.
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import {
   type AcademicDateRow,
@@ -350,6 +351,7 @@ const EMPTY_DATE_FORM: DateForm = {
 const dateLabel = formatIstIsoDayMonthYear;
 
 export function DatesPanel() {
+  const [confirm, confirmDialog] = useConfirm();
   const dates = useAdminQuery(["academic-dates"], fetchAcademicDatesAdmin);
   const [form, setForm] = useState<DateForm>(EMPTY_DATE_FORM);
   const [message, setMessage] = useState("");
@@ -407,7 +409,7 @@ export function DatesPanel() {
   };
 
   const remove = async (row: AcademicDateRow) => {
-    if (!window.confirm("Delete this academic date?")) return;
+    if (!(await confirm("Delete this academic date?"))) return;
     setBusyId(row.id);
     try {
       await deleteAcademicDate(row.id);
@@ -592,6 +594,7 @@ export function DatesPanel() {
           </QueryState>
         </Collapsible>
       </div>
+      {confirmDialog}
     </Panel>
   );
 }

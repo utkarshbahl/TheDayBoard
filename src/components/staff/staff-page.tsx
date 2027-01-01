@@ -69,6 +69,7 @@ export function StaffPage() {
   const tokenDirty = useRef(false);
   const panelRef = useRef<Panel>("checking");
   const busyRef = useRef(false);
+  const enterSeqRef = useRef(0);
   const numberInputRef = useRef<HTMLInputElement>(null);
 
   const showPanel = useCallback((next: Panel) => {
@@ -94,7 +95,9 @@ export function StaffPage() {
   // with the current token loaded, or the login panel with the honest
   // reason. Signed-out simply gets the login form.
   const enterDesk = useCallback(async () => {
+    const seq = ++enterSeqRef.current;
     const access = await verifyStaffAccess();
+    if (seq !== enterSeqRef.current) return;
     if (!access.ok) {
       showLogin(
         access.reason === "not-staff"
@@ -124,6 +127,7 @@ export function StaffPage() {
           if (session) startPresenceHeartbeat(session);
           else stopPresenceHeartbeat();
           if (event === "SIGNED_OUT") {
+            enterSeqRef.current++;
             tokenDirty.current = false;
             setToken("");
             setUpdateMessage(null);
@@ -284,12 +288,7 @@ export function StaffPage() {
             <>
               <div className="flex items-center justify-between gap-3">
                 <Kicker />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="compact"
-                  onClick={() => void onSignOut()}
-                >
+                <Button type="button" variant="secondary" size="compact" onClick={() => void onSignOut()}>
                   Sign out
                 </Button>
               </div>

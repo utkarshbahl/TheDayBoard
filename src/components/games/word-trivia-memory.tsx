@@ -4,6 +4,7 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { UI_CONSTANTS } from "@/lib/config/site";
 import {
   GAMES_CONFIG,
   MEMORY_SYMBOLS,
@@ -177,7 +178,7 @@ export function WordGame({ startNonce, onRecord, onEnd }: GameProps) {
                   style={guess ? { animationDelay: `${col * 90}ms` } : undefined}
                   className={cn(
                     "grid aspect-square place-items-center rounded-[var(--radius)] border border-border bg-cobalt-inner text-2xl font-extrabold uppercase shadow-depth-inner compact:text-3xl",
-                    guess && "games-flip",
+                    guess && "animate-games-flip motion-reduce:animate-none",
                     states[col] === "right" &&
                       "border-cobalt-success/60 bg-cobalt-success/25 text-cobalt-success ",
                     states[col] === "near" && "border-cobalt-cta bg-cobalt-badge text-cobalt-badge-ink",
@@ -318,7 +319,7 @@ export function TriviaGame({ startNonce, onRecord, onEnd }: GameProps) {
       answer(false, null, true);
       return;
     }
-    const timer = window.setTimeout(() => setLeft((prev) => prev - 1), 1000);
+    const timer = window.setTimeout(() => setLeft((prev) => prev - 1), UI_CONSTANTS.secondTickMs);
     return () => window.clearTimeout(timer);
   }, [locked, round, left, answer]);
 
@@ -420,7 +421,10 @@ export function MemoryGame({ startNonce, onRecord, onEnd }: GameProps) {
 
   useEffect(() => {
     if (startedAt == null || done) return;
-    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - startedAt) / 1000)), 500);
+    const timer = window.setInterval(
+      () => setElapsed(Math.floor((Date.now() - startedAt) / 1000)),
+      UI_CONSTANTS.elapsedTickMs,
+    );
     return () => window.clearInterval(timer);
   }, [startedAt, done]);
 
@@ -512,10 +516,11 @@ export function MemoryGame({ startNonce, onRecord, onEnd }: GameProps) {
             aria-pressed={card.open || card.matched}
             onClick={() => flip(index)}
             className={cn(
-              "grid aspect-square place-items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur text-5xl leading-none shadow-depth-inner transition-transform duration-[var(--motion-base)] compact:text-6xl",
+              "grid aspect-square place-items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] text-5xl leading-none shadow-depth-inner transition-transform duration-[var(--motion-base)] compact:text-6xl",
               !card.open && !card.matched && "font-extrabold text-cobalt-muted",
               card.open && !card.matched && "scale-[var(--scale-pop)] border-cobalt-cta",
-              card.matched && "games-pop border-cobalt-success/60 bg-cobalt-success/20 ",
+              card.matched &&
+                "animate-games-pop motion-reduce:animate-none border-cobalt-success/60 bg-cobalt-success/20 ",
             )}
           >
             {card.open || card.matched ? card.symbol : "?"}

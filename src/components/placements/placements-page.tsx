@@ -7,6 +7,8 @@
 // A failed refresh keeps the current data visible and only notes it.
 import { ExternalLink } from "lucide-react";
 import { useMemo, useState } from "react";
+import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { CHART } from "@/components/ui/chart";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -54,7 +56,18 @@ function StatsGrid({ stats }: { stats: PlacementStats }) {
   );
 }
 
-function RecordCard({ item }: { item: PlacementRecord }) {
+const recordKey = (item: PlacementRecord) =>
+  `${item.companyName}::${item.role}::${item.ctc ?? ""}::${item.stipend ?? ""}::${item.status}`;
+
+function RecordCard({
+  item,
+  selected,
+  onToggleCompare,
+}: {
+  item: PlacementRecord;
+  selected: boolean;
+  onToggleCompare: () => void;
+}) {
   const fields: [string, string][] = [
     ["Type / branches", `${item.type ?? "—"} · ${item.eligibleBranches?.join(", ") || "All"}`],
     ["CTC", formatLpa(item.ctc)],
@@ -87,6 +100,16 @@ function RecordCard({ item }: { item: PlacementRecord }) {
         >
           {item.status}
         </Badge>
+        <Button
+          type="button"
+          variant={selected ? "primary" : "secondary"}
+          size="compact"
+          aria-pressed={selected}
+          className="col-span-3 justify-self-start compact:col-span-2 wide:col-span-1 wide:justify-self-end"
+          onClick={onToggleCompare}
+        >
+          {selected ? "In compare" : "Compare"}
+        </Button>
       </CardContent>
     </Card>
   );
@@ -97,6 +120,7 @@ export function PlacementsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(ALL);
   const [branch, setBranch] = useState(ALL);
+  const [compareKeys, setCompareKeys] = useState<string[]>([]);
 
   const records = placements.data?.records;
   const visible = useMemo(
@@ -110,6 +134,17 @@ export function PlacementsPage() {
         : [],
     [records, search, status, branch],
   );
+
+  const compared = useMemo(
+    () => (records ?? []).filter((item) => compareKeys.includes(recordKey(item))),
+    [records, compareKeys],
+  );
+  const toggleCompare = (item: PlacementRecord) =>
+    setCompareKeys((keys) =>
+      keys.includes(recordKey(item))
+        ? keys.filter((key) => key !== recordKey(item))
+        : [...keys, recordKey(item)],
+    );
 
   const clearFilters = () => {
     setSearch("");
@@ -127,15 +162,11 @@ export function PlacementsPage() {
         <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
           Live placement updates, companies, roles and compensation details.
         </p>
-        {placements.isError ? (
+        {!placements.data ? (
           <p className="mt-2.5 font-mono text-[length:var(--type-caption)] font-semibold text-cobalt-muted">
-            Live tracker unavailable.
+            {placements.isError ? "Live tracker unavailable." : "Loading live data…"}
           </p>
-        ) : (
-          <p className="mt-2.5 font-mono text-[length:var(--type-caption)] font-semibold text-cobalt-muted">
-            Loading live data…
-          </p>
-        )}
+        ) : null}
         <StateLine
           text={
             placements.isError && placements.data
@@ -220,6 +251,83 @@ export function PlacementsPage() {
         </CardContent>
       </Card>
 
+      {compared.length >= 2 ? (
+        <Card className="glass">
+          <CardContent className="grid gap-4 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl font-extrabold tracking-tight">Compare companies</h2>
+              <Button type="button" variant="secondary" size="compact" onClick={() => setCompareKeys([])}>
+                Clear compare
+              </Button>
+            </div>
+            <div
+              role="img"
+              aria-label={`CTC comparison: ${compared.map((item) => `${item.companyName} ${formatLpa(item.ctc)}`).join(", ")}`}
+            >
+              <ResponsiveContainer width="100%" height={176}>
+                <BarChart
+                  data={compared.map((item) => ({ company: item.companyName, ctc: item.ctc ?? 0 }))}
+                  margin={CHART.margin}
+                  barCategoryGap="30%"
+                >
+                  <XAxis
+                    dataKey="company"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={CHART.tick}
+                  />
+                  <YAxis hide />
+                  <Bar
+                    dataKey="ctc"
+                    fill={CHART.barFill}
+                    background={CHART.barBackground}
+                    radius={CHART.barRadiusTop}
+                    isAnimationActive={false}
+                  >
+                    <LabelList
+                      dataKey="ctc"
+                      position="top"
+                      formatter={(value) => (Number(value ?? 0) ? `${Number(value)} LPA` : "—")}
+                      style={CHART.labelStyle}
+                    />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th scope="col">Company</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">CTC</th>
+                    <th scope="col">Stipend</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {compared.map((item) => (
+                    <tr key={recordKey(item)} className="border-b border-border/60 last:border-0">
+                      <th scope="row" className="font-extrabold">
+                        {item.companyName}
+                      </th>
+                      <td>{item.role}</td>
+                      <td>{formatLpa(item.ctc)}</td>
+                      <td>{formatStipend(item.stipend)}</td>
+                      <td>{item.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      ) : compareKeys.length === 1 ? (
+        <p className="font-medium text-cobalt-muted" aria-live="polite">
+          Pick one more company to compare.
+        </p>
+      ) : null}
+
       <section aria-label="Company records" aria-live="polite" className="flex flex-col gap-3">
         {!placements.data ? (
           <Card className="glass">
@@ -244,8 +352,13 @@ export function PlacementsPage() {
           </Card>
         ) : (
           visible.map((item, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: tracker records carry no stable id
-            <RecordCard key={`${item.companyName}-${item.role}-${index}`} item={item} />
+            <RecordCard
+              // biome-ignore lint/suspicious/noArrayIndexKey: tracker records carry no stable id
+              key={`${item.companyName}-${item.role}-${index}`}
+              item={item}
+              selected={compareKeys.includes(recordKey(item))}
+              onToggleCompare={() => toggleCompare(item)}
+            />
           ))
         )}
       </section>

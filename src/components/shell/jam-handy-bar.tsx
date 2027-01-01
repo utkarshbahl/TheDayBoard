@@ -11,6 +11,7 @@ import { LogOut, Music, Pause, Play, SkipForward } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { FrostGlass } from "@/components/ui/liquid-glass";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ROUTES } from "@/lib/config/routes";
 import {
@@ -22,7 +23,7 @@ import {
   fetchJamFlags,
   fetchQueue,
   fetchQueueVotes,
-  fetchRoomRow,
+  fetchRoomByCode,
   heartbeatMember,
   JAM,
   JAM_FLAGS_ON,
@@ -165,11 +166,13 @@ export function JamHandyBar() {
       const client = await jamClient().catch(() => null);
       if (!client || cancelled) return;
       clientRef.current = client;
-      const [{ data: auth }, flags, fresh] = await Promise.all([
+      const [authResult, flags, roomResult] = await Promise.all([
         client.auth.getUser(),
         fetchJamFlags(client),
-        fetchRoomRow(client, code),
+        fetchRoomByCode(client, code),
       ]);
+      const auth = authResult.data;
+      const fresh = roomResult.room;
       if (cancelled) return;
       if (flags) {
         flagsRef.current = flags;
@@ -182,7 +185,11 @@ export function JamHandyBar() {
         }
       }
       const user = auth?.user;
-      if (!user || !fresh || (fresh.expires_at && new Date(fresh.expires_at).getTime() < Date.now())) {
+      // Transient auth/room read failure: keep the saved room and
+      // snapshot playback; only a definitive signed-out / gone room
+      // clears it.
+      if (authResult.error || roomResult.error) return;
+      if (!user || !fresh) {
         clearSaved();
         applyRoom(null);
         setUserId("");
@@ -231,8 +238,11 @@ export function JamHandyBar() {
       const poll = async () => {
         const client = clientRef.current;
         if (!client || cancelled) return;
-        const fresh = await fetchRoomRow(client, roomCode).catch(() => null);
-        if (cancelled) return;
+        const { room: fresh, error } = await fetchRoomByCode(client, roomCode).catch(() => ({
+          room: null,
+          error: { message: "network" },
+        }));
+        if (cancelled || error) return; // transient: keep polling
         if (!fresh) {
           clearSaved();
           applyRoom(null);
@@ -325,33 +335,47 @@ export function JamHandyBar() {
     });
   }, [hostId, userId]);
 
-  const playNext = useCallback(async () => {
-    const client = clientRef.current;
-    const current = roomRef.current;
-    if (!client || !current) return;
-    await refreshQueue();
-    const item = nextQueueItem(queueRef.current, votesRef.current, flagsRef.current);
-    if (!item) return;
-    const { claimed, error } = await claimQueueItem(client, item.id);
-    if (error || !claimed) {
+  const playNext = useCallback(
+    async (fromEnded = false) => {
+      const client = clientRef.current;
+      const current = roomRef.current;
+      if (!client || !current) return;
+      await refreshQueue();
+      const item = nextQueueItem(queueRef.current, votesRef.current, flagsRef.current);
+      if (!item) {
+        // Track ended with an empty queue: pause/reset the room like
+        // the Jam page, never leave it "playing" past the end.
+        if (fromEnded && roomRef.current?.code === current.code) {
+          const { room: next } = await updateRoomState(client, current.code, {
+            is_playing: false,
+            position_seconds: 0,
+          });
+          if (next) applyRoom(next);
+        }
+        return;
+      }
+      const { claimed, error } = await claimQueueItem(client, item.id);
+      if (error || !claimed) {
+        void refreshQueue();
+        return;
+      }
+      await clearSkipVotes(client, current.code);
+      const { room: next } = await updateRoomState(client, current.code, {
+        provider: item.provider,
+        video_id: item.video_id,
+        track_url: item.track_url,
+        track_title: item.track_title,
+        track_subtitle: item.track_subtitle,
+        track_thumbnail: item.track_thumbnail,
+        track_duration_seconds: item.duration_seconds,
+        is_playing: true,
+        position_seconds: 0,
+      });
+      if (next) applyRoom(next);
       void refreshQueue();
-      return;
-    }
-    await clearSkipVotes(client, current.code);
-    const { room: next } = await updateRoomState(client, current.code, {
-      provider: item.provider,
-      video_id: item.video_id,
-      track_url: item.track_url,
-      track_title: item.track_title,
-      track_subtitle: item.track_subtitle,
-      track_thumbnail: item.track_thumbnail,
-      track_duration_seconds: item.duration_seconds,
-      is_playing: true,
-      position_seconds: 0,
-    });
-    if (next) applyRoom(next);
-    void refreshQueue();
-  }, [applyRoom, refreshQueue]);
+    },
+    [applyRoom, refreshQueue],
+  );
 
   const togglePlay = useCallback(async () => {
     const client = clientRef.current;
@@ -404,7 +428,7 @@ export function JamHandyBar() {
           if (next) applyRoom(next);
         });
       },
-      onEnded: () => void playNext(),
+      onEnded: () => void playNext(true),
       onError: () => setTick((t) => t + 1),
       onLocalState: () => setTick((t) => t + 1),
       onTick: () => {},
@@ -418,13 +442,16 @@ export function JamHandyBar() {
   const btn =
     "relative grid size-11 place-items-center rounded-full text-cobalt-muted no-underline transition-colors duration-[var(--motion-fast)] hover:bg-cobalt-card hover:text-cobalt-text";
   return (
-    <aside
+    <FrostGlass
+      as="aside"
+      variant="rail"
       aria-label="Jam controls"
       className={cn(
-        "glass-rail fixed z-[var(--z-nav)] grid w-[var(--rail-width)] justify-items-center gap-[var(--space-xs)] p-2",
+        "fixed z-[var(--z-nav)] w-[var(--rail-width)] rounded-[var(--radius)] border border-border shadow-depth-nav",
         "top-1/2 right-[var(--rail-offset)] -translate-y-1/2",
-        "max900:top-auto max900:right-4 max900:bottom-[calc(var(--dock-height)+var(--dock-offset)+var(--dimension-inset-sm)+env(safe-area-inset-bottom))] max900:left-4 max900:flex max900:h-16 max900:w-auto max900:translate-y-0 max900:items-center max900:justify-between max900:px-3 max900:py-2",
+        "max900:top-auto max900:right-4 max900:bottom-[calc(var(--dock-height)+var(--dock-offset)+var(--dimension-inset-sm)+env(safe-area-inset-bottom))] max900:left-4 max900:h-16 max900:w-auto max900:translate-y-0",
       )}
+      contentClassName="grid justify-items-center gap-[var(--space-xs)] p-2 max900:flex max900:h-full max900:items-center max900:justify-between max900:px-3 max900:py-2"
     >
       <div className="relative">
         {/* Persistent shell player positions itself over this slot. */}
@@ -453,6 +480,7 @@ export function JamHandyBar() {
               type="button"
               data-jam-toggle
               aria-label={playing ? "Pause" : "Play"}
+              disabled={!room.track_url}
               onClick={() => void togglePlay()}
               className={cn(
                 btn,
@@ -512,6 +540,6 @@ export function JamHandyBar() {
           Leave
         </TooltipContent>
       </Tooltip>
-    </aside>
+    </FrostGlass>
   );
 }

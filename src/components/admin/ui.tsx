@@ -14,10 +14,10 @@ import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis } from "recharts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { CHART } from "@/components/ui/chart";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { UI_CONSTANTS } from "@/lib/config/site";
 import {
   type AdminRecord,
   type AdminToggleDef,
@@ -27,6 +27,7 @@ import {
   saveSettingFlag,
   statValue,
 } from "@/lib/data/admin";
+import { QUERY_KEYS } from "@/lib/data/central-keys";
 import { formatEnInWeekdayNarrow } from "@/lib/data/date-format";
 import { getInitials, isSafeAvatarUrl, normalizeUsername } from "@/lib/data/profile";
 import { cn } from "@/lib/utils";
@@ -37,7 +38,7 @@ export function useAdminQuery<T>(
   options?: { refetchInterval?: number | false; enabled?: boolean; staleTime?: number },
 ): UseQueryResult<T> {
   return useQuery({
-    queryKey: ["admin", ...key],
+    queryKey: QUERY_KEYS.admin(key),
     queryFn,
     placeholderData: keepPreviousData,
     staleTime: options?.staleTime ?? 0,
@@ -225,33 +226,16 @@ export function TrendBars({ days }: { days: { label: string; count: number }[] }
     <div role="img" aria-label={days.map((d) => `${d.label}: ${d.count}`).join(", ")}>
       <ResponsiveContainer width="100%" height={124}>
         <BarChart data={[...days]} margin={{ top: 18, right: 0, bottom: 0, left: 0 }} barCategoryGap="18%">
-          <XAxis
-            dataKey="label"
-            axisLine={false}
-            tickLine={false}
-            tick={{
-              fill: "var(--cobalt-muted)",
-              fontSize: UI_CONSTANTS.chartTickFontSize,
-              fontWeight: UI_CONSTANTS.chartTickFontWeight,
-            }}
-          />
+          <XAxis dataKey="label" axisLine={false} tickLine={false} tick={CHART.tick} />
           <Bar
             dataKey="count"
-            fill="var(--cobalt-cta)"
-            background={{ fill: "var(--cobalt-inner)", radius: 8 }}
+            fill={CHART.barFill}
+            background={CHART.barBackground}
             radius={8}
             minPointSize={4}
             isAnimationActive={false}
           >
-            <LabelList
-              dataKey="count"
-              position="top"
-              style={{
-                fill: "var(--cobalt-muted)",
-                fontSize: UI_CONSTANTS.chartTickFontSize,
-                fontWeight: UI_CONSTANTS.chartTickFontWeight,
-              }}
-            />
+            <LabelList dataKey="count" position="top" style={CHART.mutedLabelStyle} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>

@@ -3,6 +3,7 @@
 // and the live fetch (Supabase site_settings mess_menu_data, built-in
 // default until it loads — never invented data).
 import { DEFAULT_MESS_MENU, MESS_DAYS } from "./defaults";
+import { parseStoredJson } from "./json";
 import { type MessMenu, type MessTiming, messMenuSchema } from "./schemas";
 import { fetchSiteSetting, SITE_SETTING_KEYS } from "./settings";
 import { formatTime12, type IstParts, menuDayIndex, toMinutes } from "./time";
@@ -132,7 +133,7 @@ export function parseMessMenu(raw: unknown): MessMenu | null {
 export async function fetchMessMenu(): Promise<MessMenu> {
   const value = await fetchSiteSetting(SITE_SETTING_KEYS.messMenuData);
   if (!value) return DEFAULT_MESS_MENU;
-  const menu = parseMessMenu(JSON.parse(value));
+  const menu = parseMessMenu(parseStoredJson(value));
   if (!menu) throw new Error("Saved mess menu has an invalid format.");
   return menu;
 }

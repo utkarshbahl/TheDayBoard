@@ -8,6 +8,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { VirtualList } from "@/components/ui/virtual-list";
+import { UI_CONSTANTS } from "@/lib/config/site";
 import {
   type AccessLogEntry,
   ADMIN_LIMITS,
@@ -135,55 +137,59 @@ export function UsersPanel({ currentAdminId }: { currentAdminId: string | null }
             {filtered.length === 0 ? (
               <p className="text-sm text-cobalt-muted">No matching users.</p>
             ) : (
-              <div className="grid gap-2">
-                {filtered.map((user) => {
+              <VirtualList
+                items={filtered}
+                estimateSize={76}
+                getKey={(user) => user.id}
+                ariaLabel="Users"
+                className="max-h-[min(70dvh,45rem)]"
+                renderItem={(user) => {
                   const role = effectiveRole(user, currentAdminId);
                   return (
-                    <div
-                      key={user.id}
-                      className="flex items-center gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-3 py-2.5 shadow-depth-inner"
-                    >
-                      <Avatar
-                        avatarUrl={user.avatar_url}
-                        displayName={user.display_name}
-                        username={user.username}
-                        email={user.email}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <IdentityHeadline
+                    <div className="pb-2">
+                      <div className="flex items-center gap-3 rounded-[var(--radius)] border border-border bg-cobalt-inner px-3 py-2.5 shadow-depth-inner">
+                        <Avatar
+                          avatarUrl={user.avatar_url}
                           displayName={user.display_name}
                           username={user.username}
-                          branch={user.branch}
-                          batchYear={user.batch_year}
-                        >
-                          {role !== "user" ? <Badge>{role === "admin" ? "ADMIN" : "STAFF"}</Badge> : null}
-                          <Badge variant={user.is_active ? "secondary" : "danger"}>
-                            {user.is_active ? "Active" : "Disabled"}
-                          </Badge>
-                        </IdentityHeadline>
-                        <small className="block truncate text-xs text-cobalt-muted">
-                          {user.email || "No email"}
-                        </small>
-                      </div>
-                      <div className="flex shrink-0 flex-col items-end gap-1.5">
-                        <time className="hidden text-xs text-cobalt-muted compact:block">
-                          {user.created_at ? formatLocalDate(new Date(user.created_at)) : ""}
-                        </time>
-                        {/* Compact row action: small pill, right side. */}
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="compact"
-                          className="h-10 px-3.5 text-xs"
-                          onClick={() => setEditing(user)}
-                        >
-                          Manage
-                        </Button>
+                          email={user.email}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <IdentityHeadline
+                            displayName={user.display_name}
+                            username={user.username}
+                            branch={user.branch}
+                            batchYear={user.batch_year}
+                          >
+                            {role !== "user" ? <Badge>{role === "admin" ? "ADMIN" : "STAFF"}</Badge> : null}
+                            <Badge variant={user.is_active ? "secondary" : "danger"}>
+                              {user.is_active ? "Active" : "Disabled"}
+                            </Badge>
+                          </IdentityHeadline>
+                          <small className="block truncate text-xs text-cobalt-muted">
+                            {user.email || "No email"}
+                          </small>
+                        </div>
+                        <div className="flex shrink-0 flex-col items-end gap-1.5">
+                          <time className="hidden text-xs text-cobalt-muted compact:block">
+                            {user.created_at ? formatLocalDate(new Date(user.created_at)) : ""}
+                          </time>
+                          {/* Compact row action: small pill, right side. */}
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="compact"
+                            className="h-10 px-3.5 text-xs"
+                            onClick={() => setEditing(user)}
+                          >
+                            Manage
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   );
-                })}
-              </div>
+                }}
+              />
             )}
           </div>
         )}
@@ -313,7 +319,7 @@ export function AccessLogsPanel() {
     const timer = setTimeout(() => {
       setQuery(search.trim());
       void load(false, search.trim());
-    }, 250);
+    }, UI_CONSTANTS.searchDebounceMs);
     return () => clearTimeout(timer);
   }, [search]);
 

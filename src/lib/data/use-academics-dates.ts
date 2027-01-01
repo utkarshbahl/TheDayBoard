@@ -13,6 +13,7 @@ import {
   type GradeCutoffs,
   parseGradeCutoffs,
 } from "./academics";
+import { QUERY_KEYS, QUERY_TIMING, SITE_SETTING_KEYS } from "./central-keys";
 import { type AcademicDate, fetchAcademicDates, fetchCalendarDownloadEnabled } from "./dates";
 import { readCache, writeCache } from "./settings";
 
@@ -22,13 +23,13 @@ const FIREBASE_POLL_MS = 15_000; // legacy LIVE.firebasePollMs (grades)
 /** Built-in curriculum paints first; Admin-saved data replaces it. */
 export function useCurriculum(): UseQueryResult<Curriculum> {
   return useQuery({
-    queryKey: ["curriculum"],
+    queryKey: QUERY_KEYS.curriculum,
     queryFn: fetchCurriculum,
     initialData: DEFAULT_CURRICULUM,
     initialDataUpdatedAt: 0,
     placeholderData: keepPreviousData,
     staleTime: LIVE_TICK_MS,
-    refetchInterval: 60_000,
+    refetchInterval: QUERY_TIMING.liveRefetchMs,
     refetchOnWindowFocus: true,
     retry: 1,
   });
@@ -40,7 +41,7 @@ export function useCurriculum(): UseQueryResult<Curriculum> {
  */
 export function useGradeCutoffs(): UseQueryResult<GradeCutoffs> {
   return useQuery({
-    queryKey: ["grade-cutoffs"],
+    queryKey: QUERY_KEYS.gradeCutoffs,
     queryFn: async () => {
       const cutoffs = await fetchGradeCutoffs();
       writeCache(ACADEMICS_STORAGE_KEYS.gradeCutoffsCache, {
@@ -74,11 +75,11 @@ export function useGradeCutoffs(): UseQueryResult<GradeCutoffs> {
 
 export function useAcademicDates(): UseQueryResult<AcademicDate[]> {
   return useQuery({
-    queryKey: ["academic-dates"],
+    queryKey: QUERY_KEYS.academicDates,
     queryFn: fetchAcademicDates,
     placeholderData: keepPreviousData,
     staleTime: LIVE_TICK_MS,
-    refetchInterval: 60_000,
+    refetchInterval: QUERY_TIMING.liveRefetchMs,
     refetchOnWindowFocus: true,
     retry: 1,
   });
@@ -87,10 +88,10 @@ export function useAcademicDates(): UseQueryResult<AcademicDate[]> {
 /** Admin toggle for the .ics download; defaults on (legacy). */
 export function useCalendarDownloadEnabled(): UseQueryResult<boolean> {
   return useQuery({
-    queryKey: ["site-setting-flag", "dates_calendar_download_enabled"],
+    queryKey: QUERY_KEYS.siteSettingFlag(SITE_SETTING_KEYS.datesCalendarDownloadEnabled),
     queryFn: fetchCalendarDownloadEnabled,
     placeholderData: keepPreviousData,
-    staleTime: 60_000,
+    staleTime: QUERY_TIMING.flagStaleMs,
     refetchOnWindowFocus: true,
     retry: 1,
   });

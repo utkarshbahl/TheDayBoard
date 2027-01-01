@@ -152,8 +152,12 @@ export function AvatarEditor({ file, onClose, onApply, onError }: AvatarEditorPr
             }}
             onPointerMove={(event) => {
               if (!dragRef.current) return;
-              const dx = event.clientX - dragRef.current.x;
-              const dy = event.clientY - dragRef.current.y;
+              // Displayed stage can shrink below STAGE on phones:
+              // scale pointer travel into canvas coordinates.
+              const rect = event.currentTarget.getBoundingClientRect();
+              const scale = rect.width ? STAGE / rect.width : 1;
+              const dx = (event.clientX - dragRef.current.x) * scale;
+              const dy = (event.clientY - dragRef.current.y) * scale;
               dragRef.current = { x: event.clientX, y: event.clientY };
               setOffset((prev) => clamp({ x: prev.x + dx, y: prev.y + dy }, zoom));
             }}

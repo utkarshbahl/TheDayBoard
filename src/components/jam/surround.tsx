@@ -7,7 +7,8 @@
 // Advanced all-speaker routes are a local audio file, or capturing
 // this tab's audio (Chrome/Edge desktop) and copying that stream
 // to each selected output. Each output gets its own WebAudio
-// chain: delay -> 5-band EQ -> volume -> MediaStreamDestination
+// chain: delay -> 5-band EQ -> stereo pan -> volume ->
+// MediaStreamDestination
 // -> <audio setSinkId(device)>.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -66,6 +67,14 @@ const MS = {
   testToneGain: 0.15,
   maxDelayMs: 500,
   defaultVolume: 1,
+  panLabel: "Pan",
+  panLeft: "L",
+  panCentre: "Centre",
+  panRight: "R",
+  panMin: -1,
+  panMax: 1,
+  panStep: 0.01,
+  defaultPan: 0,
 } as const;
 
 interface Speaker {
@@ -76,6 +85,7 @@ interface Speaker {
 interface OutputChain {
   audio: HTMLAudioElement;
   gain: GainNode;
+  pan: StereoPannerNode;
   delay: DelayNode;
   filters: BiquadFilterNode[];
 }
@@ -107,7 +117,9 @@ export function Surround({ supabase }: { supabase: JamClient }) {
   const [video, setVideo] = useState<{ id: string; title: string; subtitle: string } | null>(null);
   const [devices, setDevices] = useState<Speaker[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [perDevice, setPerDevice] = useState<Map<string, { volume: number; delayMs: number }>>(new Map());
+  const [perDevice, setPerDevice] = useState<Map<string, { volume: number; delayMs: number; pan: number }>>(
+    new Map(),
+  );
   const [eqGains, setEqGains] = useState<number[]>([...MS.eqPresets[0].gains]);
   const [preset, setPreset] = useState<string>(MS.eqPresets[0].id);
   const [masterVolume, setMasterVolume] = useState<number>(MS.defaultVolume);
@@ -122,6 +134,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
     source: AudioNode | null;
     sourceKind: "" | "file" | "tab";
     fileEl: HTMLAudioElement | null;
+    fileSource: MediaElementAudioSourceNode | null;
     fileUrl: string;
     captureStream: MediaStream | null;
     outputs: Map<string, OutputChain>;
@@ -131,6 +144,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
     source: null,
     sourceKind: "",
     fileEl: null,
+    fileSource: null,
     fileUrl: "",
     captureStream: null,
     outputs: new Map(),
@@ -190,6 +204,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
         out.audio.pause();
         out.audio.srcObject = null;
         out.delay.disconnect();
+        out.pan.disconnect();
         out.gain.disconnect();
         out.filters.forEach((f) => {
           f.disconnect();
@@ -225,6 +240,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
     const prefs = perDeviceRef.current.get(deviceId) ?? {
       volume: MS.defaultVolume,
       delayMs: 0,
+      pan: MS.defaultPan,
     };
     const delay = ctx.createDelay(MS.maxDelayMs / 1000 + 0.1);
     delay.delayTime.value = prefs.delayMs / 1000;
@@ -236,6 +252,8 @@ export function Surround({ supabase }: { supabase: JamClient }) {
       filter.gain.value = eqRef.current[i];
       return filter;
     });
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = prefs.pan;
     const gain = ctx.createGain();
     gain.gain.value = prefs.volume;
     const dest = ctx.createMediaStreamDestination();
@@ -244,11 +262,11 @@ export function Surround({ supabase }: { supabase: JamClient }) {
       node.connect(filter);
       node = filter;
     }
-    node.connect(gain).connect(dest);
+    node.connect(pan).connect(gain).connect(dest);
     a.master?.connect(delay);
     const audio = new Audio();
     audio.srcObject = dest.stream;
-    const out = { audio, gain, delay, filters };
+    const out = { audio, gain, pan, delay, filters };
     a.outputs.set(deviceId, out);
     return out;
   }
@@ -343,10 +361,10 @@ export function Surround({ supabase }: { supabase: JamClient }) {
     a.fileUrl = URL.createObjectURL(file);
     a.fileEl.src = a.fileUrl;
     a.fileEl.loop = loop;
-    if (!a.fileEl.dataset.routed) {
-      a.source = ctx.createMediaElementSource(a.fileEl);
-      a.fileEl.dataset.routed = "true";
-    }
+    // A media element can only be routed once, and stopAll()
+    // disconnects + nulls a.source: keep the node to reconnect.
+    a.fileSource ??= ctx.createMediaElementSource(a.fileEl);
+    a.source = a.fileSource;
     a.source?.connect(a.master!);
     const started = await startOutputs();
     if (!started.length) {
@@ -681,11 +699,12 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                           const prefs = perDevice.get(device.deviceId) ?? {
                             volume: MS.defaultVolume,
                             delayMs: 0,
+                            pan: MS.defaultPan,
                           };
                           return (
                             <li
                               key={device.deviceId}
-                              className="flex flex-col gap-2 rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur px-3 py-2"
+                              className="flex flex-col gap-2 rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-3 py-2"
                             >
                               <div className="flex items-center gap-3">
                                 <label className="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
@@ -753,6 +772,33 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                                 />
                                 <small className="w-14 shrink-0 tabular-nums">{prefs.delayMs}ms</small>
                               </label>
+                              <label className="flex items-center gap-2 text-[length:var(--type-small)] font-medium text-cobalt-muted">
+                                <span className="w-12 shrink-0">{MS.panLabel}</span>
+                                <span aria-hidden>{MS.panLeft}</span>
+                                <input
+                                  type="range"
+                                  min={MS.panMin}
+                                  max={MS.panMax}
+                                  step={MS.panStep}
+                                  value={prefs.pan}
+                                  aria-label={`${MS.panLabel} ${device.label}`}
+                                  className="min-w-0 flex-1 accent-[var(--cobalt-cta)]"
+                                  onChange={(e) => {
+                                    const pan = Number(e.target.value);
+                                    setPerDevice((prev) =>
+                                      new Map(prev).set(device.deviceId, { ...prefs, pan }),
+                                    );
+                                    const out = audioRef.current.outputs.get(device.deviceId);
+                                    if (out) out.pan.pan.value = pan;
+                                  }}
+                                />
+                                <span aria-hidden>{MS.panRight}</span>
+                                <small className="w-14 shrink-0 tabular-nums">
+                                  {prefs.pan === MS.defaultPan
+                                    ? MS.panCentre
+                                    : `${prefs.pan < MS.defaultPan ? MS.panLeft : MS.panRight} ${Math.round(Math.abs(prefs.pan) * 100)}`}
+                                </small>
+                              </label>
                             </li>
                           );
                         })}
@@ -761,7 +807,7 @@ export function Surround({ supabase }: { supabase: JamClient }) {
                       <p className="text-sm font-medium text-cobalt-muted">{MS.noSpeakers}</p>
                     )}
                     <div className="flex flex-wrap items-center gap-2">
-                      <label className="inline-flex h-11 cursor-pointer items-center rounded-full border border-border bg-[var(--glass-fill)] glass-blur px-6 text-sm font-bold shadow-depth-control hover:bg-cobalt-inner-hover">
+                      <label className="inline-flex h-11 cursor-pointer items-center rounded-full border border-border bg-[var(--glass-fill)] px-6 text-sm font-bold shadow-depth-control hover:bg-cobalt-inner-hover">
                         Play an audio file
                         <input
                           type="file"

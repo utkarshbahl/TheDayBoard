@@ -57,6 +57,10 @@ export const STORAGE_KEYS = {
   profileCache: "dayboard-user-profile-v1",
   pendingBatchBranch: "dayboard-pending-batch-branch-v1",
   authNextCookie: "thedayboard-auth-next",
+  prefs: "thedayboard-prefs",
+  homeWidgets: "thedayboard-home-widgets",
+  messFavourites: "thedayboard-mess-favourites-v1",
+  swReloadGuard: "thedayboard-sw-reloaded-v1",
 } as const;
 
 /** Caches Admin System Health can clear (legacy list, centralised). */
@@ -94,6 +98,7 @@ export const SITE_SETTING_KEYS = {
   jamQrEnabled: "jam_qr_enabled",
   busLeaveByEnabled: "bus_leave_by_enabled",
   laundryNotifyEnabled: "laundry_notify_enabled",
+  clubNotes: "club_notes",
   codingCompareEnabled: "coding_compare_enabled",
   gamesStreaksEnabled: "games_streaks_enabled",
   gamesPersonalBestsEnabled: "games_personal_bests_enabled",
@@ -113,4 +118,39 @@ export const SITE_SETTING_KEYS = {
   siteCredit: "site_credit",
   siteName: "site_name",
   themeEnabled: "theme_enabled",
+} as const;
+
+/**
+ * TanStack Query keys — single source so a query and its
+ * invalidate/setQueryData can never drift apart (the lost-found
+ * watches key alone was repeated four times). Values unchanged.
+ */
+export const QUERY_KEYS = {
+  messMenu: ["mess-menu"] as const,
+  busSchedule: ["bus-schedule"] as const,
+  laundryStatus: ["laundry-status"] as const,
+  campusWeather: ["campus-weather"] as const,
+  placements: ["placements"] as const,
+  curriculum: ["curriculum"] as const,
+  gradeCutoffs: ["grade-cutoffs"] as const,
+  academicDates: ["academic-dates"] as const,
+  lostFoundItems: ["lost-found-items"] as const,
+  myProfile: ["my-profile"] as const,
+  /** Full key incl. the "admin" prefix useAdminQuery adds. */
+  adminSiteSettingsForm: ["admin", "site-settings-form"] as const,
+  siteSettingFlag: (key: string) => ["site-setting-flag", key] as const,
+  lostFoundWatches: (userId: string | null | undefined) => ["lost-found-watches", userId] as const,
+  admin: (key: readonly unknown[]) => ["admin", ...key] as const,
+};
+
+/** Shared TanStack Query timings (live-update cadence, staleness). */
+export const QUERY_TIMING = {
+  /** Live boards (mess/bus/academics/dates) background refetch. */
+  liveRefetchMs: 60_000,
+  /** Site-setting flag freshness. */
+  flagStaleMs: 60_000,
+  /** Default query staleness (providers + lost/profile). */
+  defaultStaleMs: 30_000,
+  /** Default cache retention. */
+  defaultGcMs: 5 * 60_000,
 } as const;

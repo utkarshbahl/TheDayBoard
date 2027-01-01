@@ -76,6 +76,7 @@ export function GamesPage() {
   const [streak, setStreak] = useState<GameStreak | null>(null);
   const [bests, setBests] = useState<GamePersonalBests | null>(null);
   const altRef = useRef<(() => void) | null>(null);
+  const stageRef = useRef<HTMLElement>(null);
   const identityRef = useRef(identity);
   identityRef.current = identity;
 
@@ -107,6 +108,33 @@ export function GamesPage() {
     return () => window.clearInterval(timer);
   }, [current, identity]);
 
+  // Legacy centreGameStage: the open game's stage stays centred on
+  // open, on Play/Play again and on resize (never while typing).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: startNonce retriggers centring on Play/Play again
+  useEffect(() => {
+    if (current === "hub") return;
+    const centre = () => {
+      const active = document.activeElement;
+      if (active && /INPUT|TEXTAREA|SELECT/.test(active.tagName)) return;
+      stageRef.current?.scrollIntoView({
+        block: "center",
+        inline: "center",
+        behavior: "instant" as ScrollBehavior,
+      });
+    };
+    centre();
+    let timer: number | undefined;
+    const onResize = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(centre, UI_CONSTANTS.gamesCentreMs);
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [current, startNonce]);
+
   // Popup scroll lock while the start/end prompt is up.
   useEffect(() => {
     if (!overlay) return;
@@ -123,7 +151,7 @@ export function GamesPage() {
     altRef.current = null;
     if (game === "hub") {
       setOverlay(null);
-      window.scrollTo({ top: 0 });
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     const meta = GAME_META[game];
@@ -172,33 +200,6 @@ export function GamesPage() {
 
   return (
     <section className="wrap flex flex-col gap-5 page-shell">
-      <style>{`
-        @keyframes games-rise { from { opacity: 0; transform: translateY(14px); } }
-        @keyframes games-pop { 0% { transform: scale(0.82); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
-        @keyframes games-flip { from { transform: rotateX(88deg); } }
-        @keyframes games-burst {
-          0% { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(1); }
-          100% { opacity: 0; transform: translate(calc(-50% + var(--burst-x)), calc(-50% + var(--burst-y))) rotate(var(--burst-r)) scale(0.6); }
-        }
-        @keyframes games-caret { 50% { opacity: 0; } }
-        .games-hub-card { animation: games-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-        .games-pop { animation: games-pop 320ms cubic-bezier(0.22, 1, 0.36, 1); }
-        .games-flip { animation: games-flip 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-        .games-burst-piece {
-          position: absolute; left: 50%; top: 50%; width: 9px; height: 14px;
-          border-radius: 3px; animation: games-burst 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        .games-caret::before {
-          content: ""; position: absolute; top: 10%; bottom: 10%; left: -1px; width: 2px;
-          border-radius: 999px; background: var(--cobalt-cta);
-          animation: games-caret 1100ms steps(1) infinite;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .games-hub-card, .games-pop, .games-flip, .games-burst-piece { animation: none; }
-          .games-caret::before { animation: none; }
-        }
-      `}</style>
-
       <header>
         <p className="text-xs font-extrabold tracking-[length:var(--tracking-kicker)] text-cobalt-muted uppercase">
           Games Corner
@@ -247,7 +248,7 @@ export function GamesPage() {
                   onClick={() => selectGame(game)}
                   style={{ animationDelay: `${index * UI_CONSTANTS.gamesStaggerMs}ms` }}
                   className={cn(
-                    "games-hub-card glass flex min-h-0 min-w-0 flex-col gap-2 p-4 compact:min-h-[var(--dimension-panel-sm)] compact:p-5 text-left transition-[transform,box-shadow,border-color] duration-[var(--motion-fast)] will-change-transform hover:border-cobalt-cta/60 hover:shadow-depth-hover focus-visible:border-cobalt-cta focus-visible:shadow-depth-hover active:scale-[var(--scale-press)] ",
+                    "animate-games-rise motion-reduce:animate-none glass flex min-h-0 min-w-0 flex-col gap-2 p-4 compact:min-h-[var(--dimension-panel-sm)] compact:p-5 text-left transition-[transform,box-shadow,border-color] duration-[var(--motion-fast)] will-change-transform hover:border-cobalt-cta/60 hover:shadow-depth-hover focus-visible:border-cobalt-cta focus-visible:shadow-depth-hover active:scale-[var(--scale-press)] ",
                   )}
                 >
                   <span
@@ -284,7 +285,11 @@ export function GamesPage() {
               ← All games
             </Button>
           </div>
-          <section className="glass relative p-4 compact:p-6" aria-label={GAME_META[current].name}>
+          <section
+            ref={stageRef}
+            className="glass relative p-4 compact:p-6"
+            aria-label={GAME_META[current].name}
+          >
             {ActiveGame ? (
               <ActiveGame
                 key={current}

@@ -4,9 +4,11 @@ import * as React from "react";
 
 import { JamHandyBar } from "@/components/shell/jam-handy-bar";
 import { JamPlayerHost } from "@/components/shell/jam-player-host";
+import { PwaUpdates } from "@/components/shell/pwa-updates";
 import { QuickNav } from "@/components/shell/quick-nav";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { TopBar } from "@/components/shell/top-bar";
+import { UI_CONSTANTS } from "@/lib/config/site";
 import { loadSiteCustomisation } from "@/lib/data/customisation";
 
 /**
@@ -30,7 +32,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     const root = document.documentElement;
-    const KEYBOARD_MIN_INSET_PX = 80;
     const TEXT_INPUT_TYPES = new Set(["text", "search", "email", "tel", "url", "password", "number"]);
     const isTextField = (el: EventTarget | null): boolean => {
       if (!(el instanceof HTMLElement)) return false;
@@ -54,25 +55,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       root.style.setProperty("--keyboard-inset", `${textFieldFocused ? inset : 0}px`);
       const open =
         textFieldFocused &&
-        (inset > KEYBOARD_MIN_INSET_PX || visualHeight < maxVisualHeight - KEYBOARD_MIN_INSET_PX);
+        (inset > UI_CONSTANTS.keyboardMinInsetPx ||
+          visualHeight < maxVisualHeight - UI_CONSTANTS.keyboardMinInsetPx);
       root.classList.toggle("keyboard-open", open);
     };
 
     const onFocusIn = (e: FocusEvent) => {
       if (!isTextField(e.target)) return;
       textFieldFocused = true;
+      for (const t of timers) window.clearTimeout(t);
+      timers.length = 0;
       syncKeyboard();
       requestAnimationFrame(syncKeyboard);
-      for (const ms of [100, 350, 650]) timers.push(window.setTimeout(syncKeyboard, ms));
+      for (const ms of UI_CONSTANTS.keyboardFocusSyncMs) timers.push(window.setTimeout(syncKeyboard, ms));
     };
     const onFocusOut = (e: FocusEvent) => {
       if (!isTextField(e.target) || isTextField(e.relatedTarget)) return;
       textFieldFocused = false;
-      timers.push(window.setTimeout(syncKeyboard, 50));
+      timers.push(window.setTimeout(syncKeyboard, UI_CONSTANTS.keyboardBlurSyncMs));
     };
     const onOrientation = () => {
       maxVisualHeight = window.innerHeight;
-      timers.push(window.setTimeout(syncKeyboard, 350));
+      timers.push(window.setTimeout(syncKeyboard, UI_CONSTANTS.keyboardOrientationSyncMs));
     };
 
     document.addEventListener("focusin", onFocusIn);
@@ -96,6 +100,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <PwaUpdates />
       <TopBar />
       <div className="w-full flex-1">{children}</div>
       <SiteFooter />

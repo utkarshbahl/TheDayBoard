@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import * as React from "react";
 import { Brand, BrandMark } from "@/components/shell/brand";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
+import { FrostGlass } from "@/components/ui/liquid-glass";
 import { ROUTES } from "@/lib/config/routes";
 import { isActivePath } from "@/lib/config/site";
 import { useNavItems } from "@/lib/data/nav-config";
@@ -35,6 +36,9 @@ export function TopBar() {
 
   React.useEffect(() => {
     if (!menuOpen) return;
+    // Popup rule: background scroll locks while the menu bubble is open.
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onPointerDown = (event: PointerEvent) => {
       if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
         setMenuOpen(false);
@@ -46,6 +50,7 @@ export function TopBar() {
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
     return () => {
+      document.body.style.overflow = previousOverflow;
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
@@ -56,9 +61,12 @@ export function TopBar() {
       ref={headerRef}
       className="sticky top-[calc(var(--safe-top)+var(--topbar-offset))] z-[var(--z-nav)] mx-auto mt-[calc(var(--safe-top)+var(--topbar-margin))] w-fit max-w-[min(calc(100%-var(--dimension-inset-xl)),var(--container))] max900:w-[calc(100%-(2*var(--mobile-gutter)))] max700:top-[calc(var(--safe-top)+var(--topbar-offset-mobile))] max700:mt-[calc(var(--safe-top)+var(--topbar-offset-mobile))]"
     >
-      <nav
+      <FrostGlass
+        as="nav"
+        variant="nav"
         aria-label="Navigation"
-        className="glass-nav flex h-[var(--topbar-height)] items-center gap-[var(--space-6xl)] px-[max(var(--corner-clearance),var(--dimension-inset))] max900:gap-2.5 max700:h-[var(--topbar-height-mobile)] max700:gap-1.5 max700:px-[var(--space-md)] max700:py-1"
+        className="rounded-[var(--radius)] border border-border shadow-depth-nav"
+        contentClassName="flex h-[var(--topbar-height)] items-center gap-[var(--space-6xl)] px-[max(var(--corner-clearance),var(--dimension-inset))] max900:gap-2.5 max700:h-[var(--topbar-height-mobile)] max700:gap-1.5 max700:px-[var(--space-md)] max700:py-1"
       >
         {/* <=700px: circular home button, left of the campus pill. */}
         <Link
@@ -66,7 +74,7 @@ export function TopBar() {
           aria-label="Home"
           title="Home"
           aria-current={pathname === "/" ? "page" : undefined}
-          className="hidden size-10 shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] glass-blur text-cobalt-text shadow-depth-control transition-colors hover:border-cobalt-cta hover:text-cobalt-cta max700:grid"
+          className="hidden size-10 shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control transition-colors hover:border-cobalt-cta hover:text-cobalt-cta max700:grid"
         >
           <Home aria-hidden className="size-[var(--dimension-icon-sm)]" strokeWidth={1.8} />
         </Link>
@@ -80,9 +88,10 @@ export function TopBar() {
           aria-label="Campus menu"
           aria-haspopup="true"
           aria-expanded={menuOpen}
+          aria-controls="campusMenu"
           onClick={() => setMenuOpen((open) => !open)}
           className={cn(
-            "hidden min-h-[var(--dimension-pill)] shrink-0 items-center gap-[var(--space-md)] rounded-full border border-border bg-[var(--glass-fill)] glass-blur py-1 pr-[var(--space-md)] pl-[var(--space-xs)] text-cobalt-text shadow-depth transition-colors hover:border-cobalt-cta max900:inline-flex max700:gap-[var(--space-xs)] max700:pr-[var(--space-sm)]",
+            "hidden min-h-[var(--dimension-pill)] shrink-0 items-center gap-[var(--space-md)] rounded-full border border-border bg-[var(--glass-fill)] py-1 pr-[var(--space-md)] pl-[var(--space-xs)] text-cobalt-text shadow-depth transition-colors hover:border-cobalt-cta max900:inline-flex max700:gap-[var(--space-xs)] max700:pr-[var(--space-sm)]",
             menuOpen && "border-cobalt-cta",
           )}
         >
@@ -90,7 +99,7 @@ export function TopBar() {
           <span
             aria-hidden
             className={cn(
-              "grid size-[var(--dimension-icon-xl)] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] glass-blur max700:size-[var(--dimension-icon-md)]",
+              "grid size-[var(--dimension-icon-xl)] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] max700:size-[var(--dimension-icon-md)]",
               menuOpen && "border-transparent bg-cobalt-badge text-cobalt-badge-ink",
             )}
           >
@@ -132,11 +141,11 @@ export function TopBar() {
               aria-label={`Profile for ${identity.label}`}
               title={`Edit profile (${identity.label})`}
               aria-current={isActivePath(pathname, ROUTES.profile) ? "page" : undefined}
-              className="grid size-[var(--dimension-control)] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] glass-blur text-cobalt-text shadow-depth-control transition-colors hover:border-cobalt-cta max700:size-[var(--dimension-control)]"
+              className="grid size-[var(--dimension-control)] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control transition-colors hover:border-cobalt-cta max700:size-[var(--dimension-control)]"
             >
               <span
                 aria-hidden
-                className="grid size-[var(--dimension-avatar-sm)] place-items-center overflow-hidden rounded-full border border-cobalt-cta bg-[var(--glass-fill)] glass-blur text-[length:var(--type-micro)] leading-none font-bold max700:size-[var(--dimension-avatar-sm)]"
+                className="grid size-[var(--dimension-avatar-sm)] place-items-center overflow-hidden rounded-full border border-cobalt-cta bg-[var(--glass-fill)] text-[length:var(--type-micro)] leading-none font-bold max700:size-[var(--dimension-avatar-sm)]"
               >
                 {identity.avatarUrl ? (
                   // biome-ignore lint/performance/noImgElement: Google/Supabase avatar URLs
@@ -149,15 +158,18 @@ export function TopBar() {
           ) : null}
           <ThemeToggle />
         </div>
-      </nav>
+      </FrostGlass>
 
       {/* Mobile menu: full-width two-column bubble under the bar
           (legacy .campus-menu-bubble: inset 12, max-w 1160, p14). */}
       {menuOpen ? (
-        <div className="fixed inset-x-3 top-[calc(var(--safe-top)+var(--topbar-offset)+var(--topbar-height)+var(--dimension-inset-sm))] z-[var(--z-overlay)] mx-auto max-h-[calc(100dvh-var(--safe-top)-var(--topbar-offset)-var(--topbar-height)-var(--dimension-inset-xl))] w-auto max-w-[var(--dimension-container)] overflow-y-auto overscroll-contain min901:hidden max700:top-[calc(var(--safe-top)+var(--topbar-offset-mobile)+var(--topbar-height-mobile)+var(--dimension-inset-sm))] max700:max-h-[calc(100dvh-var(--safe-top)-var(--topbar-offset-mobile)-var(--topbar-height-mobile)-var(--dock-height)-var(--dock-offset)-env(safe-area-inset-bottom)-var(--dimension-inset-lg))]">
+        <div
+          id="campusMenu"
+          className="fixed inset-x-3 top-[calc(var(--safe-top)+var(--topbar-offset)+var(--topbar-height)+var(--dimension-inset-sm))] z-[var(--z-overlay)] mx-auto max-h-[calc(100dvh-var(--safe-top)-var(--topbar-offset)-var(--topbar-height)-var(--dimension-inset-xl))] w-auto max-w-[var(--dimension-container)] overflow-y-auto overscroll-contain min901:hidden max700:top-[calc(var(--safe-top)+var(--topbar-offset-mobile)+var(--topbar-height-mobile)+var(--dimension-inset-sm))] max700:max-h-[calc(100dvh-var(--safe-top)-var(--topbar-offset-mobile)-var(--topbar-height-mobile)-var(--dock-height)-var(--dock-offset)-env(safe-area-inset-bottom)-var(--dimension-inset-lg))]"
+        >
           <nav
             aria-label="Navigation"
-            className="glass grid grid-cols-2 gap-2 p-[var(--space-xl)] max380:grid-cols-1"
+            className="glass backdrop-filter-[var(--glass-blur)] grid grid-cols-2 gap-2 p-[var(--space-xl)] max380:grid-cols-1"
           >
             <span className="col-span-full mx-[var(--space-xs)] mt-[var(--space-3xs)] mb-1 text-[length:var(--type-meta)] font-extrabold tracking-[length:var(--tracking-label-xl)] text-cobalt-muted uppercase">
               Menu
@@ -172,13 +184,13 @@ export function TopBar() {
                   aria-current={active ? "page" : undefined}
                   onClick={() => setMenuOpen(false)}
                   className={cn(
-                    "flex min-h-[var(--dimension-logo-lg)] items-center gap-[var(--space-md)] rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur px-[var(--space-md)] py-2 text-[length:var(--type-small)] font-bold whitespace-nowrap transition-colors hover:border-cobalt-cta",
+                    "flex min-h-[var(--dimension-logo-lg)] items-center gap-[var(--space-md)] rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-[var(--space-md)] py-2 text-[length:var(--type-small)] font-bold whitespace-nowrap transition-colors hover:border-cobalt-cta",
                     active ? "border-transparent text-cobalt-cta" : "text-cobalt-text",
                   )}
                 >
                   <span
                     aria-hidden
-                    className="grid size-[var(--dimension-avatar)] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] glass-blur text-cobalt-cta"
+                    className="grid size-[var(--dimension-avatar)] shrink-0 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-cta"
                   >
                     <Icon className="size-[var(--dimension-icon-md)]" strokeWidth={1.8} />
                   </span>

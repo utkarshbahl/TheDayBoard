@@ -14,6 +14,7 @@ import {
   type CurriculumCourse,
   DEFAULT_CURRICULUM,
 } from "./curriculum-defaults";
+import { parseStoredJson } from "./json";
 import { fetchSiteSetting } from "./settings";
 
 export type { Curriculum, CurriculumCourse };
@@ -96,7 +97,7 @@ export function normalizeCurriculum(value: unknown): Curriculum {
 export async function fetchCurriculum(): Promise<Curriculum> {
   const value = await fetchSiteSetting(ACADEMICS_SETTING_KEYS.curriculumData);
   if (!value) return DEFAULT_CURRICULUM;
-  const parsed: unknown = JSON.parse(value);
+  const parsed: unknown = parseStoredJson(value);
   return parsed && typeof parsed === "object" && Object.keys(parsed).length
     ? normalizeCurriculum(parsed)
     : DEFAULT_CURRICULUM;
@@ -132,6 +133,43 @@ export function calculateSgpa(courses: CurriculumCourse[], grades: Record<number
     gradedCredits: credits,
     gradedCourses: count,
     directSemesters: 0,
+  };
+}
+
+export interface SgpaTargetPlan {
+  target: number;
+  totalCredits: number;
+  remainingCredits: number;
+  /** Average grade points needed across ungraded courses; null when none remain. */
+  requiredAverage: number | null;
+  achievable: boolean;
+}
+
+/** Target SGPA simulator: what the ungraded courses must average. */
+export function sgpaTargetPlan(
+  courses: CurriculumCourse[],
+  grades: Record<number, string>,
+  target: number,
+): SgpaTargetPlan {
+  let weighted = 0;
+  let gradedCredits = 0;
+  let totalCredits = 0;
+  courses.forEach((course, index) => {
+    const credits = Number(course.credits) || 0;
+    totalCredits += credits;
+    const grade = grades[index];
+    if (!isGrade(grade)) return;
+    weighted += GRADE_POINTS[grade] * credits;
+    gradedCredits += credits;
+  });
+  const remainingCredits = Math.max(0, totalCredits - gradedCredits);
+  const requiredAverage = remainingCredits > 0 ? (target * totalCredits - weighted) / remainingCredits : null;
+  return {
+    target,
+    totalCredits,
+    remainingCredits,
+    requiredAverage,
+    achievable: requiredAverage === null ? weighted >= target * totalCredits : requiredAverage <= 10,
   };
 }
 

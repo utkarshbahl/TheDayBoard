@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { PWA } from "@/lib/config/pwa";
+import { ROUTES } from "@/lib/config/routes";
+import { SITE } from "@/lib/config/site";
 import { STORAGE_KEYS } from "@/lib/data/central-keys";
 import type { JamRoom } from "@/lib/data/jam";
 import { clearJamPlayerSession, useJamPlayerStore } from "@/lib/store/jam-player";
@@ -61,16 +64,24 @@ describe("Google redirect handoff", () => {
 
 describe("Offline / PWA truth", () => {
   it("service worker caches every page the offline page links to", () => {
+    expect(PWA.offlinePages).toEqual([
+      ROUTES.home,
+      ROUTES.mess,
+      ROUTES.bus,
+      ROUTES.curriculum,
+      ROUTES.laundry,
+      ROUTES.offline,
+    ]);
     const sw = read("src/app/sw.ts");
-    for (const route of [
-      "ROUTES.mess",
-      "ROUTES.bus",
-      "ROUTES.curriculum",
-      "ROUTES.laundry",
-      "ROUTES.offline",
-    ]) {
-      expect(sw).toContain(route);
-    }
+    expect(sw).toContain("PWA.offlinePages");
+    // Cache/push literals live once in the central PWA config; the
+    // worker and the sign-out purge must not re-hardcode them.
+    expect(sw).not.toContain("thedayboard-pages-");
+    expect(sw).not.toContain("fonts.gstatic.com");
+    const purge = read("src/lib/purge-caches.ts");
+    expect(purge).toContain("PWA.personalCachePrefixes");
+    expect(purge).not.toContain("thedayboard-pages-");
+    expect(PWA.push.defaultTitle).toBe(SITE.name);
   });
 
   it("PWA updates defer reload while Jam plays or the user composes", () => {

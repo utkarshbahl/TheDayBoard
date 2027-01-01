@@ -9,6 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -46,6 +47,7 @@ import {
   VISIBILITY_SECTIONS,
   WALLPAPER_THEMES,
 } from "@/lib/data/admin";
+import { QUERY_KEYS } from "@/lib/data/central-keys";
 import { applyCustomisation, applyWallpaperTheme } from "@/lib/data/customisation";
 import { formatLocalDateTime } from "@/lib/data/date-format";
 import { applySiteIdentity } from "@/lib/data/site-identity";
@@ -70,6 +72,7 @@ import {
 // --- Page Access -------------------------------------------------------
 
 export function VisibilityPanel() {
+  const [confirm, confirmDialog] = useConfirm();
   const visibility = useAdminQuery(["visibility"], fetchVisibility);
   const [message, setMessage] = useState("");
   const [busyKey, setBusyKey] = useState<string | null>(null);
@@ -113,9 +116,9 @@ export function VisibilityPanel() {
   const setAll = async (isPublic: boolean) => {
     if (
       !isPublic &&
-      !window.confirm(
+      !(await confirm(
         "Hide every public section from visitors? You can restore them here with Make all sections public.",
-      )
+      ))
     ) {
       return;
     }
@@ -221,6 +224,7 @@ export function VisibilityPanel() {
           </div>
         )}
       </QueryState>
+      {confirmDialog}
     </Panel>
   );
 }
@@ -529,7 +533,7 @@ function useSettingsForm() {
   // so edits survive switching sections, and staleTime Infinity
   // stops a remount refetch from clobbering them. Save refetches.
   const queryClient = useQueryClient();
-  const query = useAdminQuery(["site-settings-form"], fetchSiteSettingsForm, {
+  const query = useAdminQuery(QUERY_KEYS.adminSiteSettingsForm.slice(1), fetchSiteSettingsForm, {
     staleTime: Number.POSITIVE_INFINITY,
   });
   const [message, setMessage] = useState("");
@@ -538,7 +542,7 @@ function useSettingsForm() {
 
   const update = (patch: Partial<SiteSettingsForm>) => {
     if (form) {
-      queryClient.setQueryData<SiteSettingsForm>(["admin", "site-settings-form"], { ...form, ...patch });
+      queryClient.setQueryData<SiteSettingsForm>(QUERY_KEYS.adminSiteSettingsForm, { ...form, ...patch });
     }
   };
 
@@ -691,6 +695,7 @@ export function ProfileRulesPanel() {
 }
 
 export function PushPanel() {
+  const [confirm, confirmDialog] = useConfirm();
   const { query, form, update, saveRow } = useSettingsForm();
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("/");
@@ -743,7 +748,7 @@ export function PushPanel() {
   };
 
   const resetSubscribers = async () => {
-    if (!window.confirm("Remove every saved push subscription? All devices will need to opt in again."))
+    if (!(await confirm("Remove every saved push subscription? All devices will need to opt in again.")))
       return;
     setResetting(true);
     setSubscribersStatus("Removing subscriptions…");
@@ -901,6 +906,7 @@ export function PushPanel() {
           ) : null
         }
       </QueryState>
+      {confirmDialog}
     </Panel>
   );
 }

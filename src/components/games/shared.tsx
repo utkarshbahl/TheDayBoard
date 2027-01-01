@@ -3,6 +3,7 @@
 // Shared Games Corner pieces: big stats, panel head, D-pad, swipe,
 // reduced-motion and the central start/end overlay with confetti burst
 // (legacy gameOverlay). Emoji/confetti/animation live in Games only.
+import confetti from "canvas-confetti";
 import { motion, useReducedMotion as useMotionReduced } from "motion/react";
 import { type ReactNode, type TouchEvent, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
@@ -195,8 +196,6 @@ const BURST_COLORS = [
   "var(--cobalt-alert)",
 ] as const;
 
-const BURST_PIECES = Array.from({ length: GAMES_CONFIG.overlayBurstPieces }, (_, i) => `burst-${i}`);
-
 /** Central start/end prompt over the open game, with confetti burst. */
 export function GameOverlay({
   overlay,
@@ -215,6 +214,25 @@ export function GameOverlay({
     mainRef.current?.focus({ preventScroll: true });
   }, []);
 
+  // Confetti: canvas-confetti library (no hand-rolled burst pieces),
+  // Cobalt token colours read from the central theme, Games only.
+  useEffect(() => {
+    if (!overlay.burst || reduced) return;
+    const styles = getComputedStyle(document.documentElement);
+    const colors = BURST_COLORS.map((token) => styles.getPropertyValue(token.slice(4, -1)).trim()).filter(
+      Boolean,
+    );
+    void confetti({
+      particleCount: GAMES_CONFIG.overlayBurstPieces,
+      spread: 75,
+      startVelocity: 38,
+      origin: { y: 0.6 },
+      colors: colors.length ? colors : undefined,
+      disableForReducedMotion: true,
+      zIndex: 90,
+    });
+  }, [overlay.burst, reduced]);
+
   return (
     <dialog
       open
@@ -223,40 +241,13 @@ export function GameOverlay({
       onKeyDown={(event) => {
         if (event.key === "Escape") event.preventDefault();
       }}
-      className="fixed inset-0 z-[var(--z-nav)] m-0 grid h-full max-h-none w-full max-w-none place-items-center overflow-hidden border-0 bg-transparent p-4 text-cobalt-text"
-      style={{
-        background: "var(--scrim)",
-        backdropFilter: "var(--glass-blur)",
-        WebkitBackdropFilter: "var(--glass-blur)",
-      }}
+      className="bg-[var(--scrim)] backdrop-filter-[var(--glass-blur)] fixed inset-0 z-[var(--z-nav)] m-0 grid h-full max-h-none w-full max-w-none place-items-center overflow-hidden border-0 p-4 text-cobalt-text"
     >
-      {overlay.burst && !reduced ? (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          {BURST_PIECES.map((pieceId, i) => {
-            const angle = (i / GAMES_CONFIG.overlayBurstPieces) * Math.PI * 2;
-            const dist = 16 + (i % 5) * 5;
-            return (
-              <i
-                key={pieceId}
-                className="games-burst-piece"
-                style={
-                  {
-                    "--burst-x": `${Math.cos(angle) * dist}vmin`,
-                    "--burst-y": `${Math.sin(angle) * dist}vmin`,
-                    "--burst-r": `${i * 47}deg`,
-                    background: BURST_COLORS[i % BURST_COLORS.length],
-                  } as React.CSSProperties
-                }
-              />
-            );
-          })}
-        </div>
-      ) : null}
       <motion.div
         initial={reduced ? false : { opacity: 0, scale: 0.94 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: reduced ? 0 : 0.28 }}
-        className="games-pop relative max-h-full w-full max-w-md overflow-y-auto rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur p-6 text-center shadow-depth-overlay compact:p-8"
+        className="animate-games-pop motion-reduce:animate-none relative max-h-full w-full max-w-md overflow-y-auto rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] backdrop-filter-[var(--glass-blur)] p-6 text-center shadow-depth-overlay compact:p-8"
       >
         <span aria-hidden="true" className="block text-6xl leading-none">
           {overlay.icon}
@@ -292,6 +283,6 @@ export function GameOverlay({
 }
 
 export const stageClassName =
-  "rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur shadow-depth-inner";
+  "rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] backdrop-filter-[var(--glass-blur)] shadow-depth-inner";
 
 export { cn };

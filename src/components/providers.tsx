@@ -6,6 +6,7 @@ import * as React from "react";
 
 import { PwaUpdates } from "@/components/shell/pwa-updates";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { QUERY_TIMING } from "@/lib/data/central-keys";
 import { SitewidePresence } from "@/lib/data/presence";
 import { SiteIdentitySync } from "@/lib/data/site-identity";
 import { initObservability } from "@/lib/observability";
@@ -22,8 +23,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 30_000,
-            gcTime: 5 * 60_000,
+            staleTime: QUERY_TIMING.defaultStaleMs,
+            gcTime: QUERY_TIMING.defaultGcMs,
             refetchOnWindowFocus: true,
             retry: 1,
           },

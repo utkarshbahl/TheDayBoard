@@ -3,6 +3,7 @@
 // Merge 2048, Sky Snake and Minefield (legacy scripts/games.js).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { UI_CONSTANTS } from "@/lib/config/site";
 import { GAMES_CONFIG, readBest, setBest, shuffle } from "@/lib/data/games";
 import { cn } from "@/lib/utils";
 import {
@@ -259,7 +260,7 @@ export function MergeGame({ startNonce, overlayOpen, onRecord, onEnd }: GameProp
                 <div
                   className={cn(
                     "grid h-full place-items-center rounded-[var(--radius)] text-xl font-extrabold tabular-nums shadow-depth-control compact:text-3xl",
-                    (tile.isNew || tile.isMerged) && "games-pop",
+                    (tile.isNew || tile.isMerged) && "animate-games-pop motion-reduce:animate-none",
                     tile.value >= 2048 && "ring-2 ring-cobalt-badge",
                   )}
                   style={{
@@ -550,7 +551,10 @@ export function MinesGame({ startNonce, onRecord, onEnd }: GameProps) {
 
   useEffect(() => {
     if (startedAt == null || over) return;
-    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - startedAt) / 1000)), 500);
+    const timer = window.setInterval(
+      () => setElapsed(Math.floor((Date.now() - startedAt) / 1000)),
+      UI_CONSTANTS.elapsedTickMs,
+    );
     return () => window.clearInterval(timer);
   }, [startedAt, over]);
 
@@ -691,7 +695,9 @@ export function MinesGame({ startNonce, onRecord, onEnd }: GameProps) {
             className={cn(
               "grid aspect-square min-h-0 place-items-center rounded-[var(--radius)] border p-0 font-mono text-base font-extrabold tabular-nums transition-colors duration-[var(--motion-fast)] compact:text-lg",
               !cell.open && "border-border bg-cobalt-inner shadow-depth-inner hover:border-cobalt-cta",
-              cell.open && !cell.mine && "games-pop cursor-default border-border/60 bg-cobalt-card",
+              cell.open &&
+                !cell.mine &&
+                "animate-games-pop motion-reduce:animate-none cursor-default border-border/60 bg-cobalt-card",
               cell.open && cell.mine && "border-danger-border bg-danger-bg text-cobalt-error",
               cell.open && !cell.mine && COUNT_COLORS[cell.count],
             )}

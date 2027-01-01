@@ -1,11 +1,26 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+
 // Small honest state line under a live card: refresh failures keep
 // the old data visible and offer Retry (legacy dashboard-state).
-export function StateLine({ text, onRetry }: { text: string | null; onRetry?: () => void }) {
+export function StateLine({
+  text,
+  onRetry,
+  className,
+}: {
+  text: string | null;
+  onRetry?: () => void;
+  className?: string;
+}) {
   if (!text && !onRetry) return null;
   return (
-    <span className="relative z-[var(--z-raised)] mt-2 flex flex-wrap items-center gap-2 text-[length:var(--type-meta)] leading-[var(--leading-relaxed)] font-semibold text-cobalt-muted">
+    <span
+      className={cn(
+        "relative z-[var(--z-raised)] mt-2 flex flex-wrap items-center gap-2 text-[length:var(--type-meta)] leading-[var(--leading-relaxed)] font-semibold text-cobalt-muted",
+        className,
+      )}
+    >
       {text}
       {onRetry ? (
         <button
@@ -15,7 +30,7 @@ export function StateLine({ text, onRetry }: { text: string | null; onRetry?: ()
             event.stopPropagation();
             onRetry();
           }}
-          className="inline-flex min-h-[var(--control-height)] items-center rounded-full border border-border bg-[var(--glass-fill)] glass-blur px-[var(--space-lg)] py-[var(--space-sm)] font-extrabold text-cobalt-cta shadow-depth-control transition-colors hover:border-cobalt-cta"
+          className="inline-flex min-h-[var(--control-height)] items-center rounded-full border border-border bg-[var(--glass-fill)] px-[var(--space-lg)] py-[var(--space-sm)] font-extrabold text-cobalt-cta shadow-depth-control transition-colors hover:border-cobalt-cta"
         >
           Retry
         </button>

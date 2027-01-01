@@ -49,6 +49,10 @@ export function safeNextPath(raw: string | null | undefined, fallback = "/"): st
     const url = new URL(raw, "https://thedayboard.invalid");
     if (url.origin !== "https://thedayboard.invalid") return fallback;
     if (isSigninPath(url.pathname)) return fallback;
+    // Never land back on the auth callback, the offline page, or a
+    // removed route after sign-in.
+    if (url.pathname.startsWith("/auth/") || url.pathname === ROUTES.offline) return fallback;
+    if (isRemovedPath(url.pathname)) return fallback;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return fallback;

@@ -105,9 +105,9 @@ import {
   transferHostRpc,
   updateRoomPatch,
   updateRoomState,
-  votesNeeded,
   withTimeout,
 } from "@/lib/data/jam";
+import { plainError } from "@/lib/data/plain-error";
 import { JAM_PLAYER_SLOTS, jamPlayerApiRef, useJamPlayerStore } from "@/lib/store/jam-player";
 import { cn } from "@/lib/utils";
 
@@ -236,7 +236,7 @@ export function JamPage() {
       });
     return people;
   }, [members, room, userId, handle, isHost]);
-  const needed = votesNeeded(members);
+  const needed = Math.max(1, Math.floor(present.length / 2) + 1);
   const nextItem = useMemo(() => nextQueueItem(queue, queueVotes, flags), [queue, queueVotes, flags]);
   const knownDuration = playerApiRef.current?.duration() || room?.track_duration_seconds || 0;
   // clockTick re-runs ETA math as the room position advances.
@@ -512,7 +512,7 @@ export function JamPage() {
             error?.message === "timeout"
               ? "Joining timed out. Check your connection and try again."
               : error
-                ? `Could not join right now (${error.message}). Try again.`
+                ? plainError(error, "Could not join right now. Try again.")
                 : "That room code was not found, or the room has ended.",
           );
           return;
@@ -583,13 +583,11 @@ export function JamPage() {
       setLobbyStatus(
         error?.message === "timeout"
           ? "Creating timed out. Check your connection and try again."
-          : `Could not create a room (${error?.message ?? "no room returned"}). Try again.`,
+          : plainError(error, "Could not create a room. Try again."),
       );
     } catch (error) {
       if (!roomRef.current && seq === enterSeqRef.current)
-        setLobbyStatus(
-          `Could not create a room (${error instanceof Error ? error.message : "unknown"}). Try again.`,
-        );
+        setLobbyStatus(plainError(error, "Could not create a room. Try again."));
     } finally {
       setCreating(false);
     }
@@ -1111,16 +1109,13 @@ export function JamPage() {
       if (key === search.lastKey && searchResults.length) return;
       const seq = ++search.seq;
       search.abort?.abort();
-      search.abort = new AbortController();
-      const timer = window.setTimeout(() => search.abort?.abort(), JAM.searchClientTimeoutMs);
+      const controller = new AbortController();
+      search.abort = controller;
+      const timer = window.setTimeout(() => controller.abort(), JAM.searchClientTimeoutMs);
       search.inFlightKey = key;
       setSearchStatus("Searching…");
       try {
-        const {
-          results,
-          error,
-          status: httpStatus,
-        } = await searchYouTube(client, query, search.abort.signal);
+        const { results, error, status: httpStatus } = await searchYouTube(client, query, controller.signal);
         if (seq !== search.seq) return;
         if (error) {
           setSearchResults([]);
@@ -1233,8 +1228,8 @@ export function JamPage() {
     const a = item.sort_order ?? index * JAM.queueSortStep;
     const b = other.sort_order ?? (index + dir) * JAM.queueSortStep;
     const ok = await setQueueSortOrders(supabase, [
-      { id: item.id, sortOrder: b },
-      { id: other.id, sortOrder: a === b ? b + dir : a },
+      { id: item.id, sortOrder: a === b ? b + dir : b },
+      { id: other.id, sortOrder: a },
     ]);
     if (!ok) setStatus("Could not reorder the queue.");
     void refreshQueue();
@@ -1281,7 +1276,7 @@ export function JamPage() {
       return;
     }
     setChatStatus("");
-    setChatText("");
+    setChatText((prev) => (prev.trim() === body ? "" : prev));
     void touchActivity();
     if (message) setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
   };
@@ -1326,7 +1321,7 @@ export function JamPage() {
       })
       .finally(() => {
         window.clearTimeout(timer);
-        setLyricsLoading(false);
+        if (!controller.signal.aborted) setLyricsLoading(false);
       });
     return () => {
       window.clearTimeout(timer);
@@ -1374,7 +1369,7 @@ export function JamPage() {
         ? ""
         : `Sleep timer ended · ${safeLabel(room?.sleep_timer_set_by_name)} is not here, so music keeps playing`;
   const inviteUrl = room
-    ? `${typeof window !== "undefined" ? window.location.origin : ""}/listen?room=${room.code}`
+    ? `${typeof window !== "undefined" ? window.location.origin : ""}${ROUTES.listen}?room=${room.code}`
     : "";
   const queueKnownSeconds = queue.reduce((sum, q) => sum + (q.duration_seconds || 0), 0);
   const queueUnknown = queue.some((q) => !q.duration_seconds);
@@ -1717,6 +1712,7 @@ export function JamPage() {
                           void setState({ position_seconds: (seekDraft / 100) * knownDuration });
                         setSeekDraft(null);
                       }}
+                      onPointerCancel={() => setSeekDraft(null)}
                       onBlur={() => setSeekDraft(null)}
                     />
                     <span className="text-sm font-bold tabular-nums">
@@ -1966,7 +1962,7 @@ export function JamPage() {
                       placeholder={JAM_COPY.pastePlaceholder}
                       aria-label="Track link"
                       required
-                      className="min-w-0 flex-1 basis-56 bg-[var(--glass-fill)] glass-blur"
+                      className="min-w-0 flex-1 basis-56 bg-[var(--glass-fill)]"
                     />
                     <Button type="submit">Play now</Button>
                     <Button variant="secondary" onClick={() => void addPastedLink("queue")}>
@@ -2350,10 +2346,18 @@ export function JamPage() {
                     setStatus(error ? "Could not clear the queue." : "Queue cleared.");
                     void refreshQueue();
                   } else if (action === "end" && room) {
-                    await deleteRoom(supabase, room.code);
+                    const error = await deleteRoom(supabase, room.code);
+                    if (error) {
+                      setStatus("Room could not be ended. Try again.");
+                      return;
+                    }
                     await leave("Room ended.");
                   } else if (action === "end-mine" && myRoom) {
-                    await deleteRoom(supabase, myRoom.code);
+                    const error = await deleteRoom(supabase, myRoom.code);
+                    if (error) {
+                      setLobbyStatus("Room could not be ended. Try again.");
+                      return;
+                    }
                     if (savedRoomCode() === myRoom.code) clearSavedRoomCode();
                     setMyRoom(null);
                     setMyRoomMembers(0);

@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   ADMIN_LIMITS,
   ADMIN_TOGGLES,
@@ -75,9 +76,10 @@ export function JamRoomsPanel({ active }: { active: boolean }) {
   const jam = useJamData(active);
   const [message, setMessage] = useState("");
   const [closing, setClosing] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
 
   const close = async (code: string) => {
-    if (!window.confirm(`Close Jam room ${code} for everyone in it?`)) return;
+    if (!(await confirm(`Close Jam room ${code} for everyone in it?`))) return;
     setClosing(code);
     setMessage("");
     try {
@@ -97,6 +99,7 @@ export function JamRoomsPanel({ active }: { active: boolean }) {
       blurb="Every active room and everyone in it, live. Close a room to end it for all listeners. Jam visibility is in Page Access."
       actions={<RefreshButton fetching={jam.isFetching} onRefresh={() => void jam.refetch()} />}
     >
+      {confirmDialog}
       {message ? <StatusMessage tone="error" text={message} /> : null}
       <QueryState query={jam} loadingLabel="Loading Jam rooms...">
         {(data) =>

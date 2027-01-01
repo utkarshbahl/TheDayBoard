@@ -45,8 +45,8 @@ export default function OfflinePage() {
         ))}
       </nav>
       <p className="mt-6 rounded-[var(--radius)] bg-cobalt-inner p-3.5 text-[length:var(--type-meta)] leading-[var(--leading-copy-lg)] text-cobalt-muted">
-        Menus, timetables and academic tools are saved on this device. Laundry status requires an internet
-        connection to refresh.
+        Menus, timetables and academic tools are saved on this device. Laundry status and the embedded Google
+        Map require an internet connection to refresh.
       </p>
     </main>
   );

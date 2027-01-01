@@ -1,6 +1,6 @@
 # TheDayBoard migration — branch `migration/next-stack`
 
-Baseline/live: v1049 (`eda2816`) on `main`. This branch does not touch
+Baseline/live: v1050 (`9b0e031`) on `main`. This branch does not touch
 main/live. Approved stack: Next.js, TypeScript, Tailwind CSS v4,
 shadcn/ui + Radix, Lucide, Motion, Zustand, TanStack Query/Table/Virtual,
 React Hook Form, Zod, Recharts, date-fns, dnd-kit, Tiptap, MapLibre GL,
@@ -87,9 +87,10 @@ T3 Env, Next Image/Font (Manrope), Vercel.
   require a session and are owner-scoped, body size capped.
 - Honesty: Sentry/PostHog env-gated only (PostHog pageviews only,
   autocapture/session-recording off); Drizzle is a partial schema
-  mirror, never generate/migrate from it; Recharts/MapLibre/Tiptap/
-  dnd-kit/TanStack Table/Motion/Vercel Analytics are installed but
-  unused — remove or wire before claiming them as adapted.
+  mirror, never generate/migrate from it. Library wiring has since
+  landed for Recharts, Tiptap, dnd-kit, TanStack Table/Virtual,
+  Motion and Vercel Analytics; MapLibre remains installed but unused
+  because Map was rejected — remove it at cutover cleanup.
 - Still unverified without a signed-in test account: Google callback
   session on preview (Utkarsh check), Admin RPCs/delete, Jam
   realtime/handy-bar sync, Games recording, Staff token update,
@@ -115,3 +116,24 @@ T3 Env, Next Image/Font (Manrope), Vercel.
   to preview, Admin RPCs/delete, Jam realtime, Games recording,
   Staff token, Profile save, push device. Utkarsh preview check
   is final. Cutover only after that + legacy deletion local git.
+
+## Perfection batch checkpoint (2027-01-01, held locally)
+
+- Single preview commit `348dd9d` is deployed READY on the stable
+  alias; later perfection work is held locally as one uncommitted
+  batch and is not on preview until Utkarsh accepts the next commit.
+- Libraries genuinely wired: liquid-glass frost (nav/cards/popups
+  only), TanStack Virtual (Coding/Admin lists), Tiptap club notes,
+  canvas-confetti Games, react-qr-code Jam, Recharts charts,
+  dnd-kit Jam queue, Motion Games, Zustand home widgets/mess
+  favourites. MapLibre is the only unused dependency (Map rejected;
+  clean removal blocked by VM pnpm EPERM, left for cutover cleanup
+  rather than hand-corrupting the lockfile).
+- Centralisation: routes, storage keys, timers, date formatters,
+  chart styling, confirm dialogs, plain public errors and stored-JSON
+  parsing each have one central home; no arbitrary px/rem utilities,
+  no native confirm/alert, no removed features in `src`.
+- Still not 100%: signed-in visual compare every page light/dark
+  mobile/desktop vs live, Google redirect returning to preview,
+  Jam two-client/persistent player, PWA/push on device. Utkarsh's
+  signed-in screen remains the proof; do not cut over before it.

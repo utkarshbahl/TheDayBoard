@@ -46,7 +46,7 @@ async function saveToUserProfiles(
  * ensureBatchBranch): no close button, Escape and backdrop clicks do not
  * dismiss, and it only closes when the parent unmounts/closes it after a
  * successful save. Radix modal mode locks scroll and the ui/dialog
- * overlay (.popup-scrim in globals) blurs the background.
+ * overlay (central Dialog overlay) blurs the background.
  */
 export function CompleteProfile({
   open,

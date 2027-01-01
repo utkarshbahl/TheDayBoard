@@ -55,10 +55,10 @@ function PillRow<T extends string | number>({
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "h-[var(--pill-height)] min-w-max flex-1 rounded-full border px-4 text-sm font-bold whitespace-nowrap shadow-depth-control glass-blur transition-colors duration-[var(--motion-fast)] outline-none focus-visible:outline-2 focus-visible:outline-cobalt-cta",
+            "min-h-[var(--control-height)] min-w-max flex-1 rounded-full border px-4 text-sm font-bold whitespace-nowrap shadow-depth-control transition-colors duration-[var(--motion-fast)] outline-none focus-visible:outline-2 focus-visible:outline-cobalt-cta",
             option.value === value
               ? "pill-active border-transparent"
-              : "border-border bg-[var(--glass-fill)] glass-blur text-cobalt-text hover:border-cobalt-cta",
+              : "border-border bg-[var(--glass-fill)] text-cobalt-text hover:border-cobalt-cta",
           )}
         >
           {option.label}
@@ -127,7 +127,7 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
   const shared = sharedCourseNames(semA.courses, semB.courses);
 
   const side = (branch: string, semester: number, data: typeof semA) => (
-    <article className="min-w-0 overflow-hidden rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] glass-blur">
+    <article className="min-w-0 overflow-hidden rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)]">
       <header className="flex flex-wrap items-center justify-between gap-2 bg-cobalt-inner px-4 py-3">
         <h3 className="text-sm font-extrabold tracking-tight">
           {branch} · Semester {semester}
@@ -219,7 +219,7 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
       <Button
         type="button"
         variant="secondary"
-        className="min-h-14 w-full justify-between bg-[var(--glass-fill)] glass-blur px-5 hover:border-cobalt-cta"
+        className="min-h-14 w-full justify-between bg-[var(--glass-fill)] px-5 hover:border-cobalt-cta"
         aria-expanded={open}
         aria-controls="curriculumComparePanel"
         onClick={() => setOpen((value) => !value)}
@@ -244,8 +244,8 @@ function ComparePanel({ curriculum }: { curriculum: Curriculum }) {
               {picker("Second", branchB, setBranchB, semesterB, setSemesterB)}
             </div>
             <p aria-live="polite" className="text-sm font-medium text-cobalt-muted">
-              {shared.size} shared course{shared.size === 1 ? "" : "s"} by equivalent title. Generic elective
-              placeholders are listed separately.
+              Courses marked shared match by equivalent title. Generic elective placeholders are listed
+              separately.
             </p>
             <div className="grid gap-3 medium:grid-cols-2">
               {side(branchA, clamp(branchA, semesterA), semA)}
@@ -317,20 +317,20 @@ export function AcademicsPage() {
           Academic help
         </h1>
         <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
-          Semester-wise curricula, SGPA and CGPA.
+          Semester-wise curricula, SGPA, CGPA and grade cutoffs.
         </p>
       </header>
 
       <Tabs value={view} onValueChange={setViewPersisted}>
         <TabsList
           aria-label="Academic help view"
-          className="mt-3.5 grid w-full grid-cols-2 gap-2 rounded-[var(--radius)] bg-[var(--glass-fill)] glass-blur p-2 compact:flex"
+          className="mt-3.5 grid w-full grid-cols-2 gap-2 rounded-[var(--radius)] bg-[var(--glass-fill)] p-2 compact:flex"
         >
           {VIEWS.map((item) => (
             <TabsTrigger
               key={item.id}
               value={item.id}
-              className="h-[var(--pill-height)] flex-1 border border-border px-[var(--pad-card-sm)] text-xs font-extrabold max700:h-11 max700:text-sm"
+              className="min-h-[var(--control-height)] flex-1 border border-border px-[var(--pad-card-sm)] text-xs font-extrabold max700:text-sm"
             >
               {item.label}
             </TabsTrigger>

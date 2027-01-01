@@ -11,6 +11,9 @@ import { GRADE_SUBJECTS, GRADES, type Grade } from "@/lib/data/academics";
 import { useGradeCutoffs } from "@/lib/data/use-academics-dates";
 import { cn } from "@/lib/utils";
 
+// D is shown once, as Passing; F has no minimum reported mark.
+const DISPLAY_GRADES = GRADES.filter((grade) => grade !== "D" && grade !== "F");
+
 export function GradeTracker() {
   const cutoffs = useGradeCutoffs();
   const summaries = cutoffs.data?.summaries ?? {};
@@ -21,7 +24,7 @@ export function GradeTracker() {
     const helper = dataColumnHelper<GradeRow>();
     return helper.columns([
       helper.accessor((subject) => subject.label, { id: "subject", header: "Subject" }),
-      ...GRADES.map((grade: Grade) =>
+      ...DISPLAY_GRADES.map((grade: Grade) =>
         helper.accessor((subject) => summaries[subject.id]?.[grade], { id: grade, header: grade }),
       ),
       helper.accessor((subject) => summaries[subject.id]?.D, { id: "passing", header: "Passing" }),
@@ -56,7 +59,7 @@ export function GradeTracker() {
         <p role="status" aria-live="polite" className="text-sm font-semibold text-cobalt-muted">
           {status}
         </p>
-        <div className="overflow-x-auto rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] glass-blur">
+        <div className="overflow-x-auto rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)]">
           <table className="w-full min-w-[var(--dimension-content)] border-collapse text-sm">
             <caption className="sr-only">Minimum reported marks by subject and grade</caption>
             <thead>
@@ -91,7 +94,7 @@ export function GradeTracker() {
                     >
                       {label}
                     </th>
-                    {GRADES.map((grade) => (
+                    {DISPLAY_GRADES.map((grade) => (
                       <td
                         key={grade}
                         className={cn(

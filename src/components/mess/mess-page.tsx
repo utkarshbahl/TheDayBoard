@@ -1,5 +1,11 @@
 "use client";
 
+import { ChevronDown, Star } from "lucide-react";
+import { Fragment, useEffect, useState } from "react";
+import { refreshStateText, StateLine } from "@/components/home/state-line";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 // Mess menu (legacy mess-menu.html + mess-menu-runtime.js +
 // service-tables.js): next-meal card, today's meals as a 2x2 grid
 // on desktop / one column on mobile (Utkarsh's preview preference,
@@ -7,12 +13,6 @@
 // share today's menu excluding staples, full weekly menu behind a
 // toggle — desktop table, mobile day cards, exactly like legacy.
 import { ROUTES } from "@/lib/config/routes";
-import { ChevronDown } from "lucide-react";
-import { Fragment, useState } from "react";
-import { refreshStateText, StateLine } from "@/components/home/state-line";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   buildMessShareText,
   formatDuration,
@@ -29,6 +29,7 @@ import {
   useMessShareEnabled,
   useShareFeedback,
 } from "@/lib/data";
+import { useMessFavourites } from "@/lib/store/mess-favourites";
 import { cn } from "@/lib/utils";
 
 /** Legacy menu-day-card (weekly mobile): one card, day header, meals stacked. */
@@ -41,7 +42,7 @@ function DayCard({
 }) {
   return (
     <Card className="glass overflow-hidden">
-      <h3 className="bg-[var(--glass-fill)] glass-blur px-[var(--corner-clearance)] py-2 text-[length:var(--type-body)] font-extrabold tracking-[length:var(--tracking-tight)]">
+      <h3 className="bg-[var(--glass-fill)] px-[var(--corner-clearance)] py-2 text-[length:var(--type-body)] font-extrabold tracking-[length:var(--tracking-tight)]">
         {day}
       </h3>
       <div className="divide-y divide-border">
@@ -75,6 +76,11 @@ export function MessPage() {
   const mess = useMessMenu();
   const shareEnabled = useMessShareEnabled();
   const [weeklyOpen, setWeeklyOpen] = useState(false);
+  const favourites = useMessFavourites((state) => state.favourites);
+  const toggleFavourite = useMessFavourites((state) => state.toggle);
+  useEffect(() => {
+    void useMessFavourites.persist.rehydrate();
+  }, []);
   const menu = mess.data;
 
   const share = useShareFeedback({
@@ -96,7 +102,7 @@ export function MessPage() {
         <Card className="glass">
           <CardContent className="p-6">
             <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
-              Menu unavailable right now.
+              {mess.isPending ? "Loading today's menu..." : "Menu unavailable right now."}
             </p>
             <StateLine
               text={refreshStateText(false, mess.isError)}
@@ -124,7 +130,7 @@ export function MessPage() {
           Mess menu
         </h1>
         <p className="mt-2 text-[length:var(--type-small)] text-cobalt-muted">Weekly dining menu.</p>
-        <p className="glass mt-3 rounded-[var(--radius)] px-[var(--space-3xl)] py-[var(--space-xl)] text-[length:var(--type-small)] text-cobalt-muted">
+        <p className="glass backdrop-filter-[var(--glass-blur)] mt-3 rounded-[var(--radius)] px-[var(--space-3xl)] py-[var(--space-xl)] text-[length:var(--type-small)] text-cobalt-muted">
           Items marked <strong>(L)</strong> are limited. The menu is subject to change by the mess
           administration.
         </p>
@@ -139,6 +145,7 @@ export function MessPage() {
           <div className="min-w-0 p-6 max700:p-[var(--space-4xl)]">
             <p className="text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label-md)] text-cobalt-cta uppercase">
               {next.isCurrent ? "Now serving" : "Up next"}
+              {favourites.includes(next.name) ? " · Favourite" : ""}
             </p>
             <h2
               suppressHydrationWarning
@@ -201,7 +208,7 @@ export function MessPage() {
             <Button
               type="button"
               variant="ghost"
-              className="share-text-btn shadow-none hover:bg-transparent"
+              className="share-text-btn shadow-none hover:border-transparent hover:bg-transparent"
               onClick={() =>
                 void share.share(
                   `Mess menu — ${todayName}`,
@@ -240,7 +247,23 @@ export function MessPage() {
                   </h3>
                   {meal.state === "current" ? <Badge>Now serving</Badge> : null}
                   {meal.state === "next" ? <Badge variant="secondary">Up next</Badge> : null}
-                  <span className="ml-auto text-[length:var(--type-small)] font-bold text-cobalt-muted tabular-nums">
+                  <button
+                    type="button"
+                    aria-pressed={favourites.includes(meal.name)}
+                    aria-label={`${favourites.includes(meal.name) ? "Remove" : "Mark"} ${meal.name} as favourite`}
+                    title="Favourite meal"
+                    className="ml-auto grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-cobalt-muted outline-none hover:bg-cobalt-inner-hover hover:text-cobalt-text focus-visible:outline-2 focus-visible:outline-cobalt-cta"
+                    onClick={() => toggleFavourite(meal.name)}
+                  >
+                    <Star
+                      aria-hidden
+                      className={cn(
+                        "size-5",
+                        favourites.includes(meal.name) && "fill-cobalt-cta text-cobalt-cta",
+                      )}
+                    />
+                  </button>
+                  <span className="text-[length:var(--type-small)] font-bold text-cobalt-muted tabular-nums">
                     {formatTime12(meal.timing.start)}–{formatTime12(meal.timing.end)}
                   </span>
                 </div>

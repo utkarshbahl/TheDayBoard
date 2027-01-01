@@ -9,6 +9,7 @@ import {
   Serwist,
   StaleWhileRevalidate,
 } from "serwist";
+import { PWA } from "@/lib/config/pwa";
 import { API_PREFIX, API_ROUTES, ROUTES } from "@/lib/config/routes";
 
 /**
@@ -33,21 +34,8 @@ declare const self: ServiceWorkerGlobalScope & {
   __SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
 };
 
-const CACHE_VERSION = "v1";
-const PAGES_CACHE = `thedayboard-pages-${CACHE_VERSION}`;
-const ASSETS_CACHE = `thedayboard-assets-${CACHE_VERSION}`;
-const IMAGES_CACHE = `thedayboard-images-${CACHE_VERSION}`;
-const FIREBASE_CACHE = `thedayboard-firebase-${CACHE_VERSION}`;
-const CURRENT_CACHES = new Set([PAGES_CACHE, ASSETS_CACHE, IMAGES_CACHE, FIREBASE_CACHE]);
-
-const OFFLINE_PAGES = new Set([
-  "/",
-  ROUTES.mess,
-  ROUTES.bus,
-  ROUTES.curriculum,
-  ROUTES.laundry,
-  ROUTES.offline,
-]);
+const CURRENT_CACHES = new Set<string>(Object.values(PWA.caches));
+const OFFLINE_PAGES = new Set<string>(PWA.offlinePages);
 
 // Never cache a redirected response under the requested URL: a
 // signed-out navigation to a gated page redirects to /signin, and
@@ -63,10 +51,14 @@ const runtimeCaching: RuntimeCaching[] = [
     // Live-ish shared data: fresh when possible, brief cache fallback.
     matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname === API_ROUTES.firebaseData,
     handler: new NetworkFirst({
-      cacheName: FIREBASE_CACHE,
-      networkTimeoutSeconds: 3,
+      cacheName: PWA.caches.firebase,
+      networkTimeoutSeconds: PWA.firebaseCache.networkTimeoutSeconds,
       plugins: [
-        new ExpirationPlugin({ maxEntries: 8, maxAgeSeconds: 5 * 60, purgeOnQuotaError: true }),
+        new ExpirationPlugin({
+          maxEntries: PWA.firebaseCache.maxEntries,
+          maxAgeSeconds: PWA.firebaseCache.maxAgeSeconds,
+          purgeOnQuotaError: true,
+        }),
       ],
     }),
   },
@@ -81,11 +73,16 @@ const runtimeCaching: RuntimeCaching[] = [
     matcher: ({ request, url, sameOrigin }) =>
       sameOrigin && request.mode === "navigate" && OFFLINE_PAGES.has(url.pathname),
     handler: new NetworkFirst({
-      cacheName: PAGES_CACHE,
-      networkTimeoutSeconds: 3,
+      cacheName: PWA.caches.pages,
+      networkTimeoutSeconds: PWA.pagesCache.networkTimeoutSeconds,
+      matchOptions: { ignoreSearch: true },
       plugins: [
         noRedirectCachePlugin,
-        new ExpirationPlugin({ maxEntries: 16, maxAgeSeconds: 7 * 24 * 60 * 60, purgeOnQuotaError: true }),
+        new ExpirationPlugin({
+          maxEntries: PWA.pagesCache.maxEntries,
+          maxAgeSeconds: PWA.pagesCache.maxAgeSeconds,
+          purgeOnQuotaError: true,
+        }),
       ],
     }),
     method: "GET",
@@ -100,22 +97,30 @@ const runtimeCaching: RuntimeCaching[] = [
     // Hashed Next assets + brand assets: immutable by URL.
     matcher: ({ url, sameOrigin }) =>
       sameOrigin &&
-      (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/assets/")),
+      PWA.assetsCache.pathPrefixes.some((prefix) => url.pathname.startsWith(prefix)),
     handler: new CacheFirst({
-      cacheName: ASSETS_CACHE,
+      cacheName: PWA.caches.assets,
       plugins: [
-        new ExpirationPlugin({ maxEntries: 128, maxAgeSeconds: 30 * 24 * 60 * 60, purgeOnQuotaError: true }),
+        new ExpirationPlugin({
+          maxEntries: PWA.assetsCache.maxEntries,
+          maxAgeSeconds: PWA.assetsCache.maxAgeSeconds,
+          purgeOnQuotaError: true,
+        }),
       ],
     }),
   },
   {
     matcher: ({ request, url, sameOrigin }) =>
       (sameOrigin && (request.destination === "image" || request.destination === "font")) ||
-      url.hostname === "fonts.gstatic.com",
+      url.hostname === PWA.imagesCache.fontHost,
     handler: new CacheFirst({
-      cacheName: IMAGES_CACHE,
+      cacheName: PWA.caches.images,
       plugins: [
-        new ExpirationPlugin({ maxEntries: 128, maxAgeSeconds: 30 * 24 * 60 * 60, purgeOnQuotaError: true }),
+        new ExpirationPlugin({
+          maxEntries: PWA.imagesCache.maxEntries,
+          maxAgeSeconds: PWA.imagesCache.maxAgeSeconds,
+          purgeOnQuotaError: true,
+        }),
       ],
     }),
   },
@@ -123,7 +128,7 @@ const runtimeCaching: RuntimeCaching[] = [
     // Remaining same-origin GETs (scripts/styles not covered above).
     matcher: ({ request, sameOrigin }) =>
       sameOrigin && ["script", "style", "worker"].includes(request.destination),
-    handler: new StaleWhileRevalidate({ cacheName: ASSETS_CACHE }),
+    handler: new StaleWhileRevalidate({ cacheName: PWA.caches.assets }),
   },
 ];
 
@@ -154,7 +159,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith("thedayboard-") && !CURRENT_CACHES.has(key))
+            .filter((key) => key.startsWith(PWA.cachePrefix) && !CURRENT_CACHES.has(key))
             .map((key) => caches.delete(key)),
         ),
       )
@@ -164,14 +169,14 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("message", (event) => {
   const type = (event.data as { type?: string } | null)?.type;
-  if (type === "SKIP_WAITING") {
+  if (type === PWA.messages.skipWaiting) {
     void self.skipWaiting();
   }
-  if (type === "PURGE_PERSONAL_CACHES") {
+  if (type === PWA.messages.purgePersonalCaches) {
     // Sign-out / account change: drop cached pages + images so the
     // next user on this device never sees the previous shell/state.
     event.waitUntil(
-      Promise.all([caches.delete(PAGES_CACHE), caches.delete(IMAGES_CACHE)]).then(() => undefined),
+      Promise.all([caches.delete(PWA.caches.pages), caches.delete(PWA.caches.images)]).then(() => undefined),
     );
   }
 });
@@ -186,7 +191,7 @@ interface PushPayload {
 }
 
 function sameOriginTarget(raw: unknown): URL {
-  const target = new URL(String(raw || "/"), self.registration.scope);
+  const target = new URL(String(raw || ROUTES.home), self.registration.scope);
   if (target.origin !== self.location.origin) target.href = self.registration.scope;
   return target;
 }
@@ -198,18 +203,26 @@ self.addEventListener("push", (event: PushEvent) => {
   } catch {
     payload = {};
   }
-  const title = String(payload.title || "TheDayBoard").slice(0, 80);
-  const body = String(payload.body || "You have a new update.").slice(0, 200);
+  const title = String(payload.title || PWA.push.defaultTitle).slice(0, PWA.push.maxTitleLength);
+  const body = String(payload.body || PWA.push.defaultBody).slice(0, PWA.push.maxBodyLength);
   const target = sameOriginTarget(payload.url);
-  const icon = new URL("/assets/thedayboard-logo-square.svg", self.location.origin).href;
+  const icon = new URL(`${API_ROUTES.appIcon}?size=${PWA.push.iconSize}`, self.location.origin).href;
 
   event.waitUntil(
     (async () => {
+      // Legacy: a message push while the app is visible+focused is
+      // already on screen — never double-notify.
+      if (payload.type === PWA.push.messageType) {
+        const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        if (windows.some((c) => c.visibilityState === "visible" && c.focused)) return;
+      }
       await self.registration.showNotification(title, {
         body,
         icon,
         badge: icon,
-        tag: String(payload.tag || `dayboard-${String(payload.type || "update")}`).slice(0, 100),
+        tag: String(
+          payload.tag || `${PWA.push.tagPrefix}${String(payload.type || PWA.push.defaultType)}`,
+        ).slice(0, PWA.push.maxTagLength),
         data: { url: `${target.pathname}${target.search}${target.hash}` },
       });
     })(),

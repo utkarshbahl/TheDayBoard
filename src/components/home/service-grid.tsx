@@ -73,7 +73,7 @@ export function ServiceGrid() {
       {shortcuts.length > 0 ? (
         <section
           aria-label="Your shortcuts"
-          className="glass mb-6 w-full rounded-[var(--radius)] px-5 py-[var(--space-3xl)]"
+          className="glass backdrop-filter-[var(--glass-blur)] mb-6 w-full rounded-[var(--radius)] px-5 py-[var(--space-3xl)]"
         >
           <div className="flex items-center justify-between gap-3">
             <p className="flex items-center gap-2 text-[length:var(--type-meta)] font-extrabold tracking-[length:var(--tracking-label-xl)] text-cobalt-muted uppercase">
@@ -83,7 +83,7 @@ export function ServiceGrid() {
             <button
               type="button"
               onClick={clearPinned}
-              className="inline-flex min-h-[var(--control-height)] items-center rounded-full border border-border bg-[var(--glass-fill)] glass-blur px-[var(--space-2xl)] py-[var(--space-sm)] text-[length:var(--type-meta)] leading-none font-bold text-cobalt-muted transition-colors hover:border-cobalt-cta hover:text-cobalt-text"
+              className="inline-flex min-h-[var(--control-height)] items-center rounded-full border border-border bg-[var(--glass-fill)] px-[var(--space-2xl)] py-[var(--space-sm)] text-[length:var(--type-meta)] leading-none font-bold text-cobalt-muted transition-colors hover:border-cobalt-cta hover:text-cobalt-text"
             >
               Clear all
             </button>
@@ -93,7 +93,7 @@ export function ServiceGrid() {
               <Link
                 key={card.path}
                 href={card.path}
-                className="flex min-h-[var(--control-height)] items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur px-[max(var(--corner-clearance),var(--space-xl))] py-[var(--space-sm)] text-[length:var(--type-small)] font-extrabold text-cobalt-text shadow-depth-inner transition-colors hover:border-cobalt-cta hover:text-cobalt-cta"
+                className="flex min-h-[var(--control-height)] items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-[max(var(--corner-clearance),var(--space-xl))] py-[var(--space-sm)] text-[length:var(--type-small)] font-extrabold text-cobalt-text shadow-depth-inner transition-colors hover:border-cobalt-cta hover:text-cobalt-cta"
               >
                 {card.title}
               </Link>
@@ -104,7 +104,7 @@ export function ServiceGrid() {
 
       <nav
         aria-label="Pages"
-        className="glass service-grid-panel mt-2 grid w-full grid-cols-2 gap-x-[var(--space-7xl)] gap-y-0 rounded-[var(--radius)] px-[max(var(--corner-clearance),var(--space-4xl))] py-2 max700:grid-cols-1 max700:py-1"
+        className="glass backdrop-filter-[var(--glass-blur)] service-grid-panel mt-2 grid w-full grid-cols-2 gap-x-[var(--space-7xl)] gap-y-0 rounded-[var(--radius)] px-[max(var(--corner-clearance),var(--space-4xl))] py-2 max700:grid-cols-1 max700:py-1"
       >
         {cards.map((card) => (
           <Link

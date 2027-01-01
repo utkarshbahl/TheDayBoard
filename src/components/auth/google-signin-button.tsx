@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/config/routes";
 import { GOOGLE_AUTH } from "@/lib/data/auth-config";
 import { SITE_SETTING_KEYS, STORAGE_KEYS } from "@/lib/data/central-keys";
+import { plainError } from "@/lib/data/plain-error";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { safeNextPath } from "@/lib/supabase/paths";
 import { GoogleIcon } from "./google-icon";
@@ -84,7 +85,11 @@ function loadGoogleIdentity(): Promise<Window["google"]> {
     script.async = true;
     script.defer = true;
     script.onload = () => resolve(window.google);
-    script.onerror = () => reject(new Error("One Tap could not finish. Use Continue with Google."));
+    script.onerror = () => {
+      googleIdentityPromise = null;
+      script.remove();
+      reject(new Error("One Tap could not finish. Use Continue with Google."));
+    };
     document.head.append(script);
   });
   return googleIdentityPromise;
@@ -201,10 +206,8 @@ export function GoogleSignInButton({ next = "/" }: { next?: string }) {
       setStarting(false);
       if (error instanceof Error && error.message === "Site config unavailable") {
         setMessage("Sign-in is not configured yet. Try again later.");
-      } else if (error instanceof Error && error.message) {
-        setMessage(error.message);
       } else {
-        setMessage("Google sign-in could not be started.");
+        setMessage(plainError(error, "Google sign-in could not be started."));
       }
     }
   };

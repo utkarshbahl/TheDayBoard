@@ -41,9 +41,14 @@ export async function verifyStaffAccess(): Promise<StaffAccess> {
   } catch {
     return { ok: false, reason: "unverified" };
   }
-  const {
-    data: { session: cachedSession },
-  } = await supabase.auth.getSession();
+  let cachedSession = null;
+  try {
+    ({
+      data: { session: cachedSession },
+    } = await supabase.auth.getSession());
+  } catch {
+    return { ok: false, reason: "unverified" };
+  }
   if (!cachedSession) return { ok: false, reason: "signed-out" };
   let session = null;
   try {
@@ -153,7 +158,7 @@ async function sendLaundryPushEvent(): Promise<void> {
       body: JSON.stringify({ action: "laundry" }),
     });
     const result = (await response.json().catch(() => null)) as { error?: string } | null;
-    if (!result) throw new Error("Push server is unavailable on this host.");
+    if (!result) throw new Error("Push notifications are unavailable right now.");
     if (!response.ok) throw new Error(result.error || "Push notifications are unavailable.");
   } catch (pushError) {
     console.warn(

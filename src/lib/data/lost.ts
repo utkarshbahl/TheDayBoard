@@ -22,6 +22,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import { ROUTES } from "@/lib/config/routes";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { QUERY_KEYS, QUERY_TIMING } from "./central-keys";
 import { useSettingFlag } from "./hooks";
 import { recordShare } from "./settings";
 
@@ -187,7 +188,7 @@ export function useLostFoundItems(): UseQueryResult<LostFoundItem[]> {
     const schedule = () => {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
-        void queryClient.invalidateQueries({ queryKey: ["lost-found-items"] });
+        void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.lostFoundItems });
       }, LIVE_RELOAD_DEBOUNCE_MS);
     };
     const onVisible = () => {
@@ -213,10 +214,10 @@ export function useLostFoundItems(): UseQueryResult<LostFoundItem[]> {
   }, [queryClient]);
 
   return useQuery({
-    queryKey: ["lost-found-items"],
+    queryKey: QUERY_KEYS.lostFoundItems,
     queryFn: fetchLostFoundItems,
     placeholderData: keepPreviousData,
-    staleTime: 30_000,
+    staleTime: QUERY_TIMING.defaultStaleMs,
     refetchOnWindowFocus: true,
     retry: 1,
   });
@@ -240,7 +241,7 @@ export function useLostFoundWatches(userId: string | null): UseQueryResult<LostF
               table: LOST_FOUND_TABLES.watches,
               filter: `user_id=eq.${userId}`,
             },
-            () => void queryClient.invalidateQueries({ queryKey: ["lost-found-watches", userId] }),
+            () => void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.lostFoundWatches(userId) }),
           )
           .subscribe();
         cleanup = () => void supabase.removeChannel(channel);
@@ -250,11 +251,11 @@ export function useLostFoundWatches(userId: string | null): UseQueryResult<LostF
   }, [queryClient, userId]);
 
   return useQuery({
-    queryKey: ["lost-found-watches", userId],
+    queryKey: QUERY_KEYS.lostFoundWatches(userId),
     queryFn: () => fetchLostFoundWatches(userId as string),
     enabled: Boolean(userId),
     placeholderData: keepPreviousData,
-    staleTime: 30_000,
+    staleTime: QUERY_TIMING.defaultStaleMs,
     refetchOnWindowFocus: true,
     retry: 1,
   });
@@ -326,7 +327,7 @@ export function useToggleLostFoundWatch(): UseMutationResult<void, Error, Toggle
       if (error) throw new Error(error.message);
     },
     onSuccess: (_data, { userId }) =>
-      queryClient.invalidateQueries({ queryKey: ["lost-found-watches", userId] }),
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.lostFoundWatches(userId) }),
   });
 }
 
@@ -338,7 +339,7 @@ export function useDismissLostFoundWatch(userId: string | null): UseMutationResu
       const { error } = await supabase.from(LOST_FOUND_TABLES.watches).delete().eq("id", watchId);
       if (error) throw new Error(error.message);
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["lost-found-watches", userId] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.lostFoundWatches(userId) }),
   });
 }
 

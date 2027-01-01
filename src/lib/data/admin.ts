@@ -13,10 +13,11 @@
 //   Android download or app settings anywhere in these registries.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { API_ROUTES } from "@/lib/config/routes";
-import { PAGE_TITLE_BY_PATH, SECTIONS, VISIBILITY_SECTIONS } from "@/lib/config/site";
+import { PAGE_TITLE_BY_PATH, SECTIONS, UI_CONSTANTS, VISIBILITY_SECTIONS } from "@/lib/config/site";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { BRANCHES } from "@/lib/supabase/profile";
 import { CLEARABLE_CACHE_KEYS, SITE_SETTING_KEYS, STORAGE_KEYS } from "./central-keys";
+import { type ClubNotes, parseClubNotes } from "./clubs";
 import {
   CUSTOMISATION_GROUPS,
   DEFAULT_CUSTOMISATION,
@@ -26,6 +27,7 @@ import {
   type SiteCustomisation,
   WALLPAPER_THEMES,
 } from "./customisation";
+import { parseStoredJson } from "./json";
 import { normalizeUsername } from "./profile";
 import { type BusEntry, type BusSchedule, busScheduleSchema, type MessMenu, messMenuSchema } from "./schemas";
 
@@ -126,9 +128,9 @@ export const ADMIN_LIMITS = {
   },
 } as const;
 
-/** Public laundry board the Admin compares the Supabase token against. */
-export const FIRESTORE_LAUNDRY_STATUS_URL =
-  "https://firestore.googleapis.com/v1/projects/laundry-lnm/databases/(default)/documents/laundry/status";
+/** Public laundry board the Admin compares the token against, via the
+ *  server proxy (Firebase keys never reach the browser). */
+export const LAUNDRY_PUBLIC_BOARD_URL = `${API_ROUTES.firebaseData}?app=laundry`;
 
 // --- Sections (ADMIN_SECTION_GROUPS, one type of control each) ------
 
@@ -146,6 +148,7 @@ export type AdminSectionId =
   | "mess"
   | "bus"
   | "lost-found"
+  | "clubs"
   | "curriculum"
   | "dates"
   | "visibility"
@@ -194,6 +197,7 @@ export const ADMIN_SECTION_GROUPS: readonly AdminSectionGroup[] = [
       { id: "mess", label: "Mess" },
       { id: "bus", label: "Bus" },
       { id: "lost-found", label: "Lost & Found" },
+      { id: "clubs", label: "Club Notes" },
     ],
   },
   {
@@ -639,8 +643,10 @@ export function downloadCsv(filename: string, headers: string[], rows: (string |
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
+  document.body.append(link);
   link.click();
-  URL.revokeObjectURL(url);
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), UI_CONSTANTS.downloadRevokeMs);
 }
 
 // --- site_settings ----------------------------------------------------
@@ -688,6 +694,15 @@ export async function saveSettingsPairs(pairs: { key: string; value: string }[])
 
 export async function saveSettingFlag(key: string, enabled: boolean): Promise<void> {
   await saveSettingsPairs([{ key, value: String(enabled) }]);
+}
+
+/** Rich club notes (structured Tiptap JSON per club name, one setting). */
+export async function fetchClubNotes(): Promise<ClubNotes> {
+  return parseClubNotes(await fetchSettingValue(ADMIN_SETTING_KEYS.clubNotes));
+}
+
+export async function saveClubNotes(notes: ClubNotes): Promise<void> {
+  await saveSettingsPairs([{ key: ADMIN_SETTING_KEYS.clubNotes, value: JSON.stringify(notes) }]);
 }
 
 /** Toggle state + its stat cards in one load (legacy panel loaders). */
@@ -894,7 +909,7 @@ export async function setUserRole(email: string, role: AdminRole): Promise<void>
   if (error) {
     throw new Error(
       error.code === "PGRST202"
-        ? "Run supabase-migration-social-admin.sql in Supabase SQL Editor first."
+        ? "Role changes are not set up yet."
         : error.message || "Could not update role.",
     );
   }
@@ -917,7 +932,7 @@ export async function updateUserProfile(input: {
   if (error) {
     throw new Error(
       error.code === "PGRST202"
-        ? "Run the latest SQL migrations in Supabase SQL Editor first."
+        ? "Profile editing is not set up yet."
         : error.message || "Could not update user profile.",
     );
   }
@@ -959,11 +974,7 @@ export async function fetchAccessLogsPage(
     const missing =
       ["PGRST202", "PGRST205", "42P01"].includes(error.code ?? "") ||
       /does not exist|schema cache/i.test(error.message ?? "");
-    throw new Error(
-      missing
-        ? "No access logs yet. Run database/migrations/supabase-migration-access-logs-pagination.sql in Supabase SQL Editor to start recording them."
-        : `Access logs could not be loaded: ${error.message}`,
-    );
+    throw new Error(missing ? "No access logs yet." : `Access logs could not be loaded: ${error.message}`);
   }
   const rows = asArray(data).map((row) => ({
     display_name: str(row.display_name),
@@ -1156,14 +1167,12 @@ export async function fetchLaundryAdmin(): Promise<LaundryAdminState> {
   const row = asRecord(data);
   let publicBoard = "Live public board: unreachable";
   try {
-    const res = await fetch(FIRESTORE_LAUNDRY_STATUS_URL);
+    const res = await fetch(LAUNDRY_PUBLIC_BOARD_URL);
     if (res.ok) {
       const doc = asRecord(await res.json());
-      const fields = asRecord(doc.fields);
-      const ready = asRecord(fields.readyThrough);
-      const value = ready.integerValue ?? ready.doubleValue;
+      const value = doc.readyThrough;
       publicBoard =
-        value !== undefined
+        typeof value === "number"
           ? `Live public board: #${String(value).padStart(3, "0")}`
           : "Live public board: active";
     }
@@ -1185,9 +1194,7 @@ export async function saveLaundryToken(nextToken: number): Promise<void> {
     .eq("id", 1)
     .select("id");
   if (error || !data?.length) {
-    throw new Error(
-      `${error?.message ?? "No laundry row was updated. Check admin access."}. Run supabase-migration-admin-controls.sql if admin role lacks update permission.`,
-    );
+    throw new Error(error?.message ?? "Token could not be updated. Check admin access.");
   }
   // Best-effort ready push, exactly like legacy sendPushEvent("laundry").
   await sendPushEvent({ action: "laundry" }).catch(() => null);
@@ -1254,10 +1261,10 @@ export async function resetPushSubscriptions(): Promise<number> {
 export async function fetchMessMenuSetting(): Promise<MessMenu | null> {
   const value = await fetchSettingValue(ADMIN_SETTING_KEYS.messMenuData);
   if (value === null) {
-    throw new Error("Mess settings are not initialized. Run supabase-migration-mess-menu.sql first.");
+    throw new Error("Mess settings are not set up yet.");
   }
   if (!value) return null;
-  const parsed = messMenuSchema.safeParse(JSON.parse(value));
+  const parsed = messMenuSchema.safeParse(parseStoredJson(value));
   if (!parsed.success) throw new Error("The saved mess menu has an invalid format.");
   return parsed.data;
 }
@@ -1319,7 +1326,7 @@ export function parseBusScheduleText(text: string, defaultDays: number[]): BusEn
 export async function fetchBusScheduleSetting(): Promise<BusSchedule | null> {
   const value = await fetchSettingValue(ADMIN_SETTING_KEYS.busScheduleData);
   if (!value) return null;
-  const parsed = busScheduleSchema.safeParse(JSON.parse(value));
+  const parsed = busScheduleSchema.safeParse(parseStoredJson(value));
   if (!parsed.success) throw new Error("The saved bus schedule has an invalid format.");
   return parsed.data;
 }
@@ -1425,7 +1432,7 @@ function normalizeCurriculumData(raw: unknown): CurriculumData {
 export async function fetchCurriculumSetting(): Promise<CurriculumData | null> {
   const value = await fetchSettingValue(ADMIN_SETTING_KEYS.curriculumData);
   if (!value) return null;
-  return normalizeCurriculumData(JSON.parse(value));
+  return normalizeCurriculumData(parseStoredJson(value));
 }
 
 export async function saveCurriculumSetting(data: CurriculumData): Promise<void> {
@@ -1443,9 +1450,7 @@ export async function saveCurriculumSetting(data: CurriculumData): Promise<void>
     .from(ADMIN_TABLES.siteSettings)
     .upsert({ key: ADMIN_SETTING_KEYS.curriculumData, value: JSON.stringify(data) }, { onConflict: "key" });
   if (error) {
-    throw new Error(
-      `Curriculum could not be saved: ${error.message}. Run supabase-migration-curriculum-editor.sql in Supabase.`,
-    );
+    throw new Error(`Curriculum could not be saved: ${error.message}`);
   }
 }
 
@@ -1582,11 +1587,7 @@ export async function setThemeEnabled(enabled: boolean): Promise<void> {
     .select("key,value")
     .maybeSingle();
   if (error || !data) {
-    throw new Error(
-      error
-        ? `Could not save theme setting: ${error.message}`
-        : "Theme setting is missing. Run site identity migration first.",
-    );
+    throw new Error(error ? `Could not save theme setting: ${error.message}` : "Theme setting is missing.");
   }
 }
 
@@ -1745,7 +1746,7 @@ export async function runHealthChecks(): Promise<HealthCheckResult[]> {
       () => supabase.from(ADMIN_TABLES.sectionVisibility).select("section_key").limit(1),
     ],
     ["User profiles", () => supabase.from(ADMIN_TABLES.userProfiles).select("id,username").limit(1)],
-    ["Username RPC", () => supabase.rpc(ADMIN_RPCS.checkUsernameAvailable, { candidate: "test_check" })],
+    ["Username check", () => supabase.rpc(ADMIN_RPCS.checkUsernameAvailable, { candidate: "test_check" })],
     ["Avatars bucket", () => supabase.storage.from(ADMIN_BUCKETS.avatars).list("", { limit: 1 })],
     ["Laundry status", () => supabase.from(ADMIN_TABLES.laundryStatus).select("ready_token").limit(1)],
     ["Academic dates", () => supabase.from(ADMIN_TABLES.academicDates).select("id").limit(1)],

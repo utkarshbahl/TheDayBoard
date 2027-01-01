@@ -60,7 +60,7 @@ export function Brand({
       className={cn("inline-flex shrink-0 items-center gap-2.5 rounded-full", className)}
     >
       {boxed ? (
-        <span className="grid size-[var(--logo-box)] shrink-0 place-items-center rounded-[var(--radius-logo)] border border-border bg-[var(--glass-fill)] glass-blur">
+        <span className="grid size-[var(--logo-box)] shrink-0 place-items-center rounded-[var(--radius-logo)] border border-border bg-[var(--glass-fill)]">
           <BrandMark />
         </span>
       ) : (

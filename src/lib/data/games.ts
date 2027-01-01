@@ -6,7 +6,7 @@
 // the personal streak / personal-bests RPCs, exactly as legacy does.
 // No tournaments, challenges, rematch, ratings or public counts.
 import { z } from "zod";
-import { STORAGE_KEYS } from "@/lib/data/central-keys";
+import { SITE_SETTING_KEYS, STORAGE_KEYS } from "@/lib/data/central-keys";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export const GAME_IDS = [
@@ -187,8 +187,8 @@ const GAME_RPCS = {
   myGamePersonalBests: "my_game_personal_bests",
 } as const;
 const GAME_SETTING_KEYS = {
-  streaksEnabled: "games_streaks_enabled",
-  personalBestsEnabled: "games_personal_bests_enabled",
+  streaksEnabled: SITE_SETTING_KEYS.gamesStreaksEnabled,
+  personalBestsEnabled: SITE_SETTING_KEYS.gamesPersonalBestsEnabled,
 } as const;
 
 export function shuffle<T>(list: readonly T[]): T[] {
@@ -262,7 +262,9 @@ export async function loadGamesIdentity(): Promise<GamesIdentity> {
       .select("username")
       .eq("id", session.user.id)
       .maybeSingle();
-    if (error || !profile) return { signedIn: true, ready: false, label: "Player" };
+    // Legacy ensureUsername never blocks recording/presence: a
+    // missing/unreadable profile row only costs the @label.
+    if (error || !profile) return { signedIn: true, ready: true, label: "Player" };
     const username = typeof profile.username === "string" ? profile.username.trim().replace(/^@+/, "") : "";
     return { signedIn: true, ready: true, label: username ? `@${username}` : "Player" };
   } catch {

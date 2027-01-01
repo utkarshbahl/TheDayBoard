@@ -58,9 +58,9 @@ export default async function SignInPage({
     <AppShell>
       <main className="wrap grid min-h-[var(--viewport-signin)] items-center gap-12 pt-[var(--space-signin-inset)] pb-16 max900:gap-7 max700:min-h-[var(--viewport-signin-mobile)] max700:pt-5 min901:grid-cols-[var(--grid-signin)]">
         <div className="order-2 w-full min-w-0 max-w-[var(--dimension-content-sm)] max900:max-w-none min901:order-1">
-          <h2 className="text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] text-balance break-words">
+          <p className="text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)] text-balance break-words">
             Your whole campus day, sorted before you ask.
-          </h2>
+          </p>
           <p className="mt-4 text-[length:var(--type-body-lg)] leading-[var(--leading-copy)] text-cobalt-muted">
             Know when your laundry turn comes, what is in the mess right now, and which bus to catch — without
             asking around or digging through group chats.
@@ -80,7 +80,7 @@ export default async function SignInPage({
 
         <Card className="glass order-1 w-full justify-self-end px-[max(var(--corner-clearance),var(--space-4xl))] py-[var(--space-4xl)] min901:order-2">
           <div className="mb-3.5">
-            <span className="inline-flex items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur px-[var(--space-lg)] py-[var(--space-control-y)] font-mono text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label-sm)] text-cobalt-muted">
+            <span className="inline-flex items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] px-[var(--space-lg)] py-[var(--space-control-y)] font-mono text-[length:var(--type-caption)] font-extrabold tracking-[length:var(--tracking-label-sm)] text-cobalt-muted">
               DAYBOARD ACCOUNT
             </span>
           </div>

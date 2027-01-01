@@ -429,6 +429,12 @@ export function YouTubePlayer({
       if (!document.querySelector(`script[src="${JAM_EXTERNAL.youtubeIframeApi}"]`)) {
         const script = document.createElement("script");
         script.src = JAM_EXTERNAL.youtubeIframeApi;
+        script.onerror = () => {
+          // Blocked/offline load must not wedge the player forever:
+          // the next sync tick retries the API load.
+          youtubeApiRequested = false;
+          script.remove();
+        };
         document.head.append(script);
       }
     }

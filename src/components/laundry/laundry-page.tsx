@@ -8,7 +8,10 @@
 // blocked/unavailable states are shown honestly and disabled, and
 // the admin-paused state keeps the switch checked so turning it
 // off unsubscribes this device (legacy push-notifications.js).
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { CHART } from "@/components/ui/chart";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -90,7 +93,7 @@ function NotifyToggle() {
         aria-pressed={checked}
         aria-label="Manage push notifications"
         title={detail}
-        className="min-h-[var(--control-height)] px-6 py-2 text-[length:var(--type-small)]"
+        className="min-h-[var(--control-height)] px-[var(--button-pad-x)] py-[var(--button-pad-y)] text-[length:var(--type-small)]"
         onClick={() => void onToggle(!checked)}
       >
         {failed ? "Try again" : PUSH_LABELS[state]}
@@ -182,7 +185,7 @@ export function LaundryPage() {
             Currently ready
           </span>
           <strong className="text-[length:var(--type-token-fluid)] leading-none font-bold tracking-[length:var(--tracking-tight)] tabular-nums max600:text-[length:var(--type-token-fluid-mobile)] max600:tracking-[length:var(--tracking-tight)]">
-            {readyThrough !== null ? formatToken(readyThrough) : laundry.isError ? "—" : ""}
+            {readyThrough !== null ? formatToken(readyThrough) : laundry.isError ? "—" : "..."}
           </strong>
           <span className="text-[length:var(--type-meta)] font-extrabold tracking-[length:var(--tracking-token)] text-cobalt-muted uppercase">
             Token number
@@ -203,7 +206,7 @@ export function LaundryPage() {
             ? `${formatToken(readyThrough)} or lower`
             : laundry.isError
               ? "temporarily unavailable"
-              : ""}
+              : "Loading..."}
         </b>
         , please collect your laundry.
       </p>
@@ -212,7 +215,7 @@ export function LaundryPage() {
         <div className="flex justify-center">
           <button
             type="button"
-            className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-0 py-2 share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
+            className="inline-flex min-h-[var(--control-height)] cursor-pointer items-center border-0 bg-transparent px-0 py-[var(--space-sm)] share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
             onClick={() =>
               void share.share(
                 "Laundry status",
@@ -240,7 +243,7 @@ export function LaundryPage() {
                 "rounded-full border px-2.5 py-1 text-[length:var(--type-caption)] font-bold whitespace-nowrap tabular-nums",
                 mine.state === "ready"
                   ? "border-cobalt-success/40 bg-cobalt-success/15 text-cobalt-success"
-                  : "border-border bg-[var(--glass-fill)] glass-blur text-cobalt-muted",
+                  : "border-border bg-[var(--glass-fill)] text-cobalt-muted",
               )}
             >
               {mine.state === "unset"
@@ -275,11 +278,16 @@ export function LaundryPage() {
                 className="min-w-[var(--dimension-card-min)] flex-[2] font-semibold tabular-nums"
                 autoFocus
               />
-              <Button type="submit" className="h-11 flex-1">
+              <Button type="submit" className="h-[var(--control-height)] flex-1">
                 Track token
               </Button>
               {myToken !== null ? (
-                <Button type="button" variant="secondary" className="h-11 flex-1" onClick={clearToken}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="h-[var(--control-height)] flex-1"
+                  onClick={clearToken}
+                >
                   Clear
                 </Button>
               ) : null}
@@ -304,9 +312,51 @@ export function LaundryPage() {
               >
                 <span
                   aria-hidden
-                  className="absolute top-1/2 right-0 size-2 translate-x-1/2 -translate-y-1/2 rounded-full bg-cobalt-cta shadow-depth-control"
+                  className={cn(
+                    "absolute top-1/2 right-0 size-2 translate-x-1/2 -translate-y-1/2 rounded-full shadow-depth-control",
+                    mine.state === "ready" ? "bg-cobalt-success" : "bg-cobalt-cta",
+                  )}
                 />
               </div>
+            </div>
+          ) : null}
+
+          {mine.state === "away" || mine.state === "ready" ? (
+            <div
+              role="img"
+              aria-label={`Queue chart: board at token ${formatToken(mine.readyThrough)}, your token ${formatToken(mine.myToken)}`}
+            >
+              <ResponsiveContainer width="100%" height={132}>
+                <BarChart
+                  data={[
+                    { label: "Board", token: mine.readyThrough },
+                    { label: "Your token", token: mine.myToken },
+                  ]}
+                  margin={CHART.margin}
+                  barCategoryGap="35%"
+                >
+                  <XAxis
+                    dataKey="label"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={CHART.tick}
+                  />
+                  <YAxis hide domain={[0, "dataMax"]} />
+                  <Bar
+                    dataKey="token"
+                    fill={CHART.barFill}
+                    background={CHART.barBackground}
+                    radius={CHART.barRadiusTop}
+                    isAnimationActive={false}
+                  >
+                    <LabelList
+                      dataKey="token"
+                      position="top"
+                      style={CHART.labelStyle}
+                    />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           ) : null}
 
@@ -328,9 +378,12 @@ export function LaundryPage() {
           {alertsHint && myToken !== null ? (
             <p className="text-[length:var(--type-small)] leading-[var(--leading-body)] text-cobalt-muted">
               Alerts are off on this device, so no push will arrive. Enable alerts on the{" "}
-              <a href={ROUTES.home} className="font-bold text-cobalt-cta underline-offset-2 hover:underline">
+              <Link
+                href={ROUTES.home}
+                className="font-bold text-cobalt-cta underline-offset-2 hover:underline"
+              >
                 home page
-              </a>{" "}
+              </Link>{" "}
               to get notified when your token is ready.
             </p>
           ) : null}

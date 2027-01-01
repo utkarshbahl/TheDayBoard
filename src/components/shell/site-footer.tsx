@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { SITE } from "@/lib/config/site";
+import { SITE, UI_CONSTANTS } from "@/lib/config/site";
 import { formatIstClock } from "@/lib/data/date-format";
 import { useSiteIdentity } from "@/lib/data/site-identity";
 
@@ -21,7 +21,7 @@ export function SiteFooter() {
   const [clock, setClock] = useState("");
   useEffect(() => {
     setClock(istClock());
-    const timer = window.setInterval(() => setClock(istClock()), 30_000);
+    const timer = window.setInterval(() => setClock(istClock()), UI_CONSTANTS.footerClockMs);
     return () => window.clearInterval(timer);
   }, []);
   return (
@@ -57,7 +57,7 @@ export function SiteFooter() {
           <Link
             key={link.href}
             href={link.href}
-            className="inline-flex min-h-[var(--control-height)] items-center rounded-full px-3 py-2 text-[length:var(--type-label)] font-bold whitespace-nowrap text-cobalt-muted transition-colors hover:bg-[var(--glass-fill)] glass-blur hover:text-cobalt-text max900:col-start-1 max900:row-start-2 max900:justify-self-start"
+            className="inline-flex min-h-[var(--control-height)] items-center rounded-full px-3 py-2 text-[length:var(--type-label)] font-bold whitespace-nowrap text-cobalt-muted transition-colors hover:bg-[var(--glass-fill)] hover:text-cobalt-text max900:col-start-1 max900:row-start-2 max900:justify-self-start"
           >
             {link.label}
           </Link>
@@ -67,10 +67,10 @@ export function SiteFooter() {
             key={social.href}
             href={social.href}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             aria-label={social.label}
             title={social.title}
-            className="grid size-[var(--dimension-avatar)] shrink-0 place-items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] glass-blur text-cobalt-text shadow-depth-control transition-colors hover:text-cobalt-cta max900:col-start-3 max900:row-start-2 max900:size-11 max900:justify-self-end"
+            className="grid size-[var(--dimension-avatar)] shrink-0 place-items-center rounded-[var(--radius)] border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control transition-colors hover:text-cobalt-cta max900:col-start-3 max900:row-start-2 max900:size-11 max900:justify-self-end"
           >
             <span className="sr-only">{social.label}</span>
             <svg viewBox="0 0 24 24" aria-hidden className="size-4 fill-current">

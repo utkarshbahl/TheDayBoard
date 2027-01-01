@@ -4,6 +4,7 @@
 // fetch (Supabase site_settings bus_schedule_data, built-in default
 // until it loads).
 import { BUS_DAY_NAMES, DEFAULT_BUS_SCHEDULE } from "./defaults";
+import { parseStoredJson } from "./json";
 import { type BusEntry, type BusSchedule, busScheduleSchema } from "./schemas";
 import { fetchSiteSetting, SITE_SETTING_KEYS, STORAGE_KEYS } from "./settings";
 import { formatBusTime, formatMinuteOfDay, formatTime12, type IstParts, toMinutes } from "./time";
@@ -187,7 +188,7 @@ export function parseBusSchedule(raw: unknown): BusSchedule | null {
 export async function fetchBusSchedule(): Promise<BusSchedule> {
   const value = await fetchSiteSetting(SITE_SETTING_KEYS.busScheduleData);
   if (!value) return DEFAULT_BUS_SCHEDULE;
-  const schedule = parseBusSchedule(JSON.parse(value));
+  const schedule = parseBusSchedule(parseStoredJson(value));
   if (!schedule) throw new Error("Saved bus schedule has an invalid format.");
   return schedule;
 }

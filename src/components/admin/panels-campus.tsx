@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import {
   ADMIN_TOGGLES,
@@ -503,6 +504,7 @@ export function BusPanel() {
 }
 
 export function LostFoundPanel() {
+  const [confirm, confirmDialog] = useConfirm();
   const items = useAdminQuery(["lost-found"], fetchLostFoundAdminItems);
   const [message, setMessage] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -510,9 +512,9 @@ export function LostFoundPanel() {
   const act = async (id: string, action: "approved" | "rejected" | "delete") => {
     if (
       action === "delete" &&
-      !window.confirm(
+      !(await confirm(
         "Delete this Lost & Found post permanently? Use this once the item has been found and returned.",
-      )
+      ))
     ) {
       return;
     }
@@ -638,6 +640,7 @@ export function LostFoundPanel() {
           }
         </QueryState>
       </div>
+      {confirmDialog}
     </Panel>
   );
 }

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { STORAGE_KEYS } from "@/lib/data/central-keys";
 
 /**
  * User preferences: theme + 3D depth.
@@ -12,7 +13,7 @@ import { persist } from "zustand/middleware";
  * shadows in both modes (see globals.css).
  */
 
-export const PREFS_STORAGE_KEY = "thedayboard-prefs";
+export const PREFS_STORAGE_KEY = STORAGE_KEYS.prefs;
 
 export type ThemePreference = "light" | "dusk" | "system";
 export type ResolvedTheme = "light" | "dusk";

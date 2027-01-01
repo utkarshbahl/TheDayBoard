@@ -17,9 +17,9 @@ const buttonVariants = cva(
         primary:
           "border border-transparent bg-cobalt-cta text-cobalt-cta-ink shadow-depth-control hover:bg-cobalt-cta-hover",
         secondary:
-          "border border-border bg-[var(--glass-fill)] glass-blur text-cobalt-text shadow-depth-control hover:border-cobalt-cta",
+          "border border-border bg-[var(--glass-fill)] text-cobalt-text shadow-depth-control hover:border-cobalt-cta",
         ghost:
-          "border border-transparent bg-transparent text-cobalt-text hover:border-border hover:bg-[var(--glass-fill)] glass-blur",
+          "border border-transparent bg-transparent text-cobalt-text hover:border-border hover:bg-[var(--glass-fill)]",
         danger:
           "border border-danger-border bg-danger-bg text-cobalt-error shadow-depth-control hover:border-cobalt-error",
       },

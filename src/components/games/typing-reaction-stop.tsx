@@ -152,8 +152,10 @@ export function TypingGame({ startNonce, overlayOpen, onRecord, onEnd }: GamePro
       setStartedAt(performance.now());
       setStatus("Keep going — green is right, red is wrong.");
     }
-    if (value.length - windowStart > 200) setWindowStart(Math.max(0, value.length - 80));
-    if (value.length < windowStart) setWindowStart(Math.max(0, value.length - 80));
+    // Keep the caret inside the 3-line stage: advance the window
+    // well before the typed text runs past the visible lines.
+    if (value.length - windowStart > 110) setWindowStart(Math.max(0, value.length - 45));
+    if (value.length < windowStart + 20) setWindowStart(Math.max(0, value.length - 45));
     setTyped(value);
   };
 
@@ -246,7 +248,7 @@ export function TypingGame({ startNonce, overlayOpen, onRecord, onEnd }: GamePro
           </p>
         </div>
         {!focused && !finished ? (
-          <span className="pointer-events-none absolute top-1/2 left-1/2 z-[var(--z-raised-lg)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-border bg-[var(--glass-fill)] glass-blur px-4 py-2 text-sm font-extrabold whitespace-nowrap shadow-depth-control">
+          <span className="pointer-events-none absolute top-1/2 left-1/2 z-[var(--z-raised-lg)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-border bg-[var(--glass-fill)] px-4 py-2 text-sm font-extrabold whitespace-nowrap shadow-depth-control">
             Tap here and start typing
           </span>
         ) : null}
@@ -410,11 +412,11 @@ export function ReactionGame({ startNonce, overlayOpen, onRecord, onEnd }: GameP
         data-state={phase}
         onClick={tap}
         className={cn(
-          "grid min-h-[var(--dimension-card-sm)] w-full place-items-center gap-2 rounded-[var(--radius)] border p-6 text-center shadow-depth-inner glass-blur transition-colors duration-[var(--motion-fast)] compact:min-h-[var(--dimension-dock)]",
+          "grid min-h-[var(--dimension-card-sm)] w-full place-items-center gap-2 rounded-[var(--radius)] border p-6 text-center shadow-depth-inner transition-colors duration-[var(--motion-fast)] compact:min-h-[var(--dimension-dock)]",
           phase === "waiting" && "border-cobalt-error/50 bg-cobalt-error/15 ",
           phase === "ready" && "border-cobalt-success/60 bg-cobalt-success/20 ",
           phase === "foul" && "border-danger-border bg-danger-bg",
-          (phase === "idle" || phase === "result") && "border-border bg-[var(--glass-fill)] glass-blur",
+          (phase === "idle" || phase === "result") && "border-border bg-[var(--glass-fill)]",
         )}
       >
         <span>

@@ -1,5 +1,10 @@
 "use client";
 
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { useState } from "react";
+import { refreshStateText, StateLine } from "@/components/home/state-line";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 // Bus timings (legacy bus-timings.html + bus-runtime.js +
 // service-tables.js): next departures first (both directions,
 // Raja Park / Ajmeri Gate only), leave-by with walk buffer, share
@@ -7,11 +12,6 @@
 // source order with a weekend divider — no search, no inner scroll,
 // every departure rendered.
 import { ROUTES } from "@/lib/config/routes";
-import { ArrowRight, ChevronDown } from "lucide-react";
-import { useState } from "react";
-import { refreshStateText, StateLine } from "@/components/home/state-line";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   buildBusShareText,
   busDaysLabel,
@@ -102,7 +102,7 @@ export function BusPage() {
         <Card className="glass">
           <CardContent className="p-6">
             <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
-              Timetable unavailable right now.
+              {bus.isPending ? "Loading departures..." : "Timetable unavailable right now."}
             </p>
             <StateLine
               text={refreshStateText(false, bus.isError)}
@@ -166,14 +166,15 @@ export function BusPage() {
             <p suppressHydrationWarning className="text-[length:var(--type-small)] text-cobalt-muted">
               {leave.detail}
             </p>
-            <fieldset className="mt-1 flex flex-wrap gap-2" aria-label="Walk buffer">
+            <fieldset className="mt-1 flex flex-wrap gap-2">
+              <legend className="sr-only">Walk buffer</legend>
               {WALK_BUFFER_OPTIONS.map((minutes) => (
                 <Button
                   key={minutes}
                   type="button"
                   variant="secondary"
                   className={cn(
-                    "min-h-11 px-4 py-2 text-[length:var(--type-meta)] font-bold text-cobalt-muted",
+                    "min-h-[var(--control-height)] px-[var(--button-pad-x-sm)] py-[var(--button-pad-y)] text-[length:var(--type-small)] font-bold text-cobalt-muted",
                     minutes === buffer && "pill-active",
                   )}
                   aria-pressed={minutes === buffer}
@@ -191,7 +192,7 @@ export function BusPage() {
         <div className="flex justify-center">
           <button
             type="button"
-            className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-0 py-2 share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
+            className="inline-flex min-h-[var(--control-height)] cursor-pointer items-center border-0 bg-transparent px-0 py-[var(--space-sm)] share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
             onClick={() =>
               void share.share(
                 "Next buses",
@@ -232,7 +233,7 @@ export function BusPage() {
             const firstWeekend = group.entries.findIndex(isWeekendEntry);
             return (
               <Card key={`${group.from}::${group.to}`} className="glass overflow-hidden">
-                <h2 className="flex items-center gap-[var(--space-lg)] bg-[var(--glass-fill)] glass-blur px-[var(--corner-clearance)] py-[var(--space-lg)] text-[length:var(--type-body)] font-extrabold tracking-[length:var(--tracking-tight)]">
+                <h2 className="flex items-center gap-[var(--space-lg)] bg-[var(--glass-fill)] px-[var(--corner-clearance)] py-[var(--space-lg)] text-[length:var(--type-body)] font-extrabold tracking-[length:var(--tracking-tight)]">
                   {group.from}
                   <ArrowRight className="size-4 shrink-0" aria-hidden />
                   {group.to}

@@ -25,10 +25,12 @@ import {
   displayedCalendarYear,
   downloadCalendarIcs,
   isoDate,
+  nextBreak,
   rowsForYear,
   sortByPriority,
   todayInIndia,
   upcomingHolidays,
+  upcomingLongWeekends,
 } from "@/lib/data/dates";
 import { useAcademicDates, useCalendarDownloadEnabled } from "@/lib/data/use-academics-dates";
 import { cn } from "@/lib/utils";
@@ -41,14 +43,13 @@ const TYPE_CLASSES: Record<string, string> = {
   holiday: "bg-cobalt-cta text-cobalt-cta-ink font-extrabold",
   exam: "bg-cobalt-cta/30 shadow-[inset_0_0_0_var(--dimension-hairline)_var(--cobalt-cta)] font-extrabold",
   registration:
-    "bg-cobalt-cta/25 shadow-[inset_0_0_0_var(--dimension-hairline)_var(--cobalt-cta)] font-extrabold",
+    "bg-cobalt-cta/20 shadow-[inset_0_0_0_var(--dimension-hairline)_var(--cobalt-cta)] font-extrabold",
   academic:
     "bg-cobalt-cta/20 shadow-[inset_0_0_0_var(--dimension-hairline)_var(--cobalt-cta)] font-extrabold",
   other: "bg-cobalt-cta/15 shadow-[inset_0_0_0_var(--dimension-hairline)_var(--cobalt-cta)] font-extrabold",
 };
 const LEGEND = [
-  { label: "Vacation / break", className: "bg-cobalt-cta" },
-  { label: "Holiday", className: "bg-cobalt-cta" },
+  { label: "Vacation / holiday", className: "bg-cobalt-cta" },
   {
     label: "Exam",
     className: "bg-cobalt-cta/30 shadow-[inset_0_0_0_var(--dimension-hairline)_var(--cobalt-cta)]",
@@ -96,7 +97,9 @@ function DayCell({
     "grid aspect-square w-full place-items-center rounded-full text-[length:var(--type-day)] font-medium max700:text-xs",
     // Special day wins over weekend; today ring wins over both.
     primary
-      ? (TYPE_CLASSES[primary.date_type] ?? TYPE_CLASSES.other)
+      ? key === todayKey
+        ? (TYPE_CLASSES[primary.date_type] ?? TYPE_CLASSES.other).replace(/shadow-\[[^\]]+\]\s?/, "")
+        : (TYPE_CLASSES[primary.date_type] ?? TYPE_CLASSES.other)
       : weekend && "bg-[var(--date-weekend-fill)] text-cobalt-text",
     key === todayKey && "font-extrabold shadow-[inset_0_0_0_var(--dimension-hairline-lg)_var(--cobalt-cta)]",
   );
@@ -213,6 +216,8 @@ export function DatesPage() {
   const yearRows = useMemo(() => rowsForYear(rows, year), [rows, year]);
   const dateMap = useMemo(() => createDateMap(yearRows, year), [yearRows, year]);
   const holidays = useMemo(() => upcomingHolidays(rows, todayInIndia()), [rows]);
+  const upcomingBreak = useMemo(() => nextBreak(rows, todayInIndia()), [rows]);
+  const longWeekends = useMemo(() => upcomingLongWeekends(rows, todayInIndia()), [rows]);
 
   const dataYears = [...new Set(rows.map((item) => Number(item.starts_on.slice(0, 4))))].sort(
     (a, b) => a - b,
@@ -265,6 +270,50 @@ export function DatesPage() {
         </p>
       </header>
 
+      {upcomingBreak || longWeekends.length ? (
+        <section aria-label="Break countdown and long weekends" className="grid gap-3 medium:grid-cols-2">
+          {upcomingBreak ? (
+            <Card className="glass">
+              <CardContent className="grid gap-1 p-5" aria-live="polite">
+                <p className="kicker">Next break</p>
+                <strong className="text-2xl font-extrabold tracking-tight">
+                  {upcomingBreak.daysAway === 0
+                    ? `${upcomingBreak.title} is on now`
+                    : `${upcomingBreak.title} in ${upcomingBreak.daysAway} day${upcomingBreak.daysAway === 1 ? "" : "s"}`}
+                </strong>
+                <span className="font-medium text-cobalt-muted">
+                  {formatIstIsoDayMonthYear(upcomingBreak.startsOn)}
+                  {upcomingBreak.endsOn !== upcomingBreak.startsOn
+                    ? ` – ${formatIstIsoDayMonthYear(upcomingBreak.endsOn)}`
+                    : ""}
+                </span>
+              </CardContent>
+            </Card>
+          ) : null}
+          {longWeekends.length ? (
+            <Card className="glass">
+              <CardContent className="grid gap-2 p-5">
+                <p className="kicker">Long weekends</p>
+                <ul className="grid gap-1.5">
+                  {longWeekends.map((weekend) => (
+                    <li
+                      key={`${weekend.startsOn}-${weekend.title}`}
+                      className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
+                    >
+                      <strong className="font-bold">{weekend.title}</strong>
+                      <span className="text-sm font-medium text-cobalt-muted">
+                        {formatIstIsoDayMonthYear(weekend.startsOn)} –{" "}
+                        {formatIstIsoDayMonthYear(weekend.endsOn)} · {weekend.days} days off
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          ) : null}
+        </section>
+      ) : null}
+
       <fieldset className="m-0 flex w-full min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-0 p-0">
         <legend className="sr-only">Calendar key</legend>
         {LEGEND.map((item) => (
@@ -283,10 +332,10 @@ export function DatesPage() {
       </p>
 
       {showNote ? (
-        <p className="glass rounded-[var(--radius-inner)] p-4 text-[length:var(--type-body)] leading-relaxed font-medium text-cobalt-muted">
+        <p className="glass backdrop-filter-[var(--glass-blur)] rounded-[var(--radius-inner)] p-4 text-[length:var(--type-body)] leading-relaxed font-medium text-cobalt-muted">
           {datesQuery.isError && datesQuery.data === undefined
             ? "Academic dates could not be loaded right now. Try again in a bit."
-            : `No dates for ${year} have been added yet. The calendar will fill in when ${year} dates are added in Admin.${
+            : `No dates for ${year} have been added yet. The calendar will fill in when ${year} dates are added.${
                 dataYears.length ? ` Current data covers ${dataYears.join(", ")}.` : ""
               }`}
         </p>
@@ -352,7 +401,7 @@ export function DatesPage() {
                 ))}
               </div>
               <details className="group mt-2 border-t border-border pt-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-[var(--row-min-height)] cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
                   <span>
                     <span className="kicker">Holidays</span>
                     <span className="mt-0.5 block text-lg font-extrabold tracking-tight">

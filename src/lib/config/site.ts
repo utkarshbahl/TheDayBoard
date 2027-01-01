@@ -50,12 +50,29 @@ export const SITE = {
   ],
 } as const;
 
-/** Central UI numeric constants (chart ticks, Games stagger). */
+/** Central UI numeric constants (chart ticks, Games stagger, timers). */
 export const UI_CONSTANTS = {
   chartTickFontSize: 12,
   chartTickFontWeight: 700,
   gamesStaggerMs: 55,
+  footerClockMs: 30_000,
+  shareFeedbackMs: 2_500,
+  datesRequestTimeoutMs: 8_000,
+  keyboardMinInsetPx: 80,
+  keyboardFocusSyncMs: [100, 350, 650],
+  keyboardBlurSyncMs: 50,
+  keyboardOrientationSyncMs: 350,
+  downloadRevokeMs: 1_000,
+  elapsedTickMs: 500,
+  gamesCentreMs: 150,
+  searchDebounceMs: 250,
+  secondTickMs: 1_000,
+  pwaUpdateCheckMs: 5 * 60 * 1_000,
+  pwaReloadRetryMs: 30 * 1_000,
 } as const;
+
+/** Placements tracker cohort — single source for kicker, home card, metadata. */
+export const PLACEMENTS_BATCH = "Batch 2027";
 
 export interface Section {
   id: string;
@@ -202,7 +219,7 @@ export const SECTIONS: readonly Section[] = [
     publicSection: true,
     visibilityKey: "placements",
     navOrder: 6,
-    homeCard: { title: "Placements", description: "Follow live Batch 2027 placement updates." },
+    homeCard: { title: "Placements", description: `Follow live ${PLACEMENTS_BATCH} placement updates.` },
     trackTraffic: true,
   },
   {

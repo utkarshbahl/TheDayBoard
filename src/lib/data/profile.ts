@@ -206,7 +206,9 @@ export async function fetchMyProfile(): Promise<MyProfile | null> {
       .eq("key", PROFILE_SETTING_KEYS.avatarUploadsEnabled)
       .maybeSingle(),
   ]);
-  if (profileResult.error) throw new Error("Could not load your profile. Try again.");
+  // A failed coding-profile read must not look like "no handle":
+  // saving from that state would erase the stored handle.
+  if (profileResult.error || codingResult.error) throw new Error("Could not load your profile. Try again.");
 
   const row = profileResult.data;
   const metadata = user.user_metadata ?? {};
@@ -274,16 +276,22 @@ async function uploadAvatarIfPending(input: SaveProfileInput): Promise<string> {
  * assignment is never overwritten with null.
  */
 export async function saveMyProfile(input: SaveProfileInput): Promise<MyProfile> {
+  if (input.pendingAvatar && !input.profile.avatarUploadsEnabled) {
+    throw new Error("Custom uploads are disabled by admin. Use your Google photo or initials.");
+  }
   const supabase = await getSupabaseBrowserClient();
   const finalAvatarUrl = await uploadAvatarIfPending(input);
   const payload: Record<string, unknown> = {
     id: input.profile.userId,
-    email: input.profile.email || null,
     display_name: input.values.displayName,
     avatar_url: finalAvatarUrl || null,
-    batch_year: input.values.batchYear ? Number(input.values.batchYear) : null,
-    branch: input.values.branch || null,
   };
+  // Empty batch/branch/email are omitted, never nulled: the form
+  // cannot clear them, and a stale empty draft must not erase values
+  // saved meanwhile (e.g. by the complete-profile popup).
+  if (input.profile.email) payload.email = input.profile.email;
+  if (input.values.batchYear) payload.batch_year = Number(input.values.batchYear);
+  if (input.values.branch) payload.branch = input.values.branch;
   if (input.profile.username) payload.username = input.profile.username;
 
   const { error } = await supabase
@@ -310,8 +318,8 @@ export async function saveMyProfile(input: SaveProfileInput): Promise<MyProfile>
     ...input.profile,
     displayName: input.values.displayName,
     avatarUrl: finalAvatarUrl,
-    batchYear: input.values.batchYear ? Number(input.values.batchYear) : null,
-    branch: input.values.branch || null,
+    batchYear: input.values.batchYear ? Number(input.values.batchYear) : input.profile.batchYear,
+    branch: input.values.branch || input.profile.branch,
     codeforcesHandle,
   };
   writeCachedProfile(saved);

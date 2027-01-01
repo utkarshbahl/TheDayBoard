@@ -22,6 +22,7 @@ import { signOut } from "@/lib/data/profile";
 import { cn } from "@/lib/utils";
 import { CurriculumPanel, DatesPanel } from "./panels-academics";
 import { BusPanel, LaundryPanel, LostFoundPanel, MessPanel } from "./panels-campus";
+import { ClubNotesPanel } from "./panels-clubs";
 import { OverviewPanel, TrafficPanel } from "./panels-dashboard";
 import { AccessLogsPanel, RolesPanel, UsersPanel } from "./panels-people";
 import { GamesPanel, JamControlsPanel, JamRoomsPanel, JamStatsPanel } from "./panels-social";
@@ -114,8 +115,15 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
     const onClick = (event: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(event.target as Node)) setOpenGroup(null);
     };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenGroup(null);
+    };
     document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
 
   if (gate.status !== "admin") return <BlockedCard gate={gate} />;
@@ -174,6 +182,8 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
         return <BusPanel />;
       case "lost-found":
         return <LostFoundPanel />;
+      case "clubs":
+        return <ClubNotesPanel />;
       case "curriculum":
         return <CurriculumPanel />;
       case "dates":
@@ -229,7 +239,7 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
       <nav
         ref={navRef}
         aria-label="Admin sections"
-        className="glass relative z-[var(--z-nav)] mb-5 flex flex-wrap gap-2 rounded-[var(--radius)] p-3"
+        className="glass backdrop-filter-[var(--glass-blur)] relative z-[var(--z-nav)] mb-5 flex flex-wrap gap-2 rounded-[var(--radius)] p-3"
       >
         {ADMIN_SECTION_GROUPS.map((group, groupIndex) => {
           const groupActive = group.sections.some((item) => item.id === section);
@@ -250,7 +260,7 @@ export function AdminPage({ gate }: { gate: AdminGate }) {
               {open ? (
                 <div
                   className={cn(
-                    "glass-nav absolute top-[calc(100%+var(--space-sm))] grid min-w-[var(--dimension-panel-sm)] gap-1 p-2",
+                    "absolute rounded-[var(--radius)] border border-border bg-[var(--nav-glass-fill)] shadow-depth-nav backdrop-filter-[var(--glass-blur)] top-[calc(100%+var(--space-sm))] grid min-w-[var(--dimension-panel-sm)] gap-1 p-2",
                     // Last groups align right so the menu never leaves the screen.
                     groupIndex >= ADMIN_SECTION_GROUPS.length - 2 ? "right-0" : "left-0",
                   )}

@@ -6,6 +6,8 @@
 // is not a failure and is not counted as a share.
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { UI_CONSTANTS } from "@/lib/config/site";
+
 export type ShareOutcome = "shared" | "copied" | "aborted" | "failed";
 
 export async function shareOrCopy(title: string, text: string): Promise<ShareOutcome> {
@@ -52,7 +54,7 @@ export function useShareFeedback(labels: ShareLabels) {
       if (outcome === "shared" || outcome === "copied") onCounted?.();
       setLabel(outcome === "shared" ? labels.shared : outcome === "copied" ? labels.copied : labels.failed);
       if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setLabel(labels.button), 2500);
+      timer.current = setTimeout(() => setLabel(labels.button), UI_CONSTANTS.shareFeedbackMs);
       return outcome;
     },
     [labels],

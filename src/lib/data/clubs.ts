@@ -196,6 +196,64 @@ export const CLUBS: readonly Club[] = [
   },
 ];
 
+/**
+ * Admin club notes: one structured rich-text document (Tiptap JSON)
+ * per club name, stored as JSON in site_settings `club_notes`.
+ * Structured nodes only — never HTML — so the public page renders
+ * them through the safe node walker in ui/rich-text-view.
+ */
+export interface RichTextMark {
+  type: string;
+  attrs?: Record<string, unknown>;
+}
+
+export interface RichTextNode {
+  type: string;
+  text?: string;
+  attrs?: Record<string, unknown>;
+  marks?: RichTextMark[];
+  content?: RichTextNode[];
+}
+
+/** Club name -> note document. Only clubs in CLUBS are kept. */
+export type ClubNotes = Record<string, RichTextNode>;
+
+function isRichTextNode(value: unknown): value is RichTextNode {
+  if (!value || typeof value !== "object") return false;
+  const node = value as RichTextNode;
+  if (typeof node.type !== "string") return false;
+  if (node.text !== undefined && typeof node.text !== "string") return false;
+  if (node.content !== undefined && (!Array.isArray(node.content) || !node.content.every(isRichTextNode))) {
+    return false;
+  }
+  return true;
+}
+
+/** Parse the stored `club_notes` JSON; anything malformed is dropped. */
+export function parseClubNotes(raw: string | null | undefined): ClubNotes {
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const known = new Set(CLUBS.map((club) => club.name));
+    const notes: ClubNotes = {};
+    for (const [name, doc] of Object.entries(parsed)) {
+      if (known.has(name) && isRichTextNode(doc) && doc.type === "doc" && richTextHasText(doc)) {
+        notes[name] = doc;
+      }
+    }
+    return notes;
+  } catch {
+    return {};
+  }
+}
+
+export function richTextHasText(node: RichTextNode | null | undefined): boolean {
+  if (!node) return false;
+  if (node.text?.trim()) return true;
+  return (node.content ?? []).some(richTextHasText);
+}
+
 export function clubCategoryLabel(id: ClubCategoryId): string {
   return CLUB_CATEGORIES.find((category) => category.id === id)?.label ?? id;
 }

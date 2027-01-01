@@ -14,9 +14,10 @@ import {
 } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { QUERY_KEYS, QUERY_TIMING } from "./central-keys";
 import { fetchMyProfile, type MyProfile, type SaveProfileInput, saveMyProfile, signOut } from "./profile";
 
-export const MY_PROFILE_QUERY_KEY = ["my-profile"] as const;
+export const MY_PROFILE_QUERY_KEY = QUERY_KEYS.myProfile;
 
 export function useMyProfile(): UseQueryResult<MyProfile | null> {
   const queryClient = useQueryClient();
@@ -47,7 +48,7 @@ export function useMyProfile(): UseQueryResult<MyProfile | null> {
     queryKey: MY_PROFILE_QUERY_KEY,
     queryFn: fetchMyProfile,
     placeholderData: keepPreviousData,
-    staleTime: 30_000,
+    staleTime: QUERY_TIMING.defaultStaleMs,
     refetchOnWindowFocus: true,
     retry: 1,
   });

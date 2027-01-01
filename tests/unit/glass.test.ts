@@ -4,16 +4,21 @@ import { describe, expect, it } from "vitest";
 
 const globals = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
 const layout = readFileSync(join(process.cwd(), "src/app/layout.tsx"), "utf8");
+const frostGlass = readFileSync(join(process.cwd(), "src/components/ui/liquid-glass.tsx"), "utf8");
 
 describe("frosted glass translucency", () => {
   it("keeps standard backdrop-filter (LightningCSS strips it if paired with -webkit-)", () => {
     expect(globals).toContain("backdrop-filter: var(--glass-blur);");
-    expect(globals).toContain("backdrop-filter: var(--nav-glass-blur);");
+    // Nav/rail/card/popup frost is owned by @creativoma/liquid-glass
+    // via the central FrostGlass wrapper, not hand-rolled CSS.
+    expect(frostGlass).toContain('from "@creativoma/liquid-glass"');
+    expect(frostGlass).toContain("displacementScale={0}");
+    expect(globals).not.toContain(".glass-nav");
+    expect(globals).not.toContain(".glass-rail");
     // -webkit- only inside the @supports fallback, never paired inline.
     const webkit = globals.match(/-webkit-backdrop-filter/g) ?? [];
-    expect(webkit.length).toBe(2); // panel group (incl. rail) + nav
+    expect(webkit.length).toBe(1); // panel/popup group
     expect(globals).toContain("@supports not (backdrop-filter: blur(1px))");
-    expect(globals).toContain(".glass-rail,\n  .glass-blur,");
   });
 
   it("balanced = solid cobalt-card exact legacy (no balanced rule)", () => {

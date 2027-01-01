@@ -341,6 +341,7 @@
   --dimension-modal: 480px;
   --dimension-modal-md: 490px;
   --dimension-modal-lg: 520px;
+  --dimension-modal-xl: 896px;
   --dimension-content-sm: 560px;
   --dimension-content: 650px;
   --dimension-content-lg: 860px;
@@ -510,6 +511,61 @@ html[data-depth="off"] {
   --breakpoint-compact: 40rem;
   --breakpoint-medium: 48rem;
   --breakpoint-wide: 64rem;
+
+  /* Games-only animations (Tailwind animate-* utilities, central):
+     emoji/confetti/motion live in Games only, reduced-motion off. */
+  --animate-games-rise: games-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-games-pop: games-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-games-flip: games-flip 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-games-caret: games-caret 1100ms steps(1) infinite;
+
+  @keyframes games-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes games-pop {
+    0% {
+      transform: scale(0.82);
+    }
+    60% {
+      transform: scale(1.06);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes games-flip {
+    from {
+      transform: rotateX(88deg);
+    }
+  }
+  @keyframes games-caret {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+/* Games typing caret (Tailwind @utility, central). */
+@utility games-caret {
+  &::before {
+    content: "";
+    position: absolute;
+    top: 10%;
+    bottom: 10%;
+    left: -1px;
+    width: 2px;
+    border-radius: 999px;
+    background: var(--cobalt-cta);
+    animation: var(--animate-games-caret);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none;
+    }
+  }
 }
 
 @layer base {
@@ -752,29 +808,15 @@ html[data-depth="off"] {
     }
   }
 
+  /* Glass surface tokens only: backdrop frost is owned by the
+     @creativoma/liquid-glass FrostGlass component (cards/popups/
+     nav) or the Tailwind backdrop-filter utility (plain glass
+     elements) — never duplicated here, so blur never stacks. */
   .glass {
     border: 1px solid var(--hairline);
     border-radius: var(--radius);
     background: var(--glass-fill);
     box-shadow: var(--depth-shadow);
-    backdrop-filter: var(--glass-blur);
-  }
-
-  .glass-nav {
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius);
-    background: var(--nav-glass-fill);
-    box-shadow: var(--depth-shadow-nav);
-    backdrop-filter: var(--nav-glass-blur);
-  }
-
-  /* Rail/dock/Jam bar use the same frosted fill as top nav. */
-  .glass-rail {
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius);
-    background: var(--rail-glass-fill);
-    box-shadow: var(--depth-shadow-nav);
-    backdrop-filter: var(--glass-blur);
   }
 
   .share-text-btn {
@@ -825,15 +867,6 @@ html[data-depth="off"] {
     background: var(--pill-active-bg) !important;
     color: var(--pill-active-ink) !important;
     border-color: transparent !important;
-  }
-  .glass-blur {
-    backdrop-filter: var(--glass-blur);
-  }
-
-  /* Popup scrim: blur the background behind every popup. */
-  .popup-scrim {
-    background: var(--scrim);
-    backdrop-filter: var(--glass-blur);
   }
 
   /* Top-bar nav link: tight underline that grows on hover / active.
@@ -1131,28 +1164,11 @@ html[data-navcase="normal"] .nav-case {
   text-transform: none;
 }
 
-/* Unlayered (beats @layer components/utilities): backdrop frosting
-   must apply on every glass surface, greeting/doodle blurred. */
-.glass,
-.glass-nav,
-.glass-rail,
-.glass-blur,
-.popup-scrim {
-  backdrop-filter: var(--glass-blur);
-}
-.glass-nav {
-  backdrop-filter: var(--nav-glass-blur);
-}
-
+/* Safari fallback for Tailwind backdrop-filter utilities on plain
+   glass elements (FrostGlass library handles its own fallback). */
 @supports not (backdrop-filter: blur(1px)) {
-  .glass,
-  .glass-rail,
-  .glass-blur,
-  .popup-scrim {
+  [class*="backdrop-filter-"] {
     -webkit-backdrop-filter: var(--glass-blur);
-  }
-  .glass-nav {
-    -webkit-backdrop-filter: var(--nav-glass-blur);
   }
 }
 

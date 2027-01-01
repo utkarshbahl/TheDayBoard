@@ -11,7 +11,7 @@
 // is no Sync button.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { API_ROUTES } from "@/lib/config/routes";
-import { STORAGE_KEYS } from "@/lib/data/central-keys";
+import { SITE_SETTING_KEYS, STORAGE_KEYS } from "@/lib/data/central-keys";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export const JAM_TABLES = {
@@ -39,16 +39,16 @@ export const JAM_RPCS = {
 } as const;
 
 export const JAM_SETTING_KEYS = {
-  multiSpeaker: "jam_multi_speaker_enabled",
-  lyrics: "jam_lyrics_enabled",
-  queueVoting: "jam_queue_voting_enabled",
-  queueDrag: "jam_queue_drag_enabled",
-  queueAgain: "jam_queue_again_enabled",
-  replay: "jam_replay_enabled",
-  sleepTimer: "jam_sleep_timer_enabled",
-  queuePlayNext: "jam_queue_play_next_enabled",
-  qr: "jam_qr_enabled",
-  miniPlayer: "jam_mini_player_enabled",
+  multiSpeaker: SITE_SETTING_KEYS.jamMultiSpeakerEnabled,
+  lyrics: SITE_SETTING_KEYS.jamLyricsEnabled,
+  queueVoting: SITE_SETTING_KEYS.jamQueueVotingEnabled,
+  queueDrag: SITE_SETTING_KEYS.jamQueueDragEnabled,
+  queueAgain: SITE_SETTING_KEYS.jamQueueAgainEnabled,
+  replay: SITE_SETTING_KEYS.jamReplayEnabled,
+  sleepTimer: SITE_SETTING_KEYS.jamSleepTimerEnabled,
+  queuePlayNext: SITE_SETTING_KEYS.jamQueuePlayNextEnabled,
+  qr: SITE_SETTING_KEYS.jamQrEnabled,
+  miniPlayer: SITE_SETTING_KEYS.jamMiniPlayerEnabled,
 } as const;
 
 // Legacy session/local storage keys, kept identical so a room saved
@@ -618,8 +618,11 @@ export async function deleteMemberRow(supabase: JamClient, code: string, userId:
   await withTimeout(supabase.from(JAM_TABLES.members).delete().eq("room_code", code).eq("user_id", userId));
 }
 
-export async function deleteRoom(supabase: JamClient, code: string): Promise<void> {
-  await supabase.from(JAM_TABLES.rooms).delete().eq("code", code);
+export async function deleteRoom(supabase: JamClient, code: string): Promise<QueryError | null> {
+  const { data, error } = await supabase.from(JAM_TABLES.rooms).delete().eq("code", code).select("code");
+  if (error) return error as QueryError;
+  // RLS-blocked delete = zero rows, no error: never report success.
+  return Array.isArray(data) && data.length ? null : { message: "Room could not be ended." };
 }
 
 export type RoomPatch = Partial<
@@ -701,20 +704,29 @@ async function fetchAllRows<T>(
   }
 }
 
-export async function fetchQueue(supabase: JamClient, code: string): Promise<JamQueueItem[] | null> {
-  const { data, error } = await withTimeout(
-    supabase.from(JAM_TABLES.queue).select("*").eq("room_code", code).order("sort_order").order("created_at"),
+export function fetchQueue(supabase: JamClient, code: string): Promise<JamQueueItem[] | null> {
+  return fetchAllRows<JamQueueItem>((from, to) =>
+    supabase
+      .from(JAM_TABLES.queue)
+      .select("*")
+      .eq("room_code", code)
+      .order("sort_order")
+      .order("created_at")
+      .order("id")
+      .range(from, to),
   );
-  if (error || !data) return null;
-  return data as JamQueueItem[];
 }
 
-export async function fetchQueueVotes(supabase: JamClient, code: string): Promise<JamQueueVote[] | null> {
-  const { data, error } = await withTimeout(
-    supabase.from(JAM_TABLES.queueVotes).select("*").eq("room_code", code),
+export function fetchQueueVotes(supabase: JamClient, code: string): Promise<JamQueueVote[] | null> {
+  return fetchAllRows<JamQueueVote>((from, to) =>
+    supabase
+      .from(JAM_TABLES.queueVotes)
+      .select("*")
+      .eq("room_code", code)
+      .order("queue_id")
+      .order("user_id")
+      .range(from, to),
   );
-  if (error || !data) return null;
-  return data as JamQueueVote[];
 }
 
 export function fetchHistory(supabase: JamClient, code: string): Promise<JamHistoryItem[] | null> {
@@ -740,28 +752,32 @@ export async function fetchMessages(supabase: JamClient, code: string): Promise<
   return rows ? [...rows].reverse() : null;
 }
 
-export async function fetchMembers(supabase: JamClient, code: string): Promise<JamMember[] | null> {
-  const { data, error } = await withTimeout(
-    supabase.from(JAM_TABLES.members).select("*").eq("room_code", code).order("joined_at"),
+export function fetchMembers(supabase: JamClient, code: string): Promise<JamMember[] | null> {
+  return fetchAllRows<JamMember>((from, to) =>
+    supabase
+      .from(JAM_TABLES.members)
+      .select("*")
+      .eq("room_code", code)
+      .order("joined_at")
+      .order("user_id")
+      .range(from, to),
   );
-  if (error || !data) return null;
-  return data as JamMember[];
 }
 
-export async function fetchSkipVotes(
+export function fetchSkipVotes(
   supabase: JamClient,
   code: string,
   trackUrl: string | null,
 ): Promise<JamSkipVote[] | null> {
-  const { data, error } = await withTimeout(
+  return fetchAllRows<JamSkipVote>((from, to) =>
     supabase
       .from(JAM_TABLES.skipVotes)
       .select("*")
       .eq("room_code", code)
-      .eq("track_url", trackUrl ?? ""),
+      .eq("track_url", trackUrl ?? "")
+      .order("user_id")
+      .range(from, to),
   );
-  if (error || !data) return null;
-  return data as JamSkipVote[];
 }
 
 export async function clearSkipVotes(supabase: JamClient, code: string): Promise<void> {

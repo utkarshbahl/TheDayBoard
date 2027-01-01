@@ -9,7 +9,7 @@
 // listing renders, exactly like legacy — no paging, no public
 // count. A shared ?item= link highlights and scrolls to it.
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, HelpCircle, Share2 } from "lucide-react";
+import { Check, Expand, HelpCircle, Share2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -17,6 +17,7 @@ import { refreshStateText, StateLine } from "@/components/home/state-line";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatIstNumericDate } from "@/lib/data/date-format";
@@ -123,16 +124,40 @@ function ItemCard({
       )}
       data-lf-id={item.id}
     >
-      <div className="flex aspect-video items-center justify-center bg-[var(--glass-fill)] glass-blur">
+      <div className="flex aspect-video items-center justify-center bg-[var(--glass-fill)]">
         {item.photo_url ? (
-          <Image
-            src={item.photo_url}
-            alt={`Photo of ${item.title}`}
-            width={800}
-            height={600}
-            unoptimized
-            className="h-full w-full object-cover"
-          />
+          <Dialog>
+            <DialogTrigger asChild>
+              <button
+                type="button"
+                className="group relative block h-full w-full cursor-zoom-in outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
+                aria-label={`Enlarge photo of ${item.title}`}
+              >
+                <Image
+                  src={item.photo_url}
+                  alt={`Photo of ${item.title}`}
+                  width={800}
+                  height={600}
+                  unoptimized
+                  className="h-full w-full object-cover"
+                />
+                <span className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text backdrop-filter-[var(--glass-blur)]">
+                  <Expand aria-hidden className="size-5" />
+                </span>
+              </button>
+            </DialogTrigger>
+            <DialogContent className="max-w-[var(--dimension-modal-xl)] p-3">
+              <DialogTitle className="sr-only">Photo of {item.title}</DialogTitle>
+              <Image
+                src={item.photo_url}
+                alt={`Photo of ${item.title}`}
+                width={1600}
+                height={1200}
+                unoptimized
+                className="max-h-[var(--dialog-max-height)] w-full rounded-[var(--radius-inner)] object-contain"
+              />
+            </DialogContent>
+          </Dialog>
         ) : item.item_type === "lost" ? (
           <HelpCircle aria-hidden className="size-13 text-cobalt-muted" />
         ) : (
@@ -239,10 +264,10 @@ function ReportForm() {
   const onPhotoChange = (file: File | null) => {
     if (!file && photoInputRef.current) photoInputRef.current.value = "";
     setValue("photo", file, { shouldValidate: true });
-    setPreviewUrl((previous) => {
-      if (previous) URL.revokeObjectURL(previous);
-      return file ? URL.createObjectURL(file) : "";
-    });
+    // Revoke/create outside the state updater: updaters must stay
+    // pure (StrictMode double-invokes them, leaking object URLs).
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl(file ? URL.createObjectURL(file) : "");
   };
 
   const onSubmit = async (values: LostFoundReportValues) => {
@@ -251,7 +276,7 @@ function ReportForm() {
       await submitReport.mutateAsync(values);
       reset();
       onPhotoChange(null);
-      setStatus("Thanks! Your post is awaiting admin approval and will appear here once approved.");
+      setStatus("Thanks! Your post is awaiting approval and will appear here once approved.");
     } catch (error) {
       setStatus(lostFoundSubmitError(error));
     }
@@ -277,7 +302,7 @@ function ReportForm() {
           ).map(([value, label]) => (
             <label
               key={value}
-              className="flex min-h-[var(--filter-pill-height)] cursor-pointer items-center gap-2 rounded-full border border-border bg-[var(--glass-fill)] glass-blur px-[var(--pill-pad-x)] text-xs font-extrabold text-cobalt-muted shadow-depth-inner has-checked:border-cobalt-cta has-checked:bg-cobalt-cta has-checked:text-cobalt-cta-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cobalt-cta"
+              className="flex min-h-[var(--control-height)] cursor-pointer items-center gap-2 rounded-full border border-border bg-[var(--glass-fill)] px-[var(--pill-pad-x)] text-xs font-extrabold text-cobalt-muted shadow-depth-inner has-checked:border-cobalt-cta has-checked:bg-cobalt-cta has-checked:text-cobalt-cta-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cobalt-cta"
             >
               <input type="radio" value={value} className="sr-only" {...register("item_type")} />
               {label}
@@ -424,7 +449,7 @@ export function LostFoundPage() {
           Lost &amp; Found
         </h1>
         <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
-          Browse approved posts or report an item. New posts appear after admin approval.
+          Browse approved posts or report an item. New posts appear after approval.
         </p>
         <StateLine
           text={
@@ -457,8 +482,8 @@ export function LostFoundPage() {
                 size="compact"
                 className={
                   filter === option.id
-                    ? "pill-active h-[var(--filter-pill-height-sm)] px-[var(--pill-pad-x-sm)] text-xs"
-                    : "h-[var(--filter-pill-height-sm)] bg-[var(--glass-fill)] glass-blur px-[var(--pill-pad-x-sm)] text-xs text-cobalt-muted"
+                    ? "pill-active px-[var(--pill-pad-x)] text-xs"
+                    : "bg-[var(--glass-fill)] px-[var(--pill-pad-x)] text-xs text-cobalt-muted"
                 }
                 aria-pressed={filter === option.id}
                 onClick={() => setFilter(option.id)}
@@ -559,7 +584,7 @@ export function LostFoundPage() {
               </Button>
             ) : (
               <p role="status" className="text-sm font-semibold text-cobalt-muted">
-                Submissions are currently closed by the admin.
+                Submissions are currently closed.
               </p>
             )}
           </CardContent>

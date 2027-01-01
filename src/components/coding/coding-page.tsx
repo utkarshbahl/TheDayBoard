@@ -9,12 +9,15 @@
 import { RefreshCw, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { CHART } from "@/components/ui/chart";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { type DataColumn, dataColumnHelper, useDataTable } from "@/components/ui/data-table";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { VirtualList } from "@/components/ui/virtual-list";
 import {
   CODING,
   CODING_URLS,
@@ -67,7 +70,7 @@ function BoardRow({
   const { profile, score } = entry;
   const name = profile.displayName || codingIdentity(profile);
   return (
-    <li className={cn("border-t border-border", isOwn && "bg-cobalt-inner/60")}>
+    <div className={cn("border-t border-border", isOwn && "bg-cobalt-inner/60")}>
       <div className="grid grid-cols-[var(--grid-bar)] items-center gap-x-3 px-2.75 py-3 medium:grid-cols-[var(--grid-coding-row)] medium:gap-x-4 medium:px-4 medium:py-3.75">
         <span className="font-mono text-sm font-extrabold text-cobalt-cta tabular-nums">
           <span className="sr-only">{ranked ? `Rank ${entry.rank}` : "Rank pending"}</span>
@@ -163,7 +166,117 @@ function BoardRow({
           {detailLine(entry)}
         </p>
       ) : null}
-    </li>
+    </div>
+  );
+}
+
+/**
+ * Compare bars (Recharts, central cobalt tokens, no gradient/glow):
+ * the same metrics/values as the table above it. Metrics live on
+ * different scales (campus percentile vs rating vs solved), so each
+ * row's bars are scaled to the higher of the pair and labelled with
+ * the actual value; the table keeps the exact figures (including
+ * the "distinct OK" solved label).
+ */
+function CompareChart({ pair }: { pair: RankedCodingEntry[] }) {
+  const data = CODING.compare.rows.map((row) => {
+    const values = pair.map((entry) => codingCompareValue(entry, row.key));
+    const top = Math.max(...values.map((value) => value ?? 0));
+    const scaled = values.map((value) => (value == null || top === 0 ? 0 : (value / top) * 100));
+    const text = pair.map((entry, index) => {
+      const hasProfile = row.key.startsWith("cf") ? Boolean(entry.profile.codeforcesHandle) : true;
+      if (!hasProfile) return compareLabels.noProfile;
+      return values[index] == null ? compareLabels.loading : formatCodingNumber(values[index]);
+    });
+    // Bar labels stay short ("—" while loading / no profile); the
+    // full wording lives in the table above and the aria summary.
+    const short = values.map((value) => (value == null ? "—" : formatCodingNumber(value)));
+    return {
+      metric: row.label,
+      first: scaled[0],
+      second: scaled[1],
+      firstText: text[0],
+      secondText: text[1],
+      firstLabel: short[0],
+      secondLabel: short[1],
+    };
+  });
+  const tick = CHART.tick;
+  const labelStyle = { ...CHART.tick, fill: "var(--cobalt-text)" };
+  const summary = CODING.compare.rows
+    .map((row, rowIndex) => {
+      const sides = pair.map((entry, index) => {
+        const value = codingCompareValue(entry, row.key);
+        const derived =
+          row.key === "cfSolved" && entry.score.solvedSource === "derived" && value != null
+            ? ` (${labels.derivedSolved})`
+            : "";
+        const text = index === 0 ? data[rowIndex].firstText : data[rowIndex].secondText;
+        return `@${entry.profile.username} ${text}${derived}`;
+      });
+      return `${row.label}: ${sides.join(", ")}`;
+    })
+    .join(". ");
+  return (
+    <div className="grid gap-2 pt-3">
+      <div aria-hidden className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold text-cobalt-text">
+        {pair.map((entry, index) => (
+          <span key={entry.profile.userId} className="flex min-w-0 items-center gap-1.5">
+            <span
+              className={cn(
+                "size-2.5 shrink-0 rounded-full",
+                index === 0 ? "bg-cobalt-cta" : "bg-cobalt-badge",
+              )}
+            />
+            <span className="truncate">@{entry.profile.username}</span>
+          </span>
+        ))}
+      </div>
+      <div
+        role="img"
+        aria-label={`${compareLabels.title} chart. ${summary}. Bars in each row are scaled to the higher value.`}
+      >
+        <ResponsiveContainer width="100%" height={176}>
+          <BarChart
+            data={data}
+            layout="vertical"
+            margin={{ top: 0, right: 64, bottom: 0, left: 0 }}
+            barCategoryGap="25%"
+            barGap={4}
+          >
+            <XAxis type="number" domain={[0, 100]} hide />
+            <YAxis
+              type="category"
+              dataKey="metric"
+              width={118}
+              axisLine={false}
+              tickLine={false}
+              tick={tick}
+            />
+            <Bar
+              dataKey="first"
+              name={`@${pair[0].profile.username}`}
+              fill={CHART.barFill}
+              background={CHART.barBackground}
+              radius={CHART.barRadiusRight}
+              isAnimationActive={false}
+            >
+              <LabelList dataKey="firstLabel" position="right" style={labelStyle} />
+            </Bar>
+            <Bar
+              dataKey="second"
+              name={`@${pair[1].profile.username}`}
+              fill="var(--cobalt-badge)"
+              background={CHART.barBackground}
+              radius={CHART.barRadiusRight}
+              isAnimationActive={false}
+            >
+              <LabelList dataKey="secondLabel" position="right" style={labelStyle} />
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
   );
 }
 
@@ -331,7 +444,7 @@ export function CodingPage() {
         <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
           {labels.title}
         </h1>
-        <p className="mt-1 text-sm font-medium text-cobalt-muted">{labels.subtitle}</p>
+        <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">{labels.subtitle}</p>
       </header>
 
       <div className="flex flex-wrap items-stretch gap-2">
@@ -438,7 +551,7 @@ export function CodingPage() {
                 <p className="font-medium">{compareLabels.samePerson}</p>
               ) : comparePair ? (
                 <div>
-                  <div className="grid grid-cols-3 gap-3 border-b border-border py-2">
+                  <div className="grid min-h-[var(--row-min-height)] grid-cols-3 items-center gap-3 border-b border-border py-3">
                     <span aria-hidden />
                     {comparePair.map((entry) => (
                       <strong key={entry.profile.userId} className="min-w-0 truncate text-cobalt-text">
@@ -451,7 +564,7 @@ export function CodingPage() {
                     return (
                       <div
                         key={row.key}
-                        className="grid grid-cols-3 gap-3 border-b border-border py-2 last:border-b-0"
+                        className="grid min-h-[var(--row-min-height)] grid-cols-3 items-center gap-3 border-b border-border py-3 last:border-b-0"
                       >
                         <span className="font-medium">{row.label}</span>
                         {comparePair.map((entry, index) => {
@@ -484,6 +597,7 @@ export function CodingPage() {
                       </div>
                     );
                   })}
+                  <CompareChart pair={comparePair} />
                 </div>
               ) : (
                 <p className="font-medium">{compareLabels.pickBoth}</p>
@@ -519,12 +633,16 @@ export function CodingPage() {
                 <span key={header.id}>{String(header.column.columnDef.header ?? "")}</span>
               ))}
             </div>
-            <ol>
-              {boardTable.getRowModel().rows.map((row) => {
+            <VirtualList
+              items={boardTable.getRowModel().rows}
+              estimateSize={72}
+              getKey={(row) => row.original.profile.userId}
+              ariaLabel="Campus coding leaderboard"
+              className="max-h-[min(70dvh,calc(var(--row-min-height)*12))] overscroll-contain"
+              renderItem={(row) => {
                 const entry = row.original;
                 return (
                   <BoardRow
-                    key={entry.profile.userId}
                     entry={entry}
                     ranked={ranked}
                     isOwn={entry.profile.userId === ownUserId}
@@ -532,8 +650,8 @@ export function CodingPage() {
                     onToggle={() => toggleExpanded(entry.profile.userId)}
                   />
                 );
-              })}
-            </ol>
+              }}
+            />
           </>
         )}
       </Card>

@@ -68,7 +68,7 @@ async function apiRequest<T>(body?: Record<string, unknown>): Promise<T> {
   });
   const data = (await response.json().catch(() => null)) as (T & { error?: string }) | null;
   // Non-JSON means this host has no push route; never treat as success.
-  if (!data) throw new Error("Push server is unavailable on this host.");
+  if (!data) throw new Error("Push notifications are unavailable right now.");
   if (!response.ok) throw new Error(data.error || "Push notifications are unavailable.");
   return data;
 }
@@ -126,10 +126,10 @@ async function vapidPublicKey(): Promise<string> {
   const fromEnv = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   if (fromEnv) return fromEnv;
   const response = await fetch(API_ROUTES.siteConfig);
-  if (!response.ok) throw new Error("Push notifications are not configured on the server.");
+  if (!response.ok) throw new Error("Push notifications are unavailable right now.");
   const config = (await response.json()) as { vapidPublicKey?: string };
   if (!config.vapidPublicKey) {
-    throw new Error("Push notifications are not configured on the server.");
+    throw new Error("Push notifications are unavailable right now.");
   }
   return config.vapidPublicKey;
 }
@@ -171,7 +171,7 @@ export async function getPushState(): Promise<PushState> {
 export async function enablePush(): Promise<PushState> {
   const config = await apiRequest<PushConfig>();
   if (!config.enabled) throw new Error("Push notifications are turned off by the site administrator.");
-  if (!config.available) throw new Error("Push notifications are not configured on the server.");
+  if (!config.available) throw new Error("Push notifications are unavailable right now.");
   const registration = await getPushWorker();
   const permission = await Notification.requestPermission();
   if (permission !== "granted") throw new Error("Notification permission was not granted.");

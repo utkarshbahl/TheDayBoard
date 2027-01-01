@@ -23,7 +23,7 @@ export function WeatherBubble() {
         <strong className="text-[length:var(--type-body-sm)] font-bold tracking-[length:var(--tracking-tight)] text-cobalt-cta">
           Unavailable
         </strong>
-        <StateLine text={null} onRetry={() => void weather.refetch()} />
+        <StateLine text={null} onRetry={() => void weather.refetch()} className="mt-0" />
       </div>
     );
   }
@@ -48,6 +48,7 @@ export function WeatherBubble() {
         </small>
       </span>
       <StateLine
+        className="mt-0"
         text={refreshStateText(true, weather.isError)}
         onRetry={weather.isError ? () => void weather.refetch() : undefined}
       />

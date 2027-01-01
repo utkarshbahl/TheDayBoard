@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { FrostGlass } from "@/components/ui/liquid-glass";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { DOCK_ITEMS, isActivePath } from "@/lib/config/site";
 import { cn } from "@/lib/utils";
@@ -19,15 +20,16 @@ export function QuickNav() {
   const pathname = usePathname() ?? "/";
 
   return (
-    <nav
+    <FrostGlass
+      as="nav"
+      variant="rail"
       aria-label="Quick navigation"
       className={cn(
-        "glass-rail app-dock fixed z-[var(--z-nav)]",
-        // Desktop rail
-        "top-1/2 left-[var(--rail-offset)] grid w-[var(--rail-width)] -translate-y-1/2 gap-[var(--rail-gap)] p-[var(--rail-pad)]",
-        // Mobile dock
-        "max900:top-auto max900:bottom-[calc(var(--dock-offset)+env(safe-area-inset-bottom))] max900:left-1/2 max900:flex max900:h-[var(--dock-height)] max900:w-[min(var(--dock-width),calc(100vw-(2*var(--mobile-gutter))))] max900:-translate-x-1/2 max900:translate-y-0 max900:items-stretch max900:gap-[var(--space-2xs)] max900:p-1.5",
+        "app-dock fixed z-[var(--z-nav)] rounded-[var(--radius)] border border-border shadow-depth-nav",
+        "top-1/2 left-[var(--rail-offset)] w-[var(--rail-width)] -translate-y-1/2",
+        "max900:top-auto max900:bottom-[calc(var(--dock-offset)+env(safe-area-inset-bottom))] max900:left-1/2 max900:h-[var(--dock-height)] max900:w-[min(var(--dock-width),calc(100vw-(2*var(--mobile-gutter))))] max900:-translate-x-1/2 max900:translate-y-0",
       )}
+      contentClassName="grid gap-[var(--rail-gap)] p-[var(--rail-pad)] max900:flex max900:h-full max900:items-stretch max900:gap-[var(--space-2xs)] max900:p-1.5"
     >
       {DOCK_ITEMS.map((item) => {
         const Icon = item.icon;
@@ -44,7 +46,7 @@ export function QuickNav() {
                   "max900:mx-0 max900:h-auto max900:w-auto max900:min-w-0 max900:flex-1 max900:flex-col max900:gap-0.5 max900:px-0.5 max900:py-1",
                   active
                     ? "text-cobalt-cta"
-                    : "text-cobalt-muted hover:bg-[var(--glass-fill)] glass-blur hover:text-cobalt-text",
+                    : "text-cobalt-muted hover:bg-[var(--glass-fill)] hover:text-cobalt-text",
                 )}
               >
                 <Icon aria-hidden className="size-[var(--rail-icon)]" strokeWidth={1.7} />
@@ -63,6 +65,6 @@ export function QuickNav() {
           </Tooltip>
         );
       })}
-    </nav>
+    </FrostGlass>
   );
 }

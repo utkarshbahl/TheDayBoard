@@ -4,7 +4,10 @@
 // curriculum branch/semester selection and resets when it changes
 // (legacy re-rendered the rows); CGPA has its own branch picker and
 // saves grades on this device per branch, direct semester SGPA wins.
+import { ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { CHART } from "@/components/ui/chart";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -19,6 +22,7 @@ import {
   GRADE_POINTS,
   GRADES,
   normalizeBranch,
+  sgpaTargetPlan,
 } from "@/lib/data/academics";
 import { cn } from "@/lib/utils";
 
@@ -91,10 +95,12 @@ export function SgpaCalculator({
 }) {
   const semester = curriculum[branch].semesters[semesterIndex];
   const [grades, setGrades] = useState<Record<number, string>>({});
+  const [target, setTarget] = useState(8);
   // Legacy rebuilt the rows (clearing grades) on selection change.
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset key
   useEffect(() => setGrades({}), [branch, semesterIndex]);
   const result = calculateSgpa(semester.courses, grades);
+  const plan = sgpaTargetPlan(semester.courses, grades, target);
 
   return (
     <div className="flex flex-col gap-4">
@@ -131,6 +137,42 @@ export function SgpaCalculator({
               />
             </div>
           ))}
+        </CardContent>
+      </Card>
+      <Card className="glass">
+        <CardContent className="grid gap-3 p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <label htmlFor="sgpa-target" className="font-extrabold tracking-tight">
+              Target SGPA simulator
+            </label>
+            <strong className="text-2xl font-extrabold tabular-nums">{target.toFixed(1)}</strong>
+          </div>
+          <input
+            id="sgpa-target"
+            type="range"
+            min={0}
+            max={10}
+            step={0.1}
+            value={target}
+            onChange={(event) => setTarget(Number(event.target.value))}
+            className="min-h-11 w-full accent-cobalt-cta"
+            aria-describedby="sgpa-target-plan"
+          />
+          <p
+            id="sgpa-target-plan"
+            className="text-[length:var(--type-body)] font-medium text-cobalt-muted"
+            aria-live="polite"
+          >
+            {plan.requiredAverage === null
+              ? plan.achievable
+                ? `All courses graded — target ${target.toFixed(1)} reached.`
+                : `All courses graded — below target ${target.toFixed(1)}.`
+              : plan.requiredAverage <= 0
+                ? `Target already secured, even before the remaining ${plan.remainingCredits} credits.`
+                : plan.achievable
+                  ? `Average ${plan.requiredAverage.toFixed(2)} grade points across the remaining ${plan.remainingCredits} credits to reach ${target.toFixed(1)}.`
+                  : `Not reachable now: the remaining courses would need to average ${plan.requiredAverage.toFixed(2)}, above the 10-point maximum.`}
+          </p>
         </CardContent>
       </Card>
       <ResultCard
@@ -176,6 +218,14 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
   };
 
   const grades = saved[branch] ?? {};
+  const trend = curriculum[branch].semesters
+    .map((_, semesterIndex) => {
+      const direct = Number(grades._semesterSgpa?.[semesterIndex]);
+      return Number.isFinite(direct) && grades._semesterSgpa?.[semesterIndex] !== undefined
+        ? { semester: `Sem ${semesterIndex + 1}`, sgpa: direct }
+        : null;
+    })
+    .filter((entry): entry is { semester: string; sgpa: number } => entry !== null);
   const result = useMemo(() => calculateCgpa(curriculum, branch, grades), [curriculum, branch, grades]);
   const summary = result.gradedCredits
     ? [
@@ -263,12 +313,13 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
             .map(({ semester, semesterIndex }) => (
               <Card key={`${branch}-semester-${semesterIndex + 1}`} className="glass">
                 <details open={semesterIndex === 0} className="group">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-[var(--row-min-height)] cursor-pointer list-none items-center justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden">
                     <strong className="text-base font-extrabold tracking-tight">
                       Semester {semesterIndex + 1}
                     </strong>
-                    <span className="text-[length:var(--type-small)] font-bold text-cobalt-muted">
+                    <span className="flex items-center gap-2 text-[length:var(--type-small)] font-bold text-cobalt-muted">
                       {semester.total}
+                      <ChevronDown aria-hidden className="size-4 group-open:rotate-180" />
                     </span>
                   </summary>
                   <div className="flex flex-col gap-3 px-5 pb-5">
@@ -277,7 +328,7 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
                     ) : null}
                     <label
                       htmlFor={`cgpa-sgpa-${branch}-${semesterIndex}`}
-                      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] glass-blur p-3 text-sm font-bold"
+                      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] p-3 text-sm font-bold"
                     >
                       Or enter this semester&apos;s SGPA
                       <span className="min-w-0 flex-1 text-[length:var(--type-small)] font-medium text-cobalt-muted">
@@ -305,7 +356,7 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
                       {semester.courses.map((course, courseIndex) => (
                         <div
                           key={`${course.code}-${course.course}-${course.credits}`}
-                          className="flex min-h-14 items-center gap-3 rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] glass-blur px-3 py-2.5"
+                          className="flex min-h-14 items-center gap-3 rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] px-3 py-2.5"
                         >
                           <span className="min-w-0 flex-1">
                             <strong className="block text-[length:var(--type-body)] font-bold break-words">
@@ -335,6 +386,47 @@ export function CgpaCalculator({ curriculum }: { curriculum: Curriculum }) {
               </Card>
             ))
         : null}
+      {trend.length >= 2 ? (
+        <Card className="glass">
+          <CardContent className="grid gap-2 p-5">
+            <h3 className="font-extrabold tracking-tight">Semester SGPA trend</h3>
+            <div
+              role="img"
+              aria-label={`Semester SGPA trend: ${trend.map((entry) => `${entry.semester} ${entry.sgpa.toFixed(2)}`).join(", ")}`}
+            >
+              <ResponsiveContainer width="100%" height={176}>
+                <BarChart
+                  data={trend}
+                  margin={CHART.margin}
+                  barCategoryGap="30%"
+                >
+                  <XAxis
+                    dataKey="semester"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={CHART.tick}
+                  />
+                  <YAxis domain={[0, 10]} hide />
+                  <Bar
+                    dataKey="sgpa"
+                    fill={CHART.barFill}
+                    background={CHART.barBackground}
+                    radius={CHART.barRadiusTop}
+                    isAnimationActive={false}
+                  >
+                    <LabelList
+                      dataKey="sgpa"
+                      position="top"
+                      formatter={(value) => Number(value ?? 0).toFixed(2)}
+                      style={CHART.labelStyle}
+                    />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
       <ResultCard label="CGPA" value={result.value} summary={summary} />
       <div>
         <Button

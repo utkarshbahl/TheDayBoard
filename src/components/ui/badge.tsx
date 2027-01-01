@@ -9,7 +9,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "border-transparent bg-cobalt-badge text-cobalt-badge-ink",
-        secondary: "border-border bg-[var(--glass-fill)] glass-blur text-cobalt-muted",
+        secondary: "border-border bg-[var(--glass-fill)] text-cobalt-muted",
         outline: "border-border bg-transparent text-cobalt-muted",
         alert: "border-transparent bg-alert-bg text-cobalt-alert",
         danger: "border-danger-border bg-danger-bg text-cobalt-error",

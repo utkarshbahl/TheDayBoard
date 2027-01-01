@@ -10,15 +10,14 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ROUTES } from "@/lib/config/routes";
+import { UI_CONSTANTS } from "@/lib/config/site";
 import { STORAGE_KEYS } from "@/lib/data/central-keys";
 import { useJamPlayerStore } from "@/lib/store/jam-player";
 
-const UPDATE_CHECK_MS = 5 * 60 * 1000;
-const RELOAD_RETRY_MS = 30 * 1000;
-const RELOAD_GUARD_KEY = "thedayboard-sw-reloaded-v1";
+const RELOAD_GUARD_KEY = STORAGE_KEYS.swReloadGuard;
 
 function busy(): boolean {
-  if (useJamPlayerStore.getState().room?.track_url) return true;
+  if (useJamPlayerStore.getState().room) return true;
   if (window.location.pathname === ROUTES.listen && document.querySelector("iframe")) return true;
   const el = document.activeElement;
   return Boolean(
@@ -62,7 +61,7 @@ export function PwaUpdates() {
         /* guard is best-effort */
       }
       if (busy() || document.visibilityState !== "visible") {
-        retryTimer = window.setTimeout(reloadWhenSafe, RELOAD_RETRY_MS);
+        retryTimer = window.setTimeout(reloadWhenSafe, UI_CONSTANTS.pwaReloadRetryMs);
         return;
       }
       try {
@@ -90,7 +89,7 @@ export function PwaUpdates() {
     const check = async (force: boolean) => {
       try {
         const last = Number(localStorage.getItem(STORAGE_KEYS.swLastUpdateCheck)) || 0;
-        if (!force && Date.now() - last < UPDATE_CHECK_MS) return;
+        if (!force && Date.now() - last < UI_CONSTANTS.pwaUpdateCheckMs) return;
         localStorage.setItem(STORAGE_KEYS.swLastUpdateCheck, String(Date.now()));
       } catch {
         /* throttle is best-effort */
@@ -103,7 +102,7 @@ export function PwaUpdates() {
     window.addEventListener("focus", onVisible);
     interval = window.setInterval(() => {
       if (document.visibilityState === "visible") void check(false);
-    }, UPDATE_CHECK_MS);
+    }, UI_CONSTANTS.pwaUpdateCheckMs);
 
     return () => {
       cancelled = true;
@@ -121,7 +120,7 @@ export function PwaUpdates() {
   return (
     <p
       role="status"
-      className="sticky top-0 z-[var(--z-top)] m-0 bg-cobalt-card px-[var(--space-3xl)] py-2.5 text-center text-[length:var(--type-caption)] font-bold text-cobalt-text"
+      className="sticky top-0 z-[var(--z-top)] m-0 bg-cobalt-text px-[var(--space-3xl)] py-[var(--space-md)] text-center text-[length:var(--type-meta)] leading-[var(--leading-body-lg)] font-bold text-cobalt-bg"
     >
       {savedPage
         ? "Offline · saved data"

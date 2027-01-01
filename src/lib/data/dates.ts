@@ -4,6 +4,9 @@
 // respects the Admin toggle site_settings
 // dates_calendar_download_enabled (default on, legacy rule) and
 // records a count-only RPC on a real download.
+import { differenceInCalendarDays } from "date-fns";
+
+import { UI_CONSTANTS } from "@/lib/config/site";
 import { fetchSettingFlag, recordShare, supabaseClient } from "./settings";
 
 export const DATES_TABLE = "academic_dates";
@@ -125,6 +128,67 @@ export function upcomingHolidays(rows: AcademicDate[], todayIso: string): Upcomi
     .filter((row) => row.date_type === "holiday" && row.starts_on >= todayIso)
     .sort((a, b) => a.starts_on.localeCompare(b.starts_on))
     .map((row) => ({ date: row.starts_on, name: row.title, note: row.details }));
+}
+
+export interface NextBreak {
+  title: string;
+  startsOn: string;
+  endsOn: string;
+  daysAway: number;
+  type: string;
+}
+
+/** Next holiday/break from today (IST), for the countdown card. */
+export function nextBreak(rows: AcademicDate[], todayIso: string): NextBreak | null {
+  const upcoming = rows
+    .filter(
+      (row) =>
+        (row.date_type === "holiday" || row.date_type === "break") &&
+        (row.ends_on ?? row.starts_on) >= todayIso,
+    )
+    .sort((a, b) => a.starts_on.localeCompare(b.starts_on));
+  const next = upcoming[0];
+  if (!next) return null;
+  return {
+    title: next.title,
+    startsOn: next.starts_on,
+    endsOn: next.ends_on ?? next.starts_on,
+    daysAway: Math.max(0, differenceInCalendarDays(dateByISO(next.starts_on), dateByISO(todayIso))),
+    type: next.date_type,
+  };
+}
+
+export interface LongWeekend {
+  title: string;
+  startsOn: string;
+  endsOn: string;
+  days: number;
+}
+
+/**
+ * Long-weekend planner: holiday/break ranges that join a weekend
+ * into 3+ consecutive days off. Weekends extend the range on both
+ * sides; overlapping results are merged by start date.
+ */
+export function upcomingLongWeekends(rows: AcademicDate[], todayIso: string): LongWeekend[] {
+  const isWeekend = (date: Date) => date.getUTCDay() === 0 || date.getUTCDay() === 6;
+  const results = new Map<string, LongWeekend>();
+  for (const row of rows) {
+    if (row.date_type !== "holiday" && row.date_type !== "break") continue;
+    let start = dateByISO(row.starts_on);
+    let end = dateByISO(row.ends_on ?? row.starts_on);
+    if (isoDate(end) < todayIso) continue;
+    while (isWeekend(plusDays(start, -1))) start = plusDays(start, -1);
+    while (isWeekend(plusDays(end, 1))) end = plusDays(end, 1);
+    const days = differenceInCalendarDays(end, start) + 1;
+    if (days < 3) continue;
+    const key = isoDate(start);
+    const existing = results.get(key);
+    if (!existing || days > existing.days) {
+      results.set(key, { title: row.title, startsOn: key, endsOn: isoDate(end), days });
+    }
+  }
+  return [...results.values()].sort((a, b) => a.startsOn.localeCompare(b.startsOn));
 }
 
 export { todayInIndia } from "./date-format";
@@ -251,7 +315,7 @@ export async function fetchAcademicDates(): Promise<AcademicDate[]> {
   };
   return Promise.race([
     load(),
-    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("Date request timed out")), 8000)),
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("Date request timed out")), UI_CONSTANTS.datesRequestTimeoutMs)),
   ]);
 }
 

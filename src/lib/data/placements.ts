@@ -9,8 +9,9 @@
 // data on screen. No Admin site setting backs this page in legacy.
 import { keepPreviousData, type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
+import { QUERY_KEYS } from "./central-keys";
 
-export const PLACEMENTS_BATCH = "Batch 2027";
+export { PLACEMENTS_BATCH } from "@/lib/config/site";
 export const PLACEMENTS_API = "https://placement27.vercel.app/api";
 export const PLACEMENTS_SOURCE_URL = "https://placement27.vercel.app/";
 export const PLACEMENTS_REFRESH_MS = 60_000; // legacy LIVE.placementsRefreshMs
@@ -80,7 +81,7 @@ export async function fetchPlacements(): Promise<PlacementsData> {
 
 export function usePlacements(): UseQueryResult<PlacementsData> {
   return useQuery({
-    queryKey: ["placements"],
+    queryKey: QUERY_KEYS.placements,
     queryFn: fetchPlacements,
     // Refresh in place: current records stay visible while the next
     // payload loads, and a failed refresh only sets `error`.
