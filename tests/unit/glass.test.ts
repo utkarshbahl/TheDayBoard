@@ -92,3 +92,12 @@ describe("native dropdowns", () => {
     expect(select).not.toContain("@radix-ui/react-select");
   });
 });
+
+describe("nav pressability", () => {
+  it("fixed dock/jam bar never get h-full (full-screen overlay ate nav presses)", () => {
+    for (const file of ["src/components/shell/quick-nav.tsx", "src/components/shell/jam-handy-bar.tsx"]) {
+      const src = readFileSync(join(process.cwd(), file), "utf8");
+      expect(src, file).not.toMatch(/contentClassName="[^"]*h-full/);
+    }
+  });
+});

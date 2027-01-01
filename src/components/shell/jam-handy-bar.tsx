@@ -451,7 +451,7 @@ export function JamHandyBar() {
         "top-1/2 right-[var(--rail-offset)] -translate-y-1/2",
         "max900:top-auto max900:right-4 max900:bottom-[calc(var(--dock-height)+var(--dock-offset)+var(--dimension-inset-sm)+env(safe-area-inset-bottom))] max900:left-4 max900:h-16 max900:w-auto max900:translate-y-0",
       )}
-      contentClassName="grid justify-items-center gap-[var(--space-xs)] p-2 max900:flex max900:h-full max900:items-center max900:justify-between max900:px-3 max900:py-2"
+      contentClassName="grid justify-items-center gap-[var(--space-xs)] p-2 max900:flex max900:items-center max900:justify-between max900:px-3 max900:py-2"
     >
       <div className="relative">
         {/* Persistent shell player positions itself over this slot. */}

@@ -29,7 +29,7 @@ export function QuickNav() {
         "top-1/2 left-[var(--rail-offset)] w-[var(--rail-width)] -translate-y-1/2",
         "max900:top-auto max900:bottom-[calc(var(--dock-offset)+env(safe-area-inset-bottom))] max900:left-1/2 max900:h-[var(--dock-height)] max900:w-[min(var(--dock-width),calc(100vw-(2*var(--mobile-gutter))))] max900:-translate-x-1/2 max900:translate-y-0",
       )}
-      contentClassName="grid gap-[var(--rail-gap)] p-[var(--rail-pad)] max900:flex max900:h-full max900:items-stretch max900:gap-[var(--space-2xs)] max900:p-1.5"
+      contentClassName="grid gap-[var(--rail-gap)] p-[var(--rail-pad)] max900:flex max900:items-stretch max900:gap-[var(--space-2xs)] max900:p-1.5"
     >
       {DOCK_ITEMS.map((item) => {
         const Icon = item.icon;
