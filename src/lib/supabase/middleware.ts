@@ -1,5 +1,4 @@
 import { createServerClient } from "@supabase/ssr";
-import type { User } from "@supabase/supabase-js";
 import { type NextRequest, NextResponse } from "next/server";
 import { getSupabaseEnvConfig } from "./config";
 
@@ -8,16 +7,19 @@ export { isPublicPath, isSigninPath, safeNextPath } from "./paths";
 export interface SessionUpdate {
   /** Response carrying any refreshed session cookies; return or copy them. */
   response: NextResponse;
-  /** Verified user (auth.getUser), or null when signed out / unconfigured. */
-  user: User | null;
+  /** Verified user (auth.getClaims), or null when signed out / unconfigured. */
+  user: { id: string; email: string | null } | null;
   /** False when this deployment has no Supabase env config at all. */
   configured: boolean;
 }
 
 /**
  * Refresh the Supabase session for this request and verify the user with
- * auth.getUser() (which validates the token with the Auth server — never
- * trust getSession() alone for the login gate). Refreshed cookies are
+ * auth.getClaims() (local JWKS verification for asymmetric keys, Auth
+ * server fallback for symmetric — never trust getSession() alone for
+ * the login gate; getUser() cost a Sydney round-trip on EVERY request
+ * and made the whole site feel slow, 2027-01-01). Requests with no
+ * auth cookie at all skip verification entirely. Refreshed cookies are
  * written onto the returned response; when the caller redirects instead,
  * it must copy those cookies onto the redirect response.
  *
@@ -29,6 +31,16 @@ export async function updateSession(request: NextRequest): Promise<SessionUpdate
   const config = getSupabaseEnvConfig();
   if (!config) {
     return { response: NextResponse.next({ request }), user: null, configured: false };
+  }
+
+  // Signed-out fast path: no Supabase auth cookie => no session to
+  // refresh or verify. Previously getUser() still ran (network call
+  // to ap-southeast-2) on every public page and prefetch.
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token"));
+  if (!hasAuthCookie) {
+    return { response: NextResponse.next({ request }), user: null, configured: true };
   }
 
   let response = NextResponse.next({ request });
@@ -49,12 +61,17 @@ export async function updateSession(request: NextRequest): Promise<SessionUpdate
     },
   });
 
-  // Do not run code between createServerClient and getUser(): a stray
+  // Do not run code between createServerClient and getClaims(): a stray
   // await here can desync the refreshed cookies from the response.
-  let user: User | null = null;
+  let user: SessionUpdate["user"] = null;
   try {
-    const { data } = await supabase.auth.getUser();
-    user = data.user;
+    const { data } = await supabase.auth.getClaims();
+    if (data?.claims?.sub) {
+      user = {
+        id: data.claims.sub,
+        email: typeof data.claims.email === "string" ? data.claims.email : null,
+      };
+    }
   } catch {
     // Auth server unreachable: treat as signed out rather than crashing
     // every route. Public paths still pass; the gate redirects the rest.

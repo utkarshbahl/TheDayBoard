@@ -1,5 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
+// The popup (react-hook-form + zod) loads only for the rare
+// incomplete profile, not on every page for everyone.
+const CompleteProfile = dynamic(
+  () => import("./complete-profile").then((m) => m.CompleteProfile),
+  { ssr: false },
+);
+
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ROUTES } from "@/lib/config/routes";
@@ -12,7 +21,6 @@ import {
   needsProfileCompletion,
   type ProfileBasics,
 } from "@/lib/supabase/profile";
-import { CompleteProfile } from "./complete-profile";
 
 // Legacy storage key (STORAGE_KEYS.pendingBatchBranch in scripts/config.js):
 // a batch/branch choice stashed by the old sign-in card is applied once

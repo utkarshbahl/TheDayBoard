@@ -1,11 +1,17 @@
 "use client";
 
-import { ChevronDown, Home } from "lucide-react";
+import { ChevronDown, Home, Search } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 import { Brand, BrandMark } from "@/components/shell/brand";
-import { QuickSearch } from "@/components/shell/quick-search";
+// Search dialog (Radix dialog + entries) loads on first open only;
+// the button + Ctrl/Cmd+K listener below are all first paint needs.
+const QuickSearch = dynamic(
+  () => import("@/components/shell/quick-search").then((m) => m.QuickSearch),
+  { ssr: false },
+);
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { FrostGlass } from "@/components/ui/liquid-glass";
 import { ROUTES } from "@/lib/config/routes";
@@ -29,6 +35,23 @@ export function TopBar() {
   const identity = useProfileIdentity();
   const navItems = useNavItems();
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const [searchOpen, setSearchOpen] = React.useState(false);
+  const [searchMounted, setSearchMounted] = React.useState(false);
+  const openSearch = React.useCallback(() => {
+    setSearchMounted(true);
+    setSearchOpen(true);
+  }, []);
+  React.useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchMounted(true);
+        setSearchOpen((value) => !value);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
   const headerRef = React.useRef<HTMLElement>(null);
   const toggleRef = React.useRef<HTMLButtonElement>(null);
 
@@ -143,7 +166,19 @@ export function TopBar() {
 
         {/* Actions: search, then legacy order profile, theme. */}
         <div className="ml-auto flex shrink-0 items-center gap-2 min901:max1200:gap-[var(--space-md)] max700:gap-[var(--space-xs)]">
-          <QuickSearch />
+          <button
+            type="button"
+            aria-label="Search"
+            aria-keyshortcuts="Control+K Meta+K"
+            title="Search (Ctrl+K)"
+            onClick={openSearch}
+            className="grid size-[var(--dimension-control)] shrink-0 place-items-center rounded-full border border-border bg-[image:var(--glass-fill)] text-cobalt-text shadow-depth-control transition-[border-color,transform] duration-[var(--motion-fast)] hover:-translate-y-px hover:border-cobalt-cta hover:text-cobalt-cta motion-reduce:transform-none"
+          >
+            <Search aria-hidden className="size-[var(--dimension-icon-sm)]" strokeWidth={1.8} />
+          </button>
+          {searchMounted ? (
+            <QuickSearch open={searchOpen} onOpenChange={setSearchOpen} hideTrigger />
+          ) : null}
           {identity ? (
             <Link
               href={ROUTES.profile}

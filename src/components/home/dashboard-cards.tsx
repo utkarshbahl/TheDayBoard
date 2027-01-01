@@ -1,5 +1,13 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
+// dnd-kit loads only when Customise opens, not with Home.
+const SortableList = dynamic(
+  () => import("@/components/ui/sortable-list").then((m) => m.SortableList),
+  { ssr: false },
+) as typeof import("@/components/ui/sortable-list").SortableList;
+
 // Answer-biggest dashboard cards (legacy campus dashboard): laundry
 // token, next meal, next bus. Coloured 8px dot + xs label, answer
 // 18.8px, detail 11.3px unclamped, p16 radius28. Admin nav_order
@@ -26,7 +34,6 @@ import {
 } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CardSkeleton } from "@/components/ui/skeleton";
-import { SortableList } from "@/components/ui/sortable-list";
 import { Switch } from "@/components/ui/switch";
 import { ROUTES } from "@/lib/config/routes";
 import {

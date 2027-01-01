@@ -1,5 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
+const LazyBarChart = dynamic(
+  () => import("@/components/ui/lazy-bar-chart").then((m) => m.LazyBarChart),
+  { ssr: false, loading: () => <div aria-hidden className="h-[128px]" /> },
+);
+
 // Placements (legacy placements.html + scripts/placements.js):
 // Batch 2027 headline stats and company records from the live
 // tracker, filterable by search/status/branch. Every matching
@@ -7,12 +14,10 @@
 // A failed refresh keeps the current data visible and only notes it.
 import { ExternalLink } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { refreshStateText, StateLine } from "@/components/home/state-line";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { CHART } from "@/components/ui/chart";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/select";
@@ -254,30 +259,11 @@ export function PlacementsPage() {
               role="img"
               aria-label={`CTC comparison: ${compared.map((item) => `${item.companyName} ${formatLpa(item.ctc)}`).join(", ")}`}
             >
-              <ResponsiveContainer width="100%" height={128}>
-                <BarChart
-                  data={compared.map((item) => ({ company: item.companyName, ctc: item.ctc ?? 0 }))}
-                  margin={CHART.margin}
-                  barCategoryGap="30%"
-                >
-                  <XAxis dataKey="company" axisLine={false} tickLine={false} tick={CHART.tick} />
-                  <YAxis hide />
-                  <Bar
-                    dataKey="ctc"
-                    fill={CHART.barFill}
-                    background={CHART.barBackground}
-                    radius={CHART.barRadiusTop}
-                    isAnimationActive={false}
-                  >
-                    <LabelList
-                      dataKey="ctc"
-                      position="top"
-                      formatter={(value) => (Number(value ?? 0) ? `${Number(value)} LPA` : "—")}
-                      style={CHART.labelStyle}
-                    />
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+              <LazyBarChart
+                height={128}
+                valueSuffix=" LPA"
+                data={compared.map((item) => ({ label: item.companyName, value: item.ctc ?? 0 }))}
+              />
             </div>
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-[length:var(--type-caption)] [&_td]:py-1.5 [&_td]:pr-3 [&_th]:py-1.5 [&_th]:pr-3">

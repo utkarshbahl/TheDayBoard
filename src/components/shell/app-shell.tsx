@@ -13,12 +13,22 @@ const JamPlayerHost = dynamic(
   { ssr: false },
 );
 
-import { InstallPrompt } from "@/components/shell/install-prompt";
-import { PullToRefresh } from "@/components/shell/pull-to-refresh";
+// Install prompt + pull-to-refresh are never needed for first paint:
+// lazy chunks, loaded after the page is interactive.
+const InstallPrompt = dynamic(
+  () => import("@/components/shell/install-prompt").then((m) => m.InstallPrompt),
+  { ssr: false },
+);
+const PullToRefresh = dynamic(
+  () => import("@/components/shell/pull-to-refresh").then((m) => m.PullToRefresh),
+  { ssr: false },
+);
 import { QuickNav } from "@/components/shell/quick-nav";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { TopBar } from "@/components/shell/top-bar";
 import { UI_CONSTANTS } from "@/lib/config/site";
+import { STORAGE_KEYS } from "@/lib/data/central-keys";
+import { useJamPlayerStore } from "@/lib/store/jam-player";
 import { loadSiteCustomisation } from "@/lib/data/customisation";
 import { ProfileIdentityProvider } from "@/lib/data/profile-identity";
 import type { ProfileIdentity } from "@/lib/data/profile-identity-core";
@@ -40,6 +50,19 @@ export function AppShell({
   children: React.ReactNode;
   initialIdentity?: ProfileIdentity | null;
 }) {
+  // Jam chunks (YouTube player + room logic) load only when a room
+  // is actually live or saved for restore — not on every page.
+  const jamRoom = useJamPlayerStore((state) => state.room);
+  const [jamSaved, setJamSaved] = React.useState(false);
+  React.useEffect(() => {
+    try {
+      setJamSaved(Boolean(sessionStorage.getItem(STORAGE_KEYS.jamRoom)));
+    } catch {
+      setJamSaved(false);
+    }
+  }, [jamRoom]);
+  const jamActive = Boolean(jamRoom) || jamSaved;
+
   // Admin site customisation (wallpaper + all groups) from the same
   // DB live reads; cached values painted pre-hydration by bootstrap.
   React.useEffect(() => {
@@ -125,8 +148,12 @@ export function AppShell({
         <QuickNav />
         <PullToRefresh />
         <InstallPrompt />
-        <JamHandyBar />
-        <JamPlayerHost />
+        {jamActive ? (
+          <>
+            <JamHandyBar />
+            <JamPlayerHost />
+          </>
+        ) : null}
       </div>
     </ProfileIdentityProvider>
   );

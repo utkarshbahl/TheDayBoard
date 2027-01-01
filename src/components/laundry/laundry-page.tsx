@@ -1,5 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
+const LazyBarChart = dynamic(
+  () => import("@/components/ui/lazy-bar-chart").then((m) => m.LazyBarChart),
+  { ssr: false, loading: () => <div aria-hidden className="h-[132px]" /> },
+);
+
 // Laundry (legacy laundry.html + script.js + laundry-watcher.js):
 // centred hero, token card and watcher both max-650px centred,
 // plain accent share text in a centred row, personal token watcher
@@ -11,10 +18,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import QRCode from "react-qr-code";
-import { Bar, BarChart, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { CHART } from "@/components/ui/chart";
 import { Input } from "@/components/ui/input";
 import { ROUTES } from "@/lib/config/routes";
 import {
@@ -365,28 +370,13 @@ export function LaundryPage() {
               role="img"
               aria-label={`Queue chart: board at token ${formatToken(mine.readyThrough)}, your token ${formatToken(mine.myToken)}`}
             >
-              <ResponsiveContainer width="100%" height={132}>
-                <BarChart
-                  data={[
-                    { label: "Board", token: mine.readyThrough },
-                    { label: "Your token", token: mine.myToken },
-                  ]}
-                  margin={CHART.margin}
-                  barCategoryGap="35%"
-                >
-                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={CHART.tick} />
-                  <YAxis hide domain={[0, "dataMax"]} />
-                  <Bar
-                    dataKey="token"
-                    fill={CHART.barFill}
-                    background={CHART.barBackground}
-                    radius={CHART.barRadiusTop}
-                    isAnimationActive={false}
-                  >
-                    <LabelList dataKey="token" position="top" style={CHART.labelStyle} />
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+              <LazyBarChart
+                height={132}
+                data={[
+                  { label: "Board", value: mine.readyThrough },
+                  { label: "Your token", value: mine.myToken },
+                ]}
+              />
             </div>
           ) : null}
 
@@ -461,28 +451,13 @@ export function LaundryPage() {
               role="img"
               aria-label={`Tokens cleared by hour: ${busy.map((b) => `${b.hour}:00 ${b.tokens}`).join(", ")}`}
             >
-              <ResponsiveContainer width="100%" height={132}>
-                <BarChart
-                  data={busy.map((b) => ({
-                    label: `${String(b.hour).padStart(2, "0")}:00`,
-                    tokens: b.tokens,
-                  }))}
-                  margin={CHART.margin}
-                  barCategoryGap="35%"
-                >
-                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={CHART.tick} />
-                  <YAxis hide domain={[0, "dataMax"]} />
-                  <Bar
-                    dataKey="tokens"
-                    fill={CHART.barFill}
-                    background={CHART.barBackground}
-                    radius={CHART.barRadiusTop}
-                    isAnimationActive={false}
-                  >
-                    <LabelList dataKey="tokens" position="top" style={CHART.labelStyle} />
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+              <LazyBarChart
+                height={132}
+                data={busy.map((b) => ({
+                  label: `${String(b.hour).padStart(2, "0")}:00`,
+                  value: b.tokens,
+                }))}
+              />
               <p className="text-[length:var(--type-small)] text-cobalt-muted">
                 From counter changes this device has seen — it fills in as you check back.
               </p>

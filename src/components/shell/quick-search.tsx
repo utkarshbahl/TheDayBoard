@@ -103,7 +103,15 @@ function useSessionRole(): string | null {
   return role;
 }
 
-export function QuickSearch() {
+export function QuickSearch({
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
+}: {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+} = {}) {
   // Bare renders (unit tests without an app-router context) must not
   // crash the top bar; navigation falls back to a full page load.
   let router: ReturnType<typeof useRouter> | null = null;
@@ -115,7 +123,16 @@ export function QuickSearch() {
   }
   const { visibility } = useNavConfig();
   const role = useSessionRole();
-  const [open, setOpen] = React.useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = React.useCallback(
+    (value: boolean | ((prev: boolean) => boolean)) => {
+      const next = typeof value === "function" ? value(open) : value;
+      if (controlledOpen === undefined) setUncontrolledOpen(next);
+      onOpenChange?.(next);
+    },
+    [controlledOpen, onOpenChange, open],
+  );
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState(0);
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -167,6 +184,7 @@ export function QuickSearch() {
 
   return (
     <>
+      {hideTrigger ? null : (
       <TooltipProvider delayDuration={200} skipDelayDuration={300}>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -183,6 +201,7 @@ export function QuickSearch() {
           <TooltipContent side="bottom">Search (Ctrl+K)</TooltipContent>
         </Tooltip>
       </TooltipProvider>
+      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-[var(--dimension-modal-lg)]" aria-describedby={undefined}>
