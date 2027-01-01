@@ -7,6 +7,7 @@
 import { differenceInCalendarDays } from "date-fns";
 
 import { UI_CONSTANTS } from "@/lib/config/site";
+import { IST_TIME_ZONE } from "./date-format";
 import { fetchSettingFlag, recordShare, supabaseClient } from "./settings";
 
 export const DATES_TABLE = "academic_dates";
@@ -72,8 +73,11 @@ const plusDays = (date: Date, count: number) => {
   return next;
 };
 
-/** Legacy displayed year: next calendar year. */
-export const displayedCalendarYear = (now = new Date()) => now.getFullYear() + 1;
+/** Displayed year: current calendar year (IST). */
+export const displayedCalendarYear = (now = new Date()) =>
+  Number(
+    new Intl.DateTimeFormat("en-CA", { timeZone: IST_TIME_ZONE, year: "numeric" }).format(now),
+  );
 
 export function rowsForYear(rows: AcademicDate[], year: number): AcademicDate[] {
   return rows.filter(

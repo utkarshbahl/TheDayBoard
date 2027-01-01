@@ -105,7 +105,7 @@ function RecordCard({
           variant={selected ? "primary" : "secondary"}
           size="compact"
           aria-pressed={selected}
-          className="col-span-3 justify-self-start compact:col-span-2 wide:col-span-1 wide:justify-self-end"
+          className="justify-self-end self-center"
           onClick={onToggleCompare}
         >
           {selected ? "In compare" : "Compare"}

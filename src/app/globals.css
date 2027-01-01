@@ -142,7 +142,7 @@
   --grid-service: repeat(auto-fit, minmax(170px, 1fr));
   --grid-bar: auto minmax(0, 1fr) auto;
   --grid-profile: minmax(290px, 370px) minmax(0, 1fr);
-  --grid-placement-record: minmax(180px, 1.2fr) minmax(150px, 1fr) repeat(2, minmax(85px, 0.55fr)) auto;
+  --grid-placement-record: minmax(180px, 1.2fr) minmax(150px, 1fr) repeat(2, minmax(85px, 0.55fr)) auto auto;
   --grid-lost-listings: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
   --grid-placement-row: 1.6fr 1fr 1fr auto;
   --grid-admin-wide: minmax(0, 1fr) minmax(0, 2fr) auto;
