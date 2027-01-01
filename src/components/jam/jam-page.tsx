@@ -180,8 +180,6 @@ export function JamPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<JamSearchResult[]>([]);
   const [searchStatus, setSearchStatus] = useState<string>(JAM_COPY.searchNote);
-  const [pasteOpen, setPasteOpen] = useState(false);
-  const [pasteLink, setPasteLink] = useState("");
 
   const [lyricsOpen, setLyricsOpen] = useState(false);
   const [lyrics, setLyrics] = useState<(LyricsResult & { key: string }) | null>(null);
@@ -1108,6 +1106,24 @@ export function JamPage() {
       const search = searchRef.current;
       if (key === search.inFlightKey) return;
       if (key === search.lastKey && searchResults.length) return;
+      const parsedLink = parseYouTubeLink(query);
+      if (parsedLink) {
+        const enriched = await enrichPastedTrack(parsedLink);
+        setSearchResults([
+          {
+            provider: "youtube",
+            id: enriched.videoId ?? query,
+            title: enriched.title ?? "YouTube video",
+            subtitle: enriched.subtitle ?? "YouTube",
+            url: enriched.url,
+            thumbnail: enriched.thumbnail,
+            durationSeconds: enriched.durationSeconds,
+          },
+        ]);
+        search.lastKey = key;
+        setSearchStatus("Link ready — play or queue it.");
+        return;
+      }
       const seq = ++search.seq;
       search.abort?.abort();
       const controller = new AbortController();
@@ -1121,7 +1137,6 @@ export function JamPage() {
         if (error) {
           setSearchResults([]);
           setSearchStatus(error);
-          if (httpStatus === 503) setPasteOpen(true);
           return;
         }
         setSearchResults(results);
@@ -1131,7 +1146,7 @@ export function JamPage() {
         if (seq !== search.seq) return;
         search.lastKey = "";
         setSearchResults([]);
-        setSearchStatus("Search failed. Check your connection, or paste a link below.");
+        setSearchStatus("Search failed. Check your connection, or paste a link in the same bar.");
       } finally {
         window.clearTimeout(timer);
         if (search.inFlightKey === key) search.inFlightKey = "";
@@ -1199,15 +1214,6 @@ export function JamPage() {
     [playTrack, refreshQueue, touchActivity],
   );
 
-  const addPastedLink = async (action: "play" | "queue") => {
-    const parsed = parseYouTubeLink(pasteLink);
-    if (!parsed) {
-      setStatus("Paste a valid YouTube link.");
-      return;
-    }
-    const enriched = await enrichPastedTrack(parsed);
-    if (await addParsedTrack(enriched, action)) setPasteLink("");
-  };
 
   // --- Queue actions ----------------------------------------------------
   const shuffleQueue = async () => {
@@ -1886,7 +1892,7 @@ export function JamPage() {
                   autoComplete="off"
                   maxLength={JAM.searchMaxLength}
                   placeholder={JAM_COPY.searchPlaceholder}
-                  aria-label="Search songs"
+                  aria-label="Search a song or paste a YouTube link"
                   className="min-w-0 flex-1"
                 />
                 <Button type="submit" className="shrink-0">
@@ -1930,47 +1936,6 @@ export function JamPage() {
                   })}
                 </ul>
               )}
-              <div className="rounded-[var(--radius)] border border-border bg-cobalt-inner px-4 py-3 shadow-depth-inner">
-                <button
-                  type="button"
-                  className="flex w-full items-center justify-between gap-3 text-left text-sm font-extrabold"
-                  aria-expanded={pasteOpen}
-                  onClick={() => setPasteOpen((v) => !v)}
-                >
-                  Paste a link instead
-                  <ChevronDown
-                    className={cn(
-                      "size-4 shrink-0 text-cobalt-muted transition-transform",
-                      pasteOpen && "rotate-180",
-                    )}
-                    aria-hidden
-                  />
-                </button>
-                {pasteOpen && (
-                  <form
-                    className="mt-3 flex flex-wrap gap-2"
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      void addPastedLink("play");
-                    }}
-                  >
-                    <Input
-                      type="url"
-                      inputMode="url"
-                      value={pasteLink}
-                      onChange={(e) => setPasteLink(e.target.value)}
-                      placeholder={JAM_COPY.pastePlaceholder}
-                      aria-label="Track link"
-                      required
-                      className="min-w-0 flex-1 basis-56 bg-[var(--glass-fill)]"
-                    />
-                    <Button type="submit">Play now</Button>
-                    <Button variant="secondary" onClick={() => void addPastedLink("queue")}>
-                      Add to queue
-                    </Button>
-                  </form>
-                )}
-              </div>
             </div>
 
             <div className="flex flex-col gap-3">

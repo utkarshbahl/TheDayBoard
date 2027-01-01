@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * `outline` are aliases so shadcn-style call sites keep working.
  */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius)] text-[length:var(--type-small)] font-extrabold tracking-[length:var(--tracking-tight)] leading-[var(--leading-compact)] transition-[background-color,border-color,color,transform,box-shadow] duration-[var(--motion-fast)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta disabled:pointer-events-none disabled:opacity-55 active:translate-y-px [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius)] text-[length:var(--type-small)] font-extrabold tracking-[length:var(--tracking-tight)] leading-[var(--leading-compact)] transition-[background-color,border-color,color,transform,box-shadow] duration-[var(--motion-fast)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta disabled:pointer-events-none disabled:opacity-55 hover:-translate-y-px active:translate-y-px active:scale-[var(--scale-press)] motion-reduce:transform-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

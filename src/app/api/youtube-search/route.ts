@@ -277,8 +277,8 @@ async function handler(request: Request): Promise<Response> {
       code: problems.missing.length ? "not_configured" : "misconfigured",
       provider: "youtube",
       error: problems.missing.length
-        ? `${MUSIC_SEARCH.label} search is not set up yet. Paste a link below instead.`
-        : `${MUSIC_SEARCH.label} search is misconfigured on the server. Paste a link below instead.`,
+        ? `${MUSIC_SEARCH.label} search is not set up yet. Paste a link in the same bar instead.`
+        : `${MUSIC_SEARCH.label} search is misconfigured on the server. Paste a link in the same bar instead.`,
     });
   }
   if (!envValue("SUPABASE_ANON_KEY")) {
@@ -286,7 +286,7 @@ async function handler(request: Request): Promise<Response> {
     return respond(503, {
       code: "misconfigured",
       provider: "youtube",
-      error: `${MUSIC_SEARCH.label} search is misconfigured on the server. Paste a link below instead.`,
+      error: `${MUSIC_SEARCH.label} search is misconfigured on the server. Paste a link in the same bar instead.`,
     });
   }
   const query = String(new URL(request.url).searchParams.get("q") || "")
@@ -328,34 +328,34 @@ async function handler(request: Request): Promise<Response> {
       return respond(503, {
         code: "quota_exceeded",
         provider: "youtube",
-        error: `${MUSIC_SEARCH.label} search has hit its daily limit. Paste a link below instead.`,
+        error: `${MUSIC_SEARCH.label} search has hit its daily limit. Paste a link in the same bar instead.`,
       });
     }
     if (upstreamError.upstreamCode === "keyInvalid") {
       return respond(503, {
         code: "credentials_rejected",
         provider: "youtube",
-        error: `${MUSIC_SEARCH.label} search is misconfigured on the server. Paste a link below instead.`,
+        error: `${MUSIC_SEARCH.label} search is misconfigured on the server. Paste a link in the same bar instead.`,
       });
     }
     if (upstreamError.code === "timeout") {
       return respond(504, {
         code: "upstream_timeout",
         provider: "youtube",
-        error: `${MUSIC_SEARCH.label} search timed out. Try again, or paste a link below.`,
+        error: `${MUSIC_SEARCH.label} search timed out. Try again, or paste a link in the same bar.`,
       });
     }
     if (upstreamError.status === 429) {
       return respond(429, {
         code: "upstream_rate_limited",
         provider: "youtube",
-        error: `${MUSIC_SEARCH.label} search is rate-limited right now. Wait a minute, or paste a link below.`,
+        error: `${MUSIC_SEARCH.label} search is rate-limited right now. Wait a minute, or paste a link in the same bar.`,
       });
     }
     return respond(502, {
       code: "upstream_error",
       provider: "youtube",
-      error: `${MUSIC_SEARCH.label} search is unavailable right now. Paste a link below instead.`,
+      error: `${MUSIC_SEARCH.label} search is unavailable right now. Paste a link in the same bar instead.`,
     });
   }
 }

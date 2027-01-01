@@ -116,8 +116,7 @@ export const JAM_COPY = {
   title: "Jam",
   intro: "Play music together, synced for everyone in the room.",
   emptyText: "Nothing playing yet. Search for a song to play for everyone.",
-  pastePlaceholder: "Paste a YouTube link",
-  searchPlaceholder: "Search songs on YouTube",
+  searchPlaceholder: "Search a song or paste a YouTube link",
   searchNote: "Tap a result to play it here, synced for everyone.",
   // Status is Playing/Paused only — never a provider suffix.
   playingLabel: "Playing",
@@ -932,7 +931,7 @@ export async function searchYouTube(
   if (!response.ok)
     return {
       results: [],
-      error: data?.error ?? "Search failed. Paste a link below instead.",
+      error: data?.error ?? "Search failed. Paste a link in the same bar instead.",
       status: response.status,
     };
   return { results: data?.results ?? [], error: null, status: response.status };

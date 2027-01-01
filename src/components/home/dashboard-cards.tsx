@@ -76,7 +76,7 @@ function DashboardCard({ entry }: { entry: DashboardEntry }) {
   return (
     <article
       className={cn(
-        "glass relative flex min-w-0 flex-col rounded-[var(--radius)] p-4 transition-[border-color,box-shadow,transform] duration-[var(--motion-fast)] hover:-translate-y-0.5 hover:shadow-depth-hover",
+        "glass relative flex min-w-0 flex-col rounded-[var(--radius)] p-[var(--card-pad)] transition-[border-color,box-shadow,transform] duration-[var(--motion-fast)] hover:-translate-y-0.5 hover:shadow-depth-hover max700:p-[var(--card-pad-mobile)]",
         model.urgent && "border-danger-border",
       )}
     >

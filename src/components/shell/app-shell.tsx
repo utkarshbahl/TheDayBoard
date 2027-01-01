@@ -1,5 +1,7 @@
 "use client";
 
+import { motion } from "motion/react";
+import { usePathname } from "next/navigation";
 import * as React from "react";
 
 import { JamHandyBar } from "@/components/shell/jam-handy-bar";
@@ -30,6 +32,7 @@ export function AppShell({
   children: React.ReactNode;
   initialIdentity?: ProfileIdentity | null;
 }) {
+  const pathname = usePathname();
   // Admin site customisation (wallpaper + all groups) from the same
   // DB live reads; cached values painted pre-hydration by bootstrap.
   React.useEffect(() => {
@@ -111,7 +114,15 @@ export function AppShell({
       <div className="flex min-h-dvh flex-col">
         <PwaUpdates />
         <TopBar />
-        <div className="w-full flex-1">{children}</div>
+        <motion.div
+          key={pathname}
+          className="w-full flex-1"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {children}
+        </motion.div>
         <SiteFooter />
         <QuickNav />
         <JamHandyBar />

@@ -39,7 +39,7 @@ const DropdownMenuSubContent = React.forwardRef<
   <DropdownMenuPrimitive.SubContent
     ref={ref}
     className={cn(
-      "z-[var(--z-popup)] min-w-44 overflow-hidden rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] p-1.5 text-popover-foreground shadow-depth-overlay backdrop-filter-[var(--glass-blur)]",
+      "animate-fade motion-reduce:animate-none z-[var(--z-popup)] min-w-44 overflow-hidden rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] p-1.5 text-popover-foreground shadow-depth-overlay backdrop-filter-[var(--glass-blur)]",
       className,
     )}
     {...props}
@@ -56,7 +56,7 @@ const DropdownMenuContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        "z-[var(--z-popup)] max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-44 overflow-y-auto rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] p-1.5 text-popover-foreground shadow-depth-overlay backdrop-filter-[var(--glass-blur)]",
+        "animate-fade motion-reduce:animate-none z-[var(--z-popup)] max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-44 overflow-y-auto rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] p-1.5 text-popover-foreground shadow-depth-overlay backdrop-filter-[var(--glass-blur)]",
         className,
       )}
       {...props}

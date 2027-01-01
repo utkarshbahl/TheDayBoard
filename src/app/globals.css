@@ -69,7 +69,7 @@
      Clear/solid below make panels frosted translucent. Never alias
      nav to the clear panel fill — that was the transparency bug
      (greeting sharp through nav). */
-  --glass-fill: var(--cobalt-card);
+  --glass-fill: var(--nav-frosted-fill);
   --nav-frosted-fill: linear-gradient(
     180deg,
     color-mix(in srgb, var(--cobalt-card) 84%, transparent),
@@ -406,7 +406,7 @@ html[data-theme="dusk"] {
      translucency comes from Admin glass=clear/solid/prism below.
      Nav/rail/dock always frosted 88/84 + blur token so greeting/
      doodle blur through, never sharp transparency. */
-  --glass-fill: var(--cobalt-card);
+  --glass-fill: var(--nav-frosted-fill);
   --nav-frosted-fill: linear-gradient(
     180deg,
     color-mix(in srgb, var(--cobalt-card) 88%, transparent),
@@ -517,8 +517,14 @@ html[data-depth="off"] {
   --breakpoint-medium: 48rem;
   --breakpoint-wide: 64rem;
 
-  /* Games-only animations (Tailwind animate-* utilities, central):
-     emoji/confetti/motion live in Games only, reduced-motion off. */
+  /* Central animations (Tailwind animate-* utilities; Motion library
+     drives page transitions, reduced-motion respected globally). */
+  --animate-rise: games-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-pop: games-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade: fade-in 240ms ease-out backwards;
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
   --animate-games-rise: games-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-games-pop: games-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
   --animate-games-flip: games-flip 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
@@ -983,38 +989,22 @@ html[data-accent="mono"] {
    sharp, through nav. Clear/solid remap panels only. Clear/solid
    light keep the legacy sky tint; dusk clear 62/56, solid 97/95. */
 html[data-glass="clear"] {
-  --glass-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cobalt-bg) 62%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 56%, transparent)
-  );
+  --glass-fill: var(--nav-frosted-fill);
   --nav-glass-fill: var(--nav-frosted-fill);
   --rail-glass-fill: var(--nav-frosted-fill);
   --glass-blur: blur(24px) saturate(1.35);
 }
 html[data-theme="dusk"][data-glass="clear"] {
-  --glass-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cobalt-bg) 62%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 56%, transparent)
-  );
+  --glass-fill: var(--nav-frosted-fill);
 }
 html[data-glass="solid"] {
-  --glass-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cobalt-bg) 97%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 95%, transparent)
-  );
+  --glass-fill: var(--nav-frosted-fill);
   --nav-glass-fill: var(--nav-frosted-fill);
   --rail-glass-fill: var(--nav-frosted-fill);
   --glass-blur: blur(10px) saturate(1.15);
 }
 html[data-theme="dusk"][data-glass="solid"] {
-  --glass-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cobalt-bg) 97%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 95%, transparent)
-  );
+  --glass-fill: var(--nav-frosted-fill);
 }
 html[data-blur="light"] {
   --glass-blur: blur(8px) saturate(1.15);
@@ -1035,20 +1025,12 @@ html[data-glassstyle="crystal"] {
 }
 html[data-glassstyle="prism"] {
   --glass-blur: blur(7px) saturate(1.9) contrast(1.1);
-  --glass-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cobalt-bg) 70%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 60%, transparent)
-  );
+  --glass-fill: var(--nav-frosted-fill);
   --nav-glass-fill: var(--nav-frosted-fill);
   --rail-glass-fill: var(--nav-frosted-fill);
 }
 html[data-theme="dusk"][data-glassstyle="prism"] {
-  --glass-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cobalt-bg) 70%, transparent),
-    color-mix(in srgb, var(--cobalt-bg) 60%, transparent)
-  );
+  --glass-fill: var(--nav-frosted-fill);
 }
 html[data-borders="default"] {
   --hairline: color-mix(in srgb, var(--cobalt-hairline) 62%, transparent);

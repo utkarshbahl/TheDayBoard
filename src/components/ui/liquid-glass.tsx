@@ -3,10 +3,11 @@
 // Central frosted glass: @creativoma/liquid-glass owns the backdrop
 // effect for every glass surface (no hand-rolled glass CSS in
 // components). Exact live look is preserved: displacement/refraction
-// stay off (live is frosted, not liquid-distorted), tint is
-// the single background colour for cards/popups (the library backdrop
-// layer otherwise lightens the fill to a second colour), transparent
-// only on nav/rail where frost over content is wanted, and backdrop blur follows the Admin blur/glass
+// stay off (live is frosted, not liquid-distorted). Every variant
+// (nav/rail/cards/popups) gets the same frost: translucent fill +
+// backdrop blur behind, content wrapper raised in front (z-10) so
+// text stays sharp — cards must never be plain transparent with the
+// doodle sharp through them (2027-01-01). Backdrop blur follows the Admin blur/glass
 // customisation dataset exactly like the --glass-blur token cascade.
 import { LiquidGlass } from "@creativoma/liquid-glass";
 import * as React from "react";
@@ -38,10 +39,10 @@ function blurFromDataset(): number {
 }
 
 const VARIANT_FILL = {
-  card: "bg-[var(--glass-fill)]",
+  card: "bg-[var(--nav-glass-fill)]",
   nav: "bg-[var(--nav-glass-fill)]",
   rail: "bg-[var(--rail-glass-fill)]",
-  popup: "bg-[var(--glass-fill)]",
+  popup: "bg-[var(--nav-glass-fill)]",
 } as const;
 
 export type FrostGlassVariant = keyof typeof VARIANT_FILL;
@@ -93,9 +94,9 @@ export const FrostGlass = React.forwardRef<
         ...style,
       }}
       className={[VARIANT_FILL[variant], className].filter(Boolean).join(" ")}
-      contentClassName={contentClassName}
-      backdropBlur={variant === "nav" || variant === "rail" ? backdropBlur : 0}
-      tintColor={variant === "nav" || variant === "rail" ? "transparent" : "var(--cobalt-bg)"}
+      contentClassName={`relative z-10 ${contentClassName}`}
+      backdropBlur={backdropBlur}
+      tintColor="transparent"
       displacementScale={0}
       refraction={0}
       {...props}

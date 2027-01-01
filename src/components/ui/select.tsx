@@ -67,7 +67,7 @@ const SelectContent = React.forwardRef<
       ref={ref}
       position={position}
       className={cn(
-        "relative z-[var(--z-popup)] max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] text-popover-foreground shadow-depth-overlay backdrop-filter-[var(--glass-blur)]",
+        "animate-fade motion-reduce:animate-none relative z-[var(--z-popup)] max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-[var(--radius-inner)] border border-border bg-[var(--glass-fill)] text-popover-foreground shadow-depth-overlay backdrop-filter-[var(--glass-blur)]",
         className,
       )}
       {...props}

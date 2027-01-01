@@ -448,14 +448,14 @@ export function ProfilePage() {
                         openCrop(event.dataTransfer.files?.[0]);
                       }}
                       className={cn(
-                        "flex w-full flex-wrap items-center gap-4 rounded-[var(--radius)] border-[length:var(--dimension-hairline-lg)] border-dashed border-border bg-cobalt-inner p-4 text-left shadow-depth-inner outline-none transition-colors duration-[var(--motion-fast)] focus-visible:outline-2 focus-visible:outline-cobalt-cta max700:flex-col max700:items-start",
+                        "group flex w-full flex-wrap items-center gap-4 rounded-[var(--radius)] border-[length:var(--dimension-hairline-lg)] border-dashed border-border bg-cobalt-inner p-4 text-left shadow-depth-inner outline-none transition-[border-color,background-color,transform,box-shadow] duration-[var(--motion-base)] hover:-translate-y-0.5 hover:border-cobalt-cta hover:shadow-depth-hover focus-visible:outline-2 focus-visible:outline-cobalt-cta motion-reduce:transform-none max700:flex-col max700:items-start",
                         dragOver && "border-cobalt-cta bg-cobalt-inner-hover",
                       )}
                     >
                       <Avatar
                         avatarUrl={avatarUrl}
                         initials={initials}
-                        className="size-[var(--dimension-tile)] border-2 border-cobalt-cta"
+                        className="size-[var(--dimension-tile)] border-2 border-cobalt-cta transition-transform duration-[var(--motion-base)] group-hover:scale-105 group-hover:-rotate-2 motion-reduce:transform-none"
                         textClassName="text-xl"
                       />
                       <span className="min-w-0 flex-1">
