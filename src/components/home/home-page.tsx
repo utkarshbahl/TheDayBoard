@@ -11,7 +11,7 @@ import { WeatherBubble } from "./weather-bubble";
 export function HomePage() {
   const identity = useProfileIdentity();
   return (
-    <section className="wrap pt-[var(--space-lg)] pb-[var(--space-page-bottom-xl)] max700:pt-[var(--space-md)] max700:pb-[var(--space-home-bottom-mobile)]">
+    <section className="wrap pt-[var(--space-page-top)] pb-[var(--space-page-bottom-xl)] max700:pt-[var(--space-6xl)] max700:pb-[var(--space-home-bottom-mobile)]">
       <header className="mb-4 flex flex-col items-center gap-[var(--space-sm)] text-center max700:mb-3">
         <p className="flex items-center justify-center gap-2 text-[length:var(--type-meta)] font-extrabold tracking-[length:var(--tracking-label-xl)] text-cobalt-muted uppercase">
           <span aria-hidden className="size-2 shrink-0 rounded-full bg-cobalt-badge" />
