@@ -7,6 +7,10 @@
 // Values are the exact legacy strings: saved caches, pins and
 // preferences survive the migration on the same device.
 
+export const DB_TABLES = {
+  userProfiles: "user_profiles",
+} as const;
+
 export const STORAGE_KEYS = {
   theme: "lnmiit-theme",
   themeEnabled: "dayboard-theme-enabled",

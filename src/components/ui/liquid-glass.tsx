@@ -52,7 +52,7 @@ export const FrostGlass = React.forwardRef<
     as?: React.ElementType;
     variant?: FrostGlassVariant;
   }
->(({ className, contentClassName = "contents", as = "div", variant = "card", children, ...props }, ref) => {
+>(({ className, contentClassName = "h-full", as = "div", variant = "card", style, children, ...props }, ref) => {
   const [backdropBlur, setBackdropBlur] = React.useState<number>(BLUR_PX.balanced);
   React.useEffect(() => {
     setBackdropBlur(blurFromDataset());
@@ -64,10 +64,33 @@ export const FrostGlass = React.forwardRef<
     return () => observer.disconnect();
   }, []);
 
+  // The library sets inline position:relative/overflow:hidden/boxShadow,
+  // which silently override Tailwind fixed/sticky/overflow/shadow classes
+  // (rail, Jam bar and dialog popups rendered in-flow, off-screen).
+  // Its style prop spreads after those defaults, so restore the caller's
+  // positioning/scroll/shadow centrally for every glass surface.
+  const classes = className ?? "";
+  const position = /\bfixed\b/.test(classes)
+    ? "fixed"
+    : /\bsticky\b/.test(classes)
+      ? "sticky"
+      : /\babsolute\b/.test(classes)
+        ? "absolute"
+        : undefined;
+  const overflowY = classes.includes("overflow-y-auto") ? "auto" : undefined;
+  const overflow = classes.includes("overflow-visible") ? "visible" : undefined;
+
   return (
     <LiquidGlass
       ref={ref}
       as={as}
+      style={{
+        ...(position ? { position } : null),
+        ...(overflowY ? { overflowY } : null),
+        ...(overflow ? { overflow } : null),
+        ...(classes.includes("shadow-") ? { boxShadow: undefined } : null),
+        ...style,
+      }}
       className={[VARIANT_FILL[variant], className].filter(Boolean).join(" ")}
       contentClassName={contentClassName}
       backdropBlur={backdropBlur}

@@ -1,57 +1,32 @@
 "use client";
 
-// Signed-in identity for shell greeting + top-bar avatar (legacy
-// nav.js getUserName / updateSignInState): paint the cached profile
-// immediately so returning users never flash "Hi, there." / generic
-// icon, then confirm with the live profile. Cache is only painted
-// when it belongs to the stored session user (deleted/recreated or
-// different account must not resurrect the old name/avatar).
-//
-// Greeting fallback, exact legacy order: profile display_name ->
-// cached display_name/name -> auth metadata (full_name/name/
-// given_name) -> @username (profile, cached, metadata) -> email
-// prefix -> "there".
-import { useEffect, useState } from "react";
-import { clearCachedProfile, fetchMyProfile, getInitials, PROFILE_STORAGE_KEYS } from "./profile";
+// Signed-in identity for shell greeting + top-bar avatar. First paint
+// is seeded server-side from the session cookie (AppShell provider),
+// so returning users never flash "Hi, there." / missing avatar while
+// the client profile loads. Cached profile paint is the fallback when
+// no server seed exists; cache is only painted when it belongs to
+// the stored session user.
+import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from "react";
+import { clearCachedProfile, fetchMyProfile, PROFILE_STORAGE_KEYS } from "./profile";
+import {
+  buildProfileIdentity,
+  cleanIdentityValue as clean,
+  type ProfileIdentity,
+} from "./profile-identity-core";
 
-export interface ProfileIdentity {
-  firstName: string;
-  avatarUrl: string;
-  initials: string;
-  /** Legacy titleLabel: "Name (@username)", "@username (@username)"
-   * or the account email — used for aria-label/title on the avatar. */
-  label: string;
-  username: string;
-  email: string;
-}
+export type { GreetingCandidates, ProfileIdentity } from "./profile-identity-core";
+export { resolveGreetingName } from "./profile-identity-core";
 
-export interface GreetingCandidates {
-  displayName?: string | null;
-  cachedName?: string | null;
-  metadataName?: string | null;
-  username?: string | null;
-  cachedUsername?: string | null;
-  metadataUsername?: string | null;
-  email?: string | null;
-}
+const InitialIdentityContext = createContext<ProfileIdentity | null>(null);
 
-const clean = (value: string | null | undefined): string => String(value || "").trim();
-const handle = (value: string | null | undefined): string => {
-  const username = clean(value).replace(/^@+/, "");
-  return username ? `@${username}` : "";
-};
-
-export function resolveGreetingName(candidates: GreetingCandidates): string {
-  const ordered = [
-    clean(candidates.displayName),
-    clean(candidates.cachedName),
-    clean(candidates.metadataName),
-    handle(candidates.username),
-    handle(candidates.cachedUsername),
-    handle(candidates.metadataUsername),
-    clean(candidates.email).split("@")[0],
-  ];
-  return ordered.find(Boolean) || "there";
+export function ProfileIdentityProvider({
+  initialIdentity,
+  children,
+}: {
+  initialIdentity: ProfileIdentity | null;
+  children: ReactNode;
+}) {
+  return createElement(InitialIdentityContext.Provider, { value: initialIdentity }, children);
 }
 
 interface SessionSnapshot {
@@ -105,34 +80,12 @@ function cachedProfile(session: SessionSnapshot | null): CachedProfile | null {
   }
 }
 
-function identityFrom(parts: {
-  candidates: GreetingCandidates;
-  displayName: string;
-  username: string;
-  email: string;
-  avatarUrl: string;
-}): ProfileIdentity {
-  const greeting = resolveGreetingName(parts.candidates);
-  const firstName = greeting.startsWith("@") ? greeting : greeting.split(/\s+/).filter(Boolean)[0] || "there";
-  const username = clean(parts.username).replace(/^@+/, "");
-  const labelText = clean(parts.displayName) || handle(username) || "Profile";
-  const label = username ? `${labelText} (@${username})` : parts.email || "your account";
-  return {
-    firstName,
-    avatarUrl: parts.avatarUrl,
-    initials: getInitials(clean(parts.displayName), username || null, parts.email),
-    label,
-    username,
-    email: parts.email,
-  };
-}
-
 function paintedIdentity(): ProfileIdentity | null {
   const session = sessionSnapshot();
   const cached = cachedProfile(session);
   if (!session && !cached) return null;
   const cachedName = clean(cached?.display_name) || clean(cached?.name);
-  return identityFrom({
+  return buildProfileIdentity({
     candidates: {
       cachedName,
       metadataName: session?.metadataName,
@@ -148,9 +101,10 @@ function paintedIdentity(): ProfileIdentity | null {
 }
 
 export function useProfileIdentity(): ProfileIdentity | null {
-  const [identity, setIdentity] = useState<ProfileIdentity | null>(null);
+  const initialIdentity = useContext(InitialIdentityContext);
+  const [identity, setIdentity] = useState<ProfileIdentity | null>(initialIdentity);
   useEffect(() => {
-    setIdentity(paintedIdentity());
+    if (!initialIdentity) setIdentity(paintedIdentity());
     let cancelled = false;
     fetchMyProfile()
       .then((profile) => {
@@ -162,14 +116,11 @@ export function useProfileIdentity(): ProfileIdentity | null {
         const session = sessionSnapshot();
         const cached = cachedProfile(session);
         const cachedName = clean(cached?.display_name) || clean(cached?.name);
-        // fetchMyProfile already folds metadata/email into
-        // displayName; when it is only the email prefix, the legacy
-        // chain still prefers @username over that prefix.
         const emailPrefix = clean(profile.email).split("@")[0];
         const displayName =
           profile.displayName && profile.displayName !== emailPrefix ? profile.displayName : "";
         setIdentity(
-          identityFrom({
+          buildProfileIdentity({
             candidates: {
               displayName,
               cachedName,
@@ -187,11 +138,11 @@ export function useProfileIdentity(): ProfileIdentity | null {
         );
       })
       .catch(() => {
-        /* keep cached identity; session sync retries next page */
+        /* keep seeded/cached identity; session sync retries next page */
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialIdentity]);
   return identity;
 }

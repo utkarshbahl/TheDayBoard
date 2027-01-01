@@ -154,17 +154,17 @@
   --measure-profile: 52ch;
   --scale-press: 0.98;
   --scale-pop: 1.04;
-  --topbar-height: 72px;
+  --topbar-height: 58px; /* slim nav per Utkarsh target screenshot */
   --pill-height: 42px;
   /* Nav links spread across the bar like live: legacy gap
      clamp(18px,2vw,30px) scaled, container flex-1 space-between
      so no clustered-left / big Games-to-profile gap. */
   --nav-link-gap: clamp(
-    calc(14px * var(--spacing-scale, 1)),
-    1.6vw,
-    calc(24px * var(--spacing-scale, 1))
-  ); /* reduced a bit per Utkarsh screenshot */
-  --nav-link-pad-x: calc(14px * var(--spacing-scale, 1));
+    calc(8px * var(--spacing-scale, 1)),
+    1vw,
+    calc(14px * var(--spacing-scale, 1))
+  ); /* decreased per Utkarsh screenshot */
+  --nav-link-pad-x: calc(10px * var(--spacing-scale, 1));
   --nav-link-pad-y: calc(7px * var(--spacing-scale, 1));
   /* Switch exact legacy toggle-check: 56x32 track, 20px knob. */
   --switch-width: 56px;
@@ -175,7 +175,7 @@
      true circle (v828), weekend dim grey at 24% with ink text (v1038). */
   --date-grid-gap: 4px;
   --date-weekend-fill: color-mix(in srgb, var(--cobalt-muted) 24%, transparent);
-  --logo-box: 52px;
+  --logo-box: 42px;
   /* <=700px bar (legacy --mobile-nav-height); 701-900px stays 72px. */
   --topbar-height-mobile: clamp(52px, 14vw, 58px);
   --topbar-offset: calc(16px * var(--spacing-scale, 1));

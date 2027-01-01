@@ -10,6 +10,8 @@ import { SiteFooter } from "@/components/shell/site-footer";
 import { TopBar } from "@/components/shell/top-bar";
 import { UI_CONSTANTS } from "@/lib/config/site";
 import { loadSiteCustomisation } from "@/lib/data/customisation";
+import { ProfileIdentityProvider } from "@/lib/data/profile-identity";
+import type { ProfileIdentity } from "@/lib/data/profile-identity-core";
 
 /**
  * App shell: glass top bar, page content, footer pinned to the bottom
@@ -21,7 +23,13 @@ import { loadSiteCustomisation } from "@/lib/data/customisation";
  * float above the keyboard, and --keyboard-inset is published for
  * composers that pin above it.
  */
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  initialIdentity = null,
+}: {
+  children: React.ReactNode;
+  initialIdentity?: ProfileIdentity | null;
+}) {
   // Admin site customisation (wallpaper + all groups) from the same
   // DB live reads; cached values painted pre-hydration by bootstrap.
   React.useEffect(() => {
@@ -99,14 +107,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <PwaUpdates />
-      <TopBar />
-      <div className="w-full flex-1">{children}</div>
-      <SiteFooter />
-      <QuickNav />
-      <JamHandyBar />
-      <JamPlayerHost />
-    </div>
+    <ProfileIdentityProvider initialIdentity={initialIdentity}>
+      <div className="flex min-h-dvh flex-col">
+        <PwaUpdates />
+        <TopBar />
+        <div className="w-full flex-1">{children}</div>
+        <SiteFooter />
+        <QuickNav />
+        <JamHandyBar />
+        <JamPlayerHost />
+      </div>
+    </ProfileIdentityProvider>
   );
 }
