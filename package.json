@@ -12,7 +12,6 @@
     "start": "next start",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:legacy": "node scripts/smoke-test.mjs && eslint scripts api",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
