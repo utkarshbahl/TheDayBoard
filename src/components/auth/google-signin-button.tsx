@@ -221,9 +221,7 @@ export function GoogleSignInButton({ next = "/" }: { next?: string }) {
         aria-busy={starting}
         className="mt-2 h-[var(--google-button-height)] w-full gap-3.5 rounded-[var(--radius)] border border-cobalt-cta px-6 py-0 text-[length:var(--type-body-lg)] font-extrabold transition-transform duration-[var(--motion-fast)] hover:-translate-y-px disabled:cursor-wait disabled:opacity-65"
       >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white">
-          <GoogleIcon className="size-[var(--dimension-icon-xl)] shrink-0" />
-        </span>
+        <GoogleIcon className="size-[var(--dimension-icon-xl)] shrink-0" />
         <span>Continue with Google</span>
       </Button>
       <p
