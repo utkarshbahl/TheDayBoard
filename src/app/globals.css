@@ -386,7 +386,8 @@
 html[data-theme="dusk"] {
   color-scheme: dark;
 
-  --cobalt-bg: #121418;
+  /* Exact main/live dusk background (v1025 Cobalt Ink). */
+  --cobalt-bg: #131316;
   --cobalt-card: var(--cobalt-bg);
   --cobalt-inner: var(--cobalt-bg);
   --cobalt-inner-hover: var(--cobalt-bg);
@@ -1076,11 +1077,14 @@ html[data-glow="strong"] {
     var(--depth-highlight), 0 0 14px color-mix(in srgb, var(--cobalt-text) 18%, transparent),
     0 0 44px color-mix(in srgb, var(--cobalt-text) 22%, transparent);
 }
+/* Exact legacy dim values: soft 38% / strong 66% bg over the
+   wallpaper. Higher values (78/92) made the whole site read far
+   darker than main, whose doodle lightness shows through. */
 html[data-wallpaperdim="soft"] {
-  --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 78%, transparent);
+  --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 38%, transparent);
 }
 html[data-wallpaperdim="strong"] {
-  --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 92%, transparent);
+  --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 66%, transparent);
 }
 html[data-corners="less"] {
   --radius: 16px;
