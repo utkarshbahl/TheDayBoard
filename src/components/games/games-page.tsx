@@ -214,15 +214,19 @@ export function GamesPage() {
 
       {current === "hub" ? (
         <>
-          {streak ? (
-            <p className="font-medium text-cobalt-muted" role="status">
-              {streakLine(streak)}
-            </p>
-          ) : null}
-          {bests && Number(bests.totalPlays) > 0 ? (
-            <p className="font-medium text-cobalt-muted" role="status">
-              {bestsLine(bests)}
-            </p>
+          {streak || (bests && Number(bests.totalPlays) > 0) ? (
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              {bests && Number(bests.totalPlays) > 0 ? (
+                <p className="font-medium text-cobalt-muted" role="status">
+                  {bestsLine(bests)}
+                </p>
+              ) : null}
+              {streak ? (
+                <p className="ml-auto text-right font-medium text-cobalt-muted" role="status">
+                  {streakLine(streak)}
+                </p>
+              ) : null}
+            </div>
           ) : null}
           <div className="grid w-full grid-cols-2 gap-3 compact:gap-4 wide:grid-cols-3">
             {GAME_IDS.map((game, index) => {
