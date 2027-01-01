@@ -589,6 +589,8 @@ html[data-depth="off"] {
     line-height: 1.5;
     color: var(--cobalt-text);
     font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
     overflow-x: clip;
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -687,6 +689,15 @@ html[data-depth="off"] {
   h2,
   h3 {
     overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
   }
 
   /* Thin pill scrollbars, transparent track. */

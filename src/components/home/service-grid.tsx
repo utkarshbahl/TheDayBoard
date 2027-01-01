@@ -110,7 +110,7 @@ export function ServiceGrid() {
           <Link
             key={card.id}
             href={card.path}
-            className="glass group flex min-w-0 flex-col justify-center gap-1 rounded-[var(--radius)] p-[var(--card-pad)] transition-colors duration-[var(--motion-fast)] hover:border-cobalt-cta max700:p-[var(--card-pad-mobile)]"
+            className="glass group flex min-w-0 flex-col justify-center gap-1 rounded-[var(--radius)] p-[var(--card-pad)] shadow-depth transition-[border-color,box-shadow,transform] duration-[var(--motion-fast)] hover:-translate-y-0.5 hover:border-cobalt-cta hover:shadow-depth-hover active:translate-y-0 max700:p-[var(--card-pad-mobile)]"
           >
             <strong className="text-[length:var(--type-body-lg)] leading-[var(--leading-snug)] font-extrabold tracking-[length:var(--tracking-tight)] break-words transition-colors duration-[var(--motion-fast)] group-hover:text-cobalt-cta group-focus-visible:text-cobalt-cta">
               {card.title}
