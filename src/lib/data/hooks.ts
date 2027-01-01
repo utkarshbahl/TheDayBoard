@@ -1,0 +1,156 @@
+"use client";
+
+// TanStack Query hooks for Home / Laundry / Mess / Bus.
+// Refresh-in-place contract (legacy live audit): content stays
+// visible while refetching (placeholderData: keepPreviousData),
+// a failed refresh keeps the old data and only sets `error`, and
+// time-based answers re-derive on a 30s tick so next meal / next
+// bus never sits stale or in the past while a page stays open.
+import { keepPreviousData, type UseQueryResult, useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { fetchBusSchedule, parseBusSchedule } from "./bus";
+import { QUERY_KEYS, QUERY_TIMING } from "./central-keys";
+import { DEFAULT_BUS_SCHEDULE, DEFAULT_MESS_MENU } from "./defaults";
+import { fetchLaundryStatus, LAUNDRY_POLL_MS } from "./laundry";
+import { fetchMessMenu, parseMessMenu } from "./mess";
+import { getPushState, type PushState } from "./push";
+import type { BusSchedule, LaundryStatus, MessMenu, WeatherNow } from "./schemas";
+import { fetchSettingFlag, readCache, SITE_SETTING_KEYS, STORAGE_KEYS, writeCache } from "./settings";
+import { type IstParts, istParts } from "./time";
+import { fetchWeather, WEATHER } from "./weather";
+
+const LIVE_TICK_MS = 30_000; // legacy LIVE.homeTickMs
+
+/** IST clock that ticks so countdowns stay honest. */
+export function useIstNow(tickMs: number = LIVE_TICK_MS): IstParts {
+  const [now, setNow] = useState<IstParts>(() => istParts());
+  useEffect(() => {
+    setNow(istParts());
+    const timer = setInterval(() => {
+      if (!document.hidden) setNow(istParts());
+    }, tickMs);
+    const onVisible = () => {
+      if (!document.hidden) setNow(istParts());
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [tickMs]);
+  return now;
+}
+
+function cachedInitial<T>(key: string, parse: (raw: unknown) => T | null, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  return readCache(key, parse) ?? fallback;
+}
+
+export function useMessMenu(): UseQueryResult<MessMenu> {
+  return useQuery({
+    queryKey: QUERY_KEYS.messMenu,
+    queryFn: async () => {
+      const menu = await fetchMessMenu();
+      writeCache(STORAGE_KEYS.messMenuCache, menu);
+      return menu;
+    },
+    // Built-in/cached menu paints first (legacy), live replaces it.
+    initialData: () => cachedInitial(STORAGE_KEYS.messMenuCache, parseMessMenu, DEFAULT_MESS_MENU),
+    initialDataUpdatedAt: 0,
+    placeholderData: keepPreviousData,
+    staleTime: LIVE_TICK_MS,
+    refetchInterval: QUERY_TIMING.liveRefetchMs,
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
+}
+
+export function useBusSchedule(): UseQueryResult<BusSchedule> {
+  return useQuery({
+    queryKey: QUERY_KEYS.busSchedule,
+    queryFn: async () => {
+      const schedule = await fetchBusSchedule();
+      writeCache(STORAGE_KEYS.busScheduleCache, schedule);
+      return schedule;
+    },
+    initialData: () => cachedInitial(STORAGE_KEYS.busScheduleCache, parseBusSchedule, DEFAULT_BUS_SCHEDULE),
+    initialDataUpdatedAt: 0,
+    placeholderData: keepPreviousData,
+    staleTime: LIVE_TICK_MS,
+    refetchInterval: QUERY_TIMING.liveRefetchMs,
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
+}
+
+export function useLaundryStatus(): UseQueryResult<LaundryStatus> {
+  return useQuery({
+    queryKey: QUERY_KEYS.laundryStatus,
+    queryFn: async () => {
+      const status = await fetchLaundryStatus();
+      writeCache(STORAGE_KEYS.laundryReadyTokenCache, status.readyThrough);
+      return status;
+    },
+    // No invented token: until a real value lands the UI says so.
+    placeholderData: keepPreviousData,
+    staleTime: LAUNDRY_POLL_MS,
+    refetchInterval: LAUNDRY_POLL_MS, // legacy LIVE.firebasePollMs
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
+}
+
+export function useWeather(): UseQueryResult<WeatherNow> {
+  return useQuery({
+    queryKey: QUERY_KEYS.campusWeather,
+    queryFn: fetchWeather,
+    placeholderData: keepPreviousData,
+    staleTime: WEATHER.cacheMs,
+    refetchInterval: WEATHER.cacheMs,
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
+}
+
+/** Admin toggle flag; defaults on, hides only on explicit "false". */
+export function useSettingFlag(key: string): UseQueryResult<boolean> {
+  return useQuery({
+    queryKey: QUERY_KEYS.siteSettingFlag(key),
+    queryFn: () => fetchSettingFlag(key),
+    placeholderData: keepPreviousData,
+    staleTime: QUERY_TIMING.flagStaleMs,
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
+}
+
+export const useHomeDashboardEnabled = () => useSettingFlag(SITE_SETTING_KEYS.homeDashboardEnabled);
+export const useLaundryShareEnabled = () => useSettingFlag(SITE_SETTING_KEYS.laundryShareEnabled);
+export const useLaundryNotifyEnabled = () => useSettingFlag(SITE_SETTING_KEYS.laundryNotifyEnabled);
+export const useMessShareEnabled = () => useSettingFlag(SITE_SETTING_KEYS.messMenuShareEnabled);
+export const useBusShareEnabled = () => useSettingFlag(SITE_SETTING_KEYS.busShareEnabled);
+export const useBusLeaveByEnabled = () => useSettingFlag(SITE_SETTING_KEYS.busLeaveByEnabled);
+
+/** Honest push-alerts state; "loading" until the device is checked. */
+export function usePushState(): [PushState, (state: PushState) => void] {
+  const [state, setState] = useState<PushState>("loading");
+  useEffect(() => {
+    let cancelled = false;
+    void getPushState().then((next) => {
+      if (!cancelled) setState(next);
+    });
+    const onVisible = () => {
+      if (document.hidden) return;
+      void getPushState().then((next) => {
+        if (!cancelled) setState(next);
+      });
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+  return [state, setState];
+}

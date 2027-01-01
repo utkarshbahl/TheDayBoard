@@ -1,0 +1,1240 @@
+@import "tailwindcss";
+
+/* Dark mode is html[data-theme="dusk"] (legacy convention), not .dark. */
+@custom-variant dark (&:where(html[data-theme="dusk"], html[data-theme="dusk"] *));
+/* Central breakpoints (legacy): use max700:/max900:/min901: etc,
+   never arbitrary breakpoint literals in components. */
+@custom-variant max700 (@media (max-width: 700px));
+@custom-variant max900 (@media (max-width: 900px));
+@custom-variant min901 (@media (min-width: 901px));
+@custom-variant min701 (@media (min-width: 701px));
+@custom-variant max600 (@media (max-width: 600px));
+@custom-variant max560 (@media (max-width: 560px));
+@custom-variant max640 (@media (max-width: 640px));
+@custom-variant max1200 (@media (max-width: 1200px));
+@custom-variant max380 (@media (max-width: 380px));
+@custom-variant min361 (@media (min-width: 361px));
+@custom-variant min1001 (@media (min-width: 1001px));
+
+/* ============================================================
+   Cobalt Ink tokens (v1025 palette, v1049 clean depth).
+   Single source of truth: change a value here, it updates sitewide.
+   shadcn variables below map onto these — no stock shadcn look.
+   ============================================================ */
+:root {
+  color-scheme: light;
+  --text-scale: 0.94;
+
+  --cobalt-bg: #fbf8fc;
+  /* One background colour sitewide (2027-01-01): card/inner/hover
+     surfaces are the page colour; border + frost define them. */
+  --cobalt-card: var(--cobalt-bg);
+  --cobalt-inner: var(--cobalt-bg);
+  --cobalt-inner-hover: var(--cobalt-bg);
+  --cobalt-hairline: #c3c6d7;
+  --cobalt-text: #1b1b1e;
+  --cobalt-muted: #434655;
+  --cobalt-cta: #004ac6;
+  --cobalt-cta-hover: color-mix(in srgb, var(--cobalt-cta) 86%, var(--cobalt-text));
+  --cobalt-cta-ink: #ffffff;
+  --cobalt-badge: #acbfff;
+  --cobalt-badge-ink: #002a78;
+  --cobalt-alert: #943700;
+  --cobalt-error: #ba1a1a;
+  --cobalt-error-fill: #ffdad6;
+  --cobalt-success: #147a42;
+  /* Legacy brand colours (glass sky tint / prism bands). */
+  --brand-ink: #111316;
+  --brand-sky: #bfe6f7;
+  --brand-paper: #f5f8fa;
+  --dimension-hairline: 1px;
+  --dimension-hairline-lg: 1.5px;
+
+  /* Hairline borders at 62% alpha, everywhere. */
+  --border-width: 1px;
+  --hairline: color-mix(in srgb, var(--cobalt-hairline) 62%, transparent);
+  --hairline-subtle: color-mix(in srgb, var(--cobalt-hairline) 38%, transparent);
+  --pill-active-bg: var(--nav-frosted-fill);
+  --pill-active-ink: var(--cobalt-text);
+  --danger-bg: color-mix(in srgb, var(--cobalt-error) 16%, transparent);
+  --danger-border: color-mix(in srgb, var(--cobalt-error) 55%, transparent);
+  --alert-bg: color-mix(in srgb, var(--cobalt-alert) 14%, var(--cobalt-card));
+  --scrim: color-mix(in srgb, var(--cobalt-bg) 62%, transparent);
+  /* QR must stay high-contrast black-on-white in both themes. */
+  --qr-bg: #ffffff;
+  --qr-fg: #111111;
+
+  /* Glass exact live final cascade: balanced panels = solid
+     cobalt-card; nav/rail/dock always use the frostier legacy
+     --nav-glass fill (84/78 light, 88/84 dusk) + blur token.
+     Clear/solid below make panels frosted translucent. Never alias
+     nav to the clear panel fill — that was the transparency bug
+     (greeting sharp through nav). */
+  --glass-fill: var(--nav-frosted-fill);
+  --nav-frosted-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cobalt-card) 84%, transparent),
+    color-mix(in srgb, var(--cobalt-card) 78%, transparent)
+  );
+  --nav-glass-fill: var(--nav-frosted-fill);
+  --rail-glass-fill: var(--nav-frosted-fill);
+  --glass-blur: blur(16px) saturate(1.25);
+  --nav-glass-blur: var(--glass-blur);
+
+  /* Clean depth (v1049): faint top sheen only, no inset rim.
+     Hierarchy: inner < control < card < raised < nav < overlay. */
+  --depth-color: color-mix(in srgb, var(--cobalt-text) 16%, transparent);
+  --depth-highlight: inset 0 1px 0 color-mix(in srgb, #fff 35%, transparent);
+  --depth-shadow-inner:
+    var(--depth-highlight), 0 1px 2px -1px var(--depth-color), 0 6px 14px -10px var(--depth-color);
+  --depth-shadow-control:
+    var(--depth-highlight), 0 1px 2px -1px var(--depth-color), 0 8px 16px -12px var(--depth-color);
+  --depth-shadow:
+    var(--depth-highlight), 0 2px 4px -2px var(--depth-color), 0 16px 32px -18px var(--depth-color);
+  --depth-shadow-hover:
+    var(--depth-highlight), 0 4px 8px -4px var(--depth-color), 0 22px 40px -18px var(--depth-color);
+  --depth-shadow-raised:
+    var(--depth-highlight), 0 3px 6px -3px var(--depth-color), 0 20px 40px -20px var(--depth-color);
+  --depth-shadow-nav:
+    var(--depth-highlight), 0 3px 6px -3px var(--depth-color), 0 20px 40px -20px var(--depth-color);
+  --depth-shadow-overlay:
+    var(--depth-highlight), 0 6px 14px -6px var(--depth-color), 0 32px 64px -28px var(--depth-color);
+  --depth-shadow-pressed:
+    inset 0 1px 3px color-mix(in srgb, var(--cobalt-text) 14%, transparent), 0 1px 2px -1px var(--depth-color);
+
+  /* Shell dimensions (locked UI). */
+  --container: 1160px;
+  --radius: 28px;
+  --radius-inner: max(0px, calc(var(--radius) - 8px));
+  /* Central leading scale — components reference these, never
+     leading-[1.x] literals. */
+  --leading-display: 1.03;
+  --leading-display-sm: 1.05;
+  --leading-tight: 1.1;
+  --leading-snug: 1.15;
+  --leading-compact: 1.2;
+  --leading-relaxed-sm: 1.35;
+  --leading-relaxed: 1.4;
+  --leading-body: 1.45;
+  --leading-body-lg: 1.5;
+  --leading-copy: 1.55;
+  --leading-copy-lg: 1.6;
+  --leading-loose: 1.65;
+  /* Central motion durations (transitions only; animations off
+     except Games/nav underline/fade-blur/hold-fill). */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-game: 170ms;
+  --motion-progress: 320ms;
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-logo: 22%;
+  /* Central stacking scale — never z-[N] literals. */
+  --z-raised: 5;
+  --z-raised-lg: 10;
+  --z-sticky: 20;
+  --z-nav: 40;
+  --z-nav-menu: 41;
+  --z-overlay: 50;
+  --z-popup: 60;
+  --z-top: 100;
+  --z-dropdown: 110;
+  /* Sign-in Google button exact legacy slim height. */
+  --google-button-height: 52px;
+  /* Central layout grid templates — never grid-cols-[...] literals. */
+  --grid-signin: minmax(0, 1fr) minmax(0, 540px);
+  --grid-next-meal: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  --grid-service: repeat(auto-fit, minmax(170px, 1fr));
+  --grid-bar: auto minmax(0, 1fr) auto;
+  --grid-profile: minmax(290px, 370px) minmax(0, 1fr);
+  --grid-placement-record: minmax(180px, 1.2fr) minmax(150px, 1fr) repeat(2, minmax(85px, 0.55fr)) auto auto;
+  --grid-lost-listings: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  --grid-placement-row: 1.6fr 1fr 1fr auto;
+  --grid-admin-wide: minmax(0, 1fr) minmax(0, 2fr) auto;
+  --grid-admin-main: minmax(0, 2fr) minmax(0, 1fr) auto;
+  --grid-admin-quad: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) auto;
+  --grid-coding-row: 3.5rem minmax(0, 1fr) 8rem minmax(0, 1fr) 7rem;
+  --grid-coding-compare: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  --measure-copy: 60ch;
+  --measure-profile: 52ch;
+  --scale-press: 0.98;
+  --scale-pop: 1.04;
+  --topbar-height: 64px; /* nav a bit thicker (2027-01-01) */
+  --pill-height: 52px;
+  /* Nav links spread across the bar like live: legacy gap
+     clamp(18px,2vw,30px) scaled, container flex-1 space-between
+     so no clustered-left / big Games-to-profile gap. */
+  --nav-link-gap: clamp(
+    calc(8px * var(--spacing-scale, 1)),
+    1vw,
+    calc(14px * var(--spacing-scale, 1))
+  ); /* decreased per Utkarsh screenshot */
+  --nav-link-pad-x: calc(10px * var(--spacing-scale, 1));
+  --nav-link-pad-y: calc(7px * var(--spacing-scale, 1));
+  /* Switch exact legacy toggle-check: 56x32 track, 20px knob. */
+  --switch-width: 56px;
+  --switch-height: 32px;
+  --switch-knob: 20px;
+  --switch-knob-inset: 5px;
+  /* Calendar exact legacy: gap 4, each day fills its whole cell as a
+     true circle (v828), weekend dim grey at 24% with ink text (v1038). */
+  --date-grid-gap: 4px;
+  --date-weekend-fill: color-mix(in srgb, var(--cobalt-muted) 24%, transparent);
+  --logo-box: 42px;
+  /* <=700px bar (legacy --mobile-nav-height); 701-900px stays 72px. */
+  --topbar-height-mobile: clamp(56px, 15vw, 64px);
+  --topbar-offset: calc(24px * var(--spacing-scale, 1));
+  --topbar-offset-mobile: 16px;
+  --mobile-gutter: clamp(calc(8px * var(--spacing-scale, 1)), 2.6vw, calc(12px * var(--spacing-scale, 1)));
+  --corner-clearance: calc(var(--radius) * 0.72);
+  --topbar-margin: 20px;
+  --page-title-size: clamp(27px, 4.2vw, 42px);
+  /* Central type scale (legacy --text-*): B pages reference these,
+     never arbitrary rem literals. */
+  --type-micro: 0.5625rem;
+  --type-caption: 0.625rem;
+  --type-small: 0.8125rem;
+  --type-day: 0.8225rem;
+  --type-body: 0.9375rem;
+  --type-card-lg: 1.1875rem;
+  --type-title-sm: 1.3125rem;
+  --type-section: 1.4375rem;
+  --type-stat: 1.75rem;
+  --pad-card-sm: calc(1.0625rem * var(--spacing-scale, 1));
+  --pill-pad-x: calc(0.9375rem * var(--spacing-scale, 1));
+  --pill-pad-x-sm: calc(0.8125rem * var(--spacing-scale, 1));
+  --badge-pad-x: calc(0.5625rem * var(--spacing-scale, 1));
+  --filter-pill-height: 3.25rem;
+  --filter-pill-height-sm: 3.25rem;
+  --card-title-size: clamp(17px, 2vw, 21px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --rail-width: 62px;
+  --rail-offset: calc(18px * var(--spacing-scale, 1));
+  --rail-item: 44px;
+  --rail-icon: 20px;
+  --rail-gap: 5px;
+  --rail-pad: 8px;
+  /* 701-900px legacy dock: 320x68; <=700px fluid below. */
+  --dock-width: 320px;
+  --dock-height: 68px;
+  --dock-offset: 10px;
+  --control-height: 52px;
+  --icon-button-size: 52px;
+  --button-pad-y: calc(10px * var(--spacing-scale, 1));
+  --button-pad-x: calc(24px * var(--spacing-scale, 1));
+  --button-pad-x-sm: calc(16px * var(--spacing-scale, 1));
+  --row-pad-y: calc(16px * var(--spacing-scale, 1));
+  --row-pad-x: calc(12px * var(--spacing-scale, 1));
+  --row-min-height: calc(56px * var(--spacing-scale, 1));
+  --keyboard-inset: 0px;
+  /* Semantic type/space/tracking scale (collapsed from exact-value
+     tokens): one scale sitewide, snapped up where text/buttons read
+     thin/congested. Change here, updates everywhere. */
+  --type-label: 0.6875rem;
+  --type-meta: 0.75rem;
+  --type-body-sm: 0.875rem;
+  --type-body-lg: 1rem;
+  --type-card: 1.0625rem;
+  --type-subtitle: 1.125rem;
+  --type-token-mobile: 3.4075rem;
+  --type-token: 4.23rem;
+  --type-laundry-intro: clamp(1.0575rem, 1.88vw, 1.41rem); /* legacy fluid 18-24 x .94 */
+  --type-next-bus: clamp(1.2925rem, 3.384vw, 1.88rem); /* legacy fluid 22-32 x .94 */
+  --type-clubs-heading: clamp(1.375rem, 3vw, 1.875rem);
+  --type-meal-title: clamp(21.5px, 2.5vw, 29.7px);
+  --type-hero-mobile: clamp(26.32px, 8.272vw, 33.84px);
+  --type-hero: clamp(28.2px, 4.7vw, 41.4px);
+  --type-token-fluid-mobile: clamp(4.23125rem, 21.5vw, 6.5875rem);
+  --type-token-fluid: clamp(5.875rem, 16vw, 9.10625rem);
+  --space-3xs: calc(2px * var(--spacing-scale, 1));
+  --space-2xs: calc(4px * var(--spacing-scale, 1));
+  --space-xs: calc(6px * var(--spacing-scale, 1));
+  --space-sm: calc(8px * var(--spacing-scale, 1));
+  --space-md: calc(10px * var(--spacing-scale, 1));
+  --space-lg: calc(12px * var(--spacing-scale, 1));
+  --space-xl: calc(14px * var(--spacing-scale, 1));
+  --space-2xl: calc(16px * var(--spacing-scale, 1));
+  --space-3xl: calc(18px * var(--spacing-scale, 1));
+  --space-4xl: calc(20px * var(--spacing-scale, 1));
+  --space-5xl: calc(24px * var(--spacing-scale, 1));
+  --space-6xl: calc(28px * var(--spacing-scale, 1));
+  --space-7xl: calc(32px * var(--spacing-scale, 1));
+  --space-8xl: calc(36px * var(--spacing-scale, 1));
+  --space-9xl: calc(40px * var(--spacing-scale, 1));
+  --space-10xl: calc(48px * var(--spacing-scale, 1));
+  --space-11xl: calc(56px * var(--spacing-scale, 1));
+  --space-12xl: calc(60px * var(--spacing-scale, 1));
+  --space-13xl: calc(72px * var(--spacing-scale, 1));
+  --space-14xl: calc(84px * var(--spacing-scale, 1));
+  --space-15xl: calc(88px * var(--spacing-scale, 1));
+  /* Exact legacy insets that sit between scale steps. */
+  --space-control-y: calc(5px * var(--spacing-scale, 1));
+  --space-card-inset: calc(22px * var(--spacing-scale, 1));
+  --space-section-gap-sm: calc(26px * var(--spacing-scale, 1));
+  --space-signin-inset: calc(34px * var(--spacing-scale, 1));
+  --space-hero-gap: calc(37px * var(--spacing-scale, 1));
+  --space-page-top: calc(38px * var(--spacing-scale, 1));
+  --space-home-top: calc(88px * var(--spacing-scale, 1));
+  --space-home-top-mobile: calc(64px * var(--spacing-scale, 1));
+  --space-card-inset-lg: calc(38px * var(--spacing-scale, 1));
+  --space-page-bottom-mobile: calc(58px * var(--spacing-scale, 1));
+  --space-home-bottom-mobile: calc(60px * var(--spacing-scale, 1));
+  --space-page-bottom: calc(72px * var(--spacing-scale, 1));
+  --space-page-bottom-xl: calc(84px * var(--spacing-scale, 1));
+  --type-heading-sm: 1.175rem;
+  --type-section-heading: 1.11875rem;
+  --type-profile-name: 1.29375rem;
+  --type-profile-meta-lg: 1.05625rem;
+  --type-dashboard-label: 0.67563rem;
+  --type-page-fluid: clamp(25.4px, 3.95vw, 39.5px);
+  --type-page-fluid-mobile: clamp(22.6px, 7.14vw, 30.1px);
+  --type-heading-fluid: clamp(18.2px, 2.97vw, 26.4px);
+  --type-heading-sm-fluid: clamp(18.2px, 2.48vw, 25.7px);
+  --tracking-label-sm: 1.2px;
+  --tracking-token: 2.1px;
+  --tracking-label-md: 1.3px;
+  --tracking-label-lg: 1.4px;
+  --tracking-label-xl: 1.6px;
+  --media-thumb-width: calc(var(--rail-item) * 16 / 9);
+  --media-cover-width: calc(100% * 16 / 9);
+  --coding-row-indent: calc(1rem + 2ch + 0.75rem);
+  --viewport-signin: calc(100dvh - 180px);
+  --viewport-signin-mobile: calc(100dvh - 150px);
+  --viewport-staff: calc(100dvh - 110px);
+  --viewport-staff-mobile: calc(100dvh - 88px);
+  --popover-width: min(var(--dimension-dock), calc(100vw - var(--space-5xl)));
+  --dialog-max-height: min(88dvh, 100%);
+  --tracking-tight: -0.02em;
+  --tracking-label: 0.08em;
+  --tracking-kicker: 0.14em;
+  --tracking-wide: 0.18em;
+  /* Central dimension scale for fixed widths/heights (max-w, icon
+     boxes, panels) — named scale, never arbitrary px in components. */
+  --dimension-dot: 3px;
+  --dimension-inset-sm: 8px;
+  --dimension-inset: 12px;
+  --dimension-inset-lg: 24px;
+  --dimension-inset-xl: 32px;
+  --dimension-dot-lg: 7px;
+  --dimension-theme-dot: 13px;
+  --dimension-icon-xs: 14px;
+  --dimension-icon-sm: 15px;
+  --dimension-icon-md: 18px;
+  --dimension-icon: 19px;
+  --dimension-icon-lg: 20px;
+  --dimension-icon-xl: 22px;
+  --dimension-avatar-sm: 25px;
+  --dimension-avatar: 30px;
+  --dimension-control-sm: 34px;
+  --dimension-control: 36px;
+  --dimension-control-lg: 38px;
+  --dimension-pill: 42px;
+  --dimension-logo-lg: 52px;
+  --dimension-tile: 68px;
+  --dimension-footer: 82px;
+  --dimension-tile-lg: 84px;
+  --dimension-tile-xl: 108px;
+  --dimension-card-min: 140px;
+  --dimension-panel-xs: 210px;
+  --dimension-panel-sm: 220px;
+  --dimension-panel: 230px;
+  --dimension-panel-md: 240px;
+  --dimension-panel-lg: 260px;
+  --dimension-panel-xl: 262px;
+  --dimension-card-sm: 280px;
+  --dimension-dock: 320px;
+  --dimension-card-md: 360px;
+  --dimension-card-lg: 400px;
+  --dimension-modal-sm: 420px;
+  --dimension-modal: 480px;
+  --dimension-modal-md: 490px;
+  --dimension-modal-lg: 520px;
+  --dimension-modal-xl: 896px;
+  --dimension-content-sm: 560px;
+  --dimension-content: 650px;
+  --dimension-content-lg: 860px;
+  --dimension-container: 1160px;
+  /* shadcn variables mapped to Cobalt. */
+  --background: var(--cobalt-bg);
+  --foreground: var(--cobalt-text);
+  --card: var(--cobalt-card);
+  --card-foreground: var(--cobalt-text);
+  --popover: var(--cobalt-card);
+  --popover-foreground: var(--cobalt-text);
+  --primary: var(--cobalt-cta);
+  --primary-foreground: var(--cobalt-cta-ink);
+  --secondary: var(--cobalt-inner);
+  --secondary-foreground: var(--cobalt-text);
+  --muted: var(--cobalt-inner);
+  --muted-foreground: var(--cobalt-muted);
+  --accent: var(--cobalt-inner-hover);
+  --accent-foreground: var(--cobalt-text);
+  --destructive: var(--cobalt-error);
+  --destructive-foreground: var(--cobalt-error-fill);
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--cobalt-cta);
+}
+
+@media (max-width: 700px) {
+  :root {
+    --dock-height: clamp(56px, 15vw, 62px);
+    --dock-width: min(320px, calc(100vw - (2 * var(--mobile-gutter))));
+    --dock-offset: 6px;
+  }
+}
+
+html[data-theme="dusk"] {
+  color-scheme: dark;
+
+  /* Exact main/live dusk background (v1025 Cobalt Ink). */
+  --cobalt-bg: #131316;
+  --cobalt-card: var(--cobalt-bg);
+  --cobalt-inner: var(--cobalt-bg);
+  --cobalt-inner-hover: var(--cobalt-bg);
+  --cobalt-hairline: #434655;
+  --cobalt-text: #e4e1e6;
+  --cobalt-muted: #c3c6d7;
+  --cobalt-cta: #b4c5ff;
+  --cobalt-cta-ink: #002a78;
+  --cobalt-badge: #33467e;
+  --cobalt-badge-ink: #b4c5ff;
+  --cobalt-alert: #ffb596;
+  --cobalt-error: #ffb4ab;
+  --cobalt-error-fill: #93000a;
+  --cobalt-success: #3dd68c;
+  --pill-active-bg: var(--nav-frosted-fill);
+  --pill-active-ink: var(--cobalt-text);
+  /* Balanced dusk = solid cobalt-card panels (legacy final
+     cascade line: data-theme=dusk:not([data-glass])); frosted
+     translucency comes from Admin glass=clear/solid/prism below.
+     Nav/rail/dock always frosted 88/84 + blur token so greeting/
+     doodle blur through, never sharp transparency. */
+  --glass-fill: var(--nav-frosted-fill);
+  --nav-frosted-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cobalt-card) 88%, transparent),
+    color-mix(in srgb, var(--cobalt-card) 84%, transparent)
+  );
+  --nav-glass-fill: var(--nav-frosted-fill);
+  --rail-glass-fill: var(--nav-frosted-fill);
+
+  --depth-color: rgba(0, 0, 0, 0.45);
+  --depth-highlight: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
+  --depth-shadow-pressed: inset 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px -1px var(--depth-color);
+}
+
+/* Depth Off removes ALL depth, both modes. */
+html[data-depth="off"] {
+  --depth-highlight: none;
+  --depth-shadow-inner: none;
+  --depth-shadow-control: none;
+  --depth-shadow: none;
+  --depth-shadow-hover: none;
+  --depth-shadow-raised: none;
+  --depth-shadow-nav: none;
+  --depth-shadow-overlay: none;
+  --depth-shadow-pressed: none;
+}
+
+@theme inline {
+  --font-sans:
+    var(--font-manrope), "Manrope Fallback", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  /* Legacy --font-mono is Manrope too (tokens.css), never real mono. */
+  --font-mono: var(--font-sans);
+  /* Legacy text scale .94: text-sm 13.2px, text-xs 11.3px. */
+  --text-xs: 0.706rem;
+  --text-sm: 0.823rem;
+  --text-base: 0.94rem;
+  --text-lg: 1.057rem;
+  --text-xl: 1.175rem;
+  --text-2xl: 1.41rem;
+  --text-3xl: 1.762rem;
+  --text-4xl: 2.115rem;
+  --text-5xl: 2.82rem;
+  --text-6xl: 3.525rem;
+  --text-7xl: 4.23rem;
+  --text-md: 0.764rem;
+  --text-body: 0.823rem;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-cobalt-bg: var(--cobalt-bg);
+  --color-cobalt-card: var(--cobalt-card);
+  --color-cobalt-inner: var(--cobalt-inner);
+  --color-cobalt-inner-hover: var(--cobalt-inner-hover);
+  --color-cobalt-hairline: var(--cobalt-hairline);
+  --color-cobalt-text: var(--cobalt-text);
+  --color-cobalt-muted: var(--cobalt-muted);
+  --color-cobalt-cta: var(--cobalt-cta);
+  --color-cobalt-cta-hover: var(--cobalt-cta-hover);
+  --color-cobalt-cta-ink: var(--cobalt-cta-ink);
+  --color-cobalt-badge: var(--cobalt-badge);
+  --color-cobalt-badge-ink: var(--cobalt-badge-ink);
+  --color-cobalt-alert: var(--cobalt-alert);
+  --color-cobalt-error: var(--cobalt-error);
+  --color-cobalt-error-fill: var(--cobalt-error-fill);
+  --color-cobalt-success: var(--cobalt-success);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-alert-bg: var(--alert-bg);
+
+  --radius-sm: var(--radius-inner);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
+
+  --shadow-depth-inner: var(--depth-shadow-inner);
+  --shadow-depth-control: var(--depth-shadow-control);
+  --shadow-depth: var(--depth-shadow);
+  --shadow-depth-hover: var(--depth-shadow-hover);
+  --shadow-depth-raised: var(--depth-shadow-raised);
+  --shadow-depth-nav: var(--depth-shadow-nav);
+  --shadow-depth-overlay: var(--depth-shadow-overlay);
+  --shadow-depth-pressed: var(--depth-shadow-pressed);
+
+  --breakpoint-dock: 56.3125rem; /* 901px: rail above, dock at/below 900px */
+  /* Semantic breakpoints replacing stock sm/md/lg in components. */
+  --breakpoint-compact: 40rem;
+  --breakpoint-medium: 48rem;
+  --breakpoint-wide: 64rem;
+
+  /* Central animations (Tailwind animate-* utilities; Motion library
+     drives page transitions, reduced-motion respected globally). */
+  --animate-rise: games-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-pop: games-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade: fade-in 240ms ease-out backwards;
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
+  --animate-games-rise: games-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-games-pop: games-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-games-flip: games-flip 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-games-caret: games-caret 1100ms steps(1) infinite;
+
+  @keyframes games-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes games-pop {
+    0% {
+      transform: scale(0.82);
+    }
+    60% {
+      transform: scale(1.06);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes games-flip {
+    from {
+      transform: rotateX(88deg);
+    }
+  }
+  @keyframes games-caret {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+/* Games typing caret (Tailwind @utility, central). */
+@utility games-caret {
+  &::before {
+    content: "";
+    position: absolute;
+    top: 10%;
+    bottom: 10%;
+    left: -1px;
+    width: 2px;
+    border-radius: 999px;
+    background: var(--cobalt-cta);
+    animation: var(--animate-games-caret);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none;
+    }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--hairline);
+  }
+
+  html {
+    background: var(--cobalt-bg);
+    /* Animations off (legacy rule): no smooth scrolling. */
+    scroll-behavior: auto;
+    scroll-padding-top: calc(var(--safe-top) + var(--topbar-height) + 24px);
+    overflow-x: clip;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: calc(14px * var(--text-scale));
+    line-height: 1.5;
+    color: var(--cobalt-text);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Site wallpaper, exact legacy structure (styles/tokens.css +
+     material.css body::before): one fixed full-screen image, no tile,
+     no blur, 93% bg dim over it. Admin-set theme via
+     html[data-wallpaper] (site_wallpaper_theme, single source; no
+     personal wallpaper picker). */
+  :root {
+    --wallpaper-image: url("/assets/wallpaper-doodle-light.svg");
+    /* Default dim is 93% bg in BOTH themes (legacy tokens.css final
+       cascade); soft 38% / strong 66% are LESS dim, opt-in only. */
+    --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 93%, transparent);
+  }
+  html[data-theme="dusk"] {
+    --wallpaper-image: url("/assets/wallpaper-doodle-dark.svg");
+    --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 93%, transparent);
+  }
+  html[data-wallpaper="plain"] {
+    --wallpaper-image: none;
+  }
+  html[data-wallpaper="sky"] {
+    --wallpaper-image: linear-gradient(
+      160deg,
+      color-mix(in srgb, #bfe6f7 72%, var(--cobalt-bg)),
+      var(--cobalt-bg) 72%
+    );
+  }
+  html[data-wallpaper="sage"] {
+    --wallpaper-image: linear-gradient(
+      160deg,
+      color-mix(in srgb, #007aff 34%, var(--cobalt-bg)),
+      var(--cobalt-bg) 72%
+    );
+  }
+  html[data-wallpaper="blush"] {
+    --wallpaper-image: linear-gradient(
+      160deg,
+      color-mix(in srgb, #131316 24%, var(--cobalt-bg)),
+      var(--cobalt-bg) 72%
+    );
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--wallpaper-dim), var(--wallpaper-dim)),
+      var(--wallpaper-image) center / cover no-repeat var(--cobalt-bg);
+  }
+
+  ::selection {
+    background: var(--cobalt-badge);
+    color: var(--cobalt-badge-ink);
+  }
+
+  /* Legacy focus ring sitewide: 2px sky-deep (= cobalt-cta), offset 2.
+     The unlayered rule at the end of this file restates it so a stray
+     `outline-none` utility can never remove it. */
+  :focus-visible {
+    outline: 2px solid var(--cobalt-cta);
+    outline-offset: 2px;
+  }
+
+  button {
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+  /* 16px inputs on mobile so iOS never zooms on focus. */
+  @media (max-width: 700px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+
+  p,
+  li,
+  td,
+  th,
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  /* Thin pill scrollbars, transparent track. */
+  html,
+  body,
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--cobalt-muted) 45%, transparent) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--cobalt-muted) 45%, transparent);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  /* Mobile dock clearance: footer always clears the fixed dock. */
+  @media (max-width: 900px) {
+    body {
+      padding-bottom: calc(var(--dock-height) + var(--dock-offset) + 24px + env(safe-area-inset-bottom));
+    }
+    /* Keyboard open (html.keyboard-open set by shell visualViewport
+       tracking): dock + footer get out of the way, no clearance. */
+    html.keyboard-open body {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    html.keyboard-open .app-dock,
+    html.keyboard-open .site-footer {
+      display: none;
+    }
+    /* Jam handy bar above the dock: reserve its height so footer
+       content clears it; hidden while the keyboard is open. */
+    body.jam-bar-active {
+      padding-bottom: calc(
+        var(--dock-height) +
+        var(--dock-offset) +
+        8px +
+        64px +
+        24px +
+        env(safe-area-inset-bottom)
+      );
+    }
+    html.keyboard-open body.jam-bar-active {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  }
+
+  /* Popup scroll lock (Radix sets data-scroll-locked on body too). */
+  body[data-scroll-locked],
+  .scroll-locked {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::after,
+    *::before {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+@layer components {
+  /* Page container: 1160px, whole width used inside it. */
+  body .wrap {
+    width: min(100%, var(--container));
+    margin-inline: auto;
+    padding-inline: var(--page-pad);
+  }
+  /* Section page shell exact legacy: 38/84 desktop, 26/64 mobile,
+     scaled by Admin spacing. Was nested in max-900px media, so
+     desktop pages had zero top/bottom padding. */
+  .page-shell {
+    padding-top: calc(38px * var(--spacing-scale));
+    padding-bottom: calc(84px * var(--spacing-scale));
+  }
+  @media (max-width: 900px) {
+    .wrap {
+      padding-inline: calc(21px * var(--spacing-scale));
+    }
+  }
+  @media (max-width: 700px) {
+    .page-shell {
+      padding-top: calc(26px * var(--spacing-scale));
+      padding-bottom: calc(64px * var(--spacing-scale));
+    }
+  }
+  @media (max-width: 700px) {
+    .wrap {
+      padding-inline: var(--mobile-gutter);
+    }
+  }
+  /* Rail / Jam handy-bar clearance at EVERY desktop width and every
+     customisation container width (narrow 980 / default 1160 / wide
+     1360). The legacy 901-1360px-only rule assumed the centred 1160px
+     container always leaves >=98px of margin above 1360px viewport —
+     false for the wide 1360px container (margin 20px at 1400px
+     viewport) and for any full-width wrap. Content must start/end at
+     least 98px from the viewport edge (rail: 18 offset + 62 width +
+     18 gap) whenever the rail/bar is visible, while the normal 32px
+     gutter and exact centring return as soon as the centred margin
+     alone provides the clearance:
+       padding = max(32px, 98px - centred margin)            */
+  @media (min-width: 901px) {
+    body .wrap {
+      padding-left: max(var(--page-pad), calc(98px - max(0px, (100vw - var(--container)) / 2)));
+    }
+    body.jam-bar-active .wrap,
+    body.jam-bar-active footer.wrap {
+      padding-right: max(var(--page-pad), calc(98px - max(0px, (100vw - var(--container)) / 2)));
+    }
+  }
+
+  /* Glass surface tokens only: backdrop frost is owned by the
+     @creativoma/liquid-glass FrostGlass component (cards/popups/
+     nav) or the Tailwind backdrop-filter utility (plain glass
+     elements) — never duplicated here, so blur never stacks. */
+  .glass,
+  .glass-card {
+    border: var(--border-width) solid var(--hairline);
+    border-radius: var(--radius);
+    background: var(--glass-fill);
+    /* Same fill token/colour as nav, ONE layer, no backdrop blur:
+       blur on every card/pill saturated the compositor (very slow,
+       buttons would not press) and stacked fills read as a dark
+       bubble (2027-01-01). Real frost stays on nav/rail/popups,
+       which scroll over content; behind cards is only the fixed
+       dimmed wallpaper, so the fill alone matches. */
+    box-shadow: var(--depth-shadow);
+  }
+
+  .share-text-btn {
+    min-height: var(--control-height);
+    padding: var(--space-sm) 0;
+    font-size: var(--type-small);
+    font-weight: 800;
+    color: var(--cobalt-cta);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    cursor: pointer;
+  }
+  .menu-toggle {
+    display: flex;
+    width: auto;
+    min-height: var(--control-height);
+    margin-inline: auto;
+    padding: var(--button-pad-y) var(--button-pad-x);
+    font-size: var(--type-small);
+    font-weight: 800;
+  }
+  @media (max-width: 700px) {
+    .menu-toggle {
+      width: 100%;
+    }
+  }
+  /* Section kicker exact legacy: 8px badge dot + muted caps label. */
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 0.706rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cobalt-muted);
+  }
+  .kicker::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 999px;
+    background: var(--cobalt-badge);
+  }
+  /* Frosted pill/control surface, same fill+blur as nav. The fill
+     and blur live on a ::before layer BEHIND the content, so the
+     label always paints in front of the frost, sharp — never under
+     the gradient (a background gradient on the element itself also
+     covered the active pill's background-colour, leaving dark ink
+     on grey, 2027-01-01). */
+  .glass-frost {
+    position: relative;
+    isolation: isolate;
+  }
+  .glass-frost::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--nav-frosted-fill);
+    pointer-events: none;
+  }
+  /* All buttons dark grey like everything; hover light blue
+     (2027-01-01). Central: every glass-frost button/pill/tab. */
+  .glass-frost:hover {
+    color: var(--cobalt-cta-ink);
+  }
+  .glass-frost:hover::before {
+    background: var(--cobalt-cta);
+  }
+  .pill-active {
+    background: var(--pill-active-bg) !important;
+    color: var(--pill-active-ink) !important;
+    border-color: var(--cobalt-cta) !important;
+  }
+  .pill-active:hover,
+  [data-state="active"].glass-frost:hover {
+    background: var(--cobalt-cta) !important;
+    color: var(--cobalt-cta-ink) !important;
+  }
+  /* Active pill is a solid fill: no frost layer over/under it. */
+  .pill-active::before {
+    content: none;
+  }
+
+  /* Top-bar nav link: tight underline that grows on hover / active.
+     Inset matches the link's horizontal padding (14px, 9px <=1200px)
+     so the line spans the text exactly, never past it; 2px thick,
+     tucked just under the text (Utkarsh 2026-12-31: too thick/long). */
+  .nav-link {
+    position: relative;
+    white-space: nowrap;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: var(--nav-link-pad-x);
+    right: var(--nav-link-pad-x);
+    bottom: 2px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--cobalt-cta);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after,
+  .nav-link[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
+  /* Service grid rows: bottom hairline, none on the last row
+     (two rows' worth in the 2-col panel, one at <=700px). */
+  .service-grid-panel > a:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+  @media (max-width: 700px) {
+    .service-grid-panel > a:nth-last-child(-n + 2) {
+      border-bottom: 1px solid var(--hairline);
+    }
+    .service-grid-panel > a:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  /* Theme-swapped logo: dark mark in dusk, light mark in light. */
+  .logo-light {
+    display: none;
+  }
+  html[data-theme="dusk"] .logo-light {
+    display: none;
+  }
+  html:not([data-theme="dusk"]) .logo-dark {
+    display: none;
+  }
+  html:not([data-theme="dusk"]) .logo-light {
+    display: block;
+  }
+}
+
+/* Admin customisation (legacy tokens.css data-* rules, Cobalt-mapped).
+   Values come from site_customisation in the same DB live reads. */
+html[data-accent="blue"] {
+  --cobalt-cta: #007aff;
+}
+html[data-accent="sky"] {
+  --cobalt-cta: color-mix(in srgb, #bfe6f7 55%, #007aff);
+}
+html[data-accent="mono"] {
+  --cobalt-cta: var(--cobalt-text);
+  --cobalt-cta-ink: var(--cobalt-bg);
+}
+/* Glass exact legacy tokens.css final cascade: balanced panels
+   are solid cobalt-card; nav/rail/dock keep the frostier
+   --nav-frosted-fill in every mode, so greeting is blurred, never
+   sharp, through nav. Clear/solid remap panels only. Clear/solid
+   light keep the legacy sky tint; dusk clear 62/56, solid 97/95. */
+html[data-glass="clear"] {
+  --glass-fill: var(--nav-frosted-fill);
+  --nav-glass-fill: var(--nav-frosted-fill);
+  --rail-glass-fill: var(--nav-frosted-fill);
+  --glass-blur: blur(24px) saturate(1.35);
+}
+html[data-theme="dusk"][data-glass="clear"] {
+  --glass-fill: var(--nav-frosted-fill);
+}
+html[data-glass="solid"] {
+  --glass-fill: var(--nav-frosted-fill);
+  --nav-glass-fill: var(--nav-frosted-fill);
+  --rail-glass-fill: var(--nav-frosted-fill);
+  --glass-blur: blur(10px) saturate(1.15);
+}
+html[data-theme="dusk"][data-glass="solid"] {
+  --glass-fill: var(--nav-frosted-fill);
+}
+html[data-blur="light"] {
+  --glass-blur: blur(8px) saturate(1.15);
+}
+html[data-blur="heavy"] {
+  --glass-blur: blur(32px) saturate(1.4);
+}
+html[data-glassstyle="dome"] {
+  --glass-blur: blur(26px) saturate(1.45);
+  --hairline: color-mix(in srgb, var(--cobalt-text) 40%, transparent);
+}
+html[data-glassstyle="frost"] {
+  --glass-blur: blur(10px) saturate(1.2);
+}
+html[data-glassstyle="crystal"] {
+  --glass-blur: blur(6px) saturate(1.6);
+  --depth-highlight: inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
+}
+html[data-glassstyle="prism"] {
+  --glass-blur: blur(7px) saturate(1.9) contrast(1.1);
+  --glass-fill: var(--nav-frosted-fill);
+  --nav-glass-fill: var(--nav-frosted-fill);
+  --rail-glass-fill: var(--nav-frosted-fill);
+}
+html[data-theme="dusk"][data-glassstyle="prism"] {
+  --glass-fill: var(--nav-frosted-fill);
+}
+html[data-borders="default"] {
+  --hairline: color-mix(in srgb, var(--cobalt-hairline) 62%, transparent);
+}
+/* wallpaperdim none exact live: no override, central 93% dim
+   stays (soft 38 / strong 66 below). Transparent here made
+   doodle/colour read stronger than live. */
+html[data-borders="soft"] {
+  --hairline: color-mix(in srgb, var(--cobalt-text) 18%, transparent);
+}
+html[data-borders="strong"] {
+  --hairline: color-mix(in srgb, var(--cobalt-text) 42%, transparent);
+}
+html[data-contrast="soft"] {
+  --cobalt-muted: color-mix(in srgb, var(--cobalt-text) 50%, var(--cobalt-bg));
+}
+html[data-contrast="high"] {
+  --cobalt-muted: color-mix(in srgb, var(--cobalt-text) 86%, var(--cobalt-bg));
+}
+html[data-glow="soft"] {
+  --depth-shadow-nav:
+    var(--depth-highlight), 0 0 8px color-mix(in srgb, var(--cobalt-text) 10%, transparent),
+    0 0 24px color-mix(in srgb, var(--cobalt-text) 12%, transparent);
+}
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+html[data-motion="gentle"] * {
+  transition-duration: 120ms;
+}
+/* glow=off: no halo added; depth shadows stay (legacy). */
+html[data-glow="strong"] {
+  --depth-shadow:
+    var(--depth-highlight), 0 0 14px color-mix(in srgb, var(--cobalt-text) 18%, transparent),
+    0 0 44px color-mix(in srgb, var(--cobalt-text) 22%, transparent);
+  --depth-shadow-nav:
+    var(--depth-highlight), 0 0 14px color-mix(in srgb, var(--cobalt-text) 18%, transparent),
+    0 0 44px color-mix(in srgb, var(--cobalt-text) 22%, transparent);
+}
+/* Exact legacy dim values: soft 38% / strong 66% bg over the
+   wallpaper. Higher values (78/92) made the whole site read far
+   darker than main, whose doodle lightness shows through. */
+html[data-wallpaperdim="soft"] {
+  --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 38%, transparent);
+}
+html[data-wallpaperdim="strong"] {
+  --wallpaper-dim: color-mix(in srgb, var(--cobalt-bg) 66%, transparent);
+}
+html[data-corners="less"] {
+  --radius: 16px;
+}
+html[data-corners="round"] {
+  --radius: 36px;
+}
+html[data-buttons="rounded"] {
+  --radius: 18px;
+}
+html[data-corners="less"][data-buttons] {
+  --radius: 16px;
+}
+html[data-corners="round"][data-buttons] {
+  --radius: 36px;
+}
+html[data-width="narrow"] {
+  --container: 980px;
+}
+html[data-width="wide"] {
+  --container: 1360px;
+}
+/* Spacing exact legacy: --spacing-scale 1 / compact .75 / comfy
+   1.25 drives Tailwind --spacing AND every calc(Npx*scale)
+   padding/margin/gap, so Admin spacing moves the whole site
+   together. --space-* / page / card tokens mirror tokens.css. */
+:root {
+  --spacing: 0.225rem;
+  --spacing-scale: 0.9; /* unslop rhythm: 4px grid, grouping gaps > inner gaps */
+  --page-pad: calc(32px * var(--spacing-scale));
+  --page-pad-mobile: calc(18px * var(--spacing-scale));
+  --card-pad: var(--space-5xl);
+  --card-pad-mobile: var(--space-3xl);
+  --card-gap: var(--space-3xl);
+  --section-gap: var(--space-5xl);
+}
+html[data-spacing="compact"] {
+  --spacing: 0.1875rem;
+  --spacing-scale: 0.75;
+  --card-pad: calc(30px * var(--spacing-scale));
+  --card-pad-mobile: calc(24px * var(--spacing-scale));
+  --card-gap: calc(24px * var(--spacing-scale));
+  --section-gap: calc(32px * var(--spacing-scale));
+}
+html[data-spacing="comfy"] {
+  --spacing: 0.275rem;
+  --spacing-scale: 1.1;
+  --card-pad: calc(26px * var(--spacing-scale));
+  --card-pad-mobile: calc(19px * var(--spacing-scale));
+  --card-gap: calc(26px * var(--spacing-scale));
+  --section-gap: calc(38px * var(--spacing-scale));
+}
+html[data-text="compact"] {
+  font-size: 13.96px;
+}
+html[data-text="large"] {
+  font-size: 18.04px;
+}
+html[data-navcase="normal"] .nav-link {
+  text-transform: none;
+}
+html[data-docklabels="hide"] .dock-label {
+  display: none;
+}
+
+/* No bubble inside a bubble (2027-01-01): a nested box/control
+   inside a card or popup shares the card surface instead of
+   stacking a second fill colour (translucent fills stacked into a
+   visibly different colour). Border still defines the control.
+   Unlayered so it beats the bg-* utilities; Games stage opts out
+   (cells need their fill), frosted pills and solid CTAs keep
+   theirs. */
+:is(.glass, .glass-card):not([data-keep-inner])
+  :is(.glass, .glass-card, .bg-cobalt-inner, [class~="bg-[var(--glass-fill)]"]) {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Unlayered on purpose: beats layered utilities (e.g. outline-none)
+   so the 2px sky-deep focus ring holds sitewide (legacy material.css
+   `html body :focus-visible`). */
+html body :focus-visible {
+  outline: 2px solid var(--cobalt-cta);
+  outline-offset: 2px;
+}
+
+/* Unlayered on purpose: the page container width must beat Tailwind
+   utilities. A stray `w-full` on a .wrap (Profile, 2026-12-31) sits
+   in the utilities layer and silently overrode the components-layer
+   container, stretching content full-bleed under the rail. */
+html body .wrap {
+  width: min(100%, var(--container));
+  margin-inline: auto;
+}
+
+.nav-case {
+  text-transform: uppercase;
+}
+html[data-navcase="normal"] .nav-case {
+  text-transform: none;
+}
+
+/* Safari fallback for Tailwind backdrop-filter utilities on plain
+   glass elements (FrostGlass library handles its own fallback). */
+@supports not (backdrop-filter: blur(1px)) {
+  [class*="backdrop-filter-"] {
+    -webkit-backdrop-filter: var(--glass-blur);
+  }
+}
+
+/* Central data rows sitewide (tables + divide lists): comfortable
+   height/padding/gutter, never thin/congested or text touching
+   edges. Unlayered so it beats per-page py-* utilities. */
+table th,
+table td {
+  padding-block: var(--row-pad-y);
+  padding-inline: var(--row-pad-x);
+  line-height: 1.45;
+}
+table th:first-child,
+table td:first-child {
+  padding-left: var(--corner-clearance);
+}
+table th:last-child,
+table td:last-child {
+  padding-right: var(--corner-clearance);
+}
+ul.divide-y > li,
+ol.divide-y > li {
+  min-height: var(--row-min-height);
+  padding-block: var(--row-pad-y);
+  /* Legacy menu-meal/route-entry: text clears the corner arc. */
+  padding-inline: max(var(--corner-clearance), var(--row-pad-x));
+}

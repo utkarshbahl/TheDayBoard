@@ -1,0 +1,606 @@
+"use client";
+
+// Lost & Found (legacy lost-found.html + scripts/lost-found.js):
+// approved listings with All/Lost/Found filter, share link and
+// watch toggle per listing, resolved-watch notices, and the
+// report-for-approval form (React Hook Form + Zod, legacy field
+// limits and photo rules). Admin toggles: submissions / share /
+// watch site settings, on unless stored "false". Every approved
+// listing renders, exactly like legacy — no paging, no public
+// count. A shared ?item= link highlights and scrolls to it.
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Check, Expand, HelpCircle, Share2 } from "lucide-react";
+import Image from "next/image";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { refreshStateText, StateLine } from "@/components/home/state-line";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { formatIstNumericDate } from "@/lib/data/date-format";
+import {
+  LOST_FOUND_COPY,
+  type LostFoundFilter,
+  type LostFoundItem,
+  type LostFoundReportValues,
+  type LostFoundWatch,
+  lostFoundReportSchema,
+  lostFoundSubmitError,
+  shareLostFoundItem,
+  useAuthUserId,
+  useDismissLostFoundWatch,
+  useLostFoundItems,
+  useLostFoundShareEnabled,
+  useLostFoundSubmissionsEnabled,
+  useLostFoundWatchEnabled,
+  useLostFoundWatches,
+  useSubmitLostFoundReport,
+  useToggleLostFoundWatch,
+} from "@/lib/data/lost";
+import { cn } from "@/lib/utils";
+
+const FILTERS: { id: LostFoundFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "lost", label: "Lost" },
+  { id: "found", label: "Found" },
+];
+
+function postedLabel(createdAt: string): string {
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) return "";
+  // Legacy toLocaleDateString(), pinned to IST.
+  return `Posted ${formatIstNumericDate(date)}`;
+}
+
+function ItemCard({
+  item,
+  isSharedTarget,
+  shareEnabled,
+  watchEnabled,
+  userId,
+  existingWatch,
+}: {
+  item: LostFoundItem;
+  isSharedTarget: boolean;
+  shareEnabled: boolean;
+  watchEnabled: boolean;
+  userId: string | null;
+  existingWatch: LostFoundWatch | undefined;
+}) {
+  const [shareLabel, setShareLabel] = useState<string>(LOST_FOUND_COPY.share.buttonLabel);
+  const [watchFailed, setWatchFailed] = useState(false);
+  const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toggleWatch = useToggleLostFoundWatch();
+  const watching = Boolean(existingWatch);
+
+  useEffect(
+    () => () => {
+      if (shareTimer.current) clearTimeout(shareTimer.current);
+    },
+    [],
+  );
+
+  const onShare = async () => {
+    const outcome = await shareLostFoundItem(item);
+    if (outcome === "aborted") return;
+    setShareLabel(
+      outcome === "shared"
+        ? LOST_FOUND_COPY.share.sharedLabel
+        : outcome === "copied"
+          ? LOST_FOUND_COPY.share.copiedLabel
+          : LOST_FOUND_COPY.share.failedLabel,
+    );
+    if (shareTimer.current) clearTimeout(shareTimer.current);
+    shareTimer.current = setTimeout(
+      () => setShareLabel(LOST_FOUND_COPY.share.buttonLabel),
+      LOST_FOUND_COPY.share.feedbackMs,
+    );
+  };
+
+  const onWatch = () => {
+    if (!userId) return;
+    setWatchFailed(false);
+    toggleWatch.mutate(
+      { item, userId, existing: existingWatch },
+      {
+        onError: () => {
+          setWatchFailed(true);
+          setTimeout(() => setWatchFailed(false), LOST_FOUND_COPY.watch.feedbackMs);
+        },
+      },
+    );
+  };
+
+  const isEmail = /^\S+@\S+\.\S+$/.test(item.contact);
+
+  return (
+    <Card
+      className={cn(
+        "glass flex h-full flex-col overflow-hidden",
+        isSharedTarget && "outline-2 outline-offset-2 outline-cobalt-cta",
+      )}
+      data-lf-id={item.id}
+    >
+      <div className="flex aspect-video items-center justify-center bg-[var(--glass-fill)]">
+        {item.photo_url ? (
+          <Dialog>
+            <DialogTrigger asChild>
+              <button
+                type="button"
+                className="group relative block h-full w-full cursor-zoom-in outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
+                aria-label={`Enlarge photo of ${item.title}`}
+              >
+                <Image
+                  src={item.photo_url}
+                  alt={`Photo of ${item.title}`}
+                  width={800}
+                  height={600}
+                  unoptimized
+                  className="h-full w-full object-cover"
+                />
+                <span className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full border border-border bg-[var(--glass-fill)] text-cobalt-text">
+                  <Expand aria-hidden className="size-5" />
+                </span>
+              </button>
+            </DialogTrigger>
+            <DialogContent className="max-w-[var(--dimension-modal-xl)] p-3">
+              <DialogTitle className="sr-only">Photo of {item.title}</DialogTitle>
+              <Image
+                src={item.photo_url}
+                alt={`Photo of ${item.title}`}
+                width={1600}
+                height={1200}
+                unoptimized
+                className="max-h-[var(--dialog-max-height)] w-full rounded-[var(--radius-inner)] object-contain"
+              />
+            </DialogContent>
+          </Dialog>
+        ) : item.item_type === "lost" ? (
+          <HelpCircle aria-hidden className="size-13 text-cobalt-muted" />
+        ) : (
+          <Check aria-hidden className="size-13 text-cobalt-muted" />
+        )}
+      </div>
+      <CardContent className="flex flex-1 flex-col gap-1.5 px-[var(--corner-clearance)] py-[var(--pad-card-sm)]">
+        <Badge
+          variant="outline"
+          className={
+            item.item_type === "lost"
+              ? "self-start px-[var(--badge-pad-x)] py-1 font-mono text-[length:var(--type-micro)] tracking-[length:var(--tracking-label)] text-cobalt-error uppercase"
+              : "self-start px-[var(--badge-pad-x)] py-1 font-mono text-[length:var(--type-micro)] tracking-[length:var(--tracking-label)] text-cobalt-success uppercase"
+          }
+        >
+          {LOST_FOUND_COPY.share.typeLabels[item.item_type]}
+        </Badge>
+        <h3 className="mt-1 text-[length:var(--type-card-lg)] font-extrabold tracking-tight">{item.title}</h3>
+        <p className="text-[length:var(--type-small)] leading-[var(--leading-copy-lg)] font-medium whitespace-pre-wrap text-cobalt-muted">
+          {item.description}
+        </p>
+        <div className="mt-2 grid gap-0.5 border-t border-border pt-3">
+          <small className="text-xs font-extrabold tracking-widest text-cobalt-muted uppercase">
+            Contact
+          </small>
+          {isEmail ? (
+            <a
+              href={`mailto:${item.contact}`}
+              className="font-bold break-all text-cobalt-cta underline-offset-2 hover:underline"
+            >
+              {item.contact}
+            </a>
+          ) : (
+            <span className="font-bold break-all">{item.contact}</span>
+          )}
+        </div>
+        <time
+          dateTime={item.created_at}
+          className="mt-1 font-mono text-[length:var(--type-caption)] font-medium text-cobalt-muted"
+        >
+          {postedLabel(item.created_at)}
+        </time>
+        {shareEnabled || (watchEnabled && userId) ? (
+          <div className="mt-auto flex flex-wrap items-center gap-x-4 pt-2">
+            {shareEnabled ? (
+              <button
+                type="button"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent px-0 py-2 share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta"
+                onClick={() => void onShare()}
+              >
+                <Share2 aria-hidden className="size-4" />
+                {shareLabel}
+              </button>
+            ) : null}
+            {watchEnabled && userId ? (
+              <button
+                type="button"
+                className={cn(
+                  "inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-0 py-2 share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta disabled:cursor-not-allowed disabled:opacity-55",
+                  watching && "text-cobalt-text",
+                )}
+                aria-pressed={watching}
+                title={LOST_FOUND_COPY.watch.hint}
+                disabled={toggleWatch.isPending}
+                onClick={onWatch}
+              >
+                {watchFailed
+                  ? LOST_FOUND_COPY.watch.failedLabel
+                  : watching
+                    ? LOST_FOUND_COPY.watch.watchingLabel
+                    : LOST_FOUND_COPY.watch.buttonLabel}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}
+
+function ReportForm() {
+  const submitReport = useSubmitLostFoundReport();
+  const [status, setStatus] = useState("");
+  const [previewUrl, setPreviewUrl] = useState("");
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<LostFoundReportValues>({
+    resolver: zodResolver(lostFoundReportSchema) as never,
+    defaultValues: { item_type: "lost", title: "", description: "", contact: "", photo: null },
+  });
+
+  useEffect(
+    () => () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    },
+    [previewUrl],
+  );
+
+  const onPhotoChange = (file: File | null) => {
+    if (!file && photoInputRef.current) photoInputRef.current.value = "";
+    setValue("photo", file, { shouldValidate: true });
+    // Revoke/create outside the state updater: updaters must stay
+    // pure (StrictMode double-invokes them, leaking object URLs).
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl(file ? URL.createObjectURL(file) : "");
+  };
+
+  const onSubmit = async (values: LostFoundReportValues) => {
+    setStatus("Submitting...");
+    try {
+      await submitReport.mutateAsync(values);
+      reset();
+      onPhotoChange(null);
+      setStatus("Thanks! Your post is awaiting approval and will appear here once approved.");
+    } catch (error) {
+      setStatus(lostFoundSubmitError(error));
+    }
+  };
+
+  const fieldError = (message: string | undefined) =>
+    message ? (
+      <p role="alert" className="text-sm font-semibold text-cobalt-error">
+        {message}
+      </p>
+    ) : null;
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
+      <fieldset className="grid gap-2">
+        <legend className="mb-1 text-[length:var(--type-small)] font-extrabold">What are you posting?</legend>
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              ["lost", "Lost item"],
+              ["found", "Found item"],
+            ] as const
+          ).map(([value, label]) => (
+            <label
+              key={value}
+              className="flex min-h-[var(--control-height)] cursor-pointer items-center gap-2 rounded-full border border-border bg-[var(--glass-fill)] px-[var(--pill-pad-x)] text-xs font-extrabold text-cobalt-muted shadow-depth-inner has-checked:border-cobalt-cta has-checked:text-cobalt-text hover:bg-cobalt-cta hover:text-cobalt-cta-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cobalt-cta"
+            >
+              <input type="radio" value={value} className="sr-only" {...register("item_type")} />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="grid gap-1.5">
+        <Label htmlFor="lfTitle">Item name</Label>
+        <Input
+          id="lfTitle"
+          maxLength={90}
+          placeholder="e.g. Blue water bottle"
+          aria-invalid={Boolean(errors.title)}
+          {...register("title")}
+        />
+        {fieldError(errors.title?.message)}
+      </div>
+
+      <div className="grid gap-1.5">
+        <Label htmlFor="lfDescription">Description</Label>
+        <textarea
+          id="lfDescription"
+          maxLength={1200}
+          rows={4}
+          placeholder="Where and when was it lost or found? Add details that help identify it."
+          aria-invalid={Boolean(errors.description)}
+          className="w-full rounded-[var(--radius-inner)] border border-border bg-cobalt-inner px-5 py-3 text-sm font-medium text-cobalt-text shadow-depth-inner transition-[border-color,box-shadow] duration-[var(--motion-fast)] outline-none placeholder:text-cobalt-muted/70 focus-visible:border-cobalt-cta focus-visible:ring-[length:var(--dimension-dot)] focus-visible:ring-cobalt-cta/25 aria-[invalid=true]:border-cobalt-error max700:text-base"
+          {...register("description")}
+        />
+        {fieldError(errors.description?.message)}
+      </div>
+
+      <div className="grid gap-1.5">
+        <Label htmlFor="lfContact">Contact me</Label>
+        <Input
+          id="lfContact"
+          maxLength={120}
+          placeholder="Email, phone, or campus username"
+          aria-invalid={Boolean(errors.contact)}
+          {...register("contact")}
+        />
+        {fieldError(errors.contact?.message)}
+      </div>
+
+      <div className="grid gap-1.5">
+        <Label htmlFor="lfPhoto">Photo (optional)</Label>
+        <Input
+          ref={photoInputRef}
+          id="lfPhoto"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          aria-invalid={Boolean(errors.photo)}
+          className="file:mr-3 file:font-bold"
+          onChange={(event) => onPhotoChange(event.target.files?.[0] ?? null)}
+        />
+        <small className="text-sm font-medium text-cobalt-muted">
+          One JPEG, PNG, or WebP photo, up to 2 MB.
+        </small>
+        {previewUrl ? (
+          // Local object-URL preview of the chosen file (legacy behaviour).
+          // biome-ignore lint/performance/noImgElement: blob preview, not a remote asset
+          <img
+            src={previewUrl}
+            alt="Selected upload preview"
+            className="h-40 w-60 max-w-full rounded-[var(--radius-inner)] object-cover"
+            onError={() => {
+              onPhotoChange(null);
+              setStatus("That photo could not be previewed. Choose a JPEG, PNG, or WebP photo.");
+            }}
+          />
+        ) : null}
+        {fieldError(errors.photo?.message)}
+      </div>
+
+      <Button type="submit" size="wide" disabled={isSubmitting} className="w-full">
+        Send for approval
+      </Button>
+      <p role="status" aria-live="polite" className="min-h-5 text-sm font-semibold">
+        {status}
+      </p>
+    </form>
+  );
+}
+
+export function LostFoundPage() {
+  const userId = useAuthUserId();
+  const itemsQuery = useLostFoundItems();
+  const watchesQuery = useLostFoundWatches(userId);
+  const submissions = useLostFoundSubmissionsEnabled();
+  const share = useLostFoundShareEnabled();
+  const watch = useLostFoundWatchEnabled();
+  const dismissWatch = useDismissLostFoundWatch(userId);
+
+  const [filter, setFilter] = useState<LostFoundFilter>("all");
+  const [reportOpen, setReportOpen] = useState(false);
+  const [sharedItemId, setSharedItemId] = useState<string | null>(null);
+  const sharedShown = useRef(false);
+
+  // Legacy reads ?item= from the URL directly (no sign-in prompt).
+  useEffect(() => {
+    setSharedItemId(new URLSearchParams(window.location.search).get(LOST_FOUND_COPY.share.queryParam));
+  }, []);
+
+  const submissionsEnabled = submissions.data !== false;
+  const shareEnabled = share.data !== false;
+  const watchEnabled = watch.data !== false;
+
+  const items = useMemo(() => itemsQuery.data ?? [], [itemsQuery.data]);
+  const filtered = useMemo(
+    () => (filter === "all" ? items : items.filter((item) => item.item_type === filter)),
+    [items, filter],
+  );
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: retry once the shared listing is rendered
+  useEffect(() => {
+    if (!sharedItemId || sharedShown.current) return;
+    const target = document.querySelector(`[data-lf-id="${CSS.escape(sharedItemId)}"]`);
+    if (target) {
+      sharedShown.current = true;
+      target.scrollIntoView({ block: "center" });
+    }
+  }, [sharedItemId, filtered]);
+
+  const watches = watchesQuery.data ?? [];
+  const resolvedWatches = watchEnabled ? watches.filter((entry) => entry.resolved_at) : [];
+  const watchByItemId = new Map(
+    watches
+      .filter((entry) => !entry.resolved_at && entry.item_id)
+      .map((entry) => [entry.item_id as string, entry]),
+  );
+
+  const openReport = () => {
+    setReportOpen(true);
+    requestAnimationFrame(() => document.getElementById("lfTitle")?.focus());
+  };
+
+  return (
+    <section className="wrap flex flex-col gap-[var(--section-gap)] page-shell">
+      <header>
+        <p className="kicker">Campus community</p>
+        <h1 className="mt-1 text-[length:var(--page-title-size)] leading-[var(--leading-display)] font-extrabold tracking-[length:var(--tracking-tight)]">
+          Lost &amp; Found
+        </h1>
+        <p className="mt-1 text-[length:var(--type-body)] font-medium text-cobalt-muted">
+          Browse approved posts or report an item. New posts appear after approval.
+        </p>
+        <StateLine
+          text={
+            itemsQuery.isError && itemsQuery.data
+              ? "Showing the last loaded listings; live updates could not be loaded."
+              : null
+          }
+          onRetry={itemsQuery.isError ? () => void itemsQuery.refetch() : undefined}
+        />
+      </header>
+
+      <section aria-labelledby="lfListingsTitle" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="kicker">Approved posts</p>
+            <h2
+              id="lfListingsTitle"
+              className="text-[length:var(--type-section)] font-extrabold tracking-tight"
+            >
+              Campus listings
+            </h2>
+          </div>
+          <fieldset className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0">
+            <legend className="sr-only">Listing filter</legend>
+            {FILTERS.map((option) => (
+              <Button
+                key={option.id}
+                type="button"
+                variant={filter === option.id ? "primary" : "secondary"}
+                size="compact"
+                className={
+                  filter === option.id
+                    ? "pill-active px-[var(--pill-pad-x)] text-xs"
+                    : "px-[var(--pill-pad-x)] text-xs text-cobalt-text"
+                }
+                aria-pressed={filter === option.id}
+                onClick={() => setFilter(option.id)}
+              >
+                {option.label}
+              </Button>
+            ))}
+          </fieldset>
+        </div>
+
+        {resolvedWatches.length > 0 ? (
+          <div className="flex flex-col gap-2" aria-live="polite">
+            {resolvedWatches.map((entry) => (
+              <Card key={entry.id} className="glass">
+                <CardContent className="flex flex-wrap items-center gap-3 p-4">
+                  <p className="min-w-0 flex-1 text-sm font-medium">
+                    <strong>{LOST_FOUND_COPY.watch.resolvedTitle}:</strong>{" "}
+                    {LOST_FOUND_COPY.watch.resolvedText.replace("{title}", entry.item_title)}
+                  </p>
+                  <button
+                    type="button"
+                    className="inline-flex min-h-11 shrink-0 cursor-pointer items-center border-0 bg-transparent px-0 py-2 share-text-btn outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt-cta disabled:cursor-not-allowed disabled:opacity-55"
+                    disabled={dismissWatch.isPending}
+                    onClick={() => dismissWatch.mutate(entry.id)}
+                  >
+                    {LOST_FOUND_COPY.watch.dismissLabel}
+                  </button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : null}
+
+        {!itemsQuery.data ? (
+          <Card className="glass">
+            <CardContent className="">
+              <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
+                {itemsQuery.isError
+                  ? "Listings are temporarily unavailable. Please try again later."
+                  : "Loading listings…"}
+              </p>
+              <StateLine
+                text={refreshStateText(false, itemsQuery.isError)}
+                onRetry={itemsQuery.isError ? () => void itemsQuery.refetch() : undefined}
+              />
+            </CardContent>
+          </Card>
+        ) : filtered.length === 0 ? (
+          <Card className="glass">
+            <CardContent className="flex flex-col items-start gap-3">
+              <p className="text-[length:var(--type-body)] font-medium text-cobalt-muted">
+                {items.length
+                  ? "No listings in this category."
+                  : "No approved listings yet. Be the first to post."}
+              </p>
+              {submissionsEnabled ? (
+                <Button type="button" onClick={openReport}>
+                  Report an item
+                </Button>
+              ) : null}
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid w-full grid-cols-[var(--grid-lost-listings)] gap-3.5" aria-live="polite">
+            {filtered.map((item) => (
+              <ItemCard
+                key={item.id}
+                item={item}
+                isSharedTarget={item.id === sharedItemId}
+                shareEnabled={shareEnabled}
+                watchEnabled={watchEnabled}
+                userId={userId}
+                existingWatch={watchByItemId.get(item.id)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section aria-label="Report an item" className="flex flex-col gap-3">
+        <Card className="glass">
+          <CardContent className="flex flex-col gap-3 px-5 py-4.5 compact:flex-row compact:items-center compact:justify-between">
+            <div>
+              <p className="kicker">Have an item to report?</p>
+              <p className="mt-1 text-[length:var(--type-body)] font-medium">
+                Share a lost or found item with the campus.
+              </p>
+            </div>
+            {submissionsEnabled ? (
+              <Button
+                type="button"
+                aria-expanded={reportOpen}
+                aria-controls="lfReportPanel"
+                className="w-full shrink-0 compact:w-auto"
+                onClick={() => (reportOpen ? setReportOpen(false) : openReport())}
+              >
+                {reportOpen ? "Close form" : "Report an item"}
+              </Button>
+            ) : (
+              <p role="status" className="text-sm font-semibold text-cobalt-muted">
+                Submissions are currently closed.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        {submissionsEnabled && reportOpen ? (
+          <Card className="glass" id="lfReportPanel">
+            <CardContent className="flex flex-col gap-4">
+              <h2 className="text-[length:var(--type-section)] font-extrabold tracking-tight">
+                Submit an item
+              </h2>
+              <ReportForm />
+            </CardContent>
+          </Card>
+        ) : null}
+      </section>
+    </section>
+  );
+}

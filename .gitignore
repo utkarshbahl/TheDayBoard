@@ -4,3 +4,11 @@ npm-debug.log*
 .vercel
 .env*
 !.env.example
+.next/
+out/
+public/sw.js
+public/swe-worker-*.js
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
